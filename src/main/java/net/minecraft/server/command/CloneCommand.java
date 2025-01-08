@@ -24,7 +24,6 @@ import net.minecraft.component.ComponentMap;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
-import net.minecraft.util.Clearable;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.GameRules;
@@ -83,87 +82,56 @@ public class CloneCommand {
     }
 
     private static ArgumentBuilder<ServerCommandSource, ?> createDestinationArgs(
-        CommandRegistryAccess commandRegistryAccess,
-        CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, ServerWorld> sourceWorldGetter,
+        CommandRegistryAccess registries,
+        CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, ServerWorld> currentWorldGetter,
         CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, ServerWorld> targetWorldGetter
     ) {
         CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> argumentGetter = context -> createDimensionalPos(
-            context, sourceWorldGetter.apply(context), "begin"
+            context, currentWorldGetter.apply(context), "begin"
         );
         CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> argumentGetter2 = context -> createDimensionalPos(
-            context, sourceWorldGetter.apply(context), "end"
+            context, currentWorldGetter.apply(context), "end"
         );
         CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> argumentGetter3 = context -> createDimensionalPos(
             context, targetWorldGetter.apply(context), "destination"
         );
-        return CommandManager.argument("destination", BlockPosArgumentType.blockPos())
-            .executes(
+        return appendMode(
+                registries, argumentGetter, argumentGetter2, argumentGetter3, false, CommandManager.argument("destination", BlockPosArgumentType.blockPos())
+            )
+            .then(appendMode(registries, argumentGetter, argumentGetter2, argumentGetter3, true, CommandManager.literal("strict")));
+    }
+
+    private static ArgumentBuilder<ServerCommandSource, ?> appendMode(
+        CommandRegistryAccess registries,
+        CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> beginPosGetter,
+        CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> endPosGetter,
+        CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> destinationPosGetter,
+        boolean strict,
+        ArgumentBuilder<ServerCommandSource, ?> builder
+    ) {
+        return builder.executes(
                 context -> execute(
                     context.getSource(),
-                    argumentGetter.apply(context),
-                    argumentGetter2.apply(context),
-                    argumentGetter3.apply(context),
+                    beginPosGetter.apply(context),
+                    endPosGetter.apply(context),
+                    destinationPosGetter.apply(context),
                     pos -> true,
-                    CloneCommand.Mode.NORMAL
+                    CloneCommand.Mode.NORMAL,
+                    strict
                 )
             )
-            .then(
-                createModeArgs(
-                    argumentGetter,
-                    argumentGetter2,
-                    argumentGetter3,
-                    context -> cachedBlockPosition -> true,
-                    CommandManager.literal("replace")
-                        .executes(
-                            context -> execute(
-                                context.getSource(),
-                                argumentGetter.apply(context),
-                                argumentGetter2.apply(context),
-                                argumentGetter3.apply(context),
-                                pos -> true,
-                                CloneCommand.Mode.NORMAL
-                            )
-                        )
-                )
-            )
-            .then(
-                createModeArgs(
-                    argumentGetter,
-                    argumentGetter2,
-                    argumentGetter3,
-                    context -> IS_AIR_PREDICATE,
-                    CommandManager.literal("masked")
-                        .executes(
-                            context -> execute(
-                                context.getSource(),
-                                argumentGetter.apply(context),
-                                argumentGetter2.apply(context),
-                                argumentGetter3.apply(context),
-                                IS_AIR_PREDICATE,
-                                CloneCommand.Mode.NORMAL
-                            )
-                        )
-                )
-            )
+            .then(createModeArgs(beginPosGetter, endPosGetter, destinationPosGetter, context -> pos -> true, strict, CommandManager.literal("replace")))
+            .then(createModeArgs(beginPosGetter, endPosGetter, destinationPosGetter, context -> IS_AIR_PREDICATE, strict, CommandManager.literal("masked")))
             .then(
                 CommandManager.literal("filtered")
                     .then(
                         createModeArgs(
-                            argumentGetter,
-                            argumentGetter2,
-                            argumentGetter3,
+                            beginPosGetter,
+                            endPosGetter,
+                            destinationPosGetter,
                             context -> BlockPredicateArgumentType.getBlockPredicate(context, "filter"),
-                            CommandManager.argument("filter", BlockPredicateArgumentType.blockPredicate(commandRegistryAccess))
-                                .executes(
-                                    context -> execute(
-                                        context.getSource(),
-                                        argumentGetter.apply(context),
-                                        argumentGetter2.apply(context),
-                                        argumentGetter3.apply(context),
-                                        BlockPredicateArgumentType.getBlockPredicate(context, "filter"),
-                                        CloneCommand.Mode.NORMAL
-                                    )
-                                )
+                            strict,
+                            CommandManager.argument("filter", BlockPredicateArgumentType.blockPredicate(registries))
                         )
                     )
             );
@@ -174,9 +142,21 @@ public class CloneCommand {
         CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> endPosGetter,
         CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> destinationPosGetter,
         CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, Predicate<CachedBlockPosition>> filterGetter,
+        boolean strict,
         ArgumentBuilder<ServerCommandSource, ?> builder
     ) {
-        return builder.then(
+        return builder.executes(
+                context -> execute(
+                    context.getSource(),
+                    beginPosGetter.apply(context),
+                    endPosGetter.apply(context),
+                    destinationPosGetter.apply(context),
+                    filterGetter.apply(context),
+                    CloneCommand.Mode.NORMAL,
+                    strict
+                )
+            )
+            .then(
                 CommandManager.literal("force")
                     .executes(
                         context -> execute(
@@ -185,7 +165,8 @@ public class CloneCommand {
                             endPosGetter.apply(context),
                             destinationPosGetter.apply(context),
                             filterGetter.apply(context),
-                            CloneCommand.Mode.FORCE
+                            CloneCommand.Mode.FORCE,
+                            strict
                         )
                     )
             )
@@ -198,7 +179,8 @@ public class CloneCommand {
                             endPosGetter.apply(context),
                             destinationPosGetter.apply(context),
                             filterGetter.apply(context),
-                            CloneCommand.Mode.MOVE
+                            CloneCommand.Mode.MOVE,
+                            strict
                         )
                     )
             )
@@ -211,7 +193,8 @@ public class CloneCommand {
                             endPosGetter.apply(context),
                             destinationPosGetter.apply(context),
                             filterGetter.apply(context),
-                            CloneCommand.Mode.NORMAL
+                            CloneCommand.Mode.NORMAL,
+                            strict
                         )
                     )
             );
@@ -223,7 +206,8 @@ public class CloneCommand {
         CloneCommand.DimensionalPos end,
         CloneCommand.DimensionalPos destination,
         Predicate<CachedBlockPosition> filter,
-        CloneCommand.Mode mode
+        CloneCommand.Mode mode,
+        boolean strict
     ) throws CommandSyntaxException {
         BlockPos blockPos = begin.position();
         BlockPos blockPos2 = end.position();
@@ -244,6 +228,10 @@ public class CloneCommand {
         }
 
         if (serverWorld.isRegionLoaded(blockPos, blockPos2) && serverWorld2.isRegionLoaded(blockPos3, blockPos4)) {
+            if (serverWorld2.isDebugWorld()) {
+                throw FAILED_EXCEPTION.create();
+            }
+
             List<CloneCommand.BlockInfo> list = Lists.newArrayList();
             List<CloneCommand.BlockInfo> list2 = Lists.newArrayList();
             List<CloneCommand.BlockInfo> list3 = Lists.newArrayList();
@@ -279,15 +267,16 @@ public class CloneCommand {
                 }
             }
 
+            int n = Block.NOTIFY_LISTENERS | (strict ? Block.FORCE_STATE | Block.SKIP_DROPS | Block.SKIP_CALLBACKS : 0);
             if (mode == CloneCommand.Mode.MOVE) {
                 for (BlockPos blockPos8 : deque) {
-                    BlockEntity blockEntity2 = serverWorld.getBlockEntity(blockPos8);
-                    Clearable.clear(blockEntity2);
-                    serverWorld.setBlockState(blockPos8, Blocks.BARRIER.getDefaultState(), Block.NOTIFY_LISTENERS);
+                    serverWorld.setBlockState(blockPos8, Blocks.BARRIER.getDefaultState(), n | Block.FORCE_STATE | Block.SKIP_DROPS | Block.SKIP_CALLBACKS);
                 }
 
+                int o = strict ? n : Block.NOTIFY_ALL;
+
                 for (BlockPos blockPos9 : deque) {
-                    serverWorld.setBlockState(blockPos9, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
+                    serverWorld.setBlockState(blockPos9, Blocks.AIR.getDefaultState(), o);
                 }
             }
 
@@ -298,42 +287,42 @@ public class CloneCommand {
             List<CloneCommand.BlockInfo> list5 = Lists.reverse(list4);
 
             for (CloneCommand.BlockInfo blockInfo : list5) {
-                BlockEntity blockEntity3 = serverWorld2.getBlockEntity(blockInfo.pos);
-                Clearable.clear(blockEntity3);
-                serverWorld2.setBlockState(blockInfo.pos, Blocks.BARRIER.getDefaultState(), Block.NOTIFY_LISTENERS);
+                serverWorld2.setBlockState(blockInfo.pos, Blocks.BARRIER.getDefaultState(), n | Block.FORCE_STATE | Block.SKIP_DROPS | Block.SKIP_CALLBACKS);
             }
 
-            int n = 0;
+            int p = 0;
 
             for (CloneCommand.BlockInfo blockInfo2 : list4) {
-                if (serverWorld2.setBlockState(blockInfo2.pos, blockInfo2.state, Block.NOTIFY_LISTENERS)) {
-                    n++;
+                if (serverWorld2.setBlockState(blockInfo2.pos, blockInfo2.state, n)) {
+                    p++;
                 }
             }
 
             for (CloneCommand.BlockInfo blockInfo3 : list2) {
-                BlockEntity blockEntity4 = serverWorld2.getBlockEntity(blockInfo3.pos);
-                if (blockInfo3.blockEntityInfo != null && blockEntity4 != null) {
-                    blockEntity4.readComponentlessNbt(blockInfo3.blockEntityInfo.nbt, serverWorld2.getRegistryManager());
-                    blockEntity4.setComponents(blockInfo3.blockEntityInfo.components);
-                    blockEntity4.markDirty();
+                BlockEntity blockEntity2 = serverWorld2.getBlockEntity(blockInfo3.pos);
+                if (blockInfo3.blockEntityInfo != null && blockEntity2 != null) {
+                    blockEntity2.readComponentlessNbt(blockInfo3.blockEntityInfo.nbt, serverWorld2.getRegistryManager());
+                    blockEntity2.setComponents(blockInfo3.blockEntityInfo.components);
+                    blockEntity2.markDirty();
                 }
 
-                serverWorld2.setBlockState(blockInfo3.pos, blockInfo3.state, Block.NOTIFY_LISTENERS);
+                serverWorld2.setBlockState(blockInfo3.pos, blockInfo3.state, n);
             }
 
-            for (CloneCommand.BlockInfo blockInfo4 : list5) {
-                serverWorld2.updateNeighbors(blockInfo4.pos, blockInfo4.state.getBlock());
+            if (!strict) {
+                for (CloneCommand.BlockInfo blockInfo4 : list5) {
+                    serverWorld2.updateNeighbors(blockInfo4.pos, blockInfo4.state.getBlock());
+                }
             }
 
             serverWorld2.getBlockTickScheduler().scheduleTicks(serverWorld.getBlockTickScheduler(), blockBox, blockPos5);
-            if (n == 0) {
+            if (p == 0) {
                 throw FAILED_EXCEPTION.create();
             }
 
-            int o = n;
-            source.sendFeedback(() -> Text.translatable("commands.clone.success", o), true);
-            return n;
+            int q = p;
+            source.sendFeedback(() -> Text.translatable("commands.clone.success", q), true);
+            return p;
         } else {
             throw BlockPosArgumentType.UNLOADED_EXCEPTION.create();
         }

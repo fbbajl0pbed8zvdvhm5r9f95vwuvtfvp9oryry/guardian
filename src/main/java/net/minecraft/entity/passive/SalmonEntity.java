@@ -21,7 +21,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.StringIdentifiable;
-import net.minecraft.util.collection.DataPool;
+import net.minecraft.util.collection.Pool;
 import net.minecraft.util.function.ValueLists;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
@@ -115,11 +115,11 @@ public class SalmonEntity extends SchoolingFishEntity implements VariantHolder<S
     @Nullable
     @Override
     public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
-        DataPool.Builder<SalmonEntity.Variant> builder = DataPool.builder();
+        Pool.Builder<SalmonEntity.Variant> builder = Pool.builder();
         builder.add(SalmonEntity.Variant.SMALL, 30);
         builder.add(SalmonEntity.Variant.MEDIUM, 50);
         builder.add(SalmonEntity.Variant.LARGE, 15);
-        builder.build().getDataOrEmpty(this.random).ifPresent(this::setVariant);
+        builder.build().getOrEmpty(this.random).ifPresent(this::setVariant);
         return super.initialize(world, difficulty, spawnReason, entityData);
     }
 

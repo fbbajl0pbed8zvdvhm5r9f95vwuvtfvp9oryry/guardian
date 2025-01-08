@@ -19,9 +19,10 @@ public class SitGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        if (!this.tameable.isTamed()) {
+        boolean bl = this.tameable.isSitting();
+        if (!bl && !this.tameable.isTamed()) {
             return false;
-        } else if (this.tameable.isInsideWaterOrBubbleColumn()) {
+        } else if (this.tameable.isTouchingWater()) {
             return false;
         } else if (!this.tameable.isOnGround()) {
             return false;
@@ -30,7 +31,7 @@ public class SitGoal extends Goal {
             if (livingEntity == null) {
                 return true;
             } else {
-                return this.tameable.squaredDistanceTo(livingEntity) < 144.0 && livingEntity.getAttacker() != null ? false : this.tameable.isSitting();
+                return this.tameable.squaredDistanceTo(livingEntity) < 144.0 && livingEntity.getAttacker() != null ? false : bl;
             }
         }
     }

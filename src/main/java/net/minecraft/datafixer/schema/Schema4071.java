@@ -1,6 +1,5 @@
 package net.minecraft.datafixer.schema;
 
-import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.templates.TypeTemplate;
 import java.util.Map;
@@ -22,7 +21,7 @@ public class Schema4071 extends IdentifierNormalizingSchema {
     @Override
     public Map<String, Supplier<TypeTemplate>> registerBlockEntities(Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerBlockEntities(schema);
-        schema.register(map, "minecraft:creaking_heart", () -> DSL.optionalFields());
+        this.registerSimple(map, "minecraft:creaking_heart");
         return map;
     }
 }

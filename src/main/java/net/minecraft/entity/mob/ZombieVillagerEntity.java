@@ -196,7 +196,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
         if (status == EntityStatuses.PLAY_CURE_ZOMBIE_VILLAGER_SOUND) {
             if (!this.isSilent()) {
                 this.getWorld()
-                    .playSound(
+                    .playSoundClient(
                         this.getX(),
                         this.getEyeY(),
                         this.getZ(),

@@ -17,7 +17,7 @@ public record CommonPlayerSpawnInfo(
     RegistryKey<World> dimension,
     long seed,
     GameMode gameMode,
-    @Nullable GameMode prevGameMode,
+    @Nullable GameMode lastGameMode,
     boolean isDebug,
     boolean isFlat,
     Optional<GlobalPos> lastDeathLocation,
@@ -44,7 +44,7 @@ public record CommonPlayerSpawnInfo(
         buf.writeRegistryKey(this.dimension);
         buf.writeLong(this.seed);
         buf.writeByte(this.gameMode.getId());
-        buf.writeByte(GameMode.getId(this.prevGameMode));
+        buf.writeByte(GameMode.getId(this.lastGameMode));
         buf.writeBoolean(this.isDebug);
         buf.writeBoolean(this.isFlat);
         buf.writeOptional(this.lastDeathLocation, PacketByteBuf::writeGlobalPos);

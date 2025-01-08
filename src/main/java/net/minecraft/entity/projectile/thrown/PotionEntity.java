@@ -89,12 +89,14 @@ public class PotionEntity extends ThrownItemEntity {
             if (potionContentsComponent.matches(Potions.WATER)) {
                 this.applyWater(serverWorld);
             } else if (potionContentsComponent.hasEffects()) {
+                float f = itemStack.getOrDefault(DataComponentTypes.POTION_DURATION_SCALE, 1.0F);
                 if (this.isLingering()) {
-                    this.applyLingeringPotion(potionContentsComponent);
+                    this.applyLingeringPotion(potionContentsComponent, f);
                 } else {
                     this.applySplashPotion(
                         serverWorld,
                         potionContentsComponent.getEffects(),
+                        f,
                         hitResult.getType() == HitResult.Type.ENTITY ? ((EntityHitResult)hitResult).getEntity() : null
                     );
                 }
@@ -129,18 +131,18 @@ public class PotionEntity extends ThrownItemEntity {
         }
     }
 
-    private void applySplashPotion(ServerWorld world, Iterable<StatusEffectInstance> effects, @Nullable Entity entity) {
+    private void applySplashPotion(ServerWorld world, Iterable<StatusEffectInstance> effects, float durationScale, @Nullable Entity hitEntity) {
         Box box = this.getBoundingBox().expand(4.0, 2.0, 4.0);
         List<LivingEntity> list = world.getNonSpectatingEntities(LivingEntity.class, box);
         if (!list.isEmpty()) {
-            Entity entity2 = this.getEffectCause();
+            Entity entity = this.getEffectCause();
 
             for (LivingEntity livingEntity : list) {
                 if (livingEntity.isAffectedBySplashPotions()) {
                     double d = this.squaredDistanceTo(livingEntity);
                     if (d < 16.0) {
                         double e;
-                        if (livingEntity == entity) {
+                        if (livingEntity == hitEntity) {
                             e = 1.0;
                         } else {
                             e = 1.0 - Math.sqrt(d) / 4.0;
@@ -151,7 +153,7 @@ public class PotionEntity extends ThrownItemEntity {
                             if (registryEntry.value().isInstant()) {
                                 registryEntry.value().applyInstantEffect(world, this, this.getOwner(), livingEntity, statusEffectInstance.getAmplifier(), e);
                             } else {
-                                int i = statusEffectInstance.mapDuration(duration -> (int)(e * duration + 0.5));
+                                int i = statusEffectInstance.mapDuration(duration -> (int)(durationScale * e * duration + 0.5));
                                 StatusEffectInstance statusEffectInstance2 = new StatusEffectInstance(
                                     registryEntry,
                                     i,
@@ -160,7 +162,7 @@ public class PotionEntity extends ThrownItemEntity {
                                     statusEffectInstance.shouldShowParticles()
                                 );
                                 if (!statusEffectInstance2.isDurationBelow(20)) {
-                                    livingEntity.addStatusEffect(statusEffectInstance2, entity2);
+                                    livingEntity.addStatusEffect(statusEffectInstance2, entity);
                                 }
                             }
                         }
@@ -170,7 +172,7 @@ public class PotionEntity extends ThrownItemEntity {
         }
     }
 
-    private void applyLingeringPotion(PotionContentsComponent potion) {
+    private void applyLingeringPotion(PotionContentsComponent potion, float durationScale) {
         AreaEffectCloudEntity areaEffectCloudEntity = new AreaEffectCloudEntity(this.getWorld(), this.getX(), this.getY(), this.getZ());
         if (this.getOwner() instanceof LivingEntity livingEntity) {
             areaEffectCloudEntity.setOwner(livingEntity);
@@ -181,6 +183,7 @@ public class PotionEntity extends ThrownItemEntity {
         areaEffectCloudEntity.setWaitTime(10);
         areaEffectCloudEntity.setRadiusGrowth(-areaEffectCloudEntity.getRadius() / areaEffectCloudEntity.getDuration());
         areaEffectCloudEntity.setPotionContents(potion);
+        areaEffectCloudEntity.setPotionDurationScale(durationScale);
         this.getWorld().spawnEntity(areaEffectCloudEntity);
     }
 

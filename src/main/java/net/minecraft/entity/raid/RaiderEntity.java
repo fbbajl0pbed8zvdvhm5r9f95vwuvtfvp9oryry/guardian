@@ -217,7 +217,7 @@ public abstract class RaiderEntity extends PatrolEntity {
             && ItemStack.areEqual(itemStack, Raid.createOminousBanner(this.getRegistryManager().getOrThrow(RegistryKeys.BANNER_PATTERN)))) {
             EquipmentSlot equipmentSlot = EquipmentSlot.HEAD;
             ItemStack itemStack2 = this.getEquippedStack(equipmentSlot);
-            double d = this.getDropChance(equipmentSlot);
+            double d = this.getEquipmentDropChances().get(equipmentSlot);
             if (!itemStack2.isEmpty() && Math.max(this.random.nextFloat() - 0.1F, 0.0F) < d) {
                 this.dropStack(world, itemStack2);
             }

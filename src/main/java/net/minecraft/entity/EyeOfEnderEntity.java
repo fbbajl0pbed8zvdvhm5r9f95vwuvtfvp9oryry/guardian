@@ -99,12 +99,12 @@ public class EyeOfEnderEntity extends Entity implements FlyingItemEntity {
     @Override
     public void setVelocityClient(double x, double y, double z) {
         this.setVelocity(x, y, z);
-        if (this.prevPitch == 0.0F && this.prevYaw == 0.0F) {
+        if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
             double d = Math.sqrt(x * x + z * z);
             this.setYaw((float)(MathHelper.atan2(x, z) * 180.0F / (float)Math.PI));
             this.setPitch((float)(MathHelper.atan2(y, d) * 180.0F / (float)Math.PI));
-            this.prevYaw = this.getYaw();
-            this.prevPitch = this.getPitch();
+            this.lastYaw = this.getYaw();
+            this.lastPitch = this.getPitch();
         }
     }
 
@@ -116,8 +116,8 @@ public class EyeOfEnderEntity extends Entity implements FlyingItemEntity {
         double e = this.getY() + vec3d.y;
         double f = this.getZ() + vec3d.z;
         double g = vec3d.horizontalLength();
-        this.setPitch(ProjectileEntity.updateRotation(this.prevPitch, (float)(MathHelper.atan2(vec3d.y, g) * 180.0F / (float)Math.PI)));
-        this.setYaw(ProjectileEntity.updateRotation(this.prevYaw, (float)(MathHelper.atan2(vec3d.x, vec3d.z) * 180.0F / (float)Math.PI)));
+        this.setPitch(ProjectileEntity.updateRotation(this.lastPitch, (float)(MathHelper.atan2(vec3d.y, g) * 180.0F / (float)Math.PI)));
+        this.setYaw(ProjectileEntity.updateRotation(this.lastYaw, (float)(MathHelper.atan2(vec3d.x, vec3d.z) * 180.0F / (float)Math.PI)));
         if (!this.getWorld().isClient) {
             double h = this.targetX - d;
             double i = this.targetZ - f;
@@ -138,11 +138,11 @@ public class EyeOfEnderEntity extends Entity implements FlyingItemEntity {
         float o = 0.25F;
         if (this.isTouchingWater()) {
             for (int p = 0; p < 4; p++) {
-                this.getWorld().addParticle(ParticleTypes.BUBBLE, d - vec3d.x * 0.25, e - vec3d.y * 0.25, f - vec3d.z * 0.25, vec3d.x, vec3d.y, vec3d.z);
+                this.getWorld().addParticleClient(ParticleTypes.BUBBLE, d - vec3d.x * 0.25, e - vec3d.y * 0.25, f - vec3d.z * 0.25, vec3d.x, vec3d.y, vec3d.z);
             }
         } else {
             this.getWorld()
-                .addParticle(
+                .addParticleClient(
                     ParticleTypes.PORTAL,
                     d - vec3d.x * 0.25 + this.random.nextDouble() * 0.6 - 0.3,
                     e - vec3d.y * 0.25 - 0.5,

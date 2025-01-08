@@ -67,7 +67,7 @@ public class SmithingScreen extends ForgingScreen<SmithingScreenHandler> {
         this.armorStand.bodyYaw = 210.0F;
         this.armorStand.setPitch(25.0F);
         this.armorStand.headYaw = this.armorStand.getYaw();
-        this.armorStand.prevHeadYaw = this.armorStand.getYaw();
+        this.armorStand.lastHeadYaw = this.armorStand.getYaw();
         this.equipArmorStand(this.handler.getSlot(3).getStack());
     }
 

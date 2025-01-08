@@ -96,6 +96,7 @@ public class StructureTestUtil {
         world.setBlockState(pos, Blocks.STRUCTURE_BLOCK.getDefaultState());
         StructureBlockBlockEntity structureBlockBlockEntity = (StructureBlockBlockEntity)world.getBlockEntity(pos);
         structureBlockBlockEntity.setIgnoreEntities(false);
+        structureBlockBlockEntity.setStrict(false);
         structureBlockBlockEntity.setTemplateName(Identifier.of(testName));
         structureBlockBlockEntity.setMetadata(testName);
         structureBlockBlockEntity.setSize(relativePos);
@@ -221,6 +222,7 @@ public class StructureTestUtil {
         structureBlockBlockEntity.setMode(StructureBlockMode.LOAD);
         structureBlockBlockEntity.setRotation(rotation);
         structureBlockBlockEntity.setIgnoreEntities(false);
+        structureBlockBlockEntity.setStrict(false);
         structureBlockBlockEntity.setTemplateName(Identifier.of(state.getTemplateName()));
         structureBlockBlockEntity.setMetadata(state.getTemplatePath());
         if (!structureBlockBlockEntity.loadStructure(world)) {
@@ -257,7 +259,7 @@ public class StructureTestUtil {
         }
 
         BlockStateArgument blockStateArgument = new BlockStateArgument(blockState, Collections.emptySet(), null);
-        blockStateArgument.setBlockState(world, pos, Block.NOTIFY_LISTENERS);
+        blockStateArgument.setBlockState(world, pos, Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS | Block.SKIP_CALLBACKS);
         world.updateNeighbors(pos, blockState.getBlock());
     }
 

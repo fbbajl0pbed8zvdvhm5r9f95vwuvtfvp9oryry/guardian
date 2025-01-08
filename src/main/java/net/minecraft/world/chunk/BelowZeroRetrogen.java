@@ -71,7 +71,7 @@ public final class BelowZeroRetrogen {
         int i = 4;
         BlockPos.iterate(0, 0, 0, 15, 4, 15).forEach(pos -> {
             if (chunk.getBlockState(pos).isOf(Blocks.BEDROCK)) {
-                chunk.setBlockState(pos, Blocks.DEEPSLATE.getDefaultState(), false);
+                chunk.setBlockState(pos, Blocks.DEEPSLATE.getDefaultState());
             }
         });
     }
@@ -84,7 +84,7 @@ public final class BelowZeroRetrogen {
         for (int k = 0; k < 16; k++) {
             for (int l = 0; l < 16; l++) {
                 if (this.isColumnMissingBedrock(k, l)) {
-                    BlockPos.iterate(k, i, l, k, j, l).forEach(pos -> chunk.setBlockState(pos, Blocks.AIR.getDefaultState(), false));
+                    BlockPos.iterate(k, i, l, k, j, l).forEach(pos -> chunk.setBlockState(pos, Blocks.AIR.getDefaultState()));
                 }
             }
         }

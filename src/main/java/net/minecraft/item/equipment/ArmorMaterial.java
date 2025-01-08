@@ -33,17 +33,6 @@ public record ArmorMaterial(
     TagKey<Item> repairIngredient,
     RegistryKey<EquipmentAsset> assetId
 ) {
-    public Item.Settings applySettings(Item.Settings settings, EquipmentType equipmentType) {
-        return settings.maxDamage(equipmentType.getMaxDamage(this.durability))
-            .attributeModifiers(this.createAttributeModifiers(equipmentType))
-            .enchantable(this.enchantmentValue)
-            .component(
-                DataComponentTypes.EQUIPPABLE,
-                EquippableComponent.builder(equipmentType.getEquipmentSlot()).equipSound(this.equipSound).model(this.assetId).build()
-            )
-            .repairable(this.repairIngredient);
-    }
-
     public Item.Settings applyBodyArmorSettings(Item.Settings settings, RegistryEntryList<EntityType<?>> allowedEntities) {
         return settings.maxDamage(EquipmentType.BODY.getMaxDamage(this.durability))
             .attributeModifiers(this.createAttributeModifiers(EquipmentType.BODY))
@@ -73,7 +62,7 @@ public record ArmorMaterial(
             );
     }
 
-    private AttributeModifiersComponent createAttributeModifiers(EquipmentType equipmentType) {
+    public AttributeModifiersComponent createAttributeModifiers(EquipmentType equipmentType) {
         int i = this.defense.getOrDefault(equipmentType, 0);
         AttributeModifiersComponent.Builder builder = AttributeModifiersComponent.builder();
         AttributeModifierSlot attributeModifierSlot = AttributeModifierSlot.forEquipmentSlot(equipmentType.getEquipmentSlot());

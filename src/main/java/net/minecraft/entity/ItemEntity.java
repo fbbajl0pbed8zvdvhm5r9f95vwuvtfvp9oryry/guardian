@@ -129,9 +129,9 @@ public class ItemEntity extends Entity implements Ownable {
                 this.pickupDelay--;
             }
 
-            this.prevX = this.getX();
-            this.prevY = this.getY();
-            this.prevZ = this.getZ();
+            this.lastX = this.getX();
+            this.lastY = this.getY();
+            this.lastZ = this.getZ();
             Vec3d vec3d = this.getVelocity();
             if (this.isTouchingWater() && this.getFluidHeight(FluidTags.WATER) > 0.1F) {
                 this.applyWaterBuoyancy();
@@ -167,9 +167,9 @@ public class ItemEntity extends Entity implements Ownable {
                 }
             }
 
-            boolean bl = MathHelper.floor(this.prevX) != MathHelper.floor(this.getX())
-                || MathHelper.floor(this.prevY) != MathHelper.floor(this.getY())
-                || MathHelper.floor(this.prevZ) != MathHelper.floor(this.getZ());
+            boolean bl = MathHelper.floor(this.lastX) != MathHelper.floor(this.getX())
+                || MathHelper.floor(this.lastY) != MathHelper.floor(this.getY())
+                || MathHelper.floor(this.lastZ) != MathHelper.floor(this.getZ());
             int i = bl ? 2 : 40;
             if (this.age % i == 0 && !this.getWorld().isClient && this.canMerge()) {
                 this.tryMerge();

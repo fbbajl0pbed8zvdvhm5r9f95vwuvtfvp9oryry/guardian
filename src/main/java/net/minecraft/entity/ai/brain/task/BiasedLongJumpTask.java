@@ -54,7 +54,7 @@ public class BiasedLongJumpTask<E extends MobEntity> extends LongJumpTask<E> {
             Optional<LongJumpTask.Target> optional = super.removeRandomTarget(world);
             if (optional.isPresent()) {
                 LongJumpTask.Target target = optional.get();
-                if (world.getBlockState(mutable.set(target.getPos(), Direction.DOWN)).isIn(this.favoredBlocks)) {
+                if (world.getBlockState(mutable.set(target.pos(), Direction.DOWN)).isIn(this.favoredBlocks)) {
                     return optional;
                 }
 

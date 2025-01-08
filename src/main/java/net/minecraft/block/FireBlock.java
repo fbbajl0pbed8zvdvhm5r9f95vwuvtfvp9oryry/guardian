@@ -1,12 +1,11 @@
 package net.minecraft.block;
 
-import com.google.common.collect.ImmutableMap;
 import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.server.world.ServerWorld;
@@ -35,17 +34,12 @@ public class FireBlock extends AbstractFireBlock {
     public static final BooleanProperty SOUTH = ConnectingBlock.SOUTH;
     public static final BooleanProperty WEST = ConnectingBlock.WEST;
     public static final BooleanProperty UP = ConnectingBlock.UP;
-    private static final Map<Direction, BooleanProperty> DIRECTION_PROPERTIES = ConnectingBlock.FACING_PROPERTIES
+    public static final Map<Direction, BooleanProperty> DIRECTION_PROPERTIES = ConnectingBlock.FACING_PROPERTIES
         .entrySet()
         .stream()
         .filter(entry -> entry.getKey() != Direction.DOWN)
         .collect(Util.toMap());
-    private static final VoxelShape UP_SHAPE = Block.createCuboidShape(0.0, 15.0, 0.0, 16.0, 16.0, 16.0);
-    private static final VoxelShape WEST_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 1.0, 16.0, 16.0);
-    private static final VoxelShape EAST_SHAPE = Block.createCuboidShape(15.0, 0.0, 0.0, 16.0, 16.0, 16.0);
-    private static final VoxelShape NORTH_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 16.0, 1.0);
-    private static final VoxelShape SOUTH_SHAPE = Block.createCuboidShape(0.0, 0.0, 15.0, 16.0, 16.0, 16.0);
-    private final Map<BlockState, VoxelShape> shapesByState;
+    private final Function<BlockState, VoxelShape> shapeFunction;
     private static final int field_31085 = 60;
     private static final int field_31086 = 30;
     private static final int field_31087 = 15;
@@ -67,38 +61,22 @@ public class FireBlock extends AbstractFireBlock {
         this.setDefaultState(
             this.stateManager.getDefaultState().with(AGE, 0).with(NORTH, false).with(EAST, false).with(SOUTH, false).with(WEST, false).with(UP, false)
         );
-        this.shapesByState = ImmutableMap.copyOf(
-            this.stateManager
-                .getStates()
-                .stream()
-                .filter(state -> state.get(AGE) == 0)
-                .collect(Collectors.toMap(Function.identity(), FireBlock::getShapeForState))
-        );
+        this.shapeFunction = this.createShapeFunction();
     }
 
-    private static VoxelShape getShapeForState(BlockState state) {
-        VoxelShape voxelShape = VoxelShapes.empty();
-        if (state.get(UP)) {
-            voxelShape = UP_SHAPE;
-        }
+    private Function<BlockState, VoxelShape> createShapeFunction() {
+        Map<Direction, VoxelShape> map = VoxelShapes.createFacingShapeMap(Block.createCuboidZShape(16.0, 0.0, 1.0));
+        return this.createShapeFunction(state -> {
+            VoxelShape voxelShape = VoxelShapes.empty();
 
-        if (state.get(NORTH)) {
-            voxelShape = VoxelShapes.union(voxelShape, NORTH_SHAPE);
-        }
+            for (Entry<Direction, BooleanProperty> entry : DIRECTION_PROPERTIES.entrySet()) {
+                if (state.get(entry.getValue())) {
+                    voxelShape = VoxelShapes.union(voxelShape, map.get(entry.getKey()));
+                }
+            }
 
-        if (state.get(SOUTH)) {
-            voxelShape = VoxelShapes.union(voxelShape, SOUTH_SHAPE);
-        }
-
-        if (state.get(EAST)) {
-            voxelShape = VoxelShapes.union(voxelShape, EAST_SHAPE);
-        }
-
-        if (state.get(WEST)) {
-            voxelShape = VoxelShapes.union(voxelShape, WEST_SHAPE);
-        }
-
-        return voxelShape.isEmpty() ? BASE_SHAPE : voxelShape;
+            return voxelShape.isEmpty() ? BASE_SHAPE : voxelShape;
+        }, AGE);
     }
 
     @Override
@@ -117,7 +95,7 @@ public class FireBlock extends AbstractFireBlock {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return this.shapesByState.get(state.with(AGE, 0));
+        return this.shapeFunction.apply(state);
     }
 
     @Override
@@ -167,7 +145,7 @@ public class FireBlock extends AbstractFireBlock {
                 int j = Math.min(15, i + random.nextInt(3) / 2);
                 if (i != j) {
                     state = state.with(AGE, j);
-                    world.setBlockState(pos, state, Block.NO_REDRAW);
+                    world.setBlockState(pos, state, Block.NO_REDRAW | Block.SKIP_CALLBACKS);
                 }
 
                 if (!bl) {
@@ -443,6 +421,8 @@ public class FireBlock extends AbstractFireBlock {
         fireBlock.registerFlammableBlock(Blocks.PITCHER_PLANT, 60, 100);
         fireBlock.registerFlammableBlock(Blocks.WITHER_ROSE, 60, 100);
         fireBlock.registerFlammableBlock(Blocks.PINK_PETALS, 60, 100);
+        fireBlock.registerFlammableBlock(Blocks.WILDFLOWERS, 60, 100);
+        fireBlock.registerFlammableBlock(Blocks.LEAF_LITTER, 60, 100);
         fireBlock.registerFlammableBlock(Blocks.WHITE_WOOL, 30, 60);
         fireBlock.registerFlammableBlock(Blocks.ORANGE_WOOL, 30, 60);
         fireBlock.registerFlammableBlock(Blocks.MAGENTA_WOOL, 30, 60);

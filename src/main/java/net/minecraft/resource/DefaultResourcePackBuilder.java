@@ -168,14 +168,13 @@ public class DefaultResourcePackBuilder {
     }
 
     public DefaultResourcePack build(ResourcePackInfo info) {
-        Map<ResourceType, List<Path>> map = new EnumMap<>(ResourceType.class);
-
-        for (ResourceType resourceType : ResourceType.values()) {
-            List<Path> list = reverse(this.paths.getOrDefault(resourceType, Set.of()));
-            map.put(resourceType, list);
-        }
-
-        return new DefaultResourcePack(info, this.metadataMap, Set.copyOf(this.namespaces), reverse(this.rootPaths), map);
+        return new DefaultResourcePack(
+            info,
+            this.metadataMap,
+            Set.copyOf(this.namespaces),
+            reverse(this.rootPaths),
+            Util.mapEnum(ResourceType.class, type -> reverse(this.paths.getOrDefault(type, Set.of())))
+        );
     }
 
     private static List<Path> reverse(Collection<Path> paths) {

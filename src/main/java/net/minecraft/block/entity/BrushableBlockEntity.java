@@ -11,7 +11,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.BrushableBlock;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.context.LootContextParameters;
@@ -56,7 +56,7 @@ public class BrushableBlockEntity extends BlockEntity {
         super(BlockEntityType.BRUSHABLE_BLOCK, pos, state);
     }
 
-    public boolean brush(long worldTime, ServerWorld world, PlayerEntity player, Direction hitDirection, ItemStack brush) {
+    public boolean brush(long worldTime, ServerWorld world, LivingEntity brusher, Direction hitDirection, ItemStack brush) {
         if (this.hitDirection == null) {
             this.hitDirection = hitDirection;
         }
@@ -67,10 +67,10 @@ public class BrushableBlockEntity extends BlockEntity {
         }
 
         this.nextBrushTime = worldTime + 10L;
-        this.generateItem(world, player, brush);
+        this.generateItem(world, brusher, brush);
         int i = this.getDustedLevel();
         if (++this.brushesCount >= 10) {
-            this.finishBrushing(world, player, brush);
+            this.finishBrushing(world, brusher, brush);
             return true;
         }
 
@@ -85,17 +85,17 @@ public class BrushableBlockEntity extends BlockEntity {
         return false;
     }
 
-    private void generateItem(ServerWorld world, PlayerEntity player, ItemStack brush) {
+    private void generateItem(ServerWorld world, LivingEntity brusher, ItemStack brush) {
         if (this.lootTable != null) {
             LootTable lootTable = world.getServer().getReloadableRegistries().getLootTable(this.lootTable);
-            if (player instanceof ServerPlayerEntity serverPlayerEntity) {
+            if (brusher instanceof ServerPlayerEntity serverPlayerEntity) {
                 Criteria.PLAYER_GENERATES_CONTAINER_LOOT.trigger(serverPlayerEntity, this.lootTable);
             }
 
             LootWorldContext lootWorldContext = new LootWorldContext.Builder(world)
                 .add(LootContextParameters.ORIGIN, Vec3d.ofCenter(this.pos))
-                .luck(player.getLuck())
-                .add(LootContextParameters.THIS_ENTITY, player)
+                .luck(brusher.getLuck())
+                .add(LootContextParameters.THIS_ENTITY, brusher)
                 .add(LootContextParameters.TOOL, brush)
                 .build(LootContextTypes.ARCHAEOLOGY);
             ObjectArrayList<ItemStack> objectArrayList = lootTable.generateLoot(lootWorldContext, this.lootTableSeed);
@@ -113,8 +113,8 @@ public class BrushableBlockEntity extends BlockEntity {
         }
     }
 
-    private void finishBrushing(ServerWorld world, PlayerEntity player, ItemStack brush) {
-        this.spawnItem(world, player, brush);
+    private void finishBrushing(ServerWorld world, LivingEntity brusher, ItemStack brush) {
+        this.spawnItem(world, brusher, brush);
         BlockState blockState = this.getCachedState();
         world.syncWorldEvent(WorldEvents.BLOCK_FINISHED_BRUSHING, this.getPos(), Block.getRawIdFromState(blockState));
         Block block2;
@@ -127,8 +127,8 @@ public class BrushableBlockEntity extends BlockEntity {
         world.setBlockState(this.pos, block2.getDefaultState(), Block.NOTIFY_ALL);
     }
 
-    private void spawnItem(ServerWorld world, PlayerEntity player, ItemStack brush) {
-        this.generateItem(world, player, brush);
+    private void spawnItem(ServerWorld world, LivingEntity brusher, ItemStack brush) {
+        this.generateItem(world, brusher, brush);
         if (!this.item.isEmpty()) {
             double d = EntityType.ITEM.getWidth();
             double e = 1.0 - d;

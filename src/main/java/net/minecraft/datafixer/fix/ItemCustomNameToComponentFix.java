@@ -6,38 +6,32 @@ import com.mojang.datafixers.OpticFinder;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
-import com.mojang.serialization.Dynamic;
-import java.util.Optional;
+import com.mojang.datafixers.util.Pair;
 import net.minecraft.datafixer.TypeReferences;
 
 public class ItemCustomNameToComponentFix extends DataFix {
-    public ItemCustomNameToComponentFix(Schema outputSchema, boolean changesTyped) {
-        super(outputSchema, changesTyped);
-    }
-
-    private Dynamic<?> fixCustomName(Dynamic<?> tagDynamic) {
-        Optional<? extends Dynamic<?>> optional = tagDynamic.get("display").result();
-        if (optional.isPresent()) {
-            Dynamic<?> dynamic = (Dynamic<?>)optional.get();
-            Optional<String> optional2 = dynamic.get("Name").asString().result();
-            if (optional2.isPresent()) {
-                dynamic = dynamic.set("Name", TextFixes.text(dynamic.getOps(), optional2.get()));
-            }
-
-            return tagDynamic.set("display", dynamic);
-        } else {
-            return tagDynamic;
-        }
+    public ItemCustomNameToComponentFix(Schema schema) {
+        super(schema, false);
     }
 
     @Override
     public TypeRewriteRule makeRule() {
         Type<?> type = this.getInputSchema().getType(TypeReferences.ITEM_STACK);
+        Type<Pair<String, String>> type2 = (Type<Pair<String, String>>)this.getInputSchema().getType(TypeReferences.TEXT_COMPONENT);
         OpticFinder<?> opticFinder = type.findField("tag");
+        OpticFinder<?> opticFinder2 = opticFinder.type().findField("display");
+        OpticFinder<?> opticFinder3 = opticFinder2.type().findField("Name");
+        OpticFinder<Pair<String, String>> opticFinder4 = DSL.typeFinder(type2);
         return this.fixTypeEverywhereTyped(
             "ItemCustomNameToComponentFix",
             type,
-            itemStackTyped -> itemStackTyped.updateTyped(opticFinder, tagTyped -> tagTyped.update(DSL.remainderFinder(), this::fixCustomName))
+            typed -> typed.updateTyped(
+                opticFinder,
+                typedx -> typedx.updateTyped(
+                    opticFinder2,
+                    typedxx -> typedxx.updateTyped(opticFinder3, typedxxx -> typedxxx.update(opticFinder4, pair -> pair.mapSecond(TextFixes::text)))
+                )
+            )
         );
     }
 }

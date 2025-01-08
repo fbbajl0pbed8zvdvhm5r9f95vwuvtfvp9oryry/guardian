@@ -23,7 +23,7 @@ public class TippedArrowItem extends ArrowItem {
     public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType type) {
         PotionContentsComponent potionContentsComponent = stack.get(DataComponentTypes.POTION_CONTENTS);
         if (potionContentsComponent != null) {
-            potionContentsComponent.buildTooltip(tooltip::add, 0.125F, context.getUpdateTickRate());
+            potionContentsComponent.buildTooltip(tooltip::add, stack.getOrDefault(DataComponentTypes.POTION_DURATION_SCALE, 1.0F), context.getUpdateTickRate());
         }
     }
 

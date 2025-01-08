@@ -23,7 +23,7 @@ public record MapBannerMarker(BlockPos pos, DyeColor color, Optional<Text> name)
         instance -> instance.group(
                 BlockPos.CODEC.fieldOf("pos").forGetter(MapBannerMarker::pos),
                 DyeColor.CODEC.lenientOptionalFieldOf("color", DyeColor.WHITE).forGetter(MapBannerMarker::color),
-                TextCodecs.STRINGIFIED_CODEC.lenientOptionalFieldOf("name").forGetter(MapBannerMarker::name)
+                TextCodecs.CODEC.lenientOptionalFieldOf("name").forGetter(MapBannerMarker::name)
             )
             .apply(instance, MapBannerMarker::new)
     );

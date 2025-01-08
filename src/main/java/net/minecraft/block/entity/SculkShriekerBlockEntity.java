@@ -151,6 +151,13 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
             && world.getGameRules().getBoolean(GameRules.DO_WARDEN_SPAWNING);
     }
 
+    @Override
+    public void onStateReplaced(BlockPos pos, BlockState oldState, boolean moved) {
+        if (oldState.get(SculkShriekerBlock.SHRIEKING) && this.world instanceof ServerWorld serverWorld) {
+            this.warn(serverWorld);
+        }
+    }
+
     public void warn(ServerWorld world) {
         if (this.canWarn(world) && this.warningLevel > 0) {
             if (!this.trySpawnWarden(world)) {

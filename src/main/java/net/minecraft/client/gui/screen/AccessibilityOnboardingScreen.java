@@ -127,7 +127,7 @@ public class AccessibilityOnboardingScreen extends Screen {
             if (this.narratorPromptTimer < 40.0F) {
                 this.narratorPromptTimer++;
             } else if (this.client.isWindowFocused()) {
-                Narrator.getNarrator().say(NARRATOR_PROMPT.getString(), true);
+                Narrator.getNarrator().say(NARRATOR_PROMPT.getString(), true, 1.0F);
                 this.narratorPrompted = true;
             }
         }

@@ -20,7 +20,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 
-public class HoeItem extends MiningToolItem {
+public class HoeItem extends Item {
     /**
      * A map of input blocks to predicate-consumer action pairs.
      * 
@@ -43,7 +43,7 @@ public class HoeItem extends MiningToolItem {
     );
 
     public HoeItem(ToolMaterial material, float attackDamage, float attackSpeed, Item.Settings settings) {
-        super(material, BlockTags.HOE_MINEABLE, attackDamage, attackSpeed, settings);
+        super(settings.tool(material, BlockTags.HOE_MINEABLE, attackDamage, attackSpeed, false));
     }
 
     @Override

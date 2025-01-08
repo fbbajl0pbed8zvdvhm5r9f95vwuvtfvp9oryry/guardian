@@ -96,6 +96,7 @@ public class FuelRegistry {
             .add(Blocks.AZALEA, itemSmeltTime / 2)
             .add(Blocks.FLOWERING_AZALEA, itemSmeltTime / 2)
             .add(Blocks.MANGROVE_ROOTS, itemSmeltTime * 3 / 2)
+            .add(Blocks.LEAF_LITTER, itemSmeltTime / 2)
             .remove(ItemTags.NON_FLAMMABLE_WOOD)
             .build();
     }

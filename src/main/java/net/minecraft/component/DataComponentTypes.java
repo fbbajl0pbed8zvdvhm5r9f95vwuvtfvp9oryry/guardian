@@ -41,13 +41,13 @@ import net.minecraft.component.type.ToolComponent;
 import net.minecraft.component.type.UnbreakableComponent;
 import net.minecraft.component.type.UseCooldownComponent;
 import net.minecraft.component.type.UseRemainderComponent;
+import net.minecraft.component.type.WeaponComponent;
 import net.minecraft.component.type.WritableBookContentComponent;
 import net.minecraft.component.type.WrittenBookContentComponent;
 import net.minecraft.inventory.ContainerLock;
 import net.minecraft.item.BlockPredicatesChecker;
 import net.minecraft.item.Instrument;
 import net.minecraft.item.equipment.trim.ArmorTrim;
-import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.recipe.Recipe;
 import net.minecraft.registry.Registries;
@@ -78,10 +78,10 @@ public class DataComponentTypes {
         "unbreakable", builder -> builder.codec(UnbreakableComponent.CODEC).packetCodec(UnbreakableComponent.PACKET_CODEC)
     );
     public static final ComponentType<Text> CUSTOM_NAME = register(
-        "custom_name", builder -> builder.codec(TextCodecs.STRINGIFIED_CODEC).packetCodec(TextCodecs.REGISTRY_PACKET_CODEC).cache()
+        "custom_name", builder -> builder.codec(TextCodecs.CODEC).packetCodec(TextCodecs.REGISTRY_PACKET_CODEC).cache()
     );
     public static final ComponentType<Text> ITEM_NAME = register(
-        "item_name", builder -> builder.codec(TextCodecs.STRINGIFIED_CODEC).packetCodec(TextCodecs.REGISTRY_PACKET_CODEC).cache()
+        "item_name", builder -> builder.codec(TextCodecs.CODEC).packetCodec(TextCodecs.REGISTRY_PACKET_CODEC).cache()
     );
     public static final ComponentType<Identifier> ITEM_MODEL = register(
         "item_model", builder -> builder.codec(Identifier.CODEC).packetCodec(Identifier.PACKET_CODEC).cache()
@@ -106,15 +106,15 @@ public class DataComponentTypes {
         "custom_model_data", builder -> builder.codec(CustomModelDataComponent.CODEC).packetCodec(CustomModelDataComponent.PACKET_CODEC)
     );
     public static final ComponentType<Unit> HIDE_ADDITIONAL_TOOLTIP = register(
-        "hide_additional_tooltip", builder -> builder.codec(Unit.CODEC).packetCodec(PacketCodec.unit(Unit.INSTANCE))
+        "hide_additional_tooltip", builder -> builder.codec(Unit.CODEC).packetCodec(Unit.PACKET_CODEC)
     );
     public static final ComponentType<Unit> HIDE_TOOLTIP = register(
-        "hide_tooltip", builder -> builder.codec(Codec.unit(Unit.INSTANCE)).packetCodec(PacketCodec.unit(Unit.INSTANCE))
+        "hide_tooltip", builder -> builder.codec(Codec.unit(Unit.INSTANCE)).packetCodec(Unit.PACKET_CODEC)
     );
     public static final ComponentType<Integer> REPAIR_COST = register(
         "repair_cost", builder -> builder.codec(Codecs.NON_NEGATIVE_INT).packetCodec(PacketCodecs.VAR_INT)
     );
-    public static final ComponentType<Unit> CREATIVE_SLOT_LOCK = register("creative_slot_lock", builder -> builder.packetCodec(PacketCodec.unit(Unit.INSTANCE)));
+    public static final ComponentType<Unit> CREATIVE_SLOT_LOCK = register("creative_slot_lock", builder -> builder.packetCodec(Unit.PACKET_CODEC));
     public static final ComponentType<Boolean> ENCHANTMENT_GLINT_OVERRIDE = register(
         "enchantment_glint_override", builder -> builder.codec(Codec.BOOL).packetCodec(PacketCodecs.BOOLEAN)
     );
@@ -137,6 +137,9 @@ public class DataComponentTypes {
     public static final ComponentType<ToolComponent> TOOL = register(
         "tool", builder -> builder.codec(ToolComponent.CODEC).packetCodec(ToolComponent.PACKET_CODEC).cache()
     );
+    public static final ComponentType<WeaponComponent> WEAPON = register(
+        "weapon", builder -> builder.codec(WeaponComponent.CODEC).packetCodec(WeaponComponent.PACKET_CODEC).cache()
+    );
     public static final ComponentType<EnchantableComponent> ENCHANTABLE = register(
         "enchantable", builder -> builder.codec(EnchantableComponent.CODEC).packetCodec(EnchantableComponent.PACKET_CODEC).cache()
     );
@@ -146,7 +149,7 @@ public class DataComponentTypes {
     public static final ComponentType<RepairableComponent> REPAIRABLE = register(
         "repairable", builder -> builder.codec(RepairableComponent.CODEC).packetCodec(RepairableComponent.PACKET_CODEC).cache()
     );
-    public static final ComponentType<Unit> GLIDER = register("glider", builder -> builder.codec(Unit.CODEC).packetCodec(PacketCodec.unit(Unit.INSTANCE)));
+    public static final ComponentType<Unit> GLIDER = register("glider", builder -> builder.codec(Unit.CODEC).packetCodec(Unit.PACKET_CODEC));
     public static final ComponentType<Identifier> TOOLTIP_STYLE = register(
         "tooltip_style", builder -> builder.codec(Identifier.CODEC).packetCodec(Identifier.PACKET_CODEC).cache()
     );
@@ -179,6 +182,9 @@ public class DataComponentTypes {
     );
     public static final ComponentType<PotionContentsComponent> POTION_CONTENTS = register(
         "potion_contents", builder -> builder.codec(PotionContentsComponent.CODEC).packetCodec(PotionContentsComponent.PACKET_CODEC).cache()
+    );
+    public static final ComponentType<Float> POTION_DURATION_SCALE = register(
+        "potion_duration_scale", builder -> builder.codec(Codecs.NON_NEGATIVE_FLOAT).packetCodec(PacketCodecs.FLOAT).cache()
     );
     public static final ComponentType<SuspiciousStewEffectsComponent> SUSPICIOUS_STEW_EFFECTS = register(
         "suspicious_stew_effects",

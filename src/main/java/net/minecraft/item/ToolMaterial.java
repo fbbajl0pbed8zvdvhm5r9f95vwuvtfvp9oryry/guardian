@@ -7,6 +7,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.component.type.AttributeModifiersComponent;
 import net.minecraft.component.type.ToolComponent;
+import net.minecraft.component.type.WeaponComponent;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.registry.Registries;
@@ -32,7 +33,9 @@ public record ToolMaterial(
         return settings.maxDamage(this.durability).repairable(this.repairItems).enchantable(this.enchantmentValue);
     }
 
-    public Item.Settings applyToolSettings(Item.Settings settings, TagKey<Block> effectiveBlocks, float attackDamage, float attackSpeed) {
+    public Item.Settings applyToolSettings(
+        Item.Settings settings, TagKey<Block> effectiveBlocks, float attackDamage, float attackSpeed, boolean canDisableBlocking
+    ) {
         RegistryEntryLookup<Block> registryEntryLookup = Registries.createEntryLookup(Registries.BLOCK);
         return this.applyBaseSettings(settings)
             .component(
@@ -43,10 +46,12 @@ public record ToolMaterial(
                         ToolComponent.Rule.ofAlwaysDropping(registryEntryLookup.getOrThrow(effectiveBlocks), this.speed)
                     ),
                     1.0F,
-                    1
+                    1,
+                    true
                 )
             )
-            .attributeModifiers(this.createToolAttributeModifiers(attackDamage, attackSpeed));
+            .attributeModifiers(this.createToolAttributeModifiers(attackDamage, attackSpeed))
+            .component(DataComponentTypes.WEAPON, new WeaponComponent(2, canDisableBlocking));
     }
 
     private AttributeModifiersComponent createToolAttributeModifiers(float attackDamage, float attackSpeed) {
@@ -74,13 +79,16 @@ public record ToolMaterial(
                 new ToolComponent(
                     List.of(
                         ToolComponent.Rule.ofAlwaysDropping(RegistryEntryList.of(Blocks.COBWEB.getRegistryEntry()), 15.0F),
+                        ToolComponent.Rule.of(registryEntryLookup.getOrThrow(BlockTags.SWORD_INSTANTLY_MINES), Float.MAX_VALUE),
                         ToolComponent.Rule.of(registryEntryLookup.getOrThrow(BlockTags.SWORD_EFFICIENT), 1.5F)
                     ),
                     1.0F,
-                    2
+                    2,
+                    false
                 )
             )
-            .attributeModifiers(this.createSwordAttributeModifiers(attackDamage, attackSpeed));
+            .attributeModifiers(this.createSwordAttributeModifiers(attackDamage, attackSpeed))
+            .component(DataComponentTypes.WEAPON, new WeaponComponent(1, false));
     }
 
     private AttributeModifiersComponent createSwordAttributeModifiers(float attackDamage, float attackSpeed) {

@@ -1,7 +1,6 @@
 package net.minecraft.loot;
 
 import java.util.Collections;
-import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -77,9 +76,7 @@ public class LootTables {
     public static final RegistryKey<LootTable> TRIAL_CHAMBER_EQUIPMENT = register("equipment/trial_chamber");
     public static final RegistryKey<LootTable> TRIAL_CHAMBER_RANGED_EQUIPMENT = register("equipment/trial_chamber_ranged");
     public static final RegistryKey<LootTable> TRIAL_CHAMBER_MELEE_EQUIPMENT = register("equipment/trial_chamber_melee");
-    public static final Map<DyeColor, RegistryKey<LootTable>> SHEEP_DROPS_FROM_DYE_COLOR = Util.make(
-        new EnumMap<>(DyeColor.class), lootTableMap -> registerAllDyeColors((EnumMap<DyeColor, RegistryKey<LootTable>>)lootTableMap, "entities/sheep")
-    );
+    public static final Map<DyeColor, RegistryKey<LootTable>> SHEEP_DROPS_FROM_DYE_COLOR = registerAllDyeColors("entities/sheep");
     public static final RegistryKey<LootTable> FISHING_GAMEPLAY = register("gameplay/fishing");
     public static final RegistryKey<LootTable> FISHING_JUNK_GAMEPLAY = register("gameplay/fishing/junk");
     public static final RegistryKey<LootTable> FISHING_TREASURE_GAMEPLAY = register("gameplay/fishing/treasure");
@@ -116,9 +113,7 @@ public class LootTables {
     public static final RegistryKey<LootTable> MOOSHROOM_BROWN_SHEARING = register("shearing/mooshroom/brown");
     public static final RegistryKey<LootTable> SNOW_GOLEM_SHEARING = register("shearing/snow_golem");
     public static final RegistryKey<LootTable> SHEEP_SHEARING = register("shearing/sheep");
-    public static final Map<DyeColor, RegistryKey<LootTable>> SHEEP_SHEARING_FROM_DYE_COLOR = Util.make(
-        new EnumMap<>(DyeColor.class), lootTableMap -> registerAllDyeColors((EnumMap<DyeColor, RegistryKey<LootTable>>)lootTableMap, "shearing/sheep")
-    );
+    public static final Map<DyeColor, RegistryKey<LootTable>> SHEEP_SHEARING_FROM_DYE_COLOR = registerAllDyeColors("shearing/sheep");
     public static final RegistryKey<LootTable> DESERT_WELL_ARCHAEOLOGY = register("archaeology/desert_well");
     public static final RegistryKey<LootTable> DESERT_PYRAMID_ARCHAEOLOGY = register("archaeology/desert_pyramid");
     public static final RegistryKey<LootTable> TRAIL_RUINS_COMMON_ARCHAEOLOGY = register("archaeology/trail_ruins_common");
@@ -126,10 +121,8 @@ public class LootTables {
     public static final RegistryKey<LootTable> OCEAN_RUIN_WARM_ARCHAEOLOGY = register("archaeology/ocean_ruin_warm");
     public static final RegistryKey<LootTable> OCEAN_RUIN_COLD_ARCHAEOLOGY = register("archaeology/ocean_ruin_cold");
 
-    private static void registerAllDyeColors(EnumMap<DyeColor, RegistryKey<LootTable>> lootTableMap, String lootTableType) {
-        for (DyeColor dyeColor : DyeColor.values()) {
-            lootTableMap.put(dyeColor, register(lootTableType + "/" + dyeColor.getName()));
-        }
+    private static Map<DyeColor, RegistryKey<LootTable>> registerAllDyeColors(String prefix) {
+        return Util.mapEnum(DyeColor.class, color -> register(prefix + "/" + color.getName()));
     }
 
     private static RegistryKey<LootTable> register(String id) {

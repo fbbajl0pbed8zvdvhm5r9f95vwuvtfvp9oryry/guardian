@@ -285,6 +285,8 @@ public class RenderLayers {
         map.put(Blocks.FLOWERING_AZALEA, renderLayer3);
         map.put(Blocks.AZALEA, renderLayer3);
         map.put(Blocks.PINK_PETALS, renderLayer3);
+        map.put(Blocks.WILDFLOWERS, renderLayer3);
+        map.put(Blocks.LEAF_LITTER, renderLayer3);
         map.put(Blocks.BIG_DRIPLEAF, renderLayer3);
         map.put(Blocks.BIG_DRIPLEAF_STEM, renderLayer3);
         map.put(Blocks.SMALL_DRIPLEAF, renderLayer3);

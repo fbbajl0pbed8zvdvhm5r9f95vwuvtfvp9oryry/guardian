@@ -189,8 +189,8 @@ public class LocateCommand {
         Text text = Texts.bracketed(Text.translatable("chat.coordinates", blockPos.getX(), string, blockPos.getZ()))
             .styled(
                 style -> style.withColor(Formatting.GREEN)
-                    .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tp @s " + blockPos.getX() + " " + string + " " + blockPos.getZ()))
-                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.translatable("chat.coordinates.tooltip")))
+                    .withClickEvent(new ClickEvent.SuggestCommand("/tp @s " + blockPos.getX() + " " + string + " " + blockPos.getZ()))
+                    .withHoverEvent(new HoverEvent.ShowText(Text.translatable("chat.coordinates.tooltip")))
             );
         source.sendFeedback(() -> Text.translatable(successMessage, entryString, text, i), false);
         LOGGER.info("Locating element " + entryString + " took " + timeTaken.toMillis() + " ms");

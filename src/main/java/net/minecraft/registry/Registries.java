@@ -78,6 +78,7 @@ import net.minecraft.registry.entry.RegistryEntryInfo;
 import net.minecraft.scoreboard.number.NumberFormatType;
 import net.minecraft.scoreboard.number.NumberFormatTypes;
 import net.minecraft.screen.ScreenHandlerType;
+import net.minecraft.server.world.ChunkTicketType;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.StatType;
@@ -274,6 +275,7 @@ public class Registries {
     public static final Registry<RecipeBookCategory> RECIPE_BOOK_CATEGORY = create(
         RegistryKeys.RECIPE_BOOK_CATEGORY, RecipeBookCategories::registerAndGetDefault
     );
+    public static final Registry<ChunkTicketType> TICKET_TYPE = create(RegistryKeys.TICKET_TYPE, registry -> ChunkTicketType.UNKNOWN);
     public static final Registry<? extends Registry<?>> REGISTRIES = ROOT;
 
     private static <T> Registry<T> create(RegistryKey<? extends Registry<T>> key, Registries.Initializer<T> initializer) {

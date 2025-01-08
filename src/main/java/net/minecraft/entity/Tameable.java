@@ -1,19 +1,17 @@
 package net.minecraft.entity;
 
-import java.util.UUID;
 import javax.annotation.Nullable;
-import net.minecraft.world.EntityView;
+import net.minecraft.world.World;
 
 public interface Tameable {
     @Nullable
-    UUID getOwnerUuid();
+    LazyEntityReference<LivingEntity> getOwnerReference();
 
-    EntityView getWorld();
+    World getWorld();
 
     @Nullable
     default LivingEntity getOwner() {
-        UUID uUID = this.getOwnerUuid();
-        return uUID == null ? null : this.getWorld().getPlayerByUuid(uUID);
+        return LazyEntityReference.resolve(this.getOwnerReference(), this.getWorld(), LivingEntity.class);
     }
 }
 

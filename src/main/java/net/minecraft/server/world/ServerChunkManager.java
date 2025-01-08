@@ -3,6 +3,7 @@ package net.minecraft.server.world;
 import com.google.common.annotations.VisibleForTesting;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -56,13 +57,14 @@ import org.slf4j.Logger;
 
 public class ServerChunkManager extends ChunkManager {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final ChunkTicketManager ticketManager;
+    private final ChunkLevelManager levelManager;
     private final ServerWorld world;
     final Thread serverThread;
     final ServerLightingProvider lightingProvider;
     private final ServerChunkManager.MainThreadExecutor mainThreadExecutor;
     public final ServerChunkLoadingManager chunkLoadingManager;
     private final PersistentStateManager persistentStateManager;
+    private final ChunkTicketManager ticketManager;
     private long lastTickTime;
     private boolean spawnMonsters = true;
     private boolean spawnAnimals = true;
@@ -102,6 +104,7 @@ public class ServerChunkManager extends ChunkManager {
         }
 
         this.persistentStateManager = new PersistentStateManager(path, dataFixer, world.getRegistryManager());
+        this.ticketManager = this.persistentStateManager.getOrCreate(ChunkTicketManager.getType(), "chunks");
         this.chunkLoadingManager = new ServerChunkLoadingManager(
             world,
             session,
@@ -114,12 +117,13 @@ public class ServerChunkManager extends ChunkManager {
             worldGenerationProgressListener,
             chunkStatusChangeListener,
             persistentStateManagerFactory,
+            this.ticketManager,
             viewDistance,
             dsync
         );
         this.lightingProvider = this.chunkLoadingManager.getLightingProvider();
-        this.ticketManager = this.chunkLoadingManager.getTicketManager();
-        this.ticketManager.setSimulationDistance(simulationDistance);
+        this.levelManager = this.chunkLoadingManager.getLevelManager();
+        this.levelManager.setSimulationDistance(simulationDistance);
         this.initChunkCaches();
     }
 
@@ -242,7 +246,7 @@ public class ServerChunkManager extends ChunkManager {
         int i = ChunkLevels.getLevelFromStatus(leastStatus);
         ChunkHolder chunkHolder = this.getChunkHolder(l);
         if (create) {
-            this.ticketManager.addTicketWithLevel(ChunkTicketType.UNKNOWN, chunkPos, i, chunkPos);
+            this.addTicket(new ChunkTicket(ChunkTicketType.UNKNOWN, i), chunkPos);
             if (this.isMissingForLevel(chunkHolder, i)) {
                 Profiler profiler = Profilers.get();
                 profiler.push("chunkLoad");
@@ -289,7 +293,7 @@ public class ServerChunkManager extends ChunkManager {
      * Update expected chunk loading states by updating {@code PLAYER} tickets and {@code Future}s.
      */
     boolean updateChunks() {
-        boolean bl = this.ticketManager.update(this.chunkLoadingManager);
+        boolean bl = this.levelManager.update(this.chunkLoadingManager);
         boolean bl2 = this.chunkLoadingManager.updateHolderMap();
         this.chunkLoadingManager.updateChunks();
         if (!bl && !bl2) {
@@ -327,7 +331,7 @@ public class ServerChunkManager extends ChunkManager {
         Profiler profiler = Profilers.get();
         profiler.push("purge");
         if (this.world.getTickManager().shouldTick() || !tickChunks) {
-            this.ticketManager.purgeExpiredTickets();
+            this.ticketManager.tick();
         }
 
         this.updateChunks();
@@ -395,7 +399,7 @@ public class ServerChunkManager extends ChunkManager {
 
     private void tickChunks(Profiler profiler, long timeDelta, List<WorldChunk> chunks) {
         profiler.swap("naturalSpawnCount");
-        int i = this.ticketManager.getTickedChunkCount();
+        int i = this.levelManager.getTickedChunkCount();
         SpawnHelper.Info info = SpawnHelper.setupSpawn(i, this.world.iterateEntities(), this::ifChunkLoaded, new SpawnDensityCapper(this.chunkLoadingManager));
         this.spawnInfo = info;
         profiler.swap("spawnAndTick");
@@ -480,27 +484,26 @@ public class ServerChunkManager extends ChunkManager {
         });
     }
 
-    /**
-     * Adds a chunk ticket to the ticket manager.
-     * 
-     * <p>Addition of a ticket may load chunk(s) at some point in the future depending on the loading level in the ticket's vicinity.
-     */
-    public <T> void addTicket(ChunkTicketType<T> ticketType, ChunkPos pos, int radius, T argument) {
-        this.ticketManager.addTicket(ticketType, pos, radius, argument);
+    public void addTicket(ChunkTicket ticket, ChunkPos pos) {
+        this.ticketManager.addTicket(ticket, pos);
     }
 
-    /**
-     * Removes a chunk ticket from the ticket manager.
-     * 
-     * <p>Removal of a ticket may unload chunk(s) at some point in the future depending on the loading levels in the ticket's vicinity after removal.
-     */
-    public <T> void removeTicket(ChunkTicketType<T> ticketType, ChunkPos pos, int radius, T argument) {
-        this.ticketManager.removeTicket(ticketType, pos, radius, argument);
+    public void addTicket(ChunkTicketType type, ChunkPos pos, int radius) {
+        this.ticketManager.addTicket(type, pos, radius);
+    }
+
+    public void removeTicket(ChunkTicketType type, ChunkPos pos, int radius) {
+        this.ticketManager.removeTicket(type, pos, radius);
     }
 
     @Override
-    public void setChunkForced(ChunkPos pos, boolean forced) {
-        this.ticketManager.setChunkForced(pos, forced);
+    public boolean setChunkForced(ChunkPos pos, boolean forced) {
+        return this.ticketManager.setChunkForced(pos, forced);
+    }
+
+    @Override
+    public LongSet getForcedChunks() {
+        return this.ticketManager.getForcedChunks();
     }
 
     /**
@@ -537,7 +540,7 @@ public class ServerChunkManager extends ChunkManager {
     }
 
     public void applySimulationDistance(int simulationDistance) {
-        this.ticketManager.setSimulationDistance(simulationDistance);
+        this.levelManager.setSimulationDistance(simulationDistance);
     }
 
     @Override
@@ -568,17 +571,14 @@ public class ServerChunkManager extends ChunkManager {
         return this.spawnInfo;
     }
 
-    public void removePersistentTickets() {
-        this.ticketManager.removePersistentTickets();
+    public void shutdown() {
+        this.ticketManager.shutdown();
     }
 
     public void markForUpdate(ChunkHolder chunkHolder) {
         if (chunkHolder.hasPendingUpdates()) {
             this.chunksToBroadcastUpdate.add(chunkHolder);
         }
-    }
-
-    record ChunkWithHolder(WorldChunk chunk, ChunkHolder holder) {
     }
 
     final class MainThreadExecutor extends ThreadExecutor<Runnable> {

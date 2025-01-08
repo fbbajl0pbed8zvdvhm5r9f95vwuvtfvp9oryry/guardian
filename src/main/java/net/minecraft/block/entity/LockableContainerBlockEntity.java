@@ -12,13 +12,14 @@ import net.minecraft.inventory.Inventories;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextCodecs;
 import net.minecraft.util.Nameable;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
@@ -36,8 +37,8 @@ public abstract class LockableContainerBlockEntity extends BlockEntity implement
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
         this.lock = ContainerLock.fromNbt(nbt, registries);
-        if (nbt.contains("CustomName", NbtElement.STRING_TYPE)) {
-            this.customName = tryParseCustomName(nbt.getString("CustomName"), registries);
+        if (nbt.contains("CustomName")) {
+            this.customName = tryParseCustomName(nbt.get("CustomName"), registries);
         }
     }
 
@@ -46,7 +47,7 @@ public abstract class LockableContainerBlockEntity extends BlockEntity implement
         super.writeNbt(nbt, registries);
         this.lock.writeNbt(nbt, registries);
         if (this.customName != null) {
-            nbt.putString("CustomName", Text.Serialization.toJsonString(this.customName, registries));
+            nbt.put("CustomName", TextCodecs.CODEC.encodeStart(registries.getOps(NbtOps.INSTANCE), this.customName).getOrThrow());
         }
     }
 

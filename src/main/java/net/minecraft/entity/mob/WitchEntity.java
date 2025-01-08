@@ -123,7 +123,7 @@ public class WitchEntity extends RaiderEntity implements RangedAttackMob {
                     this.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
                     PotionContentsComponent potionContentsComponent = itemStack.get(DataComponentTypes.POTION_CONTENTS);
                     if (itemStack.isOf(Items.POTION) && potionContentsComponent != null) {
-                        potionContentsComponent.forEachEffect(this::addStatusEffect);
+                        potionContentsComponent.forEachEffect(this::addStatusEffect, itemStack.getOrDefault(DataComponentTypes.POTION_DURATION_SCALE, 1.0F));
                     }
 
                     this.emitGameEvent(GameEvent.DRINK);
@@ -188,7 +188,7 @@ public class WitchEntity extends RaiderEntity implements RangedAttackMob {
         if (status == EntityStatuses.ADD_WITCH_PARTICLES) {
             for (int i = 0; i < this.random.nextInt(35) + 10; i++) {
                 this.getWorld()
-                    .addParticle(
+                    .addParticleClient(
                         ParticleTypes.WITCH,
                         this.getX() + this.random.nextGaussian() * 0.13F,
                         this.getBoundingBox().maxY + 0.5 + this.random.nextGaussian() * 0.13F,

@@ -44,13 +44,13 @@ public class DebugRecorder implements Recorder {
     ) {
         this.samplerSource = samplerSource;
         this.timeGetter = timeGetter;
-        this.timeTracker = new TickTimeTracker(timeGetter, () -> this.ticks);
+        this.timeTracker = new TickTimeTracker(timeGetter, () -> this.ticks, () -> false);
         this.dumpExecutor = dumpExecutor;
         this.dumper = dumper;
         this.resultConsumer = resultConsumer;
         this.dumpConsumer = globalDumpConsumer == null ? dumpConsumer : dumpConsumer.andThen(globalDumpConsumer);
         this.endTime = timeGetter.getAsLong() + TimeUnit.NANOSECONDS.convert(10L, TimeUnit.SECONDS);
-        this.profiler = new ProfilerSystem(this.timeGetter, () -> this.ticks, false);
+        this.profiler = new ProfilerSystem(this.timeGetter, () -> this.ticks, () -> true);
         this.timeTracker.enable();
     }
 
@@ -106,7 +106,7 @@ public class DebugRecorder implements Recorder {
             }
 
             if (!this.stopping && this.timeGetter.getAsLong() <= this.endTime) {
-                this.profiler = new ProfilerSystem(this.timeGetter, () -> this.ticks, false);
+                this.profiler = new ProfilerSystem(this.timeGetter, () -> this.ticks, () -> true);
             } else {
                 this.stopping = false;
                 ProfileResult profileResult = this.timeTracker.getResult();

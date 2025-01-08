@@ -73,8 +73,8 @@ public class WrapperProtoChunk extends ProtoChunk {
 
     @Nullable
     @Override
-    public BlockState setBlockState(BlockPos pos, BlockState state, boolean moved) {
-        return this.propagateToWrapped ? this.wrapped.setBlockState(pos, state, moved) : null;
+    public BlockState setBlockState(BlockPos pos, BlockState state, int flags) {
+        return this.propagateToWrapped ? this.wrapped.setBlockState(pos, state, flags) : null;
     }
 
     @Override

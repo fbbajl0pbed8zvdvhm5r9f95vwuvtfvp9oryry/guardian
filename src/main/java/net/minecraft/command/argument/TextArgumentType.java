@@ -12,10 +12,9 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
-import net.minecraft.util.JsonReaderUtils;
 
 public class TextArgumentType implements ArgumentType<Text> {
-    private static final Collection<String> EXAMPLES = Arrays.asList("\"hello world\"", "\"\"", "\"{\"text\":\"hello world\"}", "[\"\"]");
+    private static final Collection<String> EXAMPLES = Arrays.asList("\"hello world\"", "'hello world'", "\"\"", "{text:\"hello world\"}", "[\"\"]");
     public static final DynamicCommandExceptionType INVALID_COMPONENT_EXCEPTION = new DynamicCommandExceptionType(
         text -> Text.stringifiedTranslatable("argument.component.invalid", text)
     );
@@ -34,12 +33,7 @@ public class TextArgumentType implements ArgumentType<Text> {
     }
 
     public Text parse(StringReader stringReader) throws CommandSyntaxException {
-        try {
-            return JsonReaderUtils.parse(this.registries, stringReader, TextCodecs.CODEC);
-        } catch (Exception exception) {
-            String string = exception.getCause() != null ? exception.getCause().getMessage() : exception.getMessage();
-            throw INVALID_COMPONENT_EXCEPTION.createWithContext(stringReader, string);
-        }
+        return ArgumentReaderUtils.readSnbtCodec(TextCodecs.CODEC, this.registries, INVALID_COMPONENT_EXCEPTION, stringReader);
     }
 
     @Override

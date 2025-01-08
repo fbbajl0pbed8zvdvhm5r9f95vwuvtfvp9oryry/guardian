@@ -273,6 +273,10 @@ public class ChunkSectionPos extends Vec3i {
         return pos & -1048576L;
     }
 
+    public static long toChunkPos(long sectionPos) {
+        return ChunkPos.toLong(unpackX(sectionPos), unpackZ(sectionPos));
+    }
+
     public BlockPos getMinPos() {
         return new BlockPos(getBlockCoord(this.getSectionX()), getBlockCoord(this.getSectionY()), getBlockCoord(this.getSectionZ()));
     }

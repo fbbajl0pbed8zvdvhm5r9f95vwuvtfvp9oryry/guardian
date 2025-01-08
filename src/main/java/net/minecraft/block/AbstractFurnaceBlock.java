@@ -21,7 +21,6 @@ import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public abstract class AbstractFurnaceBlock extends BlockWithEntity {
@@ -53,21 +52,8 @@ public abstract class AbstractFurnaceBlock extends BlockWithEntity {
     }
 
     @Override
-    protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.isOf(newState.getBlock())) {
-            BlockEntity blockEntity = world.getBlockEntity(pos);
-            if (blockEntity instanceof AbstractFurnaceBlockEntity) {
-                if (world instanceof ServerWorld) {
-                    ItemScatterer.spawn(world, pos, (AbstractFurnaceBlockEntity)blockEntity);
-                    ((AbstractFurnaceBlockEntity)blockEntity).getRecipesUsedAndDropExperience((ServerWorld)world, Vec3d.ofCenter(pos));
-                }
-
-                super.onStateReplaced(state, world, pos, newState, moved);
-                world.updateComparators(pos, this);
-            } else {
-                super.onStateReplaced(state, world, pos, newState, moved);
-            }
-        }
+    protected void onStateReplaced(BlockState state, ServerWorld world, BlockPos pos, boolean moved) {
+        ItemScatterer.onStateReplaced(state, world, pos);
     }
 
     @Override

@@ -43,18 +43,8 @@ public enum ModelRotation implements ModelBakeSettings {
     ModelRotation(final int x, final int y) {
         this.index = getIndex(x, y);
         Quaternionf quaternionf = new Quaternionf().rotateYXZ(-y * (float) (Math.PI / 180.0), -x * (float) (Math.PI / 180.0), 0.0F);
-        DirectionTransformation directionTransformation = DirectionTransformation.IDENTITY;
-
-        for (int i = 0; i < y; i += 90) {
-            directionTransformation = directionTransformation.prepend(DirectionTransformation.ROT_90_Y_NEG);
-        }
-
-        for (int j = 0; j < x; j += 90) {
-            directionTransformation = directionTransformation.prepend(DirectionTransformation.ROT_90_X_NEG);
-        }
-
         this.rotation = new AffineTransformation(null, quaternionf, null, null);
-        this.directionTransformation = directionTransformation;
+        this.directionTransformation = DirectionTransformation.fromAngles(x, y);
     }
 
     @Override

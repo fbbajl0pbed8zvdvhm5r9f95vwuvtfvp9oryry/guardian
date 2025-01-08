@@ -701,6 +701,12 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                         .with(ItemEntry.builder(Items.ENCHANTED_GOLDEN_APPLE).weight(1))
                         .with(ItemEntry.builder(Items.GOLD_BLOCK).weight(1).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 2.0F))))
                 )
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(EmptyEntry.builder().weight(1))
+                        .with(ItemEntry.builder(Items.LODESTONE).weight(2).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 2.0F))))
+                )
         );
         lootTableBiConsumer.accept(
             LootTables.TRIAL_CHAMBERS_CORRIDOR_DISPENSER,

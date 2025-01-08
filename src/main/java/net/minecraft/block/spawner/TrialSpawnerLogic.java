@@ -285,7 +285,7 @@ public final class TrialSpawnerLogic {
             Random random = world.getRandom();
             if (random.nextFloat() <= 0.02F) {
                 SoundEvent soundEvent = ominous ? SoundEvents.BLOCK_TRIAL_SPAWNER_AMBIENT_OMINOUS : SoundEvents.BLOCK_TRIAL_SPAWNER_AMBIENT;
-                world.playSoundAtBlockCenter(pos, soundEvent, SoundCategory.BLOCKS, random.nextFloat() * 0.25F + 0.75F, random.nextFloat() + 0.5F, false);
+                world.playSoundAtBlockCenterClient(pos, soundEvent, SoundCategory.BLOCKS, random.nextFloat() * 0.25F + 0.75F, random.nextFloat() + 0.5F, false);
             }
         }
     }
@@ -323,8 +323,8 @@ public final class TrialSpawnerLogic {
             double d = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 2.0;
             double e = pos.getY() + 0.5 + (random.nextDouble() - 0.5) * 2.0;
             double f = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 2.0;
-            world.addParticle(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
-            world.addParticle(particle, d, e, f, 0.0, 0.0, 0.0);
+            world.addParticleClient(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
+            world.addParticleClient(particle, d, e, f, 0.0, 0.0, 0.0);
         }
     }
 
@@ -336,8 +336,8 @@ public final class TrialSpawnerLogic {
             double g = random.nextGaussian() * 0.02;
             double h = random.nextGaussian() * 0.02;
             double j = random.nextGaussian() * 0.02;
-            world.addParticle(ParticleTypes.TRIAL_OMEN, d, e, f, g, h, j);
-            world.addParticle(ParticleTypes.SOUL_FIRE_FLAME, d, e, f, g, h, j);
+            world.addParticleClient(ParticleTypes.TRIAL_OMEN, d, e, f, g, h, j);
+            world.addParticleClient(ParticleTypes.SOUL_FIRE_FLAME, d, e, f, g, h, j);
         }
     }
 
@@ -348,7 +348,7 @@ public final class TrialSpawnerLogic {
             double f = pos.getX() + 0.5 + d;
             double g = pos.getY() + 0.1 + random.nextFloat() * 0.8;
             double h = pos.getZ() + 0.5 + e;
-            world.addParticle(particle, f, g, h, 0.0, 0.0, 0.0);
+            world.addParticleClient(particle, f, g, h, 0.0, 0.0, 0.0);
         }
     }
 
@@ -360,8 +360,8 @@ public final class TrialSpawnerLogic {
             double g = random.nextGaussian() * 0.02;
             double h = random.nextGaussian() * 0.02;
             double j = random.nextGaussian() * 0.02;
-            world.addParticle(ParticleTypes.SMALL_FLAME, d, e, f, g, h, j * 0.25);
-            world.addParticle(ParticleTypes.SMOKE, d, e, f, g, h, j);
+            world.addParticleClient(ParticleTypes.SMALL_FLAME, d, e, f, g, h, j * 0.25);
+            world.addParticleClient(ParticleTypes.SMOKE, d, e, f, g, h, j);
         }
     }
 

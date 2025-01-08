@@ -1,6 +1,8 @@
 package net.minecraft.client.toast;
 
 import java.util.List;
+import java.util.Optional;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.AdvancementDisplay;
@@ -9,7 +11,7 @@ import net.minecraft.advancement.AdvancementFrame;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.OrderedText;
 import net.minecraft.util.Colors;
@@ -21,7 +23,6 @@ public class AdvancementToast implements Toast {
     private static final Identifier TEXTURE = Identifier.ofVanilla("toast/advancement");
     public static final int DEFAULT_DURATION_MS = 5000;
     private final AdvancementEntry advancement;
-    private boolean soundPlayed;
     private Toast.Visibility visibility = Toast.Visibility.HIDE;
 
     public AdvancementToast(AdvancementEntry advancement) {
@@ -39,15 +40,19 @@ public class AdvancementToast implements Toast {
         if (advancementDisplay == null) {
             this.visibility = Toast.Visibility.HIDE;
         } else {
-            if (!this.soundPlayed && time > 0L) {
-                this.soundPlayed = true;
-                if (advancementDisplay.getFrame() == AdvancementFrame.CHALLENGE) {
-                    manager.getClient().getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F, 1.0F));
-                }
-            }
-
             this.visibility = time >= 5000.0 * manager.getNotificationDisplayTimeMultiplier() ? Toast.Visibility.HIDE : Toast.Visibility.SHOW;
         }
+    }
+
+    @Nullable
+    @Override
+    public SoundEvent getSoundEvent() {
+        return this.isChallenge() ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : null;
+    }
+
+    private boolean isChallenge() {
+        Optional<AdvancementDisplay> optional = this.advancement.value().display();
+        return optional.isPresent() && optional.get().getFrame().equals(AdvancementFrame.CHALLENGE);
     }
 
     @Override

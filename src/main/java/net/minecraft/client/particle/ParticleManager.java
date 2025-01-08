@@ -184,6 +184,7 @@ public class ParticleManager implements ResourceReloader {
         this.registerBlockLeakFactory(ParticleTypes.FALLING_DRIPSTONE_WATER, BlockLeakParticle::createFallingDripstoneWater);
         this.registerFactory(ParticleTypes.CHERRY_LEAVES, LeavesParticle.CherryLeavesFactory::new);
         this.registerFactory(ParticleTypes.PALE_OAK_LEAVES, LeavesParticle.PaleOakLeavesFactory::new);
+        this.registerFactory(ParticleTypes.TINTED_LEAVES, LeavesParticle.TintedLeavesFactory::new);
         this.registerBlockLeakFactory(ParticleTypes.DRIPPING_DRIPSTONE_LAVA, BlockLeakParticle::createDrippingDripstoneLava);
         this.registerBlockLeakFactory(ParticleTypes.FALLING_DRIPSTONE_LAVA, BlockLeakParticle::createFallingDripstoneLava);
         this.registerFactory(ParticleTypes.VIBRATION, VibrationParticle.Factory::new);

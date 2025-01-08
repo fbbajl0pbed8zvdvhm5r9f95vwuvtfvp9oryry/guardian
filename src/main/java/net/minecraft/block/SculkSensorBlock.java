@@ -11,7 +11,6 @@ import net.minecraft.block.enums.SculkSensorPhase;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.pathing.NavigationType;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemPlacementContext;
@@ -46,7 +45,7 @@ public class SculkSensorBlock extends BlockWithEntity implements Waterloggable {
     public static final EnumProperty<SculkSensorPhase> SCULK_SENSOR_PHASE = Properties.SCULK_SENSOR_PHASE;
     public static final IntProperty POWER = Properties.POWER;
     public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
-    protected static final VoxelShape OUTLINE_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
+    private static final VoxelShape OUTLINE_SHAPE = Block.createColumnShape(16.0, 0.0, 8.0);
     private static final float[] RESONATION_NOTE_PITCHES = Util.make(new float[16], frequency -> {
         int[] is = new int[]{0, 0, 2, 4, 6, 7, 9, 10, 12, 14, 15, 18, 19, 21, 22, 24};
 
@@ -84,14 +83,7 @@ public class SculkSensorBlock extends BlockWithEntity implements Waterloggable {
             if (getPhase(state) == SculkSensorPhase.COOLDOWN) {
                 world.setBlockState(pos, state.with(SCULK_SENSOR_PHASE, SculkSensorPhase.INACTIVE), Block.NOTIFY_ALL);
                 if (!state.get(WATERLOGGED)) {
-                    world.playSound(
-                        (PlayerEntity)null,
-                        pos,
-                        SoundEvents.BLOCK_SCULK_SENSOR_CLICKING_STOP,
-                        SoundCategory.BLOCKS,
-                        1.0F,
-                        world.random.nextFloat() * 0.2F + 0.8F
-                    );
+                    world.playSound(null, pos, SoundEvents.BLOCK_SCULK_SENSOR_CLICKING_STOP, SoundCategory.BLOCKS, 1.0F, world.random.nextFloat() * 0.2F + 0.8F);
                 }
             }
         } else {
@@ -123,12 +115,9 @@ public class SculkSensorBlock extends BlockWithEntity implements Waterloggable {
     }
 
     @Override
-    protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.isOf(newState.getBlock())) {
-            super.onStateReplaced(state, world, pos, newState, moved);
-            if (getPhase(state) == SculkSensorPhase.ACTIVE) {
-                updateNeighbors(world, pos, state);
-            }
+    protected void onStateReplaced(BlockState state, ServerWorld world, BlockPos pos, boolean moved) {
+        if (getPhase(state) == SculkSensorPhase.ACTIVE) {
+            updateNeighbors(world, pos, state);
         }
     }
 
@@ -152,8 +141,8 @@ public class SculkSensorBlock extends BlockWithEntity implements Waterloggable {
 
     private static void updateNeighbors(World world, BlockPos pos, BlockState state) {
         Block block = state.getBlock();
-        world.updateNeighborsAlways(pos, block);
-        world.updateNeighborsAlways(pos.down(), block);
+        world.updateNeighbors(pos, block);
+        world.updateNeighbors(pos.down(), block);
     }
 
     @Nullable
@@ -240,7 +229,7 @@ public class SculkSensorBlock extends BlockWithEntity implements Waterloggable {
             if (blockState.isIn(BlockTags.VIBRATION_RESONATORS)) {
                 world.emitGameEvent(Vibrations.getResonation(frequency), blockPos, GameEvent.Emitter.of(sourceEntity, blockState));
                 float f = RESONATION_NOTE_PITCHES[frequency];
-                world.playSound((PlayerEntity)null, blockPos, SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.BLOCKS, 1.0F, f);
+                world.playSound(null, blockPos, SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.BLOCKS, 1.0F, f);
             }
         }
     }
@@ -254,7 +243,7 @@ public class SculkSensorBlock extends BlockWithEntity implements Waterloggable {
                 double e = pos.getY() + 0.25;
                 double f = pos.getZ() + 0.5 + (direction.getOffsetZ() == 0 ? 0.5 - random.nextDouble() : direction.getOffsetZ() * 0.6);
                 double g = random.nextFloat() * 0.04;
-                world.addParticle(DustColorTransitionParticleEffect.DEFAULT, d, e, f, 0.0, g, 0.0);
+                world.addParticleClient(DustColorTransitionParticleEffect.DEFAULT, d, e, f, 0.0, g, 0.0);
             }
         }
     }

@@ -1,10 +1,10 @@
 package net.minecraft.client.util.math;
 
-import com.google.common.collect.Queues;
-import java.util.Deque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.NoSuchElementException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.Util;
 import net.minecraft.util.math.MatrixUtil;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix3f;
@@ -30,11 +30,12 @@ import org.joml.Vector3f;
  */
 @Environment(EnvType.CLIENT)
 public class MatrixStack {
-    private final Deque<MatrixStack.Entry> stack = Util.make(Queues.newArrayDeque(), stack -> {
-        Matrix4f matrix4f = new Matrix4f();
-        Matrix3f matrix3f = new Matrix3f();
-        stack.add(new MatrixStack.Entry(matrix4f, matrix3f));
-    });
+    private final List<MatrixStack.Entry> stack = new ArrayList<>(16);
+    private int stackDepth;
+
+    public MatrixStack() {
+        this.stack.add(new MatrixStack.Entry());
+    }
 
     /**
      * Applies the translation transformation to the top entry.
@@ -44,8 +45,7 @@ public class MatrixStack {
     }
 
     public void translate(float x, float y, float z) {
-        MatrixStack.Entry entry = this.stack.getLast();
-        entry.positionMatrix.translate(x, y, z);
+        this.peek().positionMatrix.translate(x, y, z);
     }
 
     public void translate(Vec3d vec) {
@@ -59,7 +59,7 @@ public class MatrixStack {
      * scaling is uniform and the scaling factor is negative.
      */
     public void scale(float x, float y, float z) {
-        MatrixStack.Entry entry = this.stack.getLast();
+        MatrixStack.Entry entry = this.peek();
         entry.positionMatrix.scale(x, y, z);
         if (Math.abs(x) == Math.abs(y) && Math.abs(y) == Math.abs(z)) {
             if (x < 0.0F || y < 0.0F || z < 0.0F) {
@@ -75,13 +75,13 @@ public class MatrixStack {
      * Applies the rotation transformation to the top entry.
      */
     public void multiply(Quaternionf quaternion) {
-        MatrixStack.Entry entry = this.stack.getLast();
+        MatrixStack.Entry entry = this.peek();
         entry.positionMatrix.rotate(quaternion);
         entry.normalMatrix.rotate(quaternion);
     }
 
     public void multiply(Quaternionf quaternion, float originX, float originY, float originZ) {
-        MatrixStack.Entry entry = this.stack.getLast();
+        MatrixStack.Entry entry = this.peek();
         entry.positionMatrix.rotateAround(quaternion, originX, originY, originZ);
         entry.normalMatrix.rotate(quaternion);
     }
@@ -90,35 +90,45 @@ public class MatrixStack {
      * Pushes a copy of the top entry onto this stack.
      */
     public void push() {
-        this.stack.addLast(new MatrixStack.Entry(this.stack.getLast()));
+        MatrixStack.Entry entry = this.peek();
+        this.stackDepth++;
+        if (this.stackDepth >= this.stack.size()) {
+            this.stack.add(entry.copy());
+        } else {
+            this.stack.get(this.stackDepth).copy(entry);
+        }
     }
 
     /**
      * Removes the entry at the top of this stack.
      */
     public void pop() {
-        this.stack.removeLast();
+        if (this.stackDepth == 0) {
+            throw new NoSuchElementException();
+        }
+
+        this.stackDepth--;
     }
 
     /**
      * {@return the entry at the top of this stack}
      */
     public MatrixStack.Entry peek() {
-        return this.stack.getLast();
+        return this.stack.get(this.stackDepth);
     }
 
     /**
      * {@return whether this stack contains exactly one entry}
      */
     public boolean isEmpty() {
-        return this.stack.size() == 1;
+        return this.stackDepth == 0;
     }
 
     /**
      * Sets the top entry to be the identity matrix.
      */
     public void loadIdentity() {
-        MatrixStack.Entry entry = this.stack.getLast();
+        MatrixStack.Entry entry = this.peek();
         entry.positionMatrix.identity();
         entry.normalMatrix.identity();
         entry.canSkipNormalization = true;
@@ -131,7 +141,7 @@ public class MatrixStack {
      * methods.
      */
     public void multiplyPositionMatrix(Matrix4f matrix) {
-        MatrixStack.Entry entry = this.stack.getLast();
+        MatrixStack.Entry entry = this.peek();
         entry.positionMatrix.mul(matrix);
         if (!MatrixUtil.isTranslation(matrix)) {
             if (MatrixUtil.isOrthonormal(matrix)) {
@@ -144,24 +154,22 @@ public class MatrixStack {
 
     @Environment(EnvType.CLIENT)
     public static final class Entry {
-        final Matrix4f positionMatrix;
-        final Matrix3f normalMatrix;
+        final Matrix4f positionMatrix = new Matrix4f();
+        final Matrix3f normalMatrix = new Matrix3f();
         boolean canSkipNormalization = true;
 
-        Entry(Matrix4f positionMatrix, Matrix3f normalMatrix) {
-            this.positionMatrix = positionMatrix;
-            this.normalMatrix = normalMatrix;
-        }
-
-        Entry(MatrixStack.Entry matrix) {
-            this.positionMatrix = new Matrix4f(matrix.positionMatrix);
-            this.normalMatrix = new Matrix3f(matrix.normalMatrix);
-            this.canSkipNormalization = matrix.canSkipNormalization;
+        Entry() {
         }
 
         void computeNormal() {
             this.normalMatrix.set(this.positionMatrix).invert().transpose();
             this.canSkipNormalization = false;
+        }
+
+        void copy(MatrixStack.Entry entry) {
+            this.positionMatrix.set(entry.positionMatrix);
+            this.normalMatrix.set(entry.normalMatrix);
+            this.canSkipNormalization = entry.canSkipNormalization;
         }
 
         /**
@@ -188,7 +196,9 @@ public class MatrixStack {
         }
 
         public MatrixStack.Entry copy() {
-            return new MatrixStack.Entry(this);
+            MatrixStack.Entry entry = new MatrixStack.Entry();
+            entry.copy(this);
+            return entry;
         }
     }
 }

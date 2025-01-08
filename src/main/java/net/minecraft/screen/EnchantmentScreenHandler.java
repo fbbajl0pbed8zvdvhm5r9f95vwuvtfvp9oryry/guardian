@@ -120,8 +120,8 @@ public class EnchantmentScreenHandler extends ScreenHandler {
                                     );
                                     if (list != null && !list.isEmpty()) {
                                         EnchantmentLevelEntry enchantmentLevelEntry = list.get(this.random.nextInt(list.size()));
-                                        this.enchantmentId[k] = indexedIterable.getRawId(enchantmentLevelEntry.enchantment);
-                                        this.enchantmentLevel[k] = enchantmentLevelEntry.level;
+                                        this.enchantmentId[k] = indexedIterable.getRawId(enchantmentLevelEntry.enchantment());
+                                        this.enchantmentLevel[k] = enchantmentLevelEntry.level();
                                     }
                                 }
                             }
@@ -151,50 +151,40 @@ public class EnchantmentScreenHandler extends ScreenHandler {
 
             if (this.enchantmentPower[id] <= 0
                 || itemStack.isEmpty()
-                || (player.experienceLevel < i || player.experienceLevel < this.enchantmentPower[id]) && !player.getAbilities().creativeMode) {
+                || (player.experienceLevel < i || player.experienceLevel < this.enchantmentPower[id]) && !player.isInCreativeMode()) {
                 return false;
             }
 
-            this.context
-                .run(
-                    (world, pos) -> {
-                        ItemStack itemStack3 = itemStack;
-                        List<EnchantmentLevelEntry> list = this.generateEnchantments(world.getRegistryManager(), itemStack3, id, this.enchantmentPower[id]);
-                        if (!list.isEmpty()) {
-                            player.applyEnchantmentCosts(itemStack3, i);
-                            if (itemStack3.isOf(Items.BOOK)) {
-                                itemStack3 = itemStack.withItem(Items.ENCHANTED_BOOK);
-                                this.inventory.setStack(0, itemStack3);
-                            }
-
-                            for (EnchantmentLevelEntry enchantmentLevelEntry : list) {
-                                itemStack3.addEnchantment(enchantmentLevelEntry.enchantment, enchantmentLevelEntry.level);
-                            }
-
-                            itemStack2.decrementUnlessCreative(i, player);
-                            if (itemStack2.isEmpty()) {
-                                this.inventory.setStack(1, ItemStack.EMPTY);
-                            }
-
-                            player.incrementStat(Stats.ENCHANT_ITEM);
-                            if (player instanceof ServerPlayerEntity) {
-                                Criteria.ENCHANTED_ITEM.trigger((ServerPlayerEntity)player, itemStack3, i);
-                            }
-
-                            this.inventory.markDirty();
-                            this.seed.set(player.getEnchantingTableSeed());
-                            this.onContentChanged(this.inventory);
-                            world.playSound(
-                                (PlayerEntity)null,
-                                pos,
-                                SoundEvents.BLOCK_ENCHANTMENT_TABLE_USE,
-                                SoundCategory.BLOCKS,
-                                1.0F,
-                                world.random.nextFloat() * 0.1F + 0.9F
-                            );
-                        }
+            this.context.run((world, pos) -> {
+                ItemStack itemStack3 = itemStack;
+                List<EnchantmentLevelEntry> list = this.generateEnchantments(world.getRegistryManager(), itemStack3, id, this.enchantmentPower[id]);
+                if (!list.isEmpty()) {
+                    player.applyEnchantmentCosts(itemStack3, i);
+                    if (itemStack3.isOf(Items.BOOK)) {
+                        itemStack3 = itemStack.withItem(Items.ENCHANTED_BOOK);
+                        this.inventory.setStack(0, itemStack3);
                     }
-                );
+
+                    for (EnchantmentLevelEntry enchantmentLevelEntry : list) {
+                        itemStack3.addEnchantment(enchantmentLevelEntry.enchantment(), enchantmentLevelEntry.level());
+                    }
+
+                    itemStack2.decrementUnlessCreative(i, player);
+                    if (itemStack2.isEmpty()) {
+                        this.inventory.setStack(1, ItemStack.EMPTY);
+                    }
+
+                    player.incrementStat(Stats.ENCHANT_ITEM);
+                    if (player instanceof ServerPlayerEntity) {
+                        Criteria.ENCHANTED_ITEM.trigger((ServerPlayerEntity)player, itemStack3, i);
+                    }
+
+                    this.inventory.markDirty();
+                    this.seed.set(player.getEnchantingTableSeed());
+                    this.onContentChanged(this.inventory);
+                    world.playSound(null, pos, SoundEvents.BLOCK_ENCHANTMENT_TABLE_USE, SoundCategory.BLOCKS, 1.0F, world.random.nextFloat() * 0.1F + 0.9F);
+                }
+            });
             return true;
         } else {
             Util.logErrorOrPause(player.getName() + " pressed invalid button id: " + id);

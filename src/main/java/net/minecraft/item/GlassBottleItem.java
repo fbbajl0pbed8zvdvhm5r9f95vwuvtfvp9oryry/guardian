@@ -52,7 +52,7 @@ public class GlassBottleItem extends Item {
 
             if (blockHitResult.getType() == HitResult.Type.BLOCK) {
                 BlockPos blockPos = blockHitResult.getBlockPos();
-                if (!world.canPlayerModifyAt(user, blockPos)) {
+                if (!world.canEntityModifyAt(user, blockPos)) {
                     return ActionResult.PASS;
                 }
 

@@ -3,6 +3,7 @@ package net.minecraft.item;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -37,14 +38,14 @@ public class PowderSnowBucketItem extends BlockItem implements FluidModification
     }
 
     @Override
-    public boolean placeFluid(@Nullable PlayerEntity player, World world, BlockPos pos, @Nullable BlockHitResult hitResult) {
+    public boolean placeFluid(@Nullable LivingEntity user, World world, BlockPos pos, @Nullable BlockHitResult hitResult) {
         if (world.isInBuildLimit(pos) && world.isAir(pos)) {
             if (!world.isClient) {
                 world.setBlockState(pos, this.getBlock().getDefaultState(), Block.NOTIFY_ALL);
             }
 
-            world.emitGameEvent(player, GameEvent.FLUID_PLACE, pos);
-            world.playSound(player, pos, this.placeSound, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.emitGameEvent(user, GameEvent.FLUID_PLACE, pos);
+            world.playSound(user, pos, this.placeSound, SoundCategory.BLOCKS, 1.0F, 1.0F);
             return true;
         } else {
             return false;

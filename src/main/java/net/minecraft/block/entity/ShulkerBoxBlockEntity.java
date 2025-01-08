@@ -46,7 +46,7 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
     private int viewerCount;
     private ShulkerBoxBlockEntity.AnimationStage animationStage = ShulkerBoxBlockEntity.AnimationStage.CLOSED;
     private float animationProgress;
-    private float prevAnimationProgress;
+    private float lastAnimationProgress;
     @Nullable
     private final DyeColor cachedColor;
 
@@ -65,14 +65,14 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
     }
 
     private void updateAnimation(World world, BlockPos pos, BlockState state) {
-        this.prevAnimationProgress = this.animationProgress;
+        this.lastAnimationProgress = this.animationProgress;
         switch (this.animationStage) {
             case CLOSED:
                 this.animationProgress = 0.0F;
                 break;
             case OPENING:
                 this.animationProgress += 0.1F;
-                if (this.prevAnimationProgress == 0.0F) {
+                if (this.lastAnimationProgress == 0.0F) {
                     updateNeighborStates(world, pos, state);
                 }
 
@@ -89,7 +89,7 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
                 break;
             case CLOSING:
                 this.animationProgress -= 0.1F;
-                if (this.prevAnimationProgress == 1.0F) {
+                if (this.lastAnimationProgress == 1.0F) {
                     updateNeighborStates(world, pos, state);
                 }
 
@@ -113,7 +113,7 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
     private void pushEntities(World world, BlockPos pos, BlockState state) {
         if (state.getBlock() instanceof ShulkerBoxBlock) {
             Direction direction = state.get(ShulkerBoxBlock.FACING);
-            Box box = ShulkerEntity.calculateBoundingBox(1.0F, direction, this.prevAnimationProgress, this.animationProgress, pos.toBottomCenterPos());
+            Box box = ShulkerEntity.calculateBoundingBox(1.0F, direction, this.lastAnimationProgress, this.animationProgress, pos.toBottomCenterPos());
             List<Entity> list = world.getOtherEntities(null, box);
             if (!list.isEmpty()) {
                 for (Entity entity : list) {
@@ -157,7 +157,7 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
 
     private static void updateNeighborStates(World world, BlockPos pos, BlockState state) {
         state.updateNeighbors(world, pos, Block.NOTIFY_ALL);
-        world.updateNeighborsAlways(pos, state.getBlock());
+        world.updateNeighbors(pos, state.getBlock());
     }
 
     @Override
@@ -172,14 +172,7 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
             if (this.viewerCount == 1) {
                 this.world.emitGameEvent(player, GameEvent.CONTAINER_OPEN, this.pos);
                 this.world
-                    .playSound(
-                        (PlayerEntity)null,
-                        this.pos,
-                        SoundEvents.BLOCK_SHULKER_BOX_OPEN,
-                        SoundCategory.BLOCKS,
-                        0.5F,
-                        this.world.random.nextFloat() * 0.1F + 0.9F
-                    );
+                    .playSound(null, this.pos, SoundEvents.BLOCK_SHULKER_BOX_OPEN, SoundCategory.BLOCKS, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
             }
         }
     }
@@ -192,14 +185,7 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
             if (this.viewerCount <= 0) {
                 this.world.emitGameEvent(player, GameEvent.CONTAINER_CLOSE, this.pos);
                 this.world
-                    .playSound(
-                        (PlayerEntity)null,
-                        this.pos,
-                        SoundEvents.BLOCK_SHULKER_BOX_CLOSE,
-                        SoundCategory.BLOCKS,
-                        0.5F,
-                        this.world.random.nextFloat() * 0.1F + 0.9F
-                    );
+                    .playSound(null, this.pos, SoundEvents.BLOCK_SHULKER_BOX_CLOSE, SoundCategory.BLOCKS, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
             }
         }
     }
@@ -256,7 +242,7 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
     }
 
     public float getAnimationProgress(float delta) {
-        return MathHelper.lerp(delta, this.prevAnimationProgress, this.animationProgress);
+        return MathHelper.lerp(delta, this.lastAnimationProgress, this.animationProgress);
     }
 
     @Nullable

@@ -40,7 +40,6 @@ import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.structure.processor.StructureProcessor;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
-import net.minecraft.util.Clearable;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.collection.IdList;
 import net.minecraft.util.math.BlockBox;
@@ -295,9 +294,9 @@ public class StructureTemplate {
                     FluidState fluidState = placementData.shouldApplyWaterlogging() ? world.getFluidState(blockPos) : null;
                     BlockState blockState = structureBlockInfo.state.mirror(placementData.getMirror()).rotate(placementData.getRotation());
                     if (structureBlockInfo.nbt != null) {
-                        BlockEntity blockEntity = world.getBlockEntity(blockPos);
-                        Clearable.clear(blockEntity);
-                        world.setBlockState(blockPos, Blocks.BARRIER.getDefaultState(), Block.NO_REDRAW | Block.FORCE_STATE);
+                        world.setBlockState(
+                            blockPos, Blocks.BARRIER.getDefaultState(), Block.NO_REDRAW | Block.FORCE_STATE | Block.SKIP_DROPS | Block.SKIP_CALLBACKS
+                        );
                     }
 
                     if (world.setBlockState(blockPos, blockState, flags)) {
@@ -309,13 +308,13 @@ public class StructureTemplate {
                         n = Math.max(n, blockPos.getZ());
                         list4.add(Pair.of(blockPos, structureBlockInfo.nbt));
                         if (structureBlockInfo.nbt != null) {
-                            BlockEntity blockEntity2 = world.getBlockEntity(blockPos);
-                            if (blockEntity2 != null) {
-                                if (blockEntity2 instanceof LootableInventory) {
+                            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+                            if (blockEntity != null) {
+                                if (blockEntity instanceof LootableInventory) {
                                     structureBlockInfo.nbt.putLong("LootTableSeed", random.nextLong());
                                 }
 
-                                blockEntity2.read(structureBlockInfo.nbt, world.getRegistryManager());
+                                blockEntity.read(structureBlockInfo.nbt, world.getRegistryManager());
                             }
                         }
 
@@ -392,9 +391,9 @@ public class StructureTemplate {
                     }
 
                     if (pair2.getSecond() != null) {
-                        BlockEntity blockEntity3 = world.getBlockEntity(blockPos5);
-                        if (blockEntity3 != null) {
-                            blockEntity3.markDirty();
+                        BlockEntity blockEntity2 = world.getBlockEntity(blockPos5);
+                        if (blockEntity2 != null) {
+                            blockEntity2.markDirty();
                         }
                     }
                 }

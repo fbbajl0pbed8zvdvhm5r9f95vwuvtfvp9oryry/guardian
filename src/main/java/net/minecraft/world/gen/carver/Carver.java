@@ -142,7 +142,7 @@ public abstract class Carver<C extends CarverConfig> {
             return false;
         }
 
-        chunk.setBlockState(pos, blockState2, false);
+        chunk.setBlockState(pos, blockState2);
         if (aquiferSampler.needsFluidTick() && !blockState2.getFluidState().isEmpty()) {
             chunk.markBlockForPostProcessing(pos);
         }
@@ -151,7 +151,7 @@ public abstract class Carver<C extends CarverConfig> {
             tmp.set(pos, Direction.DOWN);
             if (chunk.getBlockState(tmp).isOf(Blocks.DIRT)) {
                 context.applyMaterialRule(posToBiome, chunk, tmp, !blockState2.getFluidState().isEmpty()).ifPresent(state -> {
-                    chunk.setBlockState(tmp, state, false);
+                    chunk.setBlockState(tmp, state);
                     if (!state.getFluidState().isEmpty()) {
                         chunk.markBlockForPostProcessing(tmp);
                     }

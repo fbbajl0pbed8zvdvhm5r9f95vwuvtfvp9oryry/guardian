@@ -4,10 +4,12 @@ import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.scoreboard.number.NumberFormat;
 import net.minecraft.scoreboard.number.NumberFormatTypes;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextCodecs;
 
 public class ScoreboardScore implements ReadableScoreboardScore {
     private static final String SCORE_NBT_KEY = "Score";
@@ -62,14 +64,13 @@ public class ScoreboardScore implements ReadableScoreboardScore {
         NbtCompound nbtCompound = new NbtCompound();
         nbtCompound.putInt("Score", this.score);
         nbtCompound.putBoolean("Locked", this.locked);
+        RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
         if (this.displayText != null) {
-            nbtCompound.putString("display", Text.Serialization.toJsonString(this.displayText, registries));
+            nbtCompound.put("display", TextCodecs.CODEC.encodeStart(registryOps, this.displayText).getOrThrow());
         }
 
         if (this.numberFormat != null) {
-            NumberFormatTypes.CODEC
-                .encodeStart(registries.getOps(NbtOps.INSTANCE), this.numberFormat)
-                .ifSuccess(formatElement -> nbtCompound.put("format", formatElement));
+            NumberFormatTypes.CODEC.encodeStart(registryOps, this.numberFormat).ifSuccess(formatElement -> nbtCompound.put("format", formatElement));
         }
 
         return nbtCompound;
@@ -79,12 +80,13 @@ public class ScoreboardScore implements ReadableScoreboardScore {
         ScoreboardScore scoreboardScore = new ScoreboardScore();
         scoreboardScore.score = nbt.getInt("Score");
         scoreboardScore.locked = nbt.getBoolean("Locked");
-        if (nbt.contains("display", NbtElement.STRING_TYPE)) {
-            scoreboardScore.displayText = Text.Serialization.fromJson(nbt.getString("display"), registries);
+        RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
+        if (nbt.contains("display")) {
+            TextCodecs.CODEC.parse(registryOps, nbt.get("display")).ifSuccess(display -> scoreboardScore.displayText = display);
         }
 
         if (nbt.contains("format", NbtElement.COMPOUND_TYPE)) {
-            NumberFormatTypes.CODEC.parse(registries.getOps(NbtOps.INSTANCE), nbt.get("format")).ifSuccess(format -> scoreboardScore.numberFormat = format);
+            NumberFormatTypes.CODEC.parse(registryOps, nbt.get("format")).ifSuccess(format -> scoreboardScore.numberFormat = format);
         }
 
         return scoreboardScore;

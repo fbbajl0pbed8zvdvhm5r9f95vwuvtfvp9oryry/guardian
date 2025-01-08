@@ -6,9 +6,10 @@ import net.minecraft.component.ComponentMap;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextCodecs;
 import net.minecraft.util.Nameable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -38,15 +39,15 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Nameable 
     protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
         if (this.hasCustomName()) {
-            nbt.putString("CustomName", Text.Serialization.toJsonString(this.customName, registries));
+            nbt.put("CustomName", TextCodecs.CODEC.encodeStart(registries.getOps(NbtOps.INSTANCE), this.customName).getOrThrow());
         }
     }
 
     @Override
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
-        if (nbt.contains("CustomName", NbtElement.STRING_TYPE)) {
-            this.customName = tryParseCustomName(nbt.getString("CustomName"), registries);
+        if (nbt.contains("CustomName")) {
+            this.customName = tryParseCustomName(nbt.get("CustomName"), registries);
         }
     }
 

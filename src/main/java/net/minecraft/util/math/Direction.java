@@ -421,6 +421,11 @@ public enum Direction implements StringIdentifiable {
             }
 
             @Override
+            public boolean choose(boolean x, boolean y, boolean z) {
+                return x;
+            }
+
+            @Override
             public double choose(double x, double y, double z) {
                 return x;
             }
@@ -447,6 +452,11 @@ public enum Direction implements StringIdentifiable {
             }
 
             @Override
+            public boolean choose(boolean x, boolean y, boolean z) {
+                return y;
+            }
+
+            @Override
             public Direction getPositiveDirection() {
                 return Direction.UP;
             }
@@ -464,6 +474,11 @@ public enum Direction implements StringIdentifiable {
 
             @Override
             public double choose(double x, double y, double z) {
+                return z;
+            }
+
+            @Override
+            public boolean choose(boolean x, boolean y, boolean z) {
                 return z;
             }
 
@@ -539,6 +554,8 @@ public enum Direction implements StringIdentifiable {
         public abstract int choose(int x, int y, int z);
 
         public abstract double choose(double x, double y, double z);
+
+        public abstract boolean choose(boolean x, boolean y, boolean z);
     }
 
     public enum AxisDirection {

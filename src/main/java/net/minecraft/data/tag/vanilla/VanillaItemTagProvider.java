@@ -391,6 +391,7 @@ public class VanillaItemTagProvider extends ItemTagProvider {
         this.getOrCreateTagBuilder(ItemTags.VILLAGER_PLANTABLE_SEEDS)
             .add(Items.WHEAT_SEEDS, Items.POTATO, Items.CARROT, Items.BEETROOT_SEEDS, Items.TORCHFLOWER_SEEDS, Items.PITCHER_POD);
         this.getOrCreateTagBuilder(ItemTags.VILLAGER_PICKS_UP).addTag(ItemTags.VILLAGER_PLANTABLE_SEEDS).add(Items.BREAD, Items.WHEAT, Items.BEETROOT);
+        this.getOrCreateTagBuilder(ItemTags.BOOK_CLONING_TARGET).add(Items.WRITABLE_BOOK);
         this.getOrCreateTagBuilder(ItemTags.FOOT_ARMOR_ENCHANTABLE).addTag(ItemTags.FOOT_ARMOR);
         this.getOrCreateTagBuilder(ItemTags.LEG_ARMOR_ENCHANTABLE).addTag(ItemTags.LEG_ARMOR);
         this.getOrCreateTagBuilder(ItemTags.CHEST_ARMOR_ENCHANTABLE).addTag(ItemTags.CHEST_ARMOR);

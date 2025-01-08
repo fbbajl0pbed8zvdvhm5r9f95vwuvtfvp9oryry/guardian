@@ -60,9 +60,9 @@ public abstract class AbstractCandleBlock extends Block {
     private static void spawnCandleParticles(World world, Vec3d vec3d, Random random) {
         float f = random.nextFloat();
         if (f < 0.3F) {
-            world.addParticle(ParticleTypes.SMOKE, vec3d.x, vec3d.y, vec3d.z, 0.0, 0.0, 0.0);
+            world.addParticleClient(ParticleTypes.SMOKE, vec3d.x, vec3d.y, vec3d.z, 0.0, 0.0, 0.0);
             if (f < 0.17F) {
-                world.playSound(
+                world.playSoundClient(
                     vec3d.x + 0.5,
                     vec3d.y + 0.5,
                     vec3d.z + 0.5,
@@ -75,7 +75,7 @@ public abstract class AbstractCandleBlock extends Block {
             }
         }
 
-        world.addParticle(ParticleTypes.SMALL_FLAME, vec3d.x, vec3d.y, vec3d.z, 0.0, 0.0, 0.0);
+        world.addParticleClient(ParticleTypes.SMALL_FLAME, vec3d.x, vec3d.y, vec3d.z, 0.0, 0.0, 0.0);
     }
 
     public static void extinguish(@Nullable PlayerEntity player, BlockState state, WorldAccess world, BlockPos pos) {
@@ -84,7 +84,7 @@ public abstract class AbstractCandleBlock extends Block {
             ((AbstractCandleBlock)state.getBlock())
                 .getParticleOffsets(state)
                 .forEach(
-                    offset -> world.addParticle(
+                    offset -> world.addParticleClient(
                         ParticleTypes.SMOKE, pos.getX() + offset.getX(), pos.getY() + offset.getY(), pos.getZ() + offset.getZ(), 0.0, 0.1F, 0.0
                     )
                 );

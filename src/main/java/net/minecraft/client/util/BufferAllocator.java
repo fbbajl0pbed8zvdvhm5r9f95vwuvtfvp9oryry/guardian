@@ -21,7 +21,7 @@ public class BufferAllocator implements AutoCloseable {
     long pointer;
     private int size;
     private int offset;
-    private int prevOffset;
+    private int lastOffset;
     private int refCount;
     private int clearCount;
 
@@ -65,13 +65,13 @@ public class BufferAllocator implements AutoCloseable {
     @Nullable
     public BufferAllocator.CloseableBuffer getAllocated() {
         this.ensureNotFreed();
-        int i = this.prevOffset;
+        int i = this.lastOffset;
         int j = this.offset - i;
         if (j == 0) {
             return null;
         }
 
-        this.prevOffset = this.offset;
+        this.lastOffset = this.offset;
         this.refCount++;
         return new BufferAllocator.CloseableBuffer(i, j, this.clearCount);
     }
@@ -103,13 +103,13 @@ public class BufferAllocator implements AutoCloseable {
     }
 
     private void forceClear() {
-        int i = this.offset - this.prevOffset;
+        int i = this.offset - this.lastOffset;
         if (i > 0) {
-            MemoryUtil.memCopy(this.pointer + this.prevOffset, this.pointer, i);
+            MemoryUtil.memCopy(this.pointer + this.lastOffset, this.pointer, i);
         }
 
         this.offset = i;
-        this.prevOffset = 0;
+        this.lastOffset = 0;
         this.clearCount++;
     }
 

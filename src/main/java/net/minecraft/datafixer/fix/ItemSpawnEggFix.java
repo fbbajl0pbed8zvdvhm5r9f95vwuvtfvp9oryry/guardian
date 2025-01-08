@@ -85,8 +85,8 @@ public class ItemSpawnEggFix extends DataFix {
         ids[200] = "EnderCrystal";
     });
 
-    public ItemSpawnEggFix(Schema outputSchema, boolean changesType) {
-        super(outputSchema, changesType);
+    public ItemSpawnEggFix(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override

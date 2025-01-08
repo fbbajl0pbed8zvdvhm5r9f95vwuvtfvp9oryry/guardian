@@ -275,7 +275,7 @@ public class Blocks {
         "pale_oak_sapling",
         settings -> new SaplingBlock(SaplingGenerator.PALE_OAK, settings),
         AbstractBlock.Settings.create()
-            .mapColor(MapColor.OFF_WHITE)
+            .mapColor(MapColor.IRON_GRAY)
             .noCollision()
             .ticksRandomly()
             .breakInstantly()
@@ -611,14 +611,24 @@ public class Blocks {
     public static final Block STRIPPED_MANGROVE_WOOD = register(
         "stripped_mangrove_wood", PillarBlock::new, createLogSettings(MapColor.RED, MapColor.RED, BlockSoundGroup.WOOD)
     );
-    public static final Block OAK_LEAVES = register("oak_leaves", LeavesBlock::new, createLeavesSettings(BlockSoundGroup.GRASS));
-    public static final Block SPRUCE_LEAVES = register("spruce_leaves", LeavesBlock::new, createLeavesSettings(BlockSoundGroup.GRASS));
-    public static final Block BIRCH_LEAVES = register("birch_leaves", LeavesBlock::new, createLeavesSettings(BlockSoundGroup.GRASS));
-    public static final Block JUNGLE_LEAVES = register("jungle_leaves", LeavesBlock::new, createLeavesSettings(BlockSoundGroup.GRASS));
-    public static final Block ACACIA_LEAVES = register("acacia_leaves", LeavesBlock::new, createLeavesSettings(BlockSoundGroup.GRASS));
+    public static final Block OAK_LEAVES = register(
+        "oak_leaves", settings -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, settings), createLeavesSettings(BlockSoundGroup.GRASS)
+    );
+    public static final Block SPRUCE_LEAVES = register(
+        "spruce_leaves", settings -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, settings), createLeavesSettings(BlockSoundGroup.GRASS)
+    );
+    public static final Block BIRCH_LEAVES = register(
+        "birch_leaves", settings -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, settings), createLeavesSettings(BlockSoundGroup.GRASS)
+    );
+    public static final Block JUNGLE_LEAVES = register(
+        "jungle_leaves", settings -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, settings), createLeavesSettings(BlockSoundGroup.GRASS)
+    );
+    public static final Block ACACIA_LEAVES = register(
+        "acacia_leaves", settings -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, settings), createLeavesSettings(BlockSoundGroup.GRASS)
+    );
     public static final Block CHERRY_LEAVES = register(
         "cherry_leaves",
-        settings -> new ParticleLeavesBlock(10, ParticleTypes.CHERRY_LEAVES, settings),
+        settings -> new LeavesBlock(10, ParticleTypes.CHERRY_LEAVES, settings),
         AbstractBlock.Settings.create()
             .mapColor(MapColor.PINK)
             .strength(0.2F)
@@ -632,12 +642,14 @@ public class Blocks {
             .pistonBehavior(PistonBehavior.DESTROY)
             .solidBlock(Blocks::never)
     );
-    public static final Block DARK_OAK_LEAVES = register("dark_oak_leaves", LeavesBlock::new, createLeavesSettings(BlockSoundGroup.GRASS));
+    public static final Block DARK_OAK_LEAVES = register(
+        "dark_oak_leaves", settings -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, settings), createLeavesSettings(BlockSoundGroup.GRASS)
+    );
     public static final Block PALE_OAK_LEAVES = register(
         "pale_oak_leaves",
-        settings -> new ParticleLeavesBlock(50, ParticleTypes.PALE_OAK_LEAVES, settings),
+        settings -> new LeavesBlock(50, ParticleTypes.PALE_OAK_LEAVES, settings),
         AbstractBlock.Settings.create()
-            .mapColor(MapColor.TERRACOTTA_GREEN)
+            .mapColor(MapColor.IRON_GRAY)
             .strength(0.2F)
             .ticksRandomly()
             .sounds(BlockSoundGroup.GRASS)
@@ -649,10 +661,14 @@ public class Blocks {
             .pistonBehavior(PistonBehavior.DESTROY)
             .solidBlock(Blocks::never)
     );
-    public static final Block MANGROVE_LEAVES = register("mangrove_leaves", MangroveLeavesBlock::new, createLeavesSettings(BlockSoundGroup.GRASS));
-    public static final Block AZALEA_LEAVES = register("azalea_leaves", LeavesBlock::new, createLeavesSettings(BlockSoundGroup.AZALEA_LEAVES));
+    public static final Block MANGROVE_LEAVES = register(
+        "mangrove_leaves", settings -> new MangroveLeavesBlock(100, ParticleTypes.TINTED_LEAVES, settings), createLeavesSettings(BlockSoundGroup.GRASS)
+    );
+    public static final Block AZALEA_LEAVES = register(
+        "azalea_leaves", settings -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, settings), createLeavesSettings(BlockSoundGroup.AZALEA_LEAVES)
+    );
     public static final Block FLOWERING_AZALEA_LEAVES = register(
-        "flowering_azalea_leaves", LeavesBlock::new, createLeavesSettings(BlockSoundGroup.AZALEA_LEAVES)
+        "flowering_azalea_leaves", settings -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, settings), createLeavesSettings(BlockSoundGroup.AZALEA_LEAVES)
     );
     public static final Block SPONGE = register(
         "sponge", SpongeBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.YELLOW).strength(0.6F).sounds(BlockSoundGroup.SPONGE)
@@ -1097,7 +1113,7 @@ public class Blocks {
             .instrument(NoteBlockInstrument.IRON_XYLOPHONE)
             .requiresTool()
             .strength(5.0F, 6.0F)
-            .sounds(BlockSoundGroup.METAL)
+            .sounds(BlockSoundGroup.IRON)
     );
     public static final Block BRICKS = register(
         "bricks", AbstractBlock.Settings.create().mapColor(MapColor.RED).instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(2.0F, 6.0F)
@@ -2227,7 +2243,7 @@ public class Blocks {
             .burnable()
     );
     public static final Block IRON_BARS = register(
-        "iron_bars", PaneBlock::new, AbstractBlock.Settings.create().requiresTool().strength(5.0F, 6.0F).sounds(BlockSoundGroup.METAL).nonOpaque()
+        "iron_bars", PaneBlock::new, AbstractBlock.Settings.create().requiresTool().strength(5.0F, 6.0F).sounds(BlockSoundGroup.IRON).nonOpaque()
     );
     public static final Block CHAIN = register(
         "chain", ChainBlock::new, AbstractBlock.Settings.create().solid().requiresTool().strength(5.0F, 6.0F).sounds(BlockSoundGroup.CHAIN).nonOpaque()
@@ -5813,7 +5829,7 @@ public class Blocks {
     );
     public static final Block AMETHYST_CLUSTER = register(
         "amethyst_cluster",
-        settings -> new AmethystClusterBlock(7.0F, 3.0F, settings),
+        settings -> new AmethystClusterBlock(7.0F, 10.0F, settings),
         AbstractBlock.Settings.create()
             .mapColor(MapColor.PURPLE)
             .solid()
@@ -5825,17 +5841,17 @@ public class Blocks {
     );
     public static final Block LARGE_AMETHYST_BUD = register(
         "large_amethyst_bud",
-        settings -> new AmethystClusterBlock(5.0F, 3.0F, settings),
+        settings -> new AmethystClusterBlock(5.0F, 10.0F, settings),
         AbstractBlock.Settings.copyShallow(AMETHYST_CLUSTER).sounds(BlockSoundGroup.MEDIUM_AMETHYST_BUD).luminance(state -> 4)
     );
     public static final Block MEDIUM_AMETHYST_BUD = register(
         "medium_amethyst_bud",
-        settings -> new AmethystClusterBlock(4.0F, 3.0F, settings),
+        settings -> new AmethystClusterBlock(4.0F, 10.0F, settings),
         AbstractBlock.Settings.copyShallow(AMETHYST_CLUSTER).sounds(BlockSoundGroup.LARGE_AMETHYST_BUD).luminance(state -> 2)
     );
     public static final Block SMALL_AMETHYST_BUD = register(
         "small_amethyst_bud",
-        settings -> new AmethystClusterBlock(3.0F, 4.0F, settings),
+        settings -> new AmethystClusterBlock(3.0F, 8.0F, settings),
         AbstractBlock.Settings.copyShallow(AMETHYST_CLUSTER).sounds(BlockSoundGroup.SMALL_AMETHYST_BUD).luminance(state -> 1)
     );
     public static final Block TUFF = register(
@@ -6293,7 +6309,17 @@ public class Blocks {
     public static final Block PINK_PETALS = register(
         "pink_petals",
         FlowerbedBlock::new,
-        AbstractBlock.Settings.create().mapColor(MapColor.DARK_GREEN).noCollision().sounds(BlockSoundGroup.PINK_PETALS).pistonBehavior(PistonBehavior.DESTROY)
+        AbstractBlock.Settings.create().mapColor(MapColor.DARK_GREEN).noCollision().sounds(BlockSoundGroup.FLOWERBED).pistonBehavior(PistonBehavior.DESTROY)
+    );
+    public static final Block WILDFLOWERS = register(
+        "wildflowers",
+        FlowerbedBlock::new,
+        AbstractBlock.Settings.create().mapColor(MapColor.DARK_GREEN).noCollision().sounds(BlockSoundGroup.FLOWERBED).pistonBehavior(PistonBehavior.DESTROY)
+    );
+    public static final Block LEAF_LITTER = register(
+        "leaf_litter",
+        LeafLitterBlock::new,
+        AbstractBlock.Settings.create().mapColor(MapColor.DARK_GREEN).noCollision().sounds(BlockSoundGroup.LEAF_LITTER).pistonBehavior(PistonBehavior.DESTROY)
     );
     public static final Block MOSS_BLOCK = register(
         "moss_block",

@@ -5,7 +5,6 @@ import net.minecraft.block.entity.VaultBlockEntity;
 import net.minecraft.block.vault.VaultConfig;
 import net.minecraft.block.vault.VaultServerData;
 import net.minecraft.block.vault.VaultSharedData;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -120,7 +119,7 @@ public enum VaultState implements StringIdentifiable {
     private void ejectItem(ServerWorld world, BlockPos pos, ItemStack stack, float pitchModifier) {
         ItemDispenserBehavior.spawnItem(world, stack, 2, Direction.UP, Vec3d.ofBottomCenter(pos).offset(Direction.UP, 1.2));
         world.syncWorldEvent(WorldEvents.VAULT_EJECTS_ITEM, pos, 0);
-        world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_VAULT_EJECT_ITEM, SoundCategory.BLOCKS, 1.0F, 0.8F + 0.4F * pitchModifier);
+        world.playSound(null, pos, SoundEvents.BLOCK_VAULT_EJECT_ITEM, SoundCategory.BLOCKS, 1.0F, 0.8F + 0.4F * pitchModifier);
     }
 
     enum Light {

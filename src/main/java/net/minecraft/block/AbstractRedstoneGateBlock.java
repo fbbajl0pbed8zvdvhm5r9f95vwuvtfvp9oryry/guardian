@@ -22,8 +22,8 @@ import net.minecraft.world.block.WireOrientation;
 import net.minecraft.world.tick.TickPriority;
 
 public abstract class AbstractRedstoneGateBlock extends HorizontalFacingBlock {
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 2.0, 16.0);
     public static final BooleanProperty POWERED = Properties.POWERED;
+    private static final VoxelShape SHAPE = Block.createColumnShape(16.0, 0.0, 2.0);
 
     protected AbstractRedstoneGateBlock(AbstractBlock.Settings settings) {
         super(settings);
@@ -87,7 +87,7 @@ public abstract class AbstractRedstoneGateBlock extends HorizontalFacingBlock {
             world.removeBlock(pos, false);
 
             for (Direction direction : Direction.values()) {
-                world.updateNeighborsAlways(pos.offset(direction), this);
+                world.updateNeighbors(pos.offset(direction), this);
             }
         }
     }
@@ -162,9 +162,8 @@ public abstract class AbstractRedstoneGateBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        if (!moved && !state.isOf(newState.getBlock())) {
-            super.onStateReplaced(state, world, pos, newState, moved);
+    protected void onStateReplaced(BlockState state, ServerWorld world, BlockPos pos, boolean moved) {
+        if (!moved) {
             this.updateTarget(world, pos, state);
         }
     }

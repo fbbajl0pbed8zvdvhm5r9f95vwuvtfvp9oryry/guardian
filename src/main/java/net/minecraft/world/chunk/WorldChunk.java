@@ -256,7 +256,7 @@ public class WorldChunk extends Chunk {
 
     @Nullable
     @Override
-    public BlockState setBlockState(BlockPos pos, BlockState state, boolean moved) {
+    public BlockState setBlockState(BlockPos pos, BlockState state, int flags) {
         int i = pos.getY();
         ChunkSection chunkSection = this.getSection(this.getSectionIndex(i));
         boolean bl = chunkSection.isEmpty();
@@ -293,38 +293,56 @@ public class WorldChunk extends Chunk {
         }
 
         boolean bl3 = blockState.hasBlockEntity();
-        if (!this.world.isClient) {
-            blockState.onStateReplaced(this.world, pos, state, moved);
-        } else if (!blockState.isOf(block) && bl3) {
-            this.removeBlockEntity(pos);
+        boolean bl4 = !blockState.isOf(block);
+        boolean bl5 = (flags & 64) != 0;
+        boolean bl6 = (flags & 256) == 0;
+        if (bl4) {
+            if (this.world instanceof ServerWorld serverWorld) {
+                if (bl3 && bl6) {
+                    BlockEntity blockEntity = this.world.getBlockEntity(pos);
+                    if (blockEntity != null) {
+                        blockEntity.onStateReplaced(pos, blockState, bl5);
+                    }
+                }
+
+                if (bl3) {
+                    this.removeBlockEntity(pos);
+                }
+
+                if ((flags & 1) != 0) {
+                    blockState.onStateReplaced(serverWorld, pos, bl5);
+                }
+            } else if (bl3) {
+                this.removeBlockEntity(pos);
+            }
         }
 
         if (!chunkSection.getBlockState(j, k, l).isOf(block)) {
             return null;
         }
 
-        if (!this.world.isClient) {
-            state.onBlockAdded(this.world, pos, blockState, moved);
+        if (!this.world.isClient && bl6) {
+            state.onBlockAdded(this.world, pos, blockState, bl5);
         }
 
         if (state.hasBlockEntity()) {
-            BlockEntity blockEntity = this.getBlockEntity(pos, WorldChunk.CreationType.CHECK);
-            if (blockEntity != null && !blockEntity.supports(state)) {
+            BlockEntity blockEntity2 = this.getBlockEntity(pos, WorldChunk.CreationType.CHECK);
+            if (blockEntity2 != null && !blockEntity2.supports(state)) {
                 LOGGER.warn(
-                    "Found mismatched block entity @ {}: type = {}, state = {}", pos, blockEntity.getType().getRegistryEntry().registryKey().getValue(), state
+                    "Found mismatched block entity @ {}: type = {}, state = {}", pos, blockEntity2.getType().getRegistryEntry().registryKey().getValue(), state
                 );
                 this.removeBlockEntity(pos);
-                blockEntity = null;
+                blockEntity2 = null;
             }
 
-            if (blockEntity == null) {
-                blockEntity = ((BlockEntityProvider)block).createBlockEntity(pos, state);
-                if (blockEntity != null) {
-                    this.addBlockEntity(blockEntity);
+            if (blockEntity2 == null) {
+                blockEntity2 = ((BlockEntityProvider)block).createBlockEntity(pos, state);
+                if (blockEntity2 != null) {
+                    this.addBlockEntity(blockEntity2);
                 }
             } else {
-                blockEntity.setCachedState(state);
-                this.updateTicker(blockEntity);
+                blockEntity2.setCachedState(state);
+                this.updateTicker(blockEntity2);
             }
         }
 
@@ -558,7 +576,7 @@ public class WorldChunk extends Chunk {
                     if (!(blockState.getBlock() instanceof FluidBlock)) {
                         BlockState blockState2 = Block.postProcessState(blockState, world, blockPos);
                         if (blockState2 != blockState) {
-                            world.setBlockState(blockPos, blockState2, Block.NO_REDRAW | Block.FORCE_STATE);
+                            world.setBlockState(blockPos, blockState2, Block.NO_REDRAW | Block.FORCE_STATE | Block.SKIP_CALLBACKS);
                         }
                     }
                 }

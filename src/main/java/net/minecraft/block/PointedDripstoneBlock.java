@@ -41,7 +41,7 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.tick.ScheduledTickView;
 
-public class PointedDripstoneBlock extends Block implements LandingBlock, Waterloggable {
+public class PointedDripstoneBlock extends Block implements Falling, Waterloggable {
     public static final MapCodec<PointedDripstoneBlock> CODEC = createCodec(PointedDripstoneBlock::new);
     public static final EnumProperty<Direction> VERTICAL_DIRECTION = Properties.VERTICAL_DIRECTION;
     public static final EnumProperty<Thickness> THICKNESS = Properties.THICKNESS;
@@ -63,15 +63,15 @@ public class PointedDripstoneBlock extends Block implements LandingBlock, Waterl
     private static final float field_33567 = 0.011377778F;
     private static final int MAX_STALACTITE_GROWTH = 7;
     private static final int STALACTITE_FLOOR_SEARCH_RANGE = 10;
-    private static final float field_31203 = 0.6875F;
-    private static final VoxelShape TIP_MERGE_SHAPE = Block.createCuboidShape(5.0, 0.0, 5.0, 11.0, 16.0, 11.0);
-    private static final VoxelShape UP_TIP_SHAPE = Block.createCuboidShape(5.0, 0.0, 5.0, 11.0, 11.0, 11.0);
-    private static final VoxelShape DOWN_TIP_SHAPE = Block.createCuboidShape(5.0, 5.0, 5.0, 11.0, 16.0, 11.0);
-    private static final VoxelShape BASE_SHAPE = Block.createCuboidShape(4.0, 0.0, 4.0, 12.0, 16.0, 12.0);
-    private static final VoxelShape FRUSTUM_SHAPE = Block.createCuboidShape(3.0, 0.0, 3.0, 13.0, 16.0, 13.0);
-    private static final VoxelShape MIDDLE_SHAPE = Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 16.0, 14.0);
-    private static final float field_31204 = 0.125F;
-    private static final VoxelShape DRIP_COLLISION_SHAPE = Block.createCuboidShape(6.0, 0.0, 6.0, 10.0, 16.0, 10.0);
+    private static final VoxelShape TIP_MERGE_SHAPE = Block.createColumnShape(6.0, 0.0, 16.0);
+    private static final VoxelShape UP_TIP_SHAPE = Block.createColumnShape(6.0, 0.0, 11.0);
+    private static final VoxelShape DOWN_TIP_SHAPE = Block.createColumnShape(6.0, 5.0, 16.0);
+    private static final VoxelShape BASE_SHAPE = Block.createColumnShape(8.0, 0.0, 16.0);
+    private static final VoxelShape FRUSTUM_SHAPE = Block.createColumnShape(10.0, 0.0, 16.0);
+    private static final VoxelShape MIDDLE_SHAPE = Block.createColumnShape(12.0, 0.0, 16.0);
+    private static final double DOWN_TIP_Y = DOWN_TIP_SHAPE.getMin(Direction.Axis.Y);
+    private static final float MAX_HORIZONTAL_MODEL_OFFSET = (float)MIDDLE_SHAPE.getMin(Direction.Axis.X);
+    private static final VoxelShape DRIP_COLLISION_SHAPE = Block.createColumnShape(4.0, 0.0, 16.0);
 
     @Override
     public MapCodec<PointedDripstoneBlock> getCodec() {
@@ -261,26 +261,14 @@ public class PointedDripstoneBlock extends Block implements LandingBlock, Waterl
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        Thickness thickness = state.get(THICKNESS);
-        VoxelShape voxelShape;
-        if (thickness == Thickness.TIP_MERGE) {
-            voxelShape = TIP_MERGE_SHAPE;
-        } else if (thickness == Thickness.TIP) {
-            if (state.get(VERTICAL_DIRECTION) == Direction.DOWN) {
-                voxelShape = DOWN_TIP_SHAPE;
-            } else {
-                voxelShape = UP_TIP_SHAPE;
-            }
-        } else if (thickness == Thickness.FRUSTUM) {
-            voxelShape = BASE_SHAPE;
-        } else if (thickness == Thickness.MIDDLE) {
-            voxelShape = FRUSTUM_SHAPE;
-        } else {
-            voxelShape = MIDDLE_SHAPE;
-        }
-
-        Vec3d vec3d = state.getModelOffset(pos);
-        return voxelShape.offset(vec3d.x, 0.0, vec3d.z);
+        VoxelShape voxelShape = switch ((Thickness)state.get(THICKNESS)) {
+            case TIP_MERGE -> TIP_MERGE_SHAPE;
+            case TIP -> state.get(VERTICAL_DIRECTION) == Direction.DOWN ? DOWN_TIP_SHAPE : UP_TIP_SHAPE;
+            case FRUSTUM -> BASE_SHAPE;
+            case MIDDLE -> FRUSTUM_SHAPE;
+            case BASE -> MIDDLE_SHAPE;
+        };
+        return voxelShape.offset(state.getModelOffset(pos));
     }
 
     @Override
@@ -290,7 +278,7 @@ public class PointedDripstoneBlock extends Block implements LandingBlock, Waterl
 
     @Override
     protected float getMaxHorizontalModelOffset() {
-        return 0.125F;
+        return MAX_HORIZONTAL_MODEL_OFFSET;
     }
 
     @Override
@@ -410,11 +398,11 @@ public class PointedDripstoneBlock extends Block implements LandingBlock, Waterl
         Vec3d vec3d = state.getModelOffset(pos);
         double d = 0.0625;
         double e = pos.getX() + 0.5 + vec3d.x;
-        double f = pos.getY() + 1 - 0.6875F - 0.0625;
+        double f = pos.getY() + DOWN_TIP_Y - 0.0625;
         double g = pos.getZ() + 0.5 + vec3d.z;
         Fluid fluid2 = getDripFluid(world, fluid);
         ParticleEffect particleEffect = fluid2.isIn(FluidTags.LAVA) ? ParticleTypes.DRIPPING_DRIPSTONE_LAVA : ParticleTypes.DRIPPING_DRIPSTONE_WATER;
-        world.addParticle(particleEffect, e, f, g, 0.0, 0.0, 0.0);
+        world.addParticleClient(particleEffect, e, f, g, 0.0, 0.0, 0.0);
     }
 
     @Nullable

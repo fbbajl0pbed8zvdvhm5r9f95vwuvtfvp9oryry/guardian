@@ -45,7 +45,7 @@ public interface RenderTickCounter {
         private float tickDelta;
         private float lastDuration;
         private float tickDeltaBeforePause;
-        private long prevTimeMillis;
+        private long lastTimeMillis;
         private long timeMillis;
         private final float tickTime;
         private final FloatUnaryOperator targetMillisPerTick;
@@ -54,7 +54,7 @@ public interface RenderTickCounter {
 
         public Dynamic(float tps, long timeMillis, FloatUnaryOperator targetMillisPerTick) {
             this.tickTime = 1000.0F / tps;
-            this.timeMillis = this.prevTimeMillis = timeMillis;
+            this.timeMillis = this.lastTimeMillis = timeMillis;
             this.targetMillisPerTick = targetMillisPerTick;
         }
 
@@ -64,8 +64,8 @@ public interface RenderTickCounter {
         }
 
         private int beginRenderTick(long timeMillis) {
-            this.lastFrameDuration = (float)(timeMillis - this.prevTimeMillis) / this.targetMillisPerTick.apply(this.tickTime);
-            this.prevTimeMillis = timeMillis;
+            this.lastFrameDuration = (float)(timeMillis - this.lastTimeMillis) / this.targetMillisPerTick.apply(this.tickTime);
+            this.lastTimeMillis = timeMillis;
             this.tickDelta = this.tickDelta + this.lastFrameDuration;
             int i = (int)this.tickDelta;
             this.tickDelta -= i;

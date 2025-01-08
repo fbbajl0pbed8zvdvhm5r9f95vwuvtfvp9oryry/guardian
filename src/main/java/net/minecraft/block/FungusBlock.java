@@ -26,8 +26,8 @@ public class FungusBlock extends PlantBlock implements Fertilizable {
             )
             .apply(instance, FungusBlock::new)
     );
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(4.0, 0.0, 4.0, 12.0, 9.0, 12.0);
     private static final double GROW_CHANCE = 0.4;
+    private static final VoxelShape SHAPE = Block.createColumnShape(8.0, 0.0, 9.0);
     private final Block nylium;
     private final RegistryKey<ConfiguredFeature<?, ?>> featureKey;
 

@@ -58,7 +58,7 @@ public abstract class BlockAttachedEntity extends Entity {
     @Override
     public boolean handleAttack(Entity attacker) {
         if (attacker instanceof PlayerEntity playerEntity) {
-            return !this.getWorld().canPlayerModifyAt(playerEntity, this.attachedBlockPos)
+            return !this.getWorld().canEntityModifyAt(playerEntity, this.attachedBlockPos)
                 ? true
                 : this.sidedDamage(this.getDamageSources().playerAttack(playerEntity), 0.0F);
         } else {

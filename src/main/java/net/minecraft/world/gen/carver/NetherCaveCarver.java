@@ -53,7 +53,7 @@ public class NetherCaveCarver extends CaveCarver {
                 blockState = CAVE_AIR;
             }
 
-            chunk.setBlockState(mutable, blockState, false);
+            chunk.setBlockState(mutable, blockState);
             return true;
         } else {
             return false;

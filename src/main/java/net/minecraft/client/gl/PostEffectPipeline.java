@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.VertexFormats;
@@ -79,6 +80,11 @@ public record PostEffectPipeline(Map<Identifier, PostEffectPipeline.Targets> int
 
         public ShaderProgramKey getShaderProgramKey() {
             return new ShaderProgramKey(this.programId, VertexFormats.POSITION, Defines.EMPTY);
+        }
+
+        public Stream<Identifier> streamTargets() {
+            Stream<Identifier> stream = this.inputs.stream().flatMap(input -> input.getTargetId().stream());
+            return Stream.concat(stream, Stream.of(this.outputTarget));
         }
     }
 

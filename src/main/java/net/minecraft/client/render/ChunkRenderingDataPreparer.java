@@ -34,6 +34,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HeightLimitView;
+import org.joml.Vector3d;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -41,6 +42,7 @@ public class ChunkRenderingDataPreparer {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Direction[] DIRECTIONS = Direction.values();
     private static final int field_45619 = 60;
+    private static final int field_55873 = ChunkSectionPos.getSectionCoord(60);
     private static final double CHUNK_INNER_DIAGONAL_LENGTH = Math.ceil(Math.sqrt(3.0) * 16.0);
     private boolean terrainUpdateScheduled = true;
     @Nullable
@@ -229,7 +231,9 @@ public class ChunkRenderingDataPreparer {
                 }
             }
 
-            list.sort(Comparator.comparingDouble(chunkInfox -> blockPos.getSquaredDistance(chunkInfox.chunk.getOrigin().add(8, 8, 8))));
+            list.sort(
+                Comparator.comparingDouble(chunkInfox -> blockPos.getSquaredDistance(ChunkSectionPos.from(chunkInfox.chunk.getSectionPos()).getCenterPos()))
+            );
             queue.addAll(list);
         } else {
             queue.add(new ChunkRenderingDataPreparer.ChunkInfo(builtChunk, null, 0));
@@ -244,10 +248,9 @@ public class ChunkRenderingDataPreparer {
         Consumer<ChunkBuilder.BuiltChunk> consumer,
         LongOpenHashSet longOpenHashSet
     ) {
-        int i = 16;
-        BlockPos blockPos = new BlockPos(MathHelper.floor(pos.x / 16.0) * 16, MathHelper.floor(pos.y / 16.0) * 16, MathHelper.floor(pos.z / 16.0) * 16);
-        long l = ChunkSectionPos.toLong(blockPos);
-        BlockPos blockPos2 = blockPos.add(8, 8, 8);
+        ChunkSectionPos chunkSectionPos = ChunkSectionPos.from(pos);
+        long l = chunkSectionPos.asLong();
+        BlockPos blockPos = chunkSectionPos.getCenterPos();
 
         while (!queue.isEmpty()) {
             ChunkRenderingDataPreparer.ChunkInfo chunkInfo = queue.poll();
@@ -260,9 +263,10 @@ public class ChunkRenderingDataPreparer {
                 chunkInfo.chunk.data.compareAndSet(ChunkBuilder.ChunkData.UNPROCESSED, ChunkBuilder.ChunkData.EMPTY);
             }
 
-            boolean bl = Math.abs(builtChunk.getOrigin().getX() - blockPos.getX()) > 60
-                || Math.abs(builtChunk.getOrigin().getY() - blockPos.getY()) > 60
-                || Math.abs(builtChunk.getOrigin().getZ() - blockPos.getZ()) > 60;
+            long m = builtChunk.getSectionPos();
+            boolean bl = Math.abs(ChunkSectionPos.unpackX(m) - chunkSectionPos.getSectionX()) > field_55873
+                || Math.abs(ChunkSectionPos.unpackY(m) - chunkSectionPos.getSectionY()) > field_55873
+                || Math.abs(ChunkSectionPos.unpackZ(m) - chunkSectionPos.getSectionZ()) > field_55873;
 
             for (Direction direction : DIRECTIONS) {
                 ChunkBuilder.BuiltChunk builtChunk2 = this.getRenderedChunk(l, builtChunk, direction);
@@ -271,8 +275,8 @@ public class ChunkRenderingDataPreparer {
                         ChunkBuilder.ChunkData chunkData = builtChunk.getData();
                         boolean bl2 = false;
 
-                        for (int j = 0; j < DIRECTIONS.length; j++) {
-                            if (chunkInfo.hasDirection(j) && chunkData.isVisibleThrough(DIRECTIONS[j].getOpposite(), direction)) {
+                        for (int i = 0; i < DIRECTIONS.length; i++) {
+                            if (chunkInfo.hasDirection(i) && chunkData.isVisibleThrough(DIRECTIONS[i].getOpposite(), direction)) {
                                 bl2 = true;
                                 break;
                             }
@@ -284,31 +288,32 @@ public class ChunkRenderingDataPreparer {
                     }
 
                     if (cullChunks && bl) {
-                        BlockPos blockPos3 = builtChunk2.getOrigin();
-                        BlockPos blockPos4 = blockPos3.add(
-                            (direction.getAxis() == Direction.Axis.X ? blockPos2.getX() <= blockPos3.getX() : blockPos2.getX() >= blockPos3.getX()) ? 0 : 16,
-                            (direction.getAxis() == Direction.Axis.Y ? blockPos2.getY() <= blockPos3.getY() : blockPos2.getY() >= blockPos3.getY()) ? 0 : 16,
-                            (direction.getAxis() == Direction.Axis.Z ? blockPos2.getZ() <= blockPos3.getZ() : blockPos2.getZ() >= blockPos3.getZ()) ? 0 : 16
-                        );
-                        Vec3d vec3d = new Vec3d(blockPos4.getX(), blockPos4.getY(), blockPos4.getZ());
-                        Vec3d vec3d2 = pos.subtract(vec3d).normalize().multiply(CHUNK_INNER_DIAGONAL_LENGTH);
-                        boolean bl3 = true;
+                        int j = ChunkSectionPos.getBlockCoord(ChunkSectionPos.unpackX(m));
+                        int k = ChunkSectionPos.getBlockCoord(ChunkSectionPos.unpackY(m));
+                        int n = ChunkSectionPos.getBlockCoord(ChunkSectionPos.unpackZ(m));
+                        boolean bl3 = direction.getAxis() == Direction.Axis.X ? blockPos.getX() > j : blockPos.getX() < j;
+                        boolean bl4 = direction.getAxis() == Direction.Axis.Y ? blockPos.getY() > k : blockPos.getY() < k;
+                        boolean bl5 = direction.getAxis() == Direction.Axis.Z ? blockPos.getZ() > n : blockPos.getZ() < n;
+                        Vector3d vector3d = new Vector3d(j + (bl3 ? 16 : 0), k + (bl4 ? 16 : 0), n + (bl5 ? 16 : 0));
+                        Vector3d vector3d2 = new Vector3d(pos.x, pos.y, pos.z).sub(vector3d).normalize().mul(CHUNK_INNER_DIAGONAL_LENGTH);
+                        boolean bl6 = true;
 
-                        while (pos.subtract(vec3d).lengthSquared() > 3600.0) {
-                            vec3d = vec3d.add(vec3d2);
+                        while (vector3d.distanceSquared(pos.x, pos.y, pos.z) > 3600.0) {
+                            vector3d.add(vector3d2);
                             HeightLimitView heightLimitView = this.builtChunkStorage.getWorld();
-                            if (vec3d.y > heightLimitView.getTopYInclusive() || vec3d.y < heightLimitView.getBottomY()) {
+                            if (vector3d.y > heightLimitView.getTopYInclusive() || vector3d.y < heightLimitView.getBottomY()) {
                                 break;
                             }
 
-                            ChunkBuilder.BuiltChunk builtChunk3 = this.builtChunkStorage.getRenderedChunk(BlockPos.ofFloored(vec3d.x, vec3d.y, vec3d.z));
+                            ChunkBuilder.BuiltChunk builtChunk3 = this.builtChunkStorage
+                                .getRenderedChunk(BlockPos.ofFloored(vector3d.x, vector3d.y, vector3d.z));
                             if (builtChunk3 == null || renderableChunks.infoList.getInfo(builtChunk3) == null) {
-                                bl3 = false;
+                                bl6 = false;
                                 break;
                             }
                         }
 
-                        if (!bl3) {
+                        if (!bl6) {
                             continue;
                         }
                     }
@@ -326,7 +331,8 @@ public class ChunkRenderingDataPreparer {
                             renderableChunks.infoList.setInfo(builtChunk2, chunkInfo3);
                         } else if (this.isWithinViewDistance(l, builtChunk2.getSectionPos())) {
                             renderableChunks.infoList.setInfo(builtChunk2, chunkInfo3);
-                            renderableChunks.field_45628.computeIfAbsent(ChunkPos.toLong(builtChunk2.getOrigin()), lx -> new ArrayList<>()).add(builtChunk2);
+                            long o = ChunkSectionPos.toChunkPos(builtChunk2.getSectionPos());
+                            renderableChunks.field_45628.computeIfAbsent(o, lx -> new ArrayList<>()).add(builtChunk2);
                         }
                     }
                 }

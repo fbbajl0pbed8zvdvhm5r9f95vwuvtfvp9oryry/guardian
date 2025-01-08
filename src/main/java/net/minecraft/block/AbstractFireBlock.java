@@ -23,8 +23,7 @@ public abstract class AbstractFireBlock extends Block {
     private static final int MIN_FIRE_TICK_INCREMENT = 1;
     private static final int MAX_FIRE_TICK_INCREMENT = 3;
     private final float damage;
-    protected static final float BASE_SOUND_VOLUME = 1.0F;
-    protected static final VoxelShape BASE_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 1.0, 16.0);
+    protected static final VoxelShape BASE_SHAPE = Block.createColumnShape(16.0, 0.0, 1.0);
 
     public AbstractFireBlock(AbstractBlock.Settings settings, float damage) {
         super(settings);
@@ -53,7 +52,7 @@ public abstract class AbstractFireBlock extends Block {
     @Override
     public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
         if (random.nextInt(24) == 0) {
-            world.playSound(
+            world.playSoundClient(
                 pos.getX() + 0.5,
                 pos.getY() + 0.5,
                 pos.getZ() + 0.5,
@@ -73,7 +72,7 @@ public abstract class AbstractFireBlock extends Block {
                     double g = pos.getX() + random.nextDouble() * 0.1F;
                     double h = pos.getY() + random.nextDouble();
                     double k = pos.getZ() + random.nextDouble();
-                    world.addParticle(ParticleTypes.LARGE_SMOKE, g, h, k, 0.0, 0.0, 0.0);
+                    world.addParticleClient(ParticleTypes.LARGE_SMOKE, g, h, k, 0.0, 0.0, 0.0);
                 }
             }
 
@@ -82,7 +81,7 @@ public abstract class AbstractFireBlock extends Block {
                     double m = pos.getX() + 1 - random.nextDouble() * 0.1F;
                     double n = pos.getY() + random.nextDouble();
                     double o = pos.getZ() + random.nextDouble();
-                    world.addParticle(ParticleTypes.LARGE_SMOKE, m, n, o, 0.0, 0.0, 0.0);
+                    world.addParticleClient(ParticleTypes.LARGE_SMOKE, m, n, o, 0.0, 0.0, 0.0);
                 }
             }
 
@@ -91,7 +90,7 @@ public abstract class AbstractFireBlock extends Block {
                     double q = pos.getX() + random.nextDouble();
                     double r = pos.getY() + random.nextDouble();
                     double s = pos.getZ() + random.nextDouble() * 0.1F;
-                    world.addParticle(ParticleTypes.LARGE_SMOKE, q, r, s, 0.0, 0.0, 0.0);
+                    world.addParticleClient(ParticleTypes.LARGE_SMOKE, q, r, s, 0.0, 0.0, 0.0);
                 }
             }
 
@@ -100,7 +99,7 @@ public abstract class AbstractFireBlock extends Block {
                     double u = pos.getX() + random.nextDouble();
                     double v = pos.getY() + random.nextDouble();
                     double w = pos.getZ() + 1 - random.nextDouble() * 0.1F;
-                    world.addParticle(ParticleTypes.LARGE_SMOKE, u, v, w, 0.0, 0.0, 0.0);
+                    world.addParticleClient(ParticleTypes.LARGE_SMOKE, u, v, w, 0.0, 0.0, 0.0);
                 }
             }
 
@@ -109,7 +108,7 @@ public abstract class AbstractFireBlock extends Block {
                     double y = pos.getX() + random.nextDouble();
                     double z = pos.getY() + 1 - random.nextDouble() * 0.1F;
                     double ab = pos.getZ() + random.nextDouble();
-                    world.addParticle(ParticleTypes.LARGE_SMOKE, y, z, ab, 0.0, 0.0, 0.0);
+                    world.addParticleClient(ParticleTypes.LARGE_SMOKE, y, z, ab, 0.0, 0.0, 0.0);
                 }
             }
         } else {
@@ -117,7 +116,7 @@ public abstract class AbstractFireBlock extends Block {
                 double d = pos.getX() + random.nextDouble();
                 double e = pos.getY() + random.nextDouble() * 0.5 + 0.5;
                 double f = pos.getZ() + random.nextDouble();
-                world.addParticle(ParticleTypes.LARGE_SMOKE, d, e, f, 0.0, 0.0, 0.0);
+                world.addParticleClient(ParticleTypes.LARGE_SMOKE, d, e, f, 0.0, 0.0, 0.0);
             }
         }
     }

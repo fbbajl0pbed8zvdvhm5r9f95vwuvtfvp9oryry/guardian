@@ -13,6 +13,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
@@ -35,15 +36,15 @@ public class ProfilerSystem implements ReadableProfiler {
     private boolean tickStarted;
     @Nullable
     private ProfilerSystem.LocatedInfo currentInfo;
-    private final boolean checkTimeout;
+    private final BooleanSupplier timeoutDisabled;
     private final Set<Pair<String, SampleType>> sampleTypes = new ObjectArraySet<>();
 
-    public ProfilerSystem(LongSupplier timeGetter, IntSupplier tickGetter, boolean checkTimeout) {
+    public ProfilerSystem(LongSupplier timeGetter, IntSupplier tickGetter, BooleanSupplier timeoutDisabled) {
         this.startTime = timeGetter.getAsLong();
         this.timeGetter = timeGetter;
         this.startTick = tickGetter.getAsInt();
         this.endTickGetter = tickGetter;
-        this.checkTimeout = checkTimeout;
+        this.timeoutDisabled = timeoutDisabled;
     }
 
     @Override
@@ -116,7 +117,7 @@ public class ProfilerSystem implements ReadableProfiler {
             locatedInfo.visits++;
             locatedInfo.maxTime = Math.max(locatedInfo.maxTime, n);
             locatedInfo.minTime = Math.min(locatedInfo.minTime, n);
-            if (this.checkTimeout && n > TIMEOUT_NANOSECONDS) {
+            if (n > TIMEOUT_NANOSECONDS && !this.timeoutDisabled.getAsBoolean()) {
                 LOGGER.warn(
                     "Something's taking too long! '{}' took aprox {} ms",
                     LogUtils.defer(() -> ProfileResult.getHumanReadableName(this.fullPath)),

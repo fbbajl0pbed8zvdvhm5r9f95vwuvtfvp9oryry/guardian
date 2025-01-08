@@ -281,8 +281,8 @@ public class TestContext {
             }
 
             @Override
-            public boolean isMainPlayer() {
-                return true;
+            public boolean isControlledByPlayer() {
+                return false;
             }
         };
     }
@@ -823,6 +823,12 @@ public class TestContext {
         BlockPos blockPos = this.getAbsolutePos(pos);
         ServerWorld serverWorld = this.getWorld();
         serverWorld.getBlockState(blockPos).randomTick(serverWorld, blockPos, serverWorld.random);
+    }
+
+    public void forceScheduledTick(BlockPos pos) {
+        BlockPos blockPos = this.getAbsolutePos(pos);
+        ServerWorld serverWorld = this.getWorld();
+        serverWorld.getBlockState(blockPos).scheduledTick(serverWorld, blockPos, serverWorld.random);
     }
 
     public void forceTickIceAndSnow(BlockPos pos) {

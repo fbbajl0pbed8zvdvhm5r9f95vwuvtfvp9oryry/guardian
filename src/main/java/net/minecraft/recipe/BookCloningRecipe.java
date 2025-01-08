@@ -3,11 +3,10 @@ package net.minecraft.recipe;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.WrittenBookContentComponent;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.item.WrittenBookItem;
 import net.minecraft.recipe.book.CraftingRecipeCategory;
 import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.world.World;
 
@@ -27,14 +26,14 @@ public class BookCloningRecipe extends SpecialCraftingRecipe {
         for (int i = 0; i < craftingRecipeInput.size(); i++) {
             ItemStack itemStack = craftingRecipeInput.getStackInSlot(i);
             if (!itemStack.isEmpty()) {
-                if (itemStack.isOf(Items.WRITTEN_BOOK)) {
+                if (itemStack.contains(DataComponentTypes.WRITTEN_BOOK_CONTENT)) {
                     if (bl2) {
                         return false;
                     }
 
                     bl2 = true;
                 } else {
-                    if (!itemStack.isOf(Items.WRITABLE_BOOK)) {
+                    if (!itemStack.isIn(ItemTags.BOOK_CLONING_TARGET)) {
                         return false;
                     }
 
@@ -53,14 +52,14 @@ public class BookCloningRecipe extends SpecialCraftingRecipe {
         for (int j = 0; j < craftingRecipeInput.size(); j++) {
             ItemStack itemStack2 = craftingRecipeInput.getStackInSlot(j);
             if (!itemStack2.isEmpty()) {
-                if (itemStack2.isOf(Items.WRITTEN_BOOK)) {
+                if (itemStack2.contains(DataComponentTypes.WRITTEN_BOOK_CONTENT)) {
                     if (!itemStack.isEmpty()) {
                         return ItemStack.EMPTY;
                     }
 
                     itemStack = itemStack2;
                 } else {
-                    if (!itemStack2.isOf(Items.WRITABLE_BOOK)) {
+                    if (!itemStack2.isIn(ItemTags.BOOK_CLONING_TARGET)) {
                         return ItemStack.EMPTY;
                     }
 
@@ -93,7 +92,7 @@ public class BookCloningRecipe extends SpecialCraftingRecipe {
             ItemStack itemStack2 = itemStack.getItem().getRecipeRemainder();
             if (!itemStack2.isEmpty()) {
                 defaultedList.set(i, itemStack2);
-            } else if (itemStack.getItem() instanceof WrittenBookItem) {
+            } else if (itemStack.contains(DataComponentTypes.WRITTEN_BOOK_CONTENT)) {
                 defaultedList.set(i, itemStack.copyWithCount(1));
                 break;
             }

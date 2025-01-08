@@ -19,7 +19,7 @@ record UnobstructedBlockPredicate(Vec3i offset) implements BlockPredicate {
     }
 
     public boolean test(StructureWorldAccess structureWorldAccess, BlockPos blockPos) {
-        return structureWorldAccess.doesNotIntersectEntities(null, VoxelShapes.fullCube().offset(blockPos.getX(), blockPos.getY(), blockPos.getZ()));
+        return structureWorldAccess.doesNotIntersectEntities(null, VoxelShapes.fullCube().offset(blockPos));
     }
 }
 

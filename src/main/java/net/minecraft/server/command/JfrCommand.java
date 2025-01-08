@@ -49,8 +49,8 @@ public class JfrCommand {
             Text text = Text.literal(path.toString())
                 .formatted(Formatting.UNDERLINE)
                 .styled(
-                    style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, path2.toString()))
-                        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.translatable("chat.copy.click")))
+                    style -> style.withClickEvent(new ClickEvent.CopyToClipboard(path2.toString()))
+                        .withHoverEvent(new HoverEvent.ShowText(Text.translatable("chat.copy.click")))
                 );
             source.sendFeedback(() -> Text.translatable("commands.jfr.stopped", text), false);
             return 1;

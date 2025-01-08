@@ -113,8 +113,8 @@ public class ParrotEntity extends TameableShoulderEntity implements VariantHolde
     });
     public float flapProgress;
     public float maxWingDeviation;
-    public float prevMaxWingDeviation;
-    public float prevFlapProgress;
+    public float lastMaxWingDeviation;
+    public float lastFlapProgress;
     private float flapSpeed = 1.0F;
     private float field_28640 = 1.0F;
     private boolean songPlaying;
@@ -201,8 +201,8 @@ public class ParrotEntity extends TameableShoulderEntity implements VariantHolde
     }
 
     private void flapWings() {
-        this.prevFlapProgress = this.flapProgress;
-        this.prevMaxWingDeviation = this.maxWingDeviation;
+        this.lastFlapProgress = this.flapProgress;
+        this.lastMaxWingDeviation = this.maxWingDeviation;
         this.maxWingDeviation = this.maxWingDeviation + (!this.isOnGround() && !this.hasVehicle() ? 4 : -1) * 0.3F;
         this.maxWingDeviation = MathHelper.clamp(this.maxWingDeviation, 0.0F, 1.0F);
         if (!this.isOnGround() && this.flapSpeed < 1.0F) {
@@ -257,7 +257,7 @@ public class ParrotEntity extends TameableShoulderEntity implements VariantHolde
 
             if (!this.getWorld().isClient) {
                 if (this.random.nextInt(10) == 0) {
-                    this.setOwner(player);
+                    this.setTamedBy(player);
                     this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
                 } else {
                     this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_NEGATIVE_PLAYER_REACTION_PARTICLES);

@@ -37,7 +37,7 @@ public class PostEffectProcessor {
     public static PostEffectProcessor parseEffect(
         PostEffectPipeline pipeline, TextureManager textureManager, ShaderLoader shaderLoader, Set<Identifier> availableExternalTargets
     ) throws ShaderLoader.LoadException {
-        Stream<Identifier> stream = pipeline.passes().stream().flatMap(passx -> passx.inputs().stream()).flatMap(input -> input.getTargetId().stream());
+        Stream<Identifier> stream = pipeline.passes().stream().flatMap(PostEffectPipeline.Pass::streamTargets);
         Set<Identifier> set = stream.filter(target -> !pipeline.internalTargets().containsKey(target)).collect(Collectors.toSet());
         Set<Identifier> set2 = Sets.difference(set, availableExternalTargets);
         if (!set2.isEmpty()) {
@@ -96,8 +96,8 @@ public class PostEffectProcessor {
             Identifier identifier2 = entry.getKey();
 
             SimpleFramebufferFactory simpleFramebufferFactory = switch ((PostEffectPipeline.Targets)entry.getValue()) {
-                case PostEffectPipeline.CustomSized(int i, int j) -> new SimpleFramebufferFactory(i, j, true);
-                case PostEffectPipeline.ScreenSized var16 -> new SimpleFramebufferFactory(textureWidth, textureHeight, true);
+                case PostEffectPipeline.CustomSized(int i, int j) -> new SimpleFramebufferFactory(i, j, true, 0);
+                case PostEffectPipeline.ScreenSized var16 -> new SimpleFramebufferFactory(textureWidth, textureHeight, true, 0);
                 default -> throw new MatchException(null, null);
             };
             map.put(identifier2, builder.createResourceHandle(identifier2.toString(), simpleFramebufferFactory));

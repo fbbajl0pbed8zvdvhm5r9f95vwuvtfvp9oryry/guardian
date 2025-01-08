@@ -223,11 +223,11 @@ public class LandPathNodeMaker extends PathNodeMaker {
     }
 
     @Nullable
-    protected PathNode getPathNode(int x, int y, int z, int maxYStep, double prevFeetY, Direction direction, PathNodeType nodeType) {
+    protected PathNode getPathNode(int x, int y, int z, int maxYStep, double lastFeetY, Direction direction, PathNodeType nodeType) {
         PathNode pathNode = null;
         BlockPos.Mutable mutable = new BlockPos.Mutable();
         double d = this.getFeetY(mutable.set(x, y, z));
-        if (d - prevFeetY > this.getStepHeight()) {
+        if (d - lastFeetY > this.getStepHeight()) {
             return null;
         }
 
@@ -248,7 +248,7 @@ public class LandPathNodeMaker extends PathNodeMaker {
                 && pathNodeType != PathNodeType.UNPASSABLE_RAIL
                 && pathNodeType != PathNodeType.TRAPDOOR
                 && pathNodeType != PathNodeType.POWDER_SNOW) {
-                pathNode = this.getJumpOnTopNode(x, y, z, maxYStep, prevFeetY, direction, nodeType, mutable);
+                pathNode = this.getJumpOnTopNode(x, y, z, maxYStep, lastFeetY, direction, nodeType, mutable);
             } else if (!this.isAmphibious() && pathNodeType == PathNodeType.WATER && !this.canSwim()) {
                 pathNode = this.getNonWaterNodeBelow(x, y, z, pathNode);
             } else if (pathNodeType == PathNodeType.OPEN) {
@@ -291,9 +291,9 @@ public class LandPathNodeMaker extends PathNodeMaker {
 
     @Nullable
     private PathNode getJumpOnTopNode(
-        int x, int y, int z, int maxYStep, double prevFeetY, Direction direction, PathNodeType nodeType, BlockPos.Mutable mutablePos
+        int x, int y, int z, int maxYStep, double lastFeetY, Direction direction, PathNodeType nodeType, BlockPos.Mutable mutablePos
     ) {
-        PathNode pathNode = this.getPathNode(x, y + 1, z, maxYStep - 1, prevFeetY, direction, nodeType);
+        PathNode pathNode = this.getPathNode(x, y + 1, z, maxYStep - 1, lastFeetY, direction, nodeType);
         if (pathNode == null) {
             return null;
         }

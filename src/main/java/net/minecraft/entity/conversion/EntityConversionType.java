@@ -42,7 +42,7 @@ public enum EntityConversionType {
                     ItemStack itemStack = oldEntity.getEquippedStack(equipmentSlot);
                     if (!itemStack.isEmpty()) {
                         newEntity.equipStack(equipmentSlot, itemStack.copyAndEmpty());
-                        newEntity.setEquipmentDropChance(equipmentSlot, oldEntity.getDropChance(equipmentSlot));
+                        newEntity.setEquipmentDropChance(equipmentSlot, oldEntity.getEquipmentDropChances().get(equipmentSlot));
                     }
                 }
             }

@@ -23,7 +23,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 import net.minecraft.world.event.GameEvent;
 
-public class AxeItem extends MiningToolItem {
+public class AxeItem extends Item {
     protected static final Map<Block, Block> STRIPPED_BLOCKS = new Builder<Block, Block>()
         .put(Blocks.OAK_WOOD, Blocks.STRIPPED_OAK_WOOD)
         .put(Blocks.OAK_LOG, Blocks.STRIPPED_OAK_LOG)
@@ -51,7 +51,7 @@ public class AxeItem extends MiningToolItem {
         .build();
 
     public AxeItem(ToolMaterial material, float attackDamage, float attackSpeed, Item.Settings settings) {
-        super(material, BlockTags.AXE_MINEABLE, attackDamage, attackSpeed, settings);
+        super(settings.tool(material, BlockTags.AXE_MINEABLE, attackDamage, attackSpeed, true));
     }
 
     @Override

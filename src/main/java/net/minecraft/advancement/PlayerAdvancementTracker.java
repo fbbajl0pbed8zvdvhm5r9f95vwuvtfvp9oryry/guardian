@@ -242,7 +242,7 @@ public class PlayerAdvancementTracker {
         criterion.trigger().endTrackingCondition(this, new Criterion.ConditionsContainer<>(criterion.conditions(), advancement, id));
     }
 
-    public void sendUpdate(ServerPlayerEntity player) {
+    public void sendUpdate(ServerPlayerEntity player, boolean showToast) {
         if (this.dirty || !this.updatedRoots.isEmpty() || !this.progressUpdates.isEmpty()) {
             Map<Identifier, AdvancementProgress> map = new HashMap<>();
             Set<AdvancementEntry> set = new HashSet<>();
@@ -262,7 +262,7 @@ public class PlayerAdvancementTracker {
 
             this.progressUpdates.clear();
             if (!map.isEmpty() || !set.isEmpty() || !set2.isEmpty()) {
-                player.networkHandler.sendPacket(new AdvancementUpdateS2CPacket(this.dirty, set, set2, map));
+                player.networkHandler.sendPacket(new AdvancementUpdateS2CPacket(this.dirty, set, set2, map, showToast));
             }
         }
 

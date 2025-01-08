@@ -8,10 +8,10 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Bucketable;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.TropicalFishEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.server.world.ServerWorld;
@@ -37,16 +37,16 @@ public class EntityBucketItem extends BucketItem {
     }
 
     @Override
-    public void onEmptied(@Nullable PlayerEntity player, World world, ItemStack stack, BlockPos pos) {
+    public void onEmptied(@Nullable LivingEntity user, World world, ItemStack stack, BlockPos pos) {
         if (world instanceof ServerWorld) {
             this.spawnEntity((ServerWorld)world, stack, pos);
-            world.emitGameEvent(player, GameEvent.ENTITY_PLACE, pos);
+            world.emitGameEvent(user, GameEvent.ENTITY_PLACE, pos);
         }
     }
 
     @Override
-    protected void playEmptyingSound(@Nullable PlayerEntity player, WorldAccess world, BlockPos pos) {
-        world.playSound(player, pos, this.emptyingSound, SoundCategory.NEUTRAL, 1.0F, 1.0F);
+    protected void playEmptyingSound(@Nullable LivingEntity user, WorldAccess world, BlockPos pos) {
+        world.playSound(user, pos, this.emptyingSound, SoundCategory.NEUTRAL, 1.0F, 1.0F);
     }
 
     private void spawnEntity(ServerWorld world, ItemStack stack, BlockPos pos) {

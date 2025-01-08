@@ -44,17 +44,17 @@ public class BlockFallingDustParticle extends SpriteBillboardParticle {
 
     @Override
     public void tick() {
-        this.prevPosX = this.x;
-        this.prevPosY = this.y;
-        this.prevPosZ = this.z;
+        this.lastX = this.x;
+        this.lastY = this.y;
+        this.lastZ = this.z;
         if (this.age++ >= this.maxAge) {
             this.markDead();
         } else {
             this.setSpriteForAge(this.spriteProvider);
-            this.prevAngle = this.angle;
+            this.lastAngle = this.angle;
             this.angle = this.angle + (float) Math.PI * this.rotationSpeed * 2.0F;
             if (this.onGround) {
-                this.prevAngle = this.angle = 0.0F;
+                this.lastAngle = this.angle = 0.0F;
             }
 
             this.move(this.velocityX, this.velocityY, this.velocityZ);

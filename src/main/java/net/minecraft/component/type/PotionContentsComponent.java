@@ -85,15 +85,15 @@ public record PotionContentsComponent(
         }
     }
 
-    public void forEachEffect(Consumer<StatusEffectInstance> effectConsumer) {
+    public void forEachEffect(Consumer<StatusEffectInstance> effectConsumer, float durationMultiplier) {
         if (this.potion.isPresent()) {
             for (StatusEffectInstance statusEffectInstance : this.potion.get().value().getEffects()) {
-                effectConsumer.accept(new StatusEffectInstance(statusEffectInstance));
+                effectConsumer.accept(statusEffectInstance.withScaledDuration(durationMultiplier));
             }
         }
 
         for (StatusEffectInstance statusEffectInstance2 : this.customEffects) {
-            effectConsumer.accept(new StatusEffectInstance(statusEffectInstance2));
+            effectConsumer.accept(statusEffectInstance2.withScaledDuration(durationMultiplier));
         }
     }
 
@@ -150,20 +150,16 @@ public record PotionContentsComponent(
         buildTooltip(this.getEffects(), textConsumer, durationMultiplier, tickRate);
     }
 
-    public void apply(LivingEntity user) {
+    public void apply(LivingEntity user, float durationMultiplier) {
         if (user.getWorld() instanceof ServerWorld serverWorld) {
             PlayerEntity playerEntity2 = user instanceof PlayerEntity playerEntity ? playerEntity : null;
-            this.forEachEffect(
-                statusEffectInstance -> {
-                    if (statusEffectInstance.getEffectType().value().isInstant()) {
-                        statusEffectInstance.getEffectType()
-                            .value()
-                            .applyInstantEffect(serverWorld, playerEntity2, playerEntity2, user, statusEffectInstance.getAmplifier(), 1.0);
-                    } else {
-                        user.addStatusEffect(statusEffectInstance);
-                    }
+            this.forEachEffect(effect -> {
+                if (effect.getEffectType().value().isInstant()) {
+                    effect.getEffectType().value().applyInstantEffect(serverWorld, playerEntity2, playerEntity2, user, effect.getAmplifier(), 1.0);
+                } else {
+                    user.addStatusEffect(effect);
                 }
-            );
+            }, durationMultiplier);
         }
     }
 
@@ -235,7 +231,7 @@ public record PotionContentsComponent(
 
     @Override
     public void onConsume(World world, LivingEntity user, ItemStack stack, ConsumableComponent consumable) {
-        this.apply(user);
+        this.apply(user, stack.getOrDefault(DataComponentTypes.POTION_DURATION_SCALE, 1.0F));
     }
 }
 

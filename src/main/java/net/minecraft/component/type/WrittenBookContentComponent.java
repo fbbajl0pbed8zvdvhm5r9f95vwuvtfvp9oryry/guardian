@@ -3,12 +3,21 @@ package net.minecraft.component.type;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.ImmutableList.Builder;
+import com.google.gson.JsonElement;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipAppender;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -18,17 +27,21 @@ import net.minecraft.text.RawFilteredPair;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 import net.minecraft.text.Texts;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.JsonHelper;
+import net.minecraft.util.StringHelper;
 import net.minecraft.util.dynamic.Codecs;
 
 public record WrittenBookContentComponent(RawFilteredPair<String> title, String author, int generation, List<RawFilteredPair<Text>> pages, boolean resolved)
-    implements BookContent<Text, WrittenBookContentComponent> {
+    implements BookContent<Text, WrittenBookContentComponent>,
+    TooltipAppender {
     public static final WrittenBookContentComponent DEFAULT = new WrittenBookContentComponent(RawFilteredPair.of(""), "", 0, List.of(), true);
     public static final int MAX_SERIALIZED_PAGE_LENGTH = 32767;
     public static final int field_49377 = 16;
     public static final int MAX_TITLE_LENGTH = 32;
     public static final int MAX_GENERATION = 3;
     public static final int UNCOPIABLE_GENERATION = 2;
-    public static final Codec<Text> PAGE_CODEC = TextCodecs.codec(32767);
+    public static final Codec<Text> PAGE_CODEC = TextCodecs.withJsonLengthLimit(32767);
     public static final Codec<List<RawFilteredPair<Text>>> PAGES_CODEC = createPagesCodec(PAGE_CODEC);
     public static final Codec<WrittenBookContentComponent> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
@@ -79,6 +92,21 @@ public record WrittenBookContentComponent(RawFilteredPair<String> title, String 
         return this.generation >= 2 ? null : new WrittenBookContentComponent(this.title, this.author, this.generation + 1, this.pages, this.resolved);
     }
 
+    public static boolean resolveInStack(ItemStack stack, ServerCommandSource commandSource, @Nullable PlayerEntity player) {
+        WrittenBookContentComponent writtenBookContentComponent = stack.get(DataComponentTypes.WRITTEN_BOOK_CONTENT);
+        if (writtenBookContentComponent != null && !writtenBookContentComponent.resolved()) {
+            WrittenBookContentComponent writtenBookContentComponent2 = writtenBookContentComponent.resolve(commandSource, player);
+            if (writtenBookContentComponent2 != null) {
+                stack.set(DataComponentTypes.WRITTEN_BOOK_CONTENT, writtenBookContentComponent2);
+                return true;
+            }
+
+            stack.set(DataComponentTypes.WRITTEN_BOOK_CONTENT, writtenBookContentComponent.asResolved());
+        }
+
+        return false;
+    }
+
     @Nullable
     public WrittenBookContentComponent resolve(ServerCommandSource source, @Nullable PlayerEntity player) {
         if (this.resolved) {
@@ -115,7 +143,8 @@ public record WrittenBookContentComponent(RawFilteredPair<String> title, String 
     }
 
     private static boolean exceedsSerializedLengthLimit(Text text, RegistryWrapper.WrapperLookup registries) {
-        return Text.Serialization.toJsonString(text, registries).length() > 32767;
+        DataResult<JsonElement> dataResult = TextCodecs.CODEC.encodeStart(registries.getOps(JsonOps.INSTANCE), text);
+        return dataResult.isSuccess() && JsonHelper.isTooLarge(dataResult.getOrThrow(), 32767);
     }
 
     public List<Text> getPages(boolean shouldFilter) {
@@ -124,6 +153,15 @@ public record WrittenBookContentComponent(RawFilteredPair<String> title, String 
 
     public WrittenBookContentComponent withPages(List<RawFilteredPair<Text>> list) {
         return new WrittenBookContentComponent(this.title, this.author, this.generation, list, false);
+    }
+
+    @Override
+    public void appendTooltip(Item.TooltipContext context, Consumer<Text> tooltip, TooltipType type) {
+        if (!StringHelper.isBlank(this.author)) {
+            tooltip.accept(Text.translatable("book.byAuthor", this.author).formatted(Formatting.GRAY));
+        }
+
+        tooltip.accept(Text.translatable("book.generation." + this.generation).formatted(Formatting.GRAY));
     }
 }
 

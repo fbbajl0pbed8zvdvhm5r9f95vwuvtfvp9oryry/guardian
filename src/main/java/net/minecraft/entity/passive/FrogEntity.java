@@ -192,7 +192,7 @@ public class FrogEntity extends AnimalEntity implements VariantHolder<RegistryEn
     @Override
     public void tick() {
         if (this.getWorld().isClient()) {
-            this.idlingInWaterAnimationState.setRunning(this.isInsideWaterOrBubbleColumn() && !this.limbAnimator.isLimbMoving(), this.age);
+            this.idlingInWaterAnimationState.setRunning(this.isTouchingWater() && !this.limbAnimator.isLimbMoving(), this.age);
         }
 
         super.tick();
@@ -331,7 +331,7 @@ public class FrogEntity extends AnimalEntity implements VariantHolder<RegistryEn
 
     @Override
     public void travel(Vec3d movementInput) {
-        if (this.isLogicalSideForUpdatingMovement() && this.isTouchingWater()) {
+        if (this.isTouchingWater()) {
             this.updateVelocity(this.getMovementSpeed(), movementInput);
             this.move(MovementType.SELF, this.getVelocity());
             this.setVelocity(this.getVelocity().multiply(0.9));

@@ -225,10 +225,10 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
     }
 
     private static void updateCape(AbstractClientPlayerEntity player, PlayerEntityRenderState state, float tickDelta) {
-        double d = MathHelper.lerp(tickDelta, player.prevCapeX, player.capeX) - MathHelper.lerp(tickDelta, player.prevX, player.getX());
-        double e = MathHelper.lerp(tickDelta, player.prevCapeY, player.capeY) - MathHelper.lerp(tickDelta, player.prevY, player.getY());
-        double f = MathHelper.lerp(tickDelta, player.prevCapeZ, player.capeZ) - MathHelper.lerp(tickDelta, player.prevZ, player.getZ());
-        float g = MathHelper.lerpAngleDegrees(tickDelta, player.prevBodyYaw, player.bodyYaw);
+        double d = MathHelper.lerp(tickDelta, player.lastCapeX, player.capeX) - MathHelper.lerp(tickDelta, player.lastX, player.getX());
+        double e = MathHelper.lerp(tickDelta, player.lastCapeY, player.capeY) - MathHelper.lerp(tickDelta, player.lastY, player.getY());
+        double f = MathHelper.lerp(tickDelta, player.lastCapeZ, player.capeZ) - MathHelper.lerp(tickDelta, player.lastZ, player.getZ());
+        float g = MathHelper.lerpAngleDegrees(tickDelta, player.lastBodyYaw, player.bodyYaw);
         double h = MathHelper.sin(g * (float) (Math.PI / 180.0));
         double i = -MathHelper.cos(g * (float) (Math.PI / 180.0));
         state.field_53536 = (float)e * 10.0F;
@@ -238,7 +238,7 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
         state.field_53537 = MathHelper.clamp(state.field_53537, 0.0F, 150.0F);
         state.field_53538 = (float)(d * i - f * h) * 100.0F;
         state.field_53538 = MathHelper.clamp(state.field_53538, -20.0F, 20.0F);
-        float j = MathHelper.lerp(tickDelta, player.prevStrideDistance, player.strideDistance);
+        float j = MathHelper.lerp(tickDelta, player.lastStrideDistance, player.strideDistance);
         float k = MathHelper.lerp(tickDelta, player.lastDistanceMoved, player.distanceMoved);
         state.field_53536 = state.field_53536 + MathHelper.sin(k * 6.0F) * 32.0F * j;
     }

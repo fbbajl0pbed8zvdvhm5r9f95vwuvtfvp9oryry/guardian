@@ -266,7 +266,7 @@ public class WolfEntity extends TameableEntity implements Angerable, VariantHold
                 this.begAnimationProgress = this.begAnimationProgress + (0.0F - this.begAnimationProgress) * 0.4F;
             }
 
-            if (this.isWet()) {
+            if (this.isTouchingWaterOrRain()) {
                 this.furWet = true;
                 if (this.canShakeWaterOff && !this.getWorld().isClient) {
                     this.getWorld().sendEntityStatus(this, EntityStatuses.RESET_WOLF_SHAKE);
@@ -295,7 +295,7 @@ public class WolfEntity extends TameableEntity implements Angerable, VariantHold
                     for (int j = 0; j < i; j++) {
                         float g = (this.random.nextFloat() * 2.0F - 1.0F) * this.getWidth() * 0.5F;
                         float h = (this.random.nextFloat() * 2.0F - 1.0F) * this.getWidth() * 0.5F;
-                        this.getWorld().addParticle(ParticleTypes.SPLASH, this.getX() + g, f + 0.8F, this.getZ() + h, vec3d.x, vec3d.y, vec3d.z);
+                        this.getWorld().addParticleClient(ParticleTypes.SPLASH, this.getX() + g, f + 0.8F, this.getZ() + h, vec3d.x, vec3d.y, vec3d.z);
                     }
                 }
             }
@@ -482,7 +482,7 @@ public class WolfEntity extends TameableEntity implements Angerable, VariantHold
 
     private void tryTame(PlayerEntity player) {
         if (this.random.nextInt(3) == 0) {
-            this.setOwner(player);
+            this.setTamedBy(player);
             this.navigation.stop();
             this.setTarget(null);
             this.setSitting(true);
@@ -572,7 +572,7 @@ public class WolfEntity extends TameableEntity implements Angerable, VariantHold
             }
 
             if (this.isTamed()) {
-                wolfEntity.setOwnerUuid(this.getOwnerUuid());
+                wolfEntity.setOwner(this.getOwnerReference());
                 wolfEntity.setTamed(true, true);
                 DyeColor dyeColor = this.getCollarColor();
                 DyeColor dyeColor2 = wolfEntity2.getCollarColor();

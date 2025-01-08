@@ -22,6 +22,7 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.ContainerLock;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryWrapper;
@@ -37,6 +38,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextCodecs;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Nameable;
 import net.minecraft.util.math.BlockPos;
@@ -256,7 +258,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
     }
 
     public static void playSound(World world, BlockPos pos, SoundEvent sound) {
-        world.playSound((PlayerEntity)null, pos, sound, SoundCategory.BLOCKS, 1.0F, 1.0F);
+        world.playSound(null, pos, sound, SoundCategory.BLOCKS, 1.0F, 1.0F);
     }
 
     public List<BeaconBlockEntity.BeamSegment> getBeamSegments() {
@@ -293,8 +295,8 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
         super.readNbt(nbt, registries);
         this.primary = readStatusEffect(nbt, "primary_effect");
         this.secondary = readStatusEffect(nbt, "secondary_effect");
-        if (nbt.contains("CustomName", NbtElement.STRING_TYPE)) {
-            this.customName = tryParseCustomName(nbt.getString("CustomName"), registries);
+        if (nbt.contains("CustomName")) {
+            this.customName = tryParseCustomName(nbt.get("CustomName"), registries);
         }
 
         this.lock = ContainerLock.fromNbt(nbt, registries);
@@ -307,7 +309,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
         writeStatusEffect(nbt, "secondary_effect", this.secondary);
         nbt.putInt("Levels", this.level);
         if (this.customName != null) {
-            nbt.putString("CustomName", Text.Serialization.toJsonString(this.customName, registries));
+            nbt.put("CustomName", TextCodecs.CODEC.encodeStart(registries.getOps(NbtOps.INSTANCE), this.customName).getOrThrow());
         }
 
         this.lock.writeNbt(nbt, registries);

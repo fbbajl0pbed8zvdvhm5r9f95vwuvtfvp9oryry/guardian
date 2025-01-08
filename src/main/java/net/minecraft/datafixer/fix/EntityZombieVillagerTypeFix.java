@@ -10,8 +10,8 @@ import net.minecraft.util.math.random.Random;
 public class EntityZombieVillagerTypeFix extends ChoiceFix {
     private static final int TYPE_COUNT = 6;
 
-    public EntityZombieVillagerTypeFix(Schema outputSchema, boolean changesType) {
-        super(outputSchema, changesType, "EntityZombieVillagerTypeFix", TypeReferences.ENTITY, "Zombie");
+    public EntityZombieVillagerTypeFix(Schema schema, boolean bl) {
+        super(schema, bl, "EntityZombieVillagerTypeFix", TypeReferences.ENTITY, "Zombie");
     }
 
     public Dynamic<?> fixZombieType(Dynamic<?> zombieDynamic) {

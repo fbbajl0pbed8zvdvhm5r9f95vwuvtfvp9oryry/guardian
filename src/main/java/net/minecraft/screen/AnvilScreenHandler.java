@@ -72,7 +72,7 @@ public class AnvilScreenHandler extends ForgingScreenHandler {
 
     @Override
     protected void onTakeOutput(PlayerEntity player, ItemStack stack) {
-        if (!player.getAbilities().creativeMode) {
+        if (!player.isInCreativeMode()) {
             player.addExperienceLevels(-this.levelCost.get());
         }
 
@@ -175,7 +175,7 @@ public class AnvilScreenHandler extends ForgingScreenHandler {
                         u = t == u ? u + 1 : Math.max(u, t);
                         Enchantment enchantment = registryEntry.value();
                         boolean bl4 = enchantment.isAcceptableItem(itemStack);
-                        if (this.player.getAbilities().creativeMode || itemStack.isOf(Items.ENCHANTED_BOOK)) {
+                        if (this.player.isInCreativeMode() || itemStack.isOf(Items.ENCHANTED_BOOK)) {
                             bl4 = true;
                         }
 
@@ -241,7 +241,7 @@ public class AnvilScreenHandler extends ForgingScreenHandler {
                 this.keepSecondSlot = true;
             }
 
-            if (this.levelCost.get() >= 40 && !this.player.getAbilities().creativeMode) {
+            if (this.levelCost.get() >= 40 && !this.player.isInCreativeMode()) {
                 itemStack2 = ItemStack.EMPTY;
             }
 

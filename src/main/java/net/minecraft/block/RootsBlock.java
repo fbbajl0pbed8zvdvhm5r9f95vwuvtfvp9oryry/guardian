@@ -8,8 +8,7 @@ import net.minecraft.world.BlockView;
 
 public class RootsBlock extends PlantBlock {
     public static final MapCodec<RootsBlock> CODEC = createCodec(RootsBlock::new);
-    protected static final float field_31235 = 6.0F;
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 13.0, 14.0);
+    private static final VoxelShape SHAPE = Block.createColumnShape(12.0, 0.0, 13.0);
 
     @Override
     public MapCodec<RootsBlock> getCodec() {

@@ -19,7 +19,7 @@ import net.minecraft.state.property.Properties;
 import net.minecraft.structure.processor.StructureProcessorList;
 import net.minecraft.structure.processor.StructureProcessorLists;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.collection.DataPool;
+import net.minecraft.util.collection.Pool;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.VerticalSurfaceType;
 import net.minecraft.util.math.floatprovider.ClampedNormalFloatProvider;
@@ -68,7 +68,7 @@ public class UndergroundConfiguredFeatures {
                 List.of(
                     BlockColumnFeatureConfig.createLayer(
                         new WeightedListIntProvider(
-                            DataPool.<IntProvider>builder().add(UniformIntProvider.create(0, 4), 2).add(ConstantIntProvider.create(0), 1).build()
+                            Pool.<IntProvider>builder().add(UniformIntProvider.create(0, 4), 2).add(ConstantIntProvider.create(0), 1).build()
                         ),
                         BlockStateProvider.of(Blocks.BIG_DRIPLEAF_STEM.getDefaultState().with(Properties.HORIZONTAL_FACING, direction))
                     ),
@@ -89,7 +89,7 @@ public class UndergroundConfiguredFeatures {
             Feature.SIMPLE_BLOCK,
             new SimpleBlockFeatureConfig(
                 new WeightedBlockStateProvider(
-                    DataPool.<BlockState>builder()
+                    Pool.<BlockState>builder()
                         .add(Blocks.SMALL_DRIPLEAF.getDefaultState().with(SmallDripleafBlock.FACING, Direction.EAST), 1)
                         .add(Blocks.SMALL_DRIPLEAF.getDefaultState().with(SmallDripleafBlock.FACING, Direction.WEST), 1)
                         .add(Blocks.SMALL_DRIPLEAF.getDefaultState().with(SmallDripleafBlock.FACING, Direction.NORTH), 1)
@@ -244,13 +244,13 @@ public class UndergroundConfiguredFeatures {
             )
         );
         WeightedBlockStateProvider weightedBlockStateProvider = new WeightedBlockStateProvider(
-            DataPool.<BlockState>builder()
+            Pool.<BlockState>builder()
                 .add(Blocks.CAVE_VINES_PLANT.getDefaultState(), 4)
                 .add(Blocks.CAVE_VINES_PLANT.getDefaultState().with(CaveVines.BERRIES, true), 1)
         );
         RandomizedIntBlockStateProvider randomizedIntBlockStateProvider = new RandomizedIntBlockStateProvider(
             new WeightedBlockStateProvider(
-                DataPool.<BlockState>builder()
+                Pool.<BlockState>builder()
                     .add(Blocks.CAVE_VINES.getDefaultState(), 4)
                     .add(Blocks.CAVE_VINES.getDefaultState().with(CaveVines.BERRIES, true), 1)
             ),
@@ -265,7 +265,7 @@ public class UndergroundConfiguredFeatures {
                 List.of(
                     BlockColumnFeatureConfig.createLayer(
                         new WeightedListIntProvider(
-                            DataPool.<IntProvider>builder()
+                            Pool.<IntProvider>builder()
                                 .add(UniformIntProvider.create(0, 19), 2)
                                 .add(UniformIntProvider.create(0, 2), 3)
                                 .add(UniformIntProvider.create(0, 6), 10)
@@ -288,7 +288,7 @@ public class UndergroundConfiguredFeatures {
                 List.of(
                     BlockColumnFeatureConfig.createLayer(
                         new WeightedListIntProvider(
-                            DataPool.<IntProvider>builder().add(UniformIntProvider.create(0, 3), 5).add(UniformIntProvider.create(1, 7), 1).build()
+                            Pool.<IntProvider>builder().add(UniformIntProvider.create(0, 3), 5).add(UniformIntProvider.create(1, 7), 1).build()
                         ),
                         weightedBlockStateProvider
                     ),
@@ -305,7 +305,7 @@ public class UndergroundConfiguredFeatures {
             Feature.SIMPLE_BLOCK,
             new SimpleBlockFeatureConfig(
                 new WeightedBlockStateProvider(
-                    DataPool.<BlockState>builder()
+                    Pool.<BlockState>builder()
                         .add(Blocks.FLOWERING_AZALEA.getDefaultState(), 4)
                         .add(Blocks.AZALEA.getDefaultState(), 7)
                         .add(Blocks.MOSS_CARPET.getDefaultState(), 25)

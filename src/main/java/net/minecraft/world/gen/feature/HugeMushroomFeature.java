@@ -18,9 +18,14 @@ public abstract class HugeMushroomFeature extends Feature<HugeMushroomFeatureCon
     protected void generateStem(WorldAccess world, Random random, BlockPos pos, HugeMushroomFeatureConfig config, int height, BlockPos.Mutable mutablePos) {
         for (int i = 0; i < height; i++) {
             mutablePos.set(pos).move(Direction.UP, i);
-            if (!world.getBlockState(mutablePos).isOpaqueFullCube()) {
-                this.setBlockState(world, mutablePos, config.stemProvider.get(random, pos));
-            }
+            this.generateStem(world, mutablePos, config.stemProvider.get(random, pos));
+        }
+    }
+
+    protected void generateStem(WorldAccess world, BlockPos.Mutable pos, BlockState state) {
+        BlockState blockState = world.getBlockState(pos);
+        if (blockState.isAir() || blockState.isIn(BlockTags.REPLACEABLE_BY_MUSHROOMS)) {
+            this.setBlockState(world, pos, state);
         }
     }
 

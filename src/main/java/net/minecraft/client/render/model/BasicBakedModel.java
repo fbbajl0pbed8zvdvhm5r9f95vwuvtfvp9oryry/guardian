@@ -1,7 +1,6 @@
 package net.minecraft.client.render.model;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Maps;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +14,7 @@ import net.minecraft.client.render.model.json.ModelElementFace;
 import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.SpriteIdentifier;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 
@@ -120,7 +120,7 @@ public class BasicBakedModel implements BakedModel {
     @Environment(EnvType.CLIENT)
     public static class Builder {
         private final ImmutableList.Builder<BakedQuad> quads = ImmutableList.builder();
-        private final EnumMap<Direction, ImmutableList.Builder<BakedQuad>> faceQuads = Maps.newEnumMap(Direction.class);
+        private final Map<Direction, ImmutableList.Builder<BakedQuad>> faceQuads = Util.mapEnum(Direction.class, direction -> ImmutableList.builder());
         private final boolean usesAo;
         @Nullable
         private Sprite particleTexture;
@@ -133,10 +133,6 @@ public class BasicBakedModel implements BakedModel {
             this.isSideLit = isSideLit;
             this.hasDepth = hasDepth;
             this.transformation = transformation;
-
-            for (Direction direction : Direction.values()) {
-                this.faceQuads.put(direction, ImmutableList.builder());
-            }
         }
 
         public BasicBakedModel.Builder addQuad(Direction side, BakedQuad quad) {
@@ -163,7 +159,7 @@ public class BasicBakedModel implements BakedModel {
                 throw new RuntimeException("Missing particle!");
             }
 
-            Map<Direction, List<BakedQuad>> map = Maps.transformValues(this.faceQuads, ImmutableList.Builder::build);
+            Map<Direction, List<BakedQuad>> map = Util.transformMapValues(this.faceQuads, ImmutableList.Builder::build);
             return new BasicBakedModel(
                 this.quads.build(), new EnumMap<>(map), this.usesAo, this.isSideLit, this.hasDepth, this.particleTexture, this.transformation
             );

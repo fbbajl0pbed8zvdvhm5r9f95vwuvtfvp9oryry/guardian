@@ -33,7 +33,6 @@ import net.minecraft.entity.TntEntity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.passive.AbstractDonkeyEntity;
 import net.minecraft.entity.passive.ArmadilloEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.BoneMealItem;
 import net.minecraft.item.FluidModificationItem;
 import net.minecraft.item.HoneycombItem;
@@ -471,7 +470,7 @@ public interface DispenserBehavior {
                         }
                     }
 
-                    serverWorld.playSound((PlayerEntity)null, blockPos, SoundEvents.ITEM_BOTTLE_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                    serverWorld.playSound(null, blockPos, SoundEvents.ITEM_BOTTLE_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
                     serverWorld.emitGameEvent(null, GameEvent.FLUID_PLACE, blockPos);
                     serverWorld.setBlockState(blockPos2, Blocks.MUD.getDefaultState());
                     return this.decrementStackWithRemainder(pointer, stack, new ItemStack(Items.GLASS_BOTTLE));

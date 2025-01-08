@@ -11,15 +11,19 @@ import net.minecraft.component.ComponentMap;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.MergedComponentMap;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextCodecs;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -396,6 +400,12 @@ public abstract class BlockEntity {
         this.removed = false;
     }
 
+    public void onStateReplaced(BlockPos pos, BlockState oldState, boolean moved) {
+        if (this instanceof Inventory inventory && this.world != null) {
+            ItemScatterer.spawn(this.world, pos, inventory);
+        }
+    }
+
     /**
      * If this block entity's block extends {@link net.minecraft.block.BlockWithEntity},
      * this is called inside {@link net.minecraft.block.AbstractBlock#onSyncedBlockEvent}.
@@ -481,13 +491,13 @@ public abstract class BlockEntity {
     }
 
     @Nullable
-    public static Text tryParseCustomName(String json, RegistryWrapper.WrapperLookup registries) {
-        try {
-            return Text.Serialization.fromJson(json, registries);
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to parse custom name from string '{}', discarding", json, exception);
-            return null;
-        }
+    public static Text tryParseCustomName(@Nullable NbtElement nbt, RegistryWrapper.WrapperLookup registries) {
+        return nbt == null
+            ? null
+            : TextCodecs.CODEC
+                .parse(registries.getOps(NbtOps.INSTANCE), nbt)
+                .resultOrPartial(error -> LOGGER.warn("Failed to parse custom name, discarding: {}", error))
+                .orElse(null);
     }
 
     static class Components {

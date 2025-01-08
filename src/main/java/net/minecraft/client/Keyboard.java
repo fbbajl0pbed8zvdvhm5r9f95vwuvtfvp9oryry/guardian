@@ -259,7 +259,7 @@ public class Keyboard {
                 this.client.getTextureManager().dumpDynamicTextures(path2);
                 Text text = Text.literal(path.relativize(path2).toString())
                     .formatted(Formatting.UNDERLINE)
-                    .styled(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, path2.toFile().toString())));
+                    .styled(style -> style.withClickEvent(new ClickEvent.OpenFile(path2)));
                 this.debugLog("debug.dump_dynamic_textures", text);
                 return true;
             case 84:

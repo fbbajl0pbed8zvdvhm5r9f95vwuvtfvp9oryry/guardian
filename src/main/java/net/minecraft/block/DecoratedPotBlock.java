@@ -57,10 +57,10 @@ import net.minecraft.world.tick.ScheduledTickView;
 public class DecoratedPotBlock extends BlockWithEntity implements Waterloggable {
     public static final MapCodec<DecoratedPotBlock> CODEC = createCodec(DecoratedPotBlock::new);
     public static final Identifier SHERDS_DYNAMIC_DROP_ID = Identifier.ofVanilla("sherds");
-    private static final VoxelShape SHAPE = Block.createCuboidShape(1.0, 0.0, 1.0, 15.0, 16.0, 15.0);
-    private static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
     public static final BooleanProperty CRACKED = Properties.CRACKED;
-    private static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
+    public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
+    private static final VoxelShape SHAPE = Block.createColumnShape(14.0, 0.0, 16.0);
 
     @Override
     public MapCodec<DecoratedPotBlock> getCodec() {
@@ -121,7 +121,7 @@ public class DecoratedPotBlock extends BlockWithEntity implements Waterloggable 
                     f = (float)itemStack.getCount() / itemStack.getMaxCount();
                 }
 
-                world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_DECORATED_POT_INSERT, SoundCategory.BLOCKS, 1.0F, 0.7F + 0.5F * f);
+                world.playSound(null, pos, SoundEvents.BLOCK_DECORATED_POT_INSERT, SoundCategory.BLOCKS, 1.0F, 0.7F + 0.5F * f);
                 if (world instanceof ServerWorld serverWorld) {
                     serverWorld.spawnParticles(ParticleTypes.DUST_PLUME, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 7, 0.0, 0.0, 0.0, 0.0);
                 }
@@ -140,7 +140,7 @@ public class DecoratedPotBlock extends BlockWithEntity implements Waterloggable 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (world.getBlockEntity(pos) instanceof DecoratedPotBlockEntity decoratedPotBlockEntity) {
-            world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_DECORATED_POT_INSERT_FAIL, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.playSound(null, pos, SoundEvents.BLOCK_DECORATED_POT_INSERT_FAIL, SoundCategory.BLOCKS, 1.0F, 1.0F);
             decoratedPotBlockEntity.wobble(DecoratedPotBlockEntity.WobbleType.NEGATIVE);
             world.emitGameEvent(player, GameEvent.BLOCK_CHANGE, pos);
             return ActionResult.SUCCESS;
@@ -171,9 +171,8 @@ public class DecoratedPotBlock extends BlockWithEntity implements Waterloggable 
     }
 
     @Override
-    protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        ItemScatterer.onStateReplaced(state, newState, world, pos);
-        super.onStateReplaced(state, world, pos, newState, moved);
+    protected void onStateReplaced(BlockState state, ServerWorld world, BlockPos pos, boolean moved) {
+        ItemScatterer.onStateReplaced(state, world, pos);
     }
 
     @Override
@@ -197,7 +196,7 @@ public class DecoratedPotBlock extends BlockWithEntity implements Waterloggable 
         if (itemStack.isIn(ItemTags.BREAKS_DECORATED_POTS)
             && !EnchantmentHelper.hasAnyEnchantmentsIn(itemStack, EnchantmentTags.PREVENTS_DECORATED_POT_SHATTERING)) {
             blockState = state.with(CRACKED, true);
-            world.setBlockState(pos, blockState, Block.NO_REDRAW);
+            world.setBlockState(pos, blockState, Block.NO_REDRAW | Block.SKIP_CALLBACKS);
         }
 
         return super.onBreak(world, pos, blockState, player);
@@ -228,7 +227,7 @@ public class DecoratedPotBlock extends BlockWithEntity implements Waterloggable 
     protected void onProjectileHit(World world, BlockState state, BlockHitResult hit, ProjectileEntity projectile) {
         BlockPos blockPos = hit.getBlockPos();
         if (world instanceof ServerWorld serverWorld && projectile.canModifyAt(serverWorld, blockPos) && projectile.canBreakBlocks(serverWorld)) {
-            world.setBlockState(blockPos, state.with(CRACKED, true), Block.NO_REDRAW);
+            world.setBlockState(blockPos, state.with(CRACKED, true), Block.NO_REDRAW | Block.SKIP_CALLBACKS);
             world.breakBlock(blockPos, true, projectile);
         }
     }

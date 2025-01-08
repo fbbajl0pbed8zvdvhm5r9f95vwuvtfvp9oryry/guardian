@@ -49,7 +49,7 @@ public class DyeItem extends Item implements SignChangingItem {
     @Override
     public boolean useOnSign(World world, SignBlockEntity signBlockEntity, boolean front, PlayerEntity player) {
         if (signBlockEntity.changeText(text -> text.withColor(this.getColor()), front)) {
-            world.playSound((PlayerEntity)null, signBlockEntity.getPos(), SoundEvents.ITEM_DYE_USE, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.playSound(null, signBlockEntity.getPos(), SoundEvents.ITEM_DYE_USE, SoundCategory.BLOCKS, 1.0F, 1.0F);
             return true;
         } else {
             return false;

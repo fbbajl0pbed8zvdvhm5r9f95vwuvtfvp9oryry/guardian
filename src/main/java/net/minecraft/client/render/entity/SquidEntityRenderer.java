@@ -28,9 +28,9 @@ public class SquidEntityRenderer<T extends SquidEntity> extends AgeableMobEntity
 
     public void updateRenderState(T squidEntity, SquidEntityRenderState squidEntityRenderState, float f) {
         super.updateRenderState(squidEntity, squidEntityRenderState, f);
-        squidEntityRenderState.tentacleAngle = MathHelper.lerp(f, squidEntity.prevTentacleAngle, squidEntity.tentacleAngle);
-        squidEntityRenderState.tiltAngle = MathHelper.lerp(f, squidEntity.prevTiltAngle, squidEntity.tiltAngle);
-        squidEntityRenderState.rollAngle = MathHelper.lerp(f, squidEntity.prevRollAngle, squidEntity.rollAngle);
+        squidEntityRenderState.tentacleAngle = MathHelper.lerp(f, squidEntity.lastTentacleAngle, squidEntity.tentacleAngle);
+        squidEntityRenderState.tiltAngle = MathHelper.lerp(f, squidEntity.lastTiltAngle, squidEntity.tiltAngle);
+        squidEntityRenderState.rollAngle = MathHelper.lerp(f, squidEntity.lastRollAngle, squidEntity.rollAngle);
     }
 
     protected void setupTransforms(SquidEntityRenderState squidEntityRenderState, MatrixStack matrixStack, float f, float g) {

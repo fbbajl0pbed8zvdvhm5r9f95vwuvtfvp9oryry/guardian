@@ -101,7 +101,6 @@ import net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityTrackerUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExperienceBarUpdateS2CPacket;
-import net.minecraft.network.packet.s2c.play.ExperienceOrbSpawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameJoinS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameMessageS2CPacket;
@@ -178,7 +177,6 @@ public class PlayPackets {
     public static final PacketType<BundleS2CPacket> BUNDLE = s2c("bundle");
     public static final PacketType<BundleDelimiterS2CPacket> BUNDLE_DELIMITER = s2c("bundle_delimiter");
     public static final PacketType<EntitySpawnS2CPacket> ADD_ENTITY = s2c("add_entity");
-    public static final PacketType<ExperienceOrbSpawnS2CPacket> ADD_EXPERIENCE_ORB = s2c("add_experience_orb");
     public static final PacketType<EntityAnimationS2CPacket> ANIMATE = s2c("animate");
     public static final PacketType<StatisticsS2CPacket> AWARD_STATS = s2c("award_stats");
     public static final PacketType<PlayerActionResponseS2CPacket> BLOCK_CHANGED_ACK = s2c("block_changed_ack");

@@ -28,7 +28,7 @@ public class EmptyChunk extends WorldChunk {
 
     @Nullable
     @Override
-    public BlockState setBlockState(BlockPos pos, BlockState state, boolean moved) {
+    public BlockState setBlockState(BlockPos pos, BlockState state, int flags) {
         return null;
     }
 

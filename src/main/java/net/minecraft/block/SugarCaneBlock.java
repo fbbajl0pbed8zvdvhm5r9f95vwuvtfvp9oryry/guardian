@@ -19,8 +19,7 @@ import net.minecraft.world.tick.ScheduledTickView;
 public class SugarCaneBlock extends Block {
     public static final MapCodec<SugarCaneBlock> CODEC = createCodec(SugarCaneBlock::new);
     public static final IntProperty AGE = Properties.AGE_15;
-    protected static final float field_31258 = 6.0F;
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 16.0, 14.0);
+    private static final VoxelShape SHAPE = Block.createColumnShape(12.0, 0.0, 16.0);
 
     @Override
     public MapCodec<SugarCaneBlock> getCodec() {
@@ -57,9 +56,9 @@ public class SugarCaneBlock extends Block {
                 int j = state.get(AGE);
                 if (j == 15) {
                     world.setBlockState(pos.up(), this.getDefaultState());
-                    world.setBlockState(pos, state.with(AGE, 0), Block.NO_REDRAW);
+                    world.setBlockState(pos, state.with(AGE, 0), Block.NO_REDRAW | Block.SKIP_CALLBACKS);
                 } else {
-                    world.setBlockState(pos, state.with(AGE, j + 1), Block.NO_REDRAW);
+                    world.setBlockState(pos, state.with(AGE, j + 1), Block.NO_REDRAW | Block.SKIP_CALLBACKS);
                 }
             }
         }

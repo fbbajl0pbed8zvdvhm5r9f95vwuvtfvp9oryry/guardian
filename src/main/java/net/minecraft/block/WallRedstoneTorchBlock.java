@@ -74,7 +74,7 @@ public class WallRedstoneTorchBlock extends RedstoneTorchBlock {
             double e = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.2 + 0.27 * direction.getOffsetX();
             double f = pos.getY() + 0.7 + (random.nextDouble() - 0.5) * 0.2 + 0.22;
             double g = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.2 + 0.27 * direction.getOffsetZ();
-            world.addParticle(DustParticleEffect.DEFAULT, e, f, g, 0.0, 0.0, 0.0);
+            world.addParticleClient(DustParticleEffect.DEFAULT, e, f, g, 0.0, 0.0, 0.0);
         }
     }
 

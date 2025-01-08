@@ -622,7 +622,7 @@ public class BlockSoundGroup {
         SoundEvents.BLOCK_MOSS_CARPET_HIT,
         SoundEvents.BLOCK_MOSS_CARPET_FALL
     );
-    public static final BlockSoundGroup PINK_PETALS = new BlockSoundGroup(
+    public static final BlockSoundGroup FLOWERBED = new BlockSoundGroup(
         1.0F,
         1.0F,
         SoundEvents.BLOCK_PINK_PETALS_BREAK,
@@ -630,6 +630,15 @@ public class BlockSoundGroup {
         SoundEvents.BLOCK_PINK_PETALS_PLACE,
         SoundEvents.BLOCK_PINK_PETALS_HIT,
         SoundEvents.BLOCK_PINK_PETALS_FALL
+    );
+    public static final BlockSoundGroup LEAF_LITTER = new BlockSoundGroup(
+        1.0F,
+        1.0F,
+        SoundEvents.BLOCK_LEAF_LITTER_BREAK,
+        SoundEvents.BLOCK_LEAF_LITTER_STEP,
+        SoundEvents.BLOCK_LEAF_LITTER_PLACE,
+        SoundEvents.BLOCK_LEAF_LITTER_HIT,
+        SoundEvents.BLOCK_LEAF_LITTER_FALL
     );
     public static final BlockSoundGroup MOSS_BLOCK = new BlockSoundGroup(
         1.0F,
@@ -1047,6 +1056,15 @@ public class BlockSoundGroup {
         SoundEvents.BLOCK_RESIN_BRICKS_PLACE,
         SoundEvents.BLOCK_RESIN_BRICKS_HIT,
         SoundEvents.BLOCK_RESIN_BRICKS_FALL
+    );
+    public static final BlockSoundGroup IRON = new BlockSoundGroup(
+        1.0F,
+        1.0F,
+        SoundEvents.BLOCK_IRON_BREAK,
+        SoundEvents.BLOCK_IRON_STEP,
+        SoundEvents.BLOCK_IRON_PLACE,
+        SoundEvents.BLOCK_IRON_HIT,
+        SoundEvents.BLOCK_IRON_FALL
     );
     public final float volume;
     public final float pitch;

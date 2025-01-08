@@ -1,10 +1,9 @@
 package net.minecraft.block;
 
-import com.google.common.collect.ImmutableMap;
 import com.mojang.serialization.MapCodec;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.server.world.ServerWorld;
@@ -35,13 +34,7 @@ public class VineBlock extends Block {
         .stream()
         .filter(entry -> entry.getKey() != Direction.DOWN)
         .collect(Util.toMap());
-    protected static final float field_31275 = 1.0F;
-    private static final VoxelShape UP_SHAPE = Block.createCuboidShape(0.0, 15.0, 0.0, 16.0, 16.0, 16.0);
-    private static final VoxelShape EAST_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 1.0, 16.0, 16.0);
-    private static final VoxelShape WEST_SHAPE = Block.createCuboidShape(15.0, 0.0, 0.0, 16.0, 16.0, 16.0);
-    private static final VoxelShape SOUTH_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 16.0, 1.0);
-    private static final VoxelShape NORTH_SHAPE = Block.createCuboidShape(0.0, 0.0, 15.0, 16.0, 16.0, 16.0);
-    private final Map<BlockState, VoxelShape> shapesByState;
+    private final Function<BlockState, VoxelShape> shapeFunction;
 
     @Override
     public MapCodec<VineBlock> getCodec() {
@@ -51,39 +44,27 @@ public class VineBlock extends Block {
     public VineBlock(AbstractBlock.Settings settings) {
         super(settings);
         this.setDefaultState(this.stateManager.getDefaultState().with(UP, false).with(NORTH, false).with(EAST, false).with(SOUTH, false).with(WEST, false));
-        this.shapesByState = ImmutableMap.copyOf(
-            this.stateManager.getStates().stream().collect(Collectors.toMap(Function.identity(), VineBlock::getShapeForState))
-        );
+        this.shapeFunction = this.createShapeFunction();
     }
 
-    private static VoxelShape getShapeForState(BlockState state) {
-        VoxelShape voxelShape = VoxelShapes.empty();
-        if (state.get(UP)) {
-            voxelShape = UP_SHAPE;
-        }
+    private Function<BlockState, VoxelShape> createShapeFunction() {
+        Map<Direction, VoxelShape> map = VoxelShapes.createFacingShapeMap(Block.createCuboidZShape(16.0, 0.0, 1.0));
+        return this.createShapeFunction(state -> {
+            VoxelShape voxelShape = VoxelShapes.empty();
 
-        if (state.get(NORTH)) {
-            voxelShape = VoxelShapes.union(voxelShape, SOUTH_SHAPE);
-        }
+            for (Entry<Direction, BooleanProperty> entry : FACING_PROPERTIES.entrySet()) {
+                if (state.get(entry.getValue())) {
+                    voxelShape = VoxelShapes.union(voxelShape, map.get(entry.getKey()));
+                }
+            }
 
-        if (state.get(SOUTH)) {
-            voxelShape = VoxelShapes.union(voxelShape, NORTH_SHAPE);
-        }
-
-        if (state.get(EAST)) {
-            voxelShape = VoxelShapes.union(voxelShape, WEST_SHAPE);
-        }
-
-        if (state.get(WEST)) {
-            voxelShape = VoxelShapes.union(voxelShape, EAST_SHAPE);
-        }
-
-        return voxelShape.isEmpty() ? VoxelShapes.fullCube() : voxelShape;
+            return voxelShape.isEmpty() ? VoxelShapes.fullCube() : voxelShape;
+        });
     }
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return this.shapesByState.get(state);
+        return this.shapeFunction.apply(state);
     }
 
     @Override

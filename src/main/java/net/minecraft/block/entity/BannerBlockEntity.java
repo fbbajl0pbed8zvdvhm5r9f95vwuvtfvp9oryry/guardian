@@ -13,8 +13,10 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextCodecs;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Nameable;
 import net.minecraft.util.math.BlockPos;
@@ -52,20 +54,21 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     @Override
     protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
+        RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
         if (!this.patterns.equals(BannerPatternsComponent.DEFAULT)) {
-            nbt.put("patterns", BannerPatternsComponent.CODEC.encodeStart(registries.getOps(NbtOps.INSTANCE), this.patterns).getOrThrow());
+            nbt.put("patterns", BannerPatternsComponent.CODEC.encodeStart(registryOps, this.patterns).getOrThrow());
         }
 
         if (this.customName != null) {
-            nbt.putString("CustomName", Text.Serialization.toJsonString(this.customName, registries));
+            nbt.put("CustomName", TextCodecs.CODEC.encodeStart(registryOps, this.customName).getOrThrow());
         }
     }
 
     @Override
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
-        if (nbt.contains("CustomName", NbtElement.STRING_TYPE)) {
-            this.customName = tryParseCustomName(nbt.getString("CustomName"), registries);
+        if (nbt.contains("CustomName")) {
+            this.customName = tryParseCustomName(nbt.get("CustomName"), registries);
         }
 
         if (nbt.contains("patterns")) {

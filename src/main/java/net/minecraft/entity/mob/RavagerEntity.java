@@ -193,7 +193,7 @@ public class RavagerEntity extends RaiderEntity {
             double e = this.getY() + this.getHeight() - 0.3;
             double f = this.getZ() + this.getWidth() * Math.cos(this.bodyYaw * (float) (Math.PI / 180.0)) + (this.random.nextDouble() * 0.6 - 0.3);
             this.getWorld()
-                .addParticle(EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, 0.49803922F, 0.5137255F, 0.57254905F), d, e, f, 0.0, 0.0, 0.0);
+                .addParticleClient(EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, 0.49803922F, 0.5137255F, 0.57254905F), d, e, f, 0.0, 0.0, 0.0);
         }
     }
 
@@ -253,7 +253,7 @@ public class RavagerEntity extends RaiderEntity {
                     double d = this.random.nextGaussian() * 0.2;
                     double e = this.random.nextGaussian() * 0.2;
                     double f = this.random.nextGaussian() * 0.2;
-                    this.getWorld().addParticle(ParticleTypes.POOF, vec3d.x, vec3d.y, vec3d.z, d, e, f);
+                    this.getWorld().addParticleClient(ParticleTypes.POOF, vec3d.x, vec3d.y, vec3d.z, d, e, f);
                 }
             }
         }

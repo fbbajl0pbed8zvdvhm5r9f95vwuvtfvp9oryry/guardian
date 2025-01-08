@@ -26,7 +26,7 @@ public record ArmorTrimPattern(Identifier assetId, RegistryEntry<Item> templateI
     public static final PacketCodec<RegistryByteBuf, ArmorTrimPattern> PACKET_CODEC = PacketCodec.tuple(
         Identifier.PACKET_CODEC,
         ArmorTrimPattern::assetId,
-        PacketCodecs.registryEntry(RegistryKeys.ITEM),
+        Item.ENTRY_PACKET_CODEC,
         ArmorTrimPattern::templateItem,
         TextCodecs.REGISTRY_PACKET_CODEC,
         ArmorTrimPattern::description,

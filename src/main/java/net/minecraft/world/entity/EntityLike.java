@@ -1,6 +1,5 @@
 package net.minecraft.world.entity;
 
-import java.util.UUID;
 import java.util.stream.Stream;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
@@ -9,7 +8,7 @@ import net.minecraft.util.math.Box;
 /**
  * A prototype of entity that's suitable for entity manager to handle.
  */
-public interface EntityLike {
+public interface EntityLike extends UniquelyIdentifiable {
     /**
      * {@return the network ID of this entity}
      * 
@@ -19,8 +18,6 @@ public interface EntityLike {
      * or game data, use the UUID.
      */
     int getId();
-
-    UUID getUuid();
 
     BlockPos getBlockPos();
 

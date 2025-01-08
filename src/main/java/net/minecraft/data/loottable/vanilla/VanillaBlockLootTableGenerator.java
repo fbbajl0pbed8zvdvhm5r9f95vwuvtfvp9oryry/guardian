@@ -322,7 +322,6 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
         this.addDrop(Blocks.LILY_PAD);
         this.addDrop(Blocks.RESIN_BRICKS);
         this.addDrop(Blocks.RESIN_BRICK_WALL);
-        this.addDrop(Blocks.RESIN_BRICK_SLAB);
         this.addDrop(Blocks.RESIN_BRICK_STAIRS);
         this.addDrop(Blocks.CHISELED_RESIN_BRICKS);
         this.addDrop(Blocks.NETHER_BRICKS);
@@ -630,7 +629,9 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
         this.addDrop(Blocks.FLOWERING_AZALEA);
         this.addDrop(Blocks.AZALEA);
         this.addDrop(Blocks.MOSS_CARPET);
-        this.addDrop(Blocks.PINK_PETALS, this.flowerbedDrops(Blocks.PINK_PETALS));
+        this.addDrop(Blocks.PINK_PETALS, this.segmentedDrops(Blocks.PINK_PETALS));
+        this.addDrop(Blocks.WILDFLOWERS, this.segmentedDrops(Blocks.WILDFLOWERS));
+        this.addDrop(Blocks.LEAF_LITTER, this.segmentedDrops(Blocks.LEAF_LITTER));
         this.addDrop(Blocks.BIG_DRIPLEAF);
         this.addDrop(Blocks.MOSS_BLOCK);
         this.addDrop(Blocks.PALE_MOSS_CARPET, block -> this.paleMossCarpetDrops(block));
@@ -822,6 +823,7 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
         this.addDrop(Blocks.DEEPSLATE_TILE_SLAB, block -> this.slabDrops(block));
         this.addDrop(Blocks.DEEPSLATE_BRICK_SLAB, block -> this.slabDrops(block));
         this.addDrop(Blocks.MUD_BRICK_SLAB, block -> this.slabDrops(block));
+        this.addDrop(Blocks.RESIN_BRICK_SLAB, block -> this.slabDrops(block));
         this.addDrop(Blocks.OAK_DOOR, block -> this.doorDrops(block));
         this.addDrop(Blocks.SPRUCE_DOOR, block -> this.doorDrops(block));
         this.addDrop(Blocks.BIRCH_DOOR, block -> this.doorDrops(block));

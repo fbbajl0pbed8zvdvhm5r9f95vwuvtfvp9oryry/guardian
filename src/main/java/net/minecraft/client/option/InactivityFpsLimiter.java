@@ -25,23 +25,40 @@ public class InactivityFpsLimiter {
     }
 
     public int update() {
+        return switch (this.getLimitReason()) {
+            case NONE -> this.maxFps;
+            case WINDOW_ICONIFIED -> 10;
+            case LONG_AFK -> 10;
+            case SHORT_AFK -> Math.min(this.maxFps, 30);
+            case OUT_OF_LEVEL_MENU -> 60;
+        };
+    }
+
+    public InactivityFpsLimiter.LimitReason getLimitReason() {
         InactivityFpsLimit inactivityFpsLimit = this.options.getInactivityFpsLimit().getValue();
         if (this.client.getWindow().isMinimized()) {
-            return 10;
+            return InactivityFpsLimiter.LimitReason.WINDOW_ICONIFIED;
         }
 
         if (inactivityFpsLimit == InactivityFpsLimit.AFK) {
             long l = Util.getMeasuringTimeMs() - this.lastInputTime;
             if (l > 600000L) {
-                return 10;
+                return InactivityFpsLimiter.LimitReason.LONG_AFK;
             }
 
             if (l > 60000L) {
-                return Math.min(this.maxFps, 30);
+                return InactivityFpsLimiter.LimitReason.SHORT_AFK;
             }
         }
 
-        return this.client.world != null || this.client.currentScreen == null && this.client.getOverlay() == null ? this.maxFps : 60;
+        return this.client.world != null || this.client.currentScreen == null && this.client.getOverlay() == null
+            ? InactivityFpsLimiter.LimitReason.NONE
+            : InactivityFpsLimiter.LimitReason.OUT_OF_LEVEL_MENU;
+    }
+
+    public boolean shouldDisableProfilerTimeout() {
+        InactivityFpsLimiter.LimitReason limitReason = this.getLimitReason();
+        return limitReason == InactivityFpsLimiter.LimitReason.WINDOW_ICONIFIED || limitReason == InactivityFpsLimiter.LimitReason.LONG_AFK;
     }
 
     public void setMaxFps(int maxFps) {
@@ -50,6 +67,15 @@ public class InactivityFpsLimiter {
 
     public void onInput() {
         this.lastInputTime = Util.getMeasuringTimeMs();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum LimitReason {
+        NONE,
+        WINDOW_ICONIFIED,
+        LONG_AFK,
+        SHORT_AFK,
+        OUT_OF_LEVEL_MENU;
     }
 }
 

@@ -25,7 +25,7 @@ import net.minecraft.world.gen.feature.EndPlatformFeature;
 
 public class EndPortalBlock extends BlockWithEntity implements Portal {
     public static final MapCodec<EndPortalBlock> CODEC = createCodec(EndPortalBlock::new);
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(0.0, 6.0, 0.0, 16.0, 12.0, 16.0);
+    private static final VoxelShape SHAPE = Block.createColumnShape(16.0, 6.0, 12.0);
 
     @Override
     public MapCodec<EndPortalBlock> getCodec() {
@@ -105,7 +105,7 @@ public class EndPortalBlock extends BlockWithEntity implements Portal {
         double d = pos.getX() + random.nextDouble();
         double e = pos.getY() + 0.8;
         double f = pos.getZ() + random.nextDouble();
-        world.addParticle(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
+        world.addParticleClient(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
     }
 
     @Override

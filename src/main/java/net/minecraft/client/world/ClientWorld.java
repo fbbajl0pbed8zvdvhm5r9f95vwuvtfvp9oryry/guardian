@@ -21,6 +21,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.color.world.BiomeColors;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.network.PendingUpdateManager;
 import net.minecraft.client.particle.FireworksSparkParticle;
 import net.minecraft.client.render.DimensionEffects;
@@ -46,6 +47,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.recipe.BrewingRecipeRegistry;
 import net.minecraft.recipe.RecipeManager;
 import net.minecraft.registry.Registries;
@@ -66,6 +68,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.Direction;
@@ -343,6 +346,17 @@ public class ClientWorld extends World {
         }
     }
 
+    @Override
+    public List<Entity> getCrammedEntities(Entity entity, Box box) {
+        ClientPlayerEntity clientPlayerEntity = this.client.player;
+        return clientPlayerEntity != null
+                && clientPlayerEntity != entity
+                && clientPlayerEntity.getBoundingBox().intersects(box)
+                && EntityPredicates.canBePushedBy(entity).test(clientPlayerEntity)
+            ? List.of(clientPlayerEntity)
+            : List.of();
+    }
+
     @Nullable
     @Override
     public Entity getEntityById(int id) {
@@ -398,7 +412,7 @@ public class ClientWorld extends World {
         }
 
         if (block == blockState.getBlock()) {
-            this.addParticle(new BlockStateParticleEffect(ParticleTypes.BLOCK_MARKER, blockState), i + 0.5, j + 0.5, k + 0.5, 0.0, 0.0, 0.0);
+            this.addParticleClient(new BlockStateParticleEffect(ParticleTypes.BLOCK_MARKER, blockState), i + 0.5, j + 0.5, k + 0.5, 0.0, 0.0, 0.0);
         }
 
         if (!blockState.isFullCube(this, pos)) {
@@ -408,7 +422,7 @@ public class ClientWorld extends World {
                 .ifPresent(
                     config -> {
                         if (config.shouldAddParticle(this.random)) {
-                            this.addParticle(
+                            this.addParticleClient(
                                 config.getParticle(),
                                 pos.getX() + this.random.nextDouble(),
                                 pos.getY() + this.random.nextDouble(),
@@ -460,7 +474,7 @@ public class ClientWorld extends World {
     }
 
     private void addParticle(double minX, double maxX, double minZ, double maxZ, double y, ParticleEffect parameters) {
-        this.addParticle(
+        this.addParticleClient(
             parameters, MathHelper.lerp(this.random.nextDouble(), minX, maxX), y, MathHelper.lerp(this.random.nextDouble(), minZ, maxZ), 0.0, 0.0, 0.0
         );
     }
@@ -476,15 +490,7 @@ public class ClientWorld extends World {
 
     @Override
     public void playSound(
-        @Nullable PlayerEntity source,
-        double x,
-        double y,
-        double z,
-        RegistryEntry<SoundEvent> sound,
-        SoundCategory category,
-        float volume,
-        float pitch,
-        long seed
+        @Nullable Entity source, double x, double y, double z, RegistryEntry<SoundEvent> sound, SoundCategory category, float volume, float pitch, long seed
     ) {
         if (source == this.client.player) {
             this.playSound(x, y, z, sound.value(), category, volume, pitch, false, seed);
@@ -493,7 +499,7 @@ public class ClientWorld extends World {
 
     @Override
     public void playSoundFromEntity(
-        @Nullable PlayerEntity source, Entity entity, RegistryEntry<SoundEvent> sound, SoundCategory category, float volume, float pitch, long seed
+        @Nullable Entity source, Entity entity, RegistryEntry<SoundEvent> sound, SoundCategory category, float volume, float pitch, long seed
     ) {
         if (source == this.client.player) {
             this.client.getSoundManager().play(new EntityTrackingSoundInstance(sound.value(), category, volume, pitch, entity, seed));
@@ -501,12 +507,12 @@ public class ClientWorld extends World {
     }
 
     @Override
-    public void playSoundFromEntity(Entity entity, SoundEvent sound, SoundCategory category, float volume, float pitch) {
+    public void playSoundFromEntityClient(Entity entity, SoundEvent sound, SoundCategory category, float volume, float pitch) {
         this.client.getSoundManager().play(new EntityTrackingSoundInstance(sound, category, volume, pitch, entity, this.random.nextLong()));
     }
 
     @Override
-    public void playSound(double x, double y, double z, SoundEvent sound, SoundCategory category, float volume, float pitch, boolean useDistance) {
+    public void playSoundClient(double x, double y, double z, SoundEvent sound, SoundCategory category, float volume, float pitch, boolean useDistance) {
         this.playSound(x, y, z, sound, category, volume, pitch, useDistance, this.random.nextLong());
     }
 
@@ -527,7 +533,7 @@ public class ClientWorld extends World {
     ) {
         if (explosions.isEmpty()) {
             for (int i = 0; i < this.random.nextInt(3) + 2; i++) {
-                this.addParticle(ParticleTypes.POOF, x, y, z, this.random.nextGaussian() * 0.05, 0.005, this.random.nextGaussian() * 0.05);
+                this.addParticleClient(ParticleTypes.POOF, x, y, z, this.random.nextGaussian() * 0.05, 0.005, this.random.nextGaussian() * 0.05);
             }
         } else {
             this.client
@@ -620,14 +626,14 @@ public class ClientWorld extends World {
     }
 
     @Override
-    public void syncWorldEvent(@Nullable PlayerEntity player, int eventId, BlockPos pos, int data) {
+    public void syncWorldEvent(@Nullable Entity source, int eventId, BlockPos pos, int data) {
         try {
             this.worldEventHandler.processWorldEvent(eventId, pos, data);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Playing level event");
             CrashReportSection crashReportSection = crashReport.addElement("Level event being played");
             crashReportSection.add("Block coordinates", CrashReportSection.createPositionString(this, pos));
-            crashReportSection.add("Event source", player);
+            crashReportSection.add("Event source", source);
             crashReportSection.add("Event type", eventId);
             crashReportSection.add("Event data", data);
             throw new CrashException(crashReport);
@@ -635,12 +641,12 @@ public class ClientWorld extends World {
     }
 
     @Override
-    public void addParticle(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
+    public void addParticleClient(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
         this.worldRenderer.addParticle(parameters, parameters.getType().shouldAlwaysSpawn(), x, y, z, velocityX, velocityY, velocityZ);
     }
 
     @Override
-    public void addParticle(
+    public void addParticleClient(
         ParticleEffect parameters, boolean force, boolean canSpawnOnMinimal, double x, double y, double z, double velocityX, double velocityY, double velocityZ
     ) {
         this.worldRenderer
@@ -648,12 +654,12 @@ public class ClientWorld extends World {
     }
 
     @Override
-    public void addImportantParticle(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
+    public void addImportantParticleClient(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
         this.worldRenderer.addParticle(parameters, false, true, x, y, z, velocityX, velocityY, velocityZ);
     }
 
     @Override
-    public void addImportantParticle(
+    public void addImportantParticleClient(
         ParticleEffect parameters, boolean force, double x, double y, double z, double velocityX, double velocityY, double velocityZ
     ) {
         this.worldRenderer.addParticle(parameters, parameters.getType().shouldAlwaysSpawn() || force, true, x, y, z, velocityX, velocityY, velocityZ);

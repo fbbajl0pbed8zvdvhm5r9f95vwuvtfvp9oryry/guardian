@@ -37,7 +37,6 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Hand;
-import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.function.BooleanBiFunction;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -61,15 +60,15 @@ public class CampfireBlock extends BlockWithEntity implements Waterloggable {
             )
             .apply(instance, CampfireBlock::new)
     );
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 7.0, 16.0);
     public static final BooleanProperty LIT = Properties.LIT;
     public static final BooleanProperty SIGNAL_FIRE = Properties.SIGNAL_FIRE;
     public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
     public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
+    private static final VoxelShape SHAPE = Block.createColumnShape(16.0, 0.0, 7.0);
     /**
      * The shape used to test whether a given block is considered 'smokey'.
      */
-    private static final VoxelShape SMOKEY_SHAPE = Block.createCuboidShape(6.0, 0.0, 6.0, 10.0, 16.0, 10.0);
+    private static final VoxelShape SMOKEY_SHAPE = Block.createColumnShape(4.0, 0.0, 16.0);
     private static final int field_31049 = 5;
     private final boolean emitsParticles;
     private final int fireDamage;
@@ -112,18 +111,6 @@ public class CampfireBlock extends BlockWithEntity implements Waterloggable {
         }
 
         super.onEntityCollision(state, world, pos, entity);
-    }
-
-    @Override
-    protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.isOf(newState.getBlock())) {
-            BlockEntity blockEntity = world.getBlockEntity(pos);
-            if (blockEntity instanceof CampfireBlockEntity) {
-                ItemScatterer.spawn(world, pos, ((CampfireBlockEntity)blockEntity).getItemsBeingCooked());
-            }
-
-            super.onStateReplaced(state, world, pos, newState, moved);
-        }
     }
 
     @Nullable
@@ -172,7 +159,7 @@ public class CampfireBlock extends BlockWithEntity implements Waterloggable {
     public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
         if (state.get(LIT)) {
             if (random.nextInt(10) == 0) {
-                world.playSound(
+                world.playSoundClient(
                     pos.getX() + 0.5,
                     pos.getY() + 0.5,
                     pos.getZ() + 0.5,
@@ -186,7 +173,7 @@ public class CampfireBlock extends BlockWithEntity implements Waterloggable {
 
             if (this.emitsParticles && random.nextInt(5) == 0) {
                 for (int i = 0; i < random.nextInt(1) + 1; i++) {
-                    world.addParticle(
+                    world.addParticleClient(
                         ParticleTypes.LAVA, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, random.nextFloat() / 2.0F, 5.0E-5, random.nextFloat() / 2.0F
                     );
                 }
@@ -244,7 +231,7 @@ public class CampfireBlock extends BlockWithEntity implements Waterloggable {
     public static void spawnSmokeParticle(World world, BlockPos pos, boolean isSignal, boolean lotsOfSmoke) {
         Random random = world.getRandom();
         SimpleParticleType simpleParticleType = isSignal ? ParticleTypes.CAMPFIRE_SIGNAL_SMOKE : ParticleTypes.CAMPFIRE_COSY_SMOKE;
-        world.addImportantParticle(
+        world.addImportantParticleClient(
             simpleParticleType,
             true,
             pos.getX() + 0.5 + random.nextDouble() / 3.0 * (random.nextBoolean() ? 1 : -1),
@@ -255,7 +242,7 @@ public class CampfireBlock extends BlockWithEntity implements Waterloggable {
             0.0
         );
         if (lotsOfSmoke) {
-            world.addParticle(
+            world.addParticleClient(
                 ParticleTypes.SMOKE,
                 pos.getX() + 0.5 + random.nextDouble() / 4.0 * (random.nextBoolean() ? 1 : -1),
                 pos.getY() + 0.4,

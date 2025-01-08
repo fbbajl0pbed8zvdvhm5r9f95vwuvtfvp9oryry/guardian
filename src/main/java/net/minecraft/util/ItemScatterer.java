@@ -71,22 +71,8 @@ public class ItemScatterer {
         }
     }
 
-    /**
-     * Implementation {@link net.minecraft.block.AbstractBlock#onStateReplaced}.
-     * This assumes that the block has a corresponding block entity.
-     * 
-     * <p>If the block changes, this {@linkplain #spawn(World, BlockPos, Inventory) spawns}
-     * item entities around the block and updates redstone comparators.
-     * 
-     * @see net.minecraft.block.AbstractBlock#onStateReplaced
-     */
-    public static void onStateReplaced(BlockState state, BlockState newState, World world, BlockPos pos) {
-        if (!state.isOf(newState.getBlock())) {
-            if (world.getBlockEntity(pos) instanceof Inventory inventory) {
-                spawn(world, pos, inventory);
-                world.updateComparators(pos, state.getBlock());
-            }
-        }
+    public static void onStateReplaced(BlockState state, World world, BlockPos pos) {
+        world.updateComparators(pos, state.getBlock());
     }
 }
 

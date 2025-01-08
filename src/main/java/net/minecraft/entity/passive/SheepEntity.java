@@ -1,9 +1,6 @@
 package net.minecraft.entity.passive;
 
-import com.google.common.collect.Maps;
-import java.util.Arrays;
 import java.util.Map;
-import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityData;
@@ -40,6 +37,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
@@ -52,9 +50,7 @@ import net.minecraft.world.event.GameEvent;
 public class SheepEntity extends AnimalEntity implements Shearable {
     private static final int MAX_GRASS_TIMER = 40;
     private static final TrackedData<Byte> COLOR = DataTracker.registerData(SheepEntity.class, TrackedDataHandlerRegistry.BYTE);
-    private static final Map<DyeColor, Integer> COLORS = Maps.newEnumMap(
-        Arrays.stream(DyeColor.values()).collect(Collectors.toMap(color -> (DyeColor)color, SheepEntity::getDyedColor))
-    );
+    private static final Map<DyeColor, Integer> COLORS = Util.mapEnum(DyeColor.class, SheepEntity::getDyedColor);
     private int eatGrassTimer;
     private EatGrassGoal eatGrassGoal;
 
@@ -149,7 +145,7 @@ public class SheepEntity extends AnimalEntity implements Shearable {
             float f = (this.eatGrassTimer - 4 - delta) / 32.0F;
             return (float) (Math.PI / 5) + 0.21991149F * MathHelper.sin(f * 28.7F);
         } else {
-            return this.eatGrassTimer > 0 ? (float) (Math.PI / 5) : this.getPitch() * (float) (Math.PI / 180.0);
+            return this.eatGrassTimer > 0 ? (float) (Math.PI / 5) : this.getLerpedPitch(delta) * (float) (Math.PI / 180.0);
         }
     }
 

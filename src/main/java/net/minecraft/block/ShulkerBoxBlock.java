@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Maps;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -35,7 +34,7 @@ import net.minecraft.util.BlockRotation;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.Util;
+import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -51,21 +50,7 @@ public class ShulkerBoxBlock extends BlockWithEntity {
             .apply(instance, (color, settings) -> new ShulkerBoxBlock(color.orElse(null), settings))
     );
     private static final Text UNKNOWN_CONTENTS_TEXT = Text.translatable("container.shulkerBox.unknownContents");
-    private static final float field_41075 = 1.0F;
-    private static final VoxelShape UP_SHAPE = Block.createCuboidShape(0.0, 15.0, 0.0, 16.0, 16.0, 16.0);
-    private static final VoxelShape DOWN_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 1.0, 16.0);
-    private static final VoxelShape WEST_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 1.0, 16.0, 16.0);
-    private static final VoxelShape EAST_SHAPE = Block.createCuboidShape(15.0, 0.0, 0.0, 16.0, 16.0, 16.0);
-    private static final VoxelShape NORTH_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 16.0, 1.0);
-    private static final VoxelShape SOUTH_SHAPE = Block.createCuboidShape(0.0, 0.0, 15.0, 16.0, 16.0, 16.0);
-    private static final Map<Direction, VoxelShape> SIDES_SHAPES = Util.make(Maps.newEnumMap(Direction.class), map -> {
-        map.put(Direction.NORTH, NORTH_SHAPE);
-        map.put(Direction.EAST, EAST_SHAPE);
-        map.put(Direction.SOUTH, SOUTH_SHAPE);
-        map.put(Direction.WEST, WEST_SHAPE);
-        map.put(Direction.UP, UP_SHAPE);
-        map.put(Direction.DOWN, DOWN_SHAPE);
-    });
+    public static final Map<Direction, VoxelShape> SHAPES_BY_DIRECTION = VoxelShapes.createFacingShapeMap(Block.createCuboidZShape(16.0, 0.0, 1.0));
     public static final EnumProperty<Direction> FACING = FacingBlock.FACING;
     public static final Identifier CONTENTS_DYNAMIC_DROP_ID = Identifier.ofVanilla("contents");
     @Nullable
@@ -129,7 +114,7 @@ public class ShulkerBoxBlock extends BlockWithEntity {
     public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
         BlockEntity blockEntity = world.getBlockEntity(pos);
         if (blockEntity instanceof ShulkerBoxBlockEntity shulkerBoxBlockEntity) {
-            if (!world.isClient && player.isCreative() && !shulkerBoxBlockEntity.isEmpty()) {
+            if (!world.isClient && player.shouldSkipBlockDrops() && !shulkerBoxBlockEntity.isEmpty()) {
                 ItemStack itemStack = getItemStack(this.getColor());
                 itemStack.applyComponentsFrom(blockEntity.createComponentMap());
                 ItemEntity itemEntity = new ItemEntity(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, itemStack);
@@ -158,14 +143,8 @@ public class ShulkerBoxBlock extends BlockWithEntity {
     }
 
     @Override
-    protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.isOf(newState.getBlock())) {
-            BlockEntity blockEntity = world.getBlockEntity(pos);
-            super.onStateReplaced(state, world, pos, newState, moved);
-            if (blockEntity instanceof ShulkerBoxBlockEntity) {
-                world.updateComparators(pos, state.getBlock());
-            }
-        }
+    protected void onStateReplaced(BlockState state, ServerWorld world, BlockPos pos, boolean moved) {
+        ItemScatterer.onStateReplaced(state, world, pos);
     }
 
     @Override
@@ -194,7 +173,7 @@ public class ShulkerBoxBlock extends BlockWithEntity {
     @Override
     protected VoxelShape getSidesShape(BlockState state, BlockView world, BlockPos pos) {
         return world.getBlockEntity(pos) instanceof ShulkerBoxBlockEntity shulkerBoxBlockEntity && !shulkerBoxBlockEntity.suffocates()
-            ? SIDES_SHAPES.get(state.get(FACING).getOpposite())
+            ? SHAPES_BY_DIRECTION.get(state.get(FACING).getOpposite())
             : VoxelShapes.fullCube();
     }
 

@@ -38,8 +38,8 @@ public class ChickenEntity extends AnimalEntity {
     private static final EntityDimensions BABY_BASE_DIMENSIONS = EntityType.CHICKEN.getDimensions().scaled(0.5F).withEyeHeight(0.2975F);
     public float flapProgress;
     public float maxWingDeviation;
-    public float prevMaxWingDeviation;
-    public float prevFlapProgress;
+    public float lastMaxWingDeviation;
+    public float lastFlapProgress;
     public float flapSpeed = 1.0F;
     private float field_28639 = 1.0F;
     public int eggLayTime = this.random.nextInt(6000) + 6000;
@@ -74,8 +74,8 @@ public class ChickenEntity extends AnimalEntity {
     @Override
     public void tickMovement() {
         super.tickMovement();
-        this.prevFlapProgress = this.flapProgress;
-        this.prevMaxWingDeviation = this.maxWingDeviation;
+        this.lastFlapProgress = this.flapProgress;
+        this.lastMaxWingDeviation = this.maxWingDeviation;
         this.maxWingDeviation = this.maxWingDeviation + (this.isOnGround() ? -1.0F : 4.0F) * 0.3F;
         this.maxWingDeviation = MathHelper.clamp(this.maxWingDeviation, 0.0F, 1.0F);
         if (!this.isOnGround() && this.flapSpeed < 1.0F) {

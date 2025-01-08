@@ -13,17 +13,24 @@ import net.minecraft.client.render.entity.state.HorseEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.passive.HorseMarking;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class HorseMarkingFeatureRenderer extends FeatureRenderer<HorseEntityRenderState, HorseEntityModel> {
-    private static final Map<HorseMarking, Identifier> TEXTURES = Util.make(Maps.newEnumMap(HorseMarking.class), textures -> {
-        textures.put(HorseMarking.NONE, null);
-        textures.put(HorseMarking.WHITE, Identifier.ofVanilla("textures/entity/horse/horse_markings_white.png"));
-        textures.put(HorseMarking.WHITE_FIELD, Identifier.ofVanilla("textures/entity/horse/horse_markings_whitefield.png"));
-        textures.put(HorseMarking.WHITE_DOTS, Identifier.ofVanilla("textures/entity/horse/horse_markings_whitedots.png"));
-        textures.put(HorseMarking.BLACK_DOTS, Identifier.ofVanilla("textures/entity/horse/horse_markings_blackdots.png"));
-    });
+    private static final Identifier INVISIBLE_ID = Identifier.ofVanilla("invisible");
+    private static final Map<HorseMarking, Identifier> TEXTURES = Maps.newEnumMap(
+        Map.of(
+            HorseMarking.NONE,
+            INVISIBLE_ID,
+            HorseMarking.WHITE,
+            Identifier.ofVanilla("textures/entity/horse/horse_markings_white.png"),
+            HorseMarking.WHITE_FIELD,
+            Identifier.ofVanilla("textures/entity/horse/horse_markings_whitefield.png"),
+            HorseMarking.WHITE_DOTS,
+            Identifier.ofVanilla("textures/entity/horse/horse_markings_whitedots.png"),
+            HorseMarking.BLACK_DOTS,
+            Identifier.ofVanilla("textures/entity/horse/horse_markings_blackdots.png")
+        )
+    );
 
     public HorseMarkingFeatureRenderer(FeatureRendererContext<HorseEntityRenderState, HorseEntityModel> featureRendererContext) {
         super(featureRendererContext);
@@ -33,7 +40,7 @@ public class HorseMarkingFeatureRenderer extends FeatureRenderer<HorseEntityRend
         MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, HorseEntityRenderState horseEntityRenderState, float f, float g
     ) {
         Identifier identifier = TEXTURES.get(horseEntityRenderState.marking);
-        if (identifier != null && !horseEntityRenderState.invisible) {
+        if (identifier != INVISIBLE_ID && !horseEntityRenderState.invisible) {
             VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getEntityTranslucent(identifier));
             this.getContextModel().render(matrixStack, vertexConsumer, i, LivingEntityRenderer.getOverlay(horseEntityRenderState, 0.0F));
         }

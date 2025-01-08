@@ -46,7 +46,7 @@ public class OpCommand {
             if (!playerManager.isOperator(gameProfile)) {
                 playerManager.addToOperators(gameProfile);
                 i++;
-                source.sendFeedback(() -> Text.translatable("commands.op.success", targets.iterator().next().getName()), true);
+                source.sendFeedback(() -> Text.translatable("commands.op.success", gameProfile.getName()), true);
             }
         }
 

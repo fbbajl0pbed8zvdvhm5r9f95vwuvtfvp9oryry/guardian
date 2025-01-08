@@ -208,8 +208,8 @@ public class AxolotlEntity extends AnimalEntity implements VariantHolder<Axolotl
     public void baseTick() {
         int i = this.getAir();
         super.baseTick();
-        if (!this.isAiDisabled()) {
-            this.tickAir(i);
+        if (!this.isAiDisabled() && this.getWorld() instanceof ServerWorld serverWorld) {
+            this.tickAir(serverWorld, i);
         }
 
         if (this.getWorld().isClient()) {
@@ -221,7 +221,7 @@ public class AxolotlEntity extends AnimalEntity implements VariantHolder<Axolotl
         AxolotlEntity.State state;
         if (this.isPlayingDead()) {
             state = AxolotlEntity.State.PLAYING_DEAD;
-        } else if (this.isInsideWaterOrBubbleColumn()) {
+        } else if (this.isTouchingWater()) {
             state = AxolotlEntity.State.IN_WATER;
         } else if (this.isOnGround()) {
             state = AxolotlEntity.State.ON_GROUND;
@@ -232,16 +232,16 @@ public class AxolotlEntity extends AnimalEntity implements VariantHolder<Axolotl
         this.playingDeadFf.tick(state == AxolotlEntity.State.PLAYING_DEAD);
         this.inWaterFf.tick(state == AxolotlEntity.State.IN_WATER);
         this.onGroundFf.tick(state == AxolotlEntity.State.ON_GROUND);
-        boolean bl = this.limbAnimator.isLimbMoving() || this.getPitch() != this.prevPitch || this.getYaw() != this.prevYaw;
+        boolean bl = this.limbAnimator.isLimbMoving() || this.getPitch() != this.lastPitch || this.getYaw() != this.lastYaw;
         this.isMovingFf.tick(bl);
     }
 
-    protected void tickAir(int air) {
-        if (this.isAlive() && !this.isWet()) {
+    protected void tickAir(ServerWorld world, int air) {
+        if (this.isAlive() && !this.isTouchingWaterOrRain()) {
             this.setAir(air - 1);
             if (this.getAir() == -20) {
                 this.setAir(0);
-                this.serverDamage(this.getDamageSources().dryOut(), 2.0F);
+                this.damage(world, this.getDamageSources().dryOut(), 2.0F);
             }
         } else {
             this.setAir(this.getMaxAir());
@@ -514,7 +514,7 @@ public class AxolotlEntity extends AnimalEntity implements VariantHolder<Axolotl
 
     @Override
     public void travel(Vec3d movementInput) {
-        if (this.isLogicalSideForUpdatingMovement() && this.isTouchingWater()) {
+        if (this.isTouchingWater()) {
             this.updateVelocity(this.getMovementSpeed(), movementInput);
             this.move(MovementType.SELF, this.getVelocity());
             this.setVelocity(this.getVelocity().multiply(0.9));

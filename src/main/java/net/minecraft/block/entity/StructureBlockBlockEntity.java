@@ -47,6 +47,7 @@ public class StructureBlockBlockEntity extends BlockEntity {
     private BlockRotation rotation = BlockRotation.NONE;
     private StructureBlockMode mode;
     private boolean ignoreEntities = true;
+    private boolean strict = false;
     private boolean powered;
     private boolean showAir;
     private boolean showBoundingBox = true;
@@ -74,6 +75,7 @@ public class StructureBlockBlockEntity extends BlockEntity {
         nbt.putString("mirror", this.mirror.toString());
         nbt.putString("mode", this.mode.toString());
         nbt.putBoolean("ignoreEntities", this.ignoreEntities);
+        nbt.putBoolean("strict", this.strict);
         nbt.putBoolean("powered", this.powered);
         nbt.putBoolean("showair", this.showAir);
         nbt.putBoolean("showboundingbox", this.showBoundingBox);
@@ -115,6 +117,7 @@ public class StructureBlockBlockEntity extends BlockEntity {
         }
 
         this.ignoreEntities = nbt.getBoolean("ignoreEntities");
+        this.strict = nbt.getBoolean("strict");
         this.powered = nbt.getBoolean("powered");
         this.showAir = nbt.getBoolean("showair");
         this.showBoundingBox = nbt.getBoolean("showboundingbox");
@@ -235,8 +238,16 @@ public class StructureBlockBlockEntity extends BlockEntity {
         return this.ignoreEntities;
     }
 
+    public boolean isStrict() {
+        return this.strict;
+    }
+
     public void setIgnoreEntities(boolean ignoreEntities) {
         this.ignoreEntities = ignoreEntities;
+    }
+
+    public void setStrict(boolean bl) {
+        this.strict = bl;
     }
 
     public float getIntegrity() {
@@ -399,7 +410,8 @@ public class StructureBlockBlockEntity extends BlockEntity {
         StructurePlacementData structurePlacementData = new StructurePlacementData()
             .setMirror(this.mirror)
             .setRotation(this.rotation)
-            .setIgnoreEntities(this.ignoreEntities);
+            .setIgnoreEntities(this.ignoreEntities)
+            .setUpdateNeighbors(this.strict);
         if (this.integrity < 1.0F) {
             structurePlacementData.clearProcessors()
                 .addProcessor(new BlockRotStructureProcessor(MathHelper.clamp(this.integrity, 0.0F, 1.0F)))
@@ -407,7 +419,7 @@ public class StructureBlockBlockEntity extends BlockEntity {
         }
 
         BlockPos blockPos = this.getPos().add(this.offset);
-        template.place(world, blockPos, blockPos, structurePlacementData, createRandom(this.seed), 2);
+        template.place(world, blockPos, blockPos, structurePlacementData, createRandom(this.seed), 2 | (this.strict ? 304 : 0));
     }
 
     public void unloadStructure() {

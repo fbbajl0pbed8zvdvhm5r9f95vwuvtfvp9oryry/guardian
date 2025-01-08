@@ -257,7 +257,7 @@ public class WardenEntity extends HostileEntity implements Vibrations {
                 this.heartbeatCooldown = 10;
                 if (!this.isSilent()) {
                     this.getWorld()
-                        .playSound(
+                        .playSoundClient(
                             this.getX(),
                             this.getY(),
                             this.getZ(),
@@ -345,7 +345,7 @@ public class WardenEntity extends HostileEntity implements Vibrations {
                     double d = this.getX() + MathHelper.nextBetween(random, -0.7F, 0.7F);
                     double e = this.getY();
                     double f = this.getZ() + MathHelper.nextBetween(random, -0.7F, 0.7F);
-                    this.getWorld().addParticle(new BlockStateParticleEffect(ParticleTypes.BLOCK, blockState), d, e, f, 0.0, 0.0, 0.0);
+                    this.getWorld().addParticleClient(new BlockStateParticleEffect(ParticleTypes.BLOCK, blockState), d, e, f, 0.0, 0.0, 0.0);
                 }
             }
         }

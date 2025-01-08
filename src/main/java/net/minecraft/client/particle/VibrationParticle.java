@@ -43,9 +43,9 @@ public class VibrationParticle extends SpriteBillboardParticle {
         float h = MathHelper.lerp(tickDelta, this.field_40508, this.field_40507) + (float) (Math.PI / 2);
         Quaternionf quaternionf = new Quaternionf();
         quaternionf.rotationY(g).rotateX(-h).rotateY(f);
-        this.method_60373(vertexConsumer, camera, quaternionf, tickDelta);
+        this.render(vertexConsumer, camera, quaternionf, tickDelta);
         quaternionf.rotationY((float) -Math.PI + g).rotateX(h).rotateY(f);
-        this.method_60373(vertexConsumer, camera, quaternionf, tickDelta);
+        this.render(vertexConsumer, camera, quaternionf, tickDelta);
     }
 
     @Override
@@ -60,9 +60,9 @@ public class VibrationParticle extends SpriteBillboardParticle {
 
     @Override
     public void tick() {
-        this.prevPosX = this.x;
-        this.prevPosY = this.y;
-        this.prevPosZ = this.z;
+        this.lastX = this.x;
+        this.lastY = this.y;
+        this.lastZ = this.z;
         if (this.age++ >= this.maxAge) {
             this.markDead();
         } else {

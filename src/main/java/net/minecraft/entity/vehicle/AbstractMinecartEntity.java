@@ -19,6 +19,7 @@ import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
+import net.minecraft.entity.PositionInterpolator;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
@@ -55,26 +56,42 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
     private boolean onRail;
     private boolean yawFlipped;
     private final MinecartController controller;
-    private static final Map<RailShape, Pair<Vec3i, Vec3i>> ADJACENT_RAIL_POSITIONS_BY_SHAPE = Util.make(Maps.newEnumMap(RailShape.class), map -> {
-        Vec3i vec3i = Direction.WEST.getVector();
-        Vec3i vec3i2 = Direction.EAST.getVector();
-        Vec3i vec3i3 = Direction.NORTH.getVector();
-        Vec3i vec3i4 = Direction.SOUTH.getVector();
-        Vec3i vec3i5 = vec3i.down();
-        Vec3i vec3i6 = vec3i2.down();
-        Vec3i vec3i7 = vec3i3.down();
-        Vec3i vec3i8 = vec3i4.down();
-        map.put(RailShape.NORTH_SOUTH, Pair.of(vec3i3, vec3i4));
-        map.put(RailShape.EAST_WEST, Pair.of(vec3i, vec3i2));
-        map.put(RailShape.ASCENDING_EAST, Pair.of(vec3i5, vec3i2));
-        map.put(RailShape.ASCENDING_WEST, Pair.of(vec3i, vec3i6));
-        map.put(RailShape.ASCENDING_NORTH, Pair.of(vec3i3, vec3i8));
-        map.put(RailShape.ASCENDING_SOUTH, Pair.of(vec3i7, vec3i4));
-        map.put(RailShape.SOUTH_EAST, Pair.of(vec3i4, vec3i2));
-        map.put(RailShape.SOUTH_WEST, Pair.of(vec3i4, vec3i));
-        map.put(RailShape.NORTH_WEST, Pair.of(vec3i3, vec3i));
-        map.put(RailShape.NORTH_EAST, Pair.of(vec3i3, vec3i2));
-    });
+    private static final Map<RailShape, Pair<Vec3i, Vec3i>> ADJACENT_RAIL_POSITIONS_BY_SHAPE = Maps.newEnumMap(
+        Util.make(
+            () -> {
+                Vec3i vec3i = Direction.WEST.getVector();
+                Vec3i vec3i2 = Direction.EAST.getVector();
+                Vec3i vec3i3 = Direction.NORTH.getVector();
+                Vec3i vec3i4 = Direction.SOUTH.getVector();
+                Vec3i vec3i5 = vec3i.down();
+                Vec3i vec3i6 = vec3i2.down();
+                Vec3i vec3i7 = vec3i3.down();
+                Vec3i vec3i8 = vec3i4.down();
+                return ImmutableMap.of(
+                    RailShape.NORTH_SOUTH,
+                    Pair.of(vec3i3, vec3i4),
+                    RailShape.EAST_WEST,
+                    Pair.of(vec3i, vec3i2),
+                    RailShape.ASCENDING_EAST,
+                    Pair.of(vec3i5, vec3i2),
+                    RailShape.ASCENDING_WEST,
+                    Pair.of(vec3i, vec3i6),
+                    RailShape.ASCENDING_NORTH,
+                    Pair.of(vec3i3, vec3i8),
+                    RailShape.ASCENDING_SOUTH,
+                    Pair.of(vec3i7, vec3i4),
+                    RailShape.SOUTH_EAST,
+                    Pair.of(vec3i4, vec3i2),
+                    RailShape.SOUTH_WEST,
+                    Pair.of(vec3i4, vec3i),
+                    RailShape.NORTH_WEST,
+                    Pair.of(vec3i3, vec3i),
+                    RailShape.NORTH_EAST,
+                    Pair.of(vec3i3, vec3i2)
+                );
+            }
+        )
+    );
 
     protected AbstractMinecartEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
@@ -93,9 +110,9 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
 
     public void initPosition(double x, double y, double z) {
         this.setPosition(x, y, z);
-        this.prevX = x;
-        this.prevY = y;
-        this.prevZ = z;
+        this.lastX = x;
+        this.lastY = y;
+        this.lastZ = z;
     }
 
     @Nullable
@@ -312,38 +329,8 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
     }
 
     @Override
-    public void resetLerp() {
-        this.controller.resetLerp();
-    }
-
-    @Override
-    public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int interpolationSteps) {
-        this.controller.setPos(x, y, z, yaw, pitch, interpolationSteps);
-    }
-
-    @Override
-    public double getLerpTargetX() {
-        return this.controller.getLerpTargetX();
-    }
-
-    @Override
-    public double getLerpTargetY() {
-        return this.controller.getLerpTargetY();
-    }
-
-    @Override
-    public double getLerpTargetZ() {
-        return this.controller.getLerpTargetZ();
-    }
-
-    @Override
-    public float getLerpTargetPitch() {
-        return this.controller.getLerpTargetPitch();
-    }
-
-    @Override
-    public float getLerpTargetYaw() {
-        return this.controller.getLerpTargetYaw();
+    public PositionInterpolator getInterpolator() {
+        return this.controller.getInterpolator();
     }
 
     @Override

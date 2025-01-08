@@ -15,6 +15,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Vec3i;
 
 public abstract class VoxelShape {
     protected final VoxelSet voxels;
@@ -75,6 +76,10 @@ public abstract class VoxelShape {
 
     public VoxelShape offset(Vec3d vec3d) {
         return this.offset(vec3d.x, vec3d.y, vec3d.z);
+    }
+
+    public VoxelShape offset(Vec3i vec) {
+        return this.offset(vec.getX(), vec.getY(), vec.getZ());
     }
 
     public VoxelShape offset(double x, double y, double z) {
@@ -312,6 +317,11 @@ public abstract class VoxelShape {
         }
 
         return maxDist;
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        return super.equals(object);
     }
 
     @Override

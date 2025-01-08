@@ -231,7 +231,7 @@ public class DolphinEntity extends WaterAnimalEntity {
             if (this.canPickupItem(itemStack)) {
                 this.triggerItemPickedUpByEntityCriteria(itemEntity);
                 this.equipStack(EquipmentSlot.MAINHAND, itemStack);
-                this.updateDropChances(EquipmentSlot.MAINHAND);
+                this.setDropGuaranteed(EquipmentSlot.MAINHAND);
                 this.sendPickup(itemEntity, itemStack.getCount());
                 itemEntity.discard();
             }
@@ -244,7 +244,7 @@ public class DolphinEntity extends WaterAnimalEntity {
         if (this.isAiDisabled()) {
             this.setAir(this.getMaxAir());
         } else {
-            if (this.isWet()) {
+            if (this.isTouchingWaterOrRain()) {
                 this.setMoistness(2400);
             } else {
                 this.setMoistness(this.getMoistness() - 1);
@@ -270,9 +270,13 @@ public class DolphinEntity extends WaterAnimalEntity {
 
                 for (int i = 0; i < 2; i++) {
                     this.getWorld()
-                        .addParticle(ParticleTypes.DOLPHIN, this.getX() - vec3d.x * h + f, this.getY() - vec3d.y, this.getZ() - vec3d.z * h + g, 0.0, 0.0, 0.0);
+                        .addParticleClient(
+                            ParticleTypes.DOLPHIN, this.getX() - vec3d.x * h + f, this.getY() - vec3d.y, this.getZ() - vec3d.z * h + g, 0.0, 0.0, 0.0
+                        );
                     this.getWorld()
-                        .addParticle(ParticleTypes.DOLPHIN, this.getX() - vec3d.x * h - f, this.getY() - vec3d.y, this.getZ() - vec3d.z * h - g, 0.0, 0.0, 0.0);
+                        .addParticleClient(
+                            ParticleTypes.DOLPHIN, this.getX() - vec3d.x * h - f, this.getY() - vec3d.y, this.getZ() - vec3d.z * h - g, 0.0, 0.0, 0.0
+                        );
                 }
             }
         }
@@ -292,7 +296,7 @@ public class DolphinEntity extends WaterAnimalEntity {
             double d = this.random.nextGaussian() * 0.01;
             double e = this.random.nextGaussian() * 0.01;
             double f = this.random.nextGaussian() * 0.01;
-            this.getWorld().addParticle(parameters, this.getParticleX(1.0), this.getRandomBodyY() + 0.2, this.getParticleZ(1.0), d, e, f);
+            this.getWorld().addParticleClient(parameters, this.getParticleX(1.0), this.getRandomBodyY() + 0.2, this.getParticleZ(1.0), d, e, f);
         }
     }
 
@@ -352,7 +356,7 @@ public class DolphinEntity extends WaterAnimalEntity {
 
     @Override
     public void travel(Vec3d movementInput) {
-        if (this.isLogicalSideForUpdatingMovement() && this.isTouchingWater()) {
+        if (this.isTouchingWater()) {
             this.updateVelocity(this.getMovementSpeed(), movementInput);
             this.move(MovementType.SELF, this.getVelocity());
             this.setVelocity(this.getVelocity().multiply(0.9));

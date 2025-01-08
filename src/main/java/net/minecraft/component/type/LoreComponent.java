@@ -21,7 +21,7 @@ public record LoreComponent(List<Text> lines, List<Text> styledLines) implements
     public static final LoreComponent DEFAULT = new LoreComponent(List.of());
     public static final int MAX_LORES = 256;
     private static final Style STYLE = Style.EMPTY.withColor(Formatting.DARK_PURPLE).withItalic(true);
-    public static final Codec<LoreComponent> CODEC = TextCodecs.STRINGIFIED_CODEC.sizeLimitedListOf(256).xmap(LoreComponent::new, LoreComponent::lines);
+    public static final Codec<LoreComponent> CODEC = TextCodecs.CODEC.sizeLimitedListOf(256).xmap(LoreComponent::new, LoreComponent::lines);
     public static final PacketCodec<RegistryByteBuf, LoreComponent> PACKET_CODEC = TextCodecs.REGISTRY_PACKET_CODEC
         .collect(PacketCodecs.toList(256))
         .xmap(LoreComponent::new, LoreComponent::lines);

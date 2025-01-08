@@ -73,7 +73,7 @@ public abstract class ThrownEntity extends ProjectileEntity {
             for (int i = 0; i < 4; i++) {
                 float f = 0.25F;
                 this.getWorld()
-                    .addParticle(
+                    .addParticleClient(
                         ParticleTypes.BUBBLE, vec3d2.x - vec3d.x * 0.25, vec3d2.y - vec3d.y * 0.25, vec3d2.z - vec3d.z * 0.25, vec3d.x, vec3d.y, vec3d.z
                     );
             }

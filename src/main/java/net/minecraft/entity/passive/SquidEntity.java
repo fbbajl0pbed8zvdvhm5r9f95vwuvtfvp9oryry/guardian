@@ -32,9 +32,9 @@ import net.minecraft.world.World;
 
 public class SquidEntity extends WaterAnimalEntity {
     public float tiltAngle;
-    public float prevTiltAngle;
+    public float lastTiltAngle;
     public float rollAngle;
-    public float prevRollAngle;
+    public float lastRollAngle;
     /**
      * Timer between thrusts as the squid swims. Represented as an angle from 0 to 2PI.
      */
@@ -42,9 +42,9 @@ public class SquidEntity extends WaterAnimalEntity {
     /**
      * This serves no real purpose.
      */
-    public float prevThrustTimer;
+    public float lastThrustTimer;
     public float tentacleAngle;
-    public float prevTentacleAngle;
+    public float lastTentacleAngle;
     /**
      * A scale factor for the squid's swimming speed.
      * 
@@ -119,10 +119,10 @@ public class SquidEntity extends WaterAnimalEntity {
     @Override
     public void tickMovement() {
         super.tickMovement();
-        this.prevTiltAngle = this.tiltAngle;
-        this.prevRollAngle = this.rollAngle;
-        this.prevThrustTimer = this.thrustTimer;
-        this.prevTentacleAngle = this.tentacleAngle;
+        this.lastTiltAngle = this.tiltAngle;
+        this.lastRollAngle = this.rollAngle;
+        this.lastThrustTimer = this.thrustTimer;
+        this.lastTentacleAngle = this.tentacleAngle;
         this.thrustTimer = this.thrustTimer + this.thrustTimerSpeed;
         if (this.thrustTimer > Math.PI * 2) {
             if (this.getWorld().isClient) {
@@ -137,7 +137,7 @@ public class SquidEntity extends WaterAnimalEntity {
             }
         }
 
-        if (this.isInsideWaterOrBubbleColumn()) {
+        if (this.isTouchingWater()) {
             if (this.thrustTimer < (float) Math.PI) {
                 float f = this.thrustTimer / (float) Math.PI;
                 this.tentacleAngle = MathHelper.sin(f * f * (float) Math.PI) * (float) Math.PI * 0.25F;
@@ -193,8 +193,8 @@ public class SquidEntity extends WaterAnimalEntity {
     }
 
     private Vec3d applyBodyRotations(Vec3d shootVector) {
-        Vec3d vec3d = shootVector.rotateX(this.prevTiltAngle * (float) (Math.PI / 180.0));
-        return vec3d.rotateY(-this.prevBodyYaw * (float) (Math.PI / 180.0));
+        Vec3d vec3d = shootVector.rotateX(this.lastTiltAngle * (float) (Math.PI / 180.0));
+        return vec3d.rotateY(-this.lastBodyYaw * (float) (Math.PI / 180.0));
     }
 
     private void squirt() {
@@ -215,9 +215,7 @@ public class SquidEntity extends WaterAnimalEntity {
 
     @Override
     public void travel(Vec3d movementInput) {
-        if (this.isLogicalSideForUpdatingMovement()) {
-            this.move(MovementType.SELF, this.getVelocity());
-        }
+        this.move(MovementType.SELF, this.getVelocity());
     }
 
     @Override
@@ -297,7 +295,7 @@ public class SquidEntity extends WaterAnimalEntity {
 
                 if (this.timer % 10 == 5) {
                     SquidEntity.this.getWorld()
-                        .addParticle(ParticleTypes.BUBBLE, SquidEntity.this.getX(), SquidEntity.this.getY(), SquidEntity.this.getZ(), 0.0, 0.0, 0.0);
+                        .addParticleClient(ParticleTypes.BUBBLE, SquidEntity.this.getX(), SquidEntity.this.getY(), SquidEntity.this.getZ(), 0.0, 0.0, 0.0);
                 }
             }
         }

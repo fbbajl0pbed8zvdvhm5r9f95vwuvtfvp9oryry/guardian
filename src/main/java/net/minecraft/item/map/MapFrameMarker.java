@@ -6,17 +6,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.util.math.BlockPos;
 
-public class MapFrameMarker {
-    private final BlockPos pos;
-    private final int rotation;
-    private final int entityId;
-
-    public MapFrameMarker(BlockPos pos, int rotation, int entityId) {
-        this.pos = pos;
-        this.rotation = rotation;
-        this.entityId = entityId;
-    }
-
+public record MapFrameMarker(BlockPos pos, int rotation, int entityId) {
     @Nullable
     public static MapFrameMarker fromNbt(NbtCompound nbt) {
         Optional<BlockPos> optional = NbtHelper.toBlockPos(nbt, "pos");
@@ -35,18 +25,6 @@ public class MapFrameMarker {
         nbtCompound.putInt("rotation", this.rotation);
         nbtCompound.putInt("entity_id", this.entityId);
         return nbtCompound;
-    }
-
-    public BlockPos getPos() {
-        return this.pos;
-    }
-
-    public int getRotation() {
-        return this.rotation;
-    }
-
-    public int getEntityId() {
-        return this.entityId;
     }
 
     public String getKey() {

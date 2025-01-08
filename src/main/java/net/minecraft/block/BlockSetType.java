@@ -33,7 +33,7 @@ public record BlockSetType(
             false,
             false,
             BlockSetType.ActivationRule.EVERYTHING,
-            BlockSoundGroup.METAL,
+            BlockSoundGroup.IRON,
             SoundEvents.BLOCK_IRON_DOOR_CLOSE,
             SoundEvents.BLOCK_IRON_DOOR_OPEN,
             SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE,

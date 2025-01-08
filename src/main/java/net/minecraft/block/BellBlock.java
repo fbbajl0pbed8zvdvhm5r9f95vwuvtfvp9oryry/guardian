@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BellBlockEntity;
@@ -44,18 +45,15 @@ public class BellBlock extends BlockWithEntity {
     public static final EnumProperty<Direction> FACING = HorizontalFacingBlock.FACING;
     public static final EnumProperty<Attachment> ATTACHMENT = Properties.ATTACHMENT;
     public static final BooleanProperty POWERED = Properties.POWERED;
-    private static final VoxelShape NORTH_SOUTH_SHAPE = Block.createCuboidShape(0.0, 0.0, 4.0, 16.0, 16.0, 12.0);
-    private static final VoxelShape EAST_WEST_SHAPE = Block.createCuboidShape(4.0, 0.0, 0.0, 12.0, 16.0, 16.0);
-    private static final VoxelShape BELL_WAIST_SHAPE = Block.createCuboidShape(5.0, 6.0, 5.0, 11.0, 13.0, 11.0);
-    private static final VoxelShape BELL_LIP_SHAPE = Block.createCuboidShape(4.0, 4.0, 4.0, 12.0, 6.0, 12.0);
-    private static final VoxelShape BELL_SHAPE = VoxelShapes.union(BELL_LIP_SHAPE, BELL_WAIST_SHAPE);
-    private static final VoxelShape NORTH_SOUTH_WALLS_SHAPE = VoxelShapes.union(BELL_SHAPE, Block.createCuboidShape(7.0, 13.0, 0.0, 9.0, 15.0, 16.0));
-    private static final VoxelShape EAST_WEST_WALLS_SHAPE = VoxelShapes.union(BELL_SHAPE, Block.createCuboidShape(0.0, 13.0, 7.0, 16.0, 15.0, 9.0));
-    private static final VoxelShape WEST_WALL_SHAPE = VoxelShapes.union(BELL_SHAPE, Block.createCuboidShape(0.0, 13.0, 7.0, 13.0, 15.0, 9.0));
-    private static final VoxelShape EAST_WALL_SHAPE = VoxelShapes.union(BELL_SHAPE, Block.createCuboidShape(3.0, 13.0, 7.0, 16.0, 15.0, 9.0));
-    private static final VoxelShape NORTH_WALL_SHAPE = VoxelShapes.union(BELL_SHAPE, Block.createCuboidShape(7.0, 13.0, 0.0, 9.0, 15.0, 13.0));
-    private static final VoxelShape SOUTH_WALL_SHAPE = VoxelShapes.union(BELL_SHAPE, Block.createCuboidShape(7.0, 13.0, 3.0, 9.0, 15.0, 16.0));
-    private static final VoxelShape HANGING_SHAPE = VoxelShapes.union(BELL_SHAPE, Block.createCuboidShape(7.0, 13.0, 7.0, 9.0, 16.0, 9.0));
+    private static final VoxelShape BELL_SHAPE = VoxelShapes.union(Block.createColumnShape(6.0, 6.0, 13.0), Block.createColumnShape(8.0, 4.0, 6.0));
+    private static final VoxelShape CEILING_SHAPE = VoxelShapes.union(BELL_SHAPE, Block.createColumnShape(2.0, 13.0, 16.0));
+    private static final Map<Direction.Axis, VoxelShape> FLOOR_SHAPES = VoxelShapes.createHorizontalAxisShapeMap(Block.createCuboidShape(16.0, 16.0, 8.0));
+    private static final Map<Direction.Axis, VoxelShape> DOUBLE_WALL_SHAPES = VoxelShapes.createHorizontalAxisShapeMap(
+        VoxelShapes.union(BELL_SHAPE, Block.createColumnShape(2.0, 16.0, 13.0, 15.0))
+    );
+    private static final Map<Direction, VoxelShape> SINGLE_WALL_SHAPES = VoxelShapes.createHorizontalFacingShapeMap(
+        VoxelShapes.union(BELL_SHAPE, Block.createCuboidZShape(2.0, 13.0, 15.0, 0.0, 13.0))
+    );
     public static final int field_31014 = 1;
 
     @Override
@@ -82,9 +80,8 @@ public class BellBlock extends BlockWithEntity {
 
     @Override
     protected void onProjectileHit(World world, BlockState state, BlockHitResult hit, ProjectileEntity projectile) {
-        Entity entity = projectile.getOwner();
-        PlayerEntity playerEntity = entity instanceof PlayerEntity ? (PlayerEntity)entity : null;
-        this.ring(world, state, hit, playerEntity, true);
+        PlayerEntity playerEntity2 = projectile.getOwner() instanceof PlayerEntity playerEntity ? playerEntity : null;
+        this.ring(world, state, hit, playerEntity2, true);
     }
 
     @Override
@@ -140,7 +137,7 @@ public class BellBlock extends BlockWithEntity {
             }
 
             ((BellBlockEntity)blockEntity).activate(direction);
-            world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_BELL_USE, SoundCategory.BLOCKS, 2.0F, 1.0F);
+            world.playSound(null, pos, SoundEvents.BLOCK_BELL_USE, SoundCategory.BLOCKS, 2.0F, 1.0F);
             world.emitGameEvent(entity, GameEvent.BLOCK_CHANGE, pos);
             return true;
         } else {
@@ -150,20 +147,13 @@ public class BellBlock extends BlockWithEntity {
 
     private VoxelShape getShape(BlockState state) {
         Direction direction = state.get(FACING);
-        Attachment attachment = state.get(ATTACHMENT);
-        if (attachment == Attachment.FLOOR) {
-            return direction != Direction.NORTH && direction != Direction.SOUTH ? EAST_WEST_SHAPE : NORTH_SOUTH_SHAPE;
-        } else if (attachment == Attachment.CEILING) {
-            return HANGING_SHAPE;
-        } else if (attachment == Attachment.DOUBLE_WALL) {
-            return direction != Direction.NORTH && direction != Direction.SOUTH ? EAST_WEST_WALLS_SHAPE : NORTH_SOUTH_WALLS_SHAPE;
-        } else if (direction == Direction.NORTH) {
-            return NORTH_WALL_SHAPE;
-        } else if (direction == Direction.SOUTH) {
-            return SOUTH_WALL_SHAPE;
-        } else {
-            return direction == Direction.EAST ? EAST_WALL_SHAPE : WEST_WALL_SHAPE;
-        }
+
+        return switch ((Attachment)state.get(ATTACHMENT)) {
+            case FLOOR -> (VoxelShape)FLOOR_SHAPES.get(direction.getAxis());
+            case SINGLE_WALL -> (VoxelShape)SINGLE_WALL_SHAPES.get(direction);
+            case DOUBLE_WALL -> (VoxelShape)DOUBLE_WALL_SHAPES.get(direction.getAxis());
+            case CEILING -> CEILING_SHAPE;
+        };
     }
 
     @Override

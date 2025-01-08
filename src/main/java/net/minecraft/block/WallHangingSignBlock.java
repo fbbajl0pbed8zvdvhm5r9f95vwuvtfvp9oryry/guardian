@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Maps;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
@@ -42,14 +40,11 @@ public class WallHangingSignBlock extends AbstractSignBlock {
             .apply(instance, WallHangingSignBlock::new)
     );
     public static final EnumProperty<Direction> FACING = HorizontalFacingBlock.FACING;
-    public static final VoxelShape NORTH_SOUTH_COLLISION_SHAPE = Block.createCuboidShape(0.0, 14.0, 6.0, 16.0, 16.0, 10.0);
-    public static final VoxelShape EAST_WEST_COLLISION_SHAPE = Block.createCuboidShape(6.0, 14.0, 0.0, 10.0, 16.0, 16.0);
-    public static final VoxelShape NORTH_SOUTH_SHAPE = VoxelShapes.union(NORTH_SOUTH_COLLISION_SHAPE, Block.createCuboidShape(1.0, 0.0, 7.0, 15.0, 10.0, 9.0));
-    public static final VoxelShape EAST_WEST_SHAPE = VoxelShapes.union(EAST_WEST_COLLISION_SHAPE, Block.createCuboidShape(7.0, 0.0, 1.0, 9.0, 10.0, 15.0));
-    private static final Map<Direction, VoxelShape> OUTLINE_SHAPES = Maps.newEnumMap(
-        ImmutableMap.of(
-            Direction.NORTH, NORTH_SOUTH_SHAPE, Direction.SOUTH, NORTH_SOUTH_SHAPE, Direction.EAST, EAST_WEST_SHAPE, Direction.WEST, EAST_WEST_SHAPE
-        )
+    private static final Map<Direction.Axis, VoxelShape> COLLISION_SHAPES_BY_AXIS = VoxelShapes.createHorizontalAxisShapeMap(
+        Block.createColumnShape(16.0, 4.0, 14.0, 16.0)
+    );
+    private static final Map<Direction.Axis, VoxelShape> OUTLINE_SHAPES_BY_AXIS = VoxelShapes.createHorizontalAxisShapeMap(
+        VoxelShapes.union(COLLISION_SHAPES_BY_AXIS.get(Direction.Axis.Z), Block.createColumnShape(14.0, 2.0, 0.0, 10.0))
     );
 
     @Override
@@ -81,7 +76,7 @@ public class WallHangingSignBlock extends AbstractSignBlock {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return OUTLINE_SHAPES.get(state.get(FACING));
+        return OUTLINE_SHAPES_BY_AXIS.get(state.get(FACING).getAxis());
     }
 
     @Override
@@ -91,13 +86,7 @@ public class WallHangingSignBlock extends AbstractSignBlock {
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        switch ((Direction)state.get(FACING)) {
-            case EAST:
-            case WEST:
-                return EAST_WEST_COLLISION_SHAPE;
-            default:
-                return NORTH_SOUTH_COLLISION_SHAPE;
-        }
+        return COLLISION_SHAPES_BY_AXIS.get(state.get(FACING).getAxis());
     }
 
     public boolean canAttachAt(BlockState state, WorldView world, BlockPos pos) {

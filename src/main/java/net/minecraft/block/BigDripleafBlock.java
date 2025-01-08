@@ -1,14 +1,14 @@
 package net.minecraft.block;
 
-import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Maps;
 import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.objects.Object2IntArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.util.Map;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.block.enums.Tilt;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
@@ -23,7 +23,6 @@ import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.Util;
-import net.minecraft.util.function.BooleanBiFunction;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -52,31 +51,21 @@ public class BigDripleafBlock extends HorizontalFacingBlock implements Fertiliza
         delays.put(Tilt.FULL, 100);
     });
     private static final int field_31016 = 5;
-    private static final int field_31017 = 6;
     private static final int field_31018 = 11;
     private static final int field_31019 = 13;
-    private static final Map<Tilt, VoxelShape> SHAPES_FOR_TILT = ImmutableMap.of(
-        Tilt.NONE,
-        Block.createCuboidShape(0.0, 11.0, 0.0, 16.0, 15.0, 16.0),
-        Tilt.UNSTABLE,
-        Block.createCuboidShape(0.0, 11.0, 0.0, 16.0, 15.0, 16.0),
-        Tilt.PARTIAL,
-        Block.createCuboidShape(0.0, 11.0, 0.0, 16.0, 13.0, 16.0),
-        Tilt.FULL,
-        VoxelShapes.empty()
+    private static final Map<Tilt, VoxelShape> SHAPES_BY_TILT = Maps.newEnumMap(
+        Map.of(
+            Tilt.NONE,
+            Block.createColumnShape(16.0, 11.0, 15.0),
+            Tilt.UNSTABLE,
+            Block.createColumnShape(16.0, 11.0, 15.0),
+            Tilt.PARTIAL,
+            Block.createColumnShape(16.0, 11.0, 13.0),
+            Tilt.FULL,
+            VoxelShapes.empty()
+        )
     );
-    private static final VoxelShape BASE_SHAPE = Block.createCuboidShape(0.0, 13.0, 0.0, 16.0, 16.0, 16.0);
-    private static final Map<Direction, VoxelShape> SHAPES_FOR_DIRECTION = ImmutableMap.of(
-        Direction.NORTH,
-        VoxelShapes.combine(BigDripleafStemBlock.NORTH_SHAPE, BASE_SHAPE, BooleanBiFunction.ONLY_FIRST),
-        Direction.SOUTH,
-        VoxelShapes.combine(BigDripleafStemBlock.SOUTH_SHAPE, BASE_SHAPE, BooleanBiFunction.ONLY_FIRST),
-        Direction.EAST,
-        VoxelShapes.combine(BigDripleafStemBlock.EAST_SHAPE, BASE_SHAPE, BooleanBiFunction.ONLY_FIRST),
-        Direction.WEST,
-        VoxelShapes.combine(BigDripleafStemBlock.WEST_SHAPE, BASE_SHAPE, BooleanBiFunction.ONLY_FIRST)
-    );
-    private final Map<BlockState, VoxelShape> shapes;
+    private final Function<BlockState, VoxelShape> shapeFunction;
 
     @Override
     public MapCodec<BigDripleafBlock> getCodec() {
@@ -86,11 +75,12 @@ public class BigDripleafBlock extends HorizontalFacingBlock implements Fertiliza
     protected BigDripleafBlock(AbstractBlock.Settings settings) {
         super(settings);
         this.setDefaultState(this.stateManager.getDefaultState().with(WATERLOGGED, false).with(FACING, Direction.NORTH).with(TILT, Tilt.NONE));
-        this.shapes = this.getShapesForStates(BigDripleafBlock::getShapeForState);
+        this.shapeFunction = this.createShapeFunction();
     }
 
-    private static VoxelShape getShapeForState(BlockState state) {
-        return VoxelShapes.union(SHAPES_FOR_TILT.get(state.get(TILT)), SHAPES_FOR_DIRECTION.get(state.get(FACING)));
+    private Function<BlockState, VoxelShape> createShapeFunction() {
+        Map<Direction, VoxelShape> map = VoxelShapes.createHorizontalFacingShapeMap(Block.createColumnShape(6.0, 0.0, 13.0).offset(0.0, 0.0, 0.25).simplify());
+        return this.createShapeFunction(state -> VoxelShapes.union(SHAPES_BY_TILT.get(state.get(TILT)), map.get(state.get(FACING))), WATERLOGGED);
     }
 
     public static void grow(WorldAccess world, Random random, BlockPos pos, Direction direction) {
@@ -224,7 +214,7 @@ public class BigDripleafBlock extends HorizontalFacingBlock implements Fertiliza
 
     private static void playTiltSound(World world, BlockPos pos, SoundEvent soundEvent) {
         float f = MathHelper.nextBetween(world.random, 0.8F, 1.2F);
-        world.playSound((PlayerEntity)null, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, f);
+        world.playSound(null, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, f);
     }
 
     private static boolean isEntityAbove(BlockPos pos, Entity entity) {
@@ -260,12 +250,12 @@ public class BigDripleafBlock extends HorizontalFacingBlock implements Fertiliza
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return SHAPES_FOR_TILT.get(state.get(TILT));
+        return SHAPES_BY_TILT.get(state.get(TILT));
     }
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return this.shapes.get(state);
+        return this.shapeFunction.apply(state);
     }
 
     @Override

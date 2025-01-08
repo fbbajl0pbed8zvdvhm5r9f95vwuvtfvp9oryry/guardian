@@ -12,10 +12,9 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
-import net.minecraft.util.JsonReaderUtils;
 
 public class StyleArgumentType implements ArgumentType<Style> {
-    private static final Collection<String> EXAMPLES = List.of("{\"bold\": true}\n");
+    private static final Collection<String> EXAMPLES = List.of("{bold: true}", "{color: 'red'}", "{}");
     public static final DynamicCommandExceptionType INVALID_STYLE_EXCEPTION = new DynamicCommandExceptionType(
         style -> Text.stringifiedTranslatable("argument.style.invalid", style)
     );
@@ -34,12 +33,7 @@ public class StyleArgumentType implements ArgumentType<Style> {
     }
 
     public Style parse(StringReader stringReader) throws CommandSyntaxException {
-        try {
-            return JsonReaderUtils.parse(this.registries, stringReader, Style.Codecs.CODEC);
-        } catch (Exception exception) {
-            String string = exception.getCause() != null ? exception.getCause().getMessage() : exception.getMessage();
-            throw INVALID_STYLE_EXCEPTION.createWithContext(stringReader, string);
-        }
+        return ArgumentReaderUtils.readSnbtCodec(Style.Codecs.CODEC, this.registries, INVALID_STYLE_EXCEPTION, stringReader);
     }
 
     @Override

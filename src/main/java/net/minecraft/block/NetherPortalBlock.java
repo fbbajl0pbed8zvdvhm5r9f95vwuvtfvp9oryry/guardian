@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
+import java.util.Map;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
@@ -25,6 +26,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockLocating;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.GameRules;
@@ -38,12 +40,12 @@ import net.minecraft.world.tick.ScheduledTickView;
 import org.slf4j.Logger;
 
 public class NetherPortalBlock extends Block implements Portal {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final MapCodec<NetherPortalBlock> CODEC = createCodec(NetherPortalBlock::new);
     public static final EnumProperty<Direction.Axis> AXIS = Properties.HORIZONTAL_AXIS;
-    private static final Logger LOGGER = LogUtils.getLogger();
-    protected static final int field_31196 = 2;
-    protected static final VoxelShape X_SHAPE = Block.createCuboidShape(0.0, 0.0, 6.0, 16.0, 16.0, 10.0);
-    protected static final VoxelShape Z_SHAPE = Block.createCuboidShape(6.0, 0.0, 0.0, 10.0, 16.0, 16.0);
+    private static final Map<Direction.Axis, VoxelShape> SHAPES_BY_AXIS = VoxelShapes.createHorizontalAxisShapeMap(
+        Block.createColumnShape(4.0, 16.0, 0.0, 16.0)
+    );
 
     @Override
     public MapCodec<NetherPortalBlock> getCodec() {
@@ -57,13 +59,7 @@ public class NetherPortalBlock extends Block implements Portal {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        switch ((Direction.Axis)state.get(AXIS)) {
-            case Z:
-                return Z_SHAPE;
-            case X:
-            default:
-                return X_SHAPE;
-        }
+        return SHAPES_BY_AXIS.get(state.get(AXIS));
     }
 
     @Override
@@ -230,7 +226,7 @@ public class NetherPortalBlock extends Block implements Portal {
     @Override
     public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
         if (random.nextInt(100) == 0) {
-            world.playSound(
+            world.playSoundClient(
                 pos.getX() + 0.5,
                 pos.getY() + 0.5,
                 pos.getZ() + 0.5,
@@ -258,7 +254,7 @@ public class NetherPortalBlock extends Block implements Portal {
                 j = random.nextFloat() * 2.0F * k;
             }
 
-            world.addParticle(ParticleTypes.PORTAL, d, e, f, g, h, j);
+            world.addParticleClient(ParticleTypes.PORTAL, d, e, f, g, h, j);
         }
     }
 
@@ -273,10 +269,10 @@ public class NetherPortalBlock extends Block implements Portal {
             case COUNTERCLOCKWISE_90:
             case CLOCKWISE_90:
                 switch ((Direction.Axis)state.get(AXIS)) {
-                    case Z:
-                        return state.with(AXIS, Direction.Axis.X);
                     case X:
                         return state.with(AXIS, Direction.Axis.Z);
+                    case Z:
+                        return state.with(AXIS, Direction.Axis.X);
                     default:
                         return state;
                 }

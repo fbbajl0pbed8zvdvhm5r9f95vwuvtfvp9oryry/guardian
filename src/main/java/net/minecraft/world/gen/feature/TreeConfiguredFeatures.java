@@ -15,7 +15,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.BlockTags;
-import net.minecraft.util.collection.DataPool;
+import net.minecraft.util.collection.Pool;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.intprovider.ConstantIntProvider;
 import net.minecraft.util.math.intprovider.IntProvider;
@@ -48,6 +48,7 @@ import net.minecraft.world.gen.treedecorator.CocoaTreeDecorator;
 import net.minecraft.world.gen.treedecorator.CreakingHeartTreeDecorator;
 import net.minecraft.world.gen.treedecorator.LeavesVineTreeDecorator;
 import net.minecraft.world.gen.treedecorator.PaleMossTreeDecorator;
+import net.minecraft.world.gen.treedecorator.PlaceOnGroundTreeDecorator;
 import net.minecraft.world.gen.treedecorator.TrunkVineTreeDecorator;
 import net.minecraft.world.gen.trunk.BendingTrunkPlacer;
 import net.minecraft.world.gen.trunk.CherryTrunkPlacer;
@@ -89,17 +90,22 @@ public class TreeConfiguredFeatures {
     public static final RegistryKey<ConfiguredFeature<?, ?>> MANGROVE = ConfiguredFeatures.of("mangrove");
     public static final RegistryKey<ConfiguredFeature<?, ?>> TALL_MANGROVE = ConfiguredFeatures.of("tall_mangrove");
     public static final RegistryKey<ConfiguredFeature<?, ?>> CHERRY = ConfiguredFeatures.of("cherry");
-    public static final RegistryKey<ConfiguredFeature<?, ?>> OAK_BEES_0002 = ConfiguredFeatures.of("oak_bees_0002");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> OAK_BEES_0002 = ConfiguredFeatures.of("oak_bees_0002_leaf_litter");
     public static final RegistryKey<ConfiguredFeature<?, ?>> OAK_BEES_002 = ConfiguredFeatures.of("oak_bees_002");
     public static final RegistryKey<ConfiguredFeature<?, ?>> OAK_BEES_005 = ConfiguredFeatures.of("oak_bees_005");
     public static final RegistryKey<ConfiguredFeature<?, ?>> BIRCH_BEES_0002 = ConfiguredFeatures.of("birch_bees_0002");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> BIRCH_BEES_0002_LEAF_LITTER = ConfiguredFeatures.of("birch_bees_0002_leaf_litter");
     public static final RegistryKey<ConfiguredFeature<?, ?>> BIRCH_BEES_002 = ConfiguredFeatures.of("birch_bees_002");
     public static final RegistryKey<ConfiguredFeature<?, ?>> BIRCH_BEES_005 = ConfiguredFeatures.of("birch_bees_005");
-    public static final RegistryKey<ConfiguredFeature<?, ?>> FANCY_OAK_BEES_0002 = ConfiguredFeatures.of("fancy_oak_bees_0002");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> FANCY_OAK_BEES_0002 = ConfiguredFeatures.of("fancy_oak_bees_0002_leaf_litter");
     public static final RegistryKey<ConfiguredFeature<?, ?>> FANCY_OAK_BEES_002 = ConfiguredFeatures.of("fancy_oak_bees_002");
     public static final RegistryKey<ConfiguredFeature<?, ?>> FANCY_OAK_BEES_005 = ConfiguredFeatures.of("fancy_oak_bees_005");
     public static final RegistryKey<ConfiguredFeature<?, ?>> FANCY_OAK_BEES = ConfiguredFeatures.of("fancy_oak_bees");
     public static final RegistryKey<ConfiguredFeature<?, ?>> CHERRY_BEES_005 = ConfiguredFeatures.of("cherry_bees_005");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> OAK_LEAF_LITTER = ConfiguredFeatures.of("oak_leaf_litter");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> DARK_OAK_LEAF_LITTER = ConfiguredFeatures.of("dark_oak_leaf_litter");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> BIRCH_LEAF_LITTER = ConfiguredFeatures.of("birch_leaf_litter");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> FANCY_OAK_LEAF_LITTER = ConfiguredFeatures.of("fancy_oak_leaf_litter");
 
     private static TreeFeatureConfig.Builder builder(Block log, Block leaves, int baseHeight, int firstRandomHeight, int secondRandomHeight, int radius) {
         return new TreeFeatureConfig.Builder(
@@ -113,6 +119,16 @@ public class TreeConfiguredFeatures {
 
     private static TreeFeatureConfig.Builder oak() {
         return builder(Blocks.OAK_LOG, Blocks.OAK_LEAVES, 4, 2, 0, 2).ignoreVines();
+    }
+
+    private static TreeFeatureConfig.Builder darkOak() {
+        return new TreeFeatureConfig.Builder(
+            BlockStateProvider.of(Blocks.DARK_OAK_LOG),
+            new DarkOakTrunkPlacer(6, 2, 1),
+            BlockStateProvider.of(Blocks.DARK_OAK_LEAVES),
+            new DarkOakFoliagePlacer(ConstantIntProvider.create(0), ConstantIntProvider.create(0)),
+            new ThreeLayersFeatureSize(1, 1, 0, 1, 2, OptionalInt.empty())
+        );
     }
 
     private static TreeFeatureConfig.Builder birch() {
@@ -146,7 +162,7 @@ public class TreeConfiguredFeatures {
                     1,
                     0,
                     new WeightedListIntProvider(
-                        DataPool.<IntProvider>builder()
+                        Pool.<IntProvider>builder()
                             .add(ConstantIntProvider.create(1), 1)
                             .add(ConstantIntProvider.create(2), 1)
                             .add(ConstantIntProvider.create(3), 1)
@@ -223,6 +239,7 @@ public class TreeConfiguredFeatures {
             Blocks.FLOWERING_AZALEA,
             Blocks.MOSS_CARPET,
             Blocks.PINK_PETALS,
+            Blocks.WILDFLOWERS,
             Blocks.BIG_DRIPLEAF,
             Blocks.BIG_DRIPLEAF_STEM,
             Blocks.SMALL_DRIPLEAF
@@ -304,21 +321,14 @@ public class TreeConfiguredFeatures {
         BeehiveTreeDecorator beehiveTreeDecorator3 = new BeehiveTreeDecorator(0.02F);
         BeehiveTreeDecorator beehiveTreeDecorator4 = new BeehiveTreeDecorator(0.05F);
         BeehiveTreeDecorator beehiveTreeDecorator5 = new BeehiveTreeDecorator(1.0F);
-        ConfiguredFeatures.register(featureRegisterable, OAK, Feature.TREE, oak().build());
-        ConfiguredFeatures.register(
-            featureRegisterable,
-            DARK_OAK,
-            Feature.TREE,
-            new TreeFeatureConfig.Builder(
-                    BlockStateProvider.of(Blocks.DARK_OAK_LOG),
-                    new DarkOakTrunkPlacer(6, 2, 1),
-                    BlockStateProvider.of(Blocks.DARK_OAK_LEAVES),
-                    new DarkOakFoliagePlacer(ConstantIntProvider.create(0), ConstantIntProvider.create(0)),
-                    new ThreeLayersFeatureSize(1, 1, 0, 1, 2, OptionalInt.empty())
-                )
-                .ignoreVines()
-                .build()
+        PlaceOnGroundTreeDecorator placeOnGroundTreeDecorator = new PlaceOnGroundTreeDecorator(
+            96, 4, 2, new WeightedBlockStateProvider(VegetationConfiguredFeatures.leafLitter(1, 3))
         );
+        PlaceOnGroundTreeDecorator placeOnGroundTreeDecorator2 = new PlaceOnGroundTreeDecorator(
+            150, 2, 2, new WeightedBlockStateProvider(VegetationConfiguredFeatures.leafLitter(1, 4))
+        );
+        ConfiguredFeatures.register(featureRegisterable, OAK, Feature.TREE, oak().build());
+        ConfiguredFeatures.register(featureRegisterable, DARK_OAK, Feature.TREE, darkOak().ignoreVines().build());
         ConfiguredFeatures.register(
             featureRegisterable,
             PALE_OAK,
@@ -494,7 +504,7 @@ public class TreeConfiguredFeatures {
                     BlockStateProvider.of(Blocks.OAK_LOG),
                     new BendingTrunkPlacer(4, 2, 0, 3, UniformIntProvider.create(1, 2)),
                     new WeightedBlockStateProvider(
-                        DataPool.<BlockState>builder().add(Blocks.AZALEA_LEAVES.getDefaultState(), 3).add(Blocks.FLOWERING_AZALEA_LEAVES.getDefaultState(), 1)
+                        Pool.<BlockState>builder().add(Blocks.AZALEA_LEAVES.getDefaultState(), 3).add(Blocks.FLOWERING_AZALEA_LEAVES.getDefaultState(), 1)
                     ),
                     new RandomSpreadFoliagePlacer(ConstantIntProvider.create(3), ConstantIntProvider.create(0), ConstantIntProvider.create(2), 50),
                     new TwoLayersFeatureSize(1, 0, 1)
@@ -613,16 +623,56 @@ public class TreeConfiguredFeatures {
                 .ignoreVines()
                 .build()
         );
-        ConfiguredFeatures.register(featureRegisterable, OAK_BEES_0002, Feature.TREE, oak().decorators(List.of(beehiveTreeDecorator)).build());
+        ConfiguredFeatures.register(
+            featureRegisterable,
+            OAK_BEES_0002,
+            Feature.TREE,
+            oak().decorators(List.of(beehiveTreeDecorator, placeOnGroundTreeDecorator, placeOnGroundTreeDecorator2)).build()
+        );
         ConfiguredFeatures.register(featureRegisterable, OAK_BEES_002, Feature.TREE, oak().decorators(List.of(beehiveTreeDecorator3)).build());
         ConfiguredFeatures.register(featureRegisterable, OAK_BEES_005, Feature.TREE, oak().decorators(List.of(beehiveTreeDecorator4)).build());
         ConfiguredFeatures.register(featureRegisterable, BIRCH_BEES_0002, Feature.TREE, birch().decorators(List.of(beehiveTreeDecorator)).build());
+        ConfiguredFeatures.register(
+            featureRegisterable,
+            BIRCH_BEES_0002_LEAF_LITTER,
+            Feature.TREE,
+            birch().decorators(List.of(beehiveTreeDecorator, placeOnGroundTreeDecorator, placeOnGroundTreeDecorator2)).build()
+        );
         ConfiguredFeatures.register(featureRegisterable, BIRCH_BEES_002, Feature.TREE, birch().decorators(List.of(beehiveTreeDecorator3)).build());
         ConfiguredFeatures.register(featureRegisterable, BIRCH_BEES_005, Feature.TREE, birch().decorators(List.of(beehiveTreeDecorator4)).build());
-        ConfiguredFeatures.register(featureRegisterable, FANCY_OAK_BEES_0002, Feature.TREE, fancyOak().decorators(List.of(beehiveTreeDecorator)).build());
+        ConfiguredFeatures.register(
+            featureRegisterable,
+            FANCY_OAK_BEES_0002,
+            Feature.TREE,
+            fancyOak().decorators(List.of(beehiveTreeDecorator, placeOnGroundTreeDecorator, placeOnGroundTreeDecorator2)).build()
+        );
         ConfiguredFeatures.register(featureRegisterable, FANCY_OAK_BEES_002, Feature.TREE, fancyOak().decorators(List.of(beehiveTreeDecorator3)).build());
         ConfiguredFeatures.register(featureRegisterable, FANCY_OAK_BEES_005, Feature.TREE, fancyOak().decorators(List.of(beehiveTreeDecorator4)).build());
         ConfiguredFeatures.register(featureRegisterable, FANCY_OAK_BEES, Feature.TREE, fancyOak().decorators(List.of(beehiveTreeDecorator5)).build());
+        ConfiguredFeatures.register(
+            featureRegisterable,
+            OAK_LEAF_LITTER,
+            Feature.TREE,
+            oak().decorators(ImmutableList.of(placeOnGroundTreeDecorator, placeOnGroundTreeDecorator2)).build()
+        );
+        ConfiguredFeatures.register(
+            featureRegisterable,
+            DARK_OAK_LEAF_LITTER,
+            Feature.TREE,
+            darkOak().ignoreVines().decorators(ImmutableList.of(placeOnGroundTreeDecorator, placeOnGroundTreeDecorator2)).build()
+        );
+        ConfiguredFeatures.register(
+            featureRegisterable,
+            BIRCH_LEAF_LITTER,
+            Feature.TREE,
+            birch().decorators(ImmutableList.of(placeOnGroundTreeDecorator, placeOnGroundTreeDecorator2)).build()
+        );
+        ConfiguredFeatures.register(
+            featureRegisterable,
+            FANCY_OAK_LEAF_LITTER,
+            Feature.TREE,
+            fancyOak().decorators(List.of(placeOnGroundTreeDecorator, placeOnGroundTreeDecorator2)).build()
+        );
     }
 }
 

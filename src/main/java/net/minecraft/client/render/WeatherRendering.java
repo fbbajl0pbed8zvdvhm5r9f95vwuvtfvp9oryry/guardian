@@ -205,7 +205,7 @@ public class WeatherRendering {
                             && !CampfireBlock.isLitCampfire(blockState)
                         ? ParticleTypes.RAIN
                         : ParticleTypes.SMOKE;
-                    world.addParticle(particleEffect, blockPos2.getX() + d, blockPos2.getY() + m, blockPos2.getZ() + e, 0.0, 0.0, 0.0);
+                    world.addParticleClient(particleEffect, blockPos2.getX() + d, blockPos2.getY() + m, blockPos2.getZ() + e, 0.0, 0.0, 0.0);
                 }
             }
 
@@ -213,9 +213,9 @@ public class WeatherRendering {
                 this.soundChance = 0;
                 if (blockPos2.getY() > blockPos.getY() + 1
                     && world.getTopPosition(Heightmap.Type.MOTION_BLOCKING, blockPos).getY() > MathHelper.floor(blockPos.getY())) {
-                    world.playSoundAtBlockCenter(blockPos2, SoundEvents.WEATHER_RAIN_ABOVE, SoundCategory.WEATHER, 0.1F, 0.5F, false);
+                    world.playSoundAtBlockCenterClient(blockPos2, SoundEvents.WEATHER_RAIN_ABOVE, SoundCategory.WEATHER, 0.1F, 0.5F, false);
                 } else {
-                    world.playSoundAtBlockCenter(blockPos2, SoundEvents.WEATHER_RAIN, SoundCategory.WEATHER, 0.2F, 1.0F, false);
+                    world.playSoundAtBlockCenterClient(blockPos2, SoundEvents.WEATHER_RAIN, SoundCategory.WEATHER, 0.2F, 1.0F, false);
                 }
             }
         }

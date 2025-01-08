@@ -29,8 +29,7 @@ public class SmallDripleafBlock extends TallPlantBlock implements Fertilizable, 
     public static final MapCodec<SmallDripleafBlock> CODEC = createCodec(SmallDripleafBlock::new);
     private static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
     public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
-    protected static final float field_31246 = 6.0F;
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 13.0, 14.0);
+    private static final VoxelShape SHAPE = Block.createColumnShape(12.0, 0.0, 13.0);
 
     @Override
     public MapCodec<SmallDripleafBlock> getCodec() {

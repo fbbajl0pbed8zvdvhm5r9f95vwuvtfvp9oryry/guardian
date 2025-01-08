@@ -323,7 +323,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
             return true;
         }
 
-        boolean bl = this.client.options.pickItemKey.matchesMouse(button) && this.client.interactionManager.hasCreativeInventory();
+        boolean bl = this.client.options.pickItemKey.matchesMouse(button) && this.client.player.isInCreativeMode();
         Slot slot = this.getSlotAt(mouseX, mouseY);
         long l = Util.getMeasuringTimeMs();
         this.doubleClicking = this.lastClickedSlot == slot && l - this.lastButtonClickTime < 250L && this.lastClickedButton == button;

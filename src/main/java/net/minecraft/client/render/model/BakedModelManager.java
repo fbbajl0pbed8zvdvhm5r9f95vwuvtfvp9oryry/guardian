@@ -139,9 +139,7 @@ public class BakedModelManager implements ResourceReloader, AutoCloseable {
             )
             .thenApplyAsync(
                 v -> {
-                    Map<Identifier, SpriteAtlasManager.AtlasPreparation> map2 = map.entrySet()
-                        .stream()
-                        .collect(Collectors.toMap(Entry::getKey, entry -> entry.getValue().join()));
+                    Map<Identifier, SpriteAtlasManager.AtlasPreparation> map2 = Util.transformMapValues(map, CompletableFuture::join);
                     ReferencedModelsCollector referencedModelsCollector = completableFuture6.join();
                     Object2IntMap<BlockState> object2IntMap = completableFuture7.join();
                     Set<Identifier> set = referencedModelsCollector.getUnresolved();

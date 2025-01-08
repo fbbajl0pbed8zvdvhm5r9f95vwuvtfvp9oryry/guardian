@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import com.google.common.util.concurrent.MoreExecutors;
 import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.Typed;
@@ -652,7 +653,7 @@ public class Util {
         return object;
     }
 
-    public static <K extends Enum<K>, V> EnumMap<K, V> mapEnum(Class<K> enumClass, Function<K, V> mapper) {
+    public static <K extends Enum<K>, V> Map<K, V> mapEnum(Class<K> enumClass, Function<K, V> mapper) {
         EnumMap<K, V> enumMap = new EnumMap<>(enumClass);
 
         for (K enum_ : (Enum[])enumClass.getEnumConstants()) {
@@ -660,6 +661,14 @@ public class Util {
         }
 
         return enumMap;
+    }
+
+    public static <K, V1, V2> Map<K, V2> transformMapValues(Map<K, V1> map, Function<? super V1, V2> transformer) {
+        return map.entrySet().stream().collect(Collectors.toMap(Entry::getKey, entry -> transformer.apply(entry.getValue())));
+    }
+
+    public static <K, V1, V2> Map<K, V2> transformMapValuesLazy(Map<K, V1> map, com.google.common.base.Function<V1, V2> transformer) {
+        return Maps.transformValues(map, transformer);
     }
 
     /**

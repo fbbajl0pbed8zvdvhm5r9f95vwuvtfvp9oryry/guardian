@@ -856,6 +856,8 @@ public class ItemGroups {
                     entries.add(Items.OPEN_EYEBLOSSOM);
                     entries.add(Items.WITHER_ROSE);
                     entries.add(Items.PINK_PETALS);
+                    entries.add(Items.WILDFLOWERS);
+                    entries.add(Items.LEAF_LITTER);
                     entries.add(Items.SPORE_BLOSSOM);
                     entries.add(Items.BAMBOO);
                     entries.add(Items.SUGAR_CANE);

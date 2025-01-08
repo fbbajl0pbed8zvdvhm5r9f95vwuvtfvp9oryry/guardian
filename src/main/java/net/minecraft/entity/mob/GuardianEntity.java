@@ -50,10 +50,10 @@ public class GuardianEntity extends HostileEntity {
     private static final TrackedData<Boolean> SPIKES_RETRACTED = DataTracker.registerData(GuardianEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Integer> BEAM_TARGET_ID = DataTracker.registerData(GuardianEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private float tailAngle;
-    private float prevTailAngle;
+    private float lastTailAngle;
     private float spikesExtensionRate;
     private float spikesExtension;
-    private float prevSpikesExtension;
+    private float lastSpikesExtension;
     @Nullable
     private LivingEntity cachedBeamTarget;
     private int beamTicks;
@@ -67,7 +67,7 @@ public class GuardianEntity extends HostileEntity {
         this.setPathfindingPenalty(PathNodeType.WATER, 0.0F);
         this.moveControl = new GuardianEntity.GuardianMoveControl(this);
         this.tailAngle = this.random.nextFloat();
-        this.prevTailAngle = this.tailAngle;
+        this.lastTailAngle = this.tailAngle;
     }
 
     @Override
@@ -163,17 +163,17 @@ public class GuardianEntity extends HostileEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return this.isInsideWaterOrBubbleColumn() ? SoundEvents.ENTITY_GUARDIAN_AMBIENT : SoundEvents.ENTITY_GUARDIAN_AMBIENT_LAND;
+        return this.isTouchingWater() ? SoundEvents.ENTITY_GUARDIAN_AMBIENT : SoundEvents.ENTITY_GUARDIAN_AMBIENT_LAND;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return this.isInsideWaterOrBubbleColumn() ? SoundEvents.ENTITY_GUARDIAN_HURT : SoundEvents.ENTITY_GUARDIAN_HURT_LAND;
+        return this.isTouchingWater() ? SoundEvents.ENTITY_GUARDIAN_HURT : SoundEvents.ENTITY_GUARDIAN_HURT_LAND;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return this.isInsideWaterOrBubbleColumn() ? SoundEvents.ENTITY_GUARDIAN_DEATH : SoundEvents.ENTITY_GUARDIAN_DEATH_LAND;
+        return this.isTouchingWater() ? SoundEvents.ENTITY_GUARDIAN_DEATH : SoundEvents.ENTITY_GUARDIAN_DEATH_LAND;
     }
 
     @Override
@@ -190,12 +190,12 @@ public class GuardianEntity extends HostileEntity {
     public void tickMovement() {
         if (this.isAlive()) {
             if (this.getWorld().isClient) {
-                this.prevTailAngle = this.tailAngle;
+                this.lastTailAngle = this.tailAngle;
                 if (!this.isTouchingWater()) {
                     this.spikesExtensionRate = 2.0F;
                     Vec3d vec3d = this.getVelocity();
                     if (vec3d.y > 0.0 && this.flopping && !this.isSilent()) {
-                        this.getWorld().playSound(this.getX(), this.getY(), this.getZ(), this.getFlopSound(), this.getSoundCategory(), 1.0F, 1.0F, false);
+                        this.getWorld().playSoundClient(this.getX(), this.getY(), this.getZ(), this.getFlopSound(), this.getSoundCategory(), 1.0F, 1.0F, false);
                     }
 
                     this.flopping = vec3d.y < 0.0 && this.getWorld().isTopSolid(this.getBlockPos().down(), this);
@@ -210,8 +210,8 @@ public class GuardianEntity extends HostileEntity {
                 }
 
                 this.tailAngle = this.tailAngle + this.spikesExtensionRate;
-                this.prevSpikesExtension = this.spikesExtension;
-                if (!this.isInsideWaterOrBubbleColumn()) {
+                this.lastSpikesExtension = this.spikesExtension;
+                if (!this.isTouchingWater()) {
                     this.spikesExtension = this.random.nextFloat();
                 } else if (this.areSpikesRetracted()) {
                     this.spikesExtension = this.spikesExtension + (0.0F - this.spikesExtension) * 0.25F;
@@ -224,7 +224,7 @@ public class GuardianEntity extends HostileEntity {
 
                     for (int i = 0; i < 2; i++) {
                         this.getWorld()
-                            .addParticle(
+                            .addParticleClient(
                                 ParticleTypes.BUBBLE,
                                 this.getParticleX(0.5) - vec3d2.x * 1.5,
                                 this.getRandomBodyY() - vec3d2.y * 1.5,
@@ -257,13 +257,14 @@ public class GuardianEntity extends HostileEntity {
 
                         while (j < h) {
                             j += 1.8 - d + this.random.nextDouble() * (1.7 - d);
-                            this.getWorld().addParticle(ParticleTypes.BUBBLE, this.getX() + e * j, this.getEyeY() + f * j, this.getZ() + g * j, 0.0, 0.0, 0.0);
+                            this.getWorld()
+                                .addParticleClient(ParticleTypes.BUBBLE, this.getX() + e * j, this.getEyeY() + f * j, this.getZ() + g * j, 0.0, 0.0, 0.0);
                         }
                     }
                 }
             }
 
-            if (this.isInsideWaterOrBubbleColumn()) {
+            if (this.isTouchingWater()) {
                 this.setAir(300);
             } else if (this.isOnGround()) {
                 this.setVelocity(this.getVelocity().add((this.random.nextFloat() * 2.0F - 1.0F) * 0.4F, 0.5, (this.random.nextFloat() * 2.0F - 1.0F) * 0.4F));
@@ -285,11 +286,11 @@ public class GuardianEntity extends HostileEntity {
     }
 
     public float getTailAngle(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.prevTailAngle, this.tailAngle);
+        return MathHelper.lerp(tickDelta, this.lastTailAngle, this.tailAngle);
     }
 
     public float getSpikesExtension(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.prevSpikesExtension, this.spikesExtension);
+        return MathHelper.lerp(tickDelta, this.lastSpikesExtension, this.spikesExtension);
     }
 
     public float getBeamProgress(float tickDelta) {
@@ -335,7 +336,7 @@ public class GuardianEntity extends HostileEntity {
 
     @Override
     public void travel(Vec3d movementInput) {
-        if (this.isLogicalSideForUpdatingMovement() && this.isTouchingWater()) {
+        if (this.isTouchingWater()) {
             this.updateVelocity(0.1F, movementInput);
             this.move(MovementType.SELF, this.getVelocity());
             this.setVelocity(this.getVelocity().multiply(0.9));

@@ -24,14 +24,20 @@ public class AdvancementUpdateS2CPacket implements Packet<ClientPlayPacketListen
     private final List<AdvancementEntry> toEarn;
     private final Set<Identifier> toRemove;
     private final Map<Identifier, AdvancementProgress> toSetProgress;
+    private final boolean showToast;
 
     public AdvancementUpdateS2CPacket(
-        boolean clearCurrent, Collection<AdvancementEntry> toEarn, Set<Identifier> toRemove, Map<Identifier, AdvancementProgress> toSetProgress
+        boolean clearCurrent,
+        Collection<AdvancementEntry> toEarn,
+        Set<Identifier> toRemove,
+        Map<Identifier, AdvancementProgress> toSetProgress,
+        boolean showToast
     ) {
         this.clearCurrent = clearCurrent;
         this.toEarn = List.copyOf(toEarn);
         this.toRemove = Set.copyOf(toRemove);
         this.toSetProgress = Map.copyOf(toSetProgress);
+        this.showToast = showToast;
     }
 
     private AdvancementUpdateS2CPacket(RegistryByteBuf buf) {
@@ -39,6 +45,7 @@ public class AdvancementUpdateS2CPacket implements Packet<ClientPlayPacketListen
         this.toEarn = AdvancementEntry.LIST_PACKET_CODEC.decode(buf);
         this.toRemove = buf.readCollection(Sets::newLinkedHashSetWithExpectedSize, PacketByteBuf::readIdentifier);
         this.toSetProgress = buf.readMap(PacketByteBuf::readIdentifier, AdvancementProgress::fromPacket);
+        this.showToast = buf.readBoolean();
     }
 
     private void write(RegistryByteBuf buf) {
@@ -46,6 +53,7 @@ public class AdvancementUpdateS2CPacket implements Packet<ClientPlayPacketListen
         AdvancementEntry.LIST_PACKET_CODEC.encode(buf, this.toEarn);
         buf.writeCollection(this.toRemove, PacketByteBuf::writeIdentifier);
         buf.writeMap(this.toSetProgress, PacketByteBuf::writeIdentifier, (buf2, progress) -> progress.toPacket(buf2));
+        buf.writeBoolean(this.showToast);
     }
 
     @Override
@@ -71,6 +79,10 @@ public class AdvancementUpdateS2CPacket implements Packet<ClientPlayPacketListen
 
     public boolean shouldClearCurrent() {
         return this.clearCurrent;
+    }
+
+    public boolean shouldShowToast() {
+        return this.showToast;
     }
 }
 

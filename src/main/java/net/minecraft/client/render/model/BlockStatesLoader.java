@@ -1,6 +1,5 @@
 package net.minecraft.client.render.model;
 
-import com.google.common.collect.Maps;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import java.io.Reader;
@@ -139,7 +138,7 @@ public class BlockStatesLoader {
         }
 
         public Map<ModelIdentifier, GroupableModel> getModels() {
-            return Maps.transformValues(this.models, BlockStatesLoader.BlockModel::model);
+            return Util.transformMapValuesLazy(this.models, BlockStatesLoader.BlockModel::model);
         }
     }
 

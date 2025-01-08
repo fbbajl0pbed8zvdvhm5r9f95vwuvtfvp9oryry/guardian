@@ -37,7 +37,7 @@ public class EggEntity extends ThrownItemEntity {
 
             for (int i = 0; i < 8; i++) {
                 this.getWorld()
-                    .addParticle(
+                    .addParticleClient(
                         new ItemStackParticleEffect(ParticleTypes.ITEM, this.getStack()),
                         this.getX(),
                         this.getY(),

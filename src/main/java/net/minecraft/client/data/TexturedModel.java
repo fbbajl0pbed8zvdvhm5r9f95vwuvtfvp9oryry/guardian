@@ -28,6 +28,10 @@ public class TexturedModel {
     public static final TexturedModel.Factory FLOWERBED_2 = makeFactory(TextureMap::flowerbed, Models.FLOWERBED_2);
     public static final TexturedModel.Factory FLOWERBED_3 = makeFactory(TextureMap::flowerbed, Models.FLOWERBED_3);
     public static final TexturedModel.Factory FLOWERBED_4 = makeFactory(TextureMap::flowerbed, Models.FLOWERBED_4);
+    public static final TexturedModel.Factory TEMPLATE_LEAF_LITTER_1 = makeFactory(TextureMap::texture, Models.TEMPLATE_LEAF_LITTER_1);
+    public static final TexturedModel.Factory TEMPLATE_LEAF_LITTER_2 = makeFactory(TextureMap::texture, Models.TEMPLATE_LEAF_LITTER_2);
+    public static final TexturedModel.Factory TEMPLATE_LEAF_LITTER_3 = makeFactory(TextureMap::texture, Models.TEMPLATE_LEAF_LITTER_3);
+    public static final TexturedModel.Factory TEMPLATE_LEAF_LITTER_4 = makeFactory(TextureMap::texture, Models.TEMPLATE_LEAF_LITTER_4);
     public static final TexturedModel.Factory TEMPLATE_GLAZED_TERRACOTTA = makeFactory(TextureMap::pattern, Models.TEMPLATE_GLAZED_TERRACOTTA);
     public static final TexturedModel.Factory CORAL_FAN = makeFactory(TextureMap::fan, Models.CORAL_FAN);
     public static final TexturedModel.Factory TEMPLATE_ANVIL = makeFactory(TextureMap::top, Models.TEMPLATE_ANVIL);

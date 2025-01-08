@@ -54,7 +54,7 @@ public class ArmorStandEntityRenderer extends LivingEntityRenderer<ArmorStandEnt
     public void updateRenderState(ArmorStandEntity armorStandEntity, ArmorStandEntityRenderState armorStandEntityRenderState, float f) {
         super.updateRenderState(armorStandEntity, armorStandEntityRenderState, f);
         BipedEntityRenderer.updateBipedRenderState(armorStandEntity, armorStandEntityRenderState, f, this.itemModelResolver);
-        armorStandEntityRenderState.yaw = MathHelper.lerpAngleDegrees(f, armorStandEntity.prevYaw, armorStandEntity.getYaw());
+        armorStandEntityRenderState.yaw = MathHelper.lerpAngleDegrees(f, armorStandEntity.lastYaw, armorStandEntity.getYaw());
         armorStandEntityRenderState.marker = armorStandEntity.isMarker();
         armorStandEntityRenderState.small = armorStandEntity.isSmall();
         armorStandEntityRenderState.showArms = armorStandEntity.shouldShowArms();

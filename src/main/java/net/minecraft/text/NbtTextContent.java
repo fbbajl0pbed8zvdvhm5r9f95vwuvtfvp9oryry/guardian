@@ -14,6 +14,8 @@ import javax.annotation.Nullable;
 import net.minecraft.command.argument.NbtPathArgumentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.server.command.ServerCommandSource;
 import org.slf4j.Logger;
 
@@ -100,28 +102,30 @@ public class NbtTextContent implements TextContent {
     @Override
     public MutableText parse(@Nullable ServerCommandSource source, @Nullable Entity sender, int depth) throws CommandSyntaxException {
         if (source != null && this.path != null) {
-            Stream<String> stream = this.dataSource.get(source).flatMap(nbt -> {
+            Stream<NbtElement> stream = this.dataSource.get(source).flatMap(nbt -> {
                 try {
                     return this.path.get(nbt).stream();
                 } catch (CommandSyntaxException commandSyntaxException) {
                     return Stream.empty();
                 }
-            }).map(NbtElement::asString);
+            });
             if (this.interpret) {
+                RegistryOps<NbtElement> registryOps = source.getRegistryManager().getOps(NbtOps.INSTANCE);
                 Text text = DataFixUtils.orElse(Texts.parse(source, this.separator, sender, depth), Texts.DEFAULT_SEPARATOR_TEXT);
-                return stream.flatMap(textx -> {
+                return stream.flatMap(nbt -> {
                     try {
-                        MutableText mutableText = Text.Serialization.fromJson(textx, source.getRegistryManager());
-                        return Stream.of(Texts.parse(source, mutableText, sender, depth));
+                        Text textx = TextCodecs.CODEC.parse(registryOps, nbt).getOrThrow();
+                        return Stream.of(Texts.parse(source, textx, sender, depth));
                     } catch (Exception exception) {
-                        LOGGER.warn("Failed to parse component: {}", textx, exception);
+                        LOGGER.warn("Failed to parse component: {}", nbt, exception);
                         return Stream.of();
                     }
                 }).reduce((accumulator, current) -> accumulator.append(text).append(current)).orElseGet(Text::empty);
             } else {
+                Stream<String> stream2 = stream.map(NbtElement::asString);
                 return Texts.parse(source, this.separator, sender, depth)
-                    .map(textx -> stream.map(Text::literal).reduce((accumulator, current) -> accumulator.append(textx).append(current)).orElseGet(Text::empty))
-                    .orElseGet(() -> Text.literal(stream.collect(Collectors.joining(", "))));
+                    .map(textx -> stream2.map(Text::literal).reduce((accumulator, current) -> accumulator.append(textx).append(current)).orElseGet(Text::empty))
+                    .orElseGet(() -> Text.literal(stream2.collect(Collectors.joining(", "))));
             }
         } else {
             return Text.empty();

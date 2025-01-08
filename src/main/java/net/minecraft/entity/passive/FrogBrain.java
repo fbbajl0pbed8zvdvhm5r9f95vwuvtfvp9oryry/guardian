@@ -149,7 +149,7 @@ public class FrogBrain {
                             Pair.of(StrollTask.createDynamicRadius(0.75F), 1),
                             Pair.of(StrollTask.create(1.0F, true), 1),
                             Pair.of(GoToLookTargetTask.create(1.0F, 3), 1),
-                            Pair.of(TaskTriggerer.predicate(Entity::isInsideWaterOrBubbleColumn), 5)
+                            Pair.of(TaskTriggerer.predicate(Entity::isTouchingWater), 5)
                         )
                     )
                 )

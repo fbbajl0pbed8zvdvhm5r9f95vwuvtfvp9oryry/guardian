@@ -1,6 +1,7 @@
 package net.minecraft.entity.vehicle;
 
 import net.minecraft.block.enums.RailShape;
+import net.minecraft.entity.PositionInterpolator;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -14,33 +15,8 @@ public abstract class MinecartController {
         this.minecart = minecart;
     }
 
-    public void resetLerp() {
-    }
-
-    public void setPos(double x, double y, double z, float yaw, float pitch, int interpolationSteps) {
-        this.setPos(x, y, z);
-        this.setYaw(yaw % 360.0F);
-        this.setPitch(pitch % 360.0F);
-    }
-
-    public double getLerpTargetX() {
-        return this.getX();
-    }
-
-    public double getLerpTargetY() {
-        return this.getY();
-    }
-
-    public double getLerpTargetZ() {
-        return this.getZ();
-    }
-
-    public float getLerpTargetPitch() {
-        return this.getPitch();
-    }
-
-    public float getLerpTargetYaw() {
-        return this.getYaw();
+    public PositionInterpolator getInterpolator() {
+        return null;
     }
 
     public void setLerpTargetVelocity(double x, double y, double z) {

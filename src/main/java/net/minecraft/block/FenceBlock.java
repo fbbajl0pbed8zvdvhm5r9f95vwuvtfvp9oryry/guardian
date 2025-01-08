@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
+import java.util.function.Function;
 import net.minecraft.entity.ai.pathing.NavigationType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FluidState;
@@ -22,7 +23,7 @@ import net.minecraft.world.tick.ScheduledTickView;
 
 public class FenceBlock extends HorizontalConnectingBlock {
     public static final MapCodec<FenceBlock> CODEC = createCodec(FenceBlock::new);
-    private final VoxelShape[] cullingShapes;
+    private final Function<BlockState, VoxelShape> cullingShapeFunction;
 
     @Override
     public MapCodec<FenceBlock> getCodec() {
@@ -30,16 +31,16 @@ public class FenceBlock extends HorizontalConnectingBlock {
     }
 
     public FenceBlock(AbstractBlock.Settings settings) {
-        super(2.0F, 2.0F, 16.0F, 16.0F, 24.0F, settings);
+        super(4.0F, 16.0F, 4.0F, 16.0F, 24.0F, settings);
         this.setDefaultState(
             this.stateManager.getDefaultState().with(NORTH, false).with(EAST, false).with(SOUTH, false).with(WEST, false).with(WATERLOGGED, false)
         );
-        this.cullingShapes = this.createShapes(2.0F, 1.0F, 16.0F, 6.0F, 15.0F);
+        this.cullingShapeFunction = this.createShapeFunction(4.0F, 16.0F, 2.0F, 6.0F, 15.0F);
     }
 
     @Override
     protected VoxelShape getCullingShape(BlockState state) {
-        return this.cullingShapes[this.getShapeIndex(state)];
+        return this.cullingShapeFunction.apply(state);
     }
 
     @Override

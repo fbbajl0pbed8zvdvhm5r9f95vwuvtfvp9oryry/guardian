@@ -394,5 +394,13 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
             finder.addInput(itemStack);
         }
     }
+
+    @Override
+    public void onStateReplaced(BlockPos pos, BlockState oldState, boolean moved) {
+        super.onStateReplaced(pos, oldState, moved);
+        if (this.world instanceof ServerWorld serverWorld) {
+            this.getRecipesUsedAndDropExperience(serverWorld, Vec3d.ofCenter(pos));
+        }
+    }
 }
 

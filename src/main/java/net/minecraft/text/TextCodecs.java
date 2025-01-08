@@ -1,8 +1,6 @@
 package net.minecraft.text;
 
 import com.google.gson.JsonElement;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
 import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
@@ -38,33 +36,27 @@ public class TextCodecs {
         PacketCodecs::optional
     );
     public static final PacketCodec<ByteBuf, Text> PACKET_CODEC = PacketCodecs.unlimitedCodec(CODEC);
-    public static final Codec<Text> STRINGIFIED_CODEC = codec(Integer.MAX_VALUE);
 
-    public static Codec<Text> codec(int maxSerializedLength) {
-        final Codec<String> codec = Codec.string(0, maxSerializedLength);
+    public static Codec<Text> withJsonLengthLimit(final int maxLength) {
         return new Codec<Text>() {
             @Override
-            public <T> DataResult<Pair<Text, T>> decode(DynamicOps<T> ops, T input) {
-                DynamicOps<JsonElement> dynamicOps = toJsonOps(ops);
-                return codec.decode(ops, input).flatMap(pair -> {
-                    try {
-                        JsonElement jsonElement = JsonParser.parseString(pair.getFirst());
-                        return TextCodecs.CODEC.parse(dynamicOps, jsonElement).map(text -> Pair.of(text, (T)pair.getSecond()));
-                    } catch (JsonParseException jsonParseException) {
-                        return DataResult.error(jsonParseException::getMessage);
-                    }
-                });
+            public <T> DataResult<Pair<Text, T>> decode(DynamicOps<T> ops, T value) {
+                return TextCodecs.CODEC
+                    .decode(ops, value)
+                    .flatMap(
+                        pair -> this.isTooLarge(ops, pair.getFirst())
+                            ? DataResult.error(() -> "Component was too large: greater than max size " + maxLength)
+                            : DataResult.success((Pair<Text, T>)pair)
+                    );
             }
 
             public <T> DataResult<T> encode(Text text, DynamicOps<T> dynamicOps, T object) {
-                DynamicOps<JsonElement> dynamicOps2 = toJsonOps(dynamicOps);
-                return TextCodecs.CODEC.encodeStart(dynamicOps2, text).flatMap(json -> {
-                    try {
-                        return codec.encodeStart(dynamicOps, JsonHelper.toSortedString(json));
-                    } catch (IllegalArgumentException illegalArgumentException) {
-                        return DataResult.error(illegalArgumentException::getMessage);
-                    }
-                });
+                return TextCodecs.CODEC.encodeStart(dynamicOps, text);
+            }
+
+            private <T> boolean isTooLarge(DynamicOps<T> ops, Text text) {
+                DataResult<JsonElement> dataResult = TextCodecs.CODEC.encodeStart(toJsonOps(ops), text);
+                return dataResult.isSuccess() && JsonHelper.isTooLarge(dataResult.getOrThrow(), maxLength);
             }
 
             private static <T> DynamicOps<JsonElement> toJsonOps(DynamicOps<T> ops) {

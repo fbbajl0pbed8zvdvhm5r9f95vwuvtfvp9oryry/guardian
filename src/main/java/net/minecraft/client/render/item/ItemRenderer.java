@@ -105,7 +105,7 @@ public class ItemRenderer {
     }
 
     private static int getTint(int[] tints, int index) {
-        return index >= tints.length ? -1 : tints[index];
+        return index >= 0 && index < tints.length ? tints[index] : -1;
     }
 
     private static void renderBakedItemQuads(MatrixStack matrices, VertexConsumer vertexConsumer, List<BakedQuad> quads, int[] tints, int light, int overlay) {

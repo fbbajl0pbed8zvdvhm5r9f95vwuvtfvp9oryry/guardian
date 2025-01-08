@@ -1,5 +1,6 @@
 package net.minecraft.client.toast;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
@@ -19,6 +20,11 @@ public interface Toast {
     Toast.Visibility getVisibility();
 
     void update(ToastManager manager, long time);
+
+    @Nullable
+    default SoundEvent getSoundEvent() {
+        return null;
+    }
 
     void draw(DrawContext context, TextRenderer textRenderer, long startTime);
 

@@ -59,7 +59,7 @@ public class FurnaceMinecartEntity extends AbstractMinecartEntity {
         }
 
         if (this.isLit() && this.random.nextInt(4) == 0) {
-            this.getWorld().addParticle(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 0.8, this.getZ(), 0.0, 0.0, 0.0);
+            this.getWorld().addParticleClient(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 0.8, this.getZ(), 0.0, 0.0, 0.0);
         }
     }
 

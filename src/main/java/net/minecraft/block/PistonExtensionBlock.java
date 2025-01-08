@@ -63,16 +63,6 @@ public class PistonExtensionBlock extends BlockWithEntity {
     }
 
     @Override
-    protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.isOf(newState.getBlock())) {
-            BlockEntity blockEntity = world.getBlockEntity(pos);
-            if (blockEntity instanceof PistonBlockEntity) {
-                ((PistonBlockEntity)blockEntity).finish();
-            }
-        }
-    }
-
-    @Override
     public void onBroken(WorldAccess world, BlockPos pos, BlockState state) {
         BlockPos blockPos = pos.offset(state.get(FACING).getOpposite());
         BlockState blockState = world.getBlockState(blockPos);

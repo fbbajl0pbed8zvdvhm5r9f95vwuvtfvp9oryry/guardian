@@ -89,7 +89,7 @@ public abstract class SpellcastingIllagerEntity extends IllagerEntity {
             double d = 0.6 * this.getScale();
             double e = 1.8 * this.getScale();
             this.getWorld()
-                .addParticle(
+                .addParticleClient(
                     EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, f, g, h),
                     this.getX() + j * d,
                     this.getY() + e,
@@ -99,7 +99,7 @@ public abstract class SpellcastingIllagerEntity extends IllagerEntity {
                     0.0
                 );
             this.getWorld()
-                .addParticle(
+                .addParticleClient(
                     EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, f, g, h),
                     this.getX() - j * d,
                     this.getY() + e,

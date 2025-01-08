@@ -29,6 +29,7 @@ import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.MapIdComponent;
+import net.minecraft.component.type.WrittenBookContentComponent;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityPose;
@@ -63,7 +64,6 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.WrittenBookItem;
 import net.minecraft.item.map.MapState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
@@ -86,6 +86,7 @@ import net.minecraft.network.packet.s2c.play.DifficultyS2CPacket;
 import net.minecraft.network.packet.s2c.play.EndCombatS2CPacket;
 import net.minecraft.network.packet.s2c.play.EnterCombatS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityPassengersSetS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExperienceBarUpdateS2CPacket;
@@ -690,7 +691,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         this.tickFallStartPos();
         this.tickVehicleInLavaRiding();
         this.updateCreativeInteractionRangeModifiers();
-        this.advancementTracker.sendUpdate(this);
+        this.advancementTracker.sendUpdate(this, true);
     }
 
     private void updateCreativeInteractionRangeModifiers() {
@@ -865,7 +866,7 @@ public class ServerPlayerEntity extends PlayerEntity {
                             String string = text.asTruncatedString(256);
                             Text text2 = Text.translatable("death.attack.message_too_long", Text.literal(string).formatted(Formatting.YELLOW));
                             Text text3 = Text.translatable("death.attack.even_more_magic", this.getDisplayName())
-                                .styled(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, text2)));
+                                .styled(style -> style.withHoverEvent(new HoverEvent.ShowText(text2)));
                             return new DeathMessageS2CPacket(this.getId(), text3);
                         }
                     )
@@ -1048,7 +1049,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         ServerWorld serverWorld2 = this.getServerWorld();
         RegistryKey<World> registryKey = serverWorld2.getRegistryKey();
         if (!teleportTarget.asPassenger()) {
-            this.stopRiding();
+            this.dismountVehicle();
         }
 
         if (serverWorld.getRegistryKey() == registryKey) {
@@ -1311,7 +1312,7 @@ public class ServerPlayerEntity extends PlayerEntity {
     @Override
     public void useBook(ItemStack book, Hand hand) {
         if (book.contains(DataComponentTypes.WRITTEN_BOOK_CONTENT)) {
-            if (WrittenBookItem.resolve(book, this.getCommandSource(), this)) {
+            if (WrittenBookContentComponent.resolveInStack(book, this.getCommandSource(), this)) {
                 this.currentScreenHandler.sendContentUpdates();
             }
 
@@ -2094,7 +2095,7 @@ public class ServerPlayerEntity extends PlayerEntity {
 
     @Override
     public boolean canModifyAt(ServerWorld world, BlockPos pos) {
-        return super.canModifyAt(world, pos) && world.canPlayerModifyAt(this, pos);
+        return super.canModifyAt(world, pos) && world.canEntityModifyAt(this, pos);
     }
 
     @Override
@@ -2165,6 +2166,7 @@ public class ServerPlayerEntity extends PlayerEntity {
                 this.server.getPlayerManager().sendStatusEffects(livingEntity, this.networkHandler);
             }
 
+            this.networkHandler.sendPacket(new EntityPassengersSetS2CPacket(entity));
             return true;
         } else {
             return false;
@@ -2172,13 +2174,17 @@ public class ServerPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public void stopRiding() {
+    public void dismountVehicle() {
         Entity entity = this.getVehicle();
-        super.stopRiding();
+        super.dismountVehicle();
         if (entity instanceof LivingEntity livingEntity) {
             for (StatusEffectInstance statusEffectInstance : livingEntity.getStatusEffects()) {
                 this.networkHandler.sendPacket(new RemoveEntityStatusEffectS2CPacket(entity.getId(), statusEffectInstance.getEffectType()));
             }
+        }
+
+        if (entity != null) {
+            this.networkHandler.sendPacket(new EntityPassengersSetS2CPacket(entity));
         }
     }
 
@@ -2269,8 +2275,8 @@ public class ServerPlayerEntity extends PlayerEntity {
     }
 
     public static long addEnderPearlTicket(ServerWorld world, ChunkPos chunkPos) {
-        world.getChunkManager().addTicket(ChunkTicketType.ENDER_PEARL, chunkPos, 2, chunkPos);
-        return ChunkTicketType.ENDER_PEARL.getExpiryTicks();
+        world.getChunkManager().addTicket(ChunkTicketType.ENDER_PEARL, chunkPos, 2);
+        return ChunkTicketType.ENDER_PEARL.expiryTicks();
     }
 
     record RespawnPos(Vec3d pos, float yaw) {

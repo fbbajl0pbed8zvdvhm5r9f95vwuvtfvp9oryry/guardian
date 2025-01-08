@@ -28,7 +28,7 @@ public record ByCostEnchantmentProvider(RegistryEntryList<Enchantment> enchantme
         for (EnchantmentLevelEntry enchantmentLevelEntry : EnchantmentHelper.generateEnchantments(
             random, stack, this.cost.get(random), this.enchantments.stream()
         )) {
-            componentBuilder.add(enchantmentLevelEntry.enchantment, enchantmentLevelEntry.level);
+            componentBuilder.add(enchantmentLevelEntry.enchantment(), enchantmentLevelEntry.level());
         }
     }
 

@@ -40,7 +40,7 @@ public class VaultBlockEntityRenderer implements BlockEntityRenderer<VaultBlockE
                     matrixStack.translate(0.5F, 0.4F, 0.5F);
                     matrixStack.multiply(
                         RotationAxis.POSITIVE_Y
-                            .rotationDegrees(MathHelper.lerpAngleDegrees(f, vaultClientData.getPreviousDisplayRotation(), vaultClientData.getDisplayRotation()))
+                            .rotationDegrees(MathHelper.lerpAngleDegrees(f, vaultClientData.getLastDisplayRotation(), vaultClientData.getDisplayRotation()))
                     );
                     ItemEntityRenderer.renderStack(matrixStack, vertexConsumerProvider, i, this.itemRenderState, this.random);
                     matrixStack.pop();

@@ -7,6 +7,6 @@ public interface TestListener {
 
     void onFailed(GameTestState test, TestRunContext context);
 
-    void onRetry(GameTestState prevState, GameTestState nextState, TestRunContext context);
+    void onRetry(GameTestState lastState, GameTestState nextState, TestRunContext context);
 }
 

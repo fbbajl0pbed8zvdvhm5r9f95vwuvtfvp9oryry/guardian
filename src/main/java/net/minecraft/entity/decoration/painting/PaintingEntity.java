@@ -167,11 +167,6 @@ public class PaintingEntity extends AbstractDecorationEntity implements VariantH
     }
 
     @Override
-    public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int interpolationSteps) {
-        this.setPosition(x, y, z);
-    }
-
-    @Override
     public Vec3d getSyncedPos() {
         return Vec3d.of(this.attachedBlockPos);
     }

@@ -2,6 +2,7 @@ package net.minecraft.util.collection;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.ToIntFunction;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.random.Random;
 
@@ -9,11 +10,11 @@ public class Weighting {
     private Weighting() {
     }
 
-    public static int getWeightSum(List<? extends Weighted> pool) {
+    public static <T> int getWeightSum(List<T> pool, ToIntFunction<T> weightGetter) {
         long l = 0L;
 
-        for (Weighted weighted : pool) {
-            l += weighted.getWeight().getValue();
+        for (T object : pool) {
+            l += weightGetter.applyAsInt(object);
         }
 
         if (l > 2147483647L) {
@@ -23,7 +24,7 @@ public class Weighting {
         }
     }
 
-    public static <T extends Weighted> Optional<T> getRandom(Random random, List<T> pool, int totalWeight) {
+    public static <T> Optional<T> getRandom(Random random, List<T> pool, int totalWeight, ToIntFunction<T> weightGetter) {
         if (totalWeight < 0) {
             throw (IllegalArgumentException)Util.getFatalOrPause(new IllegalArgumentException("Negative total weight in getRandomItem"));
         }
@@ -33,22 +34,22 @@ public class Weighting {
         }
 
         int i = random.nextInt(totalWeight);
-        return getAt(pool, i);
+        return getAt(pool, i, weightGetter);
     }
 
-    public static <T extends Weighted> Optional<T> getAt(List<T> pool, int totalWeight) {
-        for (T weighted : pool) {
-            totalWeight -= weighted.getWeight().getValue();
+    public static <T> Optional<T> getAt(List<T> pool, int totalWeight, ToIntFunction<T> weightGetter) {
+        for (T object : pool) {
+            totalWeight -= weightGetter.applyAsInt(object);
             if (totalWeight < 0) {
-                return Optional.of(weighted);
+                return Optional.of(object);
             }
         }
 
         return Optional.empty();
     }
 
-    public static <T extends Weighted> Optional<T> getRandom(Random random, List<T> pool) {
-        return getRandom(random, pool, getWeightSum(pool));
+    public static <T> Optional<T> getRandom(Random random, List<T> pool, ToIntFunction<T> weightGetter) {
+        return getRandom(random, pool, getWeightSum(pool, weightGetter), weightGetter);
     }
 }
 

@@ -311,7 +311,7 @@ public class BundleItem extends Item {
 
     private static void playDropContentsSound(World world, Entity entity) {
         world.playSound(
-            (PlayerEntity)null,
+            null,
             entity.getBlockPos(),
             SoundEvents.ITEM_BUNDLE_DROP_CONTENTS,
             SoundCategory.PLAYERS,

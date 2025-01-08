@@ -108,7 +108,7 @@ public class MoveControl implements Control {
             }
         } else if (this.state == MoveControl.State.JUMPING) {
             this.entity.setMovementSpeed((float)(this.speed * this.entity.getAttributeValue(EntityAttributes.MOVEMENT_SPEED)));
-            if (this.entity.isOnGround()) {
+            if (this.entity.isOnGround() || this.entity.isInFluid() && this.entity.shouldSwimInFluids()) {
                 this.state = MoveControl.State.WAIT;
             }
         } else {

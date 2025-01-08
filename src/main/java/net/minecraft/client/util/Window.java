@@ -75,16 +75,16 @@ public final class Window implements AutoCloseable {
         Optional<VideoMode> optional = VideoMode.fromString(fullscreenVideoMode);
         if (optional.isPresent()) {
             this.fullscreenVideoMode = optional;
-        } else if (settings.fullscreenWidth.isPresent() && settings.fullscreenHeight.isPresent()) {
-            this.fullscreenVideoMode = Optional.of(new VideoMode(settings.fullscreenWidth.getAsInt(), settings.fullscreenHeight.getAsInt(), 8, 8, 8, 60));
+        } else if (settings.fullscreenWidth().isPresent() && settings.fullscreenHeight().isPresent()) {
+            this.fullscreenVideoMode = Optional.of(new VideoMode(settings.fullscreenWidth().getAsInt(), settings.fullscreenHeight().getAsInt(), 8, 8, 8, 60));
         } else {
             this.fullscreenVideoMode = Optional.empty();
         }
 
-        this.currentFullscreen = this.fullscreen = settings.fullscreen;
+        this.currentFullscreen = this.fullscreen = settings.fullscreen();
         Monitor monitor = monitorTracker.getMonitor(GLFW.glfwGetPrimaryMonitor());
-        this.windowedWidth = this.width = settings.width > 0 ? settings.width : 1;
-        this.windowedHeight = this.height = settings.height > 0 ? settings.height : 1;
+        this.windowedWidth = this.width = Math.max(settings.width(), 1);
+        this.windowedHeight = this.height = Math.max(settings.height(), 1);
         GLFW.glfwDefaultWindowHints();
         GLFW.glfwWindowHint(GLFW.GLFW_CLIENT_API, GLFW.GLFW_OPENGL_API);
         GLFW.glfwWindowHint(GLFW.GLFW_CONTEXT_CREATION_API, GLFW.GLFW_NATIVE_CONTEXT_API);

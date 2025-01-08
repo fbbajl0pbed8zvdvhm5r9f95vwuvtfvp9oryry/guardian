@@ -11,8 +11,8 @@ import java.util.Optional;
 import net.minecraft.datafixer.TypeReferences;
 
 public class HeightmapRenamingFix extends DataFix {
-    public HeightmapRenamingFix(Schema outputSchema, boolean changesTyped) {
-        super(outputSchema, changesTyped);
+    public HeightmapRenamingFix(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override

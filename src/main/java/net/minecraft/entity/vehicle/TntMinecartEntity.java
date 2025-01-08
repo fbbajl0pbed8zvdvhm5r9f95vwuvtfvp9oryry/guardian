@@ -6,6 +6,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.item.Item;
@@ -50,7 +51,7 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
         super.tick();
         if (this.fuseTicks > 0) {
             this.fuseTicks--;
-            this.getWorld().addParticle(ParticleTypes.SMOKE, this.getX(), this.getY() + 0.5, this.getZ(), 0.0, 0.0, 0.0);
+            this.getWorld().addParticleClient(ParticleTypes.SMOKE, this.getX(), this.getY() + 0.5, this.getZ(), 0.0, 0.0, 0.0);
         } else if (this.fuseTicks == 0) {
             this.explode(this.getVelocity().horizontalLengthSquared());
         }
@@ -65,9 +66,9 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
 
     @Override
     public boolean damage(ServerWorld world, DamageSource source, float amount) {
-        if (source.getSource() instanceof ProjectileEntity projectileEntity && projectileEntity.isOnFire()) {
+        if (source.getSource() instanceof PersistentProjectileEntity persistentProjectileEntity && persistentProjectileEntity.isOnFire()) {
             DamageSource damageSource = this.getDamageSources().explosion(this, source.getAttacker());
-            this.explode(damageSource, projectileEntity.getVelocity().lengthSquared());
+            this.explode(damageSource, persistentProjectileEntity.getVelocity().lengthSquared());
         }
 
         return super.damage(world, source, amount);
@@ -211,7 +212,9 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
     }
 
     private static boolean shouldDetonate(DamageSource source) {
-        return source.isIn(DamageTypeTags.IS_FIRE) || source.isIn(DamageTypeTags.IS_EXPLOSION);
+        return source.getSource() instanceof ProjectileEntity projectileEntity
+            ? projectileEntity.isOnFire()
+            : source.isIn(DamageTypeTags.IS_FIRE) || source.isIn(DamageTypeTags.IS_EXPLOSION);
     }
 }
 

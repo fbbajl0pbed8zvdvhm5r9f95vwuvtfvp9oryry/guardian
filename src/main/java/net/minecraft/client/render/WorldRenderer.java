@@ -134,7 +134,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     @Nullable
     private Frustum capturedFrustum;
     @Nullable
-    private BlockPos prevTranslucencySortCameraPos;
+    private BlockPos lastTranslucencySortCameraPos;
     private int chunkIndex;
 
     public WorldRenderer(
@@ -457,7 +457,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         this.framebufferSet.mainFramebuffer = frameGraphBuilder.createObjectNode("main", this.client.getFramebuffer());
         int i = this.client.getFramebuffer().textureWidth;
         int j = this.client.getFramebuffer().textureHeight;
-        SimpleFramebufferFactory simpleFramebufferFactory = new SimpleFramebufferFactory(i, j, true);
+        SimpleFramebufferFactory simpleFramebufferFactory = new SimpleFramebufferFactory(i, j, true, 0);
         PostEffectProcessor postEffectProcessor = this.getTransparencyPostEffectProcessor();
         if (postEffectProcessor != null) {
             this.framebufferSet.translucentFramebuffer = frameGraphBuilder.createResourceHandle("translucent", simpleFramebufferFactory);
@@ -558,8 +558,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         Handle<Framebuffer> handle = this.framebufferSet.mainFramebuffer;
         Handle<Framebuffer> handle2 = this.framebufferSet.translucentFramebuffer;
         Handle<Framebuffer> handle3 = this.framebufferSet.itemEntityFramebuffer;
-        Handle<Framebuffer> handle4 = this.framebufferSet.weatherFramebuffer;
-        Handle<Framebuffer> handle5 = this.framebufferSet.entityOutlineFramebuffer;
+        Handle<Framebuffer> handle4 = this.framebufferSet.entityOutlineFramebuffer;
         renderPass.setRenderer(() -> {
             RenderSystem.setShaderFog(fog);
             float f = renderTickCounter.getTickDelta(false);
@@ -578,20 +577,13 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             }
 
             if (handle3 != null) {
-                handle3.get().setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-                handle3.get().clear();
                 handle3.get().copyDepthFrom(this.client.getFramebuffer());
                 handle.get().beginWrite(false);
             }
 
-            if (handle4 != null) {
+            if (this.canDrawEntityOutlines() && handle4 != null) {
                 handle4.get().setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
                 handle4.get().clear();
-            }
-
-            if (this.canDrawEntityOutlines() && handle5 != null) {
-                handle5.get().setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-                handle5.get().clear();
                 handle.get().beginWrite(false);
             }
 
@@ -639,8 +631,6 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             immediate.draw(RenderLayer.getWaterMask());
             immediate.draw();
             if (handle2 != null) {
-                handle2.get().setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-                handle2.get().clear();
                 handle2.get().copyDepthFrom(handle.get());
             }
 
@@ -671,8 +661,6 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         renderPass.setRenderer(() -> {
             RenderSystem.setShaderFog(fog);
             if (handle2 != null) {
-                handle2.get().setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-                handle2.get().clear();
                 handle2.get().copyDepthFrom(handle.get());
             }
 
@@ -697,15 +685,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             this.framebufferSet.mainFramebuffer = renderPass.transfer(this.framebufferSet.mainFramebuffer);
         }
 
-        Handle<Framebuffer> handle = this.framebufferSet.cloudsFramebuffer;
-        renderPass.setRenderer(() -> {
-            if (handle != null) {
-                handle.get().setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-                handle.get().clear();
-            }
-
-            this.cloudRenderer.renderClouds(color, renderMode, cloudHeight, positionMatrix, projectionMatrix, cameraPos, ticks);
-        });
+        renderPass.setRenderer(() -> this.cloudRenderer.renderClouds(color, renderMode, cloudHeight, positionMatrix, projectionMatrix, cameraPos, ticks));
     }
 
     private void renderWeather(FrameGraphBuilder frameGraphBuilder, Vec3d pos, float tickDelta, Fog fog) {
@@ -931,7 +911,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     private void translucencySort(Vec3d cameraPos) {
         if (!this.builtChunks.isEmpty()) {
             BlockPos blockPos = BlockPos.ofFloored(cameraPos);
-            boolean bl = !blockPos.equals(this.prevTranslucencySortCameraPos);
+            boolean bl = !blockPos.equals(this.lastTranslucencySortCameraPos);
             Profilers.get().push("translucent_sort");
             ChunkBuilder.NormalizedRelativePos normalizedRelativePos = new ChunkBuilder.NormalizedRelativePos();
 
@@ -947,7 +927,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 this.scheduleChunkTranslucencySort(this.builtChunks.get(j), normalizedRelativePos, cameraPos, bl, false);
             }
 
-            this.prevTranslucencySortCameraPos = blockPos;
+            this.lastTranslucencySortCameraPos = blockPos;
             Profilers.get().pop();
         }
     }
@@ -1105,7 +1085,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             if (builtChunk.needsRebuild() && builtChunk.shouldBuild()) {
                 boolean bl = false;
                 if (this.client.options.getChunkBuilderMode().getValue() == ChunkBuilderMode.NEARBY) {
-                    BlockPos blockPos2 = builtChunk.getOrigin().add(8, 8, 8);
+                    BlockPos blockPos2 = ChunkSectionPos.from(builtChunk.getSectionPos()).getCenterPos();
                     bl = blockPos2.getSquaredDistance(blockPos) < 768.0 || builtChunk.needsImportantRebuild();
                 } else if (this.client.options.getChunkBuilderMode().getValue() == ChunkBuilderMode.PLAYER_AFFECTED) {
                     bl = builtChunk.needsImportantRebuild();

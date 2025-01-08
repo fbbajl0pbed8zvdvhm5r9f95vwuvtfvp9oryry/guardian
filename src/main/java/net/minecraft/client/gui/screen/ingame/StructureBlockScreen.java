@@ -32,6 +32,7 @@ public class StructureBlockScreen extends Screen {
     private static final Text INTEGRITY_TEXT = Text.translatable("structure_block.integrity");
     private static final Text CUSTOM_DATA_TEXT = Text.translatable("structure_block.custom_data");
     private static final Text INCLUDE_ENTITIES_TEXT = Text.translatable("structure_block.include_entities");
+    private static final Text STRICT_TEXT = Text.translatable("structure_block.strict");
     private static final Text DETECT_SIZE_TEXT = Text.translatable("structure_block.detect_size");
     private static final Text SHOW_AIR_TEXT = Text.translatable("structure_block.show_air");
     private static final Text SHOW_BOUNDING_BOX_TEXT = Text.translatable("structure_block.show_boundingbox");
@@ -44,6 +45,7 @@ public class StructureBlockScreen extends Screen {
     private BlockRotation rotation = BlockRotation.NONE;
     private StructureBlockMode mode = StructureBlockMode.DATA;
     private boolean ignoreEntities;
+    private boolean strict;
     private boolean showAir;
     private boolean showBoundingBox;
     private TextFieldWidget inputName;
@@ -63,10 +65,11 @@ public class StructureBlockScreen extends Screen {
     private ButtonWidget buttonRotate180;
     private ButtonWidget buttonRotate270;
     private ButtonWidget buttonDetect;
-    private CyclingButtonWidget<Boolean> buttonEntities;
-    private CyclingButtonWidget<BlockMirror> buttonMirror;
-    private CyclingButtonWidget<Boolean> buttonShowAir;
-    private CyclingButtonWidget<Boolean> buttonShowBoundingBox;
+    private CyclingButtonWidget<Boolean> ignoreEntitiesButton;
+    private CyclingButtonWidget<Boolean> strictButton;
+    private CyclingButtonWidget<BlockMirror> mirrorButton;
+    private CyclingButtonWidget<Boolean> showAirButton;
+    private CyclingButtonWidget<Boolean> showBoundingBoxButton;
     private final DecimalFormat decimalFormat = new DecimalFormat("0.0###");
 
     public StructureBlockScreen(StructureBlockBlockEntity structureBlock) {
@@ -86,6 +89,7 @@ public class StructureBlockScreen extends Screen {
         this.structureBlock.setRotation(this.rotation);
         this.structureBlock.setMode(this.mode);
         this.structureBlock.setIgnoreEntities(this.ignoreEntities);
+        this.structureBlock.setStrict(this.strict);
         this.structureBlock.setShowAir(this.showAir);
         this.structureBlock.setShowBoundingBox(this.showBoundingBox);
         this.client.setScreen(null);
@@ -99,6 +103,7 @@ public class StructureBlockScreen extends Screen {
         this.rotation = this.structureBlock.getRotation();
         this.mode = this.structureBlock.getMode();
         this.ignoreEntities = this.structureBlock.shouldIgnoreEntities();
+        this.strict = this.structureBlock.isStrict();
         this.showAir = this.structureBlock.shouldShowAir();
         this.showBoundingBox = this.structureBlock.shouldShowBoundingBox();
         this.buttonSave = this.addDrawableChild(ButtonWidget.builder(Text.translatable("structure_block.button.save"), button -> {
@@ -129,7 +134,7 @@ public class StructureBlockScreen extends Screen {
                 this.client.setScreen(null);
             }
         }).dimensions(this.width / 2 + 4 + 100, 120, 50, 20).build());
-        this.buttonEntities = this.addDrawableChild(
+        this.ignoreEntitiesButton = this.addDrawableChild(
             CyclingButtonWidget.onOffBuilder(!this.structureBlock.shouldIgnoreEntities())
                 .omitKeyText()
                 .build(
@@ -141,19 +146,24 @@ public class StructureBlockScreen extends Screen {
                     (button, includeEntities) -> this.structureBlock.setIgnoreEntities(!includeEntities)
                 )
         );
-        this.buttonMirror = this.addDrawableChild(
+        this.strictButton = this.addDrawableChild(
+            CyclingButtonWidget.onOffBuilder(this.structureBlock.isStrict())
+                .omitKeyText()
+                .build(this.width / 2 + 4 + 100, 120, 50, 20, STRICT_TEXT, (cyclingButtonWidget, boolean_) -> this.structureBlock.setStrict(boolean_))
+        );
+        this.mirrorButton = this.addDrawableChild(
             CyclingButtonWidget.builder(BlockMirror::getName)
                 .values(BlockMirror.values())
                 .omitKeyText()
                 .initially(this.mirror)
                 .build(this.width / 2 - 20, 185, 40, 20, Text.literal("MIRROR"), (button, mirror) -> this.structureBlock.setMirror(mirror))
         );
-        this.buttonShowAir = this.addDrawableChild(
+        this.showAirButton = this.addDrawableChild(
             CyclingButtonWidget.onOffBuilder(this.structureBlock.shouldShowAir())
                 .omitKeyText()
                 .build(this.width / 2 + 4 + 100, 80, 50, 20, SHOW_AIR_TEXT, (button, showAir) -> this.structureBlock.setShowAir(showAir))
         );
-        this.buttonShowBoundingBox = this.addDrawableChild(
+        this.showBoundingBoxButton = this.addDrawableChild(
             CyclingButtonWidget.onOffBuilder(this.structureBlock.shouldShowBoundingBox())
                 .omitKeyText()
                 .build(
@@ -303,14 +313,15 @@ public class StructureBlockScreen extends Screen {
         this.buttonSave.visible = false;
         this.buttonLoad.visible = false;
         this.buttonDetect.visible = false;
-        this.buttonEntities.visible = false;
-        this.buttonMirror.visible = false;
+        this.ignoreEntitiesButton.visible = false;
+        this.strictButton.visible = false;
+        this.mirrorButton.visible = false;
         this.buttonRotate0.visible = false;
         this.buttonRotate90.visible = false;
         this.buttonRotate180.visible = false;
         this.buttonRotate270.visible = false;
-        this.buttonShowAir.visible = false;
-        this.buttonShowBoundingBox.visible = false;
+        this.showAirButton.visible = false;
+        this.showBoundingBoxButton.visible = false;
         switch (mode) {
             case SAVE:
                 this.inputName.setVisible(true);
@@ -322,8 +333,9 @@ public class StructureBlockScreen extends Screen {
                 this.inputSizeZ.setVisible(true);
                 this.buttonSave.visible = true;
                 this.buttonDetect.visible = true;
-                this.buttonEntities.visible = true;
-                this.buttonShowAir.visible = true;
+                this.ignoreEntitiesButton.visible = true;
+                this.strictButton.visible = false;
+                this.showAirButton.visible = true;
                 break;
             case LOAD:
                 this.inputName.setVisible(true);
@@ -333,13 +345,14 @@ public class StructureBlockScreen extends Screen {
                 this.inputIntegrity.setVisible(true);
                 this.inputSeed.setVisible(true);
                 this.buttonLoad.visible = true;
-                this.buttonEntities.visible = true;
-                this.buttonMirror.visible = true;
+                this.ignoreEntitiesButton.visible = true;
+                this.strictButton.visible = true;
+                this.mirrorButton.visible = true;
                 this.buttonRotate0.visible = true;
                 this.buttonRotate90.visible = true;
                 this.buttonRotate180.visible = true;
                 this.buttonRotate270.visible = true;
-                this.buttonShowBoundingBox.visible = true;
+                this.showBoundingBoxButton.visible = true;
                 this.updateRotationButton();
                 break;
             case CORNER:
@@ -371,6 +384,7 @@ public class StructureBlockScreen extends Screen {
                     this.structureBlock.getRotation(),
                     this.inputMetadata.getText(),
                     this.structureBlock.shouldIgnoreEntities(),
+                    this.structureBlock.isStrict(),
                     this.structureBlock.shouldShowAir(),
                     this.structureBlock.shouldShowBoundingBox(),
                     f,
@@ -456,6 +470,7 @@ public class StructureBlockScreen extends Screen {
             context.drawTextWithShadow(this.textRenderer, INTEGRITY_TEXT, this.width / 2 - 153, 110, 10526880);
             this.inputIntegrity.render(context, mouseX, mouseY, delta);
             this.inputSeed.render(context, mouseX, mouseY, delta);
+            context.drawTextWithShadow(this.textRenderer, STRICT_TEXT, this.width / 2 + 154 - this.textRenderer.getWidth(STRICT_TEXT), 110, 10526880);
             context.drawTextWithShadow(
                 this.textRenderer, SHOW_BOUNDING_BOX_TEXT, this.width / 2 + 154 - this.textRenderer.getWidth(SHOW_BOUNDING_BOX_TEXT), 70, 10526880
             );

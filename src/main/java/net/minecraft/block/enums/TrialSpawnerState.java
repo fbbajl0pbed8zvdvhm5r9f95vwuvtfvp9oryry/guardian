@@ -106,7 +106,7 @@ public enum TrialSpawnerState implements StringIdentifiable {
                             trialSpawnerData.totalSpawnedMobs++;
                             trialSpawnerData.nextMobSpawnsAt = world.getTime() + trialSpawnerConfig.ticksBetweenSpawn();
                             trialSpawnerConfig.spawnPotentials().getOrEmpty(world.getRandom()).ifPresent(spawnData -> {
-                                trialSpawnerData.spawnData = Optional.of(spawnData.data());
+                                trialSpawnerData.spawnData = Optional.of(spawnData);
                                 logic.updateListeners();
                             });
                         });
@@ -132,7 +132,7 @@ public enum TrialSpawnerState implements StringIdentifiable {
                     yield COOLDOWN;
                 } else {
                     if (trialSpawnerData.rewardLootTable.isEmpty()) {
-                        trialSpawnerData.rewardLootTable = trialSpawnerConfig.lootTablesToEject().getDataOrEmpty(world.getRandom());
+                        trialSpawnerData.rewardLootTable = trialSpawnerConfig.lootTablesToEject().getOrEmpty(world.getRandom());
                     }
 
                     trialSpawnerData.rewardLootTable.ifPresent(lootTable -> logic.ejectLootTable(world, pos, (RegistryKey<LootTable>)lootTable));
@@ -160,22 +160,17 @@ public enum TrialSpawnerState implements StringIdentifiable {
     private void spawnOminousItemSpawner(ServerWorld world, BlockPos pos, TrialSpawnerLogic logic) {
         TrialSpawnerData trialSpawnerData = logic.getData();
         TrialSpawnerConfig trialSpawnerConfig = logic.getConfig();
-        ItemStack itemStack = trialSpawnerData.getItemsToDropWhenOminous(world, trialSpawnerConfig, pos).getDataOrEmpty(world.random).orElse(ItemStack.EMPTY);
+        ItemStack itemStack = trialSpawnerData.getItemsToDropWhenOminous(world, trialSpawnerConfig, pos).getOrEmpty(world.random).orElse(ItemStack.EMPTY);
         if (!itemStack.isEmpty()) {
             if (this.shouldCooldownEnd(world, trialSpawnerData)) {
-                getPosToSpawnItemSpawner(world, pos, logic, trialSpawnerData)
-                    .ifPresent(
-                        posx -> {
-                            OminousItemSpawnerEntity ominousItemSpawnerEntity = OminousItemSpawnerEntity.create(world, itemStack);
-                            ominousItemSpawnerEntity.refreshPositionAfterTeleport(posx);
-                            world.spawnEntity(ominousItemSpawnerEntity);
-                            float f = (world.getRandom().nextFloat() - world.getRandom().nextFloat()) * 0.2F + 1.0F;
-                            world.playSound(
-                                (PlayerEntity)null, BlockPos.ofFloored(posx), SoundEvents.BLOCK_TRIAL_SPAWNER_SPAWN_ITEM_BEGIN, SoundCategory.BLOCKS, 1.0F, f
-                            );
-                            trialSpawnerData.cooldownEnd = world.getTime() + logic.getOminousConfig().getCooldownLength();
-                        }
-                    );
+                getPosToSpawnItemSpawner(world, pos, logic, trialSpawnerData).ifPresent(posx -> {
+                    OminousItemSpawnerEntity ominousItemSpawnerEntity = OminousItemSpawnerEntity.create(world, itemStack);
+                    ominousItemSpawnerEntity.refreshPositionAfterTeleport(posx);
+                    world.spawnEntity(ominousItemSpawnerEntity);
+                    float f = (world.getRandom().nextFloat() - world.getRandom().nextFloat()) * 0.2F + 1.0F;
+                    world.playSound(null, BlockPos.ofFloored(posx), SoundEvents.BLOCK_TRIAL_SPAWNER_SPAWN_ITEM_BEGIN, SoundCategory.BLOCKS, 1.0F, f);
+                    trialSpawnerData.cooldownEnd = world.getTime() + logic.getOminousConfig().getCooldownLength();
+                });
             }
         }
     }
@@ -302,7 +297,7 @@ public enum TrialSpawnerState implements StringIdentifiable {
         };
 
         private static void emitParticle(SimpleParticleType type, Vec3d pos, World world) {
-            world.addParticle(type, pos.getX(), pos.getY(), pos.getZ(), 0.0, 0.0, 0.0);
+            world.addParticleClient(type, pos.getX(), pos.getY(), pos.getZ(), 0.0, 0.0, 0.0);
         }
 
         void emit(World world, Random random, BlockPos pos, boolean ominous);

@@ -20,6 +20,7 @@ import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.CriterionProgress;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.text.Text;
+import net.minecraft.util.Util;
 import net.minecraft.util.dynamic.Codecs;
 
 public class AdvancementProgress implements Comparable<AdvancementProgress> {
@@ -28,7 +29,7 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
         .xmap(Instant::from, instant -> instant.atZone(ZoneId.systemDefault()));
     private static final Codec<Map<String, CriterionProgress>> MAP_CODEC = Codec.unboundedMap(Codec.STRING, TIME_CODEC)
         .xmap(
-            map -> map.entrySet().stream().collect(Collectors.toMap(Entry::getKey, entry -> new CriterionProgress(entry.getValue()))),
+            map -> Util.transformMapValues((Map<String, Instant>)map, CriterionProgress::new),
             map -> map.entrySet()
                 .stream()
                 .filter(entry -> entry.getValue().isObtained())

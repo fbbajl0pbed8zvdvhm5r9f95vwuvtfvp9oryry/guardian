@@ -34,7 +34,7 @@ public record ArmorTrimMaterial(String assetName, RegistryEntry<Item> ingredient
     public static final PacketCodec<RegistryByteBuf, ArmorTrimMaterial> PACKET_CODEC = PacketCodec.tuple(
         PacketCodecs.STRING,
         ArmorTrimMaterial::assetName,
-        PacketCodecs.registryEntry(RegistryKeys.ITEM),
+        Item.ENTRY_PACKET_CODEC,
         ArmorTrimMaterial::ingredient,
         PacketCodecs.map(Object2ObjectOpenHashMap::new, RegistryKey.createPacketCodec(EquipmentAssetKeys.REGISTRY_KEY), PacketCodecs.STRING),
         ArmorTrimMaterial::overrideArmorAssets,

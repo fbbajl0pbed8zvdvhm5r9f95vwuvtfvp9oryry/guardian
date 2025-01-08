@@ -8,7 +8,6 @@ import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongSet;
-import it.unimi.dsi.fastutil.longs.LongSets;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
@@ -26,7 +25,6 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
@@ -97,7 +95,6 @@ import net.minecraft.util.CsvWriter;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.TypeFilter;
-import net.minecraft.util.Unit;
 import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
@@ -124,7 +121,6 @@ import net.minecraft.village.raid.Raid;
 import net.minecraft.village.raid.RaidManager;
 import net.minecraft.world.EntityList;
 import net.minecraft.world.EntityLookupView;
-import net.minecraft.world.ForcedChunkState;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.IdCountsState;
@@ -424,7 +420,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
                                 entity.checkDespawn();
                                 profiler.pop();
                                 if (entity instanceof ServerPlayerEntity
-                                    || this.chunkManager.chunkLoadingManager.getTicketManager().shouldTickEntities(entity.getChunkPos().toLong())) {
+                                    || this.chunkManager.chunkLoadingManager.getLevelManager().shouldTickEntities(entity.getChunkPos().toLong())) {
                                     Entity entity2 = entity.getVehicle();
                                     if (entity2 != null) {
                                         if (!entity2.isRemoved() && entity2.hasPassenger(entity)) {
@@ -453,7 +449,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
 
     @Override
     public boolean shouldTickBlocksInChunk(long chunkPos) {
-        return this.chunkManager.chunkLoadingManager.getTicketManager().shouldTickBlocks(chunkPos);
+        return this.chunkManager.chunkLoadingManager.getLevelManager().shouldTickBlocks(chunkPos);
     }
 
     protected void tickTime() {
@@ -827,8 +823,8 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     }
 
     @Override
-    public boolean canPlayerModifyAt(PlayerEntity player, BlockPos pos) {
-        return !this.server.isSpawnProtected(this, pos, player) && this.getWorldBorder().contains(pos);
+    public boolean canEntityModifyAt(Entity entity, BlockPos pos) {
+        return !(entity instanceof PlayerEntity playerEntity && (this.server.isSpawnProtected(this, pos, playerEntity) || !this.getWorldBorder().contains(pos)));
     }
 
     /**
@@ -990,7 +986,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     }
 
     private void addPlayer(ServerPlayerEntity player) {
-        Entity entity = this.getEntityLookup().get(player.getUuid());
+        Entity entity = this.getEntity(player.getUuid());
         if (entity != null) {
             LOGGER.warn("Force-added player with duplicate UUID {}", player.getUuid());
             entity.detach();
@@ -1051,20 +1047,12 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
 
     @Override
     public void playSound(
-        @Nullable PlayerEntity source,
-        double x,
-        double y,
-        double z,
-        RegistryEntry<SoundEvent> sound,
-        SoundCategory category,
-        float volume,
-        float pitch,
-        long seed
+        @Nullable Entity source, double x, double y, double z, RegistryEntry<SoundEvent> sound, SoundCategory category, float volume, float pitch, long seed
     ) {
         this.server
             .getPlayerManager()
             .sendToAround(
-                source,
+                source instanceof PlayerEntity playerEntity ? playerEntity : null,
                 x,
                 y,
                 z,
@@ -1076,12 +1064,12 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
 
     @Override
     public void playSoundFromEntity(
-        @Nullable PlayerEntity source, Entity entity, RegistryEntry<SoundEvent> sound, SoundCategory category, float volume, float pitch, long seed
+        @Nullable Entity source, Entity entity, RegistryEntry<SoundEvent> sound, SoundCategory category, float volume, float pitch, long seed
     ) {
         this.server
             .getPlayerManager()
             .sendToAround(
-                source,
+                source instanceof PlayerEntity playerEntity ? playerEntity : null,
                 entity.getX(),
                 entity.getY(),
                 entity.getZ(),
@@ -1116,10 +1104,18 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     }
 
     @Override
-    public void syncWorldEvent(@Nullable PlayerEntity player, int eventId, BlockPos pos, int data) {
+    public void syncWorldEvent(@Nullable Entity source, int eventId, BlockPos pos, int data) {
         this.server
             .getPlayerManager()
-            .sendToAround(player, pos.getX(), pos.getY(), pos.getZ(), 64.0, this.getRegistryKey(), new WorldEventS2CPacket(eventId, pos, data, false));
+            .sendToAround(
+                source instanceof PlayerEntity playerEntity ? playerEntity : null,
+                pos.getX(),
+                pos.getY(),
+                pos.getZ(),
+                64.0,
+                this.getRegistryKey(),
+                new WorldEventS2CPacket(eventId, pos, data, false)
+            );
     }
 
     public int getLogicalHeight() {
@@ -1165,7 +1161,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     }
 
     @Override
-    public void updateNeighborsAlways(BlockPos pos, Block block) {
+    public void updateNeighbors(BlockPos pos, Block block) {
         this.updateNeighborsAlways(pos, block, OrientationHelper.getEmissionOrientation(this, null, null));
     }
 
@@ -1395,19 +1391,9 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         return this.getEntityLookup().get(id);
     }
 
-    /**
-     * {@return the entity using the UUID, or {@code null} if none was found}
-     * 
-     * @see World#getEntityById
-     */
-    @Nullable
-    public Entity getEntity(UUID uuid) {
-        return this.getEntityLookup().get(uuid);
-    }
-
     @Deprecated
     @Nullable
-    public Entity getDragonPart(int id) {
+    public Entity getEntityOrDragonPart(int id) {
         Entity entity = this.getEntityLookup().get(id);
         return entity != null ? entity : this.enderDragonParts.get(id);
     }
@@ -1521,12 +1507,12 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         }
 
         if (this.spawnChunkRadius > 1) {
-            this.getChunkManager().removeTicket(ChunkTicketType.START, new ChunkPos(blockPos), this.spawnChunkRadius, Unit.INSTANCE);
+            this.getChunkManager().removeTicket(ChunkTicketType.START, new ChunkPos(blockPos), this.spawnChunkRadius);
         }
 
         int i = this.getGameRules().getInt(GameRules.SPAWN_CHUNK_RADIUS) + 1;
         if (i > 1) {
-            this.getChunkManager().addTicket(ChunkTicketType.START, new ChunkPos(pos), i, Unit.INSTANCE);
+            this.getChunkManager().addTicket(ChunkTicketType.START, new ChunkPos(pos), i);
         }
 
         this.spawnChunkRadius = i;
@@ -1536,8 +1522,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
      * {@return the set that contains {@link ChunkPos} of forced chunks serialized as a long}
      */
     public LongSet getForcedChunks() {
-        ForcedChunkState forcedChunkState = this.getPersistentStateManager().get(ForcedChunkState.getPersistentStateType(), "chunks");
-        return forcedChunkState != null ? LongSets.unmodifiable(forcedChunkState.getChunks()) : LongSets.EMPTY_SET;
+        return this.chunkManager.getForcedChunks();
     }
 
     /**
@@ -1551,22 +1536,9 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
      * @param forced whether to mark the chunk as forced
      */
     public boolean setChunkForced(int x, int z, boolean forced) {
-        ForcedChunkState forcedChunkState = this.getPersistentStateManager().getOrCreate(ForcedChunkState.getPersistentStateType(), "chunks");
-        ChunkPos chunkPos = new ChunkPos(x, z);
-        long l = chunkPos.toLong();
-        boolean bl;
-        if (forced) {
-            bl = forcedChunkState.getChunks().add(l);
-            if (bl) {
-                this.getChunk(x, z);
-            }
-        } else {
-            bl = forcedChunkState.getChunks().remove(l);
-        }
-
-        forcedChunkState.setDirty(bl);
-        if (bl) {
-            this.getChunkManager().setChunkForced(chunkPos, forced);
+        boolean bl = this.chunkManager.setChunkForced(new ChunkPos(x, z), forced);
+        if (forced && bl) {
+            this.getChunk(x, z);
         }
 
         return bl;
@@ -1578,17 +1550,17 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     }
 
     @Override
-    public void onBlockChanged(BlockPos pos, BlockState oldBlock, BlockState newBlock) {
-        Optional<RegistryEntry<PointOfInterestType>> optional = PointOfInterestTypes.getTypeForState(oldBlock);
-        Optional<RegistryEntry<PointOfInterestType>> optional2 = PointOfInterestTypes.getTypeForState(newBlock);
+    public void onBlockStateChanged(BlockPos pos, BlockState oldState, BlockState newState) {
+        Optional<RegistryEntry<PointOfInterestType>> optional = PointOfInterestTypes.getTypeForState(oldState);
+        Optional<RegistryEntry<PointOfInterestType>> optional2 = PointOfInterestTypes.getTypeForState(newState);
         if (!Objects.equals(optional, optional2)) {
             BlockPos blockPos = pos.toImmutable();
-            optional.ifPresent(oldPoiType -> this.getServer().execute(() -> {
+            optional.ifPresent(registryEntry -> this.getServer().execute(() -> {
                 this.getPointOfInterestStorage().remove(blockPos);
                 DebugInfoSender.sendPoiRemoval(this, blockPos);
             }));
-            optional2.ifPresent(newPoiType -> this.getServer().execute(() -> {
-                this.getPointOfInterestStorage().add(blockPos, (RegistryEntry<PointOfInterestType>)newPoiType);
+            optional2.ifPresent(registryEntry -> this.getServer().execute(() -> {
+                this.getPointOfInterestStorage().add(blockPos, (RegistryEntry<PointOfInterestType>)registryEntry);
                 DebugInfoSender.sendPoiAddition(this, blockPos);
             }));
         }
@@ -1641,7 +1613,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         ServerChunkLoadingManager serverChunkLoadingManager = this.getChunkManager().chunkLoadingManager;
 
         try (Writer writer = Files.newBufferedWriter(path.resolve("stats.txt"))) {
-            writer.write(String.format(Locale.ROOT, "spawning_chunks: %d\n", serverChunkLoadingManager.getTicketManager().getTickedChunkCount()));
+            writer.write(String.format(Locale.ROOT, "spawning_chunks: %d\n", serverChunkLoadingManager.getLevelManager().getTickedChunkCount()));
             SpawnHelper.Info info = this.getChunkManager().getSpawnInfo();
             if (info != null) {
                 for (Entry<SpawnGroup> entry : info.getGroupToCount().object2IntEntrySet()) {
@@ -1653,7 +1625,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
             writer.write(String.format(Locale.ROOT, "block_entity_tickers: %d\n", this.blockEntityTickers.size()));
             writer.write(String.format(Locale.ROOT, "block_ticks: %d\n", this.getBlockTickScheduler().getTickCount()));
             writer.write(String.format(Locale.ROOT, "fluid_ticks: %d\n", this.getFluidTickScheduler().getTickCount()));
-            writer.write("distance_manager: " + serverChunkLoadingManager.getTicketManager().toDumpString() + "\n");
+            writer.write("distance_manager: " + serverChunkLoadingManager.getLevelManager().toDumpString() + "\n");
             writer.write(String.format(Locale.ROOT, "pending_tasks: %d\n", this.getChunkManager().getPendingTasks()));
         }
 
@@ -1729,13 +1701,6 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     @VisibleForTesting
     public void clearUpdatesInArea(BlockBox box) {
         this.syncedBlockEventQueue.removeIf(event -> box.contains(event.pos()));
-    }
-
-    @Override
-    public void updateNeighbors(BlockPos pos, Block block) {
-        if (!this.isDebugWorld()) {
-            this.updateNeighborsAlways(pos, block);
-        }
     }
 
     @Override
@@ -1865,7 +1830,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
      * {@return whether to tick entities at {@code pos}}
      */
     public boolean shouldTickEntity(BlockPos pos) {
-        return this.entityManager.shouldTick(pos) && this.chunkManager.chunkLoadingManager.getTicketManager().shouldTickEntities(ChunkPos.toLong(pos));
+        return this.entityManager.shouldTick(pos) && this.chunkManager.chunkLoadingManager.getLevelManager().shouldTickEntities(ChunkPos.toLong(pos));
     }
 
     public boolean shouldTick(BlockPos pos) {

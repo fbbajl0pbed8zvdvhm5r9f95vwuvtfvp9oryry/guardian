@@ -109,7 +109,7 @@ public class BrushItem extends Item {
         Vec3d vec3d = hitResult.getPos();
 
         for (int k = 0; k < j; k++) {
-            world.addParticle(
+            world.addParticleClient(
                 blockStateParticleEffect,
                 vec3d.x - (direction == Direction.WEST ? 1.0E-6F : 0.0F),
                 vec3d.y,

@@ -48,8 +48,9 @@ public final class EntityPredicates {
      * @see net.minecraft.entity.vehicle.StorageMinecartEntity
      */
     public static final Predicate<Entity> VALID_INVENTORIES = entity -> entity instanceof Inventory && entity.isAlive();
-    public static final Predicate<Entity> EXCEPT_CREATIVE_OR_SPECTATOR = entity -> !(entity instanceof PlayerEntity)
-        || !entity.isSpectator() && !((PlayerEntity)entity).isCreative();
+    public static final Predicate<Entity> EXCEPT_CREATIVE_OR_SPECTATOR = entity -> !(
+        entity instanceof PlayerEntity playerEntity && (entity.isSpectator() || playerEntity.isCreative())
+    );
     public static final Predicate<Entity> EXCEPT_SPECTATOR = entity -> !entity.isSpectator();
     public static final Predicate<Entity> CAN_COLLIDE = EXCEPT_SPECTATOR.and(Entity::isCollidable);
     public static final Predicate<Entity> CAN_HIT = EXCEPT_SPECTATOR.and(Entity::canHit);
@@ -73,7 +74,7 @@ public final class EntityPredicates {
                         return false;
                     }
 
-                    if (!entity.getWorld().isClient || entityxx instanceof PlayerEntity && ((PlayerEntity)entityxx).isMainPlayer()) {
+                    if (!entity.getWorld().isClient || entityxx instanceof PlayerEntity playerEntity && playerEntity.isMainPlayer()) {
                         AbstractTeam abstractTeam2 = entityxx.getScoreboardTeam();
                         AbstractTeam.CollisionRule collisionRule2 = abstractTeam2 == null
                             ? AbstractTeam.CollisionRule.ALWAYS

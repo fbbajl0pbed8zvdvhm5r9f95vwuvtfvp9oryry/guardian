@@ -1,68 +1,51 @@
 package net.minecraft.server.world;
 
-import java.util.Comparator;
-import net.minecraft.util.Unit;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.Vec3i;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
 
-public class ChunkTicketType<T> {
-    private final String name;
-    private final Comparator<T> argumentComparator;
-    private final long expiryTicks;
-    public static final ChunkTicketType<Unit> START = create("start", (a, b) -> 0);
+public record ChunkTicketType(long expiryTicks, boolean persist, ChunkTicketType.Use use) {
+    public static final int NO_EXPIRATION = 0;
+    public static final ChunkTicketType START = register("start", 0L, false, ChunkTicketType.Use.LOADING_AND_SIMULATION);
     /**
      * Used by the ender dragon to load the central end island during the boss battle.
      */
-    public static final ChunkTicketType<Unit> DRAGON = create("dragon", (a, b) -> 0);
-    public static final ChunkTicketType<ChunkPos> PLAYER = create("player", Comparator.comparingLong(ChunkPos::toLong));
+    public static final ChunkTicketType DRAGON = register("dragon", 0L, false, ChunkTicketType.Use.LOADING_AND_SIMULATION);
+    public static final ChunkTicketType PLAYER_LOADING = register("player_loading", 0L, false, ChunkTicketType.Use.LOADING);
+    public static final ChunkTicketType PLAYER_SIMULATION = register("player_simulation", 0L, false, ChunkTicketType.Use.SIMULATION);
     /**
      * Used to force load chunks.
      */
-    public static final ChunkTicketType<ChunkPos> FORCED = create("forced", Comparator.comparingLong(ChunkPos::toLong));
+    public static final ChunkTicketType FORCED = register("forced", 0L, true, ChunkTicketType.Use.LOADING_AND_SIMULATION);
     /**
      * Used by a nether portal to load chunks in the other dimension.
      */
-    public static final ChunkTicketType<BlockPos> PORTAL = create("portal", Vec3i::compareTo, 300);
-    public static final ChunkTicketType<ChunkPos> ENDER_PEARL = create("ender_pearl", Comparator.comparingLong(ChunkPos::toLong), 40);
+    public static final ChunkTicketType PORTAL = register("portal", 300L, true, ChunkTicketType.Use.LOADING_AND_SIMULATION);
+    public static final ChunkTicketType ENDER_PEARL = register("ender_pearl", 40L, false, ChunkTicketType.Use.LOADING_AND_SIMULATION);
     /**
      * Represents a type of ticket that has an unknown cause for loading chunks.
      */
-    public static final ChunkTicketType<ChunkPos> UNKNOWN = create("unknown", Comparator.comparingLong(ChunkPos::toLong), 1);
+    public static final ChunkTicketType UNKNOWN = register("unknown", 1L, false, ChunkTicketType.Use.LOADING);
 
-    /**
-     * Creates a new ticket type that does not expire.
-     */
-    public static <T> ChunkTicketType<T> create(String name, Comparator<T> argumentComparator) {
-        return new ChunkTicketType<>(name, argumentComparator, 0L);
+    private static ChunkTicketType register(String id, long expiryTicks, boolean persist, ChunkTicketType.Use use) {
+        return Registry.register(Registries.TICKET_TYPE, id, new ChunkTicketType(expiryTicks, persist, use));
     }
 
-    /**
-     * Create a new ticket type that expires after an amount of ticks.
-     * 
-     * @param expiryTicks the expiry time in ticks, does not expire if 0
-     */
-    public static <T> ChunkTicketType<T> create(String name, Comparator<T> argumentComparator, int expiryTicks) {
-        return new ChunkTicketType<>(name, argumentComparator, expiryTicks);
+    public boolean isForLoading() {
+        return this.use == ChunkTicketType.Use.LOADING || this.use == ChunkTicketType.Use.LOADING_AND_SIMULATION;
     }
 
-    protected ChunkTicketType(String name, Comparator<T> argumentComparator, long expiryTicks) {
-        this.name = name;
-        this.argumentComparator = argumentComparator;
-        this.expiryTicks = expiryTicks;
+    public boolean isForSimulation() {
+        return this.use == ChunkTicketType.Use.SIMULATION || this.use == ChunkTicketType.Use.LOADING_AND_SIMULATION;
     }
 
-    @Override
-    public String toString() {
-        return this.name;
+    public boolean canExpire() {
+        return this.expiryTicks != 0L;
     }
 
-    public Comparator<T> getArgumentComparator() {
-        return this.argumentComparator;
-    }
-
-    public long getExpiryTicks() {
-        return this.expiryTicks;
+    public enum Use {
+        LOADING,
+        SIMULATION,
+        LOADING_AND_SIMULATION;
     }
 }
 

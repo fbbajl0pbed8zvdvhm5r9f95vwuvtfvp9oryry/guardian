@@ -875,22 +875,19 @@ public class DrawContext {
 
     public void drawHoverEvent(TextRenderer textRenderer, @Nullable Style style, int x, int y) {
         if (style != null && style.getHoverEvent() != null) {
-            HoverEvent hoverEvent = style.getHoverEvent();
-            HoverEvent.ItemStackContent itemStackContent = hoverEvent.getValue(HoverEvent.Action.SHOW_ITEM);
-            if (itemStackContent != null) {
-                this.drawItemTooltip(textRenderer, itemStackContent.asStack(), x, y);
-            } else {
-                HoverEvent.EntityContent entityContent = hoverEvent.getValue(HoverEvent.Action.SHOW_ENTITY);
-                if (entityContent != null) {
+            switch (style.getHoverEvent()) {
+                case HoverEvent.ShowItem(ItemStack itemStack):
+                    this.drawItemTooltip(textRenderer, itemStack, x, y);
+                    break;
+                case HoverEvent.ShowEntity(HoverEvent.EntityContent entityContent):
                     if (this.client.options.advancedItemTooltips) {
                         this.drawTooltip(textRenderer, entityContent.asTooltip(), x, y);
                     }
-                } else {
-                    Text text = hoverEvent.getValue(HoverEvent.Action.SHOW_TEXT);
-                    if (text != null) {
-                        this.drawOrderedTooltip(textRenderer, textRenderer.wrapLines(text, Math.max(this.getScaledWindowWidth() / 2, 200)), x, y);
-                    }
-                }
+                    break;
+                case HoverEvent.ShowText(Text text):
+                    this.drawOrderedTooltip(textRenderer, textRenderer.wrapLines(text, Math.max(this.getScaledWindowWidth() / 2, 200)), x, y);
+                    break;
+                default:
             }
         }
     }

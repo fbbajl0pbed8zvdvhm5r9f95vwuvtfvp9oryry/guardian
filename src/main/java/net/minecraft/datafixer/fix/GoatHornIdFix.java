@@ -3,7 +3,7 @@ package net.minecraft.datafixer.fix;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
-public class GoatHornIdFix extends ItemNbtFix {
+public class GoatHornIdFix extends SimpleItemNbtFix {
     private static final String[] GOAT_HORN_IDS = new String[]{
         "minecraft:ponder_goat_horn",
         "minecraft:sing_goat_horn",

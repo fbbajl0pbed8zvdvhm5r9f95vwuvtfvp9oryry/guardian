@@ -84,7 +84,7 @@ public class MagmaCubeEntity extends SlimeEntity {
 
     @Override
     protected boolean canAttack() {
-        return this.canMoveVoluntarily();
+        return this.canActVoluntarily();
     }
 
     @Override

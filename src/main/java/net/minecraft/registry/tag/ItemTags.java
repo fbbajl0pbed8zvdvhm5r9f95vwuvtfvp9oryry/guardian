@@ -152,6 +152,7 @@ public final class ItemTags {
     public static final TagKey<Item> DYEABLE = of("dyeable");
     public static final TagKey<Item> FURNACE_MINECART_FUEL = of("furnace_minecart_fuel");
     public static final TagKey<Item> BUNDLES = of("bundles");
+    public static final TagKey<Item> BOOK_CLONING_TARGET = of("book_cloning_target");
     public static final TagKey<Item> SKELETON_PREFERRED_WEAPONS = of("skeleton_preferred_weapons");
     public static final TagKey<Item> DROWNED_PREFERRED_WEAPONS = of("drowned_preferred_weapons");
     public static final TagKey<Item> PIGLIN_PREFERRED_WEAPONS = of("piglin_preferred_weapons");

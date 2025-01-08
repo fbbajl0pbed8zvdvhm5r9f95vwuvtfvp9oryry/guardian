@@ -19,9 +19,8 @@ import net.minecraft.world.tick.ScheduledTickView;
 
 public class HangingMossBlock extends Block implements Fertilizable {
     public static final MapCodec<HangingMossBlock> CODEC = createCodec(HangingMossBlock::new);
-    private static final int field_54748 = 1;
-    private static final VoxelShape TIP_SHAPE = Block.createCuboidShape(1.0, 2.0, 1.0, 15.0, 16.0, 15.0);
-    private static final VoxelShape SHAPE = Block.createCuboidShape(1.0, 0.0, 1.0, 15.0, 16.0, 15.0);
+    private static final VoxelShape SHAPE = Block.createColumnShape(14.0, 0.0, 16.0);
+    private static final VoxelShape TIP_SHAPE = Block.createColumnShape(14.0, 2.0, 16.0);
     public static final BooleanProperty TIP = Properties.TIP;
 
     @Override
@@ -44,7 +43,7 @@ public class HangingMossBlock extends Block implements Fertilizable {
         if (random.nextInt(500) == 0) {
             BlockState blockState = world.getBlockState(pos.up());
             if (blockState.isIn(BlockTags.PALE_OAK_LOGS) || blockState.isOf(Blocks.PALE_OAK_LEAVES)) {
-                world.playSound(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.BLOCK_PALE_HANGING_MOSS_IDLE, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
+                world.playSoundClient(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.BLOCK_PALE_HANGING_MOSS_IDLE, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
             }
         }
     }

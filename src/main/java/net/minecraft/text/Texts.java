@@ -52,16 +52,12 @@ public class Texts {
     }
 
     private static Style parseStyle(@Nullable ServerCommandSource source, Style style, @Nullable Entity sender, int depth) throws CommandSyntaxException {
-        HoverEvent hoverEvent = style.getHoverEvent();
-        if (hoverEvent != null) {
-            Text text = hoverEvent.getValue(HoverEvent.Action.SHOW_TEXT);
-            if (text != null) {
-                HoverEvent hoverEvent2 = new HoverEvent(HoverEvent.Action.SHOW_TEXT, parse(source, text, sender, depth + 1));
-                return style.withHoverEvent(hoverEvent2);
-            }
+        if (style.getHoverEvent() instanceof HoverEvent.ShowText(Text text)) {
+            HoverEvent hoverEvent2 = new HoverEvent.ShowText(parse(source, text, sender, depth + 1));
+            return style.withHoverEvent(hoverEvent2);
+        } else {
+            return style;
         }
-
-        return style;
     }
 
     public static Text joinOrdered(Collection<String> strings) {
@@ -141,8 +137,8 @@ public class Texts {
             Text.literal(string)
                 .styled(
                     style -> style.withColor(Formatting.GREEN)
-                        .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, string))
-                        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.translatable("chat.copy.click")))
+                        .withClickEvent(new ClickEvent.CopyToClipboard(string))
+                        .withHoverEvent(new HoverEvent.ShowText(Text.translatable("chat.copy.click")))
                         .withInsertion(string)
                 )
         );

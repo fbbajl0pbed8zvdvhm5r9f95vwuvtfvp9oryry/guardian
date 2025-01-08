@@ -107,41 +107,49 @@ public class StringNbtReader {
     }
 
     private NbtElement parsePrimitive(String input) {
+        if ("true".equalsIgnoreCase(input)) {
+            return NbtByte.ONE;
+        }
+
+        if ("false".equalsIgnoreCase(input)) {
+            return NbtByte.ZERO;
+        }
+
         try {
-            if (FLOAT_PATTERN.matcher(input).matches()) {
-                return NbtFloat.of(Float.parseFloat(input.substring(0, input.length() - 1)));
-            }
-
-            if (BYTE_PATTERN.matcher(input).matches()) {
-                return NbtByte.of(Byte.parseByte(input.substring(0, input.length() - 1)));
-            }
-
-            if (LONG_PATTERN.matcher(input).matches()) {
-                return NbtLong.of(Long.parseLong(input.substring(0, input.length() - 1)));
-            }
-
-            if (SHORT_PATTERN.matcher(input).matches()) {
-                return NbtShort.of(Short.parseShort(input.substring(0, input.length() - 1)));
+            char c = Character.toLowerCase(input.charAt(input.length() - 1));
+            switch (c) {
+                case 'b':
+                    if (BYTE_PATTERN.matcher(input).matches()) {
+                        return NbtByte.of(Byte.parseByte(input.substring(0, input.length() - 1)));
+                    }
+                    break;
+                case 'd':
+                    if (DOUBLE_PATTERN.matcher(input).matches()) {
+                        return NbtDouble.of(Double.parseDouble(input.substring(0, input.length() - 1)));
+                    }
+                    break;
+                case 'f':
+                    if (FLOAT_PATTERN.matcher(input).matches()) {
+                        return NbtFloat.of(Float.parseFloat(input.substring(0, input.length() - 1)));
+                    }
+                    break;
+                case 'l':
+                    if (LONG_PATTERN.matcher(input).matches()) {
+                        return NbtLong.of(Long.parseLong(input.substring(0, input.length() - 1)));
+                    }
+                    break;
+                case 's':
+                    if (SHORT_PATTERN.matcher(input).matches()) {
+                        return NbtShort.of(Short.parseShort(input.substring(0, input.length() - 1)));
+                    }
             }
 
             if (INT_PATTERN.matcher(input).matches()) {
                 return NbtInt.of(Integer.parseInt(input));
             }
 
-            if (DOUBLE_PATTERN.matcher(input).matches()) {
-                return NbtDouble.of(Double.parseDouble(input.substring(0, input.length() - 1)));
-            }
-
             if (DOUBLE_PATTERN_IMPLICIT.matcher(input).matches()) {
                 return NbtDouble.of(Double.parseDouble(input));
-            }
-
-            if ("true".equalsIgnoreCase(input)) {
-                return NbtByte.ONE;
-            }
-
-            if ("false".equalsIgnoreCase(input)) {
-                return NbtByte.ZERO;
             }
         } catch (NumberFormatException var3) {
         }

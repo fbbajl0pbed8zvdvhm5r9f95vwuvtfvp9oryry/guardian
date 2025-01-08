@@ -167,10 +167,10 @@ public class MapState extends PersistentState {
                 mapState.addDecoration(
                     MapDecorationTypes.FRAME,
                     null,
-                    getFrameDecorationKey(mapFrameMarker.getEntityId()),
-                    mapFrameMarker.getPos().getX(),
-                    mapFrameMarker.getPos().getZ(),
-                    mapFrameMarker.getRotation(),
+                    getFrameDecorationKey(mapFrameMarker.entityId()),
+                    mapFrameMarker.pos().getX(),
+                    mapFrameMarker.pos().getZ(),
+                    mapFrameMarker.rotation(),
                     null
                 );
             }
@@ -266,8 +266,8 @@ public class MapState extends PersistentState {
             ItemFrameEntity itemFrameEntity = stack.getFrame();
             BlockPos blockPos = itemFrameEntity.getAttachedBlockPos();
             MapFrameMarker mapFrameMarker = this.frames.get(MapFrameMarker.getKey(blockPos));
-            if (mapFrameMarker != null && itemFrameEntity.getId() != mapFrameMarker.getEntityId() && this.frames.containsKey(mapFrameMarker.getKey())) {
-                this.removeDecoration(getFrameDecorationKey(mapFrameMarker.getEntityId()));
+            if (mapFrameMarker != null && itemFrameEntity.getId() != mapFrameMarker.entityId() && this.frames.containsKey(mapFrameMarker.getKey())) {
+                this.removeDecoration(getFrameDecorationKey(mapFrameMarker.entityId()));
             }
 
             MapFrameMarker mapFrameMarker2 = new MapFrameMarker(
@@ -282,7 +282,10 @@ public class MapState extends PersistentState {
                 itemFrameEntity.getHorizontalFacing().getHorizontalQuarterTurns() * 90,
                 null
             );
-            this.frames.put(mapFrameMarker2.getKey(), mapFrameMarker2);
+            MapFrameMarker mapFrameMarker3 = this.frames.put(mapFrameMarker2.getKey(), mapFrameMarker2);
+            if (!mapFrameMarker2.equals(mapFrameMarker3)) {
+                this.markDirty();
+            }
         }
 
         MapDecorationsComponent mapDecorationsComponent = stack.getOrDefault(DataComponentTypes.MAP_DECORATIONS, MapDecorationsComponent.DEFAULT);
@@ -424,7 +427,6 @@ public class MapState extends PersistentState {
     }
 
     private void markDecorationsDirty() {
-        this.markDirty();
         this.updateTrackers.forEach(MapState.PlayerUpdateTracker::markDecorationsDirty);
     }
 
@@ -454,12 +456,14 @@ public class MapState extends PersistentState {
 
             if (this.banners.remove(mapBannerMarker.getKey(), mapBannerMarker)) {
                 this.removeDecoration(mapBannerMarker.getKey());
+                this.markDirty();
                 return true;
             }
 
             if (!this.decorationCountNotLessThan(256)) {
                 this.banners.put(mapBannerMarker.getKey(), mapBannerMarker);
                 this.addDecoration(mapBannerMarker.getDecorationType(), world, mapBannerMarker.getKey(), d, e, 180.0, mapBannerMarker.name().orElse(null));
+                this.markDirty();
                 return true;
             }
         }
@@ -477,6 +481,7 @@ public class MapState extends PersistentState {
                 if (!mapBannerMarker.equals(mapBannerMarker2)) {
                     iterator.remove();
                     this.removeDecoration(mapBannerMarker.getKey());
+                    this.markDirty();
                 }
             }
         }

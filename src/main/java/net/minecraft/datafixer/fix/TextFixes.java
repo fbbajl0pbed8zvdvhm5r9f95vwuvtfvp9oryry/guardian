@@ -4,7 +4,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
-import com.mojang.datafixers.DataFixUtils;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import java.util.Optional;
@@ -22,29 +21,24 @@ public class TextFixes {
         return new Dynamic<>(ops, ops.createString(EMPTY_TEXT));
     }
 
-    private static String text(String string) {
+    public static String text(String string) {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("text", string);
         return JsonHelper.toSortedString(jsonObject);
     }
 
-    public static <T> Dynamic<T> translate(DynamicOps<T> ops, String key) {
+    public static String method_66041(String string) {
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("translate", key);
-        return new Dynamic<>(ops, ops.createString(JsonHelper.toSortedString(jsonObject)));
+        jsonObject.addProperty("translate", string);
+        return JsonHelper.toSortedString(jsonObject);
     }
 
-    public static <T> Dynamic<T> fixText(Dynamic<T> dynamic) {
-        return DataFixUtils.orElse(dynamic.asString().map(string -> text(dynamic.getOps(), string)).result(), dynamic);
+    public static <T> Dynamic<T> translate(DynamicOps<T> ops, String key) {
+        String string = method_66041(key);
+        return new Dynamic<>(ops, ops.createString(string));
     }
 
-    public static Dynamic<?> text(Dynamic<?> dynamic) {
-        Optional<String> optional = dynamic.asString().result();
-        if (optional.isEmpty()) {
-            return dynamic;
-        }
-
-        String string = optional.get();
+    public static String method_56629(String string) {
         if (!string.isEmpty() && !string.equals("null")) {
             char c = string.charAt(0);
             char d = string.charAt(string.length() - 1);
@@ -52,17 +46,17 @@ public class TextFixes {
                 try {
                     JsonElement jsonElement = JsonParser.parseString(string);
                     if (jsonElement.isJsonPrimitive()) {
-                        return text(dynamic.getOps(), jsonElement.getAsString());
+                        return text(jsonElement.getAsString());
                     }
 
-                    return dynamic.createString(JsonHelper.toSortedString(jsonElement));
-                } catch (JsonParseException var6) {
+                    return JsonHelper.toSortedString(jsonElement);
+                } catch (JsonParseException var4) {
                 }
             }
 
-            return text(dynamic.getOps(), string);
+            return text(string);
         } else {
-            return empty(dynamic.getOps());
+            return EMPTY_TEXT;
         }
     }
 

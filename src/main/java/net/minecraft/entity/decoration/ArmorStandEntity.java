@@ -125,8 +125,8 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     @Override
-    public boolean canMoveVoluntarily() {
-        return super.canMoveVoluntarily() && this.canClip();
+    public boolean canActVoluntarily() {
+        return super.canActVoluntarily() && this.canClip();
     }
 
     @Override
@@ -467,7 +467,7 @@ public class ArmorStandEntity extends LivingEntity {
         if (status == EntityStatuses.HIT_ARMOR_STAND) {
             if (this.getWorld().isClient) {
                 this.getWorld()
-                    .playSound(this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_ARMOR_STAND_HIT, this.getSoundCategory(), 0.3F, 1.0F, false);
+                    .playSoundClient(this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_ARMOR_STAND_HIT, this.getSoundCategory(), 0.3F, 1.0F, false);
                 this.lastHitTime = this.getWorld().getTime();
             }
         } else {
@@ -548,10 +548,9 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     @Override
-    protected float turnHead(float bodyRotation, float headRotation) {
-        this.prevBodyYaw = this.prevYaw;
+    protected void turnHead(float bodyRotation) {
+        this.lastBodyYaw = this.lastYaw;
         this.bodyYaw = this.getYaw();
-        return 0.0F;
     }
 
     @Override
@@ -563,14 +562,14 @@ public class ArmorStandEntity extends LivingEntity {
 
     @Override
     public void setBodyYaw(float bodyYaw) {
-        this.prevBodyYaw = this.prevYaw = bodyYaw;
-        this.prevHeadYaw = this.headYaw = bodyYaw;
+        this.lastBodyYaw = this.lastYaw = bodyYaw;
+        this.lastHeadYaw = this.headYaw = bodyYaw;
     }
 
     @Override
     public void setHeadYaw(float headYaw) {
-        this.prevBodyYaw = this.prevYaw = headYaw;
-        this.prevHeadYaw = this.headYaw = headYaw;
+        this.lastBodyYaw = this.lastYaw = headYaw;
+        this.lastHeadYaw = this.headYaw = headYaw;
     }
 
     @Override
@@ -747,7 +746,7 @@ public class ArmorStandEntity extends LivingEntity {
 
     @Override
     public boolean handleAttack(Entity attacker) {
-        return attacker instanceof PlayerEntity && !this.getWorld().canPlayerModifyAt((PlayerEntity)attacker, this.getBlockPos());
+        return attacker instanceof PlayerEntity playerEntity && !this.getWorld().canEntityModifyAt(playerEntity, this.getBlockPos());
     }
 
     @Override

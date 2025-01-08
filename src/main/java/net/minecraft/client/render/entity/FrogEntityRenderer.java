@@ -24,7 +24,7 @@ public class FrogEntityRenderer extends MobEntityRenderer<FrogEntity, FrogEntity
 
     public void updateRenderState(FrogEntity frogEntity, FrogEntityRenderState frogEntityRenderState, float f) {
         super.updateRenderState(frogEntity, frogEntityRenderState, f);
-        frogEntityRenderState.insideWaterOrBubbleColumn = frogEntity.isInsideWaterOrBubbleColumn();
+        frogEntityRenderState.insideWaterOrBubbleColumn = frogEntity.isTouchingWater();
         frogEntityRenderState.longJumpingAnimationState.copyFrom(frogEntity.longJumpingAnimationState);
         frogEntityRenderState.croakingAnimationState.copyFrom(frogEntity.croakingAnimationState);
         frogEntityRenderState.usingTongueAnimationState.copyFrom(frogEntity.usingTongueAnimationState);

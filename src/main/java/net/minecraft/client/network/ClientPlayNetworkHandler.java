@@ -201,7 +201,6 @@ import net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityTrackerUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExperienceBarUpdateS2CPacket;
-import net.minecraft.network.packet.s2c.play.ExperienceOrbSpawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameJoinS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameMessageS2CPacket;
@@ -462,7 +461,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         this.client.player.setLimitedCraftingEnabled(packet.doLimitedCrafting());
         this.client.player.setLastDeathPos(commonPlayerSpawnInfo.lastDeathLocation());
         this.client.player.setPortalCooldown(commonPlayerSpawnInfo.portalCooldown());
-        this.client.interactionManager.setGameModes(commonPlayerSpawnInfo.gameMode(), commonPlayerSpawnInfo.prevGameMode());
+        this.client.interactionManager.setGameModes(commonPlayerSpawnInfo.gameMode(), commonPlayerSpawnInfo.lastGameMode());
         this.client.options.setServerViewDistance(packet.viewDistance());
         this.session = null;
         this.lastSeenMessagesCollector = new LastSeenMessagesCollector(20);
@@ -533,20 +532,6 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     }
 
     @Override
-    public void onExperienceOrbSpawn(ExperienceOrbSpawnS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
-        double d = packet.getX();
-        double e = packet.getY();
-        double f = packet.getZ();
-        Entity entity = new ExperienceOrbEntity(this.world, d, e, f, packet.getExperience());
-        entity.updateTrackedPosition(d, e, f);
-        entity.setYaw(0.0F);
-        entity.setPitch(0.0F);
-        entity.setId(packet.getEntityId());
-        this.world.addEntity(entity);
-    }
-
-    @Override
     public void onEntityVelocityUpdate(EntityVelocityUpdateS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
         Entity entity = this.world.getEntityById(packet.getEntityId());
@@ -576,13 +561,14 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                 float g = packet.values().pitch();
                 boolean bl = entity.getPos().squaredDistanceTo(vec3d) > 4096.0;
                 if (this.world.hasEntity(entity) && !bl) {
-                    entity.updateTrackedPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, f, g, 3);
+                    entity.updateTrackedPositionAndAngles(vec3d, f, g);
                 } else {
-                    entity.refreshPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, f, g);
-                    if (entity.hasPassengerDeep(this.client.player)) {
-                        entity.updatePassengerPosition(this.client.player);
-                        this.client.player.resetPosition();
-                    }
+                    entity.refreshPositionAndAngles(vec3d, f, g);
+                }
+
+                if (entity.isInterpolating() && entity.hasPassengerDeep(this.client.player)) {
+                    entity.updatePassengerPosition(this.client.player);
+                    this.client.player.resetPosition();
                 }
 
                 entity.setOnGround(packet.onGround());
@@ -621,7 +607,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             if (!bl3 && entity.hasPassengerDeep(this.client.player)) {
                 entity.updatePassengerPosition(this.client.player);
                 this.client.player.resetPosition();
-                if (entity.isLocalPlayerOrLogicalSideForUpdatingMovement()) {
+                if (entity.isLogicalSideForUpdatingMovement()) {
                     this.connection.send(VehicleMoveC2SPacket.fromVehicle(entity));
                 }
             }
@@ -669,13 +655,13 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                     TrackedPosition trackedPosition2 = entity.getTrackedPosition();
                     Vec3d vec3d2 = trackedPosition2.withDelta(packet.getDeltaX(), packet.getDeltaY(), packet.getDeltaZ());
                     trackedPosition2.setPos(vec3d2);
-                    float f = packet.hasRotation() ? packet.getYaw() : entity.getLerpTargetYaw();
-                    float g = packet.hasRotation() ? packet.getPitch() : entity.getLerpTargetPitch();
-                    entity.updateTrackedPositionAndAngles(vec3d2.getX(), vec3d2.getY(), vec3d2.getZ(), f, g, 3);
+                    if (packet.hasRotation()) {
+                        entity.updateTrackedPositionAndAngles(vec3d2, packet.getYaw(), packet.getPitch());
+                    } else {
+                        entity.updateTrackedPositionAndAngles(vec3d2, entity.getYaw(), entity.getPitch());
+                    }
                 } else if (packet.hasRotation()) {
-                    entity.updateTrackedPositionAndAngles(
-                        entity.getLerpTargetX(), entity.getLerpTargetY(), entity.getLerpTargetZ(), packet.getYaw(), packet.getPitch(), 3
-                    );
+                    entity.updateTrackedPositionAndAngles(entity.getPos(), packet.getYaw(), packet.getPitch());
                 }
 
                 entity.setOnGround(packet.isOnGround());
@@ -686,10 +672,8 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     @Override
     public void onMoveMinecartAlongTrack(MoveMinecartAlongTrackS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
-        Entity entity = packet.getEntity(this.world);
-        if (entity instanceof AbstractMinecartEntity abstractMinecartEntity) {
-            if (!entity.isLogicalSideForUpdatingMovement()
-                && abstractMinecartEntity.getController() instanceof ExperimentalMinecartController experimentalMinecartController) {
+        if (packet.getEntity(this.world) instanceof AbstractMinecartEntity abstractMinecartEntity) {
+            if (abstractMinecartEntity.getController() instanceof ExperimentalMinecartController experimentalMinecartController) {
                 experimentalMinecartController.stagingLerpSteps.addAll(packet.lerpSteps());
             }
         }
@@ -738,18 +722,11 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     }
 
     private static boolean setPosition(PlayerPosition pos, Set<PositionFlag> flags, Entity entity, boolean bl) {
-        PlayerPosition playerPosition = PlayerPosition.fromEntityLerpTarget(entity);
+        PlayerPosition playerPosition = PlayerPosition.fromEntity(entity);
         PlayerPosition playerPosition2 = PlayerPosition.apply(playerPosition, pos, flags);
         boolean bl2 = playerPosition.position().squaredDistanceTo(playerPosition2.position()) > 4096.0;
         if (bl && !bl2) {
-            entity.updateTrackedPositionAndAngles(
-                playerPosition2.position().getX(),
-                playerPosition2.position().getY(),
-                playerPosition2.position().getZ(),
-                playerPosition2.yaw(),
-                playerPosition2.pitch(),
-                3
-            );
+            entity.updateTrackedPositionAndAngles(playerPosition2.position(), playerPosition2.yaw(), playerPosition2.pitch());
             entity.setVelocity(playerPosition2.deltaMovement());
             return true;
         } else {
@@ -757,9 +734,9 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             entity.setVelocity(playerPosition2.deltaMovement());
             entity.setYaw(playerPosition2.yaw());
             entity.setPitch(playerPosition2.pitch());
-            PlayerPosition playerPosition3 = new PlayerPosition(entity.getLastRenderPos(), Vec3d.ZERO, entity.prevYaw, entity.prevPitch);
+            PlayerPosition playerPosition3 = new PlayerPosition(entity.getLastRenderPos(), Vec3d.ZERO, entity.lastYaw, entity.lastPitch);
             PlayerPosition playerPosition4 = PlayerPosition.apply(playerPosition3, pos, flags);
-            entity.setPrevPositionAndAngles(playerPosition4.position(), playerPosition4.yaw(), playerPosition4.pitch());
+            entity.setLastPositionAndAngles(playerPosition4.position(), playerPosition4.yaw(), playerPosition4.pitch());
             return false;
         }
     }
@@ -770,7 +747,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         PlayerEntity playerEntity = this.client.player;
         playerEntity.setYaw(packet.yRot());
         playerEntity.setPitch(packet.xRot());
-        playerEntity.updatePrevAngles();
+        playerEntity.updateLastAngles();
         this.connection.send(new PlayerMoveC2SPacket.LookAndOnGround(playerEntity.getYaw(), playerEntity.getPitch(), false, false));
     }
 
@@ -913,7 +890,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         if (entity != null) {
             if (entity instanceof ExperienceOrbEntity) {
                 this.world
-                    .playSound(
+                    .playSoundClient(
                         entity.getX(),
                         entity.getY(),
                         entity.getZ(),
@@ -925,7 +902,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                     );
             } else {
                 this.world
-                    .playSound(
+                    .playSoundClient(
                         entity.getX(),
                         entity.getY(),
                         entity.getZ(),
@@ -1074,7 +1051,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                         this.removedPlayerVehicleId = OptionalInt.empty();
                         if (!bl) {
                             if (entity instanceof AbstractBoatEntity) {
-                                this.client.player.prevYaw = entity.getYaw();
+                                this.client.player.lastYaw = entity.getYaw();
                                 this.client.player.setYaw(entity.getYaw());
                                 this.client.player.setHeadYaw(entity.getYaw());
                             }
@@ -1120,7 +1097,8 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                 case 35:
                     int i = 40;
                     this.client.particleManager.addEmitter(entity, ParticleTypes.TOTEM_OF_UNDYING, 30);
-                    this.world.playSound(entity.getX(), entity.getY(), entity.getZ(), SoundEvents.ITEM_TOTEM_USE, entity.getSoundCategory(), 1.0F, 1.0F, false);
+                    this.world
+                        .playSoundClient(entity.getX(), entity.getY(), entity.getZ(), SoundEvents.ITEM_TOTEM_USE, entity.getSoundCategory(), 1.0F, 1.0F, false);
                     if (entity == this.client.player) {
                         this.client.gameRenderer.showFloatingItem(getActiveDeathProtector(this.client.player));
                     }
@@ -1248,12 +1226,12 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         clientPlayerEntity2.setLastDeathPos(commonPlayerSpawnInfo.lastDeathLocation());
         clientPlayerEntity2.setPortalCooldown(commonPlayerSpawnInfo.portalCooldown());
         clientPlayerEntity2.nauseaIntensity = clientPlayerEntity.nauseaIntensity;
-        clientPlayerEntity2.prevNauseaIntensity = clientPlayerEntity.prevNauseaIntensity;
+        clientPlayerEntity2.lastNauseaIntensity = clientPlayerEntity.lastNauseaIntensity;
         if (this.client.currentScreen instanceof DeathScreen || this.client.currentScreen instanceof DeathScreen.TitleScreenConfirmScreen) {
             this.client.setScreen(null);
         }
 
-        this.client.interactionManager.setGameModes(commonPlayerSpawnInfo.gameMode(), commonPlayerSpawnInfo.prevGameMode());
+        this.client.interactionManager.setGameModes(commonPlayerSpawnInfo.gameMode(), commonPlayerSpawnInfo.lastGameMode());
     }
 
     private DownloadingTerrainScreen.WorldEntryReason getWorldEntryReason(boolean dead, RegistryKey<World> from, RegistryKey<World> to) {
@@ -1275,7 +1253,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         Vec3d vec3d = packet.center();
         this.client
             .world
-            .playSound(
+            .playSoundClient(
                 vec3d.getX(),
                 vec3d.getY(),
                 vec3d.getZ(),
@@ -1285,7 +1263,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                 (1.0F + (this.client.world.random.nextFloat() - this.client.world.random.nextFloat()) * 0.2F) * 0.7F,
                 false
             );
-        this.client.world.addParticle(packet.explosionParticle(), vec3d.getX(), vec3d.getY(), vec3d.getZ(), 1.0, 0.0, 0.0);
+        this.client.world.addParticleClient(packet.explosionParticle(), vec3d.getX(), vec3d.getY(), vec3d.getZ(), 1.0, 0.0, 0.0);
         packet.playerKnockback().ifPresent(this.client.player::addVelocityInternal);
     }
 
@@ -1507,7 +1485,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                     1.0F
                 );
         } else if (reason == GameStateChangeS2CPacket.ELDER_GUARDIAN_EFFECT) {
-            this.world.addParticle(ParticleTypes.ELDER_GUARDIAN, playerEntity.getX(), playerEntity.getY(), playerEntity.getZ(), 0.0, 0.0, 0.0);
+            this.world.addParticleClient(ParticleTypes.ELDER_GUARDIAN, playerEntity.getX(), playerEntity.getY(), playerEntity.getZ(), 0.0, 0.0, 0.0);
             if (i == 1) {
                 this.world
                     .playSound(
@@ -2031,9 +2009,18 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         Entity entity = this.client.player.getRootVehicle();
         if (entity != this.client.player && entity.isLogicalSideForUpdatingMovement()) {
             Vec3d vec3d = packet.position();
-            Vec3d vec3d2 = new Vec3d(entity.getLerpTargetX(), entity.getLerpTargetY(), entity.getLerpTargetZ());
+            Vec3d vec3d2;
+            if (entity.isInterpolating()) {
+                vec3d2 = entity.getInterpolator().getLerpedPos();
+            } else {
+                vec3d2 = entity.getPos();
+            }
+
             if (vec3d.distanceTo(vec3d2) > 1.0E-5F) {
-                entity.resetLerp();
+                if (entity.isInterpolating()) {
+                    entity.getInterpolator().clear();
+                }
+
                 entity.updatePositionAndAngles(vec3d.getX(), vec3d.getY(), vec3d.getZ(), packet.yaw(), packet.pitch());
             }
 
@@ -2265,7 +2252,9 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
             try {
                 this.world
-                    .addParticle(packet.getParameters(), packet.shouldForceSpawn(), packet.isImportant(), packet.getX(), packet.getY(), packet.getZ(), d, e, f);
+                    .addParticleClient(
+                        packet.getParameters(), packet.shouldForceSpawn(), packet.isImportant(), packet.getX(), packet.getY(), packet.getZ(), d, e, f
+                    );
             } catch (Throwable throwable) {
                 LOGGER.warn("Could not spawn particle effect {}", packet.getParameters());
             }
@@ -2280,7 +2269,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
                 try {
                     this.world
-                        .addParticle(
+                        .addParticleClient(
                             packet.getParameters(),
                             packet.shouldForceSpawn(),
                             packet.isImportant(),

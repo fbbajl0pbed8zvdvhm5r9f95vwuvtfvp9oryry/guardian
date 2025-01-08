@@ -14,6 +14,7 @@ import net.minecraft.client.texture.SpriteLoader;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class SpriteAtlasManager implements AutoCloseable {
@@ -38,20 +39,12 @@ public class SpriteAtlasManager implements AutoCloseable {
     }
 
     public Map<Identifier, CompletableFuture<SpriteAtlasManager.AtlasPreparation>> reload(ResourceManager resourceManager, int mipmapLevels, Executor executor) {
-        return this.atlases
-            .entrySet()
-            .stream()
-            .collect(
-                Collectors.toMap(
-                    Entry::getKey,
-                    entry -> {
-                        SpriteAtlasManager.Atlas atlas = entry.getValue();
-                        return SpriteLoader.fromAtlas(atlas.atlas)
-                            .load(resourceManager, atlas.atlasInfoLocation, mipmapLevels, executor)
-                            .thenApply(stitchResult -> new SpriteAtlasManager.AtlasPreparation(atlas.atlas, stitchResult));
-                    }
-                )
-            );
+        return Util.transformMapValues(
+            this.atlases,
+            atlas -> SpriteLoader.fromAtlas(atlas.atlas)
+                .load(resourceManager, atlas.atlasInfoLocation, mipmapLevels, executor)
+                .thenApply(stitchResult -> new SpriteAtlasManager.AtlasPreparation(atlas.atlas, stitchResult))
+        );
     }
 
     @Environment(EnvType.CLIENT)

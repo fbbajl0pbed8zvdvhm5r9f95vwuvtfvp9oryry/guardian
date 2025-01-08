@@ -286,12 +286,14 @@ public class SnifferEntity extends AnimalEntity {
             if (blockState.getRenderType() != BlockRenderType.INVISIBLE) {
                 for (int i = 0; i < 30; i++) {
                     Vec3d vec3d = Vec3d.ofCenter(blockPos).add(0.0, -0.65F, 0.0);
-                    this.getWorld().addParticle(new BlockStateParticleEffect(ParticleTypes.BLOCK, blockState), vec3d.x, vec3d.y, vec3d.z, 0.0, 0.0, 0.0);
+                    this.getWorld().addParticleClient(new BlockStateParticleEffect(ParticleTypes.BLOCK, blockState), vec3d.x, vec3d.y, vec3d.z, 0.0, 0.0, 0.0);
                 }
 
                 if (this.age % 10 == 0) {
                     this.getWorld()
-                        .playSound(this.getX(), this.getY(), this.getZ(), blockState.getSoundGroup().getHitSound(), this.getSoundCategory(), 0.5F, 0.5F, false);
+                        .playSoundClient(
+                            this.getX(), this.getY(), this.getZ(), blockState.getSoundGroup().getHitSound(), this.getSoundCategory(), 0.5F, 0.5F, false
+                        );
                 }
             }
         }
@@ -377,7 +379,8 @@ public class SnifferEntity extends AnimalEntity {
 
     private void playSearchingSound() {
         if (this.getWorld().isClient() && this.age % 20 == 0) {
-            this.getWorld().playSound(this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_SNIFFER_SEARCHING, this.getSoundCategory(), 1.0F, 1.0F, false);
+            this.getWorld()
+                .playSoundClient(this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_SNIFFER_SEARCHING, this.getSoundCategory(), 1.0F, 1.0F, false);
         }
     }
 

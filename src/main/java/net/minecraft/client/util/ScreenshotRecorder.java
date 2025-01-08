@@ -64,7 +64,7 @@ public class ScreenshotRecorder {
                         nativeImage.writeTo(file2);
                         Text text = Text.literal(file2.getName())
                             .formatted(Formatting.UNDERLINE)
-                            .styled(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file2.getAbsolutePath())));
+                            .styled(style -> style.withClickEvent(new ClickEvent.OpenFile(file2.getAbsoluteFile())));
                         messageReceiver.accept(Text.translatable("screenshot.success", text));
                     } catch (Exception exception) {
                         LOGGER.warn("Couldn't save screenshot", exception);

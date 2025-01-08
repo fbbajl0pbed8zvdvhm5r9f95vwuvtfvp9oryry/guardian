@@ -51,7 +51,7 @@ public class WitherRoseBlock extends FlowerBlock {
 
         for (int i = 0; i < 3; i++) {
             if (random.nextBoolean()) {
-                world.addParticle(
+                world.addParticleClient(
                     ParticleTypes.SMOKE, d + random.nextDouble() / 5.0, pos.getY() + (0.5 - random.nextDouble()), e + random.nextDouble() / 5.0, 0.0, 0.0, 0.0
                 );
             }

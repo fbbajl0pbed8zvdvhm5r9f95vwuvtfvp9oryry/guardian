@@ -21,7 +21,6 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.collection.Weighted;
 import net.minecraft.util.collection.Weighting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.LongJumpUtil;
@@ -102,7 +101,7 @@ public class LongJumpTask<E extends MobEntity> extends MultiTickTask<E> {
         boolean bl = this.startPos.isPresent()
             && this.startPos.get().equals(mobEntity.getPos())
             && this.targetSearchTime > 0
-            && !mobEntity.isInsideWaterOrBubbleColumn()
+            && !mobEntity.isTouchingWater()
             && (this.currentTarget != null || !this.potentialTargets.isEmpty());
         if (!bl && mobEntity.getBrain().getOptionalRegisteredMemory(MemoryModuleType.LONG_JUMP_MID_JUMP).isEmpty()) {
             mobEntity.getBrain().remember(MemoryModuleType.LONG_JUMP_COOLING_DOWN, this.cooldownRange.get(serverWorld.random) / 2);
@@ -155,7 +154,7 @@ public class LongJumpTask<E extends MobEntity> extends MultiTickTask<E> {
             Optional<LongJumpTask.Target> optional = this.removeRandomTarget(world);
             if (!optional.isEmpty()) {
                 LongJumpTask.Target target = optional.get();
-                BlockPos blockPos = target.getPos();
+                BlockPos blockPos = target.pos();
                 if (this.canJumpTo(world, entity, blockPos)) {
                     Vec3d vec3d = Vec3d.ofCenter(blockPos);
                     Vec3d vec3d2 = this.getJumpingVelocity(entity, vec3d);
@@ -175,7 +174,7 @@ public class LongJumpTask<E extends MobEntity> extends MultiTickTask<E> {
     }
 
     protected Optional<LongJumpTask.Target> removeRandomTarget(ServerWorld world) {
-        Optional<LongJumpTask.Target> optional = Weighting.getRandom(world.random, this.potentialTargets);
+        Optional<LongJumpTask.Target> optional = Weighting.getRandom(world.random, this.potentialTargets, LongJumpTask.Target::weight);
         optional.ifPresent(this.potentialTargets::remove);
         return optional;
     }
@@ -203,17 +202,7 @@ public class LongJumpTask<E extends MobEntity> extends MultiTickTask<E> {
         return null;
     }
 
-    public static class Target extends Weighted.Absent {
-        private final BlockPos pos;
-
-        public Target(BlockPos pos, int weight) {
-            super(weight);
-            this.pos = pos;
-        }
-
-        public BlockPos getPos() {
-            return this.pos;
-        }
+    public record Target(BlockPos pos, int weight) {
     }
 }
 

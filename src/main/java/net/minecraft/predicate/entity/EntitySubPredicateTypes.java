@@ -20,6 +20,8 @@ import net.minecraft.entity.passive.HorseEntity;
 import net.minecraft.entity.passive.LlamaEntity;
 import net.minecraft.entity.passive.MooshroomEntity;
 import net.minecraft.entity.passive.ParrotEntity;
+import net.minecraft.entity.passive.PigEntity;
+import net.minecraft.entity.passive.PigVariant;
 import net.minecraft.entity.passive.RabbitEntity;
 import net.minecraft.entity.passive.SalmonEntity;
 import net.minecraft.entity.passive.TropicalFishEntity;
@@ -130,6 +132,12 @@ public class EntitySubPredicateTypes {
         "wolf",
         EntitySubPredicateTypes.DynamicVariantType.create(
             RegistryKeys.WOLF_VARIANT, entity -> entity instanceof WolfEntity wolfEntity ? Optional.of(wolfEntity.getVariant()) : Optional.empty()
+        )
+    );
+    public static final EntitySubPredicateTypes.DynamicVariantType<PigVariant> PIG = register(
+        "pig",
+        EntitySubPredicateTypes.DynamicVariantType.create(
+            RegistryKeys.PIG_VARIANT, entity -> entity instanceof PigEntity pigEntity ? Optional.of(pigEntity.getVariant()) : Optional.empty()
         )
     );
 

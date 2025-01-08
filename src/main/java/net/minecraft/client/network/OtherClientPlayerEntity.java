@@ -47,9 +47,8 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
 
     @Override
     public void tickMovement() {
-        if (this.bodyTrackingIncrements > 0) {
-            this.lerpPosAndRotation(this.bodyTrackingIncrements, this.serverX, this.serverY, this.serverZ, this.serverYaw, this.serverPitch);
-            this.bodyTrackingIncrements--;
+        if (this.isInterpolating()) {
+            this.getInterpolator().tick();
         }
 
         if (this.headTrackingIncrements > 0) {
@@ -68,7 +67,7 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
             this.velocityLerpDivisor--;
         }
 
-        this.prevStrideDistance = this.strideDistance;
+        this.lastStrideDistance = this.strideDistance;
         this.tickHandSwing();
         float g;
         if (this.isOnGround() && !this.isDead()) {

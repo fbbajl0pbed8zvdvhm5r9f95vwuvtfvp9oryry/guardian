@@ -155,7 +155,7 @@ public class BreezeEntity extends HostileEntity {
             Vec3d vec3d2 = this.getPos().add(vec3d).add(0.0, 0.1F, 0.0);
 
             for (int i = 0; i < 3; i++) {
-                this.getWorld().addParticle(new BlockStateParticleEffect(ParticleTypes.BLOCK, blockState), vec3d2.x, vec3d2.y, vec3d2.z, 0.0, 0.0, 0.0);
+                this.getWorld().addParticleClient(new BlockStateParticleEffect(ParticleTypes.BLOCK, blockState), vec3d2.x, vec3d2.y, vec3d2.z, 0.0, 0.0, 0.0);
             }
         }
     }
@@ -167,7 +167,8 @@ public class BreezeEntity extends HostileEntity {
             BlockState blockState = !this.getBlockStateAtPos().isAir() ? this.getBlockStateAtPos() : this.getSteppingBlockState();
             if (blockState.getRenderType() != BlockRenderType.INVISIBLE) {
                 for (int i = 0; i < count; i++) {
-                    this.getWorld().addParticle(new BlockStateParticleEffect(ParticleTypes.BLOCK, blockState), vec3d2.x, vec3d2.y, vec3d2.z, 0.0, 0.0, 0.0);
+                    this.getWorld()
+                        .addParticleClient(new BlockStateParticleEffect(ParticleTypes.BLOCK, blockState), vec3d2.x, vec3d2.y, vec3d2.z, 0.0, 0.0, 0.0);
                 }
             }
         }
@@ -176,14 +177,14 @@ public class BreezeEntity extends HostileEntity {
     @Override
     public void playAmbientSound() {
         if (this.getTarget() == null || !this.isOnGround()) {
-            this.getWorld().playSoundFromEntity(this, this.getAmbientSound(), this.getSoundCategory(), 1.0F, 1.0F);
+            this.getWorld().playSoundFromEntityClient(this, this.getAmbientSound(), this.getSoundCategory(), 1.0F, 1.0F);
         }
     }
 
     public void playWhirlSound() {
         float f = 0.7F + 0.4F * this.random.nextFloat();
         float g = 0.8F + 0.2F * this.random.nextFloat();
-        this.getWorld().playSoundFromEntity(this, SoundEvents.ENTITY_BREEZE_WHIRL, this.getSoundCategory(), g, f);
+        this.getWorld().playSoundFromEntityClient(this, SoundEvents.ENTITY_BREEZE_WHIRL, this.getSoundCategory(), g, f);
     }
 
     @Override

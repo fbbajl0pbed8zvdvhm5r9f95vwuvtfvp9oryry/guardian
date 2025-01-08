@@ -11,7 +11,6 @@ import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.predicate.ComponentPredicate;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.dynamic.Codecs;
 
@@ -25,7 +24,7 @@ public record TradedItem(RegistryEntry<Item> item, int count, ComponentPredicate
             .apply(instance, TradedItem::new)
     );
     public static final PacketCodec<RegistryByteBuf, TradedItem> PACKET_CODEC = PacketCodec.tuple(
-        PacketCodecs.registryEntry(RegistryKeys.ITEM),
+        Item.ENTRY_PACKET_CODEC,
         TradedItem::item,
         PacketCodecs.VAR_INT,
         TradedItem::count,

@@ -12,7 +12,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryElementCodec;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.util.collection.DataPool;
+import net.minecraft.util.collection.Pool;
 
 public record TrialSpawnerConfig(
     int spawnRange,
@@ -21,8 +21,8 @@ public record TrialSpawnerConfig(
     float totalMobsAddedPerPlayer,
     float simultaneousMobsAddedPerPlayer,
     int ticksBetweenSpawn,
-    DataPool<MobSpawnerEntry> spawnPotentials,
-    DataPool<RegistryKey<LootTable>> lootTablesToEject,
+    Pool<MobSpawnerEntry> spawnPotentials,
+    Pool<RegistryKey<LootTable>> lootTablesToEject,
     RegistryKey<LootTable> itemsToDropWhenOminous
 ) {
     public static final TrialSpawnerConfig DEFAULT = builder().build();
@@ -42,8 +42,8 @@ public record TrialSpawnerConfig(
                 Codec.intRange(0, Integer.MAX_VALUE)
                     .optionalFieldOf("ticks_between_spawn", DEFAULT.ticksBetweenSpawn)
                     .forGetter(TrialSpawnerConfig::ticksBetweenSpawn),
-                MobSpawnerEntry.DATA_POOL_CODEC.optionalFieldOf("spawn_potentials", DataPool.empty()).forGetter(TrialSpawnerConfig::spawnPotentials),
-                DataPool.createEmptyAllowedCodec(RegistryKey.createCodec(RegistryKeys.LOOT_TABLE))
+                MobSpawnerEntry.DATA_POOL_CODEC.optionalFieldOf("spawn_potentials", Pool.empty()).forGetter(TrialSpawnerConfig::spawnPotentials),
+                Pool.createCodec(RegistryKey.createCodec(RegistryKeys.LOOT_TABLE))
                     .optionalFieldOf("loot_tables_to_eject", DEFAULT.lootTablesToEject)
                     .forGetter(TrialSpawnerConfig::lootTablesToEject),
                 RegistryKey.createCodec(RegistryKeys.LOOT_TABLE)
@@ -81,7 +81,7 @@ public record TrialSpawnerConfig(
             this.totalMobsAddedPerPlayer,
             this.simultaneousMobsAddedPerPlayer,
             this.ticksBetweenSpawn,
-            DataPool.of(mobSpawnerEntry),
+            Pool.of(mobSpawnerEntry),
             this.lootTablesToEject,
             this.itemsToDropWhenOminous
         );
@@ -94,8 +94,8 @@ public record TrialSpawnerConfig(
         private float totalMobsAddedPerPlayer = 2.0F;
         private float simultaneousMobsAddedPerPlayer = 1.0F;
         private int ticksBetweenSpawn = 40;
-        private DataPool<MobSpawnerEntry> spawnPotentials = DataPool.empty();
-        private DataPool<RegistryKey<LootTable>> lootTablesToEject = DataPool.<RegistryKey<LootTable>>builder()
+        private Pool<MobSpawnerEntry> spawnPotentials = Pool.empty();
+        private Pool<RegistryKey<LootTable>> lootTablesToEject = Pool.<RegistryKey<LootTable>>builder()
             .add(LootTables.TRIAL_CHAMBER_CONSUMABLES_SPAWNER)
             .add(LootTables.TRIAL_CHAMBER_KEY_SPAWNER)
             .build();
@@ -131,12 +131,12 @@ public record TrialSpawnerConfig(
             return this;
         }
 
-        public TrialSpawnerConfig.Builder spawnPotentials(DataPool<MobSpawnerEntry> spawnPotentials) {
+        public TrialSpawnerConfig.Builder spawnPotentials(Pool<MobSpawnerEntry> spawnPotentials) {
             this.spawnPotentials = spawnPotentials;
             return this;
         }
 
-        public TrialSpawnerConfig.Builder lootTablesToEject(DataPool<RegistryKey<LootTable>> lootTablesToEject) {
+        public TrialSpawnerConfig.Builder lootTablesToEject(Pool<RegistryKey<LootTable>> lootTablesToEject) {
             this.lootTablesToEject = lootTablesToEject;
             return this;
         }

@@ -3,9 +3,7 @@ package net.minecraft.client.gui.screen;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
-import java.io.File;
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
@@ -47,7 +45,6 @@ import net.minecraft.text.OrderedText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.StringHelper;
 import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
@@ -275,13 +272,12 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
                 this.insertText(style.getInsertion(), false);
             }
         } else if (clickEvent != null) {
-            if (clickEvent.getAction() == ClickEvent.Action.OPEN_URL) {
-                if (!this.client.options.getChatLinks().getValue()) {
-                    return false;
-                }
+            switch (clickEvent) {
+                case ClickEvent.OpenUrl(URI uRI):
+                    if (!this.client.options.getChatLinks().getValue()) {
+                        return false;
+                    }
 
-                try {
-                    URI uRI = Util.validateUri(clickEvent.getValue());
                     if (this.client.options.getChatLinksPrompt().getValue()) {
                         this.client.setScreen(new ConfirmLinkScreen(confirmed -> {
                             if (confirmed) {
@@ -289,30 +285,31 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
                             }
 
                             this.client.setScreen(this);
-                        }, clickEvent.getValue(), false));
+                        }, uRI.toString(), false));
                     } else {
                         Util.getOperatingSystem().open(uRI);
                     }
-                } catch (URISyntaxException uRISyntaxException) {
-                    LOGGER.error("Can't open url for {}", clickEvent, uRISyntaxException);
-                }
-            } else if (clickEvent.getAction() == ClickEvent.Action.OPEN_FILE) {
-                Util.getOperatingSystem().open(new File(clickEvent.getValue()));
-            } else if (clickEvent.getAction() == ClickEvent.Action.SUGGEST_COMMAND) {
-                this.insertText(StringHelper.stripInvalidChars(clickEvent.getValue()), true);
-            } else if (clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
-                String string = StringHelper.stripInvalidChars(clickEvent.getValue());
-                if (string.startsWith("/")) {
-                    if (!this.client.player.networkHandler.sendCommand(string.substring(1))) {
-                        LOGGER.error("Not allowed to run command with signed argument from click event: '{}'", string);
+                    break;
+                case ClickEvent.OpenFile openFile:
+                    Util.getOperatingSystem().open(openFile.file());
+                    break;
+                case ClickEvent.SuggestCommand(String string):
+                    this.insertText(string, true);
+                    break;
+                case ClickEvent.RunCommand(String string2):
+                    if (string2.startsWith("/")) {
+                        string2 = string2.substring(1);
                     }
-                } else {
-                    LOGGER.error("Failed to run command without '/' prefix from click event: '{}'", string);
-                }
-            } else if (clickEvent.getAction() == ClickEvent.Action.COPY_TO_CLIPBOARD) {
-                this.client.keyboard.setClipboard(clickEvent.getValue());
-            } else {
-                LOGGER.error("Don't know how to handle {}", clickEvent);
+
+                    if (!this.client.player.networkHandler.sendCommand(string2)) {
+                        LOGGER.error("Not allowed to run command with signed argument from click event: '{}'", string2);
+                    }
+                    break;
+                case ClickEvent.CopyToClipboard(String string3):
+                    this.client.keyboard.setClipboard(string3);
+                    break;
+                default:
+                    LOGGER.error("Don't know how to handle {}", clickEvent);
             }
 
             return true;

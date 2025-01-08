@@ -35,17 +35,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     );
     public static final int MAX_AGE = 7;
     public static final IntProperty AGE = Properties.AGE_7;
-    protected static final float field_31256 = 1.0F;
-    protected static final VoxelShape[] AGE_TO_SHAPE = new VoxelShape[]{
-        Block.createCuboidShape(7.0, 0.0, 7.0, 9.0, 2.0, 9.0),
-        Block.createCuboidShape(7.0, 0.0, 7.0, 9.0, 4.0, 9.0),
-        Block.createCuboidShape(7.0, 0.0, 7.0, 9.0, 6.0, 9.0),
-        Block.createCuboidShape(7.0, 0.0, 7.0, 9.0, 8.0, 9.0),
-        Block.createCuboidShape(7.0, 0.0, 7.0, 9.0, 10.0, 9.0),
-        Block.createCuboidShape(7.0, 0.0, 7.0, 9.0, 12.0, 9.0),
-        Block.createCuboidShape(7.0, 0.0, 7.0, 9.0, 14.0, 9.0),
-        Block.createCuboidShape(7.0, 0.0, 7.0, 9.0, 16.0, 9.0)
-    };
+    private static final VoxelShape[] SHAPES_BY_AGE = Block.createShapeArray(7, age -> Block.createColumnShape(2.0, 0.0, 2 + age * 2));
     private final RegistryKey<Block> gourdBlock;
     private final RegistryKey<Block> attachedStemBlock;
     private final RegistryKey<Item> pickBlockItem;
@@ -65,7 +55,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return AGE_TO_SHAPE[state.get(AGE)];
+        return SHAPES_BY_AGE[state.get(AGE)];
     }
 
     @Override

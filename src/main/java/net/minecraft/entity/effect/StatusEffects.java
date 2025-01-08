@@ -58,7 +58,7 @@ public class StatusEffects {
                 EntityAttributes.SAFE_FALL_DISTANCE, Identifier.ofVanilla("effect.jump_boost"), 1.0, EntityAttributeModifier.Operation.ADD_VALUE
             )
     );
-    public static final RegistryEntry<StatusEffect> NAUSEA = register("nausea", new StatusEffect(StatusEffectCategory.HARMFUL, 5578058));
+    public static final RegistryEntry<StatusEffect> NAUSEA = register("nausea", new StatusEffect(StatusEffectCategory.HARMFUL, 5578058).fadeTicks(150, 20, 60));
     public static final RegistryEntry<StatusEffect> REGENERATION = register(
         "regeneration", new RegenerationStatusEffect(StatusEffectCategory.BENEFICIAL, 13458603)
     );

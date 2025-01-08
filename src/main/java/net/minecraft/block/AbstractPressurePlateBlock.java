@@ -18,9 +18,9 @@ import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.tick.ScheduledTickView;
 
 public abstract class AbstractPressurePlateBlock extends Block {
-    protected static final VoxelShape PRESSED_SHAPE = Block.createCuboidShape(1.0, 0.0, 1.0, 15.0, 0.5, 15.0);
-    protected static final VoxelShape DEFAULT_SHAPE = Block.createCuboidShape(1.0, 0.0, 1.0, 15.0, 1.0, 15.0);
-    protected static final Box BOX = new Box(0.0625, 0.0, 0.0625, 0.9375, 0.25, 0.9375);
+    private static final VoxelShape PRESSED_SHAPE = Block.createColumnShape(14.0, 0.0, 0.5);
+    private static final VoxelShape DEFAULT_SHAPE = Block.createColumnShape(14.0, 0.0, 1.0);
+    protected static final Box BOX = Block.createColumnShape(14.0, 0.0, 4.0).getBoundingBoxes().getFirst();
     protected final BlockSetType blockSetType;
 
     protected AbstractPressurePlateBlock(AbstractBlock.Settings settings, BlockSetType blockSetType) {
@@ -110,19 +110,15 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        if (!moved && !state.isOf(newState.getBlock())) {
-            if (this.getRedstoneOutput(state) > 0) {
-                this.updateNeighbors(world, pos);
-            }
-
-            super.onStateReplaced(state, world, pos, newState, moved);
+    protected void onStateReplaced(BlockState state, ServerWorld world, BlockPos pos, boolean moved) {
+        if (!moved && this.getRedstoneOutput(state) > 0) {
+            this.updateNeighbors(world, pos);
         }
     }
 
     protected void updateNeighbors(World world, BlockPos pos) {
-        world.updateNeighborsAlways(pos, this);
-        world.updateNeighborsAlways(pos.down(), this);
+        world.updateNeighbors(pos, this);
+        world.updateNeighbors(pos.down(), this);
     }
 
     @Override

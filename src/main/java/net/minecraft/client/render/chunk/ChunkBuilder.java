@@ -230,7 +230,7 @@ public class ChunkBuilder {
             .collect(Collectors.toMap(layer -> (RenderLayer)layer, layer -> new VertexBuffer(GlUsage.STATIC_WRITE)));
         private Box boundingBox;
         private boolean needsRebuild = true;
-        long sectionPos = ChunkSectionPos.asLong(-1, -1, -1);
+        volatile long sectionPos = ChunkSectionPos.asLong(-1, -1, -1);
         final BlockPos.Mutable origin = new BlockPos.Mutable(-1, -1, -1);
         private boolean needsImportantRebuild;
 
@@ -393,9 +393,11 @@ public class ChunkBuilder {
             ChunkBuilder.this.worldRenderer.addBuiltChunk(this);
         }
 
-        VertexSorter getVertexSorter() {
+        VertexSorter getVertexSorter(ChunkSectionPos chunkSectionPos) {
             Vec3d vec3d = ChunkBuilder.this.getCameraPosition();
-            return VertexSorter.byDistance((float)(vec3d.x - this.origin.getX()), (float)(vec3d.y - this.origin.getY()), (float)(vec3d.z - this.origin.getZ()));
+            return VertexSorter.byDistance(
+                (float)(vec3d.x - chunkSectionPos.getMinX()), (float)(vec3d.y - chunkSectionPos.getMinY()), (float)(vec3d.z - chunkSectionPos.getMinZ())
+            );
         }
 
         @Environment(EnvType.CLIENT)
@@ -426,19 +428,19 @@ public class ChunkBuilder {
                     return CompletableFuture.completedFuture(ChunkBuilder.Result.SUCCESSFUL);
                 }
 
-                ChunkSectionPos chunkSectionPos = ChunkSectionPos.from(BuiltChunk.this.origin);
+                long l = BuiltChunk.this.sectionPos;
+                ChunkSectionPos chunkSectionPos = ChunkSectionPos.from(l);
                 if (this.cancelled.get()) {
                     return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
                 }
 
                 SectionBuilder.RenderData renderData;
                 try (ScopedProfiler scopedProfiler = Profilers.get().scoped("Compile Section")) {
-                    renderData = ChunkBuilder.this.sectionBuilder.build(chunkSectionPos, chunkRendererRegion, BuiltChunk.this.getVertexSorter(), buffers);
+                    renderData = ChunkBuilder.this.sectionBuilder
+                        .build(chunkSectionPos, chunkRendererRegion, BuiltChunk.this.getVertexSorter(chunkSectionPos), buffers);
                 }
 
-                ChunkBuilder.NormalizedRelativePos normalizedRelativePos = ChunkBuilder.NormalizedRelativePos.of(
-                    ChunkBuilder.this.getCameraPosition(), BuiltChunk.this.sectionPos
-                );
+                ChunkBuilder.NormalizedRelativePos normalizedRelativePos = ChunkBuilder.NormalizedRelativePos.of(ChunkBuilder.this.getCameraPosition(), l);
                 BuiltChunk.this.setNoCullingBlockEntities(renderData.noCullingBlockEntities);
                 if (this.cancelled.get()) {
                     renderData.close();
@@ -500,10 +502,9 @@ public class ChunkBuilder {
 
                 BuiltBuffer.SortState sortState = this.data.transparentSortingData;
                 if (sortState != null && !this.data.isEmpty(RenderLayer.getTranslucent())) {
-                    VertexSorter vertexSorter = BuiltChunk.this.getVertexSorter();
-                    ChunkBuilder.NormalizedRelativePos normalizedRelativePos = ChunkBuilder.NormalizedRelativePos.of(
-                        ChunkBuilder.this.getCameraPosition(), BuiltChunk.this.sectionPos
-                    );
+                    long l = BuiltChunk.this.sectionPos;
+                    VertexSorter vertexSorter = BuiltChunk.this.getVertexSorter(ChunkSectionPos.from(l));
+                    ChunkBuilder.NormalizedRelativePos normalizedRelativePos = ChunkBuilder.NormalizedRelativePos.of(ChunkBuilder.this.getCameraPosition(), l);
                     if (normalizedRelativePos.equals(BuiltChunk.this.relativePos.get()) && !normalizedRelativePos.isOnCameraAxis()) {
                         return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
                     } else {

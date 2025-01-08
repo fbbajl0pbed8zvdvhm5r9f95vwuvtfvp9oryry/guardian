@@ -1,13 +1,7 @@
 package net.minecraft.text;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -16,104 +10,32 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.minecraft.component.ComponentChanges;
 import net.minecraft.entity.EntityType;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.StringNbtReader;
 import net.minecraft.registry.Registries;
-import net.minecraft.registry.RegistryOps;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.Uuids;
 
-public class HoverEvent {
-    public static final Codec<HoverEvent> CODEC = Codec.withAlternative(HoverEvent.EventData.CODEC.codec(), HoverEvent.EventData.LEGACY_CODEC.codec())
-        .xmap(HoverEvent::new, event -> event.data);
-    private final HoverEvent.EventData<?> data;
+public interface HoverEvent {
+    Codec<HoverEvent> CODEC = HoverEvent.Action.CODEC.dispatch("action", HoverEvent::getAction, action -> action.codec);
 
-    public <T> HoverEvent(HoverEvent.Action<T> action, T contents) {
-        this(new HoverEvent.EventData<>(action, contents));
-    }
+    HoverEvent.Action getAction();
 
-    private HoverEvent(HoverEvent.EventData<?> data) {
-        this.data = data;
-    }
+    enum Action implements StringIdentifiable {
+        SHOW_TEXT("show_text", true, HoverEvent.ShowText.CODEC),
+        SHOW_ITEM("show_item", true, HoverEvent.ShowItem.CODEC),
+        SHOW_ENTITY("show_entity", true, HoverEvent.ShowEntity.CODEC);
 
-    public HoverEvent.Action<?> getAction() {
-        return this.data.action;
-    }
-
-    @Nullable
-    public <T> T getValue(HoverEvent.Action<T> action) {
-        return this.data.action == action ? action.cast(this.data.value) : null;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        } else {
-            return o != null && this.getClass() == o.getClass() ? ((HoverEvent)o).data.equals(this.data) : false;
-        }
-    }
-
-    @Override
-    public String toString() {
-        return this.data.toString();
-    }
-
-    @Override
-    public int hashCode() {
-        return this.data.hashCode();
-    }
-
-    public static class Action<T> implements StringIdentifiable {
-        public static final HoverEvent.Action<Text> SHOW_TEXT = new HoverEvent.Action<>(
-            "show_text", true, TextCodecs.CODEC, (text, ops) -> DataResult.success(text)
-        );
-        public static final HoverEvent.Action<HoverEvent.ItemStackContent> SHOW_ITEM = new HoverEvent.Action<>(
-            "show_item", true, HoverEvent.ItemStackContent.CODEC, HoverEvent.ItemStackContent::legacySerializer
-        );
-        public static final HoverEvent.Action<HoverEvent.EntityContent> SHOW_ENTITY = new HoverEvent.Action<>(
-            "show_entity", true, HoverEvent.EntityContent.CODEC, HoverEvent.EntityContent::legacySerializer
-        );
-        public static final Codec<HoverEvent.Action<?>> UNVALIDATED_CODEC = StringIdentifiable.createBasicCodec(
-            () -> new HoverEvent.Action[]{SHOW_TEXT, SHOW_ITEM, SHOW_ENTITY}
-        );
-        public static final Codec<HoverEvent.Action<?>> CODEC = UNVALIDATED_CODEC.validate(HoverEvent.Action::validate);
+        public static final Codec<HoverEvent.Action> UNVALIDATED_CODEC = StringIdentifiable.createBasicCodec(HoverEvent.Action::values);
+        public static final Codec<HoverEvent.Action> CODEC = UNVALIDATED_CODEC.validate(HoverEvent.Action::validate);
         private final String name;
         private final boolean parsable;
-        final MapCodec<HoverEvent.EventData<T>> codec;
-        final MapCodec<HoverEvent.EventData<T>> legacyCodec;
+        final MapCodec<? extends HoverEvent> codec;
 
-        public Action(String name, boolean parsable, Codec<T> contentCodec, final HoverEvent.LegacySerializer<T> legacySerializer) {
+        Action(final String name, final boolean parsable, final MapCodec<? extends HoverEvent> codec) {
             this.name = name;
             this.parsable = parsable;
-            this.codec = contentCodec.xmap(value -> new HoverEvent.EventData<>(this, (T)value), action -> action.value).fieldOf("contents");
-            this.legacyCodec = (new Codec<HoverEvent.EventData<T>>() {
-                @Override
-                public <D> DataResult<Pair<HoverEvent.EventData<T>, D>> decode(DynamicOps<D> ops, D input) {
-                    return TextCodecs.CODEC.decode(ops, input).flatMap(pair -> {
-                        DataResult<T> dataResult;
-                        if (ops instanceof RegistryOps<D> registryOps) {
-                            dataResult = legacySerializer.parse(pair.getFirst(), registryOps);
-                        } else {
-                            dataResult = legacySerializer.parse(pair.getFirst(), null);
-                        }
-
-                        return dataResult.map(value -> Pair.of(new HoverEvent.EventData<>(Action.this, (T)value), (D)pair.getSecond()));
-                    });
-                }
-
-                public <D> DataResult<D> encode(HoverEvent.EventData<T> eventData, DynamicOps<D> dynamicOps, D object) {
-                    return DataResult.error(() -> "Can't encode in legacy format");
-                }
-            }).fieldOf("value");
+            this.codec = codec;
         }
 
         public boolean isParsable() {
@@ -125,30 +47,22 @@ public class HoverEvent {
             return this.name;
         }
 
-        T cast(Object o) {
-            return (T)o;
-        }
-
         @Override
         public String toString() {
             return "<action " + this.name + ">";
         }
 
-        private static DataResult<HoverEvent.Action<?>> validate(@Nullable HoverEvent.Action<?> action) {
-            if (action == null) {
-                return DataResult.error(() -> "Unknown action");
-            } else {
-                return !action.isParsable() ? DataResult.error(() -> "Action not allowed: " + action) : DataResult.success(action, Lifecycle.stable());
-            }
+        private static DataResult<HoverEvent.Action> validate(HoverEvent.Action action) {
+            return !action.isParsable() ? DataResult.error(() -> "Action not allowed: " + action) : DataResult.success(action, Lifecycle.stable());
         }
     }
 
-    public static class EntityContent {
-        public static final Codec<HoverEvent.EntityContent> CODEC = RecordCodecBuilder.create(
+    class EntityContent {
+        public static final MapCodec<HoverEvent.EntityContent> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
-                    Registries.ENTITY_TYPE.getCodec().fieldOf("type").forGetter(content -> content.entityType),
-                    Uuids.STRICT_CODEC.fieldOf("id").forGetter(content -> content.uuid),
-                    TextCodecs.CODEC.lenientOptionalFieldOf("name").forGetter(content -> content.name)
+                    Registries.ENTITY_TYPE.getCodec().fieldOf("id").forGetter(content -> content.entityType),
+                    Uuids.STRICT_CODEC.fieldOf("uuid").forGetter(content -> content.uuid),
+                    TextCodecs.CODEC.optionalFieldOf("name").forGetter(content -> content.name)
                 )
                 .apply(instance, HoverEvent.EntityContent::new)
         );
@@ -166,19 +80,6 @@ public class HoverEvent {
             this.entityType = entityType;
             this.uuid = uuid;
             this.name = name;
-        }
-
-        public static DataResult<HoverEvent.EntityContent> legacySerializer(Text text, @Nullable RegistryOps<?> ops) {
-            try {
-                NbtCompound nbtCompound = StringNbtReader.parse(text.getString());
-                DynamicOps<JsonElement> dynamicOps = ops != null ? ops.withDelegate(JsonOps.INSTANCE) : JsonOps.INSTANCE;
-                DataResult<Text> dataResult = TextCodecs.CODEC.parse(dynamicOps, JsonParser.parseString(nbtCompound.getString("name")));
-                EntityType<?> entityType = Registries.ENTITY_TYPE.get(Identifier.of(nbtCompound.getString("type")));
-                UUID uUID = UUID.fromString(nbtCompound.getString("id"));
-                return dataResult.map(textx -> new HoverEvent.EntityContent(entityType, uUID, textx));
-            } catch (Exception exception) {
-                return DataResult.error(() -> "Failed to parse tooltip: " + exception.getMessage());
-            }
         }
 
         public List<Text> asTooltip() {
@@ -212,75 +113,49 @@ public class HoverEvent {
         }
     }
 
-    record EventData<T>(HoverEvent.Action<T> action, T value) {
-        public static final MapCodec<HoverEvent.EventData<?>> CODEC = HoverEvent.Action.CODEC
-            .dispatchMap("action", HoverEvent.EventData::action, action -> action.codec);
-        public static final MapCodec<HoverEvent.EventData<?>> LEGACY_CODEC = HoverEvent.Action.CODEC
-            .dispatchMap("action", HoverEvent.EventData::action, action -> action.legacyCodec);
+    record ShowEntity(HoverEvent.EntityContent entity) implements HoverEvent {
+        public static final MapCodec<HoverEvent.ShowEntity> CODEC = RecordCodecBuilder.mapCodec(
+            instance -> instance.group(HoverEvent.EntityContent.CODEC.forGetter(HoverEvent.ShowEntity::entity)).apply(instance, HoverEvent.ShowEntity::new)
+        );
+
+        @Override
+        public HoverEvent.Action getAction() {
+            return HoverEvent.Action.SHOW_ENTITY;
+        }
     }
 
-    public static class ItemStackContent {
-        public static final Codec<HoverEvent.ItemStackContent> ITEM_STACK_CODEC = ItemStack.CODEC
-            .xmap(HoverEvent.ItemStackContent::new, HoverEvent.ItemStackContent::asStack);
-        private static final Codec<HoverEvent.ItemStackContent> ENTRY_BASED_CODEC = ItemStack.REGISTRY_ENTRY_CODEC
-            .xmap(HoverEvent.ItemStackContent::new, HoverEvent.ItemStackContent::asStack);
-        public static final Codec<HoverEvent.ItemStackContent> CODEC = Codec.withAlternative(ITEM_STACK_CODEC, ENTRY_BASED_CODEC);
-        private final RegistryEntry<Item> item;
-        private final int count;
-        private final ComponentChanges changes;
-        @Nullable
-        private ItemStack stack;
+    record ShowItem(ItemStack item) implements HoverEvent {
+        public static final MapCodec<HoverEvent.ShowItem> CODEC = ItemStack.MAP_CODEC.xmap(HoverEvent.ShowItem::new, HoverEvent.ShowItem::item);
 
-        ItemStackContent(RegistryEntry<Item> item, int count, ComponentChanges changes) {
-            this.item = item;
-            this.count = count;
-            this.changes = changes;
+        public ShowItem {
+            item = item.copy();
         }
 
-        public ItemStackContent(ItemStack stack) {
-            this(stack.getRegistryEntry(), stack.getCount(), stack.getComponentChanges());
+        @Override
+        public HoverEvent.Action getAction() {
+            return HoverEvent.Action.SHOW_ITEM;
         }
 
         @Override
         public boolean equals(Object o) {
-            if (this == o) {
-                return true;
-            } else if (o != null && this.getClass() == o.getClass()) {
-                HoverEvent.ItemStackContent itemStackContent = (HoverEvent.ItemStackContent)o;
-                return this.count == itemStackContent.count && this.item.equals(itemStackContent.item) && this.changes.equals(itemStackContent.changes);
-            } else {
-                return false;
-            }
+            return o instanceof HoverEvent.ShowItem showItem && ItemStack.areEqual(this.item, showItem.item);
         }
 
         @Override
         public int hashCode() {
-            int i = this.item.hashCode();
-            i = 31 * i + this.count;
-            return 31 * i + this.changes.hashCode();
-        }
-
-        public ItemStack asStack() {
-            if (this.stack == null) {
-                this.stack = new ItemStack(this.item, this.count, this.changes);
-            }
-
-            return this.stack;
-        }
-
-        private static DataResult<HoverEvent.ItemStackContent> legacySerializer(Text text, @Nullable RegistryOps<?> ops) {
-            try {
-                NbtCompound nbtCompound = StringNbtReader.parse(text.getString());
-                DynamicOps<NbtElement> dynamicOps = ops != null ? ops.withDelegate(NbtOps.INSTANCE) : NbtOps.INSTANCE;
-                return ItemStack.CODEC.parse(dynamicOps, nbtCompound).map(HoverEvent.ItemStackContent::new);
-            } catch (CommandSyntaxException commandSyntaxException) {
-                return DataResult.error(() -> "Failed to parse item tag: " + commandSyntaxException.getMessage());
-            }
+            return ItemStack.hashCode(this.item);
         }
     }
 
-    public interface LegacySerializer<T> {
-        DataResult<T> parse(Text text, @Nullable RegistryOps<?> os);
+    record ShowText(Text text) implements HoverEvent {
+        public static final MapCodec<HoverEvent.ShowText> CODEC = RecordCodecBuilder.mapCodec(
+            instance -> instance.group(TextCodecs.CODEC.fieldOf("text").forGetter(HoverEvent.ShowText::text)).apply(instance, HoverEvent.ShowText::new)
+        );
+
+        @Override
+        public HoverEvent.Action getAction() {
+            return HoverEvent.Action.SHOW_TEXT;
+        }
     }
 }
 

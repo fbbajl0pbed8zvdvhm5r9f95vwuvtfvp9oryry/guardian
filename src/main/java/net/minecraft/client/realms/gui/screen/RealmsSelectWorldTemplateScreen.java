@@ -314,7 +314,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         private static final Text INFO_TOOLTIP_TEXT = Text.translatable("mco.template.info.tooltip");
         private static final Text TRAILER_TOOLTIP_TEXT = Text.translatable("mco.template.trailer.tooltip");
         public final WorldTemplate mTemplate;
-        private long prevClickTime;
+        private long lastClickTime;
         @Nullable
         private TexturedButtonWidget infoButton;
         @Nullable
@@ -341,11 +341,11 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             RealmsSelectWorldTemplateScreen.this.selectedTemplate = this.mTemplate;
             RealmsSelectWorldTemplateScreen.this.updateButtonStates();
-            if (Util.getMeasuringTimeMs() - this.prevClickTime < 250L && this.isFocused()) {
+            if (Util.getMeasuringTimeMs() - this.lastClickTime < 250L && this.isFocused()) {
                 RealmsSelectWorldTemplateScreen.this.callback.accept(this.mTemplate);
             }
 
-            this.prevClickTime = Util.getMeasuringTimeMs();
+            this.lastClickTime = Util.getMeasuringTimeMs();
             if (this.infoButton != null) {
                 this.infoButton.mouseClicked(mouseX, mouseY, button);
             }

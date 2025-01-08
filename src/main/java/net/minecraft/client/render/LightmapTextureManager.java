@@ -10,7 +10,6 @@ import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
@@ -76,11 +75,6 @@ public class LightmapTextureManager implements AutoCloseable {
         RenderSystem.setShaderTexture(2, this.lightmapFramebuffer.getColorAttachment());
     }
 
-    private float getDarknessFactor(float delta) {
-        StatusEffectInstance statusEffectInstance = this.client.player.getStatusEffect(StatusEffects.DARKNESS);
-        return statusEffectInstance != null ? statusEffectInstance.getFadeFactor(this.client.player, delta) : 0.0F;
-    }
-
     private float getDarkness(LivingEntity entity, float factor, float delta) {
         float f = 0.45F * factor;
         return Math.max(0.0F, MathHelper.cos((entity.age - delta) * (float) Math.PI * 0.025F) * f);
@@ -102,7 +96,7 @@ public class LightmapTextureManager implements AutoCloseable {
                 }
 
                 float i = this.client.options.getDarknessEffectScale().getValue().floatValue();
-                float j = this.getDarknessFactor(delta) * i;
+                float j = this.client.player.getEffectFadeFactor(StatusEffects.DARKNESS, delta) * i;
                 float k = this.getDarkness(this.client.player, j, delta) * i;
                 float l = this.client.player.getUnderwaterVisibility();
                 float m;

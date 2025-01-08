@@ -8,7 +8,7 @@ import net.minecraft.world.BlockView;
 
 public class SproutsBlock extends PlantBlock {
     public static final MapCodec<SproutsBlock> CODEC = createCodec(SproutsBlock::new);
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 3.0, 14.0);
+    private static final VoxelShape SHAPE = Block.createColumnShape(12.0, 0.0, 3.0);
 
     @Override
     public MapCodec<SproutsBlock> getCodec() {

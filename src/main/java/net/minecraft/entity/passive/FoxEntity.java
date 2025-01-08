@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Block;
@@ -23,6 +24,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.VariantHolder;
@@ -97,8 +99,12 @@ public class FoxEntity extends AnimalEntity implements VariantHolder<FoxEntity.T
     private static final int SLEEPING_FLAG = 32;
     private static final int WALKING_FLAG = 64;
     private static final int AGGRESSIVE_FLAG = 128;
-    private static final TrackedData<Optional<UUID>> OWNER = DataTracker.registerData(FoxEntity.class, TrackedDataHandlerRegistry.OPTIONAL_UUID);
-    private static final TrackedData<Optional<UUID>> OTHER_TRUSTED = DataTracker.registerData(FoxEntity.class, TrackedDataHandlerRegistry.OPTIONAL_UUID);
+    private static final TrackedData<Optional<LazyEntityReference<LivingEntity>>> OWNER = DataTracker.registerData(
+        FoxEntity.class, TrackedDataHandlerRegistry.LAZY_ENTITY_REFERENCE
+    );
+    private static final TrackedData<Optional<LazyEntityReference<LivingEntity>>> OTHER_TRUSTED = DataTracker.registerData(
+        FoxEntity.class, TrackedDataHandlerRegistry.LAZY_ENTITY_REFERENCE
+    );
     static final Predicate<ItemEntity> PICKABLE_DROP_FILTER = item -> !item.cannotPickup() && item.isAlive();
     private static final Predicate<Entity> JUST_ATTACKED_SOMETHING_FILTER = entity -> !(entity instanceof LivingEntity livingEntity)
         ? false
@@ -157,7 +163,7 @@ public class FoxEntity extends AnimalEntity implements VariantHolder<FoxEntity.T
                     16.0F,
                     1.6,
                     1.4,
-                    entity -> NOTICEABLE_PLAYER_FILTER.test(entity) && !this.canTrust(entity.getUuid()) && !this.isAggressive()
+                    entity -> NOTICEABLE_PLAYER_FILTER.test(entity) && !this.canTrust(entity) && !this.isAggressive()
                 )
             );
         this.goalSelector
@@ -180,14 +186,14 @@ public class FoxEntity extends AnimalEntity implements VariantHolder<FoxEntity.T
             .add(
                 3,
                 new FoxEntity.DefendFriendGoal(
-                    LivingEntity.class, false, false, (entity, world) -> JUST_ATTACKED_SOMETHING_FILTER.test(entity) && !this.canTrust(entity.getUuid())
+                    LivingEntity.class, false, false, (entity, world) -> JUST_ATTACKED_SOMETHING_FILTER.test(entity) && !this.canTrust(entity)
                 )
             );
     }
 
     @Override
     public void tickMovement() {
-        if (!this.getWorld().isClient && this.isAlive() && this.canMoveVoluntarily()) {
+        if (!this.getWorld().isClient && this.isAlive() && this.canActVoluntarily()) {
             this.eatingTime++;
             ItemStack itemStack = this.getEquippedStack(EquipmentSlot.MAINHAND);
             if (this.canEat(itemStack)) {
@@ -265,7 +271,7 @@ public class FoxEntity extends AnimalEntity implements VariantHolder<FoxEntity.T
                         .rotateX(-this.getPitch() * (float) (Math.PI / 180.0))
                         .rotateY(-this.getYaw() * (float) (Math.PI / 180.0));
                     this.getWorld()
-                        .addParticle(
+                        .addParticleClient(
                             new ItemStackParticleEffect(ParticleTypes.ITEM, itemStack),
                             this.getX() + this.getRotationVector().x / 2.0,
                             this.getY(),
@@ -362,36 +368,28 @@ public class FoxEntity extends AnimalEntity implements VariantHolder<FoxEntity.T
         this.dataTracker.set(TYPE, type.getId());
     }
 
-    List<UUID> getTrustedUuids() {
-        Optional<UUID> optional = this.dataTracker.get(OWNER);
-        Optional<UUID> optional2 = this.dataTracker.get(OTHER_TRUSTED);
-        if (optional.isPresent() && optional2.isPresent()) {
-            return List.of(optional.get(), optional2.get());
-        } else if (optional.isPresent()) {
-            return List.of(optional.get());
-        } else {
-            return optional2.isPresent() ? List.of(optional2.get()) : List.of();
-        }
+    Stream<LazyEntityReference<LivingEntity>> getTrustedEntities() {
+        return Stream.concat(this.dataTracker.get(OWNER).stream(), this.dataTracker.get(OTHER_TRUSTED).stream());
     }
 
-    void addTrustedUuid(@Nullable UUID uuid) {
+    void trust(LivingEntity entity) {
+        this.trust(new LazyEntityReference<>(entity));
+    }
+
+    private void trust(LazyEntityReference<LivingEntity> entity) {
         if (this.dataTracker.get(OWNER).isPresent()) {
-            this.dataTracker.set(OTHER_TRUSTED, Optional.ofNullable(uuid));
+            this.dataTracker.set(OTHER_TRUSTED, Optional.of(entity));
         } else {
-            this.dataTracker.set(OWNER, Optional.ofNullable(uuid));
+            this.dataTracker.set(OWNER, Optional.of(entity));
         }
     }
 
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        List<UUID> list = this.getTrustedUuids();
+        Stream<UUID> stream = this.getTrustedEntities().map(LazyEntityReference::getUuid);
         NbtList nbtList = new NbtList();
-
-        for (UUID uUID : list) {
-            nbtList.add(NbtHelper.fromUuid(uUID));
-        }
-
+        stream.forEach(uuid -> nbtList.add(NbtHelper.fromUuid(uuid)));
         nbt.put("Trusted", nbtList);
         nbt.putBoolean("Sleeping", this.isSleeping());
         nbt.putString("Type", this.getVariant().asString());
@@ -404,7 +402,7 @@ public class FoxEntity extends AnimalEntity implements VariantHolder<FoxEntity.T
         super.readCustomDataFromNbt(nbt);
 
         for (NbtElement nbtElement : nbt.getList("Trusted", NbtElement.INT_ARRAY_TYPE)) {
-            this.addTrustedUuid(NbtHelper.toUuid(nbtElement));
+            this.trust(new LazyEntityReference<>(NbtHelper.toUuid(nbtElement)));
         }
 
         this.setSleeping(nbt.getBoolean("Sleeping"));
@@ -501,7 +499,7 @@ public class FoxEntity extends AnimalEntity implements VariantHolder<FoxEntity.T
             this.spit(this.getEquippedStack(EquipmentSlot.MAINHAND));
             this.triggerItemPickedUpByEntityCriteria(itemEntity);
             this.equipStack(EquipmentSlot.MAINHAND, itemStack.split(1));
-            this.updateDropChances(EquipmentSlot.MAINHAND);
+            this.setDropGuaranteed(EquipmentSlot.MAINHAND);
             this.sendPickup(itemEntity, itemStack.getCount());
             itemEntity.discard();
             this.eatingTime = 0;
@@ -511,7 +509,7 @@ public class FoxEntity extends AnimalEntity implements VariantHolder<FoxEntity.T
     @Override
     public void tick() {
         super.tick();
-        if (this.canMoveVoluntarily()) {
+        if (this.canActVoluntarily()) {
             boolean bl = this.isTouchingWater();
             if (bl || this.getTarget() != null || this.getWorld().isThundering()) {
                 this.stopSleeping();
@@ -553,7 +551,7 @@ public class FoxEntity extends AnimalEntity implements VariantHolder<FoxEntity.T
 
     @Override
     protected void onPlayerSpawnedChild(PlayerEntity player, MobEntity child) {
-        ((FoxEntity)child).addTrustedUuid(player.getUuid());
+        ((FoxEntity)child).trust(player);
     }
 
     public boolean isChasing() {
@@ -663,8 +661,8 @@ public class FoxEntity extends AnimalEntity implements VariantHolder<FoxEntity.T
         return SoundEvents.ENTITY_FOX_DEATH;
     }
 
-    boolean canTrust(UUID uuid) {
-        return this.getTrustedUuids().contains(uuid);
+    boolean canTrust(LivingEntity entity) {
+        return this.getTrustedEntities().anyMatch(trusted -> trusted.uuidEquals(entity));
     }
 
     @Override
@@ -810,8 +808,9 @@ public class FoxEntity extends AnimalEntity implements VariantHolder<FoxEntity.T
 
             ServerWorld serverWorld = castToServerWorld(FoxEntity.this.getWorld());
 
-            for (UUID uUID : FoxEntity.this.getTrustedUuids()) {
-                if (serverWorld.getEntity(uUID) instanceof LivingEntity livingEntity) {
+            for (LazyEntityReference<LivingEntity> lazyEntityReference : FoxEntity.this.getTrustedEntities().toList()) {
+                LivingEntity livingEntity = lazyEntityReference.resolve(serverWorld, LivingEntity.class);
+                if (livingEntity != null) {
                     this.friend = livingEntity;
                     this.offender = livingEntity.getAttacker();
                     int i = livingEntity.getLastAttackedTime();
@@ -1226,13 +1225,13 @@ public class FoxEntity extends AnimalEntity implements VariantHolder<FoxEntity.T
                 ServerPlayerEntity serverPlayerEntity2 = this.mate.getLovingPlayer();
                 ServerPlayerEntity serverPlayerEntity3 = serverPlayerEntity;
                 if (serverPlayerEntity != null) {
-                    foxEntity.addTrustedUuid(serverPlayerEntity.getUuid());
+                    foxEntity.trust(serverPlayerEntity);
                 } else {
                     serverPlayerEntity3 = serverPlayerEntity2;
                 }
 
                 if (serverPlayerEntity2 != null && serverPlayerEntity != serverPlayerEntity2) {
-                    foxEntity.addTrustedUuid(serverPlayerEntity2.getUuid());
+                    foxEntity.trust(serverPlayerEntity2);
                 }
 
                 if (serverPlayerEntity3 != null) {
@@ -1511,10 +1510,10 @@ public class FoxEntity extends AnimalEntity implements VariantHolder<FoxEntity.T
                 return true;
             } else if (target instanceof TameableEntity) {
                 return !((TameableEntity)target).isTamed();
-            } else if (!(target instanceof PlayerEntity) || !target.isSpectator() && !((PlayerEntity)target).isCreative()) {
-                return FoxEntity.this.canTrust(target.getUuid()) ? false : !target.isSleeping() && !target.isSneaky();
-            } else {
+            } else if (target instanceof PlayerEntity playerEntity && (playerEntity.isSpectator() || playerEntity.isCreative())) {
                 return false;
+            } else {
+                return FoxEntity.this.canTrust(target) ? false : !target.isSleeping() && !target.isSneaky();
             }
         }
     }

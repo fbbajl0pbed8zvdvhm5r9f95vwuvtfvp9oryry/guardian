@@ -36,7 +36,7 @@ public record SetBlockPropertiesEnchantmentEffect(BlockStateComponent properties
         BlockPos blockPos = BlockPos.ofFloored(pos).add(this.offset);
         BlockState blockState = user.getWorld().getBlockState(blockPos);
         BlockState blockState2 = this.properties.applyToState(blockState);
-        if (!blockState.equals(blockState2) && user.getWorld().setBlockState(blockPos, blockState2, Block.NOTIFY_ALL)) {
+        if (blockState != blockState2 && user.getWorld().setBlockState(blockPos, blockState2, Block.NOTIFY_ALL)) {
             this.triggerGameEvent.ifPresent(gameEvent -> world.emitGameEvent(user, (RegistryEntry<GameEvent>)gameEvent, blockPos));
         }
     }

@@ -308,7 +308,7 @@ public class TurtleEntity extends AnimalEntity {
 
     @Override
     public void travel(Vec3d movementInput) {
-        if (this.isLogicalSideForUpdatingMovement() && this.isTouchingWater()) {
+        if (this.isTouchingWater()) {
             this.updateVelocity(0.1F, movementInput);
             this.move(MovementType.SELF, this.getVelocity());
             this.setVelocity(this.getVelocity().multiply(0.9));
@@ -431,9 +431,7 @@ public class TurtleEntity extends AnimalEntity {
                     this.turtle.setDiggingSand(true);
                 } else if (this.turtle.sandDiggingCounter > this.getTickCount(200)) {
                     World world = this.turtle.getWorld();
-                    world.playSound(
-                        (PlayerEntity)null, blockPos, SoundEvents.ENTITY_TURTLE_LAY_EGG, SoundCategory.BLOCKS, 0.3F, 0.9F + world.random.nextFloat() * 0.2F
-                    );
+                    world.playSound(null, blockPos, SoundEvents.ENTITY_TURTLE_LAY_EGG, SoundCategory.BLOCKS, 0.3F, 0.9F + world.random.nextFloat() * 0.2F);
                     BlockPos blockPos2 = this.targetPos.up();
                     BlockState blockState = Blocks.TURTLE_EGG.getDefaultState().with(TurtleEggBlock.EGGS, this.turtle.random.nextInt(4) + 1);
                     world.setBlockState(blockPos2, blockState, Block.NOTIFY_ALL);

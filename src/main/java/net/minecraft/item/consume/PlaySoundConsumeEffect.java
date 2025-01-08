@@ -3,7 +3,6 @@ package net.minecraft.item.consume;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -27,7 +26,7 @@ public record PlaySoundConsumeEffect(RegistryEntry<SoundEvent> sound) implements
 
     @Override
     public boolean onConsume(World world, ItemStack stack, LivingEntity user) {
-        world.playSound((PlayerEntity)null, user.getBlockPos(), this.sound.value(), user.getSoundCategory(), 1.0F, 1.0F);
+        world.playSound(null, user.getBlockPos(), this.sound.value(), user.getSoundCategory(), 1.0F, 1.0F);
         return true;
     }
 }

@@ -36,7 +36,7 @@ public interface CollisionView extends BlockView {
 
     default boolean canPlace(BlockState state, BlockPos pos, ShapeContext context) {
         VoxelShape voxelShape = state.getCollisionShape(this, pos, context);
-        return voxelShape.isEmpty() || this.doesNotIntersectEntities(null, voxelShape.offset(pos.getX(), pos.getY(), pos.getZ()));
+        return voxelShape.isEmpty() || this.doesNotIntersectEntities(null, voxelShape.offset(pos));
     }
 
     default boolean doesNotIntersectEntities(Entity entity) {

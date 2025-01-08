@@ -145,7 +145,7 @@ public class SlimeEntity extends MobEntity implements Monster {
                 float j = this.random.nextFloat() * 0.5F + 0.5F;
                 float k = MathHelper.sin(h) * g * j;
                 float l = MathHelper.cos(h) * g * j;
-                this.getWorld().addParticle(this.getParticles(), this.getX() + k, this.getY(), this.getZ() + l, 0.0, 0.0, 0.0);
+                this.getWorld().addParticleClient(this.getParticles(), this.getX() + k, this.getY(), this.getZ() + l, 0.0, 0.0, 0.0);
             }
 
             this.playSound(this.getSquishSound(), this.getSoundVolume(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) / 0.8F);
@@ -250,7 +250,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     protected boolean canAttack() {
-        return !this.isSmall() && this.canMoveVoluntarily();
+        return !this.isSmall() && this.canActVoluntarily();
     }
 
     protected float getDamageAmount() {

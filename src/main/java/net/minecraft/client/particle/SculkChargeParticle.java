@@ -42,7 +42,7 @@ public class SculkChargeParticle extends SpriteBillboardParticle {
             SculkChargeParticle sculkChargeParticle = new SculkChargeParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
             sculkChargeParticle.setAlpha(1.0F);
             sculkChargeParticle.setVelocity(g, h, i);
-            sculkChargeParticle.prevAngle = sculkChargeParticleEffect.roll();
+            sculkChargeParticle.lastAngle = sculkChargeParticleEffect.roll();
             sculkChargeParticle.angle = sculkChargeParticleEffect.roll();
             sculkChargeParticle.setMaxAge(clientWorld.random.nextInt(12) + 8);
             return sculkChargeParticle;

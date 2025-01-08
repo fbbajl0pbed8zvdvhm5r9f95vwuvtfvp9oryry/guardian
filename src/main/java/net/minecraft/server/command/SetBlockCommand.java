@@ -6,7 +6,6 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.argument.BlockPosArgumentType;
@@ -14,14 +13,13 @@ import net.minecraft.command.argument.BlockStateArgument;
 import net.minecraft.command.argument.BlockStateArgumentType;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
-import net.minecraft.util.Clearable;
-import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 
 public class SetBlockCommand {
     private static final SimpleCommandExceptionType FAILED_EXCEPTION = new SimpleCommandExceptionType(Text.translatable("commands.setblock.failed"));
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess) {
+        Predicate<CachedBlockPosition> predicate = pos -> pos.getWorld().isAir(pos.getBlockPos());
         dispatcher.register(
             CommandManager.literal("setblock")
                 .requires(source -> source.hasPermissionLevel(2))
@@ -35,7 +33,8 @@ public class SetBlockCommand {
                                         BlockPosArgumentType.getLoadedBlockPos(context, "pos"),
                                         BlockStateArgumentType.getBlockState(context, "block"),
                                         SetBlockCommand.Mode.REPLACE,
-                                        null
+                                        null,
+                                        false
                                     )
                                 )
                                 .then(
@@ -46,7 +45,8 @@ public class SetBlockCommand {
                                                 BlockPosArgumentType.getLoadedBlockPos(context, "pos"),
                                                 BlockStateArgumentType.getBlockState(context, "block"),
                                                 SetBlockCommand.Mode.DESTROY,
-                                                null
+                                                null,
+                                                false
                                             )
                                         )
                                 )
@@ -58,7 +58,8 @@ public class SetBlockCommand {
                                                 BlockPosArgumentType.getLoadedBlockPos(context, "pos"),
                                                 BlockStateArgumentType.getBlockState(context, "block"),
                                                 SetBlockCommand.Mode.REPLACE,
-                                                pos -> pos.getWorld().isAir(pos.getBlockPos())
+                                                predicate,
+                                                false
                                             )
                                         )
                                 )
@@ -70,7 +71,21 @@ public class SetBlockCommand {
                                                 BlockPosArgumentType.getLoadedBlockPos(context, "pos"),
                                                 BlockStateArgumentType.getBlockState(context, "block"),
                                                 SetBlockCommand.Mode.REPLACE,
-                                                null
+                                                null,
+                                                false
+                                            )
+                                        )
+                                )
+                                .then(
+                                    CommandManager.literal("strict")
+                                        .executes(
+                                            context -> execute(
+                                                context.getSource(),
+                                                BlockPosArgumentType.getLoadedBlockPos(context, "pos"),
+                                                BlockStateArgumentType.getBlockState(context, "block"),
+                                                SetBlockCommand.Mode.REPLACE,
+                                                null,
+                                                true
                                             )
                                         )
                                 )
@@ -80,9 +95,18 @@ public class SetBlockCommand {
     }
 
     private static int execute(
-        ServerCommandSource source, BlockPos pos, BlockStateArgument block, SetBlockCommand.Mode mode, @Nullable Predicate<CachedBlockPosition> condition
+        ServerCommandSource source,
+        BlockPos pos,
+        BlockStateArgument block,
+        SetBlockCommand.Mode mode,
+        @Nullable Predicate<CachedBlockPosition> condition,
+        boolean strict
     ) throws CommandSyntaxException {
         ServerWorld serverWorld = source.getWorld();
+        if (serverWorld.isDebugWorld()) {
+            throw FAILED_EXCEPTION.create();
+        }
+
         if (condition != null && !condition.test(new CachedBlockPosition(serverWorld, pos, true))) {
             throw FAILED_EXCEPTION.create();
         }
@@ -92,23 +116,22 @@ public class SetBlockCommand {
             serverWorld.breakBlock(pos, true);
             bl = !block.getBlockState().isAir() || !serverWorld.getBlockState(pos).isAir();
         } else {
-            BlockEntity blockEntity = serverWorld.getBlockEntity(pos);
-            Clearable.clear(blockEntity);
             bl = true;
         }
 
-        if (bl && !block.setBlockState(serverWorld, pos, Block.NOTIFY_LISTENERS)) {
+        if (bl
+            && !block.setBlockState(
+                serverWorld, pos, Block.NOTIFY_LISTENERS | (strict ? Block.FORCE_STATE | Block.SKIP_DROPS | Block.SKIP_CALLBACKS : Block.SKIP_CALLBACKS)
+            )) {
             throw FAILED_EXCEPTION.create();
         }
 
-        serverWorld.updateNeighbors(pos, block.getBlockState().getBlock());
+        if (!strict) {
+            serverWorld.updateNeighbors(pos, block.getBlockState().getBlock());
+        }
+
         source.sendFeedback(() -> Text.translatable("commands.setblock.success", pos.getX(), pos.getY(), pos.getZ()), true);
         return 1;
-    }
-
-    public interface Filter {
-        @Nullable
-        BlockStateArgument filter(BlockBox box, BlockPos pos, BlockStateArgument block, ServerWorld world);
     }
 
     public enum Mode {

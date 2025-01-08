@@ -223,9 +223,13 @@ public abstract class Framebuffer {
     }
 
     public void clear() {
+        this.clear(this.clearColor[0], this.clearColor[1], this.clearColor[2], this.clearColor[3]);
+    }
+
+    public void clear(float red, float green, float blue, float alpha) {
         RenderSystem.assertOnRenderThreadOrInit();
         this.beginWrite(true);
-        GlStateManager._clearColor(this.clearColor[0], this.clearColor[1], this.clearColor[2], this.clearColor[3]);
+        GlStateManager._clearColor(red, green, blue, alpha);
         int i = 16384;
         if (this.useDepthAttachment) {
             GlStateManager._clearDepth(1.0);

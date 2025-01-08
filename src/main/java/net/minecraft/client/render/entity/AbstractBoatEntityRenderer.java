@@ -33,7 +33,7 @@ public abstract class AbstractBoatEntityRenderer extends EntityRenderer<Abstract
             );
         }
 
-        if (!MathHelper.approximatelyEquals(boatEntityRenderState.bubbleWobble, 0.0F)) {
+        if (!boatEntityRenderState.submergedInWater && !MathHelper.approximatelyEquals(boatEntityRenderState.bubbleWobble, 0.0F)) {
             matrixStack.multiply(new Quaternionf().setAngleAxis(boatEntityRenderState.bubbleWobble * (float) (Math.PI / 180.0), 1.0F, 0.0F, 1.0F));
         }
 

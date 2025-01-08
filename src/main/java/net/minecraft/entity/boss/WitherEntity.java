@@ -63,8 +63,8 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
     private static final int DEFAULT_INVUL_TIMER = 220;
     private final float[] sideHeadPitches = new float[2];
     private final float[] sideHeadYaws = new float[2];
-    private final float[] prevSideHeadPitches = new float[2];
-    private final float[] prevSideHeadYaws = new float[2];
+    private final float[] lastSideHeadPitches = new float[2];
+    private final float[] lastSideHeadYaws = new float[2];
     private final int[] skullCooldowns = new int[2];
     private final int[] chargedSkullCooldowns = new int[2];
     private int blockBreakingCooldown;
@@ -174,8 +174,8 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
         super.tickMovement();
 
         for (int i = 0; i < 2; i++) {
-            this.prevSideHeadYaws[i] = this.sideHeadYaws[i];
-            this.prevSideHeadPitches[i] = this.sideHeadPitches[i];
+            this.lastSideHeadYaws[i] = this.sideHeadYaws[i];
+            this.lastSideHeadPitches[i] = this.sideHeadPitches[i];
         }
 
         for (int j = 0; j < 2; j++) {
@@ -210,7 +210,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
             double t = this.getHeadZ(q);
             float u = 0.3F * this.getScale();
             this.getWorld()
-                .addParticle(
+                .addParticleClient(
                     ParticleTypes.SMOKE,
                     r + this.random.nextGaussian() * u,
                     s + this.random.nextGaussian() * u,
@@ -221,7 +221,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
                 );
             if (bl && this.getWorld().random.nextInt(4) == 0) {
                 this.getWorld()
-                    .addParticle(
+                    .addParticleClient(
                         EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, 0.7F, 0.7F, 0.5F),
                         r + this.random.nextGaussian() * u,
                         s + this.random.nextGaussian() * u,
@@ -238,7 +238,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
 
             for (int w = 0; w < 3; w++) {
                 this.getWorld()
-                    .addParticle(
+                    .addParticleClient(
                         EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, 0.7F, 0.7F, 0.9F),
                         this.getX() + this.random.nextGaussian(),
                         this.getY() + this.random.nextFloat() * v,
@@ -395,8 +395,8 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
         return this.getZ() + g * 1.3 * this.getScale();
     }
 
-    private float getNextAngle(float prevAngle, float desiredAngle, float maxDifference) {
-        float f = MathHelper.wrapDegrees(desiredAngle - prevAngle);
+    private float getNextAngle(float lastAngle, float desiredAngle, float maxDifference) {
+        float f = MathHelper.wrapDegrees(desiredAngle - lastAngle);
         if (f > maxDifference) {
             f = maxDifference;
         }
@@ -405,7 +405,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
             f = -maxDifference;
         }
 
-        return prevAngle + f;
+        return lastAngle + f;
     }
 
     private void shootSkullAt(int headIndex, LivingEntity target) {

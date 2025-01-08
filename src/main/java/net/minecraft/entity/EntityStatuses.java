@@ -60,5 +60,6 @@ public class EntityStatuses {
     public static final byte PEEKING = 64;
     public static final byte BREAK_BODY = 65;
     public static final byte INVULNERABLE_CREAKING_HIT = 66;
+    public static final byte ADD_BUBBLE_PARTICLES = 67;
 }
 

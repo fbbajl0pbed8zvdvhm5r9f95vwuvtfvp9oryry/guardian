@@ -60,7 +60,7 @@ public class TntBlock extends Block {
 
     @Override
     public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-        if (!world.isClient() && !player.isCreative() && state.get(UNSTABLE)) {
+        if (!world.isClient() && !player.getAbilities().creativeMode && state.get(UNSTABLE)) {
             primeTnt(world, pos);
         }
 

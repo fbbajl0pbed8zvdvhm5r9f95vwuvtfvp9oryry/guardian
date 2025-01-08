@@ -1,8 +1,8 @@
 package net.minecraft.entity;
 
-import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -39,6 +39,7 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
     public static final float field_40732 = 6.0F;
     public static final float field_40733 = 0.5F;
     private PotionContentsComponent potionContentsComponent = PotionContentsComponent.DEFAULT;
+    private float potionDurationScale = 1.0F;
     private final Map<Entity, Integer> affectedEntities = Maps.newHashMap();
     private int duration = 600;
     private int waitTime = 20;
@@ -90,6 +91,10 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
     public void setPotionContents(PotionContentsComponent potionContentsComponent) {
         this.potionContentsComponent = potionContentsComponent;
         this.updateColor();
+    }
+
+    public void setPotionDurationScale(float potionDurationScale) {
+        this.potionDurationScale = potionDurationScale;
     }
 
     private void updateColor() {
@@ -161,15 +166,17 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
                 double n = this.getZ() + MathHelper.sin(l) * m;
                 if (particleEffect.getType() == ParticleTypes.ENTITY_EFFECT) {
                     if (bl && this.random.nextBoolean()) {
-                        this.getWorld().addImportantParticle(EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, -1), d, e, n, 0.0, 0.0, 0.0);
+                        this.getWorld().addImportantParticleClient(EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, -1), d, e, n, 0.0, 0.0, 0.0);
                     } else {
-                        this.getWorld().addImportantParticle(particleEffect, d, e, n, 0.0, 0.0, 0.0);
+                        this.getWorld().addImportantParticleClient(particleEffect, d, e, n, 0.0, 0.0, 0.0);
                     }
                 } else if (bl) {
-                    this.getWorld().addImportantParticle(particleEffect, d, e, n, 0.0, 0.0, 0.0);
+                    this.getWorld().addImportantParticleClient(particleEffect, d, e, n, 0.0, 0.0, 0.0);
                 } else {
                     this.getWorld()
-                        .addImportantParticle(particleEffect, d, e, n, (0.5 - this.random.nextDouble()) * 0.15, 0.01F, (0.5 - this.random.nextDouble()) * 0.15);
+                        .addImportantParticleClient(
+                            particleEffect, d, e, n, (0.5 - this.random.nextDouble()) * 0.15, 0.01F, (0.5 - this.random.nextDouble()) * 0.15
+                        );
                 }
             }
         }
@@ -202,22 +209,8 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
                     if (!this.potionContentsComponent.hasEffects()) {
                         this.affectedEntities.clear();
                     } else {
-                        List<StatusEffectInstance> list = Lists.newArrayList();
-                        if (this.potionContentsComponent.potion().isPresent()) {
-                            for (StatusEffectInstance statusEffectInstance : this.potionContentsComponent.potion().get().value().getEffects()) {
-                                list.add(
-                                    new StatusEffectInstance(
-                                        statusEffectInstance.getEffectType(),
-                                        statusEffectInstance.mapDuration(duration -> duration / 4),
-                                        statusEffectInstance.getAmplifier(),
-                                        statusEffectInstance.isAmbient(),
-                                        statusEffectInstance.shouldShowParticles()
-                                    )
-                                );
-                            }
-                        }
-
-                        list.addAll(this.potionContentsComponent.customEffects());
+                        List<StatusEffectInstance> list = new ArrayList<>();
+                        this.potionContentsComponent.forEachEffect(list::add, this.potionDurationScale);
                         List<LivingEntity> list2 = this.getWorld().getNonSpectatingEntities(LivingEntity.class, this.getBoundingBox());
                         if (!list2.isEmpty()) {
                             for (LivingEntity livingEntity : list2) {
@@ -230,13 +223,13 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
                                     if (g <= f * f) {
                                         this.affectedEntities.put(livingEntity, this.age + this.reapplicationDelay);
 
-                                        for (StatusEffectInstance statusEffectInstance2 : list) {
-                                            if (statusEffectInstance2.getEffectType().value().isInstant()) {
-                                                statusEffectInstance2.getEffectType()
+                                        for (StatusEffectInstance statusEffectInstance : list) {
+                                            if (statusEffectInstance.getEffectType().value().isInstant()) {
+                                                statusEffectInstance.getEffectType()
                                                     .value()
-                                                    .applyInstantEffect(world, this, this.getOwner(), livingEntity, statusEffectInstance2.getAmplifier(), 0.5);
+                                                    .applyInstantEffect(world, this, this.getOwner(), livingEntity, statusEffectInstance.getAmplifier(), 0.5);
                                             } else {
-                                                livingEntity.addStatusEffect(new StatusEffectInstance(statusEffectInstance2), this);
+                                                livingEntity.addStatusEffect(new StatusEffectInstance(statusEffectInstance), this);
                                             }
                                         }
 
@@ -345,6 +338,8 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
                 .resultOrPartial(string -> LOGGER.warn("Failed to parse area effect cloud potions: '{}'", string))
                 .ifPresent(this::setPotionContents);
         }
+
+        this.potionDurationScale = nbt.getFloat("potion_duration_scale", 1.0F);
     }
 
     @Override
@@ -366,6 +361,10 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
         if (!this.potionContentsComponent.equals(PotionContentsComponent.DEFAULT)) {
             NbtElement nbtElement = PotionContentsComponent.CODEC.encodeStart(registryOps, this.potionContentsComponent).getOrThrow();
             nbt.put("potion_contents", nbtElement);
+        }
+
+        if (this.potionDurationScale != 1.0F) {
+            nbt.putFloat("potion_duration_scale", this.potionDurationScale);
         }
     }
 

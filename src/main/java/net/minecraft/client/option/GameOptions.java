@@ -28,7 +28,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
@@ -439,11 +438,9 @@ public class GameOptions {
         "options.allowServerListing", SimpleOption.constantTooltip(ALLOW_SERVER_LISTING_TOOLTIP), true, boolean_ -> {}
     );
     private final SimpleOption<Boolean> reducedDebugInfo = SimpleOption.ofBoolean("options.reducedDebugInfo", false);
-    private final Map<SoundCategory, SimpleOption<Double>> soundVolumeLevels = Util.make(new EnumMap<>(SoundCategory.class), soundVolumeLevels -> {
-        for (SoundCategory soundCategory : SoundCategory.values()) {
-            soundVolumeLevels.put(soundCategory, this.createSoundVolumeOption("soundCategory." + soundCategory.getName(), soundCategory));
-        }
-    });
+    private final Map<SoundCategory, SimpleOption<Double>> soundVolumeLevels = Util.mapEnum(
+        SoundCategory.class, soundCategory -> this.createSoundVolumeOption("soundCategory." + soundCategory.getName(), soundCategory)
+    );
     private final SimpleOption<Boolean> showSubtitles = SimpleOption.ofBoolean("options.showSubtitles", false);
     private static final Text DIRECTIONAL_AUDIO_ON_TOOLTIP = Text.translatable("options.directionalAudio.on.tooltip");
     private static final Text DIRECTIONAL_AUDIO_OFF_TOOLTIP = Text.translatable("options.directionalAudio.off.tooltip");
@@ -844,6 +841,7 @@ public class GameOptions {
     );
     public boolean onboardAccessibility = true;
     public boolean syncChunkWrites;
+    public boolean startedCleanly = true;
 
     public SimpleOption<Boolean> getMonochromeLogo() {
         return this.monochromeLogo;
@@ -1343,6 +1341,7 @@ public class GameOptions {
         visitor.accept("telemetryOptInExtra", this.telemetryOptInExtra);
         this.onboardAccessibility = visitor.visitBoolean("onboardAccessibility", this.onboardAccessibility);
         visitor.accept("menuBackgroundBlurriness", this.menuBackgroundBlurriness);
+        this.startedCleanly = visitor.visitBoolean("startedCleanly", this.startedCleanly);
 
         for (KeyBinding keyBinding : this.allKeys) {
             String string = keyBinding.getBoundKeyTranslationKey();
@@ -1557,14 +1556,25 @@ public class GameOptions {
                     }
                 }
             );
-            if (this.client.getWindow().getFullscreenVideoMode().isPresent()) {
-                printWriter.println("fullscreenResolution:" + this.client.getWindow().getFullscreenVideoMode().get().asString());
+            String string = this.getFullscreenResolution();
+            if (string != null) {
+                printWriter.println("fullscreenResolution:" + string);
             }
         } catch (Exception exception) {
             LOGGER.error("Failed to save options", exception);
         }
 
         this.sendClientSettings();
+    }
+
+    @Nullable
+    private String getFullscreenResolution() {
+        Window window = this.client.getWindow();
+        if (window == null) {
+            return this.fullscreenResolution;
+        } else {
+            return window.getFullscreenVideoMode().isPresent() ? window.getFullscreenVideoMode().get().asString() : null;
+        }
     }
 
     public SyncedClientOptions getSyncedOptions() {

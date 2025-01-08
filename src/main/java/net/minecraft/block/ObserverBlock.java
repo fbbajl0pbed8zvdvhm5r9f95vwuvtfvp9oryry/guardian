@@ -118,11 +118,9 @@ public class ObserverBlock extends FacingBlock {
     }
 
     @Override
-    protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.isOf(newState.getBlock())) {
-            if (!world.isClient && state.get(POWERED) && world.getBlockTickScheduler().isQueued(pos, this)) {
-                this.updateNeighbors(world, pos, state.with(POWERED, false));
-            }
+    protected void onStateReplaced(BlockState state, ServerWorld world, BlockPos pos, boolean moved) {
+        if (state.get(POWERED) && world.getBlockTickScheduler().isQueued(pos, this)) {
+            this.updateNeighbors(world, pos, state.with(POWERED, false));
         }
     }
 

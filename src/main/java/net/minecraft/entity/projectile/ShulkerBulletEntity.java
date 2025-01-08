@@ -235,7 +235,8 @@ public class ShulkerBulletEntity extends ProjectileEntity {
 
         ProjectileUtil.setRotationFromVelocity(this, 0.5F);
         if (this.getWorld().isClient) {
-            this.getWorld().addParticle(ParticleTypes.END_ROD, this.getX() - vec3d2.x, this.getY() - vec3d2.y + 0.15, this.getZ() - vec3d2.z, 0.0, 0.0, 0.0);
+            this.getWorld()
+                .addParticleClient(ParticleTypes.END_ROD, this.getX() - vec3d2.x, this.getY() - vec3d2.y + 0.15, this.getZ() - vec3d2.z, 0.0, 0.0, 0.0);
         } else if (this.target != null && !this.target.isRemoved()) {
             if (this.stepCount > 0) {
                 this.stepCount--;
@@ -259,6 +260,11 @@ public class ShulkerBulletEntity extends ProjectileEntity {
                 }
             }
         }
+    }
+
+    @Override
+    protected boolean shouldTickBlockCollision() {
+        return !this.isRemoved();
     }
 
     @Override

@@ -13,6 +13,7 @@ import net.minecraft.item.Item;
 import net.minecraft.recipe.Ingredient;
 import net.minecraft.recipe.Recipe;
 import net.minecraft.recipe.TransmuteRecipe;
+import net.minecraft.recipe.TransmuteRecipeResult;
 import net.minecraft.recipe.book.RecipeCategory;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -61,7 +62,11 @@ public class TransmuteRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
             .criteriaMerger(AdvancementRequirements.CriterionMerger.OR);
         this.advancementBuilder.forEach(builder::criterion);
         TransmuteRecipe transmuteRecipe = new TransmuteRecipe(
-            Objects.requireNonNullElse(this.group, ""), CraftingRecipeJsonBuilder.toCraftingCategory(this.category), this.input, this.material, this.result
+            Objects.requireNonNullElse(this.group, ""),
+            CraftingRecipeJsonBuilder.toCraftingCategory(this.category),
+            this.input,
+            this.material,
+            new TransmuteRecipeResult(this.result.value())
         );
         exporter.accept(recipeKey, transmuteRecipe, builder.build(recipeKey.getValue().withPrefixedPath("recipes/" + this.category.getName() + "/")));
     }

@@ -4,15 +4,17 @@ import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityPose;
+import net.minecraft.entity.LazyEntityReference;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.decoration.painting.PaintingVariant;
 import net.minecraft.entity.passive.ArmadilloEntity;
 import net.minecraft.entity.passive.CatVariant;
 import net.minecraft.entity.passive.FrogVariant;
+import net.minecraft.entity.passive.PigVariant;
 import net.minecraft.entity.passive.SnifferEntity;
 import net.minecraft.entity.passive.WolfVariant;
 import net.minecraft.item.ItemStack;
@@ -26,7 +28,6 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
-import net.minecraft.util.Uuids;
 import net.minecraft.util.collection.Int2ObjectBiMap;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -84,7 +85,9 @@ public class TrackedDataHandlerRegistry {
         BlockPos.PACKET_CODEC.collect(PacketCodecs::optional)
     );
     public static final TrackedDataHandler<Direction> FACING = TrackedDataHandler.create(Direction.PACKET_CODEC);
-    public static final TrackedDataHandler<Optional<UUID>> OPTIONAL_UUID = TrackedDataHandler.create(Uuids.PACKET_CODEC.collect(PacketCodecs::optional));
+    public static final TrackedDataHandler<Optional<LazyEntityReference<LivingEntity>>> LAZY_ENTITY_REFERENCE = TrackedDataHandler.create(
+        LazyEntityReference.createPacketCodec().collect(PacketCodecs::optional)
+    );
     public static final TrackedDataHandler<Optional<GlobalPos>> OPTIONAL_GLOBAL_POS = TrackedDataHandler.create(
         GlobalPos.PACKET_CODEC.collect(PacketCodecs::optional)
     );
@@ -114,6 +117,7 @@ public class TrackedDataHandlerRegistry {
     public static final TrackedDataHandler<RegistryEntry<CatVariant>> CAT_VARIANT = TrackedDataHandler.create(CatVariant.PACKET_CODEC);
     public static final TrackedDataHandler<RegistryEntry<WolfVariant>> WOLF_VARIANT = TrackedDataHandler.create(WolfVariant.ENTRY_PACKET_CODEC);
     public static final TrackedDataHandler<RegistryEntry<FrogVariant>> FROG_VARIANT = TrackedDataHandler.create(FrogVariant.PACKET_CODEC);
+    public static final TrackedDataHandler<RegistryEntry<PigVariant>> PIG_VARIANT = TrackedDataHandler.create(PigVariant.ENTRY_PACKET_CODEC);
     public static final TrackedDataHandler<RegistryEntry<PaintingVariant>> PAINTING_VARIANT = TrackedDataHandler.create(PaintingVariant.ENTRY_PACKET_CODEC);
     public static final TrackedDataHandler<ArmadilloEntity.State> ARMADILLO_STATE = TrackedDataHandler.create(ArmadilloEntity.State.PACKET_CODEC);
     public static final TrackedDataHandler<SnifferEntity.State> SNIFFER_STATE = TrackedDataHandler.create(SnifferEntity.State.PACKET_CODEC);
@@ -150,7 +154,7 @@ public class TrackedDataHandlerRegistry {
         register(BLOCK_POS);
         register(OPTIONAL_BLOCK_POS);
         register(FACING);
-        register(OPTIONAL_UUID);
+        register(LAZY_ENTITY_REFERENCE);
         register(BLOCK_STATE);
         register(OPTIONAL_BLOCK_STATE);
         register(NBT_COMPOUND);
@@ -162,6 +166,7 @@ public class TrackedDataHandlerRegistry {
         register(CAT_VARIANT);
         register(WOLF_VARIANT);
         register(FROG_VARIANT);
+        register(PIG_VARIANT);
         register(OPTIONAL_GLOBAL_POS);
         register(PAINTING_VARIANT);
         register(SNIFFER_STATE);

@@ -49,7 +49,9 @@ public class RealmsWorldCreating {
                     return true;
                 }
 
-                RealmsWorldOptions realmsWorldOptions = RealmsWorldOptions.create(levelProperties.getLevelInfo(), SharedConstants.getGameVersion().getName());
+                RealmsWorldOptions realmsWorldOptions = RealmsWorldOptions.create(
+                    levelProperties.getLevelInfo(), levelProperties.getLevelInfo().areCommandsAllowed(), SharedConstants.getGameVersion().getName()
+                );
                 RealmsUploader realmsUploader = new RealmsUploader(
                     path, realmsWorldOptions, client.getSession(), server.id, slotId, UploadProgressTracker.create()
                 );

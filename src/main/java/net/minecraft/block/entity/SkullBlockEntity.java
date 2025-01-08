@@ -24,6 +24,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextCodecs;
 import net.minecraft.util.ApiServices;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StringHelper;
@@ -125,7 +126,7 @@ public class SkullBlockEntity extends BlockEntity {
         }
 
         if (this.customName != null) {
-            nbt.putString("custom_name", Text.Serialization.toJsonString(this.customName, registries));
+            nbt.put("custom_name", TextCodecs.CODEC.encodeStart(registries.getOps(NbtOps.INSTANCE), this.customName).getOrThrow());
         }
     }
 
@@ -143,8 +144,8 @@ public class SkullBlockEntity extends BlockEntity {
             this.noteBlockSound = Identifier.tryParse(nbt.getString("note_block_sound"));
         }
 
-        if (nbt.contains("custom_name", NbtElement.STRING_TYPE)) {
-            this.customName = tryParseCustomName(nbt.getString("custom_name"), registries);
+        if (nbt.contains("custom_name")) {
+            this.customName = tryParseCustomName(nbt.get("custom_name"), registries);
         } else {
             this.customName = null;
         }

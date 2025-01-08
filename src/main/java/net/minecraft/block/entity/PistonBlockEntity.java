@@ -287,6 +287,11 @@ public class PistonBlockEntity extends BlockEntity {
         }
     }
 
+    @Override
+    public void onStateReplaced(BlockPos pos, BlockState oldState, boolean moved) {
+        this.finish();
+    }
+
     public Direction getDirection() {
         return this.extending ? this.facing : this.facing.getOpposite();
     }
@@ -303,7 +308,7 @@ public class PistonBlockEntity extends BlockEntity {
                 if (world.getBlockState(pos).isOf(Blocks.MOVING_PISTON)) {
                     BlockState blockState = Block.postProcessState(blockEntity.pushedBlock, world, pos);
                     if (blockState.isAir()) {
-                        world.setBlockState(pos, blockEntity.pushedBlock, Block.NO_REDRAW | Block.FORCE_STATE | Block.MOVED);
+                        world.setBlockState(pos, blockEntity.pushedBlock, Block.NO_REDRAW | Block.FORCE_STATE | Block.MOVED | Block.SKIP_CALLBACKS);
                         Block.replace(blockEntity.pushedBlock, blockState, world, pos, Block.NOTIFY_ALL);
                     } else {
                         if (blockState.contains(Properties.WATERLOGGED) && blockState.get(Properties.WATERLOGGED)) {

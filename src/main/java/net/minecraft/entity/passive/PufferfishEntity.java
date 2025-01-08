@@ -95,7 +95,7 @@ public class PufferfishEntity extends FishEntity {
 
     @Override
     public void tick() {
-        if (!this.getWorld().isClient && this.isAlive() && this.canMoveVoluntarily()) {
+        if (!this.getWorld().isClient && this.isAlive() && this.canActVoluntarily()) {
             if (this.inflateTicks > 0) {
                 if (this.getPuffState() == 0) {
                     this.playSound(SoundEvents.ENTITY_PUFFER_FISH_BLOW_UP);

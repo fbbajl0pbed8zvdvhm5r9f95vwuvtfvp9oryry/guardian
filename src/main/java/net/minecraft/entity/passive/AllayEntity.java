@@ -115,10 +115,10 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     private BlockPos jukeboxPos;
     private long duplicationCooldown;
     private float itemHoldAnimationTicks;
-    private float prevItemHoldAnimationTicks;
+    private float lastItemHoldAnimationTicks;
     private float danceTicks;
     private float spinningAnimationTicks;
-    private float prevSpinningAnimationTicks;
+    private float lastSpinningAnimationTicks;
 
     public AllayEntity(EntityType<? extends AllayEntity> entityType, World world) {
         super(entityType, world);
@@ -173,20 +173,18 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
 
     @Override
     public void travel(Vec3d movementInput) {
-        if (this.isLogicalSideForUpdatingMovement()) {
-            if (this.isTouchingWater()) {
-                this.updateVelocity(0.02F, movementInput);
-                this.move(MovementType.SELF, this.getVelocity());
-                this.setVelocity(this.getVelocity().multiply(0.8F));
-            } else if (this.isInLava()) {
-                this.updateVelocity(0.02F, movementInput);
-                this.move(MovementType.SELF, this.getVelocity());
-                this.setVelocity(this.getVelocity().multiply(0.5));
-            } else {
-                this.updateVelocity(this.getMovementSpeed(), movementInput);
-                this.move(MovementType.SELF, this.getVelocity());
-                this.setVelocity(this.getVelocity().multiply(0.91F));
-            }
+        if (this.isTouchingWater()) {
+            this.updateVelocity(0.02F, movementInput);
+            this.move(MovementType.SELF, this.getVelocity());
+            this.setVelocity(this.getVelocity().multiply(0.8F));
+        } else if (this.isInLava()) {
+            this.updateVelocity(0.02F, movementInput);
+            this.move(MovementType.SELF, this.getVelocity());
+            this.setVelocity(this.getVelocity().multiply(0.5));
+        } else {
+            this.updateVelocity(this.getMovementSpeed(), movementInput);
+            this.move(MovementType.SELF, this.getVelocity());
+            this.setVelocity(this.getVelocity().multiply(0.91F));
         }
     }
 
@@ -268,7 +266,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     public void tick() {
         super.tick();
         if (this.getWorld().isClient) {
-            this.prevItemHoldAnimationTicks = this.itemHoldAnimationTicks;
+            this.lastItemHoldAnimationTicks = this.itemHoldAnimationTicks;
             if (this.isHoldingItem()) {
                 this.itemHoldAnimationTicks = MathHelper.clamp(this.itemHoldAnimationTicks + 1.0F, 0.0F, 5.0F);
             } else {
@@ -277,7 +275,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
 
             if (this.isDancing()) {
                 this.danceTicks++;
-                this.prevSpinningAnimationTicks = this.spinningAnimationTicks;
+                this.lastSpinningAnimationTicks = this.spinningAnimationTicks;
                 if (this.isSpinning()) {
                     this.spinningAnimationTicks++;
                 } else {
@@ -288,7 +286,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
             } else {
                 this.danceTicks = 0.0F;
                 this.spinningAnimationTicks = 0.0F;
-                this.prevSpinningAnimationTicks = 0.0F;
+                this.lastSpinningAnimationTicks = 0.0F;
             }
         } else {
             Vibrations.Ticker.tick(this.getWorld(), this.vibrationListenerData, this.vibrationCallback);
@@ -424,7 +422,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     }
 
     public void setDancing(boolean dancing) {
-        if (!this.getWorld().isClient && this.canMoveVoluntarily() && (!dancing || !this.isPanicking())) {
+        if (!this.getWorld().isClient && this.canActVoluntarily() && (!dancing || !this.isPanicking())) {
             this.dataTracker.set(DANCING, dancing);
         }
     }
@@ -436,7 +434,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     }
 
     public float getItemHoldAnimationTicks(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.prevItemHoldAnimationTicks, this.itemHoldAnimationTicks) / 5.0F;
+        return MathHelper.lerp(tickDelta, this.lastItemHoldAnimationTicks, this.itemHoldAnimationTicks) / 5.0F;
     }
 
     public boolean isSpinning() {
@@ -445,7 +443,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     }
 
     public float getSpinningAnimationTicks(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.prevSpinningAnimationTicks, this.spinningAnimationTicks) / 15.0F;
+        return MathHelper.lerp(tickDelta, this.lastSpinningAnimationTicks, this.spinningAnimationTicks) / 15.0F;
     }
 
     @Override
@@ -557,7 +555,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
         double d = this.random.nextGaussian() * 0.02;
         double e = this.random.nextGaussian() * 0.02;
         double f = this.random.nextGaussian() * 0.02;
-        this.getWorld().addParticle(ParticleTypes.HEART, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), d, e, f);
+        this.getWorld().addParticleClient(ParticleTypes.HEART, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), d, e, f);
     }
 
     @Override

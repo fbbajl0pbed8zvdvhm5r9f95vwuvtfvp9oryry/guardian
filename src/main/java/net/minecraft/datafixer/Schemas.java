@@ -3,12 +3,17 @@ package net.minecraft.datafixer;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.DataFixerBuilder;
-import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.DSL.TypeReference;
 import com.mojang.datafixers.DataFixerBuilder.Result;
 import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.Dynamic;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -27,6 +32,7 @@ import net.minecraft.datafixer.fix.AddTrappedChestFix;
 import net.minecraft.datafixer.fix.AdvancementCriteriaRenameFix;
 import net.minecraft.datafixer.fix.AdvancementRenameFix;
 import net.minecraft.datafixer.fix.AdvancementsFix;
+import net.minecraft.datafixer.fix.AreaEffectCloudDurationScaleFix;
 import net.minecraft.datafixer.fix.AreaEffectCloudPotionFix;
 import net.minecraft.datafixer.fix.ArrowPickupFix;
 import net.minecraft.datafixer.fix.ArrowStoredWeaponFix;
@@ -50,7 +56,6 @@ import net.minecraft.datafixer.fix.BlockEntityJukeboxFix;
 import net.minecraft.datafixer.fix.BlockEntityKeepPackedFix;
 import net.minecraft.datafixer.fix.BlockEntityLockToComponentFix;
 import net.minecraft.datafixer.fix.BlockEntityShulkerBoxColorFix;
-import net.minecraft.datafixer.fix.BlockEntitySignTextStrictJsonFix;
 import net.minecraft.datafixer.fix.BlockEntityUuidFix;
 import net.minecraft.datafixer.fix.BlockNameFix;
 import net.minecraft.datafixer.fix.BlockNameFlatteningFix;
@@ -60,8 +65,8 @@ import net.minecraft.datafixer.fix.BoatSplitFix;
 import net.minecraft.datafixer.fix.CarvingStepRemoveFix;
 import net.minecraft.datafixer.fix.CatTypeFix;
 import net.minecraft.datafixer.fix.CauldronRenameFix;
-import net.minecraft.datafixer.fix.ChoiceFix;
 import net.minecraft.datafixer.fix.ChoiceTypesFix;
+import net.minecraft.datafixer.fix.ChoiceWriteReadFix;
 import net.minecraft.datafixer.fix.ChunkDeleteIgnoredLightDataFix;
 import net.minecraft.datafixer.fix.ChunkDeleteLightFix;
 import net.minecraft.datafixer.fix.ChunkHeightAndBiomeFix;
@@ -76,6 +81,8 @@ import net.minecraft.datafixer.fix.ColorlessShulkerEntityFix;
 import net.minecraft.datafixer.fix.ContainerBlockEntityLockPredicateFix;
 import net.minecraft.datafixer.fix.CustomModelDataExpansionFix;
 import net.minecraft.datafixer.fix.DecoratedPotFieldRenameFix;
+import net.minecraft.datafixer.fix.DisplayNameFix;
+import net.minecraft.datafixer.fix.DropChancesFormatFix;
 import net.minecraft.datafixer.fix.DropInvalidSignDatafixDataFix;
 import net.minecraft.datafixer.fix.EmptyItemInHotbarFix;
 import net.minecraft.datafixer.fix.EmptyItemInVillagerTradeFix;
@@ -116,6 +123,7 @@ import net.minecraft.datafixer.fix.EntityZombifiedPiglinRenameFix;
 import net.minecraft.datafixer.fix.EquippableAssetRenameFix;
 import net.minecraft.datafixer.fix.FireResistantToDamageResistantComponentFix;
 import net.minecraft.datafixer.fix.FoodToConsumableFix;
+import net.minecraft.datafixer.fix.ForcedChunkToTicketFix;
 import net.minecraft.datafixer.fix.FurnaceRecipesFix;
 import net.minecraft.datafixer.fix.GameEventRenamesFix;
 import net.minecraft.datafixer.fix.GoatHornIdFix;
@@ -143,12 +151,12 @@ import net.minecraft.datafixer.fix.ItemStackCustomNameToItemNameFix;
 import net.minecraft.datafixer.fix.ItemStackEnchantmentFix;
 import net.minecraft.datafixer.fix.ItemStackUuidFix;
 import net.minecraft.datafixer.fix.ItemWaterPotionFix;
-import net.minecraft.datafixer.fix.ItemWrittenBookPagesStrictJsonFix;
 import net.minecraft.datafixer.fix.JigsawPropertiesFix;
 import net.minecraft.datafixer.fix.JigsawRotationFix;
 import net.minecraft.datafixer.fix.JukeboxTicksSinceSongStartedFix;
 import net.minecraft.datafixer.fix.LeavesFix;
 import net.minecraft.datafixer.fix.LegacyDragonFightFix;
+import net.minecraft.datafixer.fix.LegacyHoverEventFix;
 import net.minecraft.datafixer.fix.LevelDataGeneratorOptionsFix;
 import net.minecraft.datafixer.fix.LevelFlatGeneratorInfoFix;
 import net.minecraft.datafixer.fix.LevelLegacyWorldGenSettingsFix;
@@ -160,7 +168,6 @@ import net.minecraft.datafixer.fix.MemoryExpiryDataFix;
 import net.minecraft.datafixer.fix.MissingDimensionFix;
 import net.minecraft.datafixer.fix.MobSpawnerEntityIdentifiersFix;
 import net.minecraft.datafixer.fix.NewVillageFix;
-import net.minecraft.datafixer.fix.ObjectiveDisplayNameFix;
 import net.minecraft.datafixer.fix.ObjectiveRenderTypeFix;
 import net.minecraft.datafixer.fix.OminousBannerBlockEntityRenameFix;
 import net.minecraft.datafixer.fix.OminousBannerItemRenameFix;
@@ -200,6 +207,7 @@ import net.minecraft.datafixer.fix.RenameEntityAttributesFix;
 import net.minecraft.datafixer.fix.RenameEntityNbtKeyFix;
 import net.minecraft.datafixer.fix.RenameScoreboardDisplaySlotFix;
 import net.minecraft.datafixer.fix.RenameVariantsFix;
+import net.minecraft.datafixer.fix.SimpleBlockPropertyRenameFix;
 import net.minecraft.datafixer.fix.StatsCounterFix;
 import net.minecraft.datafixer.fix.StatsRenameFix;
 import net.minecraft.datafixer.fix.StatusEffectDurationFix;
@@ -210,11 +218,15 @@ import net.minecraft.datafixer.fix.StructureReferenceFix;
 import net.minecraft.datafixer.fix.StructureSeparationDataFix;
 import net.minecraft.datafixer.fix.StructureSettingsFlattenFix;
 import net.minecraft.datafixer.fix.StructuresToConfiguredStructuresFix;
-import net.minecraft.datafixer.fix.TeamDisplayNameFix;
+import net.minecraft.datafixer.fix.TextComponentHoverAndClickEventFix;
+import net.minecraft.datafixer.fix.TextComponentStrictJsonFix;
+import net.minecraft.datafixer.fix.TextComponentStringyFlagsFix;
+import net.minecraft.datafixer.fix.TextFixes;
 import net.minecraft.datafixer.fix.TicksInWrongChunkFix;
 import net.minecraft.datafixer.fix.TippedArrowPotionToItemFix;
 import net.minecraft.datafixer.fix.TrialSpawnerConfigInRegistryFix;
 import net.minecraft.datafixer.fix.TrialSpawnerConfigTagFix;
+import net.minecraft.datafixer.fix.UnflattenTextComponentFix;
 import net.minecraft.datafixer.fix.UntaggedSpawnerFix;
 import net.minecraft.datafixer.fix.UpdateSignTextFormatFix;
 import net.minecraft.datafixer.fix.VillagerCanPickUpLootFix;
@@ -254,12 +266,14 @@ import net.minecraft.datafixer.schema.Schema1451v3;
 import net.minecraft.datafixer.schema.Schema1451v4;
 import net.minecraft.datafixer.schema.Schema1451v5;
 import net.minecraft.datafixer.schema.Schema1451v6;
+import net.minecraft.datafixer.schema.Schema1458;
 import net.minecraft.datafixer.schema.Schema1460;
 import net.minecraft.datafixer.schema.Schema1466;
 import net.minecraft.datafixer.schema.Schema1470;
 import net.minecraft.datafixer.schema.Schema1481;
 import net.minecraft.datafixer.schema.Schema1483;
 import net.minecraft.datafixer.schema.Schema1486;
+import net.minecraft.datafixer.schema.Schema1488;
 import net.minecraft.datafixer.schema.Schema1510;
 import net.minecraft.datafixer.schema.Schema1800;
 import net.minecraft.datafixer.schema.Schema1801;
@@ -267,6 +281,7 @@ import net.minecraft.datafixer.schema.Schema1904;
 import net.minecraft.datafixer.schema.Schema1906;
 import net.minecraft.datafixer.schema.Schema1909;
 import net.minecraft.datafixer.schema.Schema1920;
+import net.minecraft.datafixer.schema.Schema1925;
 import net.minecraft.datafixer.schema.Schema1928;
 import net.minecraft.datafixer.schema.Schema1929;
 import net.minecraft.datafixer.schema.Schema1931;
@@ -301,6 +316,7 @@ import net.minecraft.datafixer.schema.Schema3326;
 import net.minecraft.datafixer.schema.Schema3327;
 import net.minecraft.datafixer.schema.Schema3328;
 import net.minecraft.datafixer.schema.Schema3438;
+import net.minecraft.datafixer.schema.Schema3439;
 import net.minecraft.datafixer.schema.Schema3448;
 import net.minecraft.datafixer.schema.Schema3682;
 import net.minecraft.datafixer.schema.Schema3683;
@@ -311,6 +327,7 @@ import net.minecraft.datafixer.schema.Schema3807;
 import net.minecraft.datafixer.schema.Schema3808;
 import net.minecraft.datafixer.schema.Schema3808_1;
 import net.minecraft.datafixer.schema.Schema3808_2;
+import net.minecraft.datafixer.schema.Schema3813;
 import net.minecraft.datafixer.schema.Schema3816;
 import net.minecraft.datafixer.schema.Schema3818;
 import net.minecraft.datafixer.schema.Schema3818_3;
@@ -322,6 +339,8 @@ import net.minecraft.datafixer.schema.Schema4059;
 import net.minecraft.datafixer.schema.Schema4067;
 import net.minecraft.datafixer.schema.Schema4070;
 import net.minecraft.datafixer.schema.Schema4071;
+import net.minecraft.datafixer.schema.Schema4290;
+import net.minecraft.datafixer.schema.Schema4292;
 import net.minecraft.datafixer.schema.Schema501;
 import net.minecraft.datafixer.schema.Schema700;
 import net.minecraft.datafixer.schema.Schema701;
@@ -337,7 +356,7 @@ public class Schemas {
     private static final BiFunction<Integer, Schema, Schema> EMPTY = Schema::new;
     private static final BiFunction<Integer, Schema, Schema> EMPTY_IDENTIFIER_NORMALIZE = IdentifierNormalizingSchema::new;
     private static final Result FIXER = create();
-    public static final int field_38844 = 4185;
+    public static final int field_38844 = 4295;
 
     private Schemas() {
     }
@@ -368,7 +387,6 @@ public class Schemas {
         Schema schema = builder.addSchema(100, Schema100::new);
         builder.addFixer(new EntityEquipmentToArmorAndHandFix(schema, true));
         Schema schema2 = builder.addSchema(101, EMPTY);
-        builder.addFixer(new BlockEntitySignTextStrictJsonFix(schema2, false));
         builder.addFixer(new VillagerCanPickUpLootFix(schema2));
         Schema schema3 = builder.addSchema(102, Schema102::new);
         builder.addFixer(new ItemIdFix(schema3, true));
@@ -396,7 +414,7 @@ public class Schemas {
         Schema schema14 = builder.addSchema(147, EMPTY);
         builder.addFixer(new EntityArmorStandSilentFix(schema14, true));
         Schema schema15 = builder.addSchema(165, EMPTY);
-        builder.addFixer(new ItemWrittenBookPagesStrictJsonFix(schema15, true));
+        builder.addFixer(new TextComponentStrictJsonFix(schema15));
         Schema schema16 = builder.addSchema(501, Schema501::new);
         builder.addFixer(new ChoiceTypesFix(schema16, "Add 1.10 entities fix", TypeReferences.ENTITY));
         Schema schema17 = builder.addSchema(502, EMPTY);
@@ -504,10 +522,10 @@ public class Schemas {
         builder.addFixer(new VillagerTradeFix(schema44));
         Schema schema45 = builder.addSchema(1456, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(new EntityItemFrameDirectionFix(schema45, false));
-        Schema schema46 = builder.addSchema(1458, EMPTY_IDENTIFIER_NORMALIZE);
-        builder.addFixer(new EntityCustomNameToTextFix(schema46, false));
-        builder.addFixer(new ItemCustomNameToComponentFix(schema46, false));
-        builder.addFixer(new BlockEntityCustomNameToTextFix(schema46, false));
+        Schema schema46 = builder.addSchema(1458, Schema1458::new);
+        builder.addFixer(new EntityCustomNameToTextFix(schema46));
+        builder.addFixer(new ItemCustomNameToComponentFix(schema46));
+        builder.addFixer(new BlockEntityCustomNameToTextFix(schema46));
         Schema schema47 = builder.addSchema(1460, Schema1460::new);
         builder.addFixer(new EntityPaintingMotiveFix(schema47, false));
         Schema schema48 = builder.addSchema(1466, Schema1466::new);
@@ -593,25 +611,44 @@ public class Schemas {
                 )
             )
         );
-        Schema schema58 = builder.addSchema(1488, EMPTY_IDENTIFIER_NORMALIZE);
+        Schema schema58 = builder.addSchema(1488, Schema1488::new);
         builder.addFixer(
             BlockNameFix.create(
                 schema58, "Rename kelp/kelptop", replacing(ImmutableMap.of("minecraft:kelp_top", "minecraft:kelp", "minecraft:kelp", "minecraft:kelp_plant"))
             )
         );
         builder.addFixer(ItemNameFix.create(schema58, "Rename kelptop", replacing("minecraft:kelp_top", "minecraft:kelp")));
-        builder.addFixer(new ChoiceFix(schema58, false, "Command block block entity custom name fix", TypeReferences.BLOCK_ENTITY, "minecraft:command_block") {
-            @Override
-            protected Typed<?> transform(Typed<?> inputTyped) {
-                return inputTyped.update(DSL.remainderFinder(), EntityCustomNameToTextFix::fixCustomName);
+        builder.addFixer(
+            new ChoiceWriteReadFix(schema58, true, "Command block block entity custom name fix", TypeReferences.BLOCK_ENTITY, "minecraft:command_block") {
+                @Override
+                protected <T> Dynamic<T> transform(Dynamic<T> data) {
+                    return BlockEntityCustomNameToTextFix.fixCustomName(data);
+                }
             }
-        });
-        builder.addFixer(new ChoiceFix(schema58, false, "Command block minecart custom name fix", TypeReferences.ENTITY, "minecraft:commandblock_minecart") {
-            @Override
-            protected Typed<?> transform(Typed<?> inputTyped) {
-                return inputTyped.update(DSL.remainderFinder(), EntityCustomNameToTextFix::fixCustomName);
+        );
+        builder.addFixer(
+            new DataFix(schema58, false) {
+                @Override
+                protected TypeRewriteRule makeRule() {
+                    Type<?> type = this.getInputSchema().getType(TypeReferences.ENTITY);
+                    OpticFinder<String> opticFinder = DSL.fieldFinder("id", IdentifierNormalizingSchema.getIdentifierType());
+                    OpticFinder<?> opticFinder2 = type.findField("CustomName");
+                    OpticFinder<Pair<String, String>> opticFinder3 = DSL.typeFinder(
+                        (Type<Pair<String, String>>)this.getInputSchema().getType(TypeReferences.TEXT_COMPONENT)
+                    );
+                    return this.fixTypeEverywhereTyped(
+                        "Command block minecart custom name fix",
+                        type,
+                        typed -> {
+                            String string = typed.getOptional(opticFinder).orElse("");
+                            return !"minecraft:commandblock_minecart".equals(string)
+                                ? typed
+                                : typed.updateTyped(opticFinder2, typedx -> typedx.update(opticFinder3, pair -> pair.mapSecond(TextFixes::text)));
+                        }
+                    );
+                }
             }
-        });
+        );
         builder.addFixer(new IglooMetadataRemovalFix(schema58, false));
         Schema schema59 = builder.addSchema(1490, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(BlockNameFix.create(schema59, "Rename melon_block", replacing("minecraft:melon_block", "minecraft:melon")));
@@ -658,9 +695,9 @@ public class Schemas {
             )
         );
         Schema schema68 = builder.addSchema(1514, EMPTY_IDENTIFIER_NORMALIZE);
-        builder.addFixer(new ObjectiveDisplayNameFix(schema68, false));
-        builder.addFixer(new TeamDisplayNameFix(schema68, false));
-        builder.addFixer(new ObjectiveRenderTypeFix(schema68, false));
+        builder.addFixer(new DisplayNameFix(schema68, "ObjectiveDisplayNameFix", TypeReferences.OBJECTIVE));
+        builder.addFixer(new DisplayNameFix(schema68, "TeamDisplayNameFix", TypeReferences.TEAM));
+        builder.addFixer(new ObjectiveRenderTypeFix(schema68));
         Schema schema69 = builder.addSchema(1515, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(BlockNameFix.create(schema69, "Rename coral fan blocks", replacing(LegacyCoralFanBlockMapping.MAP)));
         Schema schema70 = builder.addSchema(1624, EMPTY_IDENTIFIER_NORMALIZE);
@@ -695,7 +732,7 @@ public class Schemas {
             )
         );
         Schema schema74 = builder.addSchema(1803, EMPTY_IDENTIFIER_NORMALIZE);
-        builder.addFixer(new ItemLoreToTextFix(schema74, false));
+        builder.addFixer(new ItemLoreToTextFix(schema74));
         Schema schema75 = builder.addSchema(1904, Schema1904::new);
         builder.addFixer(new ChoiceTypesFix(schema75, "Added Cats", TypeReferences.ENTITY));
         builder.addFixer(new EntityCatSplitFix(schema75, false));
@@ -717,8 +754,8 @@ public class Schemas {
         Schema schema83 = builder.addSchema(1920, Schema1920::new);
         builder.addFixer(new NewVillageFix(schema83, false));
         builder.addFixer(new ChoiceTypesFix(schema83, "Add campfire", TypeReferences.BLOCK_ENTITY));
-        Schema schema84 = builder.addSchema(1925, EMPTY_IDENTIFIER_NORMALIZE);
-        builder.addFixer(new MapIdFix(schema84, false));
+        Schema schema84 = builder.addSchema(1925, Schema1925::new);
+        builder.addFixer(new MapIdFix(schema84));
         Schema schema85 = builder.addSchema(1928, Schema1928::new);
         builder.addFixer(new EntityRavagerRenameFix(schema85, true));
         builder.addFixer(ItemNameFix.create(schema85, "Rename ravager egg item", replacing(EntityRavagerRenameFix.ITEMS)));
@@ -809,7 +846,7 @@ public class Schemas {
         builder.addFixer(new VillagerGossipFix(schema108, "minecraft:zombie_villager"));
         Schema schema109 = builder.addSchema(2518, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(new JigsawPropertiesFix(schema109, false));
-        builder.addFixer(new JigsawRotationFix(schema109, false));
+        builder.addFixer(new JigsawRotationFix(schema109));
         Schema schema110 = builder.addSchema(2519, Schema2519::new);
         builder.addFixer(new ChoiceTypesFix(schema110, "Added Strider", TypeReferences.ENTITY));
         Schema schema111 = builder.addSchema(2522, Schema2522::new);
@@ -1218,7 +1255,7 @@ public class Schemas {
             )
         );
         builder.addFixer(new ChoiceTypesFix(schema181, "Added calibrated sculk sensor", TypeReferences.BLOCK_ENTITY));
-        Schema schema182 = builder.addSchema(3439, EMPTY_IDENTIFIER_NORMALIZE);
+        Schema schema182 = builder.addSchema(3439, Schema3439::new);
         builder.addFixer(new UpdateSignTextFormatFix(schema182, "Updated sign text format for Signs", "minecraft:sign"));
         builder.addFixer(new UpdateSignTextFormatFix(schema182, "Updated sign text format for Hanging Signs", "minecraft:hanging_sign"));
         Schema schema183 = builder.addSchema(3440, EMPTY_IDENTIFIER_NORMALIZE);
@@ -1278,8 +1315,8 @@ public class Schemas {
         Schema schema188 = builder.addSchema(3459, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(new LegacyDragonFightFix(schema188));
         Schema schema189 = builder.addSchema(3564, EMPTY_IDENTIFIER_NORMALIZE);
-        builder.addFixer(new DropInvalidSignDatafixDataFix(schema189, "Drop invalid sign datafix data", "minecraft:sign"));
-        builder.addFixer(new DropInvalidSignDatafixDataFix(schema189, "Drop invalid hanging sign datafix data", "minecraft:hanging_sign"));
+        builder.addFixer(new DropInvalidSignDatafixDataFix(schema189, "minecraft:sign"));
+        builder.addFixer(new DropInvalidSignDatafixDataFix(schema189, "minecraft:hanging_sign"));
         Schema schema190 = builder.addSchema(3565, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(new RandomSequenceSettingsFix(schema190));
         Schema schema191 = builder.addSchema(3566, EMPTY_IDENTIFIER_NORMALIZE);
@@ -1322,7 +1359,7 @@ public class Schemas {
         builder.addFixer(new HorseChestIndexingFix(schema206));
         Schema schema207 = builder.addSchema(3812, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(new WolfHealthFix(schema207));
-        Schema schema208 = builder.addSchema(3813, EMPTY_IDENTIFIER_NORMALIZE);
+        Schema schema208 = builder.addSchema(3813, Schema3813::new);
         builder.addFixer(new BlockPosFormatFix(schema208));
         Schema schema209 = builder.addSchema(3814, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(
@@ -1407,12 +1444,10 @@ public class Schemas {
         builder.addFixer(new BlockEntityFurnaceBurnTimeFix(schema241, "minecraft:furnace"));
         builder.addFixer(new BlockEntityFurnaceBurnTimeFix(schema241, "minecraft:smoker"));
         builder.addFixer(new BlockEntityFurnaceBurnTimeFix(schema241, "minecraft:blast_furnace"));
-        Schema schema242 = builder.addSchema(4185, EMPTY_IDENTIFIER_NORMALIZE);
-        builder.addFixer(new BlendingDataFix(schema242));
-        Schema schema243 = builder.addSchema(4187, EMPTY_IDENTIFIER_NORMALIZE);
+        Schema schema242 = builder.addSchema(4187, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(
             new EntityAttributeBaseFix(
-                schema243,
+                schema242,
                 "Villager follow range fix undo",
                 "minecraft:villager",
                 "minecraft:follow_range",
@@ -1421,22 +1456,22 @@ public class Schemas {
         );
         builder.addFixer(
             new EntityAttributeBaseFix(
-                schema243, "Bee follow range fix", "minecraft:bee", "minecraft:follow_range", followRange -> followRange == 48.0 ? 16.0 : followRange
+                schema242, "Bee follow range fix", "minecraft:bee", "minecraft:follow_range", followRange -> followRange == 48.0 ? 16.0 : followRange
             )
         );
         builder.addFixer(
             new EntityAttributeBaseFix(
-                schema243, "Allay follow range fix", "minecraft:allay", "minecraft:follow_range", followRange -> followRange == 48.0 ? 16.0 : followRange
+                schema242, "Allay follow range fix", "minecraft:allay", "minecraft:follow_range", followRange -> followRange == 48.0 ? 16.0 : followRange
             )
         );
         builder.addFixer(
             new EntityAttributeBaseFix(
-                schema243, "Llama follow range fix", "minecraft:llama", "minecraft:follow_range", followRange -> followRange == 40.0 ? 16.0 : followRange
+                schema242, "Llama follow range fix", "minecraft:llama", "minecraft:follow_range", followRange -> followRange == 40.0 ? 16.0 : followRange
             )
         );
         builder.addFixer(
             new EntityAttributeBaseFix(
-                schema243,
+                schema242,
                 "Piglin Brute follow range fix",
                 "minecraft:piglin_brute",
                 "minecraft:follow_range",
@@ -1445,9 +1480,35 @@ public class Schemas {
         );
         builder.addFixer(
             new EntityAttributeBaseFix(
-                schema243, "Warden follow range fix", "minecraft:warden", "minecraft:follow_range", followRange -> followRange == 16.0 ? 24.0 : followRange
+                schema242, "Warden follow range fix", "minecraft:warden", "minecraft:follow_range", followRange -> followRange == 16.0 ? 24.0 : followRange
             )
         );
+        Schema schema243 = builder.addSchema(4290, Schema4290::new);
+        builder.addFixer(new UnflattenTextComponentFix(schema243));
+        Schema schema244 = builder.addSchema(4291, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(new LegacyHoverEventFix(schema244));
+        builder.addFixer(new TextComponentStringyFlagsFix(schema244));
+        Schema schema245 = builder.addSchema(4292, Schema4292::new);
+        builder.addFixer(new TextComponentHoverAndClickEventFix(schema245));
+        Schema schema246 = builder.addSchema(4293, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(new DropChancesFormatFix(schema246));
+        Schema schema247 = builder.addSchema(4294, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(
+            new SimpleBlockPropertyRenameFix(
+                schema247,
+                "CreakingHeartBlockStateFix",
+                "minecraft:creaking_heart",
+                "active",
+                "creaking_heart_state",
+                value -> value.equals("true") ? "awake" : "uprooted"
+            )
+        );
+        Schema schema248 = builder.addSchema(4295, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(new BlendingDataFix(schema248));
+        Schema schema249 = builder.addSchema(4296, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(new AreaEffectCloudDurationScaleFix(schema249));
+        Schema schema250 = builder.addSchema(4297, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(new ForcedChunkToTicketFix(schema250));
     }
 
     private static UnaryOperator<String> replacingRaw(Map<String, String> replacements) {

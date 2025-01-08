@@ -2,6 +2,7 @@ package net.minecraft.util.shape;
 
 import net.minecraft.util.math.AxisCycleDirection;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.DirectionTransformation;
 
 public abstract class VoxelSet {
     private static final Direction.Axis[] AXES = Direction.Axis.values();
@@ -17,6 +18,41 @@ public abstract class VoxelSet {
         } else {
             throw new IllegalArgumentException("Need all positive sizes: x: " + sizeX + ", y: " + sizeY + ", z: " + sizeZ);
         }
+    }
+
+    public VoxelSet transform(DirectionTransformation transformation) {
+        if (transformation == DirectionTransformation.IDENTITY) {
+            return this;
+        }
+
+        Direction.Axis axis = transformation.map(Direction.Axis.X);
+        Direction.Axis axis2 = transformation.map(Direction.Axis.Y);
+        Direction.Axis axis3 = transformation.map(Direction.Axis.Z);
+        int i = axis.choose(this.sizeX, this.sizeY, this.sizeZ);
+        int j = axis2.choose(this.sizeX, this.sizeY, this.sizeZ);
+        int k = axis3.choose(this.sizeX, this.sizeY, this.sizeZ);
+        boolean bl = transformation.shouldFlipDirection(axis);
+        boolean bl2 = transformation.shouldFlipDirection(axis2);
+        boolean bl3 = transformation.shouldFlipDirection(axis3);
+        boolean bl4 = axis.choose(bl, bl2, bl3);
+        boolean bl5 = axis2.choose(bl, bl2, bl3);
+        boolean bl6 = axis3.choose(bl, bl2, bl3);
+        VoxelSet voxelSet = new BitSetVoxelSet(i, j, k);
+
+        for (int l = 0; l < this.sizeX; l++) {
+            for (int m = 0; m < this.sizeY; m++) {
+                for (int n = 0; n < this.sizeZ; n++) {
+                    if (this.contains(l, m, n)) {
+                        int o = axis.choose(l, m, n);
+                        int p = axis2.choose(l, m, n);
+                        int q = axis3.choose(l, m, n);
+                        voxelSet.set(bl4 ? i - 1 - o : o, bl5 ? j - 1 - p : p, bl6 ? k - 1 - q : q);
+                    }
+                }
+            }
+        }
+
+        return voxelSet;
     }
 
     public boolean inBoundsAndContains(AxisCycleDirection cycle, int x, int y, int z) {

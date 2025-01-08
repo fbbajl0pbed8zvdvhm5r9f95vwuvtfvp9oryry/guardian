@@ -6,7 +6,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.passive.TadpoleEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.server.world.ServerWorld;
@@ -28,7 +27,7 @@ public class FrogspawnBlock extends Block {
     private static final int MAX_TADPOLES = 5;
     private static final int MIN_HATCH_TIME = 3600;
     private static final int MAX_HATCH_TIME = 12000;
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 1.5, 16.0);
+    private static final VoxelShape SHAPE = Block.createColumnShape(16.0, 0.0, 1.5);
     private static int minHatchTime = 3600;
     private static int maxHatchTime = 12000;
 
@@ -100,7 +99,7 @@ public class FrogspawnBlock extends Block {
 
     private void hatch(ServerWorld world, BlockPos pos, Random random) {
         this.breakWithoutDrop(world, pos);
-        world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_FROGSPAWN_HATCH, SoundCategory.BLOCKS, 1.0F, 1.0F);
+        world.playSound(null, pos, SoundEvents.BLOCK_FROGSPAWN_HATCH, SoundCategory.BLOCKS, 1.0F, 1.0F);
         this.spawnTadpoles(world, pos, random);
     }
 

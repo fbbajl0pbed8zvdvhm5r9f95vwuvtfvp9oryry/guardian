@@ -8,7 +8,9 @@ public interface ObjectAllocator {
     ObjectAllocator TRIVIAL = new ObjectAllocator() {
         @Override
         public <T> T acquire(ClosableFactory<T> factory) {
-            return factory.create();
+            T object = factory.create();
+            factory.prepare(object);
+            return object;
         }
 
         @Override

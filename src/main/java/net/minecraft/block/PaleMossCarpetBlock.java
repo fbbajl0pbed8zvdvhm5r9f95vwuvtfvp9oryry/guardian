@@ -4,9 +4,9 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.mojang.serialization.MapCodec;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.block.enums.WallShape;
 import net.minecraft.entity.LivingEntity;
@@ -19,7 +19,6 @@ import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
-import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
@@ -34,28 +33,14 @@ import net.minecraft.world.tick.ScheduledTickView;
 public class PaleMossCarpetBlock extends Block implements Fertilizable {
     public static final MapCodec<PaleMossCarpetBlock> CODEC = createCodec(PaleMossCarpetBlock::new);
     public static final BooleanProperty BOTTOM = Properties.BOTTOM;
-    private static final EnumProperty<WallShape> NORTH = Properties.NORTH_WALL_SHAPE;
-    private static final EnumProperty<WallShape> EAST = Properties.EAST_WALL_SHAPE;
-    private static final EnumProperty<WallShape> SOUTH = Properties.SOUTH_WALL_SHAPE;
-    private static final EnumProperty<WallShape> WEST = Properties.WEST_WALL_SHAPE;
-    private static final Map<Direction, EnumProperty<WallShape>> WALL_SHAPES = ImmutableMap.copyOf(Util.make(Maps.newEnumMap(Direction.class), map -> {
-        map.put(Direction.NORTH, NORTH);
-        map.put(Direction.EAST, EAST);
-        map.put(Direction.SOUTH, SOUTH);
-        map.put(Direction.WEST, WEST);
-    }));
-    private static final float field_54762 = 1.0F;
-    private static final VoxelShape BOTTOM_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 1.0, 16.0);
-    private static final VoxelShape TALL_WEST_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 1.0, 16.0, 16.0);
-    private static final VoxelShape TALL_EAST_SHAPE = Block.createCuboidShape(15.0, 0.0, 0.0, 16.0, 16.0, 16.0);
-    private static final VoxelShape TALL_NORTH_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 16.0, 1.0);
-    private static final VoxelShape TALL_SOUTH_SHAPE = Block.createCuboidShape(0.0, 0.0, 15.0, 16.0, 16.0, 16.0);
-    private static final int field_54768 = 10;
-    private static final VoxelShape LOW_WEST_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 1.0, 10.0, 16.0);
-    private static final VoxelShape LOW_EAST_SHAPE = Block.createCuboidShape(15.0, 0.0, 0.0, 16.0, 10.0, 16.0);
-    private static final VoxelShape LOW_NORTH_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 10.0, 1.0);
-    private static final VoxelShape LOW_SOUTH_SHAPE = Block.createCuboidShape(0.0, 0.0, 15.0, 16.0, 10.0, 16.0);
-    private final Map<BlockState, VoxelShape> shapeCache;
+    public static final EnumProperty<WallShape> NORTH = Properties.NORTH_WALL_SHAPE;
+    public static final EnumProperty<WallShape> EAST = Properties.EAST_WALL_SHAPE;
+    public static final EnumProperty<WallShape> SOUTH = Properties.SOUTH_WALL_SHAPE;
+    public static final EnumProperty<WallShape> WEST = Properties.WEST_WALL_SHAPE;
+    public static final Map<Direction, EnumProperty<WallShape>> WALL_SHAPE_PROPERTIES_BY_DIRECTION = ImmutableMap.copyOf(
+        Maps.newEnumMap(Map.of(Direction.NORTH, NORTH, Direction.EAST, EAST, Direction.SOUTH, SOUTH, Direction.WEST, WEST))
+    );
+    private final Function<BlockState, VoxelShape> shapeFunction;
 
     @Override
     public MapCodec<PaleMossCarpetBlock> getCodec() {
@@ -73,9 +58,7 @@ public class PaleMossCarpetBlock extends Block implements Fertilizable {
                 .with(SOUTH, WallShape.NONE)
                 .with(WEST, WallShape.NONE)
         );
-        this.shapeCache = ImmutableMap.copyOf(
-            this.stateManager.getStates().stream().collect(Collectors.toMap(Function.identity(), PaleMossCarpetBlock::getShape))
-        );
+        this.shapeFunction = this.createShapeFunction();
     }
 
     @Override
@@ -83,45 +66,37 @@ public class PaleMossCarpetBlock extends Block implements Fertilizable {
         return VoxelShapes.empty();
     }
 
-    private static VoxelShape getShape(BlockState state) {
-        VoxelShape voxelShape = VoxelShapes.empty();
-        if (state.get(BOTTOM)) {
-            voxelShape = BOTTOM_SHAPE;
-        }
-        voxelShape = switch ((WallShape)state.get(NORTH)) {
-            case NONE -> voxelShape;
-            case LOW -> VoxelShapes.union(voxelShape, LOW_NORTH_SHAPE);
-            case TALL -> VoxelShapes.union(voxelShape, TALL_NORTH_SHAPE);
-        };
+    public Function<BlockState, VoxelShape> createShapeFunction() {
+        Map<Direction, VoxelShape> map = VoxelShapes.createHorizontalFacingShapeMap(Block.createCuboidZShape(16.0, 0.0, 10.0, 0.0, 1.0));
+        Map<Direction, VoxelShape> map2 = VoxelShapes.createFacingShapeMap(Block.createCuboidZShape(16.0, 0.0, 1.0));
+        return this.createShapeFunction(state -> {
+            VoxelShape voxelShape = state.get(BOTTOM) ? map2.get(Direction.DOWN) : VoxelShapes.empty();
 
-        voxelShape = switch ((WallShape)state.get(SOUTH)) {
-            case NONE -> voxelShape;
-            case LOW -> VoxelShapes.union(voxelShape, LOW_SOUTH_SHAPE);
-            case TALL -> VoxelShapes.union(voxelShape, TALL_SOUTH_SHAPE);
-        };
+            for (Entry<Direction, EnumProperty<WallShape>> entry : WALL_SHAPE_PROPERTIES_BY_DIRECTION.entrySet()) {
+                switch ((WallShape)state.get(entry.getValue())) {
+                    case NONE:
+                    default:
+                        break;
+                    case LOW:
+                        voxelShape = VoxelShapes.union(voxelShape, map.get(entry.getKey()));
+                        break;
+                    case TALL:
+                        voxelShape = VoxelShapes.union(voxelShape, map2.get(entry.getKey()));
+                }
+            }
 
-        voxelShape = switch ((WallShape)state.get(EAST)) {
-            case NONE -> voxelShape;
-            case LOW -> VoxelShapes.union(voxelShape, LOW_EAST_SHAPE);
-            case TALL -> VoxelShapes.union(voxelShape, TALL_EAST_SHAPE);
-        };
-
-        voxelShape = switch ((WallShape)state.get(WEST)) {
-            case NONE -> voxelShape;
-            case LOW -> VoxelShapes.union(voxelShape, LOW_WEST_SHAPE);
-            case TALL -> VoxelShapes.union(voxelShape, TALL_WEST_SHAPE);
-        };
-        return voxelShape.isEmpty() ? VoxelShapes.fullCube() : voxelShape;
+            return voxelShape.isEmpty() ? VoxelShapes.fullCube() : voxelShape;
+        });
     }
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return this.shapeCache.get(state);
+        return this.shapeFunction.apply(state);
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return state.get(BOTTOM) ? BOTTOM_SHAPE : VoxelShapes.empty();
+        return state.get(BOTTOM) ? this.shapeFunction.apply(this.getDefaultState()) : VoxelShapes.empty();
     }
 
     @Override
@@ -140,7 +115,7 @@ public class PaleMossCarpetBlock extends Block implements Fertilizable {
             return true;
         }
 
-        for (EnumProperty<WallShape> enumProperty : WALL_SHAPES.values()) {
+        for (EnumProperty<WallShape> enumProperty : WALL_SHAPE_PROPERTIES_BY_DIRECTION.values()) {
             if (state.get(enumProperty) != WallShape.NONE) {
                 return true;
             }
@@ -196,10 +171,12 @@ public class PaleMossCarpetBlock extends Block implements Fertilizable {
     public static void placeAt(WorldAccess world, BlockPos pos, Random random, int flags) {
         BlockState blockState = Blocks.PALE_MOSS_CARPET.getDefaultState();
         BlockState blockState2 = updateState(blockState, world, pos, true);
-        world.setBlockState(pos, blockState2, Block.NOTIFY_ALL);
+        world.setBlockState(pos, blockState2, flags);
         BlockState blockState3 = createUpperState(world, pos, random::nextBoolean);
         if (!blockState3.isAir()) {
             world.setBlockState(pos.up(), blockState3, flags);
+            BlockState blockState4 = updateState(blockState2, world, pos, true);
+            world.setBlockState(pos, blockState4, flags);
         }
     }
 
@@ -289,7 +266,7 @@ public class PaleMossCarpetBlock extends Block implements Fertilizable {
 
     @Nullable
     public static EnumProperty<WallShape> getWallShape(Direction face) {
-        return WALL_SHAPES.get(face);
+        return WALL_SHAPE_PROPERTIES_BY_DIRECTION.get(face);
     }
 
     @Override

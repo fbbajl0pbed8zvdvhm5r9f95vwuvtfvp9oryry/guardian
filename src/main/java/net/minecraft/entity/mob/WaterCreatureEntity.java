@@ -35,12 +35,12 @@ public abstract class WaterCreatureEntity extends PathAwareEntity {
         return 1 + this.random.nextInt(3);
     }
 
-    protected void tickWaterBreathingAir(int air) {
-        if (this.isAlive() && !this.isInsideWaterOrBubbleColumn()) {
+    protected void tickWaterBreathingAir(ServerWorld world, int air) {
+        if (this.isAlive() && !this.isTouchingWater()) {
             this.setAir(air - 1);
             if (this.getAir() == -20) {
                 this.setAir(0);
-                this.serverDamage(this.getDamageSources().drown(), 2.0F);
+                this.damage(world, this.getDamageSources().drown(), 2.0F);
             }
         } else {
             this.setAir(300);
@@ -51,7 +51,9 @@ public abstract class WaterCreatureEntity extends PathAwareEntity {
     public void baseTick() {
         int i = this.getAir();
         super.baseTick();
-        this.tickWaterBreathingAir(i);
+        if (this.getWorld() instanceof ServerWorld serverWorld) {
+            this.tickWaterBreathingAir(serverWorld, i);
+        }
     }
 
     @Override

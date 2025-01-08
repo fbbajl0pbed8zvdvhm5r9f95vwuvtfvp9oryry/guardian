@@ -141,12 +141,6 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     }
 
     @Override
-    public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int interpolationSteps) {
-        this.setPosition(x, y, z);
-        this.setRotation(yaw, pitch);
-    }
-
-    @Override
     public void setVelocityClient(double x, double y, double z) {
         super.setVelocityClient(x, y, z);
         this.life = 0;
@@ -204,6 +198,10 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
             if (this.isAlive()) {
                 this.tickBlockCollision();
             }
+
+            if (!this.getWorld().isClient) {
+                this.setOnFire(this.getFireTicks() > 0);
+            }
         } else {
             this.inGroundTime = 0;
             Vec3d vec3d3 = this.getPos();
@@ -215,7 +213,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
             if (this.isCritical()) {
                 for (int i = 0; i < 4; i++) {
                     this.getWorld()
-                        .addParticle(
+                        .addParticleClient(
                             ParticleTypes.CRIT,
                             vec3d3.x + vec3d.x * i / 4.0,
                             vec3d3.y + vec3d.y * i / 4.0,
@@ -299,7 +297,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
         for (int i = 0; i < 4; i++) {
             float f = 0.25F;
             this.getWorld()
-                .addParticle(ParticleTypes.BUBBLE, pos.x - vec3d.x * 0.25, pos.y - vec3d.y * 0.25, pos.z - vec3d.z * 0.25, vec3d.x, vec3d.y, vec3d.z);
+                .addParticleClient(ParticleTypes.BUBBLE, pos.x - vec3d.x * 0.25, pos.y - vec3d.y * 0.25, pos.z - vec3d.z * 0.25, vec3d.x, vec3d.y, vec3d.z);
         }
     }
 
@@ -358,9 +356,20 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     }
 
     @Override
+    public void onBubbleColumnSurfaceCollision(boolean drag, BlockPos pos) {
+        if (!this.isInGround()) {
+            double d = drag ? -0.03 : 0.1;
+            this.setVelocity(this.getVelocity().add(0.0, d, 0.0));
+            this.spawnBubbleColumnParticles(pos);
+        }
+    }
+
+    @Override
     public void onBubbleColumnCollision(boolean drag) {
         if (!this.isInGround()) {
-            super.onBubbleColumnCollision(drag);
+            double d = drag ? -0.03 : 0.06;
+            this.setVelocity(this.getVelocity().add(0.0, d, 0.0));
+            this.onLanding();
         }
     }
 
@@ -432,9 +441,8 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
                 }
 
                 this.onHit(livingEntity2);
-                if (livingEntity2 != entity2 && livingEntity2 instanceof PlayerEntity && entity2 instanceof ServerPlayerEntity && !this.isSilent()) {
-                    ((ServerPlayerEntity)entity2)
-                        .networkHandler
+                if (livingEntity2 instanceof PlayerEntity && entity2 instanceof ServerPlayerEntity serverPlayerEntity && !this.isSilent()) {
+                    serverPlayerEntity.networkHandler
                         .sendPacket(new GameStateChangeS2CPacket(GameStateChangeS2CPacket.PROJECTILE_HIT_PLAYER, GameStateChangeS2CPacket.DEMO_OPEN_SCREEN));
                 }
 
@@ -442,11 +450,11 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
                     this.piercingKilledEntities.add(livingEntity2);
                 }
 
-                if (!this.getWorld().isClient && entity2 instanceof ServerPlayerEntity serverPlayerEntity) {
+                if (!this.getWorld().isClient && entity2 instanceof ServerPlayerEntity serverPlayerEntity2) {
                     if (this.piercingKilledEntities != null) {
-                        Criteria.KILLED_BY_ARROW.trigger(serverPlayerEntity, this.piercingKilledEntities, this.weapon);
+                        Criteria.KILLED_BY_ARROW.trigger(serverPlayerEntity2, this.piercingKilledEntities, this.weapon);
                     } else if (!entity.isAlive()) {
-                        Criteria.KILLED_BY_ARROW.trigger(serverPlayerEntity, List.of(entity), this.weapon);
+                        Criteria.KILLED_BY_ARROW.trigger(serverPlayerEntity2, List.of(entity), this.weapon);
                     }
                 }
             }
@@ -657,10 +665,6 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
 
     public void setDamage(double damage) {
         this.damage = damage;
-    }
-
-    public double getDamage() {
-        return this.damage;
     }
 
     @Override

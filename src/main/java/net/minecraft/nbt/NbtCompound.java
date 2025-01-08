@@ -17,6 +17,7 @@ import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.scanner.NbtScanner;
 import net.minecraft.nbt.visitor.NbtElementVisitor;
+import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
@@ -554,14 +555,27 @@ public class NbtCompound implements NbtElement {
      * @see AbstractNbtNumber#floatValue()
      */
     public float getFloat(String key) {
+        return this.getFloat(key, 0.0F);
+    }
+
+    /**
+     * {@return the {@code float} associated with {@code key}, or {@code fallback} if there is
+     * no number stored with the key}
+     * 
+     * <p>If a non-float numeric value is stored, this will cast the value.
+     * 
+     * @see #putFloat(String, float)
+     * @see AbstractNbtNumber#floatValue()
+     */
+    public float getFloat(String key, float fallback) {
         try {
             if (this.contains(key, NbtElement.NUMBER_TYPE)) {
                 return ((AbstractNbtNumber)this.entries.get(key)).floatValue();
             }
-        } catch (ClassCastException var3) {
+        } catch (ClassCastException var4) {
         }
 
-        return 0.0F;
+        return fallback;
     }
 
     /**
@@ -755,8 +769,7 @@ public class NbtCompound implements NbtElement {
     }
 
     public NbtCompound copy() {
-        Map<String, NbtElement> map = Maps.newHashMap(Maps.transformValues(this.entries, NbtElement::copy));
-        return new NbtCompound(map);
+        return new NbtCompound(Util.transformMapValues(this.entries, NbtElement::copy));
     }
 
     @Override

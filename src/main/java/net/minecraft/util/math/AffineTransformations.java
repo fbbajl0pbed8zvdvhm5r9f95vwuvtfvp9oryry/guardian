@@ -10,19 +10,25 @@ import org.slf4j.Logger;
 
 public class AffineTransformations {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final Map<Direction, AffineTransformation> DIRECTION_ROTATIONS = Util.make(Maps.newEnumMap(Direction.class), map -> {
-        map.put(Direction.SOUTH, AffineTransformation.identity());
-        map.put(Direction.EAST, new AffineTransformation(null, new Quaternionf().rotateY((float) (Math.PI / 2)), null, null));
-        map.put(Direction.WEST, new AffineTransformation(null, new Quaternionf().rotateY((float) (-Math.PI / 2)), null, null));
-        map.put(Direction.NORTH, new AffineTransformation(null, new Quaternionf().rotateY((float) Math.PI), null, null));
-        map.put(Direction.UP, new AffineTransformation(null, new Quaternionf().rotateX((float) (-Math.PI / 2)), null, null));
-        map.put(Direction.DOWN, new AffineTransformation(null, new Quaternionf().rotateX((float) (Math.PI / 2)), null, null));
-    });
-    public static final Map<Direction, AffineTransformation> INVERTED_DIRECTION_ROTATIONS = Util.make(Maps.newEnumMap(Direction.class), map -> {
-        for (Direction direction : Direction.values()) {
-            map.put(direction, DIRECTION_ROTATIONS.get(direction).invert());
-        }
-    });
+    private static final Map<Direction, AffineTransformation> DIRECTION_ROTATIONS = Maps.newEnumMap(
+        Map.of(
+            Direction.SOUTH,
+            AffineTransformation.identity(),
+            Direction.EAST,
+            new AffineTransformation(null, new Quaternionf().rotateY((float) (Math.PI / 2)), null, null),
+            Direction.WEST,
+            new AffineTransformation(null, new Quaternionf().rotateY((float) (-Math.PI / 2)), null, null),
+            Direction.NORTH,
+            new AffineTransformation(null, new Quaternionf().rotateY((float) Math.PI), null, null),
+            Direction.UP,
+            new AffineTransformation(null, new Quaternionf().rotateX((float) (-Math.PI / 2)), null, null),
+            Direction.DOWN,
+            new AffineTransformation(null, new Quaternionf().rotateX((float) (Math.PI / 2)), null, null)
+        )
+    );
+    private static final Map<Direction, AffineTransformation> INVERTED_DIRECTION_ROTATIONS = Maps.newEnumMap(
+        Util.transformMapValues(DIRECTION_ROTATIONS, AffineTransformation::invert)
+    );
 
     public static AffineTransformation setupUvLock(AffineTransformation transformation) {
         Matrix4f matrix4f = new Matrix4f().translation(0.5F, 0.5F, 0.5F);

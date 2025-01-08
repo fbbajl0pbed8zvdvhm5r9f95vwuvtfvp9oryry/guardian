@@ -373,10 +373,8 @@ public class TestCommand {
                         Style.EMPTY
                             .withBold(true)
                             .withColor(Formatting.GREEN)
-                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.literal("Click to copy to clipboard")))
-                            .withClickEvent(
-                                new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, "final BlockPos " + variableName + " = new BlockPos(" + string + ");")
-                            )
+                            .withHoverEvent(new HoverEvent.ShowText(Text.literal("Click to copy to clipboard")))
+                            .withClickEvent(new ClickEvent.CopyToClipboard("final BlockPos " + variableName + " = new BlockPos(" + string + ");"))
                     );
                 source.sendFeedback(() -> Text.literal("Position relative to " + string2 + ": ").append(text), false);
                 DebugInfoSender.addGameTestMarker(serverWorld, new BlockPos(blockPos), string, -2147418368, 10000);
@@ -492,7 +490,7 @@ public class TestCommand {
         }
 
         @Override
-        public void onRetry(GameTestState prevState, GameTestState nextState, TestRunContext context) {
+        public void onRetry(GameTestState lastState, GameTestState nextState, TestRunContext context) {
             this.tests.add(nextState);
         }
 
@@ -699,8 +697,8 @@ public class TestCommand {
                             Text text = Texts.bracketed(Text.translatable("chat.coordinates", pos.getX(), pos.getY(), pos.getZ()))
                                 .styled(
                                     style -> style.withColor(Formatting.GREEN)
-                                        .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, string))
-                                        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.translatable("chat.coordinates.tooltip")))
+                                        .withClickEvent(new ClickEvent.SuggestCommand(string))
+                                        .withHoverEvent(new HoverEvent.ShowText(Text.translatable("chat.coordinates.tooltip")))
                                 );
                             Text text2 = Text.literal("Found structure at: ").append(text).append(" (distance: " + l + ")");
                             this.finder.getCommandSource().sendFeedback(() -> text2, false);

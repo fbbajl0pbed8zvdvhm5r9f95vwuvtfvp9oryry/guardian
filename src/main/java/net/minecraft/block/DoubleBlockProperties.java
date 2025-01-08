@@ -14,7 +14,7 @@ public class DoubleBlockProperties {
         BlockEntityType<S> blockEntityType,
         Function<BlockState, DoubleBlockProperties.Type> typeMapper,
         Function<BlockState, Direction> directionMapper,
-        Property<Direction> property,
+        Property<Direction> facingProperty,
         BlockState state,
         WorldAccess world,
         BlockPos pos,
@@ -40,7 +40,7 @@ public class DoubleBlockProperties {
         BlockState blockState = world.getBlockState(blockPos);
         if (blockState.isOf(state.getBlock())) {
             DoubleBlockProperties.Type type2 = typeMapper.apply(blockState);
-            if (type2 != DoubleBlockProperties.Type.SINGLE && type != type2 && blockState.get(property) == state.get(property)) {
+            if (type2 != DoubleBlockProperties.Type.SINGLE && type != type2 && blockState.get(facingProperty) == state.get(facingProperty)) {
                 if (fallbackTester.test(world, blockPos)) {
                     return DoubleBlockProperties.PropertyRetriever::getFallback;
                 }

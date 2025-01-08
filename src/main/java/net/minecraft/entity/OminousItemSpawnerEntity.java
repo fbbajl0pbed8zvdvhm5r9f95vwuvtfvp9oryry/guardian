@@ -165,7 +165,8 @@ public class OminousItemSpawnerEntity extends Entity {
                 this.getZ() + 0.4 * (this.random.nextGaussian() - this.random.nextGaussian())
             );
             Vec3d vec3d3 = vec3d.relativize(vec3d2);
-            this.getWorld().addParticle(ParticleTypes.OMINOUS_SPAWNING, vec3d.getX(), vec3d.getY(), vec3d.getZ(), vec3d3.getX(), vec3d3.getY(), vec3d3.getZ());
+            this.getWorld()
+                .addParticleClient(ParticleTypes.OMINOUS_SPAWNING, vec3d.getX(), vec3d.getY(), vec3d.getZ(), vec3d3.getX(), vec3d3.getY(), vec3d3.getZ());
         }
     }
 

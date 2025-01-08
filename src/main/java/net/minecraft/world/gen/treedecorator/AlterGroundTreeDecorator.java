@@ -1,10 +1,10 @@
 package net.minecraft.world.gen.treedecorator;
 
-import com.google.common.collect.Lists;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.feature.TreeFeature;
 import net.minecraft.world.gen.stateprovider.BlockStateProvider;
 
 public class AlterGroundTreeDecorator extends TreeDecorator {
@@ -24,18 +24,7 @@ public class AlterGroundTreeDecorator extends TreeDecorator {
 
     @Override
     public void generate(TreeDecorator.Generator generator) {
-        List<BlockPos> list = Lists.newArrayList();
-        List<BlockPos> list2 = generator.getRootPositions();
-        List<BlockPos> list3 = generator.getLogPositions();
-        if (list2.isEmpty()) {
-            list.addAll(list3);
-        } else if (!list3.isEmpty() && list2.get(0).getY() == list3.get(0).getY()) {
-            list.addAll(list3);
-            list.addAll(list2);
-        } else {
-            list.addAll(list2);
-        }
-
+        List<BlockPos> list = TreeFeature.getLeafLitterPositions(generator);
         if (!list.isEmpty()) {
             int i = list.get(0).getY();
             list.stream().filter(pos -> pos.getY() == i).forEach(pos -> {

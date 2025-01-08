@@ -3,7 +3,7 @@ package net.minecraft.block;
 import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.minecraft.block.enums.DoubleBlockHalf;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
@@ -21,8 +21,7 @@ import net.minecraft.world.WorldView;
 public class TallSeagrassBlock extends TallPlantBlock implements FluidFillable {
     public static final MapCodec<TallSeagrassBlock> CODEC = createCodec(TallSeagrassBlock::new);
     public static final EnumProperty<DoubleBlockHalf> HALF = TallPlantBlock.HALF;
-    protected static final float field_31262 = 6.0F;
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 16.0, 14.0);
+    private static final VoxelShape SHAPE = Block.createColumnShape(12.0, 0.0, 16.0);
 
     @Override
     public MapCodec<TallSeagrassBlock> getCodec() {
@@ -79,7 +78,7 @@ public class TallSeagrassBlock extends TallPlantBlock implements FluidFillable {
     }
 
     @Override
-    public boolean canFillWithFluid(@Nullable PlayerEntity player, BlockView world, BlockPos pos, BlockState state, Fluid fluid) {
+    public boolean canFillWithFluid(@Nullable LivingEntity filler, BlockView world, BlockPos pos, BlockState state, Fluid fluid) {
         return false;
     }
 

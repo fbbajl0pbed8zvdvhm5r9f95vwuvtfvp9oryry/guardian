@@ -63,10 +63,10 @@ public class FossilFeature extends Feature<FossilFeatureConfig> {
 
         structurePlacementData.clearProcessors();
         fossilFeatureConfig.fossilProcessors.value().getList().forEach(structurePlacementData::addProcessor);
-        structureTemplate.place(structureWorldAccess, blockPos3, blockPos3, structurePlacementData, random, 4);
+        structureTemplate.place(structureWorldAccess, blockPos3, blockPos3, structurePlacementData, random, 260);
         structurePlacementData.clearProcessors();
         fossilFeatureConfig.overlayProcessors.value().getList().forEach(structurePlacementData::addProcessor);
-        structureTemplate2.place(structureWorldAccess, blockPos3, blockPos3, structurePlacementData, random, 4);
+        structureTemplate2.place(structureWorldAccess, blockPos3, blockPos3, structurePlacementData, random, 260);
         return true;
     }
 

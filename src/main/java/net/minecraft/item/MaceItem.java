@@ -3,26 +3,22 @@ package net.minecraft.item;
 import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.minecraft.block.BlockState;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.component.type.AttributeModifiersComponent;
 import net.minecraft.component.type.ToolComponent;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.passive.TameableEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -56,16 +52,11 @@ public class MaceItem extends Item {
     }
 
     public static ToolComponent createToolComponent() {
-        return new ToolComponent(List.of(), 1.0F, 2);
+        return new ToolComponent(List.of(), 1.0F, 2, false);
     }
 
     @Override
-    public boolean canMine(BlockState state, World world, BlockPos pos, PlayerEntity miner) {
-        return !miner.isCreative();
-    }
-
-    @Override
-    public boolean postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+    public void postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         if (shouldDealAdditionalDamage(attacker)) {
             ServerWorld serverWorld = (ServerWorld)attacker.getWorld();
             attacker.setVelocity(attacker.getVelocity().withAxis(Direction.Axis.Y, 0.01F));
@@ -90,8 +81,6 @@ public class MaceItem extends Item {
 
             knockbackNearbyEntities(serverWorld, attacker, target);
         }
-
-        return true;
     }
 
     private Vec3d getCurrentExplosionImpactPos(ServerPlayerEntity player) {
@@ -104,7 +93,6 @@ public class MaceItem extends Item {
 
     @Override
     public void postDamageEntity(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        stack.damage(1, attacker, EquipmentSlot.MAINHAND);
         if (shouldDealAdditionalDamage(attacker)) {
             attacker.onLanding();
         }
@@ -158,7 +146,10 @@ public class MaceItem extends Item {
             boolean bl2 = entity != attacker && entity != attacked;
             boolean bl3 = !attacker.isTeammate(entity);
             boolean bl4 = !(
-                entity instanceof TameableEntity tameableEntity && tameableEntity.isTamed() && attacker.getUuid().equals(tameableEntity.getOwnerUuid())
+                entity instanceof TameableEntity tameableEntity
+                    && attacked instanceof LivingEntity livingEntity
+                    && tameableEntity.isTamed()
+                    && tameableEntity.isOwner(livingEntity)
             );
             boolean bl5 = !(entity instanceof ArmorStandEntity armorStandEntity && armorStandEntity.isMarker());
             boolean bl6 = attacked.squaredDistanceTo(entity) <= Math.pow(3.5, 2.0);

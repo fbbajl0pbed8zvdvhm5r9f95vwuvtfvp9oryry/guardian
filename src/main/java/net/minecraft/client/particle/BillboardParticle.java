@@ -34,38 +34,38 @@ public abstract class BillboardParticle extends Particle {
         Quaternionf quaternionf = new Quaternionf();
         this.getRotator().setRotation(quaternionf, camera, tickDelta);
         if (this.angle != 0.0F) {
-            quaternionf.rotateZ(MathHelper.lerp(tickDelta, this.prevAngle, this.angle));
+            quaternionf.rotateZ(MathHelper.lerp(tickDelta, this.lastAngle, this.angle));
         }
 
-        this.method_60373(vertexConsumer, camera, quaternionf, tickDelta);
+        this.render(vertexConsumer, camera, quaternionf, tickDelta);
     }
 
-    protected void method_60373(VertexConsumer vertexConsumer, Camera camera, Quaternionf quaternionf, float f) {
+    protected void render(VertexConsumer vertexConsumer, Camera camera, Quaternionf quaternionf, float tickDelta) {
         Vec3d vec3d = camera.getPos();
-        float g = (float)(MathHelper.lerp(f, this.prevPosX, this.x) - vec3d.getX());
-        float h = (float)(MathHelper.lerp(f, this.prevPosY, this.y) - vec3d.getY());
-        float i = (float)(MathHelper.lerp(f, this.prevPosZ, this.z) - vec3d.getZ());
-        this.method_60374(vertexConsumer, quaternionf, g, h, i, f);
+        float f = (float)(MathHelper.lerp(tickDelta, this.lastX, this.x) - vec3d.getX());
+        float g = (float)(MathHelper.lerp(tickDelta, this.lastY, this.y) - vec3d.getY());
+        float h = (float)(MathHelper.lerp(tickDelta, this.lastZ, this.z) - vec3d.getZ());
+        this.render(vertexConsumer, quaternionf, f, g, h, tickDelta);
     }
 
-    protected void method_60374(VertexConsumer vertexConsumer, Quaternionf quaternionf, float f, float g, float h, float i) {
-        float j = this.getSize(i);
-        float k = this.getMinU();
-        float l = this.getMaxU();
-        float m = this.getMinV();
-        float n = this.getMaxV();
-        int o = this.getBrightness(i);
-        this.method_60375(vertexConsumer, quaternionf, f, g, h, 1.0F, -1.0F, j, l, n, o);
-        this.method_60375(vertexConsumer, quaternionf, f, g, h, 1.0F, 1.0F, j, l, m, o);
-        this.method_60375(vertexConsumer, quaternionf, f, g, h, -1.0F, 1.0F, j, k, m, o);
-        this.method_60375(vertexConsumer, quaternionf, f, g, h, -1.0F, -1.0F, j, k, n, o);
+    protected void render(VertexConsumer vertexConsumer, Quaternionf quaternionf, float x, float y, float z, float tickDelta) {
+        float f = this.getSize(tickDelta);
+        float g = this.getMinU();
+        float h = this.getMaxU();
+        float i = this.getMinV();
+        float j = this.getMaxV();
+        int k = this.getBrightness(tickDelta);
+        this.renderVertex(vertexConsumer, quaternionf, x, y, z, 1.0F, -1.0F, f, h, j, k);
+        this.renderVertex(vertexConsumer, quaternionf, x, y, z, 1.0F, 1.0F, f, h, i, k);
+        this.renderVertex(vertexConsumer, quaternionf, x, y, z, -1.0F, 1.0F, f, g, i, k);
+        this.renderVertex(vertexConsumer, quaternionf, x, y, z, -1.0F, -1.0F, f, g, j, k);
     }
 
-    private void method_60375(
-        VertexConsumer vertexConsumer, Quaternionf quaternionf, float f, float g, float h, float i, float j, float k, float l, float m, int n
+    private void renderVertex(
+        VertexConsumer vertexConsumer, Quaternionf quaternionf, float x, float y, float z, float f, float g, float size, float u, float v, int light
     ) {
-        Vector3f vector3f = new Vector3f(i, j, 0.0F).rotate(quaternionf).mul(k).add(f, g, h);
-        vertexConsumer.vertex(vector3f.x(), vector3f.y(), vector3f.z()).texture(l, m).color(this.red, this.green, this.blue, this.alpha).light(n);
+        Vector3f vector3f = new Vector3f(f, g, 0.0F).rotate(quaternionf).mul(size).add(x, y, z);
+        vertexConsumer.vertex(vector3f.x(), vector3f.y(), vector3f.z()).texture(u, v).color(this.red, this.green, this.blue, this.alpha).light(light);
     }
 
     /**

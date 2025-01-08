@@ -2,7 +2,6 @@ package net.minecraft.entity.ai.goal;
 
 import java.util.List;
 import javax.annotation.Nullable;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -29,9 +28,8 @@ public class ChaseBoatGoal extends Goal {
         boolean bl = false;
 
         for (AbstractBoatEntity abstractBoatEntity : list) {
-            Entity entity = abstractBoatEntity.getControllingPassenger();
-            if (entity instanceof PlayerEntity
-                && (MathHelper.abs(((PlayerEntity)entity).sidewaysSpeed) > 0.0F || MathHelper.abs(((PlayerEntity)entity).forwardSpeed) > 0.0F)) {
+            if (abstractBoatEntity.getControllingPassenger() instanceof PlayerEntity playerEntity
+                && (MathHelper.abs(playerEntity.sidewaysSpeed) > 0.0F || MathHelper.abs(playerEntity.forwardSpeed) > 0.0F)) {
                 bl = true;
                 break;
             }

@@ -108,7 +108,7 @@ public class EndermiteEntity extends HostileEntity {
         if (this.getWorld().isClient) {
             for (int i = 0; i < 2; i++) {
                 this.getWorld()
-                    .addParticle(
+                    .addParticleClient(
                         ParticleTypes.PORTAL,
                         this.getParticleX(0.5),
                         this.getRandomBodyY(),

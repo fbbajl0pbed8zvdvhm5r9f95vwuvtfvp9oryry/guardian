@@ -1,13 +1,13 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
+import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.LecternBlockEntity;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.pathing.NavigationType;
 import net.minecraft.entity.player.PlayerEntity;
@@ -45,34 +45,14 @@ public class LecternBlock extends BlockWithEntity {
     public static final EnumProperty<Direction> FACING = HorizontalFacingBlock.FACING;
     public static final BooleanProperty POWERED = Properties.POWERED;
     public static final BooleanProperty HAS_BOOK = Properties.HAS_BOOK;
-    public static final VoxelShape BOTTOM_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 2.0, 16.0);
-    public static final VoxelShape MIDDLE_SHAPE = Block.createCuboidShape(4.0, 2.0, 4.0, 12.0, 14.0, 12.0);
-    public static final VoxelShape BASE_SHAPE = VoxelShapes.union(BOTTOM_SHAPE, MIDDLE_SHAPE);
-    public static final VoxelShape COLLISION_SHAPE_TOP = Block.createCuboidShape(0.0, 15.0, 0.0, 16.0, 15.0, 16.0);
-    public static final VoxelShape COLLISION_SHAPE = VoxelShapes.union(BASE_SHAPE, COLLISION_SHAPE_TOP);
-    public static final VoxelShape WEST_SHAPE = VoxelShapes.union(
-        Block.createCuboidShape(1.0, 10.0, 0.0, 5.333333, 14.0, 16.0),
-        Block.createCuboidShape(5.333333, 12.0, 0.0, 9.666667, 16.0, 16.0),
-        Block.createCuboidShape(9.666667, 14.0, 0.0, 14.0, 18.0, 16.0),
-        BASE_SHAPE
-    );
-    public static final VoxelShape NORTH_SHAPE = VoxelShapes.union(
-        Block.createCuboidShape(0.0, 10.0, 1.0, 16.0, 14.0, 5.333333),
-        Block.createCuboidShape(0.0, 12.0, 5.333333, 16.0, 16.0, 9.666667),
-        Block.createCuboidShape(0.0, 14.0, 9.666667, 16.0, 18.0, 14.0),
-        BASE_SHAPE
-    );
-    public static final VoxelShape EAST_SHAPE = VoxelShapes.union(
-        Block.createCuboidShape(10.666667, 10.0, 0.0, 15.0, 14.0, 16.0),
-        Block.createCuboidShape(6.333333, 12.0, 0.0, 10.666667, 16.0, 16.0),
-        Block.createCuboidShape(2.0, 14.0, 0.0, 6.333333, 18.0, 16.0),
-        BASE_SHAPE
-    );
-    public static final VoxelShape SOUTH_SHAPE = VoxelShapes.union(
-        Block.createCuboidShape(0.0, 10.0, 10.666667, 16.0, 14.0, 15.0),
-        Block.createCuboidShape(0.0, 12.0, 6.333333, 16.0, 16.0, 10.666667),
-        Block.createCuboidShape(0.0, 14.0, 2.0, 16.0, 18.0, 6.333333),
-        BASE_SHAPE
+    private static final VoxelShape BASE_SHAPE = VoxelShapes.union(Block.createColumnShape(16.0, 0.0, 2.0), Block.createColumnShape(8.0, 2.0, 14.0));
+    private static final Map<Direction, VoxelShape> OUTLINE_SHAPES_BY_DIRECTION = VoxelShapes.createHorizontalFacingShapeMap(
+        VoxelShapes.union(
+            Block.createCuboidZShape(16.0, 10.0, 14.0, 1.0, 5.333333),
+            Block.createCuboidZShape(16.0, 12.0, 16.0, 5.333333, 9.666667),
+            Block.createCuboidZShape(16.0, 14.0, 18.0, 9.666667, 14.0),
+            BASE_SHAPE
+        )
     );
     private static final int SCHEDULED_TICK_DELAY = 2;
 
@@ -114,23 +94,12 @@ public class LecternBlock extends BlockWithEntity {
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return COLLISION_SHAPE;
+        return BASE_SHAPE;
     }
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        switch ((Direction)state.get(FACING)) {
-            case NORTH:
-                return NORTH_SHAPE;
-            case SOUTH:
-                return SOUTH_SHAPE;
-            case EAST:
-                return EAST_SHAPE;
-            case WEST:
-                return WEST_SHAPE;
-            default:
-                return BASE_SHAPE;
-        }
+        return OUTLINE_SHAPES_BY_DIRECTION.get(state.get(FACING));
     }
 
     @Override
@@ -169,7 +138,7 @@ public class LecternBlock extends BlockWithEntity {
         if (world.getBlockEntity(pos) instanceof LecternBlockEntity lecternBlockEntity) {
             lecternBlockEntity.setBook(stack.splitUnlessCreative(1, user));
             setHasBook(user, world, pos, state, true);
-            world.playSound((PlayerEntity)null, pos, SoundEvents.ITEM_BOOK_PUT, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.playSound(null, pos, SoundEvents.ITEM_BOOK_PUT, SoundCategory.BLOCKS, 1.0F, 1.0F);
         }
     }
 
@@ -202,29 +171,9 @@ public class LecternBlock extends BlockWithEntity {
     }
 
     @Override
-    protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.isOf(newState.getBlock())) {
-            if (state.get(HAS_BOOK)) {
-                this.dropBook(state, world, pos);
-            }
-
-            super.onStateReplaced(state, world, pos, newState, moved);
-            if (state.get(POWERED)) {
-                updateNeighborAlways(world, pos, state);
-            }
-        }
-    }
-
-    private void dropBook(BlockState state, World world, BlockPos pos) {
-        if (world.getBlockEntity(pos) instanceof LecternBlockEntity lecternBlockEntity) {
-            Direction direction = state.get(FACING);
-            ItemStack itemStack = lecternBlockEntity.getBook().copy();
-            float f = 0.25F * direction.getOffsetX();
-            float g = 0.25F * direction.getOffsetZ();
-            ItemEntity itemEntity = new ItemEntity(world, pos.getX() + 0.5 + f, pos.getY() + 1, pos.getZ() + 0.5 + g, itemStack);
-            itemEntity.setToDefaultPickupDelay();
-            world.spawnEntity(itemEntity);
-            lecternBlockEntity.clear();
+    protected void onStateReplaced(BlockState state, ServerWorld world, BlockPos pos, boolean moved) {
+        if (state.get(POWERED)) {
+            updateNeighborAlways(world, pos, state);
         }
     }
 

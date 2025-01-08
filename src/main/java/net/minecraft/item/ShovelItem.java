@@ -19,7 +19,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 import net.minecraft.world.event.GameEvent;
 
-public class ShovelItem extends MiningToolItem {
+public class ShovelItem extends Item {
     protected static final Map<Block, BlockState> PATH_STATES = Maps.newHashMap(
         new Builder()
             .put(Blocks.GRASS_BLOCK, Blocks.DIRT_PATH.getDefaultState())
@@ -32,7 +32,7 @@ public class ShovelItem extends MiningToolItem {
     );
 
     public ShovelItem(ToolMaterial material, float attackDamage, float attackSpeed, Item.Settings settings) {
-        super(material, BlockTags.SHOVEL_MINEABLE, attackDamage, attackSpeed, settings);
+        super(settings.tool(material, BlockTags.SHOVEL_MINEABLE, attackDamage, attackSpeed, false));
     }
 
     @Override

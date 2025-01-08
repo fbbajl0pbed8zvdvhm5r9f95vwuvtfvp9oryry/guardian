@@ -14,6 +14,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.Leashable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
+import net.minecraft.entity.PositionInterpolator;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
@@ -30,6 +31,7 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.registry.tag.FluidTags;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
@@ -60,15 +62,9 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
     public static final double EMIT_SOUND_EVENT_PADDLE_ROTATION = (float) (Math.PI / 4);
     public static final int field_54447 = 60;
     private final float[] paddlePhases = new float[2];
-    private float velocityDecay;
     private float ticksUnderwater;
     private float yawVelocity;
-    private int lerpTicks;
-    private double x;
-    private double y;
-    private double z;
-    private double boatYaw;
-    private double boatPitch;
+    private final PositionInterpolator interpolator = new PositionInterpolator(this, 3);
     private boolean pressingLeft;
     private boolean pressingRight;
     private boolean pressingForward;
@@ -95,9 +91,9 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
 
     public void initPosition(double x, double y, double z) {
         this.setPosition(x, y, z);
-        this.prevX = x;
-        this.prevY = y;
-        this.prevZ = z;
+        this.lastX = x;
+        this.lastY = y;
+        this.lastZ = z;
     }
 
     @Override
@@ -159,8 +155,8 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
     }
 
     @Override
-    public void onBubbleColumnSurfaceCollision(boolean drag) {
-        if (!this.getWorld().isClient) {
+    public void onBubbleColumnSurfaceCollision(boolean drag, BlockPos pos) {
+        if (this.getWorld() instanceof ServerWorld) {
             this.onBubbleColumnSurface = true;
             this.bubbleColumnIsDrag = drag;
             if (this.getBubbleWobbleTicks() == 0) {
@@ -168,12 +164,14 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
             }
         }
 
-        this.getWorld()
-            .addParticle(ParticleTypes.SPLASH, this.getX() + this.random.nextFloat(), this.getY() + 0.7, this.getZ() + this.random.nextFloat(), 0.0, 0.0, 0.0);
-        if (this.random.nextInt(20) == 0) {
+        if (!this.isSubmergedInWater() && this.random.nextInt(100) == 0) {
             this.getWorld()
-                .playSound(
+                .playSoundClient(
                     this.getX(), this.getY(), this.getZ(), this.getSplashSound(), this.getSoundCategory(), 1.0F, 0.8F + 0.4F * this.random.nextFloat(), false
+                );
+            this.getWorld()
+                .addParticleClient(
+                    ParticleTypes.SPLASH, this.getX() + this.random.nextFloat(), this.getY() + 0.7, this.getZ() + this.random.nextFloat(), 0.0, 0.0, 0.0
                 );
             this.emitGameEvent(GameEvent.SPLASH, this.getControllingPassenger());
         }
@@ -203,43 +201,8 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
     }
 
     @Override
-    public void resetLerp() {
-        this.lerpTicks = 0;
-    }
-
-    @Override
-    public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int interpolationSteps) {
-        this.x = x;
-        this.y = y;
-        this.z = z;
-        this.boatYaw = yaw;
-        this.boatPitch = pitch;
-        this.lerpTicks = interpolationSteps;
-    }
-
-    @Override
-    public double getLerpTargetX() {
-        return this.lerpTicks > 0 ? this.x : this.getX();
-    }
-
-    @Override
-    public double getLerpTargetY() {
-        return this.lerpTicks > 0 ? this.y : this.getY();
-    }
-
-    @Override
-    public double getLerpTargetZ() {
-        return this.lerpTicks > 0 ? this.z : this.getZ();
-    }
-
-    @Override
-    public float getLerpTargetPitch() {
-        return this.lerpTicks > 0 ? (float)this.boatPitch : this.getPitch();
-    }
-
-    @Override
-    public float getLerpTargetYaw() {
-        return this.lerpTicks > 0 ? (float)this.boatYaw : this.getYaw();
+    public PositionInterpolator getInterpolator() {
+        return this.interpolator;
     }
 
     @Override
@@ -270,7 +233,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
         }
 
         super.tick();
-        this.updatePositionAndRotation();
+        this.interpolator.tick();
         if (this.isLogicalSideForUpdatingMovement()) {
             if (!(this.getFirstPassenger() instanceof PlayerEntity)) {
                 this.setPaddlesMoving(false, false);
@@ -355,7 +318,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
 
             this.bubbleWobbleStrength = MathHelper.clamp(this.bubbleWobbleStrength, 0.0F, 1.0F);
             this.lastBubbleWobble = this.bubbleWobble;
-            this.bubbleWobble = 10.0F * (float)Math.sin(0.5F * (float)this.getWorld().getTime()) * this.bubbleWobbleStrength;
+            this.bubbleWobble = 10.0F * (float)Math.sin(0.5 * this.age) * this.bubbleWobbleStrength;
         } else {
             if (!this.onBubbleColumnSurface) {
                 this.setBubbleWobbleTicks(0);
@@ -383,24 +346,11 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
 
     @Nullable
     protected SoundEvent getPaddleSound() {
-        switch (this.checkLocation()) {
-            case IN_WATER:
-            case UNDER_WATER:
-            case UNDER_FLOWING_WATER:
-                return SoundEvents.ENTITY_BOAT_PADDLE_WATER;
-            case ON_LAND:
-                return SoundEvents.ENTITY_BOAT_PADDLE_LAND;
-            case IN_AIR:
-            default:
-                return null;
-        }
-    }
-
-    private void updatePositionAndRotation() {
-        if (this.lerpTicks > 0) {
-            this.lerpPosAndRotation(this.lerpTicks, this.x, this.y, this.z, this.boatYaw, this.boatPitch);
-            this.lerpTicks--;
-        }
+        return switch (this.checkLocation()) {
+            case IN_WATER, UNDER_WATER, UNDER_FLOWING_WATER -> SoundEvents.ENTITY_BOAT_PADDLE_WATER;
+            case ON_LAND -> SoundEvents.ENTITY_BOAT_PADDLE_LAND;
+            default -> null;
+        };
     }
 
     public void setPaddlesMoving(boolean left, boolean right) {
@@ -516,7 +466,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
                             BlockState blockState = this.getWorld().getBlockState(mutable);
                             if (!(blockState.getBlock() instanceof LilyPadBlock)
                                 && VoxelShapes.matchesAnywhere(
-                                    blockState.getCollisionShape(this.getWorld(), mutable).offset(p, s, q), voxelShape, BooleanBiFunction.AND
+                                    blockState.getCollisionShape(this.getWorld(), mutable).offset(mutable), voxelShape, BooleanBiFunction.AND
                                 )) {
                                 f += blockState.getBlock().getSlipperiness();
                                 o++;
@@ -599,14 +549,14 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
     private void updateVelocity() {
         double d = -this.getFinalGravity();
         double e = 0.0;
-        this.velocityDecay = 0.05F;
+        float f = 0.05F;
         if (this.lastLocation == AbstractBoatEntity.Location.IN_AIR
             && this.location != AbstractBoatEntity.Location.IN_AIR
             && this.location != AbstractBoatEntity.Location.ON_LAND) {
             this.waterLevel = this.getBodyY(1.0);
-            double f = this.getWaterHeightBelow() - this.getHeight() + 0.101;
-            if (this.getWorld().isSpaceEmpty(this, this.getBoundingBox().offset(0.0, f - this.getY(), 0.0))) {
-                this.setPosition(this.getX(), f, this.getZ());
+            double g = this.getWaterHeightBelow() - this.getHeight() + 0.101;
+            if (this.getWorld().isSpaceEmpty(this, this.getBoundingBox().offset(0.0, g - this.getY(), 0.0))) {
+                this.setPosition(this.getX(), g, this.getZ());
                 this.setVelocity(this.getVelocity().multiply(1.0, 0.0, 1.0));
                 this.fallVelocity = 0.0;
             }
@@ -615,25 +565,25 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
         } else {
             if (this.location == AbstractBoatEntity.Location.IN_WATER) {
                 e = (this.waterLevel - this.getY()) / this.getHeight();
-                this.velocityDecay = 0.9F;
+                f = 0.9F;
             } else if (this.location == AbstractBoatEntity.Location.UNDER_FLOWING_WATER) {
                 d = -7.0E-4;
-                this.velocityDecay = 0.9F;
+                f = 0.9F;
             } else if (this.location == AbstractBoatEntity.Location.UNDER_WATER) {
                 e = 0.01F;
-                this.velocityDecay = 0.45F;
+                f = 0.45F;
             } else if (this.location == AbstractBoatEntity.Location.IN_AIR) {
-                this.velocityDecay = 0.9F;
+                f = 0.9F;
             } else if (this.location == AbstractBoatEntity.Location.ON_LAND) {
-                this.velocityDecay = this.nearbySlipperiness;
+                f = this.nearbySlipperiness;
                 if (this.getControllingPassenger() instanceof PlayerEntity) {
                     this.nearbySlipperiness /= 2.0F;
                 }
             }
 
             Vec3d vec3d = this.getVelocity();
-            this.setVelocity(vec3d.x * this.velocityDecay, vec3d.y + d, vec3d.z * this.velocityDecay);
-            this.yawVelocity = this.yawVelocity * this.velocityDecay;
+            this.setVelocity(vec3d.x * f, vec3d.y + d, vec3d.z * f);
+            this.yawVelocity *= f;
             if (e > 0.0) {
                 Vec3d vec3d2 = this.getVelocity();
                 this.setVelocity(vec3d2.x, (vec3d2.y + e * (this.getGravity() / 0.65)) * 0.75, vec3d2.z);
@@ -734,7 +684,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
         passenger.setBodyYaw(this.getYaw());
         float f = MathHelper.wrapDegrees(passenger.getYaw() - this.getYaw());
         float g = MathHelper.clamp(f, -105.0F, 105.0F);
-        passenger.prevYaw += g - f;
+        passenger.lastYaw += g - f;
         passenger.setYaw(passenger.getYaw() + g - f);
         passenger.setHeadYaw(passenger.getYaw());
     }

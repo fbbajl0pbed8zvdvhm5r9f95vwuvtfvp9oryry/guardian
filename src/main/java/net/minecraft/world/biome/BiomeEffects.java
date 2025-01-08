@@ -11,7 +11,7 @@ import net.minecraft.sound.BiomeMoodSound;
 import net.minecraft.sound.MusicSound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.StringIdentifiable;
-import net.minecraft.util.collection.DataPool;
+import net.minecraft.util.collection.Pool;
 
 public class BiomeEffects {
     public static final Codec<BiomeEffects> CODEC = RecordCodecBuilder.create(
@@ -29,7 +29,7 @@ public class BiomeEffects {
                 SoundEvent.ENTRY_CODEC.optionalFieldOf("ambient_sound").forGetter(effects -> effects.loopSound),
                 BiomeMoodSound.CODEC.optionalFieldOf("mood_sound").forGetter(effects -> effects.moodSound),
                 BiomeAdditionsSound.CODEC.optionalFieldOf("additions_sound").forGetter(effects -> effects.additionsSound),
-                DataPool.createEmptyAllowedCodec(MusicSound.CODEC).optionalFieldOf("music").forGetter(effects -> effects.music),
+                Pool.createCodec(MusicSound.CODEC).optionalFieldOf("music").forGetter(effects -> effects.music),
                 Codec.FLOAT.fieldOf("music_volume").orElse(1.0F).forGetter(biomeEffects -> biomeEffects.musicVolume)
             )
             .apply(instance, BiomeEffects::new)
@@ -45,7 +45,7 @@ public class BiomeEffects {
     private final Optional<RegistryEntry<SoundEvent>> loopSound;
     private final Optional<BiomeMoodSound> moodSound;
     private final Optional<BiomeAdditionsSound> additionsSound;
-    private final Optional<DataPool<MusicSound>> music;
+    private final Optional<Pool<MusicSound>> music;
     private final float musicVolume;
 
     BiomeEffects(
@@ -60,7 +60,7 @@ public class BiomeEffects {
         Optional<RegistryEntry<SoundEvent>> loopSound,
         Optional<BiomeMoodSound> moodSound,
         Optional<BiomeAdditionsSound> additionsSound,
-        Optional<DataPool<MusicSound>> music,
+        Optional<Pool<MusicSound>> music,
         float musicVolume
     ) {
         this.fogColor = fogColor;
@@ -144,7 +144,7 @@ public class BiomeEffects {
         return this.additionsSound;
     }
 
-    public Optional<DataPool<MusicSound>> getMusic() {
+    public Optional<Pool<MusicSound>> getMusic() {
         return this.music;
     }
 
@@ -164,7 +164,7 @@ public class BiomeEffects {
         private Optional<RegistryEntry<SoundEvent>> loopSound = Optional.empty();
         private Optional<BiomeMoodSound> moodSound = Optional.empty();
         private Optional<BiomeAdditionsSound> additionsSound = Optional.empty();
-        private Optional<DataPool<MusicSound>> music = Optional.empty();
+        private Optional<Pool<MusicSound>> music = Optional.empty();
         private float musicVolume = 1.0F;
 
         public BiomeEffects.Builder fogColor(int fogColor) {
@@ -227,16 +227,16 @@ public class BiomeEffects {
                 this.music = Optional.empty();
                 return this;
             } else {
-                this.music = Optional.of(DataPool.of(music));
+                this.music = Optional.of(Pool.of(music));
                 return this;
             }
         }
 
         public BiomeEffects.Builder noMusic() {
-            return this.music(DataPool.empty()).musicVolume(0.0F);
+            return this.music(Pool.empty()).musicVolume(0.0F);
         }
 
-        public BiomeEffects.Builder music(DataPool<MusicSound> music) {
+        public BiomeEffects.Builder music(Pool<MusicSound> music) {
             this.music = Optional.of(music);
             return this;
         }

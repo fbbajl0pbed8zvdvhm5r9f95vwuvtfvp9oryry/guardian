@@ -15,7 +15,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
 
-public abstract class FallingBlock extends Block implements LandingBlock {
+public abstract class FallingBlock extends Block implements Falling {
     public FallingBlock(AbstractBlock.Settings settings) {
         super(settings);
     }

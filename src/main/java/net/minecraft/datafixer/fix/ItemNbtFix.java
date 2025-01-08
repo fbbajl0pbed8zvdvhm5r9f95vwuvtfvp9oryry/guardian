@@ -8,7 +8,6 @@ import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
-import com.mojang.serialization.Dynamic;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
@@ -28,10 +27,10 @@ public abstract class ItemNbtFix extends DataFix {
     @Override
     public final TypeRewriteRule makeRule() {
         Type<?> type = this.getInputSchema().getType(TypeReferences.ITEM_STACK);
-        return this.fixTypeEverywhereTyped(this.name, type, fixNbt(type, this.itemIdPredicate, this::fixNbt));
+        return this.fixTypeEverywhereTyped(this.name, type, fixNbt(type, this.itemIdPredicate, this::fix));
     }
 
-    public static UnaryOperator<Typed<?>> fixNbt(Type<?> itemStackType, Predicate<String> itemIdPredicate, UnaryOperator<Dynamic<?>> nbtFixer) {
+    public static UnaryOperator<Typed<?>> fixNbt(Type<?> itemStackType, Predicate<String> itemIdPredicate, UnaryOperator<Typed<?>> nbtFixer) {
         OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder(
             "id", DSL.named(TypeReferences.ITEM_NAME.typeName(), IdentifierNormalizingSchema.getIdentifierType())
         );
@@ -39,11 +38,11 @@ public abstract class ItemNbtFix extends DataFix {
         return itemStackTyped -> {
             Optional<Pair<String, String>> optional = itemStackTyped.getOptional(opticFinder);
             return optional.isPresent() && itemIdPredicate.test(optional.get().getSecond())
-                ? itemStackTyped.updateTyped(opticFinder2, tag -> tag.update(DSL.remainderFinder(), nbtFixer))
+                ? itemStackTyped.updateTyped(opticFinder2, nbtFixer)
                 : itemStackTyped;
         };
     }
 
-    protected abstract <T> Dynamic<T> fixNbt(Dynamic<T> dynamic);
+    protected abstract Typed<?> fix(Typed<?> typed);
 }
 

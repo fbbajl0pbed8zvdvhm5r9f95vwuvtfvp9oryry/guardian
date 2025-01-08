@@ -21,6 +21,7 @@ import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.InGameOverlayRenderer;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.texture.NativeImage;
@@ -72,7 +73,7 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class GameRenderer implements AutoCloseable {
-    private static final Identifier field_53899 = Identifier.ofVanilla("blur");
+    private static final Identifier BLUR_ID = Identifier.ofVanilla("blur");
     public static final int field_49904 = 10;
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final boolean field_32688 = false;
@@ -84,13 +85,16 @@ public class GameRenderer implements AutoCloseable {
      */
     public static final float CAMERA_DEPTH = 0.05F;
     private static final float field_44940 = 1000.0F;
+    private static final float field_55869 = 20.0F;
+    private static final float field_55870 = 7.0F;
     private final MinecraftClient client;
     private final ResourceManager resourceManager;
     private final Random random = Random.create();
     private float viewDistance;
     public final HeldItemRenderer firstPersonRenderer;
     private final BufferBuilderStorage buffers;
-    private int ticks;
+    private float nauseaEffectTime;
+    private float nauseaEffectSpeed;
     private float fovMultiplier;
     private float lastFovMultiplier;
     private float skyDarkness;
@@ -176,7 +180,7 @@ public class GameRenderer implements AutoCloseable {
     public void renderBlur() {
         float f = this.client.options.getMenuBackgroundBlurrinessValue();
         if (!(f < 1.0F)) {
-            PostEffectProcessor postEffectProcessor = this.client.getShaderLoader().loadPostEffect(field_53899, DefaultFramebufferSet.MAIN_ONLY);
+            PostEffectProcessor postEffectProcessor = this.client.getShaderLoader().loadPostEffect(BLUR_ID, DefaultFramebufferSet.MAIN_ONLY);
             if (postEffectProcessor != null) {
                 postEffectProcessor.setUniforms("Radius", f);
                 postEffectProcessor.render(this.client.getFramebuffer(), this.pool);
@@ -197,13 +201,22 @@ public class GameRenderer implements AutoCloseable {
     public void tick() {
         this.updateFovMultiplier();
         this.lightmapTextureManager.tick();
+        ClientPlayerEntity clientPlayerEntity = this.client.player;
         if (this.client.getCameraEntity() == null) {
-            this.client.setCameraEntity(this.client.player);
+            this.client.setCameraEntity(clientPlayerEntity);
         }
 
         this.camera.updateEyeHeight();
         this.firstPersonRenderer.updateHeldItems();
-        this.ticks++;
+        float f = clientPlayerEntity.nauseaIntensity;
+        float g = clientPlayerEntity.getEffectFadeFactor(StatusEffects.NAUSEA, 1.0F);
+        if (!(f > 0.0F) && !(g > 0.0F)) {
+            this.nauseaEffectSpeed = 0.0F;
+        } else {
+            this.nauseaEffectSpeed = (f * 20.0F + g * 7.0F) / (f + g);
+            this.nauseaEffectTime = this.nauseaEffectTime + this.nauseaEffectSpeed;
+        }
+
         if (this.client.world.getTickManager().shouldTick()) {
             this.client.worldRenderer.addWeatherParticlesAndSound(this.camera);
             this.lastSkyDarkness = this.skyDarkness;
@@ -349,7 +362,7 @@ public class GameRenderer implements AutoCloseable {
         if (this.client.getCameraEntity() instanceof AbstractClientPlayerEntity abstractClientPlayerEntity) {
             float f = abstractClientPlayerEntity.distanceMoved - abstractClientPlayerEntity.lastDistanceMoved;
             float g = -(abstractClientPlayerEntity.distanceMoved + f * tickDelta);
-            float h = MathHelper.lerp(tickDelta, abstractClientPlayerEntity.prevStrideDistance, abstractClientPlayerEntity.strideDistance);
+            float h = MathHelper.lerp(tickDelta, abstractClientPlayerEntity.lastStrideDistance, abstractClientPlayerEntity.strideDistance);
             matrices.translate(MathHelper.sin(g * (float) Math.PI) * h * 0.5F, -Math.abs(MathHelper.cos(g * (float) Math.PI) * h), 0.0F);
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(g * (float) Math.PI) * h * 3.0F));
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(Math.abs(MathHelper.cos(g * (float) Math.PI - 0.2F) * h) * 5.0F));
@@ -637,9 +650,10 @@ public class GameRenderer implements AutoCloseable {
 
     public void renderWorld(RenderTickCounter renderTickCounter) {
         float f = renderTickCounter.getTickDelta(true);
+        ClientPlayerEntity clientPlayerEntity = this.client.player;
         this.lightmapTextureManager.update(f);
         if (this.client.getCameraEntity() == null) {
-            this.client.setCameraEntity(this.client.player);
+            this.client.setCameraEntity(clientPlayerEntity);
         }
 
         this.updateCrosshairTarget(f);
@@ -648,7 +662,7 @@ public class GameRenderer implements AutoCloseable {
         boolean bl = this.shouldRenderBlockOutline();
         profiler.swap("camera");
         Camera camera = this.camera;
-        Entity entity = this.client.getCameraEntity() == null ? this.client.player : this.client.getCameraEntity();
+        Entity entity = this.client.getCameraEntity() == null ? clientPlayerEntity : this.client.getCameraEntity();
         float g = this.client.world.getTickManager().shouldSkipTick(entity) ? 1.0F : f;
         camera.update(this.client.world, entity, !this.client.options.getPerspective().isFirstPerson(), this.client.options.getPerspective().isFrontView(), g);
         this.viewDistance = this.client.options.getClampedViewDistance() * 16;
@@ -662,20 +676,21 @@ public class GameRenderer implements AutoCloseable {
 
         matrix4f.mul(matrixStack.peek().getPositionMatrix());
         float i = this.client.options.getDistortionEffectScale().getValue().floatValue();
-        float j = MathHelper.lerp(f, this.client.player.prevNauseaIntensity, this.client.player.nauseaIntensity) * (i * i);
-        if (j > 0.0F) {
-            int k = this.client.player.hasStatusEffect(StatusEffects.NAUSEA) ? 7 : 20;
-            float l = 5.0F / (j * j + 5.0F) - j * 0.04F;
-            l *= l;
+        float j = MathHelper.lerp(f, clientPlayerEntity.lastNauseaIntensity, clientPlayerEntity.nauseaIntensity);
+        float k = clientPlayerEntity.getEffectFadeFactor(StatusEffects.NAUSEA, f);
+        float l = Math.max(j, k) * (i * i);
+        if (l > 0.0F) {
+            float m = 5.0F / (l * l + 5.0F) - l * 0.04F;
+            m *= m;
             Vector3f vector3f = new Vector3f(0.0F, MathHelper.SQUARE_ROOT_OF_TWO / 2.0F, MathHelper.SQUARE_ROOT_OF_TWO / 2.0F);
-            float m = (this.ticks + f) * k * (float) (Math.PI / 180.0);
-            matrix4f.rotate(m, vector3f);
-            matrix4f.scale(1.0F / l, 1.0F, 1.0F);
-            matrix4f.rotate(-m, vector3f);
+            float n = (this.nauseaEffectTime + f * this.nauseaEffectSpeed) * (float) (Math.PI / 180.0);
+            matrix4f.rotate(n, vector3f);
+            matrix4f.scale(1.0F / m, 1.0F, 1.0F);
+            matrix4f.rotate(-n, vector3f);
         }
 
-        float n = Math.max(h, this.client.options.getFov().getValue().intValue());
-        Matrix4f matrix4f2 = this.getBasicProjectionMatrix(n);
+        float o = Math.max(h, this.client.options.getFov().getValue().intValue());
+        Matrix4f matrix4f2 = this.getBasicProjectionMatrix(o);
         RenderSystem.setProjectionMatrix(matrix4f, ProjectionType.PERSPECTIVE);
         Quaternionf quaternionf = camera.getRotation().conjugate(new Quaternionf());
         Matrix4f matrix4f3 = new Matrix4f().rotation(quaternionf);

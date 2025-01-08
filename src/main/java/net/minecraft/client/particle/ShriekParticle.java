@@ -36,9 +36,9 @@ public class ShriekParticle extends SpriteBillboardParticle {
             this.alpha = 1.0F - MathHelper.clamp((this.age + tickDelta) / this.maxAge, 0.0F, 1.0F);
             Quaternionf quaternionf = new Quaternionf();
             quaternionf.rotationX(-1.0472F);
-            this.method_60373(vertexConsumer, camera, quaternionf, tickDelta);
+            this.render(vertexConsumer, camera, quaternionf, tickDelta);
             quaternionf.rotationYXZ((float) -Math.PI, 1.0472F, 0.0F);
-            this.method_60373(vertexConsumer, camera, quaternionf, tickDelta);
+            this.render(vertexConsumer, camera, quaternionf, tickDelta);
         }
     }
 

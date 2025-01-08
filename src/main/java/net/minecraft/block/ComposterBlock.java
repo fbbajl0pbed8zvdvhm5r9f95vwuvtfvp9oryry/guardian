@@ -45,18 +45,17 @@ public class ComposterBlock extends Block implements InventoryProvider {
     public static final int MAX_LEVEL = 7;
     public static final IntProperty LEVEL = Properties.LEVEL_8;
     public static final Object2FloatMap<ItemConvertible> ITEM_TO_LEVEL_INCREASE_CHANCE = new Object2FloatOpenHashMap<>();
-    private static final int field_31074 = 2;
-    private static final VoxelShape RAYCAST_SHAPE = VoxelShapes.fullCube();
-    private static final VoxelShape[] LEVEL_TO_COLLISION_SHAPE = Util.make(
-        new VoxelShape[9],
-        shapes -> {
-            for (int i = 0; i < 8; i++) {
-                shapes[i] = VoxelShapes.combineAndSimplify(
-                    RAYCAST_SHAPE, Block.createCuboidShape(2.0, Math.max(2, 1 + i * 2), 2.0, 14.0, 16.0, 14.0), BooleanBiFunction.ONLY_FIRST
-                );
-            }
-
-            shapes[8] = shapes[7];
+    private static final int field_55750 = 12;
+    private static final VoxelShape[] COLLISION_SHAPES_BY_LEVEL = Util.make(
+        () -> {
+            VoxelShape[] voxelShapes = Block.createShapeArray(
+                8,
+                level -> VoxelShapes.combineAndSimplify(
+                    VoxelShapes.fullCube(), Block.createColumnShape(12.0, Math.clamp(1 + level * 2, 2, 16), 16.0), BooleanBiFunction.ONLY_FIRST
+                )
+            );
+            voxelShapes[8] = voxelShapes[7];
+            return voxelShapes;
         }
     );
 
@@ -105,6 +104,7 @@ public class ComposterBlock extends Block implements InventoryProvider {
         registerCompostableItem(0.3F, Items.PALE_MOSS_CARPET);
         registerCompostableItem(0.3F, Items.PALE_HANGING_MOSS);
         registerCompostableItem(0.3F, Items.PINK_PETALS);
+        registerCompostableItem(0.3F, Items.WILDFLOWERS);
         registerCompostableItem(0.3F, Items.SMALL_DRIPLEAF);
         registerCompostableItem(0.3F, Items.HANGING_ROOTS);
         registerCompostableItem(0.3F, Items.MANGROVE_ROOTS);
@@ -193,43 +193,44 @@ public class ComposterBlock extends Block implements InventoryProvider {
 
     public static void playEffects(World world, BlockPos pos, boolean fill) {
         BlockState blockState = world.getBlockState(pos);
-        world.playSoundAtBlockCenter(
+        world.playSoundAtBlockCenterClient(
             pos, fill ? SoundEvents.BLOCK_COMPOSTER_FILL_SUCCESS : SoundEvents.BLOCK_COMPOSTER_FILL, SoundCategory.BLOCKS, 1.0F, 1.0F, false
         );
         double d = blockState.getOutlineShape(world, pos).getEndingCoord(Direction.Axis.Y, 0.5, 0.5) + 0.03125;
-        double e = 0.13125F;
-        double f = 0.7375F;
+        double e = 2.0;
+        double f = 0.1875;
+        double g = 0.625;
         Random random = world.getRandom();
 
         for (int i = 0; i < 10; i++) {
-            double g = random.nextGaussian() * 0.02;
             double h = random.nextGaussian() * 0.02;
             double j = random.nextGaussian() * 0.02;
-            world.addParticle(
+            double k = random.nextGaussian() * 0.02;
+            world.addParticleClient(
                 ParticleTypes.COMPOSTER,
-                pos.getX() + 0.13125F + 0.7375F * random.nextFloat(),
+                pos.getX() + 0.1875 + 0.625 * random.nextFloat(),
                 pos.getY() + d + random.nextFloat() * (1.0 - d),
-                pos.getZ() + 0.13125F + 0.7375F * random.nextFloat(),
-                g,
+                pos.getZ() + 0.1875 + 0.625 * random.nextFloat(),
                 h,
-                j
+                j,
+                k
             );
         }
     }
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return LEVEL_TO_COLLISION_SHAPE[state.get(LEVEL)];
+        return COLLISION_SHAPES_BY_LEVEL[state.get(LEVEL)];
     }
 
     @Override
     protected VoxelShape getRaycastShape(BlockState state, BlockView world, BlockPos pos) {
-        return RAYCAST_SHAPE;
+        return VoxelShapes.fullCube();
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return LEVEL_TO_COLLISION_SHAPE[0];
+        return COLLISION_SHAPES_BY_LEVEL[0];
     }
 
     @Override
@@ -287,7 +288,7 @@ public class ComposterBlock extends Block implements InventoryProvider {
         }
 
         BlockState blockState = emptyComposter(user, state, world, pos);
-        world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_COMPOSTER_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
+        world.playSound(null, pos, SoundEvents.BLOCK_COMPOSTER_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
         return blockState;
     }
 
@@ -320,7 +321,7 @@ public class ComposterBlock extends Block implements InventoryProvider {
     protected void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
         if (state.get(LEVEL) == 7) {
             world.setBlockState(pos, state.cycle(LEVEL), Block.NOTIFY_ALL);
-            world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_COMPOSTER_READY, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.playSound(null, pos, SoundEvents.BLOCK_COMPOSTER_READY, SoundCategory.BLOCKS, 1.0F, 1.0F);
         }
     }
 

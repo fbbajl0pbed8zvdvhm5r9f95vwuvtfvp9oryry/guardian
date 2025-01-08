@@ -249,6 +249,7 @@ public class CreeperEntity extends HostileEntity {
             areaEffectCloudEntity.setRadiusOnUse(-0.5F);
             areaEffectCloudEntity.setWaitTime(10);
             areaEffectCloudEntity.setDuration(areaEffectCloudEntity.getDuration() / 2);
+            areaEffectCloudEntity.setPotionDurationScale(0.25F);
             areaEffectCloudEntity.setRadiusGrowth(-areaEffectCloudEntity.getRadius() / areaEffectCloudEntity.getDuration());
 
             for (StatusEffectInstance statusEffectInstance : collection) {

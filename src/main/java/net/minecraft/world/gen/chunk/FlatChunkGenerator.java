@@ -78,7 +78,7 @@ public class FlatChunkGenerator extends ChunkGenerator {
 
                 for (int k = 0; k < 16; k++) {
                     for (int l = 0; l < 16; l++) {
-                        chunk.setBlockState(mutable.set(k, j, l), blockState, false);
+                        chunk.setBlockState(mutable.set(k, j, l), blockState);
                         heightmap.trackUpdate(k, j, l, blockState);
                         heightmap2.trackUpdate(k, j, l, blockState);
                     }

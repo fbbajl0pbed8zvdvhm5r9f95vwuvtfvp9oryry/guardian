@@ -23,7 +23,15 @@ public class PigEntityModel extends QuadrupedEntityModel<LivingEntityRenderState
         super(modelPart);
     }
 
+    public static TexturedModelData getSaddleTexturedModelData(Dilation dilation) {
+        return TexturedModelData.of(getModelData(dilation), 64, 32);
+    }
+
     public static TexturedModelData getTexturedModelData(Dilation dilation) {
+        return TexturedModelData.of(getModelData(dilation), 64, 64);
+    }
+
+    protected static ModelData getModelData(Dilation dilation) {
         ModelData modelData = QuadrupedEntityModel.getModelData(6, dilation);
         ModelPartData modelPartData = modelData.getRoot();
         modelPartData.addChild(
@@ -35,7 +43,7 @@ public class PigEntityModel extends QuadrupedEntityModel<LivingEntityRenderState
                 .cuboid(-2.0F, 0.0F, -9.0F, 4.0F, 3.0F, 1.0F, dilation),
             ModelTransform.pivot(0.0F, 12.0F, -6.0F)
         );
-        return TexturedModelData.of(modelData, 64, 32);
+        return modelData;
     }
 }
 

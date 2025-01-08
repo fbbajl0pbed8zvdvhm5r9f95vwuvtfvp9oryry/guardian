@@ -19,8 +19,7 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
             .apply(instance, SaplingBlock::new)
     );
     public static final IntProperty STAGE = Properties.STAGE;
-    protected static final float field_31236 = 6.0F;
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 12.0, 14.0);
+    private static final VoxelShape SHAPE = Block.createColumnShape(12.0, 0.0, 12.0);
     protected final SaplingGenerator generator;
 
     @Override
@@ -48,7 +47,7 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
 
     public void generate(ServerWorld world, BlockPos pos, BlockState state, Random random) {
         if (state.get(STAGE) == 0) {
-            world.setBlockState(pos, state.cycle(STAGE), Block.NO_REDRAW);
+            world.setBlockState(pos, state.cycle(STAGE), Block.NO_REDRAW | Block.SKIP_CALLBACKS);
         } else {
             this.generator.generate(world, world.getChunkManager().getChunkGenerator(), pos, state, random);
         }

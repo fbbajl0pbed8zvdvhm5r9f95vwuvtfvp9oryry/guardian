@@ -14,7 +14,7 @@ import net.minecraft.world.tick.ScheduledTickView;
 
 public class DirtPathBlock extends Block {
     public static final MapCodec<DirtPathBlock> CODEC = createCodec(DirtPathBlock::new);
-    protected static final VoxelShape SHAPE = FarmlandBlock.SHAPE;
+    private static final VoxelShape SHAPE = Block.createColumnShape(16.0, 0.0, 15.0);
 
     @Override
     public MapCodec<DirtPathBlock> getCodec() {

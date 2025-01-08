@@ -10,6 +10,7 @@ import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
+import net.minecraft.entity.PositionInterpolator;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.VariantHolder;
 import net.minecraft.entity.ai.control.BodyControl;
@@ -75,10 +76,10 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
         return new Vector3f(vec3i.getX(), vec3i.getY(), vec3i.getZ());
     });
     private static final float field_48343 = 3.0F;
-    private float prevOpenProgress;
+    private float lastOpenProgress;
     private float openProgress;
     @Nullable
-    private BlockPos prevAttachedBlock;
+    private BlockPos lastAttachedBlock;
     private int teleportLerpTimer;
     private static final float field_30494 = 1.0F;
 
@@ -181,7 +182,7 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
             if (this.teleportLerpTimer > 0) {
                 this.teleportLerpTimer--;
             } else {
-                this.prevAttachedBlock = null;
+                this.lastAttachedBlock = null;
             }
         }
     }
@@ -207,7 +208,7 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
     }
 
     private boolean tickOpenProgress() {
-        this.prevOpenProgress = this.openProgress;
+        this.lastOpenProgress = this.openProgress;
         float f = this.getPeekAmount() * 0.01F;
         if (this.openProgress == f) {
             return false;
@@ -225,7 +226,7 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
     private void moveEntities() {
         this.refreshPosition();
         float f = getExtraLength(this.openProgress);
-        float g = getExtraLength(this.prevOpenProgress);
+        float g = getExtraLength(this.lastOpenProgress);
         Direction direction = this.getAttachedFace().getOpposite();
         float h = (f - g) * this.getScale();
         if (!(h <= 0.0F)) {
@@ -246,10 +247,10 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
         return calculateBoundingBox(scale, facing, -1.0F, extraLength, pos);
     }
 
-    public static Box calculateBoundingBox(float scale, Direction facing, float prevExtraLength, float extraLength, Vec3d pos) {
+    public static Box calculateBoundingBox(float scale, Direction facing, float lastExtraLength, float extraLength, Vec3d pos) {
         Box box = new Box(-scale * 0.5, 0.0, -scale * 0.5, scale * 0.5, scale, scale * 0.5);
-        double d = Math.max(prevExtraLength, extraLength);
-        double e = Math.min(prevExtraLength, extraLength);
+        double d = Math.max(lastExtraLength, extraLength);
+        double e = Math.min(lastExtraLength, extraLength);
         Box box2 = box.stretch(facing.getOffsetX() * d * scale, facing.getOffsetY() * d * scale, facing.getOffsetZ() * d * scale)
             .shrink(-facing.getOffsetX() * (1.0 + e) * scale, -facing.getOffsetY() * (1.0 + e) * scale, -facing.getOffsetZ() * (1.0 + e) * scale);
         return box2.offset(pos.x, pos.y, pos.z);
@@ -258,7 +259,7 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
     @Override
     public boolean startRiding(Entity entity, boolean force) {
         if (this.getWorld().isClient()) {
-            this.prevAttachedBlock = null;
+            this.lastAttachedBlock = null;
             this.teleportLerpTimer = 0;
         }
 
@@ -270,10 +271,10 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
     public void stopRiding() {
         super.stopRiding();
         if (this.getWorld().isClient) {
-            this.prevAttachedBlock = this.getBlockPos();
+            this.lastAttachedBlock = this.getBlockPos();
         }
 
-        this.prevBodyYaw = 0.0F;
+        this.lastBodyYaw = 0.0F;
         this.bodyYaw = 0.0F;
     }
 
@@ -318,8 +319,8 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
             if (!blockPos2.equals(blockPos)) {
                 this.dataTracker.set(PEEK_AMOUNT, (byte)0);
                 this.velocityDirty = true;
-                if (this.getWorld().isClient && !this.hasVehicle() && !blockPos2.equals(this.prevAttachedBlock)) {
-                    this.prevAttachedBlock = blockPos;
+                if (this.getWorld().isClient && !this.hasVehicle() && !blockPos2.equals(this.lastAttachedBlock)) {
+                    this.lastAttachedBlock = blockPos;
                     this.teleportLerpTimer = 6;
                     this.lastRenderX = this.getX();
                     this.lastRenderY = this.getY();
@@ -397,10 +398,8 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
     }
 
     @Override
-    public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int interpolationSteps) {
-        this.bodyTrackingIncrements = 0;
-        this.setPosition(x, y, z);
-        this.setRotation(yaw, pitch);
+    public PositionInterpolator getInterpolator() {
+        return null;
     }
 
     @Override
@@ -492,14 +491,14 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
     }
 
     public float getOpenProgress(float delta) {
-        return MathHelper.lerp(delta, this.prevOpenProgress, this.openProgress);
+        return MathHelper.lerp(delta, this.lastOpenProgress, this.openProgress);
     }
 
     @Override
     public void onSpawnPacket(EntitySpawnS2CPacket packet) {
         super.onSpawnPacket(packet);
         this.bodyYaw = 0.0F;
-        this.prevBodyYaw = 0.0F;
+        this.lastBodyYaw = 0.0F;
     }
 
     @Override
@@ -518,14 +517,14 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
 
     @Nullable
     public Vec3d getRenderPositionOffset(float tickDelta) {
-        if (this.prevAttachedBlock != null && this.teleportLerpTimer > 0) {
+        if (this.lastAttachedBlock != null && this.teleportLerpTimer > 0) {
             double d = (this.teleportLerpTimer - tickDelta) / 6.0;
             d *= d;
             d *= this.getScale();
             BlockPos blockPos = this.getBlockPos();
-            double e = (blockPos.getX() - this.prevAttachedBlock.getX()) * d;
-            double f = (blockPos.getY() - this.prevAttachedBlock.getY()) * d;
-            double g = (blockPos.getZ() - this.prevAttachedBlock.getZ()) * d;
+            double e = (blockPos.getX() - this.lastAttachedBlock.getX()) * d;
+            double f = (blockPos.getY() - this.lastAttachedBlock.getY()) * d;
+            double g = (blockPos.getZ() - this.lastAttachedBlock.getZ()) * d;
             return new Vec3d(-e, -f, -g);
         } else {
             return null;

@@ -201,9 +201,8 @@ public class SignBlockEntity extends BlockEntity {
 
         for (Text text : this.getText(front).getMessages(player.shouldFilterText())) {
             Style style = text.getStyle();
-            ClickEvent clickEvent = style.getClickEvent();
-            if (clickEvent != null && clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
-                player.getServer().getCommandManager().executeWithPrefix(createCommandSource(player, world, pos), clickEvent.getValue());
+            if (style.getClickEvent() instanceof ClickEvent.RunCommand(String string)) {
+                player.getServer().getCommandManager().executeWithPrefix(createCommandSource(player, world, pos), string);
                 bl = true;
             }
         }

@@ -399,7 +399,7 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
     protected void equipToOffHand(ItemStack stack) {
         if (stack.isOf(PiglinBrain.BARTERING_ITEM)) {
             this.equipStack(EquipmentSlot.OFFHAND, stack);
-            this.updateDropChances(EquipmentSlot.OFFHAND);
+            this.setDropGuaranteed(EquipmentSlot.OFFHAND);
         } else {
             this.equipLootStack(EquipmentSlot.OFFHAND, stack);
         }

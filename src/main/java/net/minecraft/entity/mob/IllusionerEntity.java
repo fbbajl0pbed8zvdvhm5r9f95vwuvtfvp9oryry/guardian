@@ -109,11 +109,13 @@ public class IllusionerEntity extends SpellcastingIllagerEntity implements Range
                 }
 
                 for (int k = 0; k < 16; k++) {
-                    this.getWorld().addParticle(ParticleTypes.CLOUD, this.getParticleX(0.5), this.getRandomBodyY(), this.getBodyZ(0.5), 0.0, 0.0, 0.0);
+                    this.getWorld().addParticleClient(ParticleTypes.CLOUD, this.getParticleX(0.5), this.getRandomBodyY(), this.getBodyZ(0.5), 0.0, 0.0, 0.0);
                 }
 
                 this.getWorld()
-                    .playSound(this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_ILLUSIONER_MIRROR_MOVE, this.getSoundCategory(), 1.0F, 1.0F, false);
+                    .playSoundClient(
+                        this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_ILLUSIONER_MIRROR_MOVE, this.getSoundCategory(), 1.0F, 1.0F, false
+                    );
             } else if (this.hurtTime == this.maxHurtTime - 1) {
                 this.mirrorSpellTimer = 3;
 

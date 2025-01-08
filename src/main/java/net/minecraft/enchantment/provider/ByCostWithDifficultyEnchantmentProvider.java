@@ -32,7 +32,7 @@ public record ByCostWithDifficultyEnchantmentProvider(RegistryEntryList<Enchantm
         int i = MathHelper.nextBetween(random, this.minCost, this.minCost + (int)(f * this.maxCostSpan));
 
         for (EnchantmentLevelEntry enchantmentLevelEntry : EnchantmentHelper.generateEnchantments(random, stack, i, this.enchantments.stream())) {
-            componentBuilder.add(enchantmentLevelEntry.enchantment, enchantmentLevelEntry.level);
+            componentBuilder.add(enchantmentLevelEntry.enchantment(), enchantmentLevelEntry.level());
         }
     }
 

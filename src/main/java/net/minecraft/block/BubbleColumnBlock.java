@@ -4,7 +4,7 @@ import com.mojang.serialization.MapCodec;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemStack;
@@ -46,36 +46,9 @@ public class BubbleColumnBlock extends Block implements FluidDrainable {
     @Override
     protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
         BlockState blockState = world.getBlockState(pos.up());
-        if (blockState.isAir()) {
-            entity.onBubbleColumnSurfaceCollision(state.get(DRAG));
-            if (!world.isClient) {
-                ServerWorld serverWorld = (ServerWorld)world;
-
-                for (int i = 0; i < 2; i++) {
-                    serverWorld.spawnParticles(
-                        ParticleTypes.SPLASH,
-                        pos.getX() + world.random.nextDouble(),
-                        pos.getY() + 1,
-                        pos.getZ() + world.random.nextDouble(),
-                        1,
-                        0.0,
-                        0.0,
-                        0.0,
-                        1.0
-                    );
-                    serverWorld.spawnParticles(
-                        ParticleTypes.BUBBLE,
-                        pos.getX() + world.random.nextDouble(),
-                        pos.getY() + 1,
-                        pos.getZ() + world.random.nextDouble(),
-                        1,
-                        0.0,
-                        0.01,
-                        0.0,
-                        0.2
-                    );
-                }
-            }
+        boolean bl = blockState.getCollisionShape(world, pos).isEmpty() && blockState.getFluidState().isEmpty();
+        if (bl) {
+            entity.onBubbleColumnSurfaceCollision(state.get(DRAG), pos);
         } else {
             entity.onBubbleColumnCollision(state.get(DRAG));
         }
@@ -131,9 +104,9 @@ public class BubbleColumnBlock extends Block implements FluidDrainable {
         double e = pos.getY();
         double f = pos.getZ();
         if (state.get(DRAG)) {
-            world.addImportantParticle(ParticleTypes.CURRENT_DOWN, d + 0.5, e + 0.8, f, 0.0, 0.0, 0.0);
+            world.addImportantParticleClient(ParticleTypes.CURRENT_DOWN, d + 0.5, e + 0.8, f, 0.0, 0.0, 0.0);
             if (random.nextInt(200) == 0) {
-                world.playSound(
+                world.playSoundClient(
                     d,
                     e,
                     f,
@@ -145,10 +118,12 @@ public class BubbleColumnBlock extends Block implements FluidDrainable {
                 );
             }
         } else {
-            world.addImportantParticle(ParticleTypes.BUBBLE_COLUMN_UP, d + 0.5, e, f + 0.5, 0.0, 0.04, 0.0);
-            world.addImportantParticle(ParticleTypes.BUBBLE_COLUMN_UP, d + random.nextFloat(), e + random.nextFloat(), f + random.nextFloat(), 0.0, 0.04, 0.0);
+            world.addImportantParticleClient(ParticleTypes.BUBBLE_COLUMN_UP, d + 0.5, e, f + 0.5, 0.0, 0.04, 0.0);
+            world.addImportantParticleClient(
+                ParticleTypes.BUBBLE_COLUMN_UP, d + random.nextFloat(), e + random.nextFloat(), f + random.nextFloat(), 0.0, 0.04, 0.0
+            );
             if (random.nextInt(200) == 0) {
-                world.playSound(
+                world.playSoundClient(
                     d,
                     e,
                     f,
@@ -205,7 +180,7 @@ public class BubbleColumnBlock extends Block implements FluidDrainable {
     }
 
     @Override
-    public ItemStack tryDrainFluid(@Nullable PlayerEntity player, WorldAccess world, BlockPos pos, BlockState state) {
+    public ItemStack tryDrainFluid(@Nullable LivingEntity drainer, WorldAccess world, BlockPos pos, BlockState state) {
         world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL_AND_REDRAW);
         return new ItemStack(Items.WATER_BUCKET);
     }

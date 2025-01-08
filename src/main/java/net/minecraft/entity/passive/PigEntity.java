@@ -1,8 +1,10 @@
 package net.minecraft.entity.passive;
 
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Dismounting;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -12,6 +14,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Saddleable;
 import net.minecraft.entity.SaddledComponent;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.VariantHolder;
 import net.minecraft.entity.ai.goal.AnimalMateGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FollowParentGoal;
@@ -32,6 +35,10 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -39,16 +46,21 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.LocalDifficulty;
+import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
 
-public class PigEntity extends AnimalEntity implements ItemSteerable, Saddleable {
+public class PigEntity extends AnimalEntity implements ItemSteerable, Saddleable, VariantHolder<RegistryEntry<PigVariant>> {
     private static final TrackedData<Boolean> SADDLED = DataTracker.registerData(PigEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Integer> BOOST_TIME = DataTracker.registerData(PigEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final TrackedData<RegistryEntry<PigVariant>> VARIANT = DataTracker.registerData(PigEntity.class, TrackedDataHandlerRegistry.PIG_VARIANT);
     private final SaddledComponent saddledComponent = new SaddledComponent(this.dataTracker, BOOST_TIME, SADDLED);
 
     public PigEntity(EntityType<? extends PigEntity> entityType, World world) {
@@ -94,11 +106,14 @@ public class PigEntity extends AnimalEntity implements ItemSteerable, Saddleable
         super.initDataTracker(builder);
         builder.add(SADDLED, false);
         builder.add(BOOST_TIME, 0);
+        Registry<PigVariant> registry = this.getRegistryManager().getOrThrow(RegistryKeys.PIG_VARIANT);
+        builder.add(VARIANT, registry.getOptional(PigVariants.DEFAULT).or(registry::getDefaultEntry).orElseThrow());
     }
 
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
+        this.getVariant().getKey().ifPresent(variantKey -> nbt.putString("variant", variantKey.getValue().toString()));
         this.saddledComponent.writeNbt(nbt);
     }
 
@@ -106,6 +121,10 @@ public class PigEntity extends AnimalEntity implements ItemSteerable, Saddleable
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         this.saddledComponent.readNbt(nbt);
+        Optional.ofNullable(Identifier.tryParse(nbt.getString("variant")))
+            .map(variantId -> RegistryKey.of(RegistryKeys.PIG_VARIANT, variantId))
+            .flatMap(variantKey -> this.getRegistryManager().getOrThrow(RegistryKeys.PIG_VARIANT).getOptional((RegistryKey<PigVariant>)variantKey))
+            .ifPresent(this::setVariant);
     }
 
     @Override
@@ -228,7 +247,7 @@ public class PigEntity extends AnimalEntity implements ItemSteerable, Saddleable
     protected void tickControlled(PlayerEntity controllingPlayer, Vec3d movementInput) {
         super.tickControlled(controllingPlayer, movementInput);
         this.setRotation(controllingPlayer.getYaw(), controllingPlayer.getPitch() * 0.5F);
-        this.prevYaw = this.bodyYaw = this.headYaw = this.getYaw();
+        this.lastYaw = this.bodyYaw = this.headYaw = this.getYaw();
         this.saddledComponent.tickBoost();
     }
 
@@ -249,7 +268,12 @@ public class PigEntity extends AnimalEntity implements ItemSteerable, Saddleable
 
     @Nullable
     public PigEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
-        return EntityType.PIG.create(serverWorld, SpawnReason.BREEDING);
+        PigEntity pigEntity = EntityType.PIG.create(serverWorld, SpawnReason.BREEDING);
+        if (pigEntity != null && passiveEntity instanceof PigEntity pigEntity2) {
+            pigEntity.setVariant(this.random.nextBoolean() ? this.getVariant() : pigEntity2.getVariant());
+        }
+
+        return pigEntity;
     }
 
     @Override
@@ -260,6 +284,21 @@ public class PigEntity extends AnimalEntity implements ItemSteerable, Saddleable
     @Override
     public Vec3d getLeashOffset() {
         return new Vec3d(0.0, 0.6F * this.getStandingEyeHeight(), this.getWidth() * 0.4F);
+    }
+
+    public void setVariant(RegistryEntry<PigVariant> registryEntry) {
+        this.dataTracker.set(VARIANT, registryEntry);
+    }
+
+    public RegistryEntry<PigVariant> getVariant() {
+        return this.dataTracker.get(VARIANT);
+    }
+
+    @Override
+    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+        RegistryEntry<Biome> registryEntry = world.getBiome(this.getBlockPos());
+        PigVariants.fromBiome(this.random, this.getRegistryManager(), registryEntry).ifPresent(this::setVariant);
+        return super.initialize(world, difficulty, spawnReason, entityData);
     }
 }
 

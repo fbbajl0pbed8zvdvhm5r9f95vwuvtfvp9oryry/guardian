@@ -183,16 +183,16 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
     public void handledScreenTick() {
         super.handledScreenTick();
         if (this.client != null) {
-            if (this.client.player != null) {
+            ClientPlayerEntity clientPlayerEntity = this.client.player;
+            if (clientPlayerEntity != null) {
                 this.updateDisplayParameters(
-                    this.client.player.networkHandler.getEnabledFeatures(),
-                    this.shouldShowOperatorTab(this.client.player),
-                    this.client.player.getWorld().getRegistryManager()
+                    clientPlayerEntity.networkHandler.getEnabledFeatures(),
+                    this.shouldShowOperatorTab(clientPlayerEntity),
+                    clientPlayerEntity.getWorld().getRegistryManager()
                 );
-            }
-
-            if (!this.client.interactionManager.hasCreativeInventory()) {
-                this.client.setScreen(new InventoryScreen(this.client.player));
+                if (!clientPlayerEntity.isInCreativeMode()) {
+                    this.client.setScreen(new InventoryScreen(clientPlayerEntity));
+                }
             }
         }
     }
@@ -334,7 +334,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
 
     @Override
     protected void init() {
-        if (this.client.interactionManager.hasCreativeInventory()) {
+        if (this.client.player.isInCreativeMode()) {
             super.init();
             this.searchBox = new TextFieldWidget(this.textRenderer, this.x + 82, this.y + 6, 80, 9, Text.translatable("itemGroup.search"));
             this.searchBox.setMaxLength(50);

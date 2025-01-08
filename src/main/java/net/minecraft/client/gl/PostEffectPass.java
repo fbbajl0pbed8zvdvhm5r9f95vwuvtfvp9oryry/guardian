@@ -67,8 +67,6 @@ public class PostEffectPass {
                 }
             }
 
-            framebuffer.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-            framebuffer.clear();
             framebuffer.beginWrite(false);
             RenderSystem.depthFunc(519);
             RenderSystem.setShader(this.program);

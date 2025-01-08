@@ -58,9 +58,9 @@ public class TntEntity extends Entity implements Ownable {
         double d = world.random.nextDouble() * (float) (Math.PI * 2);
         this.setVelocity(-Math.sin(d) * 0.02, 0.2F, -Math.cos(d) * 0.02);
         this.setFuse(80);
-        this.prevX = x;
-        this.prevY = y;
-        this.prevZ = z;
+        this.lastX = x;
+        this.lastY = y;
+        this.lastZ = z;
         this.causingEntity = igniter;
     }
 
@@ -106,7 +106,7 @@ public class TntEntity extends Entity implements Ownable {
         } else {
             this.updateWaterState();
             if (this.getWorld().isClient) {
-                this.getWorld().addParticle(ParticleTypes.SMOKE, this.getX(), this.getY() + 0.5, this.getZ(), 0.0, 0.0, 0.0);
+                this.getWorld().addParticleClient(ParticleTypes.SMOKE, this.getX(), this.getY() + 0.5, this.getZ(), 0.0, 0.0, 0.0);
             }
         }
     }

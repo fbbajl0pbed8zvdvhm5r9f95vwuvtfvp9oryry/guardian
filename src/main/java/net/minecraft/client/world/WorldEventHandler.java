@@ -73,11 +73,12 @@ public class WorldEventHandler {
                     Vec3d vec3d = Vec3d.ofCenter(pos).subtract(camera.getPos()).normalize();
                     Vec3d vec3d2 = camera.getPos().add(vec3d.multiply(2.0));
                     if (eventId == WorldEvents.WITHER_SPAWNS) {
-                        this.world.playSound(vec3d2.x, vec3d2.y, vec3d2.z, SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.HOSTILE, 1.0F, 1.0F, false);
+                        this.world.playSoundClient(vec3d2.x, vec3d2.y, vec3d2.z, SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.HOSTILE, 1.0F, 1.0F, false);
                     } else if (eventId == WorldEvents.END_PORTAL_OPENED) {
-                        this.world.playSound(vec3d2.x, vec3d2.y, vec3d2.z, SoundEvents.BLOCK_END_PORTAL_SPAWN, SoundCategory.HOSTILE, 1.0F, 1.0F, false);
+                        this.world.playSoundClient(vec3d2.x, vec3d2.y, vec3d2.z, SoundEvents.BLOCK_END_PORTAL_SPAWN, SoundCategory.HOSTILE, 1.0F, 1.0F, false);
                     } else {
-                        this.world.playSound(vec3d2.x, vec3d2.y, vec3d2.z, SoundEvents.ENTITY_ENDER_DRAGON_DEATH, SoundCategory.HOSTILE, 5.0F, 1.0F, false);
+                        this.world
+                            .playSoundClient(vec3d2.x, vec3d2.y, vec3d2.z, SoundEvents.ENTITY_ENDER_DRAGON_DEATH, SoundCategory.HOSTILE, 5.0F, 1.0F, false);
                     }
                 }
         }
@@ -87,26 +88,26 @@ public class WorldEventHandler {
         Random random = this.world.random;
         switch (eventId) {
             case 1000:
-                this.world.playSoundAtBlockCenter(pos, SoundEvents.BLOCK_DISPENSER_DISPENSE, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
+                this.world.playSoundAtBlockCenterClient(pos, SoundEvents.BLOCK_DISPENSER_DISPENSE, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
                 break;
             case 1001:
-                this.world.playSoundAtBlockCenter(pos, SoundEvents.BLOCK_DISPENSER_FAIL, SoundCategory.BLOCKS, 1.0F, 1.2F, false);
+                this.world.playSoundAtBlockCenterClient(pos, SoundEvents.BLOCK_DISPENSER_FAIL, SoundCategory.BLOCKS, 1.0F, 1.2F, false);
                 break;
             case 1002:
-                this.world.playSoundAtBlockCenter(pos, SoundEvents.BLOCK_DISPENSER_LAUNCH, SoundCategory.BLOCKS, 1.0F, 1.2F, false);
+                this.world.playSoundAtBlockCenterClient(pos, SoundEvents.BLOCK_DISPENSER_LAUNCH, SoundCategory.BLOCKS, 1.0F, 1.2F, false);
                 break;
             case 1004:
-                this.world.playSoundAtBlockCenter(pos, SoundEvents.ENTITY_FIREWORK_ROCKET_SHOOT, SoundCategory.NEUTRAL, 1.0F, 1.2F, false);
+                this.world.playSoundAtBlockCenterClient(pos, SoundEvents.ENTITY_FIREWORK_ROCKET_SHOOT, SoundCategory.NEUTRAL, 1.0F, 1.2F, false);
                 break;
             case 1009:
                 if (data == 0) {
                     this.world
-                        .playSoundAtBlockCenter(
+                        .playSoundAtBlockCenterClient(
                             pos, SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.BLOCKS, 0.5F, 2.6F + (random.nextFloat() - random.nextFloat()) * 0.8F, false
                         );
                 } else if (data == 1) {
                     this.world
-                        .playSoundAtBlockCenter(
+                        .playSoundAtBlockCenterClient(
                             pos,
                             SoundEvents.ENTITY_GENERIC_EXTINGUISH_FIRE,
                             SoundCategory.BLOCKS,
@@ -124,19 +125,19 @@ public class WorldEventHandler {
                 break;
             case 1015:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos, SoundEvents.ENTITY_GHAST_WARN, SoundCategory.HOSTILE, 10.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false
                     );
                 break;
             case 1016:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos, SoundEvents.ENTITY_GHAST_SHOOT, SoundCategory.HOSTILE, 10.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false
                     );
                 break;
             case 1017:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos,
                         SoundEvents.ENTITY_ENDER_DRAGON_SHOOT,
                         SoundCategory.HOSTILE,
@@ -147,13 +148,13 @@ public class WorldEventHandler {
                 break;
             case 1018:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos, SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.HOSTILE, 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false
                     );
                 break;
             case 1019:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos,
                         SoundEvents.ENTITY_ZOMBIE_ATTACK_WOODEN_DOOR,
                         SoundCategory.HOSTILE,
@@ -164,7 +165,7 @@ public class WorldEventHandler {
                 break;
             case 1020:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos,
                         SoundEvents.ENTITY_ZOMBIE_ATTACK_IRON_DOOR,
                         SoundCategory.HOSTILE,
@@ -175,7 +176,7 @@ public class WorldEventHandler {
                 break;
             case 1021:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos,
                         SoundEvents.ENTITY_ZOMBIE_BREAK_WOODEN_DOOR,
                         SoundCategory.HOSTILE,
@@ -186,31 +187,31 @@ public class WorldEventHandler {
                 break;
             case 1022:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos, SoundEvents.ENTITY_WITHER_BREAK_BLOCK, SoundCategory.HOSTILE, 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false
                     );
                 break;
             case 1024:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos, SoundEvents.ENTITY_WITHER_SHOOT, SoundCategory.HOSTILE, 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false
                     );
                 break;
             case 1025:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos, SoundEvents.ENTITY_BAT_TAKEOFF, SoundCategory.NEUTRAL, 0.05F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false
                     );
                 break;
             case 1026:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos, SoundEvents.ENTITY_ZOMBIE_INFECT, SoundCategory.HOSTILE, 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false
                     );
                 break;
             case 1027:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos,
                         SoundEvents.ENTITY_ZOMBIE_VILLAGER_CONVERTED,
                         SoundCategory.HOSTILE,
@@ -220,36 +221,39 @@ public class WorldEventHandler {
                     );
                 break;
             case 1029:
-                this.world.playSoundAtBlockCenter(pos, SoundEvents.BLOCK_ANVIL_DESTROY, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.1F + 0.9F, false);
+                this.world
+                    .playSoundAtBlockCenterClient(pos, SoundEvents.BLOCK_ANVIL_DESTROY, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1030:
-                this.world.playSoundAtBlockCenter(pos, SoundEvents.BLOCK_ANVIL_USE, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.1F + 0.9F, false);
+                this.world.playSoundAtBlockCenterClient(pos, SoundEvents.BLOCK_ANVIL_USE, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1031:
                 this.world
-                    .playSoundAtBlockCenter(pos, SoundEvents.BLOCK_ANVIL_LAND, SoundCategory.BLOCKS, 0.3F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
+                    .playSoundAtBlockCenterClient(
+                        pos, SoundEvents.BLOCK_ANVIL_LAND, SoundCategory.BLOCKS, 0.3F, this.world.random.nextFloat() * 0.1F + 0.9F, false
+                    );
                 break;
             case 1032:
                 this.client.getSoundManager().play(PositionedSoundInstance.ambient(SoundEvents.BLOCK_PORTAL_TRAVEL, random.nextFloat() * 0.4F + 0.8F, 0.25F));
                 break;
             case 1033:
-                this.world.playSoundAtBlockCenter(pos, SoundEvents.BLOCK_CHORUS_FLOWER_GROW, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
+                this.world.playSoundAtBlockCenterClient(pos, SoundEvents.BLOCK_CHORUS_FLOWER_GROW, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
                 break;
             case 1034:
-                this.world.playSoundAtBlockCenter(pos, SoundEvents.BLOCK_CHORUS_FLOWER_DEATH, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
+                this.world.playSoundAtBlockCenterClient(pos, SoundEvents.BLOCK_CHORUS_FLOWER_DEATH, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
                 break;
             case 1035:
-                this.world.playSoundAtBlockCenter(pos, SoundEvents.BLOCK_BREWING_STAND_BREW, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
+                this.world.playSoundAtBlockCenterClient(pos, SoundEvents.BLOCK_BREWING_STAND_BREW, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
                 break;
             case 1039:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos, SoundEvents.ENTITY_PHANTOM_BITE, SoundCategory.HOSTILE, 0.3F, this.world.random.nextFloat() * 0.1F + 0.9F, false
                     );
                 break;
             case 1040:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos,
                         SoundEvents.ENTITY_ZOMBIE_CONVERTED_TO_DROWNED,
                         SoundCategory.HOSTILE,
@@ -260,7 +264,7 @@ public class WorldEventHandler {
                 break;
             case 1041:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos,
                         SoundEvents.ENTITY_HUSK_CONVERTED_TO_ZOMBIE,
                         SoundCategory.HOSTILE,
@@ -271,31 +275,31 @@ public class WorldEventHandler {
                 break;
             case 1042:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos, SoundEvents.BLOCK_GRINDSTONE_USE, SoundCategory.BLOCKS, 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false
                     );
                 break;
             case 1043:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos, SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.BLOCKS, 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false
                     );
                 break;
             case 1044:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos, SoundEvents.BLOCK_SMITHING_TABLE_USE, SoundCategory.BLOCKS, 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false
                     );
                 break;
             case 1045:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos, SoundEvents.BLOCK_POINTED_DRIPSTONE_LAND, SoundCategory.BLOCKS, 2.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false
                     );
                 break;
             case 1046:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos,
                         SoundEvents.BLOCK_POINTED_DRIPSTONE_DRIP_LAVA_INTO_CAULDRON,
                         SoundCategory.BLOCKS,
@@ -306,7 +310,7 @@ public class WorldEventHandler {
                 break;
             case 1047:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos,
                         SoundEvents.BLOCK_POINTED_DRIPSTONE_DRIP_WATER_INTO_CAULDRON,
                         SoundCategory.BLOCKS,
@@ -317,7 +321,7 @@ public class WorldEventHandler {
                 break;
             case 1048:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos,
                         SoundEvents.ENTITY_SKELETON_CONVERTED_TO_STRAY,
                         SoundCategory.HOSTILE,
@@ -327,14 +331,14 @@ public class WorldEventHandler {
                     );
                 break;
             case 1049:
-                this.world.playSoundAtBlockCenter(pos, SoundEvents.BLOCK_CRAFTER_CRAFT, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
+                this.world.playSoundAtBlockCenterClient(pos, SoundEvents.BLOCK_CRAFTER_CRAFT, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
                 break;
             case 1050:
-                this.world.playSoundAtBlockCenter(pos, SoundEvents.BLOCK_CRAFTER_FAIL, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
+                this.world.playSoundAtBlockCenterClient(pos, SoundEvents.BLOCK_CRAFTER_FAIL, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
                 break;
             case 1051:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos, SoundEvents.ENTITY_WIND_CHARGE_THROW, SoundCategory.BLOCKS, 0.5F, 0.4F / (this.world.getRandom().nextFloat() * 0.4F + 0.8F), false
                     );
                 break;
@@ -343,20 +347,20 @@ public class WorldEventHandler {
                 break;
             case 1501:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos, SoundEvents.BLOCK_LAVA_EXTINGUISH, SoundCategory.BLOCKS, 0.5F, 2.6F + (random.nextFloat() - random.nextFloat()) * 0.8F, false
                     );
 
                 for (int rb = 0; rb < 8; rb++) {
                     this.world
-                        .addParticle(
+                        .addParticleClient(
                             ParticleTypes.LARGE_SMOKE, pos.getX() + random.nextDouble(), pos.getY() + 1.2, pos.getZ() + random.nextDouble(), 0.0, 0.0, 0.0
                         );
                 }
                 break;
             case 1502:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos,
                         SoundEvents.BLOCK_REDSTONE_TORCH_BURNOUT,
                         SoundCategory.BLOCKS,
@@ -369,17 +373,17 @@ public class WorldEventHandler {
                     double tb = pos.getX() + random.nextDouble() * 0.6 + 0.2;
                     double ub = pos.getY() + random.nextDouble() * 0.6 + 0.2;
                     double vb = pos.getZ() + random.nextDouble() * 0.6 + 0.2;
-                    this.world.addParticle(ParticleTypes.SMOKE, tb, ub, vb, 0.0, 0.0, 0.0);
+                    this.world.addParticleClient(ParticleTypes.SMOKE, tb, ub, vb, 0.0, 0.0, 0.0);
                 }
                 break;
             case 1503:
-                this.world.playSoundAtBlockCenter(pos, SoundEvents.BLOCK_END_PORTAL_FRAME_FILL, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
+                this.world.playSoundAtBlockCenterClient(pos, SoundEvents.BLOCK_END_PORTAL_FRAME_FILL, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
 
                 for (int wb = 0; wb < 16; wb++) {
                     double xb = pos.getX() + (5.0 + random.nextDouble() * 6.0) / 16.0;
                     double yb = pos.getY() + 0.8125;
                     double zb = pos.getZ() + (5.0 + random.nextDouble() * 6.0) / 16.0;
-                    this.world.addParticle(ParticleTypes.SMOKE, xb, yb, zb, 0.0, 0.0, 0.0);
+                    this.world.addParticleClient(ParticleTypes.SMOKE, xb, yb, zb, 0.0, 0.0, 0.0);
                 }
                 break;
             case 1504:
@@ -387,7 +391,7 @@ public class WorldEventHandler {
                 break;
             case 1505:
                 BoneMealItem.createParticles(this.world, pos, data);
-                this.world.playSoundAtBlockCenter(pos, SoundEvents.ITEM_BONE_MEAL_USE, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
+                this.world.playSoundAtBlockCenterClient(pos, SoundEvents.ITEM_BONE_MEAL_USE, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
                 break;
             case 2000:
                 this.shootParticles(data, pos, random, ParticleTypes.SMOKE);
@@ -397,7 +401,7 @@ public class WorldEventHandler {
                 if (!blockState.isAir()) {
                     BlockSoundGroup blockSoundGroup = blockState.getSoundGroup();
                     this.world
-                        .playSoundAtBlockCenter(
+                        .playSoundAtBlockCenterClient(
                             pos,
                             blockSoundGroup.getBreakSound(),
                             SoundCategory.BLOCKS,
@@ -449,7 +453,9 @@ public class WorldEventHandler {
                 }
 
                 this.world
-                    .playSoundAtBlockCenter(pos, SoundEvents.ENTITY_SPLASH_POTION_BREAK, SoundCategory.NEUTRAL, 1.0F, random.nextFloat() * 0.1F + 0.9F, false);
+                    .playSoundAtBlockCenterClient(
+                        pos, SoundEvents.ENTITY_SPLASH_POTION_BREAK, SoundCategory.NEUTRAL, 1.0F, random.nextFloat() * 0.1F + 0.9F, false
+                    );
                 break;
             case 2003:
                 double d = pos.getX() + 0.5;
@@ -481,8 +487,8 @@ public class WorldEventHandler {
                     double u = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 2.0;
                     double v = pos.getY() + 0.5 + (random.nextDouble() - 0.5) * 2.0;
                     double w = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 2.0;
-                    this.world.addParticle(ParticleTypes.SMOKE, u, v, w, 0.0, 0.0, 0.0);
-                    this.world.addParticle(ParticleTypes.FLAME, u, v, w, 0.0, 0.0, 0.0);
+                    this.world.addParticleClient(ParticleTypes.SMOKE, u, v, w, 0.0, 0.0, 0.0);
+                    this.world.addParticleClient(ParticleTypes.FLAME, u, v, w, 0.0, 0.0, 0.0);
                 }
                 break;
             case 2006:
@@ -501,18 +507,20 @@ public class WorldEventHandler {
 
                 if (data == 1) {
                     this.world
-                        .playSoundAtBlockCenter(
+                        .playSoundAtBlockCenterClient(
                             pos, SoundEvents.ENTITY_DRAGON_FIREBALL_EXPLODE, SoundCategory.HOSTILE, 1.0F, random.nextFloat() * 0.1F + 0.9F, false
                         );
                 }
                 break;
             case 2008:
-                this.world.addParticle(ParticleTypes.EXPLOSION, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
+                this.world.addParticleClient(ParticleTypes.EXPLOSION, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
                 break;
             case 2009:
                 for (int gc = 0; gc < 8; gc++) {
                     this.world
-                        .addParticle(ParticleTypes.CLOUD, pos.getX() + random.nextDouble(), pos.getY() + 1.2, pos.getZ() + random.nextDouble(), 0.0, 0.0, 0.0);
+                        .addParticleClient(
+                            ParticleTypes.CLOUD, pos.getX() + random.nextDouble(), pos.getY() + 1.2, pos.getZ() + random.nextDouble(), 0.0, 0.0, 0.0
+                        );
                 }
                 break;
             case 2010:
@@ -528,9 +536,9 @@ public class WorldEventHandler {
                 ParticleUtil.spawnSmashAttackParticles(this.world, pos, data);
                 break;
             case 3000:
-                this.world.addParticle(ParticleTypes.EXPLOSION_EMITTER, true, true, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
+                this.world.addParticleClient(ParticleTypes.EXPLOSION_EMITTER, true, true, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos,
                         SoundEvents.BLOCK_END_GATEWAY_SPAWN,
                         SoundCategory.BLOCKS,
@@ -541,7 +549,7 @@ public class WorldEventHandler {
                 break;
             case 3001:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos, SoundEvents.ENTITY_ENDER_DRAGON_GROWL, SoundCategory.HOSTILE, 64.0F, 0.8F + this.world.random.nextFloat() * 0.3F, false
                     );
                 break;
@@ -556,7 +564,7 @@ public class WorldEventHandler {
                 break;
             case 3003:
                 ParticleUtil.spawnParticle(this.world, pos, ParticleTypes.WAX_ON, UniformIntProvider.create(3, 5));
-                this.world.playSoundAtBlockCenter(pos, SoundEvents.ITEM_HONEYCOMB_WAX_ON, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
+                this.world.playSoundAtBlockCenterClient(pos, SoundEvents.ITEM_HONEYCOMB_WAX_ON, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
                 break;
             case 3004:
                 ParticleUtil.spawnParticle(this.world, pos, ParticleTypes.WAX_OFF, UniformIntProvider.create(3, 5));
@@ -570,7 +578,7 @@ public class WorldEventHandler {
                     if (random.nextFloat() < 0.3F + bb * 0.1F) {
                         float cb = 0.15F + 0.02F * bb * bb * random.nextFloat();
                         float db = 0.4F + 0.3F * bb * random.nextFloat();
-                        this.world.playSoundAtBlockCenter(pos, SoundEvents.BLOCK_SCULK_CHARGE, SoundCategory.BLOCKS, cb, db, false);
+                        this.world.playSoundAtBlockCenterClient(pos, SoundEvents.BLOCK_SCULK_CHARGE, SoundCategory.BLOCKS, cb, db, false);
                     }
 
                     byte b = (byte)(data & 63);
@@ -595,7 +603,7 @@ public class WorldEventHandler {
                         }
                     }
                 } else {
-                    this.world.playSoundAtBlockCenter(pos, SoundEvents.BLOCK_SCULK_CHARGE, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
+                    this.world.playSoundAtBlockCenterClient(pos, SoundEvents.BLOCK_SCULK_CHARGE, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
                     boolean bl = this.world.getBlockState(pos).isFullCube(this.world, pos);
                     int jb = bl ? 40 : 20;
                     float kb = bl ? 0.45F : 0.25F;
@@ -606,7 +614,7 @@ public class WorldEventHandler {
                         float ob = 2.0F * random.nextFloat() - 1.0F;
                         float pb = 2.0F * random.nextFloat() - 1.0F;
                         this.world
-                            .addParticle(
+                            .addParticleClient(
                                 ParticleTypes.SCULK_CHARGE_POP,
                                 pos.getX() + 0.5 + nb * kb,
                                 pos.getY() + 0.5 + ob * kb,
@@ -621,14 +629,16 @@ public class WorldEventHandler {
             case 3007:
                 for (int qb = 0; qb < 10; qb++) {
                     this.world
-                        .addParticle(new ShriekParticleEffect(qb * 5), pos.getX() + 0.5, pos.getY() + SculkShriekerBlock.TOP, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
+                        .addParticleClient(
+                            new ShriekParticleEffect(qb * 5), pos.getX() + 0.5, pos.getY() + SculkShriekerBlock.TOP, pos.getZ() + 0.5, 0.0, 0.0, 0.0
+                        );
                 }
 
                 BlockState blockState3 = this.world.getBlockState(pos);
                 boolean bl2 = blockState3.contains(Properties.WATERLOGGED) && blockState3.get(Properties.WATERLOGGED);
                 if (!bl2) {
                     this.world
-                        .playSound(
+                        .playSoundClient(
                             pos.getX() + 0.5,
                             pos.getY() + SculkShriekerBlock.TOP,
                             pos.getZ() + 0.5,
@@ -643,7 +653,7 @@ public class WorldEventHandler {
             case 3008:
                 BlockState blockState2 = Block.getStateFromRawId(data);
                 if (blockState2.getBlock() instanceof BrushableBlock brushableBlock) {
-                    this.world.playSoundAtBlockCenter(pos, brushableBlock.getBrushingCompleteSound(), SoundCategory.PLAYERS, 1.0F, 1.0F, false);
+                    this.world.playSoundAtBlockCenterClient(pos, brushableBlock.getBrushingCompleteSound(), SoundCategory.PLAYERS, 1.0F, 1.0F, false);
                 }
 
                 this.world.addBlockBreakParticles(pos, blockState2);
@@ -656,7 +666,7 @@ public class WorldEventHandler {
                 break;
             case 3012:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos,
                         SoundEvents.BLOCK_TRIAL_SPAWNER_SPAWN_MOB,
                         SoundCategory.BLOCKS,
@@ -668,7 +678,7 @@ public class WorldEventHandler {
                 break;
             case 3013:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos,
                         SoundEvents.BLOCK_TRIAL_SPAWNER_DETECT_PLAYER,
                         SoundCategory.BLOCKS,
@@ -680,7 +690,7 @@ public class WorldEventHandler {
                 break;
             case 3014:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos,
                         SoundEvents.BLOCK_TRIAL_SPAWNER_EJECT_ITEM,
                         SoundCategory.BLOCKS,
@@ -700,7 +710,7 @@ public class WorldEventHandler {
                         data == 0 ? ParticleTypes.SMALL_FLAME : ParticleTypes.SOUL_FIRE_FLAME
                     );
                     this.world
-                        .playSoundAtBlockCenter(
+                        .playSoundAtBlockCenterClient(
                             pos, SoundEvents.BLOCK_VAULT_ACTIVATE, SoundCategory.BLOCKS, 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, true
                         );
                 }
@@ -708,7 +718,7 @@ public class WorldEventHandler {
             case 3016:
                 VaultBlockEntity.Client.spawnDeactivateParticles(this.world, pos, data == 0 ? ParticleTypes.SMALL_FLAME : ParticleTypes.SOUL_FIRE_FLAME);
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos, SoundEvents.BLOCK_VAULT_DEACTIVATE, SoundCategory.BLOCKS, 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, true
                     );
                 break;
@@ -721,19 +731,19 @@ public class WorldEventHandler {
                     double z = random.nextGaussian() * 0.02;
                     double ab = random.nextGaussian() * 0.02;
                     this.world
-                        .addParticle(
+                        .addParticleClient(
                             ParticleTypes.POOF, pos.getX() + random.nextDouble(), pos.getY() + random.nextDouble(), pos.getZ() + random.nextDouble(), y, z, ab
                         );
                 }
 
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos, SoundEvents.BLOCK_COBWEB_PLACE, SoundCategory.BLOCKS, 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, true
                     );
                 break;
             case 3019:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos,
                         SoundEvents.BLOCK_TRIAL_SPAWNER_DETECT_PLAYER,
                         SoundCategory.BLOCKS,
@@ -745,7 +755,7 @@ public class WorldEventHandler {
                 break;
             case 3020:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos,
                         SoundEvents.BLOCK_TRIAL_SPAWNER_OMINOUS_ACTIVATE,
                         SoundCategory.BLOCKS,
@@ -758,7 +768,7 @@ public class WorldEventHandler {
                 break;
             case 3021:
                 this.world
-                    .playSoundAtBlockCenter(
+                    .playSoundAtBlockCenterClient(
                         pos,
                         SoundEvents.BLOCK_TRIAL_SPAWNER_SPAWN_ITEM,
                         SoundCategory.BLOCKS,

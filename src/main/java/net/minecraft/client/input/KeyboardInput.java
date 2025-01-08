@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.util.PlayerInput;
+import net.minecraft.util.math.Vec2f;
 
 @Environment(EnvType.CLIENT)
 public class KeyboardInput extends Input {
@@ -32,8 +33,9 @@ public class KeyboardInput extends Input {
             this.settings.sneakKey.isPressed(),
             this.settings.sprintKey.isPressed()
         );
-        this.movementForward = getMovementMultiplier(this.playerInput.forward(), this.playerInput.backward());
-        this.movementSideways = getMovementMultiplier(this.playerInput.left(), this.playerInput.right());
+        float f = getMovementMultiplier(this.playerInput.forward(), this.playerInput.backward());
+        float g = getMovementMultiplier(this.playerInput.left(), this.playerInput.right());
+        this.movementVector = new Vec2f(g, f).normalize();
     }
 }
 

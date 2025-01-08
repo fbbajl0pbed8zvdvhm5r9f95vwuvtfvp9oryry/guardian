@@ -10,6 +10,7 @@ import net.minecraft.client.option.NarratorMode;
 import net.minecraft.client.toast.SystemToast;
 import net.minecraft.client.toast.ToastManager;
 import net.minecraft.screen.ScreenTexts;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
 import org.slf4j.Logger;
@@ -40,7 +41,7 @@ public class NarratorManager {
         if (this.getNarratorMode().shouldNarrateChat()) {
             String string = text.getString();
             this.debugPrintMessage(string);
-            this.narrator.say(string, false);
+            this.say(string, false);
         }
     }
 
@@ -53,7 +54,7 @@ public class NarratorManager {
         String string = text.getString();
         if (this.getNarratorMode().shouldNarrateSystem() && !string.isEmpty()) {
             this.debugPrintMessage(string);
-            this.narrator.say(string, false);
+            this.say(string, false);
         }
     }
 
@@ -80,9 +81,13 @@ public class NarratorManager {
             this.debugPrintMessage(text);
             if (this.narrator.active()) {
                 this.narrator.clear();
-                this.narrator.say(text, true);
+                this.say(text, true);
             }
         }
+    }
+
+    private void say(String text, boolean interrupt) {
+        this.narrator.say(text, interrupt, this.client.options.getSoundVolume(SoundCategory.VOICE) * this.client.options.getSoundVolume(SoundCategory.MASTER));
     }
 
     /**
@@ -112,7 +117,7 @@ public class NarratorManager {
      */
     public void onModeChange(NarratorMode mode) {
         this.clear();
-        this.narrator.say(Text.translatable("options.narrator").append(" : ").append(mode.getName()).getString(), true);
+        this.say(Text.translatable("options.narrator").append(" : ").append(mode.getName()).getString(), true);
         ToastManager toastManager = MinecraftClient.getInstance().getToastManager();
         if (this.narrator.active()) {
             if (mode == NarratorMode.OFF) {

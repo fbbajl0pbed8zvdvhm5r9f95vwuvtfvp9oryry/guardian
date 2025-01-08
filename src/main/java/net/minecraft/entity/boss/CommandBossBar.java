@@ -8,10 +8,13 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextCodecs;
 import net.minecraft.text.Texts;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -76,7 +79,7 @@ public class CommandBossBar extends ServerBossBar {
         return Texts.bracketed(this.getName())
             .styled(
                 style -> style.withColor(this.getColor().getTextFormat())
-                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.literal(this.getId().toString())))
+                    .withHoverEvent(new HoverEvent.ShowText(Text.literal(this.getId().toString())))
                     .withInsertion(this.getId().toString())
             );
     }
@@ -135,7 +138,7 @@ public class CommandBossBar extends ServerBossBar {
 
     public NbtCompound toNbt(RegistryWrapper.WrapperLookup registries) {
         NbtCompound nbtCompound = new NbtCompound();
-        nbtCompound.putString("Name", Text.Serialization.toJsonString(this.name, registries));
+        nbtCompound.put("Name", TextCodecs.CODEC.encodeStart(registries.getOps(NbtOps.INSTANCE), this.name).getOrThrow());
         nbtCompound.putBoolean("Visible", this.isVisible());
         nbtCompound.putInt("Value", this.value);
         nbtCompound.putInt("Max", this.maxValue);
@@ -155,7 +158,9 @@ public class CommandBossBar extends ServerBossBar {
     }
 
     public static CommandBossBar fromNbt(NbtCompound nbt, Identifier id, RegistryWrapper.WrapperLookup registries) {
-        CommandBossBar commandBossBar = new CommandBossBar(id, Text.Serialization.fromJson(nbt.getString("Name"), registries));
+        RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
+        Text text = TextCodecs.CODEC.parse(registryOps, nbt.get("Name")).getOrThrow();
+        CommandBossBar commandBossBar = new CommandBossBar(id, text);
         commandBossBar.setVisible(nbt.getBoolean("Visible"));
         commandBossBar.setValue(nbt.getInt("Value"));
         commandBossBar.setMaxValue(nbt.getInt("Max"));

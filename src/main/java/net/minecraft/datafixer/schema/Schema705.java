@@ -6,7 +6,6 @@ import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.templates.TypeTemplate;
 import com.mojang.datafixers.types.templates.Hook.HookFunction;
-import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import java.util.Map;
@@ -158,7 +157,11 @@ public class Schema705 extends IdentifierNormalizingSchema {
             name -> DSL.optionalFields("DisplayTile", TypeReferences.BLOCK_NAME.in(schema), "Items", DSL.list(TypeReferences.ITEM_STACK.in(schema)))
         );
         targetEntityItems(schema, map, "minecraft:chicken");
-        schema.register(map, "minecraft:commandblock_minecart", name -> DSL.optionalFields("DisplayTile", TypeReferences.BLOCK_NAME.in(schema)));
+        schema.register(
+            map,
+            "minecraft:commandblock_minecart",
+            name -> DSL.optionalFields("DisplayTile", TypeReferences.BLOCK_NAME.in(schema), "LastOutput", TypeReferences.TEXT_COMPONENT.in(schema))
+        );
         targetEntityItems(schema, map, "minecraft:cow");
         targetEntityItems(schema, map, "minecraft:creeper");
         schema.register(
@@ -302,26 +305,16 @@ public class Schema705 extends IdentifierNormalizingSchema {
     @Override
     public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> entityTypes, Map<String, Supplier<TypeTemplate>> blockEntityTypes) {
         super.registerTypes(schema, entityTypes, blockEntityTypes);
-        schema.registerType(true, TypeReferences.ENTITY, () -> DSL.taggedChoiceLazy("id", getIdentifierType(), entityTypes));
+        schema.registerType(
+            true,
+            TypeReferences.ENTITY,
+            () -> DSL.optionalFields("CustomName", DSL.constType(DSL.string()), DSL.taggedChoiceLazy("id", getIdentifierType(), entityTypes))
+        );
         schema.registerType(
             true,
             TypeReferences.ITEM_STACK,
             () -> DSL.hook(
-                DSL.optionalFields(
-                    "id",
-                    TypeReferences.ITEM_NAME.in(schema),
-                    "tag",
-                    DSL.optionalFields(
-                        Pair.of("EntityTag", TypeReferences.ENTITY_TREE.in(schema)),
-                        Pair.of("BlockEntityTag", TypeReferences.BLOCK_ENTITY.in(schema)),
-                        Pair.of("CanDestroy", DSL.list(TypeReferences.BLOCK_NAME.in(schema))),
-                        Pair.of("CanPlaceOn", DSL.list(TypeReferences.BLOCK_NAME.in(schema))),
-                        Pair.of("Items", DSL.list(TypeReferences.ITEM_STACK.in(schema))),
-                        Pair.of("ChargedProjectiles", DSL.list(TypeReferences.ITEM_STACK.in(schema)))
-                    )
-                ),
-                field_5746,
-                HookFunction.IDENTITY
+                DSL.optionalFields("id", TypeReferences.ITEM_NAME.in(schema), "tag", Schema99.method_66195(schema)), field_5746, HookFunction.IDENTITY
             )
         );
     }

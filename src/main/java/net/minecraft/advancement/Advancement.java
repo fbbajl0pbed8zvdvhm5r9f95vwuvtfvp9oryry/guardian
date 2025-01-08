@@ -71,7 +71,7 @@ public record Advancement(
         Text text = display.getTitle();
         Formatting formatting = display.getFrame().getTitleFormat();
         Text text2 = Texts.setStyleIfAbsent(text.copy(), Style.EMPTY.withColor(formatting)).append("\n").append(display.getDescription());
-        Text text3 = text.copy().styled(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, text2)));
+        Text text3 = text.copy().styled(style -> style.withHoverEvent(new HoverEvent.ShowText(text2)));
         return Texts.bracketed(text3).formatted(formatting);
     }
 

@@ -48,6 +48,7 @@ import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
+import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.Util;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -96,7 +97,7 @@ public class BeehiveBlock extends BlockWithEntity {
         if (!world.isClient && blockEntity instanceof BeehiveBlockEntity beehiveBlockEntity) {
             if (!EnchantmentHelper.hasAnyEnchantmentsIn(tool, EnchantmentTags.PREVENTS_BEE_SPAWNS_WHEN_MINING)) {
                 beehiveBlockEntity.angerBees(player, state, BeehiveBlockEntity.BeeState.EMERGENCY);
-                world.updateComparators(pos, this);
+                ItemScatterer.onStateReplaced(state, world, pos);
                 this.angerNearbyBees(world, pos);
             }
 
@@ -236,7 +237,7 @@ public class BeehiveBlock extends BlockWithEntity {
     }
 
     private void addHoneyParticle(World world, double minX, double maxX, double minZ, double maxZ, double height) {
-        world.addParticle(
+        world.addParticleClient(
             ParticleTypes.DRIPPING_HONEY,
             MathHelper.lerp(world.random.nextDouble(), minX, maxX),
             height,
@@ -272,7 +273,7 @@ public class BeehiveBlock extends BlockWithEntity {
     @Override
     public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
         if (world instanceof ServerWorld serverWorld
-            && player.isCreative()
+            && player.shouldSkipBlockDrops()
             && serverWorld.getGameRules().getBoolean(GameRules.DO_TILE_DROPS)
             && world.getBlockEntity(pos) instanceof BeehiveBlockEntity beehiveBlockEntity) {
             int i = state.get(HONEY_LEVEL);

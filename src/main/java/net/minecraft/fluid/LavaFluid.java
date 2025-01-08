@@ -53,14 +53,14 @@ public abstract class LavaFluid extends FlowableFluid {
                 double d = pos.getX() + random.nextDouble();
                 double e = pos.getY() + 1.0;
                 double f = pos.getZ() + random.nextDouble();
-                world.addParticle(ParticleTypes.LAVA, d, e, f, 0.0, 0.0, 0.0);
-                world.playSound(
+                world.addParticleClient(ParticleTypes.LAVA, d, e, f, 0.0, 0.0, 0.0);
+                world.playSoundClient(
                     d, e, f, SoundEvents.BLOCK_LAVA_POP, SoundCategory.BLOCKS, 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false
                 );
             }
 
             if (random.nextInt(200) == 0) {
-                world.playSound(
+                world.playSoundClient(
                     pos.getX(),
                     pos.getY(),
                     pos.getZ(),

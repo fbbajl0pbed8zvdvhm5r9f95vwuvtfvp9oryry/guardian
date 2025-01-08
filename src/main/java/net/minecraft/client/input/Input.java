@@ -8,18 +8,21 @@ import net.minecraft.util.math.Vec2f;
 @Environment(EnvType.CLIENT)
 public class Input {
     public PlayerInput playerInput = PlayerInput.DEFAULT;
-    public float movementSideways;
-    public float movementForward;
+    protected Vec2f movementVector = Vec2f.ZERO;
 
     public void tick() {
     }
 
     public Vec2f getMovementInput() {
-        return new Vec2f(this.movementSideways, this.movementForward);
+        return this.movementVector;
+    }
+
+    public void multiplyMovement(float factor) {
+        this.movementVector = this.movementVector.multiply(factor);
     }
 
     public boolean hasForwardMovement() {
-        return this.movementForward > 1.0E-5F;
+        return this.movementVector.y > 1.0E-5F;
     }
 
     public void jump() {

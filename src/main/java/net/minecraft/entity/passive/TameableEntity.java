@@ -1,7 +1,6 @@
 package net.minecraft.entity.passive;
 
 import java.util.Optional;
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BlockState;
@@ -9,6 +8,7 @@ import net.minecraft.block.LeavesBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Tameable;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
@@ -25,7 +25,6 @@ import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.scoreboard.Team;
-import net.minecraft.server.ServerConfigHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -43,7 +42,9 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
      * #isTamed() tamed}.
      */
     protected static final TrackedData<Byte> TAMEABLE_FLAGS = DataTracker.registerData(TameableEntity.class, TrackedDataHandlerRegistry.BYTE);
-    protected static final TrackedData<Optional<UUID>> OWNER_UUID = DataTracker.registerData(TameableEntity.class, TrackedDataHandlerRegistry.OPTIONAL_UUID);
+    protected static final TrackedData<Optional<LazyEntityReference<LivingEntity>>> OWNER_UUID = DataTracker.registerData(
+        TameableEntity.class, TrackedDataHandlerRegistry.LAZY_ENTITY_REFERENCE
+    );
     private boolean sitting;
 
     protected TameableEntity(EntityType<? extends TameableEntity> entityType, World world) {
@@ -60,8 +61,9 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        if (this.getOwnerUuid() != null) {
-            nbt.putUuid("Owner", this.getOwnerUuid());
+        LazyEntityReference<LivingEntity> lazyEntityReference = this.getOwnerReference();
+        if (lazyEntityReference != null) {
+            lazyEntityReference.writeNbt(nbt, "Owner");
         }
 
         nbt.putBoolean("Sitting", this.sitting);
@@ -70,23 +72,16 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        UUID uUID;
-        if (nbt.containsUuid("Owner")) {
-            uUID = nbt.getUuid("Owner");
-        } else {
-            String string = nbt.getString("Owner");
-            uUID = ServerConfigHandler.getPlayerUuidByName(this.getServer(), string);
-        }
-
-        if (uUID != null) {
+        LazyEntityReference<LivingEntity> lazyEntityReference = LazyEntityReference.fromNbtOrPlayerName(nbt, "Owner", this.getWorld());
+        if (lazyEntityReference != null) {
             try {
-                this.setOwnerUuid(uUID);
+                this.dataTracker.set(OWNER_UUID, Optional.of(lazyEntityReference));
                 this.setTamed(true, false);
             } catch (Throwable throwable) {
                 this.setTamed(false, true);
             }
         } else {
-            this.setOwnerUuid(null);
+            this.dataTracker.set(OWNER_UUID, Optional.empty());
             this.setTamed(false, true);
         }
 
@@ -122,7 +117,7 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
             double d = this.random.nextGaussian() * 0.02;
             double e = this.random.nextGaussian() * 0.02;
             double f = this.random.nextGaussian() * 0.02;
-            this.getWorld().addParticle(particleEffect, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), d, e, f);
+            this.getWorld().addParticleClient(particleEffect, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), d, e, f);
         }
     }
 
@@ -172,17 +167,21 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
 
     @Nullable
     @Override
-    public UUID getOwnerUuid() {
+    public LazyEntityReference<LivingEntity> getOwnerReference() {
         return this.dataTracker.get(OWNER_UUID).orElse(null);
     }
 
-    public void setOwnerUuid(@Nullable UUID uuid) {
-        this.dataTracker.set(OWNER_UUID, Optional.ofNullable(uuid));
+    public void setOwner(@Nullable LivingEntity owner) {
+        this.dataTracker.set(OWNER_UUID, Optional.ofNullable(owner).map(LazyEntityReference::new));
     }
 
-    public void setOwner(PlayerEntity player) {
+    public void setOwner(@Nullable LazyEntityReference<LivingEntity> owner) {
+        this.dataTracker.set(OWNER_UUID, Optional.ofNullable(owner));
+    }
+
+    public void setTamedBy(PlayerEntity player) {
         this.setTamed(true, true);
-        this.setOwnerUuid(player.getUuid());
+        this.setOwner(player);
         if (player instanceof ServerPlayerEntity serverPlayerEntity) {
             Criteria.TAME_ANIMAL.trigger(serverPlayerEntity, this);
         }

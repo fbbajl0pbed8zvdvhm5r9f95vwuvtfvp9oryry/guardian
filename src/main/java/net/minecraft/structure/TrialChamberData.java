@@ -15,7 +15,7 @@ import net.minecraft.structure.pool.alias.StructurePoolAliasBinding;
 import net.minecraft.structure.pool.alias.StructurePoolAliasBindings;
 import net.minecraft.structure.processor.StructureProcessorList;
 import net.minecraft.structure.processor.StructureProcessorLists;
-import net.minecraft.util.collection.DataPool;
+import net.minecraft.util.collection.Pool;
 
 public class TrialChamberData {
     public static final RegistryKey<StructurePool> CHAMBER_END_POOL_KEY = StructurePools.ofVanilla("trial_chambers/chamber/end");
@@ -23,7 +23,7 @@ public class TrialChamberData {
     public static final List<StructurePoolAliasBinding> ALIAS_BINDINGS = ImmutableList.<StructurePoolAliasBinding>builder()
         .add(
             StructurePoolAliasBinding.randomGroup(
-                DataPool.<List<StructurePoolAliasBinding>>builder()
+                Pool.<List<StructurePoolAliasBinding>>builder()
                     .add(
                         List.of(
                             StructurePoolAliasBinding.direct(spawner("contents/ranged"), spawner("ranged/skeleton")),
@@ -47,14 +47,13 @@ public class TrialChamberData {
         )
         .add(
             StructurePoolAliasBinding.random(
-                spawner("contents/melee"),
-                DataPool.<String>builder().add(spawner("melee/zombie")).add(spawner("melee/husk")).add(spawner("melee/spider")).build()
+                spawner("contents/melee"), Pool.<String>builder().add(spawner("melee/zombie")).add(spawner("melee/husk")).add(spawner("melee/spider")).build()
             )
         )
         .add(
             StructurePoolAliasBinding.random(
                 spawner("contents/small_melee"),
-                DataPool.<String>builder()
+                Pool.<String>builder()
                     .add(spawner("small_melee/slime"))
                     .add(spawner("small_melee/cave_spider"))
                     .add(spawner("small_melee/silverfish"))

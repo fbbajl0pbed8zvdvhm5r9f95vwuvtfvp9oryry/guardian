@@ -27,7 +27,7 @@ public class MobSpawnerBlockEntity extends BlockEntity implements Spawner {
             super.setSpawnEntry(world, pos, spawnEntry);
             if (world != null) {
                 BlockState blockState = world.getBlockState(pos);
-                world.updateListeners(pos, blockState, blockState, Block.NO_REDRAW);
+                world.updateListeners(pos, blockState, blockState, Block.NO_REDRAW | Block.SKIP_CALLBACKS);
             }
         }
     };

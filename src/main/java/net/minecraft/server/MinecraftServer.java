@@ -13,7 +13,6 @@ import com.mojang.datafixers.DataFixer;
 import com.mojang.jtracy.DiscontinuousFrame;
 import com.mojang.jtracy.TracyClient;
 import com.mojang.logging.LogUtils;
-import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import java.awt.image.BufferedImage;
@@ -100,6 +99,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.network.ServerPlayerInteractionManager;
 import net.minecraft.server.network.SpawnLocating;
 import net.minecraft.server.world.ChunkErrorHandler;
+import net.minecraft.server.world.ChunkTicketManager;
 import net.minecraft.server.world.ServerChunkManager;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.StructureTemplateManager;
@@ -146,7 +146,6 @@ import net.minecraft.util.profiling.jfr.FlightProfiler;
 import net.minecraft.util.thread.ReentrantThreadExecutor;
 import net.minecraft.village.ZombieSiegeManager;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.ForcedChunkState;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.Heightmap;
@@ -259,7 +258,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     protected final ApiServices apiServices;
     private long lastPlayerSampleUpdate;
     private final Thread serverThread;
-    private long prevFullTickLogTime = Util.getMeasuringTimeNano();
+    private long lastFullTickLogTime = Util.getMeasuringTimeNano();
     private long tasksStartTime = Util.getMeasuringTimeNano();
     private long waitTime;
     private long tickStartTimeNanos = Util.getMeasuringTimeNano();
@@ -550,15 +549,9 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         this.runTasksTillTickEnd();
 
         for (ServerWorld serverWorld2 : this.worlds.values()) {
-            ForcedChunkState forcedChunkState = serverWorld2.getPersistentStateManager().get(ForcedChunkState.getPersistentStateType(), "chunks");
-            if (forcedChunkState != null) {
-                LongIterator longIterator = forcedChunkState.getChunks().iterator();
-
-                while (longIterator.hasNext()) {
-                    long l = longIterator.nextLong();
-                    ChunkPos chunkPos = new ChunkPos(l);
-                    serverWorld2.getChunkManager().setChunkForced(chunkPos, true);
-                }
+            ChunkTicketManager chunkTicketManager = serverWorld2.getPersistentStateManager().get(ChunkTicketManager.getType(), "chunks");
+            if (chunkTicketManager != null) {
+                chunkTicketManager.promoteToRealTickets();
             }
         }
 
@@ -661,7 +654,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             this.tickStartTimeNanos = Util.getMeasuringTimeNano() + TimeHelper.MILLI_IN_NANOS;
 
             for (ServerWorld serverWorld2 : this.getWorlds()) {
-                serverWorld2.getChunkManager().removePersistentTickets();
+                serverWorld2.getChunkManager().shutdown();
                 serverWorld2.getChunkManager().tick(() -> true, false);
             }
 
@@ -814,10 +807,10 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     private void pushFullTickLog() {
         long l = Util.getMeasuringTimeNano();
         if (this.shouldPushTickTimeLog()) {
-            this.getDebugSampleLog().push(l - this.prevFullTickLogTime);
+            this.getDebugSampleLog().push(l - this.lastFullTickLogTime);
         }
 
-        this.prevFullTickLogTime = l;
+        this.lastFullTickLogTime = l;
     }
 
     private void startTaskPerformanceLog() {

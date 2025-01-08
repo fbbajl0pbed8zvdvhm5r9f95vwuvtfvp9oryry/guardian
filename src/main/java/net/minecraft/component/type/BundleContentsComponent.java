@@ -209,7 +209,11 @@ public final class BundleContentsComponent implements TooltipData {
         }
 
         public void setSelectedStackIndex(int selectedStackIndex) {
-            this.selectedStackIndex = this.selectedStackIndex != selectedStackIndex && selectedStackIndex < this.stacks.size() ? selectedStackIndex : -1;
+            this.selectedStackIndex = this.selectedStackIndex != selectedStackIndex && !this.isOutOfBounds(selectedStackIndex) ? selectedStackIndex : -1;
+        }
+
+        private boolean isOutOfBounds(int index) {
+            return index < 0 || index >= this.stacks.size();
         }
 
         @Nullable
@@ -218,7 +222,7 @@ public final class BundleContentsComponent implements TooltipData {
                 return null;
             }
 
-            int i = this.selectedStackIndex != -1 && this.selectedStackIndex < this.stacks.size() ? this.selectedStackIndex : 0;
+            int i = this.isOutOfBounds(this.selectedStackIndex) ? 0 : this.selectedStackIndex;
             ItemStack itemStack = this.stacks.remove(i).copy();
             this.occupancy = this.occupancy.subtract(BundleContentsComponent.getOccupancy(itemStack).multiplyBy(Fraction.getFraction(itemStack.getCount(), 1)));
             this.setSelectedStackIndex(-1);

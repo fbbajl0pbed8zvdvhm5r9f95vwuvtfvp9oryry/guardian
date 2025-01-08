@@ -38,7 +38,11 @@ public class Schema1451v3 extends IdentifierNormalizingSchema {
             "minecraft:chest_minecart",
             () -> DSL.optionalFields("DisplayState", TypeReferences.BLOCK_STATE.in(schema), "Items", DSL.list(TypeReferences.ITEM_STACK.in(schema)))
         );
-        schema.register(map, "minecraft:commandblock_minecart", () -> DSL.optionalFields("DisplayState", TypeReferences.BLOCK_STATE.in(schema)));
+        schema.register(
+            map,
+            "minecraft:commandblock_minecart",
+            () -> DSL.optionalFields("DisplayState", TypeReferences.BLOCK_STATE.in(schema), "LastOutput", TypeReferences.TEXT_COMPONENT.in(schema))
+        );
         schema.register(map, "minecraft:furnace_minecart", () -> DSL.optionalFields("DisplayState", TypeReferences.BLOCK_STATE.in(schema)));
         schema.register(
             map,

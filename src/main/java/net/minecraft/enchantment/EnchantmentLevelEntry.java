@@ -1,7 +1,6 @@
 package net.minecraft.enchantment;
 
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.util.collection.Weighted;
 
 /**
  * Represents an entry in an enchantments array, i.e. a pair between
@@ -14,14 +13,9 @@ import net.minecraft.util.collection.Weighted;
  * 
  * <p>This class is immutable. It does not override hashCode or equals.
  */
-public class EnchantmentLevelEntry extends Weighted.Absent {
-    public final RegistryEntry<Enchantment> enchantment;
-    public final int level;
-
-    public EnchantmentLevelEntry(RegistryEntry<Enchantment> enchantment, int level) {
-        super(enchantment.value().getWeight());
-        this.enchantment = enchantment;
-        this.level = level;
+public record EnchantmentLevelEntry(RegistryEntry<Enchantment> enchantment, int level) {
+    public int getWeight() {
+        return this.enchantment().value().getWeight();
     }
 }
 

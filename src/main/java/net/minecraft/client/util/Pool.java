@@ -31,11 +31,17 @@ public class Pool implements ObjectAllocator, AutoCloseable {
 
     @Override
     public <T> T acquire(ClosableFactory<T> factory) {
+        T object = this.acquireUnprepared(factory);
+        factory.prepare(object);
+        return object;
+    }
+
+    private <T> T acquireUnprepared(ClosableFactory<T> factory) {
         Iterator<? extends Pool.Entry<?>> iterator = this.entries.iterator();
 
         while (iterator.hasNext()) {
             Pool.Entry<?> entry = (Pool.Entry<?>)iterator.next();
-            if (entry.factory.equals(factory)) {
+            if (factory.equals(entry.factory)) {
                 iterator.remove();
                 return (T)entry.object;
             }

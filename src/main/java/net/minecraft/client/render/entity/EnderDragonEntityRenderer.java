@@ -195,7 +195,7 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
 
     public void updateRenderState(EnderDragonEntity enderDragonEntity, EnderDragonEntityRenderState enderDragonEntityRenderState, float f) {
         super.updateRenderState(enderDragonEntity, enderDragonEntityRenderState, f);
-        enderDragonEntityRenderState.wingPosition = MathHelper.lerp(f, enderDragonEntity.prevWingPosition, enderDragonEntity.wingPosition);
+        enderDragonEntityRenderState.wingPosition = MathHelper.lerp(f, enderDragonEntity.lastWingPosition, enderDragonEntity.wingPosition);
         enderDragonEntityRenderState.ticksSinceDeath = enderDragonEntity.ticksSinceDeath > 0 ? enderDragonEntity.ticksSinceDeath + f : 0.0F;
         enderDragonEntityRenderState.hurt = enderDragonEntity.hurtTime > 0;
         EndCrystalEntity endCrystalEntity = enderDragonEntity.connectedCrystal;

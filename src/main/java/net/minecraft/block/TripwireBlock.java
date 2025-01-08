@@ -38,8 +38,8 @@ public class TripwireBlock extends Block {
     public static final BooleanProperty SOUTH = ConnectingBlock.SOUTH;
     public static final BooleanProperty WEST = ConnectingBlock.WEST;
     private static final Map<Direction, BooleanProperty> FACING_PROPERTIES = HorizontalConnectingBlock.FACING_PROPERTIES;
-    protected static final VoxelShape ATTACHED_SHAPE = Block.createCuboidShape(0.0, 1.0, 0.0, 16.0, 2.5, 16.0);
-    protected static final VoxelShape DETACHED_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
+    private static final VoxelShape ATTACHED_SHAPE = Block.createColumnShape(16.0, 1.0, 2.5);
+    private static final VoxelShape UNATTACHED_SHAPE = Block.createColumnShape(16.0, 0.0, 8.0);
     private static final int SCHEDULED_TICK_DELAY = 10;
     private final Block hookBlock;
 
@@ -66,7 +66,7 @@ public class TripwireBlock extends Block {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return state.get(ATTACHED) ? ATTACHED_SHAPE : DETACHED_SHAPE;
+        return state.get(ATTACHED) ? ATTACHED_SHAPE : UNATTACHED_SHAPE;
     }
 
     @Override
@@ -104,8 +104,8 @@ public class TripwireBlock extends Block {
     }
 
     @Override
-    protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        if (!moved && !state.isOf(newState.getBlock())) {
+    protected void onStateReplaced(BlockState state, ServerWorld world, BlockPos pos, boolean moved) {
+        if (!moved) {
             this.update(world, pos, state.with(POWERED, true));
         }
     }
@@ -113,7 +113,7 @@ public class TripwireBlock extends Block {
     @Override
     public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
         if (!world.isClient && !player.getMainHandStack().isEmpty() && player.getMainHandStack().isOf(Items.SHEARS)) {
-            world.setBlockState(pos, state.with(DISARMED, true), Block.NO_REDRAW);
+            world.setBlockState(pos, state.with(DISARMED, true), Block.NO_REDRAW | Block.SKIP_CALLBACKS);
             world.emitGameEvent(player, GameEvent.SHEAR, pos);
         }
 

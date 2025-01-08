@@ -132,7 +132,7 @@ public class TestRunContext {
                     }
 
                     @Override
-                    public void onRetry(GameTestState prevState, GameTestState nextState, TestRunContext context) {
+                    public void onRetry(GameTestState lastState, GameTestState nextState, TestRunContext context) {
                     }
                 }
             );

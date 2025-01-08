@@ -24,7 +24,7 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.tick.ScheduledTickView;
 
-public class BrushableBlock extends BlockWithEntity implements LandingBlock {
+public class BrushableBlock extends BlockWithEntity implements Falling {
     public static final MapCodec<BrushableBlock> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 Registries.BLOCK.getCodec().fieldOf("turns_into").forGetter(BrushableBlock::getBaseBlock),
@@ -105,7 +105,7 @@ public class BrushableBlock extends BlockWithEntity implements LandingBlock {
                 double d = pos.getX() + random.nextDouble();
                 double e = pos.getY() - 0.05;
                 double f = pos.getZ() + random.nextDouble();
-                world.addParticle(new BlockStateParticleEffect(ParticleTypes.FALLING_DUST, state), d, e, f, 0.0, 0.0, 0.0);
+                world.addParticleClient(new BlockStateParticleEffect(ParticleTypes.FALLING_DUST, state), d, e, f, 0.0, 0.0, 0.0);
             }
         }
     }

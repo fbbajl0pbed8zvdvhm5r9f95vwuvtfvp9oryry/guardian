@@ -100,8 +100,8 @@ public class FishingBobberEntity extends ProjectileEntity {
         this.setVelocity(vec3d);
         this.setYaw((float)(MathHelper.atan2(vec3d.x, vec3d.z) * 180.0F / (float)Math.PI));
         this.setPitch((float)(MathHelper.atan2(vec3d.y, vec3d.horizontalLength()) * 180.0F / (float)Math.PI));
-        this.prevYaw = this.getYaw();
-        this.prevPitch = this.getPitch();
+        this.lastYaw = this.getYaw();
+        this.lastPitch = this.getPitch();
     }
 
     @Override
@@ -136,10 +136,6 @@ public class FishingBobberEntity extends ProjectileEntity {
     public boolean shouldRender(double distance) {
         double d = 64.0;
         return distance < 4096.0;
-    }
-
-    @Override
-    public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int interpolationSteps) {
     }
 
     @Override
@@ -483,8 +479,8 @@ public class FishingBobberEntity extends ProjectileEntity {
     public void handleStatus(byte status) {
         if (status == EntityStatuses.PULL_HOOKED_ENTITY
             && this.getWorld().isClient
-            && this.hookedEntity instanceof PlayerEntity
-            && ((PlayerEntity)this.hookedEntity).isMainPlayer()) {
+            && this.hookedEntity instanceof PlayerEntity playerEntity
+            && playerEntity.isMainPlayer()) {
             this.pullHookedEntity(this.hookedEntity);
         }
 
@@ -530,8 +526,7 @@ public class FishingBobberEntity extends ProjectileEntity {
 
     @Nullable
     public PlayerEntity getPlayerOwner() {
-        Entity entity = this.getOwner();
-        return entity instanceof PlayerEntity ? (PlayerEntity)entity : null;
+        return this.getOwner() instanceof PlayerEntity playerEntity ? playerEntity : null;
     }
 
     @Nullable

@@ -92,7 +92,7 @@ public class AnvilScreen extends ForgingScreen<AnvilScreenHandler> {
         if (i > 0) {
             int j = 8453920;
             Text text;
-            if (i >= 40 && !this.client.player.getAbilities().creativeMode) {
+            if (i >= 40 && !this.client.player.isInCreativeMode()) {
                 text = TOO_EXPENSIVE_TEXT;
                 j = 16736352;
             } else if (!this.handler.getSlot(2).hasStack()) {

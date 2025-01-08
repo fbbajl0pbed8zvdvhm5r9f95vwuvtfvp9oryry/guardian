@@ -132,7 +132,7 @@ public interface SlotDisplay {
                 .apply(instance, SlotDisplay.ItemSlotDisplay::new)
         );
         public static final PacketCodec<RegistryByteBuf, SlotDisplay.ItemSlotDisplay> PACKET_CODEC = PacketCodec.tuple(
-            PacketCodecs.registryEntry(RegistryKeys.ITEM), SlotDisplay.ItemSlotDisplay::item, SlotDisplay.ItemSlotDisplay::new
+            Item.ENTRY_PACKET_CODEC, SlotDisplay.ItemSlotDisplay::item, SlotDisplay.ItemSlotDisplay::new
         );
         public static final SlotDisplay.Serializer<SlotDisplay.ItemSlotDisplay> SERIALIZER = new SlotDisplay.Serializer<>(CODEC, PACKET_CODEC);
 

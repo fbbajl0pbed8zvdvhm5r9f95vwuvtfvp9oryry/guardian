@@ -283,7 +283,9 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
     }
 
     private void addParticle(World world, double lastX, double x, double lastZ, double z, double y, ParticleEffect effect) {
-        world.addParticle(effect, MathHelper.lerp(world.random.nextDouble(), lastX, x), y, MathHelper.lerp(world.random.nextDouble(), lastZ, z), 0.0, 0.0, 0.0);
+        world.addParticleClient(
+            effect, MathHelper.lerp(world.random.nextDouble(), lastX, x), y, MathHelper.lerp(world.random.nextDouble(), lastZ, z), 0.0, 0.0, 0.0
+        );
     }
 
     void startMovingTo(BlockPos pos) {
@@ -382,7 +384,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
     @Override
     protected void mobTick(ServerWorld world) {
         boolean bl = this.hasStung();
-        if (this.isInsideWaterOrBubbleColumn()) {
+        if (this.isTouchingWater()) {
             this.ticksInsideWater++;
         } else {
             this.ticksInsideWater = 0;

@@ -45,7 +45,7 @@ public class LavaEmberParticle extends SpriteBillboardParticle {
         if (!this.dead) {
             float f = (float)this.age / this.maxAge;
             if (this.random.nextFloat() > f) {
-                this.world.addParticle(ParticleTypes.SMOKE, this.x, this.y, this.z, this.velocityX, this.velocityY, this.velocityZ);
+                this.world.addParticleClient(ParticleTypes.SMOKE, this.x, this.y, this.z, this.velocityX, this.velocityY, this.velocityZ);
             }
         }
     }

@@ -19,11 +19,11 @@ public class SmithingTransformRecipe implements SmithingRecipe {
     final Optional<Ingredient> template;
     final Optional<Ingredient> base;
     final Optional<Ingredient> addition;
-    final ItemStack result;
+    final TransmuteRecipeResult result;
     @Nullable
     private IngredientPlacement ingredientPlacement;
 
-    public SmithingTransformRecipe(Optional<Ingredient> template, Optional<Ingredient> base, Optional<Ingredient> addition, ItemStack result) {
+    public SmithingTransformRecipe(Optional<Ingredient> template, Optional<Ingredient> base, Optional<Ingredient> addition, TransmuteRecipeResult result) {
         this.template = template;
         this.base = base;
         this.addition = addition;
@@ -31,9 +31,7 @@ public class SmithingTransformRecipe implements SmithingRecipe {
     }
 
     public ItemStack craft(SmithingRecipeInput smithingRecipeInput, RegistryWrapper.WrapperLookup wrapperLookup) {
-        ItemStack itemStack = smithingRecipeInput.base().copyComponentsToNewStack(this.result.getItem(), this.result.getCount());
-        itemStack.applyUnvalidatedChanges(this.result.getComponentChanges());
-        return itemStack;
+        return this.result.apply(smithingRecipeInput.base());
     }
 
     @Override
@@ -72,7 +70,7 @@ public class SmithingTransformRecipe implements SmithingRecipe {
                 Ingredient.toDisplay(this.template),
                 Ingredient.toDisplay(this.base),
                 Ingredient.toDisplay(this.addition),
-                new SlotDisplay.StackSlotDisplay(this.result),
+                this.result.createSlotDisplay(),
                 new SlotDisplay.ItemSlotDisplay(Items.SMITHING_TABLE)
             )
         );
@@ -84,7 +82,7 @@ public class SmithingTransformRecipe implements SmithingRecipe {
                     Ingredient.CODEC.optionalFieldOf("template").forGetter(recipe -> recipe.template),
                     Ingredient.CODEC.optionalFieldOf("base").forGetter(recipe -> recipe.base),
                     Ingredient.CODEC.optionalFieldOf("addition").forGetter(recipe -> recipe.addition),
-                    ItemStack.VALIDATED_CODEC.fieldOf("result").forGetter(recipe -> recipe.result)
+                    TransmuteRecipeResult.CODEC.fieldOf("result").forGetter(recipe -> recipe.result)
                 )
                 .apply(instance, SmithingTransformRecipe::new)
         );
@@ -95,7 +93,7 @@ public class SmithingTransformRecipe implements SmithingRecipe {
             recipe -> recipe.base,
             Ingredient.OPTIONAL_PACKET_CODEC,
             recipe -> recipe.addition,
-            ItemStack.PACKET_CODEC,
+            TransmuteRecipeResult.PACKET_CODEC,
             recipe -> recipe.result,
             SmithingTransformRecipe::new
         );

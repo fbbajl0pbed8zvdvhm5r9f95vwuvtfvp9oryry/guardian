@@ -38,6 +38,7 @@ import net.minecraft.component.type.MapIdComponent;
 import net.minecraft.component.type.RepairableComponent;
 import net.minecraft.component.type.UseCooldownComponent;
 import net.minecraft.component.type.UseRemainderComponent;
+import net.minecraft.component.type.WeaponComponent;
 import net.minecraft.component.type.WrittenBookContentComponent;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -63,7 +64,6 @@ import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -145,8 +145,9 @@ public final class ItemStack implements ComponentHolder {
         Text.translatable("item.op_warning.line2").formatted(Formatting.RED),
         Text.translatable("item.op_warning.line3").formatted(Formatting.RED)
     );
-    public static final Codec<ItemStack> CODEC = Codec.lazyInitialized(
-        () -> RecordCodecBuilder.create(
+    public static final MapCodec<ItemStack> MAP_CODEC = MapCodec.recursive(
+        "ItemStack",
+        codec -> RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     Item.ENTRY_CODEC.fieldOf("id").forGetter(ItemStack::getRegistryEntry),
                     Codecs.rangedInt(1, 99).fieldOf("count").orElse(1).forGetter(ItemStack::getCount),
@@ -155,6 +156,7 @@ public final class ItemStack implements ComponentHolder {
                 .apply(instance, ItemStack::new)
         )
     );
+    public static final Codec<ItemStack> CODEC = Codec.lazyInitialized(MAP_CODEC::codec);
     public static final Codec<ItemStack> UNCOUNTED_CODEC = Codec.lazyInitialized(
         () -> RecordCodecBuilder.create(
             instance -> instance.group(
@@ -170,15 +172,13 @@ public final class ItemStack implements ComponentHolder {
         .xmap(optional -> optional.orElse(ItemStack.EMPTY), stack -> stack.isEmpty() ? Optional.empty() : Optional.of(stack));
     public static final Codec<ItemStack> REGISTRY_ENTRY_CODEC = Item.ENTRY_CODEC.xmap(ItemStack::new, ItemStack::getRegistryEntry);
     public static final PacketCodec<RegistryByteBuf, ItemStack> OPTIONAL_PACKET_CODEC = new PacketCodec<RegistryByteBuf, ItemStack>() {
-        private static final PacketCodec<RegistryByteBuf, RegistryEntry<Item>> ITEM_PACKET_CODEC = PacketCodecs.registryEntry(RegistryKeys.ITEM);
-
         public ItemStack decode(RegistryByteBuf registryByteBuf) {
             int i = registryByteBuf.readVarInt();
             if (i <= 0) {
                 return ItemStack.EMPTY;
             }
 
-            RegistryEntry<Item> registryEntry = ITEM_PACKET_CODEC.decode(registryByteBuf);
+            RegistryEntry<Item> registryEntry = Item.ENTRY_PACKET_CODEC.decode(registryByteBuf);
             ComponentChanges componentChanges = ComponentChanges.PACKET_CODEC.decode(registryByteBuf);
             return new ItemStack(registryEntry, i, componentChanges);
         }
@@ -188,7 +188,7 @@ public final class ItemStack implements ComponentHolder {
                 registryByteBuf.writeVarInt(0);
             } else {
                 registryByteBuf.writeVarInt(itemStack.getCount());
-                ITEM_PACKET_CODEC.encode(registryByteBuf, itemStack.getRegistryEntry());
+                Item.ENTRY_PACKET_CODEC.encode(registryByteBuf, itemStack.getRegistryEntry());
                 ComponentChanges.PACKET_CODEC.encode(registryByteBuf, itemStack.components.getChanges());
             }
         }
@@ -233,7 +233,7 @@ public final class ItemStack implements ComponentHolder {
     @Nullable
     private Entity holder;
 
-    private static DataResult<ItemStack> validate(ItemStack stack) {
+    public static DataResult<ItemStack> validate(ItemStack stack) {
         DataResult<Unit> dataResult = validateComponents(stack.getComponents());
         if (dataResult.isError()) {
             return dataResult.map(v -> stack);
@@ -738,7 +738,8 @@ public final class ItemStack implements ComponentHolder {
 
     public boolean postHit(LivingEntity target, LivingEntity user) {
         Item item = this.getItem();
-        if (item.postHit(this, target, user)) {
+        item.postHit(this, target, user);
+        if (this.contains(DataComponentTypes.WEAPON)) {
             if (user instanceof PlayerEntity playerEntity) {
                 playerEntity.incrementStat(Stats.USED.getOrCreateStat(item));
             }
@@ -751,6 +752,10 @@ public final class ItemStack implements ComponentHolder {
 
     public void postDamageEntity(LivingEntity target, LivingEntity user) {
         this.getItem().postDamageEntity(this, target, user);
+        WeaponComponent weaponComponent = this.get(DataComponentTypes.WEAPON);
+        if (weaponComponent != null) {
+            this.damage(weaponComponent.damagePerAttack(), user, EquipmentSlot.MAINHAND);
+        }
     }
 
     public void postMine(World world, BlockState state, BlockPos pos, PlayerEntity miner) {
@@ -987,7 +992,7 @@ public final class ItemStack implements ComponentHolder {
      * @see #apply(DataComponentType, Object, Object, BiFunction)
      */
     @Nullable
-    public <T> T set(ComponentType<? super T> type, @Nullable T value) {
+    public <T> T set(ComponentType<T> type, @Nullable T value) {
         return this.components.set(type, value);
     }
 
@@ -1136,6 +1141,7 @@ public final class ItemStack implements ComponentHolder {
             this.getItem().appendTooltip(this, context, list, type);
         }
 
+        this.appendTooltip(DataComponentTypes.WRITTEN_BOOK_CONTENT, context, consumer, type);
         this.appendTooltip(DataComponentTypes.JUKEBOX_PLAYABLE, context, consumer, type);
         this.appendTooltip(DataComponentTypes.TRIM, context, consumer, type);
         this.appendTooltip(DataComponentTypes.STORED_ENCHANTMENTS, context, consumer, type);
@@ -1398,8 +1404,7 @@ public final class ItemStack implements ComponentHolder {
 
         MutableText mutableText2 = Texts.bracketed(mutableText);
         if (!this.isEmpty()) {
-            mutableText2.formatted(this.getRarity().getFormatting())
-                .styled(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ITEM, new HoverEvent.ItemStackContent(this))));
+            mutableText2.formatted(this.getRarity().getFormatting()).styled(style -> style.withHoverEvent(new HoverEvent.ShowItem(this)));
         }
 
         return mutableText2;
@@ -1507,6 +1512,10 @@ public final class ItemStack implements ComponentHolder {
     public boolean canRepairWith(ItemStack ingredient) {
         RepairableComponent repairableComponent = this.get(DataComponentTypes.REPAIRABLE);
         return repairableComponent != null && repairableComponent.matches(ingredient);
+    }
+
+    public boolean canMine(BlockState state, World world, BlockPos pos, PlayerEntity player) {
+        return this.getItem().canMine(this, state, world, pos, player);
     }
 }
 

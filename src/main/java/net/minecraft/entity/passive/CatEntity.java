@@ -83,12 +83,12 @@ public class CatEntity extends TameableEntity implements VariantHolder<RegistryE
     @Nullable
     private net.minecraft.entity.ai.goal.TemptGoal temptGoal;
     private float sleepAnimation;
-    private float prevSleepAnimation;
+    private float lastSleepAnimation;
     private float tailCurlAnimation;
-    private float prevTailCurlAnimation;
+    private float lastTailCurlAnimation;
     private boolean nearSleepingPlayer;
     private float headDownAnimation;
-    private float prevHeadDownAnimation;
+    private float lastHeadDownAnimation;
 
     public CatEntity(EntityType<? extends CatEntity> entityType, World world) {
         super(entityType, world);
@@ -283,8 +283,8 @@ public class CatEntity extends TameableEntity implements VariantHolder<RegistryE
     }
 
     private void updateSleepAnimation() {
-        this.prevSleepAnimation = this.sleepAnimation;
-        this.prevTailCurlAnimation = this.tailCurlAnimation;
+        this.lastSleepAnimation = this.sleepAnimation;
+        this.lastTailCurlAnimation = this.tailCurlAnimation;
         if (this.isInSleepingPose()) {
             this.sleepAnimation = Math.min(1.0F, this.sleepAnimation + 0.15F);
             this.tailCurlAnimation = Math.min(1.0F, this.tailCurlAnimation + 0.08F);
@@ -295,7 +295,7 @@ public class CatEntity extends TameableEntity implements VariantHolder<RegistryE
     }
 
     private void updateHeadDownAnimation() {
-        this.prevHeadDownAnimation = this.headDownAnimation;
+        this.lastHeadDownAnimation = this.headDownAnimation;
         if (this.isHeadDown()) {
             this.headDownAnimation = Math.min(1.0F, this.headDownAnimation + 0.1F);
         } else {
@@ -304,15 +304,15 @@ public class CatEntity extends TameableEntity implements VariantHolder<RegistryE
     }
 
     public float getSleepAnimationProgress(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.prevSleepAnimation, this.sleepAnimation);
+        return MathHelper.lerp(tickDelta, this.lastSleepAnimation, this.sleepAnimation);
     }
 
     public float getTailCurlAnimationProgress(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.prevTailCurlAnimation, this.tailCurlAnimation);
+        return MathHelper.lerp(tickDelta, this.lastTailCurlAnimation, this.tailCurlAnimation);
     }
 
     public float getHeadDownAnimationProgress(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.prevHeadDownAnimation, this.headDownAnimation);
+        return MathHelper.lerp(tickDelta, this.lastHeadDownAnimation, this.headDownAnimation);
     }
 
     @Nullable
@@ -326,7 +326,7 @@ public class CatEntity extends TameableEntity implements VariantHolder<RegistryE
             }
 
             if (this.isTamed()) {
-                catEntity.setOwnerUuid(this.getOwnerUuid());
+                catEntity.setOwner(this.getOwnerReference());
                 catEntity.setTamed(true, true);
                 DyeColor dyeColor = this.getCollarColor();
                 DyeColor dyeColor2 = catEntity2.getCollarColor();
@@ -446,7 +446,7 @@ public class CatEntity extends TameableEntity implements VariantHolder<RegistryE
 
     private void tryTame(PlayerEntity player) {
         if (this.random.nextInt(3) == 0) {
-            this.setOwner(player);
+            this.setTamedBy(player);
             this.setSitting(true);
             this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
         } else {
@@ -501,8 +501,8 @@ public class CatEntity extends TameableEntity implements VariantHolder<RegistryE
             }
 
             LivingEntity livingEntity = this.cat.getOwner();
-            if (livingEntity instanceof PlayerEntity) {
-                this.owner = (PlayerEntity)livingEntity;
+            if (livingEntity instanceof PlayerEntity playerEntity) {
+                this.owner = playerEntity;
                 if (!livingEntity.isSleeping()) {
                     return false;
                 }

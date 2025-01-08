@@ -46,13 +46,10 @@ import net.minecraft.component.type.WritableBookContentComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityStatuses;
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.JumpingMount;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerAbilities;
 import net.minecraft.entity.vehicle.AbstractBoatEntity;
@@ -70,7 +67,6 @@ import net.minecraft.network.packet.c2s.play.UpdatePlayerAbilitiesC2SPacket;
 import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.recipe.NetworkRecipeId;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -135,7 +131,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     private int field_3938;
     private float mountJumpStrength;
     public float nauseaIntensity;
-    public float prevNauseaIntensity;
+    public float lastNauseaIntensity;
     private boolean usingItem;
     @Nullable
     private Hand activeHand;
@@ -487,17 +483,12 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
     @Override
     public void playSound(SoundEvent sound, float volume, float pitch) {
-        this.getWorld().playSound(this.getX(), this.getY(), this.getZ(), sound, this.getSoundCategory(), volume, pitch, false);
+        this.getWorld().playSoundClient(this.getX(), this.getY(), this.getZ(), sound, this.getSoundCategory(), volume, pitch, false);
     }
 
     @Override
     public void playSoundToPlayer(SoundEvent sound, SoundCategory category, float volume, float pitch) {
-        this.getWorld().playSound(this.getX(), this.getY(), this.getZ(), sound, category, volume, pitch, false);
-    }
-
-    @Override
-    public boolean canMoveVoluntarily() {
-        return true;
+        this.getWorld().playSoundClient(this.getX(), this.getY(), this.getZ(), sound, category, volume, pitch, false);
     }
 
     @Override
@@ -620,11 +611,10 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
-    public void tickNewAi() {
-        super.tickNewAi();
+    public void tickMovementInput() {
         if (this.isCamera()) {
-            this.sidewaysSpeed = this.input.movementSideways;
-            this.forwardSpeed = this.input.movementForward;
+            this.sidewaysSpeed = this.input.getMovementInput().x;
+            this.forwardSpeed = this.input.getMovementInput().y;
             this.jumping = this.input.playerInput.jump();
             this.lastRenderYaw = this.renderYaw;
             this.lastRenderPitch = this.renderPitch;
@@ -682,15 +672,13 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         }
 
         if (this.isUsingItem() && !this.hasVehicle()) {
-            this.input.movementSideways *= 0.2F;
-            this.input.movementForward *= 0.2F;
+            this.input.multiplyMovement(0.2F);
             this.ticksLeftToDoubleTapSprint = 0;
         }
 
         if (this.shouldSlowDown()) {
             float f = (float)this.getAttributeValue(EntityAttributes.SNEAKING_SPEED);
-            this.input.movementSideways *= f;
-            this.input.movementForward *= f;
+            this.input.multiplyMovement(f);
         }
 
         boolean bl4 = false;
@@ -830,15 +818,11 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     private boolean shouldStopSprinting() {
-        return this.isGliding()
-            || this.isBlind()
+        return this.isBlind()
             || this.shouldSlowDown()
-            || this.hasVehicle() && !this.isRidingCamel()
+            || this.isGliding() && !this.isSubmergedInWater()
+            || this.hasVehicle() && !this.canVehicleSprint(this.getVehicle())
             || this.isUsingItem() && !this.hasVehicle() && !this.isSubmergedInWater();
-    }
-
-    private boolean isRidingCamel() {
-        return this.getVehicle() != null && this.getVehicle().getType() == EntityType.CAMEL;
     }
 
     private boolean isBlind() {
@@ -858,7 +842,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     private void tickNausea(boolean fromPortalEffect) {
-        this.prevNauseaIntensity = this.nauseaIntensity;
+        this.lastNauseaIntensity = this.nauseaIntensity;
         float f = 0.0F;
         if (fromPortalEffect && this.portalManager != null && this.portalManager.isInPortal()) {
             if (this.client.currentScreen != null
@@ -880,8 +864,6 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
             f = 0.0125F;
             this.portalManager.setInPortal(false);
-        } else if (this.hasStatusEffect(StatusEffects.NAUSEA) && !this.getStatusEffect(StatusEffects.NAUSEA).isDurationBelow(60)) {
-            f = 0.006666667F;
         } else if (this.nauseaIntensity > 0.0F) {
             f = -0.05F;
         }
@@ -904,17 +886,6 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
     public boolean isRiding() {
         return this.riding;
-    }
-
-    @Nullable
-    @Override
-    public StatusEffectInstance removeStatusEffectInternal(RegistryEntry<StatusEffect> effect) {
-        if (effect.matches(StatusEffects.NAUSEA)) {
-            this.prevNauseaIntensity = 0.0F;
-            this.nauseaIntensity = 0.0F;
-        }
-
-        return super.removeStatusEffectInternal(effect);
     }
 
     @Override
@@ -1069,8 +1040,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
      * {@return whether the player has movement input}
      */
     private boolean hasMovementInput() {
-        Vec2f vec2f = this.input.getMovementInput();
-        return vec2f.x != 0.0F || vec2f.y != 0.0F;
+        return this.input.getMovementInput().lengthSquared() > 0.0F;
     }
 
     private boolean canStartSprinting() {
@@ -1080,7 +1050,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             && !this.isUsingItem()
             && !this.isBlind()
             && (!this.hasVehicle() || this.canVehicleSprint(this.getVehicle()))
-            && !this.isGliding()
+            && (!this.isGliding() || this.isSubmergedInWater())
             && (!this.shouldSlowDown() || this.isSubmergedInWater());
     }
 
@@ -1090,7 +1060,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
     private boolean isWalking() {
         double d = 0.8;
-        return this.isSubmergedInWater() ? this.input.hasForwardMovement() : this.input.movementForward >= 0.8;
+        return this.isSubmergedInWater() ? this.input.hasForwardMovement() : this.input.getMovementInput().y >= 0.8;
     }
 
     private boolean canSprint() {
@@ -1137,12 +1107,14 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         }
 
         if (!bl && bl2) {
-            this.getWorld().playSound(this.getX(), this.getY(), this.getZ(), SoundEvents.AMBIENT_UNDERWATER_ENTER, SoundCategory.AMBIENT, 1.0F, 1.0F, false);
+            this.getWorld()
+                .playSoundClient(this.getX(), this.getY(), this.getZ(), SoundEvents.AMBIENT_UNDERWATER_ENTER, SoundCategory.AMBIENT, 1.0F, 1.0F, false);
             this.client.getSoundManager().play(new AmbientSoundLoops.Underwater(this));
         }
 
         if (bl && !bl2) {
-            this.getWorld().playSound(this.getX(), this.getY(), this.getZ(), SoundEvents.AMBIENT_UNDERWATER_EXIT, SoundCategory.AMBIENT, 1.0F, 1.0F, false);
+            this.getWorld()
+                .playSoundClient(this.getX(), this.getY(), this.getZ(), SoundEvents.AMBIENT_UNDERWATER_EXIT, SoundCategory.AMBIENT, 1.0F, 1.0F, false);
         }
 
         return this.isSubmergedInWater;
@@ -1151,8 +1123,8 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     @Override
     public Vec3d getLeashPos(float delta) {
         if (this.client.options.getPerspective().isFirstPerson()) {
-            float f = MathHelper.lerp(delta * 0.5F, this.getYaw(), this.prevYaw) * (float) (Math.PI / 180.0);
-            float g = MathHelper.lerp(delta * 0.5F, this.getPitch(), this.prevPitch) * (float) (Math.PI / 180.0);
+            float f = MathHelper.lerp(delta * 0.5F, this.getYaw(), this.lastYaw) * (float) (Math.PI / 180.0);
+            float g = MathHelper.lerp(delta * 0.5F, this.getPitch(), this.lastPitch) * (float) (Math.PI / 180.0);
             double d = this.getMainArm() == Arm.RIGHT ? -1.0 : 1.0;
             Vec3d vec3d = new Vec3d(0.39 * d, -0.6, 0.3);
             return vec3d.rotateX(-g).rotateY(-f).add(this.getCameraPosVec(delta));

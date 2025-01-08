@@ -8,8 +8,8 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ConcretePowderBlock;
+import net.minecraft.block.Falling;
 import net.minecraft.block.FallingBlock;
-import net.minecraft.block.LandingBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
@@ -71,9 +71,9 @@ public class FallingBlockEntity extends Entity {
         this.intersectionChecked = true;
         this.setPosition(x, y, z);
         this.setVelocity(Vec3d.ZERO);
-        this.prevX = x;
-        this.prevY = y;
-        this.prevZ = z;
+        this.lastX = x;
+        this.lastY = y;
+        this.lastZ = z;
         this.setFallingBlockPos(this.getBlockPos());
     }
 
@@ -152,7 +152,7 @@ public class FallingBlockEntity extends Entity {
                     BlockHitResult blockHitResult = this.getWorld()
                         .raycast(
                             new RaycastContext(
-                                new Vec3d(this.prevX, this.prevY, this.prevZ),
+                                new Vec3d(this.lastX, this.lastY, this.lastZ),
                                 this.getPos(),
                                 RaycastContext.ShapeType.COLLIDER,
                                 RaycastContext.FluidHandling.SOURCE_ONLY,
@@ -195,8 +195,8 @@ public class FallingBlockEntity extends Entity {
                                         .chunkLoadingManager
                                         .sendToOtherNearbyPlayers(this, new BlockUpdateS2CPacket(blockPos, this.getWorld().getBlockState(blockPos)));
                                     this.discard();
-                                    if (block instanceof LandingBlock) {
-                                        ((LandingBlock)block).onLanding(this.getWorld(), blockPos, this.block, blockState, this);
+                                    if (block instanceof Falling) {
+                                        ((Falling)block).onLanding(this.getWorld(), blockPos, this.block, blockState, this);
                                     }
 
                                     if (this.blockEntityData != null && this.block.hasBlockEntity()) {
@@ -242,8 +242,8 @@ public class FallingBlockEntity extends Entity {
     }
 
     public void onDestroyedOnLanding(Block block, BlockPos pos) {
-        if (block instanceof LandingBlock) {
-            ((LandingBlock)block).onDestroyedOnLanding(this.getWorld(), pos, this);
+        if (block instanceof Falling) {
+            ((Falling)block).onDestroyedOnLanding(this.getWorld(), pos, this);
         }
     }
 
@@ -259,8 +259,8 @@ public class FallingBlockEntity extends Entity {
         }
 
         Predicate<Entity> predicate = EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR.and(EntityPredicates.VALID_LIVING_ENTITY);
-        DamageSource damageSource2 = this.block.getBlock() instanceof LandingBlock landingBlock
-            ? landingBlock.getDamageSource(this)
+        DamageSource damageSource2 = this.block.getBlock() instanceof Falling falling
+            ? falling.getDamageSource(this)
             : this.getDamageSources().fallingBlock(this);
         float f = Math.min(MathHelper.floor(i * this.fallHurtAmount), this.fallHurtMax);
         this.getWorld().getOtherEntities(this, this.getBoundingBox(), predicate).forEach(entity -> entity.serverDamage(damageSource2, f));

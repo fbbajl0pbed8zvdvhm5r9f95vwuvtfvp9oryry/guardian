@@ -79,7 +79,7 @@ public class PlayerInteractEntityC2SPacket implements Packet<ServerPlayPacketLis
 
     @Nullable
     public Entity getEntity(ServerWorld world) {
-        return world.getDragonPart(this.entityId);
+        return world.getEntityOrDragonPart(this.entityId);
     }
 
     public boolean isPlayerSneaking() {

@@ -1,49 +1,44 @@
 package net.minecraft.util.collection;
 
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import net.minecraft.SharedConstants;
+import net.minecraft.util.Util;
+import net.minecraft.util.dynamic.Codecs;
+import org.slf4j.Logger;
 
-public interface Weighted {
-    Weight getWeight();
+/**
+ * A data value with an associated weight. Weighted values are used in
+ * {@linkplain Pool pools}.
+ */
+public record Weighted<T>(T value, int weight) {
+    private static final Logger LOGGER = LogUtils.getLogger();
 
-    static <T> Weighted.Present<T> of(T data, int weight) {
-        return new Weighted.Present<>(data, Weight.of(weight));
-    }
-
-    class Absent implements Weighted {
-        private final Weight weight;
-
-        public Absent(int weight) {
-            this.weight = Weight.of(weight);
+    public Weighted {
+        if (weight < 0) {
+            throw (IllegalArgumentException)Util.getFatalOrPause(new IllegalArgumentException("Weight should be >= 0"));
         }
 
-        public Absent(Weight weight) {
-            this.weight = weight;
-        }
-
-        @Override
-        public Weight getWeight() {
-            return this.weight;
+        if (weight == 0 && SharedConstants.isDevelopment) {
+            LOGGER.warn("Found 0 weight, make sure this is intentional!");
         }
     }
 
-    record Present<T>(T data, Weight weight) implements Weighted {
-        @Override
-        public Weight getWeight() {
-            return this.weight;
-        }
+    public static <E> Codec<Weighted<E>> createCodec(Codec<E> dataCodec) {
+        return createCodec(dataCodec.fieldOf("data"));
+    }
 
-        public static <E> Codec<Weighted.Present<E>> createCodec(Codec<E> dataCodec) {
-            return RecordCodecBuilder.create(
-                instance -> instance.group(
-                        dataCodec.fieldOf("data").forGetter((Function<Weighted.Present<E>, E>)(Weighted.Present::data)),
-                        Weight.CODEC.fieldOf("weight").forGetter(Weighted.Present::weight)
-                    )
-                    .apply(instance, (BiFunction<E, Weight, Weighted.Present<E>>)(Weighted.Present::new))
-            );
-        }
+    public static <E> Codec<Weighted<E>> createCodec(MapCodec<E> dataCodec) {
+        return RecordCodecBuilder.create(
+            instance -> instance.group(
+                    dataCodec.forGetter((Function<Weighted<E>, E>)(Weighted::value)), Codecs.NON_NEGATIVE_INT.fieldOf("weight").forGetter(Weighted::weight)
+                )
+                .apply(instance, (BiFunction<E, Integer, Weighted<E>>)(Weighted::new))
+        );
     }
 }
 

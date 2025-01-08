@@ -7,8 +7,8 @@ import com.mojang.serialization.Dynamic;
 import net.minecraft.datafixer.TypeReferences;
 
 public class RemoveGolemGossipFix extends ChoiceFix {
-    public RemoveGolemGossipFix(Schema outputSchema, boolean changesTyped) {
-        super(outputSchema, changesTyped, "Remove Golem Gossip Fix", TypeReferences.ENTITY, "minecraft:villager");
+    public RemoveGolemGossipFix(Schema schema, boolean bl) {
+        super(schema, bl, "Remove Golem Gossip Fix", TypeReferences.ENTITY, "minecraft:villager");
     }
 
     @Override

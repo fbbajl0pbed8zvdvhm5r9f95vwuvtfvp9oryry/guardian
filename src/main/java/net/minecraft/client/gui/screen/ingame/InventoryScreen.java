@@ -38,7 +38,7 @@ public class InventoryScreen extends RecipeBookScreen<PlayerScreenHandler> {
     @Override
     public void handledScreenTick() {
         super.handledScreenTick();
-        if (this.client.interactionManager.hasCreativeInventory()) {
+        if (this.client.player.isInCreativeMode()) {
             this.client
                 .setScreen(
                     new CreativeInventoryScreen(
@@ -50,7 +50,7 @@ public class InventoryScreen extends RecipeBookScreen<PlayerScreenHandler> {
 
     @Override
     protected void init() {
-        if (this.client.interactionManager.hasCreativeInventory()) {
+        if (this.client.player.isInCreativeMode()) {
             this.client
                 .setScreen(
                     new CreativeInventoryScreen(
@@ -115,13 +115,13 @@ public class InventoryScreen extends RecipeBookScreen<PlayerScreenHandler> {
         float k = entity.bodyYaw;
         float l = entity.getYaw();
         float m = entity.getPitch();
-        float n = entity.prevHeadYaw;
+        float n = entity.lastHeadYaw;
         float o = entity.headYaw;
         entity.bodyYaw = 180.0F + i * 20.0F;
         entity.setYaw(180.0F + i * 40.0F);
         entity.setPitch(-j * 20.0F);
         entity.headYaw = entity.getYaw();
-        entity.prevHeadYaw = entity.getYaw();
+        entity.lastHeadYaw = entity.getYaw();
         float p = entity.getScale();
         Vector3f vector3f = new Vector3f(0.0F, entity.getHeight() / 2.0F + f * p, 0.0F);
         float q = size / p;
@@ -129,7 +129,7 @@ public class InventoryScreen extends RecipeBookScreen<PlayerScreenHandler> {
         entity.bodyYaw = k;
         entity.setYaw(l);
         entity.setPitch(m);
-        entity.prevHeadYaw = n;
+        entity.lastHeadYaw = n;
         entity.headYaw = o;
         context.disableScissor();
     }

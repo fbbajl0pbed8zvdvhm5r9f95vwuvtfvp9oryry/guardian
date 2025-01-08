@@ -63,7 +63,7 @@ public class ClientAdvancementManager {
                     }
 
                     Optional<AdvancementDisplay> optional = placedAdvancement.getAdvancement().display();
-                    if (optional.isPresent() && optional.get().shouldShowToast()) {
+                    if (packet.shouldShowToast() && optional.isPresent() && optional.get().shouldShowToast()) {
                         this.client.getToastManager().add(new AdvancementToast(placedAdvancement.getAdvancementEntry()));
                     }
                 }

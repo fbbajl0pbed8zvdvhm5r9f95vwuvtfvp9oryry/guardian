@@ -16,9 +16,9 @@ import net.minecraft.block.CandleBlock;
 import net.minecraft.block.CaveVines;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FlowerPotBlock;
-import net.minecraft.block.FlowerbedBlock;
 import net.minecraft.block.MultifaceBlock;
 import net.minecraft.block.PaleMossCarpetBlock;
+import net.minecraft.block.Segmented;
 import net.minecraft.block.SlabBlock;
 import net.minecraft.block.StemBlock;
 import net.minecraft.block.TallPlantBlock;
@@ -671,26 +671,28 @@ public abstract class BlockLootTableGenerator implements LootTableGenerator {
             );
     }
 
-    protected LootTable.Builder flowerbedDrops(Block flowerbed) {
-        return LootTable.builder()
-            .pool(
-                LootPool.builder()
-                    .rolls(ConstantLootNumberProvider.create(1.0F))
-                    .with(
-                        (LootPoolEntry.Builder<?>)this.applyExplosionDecay(
-                            flowerbed,
-                            ItemEntry.builder(flowerbed)
-                                .apply(
-                                    IntStream.rangeClosed(1, 4).boxed().toList(),
-                                    flowerAmount -> SetCountLootFunction.builder(ConstantLootNumberProvider.create(flowerAmount.intValue()))
-                                        .conditionally(
-                                            BlockStatePropertyLootCondition.builder(flowerbed)
-                                                .properties(StatePredicate.Builder.create().exactMatch(FlowerbedBlock.FLOWER_AMOUNT, flowerAmount.intValue()))
-                                        )
-                                )
+    public LootTable.Builder segmentedDrops(Block segmented) {
+        return segmented instanceof Segmented segmented2
+            ? LootTable.builder()
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(
+                            (LootPoolEntry.Builder<?>)this.applyExplosionDecay(
+                                segmented,
+                                ItemEntry.builder(segmented)
+                                    .apply(
+                                        IntStream.rangeClosed(1, 4).boxed().toList(),
+                                        count -> SetCountLootFunction.builder(ConstantLootNumberProvider.create(count.intValue()))
+                                            .conditionally(
+                                                BlockStatePropertyLootCondition.builder(segmented)
+                                                    .properties(StatePredicate.Builder.create().exactMatch(segmented2.getAmountProperty(), count.intValue()))
+                                            )
+                                    )
+                            )
                         )
-                    )
-            );
+                )
+            : dropsNothing();
     }
 
     protected static LootTable.Builder candleCakeDrops(Block candleCake) {

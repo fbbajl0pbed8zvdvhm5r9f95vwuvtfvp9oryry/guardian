@@ -8,6 +8,7 @@ import net.minecraft.enchantment.Enchantments;
 import net.minecraft.enchantment.provider.EnchantmentProviders;
 import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.decoration.painting.PaintingVariants;
+import net.minecraft.entity.passive.PigVariants;
 import net.minecraft.entity.passive.WolfVariants;
 import net.minecraft.item.Instruments;
 import net.minecraft.item.equipment.trim.ArmorTrimMaterials;
@@ -64,7 +65,8 @@ public class BuiltinRegistries {
         .addRegistry(RegistryKeys.ENCHANTMENT, Enchantments::bootstrap)
         .addRegistry(RegistryKeys.ENCHANTMENT_PROVIDER, EnchantmentProviders::bootstrap)
         .addRegistry(RegistryKeys.JUKEBOX_SONG, JukeboxSongs::bootstrap)
-        .addRegistry(RegistryKeys.INSTRUMENT, Instruments::bootstrap);
+        .addRegistry(RegistryKeys.INSTRUMENT, Instruments::bootstrap)
+        .addRegistry(RegistryKeys.PIG_VARIANT, PigVariants::bootstrap);
 
     private static void validate(RegistryWrapper.WrapperLookup registries) {
         validate(registries.getOrThrow(RegistryKeys.PLACED_FEATURE), registries.getOrThrow(RegistryKeys.BIOME));

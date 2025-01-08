@@ -46,7 +46,7 @@ public class BeehiveBlockEntity extends BlockEntity {
     private static final String BEES_KEY = "bees";
     static final List<String> IRRELEVANT_BEE_NBT_KEYS = Arrays.asList(
         "Air",
-        "ArmorDropChances",
+        "drop_chances",
         "ArmorItems",
         "Brain",
         "CanPickUpLoot",
@@ -54,7 +54,6 @@ public class BeehiveBlockEntity extends BlockEntity {
         "FallDistance",
         "FallFlying",
         "Fire",
-        "HandDropChances",
         "HandItems",
         "HurtByTimestamp",
         "HurtTime",
@@ -238,7 +237,7 @@ public class BeehiveBlockEntity extends BlockEntity {
                 entity.refreshPositionAndAngles(e, g, h, entity.getYaw(), entity.getPitch());
             }
 
-            world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_BEEHIVE_EXIT, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.playSound(null, pos, SoundEvents.BLOCK_BEEHIVE_EXIT, SoundCategory.BLOCKS, 1.0F, 1.0F);
             world.emitGameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Emitter.of(entity, world.getBlockState(pos)));
             return world.spawnEntity(entity);
         } else {

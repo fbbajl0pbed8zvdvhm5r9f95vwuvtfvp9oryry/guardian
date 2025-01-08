@@ -24,7 +24,7 @@ public class HoneyBlock extends TranslucentBlock {
     private static final double field_31102 = 0.08;
     private static final double field_31103 = 0.05;
     private static final int TICKS_PER_SECOND = 20;
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(1.0, 0.0, 1.0, 15.0, 15.0, 15.0);
+    private static final VoxelShape SHAPE = Block.createColumnShape(14.0, 0.0, 15.0);
 
     @Override
     public MapCodec<HoneyBlock> getCodec() {
@@ -141,7 +141,9 @@ public class HoneyBlock extends TranslucentBlock {
 
             for (int i = 0; i < count; i++) {
                 entity.getWorld()
-                    .addParticle(new BlockStateParticleEffect(ParticleTypes.BLOCK, blockState), entity.getX(), entity.getY(), entity.getZ(), 0.0, 0.0, 0.0);
+                    .addParticleClient(
+                        new BlockStateParticleEffect(ParticleTypes.BLOCK, blockState), entity.getX(), entity.getY(), entity.getZ(), 0.0, 0.0, 0.0
+                    );
             }
         }
     }

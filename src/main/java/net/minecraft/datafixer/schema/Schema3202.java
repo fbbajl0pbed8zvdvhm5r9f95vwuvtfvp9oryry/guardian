@@ -13,7 +13,7 @@ public class Schema3202 extends IdentifierNormalizingSchema {
     @Override
     public Map<String, Supplier<TypeTemplate>> registerBlockEntities(Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerBlockEntities(schema);
-        schema.registerSimple(map, "minecraft:hanging_sign");
+        map.put("minecraft:hanging_sign", () -> Schema99.method_66194(schema));
         return map;
     }
 }

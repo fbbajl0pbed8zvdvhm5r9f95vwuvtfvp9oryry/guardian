@@ -23,10 +23,23 @@ import net.minecraft.world.tick.ScheduledTickView;
 public class ScaffoldingBlock extends Block implements Waterloggable {
     public static final MapCodec<ScaffoldingBlock> CODEC = createCodec(ScaffoldingBlock::new);
     private static final int field_31238 = 1;
-    private static final VoxelShape NORMAL_OUTLINE_SHAPE;
-    private static final VoxelShape BOTTOM_OUTLINE_SHAPE;
-    private static final VoxelShape COLLISION_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 2.0, 16.0);
-    private static final VoxelShape OUTLINE_SHAPE = VoxelShapes.fullCube().offset(0.0, -1.0, 0.0);
+    private static final VoxelShape NORMAL_OUTLINE_SHAPE = VoxelShapes.union(
+        Block.createColumnShape(16.0, 14.0, 16.0),
+        VoxelShapes.createHorizontalFacingShapeMap(Block.createCuboidShape(0.0, 0.0, 0.0, 2.0, 16.0, 2.0))
+            .values()
+            .stream()
+            .reduce(VoxelShapes.empty(), VoxelShapes::union)
+    );
+    private static final VoxelShape COLLISION_SHAPE = Block.createColumnShape(16.0, 0.0, 2.0);
+    private static final VoxelShape BOTTOM_OUTLINE_SHAPE = VoxelShapes.union(
+        NORMAL_OUTLINE_SHAPE,
+        COLLISION_SHAPE,
+        VoxelShapes.createHorizontalFacingShapeMap(Block.createCuboidZShape(16.0, 0.0, 2.0, 0.0, 2.0))
+            .values()
+            .stream()
+            .reduce(VoxelShapes.empty(), VoxelShapes::union)
+    );
+    private static final VoxelShape OUTLINE_SHAPE = VoxelShapes.fullCube().offset(0.0, -1.0, 0.0).simplify();
     public static final int MAX_DISTANCE = 7;
     public static final IntProperty DISTANCE = Properties.DISTANCE_0_7;
     public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
@@ -165,20 +178,6 @@ public class ScaffoldingBlock extends Block implements Waterloggable {
         }
 
         return i;
-    }
-
-    static {
-        VoxelShape voxelShape = Block.createCuboidShape(0.0, 14.0, 0.0, 16.0, 16.0, 16.0);
-        VoxelShape voxelShape2 = Block.createCuboidShape(0.0, 0.0, 0.0, 2.0, 16.0, 2.0);
-        VoxelShape voxelShape3 = Block.createCuboidShape(14.0, 0.0, 0.0, 16.0, 16.0, 2.0);
-        VoxelShape voxelShape4 = Block.createCuboidShape(0.0, 0.0, 14.0, 2.0, 16.0, 16.0);
-        VoxelShape voxelShape5 = Block.createCuboidShape(14.0, 0.0, 14.0, 16.0, 16.0, 16.0);
-        NORMAL_OUTLINE_SHAPE = VoxelShapes.union(voxelShape, voxelShape2, voxelShape3, voxelShape4, voxelShape5);
-        VoxelShape voxelShape6 = Block.createCuboidShape(0.0, 0.0, 0.0, 2.0, 2.0, 16.0);
-        VoxelShape voxelShape7 = Block.createCuboidShape(14.0, 0.0, 0.0, 16.0, 2.0, 16.0);
-        VoxelShape voxelShape8 = Block.createCuboidShape(0.0, 0.0, 14.0, 16.0, 2.0, 16.0);
-        VoxelShape voxelShape9 = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 2.0, 2.0);
-        BOTTOM_OUTLINE_SHAPE = VoxelShapes.union(ScaffoldingBlock.COLLISION_SHAPE, NORMAL_OUTLINE_SHAPE, voxelShape7, voxelShape6, voxelShape9, voxelShape8);
     }
 }
 

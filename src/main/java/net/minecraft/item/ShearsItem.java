@@ -7,7 +7,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.type.ToolComponent;
-import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.Registries;
@@ -37,25 +36,9 @@ public class ShearsItem extends Item {
                 ToolComponent.Rule.of(RegistryEntryList.of(Blocks.VINE.getRegistryEntry(), Blocks.GLOW_LICHEN.getRegistryEntry()), 2.0F)
             ),
             1.0F,
-            1
+            1,
+            true
         );
-    }
-
-    @Override
-    public boolean postMine(ItemStack stack, World world, BlockState state, BlockPos pos, LivingEntity miner) {
-        if (!world.isClient && !state.isIn(BlockTags.FIRE)) {
-            stack.damage(1, miner, EquipmentSlot.MAINHAND);
-        }
-
-        return state.isIn(BlockTags.LEAVES)
-            || state.isOf(Blocks.COBWEB)
-            || state.isOf(Blocks.SHORT_GRASS)
-            || state.isOf(Blocks.FERN)
-            || state.isOf(Blocks.DEAD_BUSH)
-            || state.isOf(Blocks.HANGING_ROOTS)
-            || state.isOf(Blocks.VINE)
-            || state.isOf(Blocks.TRIPWIRE)
-            || state.isIn(BlockTags.WOOL);
     }
 
     @Override

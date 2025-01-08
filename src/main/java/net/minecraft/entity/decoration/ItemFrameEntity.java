@@ -82,8 +82,8 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
             this.setYaw(0.0F);
         }
 
-        this.prevPitch = this.getPitch();
-        this.prevYaw = this.getYaw();
+        this.lastPitch = this.getPitch();
+        this.lastYaw = this.getYaw();
         this.updateAttachmentPosition();
     }
 

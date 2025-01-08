@@ -39,7 +39,7 @@ public class EndRodBlock extends RodBlock {
         double f = pos.getZ() + 0.55 - random.nextFloat() * 0.1F;
         double g = 0.4F - (random.nextFloat() + random.nextFloat()) * 0.4F;
         if (random.nextInt(5) == 0) {
-            world.addParticle(
+            world.addParticleClient(
                 ParticleTypes.END_ROD,
                 d + direction.getOffsetX() * g,
                 e + direction.getOffsetY() * g,

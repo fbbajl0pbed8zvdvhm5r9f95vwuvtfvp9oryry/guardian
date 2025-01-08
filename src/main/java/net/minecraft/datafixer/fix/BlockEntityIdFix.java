@@ -11,7 +11,7 @@ import java.util.Map;
 import net.minecraft.datafixer.TypeReferences;
 
 public class BlockEntityIdFix extends DataFix {
-    private static final Map<String, String> RENAMED_BLOCK_ENTITIES = DataFixUtils.make(Maps.newHashMap(), map -> {
+    public static final Map<String, String> RENAMED_BLOCK_ENTITIES = DataFixUtils.make(Maps.newHashMap(), map -> {
         map.put("Airportal", "minecraft:end_portal");
         map.put("Banner", "minecraft:banner");
         map.put("Beacon", "minecraft:beacon");
@@ -37,8 +37,8 @@ public class BlockEntityIdFix extends DataFix {
         map.put("Trap", "minecraft:dispenser");
     });
 
-    public BlockEntityIdFix(Schema outputSchema, boolean changesType) {
-        super(outputSchema, changesType);
+    public BlockEntityIdFix(Schema schema, boolean bl) {
+        super(schema, bl);
     }
 
     @Override

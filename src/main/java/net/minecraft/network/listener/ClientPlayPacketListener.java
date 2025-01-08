@@ -46,7 +46,6 @@ import net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityTrackerUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExperienceBarUpdateS2CPacket;
-import net.minecraft.network.packet.s2c.play.ExperienceOrbSpawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameJoinS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameMessageS2CPacket;
@@ -131,8 +130,6 @@ public interface ClientPlayPacketListener extends ClientPingResultPacketListener
      * Handles the spawning of non-living entities.
      */
     void onEntitySpawn(EntitySpawnS2CPacket packet);
-
-    void onExperienceOrbSpawn(ExperienceOrbSpawnS2CPacket packet);
 
     void onScoreboardObjectiveUpdate(ScoreboardObjectiveUpdateS2CPacket packet);
 

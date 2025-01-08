@@ -7,7 +7,7 @@ import net.minecraft.world.BlockView;
 
 public class DeadCoralFanBlock extends AbstractCoralBlock {
     public static final MapCodec<DeadCoralFanBlock> CODEC = createCodec(DeadCoralFanBlock::new);
-    private static final VoxelShape SHAPE = Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 4.0, 14.0);
+    private static final VoxelShape SHAPE = Block.createColumnShape(12.0, 0.0, 4.0);
 
     @Override
     public MapCodec<? extends DeadCoralFanBlock> getCodec() {

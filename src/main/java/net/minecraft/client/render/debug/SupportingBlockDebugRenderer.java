@@ -99,7 +99,7 @@ public class SupportingBlockDebugRenderer implements DebugRenderer.Renderer {
         DebugRenderer.drawVoxelShapeOutlines(
             matrices,
             vertexConsumers.getBuffer(RenderLayer.getLines()),
-            this.client.world.getBlockState(pos).getCollisionShape(this.client.world, pos, ShapeContext.absent()).offset(pos.getX(), pos.getY(), pos.getZ()),
+            this.client.world.getBlockState(pos).getCollisionShape(this.client.world, pos, ShapeContext.absent()).offset(pos),
             -cameraX,
             -cameraY,
             -cameraZ,

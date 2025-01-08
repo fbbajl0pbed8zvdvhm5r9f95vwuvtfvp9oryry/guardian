@@ -43,9 +43,9 @@ public class BlockLeakParticle extends SpriteBillboardParticle {
 
     @Override
     public void tick() {
-        this.prevPosX = this.x;
-        this.prevPosY = this.y;
-        this.prevPosZ = this.z;
+        this.lastX = this.x;
+        this.lastY = this.y;
+        this.lastZ = this.z;
         this.updateAge();
         if (!this.dead) {
             this.velocityY = this.velocityY - this.gravityStrength;
@@ -235,7 +235,7 @@ public class BlockLeakParticle extends SpriteBillboardParticle {
         protected void updateVelocity() {
             if (this.onGround) {
                 this.markDead();
-                this.world.addParticle(this.nextParticle, this.x, this.y, this.z, 0.0, 0.0, 0.0);
+                this.world.addParticleClient(this.nextParticle, this.x, this.y, this.z, 0.0, 0.0, 0.0);
             }
         }
     }
@@ -255,7 +255,7 @@ public class BlockLeakParticle extends SpriteBillboardParticle {
         protected void updateAge() {
             if (this.maxAge-- <= 0) {
                 this.markDead();
-                this.world.addParticle(this.nextParticle, this.x, this.y, this.z, this.velocityX, this.velocityY, this.velocityZ);
+                this.world.addParticleClient(this.nextParticle, this.x, this.y, this.z, this.velocityX, this.velocityY, this.velocityZ);
             }
         }
 
@@ -292,12 +292,12 @@ public class BlockLeakParticle extends SpriteBillboardParticle {
         protected void updateVelocity() {
             if (this.onGround) {
                 this.markDead();
-                this.world.addParticle(this.nextParticle, this.x, this.y, this.z, 0.0, 0.0, 0.0);
+                this.world.addParticleClient(this.nextParticle, this.x, this.y, this.z, 0.0, 0.0, 0.0);
                 SoundEvent soundEvent = this.getFluid() == Fluids.LAVA
                     ? SoundEvents.BLOCK_POINTED_DRIPSTONE_DRIP_LAVA
                     : SoundEvents.BLOCK_POINTED_DRIPSTONE_DRIP_WATER;
                 float f = MathHelper.nextBetween(this.random, 0.3F, 1.0F);
-                this.world.playSound(this.x, this.y, this.z, soundEvent, SoundCategory.BLOCKS, f, 1.0F, false);
+                this.world.playSoundClient(this.x, this.y, this.z, soundEvent, SoundCategory.BLOCKS, f, 1.0F, false);
             }
         }
     }
@@ -331,9 +331,9 @@ public class BlockLeakParticle extends SpriteBillboardParticle {
         protected void updateVelocity() {
             if (this.onGround) {
                 this.markDead();
-                this.world.addParticle(this.nextParticle, this.x, this.y, this.z, 0.0, 0.0, 0.0);
+                this.world.addParticleClient(this.nextParticle, this.x, this.y, this.z, 0.0, 0.0, 0.0);
                 float f = MathHelper.nextBetween(this.random, 0.3F, 1.0F);
-                this.world.playSound(this.x, this.y, this.z, SoundEvents.BLOCK_BEEHIVE_DRIP, SoundCategory.BLOCKS, f, 1.0F, false);
+                this.world.playSoundClient(this.x, this.y, this.z, SoundEvents.BLOCK_BEEHIVE_DRIP, SoundCategory.BLOCKS, f, 1.0F, false);
             }
         }
     }

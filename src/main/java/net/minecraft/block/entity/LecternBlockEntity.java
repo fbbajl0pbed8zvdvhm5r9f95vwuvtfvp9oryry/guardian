@@ -6,11 +6,11 @@ import net.minecraft.block.LecternBlock;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.WritableBookContentComponent;
 import net.minecraft.component.type.WrittenBookContentComponent;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.WrittenBookItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.registry.RegistryWrapper;
@@ -24,6 +24,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Clearable;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
@@ -174,7 +175,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, NamedS
 
     private ItemStack resolveBook(ItemStack book, @Nullable PlayerEntity player) {
         if (this.world instanceof ServerWorld serverWorld) {
-            WrittenBookItem.resolve(book, this.getCommandSource(player, serverWorld), player);
+            WrittenBookContentComponent.resolveInStack(book, this.getCommandSource(player, serverWorld), player);
         }
 
         return book;
@@ -220,6 +221,19 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, NamedS
     @Override
     public void clear() {
         this.setBook(ItemStack.EMPTY);
+    }
+
+    @Override
+    public void onStateReplaced(BlockPos pos, BlockState oldState, boolean moved) {
+        if (oldState.get(LecternBlock.HAS_BOOK) && this.world != null) {
+            Direction direction = oldState.get(LecternBlock.FACING);
+            ItemStack itemStack = this.getBook().copy();
+            float f = 0.25F * direction.getOffsetX();
+            float g = 0.25F * direction.getOffsetZ();
+            ItemEntity itemEntity = new ItemEntity(this.world, pos.getX() + 0.5 + f, pos.getY() + 1, pos.getZ() + 0.5 + g, itemStack);
+            itemEntity.setToDefaultPickupDelay();
+            this.world.spawnEntity(itemEntity);
+        }
     }
 
     @Override

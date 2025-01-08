@@ -31,7 +31,7 @@ public class DefaultRedstoneController extends RedstoneController {
             }
 
             for (BlockPos blockPos : set) {
-                world.updateNeighborsAlways(blockPos, this.wire);
+                world.updateNeighbors(blockPos, this.wire);
             }
         }
     }

@@ -41,8 +41,8 @@ public class TorchBlock extends AbstractTorchBlock {
         double d = pos.getX() + 0.5;
         double e = pos.getY() + 0.7;
         double f = pos.getZ() + 0.5;
-        world.addParticle(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
-        world.addParticle(this.particle, d, e, f, 0.0, 0.0, 0.0);
+        world.addParticleClient(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
+        world.addParticleClient(this.particle, d, e, f, 0.0, 0.0, 0.0);
     }
 }
 

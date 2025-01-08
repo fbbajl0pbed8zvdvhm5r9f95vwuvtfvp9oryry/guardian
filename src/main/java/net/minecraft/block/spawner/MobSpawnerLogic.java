@@ -18,8 +18,7 @@ import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.TypeFilter;
-import net.minecraft.util.collection.DataPool;
-import net.minecraft.util.collection.Weighted;
+import net.minecraft.util.collection.Pool;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.random.Random;
@@ -34,7 +33,7 @@ public abstract class MobSpawnerLogic {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int field_30951 = 1;
     private int spawnDelay = 20;
-    private DataPool<MobSpawnerEntry> spawnPotentials = DataPool.empty();
+    private Pool<MobSpawnerEntry> spawnPotentials = Pool.empty();
     @Nullable
     private MobSpawnerEntry spawnEntry;
     private double rotation;
@@ -64,8 +63,8 @@ public abstract class MobSpawnerLogic {
             double d = pos.getX() + random.nextDouble();
             double e = pos.getY() + random.nextDouble();
             double f = pos.getZ() + random.nextDouble();
-            world.addParticle(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
-            world.addParticle(ParticleTypes.FLAME, d, e, f, 0.0, 0.0, 0.0);
+            world.addParticleClient(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
+            world.addParticleClient(ParticleTypes.FLAME, d, e, f, 0.0, 0.0, 0.0);
             if (this.spawnDelay > 0) {
                 this.spawnDelay--;
             }
@@ -181,7 +180,7 @@ public abstract class MobSpawnerLogic {
             this.spawnDelay = this.minSpawnDelay + random.nextInt(this.maxSpawnDelay - this.minSpawnDelay);
         }
 
-        this.spawnPotentials.getOrEmpty(random).ifPresent(spawnPotential -> this.setSpawnEntry(world, pos, spawnPotential.data()));
+        this.spawnPotentials.getOrEmpty(random).ifPresent(spawnPotential -> this.setSpawnEntry(world, pos, spawnPotential));
         this.sendStatus(world, pos, 1);
     }
 
@@ -191,7 +190,7 @@ public abstract class MobSpawnerLogic {
         if (bl) {
             MobSpawnerEntry mobSpawnerEntry = MobSpawnerEntry.CODEC
                 .parse(NbtOps.INSTANCE, nbt.getCompound("SpawnData"))
-                .resultOrPartial(string -> LOGGER.warn("Invalid SpawnData: {}", string))
+                .resultOrPartial(error -> LOGGER.warn("Invalid SpawnData: {}", error))
                 .orElseGet(MobSpawnerEntry::new);
             this.setSpawnEntry(world, pos, mobSpawnerEntry);
         }
@@ -202,9 +201,9 @@ public abstract class MobSpawnerLogic {
             this.spawnPotentials = MobSpawnerEntry.DATA_POOL_CODEC
                 .parse(NbtOps.INSTANCE, nbtList)
                 .resultOrPartial(error -> LOGGER.warn("Invalid SpawnPotentials list: {}", error))
-                .orElseGet(DataPool::empty);
+                .orElseGet(Pool::empty);
         } else {
-            this.spawnPotentials = DataPool.of(this.spawnEntry != null ? this.spawnEntry : new MobSpawnerEntry());
+            this.spawnPotentials = Pool.of(this.spawnEntry != null ? this.spawnEntry : new MobSpawnerEntry());
         }
 
         if (nbt.contains("MinSpawnDelay", NbtElement.NUMBER_TYPE)) {
@@ -283,7 +282,7 @@ public abstract class MobSpawnerLogic {
             return this.spawnEntry;
         }
 
-        this.setSpawnEntry(world, pos, this.spawnPotentials.getOrEmpty(random).map(Weighted.Present::data).orElseGet(MobSpawnerEntry::new));
+        this.setSpawnEntry(world, pos, this.spawnPotentials.getOrEmpty(random).orElseGet(MobSpawnerEntry::new));
         return this.spawnEntry;
     }
 

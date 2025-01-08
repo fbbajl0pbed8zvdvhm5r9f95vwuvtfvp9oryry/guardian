@@ -116,9 +116,9 @@ public class HeldItemRenderer {
     private ItemStack mainHand = ItemStack.EMPTY;
     private ItemStack offHand = ItemStack.EMPTY;
     private float equipProgressMainHand;
-    private float prevEquipProgressMainHand;
+    private float lastEquipProgressMainHand;
     private float equipProgressOffHand;
-    private float prevEquipProgressOffHand;
+    private float lastEquipProgressOffHand;
     private final EntityRenderDispatcher entityRenderDispatcher;
     private final ItemRenderer itemRenderer;
     private final ItemModelManager itemModelManager;
@@ -355,13 +355,13 @@ public class HeldItemRenderer {
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((player.getYaw(tickDelta) - i) * 0.1F));
         if (handRenderType.renderMainHand) {
             float j = hand == Hand.MAIN_HAND ? f : 0.0F;
-            float k = 1.0F - MathHelper.lerp(tickDelta, this.prevEquipProgressMainHand, this.equipProgressMainHand);
+            float k = 1.0F - MathHelper.lerp(tickDelta, this.lastEquipProgressMainHand, this.equipProgressMainHand);
             this.renderFirstPersonItem(player, tickDelta, g, Hand.MAIN_HAND, j, this.mainHand, k, matrices, vertexConsumers, light);
         }
 
         if (handRenderType.renderOffHand) {
             float l = hand == Hand.OFF_HAND ? f : 0.0F;
-            float m = 1.0F - MathHelper.lerp(tickDelta, this.prevEquipProgressOffHand, this.equipProgressOffHand);
+            float m = 1.0F - MathHelper.lerp(tickDelta, this.lastEquipProgressOffHand, this.equipProgressOffHand);
             this.renderFirstPersonItem(player, tickDelta, g, Hand.OFF_HAND, l, this.offHand, m, matrices, vertexConsumers, light);
         }
 
@@ -581,8 +581,8 @@ public class HeldItemRenderer {
     }
 
     public void updateHeldItems() {
-        this.prevEquipProgressMainHand = this.equipProgressMainHand;
-        this.prevEquipProgressOffHand = this.equipProgressOffHand;
+        this.lastEquipProgressMainHand = this.equipProgressMainHand;
+        this.lastEquipProgressOffHand = this.equipProgressOffHand;
         ClientPlayerEntity clientPlayerEntity = this.client.player;
         ItemStack itemStack = clientPlayerEntity.getMainHandStack();
         ItemStack itemStack2 = clientPlayerEntity.getOffHandStack();

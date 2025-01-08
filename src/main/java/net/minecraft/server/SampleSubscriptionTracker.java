@@ -1,7 +1,6 @@
 package net.minecraft.server;
 
 import com.google.common.collect.Maps;
-import java.util.EnumMap;
 import java.util.LinkedList;
 import java.util.Map;
 import java.util.Queue;
@@ -14,16 +13,12 @@ public class SampleSubscriptionTracker {
     public static final int STOP_TRACK_TICK = 200;
     public static final int STOP_TRACK_MS = 10000;
     private final PlayerManager playerManager;
-    private final EnumMap<DebugSampleType, Map<ServerPlayerEntity, SampleSubscriptionTracker.MeasureTimeTick>> subscriptionMap;
+    private final Map<DebugSampleType, Map<ServerPlayerEntity, SampleSubscriptionTracker.MeasureTimeTick>> subscriptionMap;
     private final Queue<SampleSubscriptionTracker.PlayerSubscriptionData> pendingQueue = new LinkedList<>();
 
     public SampleSubscriptionTracker(PlayerManager playerManager) {
         this.playerManager = playerManager;
-        this.subscriptionMap = new EnumMap<>(DebugSampleType.class);
-
-        for (DebugSampleType debugSampleType : DebugSampleType.values()) {
-            this.subscriptionMap.put(debugSampleType, Maps.newHashMap());
-        }
+        this.subscriptionMap = Util.mapEnum(DebugSampleType.class, type -> Maps.newHashMap());
     }
 
     public boolean shouldPush(DebugSampleType type) {

@@ -33,7 +33,7 @@ public class LandingPhase extends AbstractPhase {
             Vec3d vec3d2 = this.dragon.getVelocity();
             this.dragon
                 .getWorld()
-                .addParticle(ParticleTypes.DRAGON_BREATH, g, h, j, -vec3d.x * 0.08F + vec3d2.x, -vec3d.y * 0.3F + vec3d2.y, -vec3d.z * 0.08F + vec3d2.z);
+                .addParticleClient(ParticleTypes.DRAGON_BREATH, g, h, j, -vec3d.x * 0.08F + vec3d2.x, -vec3d.y * 0.3F + vec3d2.y, -vec3d.z * 0.08F + vec3d2.z);
             vec3d.rotateY((float) (Math.PI / 16));
         }
     }

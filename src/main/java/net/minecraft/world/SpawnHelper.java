@@ -177,12 +177,12 @@ public final class SpawnHelper {
                                 }
 
                                 spawnEntry = optional.get();
-                                o = spawnEntry.minGroupSize + world.random.nextInt(1 + spawnEntry.maxGroupSize - spawnEntry.minGroupSize);
+                                o = spawnEntry.minGroupSize() + world.random.nextInt(1 + spawnEntry.maxGroupSize() - spawnEntry.minGroupSize());
                             }
 
                             if (canSpawn(world, group, structureAccessor, chunkGenerator, spawnEntry, mutable, f)
-                                && checker.test(spawnEntry.type, mutable, chunk)) {
-                                MobEntity mobEntity = createMob(world, spawnEntry.type);
+                                && checker.test(spawnEntry.type(), mutable, chunk)) {
+                                MobEntity mobEntity = createMob(world, spawnEntry.type());
                                 if (mobEntity == null) {
                                     return;
                                 }
@@ -229,7 +229,7 @@ public final class SpawnHelper {
         BlockPos.Mutable pos,
         double squaredDistance
     ) {
-        EntityType<?> entityType = spawnEntry.type;
+        EntityType<?> entityType = spawnEntry.type();
         if (entityType.getSpawnGroup() == SpawnGroup.MISC) {
             return false;
         } else if (!entityType.isSpawnableFarFromPlayer()
@@ -342,7 +342,7 @@ public final class SpawnHelper {
                 Optional<SpawnSettings.SpawnEntry> optional = pool.getOrEmpty(random);
                 if (!optional.isEmpty()) {
                     SpawnSettings.SpawnEntry spawnEntry = optional.get();
-                    int k = spawnEntry.minGroupSize + random.nextInt(1 + spawnEntry.maxGroupSize - spawnEntry.minGroupSize);
+                    int k = spawnEntry.minGroupSize() + random.nextInt(1 + spawnEntry.maxGroupSize() - spawnEntry.minGroupSize());
                     EntityData entityData = null;
                     int l = i + random.nextInt(16);
                     int m = j + random.nextInt(16);
@@ -353,21 +353,21 @@ public final class SpawnHelper {
                         boolean bl = false;
 
                         for (int q = 0; !bl && q < 4; q++) {
-                            BlockPos blockPos = getEntitySpawnPos(world, spawnEntry.type, l, m);
-                            if (spawnEntry.type.isSummonable() && SpawnRestriction.isSpawnPosAllowed(spawnEntry.type, world, blockPos)) {
-                                float f = spawnEntry.type.getWidth();
+                            BlockPos blockPos = getEntitySpawnPos(world, spawnEntry.type(), l, m);
+                            if (spawnEntry.type().isSummonable() && SpawnRestriction.isSpawnPosAllowed(spawnEntry.type(), world, blockPos)) {
+                                float f = spawnEntry.type().getWidth();
                                 double d = MathHelper.clamp(l, (double)i + f, i + 16.0 - f);
                                 double e = MathHelper.clamp(m, (double)j + f, j + 16.0 - f);
-                                if (!world.isSpaceEmpty(spawnEntry.type.getSpawnBox(d, blockPos.getY(), e))
+                                if (!world.isSpaceEmpty(spawnEntry.type().getSpawnBox(d, blockPos.getY(), e))
                                     || !SpawnRestriction.canSpawn(
-                                        spawnEntry.type, world, SpawnReason.CHUNK_GENERATION, BlockPos.ofFloored(d, blockPos.getY(), e), world.getRandom()
+                                        spawnEntry.type(), world, SpawnReason.CHUNK_GENERATION, BlockPos.ofFloored(d, blockPos.getY(), e), world.getRandom()
                                     )) {
                                     continue;
                                 }
 
                                 Entity entity;
                                 try {
-                                    entity = spawnEntry.type.create(world.toServerWorld(), SpawnReason.NATURAL);
+                                    entity = spawnEntry.type().create(world.toServerWorld(), SpawnReason.NATURAL);
                                 } catch (Exception exception) {
                                     LOGGER.warn("Failed to create mob", exception);
                                     continue;

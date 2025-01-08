@@ -19,7 +19,7 @@ import net.minecraft.world.tick.ScheduledTickView;
 public class HangingRootsBlock extends Block implements Waterloggable {
     public static final MapCodec<HangingRootsBlock> CODEC = createCodec(HangingRootsBlock::new);
     private static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(2.0, 10.0, 2.0, 14.0, 16.0, 14.0);
+    private static final VoxelShape SHAPE = Block.createColumnShape(12.0, 10.0, 16.0);
 
     @Override
     public MapCodec<HangingRootsBlock> getCodec() {

@@ -4,7 +4,6 @@ import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -70,15 +69,21 @@ public interface WorldAccess extends RegistryWorldView, LunarWorldView, Schedule
         NeighborUpdater.replaceWithStateForNeighborUpdate(this, direction, pos, neighborPos, neighborState, flags, maxUpdateDepth - 1);
     }
 
-    default void playSound(@Nullable PlayerEntity except, BlockPos pos, SoundEvent sound, SoundCategory category) {
-        this.playSound(except, pos, sound, category, 1.0F, 1.0F);
+    default void playSound(@Nullable Entity source, BlockPos pos, SoundEvent sound, SoundCategory category) {
+        this.playSound(source, pos, sound, category, 1.0F, 1.0F);
     }
 
-    void playSound(@Nullable PlayerEntity source, BlockPos pos, SoundEvent sound, SoundCategory category, float volume, float pitch);
+    void playSound(@Nullable Entity source, BlockPos pos, SoundEvent sound, SoundCategory category, float volume, float pitch);
 
-    void addParticle(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ);
+    /**
+     * Adds a particle to the client's world renderer.
+     * Does nothing on the server.
+     * 
+     * @see ServerWorld#spawnParticles
+     */
+    void addParticleClient(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ);
 
-    void syncWorldEvent(@Nullable PlayerEntity player, int eventId, BlockPos pos, int data);
+    void syncWorldEvent(@Nullable Entity source, int eventId, BlockPos pos, int data);
 
     default void syncWorldEvent(int eventId, BlockPos pos, int data) {
         this.syncWorldEvent(null, eventId, pos, data);

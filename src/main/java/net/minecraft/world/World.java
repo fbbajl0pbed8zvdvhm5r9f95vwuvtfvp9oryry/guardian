@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -21,7 +22,6 @@ import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonPart;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageSources;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.FuelRegistry;
@@ -30,6 +30,7 @@ import net.minecraft.item.map.MapState;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.recipe.BrewingRecipeRegistry;
 import net.minecraft.recipe.RecipeManager;
 import net.minecraft.registry.DynamicRegistryManager;
@@ -73,12 +74,13 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.light.LightingProvider;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.entity.EntityLookup;
+import net.minecraft.world.entity.EntityQueriable;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.explosion.ExplosionBehavior;
 import net.minecraft.world.tick.TickManager;
 
-public abstract class World implements WorldAccess, AutoCloseable {
+public abstract class World implements WorldAccess, EntityQueriable<Entity>, AutoCloseable {
     public static final Codec<RegistryKey<World>> CODEC = RegistryKey.createCodec(RegistryKeys.WORLD);
     public static final RegistryKey<World> OVERWORLD = RegistryKey.of(RegistryKeys.WORLD, Identifier.ofVanilla("overworld"));
     public static final RegistryKey<World> NETHER = RegistryKey.of(RegistryKeys.WORLD, Identifier.ofVanilla("the_nether"));
@@ -251,7 +253,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
 
         WorldChunk worldChunk = this.getWorldChunk(pos);
         Block block = state.getBlock();
-        BlockState blockState = worldChunk.setBlockState(pos, state, (flags & Block.MOVED) != 0);
+        BlockState blockState = worldChunk.setBlockState(pos, state, flags);
         if (blockState == null) {
             return false;
         }
@@ -282,19 +284,13 @@ public abstract class World implements WorldAccess, AutoCloseable {
                 state.prepare(this, pos, i, maxUpdateDepth - 1);
             }
 
-            this.onBlockChanged(pos, blockState, blockState2);
+            this.onBlockStateChanged(pos, blockState, blockState2);
         }
 
         return true;
     }
 
-    /**
-     * Called when a block state changed.
-     * 
-     * @apiNote To implement logic for specific type of blocks, override
-     * {@link net.minecraft.block.AbstractBlock#onStateReplaced} instead.
-     */
-    public void onBlockChanged(BlockPos pos, BlockState oldBlock, BlockState newBlock) {
+    public void onBlockStateChanged(BlockPos pos, BlockState oldState, BlockState newState) {
     }
 
     @Override
@@ -320,7 +316,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
             Block.dropStacks(blockState, this, pos, blockEntity, breakingEntity, ItemStack.EMPTY);
         }
 
-        boolean bl = this.setBlockState(pos, fluidState.getBlockState(), Block.NOTIFY_ALL, maxUpdateDepth);
+        boolean bl = this.setBlockState(pos, fluidState.getBlockState(), 3, maxUpdateDepth);
         if (bl) {
             this.emitGameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Emitter.of(breakingEntity, blockState));
         }
@@ -338,9 +334,6 @@ public abstract class World implements WorldAccess, AutoCloseable {
     public abstract void updateListeners(BlockPos pos, BlockState oldState, BlockState newState, int flags);
 
     public void scheduleBlockRerenderIfNeeded(BlockPos pos, BlockState old, BlockState updated) {
-    }
-
-    public void updateNeighborsAlways(BlockPos pos, Block block) {
     }
 
     /**
@@ -428,98 +421,121 @@ public abstract class World implements WorldAccess, AutoCloseable {
         return !this.getDimension().hasFixedTime() && !this.isDay();
     }
 
-    public void playSound(@Nullable Entity source, BlockPos pos, SoundEvent sound, SoundCategory category, float volume, float pitch) {
-        this.playSound(source instanceof PlayerEntity playerEntity ? playerEntity : null, pos, sound, category, volume, pitch);
+    public boolean isNightAndNatural() {
+        if (!this.getDimension().natural()) {
+            return false;
+        }
+
+        int i = (int)(this.getTimeOfDay() % 24000L);
+        return i >= 12600 && i <= 23400;
     }
 
     @Override
-    public void playSound(@Nullable PlayerEntity source, BlockPos pos, SoundEvent sound, SoundCategory category, float volume, float pitch) {
+    public void playSound(@Nullable Entity source, BlockPos pos, SoundEvent sound, SoundCategory category, float volume, float pitch) {
         this.playSound(source, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, sound, category, volume, pitch);
     }
 
     /**
-     * @param source the player that caused the sound and therefore plays the sound directly in
-     * the client, or {@code null}
+     * Plays a sound caused by a source. On the client, the sound will only play if the source is the same as the client's player.
+     * On the server, sound packets will be sent to players around the source, excluding the source itself.
+     * 
+     * @param source the player that caused this sound, or {@code null}
      */
     public abstract void playSound(
-        @Nullable PlayerEntity source,
-        double x,
-        double y,
-        double z,
-        RegistryEntry<SoundEvent> sound,
-        SoundCategory category,
-        float volume,
-        float pitch,
-        long seed
+        @Nullable Entity source, double x, double y, double z, RegistryEntry<SoundEvent> sound, SoundCategory category, float volume, float pitch, long seed
     );
 
     /**
-     * @param source the player that caused the sound and therefore plays the sound directly in
-     * the client, or {@code null}
+     * Plays a sound caused by a source. On the client, the sound will only play if the source is the same as the client's player.
+     * On the server, sound packets will be sent to players around the source, excluding the source itself.
+     * 
+     * @param source the entity that caused this sound, or {@code null}
      */
-    public void playSound(
-        @Nullable PlayerEntity source, double x, double y, double z, SoundEvent sound, SoundCategory category, float volume, float pitch, long seed
-    ) {
+    public void playSound(@Nullable Entity source, double x, double y, double z, SoundEvent sound, SoundCategory category, float volume, float pitch, long seed) {
         this.playSound(source, x, y, z, Registries.SOUND_EVENT.getEntry(sound), category, volume, pitch, seed);
     }
 
     /**
-     * @param source the player that caused the sound and therefore plays the sound directly in
-     * the client, or {@code null}
+     * Plays a sound caused by a source at the provided entity's position. On the client, the sound will only play if the source is the same as the client's player.
+     * On the server, sound packets will be sent to players around the source, excluding the source itself.
+     * 
+     * @param source the player that caused this sound, or {@code null}
      */
     public abstract void playSoundFromEntity(
-        @Nullable PlayerEntity source, Entity entity, RegistryEntry<SoundEvent> sound, SoundCategory category, float volume, float pitch, long seed
+        @Nullable Entity source, Entity entity, RegistryEntry<SoundEvent> sound, SoundCategory category, float volume, float pitch, long seed
     );
 
-    public void playSound(@Nullable PlayerEntity source, double x, double y, double z, SoundEvent sound, SoundCategory category) {
+    public void playSound(@Nullable Entity source, double x, double y, double z, SoundEvent sound, SoundCategory category) {
         this.playSound(source, x, y, z, sound, category, 1.0F, 1.0F);
     }
 
     /**
-     * @param source the player that caused the sound and therefore plays the sound directly in
-     * the client, or {@code null}
+     * Plays a sound caused by a source. On the client, the sound will only play if the source is the same as the client's player.
+     * On the server, sound packets will be sent to players around the source, excluding the source itself.
+     * 
+     * @param source the entity that caused this sound, or {@code null}
      */
-    public void playSound(@Nullable PlayerEntity source, double x, double y, double z, SoundEvent sound, SoundCategory category, float volume, float pitch) {
+    public void playSound(@Nullable Entity source, double x, double y, double z, SoundEvent sound, SoundCategory category, float volume, float pitch) {
         this.playSound(source, x, y, z, sound, category, volume, pitch, this.threadSafeRandom.nextLong());
     }
 
     public void playSound(
-        @Nullable PlayerEntity source, double x, double y, double z, RegistryEntry<SoundEvent> sound, SoundCategory category, float volume, float pitch
+        @Nullable Entity source, double x, double y, double z, RegistryEntry<SoundEvent> sound, SoundCategory category, float volume, float pitch
     ) {
         this.playSound(source, x, y, z, sound, category, volume, pitch, this.threadSafeRandom.nextLong());
     }
 
     /**
-     * @param source the player that caused the sound and therefore plays the sound directly in
-     * the client, or {@code null}
+     * Plays a sound caused by a source at the provided entity's position. On the client, the sound will only play if the source is the same as the client's player.
+     * On the server, sound packets will be sent to players around the source, excluding the source itself.
+     * 
+     * @param source the entity that caused this sound, or {@code null}
      */
-    public void playSoundFromEntity(@Nullable PlayerEntity source, Entity entity, SoundEvent sound, SoundCategory category, float volume, float pitch) {
+    public void playSoundFromEntity(@Nullable Entity source, Entity entity, SoundEvent sound, SoundCategory category, float volume, float pitch) {
         this.playSoundFromEntity(source, entity, Registries.SOUND_EVENT.getEntry(sound), category, volume, pitch, this.threadSafeRandom.nextLong());
     }
 
-    public void playSoundAtBlockCenter(BlockPos pos, SoundEvent sound, SoundCategory category, float volume, float pitch, boolean useDistance) {
-        this.playSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, sound, category, volume, pitch, useDistance);
+    public void playSoundAtBlockCenterClient(BlockPos pos, SoundEvent sound, SoundCategory category, float volume, float pitch, boolean useDistance) {
+        this.playSoundClient(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, sound, category, volume, pitch, useDistance);
     }
 
-    public void playSoundFromEntity(Entity entity, SoundEvent sound, SoundCategory category, float volume, float pitch) {
+    public void playSoundFromEntityClient(Entity entity, SoundEvent sound, SoundCategory category, float volume, float pitch) {
     }
 
-    public void playSound(double x, double y, double z, SoundEvent sound, SoundCategory category, float volume, float pitch, boolean useDistance) {
+    public void playSoundClient(double x, double y, double z, SoundEvent sound, SoundCategory category, float volume, float pitch, boolean useDistance) {
     }
 
     @Override
-    public void addParticle(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
+    public void addParticleClient(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
     }
 
-    public void addParticle(
+    /**
+     * Adds a particle to the client's world renderer.
+     * Does nothing on the server.
+     * 
+     * @see ServerWorld#spawnParticles
+     */
+    public void addParticleClient(
         ParticleEffect parameters, boolean force, boolean canSpawnOnMinimal, double x, double y, double z, double velocityX, double velocityY, double velocityZ
     ) {
     }
 
-    public void addImportantParticle(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
+    /**
+     * Adds an important particle to the client's world renderer. Important particles get added even if the Particles graphics option is set to Minimal
+     * Does nothing on the server.
+     * 
+     * @see ServerWorld#spawnParticles
+     */
+    public void addImportantParticleClient(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
     }
 
-    public void addImportantParticle(
+    /**
+     * Adds an important particle to the client's world renderer. Important particles get added even if the Particles graphics option is set to Minimal
+     * Does nothing on the server.
+     * 
+     * @see ServerWorld#spawnParticles
+     */
+    public void addImportantParticleClient(
         ParticleEffect parameters, boolean force, double x, double y, double z, double velocityX, double velocityY, double velocityZ
     ) {
     }
@@ -873,6 +889,10 @@ public abstract class World implements WorldAccess, AutoCloseable {
         });
     }
 
+    public List<Entity> getCrammedEntities(Entity entity, Box box) {
+        return this.getOtherEntities(entity, box, EntityPredicates.canBePushedBy(entity));
+    }
+
     /**
      * {@return the entity using the entity ID, or {@code null} if none was found}
      * 
@@ -883,6 +903,11 @@ public abstract class World implements WorldAccess, AutoCloseable {
      */
     @Nullable
     public abstract Entity getEntityById(int id);
+
+    @Nullable
+    public Entity getEntity(UUID uUID) {
+        return this.getEntityLookup().get(uUID);
+    }
 
     public abstract Collection<EnderDragonPart> getEnderDragonParts();
 
@@ -923,14 +948,15 @@ public abstract class World implements WorldAccess, AutoCloseable {
     }
 
     /**
-     * {@return whether {@code player} can modify blocks at {@code pos}}
+     * {@return whether {@code entity} can modify blocks at {@code pos}}
      * 
-     * @implNote This checks the spawn protection and the world border.
+     * @implNote For players, this checks the spawn protection and the world border.
+     * This is always {@code true} on the client and for non-player entities.
      * 
      * @see #isInBuildLimit
      * @see #isValid
      */
-    public boolean canPlayerModifyAt(PlayerEntity player, BlockPos pos) {
+    public boolean canEntityModifyAt(Entity entity, BlockPos pos) {
         return true;
     }
 

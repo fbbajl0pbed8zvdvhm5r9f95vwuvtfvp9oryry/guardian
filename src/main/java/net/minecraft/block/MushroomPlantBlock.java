@@ -23,8 +23,7 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
             )
             .apply(instance, MushroomPlantBlock::new)
     );
-    protected static final float field_31195 = 3.0F;
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(5.0, 0.0, 5.0, 11.0, 6.0, 11.0);
+    private static final VoxelShape SHAPE = Block.createColumnShape(6.0, 0.0, 6.0);
     private final RegistryKey<ConfiguredFeature<?, ?>> featureKey;
 
     @Override

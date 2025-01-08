@@ -18,8 +18,8 @@ import net.minecraft.world.tick.ScheduledTickView;
 
 public class HeavyCoreBlock extends Block implements Waterloggable {
     public static final MapCodec<HeavyCoreBlock> CODEC = createCodec(HeavyCoreBlock::new);
-    private static final VoxelShape OUTLINE_SHAPE = Block.createCuboidShape(4.0, 0.0, 4.0, 12.0, 8.0, 12.0);
     public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
+    private static final VoxelShape OUTLINE_SHAPE = Block.createColumnShape(8.0, 0.0, 8.0);
 
     public HeavyCoreBlock(AbstractBlock.Settings settings) {
         super(settings);

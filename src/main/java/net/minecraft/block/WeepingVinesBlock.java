@@ -7,7 +7,7 @@ import net.minecraft.util.shape.VoxelShape;
 
 public class WeepingVinesBlock extends AbstractPlantStemBlock {
     public static final MapCodec<WeepingVinesBlock> CODEC = createCodec(WeepingVinesBlock::new);
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(4.0, 9.0, 4.0, 12.0, 16.0, 12.0);
+    private static final VoxelShape SHAPE = Block.createColumnShape(8.0, 9.0, 16.0);
 
     @Override
     public MapCodec<WeepingVinesBlock> getCodec() {

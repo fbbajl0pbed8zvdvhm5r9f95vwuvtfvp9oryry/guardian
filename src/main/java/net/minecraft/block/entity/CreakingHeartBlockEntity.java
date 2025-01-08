@@ -9,6 +9,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CreakingHeartBlock;
 import net.minecraft.block.MultifaceBlock;
+import net.minecraft.block.enums.CreakingHeartState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
@@ -90,7 +91,7 @@ public class CreakingHeartBlockEntity extends BlockEntity {
                     Vec3d vec3d2 = vec3d.subtract(blockEntity.lastCreakingPuppetPos).multiply(f).add(blockEntity.lastCreakingPuppetPos);
                     BlockPos blockPos = BlockPos.ofFloored(vec3d2);
                     float g = blockEntity.trailParticlesSpawnTimer / 2.0F / 100.0F + 0.5F;
-                    serverWorld.playSound((PlayerEntity)null, blockPos, SoundEvents.BLOCK_CREAKING_HEART_HURT, SoundCategory.BLOCKS, g, 1.0F);
+                    serverWorld.playSound(null, blockPos, SoundEvents.BLOCK_CREAKING_HEART_HURT, SoundCategory.BLOCKS, g, 1.0F);
                 }
 
                 blockEntity.trailParticlesSpawnTimer--;
@@ -98,28 +99,25 @@ public class CreakingHeartBlockEntity extends BlockEntity {
 
             if (blockEntity.creakingUpdateTimer-- < 0) {
                 blockEntity.creakingUpdateTimer = blockEntity.world == null ? 20 : blockEntity.world.random.nextInt(5) + 20;
+                BlockState blockState = getBlockState(world, state, pos, blockEntity);
+                if (blockState != state) {
+                    world.setBlockState(pos, blockState, Block.NOTIFY_ALL);
+                    if (blockState.get(CreakingHeartBlock.ACTIVE) == CreakingHeartState.UPROOTED) {
+                        return;
+                    }
+                }
+
                 if (blockEntity.creakingPuppet == null) {
-                    if (!CreakingHeartBlock.shouldBeEnabled(state, world, pos)) {
-                        world.setBlockState(pos, state.with(CreakingHeartBlock.ACTIVE, false), Block.NOTIFY_ALL);
-                    } else if (state.get(CreakingHeartBlock.ACTIVE)) {
-                        if (CreakingHeartBlock.isNightAndNatural(world)) {
-                            if (world.getDifficulty() != Difficulty.PEACEFUL) {
-                                if (serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
-                                    PlayerEntity playerEntity = world.getClosestPlayer(pos.getX(), pos.getY(), pos.getZ(), 32.0, false);
-                                    if (playerEntity != null) {
-                                        CreakingEntity creakingEntity2 = spawnCreakingPuppet(serverWorld, blockEntity);
-                                        if (creakingEntity2 != null) {
-                                            blockEntity.setCreakingPuppet(creakingEntity2);
-                                            creakingEntity2.playSound(SoundEvents.ENTITY_CREAKING_SPAWN);
-                                            world.playSound(
-                                                (PlayerEntity)null,
-                                                blockEntity.getPos(),
-                                                SoundEvents.BLOCK_CREAKING_HEART_SPAWN,
-                                                SoundCategory.BLOCKS,
-                                                1.0F,
-                                                1.0F
-                                            );
-                                        }
+                    if (blockState.get(CreakingHeartBlock.ACTIVE) == CreakingHeartState.AWAKE) {
+                        if (world.getDifficulty() != Difficulty.PEACEFUL) {
+                            if (serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
+                                PlayerEntity playerEntity = world.getClosestPlayer(pos.getX(), pos.getY(), pos.getZ(), 32.0, false);
+                                if (playerEntity != null) {
+                                    CreakingEntity creakingEntity2 = spawnCreakingPuppet(serverWorld, blockEntity);
+                                    if (creakingEntity2 != null) {
+                                        blockEntity.setCreakingPuppet(creakingEntity2);
+                                        creakingEntity2.playSound(SoundEvents.ENTITY_CREAKING_SPAWN);
+                                        world.playSound(null, blockEntity.getPos(), SoundEvents.BLOCK_CREAKING_HEART_SPAWN, SoundCategory.BLOCKS, 1.0F, 1.0F);
                                     }
                                 }
                             }
@@ -129,18 +127,24 @@ public class CreakingHeartBlockEntity extends BlockEntity {
                     Optional<CreakingEntity> optional = blockEntity.getCreakingPuppet();
                     if (optional.isPresent()) {
                         CreakingEntity creakingEntity = optional.get();
-                        if (!CreakingHeartBlock.isNightAndNatural(world) || blockEntity.getDistanceToPuppet() > 34.0 || creakingEntity.isStuckWithPlayer()) {
+                        if (!CreakingHeartBlock.isNightAndNatural(world) && !creakingEntity.isPersistent()
+                            || blockEntity.getDistanceToPuppet() > 34.0
+                            || creakingEntity.isStuckWithPlayer()) {
                             blockEntity.killPuppet(null);
-                            return;
-                        }
-
-                        if (!CreakingHeartBlock.shouldBeEnabled(state, world, pos) && blockEntity.creakingPuppet == null) {
-                            world.setBlockState(pos, state.with(CreakingHeartBlock.ACTIVE, false), Block.NOTIFY_ALL);
                         }
                     }
                 }
             }
         }
+    }
+
+    private static BlockState getBlockState(World world, BlockState state, BlockPos pos, CreakingHeartBlockEntity creakingHeart) {
+        if (!CreakingHeartBlock.shouldBeEnabled(state, world, pos) && creakingHeart.creakingPuppet == null) {
+            return state.with(CreakingHeartBlock.ACTIVE, CreakingHeartState.UPROOTED);
+        }
+
+        boolean bl = CreakingHeartBlock.isNightAndNatural(world);
+        return state.with(CreakingHeartBlock.ACTIVE, bl ? CreakingHeartState.AWAKE : CreakingHeartState.DORMANT);
     }
 
     private double getDistanceToPuppet() {
@@ -225,13 +229,15 @@ public class CreakingHeartBlockEntity extends BlockEntity {
             if (this.world instanceof ServerWorld serverWorld) {
                 if (this.trailParticlesSpawnTimer <= 0) {
                     this.spawnTrailParticles(serverWorld, 20, false);
-                    int i = this.world.getRandom().nextBetween(2, 3);
+                    if (this.getCachedState().get(CreakingHeartBlock.ACTIVE) == CreakingHeartState.AWAKE) {
+                        int i = this.world.getRandom().nextBetween(2, 3);
 
-                    for (int j = 0; j < i; j++) {
-                        this.findResinGenerationPos().ifPresent(pos -> {
-                            this.world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_RESIN_PLACE, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                            this.world.emitGameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Emitter.of(this.world.getBlockState(pos)));
-                        });
+                        for (int j = 0; j < i; j++) {
+                            this.findResinGenerationPos().ifPresent(pos -> {
+                                this.world.playSound(null, pos, SoundEvents.BLOCK_RESIN_PLACE, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                                this.world.emitGameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Emitter.of(this.getCachedState()));
+                            });
+                        }
                     }
 
                     this.trailParticlesSpawnTimer = 100;
@@ -297,6 +303,11 @@ public class CreakingHeartBlockEntity extends BlockEntity {
                 world.spawnParticles(trailParticleEffect, true, true, vec3d.x, vec3d.y, vec3d.z, 1, 0.0, 0.0, 0.0, 0.0);
             }
         }
+    }
+
+    @Override
+    public void onStateReplaced(BlockPos pos, BlockState oldState, boolean moved) {
+        this.killPuppet(null);
     }
 
     public void killPuppet(@Nullable DamageSource damageSource) {

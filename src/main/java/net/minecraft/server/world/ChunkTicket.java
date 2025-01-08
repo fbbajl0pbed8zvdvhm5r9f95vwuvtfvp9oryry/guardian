@@ -1,54 +1,74 @@
 package net.minecraft.server.world;
 
-import java.util.Objects;
+import javax.annotation.Nullable;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.Registries;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.Util;
 
 /**
  * Represents a chunk ticket, which specifies the reason a chunk has been loaded.
  */
-public final class ChunkTicket<T> implements Comparable<ChunkTicket<?>> {
-    private final ChunkTicketType<T> type;
+public class ChunkTicket {
+    private final ChunkTicketType type;
     private final int level;
-    private final T argument;
-    private long tickCreated;
+    private long ticksLeft;
 
-    protected ChunkTicket(ChunkTicketType<T> type, int level, T argument) {
+    @Nullable
+    public static ChunkTicket fromNbt(NbtCompound nbt) {
+        ChunkTicketType chunkTicketType = Registries.TICKET_TYPE.get(Identifier.tryParse(nbt.getString("type")));
+        if (chunkTicketType == null) {
+            return null;
+        } else {
+            int i = nbt.getInt("level");
+            if (chunkTicketType.canExpire()) {
+                long l = nbt.getLong("ticks_left");
+                return new ChunkTicket(chunkTicketType, i, l);
+            } else {
+                return new ChunkTicket(chunkTicketType, i, 0L);
+            }
+        }
+    }
+
+    public void writeNbt(NbtCompound nbt) {
+        Identifier identifier = Registries.TICKET_TYPE.getId(this.type);
+        if (identifier == null) {
+            throw new IllegalStateException("Unrecognised ticket type: " + this.type);
+        }
+
+        nbt.putString("type", identifier.toString());
+        nbt.putInt("level", this.level);
+        if (this.type.canExpire()) {
+            nbt.putLong("ticks_left", this.ticksLeft);
+        }
+    }
+
+    public ChunkTicket(ChunkTicketType type, int level) {
+        this(type, level, type.expiryTicks());
+    }
+
+    private ChunkTicket(ChunkTicketType type, int level, long ticksLeft) {
         this.type = type;
         this.level = level;
-        this.argument = argument;
-    }
-
-    public int compareTo(ChunkTicket<?> chunkTicket) {
-        int i = Integer.compare(this.level, chunkTicket.level);
-        if (i != 0) {
-            return i;
-        }
-
-        int j = Integer.compare(System.identityHashCode(this.type), System.identityHashCode(chunkTicket.type));
-        return j != 0 ? j : this.type.getArgumentComparator().compare(this.argument, (T)chunkTicket.argument);
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        } else {
-            return !(o instanceof ChunkTicket<?> chunkTicket)
-                ? false
-                : this.level == chunkTicket.level && Objects.equals(this.type, chunkTicket.type) && Objects.equals(this.argument, chunkTicket.argument);
-        }
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.type, this.level, this.argument);
+        this.ticksLeft = ticksLeft;
     }
 
     @Override
     public String toString() {
-        return "Ticket[" + this.type + " " + this.level + " (" + this.argument + ")] at " + this.tickCreated;
+        return this.type.canExpire()
+            ? "Ticket["
+                + Util.registryValueToString(Registries.TICKET_TYPE, this.type)
+                + " "
+                + this.level
+                + "] with "
+                + this.ticksLeft
+                + " ticks left ( out of"
+                + this.type.expiryTicks()
+                + ")"
+            : "Ticket[" + Util.registryValueToString(Registries.TICKET_TYPE, this.type) + " " + this.level + "] with no timeout";
     }
 
-    public ChunkTicketType<T> getType() {
+    public ChunkTicketType getType() {
         return this.type;
     }
 
@@ -56,13 +76,18 @@ public final class ChunkTicket<T> implements Comparable<ChunkTicket<?>> {
         return this.level;
     }
 
-    protected void setTickCreated(long tickCreated) {
-        this.tickCreated = tickCreated;
+    public void refreshExpiry() {
+        this.ticksLeft = this.type.expiryTicks();
     }
 
-    protected boolean isExpired(long currentTick) {
-        long l = this.type.getExpiryTicks();
-        return l != 0L && currentTick - this.tickCreated > l;
+    public void tick() {
+        if (this.type.canExpire()) {
+            this.ticksLeft--;
+        }
+    }
+
+    public boolean isExpired() {
+        return this.type.canExpire() && this.ticksLeft <= 0L;
     }
 }
 

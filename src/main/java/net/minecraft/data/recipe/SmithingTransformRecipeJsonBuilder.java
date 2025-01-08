@@ -9,10 +9,10 @@ import net.minecraft.advancement.AdvancementRequirements;
 import net.minecraft.advancement.AdvancementRewards;
 import net.minecraft.advancement.criterion.RecipeUnlockedCriterion;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.Ingredient;
 import net.minecraft.recipe.Recipe;
 import net.minecraft.recipe.SmithingTransformRecipe;
+import net.minecraft.recipe.TransmuteRecipeResult;
 import net.minecraft.recipe.book.RecipeCategory;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -55,7 +55,7 @@ public class SmithingTransformRecipeJsonBuilder {
             .criteriaMerger(AdvancementRequirements.CriterionMerger.OR);
         this.criteria.forEach(builder::criterion);
         SmithingTransformRecipe smithingTransformRecipe = new SmithingTransformRecipe(
-            Optional.of(this.template), Optional.of(this.base), Optional.of(this.addition), new ItemStack(this.result)
+            Optional.of(this.template), Optional.of(this.base), Optional.of(this.addition), new TransmuteRecipeResult(this.result)
         );
         exporter.accept(recipeKey, smithingTransformRecipe, builder.build(recipeKey.getValue().withPrefixedPath("recipes/" + this.category.getName() + "/")));
     }

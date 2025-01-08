@@ -33,7 +33,7 @@ public class Team extends AbstractTeam {
         this.scoreboard = scoreboard;
         this.name = name;
         this.displayName = Text.literal(name);
-        this.nameStyle = Style.EMPTY.withInsertion(name).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.literal(name)));
+        this.nameStyle = Style.EMPTY.withInsertion(name).withHoverEvent(new HoverEvent.ShowText(Text.literal(name)));
     }
 
     public Scoreboard getScoreboard() {

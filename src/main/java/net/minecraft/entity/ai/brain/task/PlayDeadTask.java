@@ -18,11 +18,11 @@ public class PlayDeadTask extends MultiTickTask<AxolotlEntity> {
     }
 
     protected boolean shouldRun(ServerWorld serverWorld, AxolotlEntity axolotlEntity) {
-        return axolotlEntity.isInsideWaterOrBubbleColumn();
+        return axolotlEntity.isTouchingWater();
     }
 
     protected boolean shouldKeepRunning(ServerWorld serverWorld, AxolotlEntity axolotlEntity, long l) {
-        return axolotlEntity.isInsideWaterOrBubbleColumn() && axolotlEntity.getBrain().hasMemoryModule(MemoryModuleType.PLAY_DEAD_TICKS);
+        return axolotlEntity.isTouchingWater() && axolotlEntity.getBrain().hasMemoryModule(MemoryModuleType.PLAY_DEAD_TICKS);
     }
 
     protected void run(ServerWorld serverWorld, AxolotlEntity axolotlEntity, long l) {

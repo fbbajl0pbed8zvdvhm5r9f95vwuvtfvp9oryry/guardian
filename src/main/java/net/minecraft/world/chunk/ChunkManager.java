@@ -1,5 +1,6 @@
 package net.minecraft.world.chunk;
 
+import it.unimi.dsi.fastutil.longs.LongSet;
 import java.io.IOException;
 import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
@@ -49,7 +50,12 @@ public abstract class ChunkManager implements ChunkProvider, AutoCloseable {
     public void setMobSpawnOptions(boolean spawnMonsters) {
     }
 
-    public void setChunkForced(ChunkPos pos, boolean forced) {
+    public boolean setChunkForced(ChunkPos pos, boolean forced) {
+        return false;
+    }
+
+    public LongSet getForcedChunks() {
+        return LongSet.of();
     }
 }
 

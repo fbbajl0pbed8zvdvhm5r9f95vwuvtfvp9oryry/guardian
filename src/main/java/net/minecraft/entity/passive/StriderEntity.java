@@ -187,6 +187,10 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
 
     @Override
     protected Vec3d getPassengerAttachmentPos(Entity passenger, EntityDimensions dimensions, float scaleFactor) {
+        if (!this.getWorld().isClient()) {
+            return super.getPassengerAttachmentPos(passenger, dimensions, scaleFactor);
+        }
+
         float f = Math.min(0.25F, this.limbAnimator.getSpeed());
         float g = this.limbAnimator.getPos();
         float h = 0.12F * MathHelper.cos(g * 1.5F) * 2.0F * f;
@@ -252,7 +256,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
     @Override
     protected void tickControlled(PlayerEntity controllingPlayer, Vec3d movementInput) {
         this.setRotation(controllingPlayer.getYaw(), controllingPlayer.getPitch() * 0.5F);
-        this.prevYaw = this.bodyYaw = this.headYaw = this.getYaw();
+        this.lastYaw = this.bodyYaw = this.headYaw = this.getYaw();
         this.saddledComponent.tickBoost();
         super.tickControlled(controllingPlayer, movementInput);
     }

@@ -7,6 +7,13 @@ import net.fabricmc.api.Environment;
 public interface ClosableFactory<T> {
     T create();
 
-    void close(T object);
+    default void prepare(T value) {
+    }
+
+    void close(T value);
+
+    default boolean equals(ClosableFactory<?> factory) {
+        return this.equals(factory);
+    }
 }
 

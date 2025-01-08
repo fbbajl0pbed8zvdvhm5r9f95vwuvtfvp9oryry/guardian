@@ -59,24 +59,30 @@ public class BlockStateArgument implements Predicate<CachedBlockPosition> {
     }
 
     public boolean setBlockState(ServerWorld world, BlockPos pos, int flags) {
-        BlockState blockState = Block.postProcessState(this.state, world, pos);
+        BlockState blockState = (flags & Block.FORCE_STATE) != 0 ? this.state : Block.postProcessState(this.state, world, pos);
         if (blockState.isAir()) {
             blockState = this.state;
         }
 
         blockState = this.copyPropertiesTo(blockState);
-        if (!world.setBlockState(pos, blockState, flags)) {
-            return false;
+        boolean bl = false;
+        if (world.setBlockState(pos, blockState, flags)) {
+            bl = true;
         }
 
         if (this.data != null) {
             BlockEntity blockEntity = world.getBlockEntity(pos);
             if (blockEntity != null) {
+                NbtCompound nbtCompound = blockEntity.createNbt(world.getRegistryManager());
                 blockEntity.read(this.data, world.getRegistryManager());
+                NbtCompound nbtCompound2 = blockEntity.createNbt(world.getRegistryManager());
+                if (!nbtCompound2.equals(nbtCompound)) {
+                    bl = true;
+                }
             }
         }
 
-        return true;
+        return bl;
     }
 
     private BlockState copyPropertiesTo(BlockState state) {
@@ -92,7 +98,7 @@ public class BlockStateArgument implements Predicate<CachedBlockPosition> {
     }
 
     private static <T extends Comparable<T>> BlockState copyProperty(BlockState to, BlockState from, Property<T> property) {
-        return to.with(property, from.get(property));
+        return to.withIfExists(property, from.get(property));
     }
 }
 

@@ -62,7 +62,7 @@ public class MeleeAttackGoal extends Goal {
         } else {
             return !this.mob.isInWalkTargetRange(livingEntity.getBlockPos())
                 ? false
-                : !(livingEntity instanceof PlayerEntity) || !livingEntity.isSpectator() && !((PlayerEntity)livingEntity).isCreative();
+                : !(livingEntity instanceof PlayerEntity playerEntity && (playerEntity.isSpectator() || playerEntity.isCreative()));
         }
     }
 

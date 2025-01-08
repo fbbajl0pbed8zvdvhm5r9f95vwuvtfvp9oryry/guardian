@@ -38,9 +38,9 @@ public class DragonBreathParticle extends SpriteBillboardParticle {
 
     @Override
     public void tick() {
-        this.prevPosX = this.x;
-        this.prevPosY = this.y;
-        this.prevPosZ = this.z;
+        this.lastX = this.x;
+        this.lastY = this.y;
+        this.lastZ = this.z;
         if (this.age++ >= this.maxAge) {
             this.markDead();
         } else {
@@ -55,7 +55,7 @@ public class DragonBreathParticle extends SpriteBillboardParticle {
             }
 
             this.move(this.velocityX, this.velocityY, this.velocityZ);
-            if (this.y == this.prevPosY) {
+            if (this.y == this.lastY) {
                 this.velocityX *= 1.1;
                 this.velocityZ *= 1.1;
             }

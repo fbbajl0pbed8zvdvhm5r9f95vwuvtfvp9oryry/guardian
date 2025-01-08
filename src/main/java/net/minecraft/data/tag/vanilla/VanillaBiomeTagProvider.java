@@ -155,7 +155,7 @@ public class VanillaBiomeTagProvider extends TagProvider<Biome> {
             .add(BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA)
             .add(BiomeKeys.OLD_GROWTH_BIRCH_FOREST)
             .add(BiomeKeys.JUNGLE);
-        this.getOrCreateTagBuilder(BiomeTags.WOODLAND_MANSION_HAS_STRUCTURE).add(BiomeKeys.DARK_FOREST);
+        this.getOrCreateTagBuilder(BiomeTags.WOODLAND_MANSION_HAS_STRUCTURE).add(BiomeKeys.DARK_FOREST).add(BiomeKeys.PALE_GARDEN);
         this.getOrCreateTagBuilder(BiomeTags.STRONGHOLD_BIASED_TO)
             .add(BiomeKeys.PLAINS)
             .add(BiomeKeys.SUNFLOWER_PLAINS)
@@ -239,6 +239,24 @@ public class VanillaBiomeTagProvider extends TagProvider<Biome> {
             .addTag(BiomeTags.IS_NETHER)
             .addTag(BiomeTags.IS_BADLANDS)
             .add(BiomeKeys.MANGROVE_SWAMP);
+        this.getOrCreateTagBuilder(BiomeTags.SPAWNS_COLD_VARIANT_FARM_ANIMALS)
+            .add(BiomeKeys.SNOWY_TAIGA)
+            .add(BiomeKeys.TAIGA)
+            .add(BiomeKeys.OLD_GROWTH_PINE_TAIGA)
+            .add(BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA)
+            .add(BiomeKeys.WINDSWEPT_HILLS)
+            .add(BiomeKeys.WINDSWEPT_GRAVELLY_HILLS)
+            .add(BiomeKeys.WINDSWEPT_FOREST);
+        this.getOrCreateTagBuilder(BiomeTags.SPAWNS_WARM_VARIANT_FARM_ANIMALS)
+            .add(BiomeKeys.SAVANNA)
+            .add(BiomeKeys.SAVANNA_PLATEAU)
+            .add(BiomeKeys.WINDSWEPT_HILLS)
+            .add(BiomeKeys.JUNGLE)
+            .add(BiomeKeys.SPARSE_JUNGLE)
+            .add(BiomeKeys.BAMBOO_JUNGLE)
+            .add(BiomeKeys.ERODED_BADLANDS)
+            .add(BiomeKeys.WOODED_BADLANDS)
+            .add(BiomeKeys.BADLANDS);
         this.getOrCreateTagBuilder(BiomeTags.SPAWNS_GOLD_RABBITS).add(BiomeKeys.DESERT);
         this.getOrCreateTagBuilder(BiomeTags.SPAWNS_WHITE_RABBITS)
             .add(BiomeKeys.SNOWY_PLAINS)

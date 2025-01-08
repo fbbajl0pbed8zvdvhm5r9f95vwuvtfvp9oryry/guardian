@@ -428,7 +428,7 @@ public abstract class FlowableFluid extends Fluid {
                 fluidState = fluidState2;
                 blockState = Blocks.AIR.getDefaultState();
                 world.setBlockState(pos, blockState, Block.NOTIFY_ALL);
-            } else if (!fluidState2.equals(fluidState)) {
+            } else if (fluidState2 != fluidState) {
                 fluidState = fluidState2;
                 blockState = fluidState.getBlockState();
                 world.setBlockState(pos, blockState, Block.NOTIFY_ALL);

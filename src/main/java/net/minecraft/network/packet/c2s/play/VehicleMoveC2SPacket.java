@@ -24,9 +24,14 @@ public record VehicleMoveC2SPacket(Vec3d position, float yaw, float pitch, boole
     );
 
     public static VehicleMoveC2SPacket fromVehicle(Entity vehicle) {
-        return new VehicleMoveC2SPacket(
-            new Vec3d(vehicle.getLerpTargetX(), vehicle.getLerpTargetY(), vehicle.getLerpTargetZ()), vehicle.getYaw(), vehicle.getPitch(), vehicle.isOnGround()
-        );
+        return vehicle.isInterpolating()
+            ? new VehicleMoveC2SPacket(
+                vehicle.getInterpolator().getLerpedPos(),
+                vehicle.getInterpolator().getLerpedYaw(),
+                vehicle.getInterpolator().getLerpedPitch(),
+                vehicle.isOnGround()
+            )
+            : new VehicleMoveC2SPacket(vehicle.getPos(), vehicle.getYaw(), vehicle.getPitch(), vehicle.isOnGround());
     }
 
     @Override

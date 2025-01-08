@@ -7,6 +7,7 @@ import net.minecraft.block.enums.BlockFace;
 import net.minecraft.block.enums.BlockHalf;
 import net.minecraft.block.enums.ChestType;
 import net.minecraft.block.enums.ComparatorMode;
+import net.minecraft.block.enums.CreakingHeartState;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.block.enums.NoteBlockInstrument;
@@ -30,10 +31,6 @@ import net.minecraft.util.math.RotationPropertyHelper;
  * Contains all block and fluid state properties that Minecraft uses.
  */
 public class Properties {
-    /**
-     * A property that specifies if a creaking heart is active.
-     */
-    public static final BooleanProperty ACTIVE = BooleanProperty.of("active");
     /**
      * A property that specifies if a tripwire is attached to a tripwire hook.
      */
@@ -237,9 +234,13 @@ public class Properties {
      */
     public static final EnumProperty<Direction> HORIZONTAL_FACING = EnumProperty.of("facing", Direction.class, Direction.Type.HORIZONTAL);
     /**
-     * A property that specifies the amount of flowers in a pink petals block.
+     * A property that specifies the amount of flowers in a flowerbed block.
      */
     public static final IntProperty FLOWER_AMOUNT = IntProperty.of("flower_amount", 1, 4);
+    /**
+     * A property that specifies the amount of segments in a segmented block.
+     */
+    public static final IntProperty SEGMENT_AMOUNT = IntProperty.of("segment_amount", 1, 4);
     /**
      * A property that specifies the orientation of a jigsaw or crafter.
      */
@@ -539,6 +540,10 @@ public class Properties {
      * A property that specifies the state of a vault.
      */
     public static final EnumProperty<VaultState> VAULT_STATE = EnumProperty.of("vault_state", VaultState.class);
+    /**
+     * A property that specifies the state of a creaking heart.
+     */
+    public static final EnumProperty<CreakingHeartState> CREAKING_HEART_STATE = EnumProperty.of("creaking_heart_state", CreakingHeartState.class);
     /**
      * A property that specifies whether a trial spawner or vault is ominous.
      */

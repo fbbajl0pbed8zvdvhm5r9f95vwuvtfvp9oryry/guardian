@@ -15,7 +15,6 @@ import net.minecraft.inventory.SlotRange;
 import net.minecraft.inventory.SlotRanges;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.Text;
-import net.minecraft.util.JsonReaderUtils;
 
 public class SlotRangeArgumentType implements ArgumentType<SlotRange> {
     private static final Collection<String> EXAMPLES = List.of("container.*", "container.5", "weapon");
@@ -32,7 +31,7 @@ public class SlotRangeArgumentType implements ArgumentType<SlotRange> {
     }
 
     public SlotRange parse(StringReader stringReader) throws CommandSyntaxException {
-        String string = JsonReaderUtils.readWhileMatching(stringReader, c -> c != ' ');
+        String string = ArgumentReaderUtils.readWhileMatching(stringReader, c -> c != ' ');
         SlotRange slotRange = SlotRanges.fromName(string);
         if (slotRange == null) {
             throw UNKNOWN_SLOT_EXCEPTION.createWithContext(stringReader, string);

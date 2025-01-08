@@ -15,6 +15,7 @@ public class TreeDecoratorType<P extends TreeDecorator> {
     public static final TreeDecoratorType<AttachedToLeavesTreeDecorator> ATTACHED_TO_LEAVES = register(
         "attached_to_leaves", AttachedToLeavesTreeDecorator.CODEC
     );
+    public static final TreeDecoratorType<PlaceOnGroundTreeDecorator> PLACE_ON_GROUND = register("place_on_ground", PlaceOnGroundTreeDecorator.CODEC);
     private final MapCodec<P> codec;
 
     private static <P extends TreeDecorator> TreeDecoratorType<P> register(String id, MapCodec<P> codec) {

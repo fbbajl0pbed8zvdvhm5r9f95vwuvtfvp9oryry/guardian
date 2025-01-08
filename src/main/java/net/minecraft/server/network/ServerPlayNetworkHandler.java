@@ -231,7 +231,7 @@ public class ServerPlayNetworkHandler
     @Nullable
     private Vec3d requestedTeleportPos;
     private int requestedTeleportId;
-    private int prevTeleportCheckTicks;
+    private int lastTeleportCheckTicks;
     private boolean floating;
     private int floatingTicks;
     private boolean vehicleFloating;
@@ -265,9 +265,9 @@ public class ServerPlayNetworkHandler
         }
 
         this.syncWithPlayerPosition();
-        this.player.prevX = this.player.getX();
-        this.player.prevY = this.player.getY();
-        this.player.prevZ = this.player.getZ();
+        this.player.lastX = this.player.getX();
+        this.player.lastY = this.player.getY();
+        this.player.lastZ = this.player.getZ();
         this.player.playerTick();
         this.player.updatePositionAndAngles(this.lastTickX, this.lastTickY, this.lastTickZ, this.player.getYaw(), this.player.getPitch());
         this.ticks++;
@@ -518,6 +518,7 @@ public class ServerPlayNetworkHandler
 
     @Override
     public void onBundleItemSelected(BundleItemSelectedC2SPacket packet) {
+        NetworkThreadUtils.forceMainThread(packet, this, this.player.getServerWorld());
         this.player.currentScreenHandler.selectBundleStack(packet.slotId(), packet.selectedItemIndex());
     }
 
@@ -674,7 +675,7 @@ public class ServerPlayNetworkHandler
     public void onPickItemFromEntity(PickItemFromEntityC2SPacket packet) {
         ServerWorld serverWorld = this.player.getServerWorld();
         NetworkThreadUtils.forceMainThread(packet, this, serverWorld);
-        Entity entity = serverWorld.getEntityById(packet.id());
+        Entity entity = serverWorld.getEntityOrDragonPart(packet.id());
         if (entity != null && this.player.canInteractWithEntity(entity, 3.0)) {
             ItemStack itemStack = entity.getPickBlockStack();
             if (itemStack != null && !itemStack.isEmpty()) {
@@ -743,6 +744,7 @@ public class ServerPlayNetworkHandler
                 structureBlockBlockEntity.setRotation(packet.getRotation());
                 structureBlockBlockEntity.setMetadata(packet.getMetadata());
                 structureBlockBlockEntity.setIgnoreEntities(packet.shouldIgnoreEntities());
+                structureBlockBlockEntity.setStrict(packet.isStrict());
                 structureBlockBlockEntity.setShowAir(packet.shouldShowAir());
                 structureBlockBlockEntity.setShowBoundingBox(packet.shouldShowBoundingBox());
                 structureBlockBlockEntity.setIntegrity(packet.getIntegrity());
@@ -912,117 +914,128 @@ public class ServerPlayNetworkHandler
                     this.syncWithPlayerPosition();
                 }
 
-                if (!this.handlePendingTeleport() && this.player.isLoaded()) {
-                    double d = clampHorizontal(packet.getX(this.player.getX()));
-                    double e = clampVertical(packet.getY(this.player.getY()));
-                    double f = clampHorizontal(packet.getZ(this.player.getZ()));
-                    float g = MathHelper.wrapDegrees(packet.getYaw(this.player.getYaw()));
-                    float h = MathHelper.wrapDegrees(packet.getPitch(this.player.getPitch()));
-                    if (this.player.hasVehicle()) {
-                        this.player.updatePositionAndAngles(this.player.getX(), this.player.getY(), this.player.getZ(), g, h);
-                        this.player.getServerWorld().getChunkManager().updatePosition(this.player);
+                if (this.player.isLoaded()) {
+                    float f = MathHelper.wrapDegrees(packet.getYaw(this.player.getYaw()));
+                    float g = MathHelper.wrapDegrees(packet.getPitch(this.player.getPitch()));
+                    if (this.handlePendingTeleport()) {
+                        this.player.setAngles(f, g);
                     } else {
-                        double i = this.player.getX();
-                        double j = this.player.getY();
-                        double k = this.player.getZ();
-                        double l = d - this.lastTickX;
-                        double m = e - this.lastTickY;
-                        double n = f - this.lastTickZ;
-                        double o = this.player.getVelocity().lengthSquared();
-                        double p = l * l + m * m + n * n;
-                        if (this.player.isSleeping()) {
-                            if (p > 1.0) {
-                                this.requestTeleport(this.player.getX(), this.player.getY(), this.player.getZ(), g, h);
-                            }
+                        double d = clampHorizontal(packet.getX(this.player.getX()));
+                        double e = clampVertical(packet.getY(this.player.getY()));
+                        double h = clampHorizontal(packet.getZ(this.player.getZ()));
+                        if (this.player.hasVehicle()) {
+                            this.player.updatePositionAndAngles(this.player.getX(), this.player.getY(), this.player.getZ(), f, g);
+                            this.player.getServerWorld().getChunkManager().updatePosition(this.player);
                         } else {
-                            boolean bl = this.player.isGliding();
-                            if (serverWorld.getTickManager().shouldTick()) {
-                                this.movePacketsCount++;
-                                int q = this.movePacketsCount - this.lastTickMovePacketsCount;
-                                if (q > 5) {
-                                    LOGGER.debug("{} is sending move packets too frequently ({} packets since last tick)", this.player.getName().getString(), q);
-                                    q = 1;
+                            double i = this.player.getX();
+                            double j = this.player.getY();
+                            double k = this.player.getZ();
+                            double l = d - this.lastTickX;
+                            double m = e - this.lastTickY;
+                            double n = h - this.lastTickZ;
+                            double o = this.player.getVelocity().lengthSquared();
+                            double p = l * l + m * m + n * n;
+                            if (this.player.isSleeping()) {
+                                if (p > 1.0) {
+                                    this.requestTeleport(this.player.getX(), this.player.getY(), this.player.getZ(), f, g);
                                 }
-
-                                if (this.shouldCheckMovement(bl)) {
-                                    float r = bl ? 300.0F : 100.0F;
-                                    if (p - o > r * q) {
-                                        LOGGER.warn("{} moved too quickly! {},{},{}", this.player.getName().getString(), l, m, n);
-                                        this.requestTeleport(
-                                            this.player.getX(), this.player.getY(), this.player.getZ(), this.player.getYaw(), this.player.getPitch()
+                            } else {
+                                boolean bl = this.player.isGliding();
+                                if (serverWorld.getTickManager().shouldTick()) {
+                                    this.movePacketsCount++;
+                                    int q = this.movePacketsCount - this.lastTickMovePacketsCount;
+                                    if (q > 5) {
+                                        LOGGER.debug(
+                                            "{} is sending move packets too frequently ({} packets since last tick)", this.player.getName().getString(), q
                                         );
-                                        return;
+                                        q = 1;
+                                    }
+
+                                    if (this.shouldCheckMovement(bl)) {
+                                        float r = bl ? 300.0F : 100.0F;
+                                        if (p - o > r * q) {
+                                            LOGGER.warn("{} moved too quickly! {},{},{}", this.player.getName().getString(), l, m, n);
+                                            this.requestTeleport(
+                                                this.player.getX(), this.player.getY(), this.player.getZ(), this.player.getYaw(), this.player.getPitch()
+                                            );
+                                            return;
+                                        }
                                     }
                                 }
-                            }
 
-                            Box box = this.player.getBoundingBox();
-                            l = d - this.updatedX;
-                            m = e - this.updatedY;
-                            n = f - this.updatedZ;
-                            boolean bl2 = m > 0.0;
-                            if (this.player.isOnGround() && !packet.isOnGround() && bl2) {
-                                this.player.jump();
-                            }
-
-                            boolean bl3 = this.player.groundCollision;
-                            this.player.move(MovementType.PLAYER, new Vec3d(l, m, n));
-                            double s = m;
-                            l = d - this.player.getX();
-                            m = e - this.player.getY();
-                            if (m > -0.5 || m < 0.5) {
-                                m = 0.0;
-                            }
-
-                            n = f - this.player.getZ();
-                            p = l * l + m * m + n * n;
-                            boolean bl4 = false;
-                            if (!this.player.isInTeleportationState()
-                                && p > 0.0625
-                                && !this.player.isSleeping()
-                                && !this.player.interactionManager.isCreative()
-                                && this.player.interactionManager.getGameMode() != GameMode.SPECTATOR) {
-                                bl4 = true;
-                                LOGGER.warn("{} moved wrongly!", this.player.getName().getString());
-                            }
-
-                            if (this.player.noClip
-                                || this.player.isSleeping()
-                                || (!bl4 || !serverWorld.isSpaceEmpty(this.player, box)) && !this.isPlayerNotCollidingWithBlocks(serverWorld, box, d, e, f)) {
-                                this.player.updatePositionAndAngles(d, e, f, g, h);
-                                boolean bl5 = this.player.isUsingRiptide();
-                                this.floating = s >= -0.03125
-                                    && !bl3
-                                    && this.player.interactionManager.getGameMode() != GameMode.SPECTATOR
-                                    && !this.server.isFlightEnabled()
-                                    && !this.player.getAbilities().allowFlying
-                                    && !this.player.hasStatusEffect(StatusEffects.LEVITATION)
-                                    && !bl
-                                    && !bl5
-                                    && this.isEntityOnAir(this.player);
-                                this.player.getServerWorld().getChunkManager().updatePosition(this.player);
-                                Vec3d vec3d = new Vec3d(this.player.getX() - i, this.player.getY() - j, this.player.getZ() - k);
-                                this.player.setMovement(packet.isOnGround(), packet.horizontalCollision(), vec3d);
-                                this.player.handleFall(vec3d.x, vec3d.y, vec3d.z, packet.isOnGround());
-                                this.player.queueBlockCollisionCheck(new Vec3d(i, j, k), this.player.getPos());
-                                this.handleMovement(vec3d);
-                                if (bl2) {
-                                    this.player.onLanding();
+                                Box box = this.player.getBoundingBox();
+                                l = d - this.updatedX;
+                                m = e - this.updatedY;
+                                n = h - this.updatedZ;
+                                boolean bl2 = m > 0.0;
+                                if (this.player.isOnGround() && !packet.isOnGround() && bl2) {
+                                    this.player.jump();
                                 }
 
-                                if (packet.isOnGround() || this.player.hasLandedInFluid() || this.player.isClimbing() || this.player.isSpectator() || bl || bl5
+                                boolean bl3 = this.player.groundCollision;
+                                this.player.move(MovementType.PLAYER, new Vec3d(l, m, n));
+                                double s = m;
+                                l = d - this.player.getX();
+                                m = e - this.player.getY();
+                                if (m > -0.5 || m < 0.5) {
+                                    m = 0.0;
+                                }
+
+                                n = h - this.player.getZ();
+                                p = l * l + m * m + n * n;
+                                boolean bl4 = false;
+                                if (!this.player.isInTeleportationState()
+                                    && p > 0.0625
+                                    && !this.player.isSleeping()
+                                    && !this.player.interactionManager.isCreative()
+                                    && this.player.interactionManager.getGameMode() != GameMode.SPECTATOR) {
+                                    bl4 = true;
+                                    LOGGER.warn("{} moved wrongly!", this.player.getName().getString());
+                                }
+
+                                if (this.player.noClip
+                                    || this.player.isSleeping()
+                                    || (!bl4 || !serverWorld.isSpaceEmpty(this.player, box)) && !this.isPlayerNotCollidingWithBlocks(serverWorld, box, d, e, h)
                                     )
                                  {
-                                    this.player.tryClearCurrentExplosion();
-                                }
+                                    this.player.updatePositionAndAngles(d, e, h, f, g);
+                                    boolean bl5 = this.player.isUsingRiptide();
+                                    this.floating = s >= -0.03125
+                                        && !bl3
+                                        && this.player.interactionManager.getGameMode() != GameMode.SPECTATOR
+                                        && !this.server.isFlightEnabled()
+                                        && !this.player.getAbilities().allowFlying
+                                        && !this.player.hasStatusEffect(StatusEffects.LEVITATION)
+                                        && !bl
+                                        && !bl5
+                                        && this.isEntityOnAir(this.player);
+                                    this.player.getServerWorld().getChunkManager().updatePosition(this.player);
+                                    Vec3d vec3d = new Vec3d(this.player.getX() - i, this.player.getY() - j, this.player.getZ() - k);
+                                    this.player.setMovement(packet.isOnGround(), packet.horizontalCollision(), vec3d);
+                                    this.player.handleFall(vec3d.x, vec3d.y, vec3d.z, packet.isOnGround());
+                                    this.player.queueBlockCollisionCheck(new Vec3d(i, j, k), this.player.getPos());
+                                    this.handleMovement(vec3d);
+                                    if (bl2) {
+                                        this.player.onLanding();
+                                    }
 
-                                this.player.increaseTravelMotionStats(this.player.getX() - i, this.player.getY() - j, this.player.getZ() - k);
-                                this.updatedX = this.player.getX();
-                                this.updatedY = this.player.getY();
-                                this.updatedZ = this.player.getZ();
-                            } else {
-                                this.requestTeleport(i, j, k, g, h);
-                                this.player.handleFall(this.player.getX() - i, this.player.getY() - j, this.player.getZ() - k, packet.isOnGround());
+                                    if (packet.isOnGround()
+                                        || this.player.hasLandedInFluid()
+                                        || this.player.isClimbing()
+                                        || this.player.isSpectator()
+                                        || bl
+                                        || bl5) {
+                                        this.player.tryClearCurrentExplosion();
+                                    }
+
+                                    this.player.increaseTravelMotionStats(this.player.getX() - i, this.player.getY() - j, this.player.getZ() - k);
+                                    this.updatedX = this.player.getX();
+                                    this.updatedY = this.player.getY();
+                                    this.updatedZ = this.player.getZ();
+                                } else {
+                                    this.requestTeleport(i, j, k, f, g);
+                                    this.player.handleFall(this.player.getX() - i, this.player.getY() - j, this.player.getZ() - k, packet.isOnGround());
+                                }
                             }
                         }
                     }
@@ -1048,8 +1061,8 @@ public class ServerPlayNetworkHandler
 
     private boolean handlePendingTeleport() {
         if (this.requestedTeleportPos != null) {
-            if (this.ticks - this.prevTeleportCheckTicks > 20) {
-                this.prevTeleportCheckTicks = this.ticks;
+            if (this.ticks - this.lastTeleportCheckTicks > 20) {
+                this.lastTeleportCheckTicks = this.ticks;
                 this.requestTeleport(
                     this.requestedTeleportPos.x, this.requestedTeleportPos.y, this.requestedTeleportPos.z, this.player.getYaw(), this.player.getPitch()
                 );
@@ -1057,7 +1070,7 @@ public class ServerPlayNetworkHandler
 
             return true;
         } else {
-            this.prevTeleportCheckTicks = this.ticks;
+            this.lastTeleportCheckTicks = this.ticks;
             return false;
         }
     }
@@ -1081,7 +1094,7 @@ public class ServerPlayNetworkHandler
     }
 
     public void requestTeleport(PlayerPosition pos, Set<PositionFlag> flags) {
-        this.prevTeleportCheckTicks = this.ticks;
+        this.lastTeleportCheckTicks = this.ticks;
         if (++this.requestedTeleportId == Integer.MAX_VALUE) {
             this.requestedTeleportId = 0;
         }
@@ -1171,7 +1184,7 @@ public class ServerPlayNetworkHandler
                         this.player.updateLastActionTime();
                         int i = this.player.getWorld().getTopYInclusive();
                         if (blockPos.getY() <= i) {
-                            if (this.requestedTeleportPos == null && serverWorld.canPlayerModifyAt(this.player, blockPos)) {
+                            if (this.requestedTeleportPos == null && serverWorld.canEntityModifyAt(this.player, blockPos)) {
                                 ActionResult actionResult = this.player
                                     .interactionManager
                                     .interactBlock(this.player, serverWorld, itemStack, hand, blockHitResult);
@@ -1810,7 +1823,7 @@ public class ServerPlayNetworkHandler
     @Override
     public void onCreativeInventoryAction(CreativeInventoryActionC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getServerWorld());
-        if (this.player.interactionManager.isCreative()) {
+        if (this.player.isInCreativeMode()) {
             boolean bl = packet.slot() < 0;
             ItemStack itemStack = packet.stack();
             if (!itemStack.isItemEnabled(this.player.getWorld().getEnabledFeatures())) {

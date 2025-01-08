@@ -140,13 +140,13 @@ public class ServerPlayerInteractionManager {
             this.onBlockBreakingAction(pos, false, sequence, "too high");
         } else {
             if (action == PlayerActionC2SPacket.Action.START_DESTROY_BLOCK) {
-                if (!this.world.canPlayerModifyAt(this.player, pos)) {
+                if (!this.world.canEntityModifyAt(this.player, pos)) {
                     this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(pos, this.world.getBlockState(pos)));
                     this.onBlockBreakingAction(pos, false, sequence, "may not interact");
                     return;
                 }
 
-                if (this.isCreative()) {
+                if (this.player.getAbilities().creativeMode) {
                     this.finishMining(pos, sequence, "creative destroy");
                     return;
                 }
@@ -238,7 +238,7 @@ public class ServerPlayerInteractionManager {
 
     public boolean tryBreakBlock(BlockPos pos) {
         BlockState blockState = this.world.getBlockState(pos);
-        if (!this.player.getMainHandStack().getItem().canMine(blockState, this.world, pos, this.player)) {
+        if (!this.player.getMainHandStack().canMine(blockState, this.world, pos, this.player)) {
             return false;
         }
 
@@ -259,7 +259,7 @@ public class ServerPlayerInteractionManager {
             block.onBroken(this.world, pos, blockState2);
         }
 
-        if (this.isCreative()) {
+        if (this.player.shouldSkipBlockDrops()) {
             return true;
         }
 
@@ -354,7 +354,7 @@ public class ServerPlayerInteractionManager {
             if (!stack.isEmpty() && !player.getItemCooldownManager().isCoolingDown(stack)) {
                 ItemUsageContext itemUsageContext = new ItemUsageContext(player, hand, hitResult);
                 ActionResult actionResult3;
-                if (this.isCreative()) {
+                if (player.isInCreativeMode()) {
                     int i = stack.getCount();
                     actionResult3 = stack.useOnBlock(itemUsageContext);
                     stack.setCount(i);

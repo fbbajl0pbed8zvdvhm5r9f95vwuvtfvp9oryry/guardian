@@ -431,7 +431,7 @@ public class PandaEntity extends AnimalEntity {
                 vec3d2 = vec3d2.rotateY(-this.bodyYaw * (float) (Math.PI / 180.0));
                 vec3d2 = vec3d2.add(this.getX(), this.getEyeY() + 1.0, this.getZ());
                 this.getWorld()
-                    .addParticle(
+                    .addParticleClient(
                         new ItemStackParticleEffect(ParticleTypes.ITEM, this.getEquippedStack(EquipmentSlot.MAINHAND)),
                         vec3d2.x,
                         vec3d2.y,
@@ -507,7 +507,7 @@ public class PandaEntity extends AnimalEntity {
     private void sneeze() {
         Vec3d vec3d = this.getVelocity();
         World world = this.getWorld();
-        world.addParticle(
+        world.addParticleClient(
             ParticleTypes.SNEEZE,
             this.getX() - (this.getWidth() + 1.0F) * 0.5 * MathHelper.sin(this.bodyYaw * (float) (Math.PI / 180.0)),
             this.getEyeY() - 0.1F,
@@ -535,7 +535,7 @@ public class PandaEntity extends AnimalEntity {
             this.triggerItemPickedUpByEntityCriteria(itemEntity);
             ItemStack itemStack = itemEntity.getStack();
             this.equipStack(EquipmentSlot.MAINHAND, itemStack);
-            this.updateDropChances(EquipmentSlot.MAINHAND);
+            this.setDropGuaranteed(EquipmentSlot.MAINHAND);
             this.sendPickup(itemEntity, itemStack.getCount());
             itemEntity.discard();
         }
@@ -921,7 +921,7 @@ public class PandaEntity extends AnimalEntity {
                 if (this.nextAskPlayerForBambooAge <= this.panda.age) {
                     this.panda.setAskForBambooTicks(32);
                     this.nextAskPlayerForBambooAge = this.panda.age + 600;
-                    if (this.panda.canMoveVoluntarily()) {
+                    if (this.panda.canActVoluntarily()) {
                         PlayerEntity playerEntity = this.world.getClosestPlayer(PandaEntity.ASK_FOR_BAMBOO_TARGET, this.panda);
                         this.panda.lookAtPlayerGoal.setTarget(playerEntity);
                     }

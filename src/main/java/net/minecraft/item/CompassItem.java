@@ -48,7 +48,7 @@ public class CompassItem extends Item {
             return super.useOnBlock(context);
         }
 
-        world.playSound((PlayerEntity)null, blockPos, SoundEvents.ITEM_LODESTONE_COMPASS_LOCK, SoundCategory.PLAYERS, 1.0F, 1.0F);
+        world.playSound(null, blockPos, SoundEvents.ITEM_LODESTONE_COMPASS_LOCK, SoundCategory.PLAYERS, 1.0F, 1.0F);
         PlayerEntity playerEntity = context.getPlayer();
         ItemStack itemStack = context.getStack();
         boolean bl = !playerEntity.isInCreativeMode() && itemStack.getCount() == 1;

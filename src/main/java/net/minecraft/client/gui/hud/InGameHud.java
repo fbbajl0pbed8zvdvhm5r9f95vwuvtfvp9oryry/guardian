@@ -14,6 +14,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.LayeredDrawer;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.AttackIndicator;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.render.Camera;
@@ -224,16 +225,17 @@ public class InGameHud {
             this.renderVignetteOverlay(context, this.client.getCameraEntity());
         }
 
+        ClientPlayerEntity clientPlayerEntity = this.client.player;
         float f = tickCounter.getLastFrameDuration();
         this.spyglassScale = MathHelper.lerp(0.5F * f, this.spyglassScale, 1.125F);
         if (this.client.options.getPerspective().isFirstPerson()) {
-            if (this.client.player.isUsingSpyglass()) {
+            if (clientPlayerEntity.isUsingSpyglass()) {
                 this.renderSpyglassOverlay(context, this.spyglassScale);
             } else {
                 this.spyglassScale = 0.5F;
 
                 for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
-                    ItemStack itemStack = this.client.player.getEquippedStack(equipmentSlot);
+                    ItemStack itemStack = clientPlayerEntity.getEquippedStack(equipmentSlot);
                     EquippableComponent equippableComponent = itemStack.get(DataComponentTypes.EQUIPPABLE);
                     if (equippableComponent != null && equippableComponent.slot() == equipmentSlot && equippableComponent.cameraOverlay().isPresent()) {
                         this.renderOverlay(
@@ -244,20 +246,20 @@ public class InGameHud {
             }
         }
 
-        if (this.client.player.getFrozenTicks() > 0) {
-            this.renderOverlay(context, POWDER_SNOW_OUTLINE, this.client.player.getFreezingScale());
+        if (clientPlayerEntity.getFrozenTicks() > 0) {
+            this.renderOverlay(context, POWDER_SNOW_OUTLINE, clientPlayerEntity.getFreezingScale());
         }
 
-        float g = MathHelper.lerp(tickCounter.getTickDelta(false), this.client.player.prevNauseaIntensity, this.client.player.nauseaIntensity);
-        if (g > 0.0F) {
-            if (!this.client.player.hasStatusEffect(StatusEffects.NAUSEA)) {
-                this.renderPortalOverlay(context, g);
-            } else {
-                float h = this.client.options.getDistortionEffectScale().getValue().floatValue();
-                if (h < 1.0F) {
-                    float i = g * (1.0F - h);
-                    this.renderNauseaOverlay(context, i);
-                }
+        float g = tickCounter.getTickDelta(false);
+        float h = MathHelper.lerp(g, clientPlayerEntity.lastNauseaIntensity, clientPlayerEntity.nauseaIntensity);
+        float i = clientPlayerEntity.getEffectFadeFactor(StatusEffects.NAUSEA, g);
+        if (h > 0.0F) {
+            this.renderPortalOverlay(context, h);
+        } else if (i > 0.0F) {
+            float j = this.client.options.getDistortionEffectScale().getValue().floatValue();
+            if (j < 1.0F) {
+                float k = i * (1.0F - j);
+                this.renderNauseaOverlay(context, k);
             }
         }
     }

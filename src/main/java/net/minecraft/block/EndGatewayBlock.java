@@ -66,7 +66,7 @@ public class EndGatewayBlock extends BlockWithEntity implements Portal {
                     g = random.nextFloat() * 2.0F * l;
                 }
 
-                world.addParticle(ParticleTypes.PORTAL, d, e, f, g, h, k);
+                world.addParticleClient(ParticleTypes.PORTAL, d, e, f, g, h, k);
             }
         }
     }

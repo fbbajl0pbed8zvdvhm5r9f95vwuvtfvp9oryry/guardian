@@ -7,6 +7,8 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.server.MinecraftServer;
@@ -14,6 +16,7 @@ import net.minecraft.server.command.CommandOutput;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextCodecs;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.StringHelper;
 import net.minecraft.util.crash.CrashException;
@@ -55,13 +58,14 @@ public abstract class CommandBlockExecutor implements CommandOutput {
     public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         nbt.putString("Command", this.command);
         nbt.putInt("SuccessCount", this.successCount);
+        RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
         if (this.customName != null) {
-            nbt.putString("CustomName", Text.Serialization.toJsonString(this.customName, registries));
+            nbt.put("CustomName", TextCodecs.CODEC.encodeStart(registryOps, this.customName).getOrThrow());
         }
 
         nbt.putBoolean("TrackOutput", this.trackOutput);
         if (this.lastOutput != null && this.trackOutput) {
-            nbt.putString("LastOutput", Text.Serialization.toJsonString(this.lastOutput, registries));
+            nbt.put("LastOutput", TextCodecs.CODEC.encodeStart(registryOps, this.lastOutput).getOrThrow());
         }
 
         nbt.putBoolean("UpdateLastExecution", this.updateLastExecution);
@@ -75,22 +79,13 @@ public abstract class CommandBlockExecutor implements CommandOutput {
     public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         this.command = nbt.getString("Command");
         this.successCount = nbt.getInt("SuccessCount");
-        if (nbt.contains("CustomName", NbtElement.STRING_TYPE)) {
-            this.setCustomName(BlockEntity.tryParseCustomName(nbt.getString("CustomName"), registries));
-        } else {
-            this.setCustomName(null);
-        }
-
+        this.setCustomName(BlockEntity.tryParseCustomName(nbt.get("CustomName"), registries));
         if (nbt.contains("TrackOutput", NbtElement.BYTE_TYPE)) {
             this.trackOutput = nbt.getBoolean("TrackOutput");
         }
 
-        if (nbt.contains("LastOutput", NbtElement.STRING_TYPE) && this.trackOutput) {
-            try {
-                this.lastOutput = Text.Serialization.fromJson(nbt.getString("LastOutput"), registries);
-            } catch (Throwable throwable) {
-                this.lastOutput = Text.literal(throwable.getMessage());
-            }
+        if (nbt.contains("LastOutput") && this.trackOutput) {
+            this.lastOutput = BlockEntity.tryParseCustomName(nbt.get("LastOutput"), registries);
         } else {
             this.lastOutput = null;
         }

@@ -33,9 +33,9 @@ public abstract class Particle {
     private static final Box EMPTY_BOUNDING_BOX = new Box(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
     private static final double MAX_SQUARED_COLLISION_CHECK_DISTANCE = MathHelper.square(100.0);
     protected final ClientWorld world;
-    protected double prevPosX;
-    protected double prevPosY;
-    protected double prevPosZ;
+    protected double lastX;
+    protected double lastY;
+    protected double lastZ;
     protected double x;
     protected double y;
     protected double z;
@@ -58,7 +58,7 @@ public abstract class Particle {
     protected float blue = 1.0F;
     protected float alpha = 1.0F;
     protected float angle;
-    protected float prevAngle;
+    protected float lastAngle;
     protected float velocityMultiplier = 0.98F;
     protected boolean ascending = false;
 
@@ -66,9 +66,9 @@ public abstract class Particle {
         this.world = world;
         this.setBoundingBoxSpacing(0.2F, 0.2F);
         this.setPos(x, y, z);
-        this.prevPosX = x;
-        this.prevPosY = y;
-        this.prevPosZ = z;
+        this.lastX = x;
+        this.lastY = y;
+        this.lastZ = z;
         this.maxAge = (int)(4.0F / (this.random.nextFloat() * 0.9F + 0.1F));
     }
 
@@ -172,15 +172,15 @@ public abstract class Particle {
      * Called each game tick (20 times per second), and should be used to do core particle logic, such as movement and collision.
      */
     public void tick() {
-        this.prevPosX = this.x;
-        this.prevPosY = this.y;
-        this.prevPosZ = this.z;
+        this.lastX = this.x;
+        this.lastY = this.y;
+        this.lastZ = this.z;
         if (this.age++ >= this.maxAge) {
             this.markDead();
         } else {
             this.velocityY = this.velocityY - 0.04 * this.gravityStrength;
             this.move(this.velocityX, this.velocityY, this.velocityZ);
-            if (this.ascending && this.y == this.prevPosY) {
+            if (this.ascending && this.y == this.lastY) {
                 this.velocityX *= 1.1;
                 this.velocityZ *= 1.1;
             }

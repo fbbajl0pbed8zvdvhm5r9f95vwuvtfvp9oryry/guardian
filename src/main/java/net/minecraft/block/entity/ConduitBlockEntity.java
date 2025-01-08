@@ -101,7 +101,7 @@ public class ConduitBlockEntity extends BlockEntity {
             boolean bl = updateActivatingBlocks(world, pos, list);
             if (bl != blockEntity.active) {
                 SoundEvent soundEvent = bl ? SoundEvents.BLOCK_CONDUIT_ACTIVATE : SoundEvents.BLOCK_CONDUIT_DEACTIVATE;
-                world.playSound((PlayerEntity)null, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                world.playSound(null, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
             }
 
             blockEntity.active = bl;
@@ -114,12 +114,12 @@ public class ConduitBlockEntity extends BlockEntity {
 
         if (blockEntity.isActive()) {
             if (l % 80L == 0L) {
-                world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_CONDUIT_AMBIENT, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                world.playSound(null, pos, SoundEvents.BLOCK_CONDUIT_AMBIENT, SoundCategory.BLOCKS, 1.0F, 1.0F);
             }
 
             if (l > blockEntity.nextAmbientSoundTime) {
                 blockEntity.nextAmbientSoundTime = l + 60L + world.getRandom().nextInt(40);
-                world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_CONDUIT_AMBIENT_SHORT, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                world.playSound(null, pos, SoundEvents.BLOCK_CONDUIT_AMBIENT_SHORT, SoundCategory.BLOCKS, 1.0F, 1.0F);
             }
         }
     }
@@ -256,7 +256,7 @@ public class ConduitBlockEntity extends BlockEntity {
                 float f = -0.5F + random.nextFloat() + blockPos2.getX();
                 float g = -2.0F + random.nextFloat() + blockPos2.getY();
                 float h = -0.5F + random.nextFloat() + blockPos2.getZ();
-                world.addParticle(ParticleTypes.NAUTILUS, vec3d.x, vec3d.y, vec3d.z, f, g, h);
+                world.addParticleClient(ParticleTypes.NAUTILUS, vec3d.x, vec3d.y, vec3d.z, f, g, h);
             }
         }
 
@@ -266,7 +266,7 @@ public class ConduitBlockEntity extends BlockEntity {
             float j = -1.0F + random.nextFloat() * entity.getHeight();
             float k = (-0.5F + random.nextFloat()) * (3.0F + entity.getWidth());
             Vec3d vec3d3 = new Vec3d(i, j, k);
-            world.addParticle(ParticleTypes.NAUTILUS, vec3d2.x, vec3d2.y, vec3d2.z, vec3d3.x, vec3d3.y, vec3d3.z);
+            world.addParticleClient(ParticleTypes.NAUTILUS, vec3d2.x, vec3d2.y, vec3d2.z, vec3d3.x, vec3d3.y, vec3d3.z);
         }
     }
 

@@ -43,6 +43,7 @@ import net.minecraft.block.enums.BambooLeaves;
 import net.minecraft.block.enums.BlockFace;
 import net.minecraft.block.enums.BlockHalf;
 import net.minecraft.block.enums.ComparatorMode;
+import net.minecraft.block.enums.CreakingHeartState;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.block.enums.Orientation;
@@ -72,6 +73,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
+import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.state.property.Property;
 import net.minecraft.util.DyeColor;
@@ -1253,43 +1255,54 @@ public class BlockStateModelGenerator {
     }
 
     private void registerCreakingHeart(Block block) {
-        Function<TexturedModel.Factory, Identifier> function = factory -> factory.andThen(
-                textureMap -> textureMap.put(TextureKey.SIDE, TextureMap.getSubId(block, "_active"))
-            )
-            .andThen(textureMap -> textureMap.put(TextureKey.END, TextureMap.getSubId(block, "_top_active")))
-            .upload(block, "_active", this.modelCollector);
         Identifier identifier = TexturedModel.END_FOR_TOP_CUBE_COLUMN.upload(block, this.modelCollector);
         Identifier identifier2 = TexturedModel.END_FOR_TOP_CUBE_COLUMN_HORIZONTAL.upload(block, this.modelCollector);
-        Identifier identifier3 = function.apply(TexturedModel.END_FOR_TOP_CUBE_COLUMN);
-        Identifier identifier4 = function.apply(TexturedModel.END_FOR_TOP_CUBE_COLUMN_HORIZONTAL);
+        Identifier identifier3 = this.createCreakingHeartModel(TexturedModel.END_FOR_TOP_CUBE_COLUMN, block, "_awake");
+        Identifier identifier4 = this.createCreakingHeartModel(TexturedModel.END_FOR_TOP_CUBE_COLUMN_HORIZONTAL, block, "_awake");
+        Identifier identifier5 = this.createCreakingHeartModel(TexturedModel.END_FOR_TOP_CUBE_COLUMN, block, "_dormant");
+        Identifier identifier6 = this.createCreakingHeartModel(TexturedModel.END_FOR_TOP_CUBE_COLUMN_HORIZONTAL, block, "_dormant");
         this.blockStateCollector
             .accept(
                 VariantsBlockStateSupplier.create(block)
                     .coordinate(
                         BlockStateVariantMap.create(Properties.AXIS, CreakingHeartBlock.ACTIVE)
-                            .register(Direction.Axis.Y, false, BlockStateVariant.create().put(VariantSettings.MODEL, identifier))
+                            .register(Direction.Axis.Y, CreakingHeartState.UPROOTED, BlockStateVariant.create().put(VariantSettings.MODEL, identifier))
                             .register(
                                 Direction.Axis.Z,
-                                false,
+                                CreakingHeartState.UPROOTED,
                                 BlockStateVariant.create().put(VariantSettings.MODEL, identifier2).put(VariantSettings.X, VariantSettings.Rotation.R90)
                             )
                             .register(
                                 Direction.Axis.X,
-                                false,
+                                CreakingHeartState.UPROOTED,
                                 BlockStateVariant.create()
                                     .put(VariantSettings.MODEL, identifier2)
                                     .put(VariantSettings.X, VariantSettings.Rotation.R90)
                                     .put(VariantSettings.Y, VariantSettings.Rotation.R90)
                             )
-                            .register(Direction.Axis.Y, true, BlockStateVariant.create().put(VariantSettings.MODEL, identifier3))
+                            .register(Direction.Axis.Y, CreakingHeartState.DORMANT, BlockStateVariant.create().put(VariantSettings.MODEL, identifier5))
                             .register(
                                 Direction.Axis.Z,
-                                true,
+                                CreakingHeartState.DORMANT,
+                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier6).put(VariantSettings.X, VariantSettings.Rotation.R90)
+                            )
+                            .register(
+                                Direction.Axis.X,
+                                CreakingHeartState.DORMANT,
+                                BlockStateVariant.create()
+                                    .put(VariantSettings.MODEL, identifier6)
+                                    .put(VariantSettings.X, VariantSettings.Rotation.R90)
+                                    .put(VariantSettings.Y, VariantSettings.Rotation.R90)
+                            )
+                            .register(Direction.Axis.Y, CreakingHeartState.AWAKE, BlockStateVariant.create().put(VariantSettings.MODEL, identifier3))
+                            .register(
+                                Direction.Axis.Z,
+                                CreakingHeartState.AWAKE,
                                 BlockStateVariant.create().put(VariantSettings.MODEL, identifier4).put(VariantSettings.X, VariantSettings.Rotation.R90)
                             )
                             .register(
                                 Direction.Axis.X,
-                                true,
+                                CreakingHeartState.AWAKE,
                                 BlockStateVariant.create()
                                     .put(VariantSettings.MODEL, identifier4)
                                     .put(VariantSettings.X, VariantSettings.Rotation.R90)
@@ -1297,6 +1310,14 @@ public class BlockStateModelGenerator {
                             )
                     )
             );
+    }
+
+    private Identifier createCreakingHeartModel(TexturedModel.Factory texturedModelFactory, Block block, String suffix) {
+        return texturedModelFactory.andThen(
+                textureMap -> textureMap.put(TextureKey.SIDE, TextureMap.getSubId(block, suffix))
+                    .put(TextureKey.END, TextureMap.getSubId(block, "_top" + suffix))
+            )
+            .upload(block, suffix, this.modelCollector);
     }
 
     private Identifier createSubModel(Block block, String suffix, Model model, Function<Identifier, TextureMap> texturesFactory) {
@@ -1731,78 +1752,91 @@ public class BlockStateModelGenerator {
         this.blockStateCollector.accept(createSingletonBlockState(carpet, identifier));
     }
 
+    private void registerLeafLitter(Block leafLitter) {
+        Identifier identifier = TexturedModel.TEMPLATE_LEAF_LITTER_1.upload(leafLitter, this.modelCollector);
+        Identifier identifier2 = TexturedModel.TEMPLATE_LEAF_LITTER_2.upload(leafLitter, this.modelCollector);
+        Identifier identifier3 = TexturedModel.TEMPLATE_LEAF_LITTER_3.upload(leafLitter, this.modelCollector);
+        Identifier identifier4 = TexturedModel.TEMPLATE_LEAF_LITTER_4.upload(leafLitter, this.modelCollector);
+        this.registerItemModel(leafLitter);
+        this.registerSegmentedBlock(leafLitter, Properties.SEGMENT_AMOUNT, identifier, identifier2, identifier3, identifier4);
+    }
+
     private void registerFlowerbed(Block flowerbed) {
-        this.registerItemModel(flowerbed.asItem());
         Identifier identifier = TexturedModel.FLOWERBED_1.upload(flowerbed, this.modelCollector);
         Identifier identifier2 = TexturedModel.FLOWERBED_2.upload(flowerbed, this.modelCollector);
         Identifier identifier3 = TexturedModel.FLOWERBED_3.upload(flowerbed, this.modelCollector);
         Identifier identifier4 = TexturedModel.FLOWERBED_4.upload(flowerbed, this.modelCollector);
+        this.registerItemModel(flowerbed.asItem());
+        this.registerSegmentedBlock(flowerbed, Properties.FLOWER_AMOUNT, identifier, identifier2, identifier3, identifier4);
+    }
+
+    private void registerSegmentedBlock(Block block, IntProperty amountProperty, Identifier model1, Identifier model2, Identifier model3, Identifier model4) {
         this.blockStateCollector
             .accept(
-                MultipartBlockStateSupplier.create(flowerbed)
+                MultipartBlockStateSupplier.create(block)
                     .with(
-                        When.create().set(Properties.FLOWER_AMOUNT, 1, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.NORTH),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier)
+                        When.create().set(amountProperty, 1, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.NORTH),
+                        BlockStateVariant.create().put(VariantSettings.MODEL, model1)
                     )
                     .with(
-                        When.create().set(Properties.FLOWER_AMOUNT, 1, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.EAST),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier).put(VariantSettings.Y, VariantSettings.Rotation.R90)
+                        When.create().set(amountProperty, 1, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.EAST),
+                        BlockStateVariant.create().put(VariantSettings.MODEL, model1).put(VariantSettings.Y, VariantSettings.Rotation.R90)
                     )
                     .with(
-                        When.create().set(Properties.FLOWER_AMOUNT, 1, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.SOUTH),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier).put(VariantSettings.Y, VariantSettings.Rotation.R180)
+                        When.create().set(amountProperty, 1, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.SOUTH),
+                        BlockStateVariant.create().put(VariantSettings.MODEL, model1).put(VariantSettings.Y, VariantSettings.Rotation.R180)
                     )
                     .with(
-                        When.create().set(Properties.FLOWER_AMOUNT, 1, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.WEST),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier).put(VariantSettings.Y, VariantSettings.Rotation.R270)
+                        When.create().set(amountProperty, 1, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.WEST),
+                        BlockStateVariant.create().put(VariantSettings.MODEL, model1).put(VariantSettings.Y, VariantSettings.Rotation.R270)
                     )
                     .with(
-                        When.create().set(Properties.FLOWER_AMOUNT, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.NORTH),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier2)
+                        When.create().set(amountProperty, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.NORTH),
+                        BlockStateVariant.create().put(VariantSettings.MODEL, model2)
                     )
                     .with(
-                        When.create().set(Properties.FLOWER_AMOUNT, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.EAST),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier2).put(VariantSettings.Y, VariantSettings.Rotation.R90)
+                        When.create().set(amountProperty, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.EAST),
+                        BlockStateVariant.create().put(VariantSettings.MODEL, model2).put(VariantSettings.Y, VariantSettings.Rotation.R90)
                     )
                     .with(
-                        When.create().set(Properties.FLOWER_AMOUNT, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.SOUTH),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier2).put(VariantSettings.Y, VariantSettings.Rotation.R180)
+                        When.create().set(amountProperty, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.SOUTH),
+                        BlockStateVariant.create().put(VariantSettings.MODEL, model2).put(VariantSettings.Y, VariantSettings.Rotation.R180)
                     )
                     .with(
-                        When.create().set(Properties.FLOWER_AMOUNT, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.WEST),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier2).put(VariantSettings.Y, VariantSettings.Rotation.R270)
+                        When.create().set(amountProperty, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.WEST),
+                        BlockStateVariant.create().put(VariantSettings.MODEL, model2).put(VariantSettings.Y, VariantSettings.Rotation.R270)
                     )
                     .with(
-                        When.create().set(Properties.FLOWER_AMOUNT, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.NORTH),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier3)
+                        When.create().set(amountProperty, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.NORTH),
+                        BlockStateVariant.create().put(VariantSettings.MODEL, model3)
                     )
                     .with(
-                        When.create().set(Properties.FLOWER_AMOUNT, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.EAST),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier3).put(VariantSettings.Y, VariantSettings.Rotation.R90)
+                        When.create().set(amountProperty, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.EAST),
+                        BlockStateVariant.create().put(VariantSettings.MODEL, model3).put(VariantSettings.Y, VariantSettings.Rotation.R90)
                     )
                     .with(
-                        When.create().set(Properties.FLOWER_AMOUNT, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.SOUTH),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier3).put(VariantSettings.Y, VariantSettings.Rotation.R180)
+                        When.create().set(amountProperty, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.SOUTH),
+                        BlockStateVariant.create().put(VariantSettings.MODEL, model3).put(VariantSettings.Y, VariantSettings.Rotation.R180)
                     )
                     .with(
-                        When.create().set(Properties.FLOWER_AMOUNT, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.WEST),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier3).put(VariantSettings.Y, VariantSettings.Rotation.R270)
+                        When.create().set(amountProperty, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.WEST),
+                        BlockStateVariant.create().put(VariantSettings.MODEL, model3).put(VariantSettings.Y, VariantSettings.Rotation.R270)
                     )
                     .with(
-                        When.create().set(Properties.FLOWER_AMOUNT, 4).set(Properties.HORIZONTAL_FACING, Direction.NORTH),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier4)
+                        When.create().set(amountProperty, 4).set(Properties.HORIZONTAL_FACING, Direction.NORTH),
+                        BlockStateVariant.create().put(VariantSettings.MODEL, model4)
                     )
                     .with(
-                        When.create().set(Properties.FLOWER_AMOUNT, 4).set(Properties.HORIZONTAL_FACING, Direction.EAST),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier4).put(VariantSettings.Y, VariantSettings.Rotation.R90)
+                        When.create().set(amountProperty, 4).set(Properties.HORIZONTAL_FACING, Direction.EAST),
+                        BlockStateVariant.create().put(VariantSettings.MODEL, model4).put(VariantSettings.Y, VariantSettings.Rotation.R90)
                     )
                     .with(
-                        When.create().set(Properties.FLOWER_AMOUNT, 4).set(Properties.HORIZONTAL_FACING, Direction.SOUTH),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier4).put(VariantSettings.Y, VariantSettings.Rotation.R180)
+                        When.create().set(amountProperty, 4).set(Properties.HORIZONTAL_FACING, Direction.SOUTH),
+                        BlockStateVariant.create().put(VariantSettings.MODEL, model4).put(VariantSettings.Y, VariantSettings.Rotation.R180)
                     )
                     .with(
-                        When.create().set(Properties.FLOWER_AMOUNT, 4).set(Properties.HORIZONTAL_FACING, Direction.WEST),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier4).put(VariantSettings.Y, VariantSettings.Rotation.R270)
+                        When.create().set(amountProperty, 4).set(Properties.HORIZONTAL_FACING, Direction.WEST),
+                        BlockStateVariant.create().put(VariantSettings.MODEL, model4).put(VariantSettings.Y, VariantSettings.Rotation.R270)
                     )
             );
     }
@@ -4729,6 +4763,8 @@ public class BlockStateModelGenerator {
         this.registerHangingMoss(Blocks.PALE_HANGING_MOSS);
         this.registerSimpleCubeAll(Blocks.PALE_MOSS_BLOCK);
         this.registerFlowerbed(Blocks.PINK_PETALS);
+        this.registerFlowerbed(Blocks.WILDFLOWERS);
+        this.registerLeafLitter(Blocks.LEAF_LITTER);
         this.registerBuiltinWithParticle(Blocks.BARRIER, Items.BARRIER);
         this.registerItemModel(Items.BARRIER);
         this.registerLightBlock();

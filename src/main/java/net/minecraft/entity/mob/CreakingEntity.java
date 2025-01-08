@@ -8,6 +8,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CreakingHeartBlock;
 import net.minecraft.block.entity.CreakingHeartBlockEntity;
+import net.minecraft.block.enums.CreakingHeartState;
 import net.minecraft.entity.AnimationState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityStatuses;
@@ -168,6 +169,7 @@ public class CreakingEntity extends HostileEntity {
 
             this.invulnerableAnimationTimer = 8;
             this.getWorld().sendEntityStatus(this, EntityStatuses.INVULNERABLE_CREAKING_HIT);
+            this.emitGameEvent(GameEvent.ENTITY_ACTION);
             if (this.getWorld().getBlockEntity(blockPos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
                 && creakingHeartBlockEntity.isPuppet(this)) {
                 if (playerEntity != null) {
@@ -298,7 +300,9 @@ public class CreakingEntity extends HostileEntity {
                 new BlockStateParticleEffect(ParticleTypes.BLOCK_CRUMBLE, Blocks.PALE_OAK_WOOD.getDefaultState()), vec3d.x, vec3d.y, vec3d.z, 100, d, e, f, 0.0
             );
             serverWorld.spawnParticles(
-                new BlockStateParticleEffect(ParticleTypes.BLOCK_CRUMBLE, Blocks.CREAKING_HEART.getDefaultState().with(CreakingHeartBlock.ACTIVE, true)),
+                new BlockStateParticleEffect(
+                    ParticleTypes.BLOCK_CRUMBLE, Blocks.CREAKING_HEART.getDefaultState().with(CreakingHeartBlock.ACTIVE, CreakingHeartState.AWAKE)
+                ),
                 vec3d.x,
                 vec3d.y,
                 vec3d.z,
@@ -336,11 +340,6 @@ public class CreakingEntity extends HostileEntity {
     @Override
     public boolean isFireImmune() {
         return this.isTransient() || super.isFireImmune();
-    }
-
-    @Override
-    public boolean canBeNameTagged() {
-        return !this.isTransient() && super.canBeNameTagged();
     }
 
     @Override

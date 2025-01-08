@@ -274,9 +274,9 @@ public class ChunkRegion implements StructureWorldAccess {
         }
 
         Chunk chunk = this.getChunk(pos);
-        BlockState blockState = chunk.setBlockState(pos, state, false);
+        BlockState blockState = chunk.setBlockState(pos, state, flags);
         if (blockState != null) {
-            this.world.onBlockChanged(pos, blockState, state);
+            this.world.onBlockStateChanged(pos, blockState, state);
         }
 
         if (state.hasBlockEntity()) {
@@ -299,7 +299,7 @@ public class ChunkRegion implements StructureWorldAccess {
             chunk.removeBlockEntity(pos);
         }
 
-        if (state.shouldPostProcess(this, pos)) {
+        if (state.shouldPostProcess(this, pos) && (flags & Block.FORCE_STATE) == 0) {
             this.markBlockForPostProcessing(pos);
         }
 
@@ -405,15 +405,15 @@ public class ChunkRegion implements StructureWorldAccess {
     }
 
     @Override
-    public void playSound(@Nullable PlayerEntity source, BlockPos pos, SoundEvent sound, SoundCategory category, float volume, float pitch) {
+    public void playSound(@Nullable Entity source, BlockPos pos, SoundEvent sound, SoundCategory category, float volume, float pitch) {
     }
 
     @Override
-    public void addParticle(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
+    public void addParticleClient(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
     }
 
     @Override
-    public void syncWorldEvent(@Nullable PlayerEntity player, int eventId, BlockPos pos, int data) {
+    public void syncWorldEvent(@Nullable Entity source, int eventId, BlockPos pos, int data) {
     }
 
     @Override

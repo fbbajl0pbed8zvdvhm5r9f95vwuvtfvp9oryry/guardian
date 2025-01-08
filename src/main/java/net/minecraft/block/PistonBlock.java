@@ -16,7 +16,6 @@ import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.block.piston.PistonHandler;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.pathing.NavigationType;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.tag.BlockTags;
@@ -47,13 +46,8 @@ public class PistonBlock extends FacingBlock {
     public static final int field_31373 = 0;
     public static final int field_31374 = 1;
     public static final int field_31375 = 2;
-    public static final float field_31376 = 4.0F;
-    protected static final VoxelShape EXTENDED_EAST_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 12.0, 16.0, 16.0);
-    protected static final VoxelShape EXTENDED_WEST_SHAPE = Block.createCuboidShape(4.0, 0.0, 0.0, 16.0, 16.0, 16.0);
-    protected static final VoxelShape EXTENDED_SOUTH_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 16.0, 12.0);
-    protected static final VoxelShape EXTENDED_NORTH_SHAPE = Block.createCuboidShape(0.0, 0.0, 4.0, 16.0, 16.0, 16.0);
-    protected static final VoxelShape EXTENDED_UP_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 12.0, 16.0);
-    protected static final VoxelShape EXTENDED_DOWN_SHAPE = Block.createCuboidShape(0.0, 4.0, 0.0, 16.0, 16.0, 16.0);
+    public static final int field_31376 = 4;
+    private static final Map<Direction, VoxelShape> EXTENDED_SHAPES_BY_DIRECTION = VoxelShapes.createFacingShapeMap(Block.createCuboidZShape(16.0, 4.0, 16.0));
     private final boolean sticky;
 
     @Override
@@ -69,25 +63,7 @@ public class PistonBlock extends FacingBlock {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        if (state.get(EXTENDED)) {
-            switch ((Direction)state.get(FACING)) {
-                case DOWN:
-                    return EXTENDED_DOWN_SHAPE;
-                case UP:
-                default:
-                    return EXTENDED_UP_SHAPE;
-                case NORTH:
-                    return EXTENDED_NORTH_SHAPE;
-                case SOUTH:
-                    return EXTENDED_SOUTH_SHAPE;
-                case WEST:
-                    return EXTENDED_WEST_SHAPE;
-                case EAST:
-                    return EXTENDED_EAST_SHAPE;
-            }
-        } else {
-            return VoxelShapes.fullCube();
-        }
+        return state.get(EXTENDED) ? EXTENDED_SHAPES_BY_DIRECTION.get(state.get(FACING)) : VoxelShapes.fullCube();
     }
 
     @Override
@@ -189,7 +165,7 @@ public class PistonBlock extends FacingBlock {
             }
 
             world.setBlockState(pos, blockState, Block.NOTIFY_ALL | Block.MOVED);
-            world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_PISTON_EXTEND, SoundCategory.BLOCKS, 0.5F, world.random.nextFloat() * 0.25F + 0.6F);
+            world.playSound(null, pos, SoundEvents.BLOCK_PISTON_EXTEND, SoundCategory.BLOCKS, 0.5F, world.random.nextFloat() * 0.25F + 0.6F);
             world.emitGameEvent(GameEvent.BLOCK_ACTIVATE, pos, GameEvent.Emitter.of(blockState));
         } else if (type == 1 || type == 2) {
             BlockEntity blockEntity = world.getBlockEntity(pos.offset(direction));
@@ -201,7 +177,7 @@ public class PistonBlock extends FacingBlock {
                 .getDefaultState()
                 .with(PistonExtensionBlock.FACING, direction)
                 .with(PistonExtensionBlock.TYPE, this.sticky ? PistonType.STICKY : PistonType.DEFAULT);
-            world.setBlockState(pos, blockState2, Block.NO_REDRAW | Block.FORCE_STATE);
+            world.setBlockState(pos, blockState2, Block.NO_REDRAW | Block.FORCE_STATE | Block.SKIP_CALLBACKS);
             world.addBlockEntity(
                 PistonExtensionBlock.createBlockEntityPiston(
                     pos, blockState2, this.getDefaultState().with(FACING, Direction.byId(data & 7)), direction, false, true
@@ -237,7 +213,7 @@ public class PistonBlock extends FacingBlock {
                 world.removeBlock(pos.offset(direction), false);
             }
 
-            world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_PISTON_CONTRACT, SoundCategory.BLOCKS, 0.5F, world.random.nextFloat() * 0.15F + 0.6F);
+            world.playSound(null, pos, SoundEvents.BLOCK_PISTON_CONTRACT, SoundCategory.BLOCKS, 0.5F, world.random.nextFloat() * 0.15F + 0.6F);
             world.emitGameEvent(GameEvent.BLOCK_DEACTIVATE, pos, GameEvent.Emitter.of(blockState2));
         }
 
@@ -288,7 +264,7 @@ public class PistonBlock extends FacingBlock {
     private boolean move(World world, BlockPos pos, Direction dir, boolean extend) {
         BlockPos blockPos = pos.offset(dir);
         if (!extend && world.getBlockState(blockPos).isOf(Blocks.PISTON_HEAD)) {
-            world.setBlockState(blockPos, Blocks.AIR.getDefaultState(), Block.NO_REDRAW | Block.FORCE_STATE);
+            world.setBlockState(blockPos, Blocks.AIR.getDefaultState(), Block.NO_REDRAW | Block.FORCE_STATE | Block.SKIP_CALLBACKS);
         }
 
         PistonHandler pistonHandler = new PistonHandler(world, pos, dir, extend);
@@ -331,7 +307,7 @@ public class PistonBlock extends FacingBlock {
             blockPos4 = blockPos4.offset(direction);
             map.remove(blockPos4);
             BlockState blockState4 = Blocks.MOVING_PISTON.getDefaultState().with(FACING, dir);
-            world.setBlockState(blockPos4, blockState4, Block.NO_REDRAW | Block.MOVED);
+            world.setBlockState(blockPos4, blockState4, Block.NO_REDRAW | Block.MOVED | Block.SKIP_CALLBACKS);
             world.addBlockEntity(PistonExtensionBlock.createBlockEntityPiston(blockPos4, blockState4, list2.get(k), dir, extend, false));
             blockStates[i++] = blockState3;
         }
@@ -344,7 +320,7 @@ public class PistonBlock extends FacingBlock {
                 .with(PistonExtensionBlock.FACING, dir)
                 .with(PistonExtensionBlock.TYPE, this.sticky ? PistonType.STICKY : PistonType.DEFAULT);
             map.remove(blockPos);
-            world.setBlockState(blockPos, blockState6, Block.NO_REDRAW | Block.MOVED);
+            world.setBlockState(blockPos, blockState6, Block.NO_REDRAW | Block.MOVED | Block.SKIP_CALLBACKS);
             world.addBlockEntity(PistonExtensionBlock.createBlockEntityPiston(blockPos, blockState6, blockState5, dir, true, true));
         }
 

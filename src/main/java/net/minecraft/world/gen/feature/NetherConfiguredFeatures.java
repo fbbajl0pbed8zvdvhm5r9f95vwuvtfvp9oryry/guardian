@@ -8,7 +8,7 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.registry.Registerable;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntryList;
-import net.minecraft.util.collection.DataPool;
+import net.minecraft.util.collection.Pool;
 import net.minecraft.util.math.intprovider.ConstantIntProvider;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
 import net.minecraft.world.gen.stateprovider.BlockStateProvider;
@@ -73,7 +73,7 @@ public class NetherConfiguredFeatures {
         );
         ConfiguredFeatures.register(featureRegisterable, GLOWSTONE_EXTRA, Feature.GLOWSTONE_BLOB);
         WeightedBlockStateProvider weightedBlockStateProvider = new WeightedBlockStateProvider(
-            DataPool.<BlockState>builder()
+            Pool.<BlockState>builder()
                 .add(Blocks.CRIMSON_ROOTS.getDefaultState(), 87)
                 .add(Blocks.CRIMSON_FUNGUS.getDefaultState(), 11)
                 .add(Blocks.WARPED_FUNGUS.getDefaultState(), 1)
@@ -91,7 +91,7 @@ public class NetherConfiguredFeatures {
             new NetherForestVegetationFeatureConfig(weightedBlockStateProvider, 3, 1)
         );
         WeightedBlockStateProvider weightedBlockStateProvider2 = new WeightedBlockStateProvider(
-            DataPool.<BlockState>builder()
+            Pool.<BlockState>builder()
                 .add(Blocks.WARPED_ROOTS.getDefaultState(), 85)
                 .add(Blocks.CRIMSON_ROOTS.getDefaultState(), 1)
                 .add(Blocks.WARPED_FUNGUS.getDefaultState(), 13)

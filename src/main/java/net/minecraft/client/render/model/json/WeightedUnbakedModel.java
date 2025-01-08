@@ -16,7 +16,7 @@ import net.minecraft.client.render.model.Baker;
 import net.minecraft.client.render.model.GroupableModel;
 import net.minecraft.client.render.model.ResolvableModel;
 import net.minecraft.client.render.model.WeightedBakedModel;
-import net.minecraft.util.collection.DataPool;
+import net.minecraft.util.collection.Pool;
 
 @Environment(EnvType.CLIENT)
 public record WeightedUnbakedModel(List<ModelVariant> variants) implements GroupableModel {
@@ -43,7 +43,7 @@ public record WeightedUnbakedModel(List<ModelVariant> variants) implements Group
             return baker.bake(modelVariant.location(), modelVariant);
         }
 
-        DataPool.Builder<BakedModel> builder = DataPool.builder();
+        Pool.Builder<BakedModel> builder = Pool.builder();
 
         for (ModelVariant modelVariant2 : this.variants) {
             BakedModel bakedModel = baker.bake(modelVariant2.location(), modelVariant2);

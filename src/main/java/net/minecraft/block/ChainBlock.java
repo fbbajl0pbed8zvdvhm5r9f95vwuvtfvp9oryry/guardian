@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
+import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.entity.ai.pathing.NavigationType;
 import net.minecraft.fluid.FluidState;
@@ -13,6 +14,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
@@ -20,11 +22,7 @@ import net.minecraft.world.tick.ScheduledTickView;
 public class ChainBlock extends PillarBlock implements Waterloggable {
     public static final MapCodec<ChainBlock> CODEC = createCodec(ChainBlock::new);
     public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
-    protected static final float field_31054 = 6.5F;
-    protected static final float field_31055 = 9.5F;
-    protected static final VoxelShape Y_SHAPE = Block.createCuboidShape(6.5, 0.0, 6.5, 9.5, 16.0, 9.5);
-    protected static final VoxelShape Z_SHAPE = Block.createCuboidShape(6.5, 6.5, 0.0, 9.5, 9.5, 16.0);
-    protected static final VoxelShape X_SHAPE = Block.createCuboidShape(0.0, 6.5, 6.5, 16.0, 9.5, 9.5);
+    private static final Map<Direction.Axis, VoxelShape> SHAPES_BY_AXIS = VoxelShapes.createAxisShapeMap(Block.createCuboidShape(3.0, 3.0, 16.0));
 
     @Override
     public MapCodec<ChainBlock> getCodec() {
@@ -38,15 +36,7 @@ public class ChainBlock extends PillarBlock implements Waterloggable {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        switch ((Direction.Axis)state.get(AXIS)) {
-            case X:
-            default:
-                return X_SHAPE;
-            case Z:
-                return Z_SHAPE;
-            case Y:
-                return Y_SHAPE;
-        }
+        return SHAPES_BY_AXIS.get(state.get(AXIS));
     }
 
     @Nullable

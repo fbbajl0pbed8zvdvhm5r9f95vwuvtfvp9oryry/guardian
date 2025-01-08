@@ -2,6 +2,7 @@ package net.minecraft.entity;
 
 import java.util.List;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.component.EnchantmentEffectComponentTypes;
 import net.minecraft.enchantment.EnchantmentEffectContext;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -10,11 +11,7 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.listener.ClientPlayPacketListener;
-import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.s2c.play.ExperienceOrbSpawnS2CPacket;
 import net.minecraft.registry.tag.FluidTags;
-import net.minecraft.server.network.EntityTrackerEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -34,13 +31,20 @@ public class ExperienceOrbEntity extends Entity {
     private int health = 5;
     private int amount;
     private int pickingCount = 1;
+    @Nullable
     private PlayerEntity target;
+    private final PositionInterpolator interpolator = new PositionInterpolator(this);
 
     public ExperienceOrbEntity(World world, double x, double y, double z, int amount) {
         this(EntityType.EXPERIENCE_ORB, world);
         this.setPosition(x, y, z);
-        this.setYaw((float)(this.random.nextDouble() * 360.0));
-        this.setVelocity((this.random.nextDouble() * 0.2F - 0.1F) * 2.0, this.random.nextDouble() * 0.2 * 2.0, (this.random.nextDouble() * 0.2F - 0.1F) * 2.0);
+        if (!this.getWorld().isClient) {
+            this.setYaw((float)(this.random.nextDouble() * 360.0));
+            this.setVelocity(
+                (this.random.nextDouble() * 0.2F - 0.1F) * 2.0, this.random.nextDouble() * 0.2 * 2.0, (this.random.nextDouble() * 0.2F - 0.1F) * 2.0
+            );
+        }
+
         this.amount = amount;
     }
 
@@ -64,30 +68,61 @@ public class ExperienceOrbEntity extends Entity {
 
     @Override
     public void tick() {
-        super.tick();
-        this.prevX = this.getX();
-        this.prevY = this.getY();
-        this.prevZ = this.getZ();
-        if (this.isSubmergedIn(FluidTags.WATER)) {
-            this.applyWaterMovement();
+        this.interpolator.tick();
+        if (this.firstUpdate && this.getWorld().isClient) {
+            this.firstUpdate = false;
         } else {
-            this.applyGravity();
-        }
+            super.tick();
+            boolean bl = !this.getWorld().isSpaceEmpty(this.getBoundingBox());
+            if (this.isSubmergedIn(FluidTags.WATER)) {
+                this.applyWaterMovement();
+            } else if (!bl) {
+                this.applyGravity();
+            }
 
-        if (this.getWorld().getFluidState(this.getBlockPos()).isIn(FluidTags.LAVA)) {
-            this.setVelocity((this.random.nextFloat() - this.random.nextFloat()) * 0.2F, 0.2F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
-        }
+            if (this.getWorld().getFluidState(this.getBlockPos()).isIn(FluidTags.LAVA)) {
+                this.setVelocity((this.random.nextFloat() - this.random.nextFloat()) * 0.2F, 0.2F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
+            }
 
-        if (!this.getWorld().isSpaceEmpty(this.getBoundingBox())) {
-            this.pushOutOfBlocks(this.getX(), (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.getZ());
-        }
+            if (this.age % 20 == 1) {
+                this.expensiveUpdate();
+            }
 
-        if (this.age % 20 == 1) {
-            this.expensiveUpdate();
-        }
+            this.moveTowardsPlayer();
+            if (this.target == null && !this.getWorld().isClient && bl) {
+                this.pushOutOfBlocks(this.getX(), (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.getZ());
+                this.velocityDirty = true;
+            }
 
-        if (this.target != null && (this.target.isSpectator() || this.target.isDead())) {
-            this.target = null;
+            double d = this.getVelocity().y;
+            this.move(MovementType.SELF, this.getVelocity());
+            this.tickBlockCollision();
+            float f = 0.98F;
+            if (this.isOnGround()) {
+                f = this.getWorld().getBlockState(this.getVelocityAffectingPos()).getBlock().getSlipperiness() * 0.98F;
+            }
+
+            this.setVelocity(this.getVelocity().multiply(f));
+            if (this.groundCollision && d < -this.getFinalGravity()) {
+                this.setVelocity(new Vec3d(this.getVelocity().x, -d * 0.4, this.getVelocity().z));
+                this.velocityDirty = true;
+            }
+
+            this.orbAge++;
+            if (this.orbAge >= 6000) {
+                this.discard();
+            }
+        }
+    }
+
+    private void moveTowardsPlayer() {
+        if (this.target == null || this.target.squaredDistanceTo(this) > 64.0) {
+            PlayerEntity playerEntity = this.getWorld().getClosestPlayer(this, 8.0);
+            if (playerEntity != null && !playerEntity.isSpectator() && !playerEntity.isDead()) {
+                this.target = playerEntity;
+            } else {
+                this.target = null;
+            }
         }
 
         if (this.target != null) {
@@ -95,28 +130,8 @@ public class ExperienceOrbEntity extends Entity {
                 this.target.getX() - this.getX(), this.target.getY() + this.target.getStandingEyeHeight() / 2.0 - this.getY(), this.target.getZ() - this.getZ()
             );
             double d = vec3d.lengthSquared();
-            if (d < 64.0) {
-                double e = 1.0 - Math.sqrt(d) / 8.0;
-                this.setVelocity(this.getVelocity().add(vec3d.normalize().multiply(e * e * 0.1)));
-            }
-        }
-
-        double f = this.getVelocity().y;
-        this.move(MovementType.SELF, this.getVelocity());
-        this.tickBlockCollision();
-        float g = 0.98F;
-        if (this.isOnGround()) {
-            g = this.getWorld().getBlockState(this.getVelocityAffectingPos()).getBlock().getSlipperiness() * 0.98F;
-        }
-
-        this.setVelocity(this.getVelocity().multiply(g, 0.98, g));
-        if (this.isOnGround()) {
-            this.setVelocity(new Vec3d(this.getVelocity().x, -f * 0.4, this.getVelocity().z));
-        }
-
-        this.orbAge++;
-        if (this.orbAge >= 6000) {
-            this.discard();
+            double e = 1.0 - Math.sqrt(d) / 8.0;
+            this.setVelocity(this.getVelocity().add(vec3d.normalize().multiply(e * e * 0.1)));
         }
     }
 
@@ -133,10 +148,6 @@ public class ExperienceOrbEntity extends Entity {
      * and assigns a new target if there is none. It then tries to merge nearby experience orbs.
      */
     private void expensiveUpdate() {
-        if (this.target == null || this.target.squaredDistanceTo(this) > 64.0) {
-            this.target = this.getWorld().getClosestPlayer(this, 8.0);
-        }
-
         if (this.getWorld() instanceof ServerWorld) {
             for (ExperienceOrbEntity experienceOrbEntity : this.getWorld()
                 .getEntitiesByType(TypeFilter.instanceOf(ExperienceOrbEntity.class), this.getBoundingBox().expand(0.5), this::isMergeable)) {
@@ -333,13 +344,13 @@ public class ExperienceOrbEntity extends Entity {
     }
 
     @Override
-    public Packet<ClientPlayPacketListener> createSpawnPacket(EntityTrackerEntry entityTrackerEntry) {
-        return new ExperienceOrbSpawnS2CPacket(this, entityTrackerEntry);
+    public SoundCategory getSoundCategory() {
+        return SoundCategory.AMBIENT;
     }
 
     @Override
-    public SoundCategory getSoundCategory() {
-        return SoundCategory.AMBIENT;
+    public PositionInterpolator getInterpolator() {
+        return this.interpolator;
     }
 }
 

@@ -31,8 +31,7 @@ public class FlowerPotBlock extends Block {
             .apply(instance, FlowerPotBlock::new)
     );
     private static final Map<Block, Block> CONTENT_TO_POTTED = Maps.newHashMap();
-    public static final float field_31095 = 3.0F;
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(5.0, 0.0, 5.0, 11.0, 6.0, 11.0);
+    private static final VoxelShape SHAPE = Block.createColumnShape(6.0, 0.0, 6.0);
     private final Block content;
 
     @Override
@@ -134,7 +133,7 @@ public class FlowerPotBlock extends Block {
                 world.setBlockState(pos, this.getToggledState(state), Block.NOTIFY_ALL);
                 EyeblossomBlock.EyeblossomState eyeblossomState = EyeblossomBlock.EyeblossomState.of(bl).getOpposite();
                 eyeblossomState.spawnTrailParticle(world, pos, random);
-                world.playSound((PlayerEntity)null, pos, eyeblossomState.getLongSound(), SoundCategory.BLOCKS, 1.0F, 1.0F);
+                world.playSound(null, pos, eyeblossomState.getLongSound(), SoundCategory.BLOCKS, 1.0F, 1.0F);
             }
         }
 

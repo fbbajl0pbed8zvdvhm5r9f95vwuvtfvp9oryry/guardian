@@ -117,7 +117,7 @@ public class PhantomEntity extends FlyingEntity implements Monster {
             float g = MathHelper.cos((this.getWingFlapTickOffset() + this.age + 1) * 7.448451F * (float) (Math.PI / 180.0) + (float) Math.PI);
             if (f > 0.0F && g <= 0.0F) {
                 this.getWorld()
-                    .playSound(
+                    .playSoundClient(
                         this.getX(),
                         this.getY(),
                         this.getZ(),
@@ -133,8 +133,8 @@ public class PhantomEntity extends FlyingEntity implements Monster {
             float i = MathHelper.cos(this.getYaw() * (float) (Math.PI / 180.0)) * h;
             float j = MathHelper.sin(this.getYaw() * (float) (Math.PI / 180.0)) * h;
             float k = (0.3F + f * 0.45F) * this.getHeight() * 2.5F;
-            this.getWorld().addParticle(ParticleTypes.MYCELIUM, this.getX() + i, this.getY() + k, this.getZ() + j, 0.0, 0.0, 0.0);
-            this.getWorld().addParticle(ParticleTypes.MYCELIUM, this.getX() - i, this.getY() + k, this.getZ() - j, 0.0, 0.0, 0.0);
+            this.getWorld().addParticleClient(ParticleTypes.MYCELIUM, this.getX() + i, this.getY() + k, this.getZ() + j, 0.0, 0.0, 0.0);
+            this.getWorld().addParticleClient(ParticleTypes.MYCELIUM, this.getX() - i, this.getY() + k, this.getZ() - j, 0.0, 0.0, 0.0);
         }
     }
 

@@ -33,7 +33,7 @@ public interface ScoreHolder {
     default Text getStyledDisplayName() {
         Text text = this.getDisplayName();
         return text != null
-            ? text.copy().styled(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.literal(this.getNameForScoreboard()))))
+            ? text.copy().styled(style -> style.withHoverEvent(new HoverEvent.ShowText(Text.literal(this.getNameForScoreboard()))))
             : Text.literal(this.getNameForScoreboard());
     }
 

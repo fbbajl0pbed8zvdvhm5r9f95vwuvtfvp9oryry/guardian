@@ -8,6 +8,7 @@ import com.mojang.datafixers.View;
 import com.mojang.datafixers.functions.PointFreeRule;
 import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.DynamicOps;
 import java.util.BitSet;
 import java.util.Map;
 import java.util.Optional;
@@ -31,6 +32,10 @@ public class FixUtil {
 
     public static <T, R> Typed<R> withType(Type<R> type, Typed<T> typed) {
         return new Typed<>(type, typed.getOps(), (R)typed.getValue());
+    }
+
+    public static <T> Typed<T> withType(Type<T> type, Object object, DynamicOps<?> dynamicOps) {
+        return new Typed<>(type, dynamicOps, (T)object);
     }
 
     public static Type<?> withTypeChanged(Type<?> type, Type<?> oldType, Type<?> newType) {

@@ -7,9 +7,15 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.objects.Object2ByteLinkedOpenHashMap;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
 import java.util.function.Function;
+import java.util.function.IntFunction;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.entity.BlockEntity;
@@ -34,6 +40,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stats;
+import net.minecraft.state.State;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.Property;
 import net.minecraft.text.MutableText;
@@ -129,7 +136,16 @@ public class Block extends AbstractBlock implements ItemConvertible {
      * Skips {@link AbstractBlock#getStateForNeighborUpdate} call for redstone wire.
      */
     public static final int SKIP_REDSTONE_WIRE_STATE_REPLACEMENT = 128;
-    public static final int field_31035 = 4;
+    /**
+     * Skips {@link AbstractBlock#onBlockAdded} and {@link BlockEntity#onStateReplaced}.
+     * Used when placing structures.
+     */
+    public static final int SKIP_CALLBACKS = 256;
+    /**
+     * @see #NO_REDRAW
+     * @see #SKIP_CALLBACKS
+     */
+    public static final int SKIP_REDRAW_AND_CALLBACKS = 260;
     /**
      * The default setBlockState behavior. Same as {@code NOTIFY_NEIGHBORS | NOTIFY_LISTENERS}.
      */
@@ -138,6 +154,7 @@ public class Block extends AbstractBlock implements ItemConvertible {
      * Notifies neighbors and listeners, and forces a redraw on clients. Same as {@code NOTIFY_ALL | REDRAW_ON_MAIN_THREAD}
      */
     public static final int NOTIFY_ALL_AND_REDRAW = 11;
+    public static final int field_55740 = 304;
     public static final float field_31023 = -1.0F;
     public static final float field_31024 = 0.0F;
     public static final int field_31025 = 512;
@@ -188,7 +205,7 @@ public class Block extends AbstractBlock implements ItemConvertible {
      */
     public static BlockState pushEntitiesUpBeforeBlockChange(BlockState from, BlockState to, WorldAccess world, BlockPos pos) {
         VoxelShape voxelShape = VoxelShapes.combine(from.getCollisionShape(world, pos), to.getCollisionShape(world, pos), BooleanBiFunction.ONLY_SECOND)
-            .offset(pos.getX(), pos.getY(), pos.getZ());
+            .offset(pos);
         if (voxelShape.isEmpty()) {
             return to;
         }
@@ -203,6 +220,43 @@ public class Block extends AbstractBlock implements ItemConvertible {
 
     public static VoxelShape createCuboidShape(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
         return VoxelShapes.cuboid(minX / 16.0, minY / 16.0, minZ / 16.0, maxX / 16.0, maxY / 16.0, maxZ / 16.0);
+    }
+
+    public static VoxelShape[] createShapeArray(int size, IntFunction<VoxelShape> indexToShape) {
+        return IntStream.rangeClosed(0, size).mapToObj(indexToShape).toArray(VoxelShape[]::new);
+    }
+
+    public static VoxelShape createCubeShape(double size) {
+        return createCuboidShape(size, size, size);
+    }
+
+    public static VoxelShape createCuboidShape(double sizeX, double sizeY, double sizeZ) {
+        double d = sizeY / 2.0;
+        return createColumnShape(sizeX, sizeZ, 8.0 - d, 8.0 + d);
+    }
+
+    public static VoxelShape createColumnShape(double sizeXz, double minY, double maxY) {
+        return createColumnShape(sizeXz, sizeXz, minY, maxY);
+    }
+
+    public static VoxelShape createColumnShape(double sizeX, double sizeZ, double minY, double maxY) {
+        double d = sizeX / 2.0;
+        double e = sizeZ / 2.0;
+        return createCuboidShape(8.0 - d, minY, 8.0 - e, 8.0 + d, maxY, 8.0 + e);
+    }
+
+    public static VoxelShape createCuboidZShape(double sizeXy, double minZ, double maxZ) {
+        return createCuboidZShape(sizeXy, sizeXy, minZ, maxZ);
+    }
+
+    public static VoxelShape createCuboidZShape(double sizeX, double sizeY, double minZ, double maxZ) {
+        double d = sizeY / 2.0;
+        return createCuboidZShape(sizeX, 8.0 - d, 8.0 + d, minZ, maxZ);
+    }
+
+    public static VoxelShape createCuboidZShape(double sizeX, double minY, double maxY, double minZ, double maxZ) {
+        double d = sizeX / 2.0;
+        return createCuboidShape(8.0 - d, minY, minZ, 8.0 + d, maxY, maxZ);
     }
 
     public static BlockState postProcessState(BlockState state, WorldAccess world, BlockPos pos) {
@@ -709,8 +763,29 @@ public class Block extends AbstractBlock implements ItemConvertible {
         return this;
     }
 
-    protected ImmutableMap<BlockState, VoxelShape> getShapesForStates(Function<BlockState, VoxelShape> stateToShape) {
-        return this.stateManager.getStates().stream().collect(ImmutableMap.toImmutableMap(Function.identity(), stateToShape));
+    protected Function<BlockState, VoxelShape> createShapeFunction(Function<BlockState, VoxelShape> stateToShape) {
+        return this.stateManager.getStates().stream().collect(ImmutableMap.toImmutableMap(Function.identity(), stateToShape))::get;
+    }
+
+    protected Function<BlockState, VoxelShape> createShapeFunction(Function<BlockState, VoxelShape> stateToShape, Property<?>... properties) {
+        Map<? extends Property<?>, Object> map = Arrays.stream(properties)
+            .collect(Collectors.toMap(property -> property, property -> property.getValues().getFirst()));
+        ImmutableMap<BlockState, VoxelShape> immutableMap = this.stateManager
+            .getStates()
+            .stream()
+            .filter(state -> map.entrySet().stream().allMatch(entry -> state.get((Property<?>)entry.getKey()) == entry.getValue()))
+            .collect(ImmutableMap.toImmutableMap(Function.identity(), stateToShape));
+        return state -> {
+            for (Entry<? extends Property<?>, Object> entry : map.entrySet()) {
+                state = applyValueToState(state, (Property<?>)entry.getKey(), entry.getValue());
+            }
+
+            return immutableMap.get(state);
+        };
+    }
+
+    private static <S extends State<?, S>, T extends Comparable<T>> S applyValueToState(S state, Property<T> property, Object value) {
+        return state.with(property, (Comparable)value);
     }
 
     @Deprecated

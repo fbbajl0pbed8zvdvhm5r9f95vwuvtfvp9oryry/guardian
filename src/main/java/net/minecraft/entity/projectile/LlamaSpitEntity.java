@@ -51,7 +51,7 @@ public class LlamaSpitEntity extends ProjectileEntity {
         float g = 0.99F;
         if (this.getWorld().getStatesInBox(this.getBoundingBox()).noneMatch(AbstractBlock.AbstractBlockState::isAir)) {
             this.discard();
-        } else if (this.isInsideWaterOrBubbleColumn()) {
+        } else if (this.isTouchingWater()) {
             this.discard();
         } else {
             this.setVelocity(vec3d.multiply(0.99F));
@@ -93,7 +93,7 @@ public class LlamaSpitEntity extends ProjectileEntity {
 
         for (int i = 0; i < 7; i++) {
             double g = 0.4 + 0.1 * i;
-            this.getWorld().addParticle(ParticleTypes.SPIT, this.getX(), this.getY(), this.getZ(), d * g, e, f * g);
+            this.getWorld().addParticleClient(ParticleTypes.SPIT, this.getX(), this.getY(), this.getZ(), d * g, e, f * g);
         }
 
         this.setVelocity(d, e, f);

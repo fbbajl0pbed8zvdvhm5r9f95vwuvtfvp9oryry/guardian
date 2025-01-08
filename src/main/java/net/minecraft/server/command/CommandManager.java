@@ -237,9 +237,7 @@ public class CommandManager {
                 }
             }
 
-            serverCommandSource.sendError(
-                Text.translatable("command.failed").styled(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, mutableText)))
-            );
+            serverCommandSource.sendError(Text.translatable("command.failed").styled(style -> style.withHoverEvent(new HoverEvent.ShowText(mutableText))));
             if (SharedConstants.isDevelopment) {
                 serverCommandSource.sendError(Text.literal(Util.getInnermostMessage(exception)));
                 LOGGER.error("'/{}' threw an exception", command, exception);
@@ -261,7 +259,7 @@ public class CommandManager {
                 int i = Math.min(commandSyntaxException.getInput().length(), commandSyntaxException.getCursor());
                 MutableText mutableText = Text.empty()
                     .formatted(Formatting.GRAY)
-                    .styled(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/" + command)));
+                    .styled(style -> style.withClickEvent(new ClickEvent.SuggestCommand("/" + command)));
                 if (i > 10) {
                     mutableText.append(ScreenTexts.ELLIPSIS);
                 }

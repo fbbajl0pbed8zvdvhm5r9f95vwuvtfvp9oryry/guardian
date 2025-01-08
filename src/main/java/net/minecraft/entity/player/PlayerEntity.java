@@ -168,12 +168,12 @@ public abstract class PlayerEntity extends LivingEntity {
     protected int abilityResyncCountdown;
     private boolean loaded = false;
     protected int remainingLoadTicks = 60;
-    public float prevStrideDistance;
+    public float lastStrideDistance;
     public float strideDistance;
     public int experiencePickUpDelay;
-    public double prevCapeX;
-    public double prevCapeY;
-    public double prevCapeZ;
+    public double lastCapeX;
+    public double lastCapeY;
+    public double lastCapeZ;
     public double capeX;
     public double capeY;
     public double capeZ;
@@ -208,7 +208,6 @@ public abstract class PlayerEntity extends LivingEntity {
         this.playerScreenHandler = new PlayerScreenHandler(this.inventory, !world.isClient, this);
         this.currentScreenHandler = this.playerScreenHandler;
         this.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, yaw, 0.0F);
-        this.field_6215 = 180.0F;
     }
 
     public boolean isBlockBreakingRestricted(World world, BlockPos pos, GameMode gameMode) {
@@ -357,9 +356,9 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public void onBubbleColumnSurfaceCollision(boolean drag) {
+    public void onBubbleColumnSurfaceCollision(boolean drag, BlockPos pos) {
         if (!this.getAbilities().flying) {
-            super.onBubbleColumnSurfaceCollision(drag);
+            super.onBubbleColumnSurfaceCollision(drag, pos);
         }
     }
 
@@ -391,41 +390,41 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     private void updateCapeAngles() {
-        this.prevCapeX = this.capeX;
-        this.prevCapeY = this.capeY;
-        this.prevCapeZ = this.capeZ;
+        this.lastCapeX = this.capeX;
+        this.lastCapeY = this.capeY;
+        this.lastCapeZ = this.capeZ;
         double d = this.getX() - this.capeX;
         double e = this.getY() - this.capeY;
         double f = this.getZ() - this.capeZ;
         double g = 10.0;
         if (d > 10.0) {
             this.capeX = this.getX();
-            this.prevCapeX = this.capeX;
+            this.lastCapeX = this.capeX;
         }
 
         if (f > 10.0) {
             this.capeZ = this.getZ();
-            this.prevCapeZ = this.capeZ;
+            this.lastCapeZ = this.capeZ;
         }
 
         if (e > 10.0) {
             this.capeY = this.getY();
-            this.prevCapeY = this.capeY;
+            this.lastCapeY = this.capeY;
         }
 
         if (d < -10.0) {
             this.capeX = this.getX();
-            this.prevCapeX = this.capeX;
+            this.lastCapeX = this.capeX;
         }
 
         if (f < -10.0) {
             this.capeZ = this.getZ();
-            this.prevCapeZ = this.capeZ;
+            this.lastCapeZ = this.capeZ;
         }
 
         if (e < -10.0) {
             this.capeY = this.getY();
-            this.prevCapeY = this.capeY;
+            this.lastCapeY = this.capeY;
         }
 
         this.capeX += d * 0.25;
@@ -435,31 +434,31 @@ public abstract class PlayerEntity extends LivingEntity {
 
     protected void updatePose() {
         if (this.canChangeIntoPose(EntityPose.SWIMMING)) {
-            EntityPose entityPose;
-            if (this.isGliding()) {
-                entityPose = EntityPose.GLIDING;
-            } else if (this.isSleeping()) {
-                entityPose = EntityPose.SLEEPING;
-            } else if (this.isSwimming()) {
-                entityPose = EntityPose.SWIMMING;
-            } else if (this.isUsingRiptide()) {
-                entityPose = EntityPose.SPIN_ATTACK;
-            } else if (this.isSneaking() && !this.abilities.flying) {
-                entityPose = EntityPose.CROUCHING;
-            } else {
-                entityPose = EntityPose.STANDING;
-            }
-
-            EntityPose entityPose7;
+            EntityPose entityPose = this.getExpectedPose();
+            EntityPose entityPose2;
             if (this.isSpectator() || this.hasVehicle() || this.canChangeIntoPose(entityPose)) {
-                entityPose7 = entityPose;
+                entityPose2 = entityPose;
             } else if (this.canChangeIntoPose(EntityPose.CROUCHING)) {
-                entityPose7 = EntityPose.CROUCHING;
+                entityPose2 = EntityPose.CROUCHING;
             } else {
-                entityPose7 = EntityPose.SWIMMING;
+                entityPose2 = EntityPose.SWIMMING;
             }
 
-            this.setPose(entityPose7);
+            this.setPose(entityPose2);
+        }
+    }
+
+    private EntityPose getExpectedPose() {
+        if (this.isSleeping()) {
+            return EntityPose.SLEEPING;
+        } else if (this.isSwimming()) {
+            return EntityPose.SWIMMING;
+        } else if (this.isGliding()) {
+            return EntityPose.GLIDING;
+        } else if (this.isUsingRiptide()) {
+            return EntityPose.SPIN_ATTACK;
+        } else {
+            return this.isSneaking() && !this.abilities.flying ? EntityPose.CROUCHING : EntityPose.STANDING;
         }
     }
 
@@ -550,16 +549,9 @@ public abstract class PlayerEntity extends LivingEntity {
             this.setSneaking(false);
         } else {
             super.tickRiding();
-            this.prevStrideDistance = this.strideDistance;
+            this.lastStrideDistance = this.strideDistance;
             this.strideDistance = 0.0F;
         }
-    }
-
-    @Override
-    protected void tickNewAi() {
-        super.tickNewAi();
-        this.tickHandSwing();
-        this.headYaw = this.getYaw();
     }
 
     @Override
@@ -570,12 +562,14 @@ public abstract class PlayerEntity extends LivingEntity {
 
         this.tickHunger();
         this.inventory.updateItems();
-        this.prevStrideDistance = this.strideDistance;
+        this.lastStrideDistance = this.strideDistance;
         if (this.abilities.flying && !this.hasVehicle()) {
             this.onLanding();
         }
 
         super.tickMovement();
+        this.tickHandSwing();
+        this.headYaw = this.getYaw();
         this.setMovementSpeed((float)this.getAttributeValue(EntityAttributes.MOVEMENT_SPEED));
         float g;
         if (this.isOnGround() && !this.isDead() && !this.isSwimming()) {
@@ -1074,21 +1068,21 @@ public abstract class PlayerEntity extends LivingEntity {
             ItemStack itemStack2 = itemStack.copy();
             ActionResult actionResult = entity.interact(this, hand);
             if (actionResult.isAccepted()) {
-                if (this.abilities.creativeMode && itemStack == this.getStackInHand(hand) && itemStack.getCount() < itemStack2.getCount()) {
+                if (this.isInCreativeMode() && itemStack == this.getStackInHand(hand) && itemStack.getCount() < itemStack2.getCount()) {
                     itemStack.setCount(itemStack2.getCount());
                 }
 
                 return actionResult;
             } else {
                 if (!itemStack.isEmpty() && entity instanceof LivingEntity) {
-                    if (this.abilities.creativeMode) {
+                    if (this.isInCreativeMode()) {
                         itemStack = itemStack2;
                     }
 
                     ActionResult actionResult2 = itemStack.useOnEntity(this, (LivingEntity)entity, hand);
                     if (actionResult2.isAccepted()) {
                         this.getWorld().emitGameEvent(GameEvent.ENTITY_INTERACT, entity.getPos(), GameEvent.Emitter.of(this));
-                        if (itemStack.isEmpty() && !this.abilities.creativeMode) {
+                        if (itemStack.isEmpty() && !this.isInCreativeMode()) {
                             this.setStackInHand(hand, ItemStack.EMPTY);
                         }
 
@@ -1275,16 +1269,15 @@ public abstract class PlayerEntity extends LivingEntity {
                                     if (livingEntity3 != this
                                         && livingEntity3 != target
                                         && !this.isTeammate(livingEntity3)
-                                        && (!(livingEntity3 instanceof ArmorStandEntity) || !((ArmorStandEntity)livingEntity3).isMarker())
+                                        && !(livingEntity3 instanceof ArmorStandEntity armorStandEntity && armorStandEntity.isMarker())
                                         && this.squaredDistanceTo(livingEntity3) < 9.0) {
                                         float m = this.getDamageAgainst(livingEntity3, l, damageSource) * h;
-                                        livingEntity3.takeKnockback(
-                                            0.4F,
-                                            MathHelper.sin(this.getYaw() * (float) (Math.PI / 180.0)),
-                                            -MathHelper.cos(this.getYaw() * (float) (Math.PI / 180.0))
-                                        );
-                                        livingEntity3.serverDamage(damageSource, m);
-                                        if (this.getWorld() instanceof ServerWorld serverWorld) {
+                                        if (this.getWorld() instanceof ServerWorld serverWorld && livingEntity3.damage(serverWorld, damageSource, m)) {
+                                            livingEntity3.takeKnockback(
+                                                0.4F,
+                                                MathHelper.sin(this.getYaw() * (float) (Math.PI / 180.0)),
+                                                -MathHelper.cos(this.getYaw() * (float) (Math.PI / 180.0))
+                                            );
                                             EnchantmentHelper.onTargetDamaged(serverWorld, livingEntity3, damageSource);
                                         }
                                     }
@@ -1445,8 +1438,28 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
+    @Override
+    public boolean isControlledByPlayer() {
+        return true;
+    }
+
+    @Override
+    protected boolean isControlledByMainPlayer() {
+        return this.isMainPlayer();
+    }
+
     public boolean isMainPlayer() {
         return false;
+    }
+
+    @Override
+    public boolean canMoveVoluntarily() {
+        return !this.getWorld().isClient || this.isMainPlayer();
+    }
+
+    @Override
+    public boolean canActVoluntarily() {
+        return !this.getWorld().isClient || this.isMainPlayer();
     }
 
     public GameProfile getGameProfile() {
@@ -1463,6 +1476,10 @@ public abstract class PlayerEntity extends LivingEntity {
 
     @Override
     public boolean isInCreativeMode() {
+        return this.abilities.creativeMode;
+    }
+
+    public boolean shouldSkipBlockDrops() {
         return this.abilities.creativeMode;
     }
 
@@ -1677,11 +1694,6 @@ public abstract class PlayerEntity extends LivingEntity {
 
     public void startGliding() {
         this.setFlag(Entity.GLIDING_FLAG_INDEX, true);
-    }
-
-    public void stopGliding() {
-        this.setFlag(Entity.GLIDING_FLAG_INDEX, true);
-        this.setFlag(Entity.GLIDING_FLAG_INDEX, false);
     }
 
     @Override
@@ -1937,8 +1949,8 @@ public abstract class PlayerEntity extends LivingEntity {
     private void dropShoulderEntity(NbtCompound entityNbt) {
         if (!this.getWorld().isClient && !entityNbt.isEmpty()) {
             EntityType.getEntityFromNbt(entityNbt, this.getWorld(), SpawnReason.LOAD).ifPresent(entity -> {
-                if (entity instanceof TameableEntity) {
-                    ((TameableEntity)entity).setOwnerUuid(this.uuid);
+                if (entity instanceof TameableEntity tameableEntity) {
+                    tameableEntity.setOwner(this);
                 }
 
                 entity.setPosition(this.getX(), this.getY() + 0.7F, this.getZ());
@@ -1983,9 +1995,7 @@ public abstract class PlayerEntity extends LivingEntity {
     private MutableText addTellClickEvent(MutableText component) {
         String string = this.getGameProfile().getName();
         return component.styled(
-            style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tell " + string + " "))
-                .withHoverEvent(this.getHoverEvent())
-                .withInsertion(string)
+            style -> style.withClickEvent(new ClickEvent.SuggestCommand("/tell " + string + " ")).withHoverEvent(this.getHoverEvent()).withInsertion(string)
         );
     }
 
@@ -2109,6 +2119,7 @@ public abstract class PlayerEntity extends LivingEntity {
         return !this.abilities.flying && !this.isGliding() ? super.getVelocityMultiplier() : 1.0F;
     }
 
+    @Override
     public float getLuck() {
         return (float)this.getAttributeValue(EntityAttributes.LUCK);
     }
@@ -2156,14 +2167,14 @@ public abstract class PlayerEntity extends LivingEntity {
             }
         }
 
-        return this.abilities.creativeMode ? new ItemStack(Items.ARROW) : ItemStack.EMPTY;
+        return this.isInCreativeMode() ? new ItemStack(Items.ARROW) : ItemStack.EMPTY;
     }
 
     @Override
     public Vec3d getLeashPos(float delta) {
         double d = 0.22 * (this.getMainArm() == Arm.RIGHT ? -1.0 : 1.0);
-        float f = MathHelper.lerp(delta * 0.5F, this.getPitch(), this.prevPitch) * (float) (Math.PI / 180.0);
-        float g = MathHelper.lerp(delta, this.prevBodyYaw, this.bodyYaw) * (float) (Math.PI / 180.0);
+        float f = MathHelper.lerp(delta * 0.5F, this.getPitch(), this.lastPitch) * (float) (Math.PI / 180.0);
+        float g = MathHelper.lerp(delta, this.lastBodyYaw, this.bodyYaw) * (float) (Math.PI / 180.0);
         if (this.isGliding() || this.isUsingRiptide()) {
             Vec3d vec3d = this.getRotationVec(delta);
             Vec3d vec3d2 = this.getVelocity();
@@ -2331,11 +2342,6 @@ public abstract class PlayerEntity extends LivingEntity {
 
     public boolean shouldRotateWithMinecart() {
         return false;
-    }
-
-    @Override
-    public boolean isControlledByPlayer() {
-        return true;
     }
 
     @Override

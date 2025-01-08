@@ -168,7 +168,7 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
         this.life++;
         if (this.getWorld().isClient && this.life % 2 < 2) {
             this.getWorld()
-                .addParticle(
+                .addParticleClient(
                     ParticleTypes.FIREWORK,
                     this.getX(),
                     this.getY(),

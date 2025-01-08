@@ -188,8 +188,8 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
         double d = vec3d.horizontalLength();
         this.setYaw((float)(MathHelper.atan2(vec3d.x, vec3d.z) * 180.0F / (float)Math.PI));
         this.setPitch((float)(MathHelper.atan2(vec3d.y, d) * 180.0F / (float)Math.PI));
-        this.prevYaw = this.getYaw();
-        this.prevPitch = this.getPitch();
+        this.lastYaw = this.getYaw();
+        this.lastPitch = this.getPitch();
     }
 
     /**
@@ -360,20 +360,20 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
     protected void updateRotation() {
         Vec3d vec3d = this.getVelocity();
         double d = vec3d.horizontalLength();
-        this.setPitch(updateRotation(this.prevPitch, (float)(MathHelper.atan2(vec3d.y, d) * 180.0F / (float)Math.PI)));
-        this.setYaw(updateRotation(this.prevYaw, (float)(MathHelper.atan2(vec3d.x, vec3d.z) * 180.0F / (float)Math.PI)));
+        this.setPitch(updateRotation(this.lastPitch, (float)(MathHelper.atan2(vec3d.y, d) * 180.0F / (float)Math.PI)));
+        this.setYaw(updateRotation(this.lastYaw, (float)(MathHelper.atan2(vec3d.x, vec3d.z) * 180.0F / (float)Math.PI)));
     }
 
-    protected static float updateRotation(float prevRot, float newRot) {
-        while (newRot - prevRot < -180.0F) {
-            prevRot -= 360.0F;
+    protected static float updateRotation(float lastRot, float newRot) {
+        while (newRot - lastRot < -180.0F) {
+            lastRot -= 360.0F;
         }
 
-        while (newRot - prevRot >= 180.0F) {
-            prevRot += 360.0F;
+        while (newRot - lastRot >= 180.0F) {
+            lastRot += 360.0F;
         }
 
-        return MathHelper.lerp(0.2F, prevRot, newRot);
+        return MathHelper.lerp(0.2F, lastRot, newRot);
     }
 
     @Override
@@ -385,8 +385,6 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
     @Override
     public void onSpawnPacket(EntitySpawnS2CPacket packet) {
         super.onSpawnPacket(packet);
-        Vec3d vec3d = new Vec3d(packet.getVelocityX(), packet.getVelocityY(), packet.getVelocityZ());
-        this.setVelocity(vec3d);
         Entity entity = this.getWorld().getEntityById(packet.getEntityData());
         if (entity != null) {
             this.setOwner(entity);

@@ -18,7 +18,7 @@ import net.minecraft.util.DyeColor;
 import net.minecraft.util.Util;
 
 public class SignText {
-    private static final Codec<Text[]> MESSAGES_CODEC = TextCodecs.STRINGIFIED_CODEC
+    private static final Codec<Text[]> MESSAGES_CODEC = TextCodecs.CODEC
         .listOf()
         .comapFlatMap(
             messages -> Util.decodeFixedLengthList((List<Text>)messages, 4).map(list -> new Text[]{list.get(0), list.get(1), list.get(2), list.get(3)}),

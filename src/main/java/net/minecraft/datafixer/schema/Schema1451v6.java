@@ -114,7 +114,11 @@ public class Schema1451v6 extends IdentifierNormalizingSchema {
         schema.registerType(
             false,
             TypeReferences.OBJECTIVE,
-            () -> DSL.hook(DSL.optionalFields("CriteriaType", DSL.taggedChoiceLazy("type", DSL.string(), map)), field_34014, field_34015)
+            () -> DSL.hook(
+                DSL.optionalFields("CriteriaType", DSL.taggedChoiceLazy("type", DSL.string(), map), "DisplayName", TypeReferences.TEXT_COMPONENT.in(schema)),
+                field_34014,
+                field_34015
+            )
         );
     }
 

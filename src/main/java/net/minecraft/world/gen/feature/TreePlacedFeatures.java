@@ -39,14 +39,19 @@ public class TreePlacedFeatures {
     public static final RegistryKey<PlacedFeature> JUNGLE_BUSH = PlacedFeatures.of("jungle_bush");
     public static final RegistryKey<PlacedFeature> SUPER_BIRCH_BEES_0002 = PlacedFeatures.of("super_birch_bees_0002");
     public static final RegistryKey<PlacedFeature> SUPER_BIRCH_BEES = PlacedFeatures.of("super_birch_bees");
-    public static final RegistryKey<PlacedFeature> OAK_BEES_0002 = PlacedFeatures.of("oak_bees_0002");
+    public static final RegistryKey<PlacedFeature> OAK_BEES_0002 = PlacedFeatures.of("oak_bees_0002_leaf_litter");
     public static final RegistryKey<PlacedFeature> OAK_BEES_002 = PlacedFeatures.of("oak_bees_002");
     public static final RegistryKey<PlacedFeature> BIRCH_BEES_0002 = PlacedFeatures.of("birch_bees_0002");
+    public static final RegistryKey<PlacedFeature> BIRCH_BEES_002_LEAF_LITTER = PlacedFeatures.of("birch_bees_0002_leaf_litter");
     public static final RegistryKey<PlacedFeature> BIRCH_BEES_002 = PlacedFeatures.of("birch_bees_002");
-    public static final RegistryKey<PlacedFeature> FANCY_OAK_BEES_0002 = PlacedFeatures.of("fancy_oak_bees_0002");
+    public static final RegistryKey<PlacedFeature> FANCY_OAK_BEES_0002 = PlacedFeatures.of("fancy_oak_bees_0002_leaf_litter");
     public static final RegistryKey<PlacedFeature> FANCY_OAK_BEES_002 = PlacedFeatures.of("fancy_oak_bees_002");
     public static final RegistryKey<PlacedFeature> FANCY_OAK_BEES = PlacedFeatures.of("fancy_oak_bees");
     public static final RegistryKey<PlacedFeature> CHERRY_BEES_005 = PlacedFeatures.of("cherry_bees_005");
+    public static final RegistryKey<PlacedFeature> OAK_LEAF_LITTER = PlacedFeatures.of("oak_leaf_litter");
+    public static final RegistryKey<PlacedFeature> DARK_OAK_LEAF_LITTER = PlacedFeatures.of("dark_oak_leaf_litter");
+    public static final RegistryKey<PlacedFeature> BIRCH_LEAF_LITTER = PlacedFeatures.of("birch_leaf_litter");
+    public static final RegistryKey<PlacedFeature> FANCY_OAK_LEAF_LITTER = PlacedFeatures.of("fancy_oak_leaf_litter");
 
     public static void bootstrap(Registerable<PlacedFeature> featureRegisterable) {
         RegistryEntryLookup<ConfiguredFeature<?, ?>> registryEntryLookup = featureRegisterable.getRegistryLookup(RegistryKeys.CONFIGURED_FEATURE);
@@ -74,11 +79,16 @@ public class TreePlacedFeatures {
         RegistryEntry<ConfiguredFeature<?, ?>> registryEntry22 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.OAK_BEES_0002);
         RegistryEntry<ConfiguredFeature<?, ?>> registryEntry23 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.OAK_BEES_002);
         RegistryEntry<ConfiguredFeature<?, ?>> registryEntry24 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.BIRCH_BEES_0002);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry25 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.BIRCH_BEES_002);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry26 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.FANCY_OAK_BEES_0002);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry27 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.FANCY_OAK_BEES_002);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry28 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.FANCY_OAK_BEES);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry29 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.CHERRY_BEES_005);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry25 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.BIRCH_BEES_0002_LEAF_LITTER);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry26 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.BIRCH_BEES_002);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry27 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.FANCY_OAK_BEES_0002);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry28 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.FANCY_OAK_BEES_002);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry29 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.FANCY_OAK_BEES);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry30 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.CHERRY_BEES_005);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry31 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.OAK_LEAF_LITTER);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry32 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.DARK_OAK_LEAF_LITTER);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry33 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.BIRCH_LEAF_LITTER);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry34 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.FANCY_OAK_LEAF_LITTER);
         PlacedFeatures.register(featureRegisterable, CRIMSON_FUNGI, registryEntry, CountMultilayerPlacementModifier.of(8), BiomePlacementModifier.of());
         PlacedFeatures.register(featureRegisterable, WARPED_FUNGI, registryEntry2, CountMultilayerPlacementModifier.of(8), BiomePlacementModifier.of());
         PlacedFeatures.register(featureRegisterable, OAK_CHECKED, registryEntry3, PlacedFeatures.wouldSurvive(Blocks.OAK_SAPLING));
@@ -110,11 +120,16 @@ public class TreePlacedFeatures {
         PlacedFeatures.register(featureRegisterable, OAK_BEES_0002, registryEntry22, PlacedFeatures.wouldSurvive(Blocks.OAK_SAPLING));
         PlacedFeatures.register(featureRegisterable, OAK_BEES_002, registryEntry23, PlacedFeatures.wouldSurvive(Blocks.OAK_SAPLING));
         PlacedFeatures.register(featureRegisterable, BIRCH_BEES_0002, registryEntry24, PlacedFeatures.wouldSurvive(Blocks.BIRCH_SAPLING));
-        PlacedFeatures.register(featureRegisterable, BIRCH_BEES_002, registryEntry25, PlacedFeatures.wouldSurvive(Blocks.BIRCH_SAPLING));
-        PlacedFeatures.register(featureRegisterable, FANCY_OAK_BEES_0002, registryEntry26, PlacedFeatures.wouldSurvive(Blocks.OAK_SAPLING));
-        PlacedFeatures.register(featureRegisterable, FANCY_OAK_BEES_002, registryEntry27, PlacedFeatures.wouldSurvive(Blocks.OAK_SAPLING));
-        PlacedFeatures.register(featureRegisterable, FANCY_OAK_BEES, registryEntry28, PlacedFeatures.wouldSurvive(Blocks.OAK_SAPLING));
-        PlacedFeatures.register(featureRegisterable, CHERRY_BEES_005, registryEntry29, PlacedFeatures.wouldSurvive(Blocks.CHERRY_SAPLING));
+        PlacedFeatures.register(featureRegisterable, BIRCH_BEES_002_LEAF_LITTER, registryEntry25, PlacedFeatures.wouldSurvive(Blocks.BIRCH_SAPLING));
+        PlacedFeatures.register(featureRegisterable, BIRCH_BEES_002, registryEntry26, PlacedFeatures.wouldSurvive(Blocks.BIRCH_SAPLING));
+        PlacedFeatures.register(featureRegisterable, FANCY_OAK_BEES_0002, registryEntry27, PlacedFeatures.wouldSurvive(Blocks.OAK_SAPLING));
+        PlacedFeatures.register(featureRegisterable, FANCY_OAK_BEES_002, registryEntry28, PlacedFeatures.wouldSurvive(Blocks.OAK_SAPLING));
+        PlacedFeatures.register(featureRegisterable, FANCY_OAK_BEES, registryEntry29, PlacedFeatures.wouldSurvive(Blocks.OAK_SAPLING));
+        PlacedFeatures.register(featureRegisterable, CHERRY_BEES_005, registryEntry30, PlacedFeatures.wouldSurvive(Blocks.CHERRY_SAPLING));
+        PlacedFeatures.register(featureRegisterable, OAK_LEAF_LITTER, registryEntry31, PlacedFeatures.wouldSurvive(Blocks.OAK_SAPLING));
+        PlacedFeatures.register(featureRegisterable, DARK_OAK_LEAF_LITTER, registryEntry32, PlacedFeatures.wouldSurvive(Blocks.DARK_OAK_SAPLING));
+        PlacedFeatures.register(featureRegisterable, BIRCH_LEAF_LITTER, registryEntry33, PlacedFeatures.wouldSurvive(Blocks.BIRCH_SAPLING));
+        PlacedFeatures.register(featureRegisterable, FANCY_OAK_LEAF_LITTER, registryEntry34, PlacedFeatures.wouldSurvive(Blocks.OAK_SAPLING));
     }
 }
 

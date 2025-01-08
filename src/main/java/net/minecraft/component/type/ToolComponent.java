@@ -14,12 +14,13 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.util.dynamic.Codecs;
 
-public record ToolComponent(List<ToolComponent.Rule> rules, float defaultMiningSpeed, int damagePerBlock) {
+public record ToolComponent(List<ToolComponent.Rule> rules, float defaultMiningSpeed, int damagePerBlock, boolean canDestroyBlocksInCreative) {
     public static final Codec<ToolComponent> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 ToolComponent.Rule.CODEC.listOf().fieldOf("rules").forGetter(ToolComponent::rules),
                 Codec.FLOAT.optionalFieldOf("default_mining_speed", 1.0F).forGetter(ToolComponent::defaultMiningSpeed),
-                Codecs.NON_NEGATIVE_INT.optionalFieldOf("damage_per_block", 1).forGetter(ToolComponent::damagePerBlock)
+                Codecs.NON_NEGATIVE_INT.optionalFieldOf("damage_per_block", 1).forGetter(ToolComponent::damagePerBlock),
+                Codec.BOOL.optionalFieldOf("can_destroy_blocks_in_creative", true).forGetter(ToolComponent::canDestroyBlocksInCreative)
             )
             .apply(instance, ToolComponent::new)
     );
@@ -30,6 +31,8 @@ public record ToolComponent(List<ToolComponent.Rule> rules, float defaultMiningS
         ToolComponent::defaultMiningSpeed,
         PacketCodecs.VAR_INT,
         ToolComponent::damagePerBlock,
+        PacketCodecs.BOOLEAN,
+        ToolComponent::canDestroyBlocksInCreative,
         ToolComponent::new
     );
 

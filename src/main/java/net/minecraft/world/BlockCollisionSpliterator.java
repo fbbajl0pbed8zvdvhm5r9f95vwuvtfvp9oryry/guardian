@@ -88,10 +88,10 @@ public class BlockCollisionSpliterator<T> extends AbstractIterator<T> {
                         VoxelShape voxelShape = this.context.getCollisionShape(blockState, this.world, this.pos);
                         if (voxelShape == VoxelShapes.fullCube()) {
                             if (this.box.intersects(i, j, k, i + 1.0, j + 1.0, k + 1.0)) {
-                                return this.resultFunction.apply(this.pos, voxelShape.offset(i, j, k));
+                                return this.resultFunction.apply(this.pos, voxelShape.offset(this.pos));
                             }
                         } else {
-                            VoxelShape voxelShape2 = voxelShape.offset(i, j, k);
+                            VoxelShape voxelShape2 = voxelShape.offset(this.pos);
                             if (!voxelShape2.isEmpty() && VoxelShapes.matchesAnywhere(voxelShape2, this.boxShape, BooleanBiFunction.AND)) {
                                 return this.resultFunction.apply(this.pos, voxelShape2);
                             }

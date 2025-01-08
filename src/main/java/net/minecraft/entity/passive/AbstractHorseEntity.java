@@ -1,6 +1,5 @@
 package net.minecraft.entity.passive;
 
-import java.util.UUID;
 import java.util.function.DoubleSupplier;
 import java.util.function.IntUnaryOperator;
 import javax.annotation.Nullable;
@@ -18,6 +17,7 @@ import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.JumpingMount;
+import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.RideableInventory;
 import net.minecraft.entity.Saddleable;
@@ -55,7 +55,6 @@ import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.ItemTags;
-import net.minecraft.server.ServerConfigHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
@@ -125,7 +124,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
     protected boolean playExtraHorseSounds = true;
     protected int soundTicks;
     @Nullable
-    private UUID ownerUuid;
+    private LazyEntityReference<LivingEntity> ownerReference;
     private final Inventory armorInventory = new SingleStackInventory() {
         @Override
         public ItemStack getStack() {
@@ -198,12 +197,12 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
 
     @Nullable
     @Override
-    public UUID getOwnerUuid() {
-        return this.ownerUuid;
+    public LazyEntityReference<LivingEntity> getOwnerReference() {
+        return this.ownerReference;
     }
 
-    public void setOwnerUuid(@Nullable UUID ownerUuid) {
-        this.ownerUuid = ownerUuid;
+    public void setOwner(@Nullable LivingEntity entity) {
+        this.ownerReference = entity != null ? new LazyEntityReference<>(entity) : null;
     }
 
     public boolean isInAir() {
@@ -522,7 +521,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
 
         if (this.isBaby() && i > 0) {
             this.getWorld()
-                .addParticle(ParticleTypes.HAPPY_VILLAGER, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), 0.0, 0.0, 0.0);
+                .addParticleClient(ParticleTypes.HAPPY_VILLAGER, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), 0.0, 0.0, 0.0);
             if (!this.getWorld().isClient) {
                 this.growUp(i);
                 bl = true;
@@ -632,7 +631,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
             this.setHorseFlag(EATING_FLAG, false);
         }
 
-        if (this.canMoveVoluntarily() && this.angryTicks > 0 && ++this.angryTicks > 20) {
+        if (this.canActVoluntarily() && this.angryTicks > 0 && ++this.angryTicks > 20) {
             this.angryTicks = 0;
             this.setAngry(false);
         }
@@ -748,7 +747,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
     }
 
     public void updateAnger() {
-        if (this.shouldAmbientStand() && this.canMoveVoluntarily()) {
+        if (this.shouldAmbientStand() && this.canActVoluntarily()) {
             this.angryTicks = 1;
             this.setAngry(true);
         }
@@ -762,7 +761,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
     }
 
     public boolean bondWithPlayer(PlayerEntity player) {
-        this.setOwnerUuid(player.getUuid());
+        this.setOwner(player);
         this.setTame(true);
         if (player instanceof ServerPlayerEntity) {
             Criteria.TAME_ANIMAL.trigger((ServerPlayerEntity)player, this);
@@ -777,7 +776,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
         super.tickControlled(controllingPlayer, movementInput);
         Vec2f vec2f = this.getControlledRotation(controllingPlayer);
         this.setRotation(vec2f.y, vec2f.x);
-        this.prevYaw = this.bodyYaw = this.headYaw = this.getYaw();
+        this.lastYaw = this.bodyYaw = this.headYaw = this.getYaw();
         if (this.isLogicalSideForUpdatingMovement()) {
             if (movementInput.z <= 0.0) {
                 this.soundTicks = 0;
@@ -842,8 +841,8 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
         nbt.putBoolean("Bred", this.isBred());
         nbt.putInt("Temper", this.getTemper());
         nbt.putBoolean("Tame", this.isTame());
-        if (this.getOwnerUuid() != null) {
-            nbt.putUuid("Owner", this.getOwnerUuid());
+        if (this.ownerReference != null) {
+            this.ownerReference.writeNbt(nbt, "Owner");
         }
 
         if (!this.items.getStack(0).isEmpty()) {
@@ -858,18 +857,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
         this.setBred(nbt.getBoolean("Bred"));
         this.setTemper(nbt.getInt("Temper"));
         this.setTame(nbt.getBoolean("Tame"));
-        UUID uUID;
-        if (nbt.containsUuid("Owner")) {
-            uUID = nbt.getUuid("Owner");
-        } else {
-            String string = nbt.getString("Owner");
-            uUID = ServerConfigHandler.getPlayerUuidByName(this.getServer(), string);
-        }
-
-        if (uUID != null) {
-            this.setOwnerUuid(uUID);
-        }
-
+        this.ownerReference = LazyEntityReference.fromNbtOrPlayerName(nbt, "Owner", this.getWorld());
         if (nbt.contains("SaddleItem", NbtElement.COMPOUND_TYPE)) {
             ItemStack itemStack = ItemStack.fromNbt(this.getRegistryManager(), nbt.getCompound("SaddleItem")).orElse(ItemStack.EMPTY);
             if (itemStack.isOf(Items.SADDLE)) {
@@ -982,7 +970,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
             double d = this.random.nextGaussian() * 0.02;
             double e = this.random.nextGaussian() * 0.02;
             double f = this.random.nextGaussian() * 0.02;
-            this.getWorld().addParticle(particleEffect, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), d, e, f);
+            this.getWorld().addParticleClient(particleEffect, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), d, e, f);
         }
     }
 

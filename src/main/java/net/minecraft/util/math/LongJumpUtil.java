@@ -58,12 +58,12 @@ public final class LongJumpUtil {
         return Optional.of(new Vec3d(r * o, s, r * n).multiply(0.95F));
     }
 
-    private static boolean isPathClear(MobEntity entity, EntityDimensions dimensions, Vec3d prevPos, Vec3d nextPos) {
-        Vec3d vec3d = nextPos.subtract(prevPos);
+    private static boolean isPathClear(MobEntity entity, EntityDimensions dimensions, Vec3d lastPos, Vec3d nextPos) {
+        Vec3d vec3d = nextPos.subtract(lastPos);
         double d = Math.min(dimensions.width(), dimensions.height());
         int i = MathHelper.ceil(vec3d.length() / d);
         Vec3d vec3d2 = vec3d.normalize();
-        Vec3d vec3d3 = prevPos;
+        Vec3d vec3d3 = lastPos;
 
         for (int j = 0; j < i; j++) {
             vec3d3 = j == i - 1 ? nextPos : vec3d3.add(vec3d2.multiply(d * 0.9F));

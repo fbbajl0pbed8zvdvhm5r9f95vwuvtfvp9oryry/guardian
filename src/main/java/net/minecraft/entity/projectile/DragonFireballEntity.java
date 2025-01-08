@@ -42,6 +42,7 @@ public class DragonFireballEntity extends ExplosiveProjectileEntity {
                 areaEffectCloudEntity.setRadius(3.0F);
                 areaEffectCloudEntity.setDuration(600);
                 areaEffectCloudEntity.setRadiusGrowth((7.0F - areaEffectCloudEntity.getRadius()) / areaEffectCloudEntity.getDuration());
+                areaEffectCloudEntity.setPotionDurationScale(0.25F);
                 areaEffectCloudEntity.addEffect(new StatusEffectInstance(StatusEffects.INSTANT_DAMAGE, 1, 1));
                 if (!list.isEmpty()) {
                     for (LivingEntity livingEntity : list) {

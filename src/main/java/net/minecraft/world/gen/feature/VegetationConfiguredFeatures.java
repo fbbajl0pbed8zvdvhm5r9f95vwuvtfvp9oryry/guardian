@@ -1,9 +1,11 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.List;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FlowerbedBlock;
+import net.minecraft.block.LeafLitterBlock;
 import net.minecraft.block.SweetBerryBushBlock;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.registry.Registerable;
@@ -13,7 +15,9 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.BlockTags;
-import net.minecraft.util.collection.DataPool;
+import net.minecraft.state.property.EnumProperty;
+import net.minecraft.state.property.IntProperty;
+import net.minecraft.util.collection.Pool;
 import net.minecraft.util.dynamic.Range;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -42,6 +46,7 @@ public class VegetationConfiguredFeatures {
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_BERRY_BUSH = ConfiguredFeatures.of("patch_berry_bush");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_TAIGA_GRASS = ConfiguredFeatures.of("patch_taiga_grass");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_GRASS = ConfiguredFeatures.of("patch_grass");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_GRASS_MEADOW = ConfiguredFeatures.of("patch_grass_meadow");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_GRASS_JUNGLE = ConfiguredFeatures.of("patch_grass_jungle");
     public static final RegistryKey<ConfiguredFeature<?, ?>> SINGLE_PIECE_OF_GRASS = ConfiguredFeatures.of("single_piece_of_grass");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_DEAD_BUSH = ConfiguredFeatures.of("patch_dead_bush");
@@ -49,6 +54,7 @@ public class VegetationConfiguredFeatures {
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_WATERLILY = ConfiguredFeatures.of("patch_waterlily");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_TALL_GRASS = ConfiguredFeatures.of("patch_tall_grass");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_LARGE_FERN = ConfiguredFeatures.of("patch_large_fern");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_LEAF_LITTER = ConfiguredFeatures.of("patch_leaf_litter");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_CACTUS = ConfiguredFeatures.of("patch_cactus");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_SUGAR_CANE = ConfiguredFeatures.of("patch_sugar_cane");
     public static final RegistryKey<ConfiguredFeature<?, ?>> FLOWER_DEFAULT = ConfiguredFeatures.of("flower_default");
@@ -58,6 +64,8 @@ public class VegetationConfiguredFeatures {
     public static final RegistryKey<ConfiguredFeature<?, ?>> FLOWER_MEADOW = ConfiguredFeatures.of("flower_meadow");
     public static final RegistryKey<ConfiguredFeature<?, ?>> FLOWER_CHERRY = ConfiguredFeatures.of("flower_cherry");
     public static final RegistryKey<ConfiguredFeature<?, ?>> FLOWER_PALE_GARDEN = ConfiguredFeatures.of("flower_pale_garden");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> WILDFLOWERS_BIRCH_FOREST = ConfiguredFeatures.of("wildflowers_birch_forest");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> WILDFLOWERS_MEADOW = ConfiguredFeatures.of("wildflowers_meadow");
     public static final RegistryKey<ConfiguredFeature<?, ?>> FOREST_FLOWERS = ConfiguredFeatures.of("forest_flowers");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PALE_FOREST_FLOWERS = ConfiguredFeatures.of("pale_forest_flowers");
     public static final RegistryKey<ConfiguredFeature<?, ?>> DARK_FOREST_VEGETATION = ConfiguredFeatures.of("dark_forest_vegetation");
@@ -73,7 +81,7 @@ public class VegetationConfiguredFeatures {
     public static final RegistryKey<ConfiguredFeature<?, ?>> BIRCH_TALL = ConfiguredFeatures.of("birch_tall");
     public static final RegistryKey<ConfiguredFeature<?, ?>> TREES_WINDSWEPT_HILLS = ConfiguredFeatures.of("trees_windswept_hills");
     public static final RegistryKey<ConfiguredFeature<?, ?>> TREES_WATER = ConfiguredFeatures.of("trees_water");
-    public static final RegistryKey<ConfiguredFeature<?, ?>> TREES_BIRCH_AND_OAK = ConfiguredFeatures.of("trees_birch_and_oak");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> TREES_BIRCH_AND_OAK = ConfiguredFeatures.of("trees_birch_and_oak_leaf_litter");
     public static final RegistryKey<ConfiguredFeature<?, ?>> TREES_PLAINS = ConfiguredFeatures.of("trees_plains");
     public static final RegistryKey<ConfiguredFeature<?, ?>> TREES_SPARSE_JUNGLE = ConfiguredFeatures.of("trees_sparse_jungle");
     public static final RegistryKey<ConfiguredFeature<?, ?>> TREES_OLD_GROWTH_SPRUCE_TAIGA = ConfiguredFeatures.of("trees_old_growth_spruce_taiga");
@@ -95,33 +103,36 @@ public class VegetationConfiguredFeatures {
         RegistryEntry<ConfiguredFeature<?, ?>> registryEntry4 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.OAK_BEES_005);
         RegistryEntry<ConfiguredFeature<?, ?>> registryEntry5 = registryEntryLookup.getOrThrow(PATCH_GRASS_JUNGLE);
         RegistryEntryLookup<PlacedFeature> registryEntryLookup2 = featureRegisterable.getRegistryLookup(RegistryKeys.PLACED_FEATURE);
-        RegistryEntry<PlacedFeature> registryEntry6 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.DARK_OAK_CHECKED);
-        RegistryEntry<PlacedFeature> registryEntry7 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.PALE_OAK_CHECKED);
-        RegistryEntry<PlacedFeature> registryEntry8 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.PALE_OAK_CREAKING_CHECKED);
-        RegistryEntry<PlacedFeature> registryEntry9 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.BIRCH_CHECKED);
-        RegistryEntry<PlacedFeature> registryEntry10 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.FANCY_OAK_CHECKED);
-        RegistryEntry<PlacedFeature> registryEntry11 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.BIRCH_BEES_002);
-        RegistryEntry<PlacedFeature> registryEntry12 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.FANCY_OAK_BEES_002);
-        RegistryEntry<PlacedFeature> registryEntry13 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.FANCY_OAK_BEES);
-        RegistryEntry<PlacedFeature> registryEntry14 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.PINE_CHECKED);
-        RegistryEntry<PlacedFeature> registryEntry15 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.SPRUCE_CHECKED);
-        RegistryEntry<PlacedFeature> registryEntry16 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.PINE_ON_SNOW);
-        RegistryEntry<PlacedFeature> registryEntry17 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.ACACIA_CHECKED);
-        RegistryEntry<PlacedFeature> registryEntry18 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.SUPER_BIRCH_BEES_0002);
-        RegistryEntry<PlacedFeature> registryEntry19 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.BIRCH_BEES_0002);
-        RegistryEntry<PlacedFeature> registryEntry20 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.FANCY_OAK_BEES_0002);
-        RegistryEntry<PlacedFeature> registryEntry21 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.JUNGLE_BUSH);
-        RegistryEntry<PlacedFeature> registryEntry22 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.MEGA_SPRUCE_CHECKED);
-        RegistryEntry<PlacedFeature> registryEntry23 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.MEGA_PINE_CHECKED);
-        RegistryEntry<PlacedFeature> registryEntry24 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.MEGA_JUNGLE_TREE_CHECKED);
-        RegistryEntry<PlacedFeature> registryEntry25 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.TALL_MANGROVE_CHECKED);
-        RegistryEntry<PlacedFeature> registryEntry26 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.OAK_CHECKED);
-        RegistryEntry<PlacedFeature> registryEntry27 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.OAK_BEES_002);
-        RegistryEntry<PlacedFeature> registryEntry28 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.SUPER_BIRCH_BEES);
-        RegistryEntry<PlacedFeature> registryEntry29 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.SPRUCE_ON_SNOW);
-        RegistryEntry<PlacedFeature> registryEntry30 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.OAK_BEES_0002);
-        RegistryEntry<PlacedFeature> registryEntry31 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.JUNGLE_TREE);
-        RegistryEntry<PlacedFeature> registryEntry32 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.MANGROVE_CHECKED);
+        RegistryEntry<PlacedFeature> registryEntry6 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.PALE_OAK_CHECKED);
+        RegistryEntry<PlacedFeature> registryEntry7 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.PALE_OAK_CREAKING_CHECKED);
+        RegistryEntry<PlacedFeature> registryEntry8 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.FANCY_OAK_CHECKED);
+        RegistryEntry<PlacedFeature> registryEntry9 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.BIRCH_BEES_002);
+        RegistryEntry<PlacedFeature> registryEntry10 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.FANCY_OAK_BEES_002);
+        RegistryEntry<PlacedFeature> registryEntry11 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.FANCY_OAK_BEES);
+        RegistryEntry<PlacedFeature> registryEntry12 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.PINE_CHECKED);
+        RegistryEntry<PlacedFeature> registryEntry13 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.SPRUCE_CHECKED);
+        RegistryEntry<PlacedFeature> registryEntry14 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.PINE_ON_SNOW);
+        RegistryEntry<PlacedFeature> registryEntry15 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.ACACIA_CHECKED);
+        RegistryEntry<PlacedFeature> registryEntry16 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.SUPER_BIRCH_BEES_0002);
+        RegistryEntry<PlacedFeature> registryEntry17 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.BIRCH_BEES_0002);
+        RegistryEntry<PlacedFeature> registryEntry18 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.BIRCH_BEES_002_LEAF_LITTER);
+        RegistryEntry<PlacedFeature> registryEntry19 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.FANCY_OAK_BEES_0002);
+        RegistryEntry<PlacedFeature> registryEntry20 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.JUNGLE_BUSH);
+        RegistryEntry<PlacedFeature> registryEntry21 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.MEGA_SPRUCE_CHECKED);
+        RegistryEntry<PlacedFeature> registryEntry22 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.MEGA_PINE_CHECKED);
+        RegistryEntry<PlacedFeature> registryEntry23 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.MEGA_JUNGLE_TREE_CHECKED);
+        RegistryEntry<PlacedFeature> registryEntry24 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.TALL_MANGROVE_CHECKED);
+        RegistryEntry<PlacedFeature> registryEntry25 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.OAK_CHECKED);
+        RegistryEntry<PlacedFeature> registryEntry26 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.OAK_BEES_002);
+        RegistryEntry<PlacedFeature> registryEntry27 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.SUPER_BIRCH_BEES);
+        RegistryEntry<PlacedFeature> registryEntry28 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.SPRUCE_ON_SNOW);
+        RegistryEntry<PlacedFeature> registryEntry29 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.OAK_BEES_0002);
+        RegistryEntry<PlacedFeature> registryEntry30 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.JUNGLE_TREE);
+        RegistryEntry<PlacedFeature> registryEntry31 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.MANGROVE_CHECKED);
+        RegistryEntry<PlacedFeature> registryEntry32 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.OAK_LEAF_LITTER);
+        RegistryEntry<PlacedFeature> registryEntry33 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.DARK_OAK_LEAF_LITTER);
+        RegistryEntry<PlacedFeature> registryEntry34 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.BIRCH_LEAF_LITTER);
+        RegistryEntry<PlacedFeature> registryEntry35 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.FANCY_OAK_LEAF_LITTER);
         ConfiguredFeatures.register(featureRegisterable, BAMBOO_NO_PODZOL, Feature.BAMBOO, new ProbabilityConfig(0.0F));
         ConfiguredFeatures.register(featureRegisterable, BAMBOO_SOME_PODZOL, Feature.BAMBOO, new ProbabilityConfig(0.2F));
         ConfiguredFeatures.register(featureRegisterable, VINES, Feature.VINES);
@@ -166,14 +177,23 @@ public class VegetationConfiguredFeatures {
             PATCH_TAIGA_GRASS,
             Feature.RANDOM_PATCH,
             createRandomPatchFeatureConfig(
-                new WeightedBlockStateProvider(
-                    DataPool.<BlockState>builder().add(Blocks.SHORT_GRASS.getDefaultState(), 1).add(Blocks.FERN.getDefaultState(), 4)
-                ),
+                new WeightedBlockStateProvider(Pool.<BlockState>builder().add(Blocks.SHORT_GRASS.getDefaultState(), 1).add(Blocks.FERN.getDefaultState(), 4)),
                 32
             )
         );
         ConfiguredFeatures.register(
             featureRegisterable, PATCH_GRASS, Feature.RANDOM_PATCH, createRandomPatchFeatureConfig(BlockStateProvider.of(Blocks.SHORT_GRASS), 32)
+        );
+        ConfiguredFeatures.register(
+            featureRegisterable, PATCH_GRASS_MEADOW, Feature.RANDOM_PATCH, createRandomPatchFeatureConfig(BlockStateProvider.of(Blocks.SHORT_GRASS), 16)
+        );
+        ConfiguredFeatures.register(
+            featureRegisterable,
+            PATCH_LEAF_LITTER,
+            Feature.RANDOM_PATCH,
+            ConfiguredFeatures.createRandomPatchFeatureConfig(
+                32, PlacedFeatures.createEntry(Feature.SIMPLE_BLOCK, new SimpleBlockFeatureConfig(new WeightedBlockStateProvider(leafLitter(1, 3))))
+            )
         );
         ConfiguredFeatures.register(
             featureRegisterable,
@@ -187,7 +207,7 @@ public class VegetationConfiguredFeatures {
                     Feature.SIMPLE_BLOCK,
                     new SimpleBlockFeatureConfig(
                         new WeightedBlockStateProvider(
-                            DataPool.<BlockState>builder().add(Blocks.SHORT_GRASS.getDefaultState(), 3).add(Blocks.FERN.getDefaultState(), 1)
+                            Pool.<BlockState>builder().add(Blocks.SHORT_GRASS.getDefaultState(), 3).add(Blocks.FERN.getDefaultState(), 1)
                         )
                     ),
                     BlockPredicate.bothOf(BlockPredicate.IS_AIR, BlockPredicate.not(BlockPredicate.matchingBlocks(Direction.DOWN.getVector(), Blocks.PODZOL)))
@@ -286,7 +306,7 @@ public class VegetationConfiguredFeatures {
             FLOWER_DEFAULT,
             Feature.FLOWER,
             createRandomPatchFeatureConfig(
-                new WeightedBlockStateProvider(DataPool.<BlockState>builder().add(Blocks.POPPY.getDefaultState(), 2).add(Blocks.DANDELION.getDefaultState(), 1)),
+                new WeightedBlockStateProvider(Pool.<BlockState>builder().add(Blocks.POPPY.getDefaultState(), 2).add(Blocks.DANDELION.getDefaultState(), 1)),
                 64
             )
         );
@@ -399,20 +419,37 @@ public class VegetationConfiguredFeatures {
                 )
             )
         );
-        DataPool.Builder<BlockState> builder = DataPool.builder();
-
-        for (int i = 1; i <= 4; i++) {
-            for (Direction direction : Direction.Type.HORIZONTAL) {
-                builder.add(Blocks.PINK_PETALS.getDefaultState().with(FlowerbedBlock.FLOWER_AMOUNT, i).with(FlowerbedBlock.FACING, direction), 1);
-            }
-        }
-
         ConfiguredFeatures.register(
             featureRegisterable,
             FLOWER_CHERRY,
             Feature.FLOWER,
             new RandomPatchFeatureConfig(
-                96, 6, 2, PlacedFeatures.createEntry(Feature.SIMPLE_BLOCK, new SimpleBlockFeatureConfig(new WeightedBlockStateProvider(builder)))
+                96,
+                6,
+                2,
+                PlacedFeatures.createEntry(Feature.SIMPLE_BLOCK, new SimpleBlockFeatureConfig(new WeightedBlockStateProvider(flowerbed(Blocks.PINK_PETALS))))
+            )
+        );
+        ConfiguredFeatures.register(
+            featureRegisterable,
+            WILDFLOWERS_BIRCH_FOREST,
+            Feature.FLOWER,
+            new RandomPatchFeatureConfig(
+                64,
+                6,
+                2,
+                PlacedFeatures.createEntry(Feature.SIMPLE_BLOCK, new SimpleBlockFeatureConfig(new WeightedBlockStateProvider(flowerbed(Blocks.WILDFLOWERS))))
+            )
+        );
+        ConfiguredFeatures.register(
+            featureRegisterable,
+            WILDFLOWERS_MEADOW,
+            Feature.FLOWER,
+            new RandomPatchFeatureConfig(
+                8,
+                6,
+                2,
+                PlacedFeatures.createEntry(Feature.SIMPLE_BLOCK, new SimpleBlockFeatureConfig(new WeightedBlockStateProvider(flowerbed(Blocks.WILDFLOWERS))))
             )
         );
         ConfiguredFeatures.register(
@@ -472,18 +509,18 @@ public class VegetationConfiguredFeatures {
                 List.of(
                     new RandomFeatureEntry(PlacedFeatures.createEntry(registryEntry), 0.025F),
                     new RandomFeatureEntry(PlacedFeatures.createEntry(registryEntry2), 0.05F),
-                    new RandomFeatureEntry(registryEntry6, 0.6666667F),
-                    new RandomFeatureEntry(registryEntry9, 0.2F),
-                    new RandomFeatureEntry(registryEntry10, 0.1F)
+                    new RandomFeatureEntry(registryEntry33, 0.6666667F),
+                    new RandomFeatureEntry(registryEntry34, 0.2F),
+                    new RandomFeatureEntry(registryEntry35, 0.1F)
                 ),
-                registryEntry26
+                registryEntry32
             )
         );
         ConfiguredFeatures.register(
             featureRegisterable,
             PALE_GARDEN_VEGETATION,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry8, 0.1F), new RandomFeatureEntry(registryEntry7, 0.9F)), registryEntry7)
+            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry7, 0.1F), new RandomFeatureEntry(registryEntry6, 0.9F)), registryEntry6)
         );
         ConfiguredFeatures.register(
             featureRegisterable,
@@ -491,7 +528,7 @@ public class VegetationConfiguredFeatures {
             Feature.SIMPLE_BLOCK,
             new SimpleBlockFeatureConfig(
                 new WeightedBlockStateProvider(
-                    DataPool.<BlockState>builder()
+                    Pool.<BlockState>builder()
                         .add(Blocks.PALE_MOSS_CARPET.getDefaultState(), 25)
                         .add(Blocks.SHORT_GRASS.getDefaultState(), 25)
                         .add(Blocks.TALL_GRASS.getDefaultState(), 10)
@@ -536,55 +573,55 @@ public class VegetationConfiguredFeatures {
             featureRegisterable,
             TREES_FLOWER_FOREST,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry11, 0.2F), new RandomFeatureEntry(registryEntry12, 0.1F)), registryEntry27)
+            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry9, 0.2F), new RandomFeatureEntry(registryEntry10, 0.1F)), registryEntry26)
         );
         ConfiguredFeatures.register(
             featureRegisterable,
             MEADOW_TREES,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry13, 0.5F)), registryEntry28)
+            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry11, 0.5F)), registryEntry27)
         );
         ConfiguredFeatures.register(
             featureRegisterable,
             TREES_TAIGA,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry14, 0.33333334F)), registryEntry15)
+            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry12, 0.33333334F)), registryEntry13)
         );
         ConfiguredFeatures.register(
             featureRegisterable,
             TREES_GROVE,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry16, 0.33333334F)), registryEntry29)
+            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry14, 0.33333334F)), registryEntry28)
         );
         ConfiguredFeatures.register(
             featureRegisterable,
             TREES_SAVANNA,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry17, 0.8F)), registryEntry26)
+            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry15, 0.8F)), registryEntry25)
         );
         ConfiguredFeatures.register(
             featureRegisterable,
             BIRCH_TALL,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry18, 0.5F)), registryEntry19)
+            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry16, 0.5F)), registryEntry17)
         );
         ConfiguredFeatures.register(
             featureRegisterable,
             TREES_WINDSWEPT_HILLS,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry15, 0.666F), new RandomFeatureEntry(registryEntry10, 0.1F)), registryEntry26)
+            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry13, 0.666F), new RandomFeatureEntry(registryEntry8, 0.1F)), registryEntry25)
         );
         ConfiguredFeatures.register(
             featureRegisterable,
             TREES_WATER,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry10, 0.1F)), registryEntry26)
+            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry8, 0.1F)), registryEntry25)
         );
         ConfiguredFeatures.register(
             featureRegisterable,
             TREES_BIRCH_AND_OAK,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry19, 0.2F), new RandomFeatureEntry(registryEntry20, 0.1F)), registryEntry30)
+            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry18, 0.2F), new RandomFeatureEntry(registryEntry19, 0.1F)), registryEntry29)
         );
         ConfiguredFeatures.register(
             featureRegisterable,
@@ -598,14 +635,14 @@ public class VegetationConfiguredFeatures {
             featureRegisterable,
             TREES_SPARSE_JUNGLE,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry10, 0.1F), new RandomFeatureEntry(registryEntry21, 0.5F)), registryEntry31)
+            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry8, 0.1F), new RandomFeatureEntry(registryEntry20, 0.5F)), registryEntry30)
         );
         ConfiguredFeatures.register(
             featureRegisterable,
             TREES_OLD_GROWTH_SPRUCE_TAIGA,
             Feature.RANDOM_SELECTOR,
             new RandomFeatureConfig(
-                List.of(new RandomFeatureEntry(registryEntry22, 0.33333334F), new RandomFeatureEntry(registryEntry14, 0.33333334F)), registryEntry15
+                List.of(new RandomFeatureEntry(registryEntry21, 0.33333334F), new RandomFeatureEntry(registryEntry12, 0.33333334F)), registryEntry13
             )
         );
         ConfiguredFeatures.register(
@@ -614,11 +651,11 @@ public class VegetationConfiguredFeatures {
             Feature.RANDOM_SELECTOR,
             new RandomFeatureConfig(
                 List.of(
-                    new RandomFeatureEntry(registryEntry22, 0.025641026F),
-                    new RandomFeatureEntry(registryEntry23, 0.30769232F),
-                    new RandomFeatureEntry(registryEntry14, 0.33333334F)
+                    new RandomFeatureEntry(registryEntry21, 0.025641026F),
+                    new RandomFeatureEntry(registryEntry22, 0.30769232F),
+                    new RandomFeatureEntry(registryEntry12, 0.33333334F)
                 ),
-                registryEntry15
+                registryEntry13
             )
         );
         ConfiguredFeatures.register(
@@ -627,11 +664,11 @@ public class VegetationConfiguredFeatures {
             Feature.RANDOM_SELECTOR,
             new RandomFeatureConfig(
                 List.of(
-                    new RandomFeatureEntry(registryEntry10, 0.1F),
-                    new RandomFeatureEntry(registryEntry21, 0.5F),
-                    new RandomFeatureEntry(registryEntry24, 0.33333334F)
+                    new RandomFeatureEntry(registryEntry8, 0.1F),
+                    new RandomFeatureEntry(registryEntry20, 0.5F),
+                    new RandomFeatureEntry(registryEntry23, 0.33333334F)
                 ),
-                registryEntry31
+                registryEntry30
             )
         );
         ConfiguredFeatures.register(
@@ -640,9 +677,9 @@ public class VegetationConfiguredFeatures {
             Feature.RANDOM_SELECTOR,
             new RandomFeatureConfig(
                 List.of(
-                    new RandomFeatureEntry(registryEntry10, 0.05F),
-                    new RandomFeatureEntry(registryEntry21, 0.15F),
-                    new RandomFeatureEntry(registryEntry24, 0.7F)
+                    new RandomFeatureEntry(registryEntry8, 0.05F),
+                    new RandomFeatureEntry(registryEntry20, 0.15F),
+                    new RandomFeatureEntry(registryEntry23, 0.7F)
                 ),
                 PlacedFeatures.createEntry(registryEntry5)
             )
@@ -657,8 +694,28 @@ public class VegetationConfiguredFeatures {
             featureRegisterable,
             MANGROVE_VEGETATION,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry25, 0.85F)), registryEntry32)
+            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry24, 0.85F)), registryEntry31)
         );
+    }
+
+    private static Pool.Builder<BlockState> flowerbed(Block flowerbed) {
+        return segmentedBlock(flowerbed, 1, 4, FlowerbedBlock.FLOWER_AMOUNT, FlowerbedBlock.HORIZONTAL_FACING);
+    }
+
+    public static Pool.Builder<BlockState> leafLitter(int min, int max) {
+        return segmentedBlock(Blocks.LEAF_LITTER, min, max, LeafLitterBlock.SEGMENT_AMOUNT, LeafLitterBlock.HORIZONTAL_FACING);
+    }
+
+    private static Pool.Builder<BlockState> segmentedBlock(Block block, int min, int max, IntProperty amountProperty, EnumProperty<Direction> facingProperty) {
+        Pool.Builder<BlockState> builder = Pool.builder();
+
+        for (int i = min; i <= max; i++) {
+            for (Direction direction : Direction.Type.HORIZONTAL) {
+                builder.add(block.getDefaultState().with(amountProperty, i).with(facingProperty, direction), 1);
+            }
+        }
+
+        return builder;
     }
 }
 

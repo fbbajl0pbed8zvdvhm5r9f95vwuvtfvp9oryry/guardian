@@ -1,7 +1,9 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
+import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.block.enums.BlockFace;
 import net.minecraft.entity.player.PlayerEntity;
@@ -19,6 +21,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -30,17 +33,7 @@ import net.minecraft.world.explosion.Explosion;
 public class LeverBlock extends WallMountedBlock {
     public static final MapCodec<LeverBlock> CODEC = createCodec(LeverBlock::new);
     public static final BooleanProperty POWERED = Properties.POWERED;
-    protected static final int field_31184 = 6;
-    protected static final int field_31185 = 6;
-    protected static final int field_31186 = 8;
-    protected static final VoxelShape NORTH_WALL_SHAPE = Block.createCuboidShape(5.0, 4.0, 10.0, 11.0, 12.0, 16.0);
-    protected static final VoxelShape SOUTH_WALL_SHAPE = Block.createCuboidShape(5.0, 4.0, 0.0, 11.0, 12.0, 6.0);
-    protected static final VoxelShape WEST_WALL_SHAPE = Block.createCuboidShape(10.0, 4.0, 5.0, 16.0, 12.0, 11.0);
-    protected static final VoxelShape EAST_WALL_SHAPE = Block.createCuboidShape(0.0, 4.0, 5.0, 6.0, 12.0, 11.0);
-    protected static final VoxelShape FLOOR_Z_AXIS_SHAPE = Block.createCuboidShape(5.0, 0.0, 4.0, 11.0, 6.0, 12.0);
-    protected static final VoxelShape FLOOR_X_AXIS_SHAPE = Block.createCuboidShape(4.0, 0.0, 5.0, 12.0, 6.0, 11.0);
-    protected static final VoxelShape CEILING_Z_AXIS_SHAPE = Block.createCuboidShape(5.0, 10.0, 4.0, 11.0, 16.0, 12.0);
-    protected static final VoxelShape CEILING_X_AXIS_SHAPE = Block.createCuboidShape(4.0, 10.0, 5.0, 12.0, 16.0, 11.0);
+    private final Function<BlockState, VoxelShape> shapeFunction;
 
     @Override
     public MapCodec<LeverBlock> getCodec() {
@@ -50,41 +43,17 @@ public class LeverBlock extends WallMountedBlock {
     protected LeverBlock(AbstractBlock.Settings settings) {
         super(settings);
         this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH).with(POWERED, false).with(FACE, BlockFace.WALL));
+        this.shapeFunction = this.createShapeFunction();
+    }
+
+    private Function<BlockState, VoxelShape> createShapeFunction() {
+        Map<BlockFace, Map<Direction, VoxelShape>> map = VoxelShapes.createBlockFaceHorizontalFacingShapeMap(Block.createCuboidZShape(6.0, 8.0, 10.0, 16.0));
+        return this.createShapeFunction(state -> map.get(state.get(FACE)).get(state.get(FACING)), POWERED);
     }
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        switch ((BlockFace)state.get(FACE)) {
-            case FLOOR:
-                switch (state.get(FACING).getAxis()) {
-                    case X:
-                        return FLOOR_X_AXIS_SHAPE;
-                    case Z:
-                    default:
-                        return FLOOR_Z_AXIS_SHAPE;
-                }
-            case WALL:
-                switch ((Direction)state.get(FACING)) {
-                    case EAST:
-                        return EAST_WALL_SHAPE;
-                    case WEST:
-                        return WEST_WALL_SHAPE;
-                    case SOUTH:
-                        return SOUTH_WALL_SHAPE;
-                    case NORTH:
-                    default:
-                        return NORTH_WALL_SHAPE;
-                }
-            case CEILING:
-            default:
-                switch (state.get(FACING).getAxis()) {
-                    case X:
-                        return CEILING_X_AXIS_SHAPE;
-                    case Z:
-                    default:
-                        return CEILING_Z_AXIS_SHAPE;
-                }
-        }
+        return this.shapeFunction.apply(state);
     }
 
     @Override
@@ -129,7 +98,7 @@ public class LeverBlock extends WallMountedBlock {
         double d = pos.getX() + 0.5 + 0.1 * direction.getOffsetX() + 0.2 * direction2.getOffsetX();
         double e = pos.getY() + 0.5 + 0.1 * direction.getOffsetY() + 0.2 * direction2.getOffsetY();
         double f = pos.getZ() + 0.5 + 0.1 * direction.getOffsetZ() + 0.2 * direction2.getOffsetZ();
-        world.addParticle(new DustParticleEffect(16711680, alpha), d, e, f, 0.0, 0.0, 0.0);
+        world.addParticleClient(new DustParticleEffect(16711680, alpha), d, e, f, 0.0, 0.0, 0.0);
     }
 
     @Override
@@ -140,13 +109,9 @@ public class LeverBlock extends WallMountedBlock {
     }
 
     @Override
-    protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        if (!moved && !state.isOf(newState.getBlock())) {
-            if (state.get(POWERED)) {
-                this.updateNeighbors(state, world, pos);
-            }
-
-            super.onStateReplaced(state, world, pos, newState, moved);
+    protected void onStateReplaced(BlockState state, ServerWorld world, BlockPos pos, boolean moved) {
+        if (!moved && state.get(POWERED)) {
+            this.updateNeighbors(state, world, pos);
         }
     }
 

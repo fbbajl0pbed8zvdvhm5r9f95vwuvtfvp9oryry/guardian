@@ -80,7 +80,7 @@ public class LightningEntity extends Entity {
         if (this.ambientTick == 2) {
             if (this.getWorld().isClient()) {
                 this.getWorld()
-                    .playSound(
+                    .playSoundClient(
                         this.getX(),
                         this.getY(),
                         this.getZ(),
@@ -91,7 +91,7 @@ public class LightningEntity extends Entity {
                         false
                     );
                 this.getWorld()
-                    .playSound(
+                    .playSoundClient(
                         this.getX(),
                         this.getY(),
                         this.getZ(),

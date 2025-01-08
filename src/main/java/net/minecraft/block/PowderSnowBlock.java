@@ -61,7 +61,7 @@ public class PowderSnowBlock extends Block implements FluidDrainable {
                 Random random = world.getRandom();
                 boolean bl = entity.lastRenderX != entity.getX() || entity.lastRenderZ != entity.getZ();
                 if (bl && random.nextBoolean()) {
-                    world.addParticle(
+                    world.addParticleClient(
                         ParticleTypes.SNOWFLAKE,
                         entity.getX(),
                         pos.getY() + 1,
@@ -128,7 +128,7 @@ public class PowderSnowBlock extends Block implements FluidDrainable {
     }
 
     @Override
-    public ItemStack tryDrainFluid(@Nullable PlayerEntity player, WorldAccess world, BlockPos pos, BlockState state) {
+    public ItemStack tryDrainFluid(@Nullable LivingEntity drainer, WorldAccess world, BlockPos pos, BlockState state) {
         world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL_AND_REDRAW);
         if (!world.isClient()) {
             world.syncWorldEvent(WorldEvents.BLOCK_BROKEN, pos, Block.getRawIdFromState(state));

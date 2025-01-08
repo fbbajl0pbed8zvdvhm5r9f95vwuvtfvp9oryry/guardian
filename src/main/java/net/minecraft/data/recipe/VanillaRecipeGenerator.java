@@ -1030,6 +1030,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
         this.createShapeless(RecipeCategory.MISC, Items.GRAY_DYE, 2)
             .input(Items.BLACK_DYE)
             .input(Items.WHITE_DYE)
+            .group("gray_dye")
             .criterion("has_white_dye", this.conditionsFromItem(Items.WHITE_DYE))
             .criterion("has_black_dye", this.conditionsFromItem(Items.BLACK_DYE))
             .offerTo(this.exporter);
@@ -1883,6 +1884,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .offerTo(this.exporter);
         this.offerSingleOutputShapelessRecipe(Items.YELLOW_DYE, Blocks.DANDELION, "yellow_dye");
         this.offerShapelessRecipe(Items.YELLOW_DYE, Blocks.SUNFLOWER, "yellow_dye", 2);
+        this.offerSingleOutputShapelessRecipe(Items.YELLOW_DYE, Blocks.WILDFLOWERS, "yellow_dye");
         this.offerReversibleCompactingRecipes(RecipeCategory.FOOD, Items.DRIED_KELP, RecipeCategory.BUILDING_BLOCKS, Items.DRIED_KELP_BLOCK);
         this.createShaped(RecipeCategory.MISC, Blocks.CONDUIT)
             .input('#', Items.NAUTILUS_SHELL)
@@ -1992,11 +1994,12 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .offerTo(this.exporter);
         this.createShaped(RecipeCategory.DECORATIONS, Blocks.LODESTONE)
             .input('S', Items.CHISELED_STONE_BRICKS)
-            .input('#', Items.NETHERITE_INGOT)
+            .input('#', Items.IRON_INGOT)
             .pattern("SSS")
             .pattern("S#S")
             .pattern("SSS")
-            .criterion("has_netherite_ingot", this.conditionsFromItem(Items.NETHERITE_INGOT))
+            .criterion("has_iron_ingot", this.conditionsFromItem(Items.IRON_INGOT))
+            .criterion("has_lodestone", this.conditionsFromItem(Items.LODESTONE))
             .offerTo(this.exporter);
         this.offerReversibleCompactingRecipesWithReverseRecipeGroup(
             RecipeCategory.MISC,
@@ -2318,6 +2321,9 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .offerTo(this.exporter);
         CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItem(Blocks.COBBLED_DEEPSLATE), RecipeCategory.BUILDING_BLOCKS, Blocks.DEEPSLATE, 0.1F, 200)
             .criterion("has_cobbled_deepslate", this.conditionsFromItem(Blocks.COBBLED_DEEPSLATE))
+            .offerTo(this.exporter);
+        CookingRecipeJsonBuilder.createSmelting(this.ingredientFromTag(ItemTags.LEAVES), RecipeCategory.MISC, Blocks.LEAF_LITTER, 0.1F, 200)
+            .criterion("has_leaves", this.conditionsFromTag(ItemTags.LEAVES))
             .offerTo(this.exporter);
         this.offerBlasting(COAL_ORES, RecipeCategory.MISC, Items.COAL, 0.1F, 100, "coal");
         this.offerBlasting(IRON_ORES, RecipeCategory.MISC, Items.IRON_INGOT, 0.7F, 100, "iron_ingot");

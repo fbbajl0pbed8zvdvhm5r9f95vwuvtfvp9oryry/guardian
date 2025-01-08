@@ -142,8 +142,8 @@ public class VaultBlockEntity extends BlockEntity {
 
             for (int i = 0; i < 20; i++) {
                 Vec3d vec3d = getRegularParticlesPos(pos, random);
-                world.addParticle(ParticleTypes.SMOKE, vec3d.getX(), vec3d.getY(), vec3d.getZ(), 0.0, 0.0, 0.0);
-                world.addParticle(particle, vec3d.getX(), vec3d.getY(), vec3d.getZ(), 0.0, 0.0, 0.0);
+                world.addParticleClient(ParticleTypes.SMOKE, vec3d.getX(), vec3d.getY(), vec3d.getZ(), 0.0, 0.0, 0.0);
+                world.addParticleClient(particle, vec3d.getX(), vec3d.getY(), vec3d.getZ(), 0.0, 0.0, 0.0);
             }
         }
 
@@ -153,7 +153,7 @@ public class VaultBlockEntity extends BlockEntity {
             for (int i = 0; i < 20; i++) {
                 Vec3d vec3d = getDeactivateParticlesPos(pos, random);
                 Vec3d vec3d2 = new Vec3d(random.nextGaussian() * 0.02, random.nextGaussian() * 0.02, random.nextGaussian() * 0.02);
-                world.addParticle(particle, vec3d.getX(), vec3d.getY(), vec3d.getZ(), vec3d2.getX(), vec3d2.getY(), vec3d2.getZ());
+                world.addParticleClient(particle, vec3d.getX(), vec3d.getY(), vec3d.getZ(), vec3d2.getX(), vec3d2.getY(), vec3d2.getZ());
             }
         }
 
@@ -161,9 +161,9 @@ public class VaultBlockEntity extends BlockEntity {
             Random random = world.getRandom();
             if (random.nextFloat() <= 0.5F) {
                 Vec3d vec3d = getRegularParticlesPos(pos, random);
-                world.addParticle(ParticleTypes.SMOKE, vec3d.getX(), vec3d.getY(), vec3d.getZ(), 0.0, 0.0, 0.0);
+                world.addParticleClient(ParticleTypes.SMOKE, vec3d.getX(), vec3d.getY(), vec3d.getZ(), 0.0, 0.0, 0.0);
                 if (hasDisplayItem(sharedData)) {
-                    world.addParticle(particle, vec3d.getX(), vec3d.getY(), vec3d.getZ(), 0.0, 0.0, 0.0);
+                    world.addParticleClient(particle, vec3d.getX(), vec3d.getY(), vec3d.getZ(), 0.0, 0.0, 0.0);
                 }
             }
         }
@@ -175,7 +175,7 @@ public class VaultBlockEntity extends BlockEntity {
 
             for (int j = 0; j < i; j++) {
                 Vec3d vec3d2 = vec3d.addRandom(random, 1.0F);
-                world.addParticle(ParticleTypes.VAULT_CONNECTION, pos.getX(), pos.getY(), pos.getZ(), vec3d2.getX(), vec3d2.getY(), vec3d2.getZ());
+                world.addParticleClient(ParticleTypes.VAULT_CONNECTION, pos.getX(), pos.getY(), pos.getZ(), vec3d2.getX(), vec3d2.getY(), vec3d2.getZ());
             }
         }
 
@@ -201,7 +201,7 @@ public class VaultBlockEntity extends BlockEntity {
             if (hasDisplayItem(sharedData)) {
                 Random random = world.getRandom();
                 if (random.nextFloat() <= 0.02F) {
-                    world.playSoundAtBlockCenter(
+                    world.playSoundAtBlockCenterClient(
                         pos, SoundEvents.BLOCK_VAULT_AMBIENT, SoundCategory.BLOCKS, random.nextFloat() * 0.25F + 0.75F, random.nextFloat() + 0.5F, false
                     );
                 }
@@ -240,7 +240,7 @@ public class VaultBlockEntity extends BlockEntity {
             BlockState blockState = state;
             if (world.getTime() >= serverData.getStateUpdatingResumeTime()) {
                 blockState = blockState.with(VaultBlock.VAULT_STATE, vaultState.update(world, pos, config, serverData, sharedData));
-                if (!state.equals(blockState)) {
+                if (state != blockState) {
                     changeVaultState(world, pos, state, blockState, config, sharedData);
                 }
             }

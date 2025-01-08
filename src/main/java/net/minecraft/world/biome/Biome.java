@@ -23,7 +23,7 @@ import net.minecraft.sound.MusicSound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.Util;
-import net.minecraft.util.collection.DataPool;
+import net.minecraft.util.collection.Pool;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.noise.OctaveSimplexNoiseSampler;
@@ -192,8 +192,13 @@ public final class Biome {
     }
 
     public int getGrassColorAt(double x, double z) {
-        int i = this.effects.getGrassColor().orElseGet(this::getDefaultGrassColor);
+        int i = this.getGrassColor();
         return this.effects.getGrassColorModifier().getModifiedGrassColor(x, z, i);
+    }
+
+    private int getGrassColor() {
+        Optional<Integer> optional = this.effects.getGrassColor();
+        return optional.isPresent() ? optional.get() : this.getDefaultGrassColor();
     }
 
     private int getDefaultGrassColor() {
@@ -244,7 +249,7 @@ public final class Biome {
         return this.effects.getAdditionsSound();
     }
 
-    public Optional<DataPool<MusicSound>> getMusic() {
+    public Optional<Pool<MusicSound>> getMusic() {
         return this.effects.getMusic();
     }
 

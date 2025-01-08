@@ -79,8 +79,8 @@ public class BodyControl implements Control {
     }
 
     private boolean isMoving() {
-        double d = this.entity.getX() - this.entity.prevX;
-        double e = this.entity.getZ() - this.entity.prevZ;
+        double d = this.entity.getX() - this.entity.lastX;
+        double e = this.entity.getZ() - this.entity.lastZ;
         return d * d + e * e > 2.5000003E-7F;
     }
 }

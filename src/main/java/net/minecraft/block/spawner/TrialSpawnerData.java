@@ -36,8 +36,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Util;
 import net.minecraft.util.Uuids;
-import net.minecraft.util.collection.DataPool;
-import net.minecraft.util.collection.Weighted;
+import net.minecraft.util.collection.Pool;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
@@ -71,7 +70,7 @@ public class TrialSpawnerData {
     @Nullable
     protected Entity displayEntity;
     @Nullable
-    private DataPool<ItemStack> itemsToDropWhenOminous;
+    private Pool<ItemStack> itemsToDropWhenOminous;
     protected double displayEntityRotation;
     protected double lastDisplayEntityRotation;
 
@@ -243,8 +242,8 @@ public class TrialSpawnerData {
             return this.spawnData.get();
         }
 
-        DataPool<MobSpawnerEntry> dataPool = logic.getConfig().spawnPotentials();
-        Optional<MobSpawnerEntry> optional = dataPool.isEmpty() ? this.spawnData : dataPool.getOrEmpty(random).map(Weighted.Present::data);
+        Pool<MobSpawnerEntry> pool = logic.getConfig().spawnPotentials();
+        Optional<MobSpawnerEntry> optional = pool.isEmpty() ? this.spawnData : pool.getOrEmpty(random);
         this.spawnData = Optional.of(optional.orElseGet(MobSpawnerEntry::new));
         logic.updateListeners();
         return this.spawnData.get();
@@ -290,7 +289,7 @@ public class TrialSpawnerData {
         return this.lastDisplayEntityRotation;
     }
 
-    DataPool<ItemStack> getItemsToDropWhenOminous(ServerWorld world, TrialSpawnerConfig config, BlockPos pos) {
+    Pool<ItemStack> getItemsToDropWhenOminous(ServerWorld world, TrialSpawnerConfig config, BlockPos pos) {
         if (this.itemsToDropWhenOminous != null) {
             return this.itemsToDropWhenOminous;
         }
@@ -300,10 +299,10 @@ public class TrialSpawnerData {
         long l = getLootSeed(world, pos);
         ObjectArrayList<ItemStack> objectArrayList = lootTable.generateLoot(lootWorldContext, l);
         if (objectArrayList.isEmpty()) {
-            return DataPool.empty();
+            return Pool.empty();
         }
 
-        DataPool.Builder<ItemStack> builder = new DataPool.Builder<>();
+        Pool.Builder<ItemStack> builder = Pool.builder();
 
         for (ItemStack itemStack : objectArrayList) {
             builder.add(itemStack.copyWithCount(1), itemStack.getCount());

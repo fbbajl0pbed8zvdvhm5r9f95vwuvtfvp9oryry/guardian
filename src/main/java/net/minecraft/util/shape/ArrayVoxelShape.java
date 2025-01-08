@@ -38,16 +38,11 @@ public class ArrayVoxelShape extends VoxelShape {
 
     @Override
     public DoubleList getPointPositions(Direction.Axis axis) {
-        switch (axis) {
-            case X:
-                return this.xPoints;
-            case Y:
-                return this.yPoints;
-            case Z:
-                return this.zPoints;
-            default:
-                throw new IllegalArgumentException();
-        }
+        return switch (axis) {
+            case X -> this.xPoints;
+            case Y -> this.yPoints;
+            case Z -> this.zPoints;
+        };
     }
 }
 

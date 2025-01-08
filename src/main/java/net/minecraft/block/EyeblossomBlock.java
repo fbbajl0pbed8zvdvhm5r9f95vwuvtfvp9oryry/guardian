@@ -8,7 +8,6 @@ import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.passive.BeeEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.TrailParticleEffect;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
@@ -51,7 +50,7 @@ public class EyeblossomBlock extends FlowerBlock {
         if (this.state.isOpen() && random.nextInt(700) == 0) {
             BlockState blockState = world.getBlockState(pos.down());
             if (blockState.isOf(Blocks.PALE_MOSS_BLOCK)) {
-                world.playSound(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.BLOCK_EYEBLOSSOM_IDLE, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
+                world.playSoundClient(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.BLOCK_EYEBLOSSOM_IDLE, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
             }
         }
     }
@@ -59,7 +58,7 @@ public class EyeblossomBlock extends FlowerBlock {
     @Override
     protected void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
         if (this.updateStateAndNotifyOthers(state, world, pos, random)) {
-            world.playSound((PlayerEntity)null, pos, this.state.getOpposite().longSound, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.playSound(null, pos, this.state.getOpposite().longSound, SoundCategory.BLOCKS, 1.0F, 1.0F);
         }
 
         super.randomTick(state, world, pos, random);
@@ -68,7 +67,7 @@ public class EyeblossomBlock extends FlowerBlock {
     @Override
     protected void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
         if (this.updateStateAndNotifyOthers(state, world, pos, random)) {
-            world.playSound((PlayerEntity)null, pos, this.state.getOpposite().sound, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.playSound(null, pos, this.state.getOpposite().sound, SoundCategory.BLOCKS, 1.0F, 1.0F);
         }
 
         super.scheduledTick(state, world, pos, random);
@@ -79,7 +78,7 @@ public class EyeblossomBlock extends FlowerBlock {
             return false;
         }
 
-        if (world.isDay() != this.state.open) {
+        if (CreakingHeartBlock.isNightAndNatural(world) == this.state.open) {
             return false;
         }
 

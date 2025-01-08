@@ -23,16 +23,7 @@ public class CropBlock extends PlantBlock implements Fertilizable {
     public static final MapCodec<CropBlock> CODEC = createCodec(CropBlock::new);
     public static final int MAX_AGE = 7;
     public static final IntProperty AGE = Properties.AGE_7;
-    private static final VoxelShape[] AGE_TO_SHAPE = new VoxelShape[]{
-        Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 2.0, 16.0),
-        Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 4.0, 16.0),
-        Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 6.0, 16.0),
-        Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 8.0, 16.0),
-        Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 10.0, 16.0),
-        Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 12.0, 16.0),
-        Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 14.0, 16.0),
-        Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 16.0, 16.0)
-    };
+    private static final VoxelShape[] SHAPES_BY_AGE = Block.createShapeArray(7, age -> Block.createColumnShape(16.0, 0.0, 2 + age * 2));
 
     @Override
     public MapCodec<? extends CropBlock> getCodec() {
@@ -46,7 +37,7 @@ public class CropBlock extends PlantBlock implements Fertilizable {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return AGE_TO_SHAPE[this.getAge(state)];
+        return SHAPES_BY_AGE[this.getAge(state)];
     }
 
     @Override
@@ -93,12 +84,7 @@ public class CropBlock extends PlantBlock implements Fertilizable {
     }
 
     public void applyGrowth(World world, BlockPos pos, BlockState state) {
-        int i = this.getAge(state) + this.getGrowthAmount(world);
-        int j = this.getMaxAge();
-        if (i > j) {
-            i = j;
-        }
-
+        int i = Math.min(this.getMaxAge(), this.getAge(state) + this.getGrowthAmount(world));
         world.setBlockState(pos, this.withAge(i), Block.NOTIFY_LISTENERS);
     }
 

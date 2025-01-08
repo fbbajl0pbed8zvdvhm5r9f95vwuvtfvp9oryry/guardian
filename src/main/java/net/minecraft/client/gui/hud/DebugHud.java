@@ -2,6 +2,7 @@ package net.minecraft.client.gui.hud;
 
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import com.mojang.blaze3d.platform.GlDebugInfo;
 import com.mojang.datafixers.DataFixUtils;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -9,7 +10,6 @@ import it.unimi.dsi.fastutil.longs.LongSets;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -82,14 +82,22 @@ public class DebugHud {
     private static final int field_32188 = 2;
     private static final int field_32189 = 2;
     private static final int field_32190 = 2;
-    private static final Map<Heightmap.Type, String> HEIGHT_MAP_TYPES = Util.make(new EnumMap<>(Heightmap.Type.class), types -> {
-        types.put(Heightmap.Type.WORLD_SURFACE_WG, "SW");
-        types.put(Heightmap.Type.WORLD_SURFACE, "S");
-        types.put(Heightmap.Type.OCEAN_FLOOR_WG, "OW");
-        types.put(Heightmap.Type.OCEAN_FLOOR, "O");
-        types.put(Heightmap.Type.MOTION_BLOCKING, "M");
-        types.put(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, "ML");
-    });
+    private static final Map<Heightmap.Type, String> HEIGHT_MAP_TYPES = Maps.newEnumMap(
+        Map.of(
+            Heightmap.Type.WORLD_SURFACE_WG,
+            "SW",
+            Heightmap.Type.WORLD_SURFACE,
+            "S",
+            Heightmap.Type.OCEAN_FLOOR_WG,
+            "OW",
+            Heightmap.Type.OCEAN_FLOOR,
+            "O",
+            Heightmap.Type.MOTION_BLOCKING,
+            "M",
+            Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
+            "ML"
+        )
+    );
     private final MinecraftClient client;
     private final DebugHud.AllocationRateCalculator allocationRateCalculator;
     private final TextRenderer textRenderer;

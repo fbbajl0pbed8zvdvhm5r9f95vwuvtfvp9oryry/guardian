@@ -2,44 +2,37 @@ package net.minecraft.datafixer.fix;
 
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
-import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.OpticFinder;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
-import com.mojang.serialization.Dynamic;
-import java.util.stream.Stream;
+import com.mojang.datafixers.util.Pair;
 import net.minecraft.datafixer.TypeReferences;
 
 public class ItemLoreToTextFix extends DataFix {
-    public ItemLoreToTextFix(Schema outputSchema, boolean changesType) {
-        super(outputSchema, changesType);
+    public ItemLoreToTextFix(Schema schema) {
+        super(schema, false);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
         Type<?> type = this.getInputSchema().getType(TypeReferences.ITEM_STACK);
+        Type<Pair<String, String>> type2 = (Type<Pair<String, String>>)this.getInputSchema().getType(TypeReferences.TEXT_COMPONENT);
         OpticFinder<?> opticFinder = type.findField("tag");
+        OpticFinder<?> opticFinder2 = opticFinder.type().findField("display");
+        OpticFinder<?> opticFinder3 = opticFinder2.type().findField("Lore");
+        OpticFinder<Pair<String, String>> opticFinder4 = DSL.typeFinder(type2);
         return this.fixTypeEverywhereTyped(
             "Item Lore componentize",
             type,
-            itemStackTyped -> itemStackTyped.updateTyped(
+            typed -> typed.updateTyped(
                 opticFinder,
-                nbtTyped -> nbtTyped.update(
-                    DSL.remainderFinder(),
-                    nbtDynamic -> nbtDynamic.update(
-                        "display",
-                        displaySubNbt -> displaySubNbt.update(
-                            "Lore", lore -> DataFixUtils.orElse(lore.asStreamOpt().map(ItemLoreToTextFix::fixLoreNbt).map(lore::createList).result(), lore)
-                        )
-                    )
+                typedx -> typedx.updateTyped(
+                    opticFinder2,
+                    typedxx -> typedxx.updateTyped(opticFinder3, typedxxx -> typedxxx.update(opticFinder4, pair -> pair.mapSecond(TextFixes::text)))
                 )
             )
         );
-    }
-
-    private static <T> Stream<Dynamic<T>> fixLoreNbt(Stream<Dynamic<T>> nbt) {
-        return nbt.map(TextFixes::fixText);
     }
 }
 

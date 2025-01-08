@@ -35,7 +35,7 @@ class StructureTestListener implements TestListener {
         this.attempt++;
     }
 
-    private void retry(GameTestState state, TestRunContext context, boolean prevPassed) {
+    private void retry(GameTestState state, TestRunContext context, boolean lastPassed) {
         TestAttemptConfig testAttemptConfig = state.getTestAttemptConfig();
         String string = String.format("[Run: %4d, Ok: %4d, Fail: %4d", this.attempt, this.successes, this.attempt - this.successes);
         if (!testAttemptConfig.isDisabled()) {
@@ -43,9 +43,9 @@ class StructureTestListener implements TestListener {
         }
 
         string = string + "]";
-        String string2 = state.getTemplatePath() + " " + (prevPassed ? "passed" : "failed") + "! " + state.getElapsedMilliseconds() + "ms";
+        String string2 = state.getTemplatePath() + " " + (lastPassed ? "passed" : "failed") + "! " + state.getElapsedMilliseconds() + "ms";
         String string3 = String.format("%-53s%s", string, string2);
-        if (prevPassed) {
+        if (lastPassed) {
             passTest(state, string3);
         } else {
             sendMessageToAllPlayers(state.getWorld(), Formatting.RED, string3);
@@ -99,7 +99,7 @@ class StructureTestListener implements TestListener {
     }
 
     @Override
-    public void onRetry(GameTestState prevState, GameTestState nextState, TestRunContext context) {
+    public void onRetry(GameTestState lastState, GameTestState nextState, TestRunContext context) {
         nextState.addListener(this);
     }
 

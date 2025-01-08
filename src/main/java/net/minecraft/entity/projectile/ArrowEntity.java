@@ -40,6 +40,10 @@ public class ArrowEntity extends PersistentProjectileEntity {
         return this.getItemStack().getOrDefault(DataComponentTypes.POTION_CONTENTS, PotionContentsComponent.DEFAULT);
     }
 
+    private float getPotionDurationScale() {
+        return this.getItemStack().getOrDefault(DataComponentTypes.POTION_DURATION_SCALE, 1.0F);
+    }
+
     private void setPotionContents(PotionContentsComponent potionContentsComponent) {
         this.getItemStack().set(DataComponentTypes.POTION_CONTENTS, potionContentsComponent);
         this.initColor();
@@ -90,7 +94,7 @@ public class ArrowEntity extends PersistentProjectileEntity {
         if (i != -1 && amount > 0) {
             for (int j = 0; j < amount; j++) {
                 this.getWorld()
-                    .addParticle(
+                    .addParticleClient(
                         EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, i),
                         this.getParticleX(0.5),
                         this.getRandomBodyY(),
@@ -112,24 +116,8 @@ public class ArrowEntity extends PersistentProjectileEntity {
         super.onHit(target);
         Entity entity = this.getEffectCause();
         PotionContentsComponent potionContentsComponent = this.getPotionContents();
-        if (potionContentsComponent.potion().isPresent()) {
-            for (StatusEffectInstance statusEffectInstance : potionContentsComponent.potion().get().value().getEffects()) {
-                target.addStatusEffect(
-                    new StatusEffectInstance(
-                        statusEffectInstance.getEffectType(),
-                        Math.max(statusEffectInstance.mapDuration(i -> i / 8), 1),
-                        statusEffectInstance.getAmplifier(),
-                        statusEffectInstance.isAmbient(),
-                        statusEffectInstance.shouldShowParticles()
-                    ),
-                    entity
-                );
-            }
-        }
-
-        for (StatusEffectInstance statusEffectInstance2 : potionContentsComponent.customEffects()) {
-            target.addStatusEffect(statusEffectInstance2, entity);
-        }
+        float f = this.getPotionDurationScale();
+        potionContentsComponent.forEachEffect(effect -> target.addStatusEffect(effect, entity), f);
     }
 
     @Override
@@ -148,7 +136,7 @@ public class ArrowEntity extends PersistentProjectileEntity {
 
                 for (int j = 0; j < 20; j++) {
                     this.getWorld()
-                        .addParticle(
+                        .addParticleClient(
                             EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, f, g, h),
                             this.getParticleX(0.5),
                             this.getRandomBodyY(),

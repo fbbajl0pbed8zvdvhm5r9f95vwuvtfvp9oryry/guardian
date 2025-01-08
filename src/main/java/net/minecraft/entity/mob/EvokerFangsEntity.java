@@ -92,7 +92,7 @@ public class EvokerFangsEntity extends Entity implements Ownable {
                         double g = (this.random.nextDouble() * 2.0 - 1.0) * 0.3;
                         double h = 0.3 + this.random.nextDouble() * 0.3;
                         double j = (this.random.nextDouble() * 2.0 - 1.0) * 0.3;
-                        this.getWorld().addParticle(ParticleTypes.CRIT, d, e + 1.0, f, g, h, j);
+                        this.getWorld().addParticleClient(ParticleTypes.CRIT, d, e + 1.0, f, g, h, j);
                     }
                 }
             }
@@ -139,7 +139,7 @@ public class EvokerFangsEntity extends Entity implements Ownable {
             this.playingAnimation = true;
             if (!this.isSilent()) {
                 this.getWorld()
-                    .playSound(
+                    .playSoundClient(
                         this.getX(),
                         this.getY(),
                         this.getZ(),

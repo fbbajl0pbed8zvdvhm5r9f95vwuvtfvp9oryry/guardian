@@ -111,7 +111,7 @@ public class ClientPlayerInteractionManager {
 
         World world = this.client.world;
         BlockState blockState = world.getBlockState(pos);
-        if (!this.client.player.getMainHandStack().getItem().canMine(blockState, world, pos, this.client.player)) {
+        if (!this.client.player.getMainHandStack().canMine(blockState, world, pos, this.client.player)) {
             return false;
         }
 
@@ -143,7 +143,7 @@ public class ClientPlayerInteractionManager {
             return false;
         }
 
-        if (this.gameMode.isCreative()) {
+        if (this.client.player.getAbilities().creativeMode) {
             BlockState blockState = this.client.world.getBlockState(pos);
             this.client.getTutorialManager().onBlockBreaking(this.client.world, pos, blockState, 1.0F);
             this.sendSequencedPacket(this.client.world, sequence -> {
@@ -202,7 +202,7 @@ public class ClientPlayerInteractionManager {
             return true;
         }
 
-        if (this.gameMode.isCreative() && this.client.world.getWorldBorder().contains(pos)) {
+        if (this.client.player.getAbilities().creativeMode && this.client.world.getWorldBorder().contains(pos)) {
             this.blockBreakingCooldown = 5;
             BlockState blockState = this.client.world.getBlockState(pos);
             this.client.getTutorialManager().onBlockBreaking(this.client.world, pos, blockState, 1.0F);
@@ -333,7 +333,7 @@ public class ClientPlayerInteractionManager {
         if (!itemStack.isEmpty() && !player.getItemCooldownManager().isCoolingDown(itemStack)) {
             ItemUsageContext itemUsageContext = new ItemUsageContext(player, hand, hitResult);
             ActionResult actionResult3;
-            if (this.gameMode.isCreative()) {
+            if (player.isInCreativeMode()) {
                 int i = itemStack.getCount();
                 actionResult3 = itemStack.useOnBlock(itemUsageContext);
                 itemStack.setCount(i);
@@ -455,14 +455,14 @@ public class ClientPlayerInteractionManager {
     }
 
     public void clickCreativeStack(ItemStack stack, int slotId) {
-        if (this.gameMode.isCreative() && this.networkHandler.hasFeature(stack.getItem().getRequiredFeatures())) {
+        if (this.client.player.isInCreativeMode() && this.networkHandler.hasFeature(stack.getItem().getRequiredFeatures())) {
             this.networkHandler.sendPacket(new CreativeInventoryActionC2SPacket(slotId, stack));
         }
     }
 
     public void dropCreativeStack(ItemStack stack) {
         boolean bl = this.client.currentScreen instanceof HandledScreen && !(this.client.currentScreen instanceof CreativeInventoryScreen);
-        if (this.gameMode.isCreative() && !bl && !stack.isEmpty() && this.networkHandler.hasFeature(stack.getItem().getRequiredFeatures())) {
+        if (this.client.player.isInCreativeMode() && !bl && !stack.isEmpty() && this.networkHandler.hasFeature(stack.getItem().getRequiredFeatures())) {
             this.networkHandler.sendPacket(new CreativeInventoryActionC2SPacket(-1, stack));
             this.client.player.getItemDropCooldown().increment();
         }
@@ -480,10 +480,6 @@ public class ClientPlayerInteractionManager {
 
     public boolean hasLimitedAttackSpeed() {
         return !this.gameMode.isCreative();
-    }
-
-    public boolean hasCreativeInventory() {
-        return this.gameMode.isCreative();
     }
 
     public boolean hasRidingInventory() {

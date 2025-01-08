@@ -23,13 +23,14 @@ public record PlayerPosition(Vec3d position, Vec3d deltaMovement, float yaw, flo
     );
 
     public static PlayerPosition fromEntity(Entity entity) {
-        return new PlayerPosition(entity.getPos(), entity.getMovement(), entity.getYaw(), entity.getPitch());
-    }
-
-    public static PlayerPosition fromEntityLerpTarget(Entity entity) {
-        return new PlayerPosition(
-            new Vec3d(entity.getLerpTargetX(), entity.getLerpTargetY(), entity.getLerpTargetZ()), entity.getMovement(), entity.getYaw(), entity.getPitch()
-        );
+        return entity.isInterpolating()
+            ? new PlayerPosition(
+                entity.getInterpolator().getLerpedPos(),
+                entity.getMovement(),
+                entity.getInterpolator().getLerpedYaw(),
+                entity.getInterpolator().getLerpedPitch()
+            )
+            : new PlayerPosition(entity.getPos(), entity.getMovement(), entity.getYaw(), entity.getPitch());
     }
 
     public static PlayerPosition fromTeleportTarget(TeleportTarget teleportTarget) {

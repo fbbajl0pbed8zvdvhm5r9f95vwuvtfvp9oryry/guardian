@@ -65,9 +65,9 @@ public class Camera {
         } else {
             this.setRotation(focusedEntity.getYaw(tickDelta), focusedEntity.getPitch(tickDelta));
             this.setPos(
-                MathHelper.lerp(tickDelta, focusedEntity.prevX, focusedEntity.getX()),
-                MathHelper.lerp(tickDelta, focusedEntity.prevY, focusedEntity.getY()) + MathHelper.lerp(tickDelta, this.lastCameraY, this.cameraY),
-                MathHelper.lerp(tickDelta, focusedEntity.prevZ, focusedEntity.getZ())
+                MathHelper.lerp(tickDelta, focusedEntity.lastX, focusedEntity.getX()),
+                MathHelper.lerp(tickDelta, focusedEntity.lastY, focusedEntity.getY()) + MathHelper.lerp(tickDelta, this.lastCameraY, this.cameraY),
+                MathHelper.lerp(tickDelta, focusedEntity.lastZ, focusedEntity.getZ())
             );
         }
 

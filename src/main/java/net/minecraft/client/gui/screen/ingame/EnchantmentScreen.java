@@ -108,7 +108,7 @@ public class EnchantmentScreen extends HandledScreen<EnchantmentScreenHandler> {
                 int p = 86 - this.textRenderer.getWidth(string);
                 StringVisitable stringVisitable = EnchantingPhrases.getInstance().generatePhrase(this.textRenderer, p);
                 int q = 6839882;
-                if ((k < l + 1 || this.client.player.experienceLevel < o) && !this.client.player.getAbilities().creativeMode) {
+                if ((k < l + 1 || this.client.player.experienceLevel < o) && !this.client.player.isInCreativeMode()) {
                     context.drawGuiTexture(RenderLayer::getGuiTextured, ENCHANTMENT_SLOT_DISABLED_TEXTURE, m, j + 14 + 19 * l, 108, 19);
                     context.drawGuiTexture(RenderLayer::getGuiTextured, LEVEL_DISABLED_TEXTURES[l], m + 1, j + 15 + 19 * l, 16, 16);
                     context.drawWrappedText(this.textRenderer, stringVisitable, n, j + 16 + 19 * l, p, (q & 16711422) >> 1, false);
@@ -164,7 +164,7 @@ public class EnchantmentScreen extends HandledScreen<EnchantmentScreenHandler> {
         float f = this.client.getRenderTickCounter().getTickDelta(false);
         super.render(context, mouseX, mouseY, f);
         this.drawMouseoverTooltip(context, mouseX, mouseY);
-        boolean bl = this.client.player.getAbilities().creativeMode;
+        boolean bl = this.client.player.isInCreativeMode();
         int i = this.handler.getLapisCount();
 
         for (int j = 0; j < 3; j++) {

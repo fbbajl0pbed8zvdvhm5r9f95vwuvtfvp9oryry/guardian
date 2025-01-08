@@ -172,7 +172,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
             this.lastAngrySoundAge = this.age;
             if (!this.isSilent()) {
                 this.getWorld()
-                    .playSound(this.getX(), this.getEyeY(), this.getZ(), SoundEvents.ENTITY_ENDERMAN_STARE, this.getSoundCategory(), 2.5F, 1.0F, false);
+                    .playSoundClient(this.getX(), this.getEyeY(), this.getZ(), SoundEvents.ENTITY_ENDERMAN_STARE, this.getSoundCategory(), 2.5F, 1.0F, false);
             }
         }
     }
@@ -221,7 +221,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
         if (this.getWorld().isClient) {
             for (int i = 0; i < 2; i++) {
                 this.getWorld()
-                    .addParticle(
+                    .addParticleClient(
                         ParticleTypes.PORTAL,
                         this.getParticleX(0.5),
                         this.getRandomBodyY() - 0.25,
@@ -297,7 +297,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
                 this.getWorld().emitGameEvent(GameEvent.TELEPORT, vec3d, GameEvent.Emitter.of(this));
                 if (!this.isSilent()) {
                     this.getWorld()
-                        .playSound(null, this.prevX, this.prevY, this.prevZ, SoundEvents.ENTITY_ENDERMAN_TELEPORT, this.getSoundCategory(), 1.0F, 1.0F);
+                        .playSound(null, this.lastX, this.lastY, this.lastZ, SoundEvents.ENTITY_ENDERMAN_TELEPORT, this.getSoundCategory(), 1.0F, 1.0F);
                     this.playSound(SoundEvents.ENTITY_ENDERMAN_TELEPORT, 1.0F, 1.0F);
                 }
             }
@@ -415,12 +415,12 @@ public class EndermanEntity extends HostileEntity implements Angerable {
         @Override
         public boolean canStart() {
             this.target = this.enderman.getTarget();
-            if (!(this.target instanceof PlayerEntity)) {
+            if (this.target instanceof PlayerEntity playerEntity) {
+                double d = this.target.squaredDistanceTo(this.enderman);
+                return d > 256.0 ? false : this.enderman.isPlayerStaring(playerEntity);
+            } else {
                 return false;
             }
-
-            double d = this.target.squaredDistanceTo(this.enderman);
-            return d > 256.0 ? false : this.enderman.isPlayerStaring((PlayerEntity)this.target);
         }
 
         @Override

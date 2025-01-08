@@ -1,8 +1,6 @@
 package net.minecraft.datafixer.fix;
 
 import com.google.common.collect.Streams;
-import com.mojang.datafixers.DSL;
-import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 import java.util.List;
@@ -10,16 +8,29 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.datafixer.TypeReferences;
 
-public class UpdateSignTextFormatFix extends ChoiceFix {
+public class UpdateSignTextFormatFix extends ChoiceWriteReadFix {
+    public static final List<String> field_55629 = List.of(
+        "Text1", "Text2", "Text3", "Text4", "FilteredText1", "FilteredText2", "FilteredText3", "FilteredText4", "Color", "GlowingText"
+    );
     public static final String FILTERED_CORRECT = "_filtered_correct";
     private static final String DEFAULT_COLOR = "black";
 
     public UpdateSignTextFormatFix(Schema outputSchema, String name, String blockEntityId) {
-        super(outputSchema, false, name, TypeReferences.BLOCK_ENTITY, blockEntityId);
+        super(outputSchema, true, name, TypeReferences.BLOCK_ENTITY, blockEntityId);
     }
 
-    private static <T> Dynamic<T> updateSignTextFormat(Dynamic<T> signData) {
-        return signData.set("front_text", updateFront(signData)).set("back_text", updateBack(signData)).set("is_waxed", signData.createBoolean(false));
+    @Override
+    protected <T> Dynamic<T> transform(Dynamic<T> data) {
+        data = data.set("front_text", updateFront(data))
+            .set("back_text", updateBack(data))
+            .set("is_waxed", data.createBoolean(false))
+            .set("_filtered_correct", data.createBoolean(true));
+
+        for (String string : field_55629) {
+            data = data.remove(string);
+        }
+
+        return data;
     }
 
     private static <T> Dynamic<T> updateFront(Dynamic<T> signData) {
@@ -28,8 +39,7 @@ public class UpdateSignTextFormatFix extends ChoiceFix {
         Dynamic<T> dynamic2 = signData.emptyMap()
             .set("messages", signData.createList(list.stream()))
             .set("color", signData.get("Color").result().orElse(signData.createString("black")))
-            .set("has_glowing_text", signData.get("GlowingText").result().orElse(signData.createBoolean(false)))
-            .set("_filtered_correct", signData.createBoolean(true));
+            .set("has_glowing_text", signData.get("GlowingText").result().orElse(signData.createBoolean(false)));
         List<Optional<Dynamic<T>>> list2 = streamKeys(signData, "FilteredText").toList();
         if (list2.stream().anyMatch(Optional::isPresent)) {
             dynamic2 = dynamic2.set("filtered_messages", signData.createList(Streams.mapWithIndex(list2.stream(), (message, index) -> {
@@ -57,11 +67,6 @@ public class UpdateSignTextFormatFix extends ChoiceFix {
     private static <T> Dynamic<T> emptySignData(Dynamic<T> signData) {
         Dynamic<T> dynamic = TextFixes.empty(signData.getOps());
         return signData.createList(Stream.of(dynamic, dynamic, dynamic, dynamic));
-    }
-
-    @Override
-    protected Typed<?> transform(Typed<?> inputTyped) {
-        return inputTyped.update(DSL.remainderFinder(), UpdateSignTextFormatFix::updateSignTextFormat);
     }
 }
 

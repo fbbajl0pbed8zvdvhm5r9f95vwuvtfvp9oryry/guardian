@@ -56,9 +56,10 @@ public class BlockColors {
             } else {
                 return -1;
             }
-        }, Blocks.PINK_PETALS);
+        }, Blocks.PINK_PETALS, Blocks.WILDFLOWERS);
         blockColors.registerColorProvider((state, world, pos, tintIndex) -> -10380959, Blocks.SPRUCE_LEAVES);
         blockColors.registerColorProvider((state, world, pos, tintIndex) -> -8345771, Blocks.BIRCH_LEAVES);
+        blockColors.registerColorProvider((state, world, pos, tintIndex) -> -9399763, Blocks.AZALEA_LEAVES, Blocks.FLOWERING_AZALEA_LEAVES);
         blockColors.registerColorProvider(
             (state, world, pos, tintIndex) -> world != null && pos != null ? BiomeColors.getFoliageColor(world, pos) : -12012264,
             Blocks.OAK_LEAVES,

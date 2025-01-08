@@ -13,6 +13,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.PositionInterpolator;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
@@ -25,10 +26,12 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextCodecs;
 import net.minecraft.text.Texts;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.Util;
@@ -88,11 +91,11 @@ public abstract class DisplayEntity extends Entity {
     private boolean interpolationDurationSet;
     @Nullable
     private DisplayEntity.RenderState renderProperties;
-    @Nullable
-    private DisplayEntity.InterpolationTarget interpolationTarget;
+    private final PositionInterpolator interpolator;
 
     public DisplayEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
+        this.interpolator = new PositionInterpolator(this, this.interpolationDuration);
         this.noClip = true;
         this.visibilityBoundingBox = this.getBoundingBox();
     }
@@ -147,6 +150,7 @@ public abstract class DisplayEntity extends Entity {
             if (this.interpolationDurationSet) {
                 this.interpolationDurationSet = false;
                 this.interpolationDuration = this.getInterpolationDuration();
+                this.interpolator.setLerpDuration(this.interpolationDuration);
             }
 
             if (this.renderingDataSet) {
@@ -161,20 +165,13 @@ public abstract class DisplayEntity extends Entity {
                 this.refreshData(bl, this.lerpProgress);
             }
 
-            if (this.interpolationTarget != null) {
-                if (this.interpolationTarget.step == 0) {
-                    this.interpolationTarget.apply(this);
-                    this.resetPosition();
-                    this.interpolationTarget = null;
-                } else {
-                    this.interpolationTarget.applyInterpolated(this);
-                    this.interpolationTarget.step--;
-                    if (this.interpolationTarget.step == 0) {
-                        this.interpolationTarget = null;
-                    }
-                }
-            }
+            this.interpolator.tick();
         }
+    }
+
+    @Override
+    public PositionInterpolator getInterpolator() {
+        return this.interpolator;
     }
 
     protected abstract void refreshData(boolean shouldLerp, float lerpProgress);
@@ -288,42 +285,6 @@ public abstract class DisplayEntity extends Entity {
         if (brightness != null) {
             Brightness.CODEC.encodeStart(NbtOps.INSTANCE, brightness).ifSuccess(brightnessx -> nbt.put("brightness", brightnessx));
         }
-    }
-
-    @Override
-    public void resetLerp() {
-        this.interpolationTarget = null;
-    }
-
-    @Override
-    public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int interpolationSteps) {
-        int i = this.getTeleportDuration();
-        this.interpolationTarget = new DisplayEntity.InterpolationTarget(i, x, y, z, yaw, pitch);
-    }
-
-    @Override
-    public double getLerpTargetX() {
-        return this.interpolationTarget != null ? this.interpolationTarget.x : this.getX();
-    }
-
-    @Override
-    public double getLerpTargetY() {
-        return this.interpolationTarget != null ? this.interpolationTarget.y : this.getY();
-    }
-
-    @Override
-    public double getLerpTargetZ() {
-        return this.interpolationTarget != null ? this.interpolationTarget.z : this.getZ();
-    }
-
-    @Override
-    public float getLerpTargetPitch() {
-        return this.interpolationTarget != null ? (float)this.interpolationTarget.pitch : this.getPitch();
-    }
-
-    @Override
-    public float getLerpTargetYaw() {
-        return this.interpolationTarget != null ? (float)this.interpolationTarget.yaw : this.getYaw();
     }
 
     public Box getVisibilityBoundingBox() {
@@ -652,33 +613,6 @@ public abstract class DisplayEntity extends Entity {
         }
     }
 
-    static class InterpolationTarget {
-        int step;
-        final double x;
-        final double y;
-        final double z;
-        final double yaw;
-        final double pitch;
-
-        InterpolationTarget(int step, double x, double y, double z, double yaw, double pitch) {
-            this.step = step;
-            this.x = x;
-            this.y = y;
-            this.z = z;
-            this.yaw = yaw;
-            this.pitch = pitch;
-        }
-
-        void apply(Entity entity) {
-            entity.setPosition(this.x, this.y, this.z);
-            entity.setRotation((float)this.yaw, (float)this.pitch);
-        }
-
-        void applyInterpolated(Entity entity) {
-            entity.lerpPosAndRotation(this.step, this.x, this.y, this.z, this.yaw, this.pitch);
-        }
-    }
-
     public static class ItemDisplayEntity extends DisplayEntity {
         private static final String ITEM_NBT_KEY = "item";
         private static final String ITEM_DISPLAY_NBT_KEY = "item_display";
@@ -913,11 +847,12 @@ public abstract class DisplayEntity extends Entity {
             }
 
             this.setDisplayFlags(b);
-            if (nbt.contains("text", NbtElement.STRING_TYPE)) {
-                String string = nbt.getString("text");
+            NbtElement nbtElement = nbt.get("text");
+            if (nbtElement != null) {
+                RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
 
                 try {
-                    Text text = Text.Serialization.fromJson(string, this.getRegistryManager());
+                    Text text = TextCodecs.CODEC.parse(registryOps, nbtElement).getOrThrow();
                     if (text != null && this.getWorld() instanceof ServerWorld serverWorld) {
                         ServerCommandSource serverCommandSource = this.getCommandSource(serverWorld).withLevel(2);
                         Text text2 = Texts.parse(serverCommandSource, text, this, 0);
@@ -926,7 +861,7 @@ public abstract class DisplayEntity extends Entity {
                         this.setText(Text.empty());
                     }
                 } catch (Exception exception) {
-                    DisplayEntity.LOGGER.warn("Failed to parse display entity text {}", string, exception);
+                    DisplayEntity.LOGGER.warn("Failed to parse display entity text {}", nbtElement, exception);
                 }
             }
         }
@@ -938,7 +873,8 @@ public abstract class DisplayEntity extends Entity {
         @Override
         protected void writeCustomDataToNbt(NbtCompound nbt) {
             super.writeCustomDataToNbt(nbt);
-            nbt.putString("text", Text.Serialization.toJsonString(this.getText(), this.getRegistryManager()));
+            RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+            nbt.put("text", TextCodecs.CODEC.encodeStart(registryOps, this.getText()).getOrThrow());
             nbt.putInt("line_width", this.getLineWidth());
             nbt.putInt("background", this.getBackground());
             nbt.putByte("text_opacity", this.getTextOpacity());

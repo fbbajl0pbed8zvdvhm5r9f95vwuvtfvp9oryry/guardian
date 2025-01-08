@@ -210,7 +210,8 @@ public class ArmadilloEntity extends AnimalEntity {
     public void handleStatus(byte status) {
         if (status == EntityStatuses.PEEKING && this.getWorld().isClient) {
             this.peeking = true;
-            this.getWorld().playSound(this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_ARMADILLO_PEEK, this.getSoundCategory(), 1.0F, 1.0F, false);
+            this.getWorld()
+                .playSoundClient(this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_ARMADILLO_PEEK, this.getSoundCategory(), 1.0F, 1.0F, false);
         } else {
             super.handleStatus(status);
         }

@@ -27,11 +27,11 @@ import net.minecraft.world.World;
 
 public class EnchantingTableBlock extends BlockWithEntity {
     public static final MapCodec<EnchantingTableBlock> CODEC = createCodec(EnchantingTableBlock::new);
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 12.0, 16.0);
     public static final List<BlockPos> POWER_PROVIDER_OFFSETS = BlockPos.stream(-2, 0, -2, 2, 1, 2)
         .filter(pos -> Math.abs(pos.getX()) == 2 || Math.abs(pos.getZ()) == 2)
         .map(BlockPos::toImmutable)
         .toList();
+    private static final VoxelShape SHAPE = Block.createColumnShape(16.0, 0.0, 12.0);
 
     @Override
     public MapCodec<EnchantingTableBlock> getCodec() {
@@ -64,7 +64,7 @@ public class EnchantingTableBlock extends BlockWithEntity {
 
         for (BlockPos blockPos : POWER_PROVIDER_OFFSETS) {
             if (random.nextInt(16) == 0 && canAccessPowerProvider(world, pos, blockPos)) {
-                world.addParticle(
+                world.addParticleClient(
                     ParticleTypes.ENCHANT,
                     pos.getX() + 0.5,
                     pos.getY() + 2.0,

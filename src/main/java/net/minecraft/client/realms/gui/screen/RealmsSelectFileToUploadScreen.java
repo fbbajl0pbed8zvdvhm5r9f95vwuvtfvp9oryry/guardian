@@ -30,8 +30,6 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     public static final Text TITLE = Text.translatable("mco.upload.select.world.title");
     private static final Text LOADING_ERROR_TEXT = Text.translatable("selectWorld.unable_to_load");
     static final Text WORLD_LANG = Text.translatable("selectWorld.world");
-    private static final Text HARDCORE_TEXT = Text.translatable("mco.upload.hardcore").withColor(Colors.RED);
-    private static final Text COMMANDS_TEXT = Text.translatable("selectWorld.commands");
     private static final DateFormat DATE_FORMAT = new SimpleDateFormat();
     @Nullable
     private final WorldCreationTask creationTask;
@@ -101,7 +99,7 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     }
 
     private void upload() {
-        if (this.selectedWorld != -1 && !this.levelList.get(this.selectedWorld).isHardcore()) {
+        if (this.selectedWorld != -1) {
             LevelSummary levelSummary = this.levelList.get(this.selectedWorld);
             this.client.setScreen(new RealmsUploadScreen(this.creationTask, this.worldId, this.slotId, this.parent, levelSummary));
         }
@@ -202,8 +200,7 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
             super.setSelected(worldListEntry);
             RealmsSelectFileToUploadScreen.this.selectedWorld = this.children().indexOf(worldListEntry);
             RealmsSelectFileToUploadScreen.this.uploadButton.active = RealmsSelectFileToUploadScreen.this.selectedWorld >= 0
-                && RealmsSelectFileToUploadScreen.this.selectedWorld < this.getEntryCount()
-                && !RealmsSelectFileToUploadScreen.this.levelList.get(RealmsSelectFileToUploadScreen.this.selectedWorld).isHardcore();
+                && RealmsSelectFileToUploadScreen.this.selectedWorld < this.getEntryCount();
         }
 
         @Override

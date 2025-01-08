@@ -277,7 +277,7 @@ public class FilledMapItem extends Item {
                     mapState.update(playerEntity, stack);
                 }
 
-                if (!mapState.locked && (selected || entity instanceof PlayerEntity && ((PlayerEntity)entity).getOffHandStack() == stack)) {
+                if (!mapState.locked && (selected || entity instanceof PlayerEntity playerEntity2 && playerEntity2.getOffHandStack() == stack)) {
                     this.updateColors(world, entity, mapState);
                 }
             }

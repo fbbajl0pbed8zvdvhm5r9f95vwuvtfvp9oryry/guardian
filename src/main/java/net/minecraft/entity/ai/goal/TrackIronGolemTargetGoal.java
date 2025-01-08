@@ -41,7 +41,9 @@ public class TrackIronGolemTargetGoal extends TrackTargetGoal {
             }
         }
 
-        return this.target == null ? false : !(this.target instanceof PlayerEntity) || !this.target.isSpectator() && !((PlayerEntity)this.target).isCreative();
+        return this.target == null
+            ? false
+            : !(this.target instanceof PlayerEntity playerEntity2 && (playerEntity2.isSpectator() || playerEntity2.isCreative()));
     }
 
     @Override

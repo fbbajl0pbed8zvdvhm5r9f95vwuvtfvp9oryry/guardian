@@ -28,7 +28,7 @@ public class ChorusFlowerBlock extends Block {
     );
     public static final int MAX_AGE = 5;
     public static final IntProperty AGE = Properties.AGE_5;
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(1.0, 0.0, 1.0, 15.0, 15.0, 15.0);
+    private static final VoxelShape SHAPE = Block.createColumnShape(14.0, 0.0, 15.0);
     private final Block plantBlock;
 
     @Override

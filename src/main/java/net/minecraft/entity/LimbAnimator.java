@@ -3,7 +3,7 @@ package net.minecraft.entity;
 import net.minecraft.util.math.MathHelper;
 
 public class LimbAnimator {
-    private float prevSpeed;
+    private float lastSpeed;
     private float speed;
     private float pos;
     private float scale = 1.0F;
@@ -13,14 +13,14 @@ public class LimbAnimator {
     }
 
     public void updateLimbs(float speed, float multiplier, float scale) {
-        this.prevSpeed = this.speed;
+        this.lastSpeed = this.speed;
         this.speed = this.speed + (speed - this.speed) * multiplier;
         this.pos = this.pos + this.speed;
         this.scale = scale;
     }
 
     public void reset() {
-        this.prevSpeed = 0.0F;
+        this.lastSpeed = 0.0F;
         this.speed = 0.0F;
         this.pos = 0.0F;
     }
@@ -30,7 +30,7 @@ public class LimbAnimator {
     }
 
     public float getSpeed(float tickDelta) {
-        return Math.min(MathHelper.lerp(tickDelta, this.prevSpeed, this.speed), 1.0F);
+        return Math.min(MathHelper.lerp(tickDelta, this.lastSpeed, this.speed), 1.0F);
     }
 
     public float getPos() {

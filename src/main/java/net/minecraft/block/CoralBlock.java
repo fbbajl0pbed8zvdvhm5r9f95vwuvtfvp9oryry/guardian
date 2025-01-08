@@ -18,8 +18,7 @@ public class CoralBlock extends AbstractCoralBlock {
         instance -> instance.group(CoralBlockBlock.DEAD_FIELD.forGetter(block -> block.deadCoralBlock), createSettingsCodec()).apply(instance, CoralBlock::new)
     );
     private final Block deadCoralBlock;
-    protected static final float field_31076 = 6.0F;
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 15.0, 14.0);
+    private static final VoxelShape SHAPE = Block.createColumnShape(12.0, 0.0, 15.0);
 
     @Override
     public MapCodec<CoralBlock> getCodec() {

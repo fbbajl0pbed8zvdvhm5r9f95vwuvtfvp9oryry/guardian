@@ -36,7 +36,7 @@ public class JukeboxBlockEntity extends BlockEntity implements SingleStackInvent
     }
 
     public void onManagerChange() {
-        this.world.updateNeighborsAlways(this.getPos(), this.getCachedState().getBlock());
+        this.world.updateNeighbors(this.getPos(), this.getCachedState().getBlock());
         this.markDirty();
     }
 
@@ -149,12 +149,17 @@ public class JukeboxBlockEntity extends BlockEntity implements SingleStackInvent
         return hopperInventory.containsAny(ItemStack::isEmpty);
     }
 
+    @Override
+    public void onStateReplaced(BlockPos pos, BlockState oldState, boolean moved) {
+        this.dropRecord();
+    }
+
     @VisibleForTesting
     public void setDisc(ItemStack stack) {
         this.recordStack = stack;
         JukeboxSong.getSongEntryFromStack(this.world.getRegistryManager(), stack)
             .ifPresent(song -> this.manager.setValues((RegistryEntry<JukeboxSong>)song, 0L));
-        this.world.updateNeighborsAlways(this.getPos(), this.getCachedState().getBlock());
+        this.world.updateNeighbors(this.getPos(), this.getCachedState().getBlock());
         this.markDirty();
     }
 

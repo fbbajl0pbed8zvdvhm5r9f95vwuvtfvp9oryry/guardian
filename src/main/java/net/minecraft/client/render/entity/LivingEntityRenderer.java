@@ -254,7 +254,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         if (entity instanceof PlayerEntity || entity.hasCustomName()) {
             String string = Formatting.strip(entity.getName().getString());
             if ("Dinnerbone".equals(string) || "Grumm".equals(string)) {
-                return !(entity instanceof PlayerEntity) || ((PlayerEntity)entity).isPartVisible(PlayerModelPart.CAPE);
+                return !(entity instanceof PlayerEntity playerEntity && !playerEntity.isPartVisible(PlayerModelPart.CAPE));
             }
         }
 
@@ -267,7 +267,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
 
     public void updateRenderState(T livingEntity, S livingEntityRenderState, float f) {
         super.updateRenderState(livingEntity, livingEntityRenderState, f);
-        float g = MathHelper.lerpAngleDegrees(f, livingEntity.prevHeadYaw, livingEntity.headYaw);
+        float g = MathHelper.lerpAngleDegrees(f, livingEntity.lastHeadYaw, livingEntity.headYaw);
         livingEntityRenderState.bodyYaw = clampBodyYaw(livingEntity, g, f);
         livingEntityRenderState.yawDegrees = MathHelper.wrapDegrees(g - livingEntityRenderState.bodyYaw);
         livingEntityRenderState.pitch = livingEntity.getLerpedPitch(f);
@@ -329,7 +329,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
 
     private static float clampBodyYaw(LivingEntity entity, float degrees, float tickDelta) {
         if (entity.getVehicle() instanceof LivingEntity livingEntity) {
-            float f = MathHelper.lerpAngleDegrees(tickDelta, livingEntity.prevBodyYaw, livingEntity.bodyYaw);
+            float f = MathHelper.lerpAngleDegrees(tickDelta, livingEntity.lastBodyYaw, livingEntity.bodyYaw);
             float g = 85.0F;
             float h = MathHelper.clamp(MathHelper.wrapDegrees(degrees - f), -85.0F, 85.0F);
             f = degrees - h;
@@ -339,7 +339,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
 
             return f;
         } else {
-            return MathHelper.lerpAngleDegrees(tickDelta, entity.prevBodyYaw, entity.bodyYaw);
+            return MathHelper.lerpAngleDegrees(tickDelta, entity.lastBodyYaw, entity.bodyYaw);
         }
     }
 }

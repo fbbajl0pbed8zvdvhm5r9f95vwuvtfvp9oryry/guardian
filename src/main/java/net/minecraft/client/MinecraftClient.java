@@ -221,7 +221,7 @@ import net.minecraft.util.Urls;
 import net.minecraft.util.UserCache;
 import net.minecraft.util.Util;
 import net.minecraft.util.ZipCompressor;
-import net.minecraft.util.collection.DataPool;
+import net.minecraft.util.collection.Pool;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashMemoryReserve;
 import net.minecraft.util.crash.CrashReport;
@@ -461,7 +461,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     @Nullable
     private TutorialToast socialInteractionsToast;
     private int trackingTick;
-    private final TickTimeTracker tickTimeTracker = new TickTimeTracker(Util.nanoTimeSupplier, () -> this.trackingTick);
+    private final TickTimeTracker tickTimeTracker;
     private Recorder recorder = DummyRecorder.INSTANCE;
     private final ResourceReloadLogger resourceReloadLogger = new ResourceReloadLogger();
     private long metricsSampleDuration;
@@ -526,22 +526,23 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.toastManager = new ToastManager(this);
         this.thread = Thread.currentThread();
         this.options = new GameOptions(this, this.runDirectory);
+        boolean bl = this.options.startedCleanly;
+        this.options.startedCleanly = false;
+        this.options.write();
         RenderSystem.setShaderGlintAlpha(this.options.getGlintStrength().getValue());
         this.running = true;
         this.tutorialManager = new TutorialManager(this, this.options);
         this.creativeHotbarStorage = new HotbarStorage(path, this.dataFixer);
         LOGGER.info("Backend library: {}", RenderSystem.getBackendDescription());
-        WindowSettings windowSettings;
+        WindowSettings windowSettings = args.windowSettings;
         if (this.options.overrideHeight > 0 && this.options.overrideWidth > 0) {
-            windowSettings = new WindowSettings(
-                this.options.overrideWidth,
-                this.options.overrideHeight,
-                args.windowSettings.fullscreenWidth,
-                args.windowSettings.fullscreenHeight,
-                args.windowSettings.fullscreen
-            );
-        } else {
-            windowSettings = args.windowSettings;
+            windowSettings = args.windowSettings.withDimensions(this.options.overrideWidth, this.options.overrideHeight);
+        }
+
+        if (!bl) {
+            windowSettings = windowSettings.withFullscreen(false);
+            this.options.fullscreenResolution = null;
+            LOGGER.warn("Detected unexpected shutdown during last game startup: resetting fullscreen mode");
         }
 
         Util.nanoTimeSupplier = RenderSystem.initBackendSystem();
@@ -696,8 +697,12 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.window.setWindowedSize(this.framebuffer.textureWidth, this.framebuffer.textureHeight);
             TinyFileDialogs.tinyfd_messageBox("Minecraft", stringBuilder.toString(), "ok", "error", false);
         } else if (this.options.getFullscreen().getValue() && !this.window.isFullscreen()) {
-            this.window.toggleFullscreen();
-            this.options.getFullscreen().setValue(this.window.isFullscreen());
+            if (bl) {
+                this.window.toggleFullscreen();
+                this.options.getFullscreen().setValue(this.window.isFullscreen());
+            } else {
+                this.options.getFullscreen().setValue(false);
+            }
         }
 
         this.window.setVsync(this.options.getEnableVsync().getValue());
@@ -734,6 +739,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         );
         this.quickPlayLogger = QuickPlayLogger.create(args.quickPlay.path());
         this.inactivityFpsLimiter = new InactivityFpsLimiter(this.options, this);
+        this.tickTimeTracker = new TickTimeTracker(Util.nanoTimeSupplier, () -> this.trackingTick, this.inactivityFpsLimiter::shouldDisableProfilerTimeout);
         if (TracyClient.isAvailable() && args.game.tracyEnabled) {
             this.tracyFrameCapturer = new TracyFrameCapturer();
         } else {
@@ -754,6 +760,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         GameLoadTimeEvent.INSTANCE.stopTimer(TelemetryEventProperty.LOAD_TIME_TOTAL_TIME_MS);
         GameLoadTimeEvent.INSTANCE.send(this.telemetryManager.getSender());
         runnable.run();
+        this.options.startedCleanly = true;
+        this.options.write();
     }
 
     public boolean isFinishedLoading() {
@@ -1513,7 +1521,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         Consumer<Path> consumer2 = path -> {
             Text text = Text.literal(path.toString())
                 .formatted(Formatting.UNDERLINE)
-                .styled(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, path.toFile().getParent())));
+                .styled(style -> style.withClickEvent(new ClickEvent.OpenFile(path.getParent())));
             this.execute(() -> chatMessageSender.accept(Text.translatable("debug.profiling.stop", text)));
         };
         SystemDetails systemDetails = addSystemDetailsToCrashReport(new SystemDetails(), this, this.languageManager, this.gameVersion, this.options);
@@ -1743,7 +1751,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                                 if (actionResult2 instanceof ActionResult.Success success2) {
                                     if (success2.swingSource() == ActionResult.SwingSource.CLIENT) {
                                         this.player.swingHand(hand);
-                                        if (!itemStack.isEmpty() && (itemStack.getCount() != i || this.interactionManager.hasCreativeInventory())) {
+                                        if (!itemStack.isEmpty() && (itemStack.getCount() != i || this.player.isInCreativeMode())) {
                                             this.gameRenderer.firstPersonRenderer.resetEquipProgress(hand);
                                         }
                                     }
@@ -1942,7 +1950,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             if (this.options.hotbarKeys[i].wasPressed()) {
                 if (this.player.isSpectator()) {
                     this.inGameHud.getSpectatorHud().selectSlot(i);
-                } else if (!this.player.isCreative() || this.currentScreen != null || !bl2 && !bl) {
+                } else if (!this.player.isInCreativeMode() || this.currentScreen != null || !bl2 && !bl) {
                     this.player.getInventory().selectedSlot = i;
                 } else {
                     CreativeInventoryScreen.onHotbarKeyPress(this, i, bl2, bl);
@@ -2554,9 +2562,9 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 if (world.getRegistryKey() != World.NETHER && this.player.getAbilities().creativeMode && this.player.getAbilities().allowFlying) {
                     return new MusicInstance(MusicType.CREATIVE, f);
                 } else {
-                    Optional<DataPool<MusicSound>> optional = registryEntry.value().getMusic();
+                    Optional<Pool<MusicSound>> optional = registryEntry.value().getMusic();
                     if (optional.isPresent()) {
-                        Optional<MusicSound> optional2 = optional.get().getDataOrEmpty(world.random);
+                        Optional<MusicSound> optional2 = optional.get().getOrEmpty(world.random);
                         return new MusicInstance(optional2.orElse(null), f);
                     } else {
                         return new MusicInstance(MusicType.GAME, f);
@@ -2704,8 +2712,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         Framebuffer framebuffer = this.getFramebuffer();
         float f = this.player.getPitch();
         float g = this.player.getYaw();
-        float h = this.player.prevPitch;
-        float k = this.player.prevYaw;
+        float h = this.player.lastPitch;
+        float k = this.player.lastYaw;
         this.gameRenderer.setBlockOutlineEnabled(false);
 
         try {
@@ -2742,8 +2750,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                         this.player.setPitch(90.0F);
                 }
 
-                this.player.prevYaw = this.player.getYaw();
-                this.player.prevPitch = this.player.getPitch();
+                this.player.lastYaw = this.player.getYaw();
+                this.player.lastPitch = this.player.getPitch();
                 framebuffer.beginWrite(true);
                 this.gameRenderer.renderWorld(RenderTickCounter.ONE);
 
@@ -2757,7 +2765,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
             Text text = Text.literal(directory.getName())
                 .formatted(Formatting.UNDERLINE)
-                .styled(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, directory.getAbsolutePath())));
+                .styled(style -> style.withClickEvent(new ClickEvent.OpenFile(directory.getAbsoluteFile())));
             return Text.translatable("screenshot.success", text);
         } catch (Exception exception) {
             LOGGER.error("Couldn't save image", exception);
@@ -2765,8 +2773,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         } finally {
             this.player.setPitch(f);
             this.player.setYaw(g);
-            this.player.prevPitch = h;
-            this.player.prevYaw = k;
+            this.player.lastPitch = h;
+            this.player.lastYaw = k;
             this.gameRenderer.setBlockOutlineEnabled(true);
             this.window.setFramebufferWidth(i);
             this.window.setFramebufferHeight(j);
@@ -2815,7 +2823,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             GlDebugInfo.freeMemory(byteBuffer);
             Text text = Text.literal(file.getName())
                 .formatted(Formatting.UNDERLINE)
-                .styled(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file.getAbsolutePath())));
+                .styled(style -> style.withClickEvent(new ClickEvent.OpenFile(file.getAbsoluteFile())));
             return Text.translatable("screenshot.success", text);
         } catch (Exception exception) {
             LOGGER.warn("Couldn't save screenshot", exception);

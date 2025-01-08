@@ -1,8 +1,6 @@
 package net.minecraft.loot.function;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.JavaOps;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -13,17 +11,14 @@ import net.minecraft.loot.condition.LootCondition;
 import net.minecraft.loot.context.LootContext;
 import net.minecraft.text.RawFilteredPair;
 import net.minecraft.text.Text;
-import net.minecraft.text.TextCodecs;
 import net.minecraft.util.collection.ListOperation;
 
 public class SetWrittenBookPagesLootFunction extends ConditionalLootFunction {
-    public static final Codec<Text> TEXT_CODEC = TextCodecs.CODEC
-        .validate(text -> WrittenBookContentComponent.PAGE_CODEC.encodeStart(JavaOps.INSTANCE, text).map(value -> text));
     public static final MapCodec<SetWrittenBookPagesLootFunction> CODEC = RecordCodecBuilder.mapCodec(
         instance -> addConditionsField(instance)
             .and(
                 instance.group(
-                    WrittenBookContentComponent.createPagesCodec(TEXT_CODEC).fieldOf("pages").forGetter(function -> function.pages),
+                    WrittenBookContentComponent.PAGES_CODEC.fieldOf("pages").forGetter(function -> function.pages),
                     ListOperation.UNLIMITED_SIZE_CODEC.forGetter(function -> function.operation)
                 )
             )

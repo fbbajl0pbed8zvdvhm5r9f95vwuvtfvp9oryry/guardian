@@ -34,6 +34,20 @@ public record TestFunction(
         this(batchId, templatePath, templateName, rotation, tickLimit, setupTicks, required, false, 1, 1, false, starter);
     }
 
+    public TestFunction(
+        String batchId,
+        String templatePath,
+        String templateName,
+        BlockRotation rotation,
+        int tickLimit,
+        long setupTicks,
+        boolean required,
+        boolean skyAccess,
+        Consumer<TestContext> starter
+    ) {
+        this(batchId, templatePath, templateName, rotation, tickLimit, setupTicks, required, false, 1, 1, skyAccess, starter);
+    }
+
     public void start(TestContext context) {
         this.starter.accept(context);
     }

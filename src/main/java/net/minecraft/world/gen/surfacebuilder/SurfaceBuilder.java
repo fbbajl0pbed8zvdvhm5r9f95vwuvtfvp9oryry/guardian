@@ -93,7 +93,7 @@ public class SurfaceBuilder {
             public void setState(int y, BlockState state) {
                 HeightLimitView heightLimitView = chunk.getHeightLimitView();
                 if (heightLimitView.isInHeightLimit(y)) {
-                    chunk.setBlockState(mutable.setY(y), state, false);
+                    chunk.setBlockState(mutable.setY(y), state);
                     if (!state.getFluidState().isEmpty()) {
                         chunk.markBlockForPostProcessing(mutable);
                     }

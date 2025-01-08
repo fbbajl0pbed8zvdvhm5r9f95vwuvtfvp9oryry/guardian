@@ -1326,7 +1326,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
     public T spawnFromItemStack(
         ServerWorld world,
         @Nullable ItemStack stack,
-        @Nullable PlayerEntity player,
+        @Nullable LivingEntity spawner,
         BlockPos pos,
         SpawnReason spawnReason,
         boolean alignPosition,
@@ -1334,7 +1334,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
     ) {
         Consumer<T> consumer;
         if (stack != null) {
-            consumer = copier(world, stack, player);
+            consumer = copier(world, stack, spawner);
         } else {
             consumer = entity -> {};
         }
@@ -1342,12 +1342,12 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         return this.spawn(world, consumer, pos, spawnReason, alignPosition, invertY);
     }
 
-    public static <T extends Entity> Consumer<T> copier(World world, ItemStack stack, @Nullable PlayerEntity player) {
-        return copier(entity -> {}, world, stack, player);
+    public static <T extends Entity> Consumer<T> copier(World world, ItemStack stack, @Nullable LivingEntity spawner) {
+        return copier(entity -> {}, world, stack, spawner);
     }
 
-    public static <T extends Entity> Consumer<T> copier(Consumer<T> chained, World world, ItemStack stack, @Nullable PlayerEntity player) {
-        return nbtCopier(customNameCopier(chained, stack), world, stack, player);
+    public static <T extends Entity> Consumer<T> copier(Consumer<T> chained, World world, ItemStack stack, @Nullable LivingEntity spawner) {
+        return nbtCopier(customNameCopier(chained, stack), world, stack, spawner);
     }
 
     public static <T extends Entity> Consumer<T> customNameCopier(Consumer<T> chained, ItemStack stack) {
@@ -1355,9 +1355,9 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         return text != null ? chained.andThen(entity -> entity.setCustomName(text)) : chained;
     }
 
-    public static <T extends Entity> Consumer<T> nbtCopier(Consumer<T> chained, World world, ItemStack stack, @Nullable PlayerEntity player) {
+    public static <T extends Entity> Consumer<T> nbtCopier(Consumer<T> chained, World world, ItemStack stack, @Nullable LivingEntity spawner) {
         NbtComponent nbtComponent = stack.getOrDefault(DataComponentTypes.ENTITY_DATA, NbtComponent.DEFAULT);
-        return !nbtComponent.isEmpty() ? chained.andThen(entity -> loadFromEntityNbt(world, player, entity, nbtComponent)) : chained;
+        return !nbtComponent.isEmpty() ? chained.andThen(entity -> loadFromEntityNbt(world, spawner, entity, nbtComponent)) : chained;
     }
 
     @Nullable
@@ -1417,14 +1417,14 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         return 1.0 + VoxelShapes.calculateMaxOffset(Direction.Axis.Y, boundingBox, iterable, invertY ? -2.0 : -1.0);
     }
 
-    public static void loadFromEntityNbt(World world, @Nullable PlayerEntity player, @Nullable Entity entity, NbtComponent nbt) {
+    public static void loadFromEntityNbt(World world, @Nullable LivingEntity spawner, @Nullable Entity entity, NbtComponent nbt) {
         MinecraftServer minecraftServer = world.getServer();
         if (minecraftServer != null && entity != null) {
             EntityType<?> entityType = nbt.getRegistryValueOfId(minecraftServer.getRegistryManager(), RegistryKeys.ENTITY_TYPE);
             if (entity.getType() == entityType) {
                 if (world.isClient
                     || !entity.getType().canPotentiallyExecuteCommands()
-                    || player != null && minecraftServer.getPlayerManager().isOperator(player.getGameProfile())) {
+                    || spawner instanceof PlayerEntity playerEntity && minecraftServer.getPlayerManager().isOperator(playerEntity.getGameProfile())) {
                     nbt.applyToEntity(entity);
                 }
             }
@@ -1564,6 +1564,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
                 }));
             }
 
+            @Nullable
             @Override
             public Spliterator<Entity> trySplit() {
                 return null;
@@ -1676,7 +1677,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         private RegistryKeyedValue<EntityType<?>, Optional<RegistryKey<LootTable>>> lootTable = registryKey -> Optional.of(
             RegistryKey.of(RegistryKeys.LOOT_TABLE, registryKey.getValue().withPrefixedPath("entities/"))
         );
-        private RegistryKeyedValue<EntityType<?>, String> translationKey = registryKey -> Util.createTranslationKey("entity", registryKey.getValue());
+        private final RegistryKeyedValue<EntityType<?>, String> translationKey = registryKey -> Util.createTranslationKey("entity", registryKey.getValue());
 
         private Builder(EntityType.EntityFactory<T> factory, SpawnGroup spawnGroup) {
             this.factory = factory;
@@ -1826,6 +1827,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
 
     @FunctionalInterface
     public interface EntityFactory<T extends Entity> {
+        @Nullable
         T create(EntityType<T> type, World world);
     }
 }

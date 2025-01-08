@@ -3,7 +3,6 @@ package net.minecraft.entity.mob;
 import java.util.Objects;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -36,23 +35,14 @@ public interface Angerable {
 
     default void readAngerFromNbt(World world, NbtCompound nbt) {
         this.setAngerTime(nbt.getInt("AngerTime"));
-        if (world instanceof ServerWorld) {
+        if (world instanceof ServerWorld serverWorld) {
             if (!nbt.containsUuid("AngryAt")) {
                 this.setAngryAt(null);
             } else {
                 UUID uUID = nbt.getUuid("AngryAt");
                 this.setAngryAt(uUID);
-                Entity entity = ((ServerWorld)world).getEntity(uUID);
-                if (entity != null) {
-                    if (entity instanceof MobEntity mobEntity) {
-                        this.setTarget(mobEntity);
-                        this.setAttacker(mobEntity);
-                    }
-
-                    if (entity instanceof PlayerEntity playerEntity) {
-                        this.setTarget(playerEntity);
-                        this.setAttacking(playerEntity);
-                    }
+                if (serverWorld.getEntity(uUID) instanceof LivingEntity livingEntity) {
+                    this.setTarget(livingEntity);
                 }
             }
         }
@@ -121,8 +111,6 @@ public interface Angerable {
     LivingEntity getAttacker();
 
     void setAttacker(@Nullable LivingEntity attacker);
-
-    void setAttacking(@Nullable PlayerEntity attacking);
 
     void setTarget(@Nullable LivingEntity target);
 

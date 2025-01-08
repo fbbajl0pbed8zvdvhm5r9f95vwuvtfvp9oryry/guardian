@@ -32,6 +32,8 @@ import it.unimi.dsi.fastutil.floats.FloatList;
 import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
 import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAccessor;
@@ -225,6 +227,23 @@ public class Codecs {
                 ? DataResult.error(() -> "Invalid string to use as a resource path element: " + path)
                 : DataResult.success(path)
         );
+    public static final Codec<URI> URI = Codec.STRING.comapFlatMap(value -> {
+        try {
+            return DataResult.success(Util.validateUri(value));
+        } catch (URISyntaxException uRISyntaxException) {
+            return DataResult.error(uRISyntaxException::getMessage);
+        }
+    }, URI::toString);
+    public static final Codec<String> CHAT_TEXT = Codec.STRING.validate(s -> {
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (!StringHelper.isValidChar(c)) {
+                return DataResult.error(() -> "Disallowed chat character: '" + c + "'");
+            }
+        }
+
+        return DataResult.success(s);
+    });
 
     public static <T> Codec<T> fromOps(DynamicOps<T> ops) {
         return Codec.PASSTHROUGH.xmap(dynamic -> dynamic.convert(ops).getValue(), object -> new Dynamic<>(ops, (T)object));

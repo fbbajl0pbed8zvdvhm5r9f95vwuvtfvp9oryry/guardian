@@ -545,27 +545,7 @@ public abstract class AbstractBlock implements ToggleableFeature {
     protected void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
     }
 
-    /**
-     * Called server-side on the old block when the block state is changed. This includes block
-     * removal. This is used to update neighboring blocks when an active redstone power source
-     * is removed, or to drop the contents of an inventory. The check {@code
-     * state.isOf(newState.getBlock())} can be used to see if the block was removed or not.
-     * 
-     * <p>For most block entities, {@link net.minecraft.util.ItemScatterer#onStateReplaced}
-     * provides a good implementation of this method. Make sure to call {@code
-     * super.onStateReplaced(state, world, pos, newState, moved);} <strong>after</strong>
-     * invoking {@code ItemScatterer} methods.
-     * 
-     * @see AbstractBlockState#onStateReplaced
-     * 
-     * @see net.minecraft.util.ItemScatterer#onStateReplaced
-     * @see net.minecraft.util.ItemScatterer#spawn(World, BlockPos, net.minecraft.inventory.Inventory)
-     * @see #onBlockAdded
-     */
-    protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        if (state.hasBlockEntity() && !state.isOf(newState.getBlock())) {
-            world.removeBlockEntity(pos);
-        }
+    protected void onStateReplaced(BlockState state, ServerWorld world, BlockPos pos, boolean moved) {
     }
 
     protected void onExploded(BlockState state, ServerWorld world, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> stackMerger) {
@@ -1487,8 +1467,8 @@ public abstract class AbstractBlock implements ToggleableFeature {
             this.getBlock().onBlockAdded(this.asBlockState(), world, pos, state, notify);
         }
 
-        public void onStateReplaced(World world, BlockPos pos, BlockState state, boolean moved) {
-            this.getBlock().onStateReplaced(this.asBlockState(), world, pos, state, moved);
+        public void onStateReplaced(ServerWorld world, BlockPos pos, boolean moved) {
+            this.getBlock().onStateReplaced(this.asBlockState(), world, pos, moved);
         }
 
         public void onExploded(ServerWorld world, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> stackMerger) {

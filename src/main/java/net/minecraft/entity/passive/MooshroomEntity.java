@@ -123,7 +123,7 @@ public class MooshroomEntity extends CowEntity implements Shearable, VariantHold
             if (this.stewEffects != null) {
                 for (int i = 0; i < 2; i++) {
                     this.getWorld()
-                        .addParticle(
+                        .addParticleClient(
                             ParticleTypes.SMOKE,
                             this.getX() + this.random.nextDouble() / 2.0,
                             this.getBodyY(0.5),
@@ -138,7 +138,7 @@ public class MooshroomEntity extends CowEntity implements Shearable, VariantHold
 
                 for (int j = 0; j < 4; j++) {
                     this.getWorld()
-                        .addParticle(
+                        .addParticleClient(
                             ParticleTypes.EFFECT,
                             this.getX() + this.random.nextDouble() / 2.0,
                             this.getBodyY(0.5),

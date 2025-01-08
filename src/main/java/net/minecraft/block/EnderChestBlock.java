@@ -41,7 +41,7 @@ public class EnderChestBlock extends AbstractChestBlock<EnderChestBlockEntity> i
     public static final MapCodec<EnderChestBlock> CODEC = createCodec(EnderChestBlock::new);
     public static final EnumProperty<Direction> FACING = HorizontalFacingBlock.FACING;
     public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(1.0, 0.0, 1.0, 15.0, 14.0, 15.0);
+    private static final VoxelShape SHAPE = Block.createColumnShape(14.0, 0.0, 14.0);
     private static final Text CONTAINER_NAME = Text.translatable("container.enderchest");
 
     @Override
@@ -85,7 +85,7 @@ public class EnderChestBlock extends AbstractChestBlock<EnderChestBlockEntity> i
                 enderChestInventory.setActiveBlockEntity(enderChestBlockEntity);
                 player.openHandledScreen(
                     new SimpleNamedScreenHandlerFactory(
-                        (i, playerInventory, playerEntity) -> GenericContainerScreenHandler.createGeneric9x3(i, playerInventory, enderChestInventory),
+                        (syncId, playerInventory, playerx) -> GenericContainerScreenHandler.createGeneric9x3(syncId, playerInventory, enderChestInventory),
                         CONTAINER_NAME
                     )
                 );
@@ -121,7 +121,7 @@ public class EnderChestBlock extends AbstractChestBlock<EnderChestBlockEntity> i
             double g = random.nextFloat() * j;
             double h = (random.nextFloat() - 0.5) * 0.125;
             double l = random.nextFloat() * k;
-            world.addParticle(ParticleTypes.PORTAL, d, e, f, g, h, l);
+            world.addParticleClient(ParticleTypes.PORTAL, d, e, f, g, h, l);
         }
     }
 

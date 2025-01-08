@@ -65,7 +65,7 @@ public class TadpoleBrain {
                         ImmutableList.of(
                             Pair.of(StrollTask.createDynamicRadius(0.5F), 2),
                             Pair.of(GoToLookTargetTask.create(0.5F, 3), 3),
-                            Pair.of(TaskTriggerer.predicate(Entity::isInsideWaterOrBubbleColumn), 5)
+                            Pair.of(TaskTriggerer.predicate(Entity::isTouchingWater), 5)
                         )
                     )
                 )

@@ -32,8 +32,8 @@ public class ChickenEntityRenderer extends AgeableMobEntityRenderer<ChickenEntit
 
     public void updateRenderState(ChickenEntity chickenEntity, ChickenEntityRenderState chickenEntityRenderState, float f) {
         super.updateRenderState(chickenEntity, chickenEntityRenderState, f);
-        chickenEntityRenderState.flapProgress = MathHelper.lerp(f, chickenEntity.prevFlapProgress, chickenEntity.flapProgress);
-        chickenEntityRenderState.maxWingDeviation = MathHelper.lerp(f, chickenEntity.prevMaxWingDeviation, chickenEntity.maxWingDeviation);
+        chickenEntityRenderState.flapProgress = MathHelper.lerp(f, chickenEntity.lastFlapProgress, chickenEntity.flapProgress);
+        chickenEntityRenderState.maxWingDeviation = MathHelper.lerp(f, chickenEntity.lastMaxWingDeviation, chickenEntity.maxWingDeviation);
     }
 }
 

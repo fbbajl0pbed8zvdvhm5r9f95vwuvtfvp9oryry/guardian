@@ -23,12 +23,12 @@ public class OminousSpawningParticle extends SpriteBillboardParticle {
         this.startX = x;
         this.startY = y;
         this.startZ = z;
-        this.prevPosX = x + velocityX;
-        this.prevPosY = y + velocityY;
-        this.prevPosZ = z + velocityZ;
-        this.x = this.prevPosX;
-        this.y = this.prevPosY;
-        this.z = this.prevPosZ;
+        this.lastX = x + velocityX;
+        this.lastY = y + velocityY;
+        this.lastZ = z + velocityZ;
+        this.x = this.lastX;
+        this.y = this.lastY;
+        this.z = this.lastZ;
         this.scale = 0.1F * (this.random.nextFloat() * 0.5F + 0.2F);
         this.collidesWithWorld = false;
         this.maxAge = (int)(Math.random() * 5.0) + 25;
@@ -52,9 +52,9 @@ public class OminousSpawningParticle extends SpriteBillboardParticle {
 
     @Override
     public void tick() {
-        this.prevPosX = this.x;
-        this.prevPosY = this.y;
-        this.prevPosZ = this.z;
+        this.lastX = this.x;
+        this.lastY = this.y;
+        this.lastZ = this.z;
         if (this.age++ >= this.maxAge) {
             this.markDead();
         } else {

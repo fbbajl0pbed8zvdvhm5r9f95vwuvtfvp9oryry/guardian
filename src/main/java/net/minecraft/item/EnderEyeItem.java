@@ -56,7 +56,9 @@ public class EnderEyeItem extends Item {
 
             for (int i = 0; i < 3; i++) {
                 for (int j = 0; j < 3; j++) {
-                    world.setBlockState(blockPos2.add(i, 0, j), Blocks.END_PORTAL.getDefaultState(), Block.NOTIFY_LISTENERS);
+                    BlockPos blockPos3 = blockPos2.add(i, 0, j);
+                    world.breakBlock(blockPos3, true, null);
+                    world.setBlockState(blockPos3, Blocks.END_PORTAL.getDefaultState(), Block.NOTIFY_LISTENERS);
                 }
             }
 

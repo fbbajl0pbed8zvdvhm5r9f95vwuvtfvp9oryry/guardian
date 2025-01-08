@@ -1,6 +1,7 @@
 package net.minecraft.server.network;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Streams;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
@@ -8,6 +9,8 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -59,6 +62,7 @@ public class EntityTrackerEntry {
     private final int tickInterval;
     private final boolean alwaysUpdateVelocity;
     private final Consumer<Packet<?>> receiver;
+    private final BiConsumer<Packet<?>, List<UUID>> packetSender;
     private final TrackedPosition trackedPos = new TrackedPosition();
     private byte lastYaw;
     private byte lastPitch;
@@ -72,12 +76,20 @@ public class EntityTrackerEntry {
     @Nullable
     private List<DataTracker.SerializedEntry<?>> changedEntries;
 
-    public EntityTrackerEntry(ServerWorld world, Entity entity, int tickInterval, boolean alwaysUpdateVelocity, Consumer<Packet<?>> receiver) {
+    public EntityTrackerEntry(
+        ServerWorld world,
+        Entity entity,
+        int tickInterval,
+        boolean alwaysUpdateVelocity,
+        Consumer<Packet<?>> receiver,
+        BiConsumer<Packet<?>, List<UUID>> packetSender
+    ) {
         this.world = world;
         this.receiver = receiver;
         this.entity = entity;
         this.tickInterval = tickInterval;
         this.alwaysUpdateVelocity = alwaysUpdateVelocity;
+        this.packetSender = packetSender;
         this.trackedPos.setPos(entity.getSyncedPos());
         this.velocity = entity.getVelocity();
         this.lastYaw = MathHelper.packDegrees(entity.getYaw());
@@ -90,22 +102,8 @@ public class EntityTrackerEntry {
     public void tick() {
         List<Entity> list = this.entity.getPassengerList();
         if (!list.equals(this.lastPassengers)) {
-            this.receiver.accept(new EntityPassengersSetS2CPacket(this.entity));
-            streamChangedPassengers(list, this.lastPassengers)
-                .forEach(
-                    passenger -> {
-                        if (passenger instanceof ServerPlayerEntity serverPlayerEntity) {
-                            serverPlayerEntity.networkHandler
-                                .requestTeleport(
-                                    serverPlayerEntity.getX(),
-                                    serverPlayerEntity.getY(),
-                                    serverPlayerEntity.getZ(),
-                                    serverPlayerEntity.getYaw(),
-                                    serverPlayerEntity.getPitch()
-                                );
-                        }
-                    }
-                );
+            List<UUID> list2 = this.streamChangedPassengers(list).map(Entity::getUuid).toList();
+            this.packetSender.accept(new EntityPassengersSetS2CPacket(this.entity), list2);
             this.lastPassengers = list;
         }
 
@@ -231,6 +229,13 @@ public class EntityTrackerEntry {
         }
     }
 
+    private Stream<Entity> streamChangedPassengers(List<Entity> newPassengers) {
+        return Streams.concat(
+            this.lastPassengers.stream().filter(passenger -> !newPassengers.contains(passenger)),
+            newPassengers.stream().filter(passenger -> !this.lastPassengers.contains(passenger))
+        );
+    }
+
     private void tickExperimentalMinecart(ExperimentalMinecartController controller, byte yaw, byte pitch, boolean changedAngles) {
         this.syncEntityData();
         if (controller.stagingLerpSteps.isEmpty()) {
@@ -260,10 +265,6 @@ public class EntityTrackerEntry {
         this.lastYaw = yaw;
         this.lastPitch = pitch;
         this.trackedPos.setPos(this.entity.getPos());
-    }
-
-    private static Stream<Entity> streamChangedPassengers(List<Entity> passengers, List<Entity> lastPassengers) {
-        return lastPassengers.stream().filter(passenger -> !passengers.contains(passenger));
     }
 
     public void stopTracking(ServerPlayerEntity player) {

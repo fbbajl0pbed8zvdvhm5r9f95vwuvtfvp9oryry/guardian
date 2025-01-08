@@ -20,7 +20,7 @@ public class Schema1460 extends IdentifierNormalizingSchema {
     }
 
     protected static void registerInventory(Schema schema, Map<String, Supplier<TypeTemplate>> map, String name) {
-        schema.register(map, name, () -> DSL.optionalFields("Items", DSL.list(TypeReferences.ITEM_STACK.in(schema))));
+        schema.register(map, name, () -> Schema1458.itemsAndCustomName(schema));
     }
 
     @Override
@@ -39,7 +39,11 @@ public class Schema1460 extends IdentifierNormalizingSchema {
             name -> DSL.optionalFields("DisplayState", TypeReferences.BLOCK_STATE.in(schema), "Items", DSL.list(TypeReferences.ITEM_STACK.in(schema)))
         );
         targetEntityItems(schema, map, "minecraft:chicken");
-        schema.register(map, "minecraft:commandblock_minecart", name -> DSL.optionalFields("DisplayState", TypeReferences.BLOCK_STATE.in(schema)));
+        schema.register(
+            map,
+            "minecraft:commandblock_minecart",
+            name -> DSL.optionalFields("DisplayState", TypeReferences.BLOCK_STATE.in(schema), "LastOutput", TypeReferences.TEXT_COMPONENT.in(schema))
+        );
         targetEntityItems(schema, map, "minecraft:cow");
         targetEntityItems(schema, map, "minecraft:creeper");
         schema.register(
@@ -190,21 +194,21 @@ public class Schema1460 extends IdentifierNormalizingSchema {
         schema.register(map, "minecraft:jukebox", name -> DSL.optionalFields("RecordItem", TypeReferences.ITEM_STACK.in(schema)));
         registerInventory(schema, map, "minecraft:dispenser");
         registerInventory(schema, map, "minecraft:dropper");
-        schema.registerSimple(map, "minecraft:sign");
+        schema.register(map, "minecraft:sign", () -> Schema99.method_66194(schema));
         schema.register(map, "minecraft:mob_spawner", name -> TypeReferences.UNTAGGED_SPAWNER.in(schema));
         schema.register(map, "minecraft:piston", name -> DSL.optionalFields("blockState", TypeReferences.BLOCK_STATE.in(schema)));
         registerInventory(schema, map, "minecraft:brewing_stand");
-        schema.registerSimple(map, "minecraft:enchanting_table");
+        schema.register(map, "minecraft:enchanting_table", () -> Schema1458.customName(schema));
         schema.registerSimple(map, "minecraft:end_portal");
-        schema.registerSimple(map, "minecraft:beacon");
-        schema.registerSimple(map, "minecraft:skull");
+        schema.register(map, "minecraft:beacon", () -> Schema1458.customName(schema));
+        schema.register(map, "minecraft:skull", () -> DSL.optionalFields("custom_name", TypeReferences.TEXT_COMPONENT.in(schema)));
         schema.registerSimple(map, "minecraft:daylight_detector");
         registerInventory(schema, map, "minecraft:hopper");
         schema.registerSimple(map, "minecraft:comparator");
-        schema.registerSimple(map, "minecraft:banner");
+        schema.register(map, "minecraft:banner", () -> Schema1458.customName(schema));
         schema.registerSimple(map, "minecraft:structure_block");
         schema.registerSimple(map, "minecraft:end_gateway");
-        schema.registerSimple(map, "minecraft:command_block");
+        schema.register(map, "minecraft:command_block", () -> DSL.optionalFields("LastOutput", TypeReferences.TEXT_COMPONENT.in(schema)));
         registerInventory(schema, map, "minecraft:shulker_box");
         schema.registerSimple(map, "minecraft:bed");
         return map;
@@ -212,7 +216,11 @@ public class Schema1460 extends IdentifierNormalizingSchema {
 
     @Override
     public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> entityTypes, Map<String, Supplier<TypeTemplate>> blockEntityTypes) {
-        schema.registerType(false, TypeReferences.LEVEL, DSL::remainder);
+        schema.registerType(
+            false,
+            TypeReferences.LEVEL,
+            () -> DSL.optionalFields("CustomBossEvents", DSL.compoundList(DSL.optionalFields("Name", TypeReferences.TEXT_COMPONENT.in(schema))))
+        );
         schema.registerType(false, TypeReferences.RECIPE, () -> DSL.constType(getIdentifierType()));
         schema.registerType(
             false,
@@ -257,24 +265,16 @@ public class Schema1460 extends IdentifierNormalizingSchema {
             TypeReferences.ENTITY_TREE,
             () -> DSL.optionalFields("Passengers", DSL.list(TypeReferences.ENTITY_TREE.in(schema)), TypeReferences.ENTITY.in(schema))
         );
-        schema.registerType(true, TypeReferences.ENTITY, () -> DSL.taggedChoiceLazy("id", getIdentifierType(), entityTypes));
+        schema.registerType(
+            true,
+            TypeReferences.ENTITY,
+            () -> DSL.optionalFields("CustomName", TypeReferences.TEXT_COMPONENT.in(schema), DSL.taggedChoiceLazy("id", getIdentifierType(), entityTypes))
+        );
         schema.registerType(
             true,
             TypeReferences.ITEM_STACK,
             () -> DSL.hook(
-                DSL.optionalFields(
-                    "id",
-                    TypeReferences.ITEM_NAME.in(schema),
-                    "tag",
-                    DSL.optionalFields(
-                        Pair.of("EntityTag", TypeReferences.ENTITY_TREE.in(schema)),
-                        Pair.of("BlockEntityTag", TypeReferences.BLOCK_ENTITY.in(schema)),
-                        Pair.of("CanDestroy", DSL.list(TypeReferences.BLOCK_NAME.in(schema))),
-                        Pair.of("CanPlaceOn", DSL.list(TypeReferences.BLOCK_NAME.in(schema))),
-                        Pair.of("Items", DSL.list(TypeReferences.ITEM_STACK.in(schema))),
-                        Pair.of("ChargedProjectiles", DSL.list(TypeReferences.ITEM_STACK.in(schema)))
-                    )
-                ),
+                DSL.optionalFields("id", TypeReferences.ITEM_NAME.in(schema), "tag", Schema99.method_66195(schema)),
                 Schema705.field_5746,
                 HookFunction.IDENTITY
             )
@@ -317,8 +317,12 @@ public class Schema1460 extends IdentifierNormalizingSchema {
             )
         );
         schema.registerType(false, TypeReferences.SAVED_DATA_COMMAND_STORAGE, DSL::remainder);
-        schema.registerType(false, TypeReferences.SAVED_DATA_CHUNKS, DSL::remainder);
-        schema.registerType(false, TypeReferences.SAVED_DATA_MAP_DATA, DSL::remainder);
+        schema.registerType(false, TypeReferences.TICKETS_SAVED_DATA, DSL::remainder);
+        schema.registerType(
+            false,
+            TypeReferences.SAVED_DATA_MAP_DATA,
+            () -> DSL.optionalFields("banners", DSL.list(DSL.optionalFields("Name", TypeReferences.TEXT_COMPONENT.in(schema))))
+        );
         schema.registerType(false, TypeReferences.SAVED_DATA_IDCOUNTS, DSL::remainder);
         schema.registerType(false, TypeReferences.SAVED_DATA_RAIDS, DSL::remainder);
         schema.registerType(false, TypeReferences.SAVED_DATA_RANDOM_SEQUENCES, DSL::remainder);
@@ -326,7 +330,15 @@ public class Schema1460 extends IdentifierNormalizingSchema {
             false,
             TypeReferences.SAVED_DATA_SCOREBOARD,
             () -> DSL.optionalFields(
-                "data", DSL.optionalFields("Objectives", DSL.list(TypeReferences.OBJECTIVE.in(schema)), "Teams", DSL.list(TypeReferences.TEAM.in(schema)))
+                "data",
+                DSL.optionalFields(
+                    "Objectives",
+                    DSL.list(TypeReferences.OBJECTIVE.in(schema)),
+                    "Teams",
+                    DSL.list(TypeReferences.TEAM.in(schema)),
+                    "PlayerScores",
+                    DSL.list(DSL.optionalFields("display", TypeReferences.TEXT_COMPONENT.in(schema)))
+                )
             )
         );
         schema.registerType(
@@ -340,10 +352,23 @@ public class Schema1460 extends IdentifierNormalizingSchema {
             false,
             TypeReferences.OBJECTIVE,
             () -> DSL.hook(
-                DSL.optionalFields("CriteriaType", DSL.taggedChoiceLazy("type", DSL.string(), map)), Schema1451v6.field_34014, Schema1451v6.field_34015
+                DSL.optionalFields("CriteriaType", DSL.taggedChoiceLazy("type", DSL.string(), map), "DisplayName", TypeReferences.TEXT_COMPONENT.in(schema)),
+                Schema1451v6.field_34014,
+                Schema1451v6.field_34015
             )
         );
-        schema.registerType(false, TypeReferences.TEAM, DSL::remainder);
+        schema.registerType(
+            false,
+            TypeReferences.TEAM,
+            () -> DSL.optionalFields(
+                "MemberNamePrefix",
+                TypeReferences.TEXT_COMPONENT.in(schema),
+                "MemberNameSuffix",
+                TypeReferences.TEXT_COMPONENT.in(schema),
+                "DisplayName",
+                TypeReferences.TEXT_COMPONENT.in(schema)
+            )
+        );
         schema.registerType(
             true,
             TypeReferences.UNTAGGED_SPAWNER,
@@ -379,6 +404,7 @@ public class Schema1460 extends IdentifierNormalizingSchema {
             )
         );
         schema.registerType(true, TypeReferences.PARTICLE, () -> DSL.constType(DSL.string()));
+        schema.registerType(true, TypeReferences.TEXT_COMPONENT, () -> DSL.constType(DSL.string()));
     }
 }
 

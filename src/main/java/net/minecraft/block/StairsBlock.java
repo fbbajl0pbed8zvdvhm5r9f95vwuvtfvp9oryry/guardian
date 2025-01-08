@@ -2,7 +2,7 @@ package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.stream.IntStream;
+import java.util.Map;
 import net.minecraft.block.enums.BlockHalf;
 import net.minecraft.block.enums.StairShape;
 import net.minecraft.entity.ai.pathing.NavigationType;
@@ -17,6 +17,7 @@ import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.DirectionTransformation;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
@@ -33,54 +34,33 @@ public class StairsBlock extends Block implements Waterloggable {
     public static final EnumProperty<BlockHalf> HALF = Properties.BLOCK_HALF;
     public static final EnumProperty<StairShape> SHAPE = Properties.STAIR_SHAPE;
     public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
-    protected static final VoxelShape TOP_SHAPE = SlabBlock.TOP_SHAPE;
-    protected static final VoxelShape BOTTOM_SHAPE = SlabBlock.BOTTOM_SHAPE;
-    protected static final VoxelShape BOTTOM_NORTH_WEST_CORNER_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 8.0, 8.0, 8.0);
-    protected static final VoxelShape BOTTOM_SOUTH_WEST_CORNER_SHAPE = Block.createCuboidShape(0.0, 0.0, 8.0, 8.0, 8.0, 16.0);
-    protected static final VoxelShape TOP_NORTH_WEST_CORNER_SHAPE = Block.createCuboidShape(0.0, 8.0, 0.0, 8.0, 16.0, 8.0);
-    protected static final VoxelShape TOP_SOUTH_WEST_CORNER_SHAPE = Block.createCuboidShape(0.0, 8.0, 8.0, 8.0, 16.0, 16.0);
-    protected static final VoxelShape BOTTOM_NORTH_EAST_CORNER_SHAPE = Block.createCuboidShape(8.0, 0.0, 0.0, 16.0, 8.0, 8.0);
-    protected static final VoxelShape BOTTOM_SOUTH_EAST_CORNER_SHAPE = Block.createCuboidShape(8.0, 0.0, 8.0, 16.0, 8.0, 16.0);
-    protected static final VoxelShape TOP_NORTH_EAST_CORNER_SHAPE = Block.createCuboidShape(8.0, 8.0, 0.0, 16.0, 16.0, 8.0);
-    protected static final VoxelShape TOP_SOUTH_EAST_CORNER_SHAPE = Block.createCuboidShape(8.0, 8.0, 8.0, 16.0, 16.0, 16.0);
-    protected static final VoxelShape[] TOP_SHAPES = composeShapes(
-        TOP_SHAPE, BOTTOM_NORTH_WEST_CORNER_SHAPE, BOTTOM_NORTH_EAST_CORNER_SHAPE, BOTTOM_SOUTH_WEST_CORNER_SHAPE, BOTTOM_SOUTH_EAST_CORNER_SHAPE
+    private static final VoxelShape OUTER_SHAPE = VoxelShapes.union(
+        Block.createColumnShape(16.0, 0.0, 8.0), Block.createCuboidShape(0.0, 8.0, 0.0, 8.0, 16.0, 8.0)
     );
-    protected static final VoxelShape[] BOTTOM_SHAPES = composeShapes(
-        BOTTOM_SHAPE, TOP_NORTH_WEST_CORNER_SHAPE, TOP_NORTH_EAST_CORNER_SHAPE, TOP_SOUTH_WEST_CORNER_SHAPE, TOP_SOUTH_EAST_CORNER_SHAPE
+    private static final VoxelShape STRAIGHT_SHAPE = VoxelShapes.union(
+        OUTER_SHAPE, VoxelShapes.transform(OUTER_SHAPE, DirectionTransformation.fromAngles(0, 90))
     );
-    private static final int[] SHAPE_INDICES = new int[]{12, 5, 3, 10, 14, 13, 7, 11, 13, 7, 11, 14, 8, 4, 1, 2, 4, 1, 2, 8};
+    private static final VoxelShape INNER_SHAPE = VoxelShapes.union(
+        STRAIGHT_SHAPE, VoxelShapes.transform(STRAIGHT_SHAPE, DirectionTransformation.fromAngles(0, 90))
+    );
+    private static final Map<Direction, VoxelShape> OUTER_BOTTOM_SHAPES = VoxelShapes.createHorizontalFacingShapeMap(OUTER_SHAPE);
+    private static final Map<Direction, VoxelShape> STRAIGHT_BOTTOM_SHAPES = VoxelShapes.createHorizontalFacingShapeMap(STRAIGHT_SHAPE);
+    private static final Map<Direction, VoxelShape> INNER_BOTTOM_SHAPES = VoxelShapes.createHorizontalFacingShapeMap(INNER_SHAPE);
+    private static final Map<Direction, VoxelShape> OUTER_TOP_SHAPES = VoxelShapes.createHorizontalFacingShapeMap(
+        VoxelShapes.transform(OUTER_SHAPE, DirectionTransformation.INVERT_Y)
+    );
+    private static final Map<Direction, VoxelShape> STRAIGHT_TOP_SHAPES = VoxelShapes.createHorizontalFacingShapeMap(
+        VoxelShapes.transform(STRAIGHT_SHAPE, DirectionTransformation.INVERT_Y)
+    );
+    private static final Map<Direction, VoxelShape> INNER_TOP_SHAPES = VoxelShapes.createHorizontalFacingShapeMap(
+        VoxelShapes.transform(INNER_SHAPE, DirectionTransformation.INVERT_Y)
+    );
     private final Block baseBlock;
     protected final BlockState baseBlockState;
 
     @Override
     public MapCodec<? extends StairsBlock> getCodec() {
         return CODEC;
-    }
-
-    private static VoxelShape[] composeShapes(VoxelShape base, VoxelShape northWest, VoxelShape northEast, VoxelShape southWest, VoxelShape southEast) {
-        return IntStream.range(0, 16).mapToObj(i -> composeShape(i, base, northWest, northEast, southWest, southEast)).toArray(VoxelShape[]::new);
-    }
-
-    private static VoxelShape composeShape(int i, VoxelShape base, VoxelShape northWest, VoxelShape northEast, VoxelShape southWest, VoxelShape southEast) {
-        VoxelShape voxelShape = base;
-        if ((i & 1) != 0) {
-            voxelShape = VoxelShapes.union(voxelShape, northWest);
-        }
-
-        if ((i & 2) != 0) {
-            voxelShape = VoxelShapes.union(voxelShape, northEast);
-        }
-
-        if ((i & 4) != 0) {
-            voxelShape = VoxelShapes.union(voxelShape, southWest);
-        }
-
-        if ((i & 8) != 0) {
-            voxelShape = VoxelShapes.union(voxelShape, southEast);
-        }
-
-        return voxelShape;
     }
 
     protected StairsBlock(BlockState baseBlockState, AbstractBlock.Settings settings) {
@@ -104,11 +84,20 @@ public class StairsBlock extends Block implements Waterloggable {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return (state.get(HALF) == BlockHalf.TOP ? TOP_SHAPES : BOTTOM_SHAPES)[SHAPE_INDICES[this.getShapeIndexIndex(state)]];
-    }
+        boolean bl = state.get(HALF) == BlockHalf.BOTTOM;
+        Direction direction = state.get(FACING);
 
-    private int getShapeIndexIndex(BlockState state) {
-        return state.get(SHAPE).ordinal() * 4 + state.get(FACING).getHorizontalQuarterTurns();
+        Map var10000 = switch ((StairShape)state.get(SHAPE)) {
+            case STRAIGHT -> bl ? STRAIGHT_BOTTOM_SHAPES : STRAIGHT_TOP_SHAPES;
+            case OUTER_LEFT, OUTER_RIGHT -> bl ? OUTER_BOTTOM_SHAPES : OUTER_TOP_SHAPES;
+            case INNER_RIGHT, INNER_LEFT -> bl ? INNER_BOTTOM_SHAPES : INNER_TOP_SHAPES;
+        };
+
+        return (VoxelShape)var10000.get(switch ((StairShape)state.get(SHAPE)) {
+            case STRAIGHT, OUTER_LEFT, INNER_RIGHT -> direction;
+            case INNER_LEFT -> direction.rotateYCounterclockwise();
+            case OUTER_RIGHT -> direction.rotateYClockwise();
+        });
     }
 
     @Override
@@ -202,12 +191,12 @@ public class StairsBlock extends Block implements Waterloggable {
             case LEFT_RIGHT:
                 if (direction.getAxis() == Direction.Axis.Z) {
                     switch (stairShape) {
-                        case INNER_LEFT:
-                            return state.rotate(BlockRotation.CLOCKWISE_180).with(SHAPE, StairShape.INNER_RIGHT);
-                        case INNER_RIGHT:
-                            return state.rotate(BlockRotation.CLOCKWISE_180).with(SHAPE, StairShape.INNER_LEFT);
                         case OUTER_LEFT:
                             return state.rotate(BlockRotation.CLOCKWISE_180).with(SHAPE, StairShape.OUTER_RIGHT);
+                        case INNER_RIGHT:
+                            return state.rotate(BlockRotation.CLOCKWISE_180).with(SHAPE, StairShape.INNER_LEFT);
+                        case INNER_LEFT:
+                            return state.rotate(BlockRotation.CLOCKWISE_180).with(SHAPE, StairShape.INNER_RIGHT);
                         case OUTER_RIGHT:
                             return state.rotate(BlockRotation.CLOCKWISE_180).with(SHAPE, StairShape.OUTER_LEFT);
                         default:
@@ -218,16 +207,16 @@ public class StairsBlock extends Block implements Waterloggable {
             case FRONT_BACK:
                 if (direction.getAxis() == Direction.Axis.X) {
                     switch (stairShape) {
-                        case INNER_LEFT:
-                            return state.rotate(BlockRotation.CLOCKWISE_180).with(SHAPE, StairShape.INNER_LEFT);
-                        case INNER_RIGHT:
-                            return state.rotate(BlockRotation.CLOCKWISE_180).with(SHAPE, StairShape.INNER_RIGHT);
-                        case OUTER_LEFT:
-                            return state.rotate(BlockRotation.CLOCKWISE_180).with(SHAPE, StairShape.OUTER_RIGHT);
-                        case OUTER_RIGHT:
-                            return state.rotate(BlockRotation.CLOCKWISE_180).with(SHAPE, StairShape.OUTER_LEFT);
                         case STRAIGHT:
                             return state.rotate(BlockRotation.CLOCKWISE_180);
+                        case OUTER_LEFT:
+                            return state.rotate(BlockRotation.CLOCKWISE_180).with(SHAPE, StairShape.OUTER_RIGHT);
+                        case INNER_RIGHT:
+                            return state.rotate(BlockRotation.CLOCKWISE_180).with(SHAPE, StairShape.INNER_RIGHT);
+                        case INNER_LEFT:
+                            return state.rotate(BlockRotation.CLOCKWISE_180).with(SHAPE, StairShape.INNER_LEFT);
+                        case OUTER_RIGHT:
+                            return state.rotate(BlockRotation.CLOCKWISE_180).with(SHAPE, StairShape.OUTER_LEFT);
                     }
                 }
         }

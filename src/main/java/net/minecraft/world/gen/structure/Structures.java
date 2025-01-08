@@ -47,7 +47,7 @@ public class Structures {
                     .spawnOverrides(
                         Map.of(
                             SpawnGroup.MONSTER,
-                            new StructureSpawns(StructureSpawns.BoundingBox.STRUCTURE, Pool.of(new SpawnSettings.SpawnEntry(EntityType.PILLAGER, 1, 1, 1)))
+                            new StructureSpawns(StructureSpawns.BoundingBox.STRUCTURE, Pool.of(new SpawnSettings.SpawnEntry(EntityType.PILLAGER, 1, 1)))
                         )
                     )
                     .terrainAdaptation(StructureTerrainAdaptation.BEARD_THIN)
@@ -105,9 +105,9 @@ public class Structures {
                     .spawnOverrides(
                         Map.of(
                             SpawnGroup.MONSTER,
-                            new StructureSpawns(StructureSpawns.BoundingBox.PIECE, Pool.of(new SpawnSettings.SpawnEntry(EntityType.WITCH, 1, 1, 1))),
+                            new StructureSpawns(StructureSpawns.BoundingBox.PIECE, Pool.of(new SpawnSettings.SpawnEntry(EntityType.WITCH, 1, 1))),
                             SpawnGroup.CREATURE,
-                            new StructureSpawns(StructureSpawns.BoundingBox.PIECE, Pool.of(new SpawnSettings.SpawnEntry(EntityType.CAT, 1, 1, 1)))
+                            new StructureSpawns(StructureSpawns.BoundingBox.PIECE, Pool.of(new SpawnSettings.SpawnEntry(EntityType.CAT, 1, 1)))
                         )
                     )
                     .build()
@@ -128,7 +128,7 @@ public class Structures {
                     .spawnOverrides(
                         Map.of(
                             SpawnGroup.MONSTER,
-                            new StructureSpawns(StructureSpawns.BoundingBox.STRUCTURE, Pool.of(new SpawnSettings.SpawnEntry(EntityType.GUARDIAN, 1, 2, 4))),
+                            new StructureSpawns(StructureSpawns.BoundingBox.STRUCTURE, Pool.of(new SpawnSettings.SpawnEntry(EntityType.GUARDIAN, 2, 4))),
                             SpawnGroup.UNDERGROUND_WATER_CREATURE,
                             new StructureSpawns(StructureSpawns.BoundingBox.STRUCTURE, SpawnSettings.EMPTY_ENTRY_POOL),
                             SpawnGroup.AXOLOTLS,

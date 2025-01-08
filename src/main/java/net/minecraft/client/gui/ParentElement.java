@@ -66,7 +66,7 @@ public interface ParentElement extends Element {
             }
         }
 
-        return this.hoveredElement(mouseX, mouseY).filter(element -> element.mouseReleased(mouseX, mouseY, button)).isPresent();
+        return false;
     }
 
     @Override

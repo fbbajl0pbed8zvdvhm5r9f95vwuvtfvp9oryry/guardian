@@ -38,17 +38,24 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.StackReference;
 import net.minecraft.item.consume.UseAction;
+import net.minecraft.item.equipment.ArmorMaterial;
+import net.minecraft.item.equipment.EquipmentType;
 import net.minecraft.item.map.MapState;
 import net.minecraft.item.tooltip.TooltipData;
 import net.minecraft.item.tooltip.TooltipType;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeyedValue;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryPair;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.resource.featuretoggle.FeatureFlag;
@@ -103,6 +110,7 @@ public class Item implements ToggleableFeature, ItemConvertible {
     public static final Codec<RegistryEntry<Item>> ENTRY_CODEC = Registries.ITEM
         .getEntryCodec()
         .validate(entry -> entry.matches(Items.AIR.getRegistryEntry()) ? DataResult.error(() -> "Item must not be minecraft:air") : DataResult.success(entry));
+    public static final PacketCodec<RegistryByteBuf, RegistryEntry<Item>> ENTRY_PACKET_CODEC = PacketCodecs.registryEntry(RegistryKeys.ITEM);
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final Map<Block, Item> BLOCK_ITEMS = Maps.newHashMap();
     public static final Identifier BASE_ATTACK_DAMAGE_MODIFIER_ID = Identifier.ofVanilla("base_attack_damage");
@@ -208,8 +216,11 @@ public class Item implements ToggleableFeature, ItemConvertible {
      * Melee weapons should override this to return {@code false}, unless it is also
      * intended to be used as a tool.
      */
-    public boolean canMine(BlockState state, World world, BlockPos pos, PlayerEntity miner) {
-        return true;
+    public boolean canMine(ItemStack stack, BlockState state, World world, BlockPos pos, LivingEntity user) {
+        ToolComponent toolComponent = stack.get(DataComponentTypes.TOOL);
+        return toolComponent != null && !toolComponent.canDestroyBlocksInCreative()
+            ? !(user instanceof PlayerEntity playerEntity && playerEntity.getAbilities().creativeMode)
+            : true;
     }
 
     @Override
@@ -381,8 +392,7 @@ public class Item implements ToggleableFeature, ItemConvertible {
      * @return whether the item's use stat should be incremented
      * @see ItemStack#damage(int, LivingEntity, EquipmentSlot)
      */
-    public boolean postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        return false;
+    public void postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
     }
 
     public void postDamageEntity(ItemStack stack, LivingEntity target, LivingEntity attacker) {
@@ -711,6 +721,29 @@ public class Item implements ToggleableFeature, ItemConvertible {
 
         public Item.Settings equippableUnswappable(EquipmentSlot slot) {
             return this.component(DataComponentTypes.EQUIPPABLE, EquippableComponent.builder(slot).swappable(false).build());
+        }
+
+        public Item.Settings tool(ToolMaterial material, TagKey<Block> effectiveBlocks, float attackDamage, float attackSpeed, boolean canDisableBlocking) {
+            return material.applyToolSettings(this, effectiveBlocks, attackDamage, attackSpeed, canDisableBlocking);
+        }
+
+        public Item.Settings pickaxe(ToolMaterial material, float attackDamage, float attackSpeed) {
+            return this.tool(material, BlockTags.PICKAXE_MINEABLE, attackDamage, attackSpeed, false);
+        }
+
+        public Item.Settings sword(ToolMaterial material, float attackDamage, float attackSpeed) {
+            return material.applySwordSettings(this, attackDamage, attackSpeed);
+        }
+
+        public Item.Settings armor(ArmorMaterial material, EquipmentType type) {
+            return this.maxDamage(type.getMaxDamage(material.durability()))
+                .attributeModifiers(material.createAttributeModifiers(type))
+                .enchantable(material.enchantmentValue())
+                .component(
+                    DataComponentTypes.EQUIPPABLE,
+                    EquippableComponent.builder(type.getEquipmentSlot()).equipSound(material.equipSound()).model(material.assetId()).build()
+                )
+                .repairable(material.repairIngredient());
         }
 
         public Item.Settings requires(FeatureFlag... features) {

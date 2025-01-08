@@ -12,6 +12,7 @@ import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -150,7 +151,7 @@ public class ChiseledBookshelfBlock extends BlockWithEntity {
                 ? SoundEvents.BLOCK_CHISELED_BOOKSHELF_INSERT_ENCHANTED
                 : SoundEvents.BLOCK_CHISELED_BOOKSHELF_INSERT;
             blockEntity.setStack(slot, stack.splitUnlessCreative(1, player));
-            world.playSound((PlayerEntity)null, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.playSound(null, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
         }
     }
 
@@ -160,7 +161,7 @@ public class ChiseledBookshelfBlock extends BlockWithEntity {
             SoundEvent soundEvent = itemStack.isOf(Items.ENCHANTED_BOOK)
                 ? SoundEvents.BLOCK_CHISELED_BOOKSHELF_PICKUP_ENCHANTED
                 : SoundEvents.BLOCK_CHISELED_BOOKSHELF_PICKUP;
-            world.playSound((PlayerEntity)null, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.playSound(null, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
             if (!player.getInventory().insertStack(itemStack)) {
                 player.dropItem(itemStack, false);
             }
@@ -182,28 +183,8 @@ public class ChiseledBookshelfBlock extends BlockWithEntity {
     }
 
     @Override
-    protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.isOf(newState.getBlock())) {
-            boolean bl;
-            if (world.getBlockEntity(pos) instanceof ChiseledBookshelfBlockEntity chiseledBookshelfBlockEntity && !chiseledBookshelfBlockEntity.isEmpty()) {
-                for (int i = 0; i < 6; i++) {
-                    ItemStack itemStack = chiseledBookshelfBlockEntity.getStack(i);
-                    if (!itemStack.isEmpty()) {
-                        ItemScatterer.spawn(world, pos.getX(), pos.getY(), pos.getZ(), itemStack);
-                    }
-                }
-
-                chiseledBookshelfBlockEntity.clear();
-                bl = true;
-            } else {
-                bl = false;
-            }
-
-            super.onStateReplaced(state, world, pos, newState, moved);
-            if (bl) {
-                world.updateComparators(pos, this);
-            }
-        }
+    protected void onStateReplaced(BlockState state, ServerWorld world, BlockPos pos, boolean moved) {
+        ItemScatterer.onStateReplaced(state, world, pos);
     }
 
     @Override

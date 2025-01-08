@@ -111,7 +111,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
                 double g = pos.getZ() + 0.5 - direction.getOffsetZ() * 0.3125F + direction.rotateYClockwise().getOffsetZ() * 0.3125F;
 
                 for (int l = 0; l < 4; l++) {
-                    world.addParticle(ParticleTypes.SMOKE, d, e, g, 0.0, 5.0E-4, 0.0);
+                    world.addParticleClient(ParticleTypes.SMOKE, d, e, g, 0.0, 5.0E-4, 0.0);
                 }
             }
         }
@@ -186,6 +186,13 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
     @Override
     public void clear() {
         this.itemsBeingCooked.clear();
+    }
+
+    @Override
+    public void onStateReplaced(BlockPos pos, BlockState oldState, boolean moved) {
+        if (this.world != null) {
+            ItemScatterer.spawn(this.world, pos, this.getItemsBeingCooked());
+        }
     }
 
     public void spawnItemsBeingCooked() {

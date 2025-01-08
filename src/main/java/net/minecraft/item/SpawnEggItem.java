@@ -104,7 +104,7 @@ public class SpawnEggItem extends Item {
                 return ActionResult.PASS;
             }
 
-            if (world.canPlayerModifyAt(user, blockPos) && user.canPlaceOn(blockPos, blockHitResult2.getSide(), itemStack)) {
+            if (world.canEntityModifyAt(user, blockPos) && user.canPlaceOn(blockPos, blockHitResult2.getSide(), itemStack)) {
                 EntityType<?> entityType = this.getEntityType(serverWorld.getRegistryManager(), itemStack);
                 Entity entity = entityType.spawnFromItemStack(serverWorld, itemStack, user, blockPos, SpawnReason.SPAWN_ITEM_USE, false, false);
                 if (entity == null) {

@@ -31,13 +31,13 @@ import net.minecraft.world.event.GameEvent;
 
 public class TurtleEggBlock extends Block {
     public static final MapCodec<TurtleEggBlock> CODEC = createCodec(TurtleEggBlock::new);
+    public static final IntProperty HATCH = Properties.HATCH;
+    public static final IntProperty EGGS = Properties.EGGS;
     public static final int field_31272 = 2;
     public static final int field_31273 = 1;
     public static final int field_31274 = 4;
-    private static final VoxelShape SMALL_SHAPE = Block.createCuboidShape(3.0, 0.0, 3.0, 12.0, 7.0, 12.0);
-    private static final VoxelShape LARGE_SHAPE = Block.createCuboidShape(1.0, 0.0, 1.0, 15.0, 7.0, 15.0);
-    public static final IntProperty HATCH = Properties.HATCH;
-    public static final IntProperty EGGS = Properties.EGGS;
+    private static final VoxelShape SINGLE_SHAPE = Block.createCuboidShape(3.0, 0.0, 3.0, 12.0, 7.0, 12.0);
+    private static final VoxelShape MULTIPLE_SHAPE = Block.createColumnShape(14.0, 0.0, 7.0);
 
     @Override
     public MapCodec<TurtleEggBlock> getCodec() {
@@ -77,7 +77,7 @@ public class TurtleEggBlock extends Block {
     }
 
     private void breakEgg(World world, BlockPos pos, BlockState state) {
-        world.playSound((PlayerEntity)null, pos, SoundEvents.ENTITY_TURTLE_EGG_BREAK, SoundCategory.BLOCKS, 0.7F, 0.9F + world.random.nextFloat() * 0.2F);
+        world.playSound(null, pos, SoundEvents.ENTITY_TURTLE_EGG_BREAK, SoundCategory.BLOCKS, 0.7F, 0.9F + world.random.nextFloat() * 0.2F);
         int i = state.get(EGGS);
         if (i <= 1) {
             world.breakBlock(pos, false);
@@ -93,11 +93,11 @@ public class TurtleEggBlock extends Block {
         if (this.shouldHatchProgress(world) && isSandBelow(world, pos)) {
             int i = state.get(HATCH);
             if (i < 2) {
-                world.playSound((PlayerEntity)null, pos, SoundEvents.ENTITY_TURTLE_EGG_CRACK, SoundCategory.BLOCKS, 0.7F, 0.9F + random.nextFloat() * 0.2F);
+                world.playSound(null, pos, SoundEvents.ENTITY_TURTLE_EGG_CRACK, SoundCategory.BLOCKS, 0.7F, 0.9F + random.nextFloat() * 0.2F);
                 world.setBlockState(pos, state.with(HATCH, i + 1), Block.NOTIFY_LISTENERS);
                 world.emitGameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Emitter.of(state));
             } else {
-                world.playSound((PlayerEntity)null, pos, SoundEvents.ENTITY_TURTLE_EGG_HATCH, SoundCategory.BLOCKS, 0.7F, 0.9F + random.nextFloat() * 0.2F);
+                world.playSound(null, pos, SoundEvents.ENTITY_TURTLE_EGG_HATCH, SoundCategory.BLOCKS, 0.7F, 0.9F + random.nextFloat() * 0.2F);
                 world.removeBlock(pos, false);
                 world.emitGameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Emitter.of(state));
 
@@ -155,7 +155,7 @@ public class TurtleEggBlock extends Block {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return state.get(EGGS) > 1 ? LARGE_SHAPE : SMALL_SHAPE;
+        return state.get(EGGS) == 1 ? SINGLE_SHAPE : MULTIPLE_SHAPE;
     }
 
     @Override

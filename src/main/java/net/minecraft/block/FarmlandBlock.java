@@ -27,7 +27,7 @@ import net.minecraft.world.tick.ScheduledTickView;
 public class FarmlandBlock extends Block {
     public static final MapCodec<FarmlandBlock> CODEC = createCodec(FarmlandBlock::new);
     public static final IntProperty MOISTURE = Properties.MOISTURE;
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 15.0, 16.0);
+    private static final VoxelShape SHAPE = Block.createColumnShape(16.0, 0.0, 15.0);
     public static final int MAX_MOISTURE = 7;
 
     @Override

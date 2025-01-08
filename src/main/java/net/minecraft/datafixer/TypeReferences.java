@@ -28,7 +28,7 @@ public class TypeReferences {
     public static final TypeReference STRUCTURE = create("structure");
     public static final TypeReference STATS = create("stats");
     public static final TypeReference SAVED_DATA_COMMAND_STORAGE = create("saved_data/command_storage");
-    public static final TypeReference SAVED_DATA_CHUNKS = create("saved_data/chunks");
+    public static final TypeReference TICKETS_SAVED_DATA = create("saved_data/tickets");
     public static final TypeReference SAVED_DATA_MAP_DATA = create("saved_data/map_data");
     public static final TypeReference SAVED_DATA_IDCOUNTS = create("saved_data/idcounts");
     public static final TypeReference SAVED_DATA_RAIDS = create("saved_data/raids");
@@ -60,6 +60,7 @@ public class TypeReferences {
     public static final TypeReference DATA_COMPONENTS = create("data_components");
     public static final TypeReference VILLAGER_TRADE = create("villager_trade");
     public static final TypeReference PARTICLE = create("particle");
+    public static final TypeReference TEXT_COMPONENT = create("text_component");
     /**
      * A type reference which refers to an entity's identifier.
      */

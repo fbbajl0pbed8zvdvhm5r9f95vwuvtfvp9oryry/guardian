@@ -15,7 +15,7 @@ import net.minecraft.world.border.WorldBorder;
 
 public class DragonEggBlock extends FallingBlock {
     public static final MapCodec<DragonEggBlock> CODEC = createCodec(DragonEggBlock::new);
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(1.0, 0.0, 1.0, 15.0, 16.0, 15.0);
+    private static final VoxelShape SHAPE = Block.createColumnShape(14.0, 0.0, 16.0);
 
     @Override
     public MapCodec<DragonEggBlock> getCodec() {
@@ -61,7 +61,7 @@ public class DragonEggBlock extends FallingBlock {
                         double e = MathHelper.lerp(d, blockPos.getX(), pos.getX()) + (world.random.nextDouble() - 0.5) + 0.5;
                         double k = MathHelper.lerp(d, blockPos.getY(), pos.getY()) + world.random.nextDouble() - 0.5;
                         double l = MathHelper.lerp(d, blockPos.getZ(), pos.getZ()) + (world.random.nextDouble() - 0.5) + 0.5;
-                        world.addParticle(ParticleTypes.PORTAL, e, k, l, f, g, h);
+                        world.addParticleClient(ParticleTypes.PORTAL, e, k, l, f, g, h);
                     }
                 } else {
                     world.setBlockState(blockPos, state, Block.NOTIFY_LISTENERS);

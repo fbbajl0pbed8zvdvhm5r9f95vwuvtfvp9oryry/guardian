@@ -14,7 +14,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.collection.DataPool;
+import net.minecraft.util.collection.Pool;
 
 public class TrialSpawnerConfigs {
     private static final TrialSpawnerConfigs.ConfigKeyPair BREEZE = TrialSpawnerConfigs.ConfigKeyPair.of("trial_chamber/breeze");
@@ -48,16 +48,16 @@ public class TrialSpawnerConfigs {
                 .ticksBetweenSpawn(20)
                 .totalMobs(2.0F)
                 .totalMobsAddedPerPlayer(1.0F)
-                .spawnPotentials(DataPool.of(createEntry(EntityType.BREEZE)))
+                .spawnPotentials(Pool.of(createEntry(EntityType.BREEZE)))
                 .build(),
             TrialSpawnerConfig.builder()
                 .simultaneousMobsAddedPerPlayer(0.5F)
                 .ticksBetweenSpawn(20)
                 .totalMobs(4.0F)
                 .totalMobsAddedPerPlayer(1.0F)
-                .spawnPotentials(DataPool.of(createEntry(EntityType.BREEZE)))
+                .spawnPotentials(Pool.of(createEntry(EntityType.BREEZE)))
                 .lootTablesToEject(
-                    DataPool.<RegistryKey<LootTable>>builder()
+                    Pool.<RegistryKey<LootTable>>builder()
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_KEY_SPAWNER, 3)
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_CONSUMABLES_SPAWNER, 7)
                         .build()
@@ -67,11 +67,11 @@ public class TrialSpawnerConfigs {
         register(
             registry,
             MELEE_HUSK,
-            genericBuilder().spawnPotentials(DataPool.of(createEntry(EntityType.HUSK))).build(),
+            genericBuilder().spawnPotentials(Pool.of(createEntry(EntityType.HUSK))).build(),
             genericBuilder()
-                .spawnPotentials(DataPool.of(createEntry(EntityType.HUSK, LootTables.TRIAL_CHAMBER_MELEE_EQUIPMENT)))
+                .spawnPotentials(Pool.of(createEntry(EntityType.HUSK, LootTables.TRIAL_CHAMBER_MELEE_EQUIPMENT)))
                 .lootTablesToEject(
-                    DataPool.<RegistryKey<LootTable>>builder()
+                    Pool.<RegistryKey<LootTable>>builder()
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_KEY_SPAWNER, 3)
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_CONSUMABLES_SPAWNER, 7)
                         .build()
@@ -81,11 +81,11 @@ public class TrialSpawnerConfigs {
         register(
             registry,
             MELEE_SPIDER,
-            genericBuilder().spawnPotentials(DataPool.of(createEntry(EntityType.SPIDER))).build(),
+            genericBuilder().spawnPotentials(Pool.of(createEntry(EntityType.SPIDER))).build(),
             ominousMeleeBuilder()
-                .spawnPotentials(DataPool.of(createEntry(EntityType.SPIDER)))
+                .spawnPotentials(Pool.of(createEntry(EntityType.SPIDER)))
                 .lootTablesToEject(
-                    DataPool.<RegistryKey<LootTable>>builder()
+                    Pool.<RegistryKey<LootTable>>builder()
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_KEY_SPAWNER, 3)
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_CONSUMABLES_SPAWNER, 7)
                         .build()
@@ -95,99 +95,99 @@ public class TrialSpawnerConfigs {
         register(
             registry,
             MELEE_ZOMBIE,
-            genericBuilder().spawnPotentials(DataPool.of(createEntry(EntityType.ZOMBIE))).build(),
+            genericBuilder().spawnPotentials(Pool.of(createEntry(EntityType.ZOMBIE))).build(),
             genericBuilder()
                 .lootTablesToEject(
-                    DataPool.<RegistryKey<LootTable>>builder()
+                    Pool.<RegistryKey<LootTable>>builder()
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_KEY_SPAWNER, 3)
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_CONSUMABLES_SPAWNER, 7)
                         .build()
                 )
-                .spawnPotentials(DataPool.of(createEntry(EntityType.ZOMBIE, LootTables.TRIAL_CHAMBER_MELEE_EQUIPMENT)))
+                .spawnPotentials(Pool.of(createEntry(EntityType.ZOMBIE, LootTables.TRIAL_CHAMBER_MELEE_EQUIPMENT)))
                 .build()
         );
         register(
             registry,
             RANGED_POISON_SKELETON,
-            genericBuilder().spawnPotentials(DataPool.of(createEntry(EntityType.BOGGED))).build(),
+            genericBuilder().spawnPotentials(Pool.of(createEntry(EntityType.BOGGED))).build(),
             genericBuilder()
                 .lootTablesToEject(
-                    DataPool.<RegistryKey<LootTable>>builder()
+                    Pool.<RegistryKey<LootTable>>builder()
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_KEY_SPAWNER, 3)
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_CONSUMABLES_SPAWNER, 7)
                         .build()
                 )
-                .spawnPotentials(DataPool.of(createEntry(EntityType.BOGGED, LootTables.TRIAL_CHAMBER_RANGED_EQUIPMENT)))
+                .spawnPotentials(Pool.of(createEntry(EntityType.BOGGED, LootTables.TRIAL_CHAMBER_RANGED_EQUIPMENT)))
                 .build()
         );
         register(
             registry,
             RANGED_SKELETON,
-            genericBuilder().spawnPotentials(DataPool.of(createEntry(EntityType.SKELETON))).build(),
+            genericBuilder().spawnPotentials(Pool.of(createEntry(EntityType.SKELETON))).build(),
             genericBuilder()
                 .lootTablesToEject(
-                    DataPool.<RegistryKey<LootTable>>builder()
+                    Pool.<RegistryKey<LootTable>>builder()
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_KEY_SPAWNER, 3)
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_CONSUMABLES_SPAWNER, 7)
                         .build()
                 )
-                .spawnPotentials(DataPool.of(createEntry(EntityType.SKELETON, LootTables.TRIAL_CHAMBER_RANGED_EQUIPMENT)))
+                .spawnPotentials(Pool.of(createEntry(EntityType.SKELETON, LootTables.TRIAL_CHAMBER_RANGED_EQUIPMENT)))
                 .build()
         );
         register(
             registry,
             RANGED_STRAY,
-            genericBuilder().spawnPotentials(DataPool.of(createEntry(EntityType.STRAY))).build(),
+            genericBuilder().spawnPotentials(Pool.of(createEntry(EntityType.STRAY))).build(),
             genericBuilder()
                 .lootTablesToEject(
-                    DataPool.<RegistryKey<LootTable>>builder()
+                    Pool.<RegistryKey<LootTable>>builder()
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_KEY_SPAWNER, 3)
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_CONSUMABLES_SPAWNER, 7)
                         .build()
                 )
-                .spawnPotentials(DataPool.of(createEntry(EntityType.STRAY, LootTables.TRIAL_CHAMBER_RANGED_EQUIPMENT)))
+                .spawnPotentials(Pool.of(createEntry(EntityType.STRAY, LootTables.TRIAL_CHAMBER_RANGED_EQUIPMENT)))
                 .build()
         );
         register(
             registry,
             SLOW_RANGED_POISON_SKELETON,
-            slowRangedBuilder().spawnPotentials(DataPool.of(createEntry(EntityType.BOGGED))).build(),
+            slowRangedBuilder().spawnPotentials(Pool.of(createEntry(EntityType.BOGGED))).build(),
             slowRangedBuilder()
                 .lootTablesToEject(
-                    DataPool.<RegistryKey<LootTable>>builder()
+                    Pool.<RegistryKey<LootTable>>builder()
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_KEY_SPAWNER, 3)
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_CONSUMABLES_SPAWNER, 7)
                         .build()
                 )
-                .spawnPotentials(DataPool.of(createEntry(EntityType.BOGGED, LootTables.TRIAL_CHAMBER_RANGED_EQUIPMENT)))
+                .spawnPotentials(Pool.of(createEntry(EntityType.BOGGED, LootTables.TRIAL_CHAMBER_RANGED_EQUIPMENT)))
                 .build()
         );
         register(
             registry,
             SLOW_RANGED_SKELETON,
-            slowRangedBuilder().spawnPotentials(DataPool.of(createEntry(EntityType.SKELETON))).build(),
+            slowRangedBuilder().spawnPotentials(Pool.of(createEntry(EntityType.SKELETON))).build(),
             slowRangedBuilder()
                 .lootTablesToEject(
-                    DataPool.<RegistryKey<LootTable>>builder()
+                    Pool.<RegistryKey<LootTable>>builder()
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_KEY_SPAWNER, 3)
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_CONSUMABLES_SPAWNER, 7)
                         .build()
                 )
-                .spawnPotentials(DataPool.of(createEntry(EntityType.SKELETON, LootTables.TRIAL_CHAMBER_RANGED_EQUIPMENT)))
+                .spawnPotentials(Pool.of(createEntry(EntityType.SKELETON, LootTables.TRIAL_CHAMBER_RANGED_EQUIPMENT)))
                 .build()
         );
         register(
             registry,
             SLOW_RANGED_STRAY,
-            slowRangedBuilder().spawnPotentials(DataPool.of(createEntry(EntityType.STRAY))).build(),
+            slowRangedBuilder().spawnPotentials(Pool.of(createEntry(EntityType.STRAY))).build(),
             slowRangedBuilder()
                 .lootTablesToEject(
-                    DataPool.<RegistryKey<LootTable>>builder()
+                    Pool.<RegistryKey<LootTable>>builder()
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_KEY_SPAWNER, 3)
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_CONSUMABLES_SPAWNER, 7)
                         .build()
                 )
-                .spawnPotentials(DataPool.of(createEntry(EntityType.STRAY, LootTables.TRIAL_CHAMBER_RANGED_EQUIPMENT)))
+                .spawnPotentials(Pool.of(createEntry(EntityType.STRAY, LootTables.TRIAL_CHAMBER_RANGED_EQUIPMENT)))
                 .build()
         );
         register(
@@ -196,46 +196,46 @@ public class TrialSpawnerConfigs {
             TrialSpawnerConfig.builder()
                 .simultaneousMobsAddedPerPlayer(0.5F)
                 .ticksBetweenSpawn(20)
-                .spawnPotentials(DataPool.of(createEntry(EntityType.ZOMBIE, nbt -> nbt.putBoolean("IsBaby", true), null)))
+                .spawnPotentials(Pool.of(createEntry(EntityType.ZOMBIE, nbt -> nbt.putBoolean("IsBaby", true), null)))
                 .build(),
             TrialSpawnerConfig.builder()
                 .simultaneousMobsAddedPerPlayer(0.5F)
                 .ticksBetweenSpawn(20)
                 .lootTablesToEject(
-                    DataPool.<RegistryKey<LootTable>>builder()
+                    Pool.<RegistryKey<LootTable>>builder()
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_KEY_SPAWNER, 3)
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_CONSUMABLES_SPAWNER, 7)
                         .build()
                 )
-                .spawnPotentials(DataPool.of(createEntry(EntityType.ZOMBIE, nbt -> nbt.putBoolean("IsBaby", true), LootTables.TRIAL_CHAMBER_MELEE_EQUIPMENT)))
+                .spawnPotentials(Pool.of(createEntry(EntityType.ZOMBIE, nbt -> nbt.putBoolean("IsBaby", true), LootTables.TRIAL_CHAMBER_MELEE_EQUIPMENT)))
                 .build()
         );
         register(
             registry,
             SMALL_MELEE_CAVE_SPIDER,
-            genericBuilder().spawnPotentials(DataPool.of(createEntry(EntityType.CAVE_SPIDER))).build(),
+            genericBuilder().spawnPotentials(Pool.of(createEntry(EntityType.CAVE_SPIDER))).build(),
             ominousMeleeBuilder()
                 .lootTablesToEject(
-                    DataPool.<RegistryKey<LootTable>>builder()
+                    Pool.<RegistryKey<LootTable>>builder()
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_KEY_SPAWNER, 3)
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_CONSUMABLES_SPAWNER, 7)
                         .build()
                 )
-                .spawnPotentials(DataPool.of(createEntry(EntityType.CAVE_SPIDER)))
+                .spawnPotentials(Pool.of(createEntry(EntityType.CAVE_SPIDER)))
                 .build()
         );
         register(
             registry,
             SMALL_MELEE_SILVERFISH,
-            genericBuilder().spawnPotentials(DataPool.of(createEntry(EntityType.SILVERFISH))).build(),
+            genericBuilder().spawnPotentials(Pool.of(createEntry(EntityType.SILVERFISH))).build(),
             ominousMeleeBuilder()
                 .lootTablesToEject(
-                    DataPool.<RegistryKey<LootTable>>builder()
+                    Pool.<RegistryKey<LootTable>>builder()
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_KEY_SPAWNER, 3)
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_CONSUMABLES_SPAWNER, 7)
                         .build()
                 )
-                .spawnPotentials(DataPool.of(createEntry(EntityType.SILVERFISH)))
+                .spawnPotentials(Pool.of(createEntry(EntityType.SILVERFISH)))
                 .build()
         );
         register(
@@ -243,7 +243,7 @@ public class TrialSpawnerConfigs {
             SMALL_MELEE_SLIME,
             genericBuilder()
                 .spawnPotentials(
-                    DataPool.<MobSpawnerEntry>builder()
+                    Pool.<MobSpawnerEntry>builder()
                         .add(createEntry(EntityType.SLIME, nbt -> nbt.putByte("Size", (byte)1)), 3)
                         .add(createEntry(EntityType.SLIME, nbt -> nbt.putByte("Size", (byte)2)), 1)
                         .build()
@@ -251,13 +251,13 @@ public class TrialSpawnerConfigs {
                 .build(),
             ominousMeleeBuilder()
                 .lootTablesToEject(
-                    DataPool.<RegistryKey<LootTable>>builder()
+                    Pool.<RegistryKey<LootTable>>builder()
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_KEY_SPAWNER, 3)
                         .add(LootTables.OMINOUS_TRIAL_CHAMBER_CONSUMABLES_SPAWNER, 7)
                         .build()
                 )
                 .spawnPotentials(
-                    DataPool.<MobSpawnerEntry>builder()
+                    Pool.<MobSpawnerEntry>builder()
                         .add(createEntry(EntityType.SLIME, nbt -> nbt.putByte("Size", (byte)1)), 3)
                         .add(createEntry(EntityType.SLIME, nbt -> nbt.putByte("Size", (byte)2)), 1)
                         .build()

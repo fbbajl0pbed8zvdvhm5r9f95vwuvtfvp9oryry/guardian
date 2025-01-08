@@ -1,6 +1,5 @@
 package net.minecraft.client.render.model;
 
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
@@ -15,6 +14,7 @@ import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.ModelIdentifier;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.Direction;
 import org.joml.Vector3f;
 
@@ -27,12 +27,7 @@ public class MissingModel {
 
     public static UnbakedModel create() {
         ModelElementTexture modelElementTexture = new ModelElementTexture(new float[]{0.0F, 0.0F, 16.0F, 16.0F}, 0);
-        Map<Direction, ModelElementFace> map = new EnumMap<>(Direction.class);
-
-        for (Direction direction : Direction.values()) {
-            map.put(direction, new ModelElementFace(direction, -1, "missingno", modelElementTexture));
-        }
-
+        Map<Direction, ModelElementFace> map = Util.mapEnum(Direction.class, direction -> new ModelElementFace(direction, -1, "missingno", modelElementTexture));
         ModelElement modelElement = new ModelElement(new Vector3f(0.0F, 0.0F, 0.0F), new Vector3f(16.0F, 16.0F, 16.0F), map);
         return new JsonUnbakedModel(
             null,

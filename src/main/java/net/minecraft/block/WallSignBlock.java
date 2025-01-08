@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Maps;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
@@ -18,6 +16,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
@@ -28,20 +27,8 @@ public class WallSignBlock extends AbstractSignBlock {
             .apply(instance, WallSignBlock::new)
     );
     public static final EnumProperty<Direction> FACING = HorizontalFacingBlock.FACING;
-    protected static final float field_31282 = 2.0F;
-    protected static final float field_31283 = 4.5F;
-    protected static final float field_31284 = 12.5F;
-    private static final Map<Direction, VoxelShape> FACING_TO_SHAPE = Maps.newEnumMap(
-        ImmutableMap.of(
-            Direction.NORTH,
-            Block.createCuboidShape(0.0, 4.5, 14.0, 16.0, 12.5, 16.0),
-            Direction.SOUTH,
-            Block.createCuboidShape(0.0, 4.5, 0.0, 16.0, 12.5, 2.0),
-            Direction.EAST,
-            Block.createCuboidShape(0.0, 4.5, 0.0, 2.0, 12.5, 16.0),
-            Direction.WEST,
-            Block.createCuboidShape(14.0, 4.5, 0.0, 16.0, 12.5, 16.0)
-        )
+    private static final Map<Direction, VoxelShape> SHAPES_BY_DIRECTION = VoxelShapes.createHorizontalFacingShapeMap(
+        Block.createCuboidZShape(16.0, 4.5, 12.5, 14.0, 16.0)
     );
 
     @Override
@@ -56,7 +43,7 @@ public class WallSignBlock extends AbstractSignBlock {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return FACING_TO_SHAPE.get(state.get(FACING));
+        return SHAPES_BY_DIRECTION.get(state.get(FACING));
     }
 
     @Override
@@ -109,8 +96,7 @@ public class WallSignBlock extends AbstractSignBlock {
 
     @Override
     public Vec3d getCenter(BlockState state) {
-        VoxelShape voxelShape = FACING_TO_SHAPE.get(state.get(FACING));
-        return voxelShape.getBoundingBox().getCenter();
+        return SHAPES_BY_DIRECTION.get(state.get(FACING)).getBoundingBox().getCenter();
     }
 
     @Override

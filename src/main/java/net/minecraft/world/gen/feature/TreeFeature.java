@@ -37,7 +37,7 @@ public class TreeFeature extends Feature<TreeFeatureConfig> {
         super(codec);
     }
 
-    private static boolean isVine(TestableWorld world, BlockPos pos) {
+    public static boolean isVine(TestableWorld world, BlockPos pos) {
         return world.testBlockState(pos, state -> state.isOf(Blocks.VINE));
     }
 
@@ -225,6 +225,22 @@ public class TreeFeature extends Feature<TreeFeatureConfig> {
 
             k++;
         }
+    }
+
+    public static List<BlockPos> getLeafLitterPositions(TreeDecorator.Generator decoratorGenerator) {
+        List<BlockPos> list = Lists.newArrayList();
+        List<BlockPos> list2 = decoratorGenerator.getRootPositions();
+        List<BlockPos> list3 = decoratorGenerator.getLogPositions();
+        if (list2.isEmpty()) {
+            list.addAll(list3);
+        } else if (!list3.isEmpty() && list2.get(0).getY() == list3.get(0).getY()) {
+            list.addAll(list3);
+            list.addAll(list2);
+        } else {
+            list.addAll(list2);
+        }
+
+        return list;
     }
 }
 

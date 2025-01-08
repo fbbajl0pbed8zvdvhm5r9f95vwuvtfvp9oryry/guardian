@@ -22,9 +22,8 @@ public class CactusBlock extends Block {
     public static final MapCodec<CactusBlock> CODEC = createCodec(CactusBlock::new);
     public static final IntProperty AGE = Properties.AGE_15;
     public static final int MAX_AGE = 15;
-    protected static final int field_31045 = 1;
-    protected static final VoxelShape COLLISION_SHAPE = Block.createCuboidShape(1.0, 0.0, 1.0, 15.0, 15.0, 15.0);
-    protected static final VoxelShape OUTLINE_SHAPE = Block.createCuboidShape(1.0, 0.0, 1.0, 15.0, 16.0, 15.0);
+    private static final VoxelShape OUTLINE_SHAPE = Block.createColumnShape(14.0, 0.0, 16.0);
+    private static final VoxelShape COLLISION_SHAPE = Block.createColumnShape(14.0, 0.0, 15.0);
 
     @Override
     public MapCodec<CactusBlock> getCodec() {
@@ -58,10 +57,10 @@ public class CactusBlock extends Block {
                 if (j == 15) {
                     world.setBlockState(blockPos, this.getDefaultState());
                     BlockState blockState = state.with(AGE, 0);
-                    world.setBlockState(pos, blockState, Block.NO_REDRAW);
+                    world.setBlockState(pos, blockState, Block.NO_REDRAW | Block.SKIP_CALLBACKS);
                     world.updateNeighbor(blockState, blockPos, this, null, false);
                 } else {
-                    world.setBlockState(pos, state.with(AGE, j + 1), Block.NO_REDRAW);
+                    world.setBlockState(pos, state.with(AGE, j + 1), Block.NO_REDRAW | Block.SKIP_CALLBACKS);
                 }
             }
         }

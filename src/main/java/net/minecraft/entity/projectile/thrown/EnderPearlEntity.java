@@ -105,7 +105,7 @@ public class EnderPearlEntity extends ThrownItemEntity {
 
         for (int i = 0; i < 32; i++) {
             this.getWorld()
-                .addParticle(
+                .addParticleClient(
                     ParticleTypes.PORTAL,
                     this.getX(),
                     this.getY() + this.random.nextDouble() * 2.0,
@@ -119,10 +119,6 @@ public class EnderPearlEntity extends ThrownItemEntity {
         if (this.getWorld() instanceof ServerWorld serverWorld && !this.isRemoved()) {
             Entity entity = this.getOwner();
             if (entity != null && canTeleportEntityTo(entity, serverWorld)) {
-                if (entity.hasVehicle()) {
-                    entity.detach();
-                }
-
                 Vec3d vec3d = this.getLastRenderPos();
                 if (entity instanceof ServerPlayerEntity serverPlayerEntity) {
                     if (serverPlayerEntity.networkHandler.isConnectionOpen()) {

@@ -132,7 +132,8 @@ public class AdvancementCommand {
                                                 context.getSource(),
                                                 EntityArgumentType.getPlayers(context, "targets"),
                                                 AdvancementCommand.Operation.GRANT,
-                                                context.getSource().getServer().getAdvancementLoader().getAdvancements()
+                                                context.getSource().getServer().getAdvancementLoader().getAdvancements(),
+                                                false
                                             )
                                         )
                                 )
@@ -251,10 +252,20 @@ public class AdvancementCommand {
     private static int executeAdvancement(
         ServerCommandSource source, Collection<ServerPlayerEntity> targets, AdvancementCommand.Operation operation, Collection<AdvancementEntry> selection
     ) throws CommandSyntaxException {
+        return executeAdvancement(source, targets, operation, selection, true);
+    }
+
+    private static int executeAdvancement(
+        ServerCommandSource source,
+        Collection<ServerPlayerEntity> targets,
+        AdvancementCommand.Operation operation,
+        Collection<AdvancementEntry> selection,
+        boolean skipSync
+    ) throws CommandSyntaxException {
         int i = 0;
 
         for (ServerPlayerEntity serverPlayerEntity : targets) {
-            i += operation.processAll(serverPlayerEntity, selection);
+            i += operation.processAll(serverPlayerEntity, selection, skipSync);
         }
 
         if (i == 0) {
@@ -455,13 +466,20 @@ public class AdvancementCommand {
             this.commandPrefix = "commands.advancement." + name;
         }
 
-        public int processAll(ServerPlayerEntity player, Iterable<AdvancementEntry> advancements) {
+        public int processAll(ServerPlayerEntity player, Iterable<AdvancementEntry> advancements, boolean skipSync) {
             int i = 0;
+            if (!skipSync) {
+                player.getAdvancementTracker().sendUpdate(player, true);
+            }
 
             for (AdvancementEntry advancementEntry : advancements) {
                 if (this.processEach(player, advancementEntry)) {
                     i++;
                 }
+            }
+
+            if (!skipSync) {
+                player.getAdvancementTracker().sendUpdate(player, false);
             }
 
             return i;

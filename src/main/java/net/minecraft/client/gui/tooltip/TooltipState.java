@@ -16,7 +16,7 @@ public class TooltipState {
     private Tooltip tooltip;
     private Duration delay = Duration.ZERO;
     private long renderCheckTime;
-    private boolean prevShouldRender;
+    private boolean lastShouldRender;
 
     public void setDelay(Duration delay) {
         this.delay = delay;
@@ -33,15 +33,15 @@ public class TooltipState {
 
     public void render(boolean hovered, boolean focused, ScreenRect focus) {
         if (this.tooltip == null) {
-            this.prevShouldRender = false;
+            this.lastShouldRender = false;
         } else {
             boolean bl = hovered || focused && MinecraftClient.getInstance().getNavigationType().isKeyboard();
-            if (bl != this.prevShouldRender) {
+            if (bl != this.lastShouldRender) {
                 if (bl) {
                     this.renderCheckTime = Util.getMeasuringTimeMs();
                 }
 
-                this.prevShouldRender = bl;
+                this.lastShouldRender = bl;
             }
 
             if (bl && Util.getMeasuringTimeMs() - this.renderCheckTime > this.delay.toMillis()) {
