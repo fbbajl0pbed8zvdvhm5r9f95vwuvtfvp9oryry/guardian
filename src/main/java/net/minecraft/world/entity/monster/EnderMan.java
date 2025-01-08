@@ -247,7 +247,7 @@ public class EnderMan extends Monster implements NeutralMob {
 
     @Override
     protected void customServerAiStep(ServerLevel serverLevel) {
-        if (serverLevel.isDay() && this.tickCount >= this.targetChangeTime + 600) {
+        if (serverLevel.isBrightOutside() && this.tickCount >= this.targetChangeTime + 600) {
             float f = this.getLightLevelDependentMagicValue();
             if (f > 0.5F && serverLevel.canSeeSky(this.blockPosition()) && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F) {
                 this.setTarget(null);
@@ -417,12 +417,12 @@ public class EnderMan extends Monster implements NeutralMob {
         @Override
         public boolean canUse() {
             this.target = this.enderman.getTarget();
-            if (!(this.target instanceof Player)) {
+            if (this.target instanceof Player player) {
+                double d = this.target.distanceToSqr(this.enderman);
+                return d > 256.0 ? false : this.enderman.isBeingStaredBy(player);
+            } else {
                 return false;
             }
-
-            double d = this.target.distanceToSqr(this.enderman);
-            return d > 256.0 ? false : this.enderman.isBeingStaredBy((Player)this.target);
         }
 
         @Override

@@ -101,7 +101,7 @@ public class DoublePlantBlock extends BushBlock {
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
         if (!level.isClientSide) {
-            if (player.isCreative()) {
+            if (player.preventsBlockDrops()) {
                 preventDropFromBottomPart(level, blockPos, blockState, player);
             } else {
                 dropResources(blockState, level, blockPos, null, player, player.getMainHandItem());

@@ -28,7 +28,7 @@ public class EmptyLevelChunk extends LevelChunk {
 
     @Nullable
     @Override
-    public BlockState setBlockState(BlockPos blockPos, BlockState blockState, boolean bl) {
+    public BlockState setBlockState(BlockPos blockPos, BlockState blockState, int i) {
         return null;
     }
 

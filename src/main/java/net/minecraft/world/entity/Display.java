@@ -15,11 +15,14 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Brightness;
@@ -98,11 +101,11 @@ public abstract class Display extends Entity {
     private boolean updateInterpolationDuration;
     @Nullable
     private Display.RenderState renderState;
-    @Nullable
-    private Display.PosRotInterpolationTarget posRotInterpolationTarget;
+    private final InterpolationHandler interpolation;
 
     public Display(EntityType<?> entityType, Level level) {
         super(entityType, level);
+        this.interpolation = new InterpolationHandler(this, this.interpolationDuration);
         this.noPhysics = true;
         this.cullingBoundingBox = this.getBoundingBox();
     }
@@ -157,6 +160,7 @@ public abstract class Display extends Entity {
             if (this.updateInterpolationDuration) {
                 this.updateInterpolationDuration = false;
                 this.interpolationDuration = this.getTransformationInterpolationDuration();
+                this.interpolation.setInterpolationLength(this.interpolationDuration);
             }
 
             if (this.updateRenderState) {
@@ -171,20 +175,13 @@ public abstract class Display extends Entity {
                 this.updateRenderSubState(bl, this.lastProgress);
             }
 
-            if (this.posRotInterpolationTarget != null) {
-                if (this.posRotInterpolationTarget.steps == 0) {
-                    this.posRotInterpolationTarget.applyTargetPosAndRot(this);
-                    this.setOldPosAndRot();
-                    this.posRotInterpolationTarget = null;
-                } else {
-                    this.posRotInterpolationTarget.applyLerpStep(this);
-                    this.posRotInterpolationTarget.steps--;
-                    if (this.posRotInterpolationTarget.steps == 0) {
-                        this.posRotInterpolationTarget = null;
-                    }
-                }
-            }
+            this.interpolation.interpolate();
         }
+    }
+
+    @Override
+    public InterpolationHandler getInterpolation() {
+        return this.interpolation;
     }
 
     protected abstract void updateRenderSubState(boolean bl, float f);
@@ -298,42 +295,6 @@ public abstract class Display extends Entity {
         if (brightness != null) {
             Brightness.CODEC.encodeStart(NbtOps.INSTANCE, brightness).ifSuccess(tag -> compoundTag.put("brightness", tag));
         }
-    }
-
-    @Override
-    public void cancelLerp() {
-        this.posRotInterpolationTarget = null;
-    }
-
-    @Override
-    public void lerpTo(double d, double e, double f, float g, float h, int i) {
-        int j = this.getPosRotInterpolationDuration();
-        this.posRotInterpolationTarget = new Display.PosRotInterpolationTarget(j, d, e, f, g, h);
-    }
-
-    @Override
-    public double lerpTargetX() {
-        return this.posRotInterpolationTarget != null ? this.posRotInterpolationTarget.targetX : this.getX();
-    }
-
-    @Override
-    public double lerpTargetY() {
-        return this.posRotInterpolationTarget != null ? this.posRotInterpolationTarget.targetY : this.getY();
-    }
-
-    @Override
-    public double lerpTargetZ() {
-        return this.posRotInterpolationTarget != null ? this.posRotInterpolationTarget.targetZ : this.getZ();
-    }
-
-    @Override
-    public float lerpTargetXRot() {
-        return this.posRotInterpolationTarget != null ? (float)this.posRotInterpolationTarget.targetXRot : this.getXRot();
-    }
-
-    @Override
-    public float lerpTargetYRot() {
-        return this.posRotInterpolationTarget != null ? (float)this.posRotInterpolationTarget.targetYRot : this.getYRot();
     }
 
     public AABB getBoundingBoxForCulling() {
@@ -749,33 +710,6 @@ public abstract class Display extends Entity {
         }
     }
 
-    static class PosRotInterpolationTarget {
-        int steps;
-        final double targetX;
-        final double targetY;
-        final double targetZ;
-        final double targetYRot;
-        final double targetXRot;
-
-        PosRotInterpolationTarget(int i, double d, double e, double f, double g, double h) {
-            this.steps = i;
-            this.targetX = d;
-            this.targetY = e;
-            this.targetZ = f;
-            this.targetYRot = g;
-            this.targetXRot = h;
-        }
-
-        void applyTargetPosAndRot(Entity entity) {
-            entity.setPos(this.targetX, this.targetY, this.targetZ);
-            entity.setRot((float)this.targetYRot, (float)this.targetXRot);
-        }
-
-        void applyLerpStep(Entity entity) {
-            entity.lerpPositionAndRotationStep(this.steps, this.targetX, this.targetY, this.targetZ, this.targetYRot, this.targetXRot);
-        }
-    }
-
     public record RenderState(
         Display.GenericInterpolator<Transformation> transformation,
         Display.BillboardConstraints billboardConstraints,
@@ -914,11 +848,12 @@ public abstract class Display extends Entity {
             }
 
             this.setFlags(b);
-            if (compoundTag.contains("text", 8)) {
-                String string = compoundTag.getString("text");
+            Tag tag = compoundTag.get("text");
+            if (tag != null) {
+                RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
 
                 try {
-                    Component component = Component.Serializer.fromJson(string, this.registryAccess());
+                    Component component = ComponentSerialization.CODEC.parse(registryOps, tag).getOrThrow();
                     if (component != null && this.level() instanceof ServerLevel serverLevel) {
                         CommandSourceStack commandSourceStack = this.createCommandSourceStackForNameResolution(serverLevel).withPermission(2);
                         Component component2 = ComponentUtils.updateForEntity(commandSourceStack, component, this, 0);
@@ -927,7 +862,7 @@ public abstract class Display extends Entity {
                         this.setText(Component.empty());
                     }
                 } catch (Exception exception) {
-                    Display.LOGGER.warn("Failed to parse display entity text {}", string, exception);
+                    Display.LOGGER.warn("Failed to parse display entity text {}", tag, exception);
                 }
             }
         }
@@ -939,7 +874,8 @@ public abstract class Display extends Entity {
         @Override
         protected void addAdditionalSaveData(CompoundTag compoundTag) {
             super.addAdditionalSaveData(compoundTag);
-            compoundTag.putString("text", Component.Serializer.toJson(this.getText(), this.registryAccess()));
+            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+            compoundTag.put("text", ComponentSerialization.CODEC.encodeStart(registryOps, this.getText()).getOrThrow());
             compoundTag.putInt("line_width", this.getLineWidth());
             compoundTag.putInt("background", this.getBackgroundColor());
             compoundTag.putByte("text_opacity", this.getTextOpacity());

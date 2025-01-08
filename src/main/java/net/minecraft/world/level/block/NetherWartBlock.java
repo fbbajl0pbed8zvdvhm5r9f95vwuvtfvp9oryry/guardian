@@ -20,12 +20,7 @@ public class NetherWartBlock extends BushBlock {
     public static final MapCodec<NetherWartBlock> CODEC = simpleCodec(NetherWartBlock::new);
     public static final int MAX_AGE = 3;
     public static final IntegerProperty AGE = BlockStateProperties.AGE_3;
-    private static final VoxelShape[] SHAPE_BY_AGE = new VoxelShape[]{
-        Block.box(0.0, 0.0, 0.0, 16.0, 5.0, 16.0),
-        Block.box(0.0, 0.0, 0.0, 16.0, 8.0, 16.0),
-        Block.box(0.0, 0.0, 0.0, 16.0, 11.0, 16.0),
-        Block.box(0.0, 0.0, 0.0, 16.0, 14.0, 16.0)
-    };
+    private static final VoxelShape[] SHAPES = Block.boxes(3, i -> Block.column(16.0, 0.0, 5 + i * 3));
 
     @Override
     public MapCodec<NetherWartBlock> codec() {
@@ -39,7 +34,7 @@ public class NetherWartBlock extends BushBlock {
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPE_BY_AGE[blockState.getValue(AGE)];
+        return SHAPES[blockState.getValue(AGE)];
     }
 
     @Override

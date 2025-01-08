@@ -52,7 +52,7 @@ public class LiquidBlockRenderer {
             return direction != Direction.UP || bl;
         } else {
             VoxelShape voxelShape2 = Shapes.box(0.0, 0.0, 0.0, 1.0, f, 1.0);
-            return Shapes.blockOccudes(voxelShape2, voxelShape, direction);
+            return Shapes.blockOccludes(voxelShape2, voxelShape, direction);
         }
     }
 

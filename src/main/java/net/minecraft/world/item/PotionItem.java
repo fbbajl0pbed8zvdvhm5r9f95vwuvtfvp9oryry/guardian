@@ -42,7 +42,7 @@ public class PotionItem extends Item {
         PotionContents potionContents = itemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
         BlockState blockState = level.getBlockState(blockPos);
         if (useOnContext.getClickedFace() != Direction.DOWN && blockState.is(BlockTags.CONVERTABLE_TO_MUD) && potionContents.is(Potions.WATER)) {
-            level.playSound((Player)null, blockPos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, blockPos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 1.0F, 1.0F);
             player.setItemInHand(useOnContext.getHand(), ItemUtils.createFilledResult(itemStack, player, new ItemStack(Items.GLASS_BOTTLE)));
             player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
             if (!level.isClientSide) {
@@ -63,7 +63,7 @@ public class PotionItem extends Item {
                 }
             }
 
-            level.playSound((Player)null, blockPos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, blockPos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
             level.gameEvent(null, GameEvent.FLUID_PLACE, blockPos);
             level.setBlockAndUpdate(blockPos, Blocks.MUD.defaultBlockState());
             return InteractionResult.SUCCESS;
@@ -82,7 +82,7 @@ public class PotionItem extends Item {
     public void appendHoverText(ItemStack itemStack, Item.TooltipContext tooltipContext, List<Component> list, TooltipFlag tooltipFlag) {
         PotionContents potionContents = itemStack.get(DataComponents.POTION_CONTENTS);
         if (potionContents != null) {
-            potionContents.addPotionTooltip(list::add, 1.0F, tooltipContext.tickRate());
+            potionContents.addPotionTooltip(list::add, itemStack.getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0F), tooltipContext.tickRate());
         }
     }
 }

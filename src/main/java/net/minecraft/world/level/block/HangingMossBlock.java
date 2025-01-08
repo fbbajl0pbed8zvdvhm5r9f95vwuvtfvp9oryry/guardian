@@ -22,9 +22,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class HangingMossBlock extends Block implements BonemealableBlock {
     public static final MapCodec<HangingMossBlock> CODEC = simpleCodec(HangingMossBlock::new);
-    private static final int SIDE_PADDING = 1;
-    private static final VoxelShape TIP_SHAPE = Block.box(1.0, 2.0, 1.0, 15.0, 16.0, 15.0);
-    private static final VoxelShape BASE_SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 16.0, 15.0);
+    private static final VoxelShape SHAPE_BASE = Block.column(14.0, 0.0, 16.0);
+    private static final VoxelShape SHAPE_TIP = Block.column(14.0, 2.0, 16.0);
     public static final BooleanProperty TIP = BlockStateProperties.TIP;
 
     @Override
@@ -39,7 +38,7 @@ public class HangingMossBlock extends Block implements BonemealableBlock {
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return blockState.getValue(TIP) ? TIP_SHAPE : BASE_SHAPE;
+        return blockState.getValue(TIP) ? SHAPE_TIP : SHAPE_BASE;
     }
 
     @Override

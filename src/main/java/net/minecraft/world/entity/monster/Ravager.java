@@ -47,7 +47,7 @@ public class Ravager extends Raider {
         && !entity.getType().equals(EntityType.ARMOR_STAND);
     private static final Predicate<LivingEntity> ROAR_TARGET_ON_CLIENT = livingEntity -> !(livingEntity instanceof Ravager)
         && livingEntity.isAlive()
-        && livingEntity.isControlledByLocalInstance();
+        && livingEntity.isLocalInstanceAuthoritative();
     private static final double BASE_MOVEMENT_SPEED = 0.3;
     private static final double ATTACK_MOVEMENT_SPEED = 0.35;
     private static final int STUNNED_COLOR = 8356754;

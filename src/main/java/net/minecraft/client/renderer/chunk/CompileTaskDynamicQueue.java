@@ -32,7 +32,7 @@ public class CompileTaskDynamicQueue {
             if (compileTask.isCancelled.get()) {
                 listIterator.remove();
             } else {
-                double f = compileTask.getOrigin().distToCenterSqr(vec3);
+                double f = compileTask.getRenderOrigin().distToCenterSqr(vec3);
                 if (!compileTask.isRecompile() && f < d) {
                     d = f;
                     i = k;

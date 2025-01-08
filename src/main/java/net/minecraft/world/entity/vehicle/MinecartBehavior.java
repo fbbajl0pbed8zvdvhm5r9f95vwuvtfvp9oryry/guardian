@@ -3,6 +3,7 @@ package net.minecraft.world.entity.vehicle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.phys.Vec3;
@@ -14,33 +15,8 @@ public abstract class MinecartBehavior {
         this.minecart = abstractMinecart;
     }
 
-    public void cancelLerp() {
-    }
-
-    public void lerpTo(double d, double e, double f, float g, float h, int i) {
-        this.setPos(d, e, f);
-        this.setYRot(g % 360.0F);
-        this.setXRot(h % 360.0F);
-    }
-
-    public double lerpTargetX() {
-        return this.getX();
-    }
-
-    public double lerpTargetY() {
-        return this.getY();
-    }
-
-    public double lerpTargetZ() {
-        return this.getZ();
-    }
-
-    public float lerpTargetXRot() {
-        return this.getXRot();
-    }
-
-    public float lerpTargetYRot() {
-        return this.getYRot();
+    public InterpolationHandler getInterpolation() {
+        return null;
     }
 
     public void lerpMotion(double d, double e, double f) {

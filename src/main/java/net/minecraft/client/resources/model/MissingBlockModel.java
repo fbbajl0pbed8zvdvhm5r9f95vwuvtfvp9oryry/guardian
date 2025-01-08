@@ -1,10 +1,10 @@
 package net.minecraft.client.resources.model;
 
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.client.renderer.block.model.BlockElement;
 import net.minecraft.client.renderer.block.model.BlockElementFace;
 import net.minecraft.client.renderer.block.model.BlockFaceUV;
@@ -26,12 +26,7 @@ public class MissingBlockModel {
 
     public static UnbakedModel missingModel() {
         BlockFaceUV blockFaceUV = new BlockFaceUV(new float[]{0.0F, 0.0F, 16.0F, 16.0F}, 0);
-        Map<Direction, BlockElementFace> map = new EnumMap<>(Direction.class);
-
-        for (Direction direction : Direction.values()) {
-            map.put(direction, new BlockElementFace(direction, -1, "missingno", blockFaceUV));
-        }
-
+        Map<Direction, BlockElementFace> map = Util.makeEnumMap(Direction.class, direction -> new BlockElementFace(direction, -1, "missingno", blockFaceUV));
         BlockElement blockElement = new BlockElement(new Vector3f(0.0F, 0.0F, 0.0F), new Vector3f(16.0F, 16.0F, 16.0F), map);
         return new BlockModel(
             null,

@@ -188,6 +188,10 @@ public class SectionPos extends Vec3i {
         return l & -1048576L;
     }
 
+    public static long sectionToChunk(long l) {
+        return ChunkPos.asLong(x(l), z(l));
+    }
+
     public BlockPos origin() {
         return new BlockPos(sectionToBlockCoord(this.x()), sectionToBlockCoord(this.y()), sectionToBlockCoord(this.z()));
     }

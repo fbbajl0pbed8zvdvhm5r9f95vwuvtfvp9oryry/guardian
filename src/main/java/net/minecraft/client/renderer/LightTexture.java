@@ -14,7 +14,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -60,11 +59,6 @@ public class LightTexture implements AutoCloseable {
         RenderSystem.setShaderTexture(2, this.target.getColorTextureId());
     }
 
-    private float getDarknessGamma(float f) {
-        MobEffectInstance mobEffectInstance = this.minecraft.player.getEffect(MobEffects.DARKNESS);
-        return mobEffectInstance != null ? mobEffectInstance.getBlendFactor(this.minecraft.player, f) : 0.0F;
-    }
-
     private float calculateDarknessScale(LivingEntity livingEntity, float f, float g) {
         float h = 0.45F * f;
         return Math.max(0.0F, Mth.cos((livingEntity.tickCount - g) * (float) Math.PI * 0.025F) * h);
@@ -86,7 +80,7 @@ public class LightTexture implements AutoCloseable {
                 }
 
                 float j = this.minecraft.options.darknessEffectScale().get().floatValue();
-                float k = this.getDarknessGamma(f) * j;
+                float k = this.minecraft.player.getEffectBlendFactor(MobEffects.DARKNESS, f) * j;
                 float l = this.calculateDarknessScale(this.minecraft.player, k, f) * j;
                 float m = this.minecraft.player.getWaterVision();
                 float n;

@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.util.Mth;
-import net.minecraft.util.datafix.ComponentDataFixUtils;
+import net.minecraft.util.datafix.LegacyComponentDataFixUtils;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class ItemStackComponentizationFix extends DataFix {
@@ -250,7 +250,7 @@ public class ItemStackComponentizationFix extends DataFix {
 
         Optional<String> optional2 = dynamic.get("LocName").asString().result();
         if (optional2.isPresent()) {
-            itemStackData.setComponent("minecraft:item_name", ComponentDataFixUtils.createTranslatableComponent(dynamic.getOps(), optional2.get()));
+            itemStackData.setComponent("minecraft:item_name", LegacyComponentDataFixUtils.createTranslatableComponent(dynamic.getOps(), optional2.get()));
         }
 
         if (itemStackData.is("minecraft:filled_map")) {

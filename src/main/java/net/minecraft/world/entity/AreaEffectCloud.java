@@ -1,8 +1,8 @@
 package net.minecraft.world.entity;
 
-import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -39,6 +39,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     public static final float DEFAULT_WIDTH = 6.0F;
     public static final float HEIGHT = 0.5F;
     private PotionContents potionContents = PotionContents.EMPTY;
+    private float potionDurationScale = 1.0F;
     private final Map<Entity, Integer> victims = Maps.newHashMap();
     private int duration = 600;
     private int waitTime = 20;
@@ -90,6 +91,10 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     public void setPotionContents(PotionContents potionContents) {
         this.potionContents = potionContents;
         this.updateColor();
+    }
+
+    public void setPotionDurationScale(float f) {
+        this.potionDurationScale = f;
     }
 
     private void updateColor() {
@@ -204,22 +209,8 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
                     if (!this.potionContents.hasEffects()) {
                         this.victims.clear();
                     } else {
-                        List<MobEffectInstance> list = Lists.newArrayList();
-                        if (this.potionContents.potion().isPresent()) {
-                            for (MobEffectInstance mobEffectInstance : this.potionContents.potion().get().value().getEffects()) {
-                                list.add(
-                                    new MobEffectInstance(
-                                        mobEffectInstance.getEffect(),
-                                        mobEffectInstance.mapDuration(i -> i / 4),
-                                        mobEffectInstance.getAmplifier(),
-                                        mobEffectInstance.isAmbient(),
-                                        mobEffectInstance.isVisible()
-                                    )
-                                );
-                            }
-                        }
-
-                        list.addAll(this.potionContents.customEffects());
+                        List<MobEffectInstance> list = new ArrayList<>();
+                        this.potionContents.forEachEffect(list::add, this.potionDurationScale);
                         List<LivingEntity> list2 = this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox());
                         if (!list2.isEmpty()) {
                             for (LivingEntity livingEntity : list2) {
@@ -232,15 +223,15 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
                                     if (g <= f * f) {
                                         this.victims.put(livingEntity, this.tickCount + this.reapplicationDelay);
 
-                                        for (MobEffectInstance mobEffectInstance2 : list) {
-                                            if (mobEffectInstance2.getEffect().value().isInstantenous()) {
-                                                mobEffectInstance2.getEffect()
+                                        for (MobEffectInstance mobEffectInstance : list) {
+                                            if (mobEffectInstance.getEffect().value().isInstantenous()) {
+                                                mobEffectInstance.getEffect()
                                                     .value()
                                                     .applyInstantenousEffect(
-                                                        serverLevel, this, this.getOwner(), livingEntity, mobEffectInstance2.getAmplifier(), 0.5
+                                                        serverLevel, this, this.getOwner(), livingEntity, mobEffectInstance.getAmplifier(), 0.5
                                                     );
                                             } else {
-                                                livingEntity.addEffect(new MobEffectInstance(mobEffectInstance2), this);
+                                                livingEntity.addEffect(new MobEffectInstance(mobEffectInstance), this);
                                             }
                                         }
 
@@ -349,6 +340,8 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
                 .resultOrPartial(string -> LOGGER.warn("Failed to parse area effect cloud potions: '{}'", string))
                 .ifPresent(this::setPotionContents);
         }
+
+        this.potionDurationScale = compoundTag.getFloatOrDefault("potion_duration_scale", 1.0F);
     }
 
     @Override
@@ -370,6 +363,10 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
         if (!this.potionContents.equals(PotionContents.EMPTY)) {
             Tag tag = PotionContents.CODEC.encodeStart(registryOps, this.potionContents).getOrThrow();
             compoundTag.put("potion_contents", tag);
+        }
+
+        if (this.potionDurationScale != 1.0F) {
+            compoundTag.putFloat("potion_duration_scale", this.potionDurationScale);
         }
     }
 

@@ -137,10 +137,8 @@ public class BlockItem extends Item {
     }
 
     protected boolean canPlace(BlockPlaceContext blockPlaceContext, BlockState blockState) {
-        Player player = blockPlaceContext.getPlayer();
-        CollisionContext collisionContext = player == null ? CollisionContext.empty() : CollisionContext.of(player);
         return (!this.mustSurvive() || blockState.canSurvive(blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos()))
-            && blockPlaceContext.getLevel().isUnobstructed(blockState, blockPlaceContext.getClickedPos(), collisionContext);
+            && blockPlaceContext.getLevel().isUnobstructed(blockState, blockPlaceContext.getClickedPos(), CollisionContext.empty());
     }
 
     protected boolean mustSurvive() {

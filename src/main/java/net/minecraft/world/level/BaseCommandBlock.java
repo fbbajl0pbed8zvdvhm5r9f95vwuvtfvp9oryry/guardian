@@ -10,8 +10,12 @@ import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.StringUtil;
@@ -48,13 +52,14 @@ public abstract class BaseCommandBlock implements CommandSource {
     public CompoundTag save(CompoundTag compoundTag, HolderLookup.Provider provider) {
         compoundTag.putString("Command", this.command);
         compoundTag.putInt("SuccessCount", this.successCount);
+        RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
         if (this.customName != null) {
-            compoundTag.putString("CustomName", Component.Serializer.toJson(this.customName, provider));
+            compoundTag.put("CustomName", ComponentSerialization.CODEC.encodeStart(registryOps, this.customName).getOrThrow());
         }
 
         compoundTag.putBoolean("TrackOutput", this.trackOutput);
         if (this.lastOutput != null && this.trackOutput) {
-            compoundTag.putString("LastOutput", Component.Serializer.toJson(this.lastOutput, provider));
+            compoundTag.put("LastOutput", ComponentSerialization.CODEC.encodeStart(registryOps, this.lastOutput).getOrThrow());
         }
 
         compoundTag.putBoolean("UpdateLastExecution", this.updateLastExecution);
@@ -68,22 +73,13 @@ public abstract class BaseCommandBlock implements CommandSource {
     public void load(CompoundTag compoundTag, HolderLookup.Provider provider) {
         this.command = compoundTag.getString("Command");
         this.successCount = compoundTag.getInt("SuccessCount");
-        if (compoundTag.contains("CustomName", 8)) {
-            this.setCustomName(BlockEntity.parseCustomNameSafe(compoundTag.getString("CustomName"), provider));
-        } else {
-            this.setCustomName(null);
-        }
-
+        this.setCustomName(BlockEntity.parseCustomNameSafe(compoundTag.get("CustomName"), provider));
         if (compoundTag.contains("TrackOutput", 1)) {
             this.trackOutput = compoundTag.getBoolean("TrackOutput");
         }
 
-        if (compoundTag.contains("LastOutput", 8) && this.trackOutput) {
-            try {
-                this.lastOutput = Component.Serializer.fromJson(compoundTag.getString("LastOutput"), provider);
-            } catch (Throwable throwable) {
-                this.lastOutput = Component.literal(throwable.getMessage());
-            }
+        if (compoundTag.contains("LastOutput") && this.trackOutput) {
+            this.lastOutput = BlockEntity.parseCustomNameSafe(compoundTag.get("LastOutput"), provider);
         } else {
             this.lastOutput = null;
         }

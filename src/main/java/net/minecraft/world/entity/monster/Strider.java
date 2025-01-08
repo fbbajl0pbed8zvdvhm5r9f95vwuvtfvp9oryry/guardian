@@ -190,6 +190,10 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
 
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions entityDimensions, float f) {
+        if (!this.level().isClientSide()) {
+            return super.getPassengerAttachmentPoint(entity, entityDimensions, f);
+        }
+
         float g = Math.min(0.25F, this.walkAnimation.speed());
         float h = this.walkAnimation.position();
         float i = 0.12F * Mth.cos(h * 1.5F) * 2.0F * g;
@@ -328,7 +332,7 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
     private void floatStrider() {
         if (this.isInLava()) {
             CollisionContext collisionContext = CollisionContext.of(this);
-            if (collisionContext.isAbove(LiquidBlock.STABLE_SHAPE, this.blockPosition(), true)
+            if (collisionContext.isAbove(LiquidBlock.SHAPE_STABLE, this.blockPosition(), true)
                 && !this.level().getFluidState(this.blockPosition().above()).is(FluidTags.LAVA)) {
                 this.setOnGround(true);
             } else {

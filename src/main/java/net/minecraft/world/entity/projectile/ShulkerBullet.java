@@ -261,6 +261,11 @@ public class ShulkerBullet extends Projectile {
     }
 
     @Override
+    protected boolean isAffectedByBlocks() {
+        return !this.isRemoved();
+    }
+
+    @Override
     protected boolean canHitEntity(Entity entity) {
         return super.canHitEntity(entity) && !entity.noPhysics;
     }

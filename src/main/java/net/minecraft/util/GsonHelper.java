@@ -9,6 +9,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSyntaxException;
+import com.google.gson.internal.Streams;
 import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
@@ -16,6 +17,7 @@ import java.io.IOException;
 import java.io.Reader;
 import java.io.StringReader;
 import java.io.StringWriter;
+import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -586,6 +588,50 @@ public class GsonHelper {
         List<Entry<String, JsonElement>> list = new ArrayList<>(collection);
         list.sort(Entry.comparingByKey(comparator));
         return list;
+    }
+
+    public static boolean encodesLongerThan(JsonElement jsonElement, int i) {
+        try {
+            Streams.write(jsonElement, new JsonWriter(Streams.writerForAppendable(new GsonHelper.CountedAppendable(i))));
+            return false;
+        } catch (IllegalStateException illegalStateException) {
+            return true;
+        } catch (IOException iOException) {
+            throw new UncheckedIOException(iOException);
+        }
+    }
+
+    static class CountedAppendable implements Appendable {
+        private int totalCount;
+        private final int limit;
+
+        public CountedAppendable(int i) {
+            this.limit = i;
+        }
+
+        private Appendable accountChars(int i) {
+            this.totalCount += i;
+            if (this.totalCount > this.limit) {
+                throw new IllegalStateException("Character count over limit: " + this.totalCount + " > " + this.limit);
+            } else {
+                return this;
+            }
+        }
+
+        @Override
+        public Appendable append(CharSequence charSequence) {
+            return this.accountChars(charSequence.length());
+        }
+
+        @Override
+        public Appendable append(CharSequence charSequence, int i, int j) {
+            return this.accountChars(j - i);
+        }
+
+        @Override
+        public Appendable append(char c) {
+            return this.accountChars(1);
+        }
     }
 }
 

@@ -65,7 +65,7 @@ public class TadpoleAi {
                         ImmutableList.of(
                             Pair.of(RandomStroll.swim(0.5F), 2),
                             Pair.of(SetWalkTargetFromLookTarget.create(0.5F, 3), 3),
-                            Pair.of(BehaviorBuilder.triggerIf(Entity::isInWaterOrBubble), 5)
+                            Pair.of(BehaviorBuilder.triggerIf(Entity::isInWater), 5)
                         )
                     )
                 )

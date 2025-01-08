@@ -57,10 +57,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
     public static final MapCodec<DecoratedPotBlock> CODEC = simpleCodec(DecoratedPotBlock::new);
     public static final ResourceLocation SHERDS_DYNAMIC_DROP_ID = ResourceLocation.withDefaultNamespace("sherds");
-    private static final VoxelShape BOUNDING_BOX = Block.box(1.0, 0.0, 1.0, 15.0, 16.0, 15.0);
-    private static final EnumProperty<Direction> HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty CRACKED = BlockStateProperties.CRACKED;
-    private static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    private static final VoxelShape SHAPE = Block.column(14.0, 0.0, 16.0);
 
     @Override
     public MapCodec<DecoratedPotBlock> codec() {
@@ -129,7 +129,7 @@ public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterlog
                     f = (float)itemStack2.getCount() / itemStack2.getMaxStackSize();
                 }
 
-                level.playSound((Player)null, blockPos, SoundEvents.DECORATED_POT_INSERT, SoundSource.BLOCKS, 1.0F, 0.7F + 0.5F * f);
+                level.playSound(null, blockPos, SoundEvents.DECORATED_POT_INSERT, SoundSource.BLOCKS, 1.0F, 0.7F + 0.5F * f);
                 if (level instanceof ServerLevel serverLevel) {
                     serverLevel.sendParticles(
                         ParticleTypes.DUST_PLUME, blockPos.getX() + 0.5, blockPos.getY() + 1.2, blockPos.getZ() + 0.5, 7, 0.0, 0.0, 0.0, 0.0
@@ -150,7 +150,7 @@ public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterlog
     @Override
     protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
         if (level.getBlockEntity(blockPos) instanceof DecoratedPotBlockEntity decoratedPotBlockEntity) {
-            level.playSound((Player)null, blockPos, SoundEvents.DECORATED_POT_INSERT_FAIL, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, blockPos, SoundEvents.DECORATED_POT_INSERT_FAIL, SoundSource.BLOCKS, 1.0F, 1.0F);
             decoratedPotBlockEntity.wobble(DecoratedPotBlockEntity.WobbleStyle.NEGATIVE);
             level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
             return InteractionResult.SUCCESS;
@@ -166,7 +166,7 @@ public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterlog
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return BOUNDING_BOX;
+        return SHAPE;
     }
 
     @Override
@@ -181,9 +181,8 @@ public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterlog
     }
 
     @Override
-    protected void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        Containers.dropContentsOnDestroy(blockState, blockState2, level, blockPos);
-        super.onRemove(blockState, level, blockPos, blockState2, bl);
+    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
+        Containers.updateNeighboursAfterDestroy(blockState, serverLevel, blockPos);
     }
 
     @Override
@@ -206,7 +205,7 @@ public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterlog
         BlockState blockState2 = blockState;
         if (itemStack.is(ItemTags.BREAKS_DECORATED_POTS) && !EnchantmentHelper.hasTag(itemStack, EnchantmentTags.PREVENTS_DECORATED_POT_SHATTERING)) {
             blockState2 = blockState.setValue(CRACKED, true);
-            level.setBlock(blockPos, blockState2, 4);
+            level.setBlock(blockPos, blockState2, 260);
         }
 
         return super.playerWillDestroy(level, blockPos, blockState2, player);
@@ -237,7 +236,7 @@ public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterlog
     protected void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Projectile projectile) {
         BlockPos blockPos = blockHitResult.getBlockPos();
         if (level instanceof ServerLevel serverLevel && projectile.mayInteract(serverLevel, blockPos) && projectile.mayBreak(serverLevel)) {
-            level.setBlock(blockPos, blockState.setValue(CRACKED, true), 4);
+            level.setBlock(blockPos, blockState.setValue(CRACKED, true), 260);
             level.destroyBlock(blockPos, true, projectile);
         }
     }

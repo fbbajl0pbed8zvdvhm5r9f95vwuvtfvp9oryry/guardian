@@ -13,7 +13,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.frog.Tadpole;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -31,7 +30,7 @@ public class FrogspawnBlock extends Block {
     private static final int MAX_TADPOLES_SPAWN = 5;
     private static final int DEFAULT_MIN_HATCH_TICK_DELAY = 3600;
     private static final int DEFAULT_MAX_HATCH_TICK_DELAY = 12000;
-    protected static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 1.5, 16.0);
+    private static final VoxelShape SHAPE = Block.column(16.0, 0.0, 1.5);
     private static int minHatchTickDelay = 3600;
     private static int maxHatchTickDelay = 12000;
 
@@ -103,7 +102,7 @@ public class FrogspawnBlock extends Block {
 
     private void hatchFrogspawn(ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
         this.destroyBlock(serverLevel, blockPos);
-        serverLevel.playSound((Player)null, blockPos, SoundEvents.FROGSPAWN_HATCH, SoundSource.BLOCKS, 1.0F, 1.0F);
+        serverLevel.playSound(null, blockPos, SoundEvents.FROGSPAWN_HATCH, SoundSource.BLOCKS, 1.0F, 1.0F);
         this.spawnTadpoles(serverLevel, blockPos, randomSource);
     }
 

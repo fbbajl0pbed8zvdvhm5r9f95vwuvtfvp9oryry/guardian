@@ -7,6 +7,7 @@ import java.util.OptionalInt;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -160,7 +161,7 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
                 ? SoundEvents.CHISELED_BOOKSHELF_INSERT_ENCHANTED
                 : SoundEvents.CHISELED_BOOKSHELF_INSERT;
             chiseledBookShelfBlockEntity.setItem(i, itemStack.consumeAndReturn(1, player));
-            level.playSound((Player)null, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
     }
 
@@ -170,7 +171,7 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
             SoundEvent soundEvent = itemStack.is(Items.ENCHANTED_BOOK)
                 ? SoundEvents.CHISELED_BOOKSHELF_PICKUP_ENCHANTED
                 : SoundEvents.CHISELED_BOOKSHELF_PICKUP;
-            level.playSound((Player)null, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
             if (!player.getInventory().add(itemStack)) {
                 player.drop(itemStack, false);
             }
@@ -192,28 +193,8 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!blockState.is(blockState2.getBlock())) {
-            boolean bl2;
-            if (level.getBlockEntity(blockPos) instanceof ChiseledBookShelfBlockEntity chiseledBookShelfBlockEntity && !chiseledBookShelfBlockEntity.isEmpty()) {
-                for (int i = 0; i < 6; i++) {
-                    ItemStack itemStack = chiseledBookShelfBlockEntity.getItem(i);
-                    if (!itemStack.isEmpty()) {
-                        Containers.dropItemStack(level, blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack);
-                    }
-                }
-
-                chiseledBookShelfBlockEntity.clearContent();
-                bl2 = true;
-            } else {
-                bl2 = false;
-            }
-
-            super.onRemove(blockState, level, blockPos, blockState2, bl);
-            if (bl2) {
-                level.updateNeighbourForOutputSignal(blockPos, this);
-            }
-        }
+    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
+        Containers.updateNeighboursAfterDestroy(blockState, serverLevel, blockPos);
     }
 
     @Override

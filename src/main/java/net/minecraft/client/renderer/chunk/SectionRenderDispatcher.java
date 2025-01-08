@@ -269,8 +269,8 @@ public class SectionRenderDispatcher {
             .collect(Collectors.toMap(renderType -> (RenderType)renderType, renderType -> new VertexBuffer(BufferUsage.STATIC_WRITE)));
         private AABB bb;
         private boolean dirty = true;
-        long sectionNode = SectionPos.asLong(-1, -1, -1);
-        final BlockPos.MutableBlockPos origin = new BlockPos.MutableBlockPos(-1, -1, -1);
+        volatile long sectionNode = SectionPos.asLong(-1, -1, -1);
+        final BlockPos.MutableBlockPos renderOrigin = new BlockPos.MutableBlockPos(-1, -1, -1);
         private boolean playerChanged;
 
         public RenderSection(final int i, final long l) {
@@ -311,7 +311,7 @@ public class SectionRenderDispatcher {
             int i = SectionPos.sectionToBlockCoord(SectionPos.x(l));
             int j = SectionPos.sectionToBlockCoord(SectionPos.y(l));
             int k = SectionPos.sectionToBlockCoord(SectionPos.z(l));
-            this.origin.set(i, j, k);
+            this.renderOrigin.set(i, j, k);
             this.bb = new AABB(i, j, k, i + 16, j + 16, k + 16);
         }
 
@@ -339,8 +339,8 @@ public class SectionRenderDispatcher {
             this.buffers.values().forEach(VertexBuffer::close);
         }
 
-        public BlockPos getOrigin() {
-            return this.origin;
+        public BlockPos getRenderOrigin() {
+            return this.renderOrigin;
         }
 
         public long getSectionNode() {
@@ -432,9 +432,11 @@ public class SectionRenderDispatcher {
             SectionRenderDispatcher.this.renderer.addRecentlyCompiledSection(this);
         }
 
-        VertexSorting createVertexSorting() {
+        VertexSorting createVertexSorting(SectionPos sectionPos) {
             Vec3 vec3 = SectionRenderDispatcher.this.getCameraPosition();
-            return VertexSorting.byDistance((float)(vec3.x - this.origin.getX()), (float)(vec3.y - this.origin.getY()), (float)(vec3.z - this.origin.getZ()));
+            return VertexSorting.byDistance(
+                (float)(vec3.x - sectionPos.minBlockX()), (float)(vec3.y - sectionPos.minBlockY()), (float)(vec3.z - sectionPos.minBlockZ())
+            );
         }
 
         @Environment(EnvType.CLIENT)
@@ -457,8 +459,8 @@ public class SectionRenderDispatcher {
                 return this.isRecompile;
             }
 
-            public BlockPos getOrigin() {
-                return RenderSection.this.origin;
+            public BlockPos getRenderOrigin() {
+                return RenderSection.this.renderOrigin;
             }
         }
 
@@ -490,7 +492,8 @@ public class SectionRenderDispatcher {
                     return CompletableFuture.completedFuture(SectionRenderDispatcher.SectionTaskResult.SUCCESSFUL);
                 }
 
-                SectionPos sectionPos = SectionPos.of(RenderSection.this.origin);
+                long l = RenderSection.this.sectionNode;
+                SectionPos sectionPos = SectionPos.of(l);
                 if (this.isCancelled.get()) {
                     return CompletableFuture.completedFuture(SectionRenderDispatcher.SectionTaskResult.CANCELLED);
                 }
@@ -498,11 +501,11 @@ public class SectionRenderDispatcher {
                 SectionCompiler.Results results;
                 try (Zone zone = Profiler.get().zone("Compile Section")) {
                     results = SectionRenderDispatcher.this.sectionCompiler
-                        .compile(sectionPos, renderChunkRegion, RenderSection.this.createVertexSorting(), sectionBufferBuilderPack);
+                        .compile(sectionPos, renderChunkRegion, RenderSection.this.createVertexSorting(sectionPos), sectionBufferBuilderPack);
                 }
 
                 SectionRenderDispatcher.TranslucencyPointOfView translucencyPointOfView = SectionRenderDispatcher.TranslucencyPointOfView.of(
-                    SectionRenderDispatcher.this.getCameraPosition(), RenderSection.this.sectionNode
+                    SectionRenderDispatcher.this.getCameraPosition(), l
                 );
                 RenderSection.this.updateGlobalBlockEntities(results.globalBlockEntities);
                 if (this.isCancelled.get()) {
@@ -565,9 +568,10 @@ public class SectionRenderDispatcher {
 
                 MeshData.SortState sortState = this.compiledSection.transparencyState;
                 if (sortState != null && !this.compiledSection.isEmpty(RenderType.translucent())) {
-                    VertexSorting vertexSorting = RenderSection.this.createVertexSorting();
+                    long l = RenderSection.this.sectionNode;
+                    VertexSorting vertexSorting = RenderSection.this.createVertexSorting(SectionPos.of(l));
                     SectionRenderDispatcher.TranslucencyPointOfView translucencyPointOfView = SectionRenderDispatcher.TranslucencyPointOfView.of(
-                        SectionRenderDispatcher.this.getCameraPosition(), RenderSection.this.sectionNode
+                        SectionRenderDispatcher.this.getCameraPosition(), l
                     );
                     if (translucencyPointOfView.equals(RenderSection.this.pointOfView.get()) && !translucencyPointOfView.isAxisAligned()) {
                         return CompletableFuture.completedFuture(SectionRenderDispatcher.SectionTaskResult.CANCELLED);

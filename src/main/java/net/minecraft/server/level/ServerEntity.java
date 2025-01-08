@@ -1,6 +1,7 @@
 package net.minecraft.server.level;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Streams;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
@@ -8,6 +9,8 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -58,6 +61,7 @@ public class ServerEntity {
     private final int updateInterval;
     private final boolean trackDelta;
     private final Consumer<Packet<?>> broadcast;
+    private final BiConsumer<Packet<?>, List<UUID>> broadcastWithIgnore;
     private final VecDeltaCodec positionCodec = new VecDeltaCodec();
     private byte lastSentYRot;
     private byte lastSentXRot;
@@ -71,12 +75,13 @@ public class ServerEntity {
     @Nullable
     private List<SynchedEntityData.DataValue<?>> trackedDataValues;
 
-    public ServerEntity(ServerLevel serverLevel, Entity entity, int i, boolean bl, Consumer<Packet<?>> consumer) {
+    public ServerEntity(ServerLevel serverLevel, Entity entity, int i, boolean bl, Consumer<Packet<?>> consumer, BiConsumer<Packet<?>, List<UUID>> biConsumer) {
         this.level = serverLevel;
         this.broadcast = consumer;
         this.entity = entity;
         this.updateInterval = i;
         this.trackDelta = bl;
+        this.broadcastWithIgnore = biConsumer;
         this.positionCodec.setBase(entity.trackingPosition());
         this.lastSentMovement = entity.getDeltaMovement();
         this.lastSentYRot = Mth.packDegrees(entity.getYRot());
@@ -89,16 +94,8 @@ public class ServerEntity {
     public void sendChanges() {
         List<Entity> list = this.entity.getPassengers();
         if (!list.equals(this.lastPassengers)) {
-            this.broadcast.accept(new ClientboundSetPassengersPacket(this.entity));
-            removedPassengers(list, this.lastPassengers)
-                .forEach(
-                    entity -> {
-                        if (entity instanceof ServerPlayer serverPlayer) {
-                            serverPlayer.connection
-                                .teleport(serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ(), serverPlayer.getYRot(), serverPlayer.getXRot());
-                        }
-                    }
-                );
+            List<UUID> list2 = this.mountedOrDismounted(list).map(Entity::getUUID).toList();
+            this.broadcastWithIgnore.accept(new ClientboundSetPassengersPacket(this.entity), list2);
             this.lastPassengers = list;
         }
 
@@ -224,6 +221,12 @@ public class ServerEntity {
         }
     }
 
+    private Stream<Entity> mountedOrDismounted(List<Entity> list) {
+        return Streams.concat(
+            this.lastPassengers.stream().filter(entity -> !list.contains(entity)), list.stream().filter(entity -> !this.lastPassengers.contains(entity))
+        );
+    }
+
     private void handleMinecartPosRot(NewMinecartBehavior newMinecartBehavior, byte b, byte c, boolean bl) {
         this.sendDirtyEntityData();
         if (newMinecartBehavior.lerpSteps.isEmpty()) {
@@ -253,10 +256,6 @@ public class ServerEntity {
         this.lastSentYRot = b;
         this.lastSentXRot = c;
         this.positionCodec.setBase(this.entity.position());
-    }
-
-    private static Stream<Entity> removedPassengers(List<Entity> list, List<Entity> list2) {
-        return list2.stream().filter(entity -> !list.contains(entity));
     }
 
     public void removePairing(ServerPlayer serverPlayer) {

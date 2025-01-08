@@ -390,6 +390,11 @@ public enum Direction implements StringRepresentable {
             }
 
             @Override
+            public boolean choose(boolean bl, boolean bl2, boolean bl3) {
+                return bl;
+            }
+
+            @Override
             public double choose(double d, double e, double f) {
                 return d;
             }
@@ -416,6 +421,11 @@ public enum Direction implements StringRepresentable {
             }
 
             @Override
+            public boolean choose(boolean bl, boolean bl2, boolean bl3) {
+                return bl2;
+            }
+
+            @Override
             public Direction getPositive() {
                 return Direction.UP;
             }
@@ -434,6 +444,11 @@ public enum Direction implements StringRepresentable {
             @Override
             public double choose(double d, double e, double f) {
                 return f;
+            }
+
+            @Override
+            public boolean choose(boolean bl, boolean bl2, boolean bl3) {
+                return bl3;
             }
 
             @Override
@@ -508,6 +523,8 @@ public enum Direction implements StringRepresentable {
         public abstract int choose(int i, int j, int k);
 
         public abstract double choose(double d, double e, double f);
+
+        public abstract boolean choose(boolean bl, boolean bl2, boolean bl3);
     }
 
     public enum AxisDirection {

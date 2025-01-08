@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CreakingHeartBlock;
 import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.CreakingHeartState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -89,7 +90,7 @@ public class CreakingHeartBlockEntity extends BlockEntity {
                     Vec3 vec32 = vec3.subtract(creakingHeartBlockEntity.emitterTarget).scale(f).add(creakingHeartBlockEntity.emitterTarget);
                     BlockPos blockPos2 = BlockPos.containing(vec32);
                     float g = creakingHeartBlockEntity.emitter / 2.0F / 100.0F + 0.5F;
-                    serverLevel.playSound((Player)null, blockPos2, SoundEvents.CREAKING_HEART_HURT, SoundSource.BLOCKS, g, 1.0F);
+                    serverLevel.playSound(null, blockPos2, SoundEvents.CREAKING_HEART_HURT, SoundSource.BLOCKS, g, 1.0F);
                 }
 
                 creakingHeartBlockEntity.emitter--;
@@ -97,28 +98,27 @@ public class CreakingHeartBlockEntity extends BlockEntity {
 
             if (creakingHeartBlockEntity.ticker-- < 0) {
                 creakingHeartBlockEntity.ticker = creakingHeartBlockEntity.level == null ? 20 : creakingHeartBlockEntity.level.random.nextInt(5) + 20;
+                BlockState blockState2 = updateCreakingState(level, blockState, blockPos, creakingHeartBlockEntity);
+                if (blockState2 != blockState) {
+                    level.setBlock(blockPos, blockState2, 3);
+                    if (blockState2.getValue(CreakingHeartBlock.STATE) == CreakingHeartState.UPROOTED) {
+                        return;
+                    }
+                }
+
                 if (creakingHeartBlockEntity.creakingInfo == null) {
-                    if (!CreakingHeartBlock.hasRequiredLogs(blockState, level, blockPos)) {
-                        level.setBlock(blockPos, blockState.setValue(CreakingHeartBlock.ACTIVE, false), 3);
-                    } else if (blockState.getValue(CreakingHeartBlock.ACTIVE)) {
-                        if (CreakingHeartBlock.isNaturalNight(level)) {
-                            if (level.getDifficulty() != Difficulty.PEACEFUL) {
-                                if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
-                                    Player player = level.getNearestPlayer(blockPos.getX(), blockPos.getY(), blockPos.getZ(), 32.0, false);
-                                    if (player != null) {
-                                        Creaking creaking2 = spawnProtector(serverLevel, creakingHeartBlockEntity);
-                                        if (creaking2 != null) {
-                                            creakingHeartBlockEntity.setCreakingInfo(creaking2);
-                                            creaking2.makeSound(SoundEvents.CREAKING_SPAWN);
-                                            level.playSound(
-                                                (Player)null,
-                                                creakingHeartBlockEntity.getBlockPos(),
-                                                SoundEvents.CREAKING_HEART_SPAWN,
-                                                SoundSource.BLOCKS,
-                                                1.0F,
-                                                1.0F
-                                            );
-                                        }
+                    if (blockState2.getValue(CreakingHeartBlock.STATE) == CreakingHeartState.AWAKE) {
+                        if (level.getDifficulty() != Difficulty.PEACEFUL) {
+                            if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
+                                Player player = level.getNearestPlayer(blockPos.getX(), blockPos.getY(), blockPos.getZ(), 32.0, false);
+                                if (player != null) {
+                                    Creaking creaking2 = spawnProtector(serverLevel, creakingHeartBlockEntity);
+                                    if (creaking2 != null) {
+                                        creakingHeartBlockEntity.setCreakingInfo(creaking2);
+                                        creaking2.makeSound(SoundEvents.CREAKING_SPAWN);
+                                        level.playSound(
+                                            null, creakingHeartBlockEntity.getBlockPos(), SoundEvents.CREAKING_HEART_SPAWN, SoundSource.BLOCKS, 1.0F, 1.0F
+                                        );
                                     }
                                 }
                             }
@@ -128,18 +128,24 @@ public class CreakingHeartBlockEntity extends BlockEntity {
                     Optional<Creaking> optional = creakingHeartBlockEntity.getCreakingProtector();
                     if (optional.isPresent()) {
                         Creaking creaking = optional.get();
-                        if (!CreakingHeartBlock.isNaturalNight(level) || creakingHeartBlockEntity.distanceToCreaking() > 34.0 || creaking.playerIsStuckInYou()) {
+                        if (!CreakingHeartBlock.isNaturalNight(level) && !creaking.isPersistenceRequired()
+                            || creakingHeartBlockEntity.distanceToCreaking() > 34.0
+                            || creaking.playerIsStuckInYou()) {
                             creakingHeartBlockEntity.removeProtector(null);
-                            return;
-                        }
-
-                        if (!CreakingHeartBlock.hasRequiredLogs(blockState, level, blockPos) && creakingHeartBlockEntity.creakingInfo == null) {
-                            level.setBlock(blockPos, blockState.setValue(CreakingHeartBlock.ACTIVE, false), 3);
                         }
                     }
                 }
             }
         }
+    }
+
+    private static BlockState updateCreakingState(Level level, BlockState blockState, BlockPos blockPos, CreakingHeartBlockEntity creakingHeartBlockEntity) {
+        if (!CreakingHeartBlock.hasRequiredLogs(blockState, level, blockPos) && creakingHeartBlockEntity.creakingInfo == null) {
+            return blockState.setValue(CreakingHeartBlock.STATE, CreakingHeartState.UPROOTED);
+        }
+
+        boolean bl = CreakingHeartBlock.isNaturalNight(level);
+        return blockState.setValue(CreakingHeartBlock.STATE, bl ? CreakingHeartState.AWAKE : CreakingHeartState.DORMANT);
     }
 
     private double distanceToCreaking() {
@@ -224,13 +230,15 @@ public class CreakingHeartBlockEntity extends BlockEntity {
             if (this.level instanceof ServerLevel serverLevel) {
                 if (this.emitter <= 0) {
                     this.emitParticles(serverLevel, 20, false);
-                    int i = this.level.getRandom().nextIntBetweenInclusive(2, 3);
+                    if (this.getBlockState().getValue(CreakingHeartBlock.STATE) == CreakingHeartState.AWAKE) {
+                        int i = this.level.getRandom().nextIntBetweenInclusive(2, 3);
 
-                    for (int j = 0; j < i; j++) {
-                        this.spreadResin().ifPresent(blockPos -> {
-                            this.level.playSound((Player)null, blockPos, SoundEvents.RESIN_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
-                            this.level.gameEvent(GameEvent.BLOCK_PLACE, blockPos, GameEvent.Context.of(this.level.getBlockState(blockPos)));
-                        });
+                        for (int j = 0; j < i; j++) {
+                            this.spreadResin().ifPresent(blockPos -> {
+                                this.level.playSound(null, blockPos, SoundEvents.RESIN_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                                this.level.gameEvent(GameEvent.BLOCK_PLACE, blockPos, GameEvent.Context.of(this.getBlockState()));
+                            });
+                        }
                     }
 
                     this.emitter = 100;
@@ -296,6 +304,11 @@ public class CreakingHeartBlockEntity extends BlockEntity {
                 serverLevel.sendParticles(trailParticleOption, true, true, vec3.x, vec3.y, vec3.z, 1, 0.0, 0.0, 0.0, 0.0);
             }
         }
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState, boolean bl) {
+        this.removeProtector(null);
     }
 
     public void removeProtector(@Nullable DamageSource damageSource) {

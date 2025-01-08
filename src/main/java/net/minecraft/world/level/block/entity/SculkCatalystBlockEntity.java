@@ -16,7 +16,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SculkCatalystBlock;
 import net.minecraft.world.level.block.SculkSpreader;
@@ -114,7 +113,7 @@ public class SculkCatalystBlockEntity extends BlockEntity implements GameEventLi
             serverLevel.setBlock(blockPos, blockState.setValue(SculkCatalystBlock.PULSE, true), 3);
             serverLevel.scheduleTick(blockPos, blockState.getBlock(), 8);
             serverLevel.sendParticles(ParticleTypes.SCULK_SOUL, blockPos.getX() + 0.5, blockPos.getY() + 1.15, blockPos.getZ() + 0.5, 2, 0.2, 0.0, 0.2, 0.0);
-            serverLevel.playSound((Player)null, blockPos, SoundEvents.SCULK_CATALYST_BLOOM, SoundSource.BLOCKS, 2.0F, 0.6F + randomSource.nextFloat() * 0.4F);
+            serverLevel.playSound(null, blockPos, SoundEvents.SCULK_CATALYST_BLOOM, SoundSource.BLOCKS, 2.0F, 0.6F + randomSource.nextFloat() * 0.4F);
         }
 
         private void tryAwardItSpreadsAdvancement(Level level, LivingEntity livingEntity) {

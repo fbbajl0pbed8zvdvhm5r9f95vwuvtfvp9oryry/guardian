@@ -199,7 +199,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
     }
 
     public boolean okTarget(@Nullable LivingEntity livingEntity) {
-        return livingEntity != null ? !this.level().isDay() || livingEntity.isInWater() : false;
+        return livingEntity != null ? !this.level().isBrightOutside() || livingEntity.isInWater() : false;
     }
 
     @Override
@@ -218,7 +218,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
 
     @Override
     public void travel(Vec3 vec3) {
-        if (this.isControlledByLocalInstance() && this.isUnderWater() && this.wantsToSwim()) {
+        if (this.isUnderWater() && this.wantsToSwim()) {
             this.moveRelative(0.01F, vec3);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
@@ -316,7 +316,10 @@ public class Drowned extends Zombie implements RangedAttackMob {
 
         @Override
         public boolean canUse() {
-            return super.canUse() && !this.drowned.level().isDay() && this.drowned.isInWater() && this.drowned.getY() >= this.drowned.level().getSeaLevel() - 3;
+            return super.canUse()
+                && !this.drowned.level().isBrightOutside()
+                && this.drowned.isInWater()
+                && this.drowned.getY() >= this.drowned.level().getSeaLevel() - 3;
         }
 
         @Override
@@ -362,7 +365,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
 
         @Override
         public boolean canUse() {
-            if (!this.level.isDay()) {
+            if (!this.level.isBrightOutside()) {
                 return false;
             }
 
@@ -464,7 +467,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
 
         @Override
         public boolean canUse() {
-            return !this.drowned.level().isDay() && this.drowned.isInWater() && this.drowned.getY() < this.seaLevel - 2;
+            return !this.drowned.level().isBrightOutside() && this.drowned.isInWater() && this.drowned.getY() < this.seaLevel - 2;
         }
 
         @Override

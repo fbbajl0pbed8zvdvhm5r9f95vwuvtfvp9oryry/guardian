@@ -71,8 +71,6 @@ public class PostPass {
                 }
             }
 
-            renderTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-            renderTarget.clear();
             renderTarget.bindWrite(false);
             RenderSystem.depthFunc(519);
             RenderSystem.setShader(this.shader);

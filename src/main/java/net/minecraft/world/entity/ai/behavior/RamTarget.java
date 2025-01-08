@@ -80,8 +80,8 @@ public class RamTarget extends Behavior<Goat> {
                 EnchantmentHelper.doPostAttackEffects(serverLevel, livingEntity, damageSource);
             }
 
-            int i = goat.hasEffect(MobEffects.MOVEMENT_SPEED) ? goat.getEffect(MobEffects.MOVEMENT_SPEED).getAmplifier() + 1 : 0;
-            int j = goat.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) ? goat.getEffect(MobEffects.MOVEMENT_SLOWDOWN).getAmplifier() + 1 : 0;
+            int i = goat.hasEffect(MobEffects.SPEED) ? goat.getEffect(MobEffects.SPEED).getAmplifier() + 1 : 0;
+            int j = goat.hasEffect(MobEffects.SLOWNESS) ? goat.getEffect(MobEffects.SLOWNESS).getAmplifier() + 1 : 0;
             float f = 0.25F * (i - j);
             float g = Mth.clamp(goat.getSpeed() * 1.65F, 0.2F, 3.0F) + f;
             float h = livingEntity.isDamageSourceBlocked(serverLevel.damageSources().mobAttack(goat)) ? 0.5F : 1.0F;

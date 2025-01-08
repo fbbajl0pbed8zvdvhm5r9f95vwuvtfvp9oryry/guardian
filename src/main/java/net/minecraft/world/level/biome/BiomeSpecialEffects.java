@@ -9,7 +9,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.util.random.SimpleWeightedRandomList;
+import net.minecraft.util.random.WeightedList;
 
 public class BiomeSpecialEffects {
     public static final Codec<BiomeSpecialEffects> CODEC = RecordCodecBuilder.create(
@@ -29,9 +29,7 @@ public class BiomeSpecialEffects {
                 AmbientAdditionsSettings.CODEC
                     .optionalFieldOf("additions_sound")
                     .forGetter(biomeSpecialEffects -> biomeSpecialEffects.ambientAdditionsSettings),
-                SimpleWeightedRandomList.wrappedCodecAllowingEmpty(Music.CODEC)
-                    .optionalFieldOf("music")
-                    .forGetter(biomeSpecialEffects -> biomeSpecialEffects.backgroundMusic),
+                WeightedList.codec(Music.CODEC).optionalFieldOf("music").forGetter(biomeSpecialEffects -> biomeSpecialEffects.backgroundMusic),
                 Codec.FLOAT.fieldOf("music_volume").orElse(1.0F).forGetter(biomeSpecialEffects -> biomeSpecialEffects.backgroundMusicVolume)
             )
             .apply(instance, BiomeSpecialEffects::new)
@@ -47,7 +45,7 @@ public class BiomeSpecialEffects {
     private final Optional<Holder<SoundEvent>> ambientLoopSoundEvent;
     private final Optional<AmbientMoodSettings> ambientMoodSettings;
     private final Optional<AmbientAdditionsSettings> ambientAdditionsSettings;
-    private final Optional<SimpleWeightedRandomList<Music>> backgroundMusic;
+    private final Optional<WeightedList<Music>> backgroundMusic;
     private final float backgroundMusicVolume;
 
     BiomeSpecialEffects(
@@ -62,7 +60,7 @@ public class BiomeSpecialEffects {
         Optional<Holder<SoundEvent>> optional4,
         Optional<AmbientMoodSettings> optional5,
         Optional<AmbientAdditionsSettings> optional6,
-        Optional<SimpleWeightedRandomList<Music>> optional7,
+        Optional<WeightedList<Music>> optional7,
         float f
     ) {
         this.fogColor = i;
@@ -124,7 +122,7 @@ public class BiomeSpecialEffects {
         return this.ambientAdditionsSettings;
     }
 
-    public Optional<SimpleWeightedRandomList<Music>> getBackgroundMusic() {
+    public Optional<WeightedList<Music>> getBackgroundMusic() {
         return this.backgroundMusic;
     }
 
@@ -144,7 +142,7 @@ public class BiomeSpecialEffects {
         private Optional<Holder<SoundEvent>> ambientLoopSoundEvent = Optional.empty();
         private Optional<AmbientMoodSettings> ambientMoodSettings = Optional.empty();
         private Optional<AmbientAdditionsSettings> ambientAdditionsSettings = Optional.empty();
-        private Optional<SimpleWeightedRandomList<Music>> backgroundMusic = Optional.empty();
+        private Optional<WeightedList<Music>> backgroundMusic = Optional.empty();
         private float backgroundMusicVolume = 1.0F;
 
         public BiomeSpecialEffects.Builder fogColor(int i) {
@@ -207,17 +205,17 @@ public class BiomeSpecialEffects {
                 this.backgroundMusic = Optional.empty();
                 return this;
             } else {
-                this.backgroundMusic = Optional.of(SimpleWeightedRandomList.single(music));
+                this.backgroundMusic = Optional.of(WeightedList.of(music));
                 return this;
             }
         }
 
         public BiomeSpecialEffects.Builder silenceAllBackgroundMusic() {
-            return this.backgroundMusic(SimpleWeightedRandomList.empty()).backgroundMusicVolume(0.0F);
+            return this.backgroundMusic(WeightedList.of()).backgroundMusicVolume(0.0F);
         }
 
-        public BiomeSpecialEffects.Builder backgroundMusic(SimpleWeightedRandomList<Music> simpleWeightedRandomList) {
-            this.backgroundMusic = Optional.of(simpleWeightedRandomList);
+        public BiomeSpecialEffects.Builder backgroundMusic(WeightedList<Music> weightedList) {
+            this.backgroundMusic = Optional.of(weightedList);
             return this;
         }
 

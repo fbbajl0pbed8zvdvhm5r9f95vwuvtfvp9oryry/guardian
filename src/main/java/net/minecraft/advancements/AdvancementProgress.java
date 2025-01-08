@@ -17,6 +17,7 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ExtraCodecs;
@@ -27,7 +28,7 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
         .xmap(Instant::from, instant -> instant.atZone(ZoneId.systemDefault()));
     private static final Codec<Map<String, CriterionProgress>> CRITERIA_CODEC = Codec.unboundedMap(Codec.STRING, OBTAINED_TIME_CODEC)
         .xmap(
-            map -> map.entrySet().stream().collect(Collectors.toMap(Entry::getKey, entry -> new CriterionProgress(entry.getValue()))),
+            map -> Util.mapValues((Map<String, Instant>)map, CriterionProgress::new),
             map -> map.entrySet()
                 .stream()
                 .filter(entry -> entry.getValue().isDone())

@@ -444,7 +444,7 @@ public abstract class FlowingFluid extends Fluid {
                 fluidState = fluidState2;
                 blockState = Blocks.AIR.defaultBlockState();
                 serverLevel.setBlock(blockPos, blockState, 3);
-            } else if (!fluidState2.equals(fluidState)) {
+            } else if (fluidState2 != fluidState) {
                 fluidState = fluidState2;
                 blockState = fluidState.createLegacyBlock();
                 serverLevel.setBlock(blockPos, blockState, 3);

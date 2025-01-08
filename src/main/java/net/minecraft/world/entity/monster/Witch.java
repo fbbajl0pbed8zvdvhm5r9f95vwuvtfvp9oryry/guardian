@@ -123,7 +123,7 @@ public class Witch extends Raider implements RangedAttackMob {
                     this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
                     PotionContents potionContents = itemStack.get(DataComponents.POTION_CONTENTS);
                     if (itemStack.is(Items.POTION) && potionContents != null) {
-                        potionContents.forEachEffect(this::addEffect);
+                        potionContents.forEachEffect(this::addEffect, itemStack.getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0F));
                     }
 
                     this.gameEvent(GameEvent.DRINK);
@@ -141,7 +141,7 @@ public class Witch extends Raider implements RangedAttackMob {
                     holder = Potions.HEALING;
                 } else if (this.random.nextFloat() < 0.5F
                     && this.getTarget() != null
-                    && !this.hasEffect(MobEffects.MOVEMENT_SPEED)
+                    && !this.hasEffect(MobEffects.SPEED)
                     && this.getTarget().distanceToSqr(this) > 121.0) {
                     holder = Potions.SWIFTNESS;
                 }
@@ -234,7 +234,7 @@ public class Witch extends Raider implements RangedAttackMob {
                 }
 
                 this.setTarget(null);
-            } else if (h >= 8.0 && !livingEntity.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) {
+            } else if (h >= 8.0 && !livingEntity.hasEffect(MobEffects.SLOWNESS)) {
                 holder = Potions.SLOWNESS;
             } else if (livingEntity.getHealth() >= 8.0F && !livingEntity.hasEffect(MobEffects.POISON)) {
                 holder = Potions.POISON;

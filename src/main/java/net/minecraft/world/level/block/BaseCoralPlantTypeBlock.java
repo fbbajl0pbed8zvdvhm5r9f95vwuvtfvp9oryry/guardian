@@ -22,7 +22,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public abstract class BaseCoralPlantTypeBlock extends Block implements SimpleWaterloggedBlock {
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-    private static final VoxelShape AABB = Block.box(2.0, 0.0, 2.0, 14.0, 4.0, 14.0);
+    private static final VoxelShape SHAPE = Block.column(12.0, 0.0, 4.0);
 
     protected BaseCoralPlantTypeBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -63,7 +63,7 @@ public abstract class BaseCoralPlantTypeBlock extends Block implements SimpleWat
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return AABB;
+        return SHAPE;
     }
 
     @Override

@@ -5,13 +5,10 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
@@ -24,16 +21,18 @@ public class TransmuteRecipe implements CraftingRecipe {
     final CraftingBookCategory category;
     final Ingredient input;
     final Ingredient material;
-    final Holder<Item> result;
+    final TransmuteResult result;
     @Nullable
     private PlacementInfo placementInfo;
 
-    public TransmuteRecipe(String string, CraftingBookCategory craftingBookCategory, Ingredient ingredient, Ingredient ingredient2, Holder<Item> holder) {
+    public TransmuteRecipe(
+        String string, CraftingBookCategory craftingBookCategory, Ingredient ingredient, Ingredient ingredient2, TransmuteResult transmuteResult
+    ) {
         this.group = string;
         this.category = craftingBookCategory;
         this.input = ingredient;
         this.material = ingredient2;
-        this.result = holder;
+        this.result = transmuteResult;
     }
 
     public boolean matches(CraftingInput craftingInput, Level level) {
@@ -47,7 +46,7 @@ public class TransmuteRecipe implements CraftingRecipe {
         for (int i = 0; i < craftingInput.size(); i++) {
             ItemStack itemStack = craftingInput.getItem(i);
             if (!itemStack.isEmpty()) {
-                if (!bl && this.input.test(itemStack) && itemStack.getItem() != this.result.value()) {
+                if (!bl && this.input.test(itemStack) && itemStack.getItem() != this.result.item().value()) {
                     bl = true;
                 } else {
                     if (bl2 || !this.material.test(itemStack)) {
@@ -67,21 +66,19 @@ public class TransmuteRecipe implements CraftingRecipe {
 
         for (int i = 0; i < craftingInput.size(); i++) {
             ItemStack itemStack2 = craftingInput.getItem(i);
-            if (!itemStack2.isEmpty() && this.input.test(itemStack2) && itemStack2.getItem() != this.result.value()) {
+            if (!itemStack2.isEmpty() && this.input.test(itemStack2) && itemStack2.getItem() != this.result.item().value()) {
                 itemStack = itemStack2;
             }
         }
 
-        return itemStack.transmuteCopy(this.result.value(), 1);
+        return this.result.apply(itemStack);
     }
 
     @Override
     public List<RecipeDisplay> display() {
         return List.of(
             new ShapelessCraftingRecipeDisplay(
-                List.of(this.input.display(), this.material.display()),
-                new SlotDisplay.ItemSlotDisplay(this.result),
-                new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)
+                List.of(this.input.display(), this.material.display()), this.result.display(), new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)
             )
         );
     }
@@ -117,7 +114,7 @@ public class TransmuteRecipe implements CraftingRecipe {
                     CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(transmuteRecipe -> transmuteRecipe.category),
                     Ingredient.CODEC.fieldOf("input").forGetter(transmuteRecipe -> transmuteRecipe.input),
                     Ingredient.CODEC.fieldOf("material").forGetter(transmuteRecipe -> transmuteRecipe.material),
-                    Item.CODEC.fieldOf("result").forGetter(transmuteRecipe -> transmuteRecipe.result)
+                    TransmuteResult.CODEC.fieldOf("result").forGetter(transmuteRecipe -> transmuteRecipe.result)
                 )
                 .apply(instance, TransmuteRecipe::new)
         );
@@ -130,7 +127,7 @@ public class TransmuteRecipe implements CraftingRecipe {
             transmuteRecipe -> transmuteRecipe.input,
             Ingredient.CONTENTS_STREAM_CODEC,
             transmuteRecipe -> transmuteRecipe.material,
-            ByteBufCodecs.holderRegistry(Registries.ITEM),
+            TransmuteResult.STREAM_CODEC,
             transmuteRecipe -> transmuteRecipe.result,
             TransmuteRecipe::new
         );

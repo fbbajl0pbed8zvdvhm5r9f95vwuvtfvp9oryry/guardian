@@ -13,12 +13,14 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.NbtPathArgument;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentContents;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.entity.Entity;
 import org.slf4j.Logger;
 
@@ -105,34 +107,36 @@ public class NbtContents implements ComponentContents {
     @Override
     public MutableComponent resolve(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity, int i) throws CommandSyntaxException {
         if (commandSourceStack != null && this.compiledNbtPath != null) {
-            Stream<String> stream = this.dataSource.getData(commandSourceStack).flatMap(compoundTag -> {
+            Stream<Tag> stream = this.dataSource.getData(commandSourceStack).flatMap(compoundTag -> {
                 try {
                     return this.compiledNbtPath.get(compoundTag).stream();
                 } catch (CommandSyntaxException commandSyntaxException) {
                     return Stream.empty();
                 }
-            }).map(Tag::getAsString);
+            });
             if (this.interpreting) {
+                RegistryOps<Tag> registryOps = commandSourceStack.registryAccess().createSerializationContext(NbtOps.INSTANCE);
                 Component component = DataFixUtils.orElse(
                     ComponentUtils.updateForEntity(commandSourceStack, this.separator, entity, i), ComponentUtils.DEFAULT_NO_STYLE_SEPARATOR
                 );
-                return stream.flatMap(string -> {
+                return stream.flatMap(tag -> {
                     try {
-                        MutableComponent mutableComponent = Component.Serializer.fromJson(string, commandSourceStack.registryAccess());
-                        return Stream.of(ComponentUtils.updateForEntity(commandSourceStack, mutableComponent, entity, i));
+                        Component componentx = ComponentSerialization.CODEC.parse(registryOps, tag).getOrThrow();
+                        return Stream.of(ComponentUtils.updateForEntity(commandSourceStack, componentx, entity, i));
                     } catch (Exception exception) {
-                        LOGGER.warn("Failed to parse component: {}", string, exception);
+                        LOGGER.warn("Failed to parse component: {}", tag, exception);
                         return Stream.of();
                     }
                 }).reduce((mutableComponent, mutableComponent2) -> mutableComponent.append(component).append(mutableComponent2)).orElseGet(Component::empty);
             } else {
+                Stream<String> stream2 = stream.map(Tag::getAsString);
                 return ComponentUtils.updateForEntity(commandSourceStack, this.separator, entity, i)
                     .map(
-                        mutableComponent -> stream.map(Component::literal)
+                        mutableComponent -> stream2.map(Component::literal)
                             .reduce((mutableComponent2, mutableComponent3) -> mutableComponent2.append(mutableComponent).append(mutableComponent3))
                             .orElseGet(Component::empty)
                     )
-                    .orElseGet(() -> Component.literal(stream.collect(Collectors.joining(", "))));
+                    .orElseGet(() -> Component.literal(stream2.collect(Collectors.joining(", "))));
             }
         } else {
             return Component.empty();

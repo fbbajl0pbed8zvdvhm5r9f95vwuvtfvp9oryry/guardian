@@ -1,12 +1,11 @@
 package net.minecraft.world.level.block;
 
-import com.google.common.collect.ImmutableMap;
 import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -38,17 +37,12 @@ public class FireBlock extends BaseFireBlock {
     public static final BooleanProperty SOUTH = PipeBlock.SOUTH;
     public static final BooleanProperty WEST = PipeBlock.WEST;
     public static final BooleanProperty UP = PipeBlock.UP;
-    private static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION = PipeBlock.PROPERTY_BY_DIRECTION
+    public static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION = PipeBlock.PROPERTY_BY_DIRECTION
         .entrySet()
         .stream()
         .filter(entry -> entry.getKey() != Direction.DOWN)
         .collect(Util.toMap());
-    private static final VoxelShape UP_AABB = Block.box(0.0, 15.0, 0.0, 16.0, 16.0, 16.0);
-    private static final VoxelShape WEST_AABB = Block.box(0.0, 0.0, 0.0, 1.0, 16.0, 16.0);
-    private static final VoxelShape EAST_AABB = Block.box(15.0, 0.0, 0.0, 16.0, 16.0, 16.0);
-    private static final VoxelShape NORTH_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 1.0);
-    private static final VoxelShape SOUTH_AABB = Block.box(0.0, 0.0, 15.0, 16.0, 16.0, 16.0);
-    private final Map<BlockState, VoxelShape> shapesCache;
+    private final Function<BlockState, VoxelShape> shapes;
     private static final int IGNITE_INSTANT = 60;
     private static final int IGNITE_EASY = 30;
     private static final int IGNITE_MEDIUM = 15;
@@ -77,38 +71,22 @@ public class FireBlock extends BaseFireBlock {
                 .setValue(WEST, false)
                 .setValue(UP, false)
         );
-        this.shapesCache = ImmutableMap.copyOf(
-            this.stateDefinition
-                .getPossibleStates()
-                .stream()
-                .filter(blockState -> blockState.getValue(AGE) == 0)
-                .collect(Collectors.toMap(Function.identity(), FireBlock::calculateShape))
-        );
+        this.shapes = this.makeShapes();
     }
 
-    private static VoxelShape calculateShape(BlockState blockState) {
-        VoxelShape voxelShape = Shapes.empty();
-        if (blockState.getValue(UP)) {
-            voxelShape = UP_AABB;
-        }
+    private Function<BlockState, VoxelShape> makeShapes() {
+        Map<Direction, VoxelShape> map = Shapes.rotateAll(Block.boxZ(16.0, 0.0, 1.0));
+        return this.getShapeForEachState(blockState -> {
+            VoxelShape voxelShape = Shapes.empty();
 
-        if (blockState.getValue(NORTH)) {
-            voxelShape = Shapes.or(voxelShape, NORTH_AABB);
-        }
+            for (Entry<Direction, BooleanProperty> entry : PROPERTY_BY_DIRECTION.entrySet()) {
+                if (blockState.getValue(entry.getValue())) {
+                    voxelShape = Shapes.or(voxelShape, map.get(entry.getKey()));
+                }
+            }
 
-        if (blockState.getValue(SOUTH)) {
-            voxelShape = Shapes.or(voxelShape, SOUTH_AABB);
-        }
-
-        if (blockState.getValue(EAST)) {
-            voxelShape = Shapes.or(voxelShape, EAST_AABB);
-        }
-
-        if (blockState.getValue(WEST)) {
-            voxelShape = Shapes.or(voxelShape, WEST_AABB);
-        }
-
-        return voxelShape.isEmpty() ? DOWN_AABB : voxelShape;
+            return voxelShape.isEmpty() ? SHAPE : voxelShape;
+        }, AGE);
     }
 
     @Override
@@ -129,7 +107,7 @@ public class FireBlock extends BaseFireBlock {
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return this.shapesCache.get(blockState.setValue(AGE, 0));
+        return this.shapes.apply(blockState);
     }
 
     @Override
@@ -179,7 +157,7 @@ public class FireBlock extends BaseFireBlock {
                 int j = Math.min(15, i + randomSource.nextInt(3) / 2);
                 if (i != j) {
                     blockState = blockState.setValue(AGE, j);
-                    serverLevel.setBlock(blockPos, blockState, 4);
+                    serverLevel.setBlock(blockPos, blockState, 260);
                 }
 
                 if (!bl) {
@@ -271,7 +249,7 @@ public class FireBlock extends BaseFireBlock {
 
             Block block = blockState.getBlock();
             if (block instanceof TntBlock) {
-                TntBlock.explode(level, blockPos);
+                TntBlock.prime(level, blockPos);
             }
         }
     }
@@ -463,6 +441,8 @@ public class FireBlock extends BaseFireBlock {
         fireBlock.setFlammable(Blocks.PITCHER_PLANT, 60, 100);
         fireBlock.setFlammable(Blocks.WITHER_ROSE, 60, 100);
         fireBlock.setFlammable(Blocks.PINK_PETALS, 60, 100);
+        fireBlock.setFlammable(Blocks.WILDFLOWERS, 60, 100);
+        fireBlock.setFlammable(Blocks.LEAF_LITTER, 60, 100);
         fireBlock.setFlammable(Blocks.WHITE_WOOL, 30, 60);
         fireBlock.setFlammable(Blocks.ORANGE_WOOL, 30, 60);
         fireBlock.setFlammable(Blocks.MAGENTA_WOOL, 30, 60);

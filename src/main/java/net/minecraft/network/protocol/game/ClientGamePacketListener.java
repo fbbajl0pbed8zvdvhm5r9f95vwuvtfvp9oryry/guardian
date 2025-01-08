@@ -12,8 +12,6 @@ public interface ClientGamePacketListener extends ClientPongPacketListener, Clie
 
     void handleAddEntity(ClientboundAddEntityPacket clientboundAddEntityPacket);
 
-    void handleAddExperienceOrb(ClientboundAddExperienceOrbPacket clientboundAddExperienceOrbPacket);
-
     void handleAddObjective(ClientboundSetObjectivePacket clientboundSetObjectivePacket);
 
     void handleAnimate(ClientboundAnimatePacket clientboundAnimatePacket);

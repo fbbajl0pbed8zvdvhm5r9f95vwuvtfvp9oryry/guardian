@@ -2,6 +2,7 @@ package net.minecraft.util.random;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.ToIntFunction;
 import net.minecraft.Util;
 import net.minecraft.util.RandomSource;
 
@@ -9,11 +10,11 @@ public class WeightedRandom {
     private WeightedRandom() {
     }
 
-    public static int getTotalWeight(List<? extends WeightedEntry> list) {
+    public static <T> int getTotalWeight(List<T> list, ToIntFunction<T> toIntFunction) {
         long l = 0L;
 
-        for (WeightedEntry weightedEntry : list) {
-            l += weightedEntry.getWeight().asInt();
+        for (T object : list) {
+            l += toIntFunction.applyAsInt(object);
         }
 
         if (l > 2147483647L) {
@@ -23,7 +24,7 @@ public class WeightedRandom {
         }
     }
 
-    public static <T extends WeightedEntry> Optional<T> getRandomItem(RandomSource randomSource, List<T> list, int i) {
+    public static <T> Optional<T> getRandomItem(RandomSource randomSource, List<T> list, int i, ToIntFunction<T> toIntFunction) {
         if (i < 0) {
             throw (IllegalArgumentException)Util.pauseInIde(new IllegalArgumentException("Negative total weight in getRandomItem"));
         }
@@ -33,22 +34,22 @@ public class WeightedRandom {
         }
 
         int j = randomSource.nextInt(i);
-        return getWeightedItem(list, j);
+        return getWeightedItem(list, j, toIntFunction);
     }
 
-    public static <T extends WeightedEntry> Optional<T> getWeightedItem(List<T> list, int i) {
-        for (T weightedEntry : list) {
-            i -= weightedEntry.getWeight().asInt();
+    public static <T> Optional<T> getWeightedItem(List<T> list, int i, ToIntFunction<T> toIntFunction) {
+        for (T object : list) {
+            i -= toIntFunction.applyAsInt(object);
             if (i < 0) {
-                return Optional.of(weightedEntry);
+                return Optional.of(object);
             }
         }
 
         return Optional.empty();
     }
 
-    public static <T extends WeightedEntry> Optional<T> getRandomItem(RandomSource randomSource, List<T> list) {
-        return getRandomItem(randomSource, list, getTotalWeight(list));
+    public static <T> Optional<T> getRandomItem(RandomSource randomSource, List<T> list, ToIntFunction<T> toIntFunction) {
+        return getRandomItem(randomSource, list, getTotalWeight(list, toIntFunction), toIntFunction);
     }
 }
 

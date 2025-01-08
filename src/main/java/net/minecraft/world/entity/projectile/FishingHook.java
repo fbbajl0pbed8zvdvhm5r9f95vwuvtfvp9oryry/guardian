@@ -136,10 +136,6 @@ public class FishingHook extends Projectile {
     }
 
     @Override
-    public void lerpTo(double d, double e, double f, float g, float h, int i) {
-    }
-
-    @Override
     public void tick() {
         this.syncronizedRandom.setSeed(this.getUUID().getLeastSignificantBits() ^ this.level().getGameTime());
         super.tick();
@@ -484,7 +480,7 @@ public class FishingHook extends Projectile {
 
     @Override
     public void handleEntityEvent(byte b) {
-        if (b == 31 && this.level().isClientSide && this.hookedIn instanceof Player && ((Player)this.hookedIn).isLocalPlayer()) {
+        if (b == 31 && this.level().isClientSide && this.hookedIn instanceof Player player && player.isLocalPlayer()) {
             this.pullEntity(this.hookedIn);
         }
 
@@ -530,8 +526,7 @@ public class FishingHook extends Projectile {
 
     @Nullable
     public Player getPlayerOwner() {
-        Entity entity = this.getOwner();
-        return entity instanceof Player ? (Player)entity : null;
+        return this.getOwner() instanceof Player player ? player : null;
     }
 
     @Nullable

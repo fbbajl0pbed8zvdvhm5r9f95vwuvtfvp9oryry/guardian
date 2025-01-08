@@ -16,8 +16,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -54,7 +54,7 @@ public class BrushableBlockEntity extends BlockEntity {
         super(BlockEntityType.BRUSHABLE_BLOCK, blockPos, blockState);
     }
 
-    public boolean brush(long l, ServerLevel serverLevel, Player player, Direction direction, ItemStack itemStack) {
+    public boolean brush(long l, ServerLevel serverLevel, LivingEntity livingEntity, Direction direction, ItemStack itemStack) {
         if (this.hitDirection == null) {
             this.hitDirection = direction;
         }
@@ -65,10 +65,10 @@ public class BrushableBlockEntity extends BlockEntity {
         }
 
         this.coolDownEndsAtTick = l + 10L;
-        this.unpackLootTable(serverLevel, player, itemStack);
+        this.unpackLootTable(serverLevel, livingEntity, itemStack);
         int i = this.getCompletionState();
         if (++this.brushCount >= 10) {
-            this.brushingCompleted(serverLevel, player, itemStack);
+            this.brushingCompleted(serverLevel, livingEntity, itemStack);
             return true;
         }
 
@@ -83,17 +83,17 @@ public class BrushableBlockEntity extends BlockEntity {
         return false;
     }
 
-    private void unpackLootTable(ServerLevel serverLevel, Player player, ItemStack itemStack) {
+    private void unpackLootTable(ServerLevel serverLevel, LivingEntity livingEntity, ItemStack itemStack) {
         if (this.lootTable != null) {
             LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(this.lootTable);
-            if (player instanceof ServerPlayer serverPlayer) {
+            if (livingEntity instanceof ServerPlayer serverPlayer) {
                 CriteriaTriggers.GENERATE_LOOT.trigger(serverPlayer, this.lootTable);
             }
 
             LootParams lootParams = new LootParams.Builder(serverLevel)
                 .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(this.worldPosition))
-                .withLuck(player.getLuck())
-                .withParameter(LootContextParams.THIS_ENTITY, player)
+                .withLuck(livingEntity.getLuck())
+                .withParameter(LootContextParams.THIS_ENTITY, livingEntity)
                 .withParameter(LootContextParams.TOOL, itemStack)
                 .create(LootContextParamSets.ARCHAEOLOGY);
             ObjectArrayList<ItemStack> objectArrayList = lootTable.getRandomItems(lootParams, this.lootTableSeed);
@@ -111,8 +111,8 @@ public class BrushableBlockEntity extends BlockEntity {
         }
     }
 
-    private void brushingCompleted(ServerLevel serverLevel, Player player, ItemStack itemStack) {
-        this.dropContent(serverLevel, player, itemStack);
+    private void brushingCompleted(ServerLevel serverLevel, LivingEntity livingEntity, ItemStack itemStack) {
+        this.dropContent(serverLevel, livingEntity, itemStack);
         BlockState blockState = this.getBlockState();
         serverLevel.levelEvent(3008, this.getBlockPos(), Block.getId(blockState));
         Block block2;
@@ -125,8 +125,8 @@ public class BrushableBlockEntity extends BlockEntity {
         serverLevel.setBlock(this.worldPosition, block2.defaultBlockState(), 3);
     }
 
-    private void dropContent(ServerLevel serverLevel, Player player, ItemStack itemStack) {
-        this.unpackLootTable(serverLevel, player, itemStack);
+    private void dropContent(ServerLevel serverLevel, LivingEntity livingEntity, ItemStack itemStack) {
+        this.unpackLootTable(serverLevel, livingEntity, itemStack);
         if (!this.item.isEmpty()) {
             double d = EntityType.ITEM.getWidth();
             double e = 1.0 - d;

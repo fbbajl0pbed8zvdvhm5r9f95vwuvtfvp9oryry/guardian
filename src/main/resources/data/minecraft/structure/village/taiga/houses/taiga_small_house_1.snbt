@@ -472,8 +472,8 @@
         {pos: [3, 1, 0], state: "minecraft:jigsaw{orientation:north_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:building_entrance", pool: "minecraft:empty", target: "minecraft:building_entrance"}},
         {pos: [2, 2, 4], state: "minecraft:purple_bed{part:foot,facing:south,occupied:false}", nbt: {id: "minecraft:bed"}},
         {pos: [2, 2, 5], state: "minecraft:purple_bed{part:head,facing:south,occupied:false}", nbt: {id: "minecraft:bed"}},
-        {pos: [4, 2, 3], state: "minecraft:spruce_wall_sign{waterlogged:false,facing:north}", nbt: {back_text: {color: "black", has_glowing_text: 0b, messages: ['{"text":""}', '{"text":""}', '{"text":""}', '{"text":""}']}, front_text: {color: "black", has_glowing_text: 0b, messages: ['{"text":""}', '{"text":""}', '{"text":""}', '{"text":""}']}, id: "minecraft:sign"}},
-        {pos: [4, 2, 5], state: "minecraft:spruce_wall_sign{waterlogged:false,facing:south}", nbt: {back_text: {color: "black", has_glowing_text: 0b, messages: ['{"text":""}', '{"text":""}', '{"text":""}', '{"text":""}']}, front_text: {color: "black", has_glowing_text: 0b, messages: ['{"text":""}', '{"text":""}', '{"text":""}', '{"text":""}']}, id: "minecraft:sign"}}
+        {pos: [4, 2, 3], state: "minecraft:spruce_wall_sign{waterlogged:false,facing:north}", nbt: {back_text: {color: "black", has_glowing_text: 0b, messages: [{text: ""}, {text: ""}, {text: ""}, {text: ""}]}, front_text: {color: "black", has_glowing_text: 0b, messages: [{text: ""}, {text: ""}, {text: ""}, {text: ""}]}, id: "minecraft:sign"}},
+        {pos: [4, 2, 5], state: "minecraft:spruce_wall_sign{waterlogged:false,facing:south}", nbt: {back_text: {color: "black", has_glowing_text: 0b, messages: [{text: ""}, {text: ""}, {text: ""}, {text: ""}]}, front_text: {color: "black", has_glowing_text: 0b, messages: [{text: ""}, {text: ""}, {text: ""}, {text: ""}]}, id: "minecraft:sign"}}
     ],
     entities: [],
     palette: [

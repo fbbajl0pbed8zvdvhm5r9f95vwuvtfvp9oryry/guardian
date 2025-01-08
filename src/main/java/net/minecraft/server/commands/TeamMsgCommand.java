@@ -21,8 +21,8 @@ import net.minecraft.world.scores.PlayerTeam;
 
 public class TeamMsgCommand {
     private static final Style SUGGEST_STYLE = Style.EMPTY
-        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("chat.type.team.hover")))
-        .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/teammsg "));
+        .withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat.type.team.hover")))
+        .withClickEvent(new ClickEvent.SuggestCommand("/teammsg "));
     private static final SimpleCommandExceptionType ERROR_NOT_ON_TEAM = new SimpleCommandExceptionType(Component.translatable("commands.teammsg.failed.noteam"));
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

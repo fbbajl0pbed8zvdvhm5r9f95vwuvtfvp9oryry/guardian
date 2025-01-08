@@ -24,6 +24,7 @@ import net.minecraft.client.color.block.BlockTintCache;
 import net.minecraft.client.multiplayer.prediction.BlockStatePredictionHandler;
 import net.minecraft.client.particle.FireworkParticles;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.LevelEventHandler;
@@ -56,6 +57,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.TickRateManager;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.player.Player;
@@ -90,6 +92,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.WritableLevelData;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.scores.Scoreboard;
@@ -349,6 +352,17 @@ public class ClientLevel extends Level {
         }
     }
 
+    @Override
+    public List<Entity> getPushableEntities(Entity entity, AABB aABB) {
+        LocalPlayer localPlayer = this.minecraft.player;
+        return localPlayer != null
+                && localPlayer != entity
+                && localPlayer.getBoundingBox().intersects(aABB)
+                && EntitySelector.pushableBy(entity).test(localPlayer)
+            ? List.of(localPlayer)
+            : List.of();
+    }
+
     @Nullable
     @Override
     public Entity getEntity(int i) {
@@ -484,17 +498,17 @@ public class ClientLevel extends Level {
 
     @Override
     public void playSeededSound(
-        @Nullable Player player, double d, double e, double f, Holder<SoundEvent> holder, SoundSource soundSource, float g, float h, long l
+        @Nullable Entity entity, double d, double e, double f, Holder<SoundEvent> holder, SoundSource soundSource, float g, float h, long l
     ) {
-        if (player == this.minecraft.player) {
+        if (entity == this.minecraft.player) {
             this.playSound(d, e, f, holder.value(), soundSource, g, h, false, l);
         }
     }
 
     @Override
-    public void playSeededSound(@Nullable Player player, Entity entity, Holder<SoundEvent> holder, SoundSource soundSource, float f, float g, long l) {
-        if (player == this.minecraft.player) {
-            this.minecraft.getSoundManager().play(new EntityBoundSoundInstance(holder.value(), soundSource, f, g, entity, l));
+    public void playSeededSound(@Nullable Entity entity, Entity entity2, Holder<SoundEvent> holder, SoundSource soundSource, float f, float g, long l) {
+        if (entity == this.minecraft.player) {
+            this.minecraft.getSoundManager().play(new EntityBoundSoundInstance(holder.value(), soundSource, f, g, entity2, l));
         }
     }
 
@@ -612,14 +626,14 @@ public class ClientLevel extends Level {
     }
 
     @Override
-    public void levelEvent(@Nullable Player player, int i, BlockPos blockPos, int j) {
+    public void levelEvent(@Nullable Entity entity, int i, BlockPos blockPos, int j) {
         try {
             this.levelEventHandler.levelEvent(i, blockPos, j);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Playing level event");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Level event being played");
             crashReportCategory.setDetail("Block coordinates", CrashReportCategory.formatLocation(this, blockPos));
-            crashReportCategory.setDetail("Event source", player);
+            crashReportCategory.setDetail("Event source", entity);
             crashReportCategory.setDetail("Event type", i);
             crashReportCategory.setDetail("Event data", j);
             throw new ReportedException(crashReport);

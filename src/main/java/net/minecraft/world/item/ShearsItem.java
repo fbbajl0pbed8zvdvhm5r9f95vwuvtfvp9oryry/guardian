@@ -11,7 +11,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.Tool;
@@ -38,25 +37,9 @@ public class ShearsItem extends Item {
                 Tool.Rule.overrideSpeed(HolderSet.direct(Blocks.VINE.builtInRegistryHolder(), Blocks.GLOW_LICHEN.builtInRegistryHolder()), 2.0F)
             ),
             1.0F,
-            1
+            1,
+            true
         );
-    }
-
-    @Override
-    public boolean mineBlock(ItemStack itemStack, Level level, BlockState blockState, BlockPos blockPos, LivingEntity livingEntity) {
-        if (!level.isClientSide && !blockState.is(BlockTags.FIRE)) {
-            itemStack.hurtAndBreak(1, livingEntity, EquipmentSlot.MAINHAND);
-        }
-
-        return blockState.is(BlockTags.LEAVES)
-            || blockState.is(Blocks.COBWEB)
-            || blockState.is(Blocks.SHORT_GRASS)
-            || blockState.is(Blocks.FERN)
-            || blockState.is(Blocks.DEAD_BUSH)
-            || blockState.is(Blocks.HANGING_ROOTS)
-            || blockState.is(Blocks.VINE)
-            || blockState.is(Blocks.TRIPWIRE)
-            || blockState.is(BlockTags.WOOL);
     }
 
     @Override

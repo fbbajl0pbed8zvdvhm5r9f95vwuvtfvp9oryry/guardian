@@ -271,7 +271,7 @@ public class Wolf extends TamableAnimal implements NeutralMob, VariantHolder<Hol
                 this.interestedAngle = this.interestedAngle + (0.0F - this.interestedAngle) * 0.4F;
             }
 
-            if (this.isInWaterRainOrBubble()) {
+            if (this.isInWaterOrRain()) {
                 this.isWet = true;
                 if (this.isShaking && !this.level().isClientSide) {
                     this.level().broadcastEntityEvent(this, (byte)56);
@@ -566,7 +566,7 @@ public class Wolf extends TamableAnimal implements NeutralMob, VariantHolder<Hol
             }
 
             if (this.isTame()) {
-                wolf.setOwnerUUID(this.getOwnerUUID());
+                wolf.setOwnerReference(this.getOwnerReference());
                 wolf.setTame(true, true);
                 DyeColor dyeColor = this.getCollarColor();
                 DyeColor dyeColor2 = wolf2.getCollarColor();

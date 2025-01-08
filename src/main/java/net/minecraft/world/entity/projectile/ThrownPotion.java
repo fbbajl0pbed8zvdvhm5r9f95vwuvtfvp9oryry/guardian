@@ -88,12 +88,14 @@ public class ThrownPotion extends ThrowableItemProjectile {
             if (potionContents.is(Potions.WATER)) {
                 this.applyWater(serverLevel);
             } else if (potionContents.hasEffects()) {
+                float f = itemStack.getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0F);
                 if (this.isLingering()) {
-                    this.makeAreaOfEffectCloud(potionContents);
+                    this.makeAreaOfEffectCloud(potionContents, f);
                 } else {
                     this.applySplash(
                         serverLevel,
                         potionContents.getAllEffects(),
+                        f,
                         hitResult.getType() == HitResult.Type.ENTITY ? ((EntityHitResult)hitResult).getEntity() : null
                     );
                 }
@@ -126,7 +128,7 @@ public class ThrownPotion extends ThrowableItemProjectile {
         }
     }
 
-    private void applySplash(ServerLevel serverLevel, Iterable<MobEffectInstance> iterable, @Nullable Entity entity) {
+    private void applySplash(ServerLevel serverLevel, Iterable<MobEffectInstance> iterable, float f, @Nullable Entity entity) {
         AABB aABB = this.getBoundingBox().inflate(4.0, 2.0, 4.0);
         List<LivingEntity> list = serverLevel.getEntitiesOfClass(LivingEntity.class, aABB);
         if (!list.isEmpty()) {
@@ -148,7 +150,7 @@ public class ThrownPotion extends ThrowableItemProjectile {
                             if (holder.value().isInstantenous()) {
                                 holder.value().applyInstantenousEffect(serverLevel, this, this.getOwner(), livingEntity, mobEffectInstance.getAmplifier(), e);
                             } else {
-                                int i = mobEffectInstance.mapDuration(ix -> (int)(e * ix + 0.5));
+                                int i = mobEffectInstance.mapDuration(ix -> (int)(f * e * ix + 0.5));
                                 MobEffectInstance mobEffectInstance2 = new MobEffectInstance(
                                     holder, i, mobEffectInstance.getAmplifier(), mobEffectInstance.isAmbient(), mobEffectInstance.isVisible()
                                 );
@@ -163,7 +165,7 @@ public class ThrownPotion extends ThrowableItemProjectile {
         }
     }
 
-    private void makeAreaOfEffectCloud(PotionContents potionContents) {
+    private void makeAreaOfEffectCloud(PotionContents potionContents, float f) {
         AreaEffectCloud areaEffectCloud = new AreaEffectCloud(this.level(), this.getX(), this.getY(), this.getZ());
         if (this.getOwner() instanceof LivingEntity livingEntity) {
             areaEffectCloud.setOwner(livingEntity);
@@ -174,6 +176,7 @@ public class ThrownPotion extends ThrowableItemProjectile {
         areaEffectCloud.setWaitTime(10);
         areaEffectCloud.setRadiusPerTick(-areaEffectCloud.getRadius() / areaEffectCloud.getDuration());
         areaEffectCloud.setPotionContents(potionContents);
+        areaEffectCloud.setPotionDurationScale(f);
         this.level().addFreshEntity(areaEffectCloud);
     }
 

@@ -74,6 +74,7 @@ import net.minecraft.network.protocol.game.ClientboundSetCameraPacket;
 import net.minecraft.network.protocol.game.ClientboundSetCursorItemPacket;
 import net.minecraft.network.protocol.game.ClientboundSetExperiencePacket;
 import net.minecraft.network.protocol.game.ClientboundSetHealthPacket;
+import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
@@ -146,7 +147,7 @@ import net.minecraft.world.item.ItemCooldowns;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.ServerItemCooldowns;
-import net.minecraft.world.item.WrittenBookItem;
+import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -689,7 +690,7 @@ public class ServerPlayer extends Player {
         this.trackStartFallingPosition();
         this.trackEnteredOrExitedLavaOnVehicle();
         this.updatePlayerAttributes();
-        this.advancements.flushDirty(this);
+        this.advancements.flushDirty(this, true);
     }
 
     private void updatePlayerAttributes() {
@@ -865,7 +866,7 @@ public class ServerPlayer extends Player {
                                 "death.attack.message_too_long", Component.literal(string).withStyle(ChatFormatting.YELLOW)
                             );
                             Component component3 = Component.translatable("death.attack.even_more_magic", this.getDisplayName())
-                                .withStyle(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, component2)));
+                                .withStyle(style -> style.withHoverEvent(new HoverEvent.ShowText(component2)));
                             return new ClientboundPlayerCombatKillPacket(this.getId(), component3);
                         }
                     )
@@ -1046,7 +1047,7 @@ public class ServerPlayer extends Player {
         ServerLevel serverLevel2 = this.serverLevel();
         ResourceKey<Level> resourceKey = serverLevel2.dimension();
         if (!teleportTransition.asPassenger()) {
-            this.stopRiding();
+            this.removeVehicle();
         }
 
         if (serverLevel.dimension() == resourceKey) {
@@ -1143,7 +1144,7 @@ public class ServerPlayer extends Player {
         }
 
         this.setRespawnPosition(this.level().dimension(), blockPos, this.getYRot(), false, true);
-        if (this.level().isDay()) {
+        if (this.level().isBrightOutside()) {
             return Either.left(Player.BedSleepingProblem.NOT_POSSIBLE_NOW);
         }
 
@@ -1311,7 +1312,7 @@ public class ServerPlayer extends Player {
     @Override
     public void openItemGui(ItemStack itemStack, InteractionHand interactionHand) {
         if (itemStack.has(DataComponents.WRITTEN_BOOK_CONTENT)) {
-            if (WrittenBookItem.resolveBookComponents(itemStack, this.createCommandSourceStack(), this)) {
+            if (WrittenBookContent.resolveForItem(itemStack, this.createCommandSourceStack(), this)) {
                 this.containerMenu.broadcastChanges();
             }
 
@@ -2124,6 +2125,7 @@ public class ServerPlayer extends Player {
                 this.server.getPlayerList().sendActiveEffects(livingEntity, this.connection);
             }
 
+            this.connection.send(new ClientboundSetPassengersPacket(entity));
             return true;
         } else {
             return false;
@@ -2131,13 +2133,17 @@ public class ServerPlayer extends Player {
     }
 
     @Override
-    public void stopRiding() {
+    public void removeVehicle() {
         Entity entity = this.getVehicle();
-        super.stopRiding();
+        super.removeVehicle();
         if (entity instanceof LivingEntity livingEntity) {
             for (MobEffectInstance mobEffectInstance : livingEntity.getActiveEffects()) {
                 this.connection.send(new ClientboundRemoveMobEffectPacket(entity.getId(), mobEffectInstance.getEffect()));
             }
+        }
+
+        if (entity != null) {
+            this.connection.send(new ClientboundSetPassengersPacket(entity));
         }
     }
 
@@ -2228,7 +2234,7 @@ public class ServerPlayer extends Player {
     }
 
     public static long placeEnderPearlTicket(ServerLevel serverLevel, ChunkPos chunkPos) {
-        serverLevel.getChunkSource().addRegionTicket(TicketType.ENDER_PEARL, chunkPos, 2, chunkPos);
+        serverLevel.getChunkSource().addTicketWithRadius(TicketType.ENDER_PEARL, chunkPos, 2);
         return TicketType.ENDER_PEARL.timeout();
     }
 

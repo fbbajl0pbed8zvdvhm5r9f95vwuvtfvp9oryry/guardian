@@ -7,27 +7,27 @@ import java.util.stream.Stream;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.random.SimpleWeightedRandomList;
-import net.minecraft.util.random.WeightedEntry;
+import net.minecraft.util.random.Weighted;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
-record Random(ResourceKey<StructureTemplatePool> alias, SimpleWeightedRandomList<ResourceKey<StructureTemplatePool>> targets) implements PoolAliasBinding {
+record Random(ResourceKey<StructureTemplatePool> alias, WeightedList<ResourceKey<StructureTemplatePool>> targets) implements PoolAliasBinding {
     static MapCodec<Random> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 ResourceKey.codec(Registries.TEMPLATE_POOL).fieldOf("alias").forGetter(Random::alias),
-                SimpleWeightedRandomList.wrappedCodec(ResourceKey.codec(Registries.TEMPLATE_POOL)).fieldOf("targets").forGetter(Random::targets)
+                WeightedList.nonEmptyCodec(ResourceKey.codec(Registries.TEMPLATE_POOL)).fieldOf("targets").forGetter(Random::targets)
             )
             .apply(instance, Random::new)
     );
 
     @Override
     public void forEachResolved(RandomSource randomSource, BiConsumer<ResourceKey<StructureTemplatePool>, ResourceKey<StructureTemplatePool>> biConsumer) {
-        this.targets.getRandom(randomSource).ifPresent(wrapper -> biConsumer.accept(this.alias, wrapper.data()));
+        this.targets.getRandom(randomSource).ifPresent(resourceKey -> biConsumer.accept(this.alias, (ResourceKey<StructureTemplatePool>)resourceKey));
     }
 
     @Override
     public Stream<ResourceKey<StructureTemplatePool>> allTargets() {
-        return this.targets.unwrap().stream().map(WeightedEntry.Wrapper::data);
+        return this.targets.unwrap().stream().map(Weighted::value);
     }
 
     @Override

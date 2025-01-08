@@ -18,7 +18,7 @@ import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.util.random.SimpleWeightedRandomList;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.level.FoliageColor;
 import net.minecraft.world.level.GrassColor;
 import net.minecraft.world.level.LevelReader;
@@ -202,8 +202,13 @@ public final class Biome {
     }
 
     public int getGrassColor(double d, double e) {
-        int i = this.specialEffects.getGrassColorOverride().orElseGet(this::getGrassColorFromTexture);
+        int i = this.getBaseGrassColor();
         return this.specialEffects.getGrassColorModifier().modifyColor(d, e, i);
+    }
+
+    private int getBaseGrassColor() {
+        Optional<Integer> optional = this.specialEffects.getGrassColorOverride();
+        return optional.isPresent() ? optional.get() : this.getGrassColorFromTexture();
     }
 
     private int getGrassColorFromTexture() {
@@ -254,7 +259,7 @@ public final class Biome {
         return this.specialEffects.getAmbientAdditionsSettings();
     }
 
-    public Optional<SimpleWeightedRandomList<Music>> getBackgroundMusic() {
+    public Optional<WeightedList<Music>> getBackgroundMusic() {
         return this.specialEffects.getBackgroundMusic();
     }
 

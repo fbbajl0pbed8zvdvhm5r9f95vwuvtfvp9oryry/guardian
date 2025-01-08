@@ -4,7 +4,7 @@ import java.util.List;
 import net.minecraft.core.HolderSet;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.random.SimpleWeightedRandomList;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
@@ -74,7 +74,7 @@ public class NetherFeatures {
         );
         FeatureUtils.register(bootstrapContext, GLOWSTONE_EXTRA, Feature.GLOWSTONE_BLOB);
         WeightedStateProvider weightedStateProvider = new WeightedStateProvider(
-            SimpleWeightedRandomList.<BlockState>builder()
+            WeightedList.<BlockState>builder()
                 .add(Blocks.CRIMSON_ROOTS.defaultBlockState(), 87)
                 .add(Blocks.CRIMSON_FUNGUS.defaultBlockState(), 11)
                 .add(Blocks.WARPED_FUNGUS.defaultBlockState(), 1)
@@ -89,7 +89,7 @@ public class NetherFeatures {
             new NetherForestVegetationConfig(weightedStateProvider, 3, 1)
         );
         WeightedStateProvider weightedStateProvider2 = new WeightedStateProvider(
-            SimpleWeightedRandomList.<BlockState>builder()
+            WeightedList.<BlockState>builder()
                 .add(Blocks.WARPED_ROOTS.defaultBlockState(), 85)
                 .add(Blocks.CRIMSON_ROOTS.defaultBlockState(), 1)
                 .add(Blocks.WARPED_FUNGUS.defaultBlockState(), 13)

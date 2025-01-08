@@ -246,7 +246,7 @@ public class Dolphin extends AgeableWaterCreature {
         if (this.isNoAi()) {
             this.setAirSupply(this.getMaxAirSupply());
         } else {
-            if (this.isInWaterRainOrBubble()) {
+            if (this.isInWaterOrRain()) {
                 this.setMoisntessLevel(2400);
             } else {
                 this.setMoisntessLevel(this.getMoistnessLevel() - 1);
@@ -354,7 +354,7 @@ public class Dolphin extends AgeableWaterCreature {
 
     @Override
     public void travel(Vec3 vec3) {
-        if (this.isControlledByLocalInstance() && this.isInWater()) {
+        if (this.isInWater()) {
             this.moveRelative(this.getSpeed(), vec3);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.9));

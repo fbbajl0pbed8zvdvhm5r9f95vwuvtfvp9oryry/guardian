@@ -35,7 +35,6 @@ import net.minecraft.client.resources.sounds.UnderwaterAmbientSoundHandler;
 import net.minecraft.client.resources.sounds.UnderwaterAmbientSoundInstances;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -58,11 +57,8 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.TickThrottler;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PlayerRideableJumping;
@@ -130,8 +126,8 @@ public class LocalPlayer extends AbstractClientPlayer {
     public float xBobO;
     private int jumpRidingTicks;
     private float jumpRidingScale;
-    public float spinningEffectIntensity;
-    public float oSpinningEffectIntensity;
+    public float portalEffectIntensity;
+    public float oPortalEffectIntensity;
     private boolean startedUsingItem;
     @Nullable
     private InteractionHand usingItemHand;
@@ -213,7 +209,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             if (this.isPassenger()) {
                 this.connection.send(new ServerboundMovePlayerPacket.Rot(this.getYRot(), this.getXRot(), this.onGround(), this.horizontalCollision));
                 Entity entity = this.getRootVehicle();
-                if (entity != this && entity.isControlledByLocalInstance()) {
+                if (entity != this && entity.isLocalInstanceAuthoritative()) {
                     this.connection.send(ServerboundMoveVehiclePacket.fromEntity(entity));
                     this.sendIsSprintingIfNeeded();
                 }
@@ -491,11 +487,6 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public boolean isEffectiveAi() {
-        return true;
-    }
-
-    @Override
     public void startUsingItem(InteractionHand interactionHand) {
         ItemStack itemStack = this.getItemInHand(interactionHand);
         if (!itemStack.isEmpty() && !this.isUsingItem()) {
@@ -617,11 +608,10 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public void serverAiStep() {
-        super.serverAiStep();
+    public void applyInput() {
         if (this.isControlledCamera()) {
-            this.xxa = this.input.leftImpulse;
-            this.zza = this.input.forwardImpulse;
+            this.xxa = this.input.getMoveVector().x;
+            this.zza = this.input.getMoveVector().y;
             this.jumping = this.input.keyPresses.jump();
             this.yBobO = this.yBob;
             this.xBobO = this.xBob;
@@ -659,7 +649,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
 
         if (!(this.minecraft.screen instanceof ReceivingLevelScreen)) {
-            this.handleConfusionTransitionEffect(this.getActivePortalLocalTransition() == Portal.Transition.CONFUSION);
+            this.handlePortalTransitionEffect(this.getActivePortalLocalTransition() == Portal.Transition.CONFUSION);
             this.processPortalCooldown();
         }
 
@@ -679,15 +669,13 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
 
         if (this.isUsingItem() && !this.isPassenger()) {
-            this.input.leftImpulse *= 0.2F;
-            this.input.forwardImpulse *= 0.2F;
+            this.input.scaleMoveDirection(0.2F);
             this.sprintTriggerTime = 0;
         }
 
         if (this.isMovingSlowly()) {
             float f = (float)this.getAttributeValue(Attributes.SNEAKING_SPEED);
-            this.input.leftImpulse *= f;
-            this.input.forwardImpulse *= f;
+            this.input.scaleMoveDirection(f);
         }
 
         boolean bl4 = false;
@@ -827,15 +815,11 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     private boolean shouldStopSprinting() {
-        return this.isFallFlying()
-            || this.hasBlindness()
+        return this.hasBlindness()
             || this.isMovingSlowly()
-            || this.isPassenger() && !this.isRidingCamel()
+            || this.isFallFlying() && !this.isUnderWater()
+            || this.isPassenger() && !this.vehicleCanSprint(this.getVehicle())
             || this.isUsingItem() && !this.isPassenger() && !this.isUnderWater();
-    }
-
-    private boolean isRidingCamel() {
-        return this.getVehicle() != null && this.getVehicle().getType() == EntityType.CAMEL;
     }
 
     private boolean hasBlindness() {
@@ -854,8 +838,8 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
     }
 
-    private void handleConfusionTransitionEffect(boolean bl) {
-        this.oSpinningEffectIntensity = this.spinningEffectIntensity;
+    private void handlePortalTransitionEffect(boolean bl) {
+        this.oPortalEffectIntensity = this.portalEffectIntensity;
         float f = 0.0F;
         if (bl && this.portalProcess != null && this.portalProcess.isInsidePortalThisTick()) {
             if (this.minecraft.screen != null
@@ -869,7 +853,7 @@ public class LocalPlayer extends AbstractClientPlayer {
                 this.minecraft.setScreen(null);
             }
 
-            if (this.spinningEffectIntensity == 0.0F) {
+            if (this.portalEffectIntensity == 0.0F) {
                 this.minecraft
                     .getSoundManager()
                     .play(SimpleSoundInstance.forLocalAmbience(SoundEvents.PORTAL_TRIGGER, this.random.nextFloat() * 0.4F + 0.8F, 0.25F));
@@ -877,13 +861,11 @@ public class LocalPlayer extends AbstractClientPlayer {
 
             f = 0.0125F;
             this.portalProcess.setAsInsidePortalThisTick(false);
-        } else if (this.hasEffect(MobEffects.CONFUSION) && !this.getEffect(MobEffects.CONFUSION).endsWithin(60)) {
-            f = 0.006666667F;
-        } else if (this.spinningEffectIntensity > 0.0F) {
+        } else if (this.portalEffectIntensity > 0.0F) {
             f = -0.05F;
         }
 
-        this.spinningEffectIntensity = Mth.clamp(this.spinningEffectIntensity + f, 0.0F, 1.0F);
+        this.portalEffectIntensity = Mth.clamp(this.portalEffectIntensity + f, 0.0F, 1.0F);
     }
 
     @Override
@@ -901,17 +883,6 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     public boolean isHandsBusy() {
         return this.handsBusy;
-    }
-
-    @Nullable
-    @Override
-    public MobEffectInstance removeEffectNoUpdate(Holder<MobEffect> holder) {
-        if (holder.is(MobEffects.CONFUSION)) {
-            this.oSpinningEffectIntensity = 0.0F;
-            this.spinningEffectIntensity = 0.0F;
-        }
-
-        return super.removeEffectNoUpdate(holder);
     }
 
     @Override
@@ -968,8 +939,8 @@ public class LocalPlayer extends AbstractClientPlayer {
                     if (blockState2.getCollisionShape(this.level(), blockPos, collisionContext).isEmpty()) {
                         float p = 7.0F;
                         float q = 1.2F;
-                        if (this.hasEffect(MobEffects.JUMP)) {
-                            q += (this.getEffect(MobEffects.JUMP).getAmplifier() + 1) * 0.75F;
+                        if (this.hasEffect(MobEffects.JUMP_BOOST)) {
+                            q += (this.getEffect(MobEffects.JUMP_BOOST).getAmplifier() + 1) * 0.75F;
                         }
 
                         float r = Math.max(h * 7.0F, 1.0F / n);
@@ -1063,8 +1034,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     private boolean isMoving() {
-        Vec2 vec2 = this.input.getMoveVector();
-        return vec2.x != 0.0F || vec2.y != 0.0F;
+        return this.input.getMoveVector().lengthSquared() > 0.0F;
     }
 
     private boolean canStartSprinting() {
@@ -1074,17 +1044,17 @@ public class LocalPlayer extends AbstractClientPlayer {
             && !this.isUsingItem()
             && !this.hasBlindness()
             && (!this.isPassenger() || this.vehicleCanSprint(this.getVehicle()))
-            && !this.isFallFlying()
+            && (!this.isFallFlying() || this.isUnderWater())
             && (!this.isMovingSlowly() || this.isUnderWater());
     }
 
     private boolean vehicleCanSprint(Entity entity) {
-        return entity.canSprint() && entity.isControlledByLocalInstance();
+        return entity.canSprint() && entity.isLocalInstanceAuthoritative();
     }
 
     private boolean hasEnoughImpulseToStartSprinting() {
         double d = 0.8;
-        return this.isUnderWater() ? this.input.hasForwardImpulse() : this.input.forwardImpulse >= 0.8;
+        return this.isUnderWater() ? this.input.hasForwardImpulse() : this.input.getMoveVector().y >= 0.8;
     }
 
     private boolean hasEnoughFoodToStartSprinting() {

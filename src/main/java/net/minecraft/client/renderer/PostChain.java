@@ -37,10 +37,7 @@ public class PostChain {
     }
 
     public static PostChain load(PostChainConfig postChainConfig, TextureManager textureManager, ShaderManager shaderManager, Set<ResourceLocation> set) throws ShaderManager.CompilationException {
-        Stream<ResourceLocation> stream = postChainConfig.passes()
-            .stream()
-            .flatMap(passx -> passx.inputs().stream())
-            .flatMap(input -> input.referencedTargets().stream());
+        Stream<ResourceLocation> stream = postChainConfig.passes().stream().flatMap(PostChainConfig.Pass::referencedTargets);
         Set<ResourceLocation> set2 = stream.filter(resourceLocation -> !postChainConfig.internalTargets().containsKey(resourceLocation))
             .collect(Collectors.toSet());
         Set<ResourceLocation> set3 = Sets.difference(set2, set);
@@ -100,8 +97,8 @@ public class PostChain {
             ResourceLocation resourceLocation2 = entry.getKey();
 
             RenderTargetDescriptor renderTargetDescriptor = switch ((PostChainConfig.InternalTarget)entry.getValue()) {
-                case PostChainConfig.FixedSizedTarget(int k, int l) -> new RenderTargetDescriptor(k, l, true);
-                case PostChainConfig.FullScreenTarget var16 -> new RenderTargetDescriptor(i, j, true);
+                case PostChainConfig.FixedSizedTarget(int k, int l) -> new RenderTargetDescriptor(k, l, true, 0);
+                case PostChainConfig.FullScreenTarget var16 -> new RenderTargetDescriptor(i, j, true, 0);
                 default -> throw new MatchException(null, null);
             };
             map.put(resourceLocation2, frameGraphBuilder.createInternal(resourceLocation2.toString(), renderTargetDescriptor));

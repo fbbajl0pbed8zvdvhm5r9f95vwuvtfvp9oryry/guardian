@@ -15,7 +15,7 @@ public record PackLocationInfo(String id, Component title, PackSource source, Op
             .withStyle(
                 style -> style.withColor(bl ? ChatFormatting.GREEN : ChatFormatting.RED)
                     .withInsertion(StringArgumentType.escapeIfRequired(this.id))
-                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.empty().append(this.title).append("\n").append(component)))
+                    .withHoverEvent(new HoverEvent.ShowText(Component.empty().append(this.title).append("\n").append(component)))
             );
     }
 }

@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal.horse;
 
-import java.util.UUID;
 import java.util.function.DoubleSupplier;
 import java.util.function.IntUnaryOperator;
 import javax.annotation.Nullable;
@@ -16,7 +15,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.players.OldUsersConverter;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -33,6 +31,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -125,7 +124,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     protected boolean canGallop = true;
     protected int gallopSoundCounter;
     @Nullable
-    private UUID owner;
+    private EntityReference<LivingEntity> owner;
     private final Container bodyArmorAccess = new ContainerSingleItem() {
         @Override
         public ItemStack getTheItem() {
@@ -198,12 +197,12 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
 
     @Nullable
     @Override
-    public UUID getOwnerUUID() {
+    public EntityReference<LivingEntity> getOwnerReference() {
         return this.owner;
     }
 
-    public void setOwnerUUID(@Nullable UUID uUID) {
-        this.owner = uUID;
+    public void setOwner(@Nullable LivingEntity livingEntity) {
+        this.owner = livingEntity != null ? new EntityReference<>(livingEntity) : null;
     }
 
     public boolean isJumping() {
@@ -757,7 +756,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     public boolean tameWithName(Player player) {
-        this.setOwnerUUID(player.getUUID());
+        this.setOwner(player);
         this.setTamed(true);
         if (player instanceof ServerPlayer) {
             CriteriaTriggers.TAME_ANIMAL.trigger((ServerPlayer)player, this);
@@ -773,7 +772,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         Vec2 vec2 = this.getRiddenRotation(player);
         this.setRot(vec2.y, vec2.x);
         this.yRotO = this.yBodyRot = this.yHeadRot = this.getYRot();
-        if (this.isControlledByLocalInstance()) {
+        if (this.isLocalInstanceAuthoritative()) {
             if (vec3.z <= 0.0) {
                 this.gallopSoundCounter = 0;
             }
@@ -837,8 +836,8 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         compoundTag.putBoolean("Bred", this.isBred());
         compoundTag.putInt("Temper", this.getTemper());
         compoundTag.putBoolean("Tame", this.isTamed());
-        if (this.getOwnerUUID() != null) {
-            compoundTag.putUUID("Owner", this.getOwnerUUID());
+        if (this.owner != null) {
+            this.owner.store(compoundTag, "Owner");
         }
 
         if (!this.inventory.getItem(0).isEmpty()) {
@@ -853,18 +852,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         this.setBred(compoundTag.getBoolean("Bred"));
         this.setTemper(compoundTag.getInt("Temper"));
         this.setTamed(compoundTag.getBoolean("Tame"));
-        UUID uUID;
-        if (compoundTag.hasUUID("Owner")) {
-            uUID = compoundTag.getUUID("Owner");
-        } else {
-            String string = compoundTag.getString("Owner");
-            uUID = OldUsersConverter.convertMobOwnerIfNecessary(this.getServer(), string);
-        }
-
-        if (uUID != null) {
-            this.setOwnerUUID(uUID);
-        }
-
+        this.owner = EntityReference.readWithOldOwnerConversion(compoundTag, "Owner", this.level());
         if (compoundTag.contains("SaddleItem", 10)) {
             ItemStack itemStack = ItemStack.parse(this.registryAccess(), compoundTag.getCompound("SaddleItem")).orElse(ItemStack.EMPTY);
             if (itemStack.is(Items.SADDLE)) {

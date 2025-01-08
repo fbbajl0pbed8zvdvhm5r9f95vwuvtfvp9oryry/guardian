@@ -95,41 +95,49 @@ public class TagParser {
     }
 
     private Tag type(String string) {
+        if ("true".equalsIgnoreCase(string)) {
+            return ByteTag.ONE;
+        }
+
+        if ("false".equalsIgnoreCase(string)) {
+            return ByteTag.ZERO;
+        }
+
         try {
-            if (FLOAT_PATTERN.matcher(string).matches()) {
-                return FloatTag.valueOf(Float.parseFloat(string.substring(0, string.length() - 1)));
-            }
-
-            if (BYTE_PATTERN.matcher(string).matches()) {
-                return ByteTag.valueOf(Byte.parseByte(string.substring(0, string.length() - 1)));
-            }
-
-            if (LONG_PATTERN.matcher(string).matches()) {
-                return LongTag.valueOf(Long.parseLong(string.substring(0, string.length() - 1)));
-            }
-
-            if (SHORT_PATTERN.matcher(string).matches()) {
-                return ShortTag.valueOf(Short.parseShort(string.substring(0, string.length() - 1)));
+            char c = Character.toLowerCase(string.charAt(string.length() - 1));
+            switch (c) {
+                case 'b':
+                    if (BYTE_PATTERN.matcher(string).matches()) {
+                        return ByteTag.valueOf(Byte.parseByte(string.substring(0, string.length() - 1)));
+                    }
+                    break;
+                case 'd':
+                    if (DOUBLE_PATTERN.matcher(string).matches()) {
+                        return DoubleTag.valueOf(Double.parseDouble(string.substring(0, string.length() - 1)));
+                    }
+                    break;
+                case 'f':
+                    if (FLOAT_PATTERN.matcher(string).matches()) {
+                        return FloatTag.valueOf(Float.parseFloat(string.substring(0, string.length() - 1)));
+                    }
+                    break;
+                case 'l':
+                    if (LONG_PATTERN.matcher(string).matches()) {
+                        return LongTag.valueOf(Long.parseLong(string.substring(0, string.length() - 1)));
+                    }
+                    break;
+                case 's':
+                    if (SHORT_PATTERN.matcher(string).matches()) {
+                        return ShortTag.valueOf(Short.parseShort(string.substring(0, string.length() - 1)));
+                    }
             }
 
             if (INT_PATTERN.matcher(string).matches()) {
                 return IntTag.valueOf(Integer.parseInt(string));
             }
 
-            if (DOUBLE_PATTERN.matcher(string).matches()) {
-                return DoubleTag.valueOf(Double.parseDouble(string.substring(0, string.length() - 1)));
-            }
-
             if (DOUBLE_PATTERN_NOSUFFIX.matcher(string).matches()) {
                 return DoubleTag.valueOf(Double.parseDouble(string));
-            }
-
-            if ("true".equalsIgnoreCase(string)) {
-                return ByteTag.ONE;
-            }
-
-            if ("false".equalsIgnoreCase(string)) {
-                return ByteTag.ZERO;
             }
         } catch (NumberFormatException var3) {
         }

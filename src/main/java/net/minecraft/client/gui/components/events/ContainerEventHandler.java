@@ -61,7 +61,7 @@ public interface ContainerEventHandler extends GuiEventListener {
             }
         }
 
-        return this.getChildAt(d, e).filter(guiEventListener -> guiEventListener.mouseReleased(d, e, i)).isPresent();
+        return false;
     }
 
     @Override

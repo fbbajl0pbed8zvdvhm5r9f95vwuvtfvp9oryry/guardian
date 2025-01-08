@@ -1,16 +1,21 @@
 package net.minecraft.world.phys.shapes;
 
 import com.google.common.annotations.VisibleForTesting;
+import com.google.common.collect.Maps;
 import com.google.common.math.DoubleMath;
 import com.google.common.math.IntMath;
+import com.mojang.math.OctahedralGroup;
 import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Objects;
 import net.minecraft.Util;
 import net.minecraft.core.AxisCycle;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 public final class Shapes {
     public static final double EPSILON = 1.0E-7;
@@ -20,6 +25,7 @@ public final class Shapes {
         discreteVoxelShape.fill(0, 0, 0);
         return new CubeVoxelShape(discreteVoxelShape);
     });
+    private static final Vec3 BLOCK_CENTER = new Vec3(0.5, 0.5, 0.5);
     public static final VoxelShape INFINITY = box(
         Double.NEGATIVE_INFINITY,
         Double.NEGATIVE_INFINITY,
@@ -227,7 +233,7 @@ public final class Shapes {
         return d;
     }
 
-    public static boolean blockOccudes(VoxelShape voxelShape, VoxelShape voxelShape2, Direction direction) {
+    public static boolean blockOccludes(VoxelShape voxelShape, VoxelShape voxelShape2, Direction direction) {
         if (voxelShape == block() && voxelShape2 == block()) {
             return true;
         }
@@ -298,6 +304,139 @@ public final class Shapes {
         } else {
             return j == k && Objects.equals(doubleList, doubleList2) ? new IdenticalMerger(doubleList) : new IndirectMerger(doubleList, doubleList2, bl, bl2);
         }
+    }
+
+    public static VoxelShape rotate(VoxelShape voxelShape, OctahedralGroup octahedralGroup) {
+        return rotate(voxelShape, octahedralGroup, BLOCK_CENTER);
+    }
+
+    public static VoxelShape rotate(VoxelShape voxelShape, OctahedralGroup octahedralGroup, Vec3 vec3) {
+        if (octahedralGroup == OctahedralGroup.IDENTITY) {
+            return voxelShape;
+        }
+
+        DiscreteVoxelShape discreteVoxelShape = voxelShape.shape.rotate(octahedralGroup);
+        if (voxelShape instanceof CubeVoxelShape && BLOCK_CENTER.equals(vec3)) {
+            return new CubeVoxelShape(discreteVoxelShape);
+        }
+
+        Direction.Axis axis = octahedralGroup.permute(Direction.Axis.X);
+        Direction.Axis axis2 = octahedralGroup.permute(Direction.Axis.Y);
+        Direction.Axis axis3 = octahedralGroup.permute(Direction.Axis.Z);
+        DoubleList doubleList = voxelShape.getCoords(axis);
+        DoubleList doubleList2 = voxelShape.getCoords(axis2);
+        DoubleList doubleList3 = voxelShape.getCoords(axis3);
+        boolean bl = octahedralGroup.inverts(axis);
+        boolean bl2 = octahedralGroup.inverts(axis2);
+        boolean bl3 = octahedralGroup.inverts(axis3);
+        boolean bl4 = axis.choose(bl, bl2, bl3);
+        boolean bl5 = axis2.choose(bl, bl2, bl3);
+        boolean bl6 = axis3.choose(bl, bl2, bl3);
+        return new ArrayVoxelShape(
+            discreteVoxelShape,
+            makeAxis(doubleList, bl4, vec3.get(axis), vec3.x),
+            makeAxis(doubleList2, bl5, vec3.get(axis2), vec3.y),
+            makeAxis(doubleList3, bl6, vec3.get(axis3), vec3.z)
+        );
+    }
+
+    @VisibleForTesting
+    static DoubleList makeAxis(DoubleList doubleList, boolean bl, double d, double e) {
+        if (!bl && d == e) {
+            return doubleList;
+        }
+
+        int i = doubleList.size();
+        DoubleList doubleList2 = new DoubleArrayList(i);
+        int j = bl ? -1 : 1;
+
+        for (int k = bl ? i - 1 : 0; k >= 0 && k < i; k += j) {
+            doubleList2.add(e + j * (doubleList.getDouble(k) - d));
+        }
+
+        return doubleList2;
+    }
+
+    public static boolean equal(VoxelShape voxelShape, VoxelShape voxelShape2) {
+        return !joinIsNotEmpty(voxelShape, voxelShape2, BooleanOp.NOT_SAME);
+    }
+
+    public static Map<Direction.Axis, VoxelShape> rotateHorizontalAxis(VoxelShape voxelShape) {
+        return rotateHorizontalAxis(voxelShape, BLOCK_CENTER);
+    }
+
+    public static Map<Direction.Axis, VoxelShape> rotateHorizontalAxis(VoxelShape voxelShape, Vec3 vec3) {
+        return Maps.newEnumMap(Map.of(Direction.Axis.Z, voxelShape, Direction.Axis.X, rotate(voxelShape, OctahedralGroup.fromAngles(0, 90), vec3)));
+    }
+
+    public static Map<Direction.Axis, VoxelShape> rotateAllAxis(VoxelShape voxelShape) {
+        return rotateAllAxis(voxelShape, BLOCK_CENTER);
+    }
+
+    public static Map<Direction.Axis, VoxelShape> rotateAllAxis(VoxelShape voxelShape, Vec3 vec3) {
+        return Maps.newEnumMap(
+            Map.of(
+                Direction.Axis.Z,
+                voxelShape,
+                Direction.Axis.X,
+                rotate(voxelShape, OctahedralGroup.fromAngles(0, 90), vec3),
+                Direction.Axis.Y,
+                rotate(voxelShape, OctahedralGroup.fromAngles(90, 0), vec3)
+            )
+        );
+    }
+
+    public static Map<Direction, VoxelShape> rotateHorizontal(VoxelShape voxelShape) {
+        return rotateHorizontal(voxelShape, BLOCK_CENTER);
+    }
+
+    public static Map<Direction, VoxelShape> rotateHorizontal(VoxelShape voxelShape, Vec3 vec3) {
+        return Maps.newEnumMap(
+            Map.of(
+                Direction.NORTH,
+                voxelShape,
+                Direction.EAST,
+                rotate(voxelShape, OctahedralGroup.fromAngles(0, 90), vec3),
+                Direction.SOUTH,
+                rotate(voxelShape, OctahedralGroup.fromAngles(0, 180), vec3),
+                Direction.WEST,
+                rotate(voxelShape, OctahedralGroup.fromAngles(0, 270), vec3)
+            )
+        );
+    }
+
+    public static Map<Direction, VoxelShape> rotateAll(VoxelShape voxelShape) {
+        return rotateAll(voxelShape, BLOCK_CENTER);
+    }
+
+    public static Map<Direction, VoxelShape> rotateAll(VoxelShape voxelShape, Vec3 vec3) {
+        return Maps.newEnumMap(
+            Map.of(
+                Direction.NORTH,
+                voxelShape,
+                Direction.EAST,
+                rotate(voxelShape, OctahedralGroup.fromAngles(0, 90), vec3),
+                Direction.SOUTH,
+                rotate(voxelShape, OctahedralGroup.fromAngles(0, 180), vec3),
+                Direction.WEST,
+                rotate(voxelShape, OctahedralGroup.fromAngles(0, 270), vec3),
+                Direction.UP,
+                rotate(voxelShape, OctahedralGroup.fromAngles(270, 0), vec3),
+                Direction.DOWN,
+                rotate(voxelShape, OctahedralGroup.fromAngles(90, 0), vec3)
+            )
+        );
+    }
+
+    public static Map<AttachFace, Map<Direction, VoxelShape>> rotateAttachFace(VoxelShape voxelShape) {
+        return Map.of(
+            AttachFace.WALL,
+            rotateHorizontal(voxelShape),
+            AttachFace.FLOOR,
+            rotateHorizontal(rotate(voxelShape, OctahedralGroup.fromAngles(270, 0))),
+            AttachFace.CEILING,
+            rotateHorizontal(rotate(voxelShape, OctahedralGroup.fromAngles(90, 180)))
+        );
     }
 
     public interface DoubleLineConsumer {

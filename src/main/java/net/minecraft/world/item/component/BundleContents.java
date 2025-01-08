@@ -209,7 +209,11 @@ public final class BundleContents implements TooltipComponent {
         }
 
         public void toggleSelectedItem(int i) {
-            this.selectedItem = this.selectedItem != i && i < this.items.size() ? i : -1;
+            this.selectedItem = this.selectedItem != i && !this.indexIsOutsideAllowedBounds(i) ? i : -1;
+        }
+
+        private boolean indexIsOutsideAllowedBounds(int i) {
+            return i < 0 || i >= this.items.size();
         }
 
         @Nullable
@@ -218,7 +222,7 @@ public final class BundleContents implements TooltipComponent {
                 return null;
             }
 
-            int i = this.selectedItem != -1 && this.selectedItem < this.items.size() ? this.selectedItem : 0;
+            int i = this.indexIsOutsideAllowedBounds(this.selectedItem) ? 0 : this.selectedItem;
             ItemStack itemStack = this.items.remove(i).copy();
             this.weight = this.weight.subtract(BundleContents.getWeight(itemStack).multiplyBy(Fraction.getFraction(itemStack.getCount(), 1)));
             this.toggleSelectedItem(-1);

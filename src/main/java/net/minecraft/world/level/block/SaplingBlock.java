@@ -23,8 +23,7 @@ public class SaplingBlock extends BushBlock implements BonemealableBlock {
             .apply(instance, SaplingBlock::new)
     );
     public static final IntegerProperty STAGE = BlockStateProperties.STAGE;
-    protected static final float AABB_OFFSET = 6.0F;
-    protected static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 12.0, 14.0);
+    private static final VoxelShape SHAPE = Block.column(12.0, 0.0, 12.0);
     protected final TreeGrower treeGrower;
 
     @Override
@@ -52,7 +51,7 @@ public class SaplingBlock extends BushBlock implements BonemealableBlock {
 
     public void advanceTree(ServerLevel serverLevel, BlockPos blockPos, BlockState blockState, RandomSource randomSource) {
         if (blockState.getValue(STAGE) == 0) {
-            serverLevel.setBlock(blockPos, blockState.cycle(STAGE), 4);
+            serverLevel.setBlock(blockPos, blockState.cycle(STAGE), 260);
         } else {
             this.treeGrower.growTree(serverLevel, serverLevel.getChunkSource().getGenerator(), blockPos, blockState, randomSource);
         }

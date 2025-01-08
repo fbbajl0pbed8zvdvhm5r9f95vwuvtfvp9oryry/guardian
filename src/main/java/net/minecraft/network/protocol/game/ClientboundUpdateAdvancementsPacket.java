@@ -22,14 +22,16 @@ public class ClientboundUpdateAdvancementsPacket implements Packet<ClientGamePac
     private final List<AdvancementHolder> added;
     private final Set<ResourceLocation> removed;
     private final Map<ResourceLocation, AdvancementProgress> progress;
+    private final boolean showAdvancements;
 
     public ClientboundUpdateAdvancementsPacket(
-        boolean bl, Collection<AdvancementHolder> collection, Set<ResourceLocation> set, Map<ResourceLocation, AdvancementProgress> map
+        boolean bl, Collection<AdvancementHolder> collection, Set<ResourceLocation> set, Map<ResourceLocation, AdvancementProgress> map, boolean bl2
     ) {
         this.reset = bl;
         this.added = List.copyOf(collection);
         this.removed = Set.copyOf(set);
         this.progress = Map.copyOf(map);
+        this.showAdvancements = bl2;
     }
 
     private ClientboundUpdateAdvancementsPacket(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
@@ -37,6 +39,7 @@ public class ClientboundUpdateAdvancementsPacket implements Packet<ClientGamePac
         this.added = AdvancementHolder.LIST_STREAM_CODEC.decode(registryFriendlyByteBuf);
         this.removed = registryFriendlyByteBuf.readCollection(Sets::newLinkedHashSetWithExpectedSize, FriendlyByteBuf::readResourceLocation);
         this.progress = registryFriendlyByteBuf.readMap(FriendlyByteBuf::readResourceLocation, AdvancementProgress::fromNetwork);
+        this.showAdvancements = registryFriendlyByteBuf.readBoolean();
     }
 
     private void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
@@ -48,6 +51,7 @@ public class ClientboundUpdateAdvancementsPacket implements Packet<ClientGamePac
             FriendlyByteBuf::writeResourceLocation,
             (friendlyByteBuf, advancementProgress) -> advancementProgress.serializeToNetwork(friendlyByteBuf)
         );
+        registryFriendlyByteBuf.writeBoolean(this.showAdvancements);
     }
 
     @Override
@@ -73,6 +77,10 @@ public class ClientboundUpdateAdvancementsPacket implements Packet<ClientGamePac
 
     public boolean shouldReset() {
         return this.reset;
+    }
+
+    public boolean shouldShowAdvancements() {
+        return this.showAdvancements;
     }
 }
 

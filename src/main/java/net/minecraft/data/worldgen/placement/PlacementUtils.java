@@ -7,7 +7,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.random.SimpleWeightedRandomList;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.WeightedListInt;
@@ -80,11 +80,8 @@ public class PlacementUtils {
             throw new IllegalStateException("Chance data cannot be represented as list weight");
         }
 
-        SimpleWeightedRandomList<IntProvider> simpleWeightedRandomList = SimpleWeightedRandomList.<IntProvider>builder()
-            .add(ConstantInt.of(i), (int)g - 1)
-            .add(ConstantInt.of(i + j), 1)
-            .build();
-        return CountPlacement.of(new WeightedListInt(simpleWeightedRandomList));
+        WeightedList<IntProvider> weightedList = WeightedList.<IntProvider>builder().add(ConstantInt.of(i), (int)g - 1).add(ConstantInt.of(i + j), 1).build();
+        return CountPlacement.of(new WeightedListInt(weightedList));
     }
 
     public static PlacementFilter isEmpty() {

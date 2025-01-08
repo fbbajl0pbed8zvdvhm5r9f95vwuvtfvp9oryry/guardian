@@ -86,15 +86,15 @@ public record PotionContents(Optional<Holder<Potion>> potion, Optional<Integer> 
         }
     }
 
-    public void forEachEffect(Consumer<MobEffectInstance> consumer) {
+    public void forEachEffect(Consumer<MobEffectInstance> consumer, float f) {
         if (this.potion.isPresent()) {
             for (MobEffectInstance mobEffectInstance : this.potion.get().value().getEffects()) {
-                consumer.accept(new MobEffectInstance(mobEffectInstance));
+                consumer.accept(mobEffectInstance.withScaledDuration(f));
             }
         }
 
         for (MobEffectInstance mobEffectInstance2 : this.customEffects) {
-            consumer.accept(new MobEffectInstance(mobEffectInstance2));
+            consumer.accept(mobEffectInstance2.withScaledDuration(f));
         }
     }
 
@@ -151,7 +151,7 @@ public record PotionContents(Optional<Holder<Potion>> potion, Optional<Integer> 
         addPotionTooltip(this.getAllEffects(), consumer, f, g);
     }
 
-    public void applyToLivingEntity(LivingEntity livingEntity) {
+    public void applyToLivingEntity(LivingEntity livingEntity, float f) {
         if (livingEntity.level() instanceof ServerLevel serverLevel) {
             Player player2 = livingEntity instanceof Player player ? player : null;
             this.forEachEffect(
@@ -163,7 +163,8 @@ public record PotionContents(Optional<Holder<Potion>> potion, Optional<Integer> 
                     } else {
                         livingEntity.addEffect(mobEffectInstance);
                     }
-                }
+                },
+                f
             );
         }
     }
@@ -236,7 +237,7 @@ public record PotionContents(Optional<Holder<Potion>> potion, Optional<Integer> 
 
     @Override
     public void onConsume(Level level, LivingEntity livingEntity, ItemStack itemStack, Consumable consumable) {
-        this.applyToLivingEntity(livingEntity);
+        this.applyToLivingEntity(livingEntity, itemStack.getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0F));
     }
 }
 

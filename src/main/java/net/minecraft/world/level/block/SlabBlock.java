@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -32,8 +32,8 @@ public class SlabBlock extends Block implements SimpleWaterloggedBlock {
     public static final MapCodec<SlabBlock> CODEC = simpleCodec(SlabBlock::new);
     public static final EnumProperty<SlabType> TYPE = BlockStateProperties.SLAB_TYPE;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-    protected static final VoxelShape BOTTOM_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
-    protected static final VoxelShape TOP_AABB = Block.box(0.0, 8.0, 0.0, 16.0, 16.0, 16.0);
+    private static final VoxelShape SHAPE_BOTTOM = Block.column(16.0, 0.0, 8.0);
+    private static final VoxelShape SHAPE_TOP = Block.column(16.0, 8.0, 16.0);
 
     @Override
     public MapCodec<? extends SlabBlock> codec() {
@@ -57,15 +57,11 @@ public class SlabBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        SlabType slabType = blockState.getValue(TYPE);
-        switch (slabType) {
-            case DOUBLE:
-                return Shapes.block();
-            case TOP:
-                return TOP_AABB;
-            default:
-                return BOTTOM_AABB;
-        }
+        return switch ((SlabType)blockState.getValue(TYPE)) {
+            case TOP -> SHAPE_TOP;
+            case BOTTOM -> SHAPE_BOTTOM;
+            case DOUBLE -> Shapes.block();
+        };
     }
 
     @Nullable
@@ -113,9 +109,9 @@ public class SlabBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     @Override
-    public boolean canPlaceLiquid(@Nullable Player player, BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, Fluid fluid) {
+    public boolean canPlaceLiquid(@Nullable LivingEntity livingEntity, BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, Fluid fluid) {
         return blockState.getValue(TYPE) != SlabType.DOUBLE
-            ? SimpleWaterloggedBlock.super.canPlaceLiquid(player, blockGetter, blockPos, blockState, fluid)
+            ? SimpleWaterloggedBlock.super.canPlaceLiquid(livingEntity, blockGetter, blockPos, blockState, fluid)
             : false;
     }
 

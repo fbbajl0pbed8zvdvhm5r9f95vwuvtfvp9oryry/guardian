@@ -113,33 +113,33 @@ public class ProtoChunk extends ChunkAccess {
 
     @Nullable
     @Override
-    public BlockState setBlockState(BlockPos blockPos, BlockState blockState, boolean bl) {
-        int i = blockPos.getX();
-        int j = blockPos.getY();
-        int k = blockPos.getZ();
-        if (this.isOutsideBuildHeight(j)) {
+    public BlockState setBlockState(BlockPos blockPos, BlockState blockState, int i) {
+        int j = blockPos.getX();
+        int k = blockPos.getY();
+        int l = blockPos.getZ();
+        if (this.isOutsideBuildHeight(k)) {
             return Blocks.VOID_AIR.defaultBlockState();
         }
 
-        int l = this.getSectionIndex(j);
-        LevelChunkSection levelChunkSection = this.getSection(l);
-        boolean bl2 = levelChunkSection.hasOnlyAir();
-        if (bl2 && blockState.is(Blocks.AIR)) {
+        int m = this.getSectionIndex(k);
+        LevelChunkSection levelChunkSection = this.getSection(m);
+        boolean bl = levelChunkSection.hasOnlyAir();
+        if (bl && blockState.is(Blocks.AIR)) {
             return blockState;
         }
 
-        int m = SectionPos.sectionRelative(i);
         int n = SectionPos.sectionRelative(j);
         int o = SectionPos.sectionRelative(k);
-        BlockState blockState2 = levelChunkSection.setBlockState(m, n, o, blockState);
+        int p = SectionPos.sectionRelative(l);
+        BlockState blockState2 = levelChunkSection.setBlockState(n, o, p, blockState);
         if (this.status.isOrAfter(ChunkStatus.INITIALIZE_LIGHT)) {
-            boolean bl3 = levelChunkSection.hasOnlyAir();
-            if (bl3 != bl2) {
-                this.lightEngine.updateSectionStatus(blockPos, bl3);
+            boolean bl2 = levelChunkSection.hasOnlyAir();
+            if (bl2 != bl) {
+                this.lightEngine.updateSectionStatus(blockPos, bl2);
             }
 
             if (LightEngine.hasDifferentLightProperties(blockState2, blockState)) {
-                this.skyLightSources.update(this, m, j, o);
+                this.skyLightSources.update(this, n, k, p);
                 this.lightEngine.checkBlock(blockPos);
             }
         }
@@ -163,7 +163,7 @@ public class ProtoChunk extends ChunkAccess {
         }
 
         for (Heightmap.Types types2 : enumSet) {
-            this.heightmaps.get(types2).update(m, j, o, blockState);
+            this.heightmaps.get(types2).update(n, k, p, blockState);
         }
 
         return blockState2;

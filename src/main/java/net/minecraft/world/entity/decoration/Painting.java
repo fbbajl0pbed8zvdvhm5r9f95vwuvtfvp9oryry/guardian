@@ -166,11 +166,6 @@ public class Painting extends HangingEntity implements VariantHolder<Holder<Pain
     }
 
     @Override
-    public void lerpTo(double d, double e, double f, float g, float h, int i) {
-        this.setPos(d, e, f);
-    }
-
-    @Override
     public Vec3 trackingPosition() {
         return Vec3.atLowerCornerOf(this.pos);
     }

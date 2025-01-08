@@ -279,9 +279,9 @@ public class WorldGenRegion implements WorldGenLevel {
         }
 
         ChunkAccess chunkAccess = this.getChunk(blockPos);
-        BlockState blockState2 = chunkAccess.setBlockState(blockPos, blockState, false);
+        BlockState blockState2 = chunkAccess.setBlockState(blockPos, blockState, i);
         if (blockState2 != null) {
-            this.level.onBlockStateChange(blockPos, blockState2, blockState);
+            this.level.updatePOIOnBlockStateChange(blockPos, blockState2, blockState);
         }
 
         if (blockState.hasBlockEntity()) {
@@ -304,7 +304,7 @@ public class WorldGenRegion implements WorldGenLevel {
             chunkAccess.removeBlockEntity(blockPos);
         }
 
-        if (blockState.hasPostProcess(this, blockPos)) {
+        if (blockState.hasPostProcess(this, blockPos) && (i & 16) == 0) {
             this.markPosForPostprocessing(blockPos);
         }
 
@@ -410,7 +410,7 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     @Override
-    public void playSound(@Nullable Player player, BlockPos blockPos, SoundEvent soundEvent, SoundSource soundSource, float f, float g) {
+    public void playSound(@Nullable Entity entity, BlockPos blockPos, SoundEvent soundEvent, SoundSource soundSource, float f, float g) {
     }
 
     @Override
@@ -418,7 +418,7 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     @Override
-    public void levelEvent(@Nullable Player player, int i, BlockPos blockPos, int j) {
+    public void levelEvent(@Nullable Entity entity, int i, BlockPos blockPos, int j) {
     }
 
     @Override

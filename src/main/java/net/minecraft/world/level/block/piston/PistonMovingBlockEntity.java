@@ -286,6 +286,11 @@ public class PistonMovingBlockEntity extends BlockEntity {
         }
     }
 
+    @Override
+    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState, boolean bl) {
+        this.finalTick();
+    }
+
     public Direction getPushDirection() {
         return this.extending ? this.direction : this.direction.getOpposite();
     }
@@ -302,7 +307,7 @@ public class PistonMovingBlockEntity extends BlockEntity {
                 if (level.getBlockState(blockPos).is(Blocks.MOVING_PISTON)) {
                     BlockState blockState2 = Block.updateFromNeighbourShapes(pistonMovingBlockEntity.movedState, level, blockPos);
                     if (blockState2.isAir()) {
-                        level.setBlock(blockPos, pistonMovingBlockEntity.movedState, 84);
+                        level.setBlock(blockPos, pistonMovingBlockEntity.movedState, 340);
                         Block.updateOrDestroy(pistonMovingBlockEntity.movedState, blockState2, level, blockPos, 3);
                     } else {
                         if (blockState2.hasProperty(BlockStateProperties.WATERLOGGED) && blockState2.getValue(BlockStateProperties.WATERLOGGED)) {

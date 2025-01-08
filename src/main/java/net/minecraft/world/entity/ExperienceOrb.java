@@ -2,13 +2,10 @@ package net.minecraft.world.entity;
 
 import java.util.List;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundAddExperienceOrbPacket;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -34,15 +31,20 @@ public class ExperienceOrb extends Entity {
     private int health = 5;
     private int value;
     private int count = 1;
+    @Nullable
     private Player followingPlayer;
+    private final InterpolationHandler interpolation = new InterpolationHandler(this);
 
     public ExperienceOrb(Level level, double d, double e, double f, int i) {
         this(EntityType.EXPERIENCE_ORB, level);
         this.setPos(d, e, f);
-        this.setYRot((float)(this.random.nextDouble() * 360.0));
-        this.setDeltaMovement(
-            (this.random.nextDouble() * 0.2F - 0.1F) * 2.0, this.random.nextDouble() * 0.2 * 2.0, (this.random.nextDouble() * 0.2F - 0.1F) * 2.0
-        );
+        if (!this.level().isClientSide) {
+            this.setYRot((float)(this.random.nextDouble() * 360.0));
+            this.setDeltaMovement(
+                (this.random.nextDouble() * 0.2F - 0.1F) * 2.0, this.random.nextDouble() * 0.2 * 2.0, (this.random.nextDouble() * 0.2F - 0.1F) * 2.0
+            );
+        }
+
         this.value = i;
     }
 
@@ -66,30 +68,63 @@ public class ExperienceOrb extends Entity {
 
     @Override
     public void tick() {
-        super.tick();
-        this.xo = this.getX();
-        this.yo = this.getY();
-        this.zo = this.getZ();
-        if (this.isEyeInFluid(FluidTags.WATER)) {
-            this.setUnderwaterMovement();
+        this.interpolation.interpolate();
+        if (this.firstTick && this.level().isClientSide) {
+            this.firstTick = false;
         } else {
-            this.applyGravity();
-        }
+            super.tick();
+            boolean bl = !this.level().noCollision(this.getBoundingBox());
+            if (this.isEyeInFluid(FluidTags.WATER)) {
+                this.setUnderwaterMovement();
+            } else if (!bl) {
+                this.applyGravity();
+            }
 
-        if (this.level().getFluidState(this.blockPosition()).is(FluidTags.LAVA)) {
-            this.setDeltaMovement((this.random.nextFloat() - this.random.nextFloat()) * 0.2F, 0.2F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
-        }
+            if (this.level().getFluidState(this.blockPosition()).is(FluidTags.LAVA)) {
+                this.setDeltaMovement(
+                    (this.random.nextFloat() - this.random.nextFloat()) * 0.2F, 0.2F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F
+                );
+            }
 
-        if (!this.level().noCollision(this.getBoundingBox())) {
-            this.moveTowardsClosestSpace(this.getX(), (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.getZ());
-        }
+            if (this.tickCount % 20 == 1) {
+                this.scanForMerges();
+            }
 
-        if (this.tickCount % 20 == 1) {
-            this.scanForEntities();
-        }
+            this.followNearbyPlayer();
+            if (this.followingPlayer == null && !this.level().isClientSide && bl) {
+                this.moveTowardsClosestSpace(this.getX(), (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.getZ());
+                this.hasImpulse = true;
+            }
 
-        if (this.followingPlayer != null && (this.followingPlayer.isSpectator() || this.followingPlayer.isDeadOrDying())) {
-            this.followingPlayer = null;
+            double d = this.getDeltaMovement().y;
+            this.move(MoverType.SELF, this.getDeltaMovement());
+            this.applyEffectsFromBlocks();
+            float f = 0.98F;
+            if (this.onGround()) {
+                f = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction() * 0.98F;
+            }
+
+            this.setDeltaMovement(this.getDeltaMovement().scale(f));
+            if (this.verticalCollisionBelow && d < -this.getGravity()) {
+                this.setDeltaMovement(new Vec3(this.getDeltaMovement().x, -d * 0.4, this.getDeltaMovement().z));
+                this.hasImpulse = true;
+            }
+
+            this.age++;
+            if (this.age >= 6000) {
+                this.discard();
+            }
+        }
+    }
+
+    private void followNearbyPlayer() {
+        if (this.followingPlayer == null || this.followingPlayer.distanceToSqr(this) > 64.0) {
+            Player player = this.level().getNearestPlayer(this, 8.0);
+            if (player != null && !player.isSpectator() && !player.isDeadOrDying()) {
+                this.followingPlayer = player;
+            } else {
+                this.followingPlayer = null;
+            }
         }
 
         if (this.followingPlayer != null) {
@@ -99,28 +134,8 @@ public class ExperienceOrb extends Entity {
                 this.followingPlayer.getZ() - this.getZ()
             );
             double d = vec3.lengthSqr();
-            if (d < 64.0) {
-                double e = 1.0 - Math.sqrt(d) / 8.0;
-                this.setDeltaMovement(this.getDeltaMovement().add(vec3.normalize().scale(e * e * 0.1)));
-            }
-        }
-
-        double f = this.getDeltaMovement().y;
-        this.move(MoverType.SELF, this.getDeltaMovement());
-        this.applyEffectsFromBlocks();
-        float g = 0.98F;
-        if (this.onGround()) {
-            g = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction() * 0.98F;
-        }
-
-        this.setDeltaMovement(this.getDeltaMovement().multiply(g, 0.98, g));
-        if (this.onGround()) {
-            this.setDeltaMovement(new Vec3(this.getDeltaMovement().x, -f * 0.4, this.getDeltaMovement().z));
-        }
-
-        this.age++;
-        if (this.age >= 6000) {
-            this.discard();
+            double e = 1.0 - Math.sqrt(d) / 8.0;
+            this.setDeltaMovement(this.getDeltaMovement().add(vec3.normalize().scale(e * e * 0.1)));
         }
     }
 
@@ -129,11 +144,7 @@ public class ExperienceOrb extends Entity {
         return this.getOnPos(0.999999F);
     }
 
-    private void scanForEntities() {
-        if (this.followingPlayer == null || this.followingPlayer.distanceToSqr(this) > 64.0) {
-            this.followingPlayer = this.level().getNearestPlayer(this, 8.0);
-        }
-
+    private void scanForMerges() {
         if (this.level() instanceof ServerLevel) {
             for (ExperienceOrb experienceOrb : this.level()
                 .getEntities(EntityTypeTest.forClass(ExperienceOrb.class), this.getBoundingBox().inflate(0.5), this::canMerge)) {
@@ -324,13 +335,13 @@ public class ExperienceOrb extends Entity {
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity serverEntity) {
-        return new ClientboundAddExperienceOrbPacket(this, serverEntity);
+    public SoundSource getSoundSource() {
+        return SoundSource.AMBIENT;
     }
 
     @Override
-    public SoundSource getSoundSource() {
-        return SoundSource.AMBIENT;
+    public InterpolationHandler getInterpolation() {
+        return this.interpolation;
     }
 }
 

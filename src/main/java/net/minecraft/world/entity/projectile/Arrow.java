@@ -40,6 +40,10 @@ public class Arrow extends AbstractArrow {
         return this.getPickupItemStackOrigin().getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
     }
 
+    private float getPotionDurationScale() {
+        return this.getPickupItemStackOrigin().getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0F);
+    }
+
     private void setPotionContents(PotionContents potionContents) {
         this.getPickupItemStackOrigin().set(DataComponents.POTION_CONTENTS, potionContents);
         this.updateColor();
@@ -110,24 +114,8 @@ public class Arrow extends AbstractArrow {
         super.doPostHurtEffects(livingEntity);
         Entity entity = this.getEffectSource();
         PotionContents potionContents = this.getPotionContents();
-        if (potionContents.potion().isPresent()) {
-            for (MobEffectInstance mobEffectInstance : potionContents.potion().get().value().getEffects()) {
-                livingEntity.addEffect(
-                    new MobEffectInstance(
-                        mobEffectInstance.getEffect(),
-                        Math.max(mobEffectInstance.mapDuration(i -> i / 8), 1),
-                        mobEffectInstance.getAmplifier(),
-                        mobEffectInstance.isAmbient(),
-                        mobEffectInstance.isVisible()
-                    ),
-                    entity
-                );
-            }
-        }
-
-        for (MobEffectInstance mobEffectInstance2 : potionContents.customEffects()) {
-            livingEntity.addEffect(mobEffectInstance2, entity);
-        }
+        float f = this.getPotionDurationScale();
+        potionContents.forEachEffect(mobEffectInstance -> livingEntity.addEffect(mobEffectInstance, entity), f);
     }
 
     @Override

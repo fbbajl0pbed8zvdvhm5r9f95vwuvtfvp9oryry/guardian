@@ -111,7 +111,6 @@ import net.minecraft.network.protocol.common.custom.WorldGenAttemptDebugPayload;
 import net.minecraft.network.protocol.configuration.ConfigurationProtocols;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
-import net.minecraft.network.protocol.game.ClientboundAddExperienceOrbPacket;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
 import net.minecraft.network.protocol.game.ClientboundAwardStatsPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockChangedAckPacket;
@@ -531,20 +530,6 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     }
 
     @Override
-    public void handleAddExperienceOrb(ClientboundAddExperienceOrbPacket clientboundAddExperienceOrbPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundAddExperienceOrbPacket, this, this.minecraft);
-        double d = clientboundAddExperienceOrbPacket.getX();
-        double e = clientboundAddExperienceOrbPacket.getY();
-        double f = clientboundAddExperienceOrbPacket.getZ();
-        Entity entity = new ExperienceOrb(this.level, d, e, f, clientboundAddExperienceOrbPacket.getValue());
-        entity.syncPacketPositionCodec(d, e, f);
-        entity.setYRot(0.0F);
-        entity.setXRot(0.0F);
-        entity.setId(clientboundAddExperienceOrbPacket.getId());
-        this.level.addEntity(entity);
-    }
-
-    @Override
     public void handleSetEntityMotion(ClientboundSetEntityMotionPacket clientboundSetEntityMotionPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundSetEntityMotionPacket, this, this.minecraft);
         Entity entity = this.level.getEntity(clientboundSetEntityMotionPacket.getId());
@@ -569,18 +554,19 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         if (entity != null) {
             Vec3 vec3 = clientboundEntityPositionSyncPacket.values().position();
             entity.getPositionCodec().setBase(vec3);
-            if (!entity.isControlledByLocalInstance()) {
+            if (!entity.isLocalInstanceAuthoritative()) {
                 float f = clientboundEntityPositionSyncPacket.values().yRot();
                 float g = clientboundEntityPositionSyncPacket.values().xRot();
                 boolean bl = entity.position().distanceToSqr(vec3) > 4096.0;
                 if (this.level.isTickingEntity(entity) && !bl) {
-                    entity.lerpTo(vec3.x, vec3.y, vec3.z, f, g, 3);
+                    entity.moveOrInterpolateTo(vec3, f, g);
                 } else {
-                    entity.moveTo(vec3.x, vec3.y, vec3.z, f, g);
-                    if (entity.hasIndirectPassenger(this.minecraft.player)) {
-                        entity.positionRider(this.minecraft.player);
-                        this.minecraft.player.setOldPosAndRot();
-                    }
+                    entity.moveTo(vec3, f, g);
+                }
+
+                if (entity.isInterpolating() && entity.hasIndirectPassenger(this.minecraft.player)) {
+                    entity.positionRider(this.minecraft.player);
+                    this.minecraft.player.setOldPosAndRot();
                 }
 
                 entity.setOnGround(clientboundEntityPositionSyncPacket.onGround());
@@ -616,13 +602,13 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             boolean bl = clientboundTeleportEntityPacket.relatives().contains(Relative.X)
                 || clientboundTeleportEntityPacket.relatives().contains(Relative.Y)
                 || clientboundTeleportEntityPacket.relatives().contains(Relative.Z);
-            boolean bl2 = this.level.isTickingEntity(entity) || !entity.isControlledByLocalInstance() || bl;
+            boolean bl2 = this.level.isTickingEntity(entity) || !entity.isLocalInstanceAuthoritative() || bl;
             boolean bl3 = setValuesFromPositionPacket(clientboundTeleportEntityPacket.change(), clientboundTeleportEntityPacket.relatives(), entity, bl2);
             entity.setOnGround(clientboundTeleportEntityPacket.onGround());
             if (!bl3 && entity.hasIndirectPassenger(this.minecraft.player)) {
                 entity.positionRider(this.minecraft.player);
                 this.minecraft.player.setOldPosAndRot();
-                if (entity.isControlledByOrIsLocalPlayer()) {
+                if (entity.isLocalInstanceAuthoritative()) {
                     this.connection.send(ServerboundMoveVehiclePacket.fromEntity(entity));
                 }
             }
@@ -661,7 +647,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         PacketUtils.ensureRunningOnSameThread(clientboundMoveEntityPacket, this, this.minecraft);
         Entity entity = clientboundMoveEntityPacket.getEntity(this.level);
         if (entity != null) {
-            if (entity.isControlledByLocalInstance()) {
+            if (entity.isLocalInstanceAuthoritative()) {
                 VecDeltaCodec vecDeltaCodec = entity.getPositionCodec();
                 Vec3 vec3 = vecDeltaCodec.decode(clientboundMoveEntityPacket.getXa(), clientboundMoveEntityPacket.getYa(), clientboundMoveEntityPacket.getZa());
                 vecDeltaCodec.setBase(vec3);
@@ -672,18 +658,13 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                         clientboundMoveEntityPacket.getXa(), clientboundMoveEntityPacket.getYa(), clientboundMoveEntityPacket.getZa()
                     );
                     vecDeltaCodec2.setBase(vec32);
-                    float f = clientboundMoveEntityPacket.hasRotation() ? clientboundMoveEntityPacket.getyRot() : entity.lerpTargetYRot();
-                    float g = clientboundMoveEntityPacket.hasRotation() ? clientboundMoveEntityPacket.getxRot() : entity.lerpTargetXRot();
-                    entity.lerpTo(vec32.x(), vec32.y(), vec32.z(), f, g, 3);
+                    if (clientboundMoveEntityPacket.hasRotation()) {
+                        entity.moveOrInterpolateTo(vec32, clientboundMoveEntityPacket.getYRot(), clientboundMoveEntityPacket.getXRot());
+                    } else {
+                        entity.moveOrInterpolateTo(vec32, entity.getYRot(), entity.getXRot());
+                    }
                 } else if (clientboundMoveEntityPacket.hasRotation()) {
-                    entity.lerpTo(
-                        entity.lerpTargetX(),
-                        entity.lerpTargetY(),
-                        entity.lerpTargetZ(),
-                        clientboundMoveEntityPacket.getyRot(),
-                        clientboundMoveEntityPacket.getxRot(),
-                        3
-                    );
+                    entity.moveOrInterpolateTo(entity.position(), clientboundMoveEntityPacket.getYRot(), clientboundMoveEntityPacket.getXRot());
                 }
 
                 entity.setOnGround(clientboundMoveEntityPacket.isOnGround());
@@ -694,9 +675,8 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     @Override
     public void handleMinecartAlongTrack(ClientboundMoveMinecartPacket clientboundMoveMinecartPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundMoveMinecartPacket, this, this.minecraft);
-        Entity entity = clientboundMoveMinecartPacket.getEntity(this.level);
-        if (entity instanceof AbstractMinecart abstractMinecart) {
-            if (!entity.isControlledByLocalInstance() && abstractMinecart.getBehavior() instanceof NewMinecartBehavior newMinecartBehavior) {
+        if (clientboundMoveMinecartPacket.getEntity(this.level) instanceof AbstractMinecart abstractMinecart) {
+            if (abstractMinecart.getBehavior() instanceof NewMinecartBehavior newMinecartBehavior) {
                 newMinecartBehavior.lerpSteps.addAll(clientboundMoveMinecartPacket.lerpSteps());
             }
         }
@@ -741,18 +721,11 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     }
 
     private static boolean setValuesFromPositionPacket(PositionMoveRotation positionMoveRotation, Set<Relative> set, Entity entity, boolean bl) {
-        PositionMoveRotation positionMoveRotation2 = PositionMoveRotation.ofEntityUsingLerpTarget(entity);
+        PositionMoveRotation positionMoveRotation2 = PositionMoveRotation.of(entity);
         PositionMoveRotation positionMoveRotation3 = PositionMoveRotation.calculateAbsolute(positionMoveRotation2, positionMoveRotation, set);
         boolean bl2 = positionMoveRotation2.position().distanceToSqr(positionMoveRotation3.position()) > 4096.0;
         if (bl && !bl2) {
-            entity.lerpTo(
-                positionMoveRotation3.position().x(),
-                positionMoveRotation3.position().y(),
-                positionMoveRotation3.position().z(),
-                positionMoveRotation3.yRot(),
-                positionMoveRotation3.xRot(),
-                3
-            );
+            entity.moveOrInterpolateTo(positionMoveRotation3.position(), positionMoveRotation3.yRot(), positionMoveRotation3.xRot());
             entity.setDeltaMovement(positionMoveRotation3.deltaMovement());
             return true;
         } else {
@@ -1264,8 +1237,8 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         localPlayer2.setShowDeathScreen(localPlayer.shouldShowDeathScreen());
         localPlayer2.setLastDeathLocation(commonPlayerSpawnInfo.lastDeathLocation());
         localPlayer2.setPortalCooldown(commonPlayerSpawnInfo.portalCooldown());
-        localPlayer2.spinningEffectIntensity = localPlayer.spinningEffectIntensity;
-        localPlayer2.oSpinningEffectIntensity = localPlayer.oSpinningEffectIntensity;
+        localPlayer2.portalEffectIntensity = localPlayer.portalEffectIntensity;
+        localPlayer2.oPortalEffectIntensity = localPlayer.oPortalEffectIntensity;
         if (this.minecraft.screen instanceof DeathScreen || this.minecraft.screen instanceof DeathScreen.TitleConfirmScreen) {
             this.minecraft.setScreen(null);
         }
@@ -2068,11 +2041,20 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     public void handleMoveVehicle(ClientboundMoveVehiclePacket clientboundMoveVehiclePacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundMoveVehiclePacket, this, this.minecraft);
         Entity entity = this.minecraft.player.getRootVehicle();
-        if (entity != this.minecraft.player && entity.isControlledByLocalInstance()) {
+        if (entity != this.minecraft.player && entity.isLocalInstanceAuthoritative()) {
             Vec3 vec3 = clientboundMoveVehiclePacket.position();
-            Vec3 vec32 = new Vec3(entity.lerpTargetX(), entity.lerpTargetY(), entity.lerpTargetZ());
+            Vec3 vec32;
+            if (entity.isInterpolating()) {
+                vec32 = entity.getInterpolation().position();
+            } else {
+                vec32 = entity.position();
+            }
+
             if (vec3.distanceTo(vec32) > 1.0E-5F) {
-                entity.cancelLerp();
+                if (entity.isInterpolating()) {
+                    entity.getInterpolation().cancel();
+                }
+
                 entity.absMoveTo(vec3.x(), vec3.y(), vec3.z(), clientboundMoveVehiclePacket.yRot(), clientboundMoveVehiclePacket.xRot());
             }
 

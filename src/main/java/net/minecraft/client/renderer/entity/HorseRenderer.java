@@ -4,7 +4,6 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.model.HorseModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.HorseArmorLayer;
@@ -16,15 +15,24 @@ import net.minecraft.world.entity.animal.horse.Variant;
 
 @Environment(EnvType.CLIENT)
 public final class HorseRenderer extends AbstractHorseRenderer<Horse, HorseRenderState, HorseModel> {
-    private static final Map<Variant, ResourceLocation> LOCATION_BY_VARIANT = Util.make(Maps.newEnumMap(Variant.class), enumMap -> {
-        enumMap.put(Variant.WHITE, ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_white.png"));
-        enumMap.put(Variant.CREAMY, ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_creamy.png"));
-        enumMap.put(Variant.CHESTNUT, ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_chestnut.png"));
-        enumMap.put(Variant.BROWN, ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_brown.png"));
-        enumMap.put(Variant.BLACK, ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_black.png"));
-        enumMap.put(Variant.GRAY, ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_gray.png"));
-        enumMap.put(Variant.DARK_BROWN, ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_darkbrown.png"));
-    });
+    private static final Map<Variant, ResourceLocation> LOCATION_BY_VARIANT = Maps.newEnumMap(
+        Map.of(
+            Variant.WHITE,
+            ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_white.png"),
+            Variant.CREAMY,
+            ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_creamy.png"),
+            Variant.CHESTNUT,
+            ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_chestnut.png"),
+            Variant.BROWN,
+            ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_brown.png"),
+            Variant.BLACK,
+            ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_black.png"),
+            Variant.GRAY,
+            ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_gray.png"),
+            Variant.DARK_BROWN,
+            ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_darkbrown.png")
+        )
+    );
 
     public HorseRenderer(EntityRendererProvider.Context context) {
         super(context, new HorseModel(context.bakeLayer(ModelLayers.HORSE)), new HorseModel(context.bakeLayer(ModelLayers.HORSE_BABY)));

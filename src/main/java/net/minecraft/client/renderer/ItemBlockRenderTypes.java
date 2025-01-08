@@ -285,6 +285,8 @@ public class ItemBlockRenderTypes {
         hashMap.put(Blocks.FLOWERING_AZALEA, renderType3);
         hashMap.put(Blocks.AZALEA, renderType3);
         hashMap.put(Blocks.PINK_PETALS, renderType3);
+        hashMap.put(Blocks.WILDFLOWERS, renderType3);
+        hashMap.put(Blocks.LEAF_LITTER, renderType3);
         hashMap.put(Blocks.BIG_DRIPLEAF, renderType3);
         hashMap.put(Blocks.BIG_DRIPLEAF_STEM, renderType3);
         hashMap.put(Blocks.SMALL_DRIPLEAF, renderType3);

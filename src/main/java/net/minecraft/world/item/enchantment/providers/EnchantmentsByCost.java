@@ -28,7 +28,7 @@ public record EnchantmentsByCost(HolderSet<Enchantment> enchantments, IntProvide
         for (EnchantmentInstance enchantmentInstance : EnchantmentHelper.selectEnchantment(
             randomSource, itemStack, this.cost.sample(randomSource), this.enchantments.stream()
         )) {
-            mutable.upgrade(enchantmentInstance.enchantment, enchantmentInstance.level);
+            mutable.upgrade(enchantmentInstance.enchantment(), enchantmentInstance.level());
         }
     }
 

@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 
-public class HoeItem extends DiggerItem {
+public class HoeItem extends Item {
     protected static final Map<Block, Pair<Predicate<UseOnContext>, Consumer<UseOnContext>>> TILLABLES = Maps.newHashMap(
         ImmutableMap.of(
             Blocks.GRASS_BLOCK,
@@ -39,7 +39,7 @@ public class HoeItem extends DiggerItem {
     );
 
     public HoeItem(ToolMaterial toolMaterial, float f, float g, Item.Properties properties) {
-        super(toolMaterial, BlockTags.MINEABLE_WITH_HOE, f, g, properties);
+        super(properties.tool(toolMaterial, BlockTags.MINEABLE_WITH_HOE, f, g, false));
     }
 
     @Override

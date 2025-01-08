@@ -25,9 +25,8 @@ public class CactusBlock extends Block {
     public static final MapCodec<CactusBlock> CODEC = simpleCodec(CactusBlock::new);
     public static final IntegerProperty AGE = BlockStateProperties.AGE_15;
     public static final int MAX_AGE = 15;
-    protected static final int AABB_OFFSET = 1;
-    protected static final VoxelShape COLLISION_SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 15.0, 15.0);
-    protected static final VoxelShape OUTLINE_SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 16.0, 15.0);
+    private static final VoxelShape SHAPE = Block.column(14.0, 0.0, 16.0);
+    private static final VoxelShape SHAPE_COLLISION = Block.column(14.0, 0.0, 15.0);
 
     @Override
     public MapCodec<CactusBlock> codec() {
@@ -61,10 +60,10 @@ public class CactusBlock extends Block {
                 if (j == 15) {
                     serverLevel.setBlockAndUpdate(blockPos2, this.defaultBlockState());
                     BlockState blockState2 = blockState.setValue(AGE, 0);
-                    serverLevel.setBlock(blockPos, blockState2, 4);
+                    serverLevel.setBlock(blockPos, blockState2, 260);
                     serverLevel.neighborChanged(blockState2, blockPos2, this, null, false);
                 } else {
-                    serverLevel.setBlock(blockPos, blockState.setValue(AGE, j + 1), 4);
+                    serverLevel.setBlock(blockPos, blockState.setValue(AGE, j + 1), 260);
                 }
             }
         }
@@ -72,12 +71,12 @@ public class CactusBlock extends Block {
 
     @Override
     protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return COLLISION_SHAPE;
+        return SHAPE_COLLISION;
     }
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return OUTLINE_SHAPE;
+        return SHAPE;
     }
 
     @Override

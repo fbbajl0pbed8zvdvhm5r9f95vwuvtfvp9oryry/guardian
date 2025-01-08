@@ -19,7 +19,7 @@ public class OfferFlowerGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!this.golem.level().isDay()) {
+        if (!this.golem.level().isBrightOutside()) {
             return false;
         }
 

@@ -6,36 +6,34 @@ import com.mojang.datafixers.OpticFinder;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
-import com.mojang.serialization.Dynamic;
-import java.util.Optional;
-import net.minecraft.util.datafix.ComponentDataFixUtils;
+import com.mojang.datafixers.util.Pair;
+import net.minecraft.util.datafix.LegacyComponentDataFixUtils;
 
 public class ItemCustomNameToComponentFix extends DataFix {
-    public ItemCustomNameToComponentFix(Schema schema, boolean bl) {
-        super(schema, bl);
-    }
-
-    private Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        Optional<? extends Dynamic<?>> optional = dynamic.get("display").result();
-        if (optional.isPresent()) {
-            Dynamic<?> dynamic2 = (Dynamic<?>)optional.get();
-            Optional<String> optional2 = dynamic2.get("Name").asString().result();
-            if (optional2.isPresent()) {
-                dynamic2 = dynamic2.set("Name", ComponentDataFixUtils.createPlainTextComponent(dynamic2.getOps(), optional2.get()));
-            }
-
-            return dynamic.set("display", dynamic2);
-        } else {
-            return dynamic;
-        }
+    public ItemCustomNameToComponentFix(Schema schema) {
+        super(schema, false);
     }
 
     @Override
     public TypeRewriteRule makeRule() {
         Type<?> type = this.getInputSchema().getType(References.ITEM_STACK);
+        Type<Pair<String, String>> type2 = (Type<Pair<String, String>>)this.getInputSchema().getType(References.TEXT_COMPONENT);
         OpticFinder<?> opticFinder = type.findField("tag");
+        OpticFinder<?> opticFinder2 = opticFinder.type().findField("display");
+        OpticFinder<?> opticFinder3 = opticFinder2.type().findField("Name");
+        OpticFinder<Pair<String, String>> opticFinder4 = DSL.typeFinder(type2);
         return this.fixTypeEverywhereTyped(
-            "ItemCustomNameToComponentFix", type, typed -> typed.updateTyped(opticFinder, typedx -> typedx.update(DSL.remainderFinder(), this::fixTag))
+            "ItemCustomNameToComponentFix",
+            type,
+            typed -> typed.updateTyped(
+                opticFinder,
+                typedx -> typedx.updateTyped(
+                    opticFinder2,
+                    typedxx -> typedxx.updateTyped(
+                        opticFinder3, typedxxx -> typedxxx.update(opticFinder4, pair -> pair.mapSecond(LegacyComponentDataFixUtils::createTextComponentJson))
+                    )
+                )
+            )
         );
     }
 }

@@ -14,7 +14,7 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.client.resources.model.WeightedBakedModel;
-import net.minecraft.util.random.SimpleWeightedRandomList;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
@@ -42,7 +42,7 @@ public record MultiVariant(List<Variant> variants) implements UnbakedBlockStateM
             return modelBaker.bake(variant.modelLocation(), variant);
         }
 
-        SimpleWeightedRandomList.Builder<BakedModel> builder = SimpleWeightedRandomList.builder();
+        WeightedList.Builder<BakedModel> builder = WeightedList.builder();
 
         for (Variant variant2 : this.variants) {
             BakedModel bakedModel = modelBaker.bake(variant2.modelLocation(), variant2);

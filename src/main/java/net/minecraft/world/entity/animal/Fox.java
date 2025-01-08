@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -38,6 +39,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -100,8 +102,12 @@ public class Fox extends Animal implements VariantHolder<Fox.Variant> {
     private static final int FLAG_SLEEPING = 32;
     private static final int FLAG_FACEPLANTED = 64;
     private static final int FLAG_DEFENDING = 128;
-    private static final EntityDataAccessor<Optional<UUID>> DATA_TRUSTED_ID_0 = SynchedEntityData.defineId(Fox.class, EntityDataSerializers.OPTIONAL_UUID);
-    private static final EntityDataAccessor<Optional<UUID>> DATA_TRUSTED_ID_1 = SynchedEntityData.defineId(Fox.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> DATA_TRUSTED_ID_0 = SynchedEntityData.defineId(
+        Fox.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE
+    );
+    private static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> DATA_TRUSTED_ID_1 = SynchedEntityData.defineId(
+        Fox.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE
+    );
     static final Predicate<ItemEntity> ALLOWED_ITEMS = itemEntity -> !itemEntity.hasPickUpDelay() && itemEntity.isAlive();
     private static final Predicate<Entity> TRUSTED_TARGET_SELECTOR = entity -> !(entity instanceof LivingEntity livingEntity)
         ? false
@@ -156,12 +162,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Variant> {
             .addGoal(
                 4,
                 new AvoidEntityGoal<>(
-                    this,
-                    Player.class,
-                    16.0F,
-                    1.6,
-                    1.4,
-                    livingEntity -> AVOID_PLAYERS.test(livingEntity) && !this.trusts(livingEntity.getUUID()) && !this.isDefending()
+                    this, Player.class, 16.0F, 1.6, 1.4, livingEntity -> AVOID_PLAYERS.test(livingEntity) && !this.trusts(livingEntity) && !this.isDefending()
                 )
             );
         this.goalSelector
@@ -184,10 +185,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Variant> {
             .addGoal(
                 3,
                 new Fox.DefendTrustedTargetGoal(
-                    LivingEntity.class,
-                    false,
-                    false,
-                    (livingEntity, serverLevel) -> TRUSTED_TARGET_SELECTOR.test(livingEntity) && !this.trusts(livingEntity.getUUID())
+                    LivingEntity.class, false, false, (livingEntity, serverLevel) -> TRUSTED_TARGET_SELECTOR.test(livingEntity) && !this.trusts(livingEntity)
                 )
             );
     }
@@ -376,36 +374,28 @@ public class Fox extends Animal implements VariantHolder<Fox.Variant> {
         this.entityData.set(DATA_TYPE_ID, variant.getId());
     }
 
-    List<UUID> getTrustedUUIDs() {
-        Optional<UUID> optional = this.entityData.get(DATA_TRUSTED_ID_0);
-        Optional<UUID> optional2 = this.entityData.get(DATA_TRUSTED_ID_1);
-        if (optional.isPresent() && optional2.isPresent()) {
-            return List.of(optional.get(), optional2.get());
-        } else if (optional.isPresent()) {
-            return List.of(optional.get());
-        } else {
-            return optional2.isPresent() ? List.of(optional2.get()) : List.of();
-        }
+    Stream<EntityReference<LivingEntity>> getTrustedEntities() {
+        return Stream.concat(this.entityData.get(DATA_TRUSTED_ID_0).stream(), this.entityData.get(DATA_TRUSTED_ID_1).stream());
     }
 
-    void addTrustedUUID(@Nullable UUID uUID) {
+    void addTrustedEntity(LivingEntity livingEntity) {
+        this.addTrustedEntity(new EntityReference<>(livingEntity));
+    }
+
+    private void addTrustedEntity(EntityReference<LivingEntity> entityReference) {
         if (this.entityData.get(DATA_TRUSTED_ID_0).isPresent()) {
-            this.entityData.set(DATA_TRUSTED_ID_1, Optional.ofNullable(uUID));
+            this.entityData.set(DATA_TRUSTED_ID_1, Optional.of(entityReference));
         } else {
-            this.entityData.set(DATA_TRUSTED_ID_0, Optional.ofNullable(uUID));
+            this.entityData.set(DATA_TRUSTED_ID_0, Optional.of(entityReference));
         }
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        List<UUID> list = this.getTrustedUUIDs();
+        Stream<UUID> stream = this.getTrustedEntities().map(EntityReference::getUUID);
         ListTag listTag = new ListTag();
-
-        for (UUID uUID : list) {
-            listTag.add(NbtUtils.createUUID(uUID));
-        }
-
+        stream.forEach(uUID -> listTag.add(NbtUtils.createUUID(uUID)));
         compoundTag.put("Trusted", listTag);
         compoundTag.putBoolean("Sleeping", this.isSleeping());
         compoundTag.putString("Type", this.getVariant().getSerializedName());
@@ -418,7 +408,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Variant> {
         super.readAdditionalSaveData(compoundTag);
 
         for (Tag tag : compoundTag.getList("Trusted", 11)) {
-            this.addTrustedUUID(NbtUtils.loadUUID(tag));
+            this.addTrustedEntity(new EntityReference<>(NbtUtils.loadUUID(tag)));
         }
 
         this.setSleeping(compoundTag.getBoolean("Sleeping"));
@@ -567,7 +557,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Variant> {
 
     @Override
     protected void onOffspringSpawnedFromEgg(Player player, Mob mob) {
-        ((Fox)mob).addTrustedUUID(player.getUUID());
+        ((Fox)mob).addTrustedEntity(player);
     }
 
     public boolean isPouncing() {
@@ -654,7 +644,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Variant> {
             return SoundEvents.FOX_SLEEP;
         }
 
-        if (!this.level().isDay() && this.random.nextFloat() < 0.1F) {
+        if (!this.level().isBrightOutside() && this.random.nextFloat() < 0.1F) {
             List<Player> list = this.level().getEntitiesOfClass(Player.class, this.getBoundingBox().inflate(16.0, 16.0, 16.0), EntitySelector.NO_SPECTATORS);
             if (list.isEmpty()) {
                 return SoundEvents.FOX_SCREECH;
@@ -676,8 +666,8 @@ public class Fox extends Animal implements VariantHolder<Fox.Variant> {
         return SoundEvents.FOX_DEATH;
     }
 
-    boolean trusts(UUID uUID) {
-        return this.getTrustedUUIDs().contains(uUID);
+    boolean trusts(LivingEntity livingEntity) {
+        return this.getTrustedEntities().anyMatch(entityReference -> entityReference.matches(livingEntity));
     }
 
     @Override
@@ -737,8 +727,9 @@ public class Fox extends Animal implements VariantHolder<Fox.Variant> {
 
             ServerLevel serverLevel = getServerLevel(Fox.this.level());
 
-            for (UUID uUID : Fox.this.getTrustedUUIDs()) {
-                if (serverLevel.getEntity(uUID) instanceof LivingEntity livingEntity) {
+            for (EntityReference<LivingEntity> entityReference : Fox.this.getTrustedEntities().toList()) {
+                LivingEntity livingEntity = entityReference.getEntity(serverLevel, LivingEntity.class);
+                if (livingEntity != null) {
                     this.trustedLastHurt = livingEntity;
                     this.trustedLastHurtBy = livingEntity.getLastHurtByMob();
                     int i = livingEntity.getLastHurtByMobTimestamp();
@@ -806,10 +797,10 @@ public class Fox extends Animal implements VariantHolder<Fox.Variant> {
                 return true;
             } else if (livingEntity instanceof TamableAnimal) {
                 return !((TamableAnimal)livingEntity).isTame();
-            } else if (!(livingEntity instanceof Player) || !livingEntity.isSpectator() && !((Player)livingEntity).isCreative()) {
-                return Fox.this.trusts(livingEntity.getUUID()) ? false : !livingEntity.isSleeping() && !livingEntity.isDiscrete();
-            } else {
+            } else if (livingEntity instanceof Player player && (player.isSpectator() || player.isCreative())) {
                 return false;
+            } else {
+                return Fox.this.trusts(livingEntity) ? false : !livingEntity.isSleeping() && !livingEntity.isDiscrete();
             }
         }
     }
@@ -853,13 +844,13 @@ public class Fox extends Animal implements VariantHolder<Fox.Variant> {
                 ServerPlayer serverPlayer2 = this.partner.getLoveCause();
                 ServerPlayer serverPlayer3 = serverPlayer;
                 if (serverPlayer != null) {
-                    fox.addTrustedUUID(serverPlayer.getUUID());
+                    fox.addTrustedEntity(serverPlayer);
                 } else {
                     serverPlayer3 = serverPlayer2;
                 }
 
                 if (serverPlayer2 != null && serverPlayer != serverPlayer2) {
-                    fox.addTrustedUUID(serverPlayer2.getUUID());
+                    fox.addTrustedEntity(serverPlayer2);
                 }
 
                 if (serverPlayer3 != null) {
@@ -1353,7 +1344,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Variant> {
                 } else {
                     this.interval = 100;
                     BlockPos blockPos = this.mob.blockPosition();
-                    return Fox.this.level().isDay()
+                    return Fox.this.level().isBrightOutside()
                         && Fox.this.level().canSeeSky(blockPos)
                         && !((ServerLevel)Fox.this.level()).isVillage(blockPos)
                         && this.setWantedPos();
@@ -1393,7 +1384,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Variant> {
                 this.countdown--;
                 return false;
             } else {
-                return Fox.this.level().isDay() && this.hasShelter() && !this.alertable() && !Fox.this.isInPowderSnow;
+                return Fox.this.level().isBrightOutside() && this.hasShelter() && !this.alertable() && !Fox.this.isInPowderSnow;
             }
         }
 

@@ -275,7 +275,7 @@ public class MapItem extends Item {
                     mapItemSavedData.tickCarriedBy(player, itemStack);
                 }
 
-                if (!mapItemSavedData.locked && (bl || entity instanceof Player && ((Player)entity).getOffhandItem() == itemStack)) {
+                if (!mapItemSavedData.locked && (bl || entity instanceof Player player2 && player2.getOffhandItem() == itemStack)) {
                     this.update(level, entity, mapItemSavedData);
                 }
             }

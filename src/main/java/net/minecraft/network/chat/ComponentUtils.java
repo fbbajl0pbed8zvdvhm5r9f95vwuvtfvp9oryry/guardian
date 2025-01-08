@@ -54,16 +54,12 @@ public class ComponentUtils {
     }
 
     private static Style resolveStyle(@Nullable CommandSourceStack commandSourceStack, Style style, @Nullable Entity entity, int i) throws CommandSyntaxException {
-        HoverEvent hoverEvent = style.getHoverEvent();
-        if (hoverEvent != null) {
-            Component component = hoverEvent.getValue(HoverEvent.Action.SHOW_TEXT);
-            if (component != null) {
-                HoverEvent hoverEvent2 = new HoverEvent(HoverEvent.Action.SHOW_TEXT, updateForEntity(commandSourceStack, component, entity, i + 1));
-                return style.withHoverEvent(hoverEvent2);
-            }
+        if (style.getHoverEvent() instanceof HoverEvent.ShowText(Component component)) {
+            HoverEvent hoverEvent2 = new HoverEvent.ShowText(updateForEntity(commandSourceStack, component, entity, i + 1));
+            return style.withHoverEvent(hoverEvent2);
+        } else {
+            return style;
         }
-
-        return style;
     }
 
     public static Component formatList(Collection<String> collection) {
@@ -143,8 +139,8 @@ public class ComponentUtils {
             Component.literal(string)
                 .withStyle(
                     style -> style.withColor(ChatFormatting.GREEN)
-                        .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, string))
-                        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("chat.copy.click")))
+                        .withClickEvent(new ClickEvent.CopyToClipboard(string))
+                        .withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat.copy.click")))
                         .withInsertion(string)
                 )
         );

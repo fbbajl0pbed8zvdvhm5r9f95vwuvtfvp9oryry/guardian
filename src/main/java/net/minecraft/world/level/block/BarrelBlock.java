@@ -51,9 +51,8 @@ public class BarrelBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        Containers.dropContentsOnDestroy(blockState, blockState2, level, blockPos);
-        super.onRemove(blockState, level, blockPos, blockState2, bl);
+    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
+        Containers.updateNeighboursAfterDestroy(blockState, serverLevel, blockPos);
     }
 
     @Override

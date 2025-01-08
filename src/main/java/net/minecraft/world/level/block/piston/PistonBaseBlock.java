@@ -16,7 +16,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -52,13 +51,8 @@ public class PistonBaseBlock extends DirectionalBlock {
     public static final int TRIGGER_EXTEND = 0;
     public static final int TRIGGER_CONTRACT = 1;
     public static final int TRIGGER_DROP = 2;
-    public static final float PLATFORM_THICKNESS = 4.0F;
-    protected static final VoxelShape EAST_AABB = Block.box(0.0, 0.0, 0.0, 12.0, 16.0, 16.0);
-    protected static final VoxelShape WEST_AABB = Block.box(4.0, 0.0, 0.0, 16.0, 16.0, 16.0);
-    protected static final VoxelShape SOUTH_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 12.0);
-    protected static final VoxelShape NORTH_AABB = Block.box(0.0, 0.0, 4.0, 16.0, 16.0, 16.0);
-    protected static final VoxelShape UP_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 12.0, 16.0);
-    protected static final VoxelShape DOWN_AABB = Block.box(0.0, 4.0, 0.0, 16.0, 16.0, 16.0);
+    public static final int PLATFORM_THICKNESS = 4;
+    private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateAll(Block.boxZ(16.0, 4.0, 16.0));
     private final boolean isSticky;
 
     @Override
@@ -74,25 +68,7 @@ public class PistonBaseBlock extends DirectionalBlock {
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        if (blockState.getValue(EXTENDED)) {
-            switch ((Direction)blockState.getValue(FACING)) {
-                case DOWN:
-                    return DOWN_AABB;
-                case UP:
-                default:
-                    return UP_AABB;
-                case NORTH:
-                    return NORTH_AABB;
-                case SOUTH:
-                    return SOUTH_AABB;
-                case WEST:
-                    return WEST_AABB;
-                case EAST:
-                    return EAST_AABB;
-            }
-        } else {
-            return Shapes.block();
-        }
+        return blockState.getValue(EXTENDED) ? SHAPES.get(blockState.getValue(FACING)) : Shapes.block();
     }
 
     @Override
@@ -194,7 +170,7 @@ public class PistonBaseBlock extends DirectionalBlock {
             }
 
             level.setBlock(blockPos, blockState2, 67);
-            level.playSound((Player)null, blockPos, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.5F, level.random.nextFloat() * 0.25F + 0.6F);
+            level.playSound(null, blockPos, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.5F, level.random.nextFloat() * 0.25F + 0.6F);
             level.gameEvent(GameEvent.BLOCK_ACTIVATE, blockPos, GameEvent.Context.of(blockState2));
         } else if (i == 1 || i == 2) {
             BlockEntity blockEntity = level.getBlockEntity(blockPos.relative(direction));
@@ -206,13 +182,13 @@ public class PistonBaseBlock extends DirectionalBlock {
                 .defaultBlockState()
                 .setValue(MovingPistonBlock.FACING, direction)
                 .setValue(MovingPistonBlock.TYPE, this.isSticky ? PistonType.STICKY : PistonType.DEFAULT);
-            level.setBlock(blockPos, blockState3, 20);
+            level.setBlock(blockPos, blockState3, 276);
             level.setBlockEntity(
                 MovingPistonBlock.newMovingBlockEntity(
                     blockPos, blockState3, this.defaultBlockState().setValue(FACING, Direction.from3DDataValue(j & 7)), direction, false, true
                 )
             );
-            level.blockUpdated(blockPos, blockState3.getBlock());
+            level.updateNeighborsAt(blockPos, blockState3.getBlock());
             blockState3.updateNeighbourShapes(level, blockPos, 2);
             if (this.isSticky) {
                 BlockPos blockPos2 = blockPos.offset(direction.getStepX() * 2, direction.getStepY() * 2, direction.getStepZ() * 2);
@@ -242,7 +218,7 @@ public class PistonBaseBlock extends DirectionalBlock {
                 level.removeBlock(blockPos.relative(direction), false);
             }
 
-            level.playSound((Player)null, blockPos, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.5F, level.random.nextFloat() * 0.15F + 0.6F);
+            level.playSound(null, blockPos, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.5F, level.random.nextFloat() * 0.15F + 0.6F);
             level.gameEvent(GameEvent.BLOCK_DEACTIVATE, blockPos, GameEvent.Context.of(blockState3));
         }
 
@@ -296,7 +272,7 @@ public class PistonBaseBlock extends DirectionalBlock {
     private boolean moveBlocks(Level level, BlockPos blockPos, Direction direction, boolean bl) {
         BlockPos blockPos2 = blockPos.relative(direction);
         if (!bl && level.getBlockState(blockPos2).is(Blocks.PISTON_HEAD)) {
-            level.setBlock(blockPos2, Blocks.AIR.defaultBlockState(), 20);
+            level.setBlock(blockPos2, Blocks.AIR.defaultBlockState(), 276);
         }
 
         PistonStructureResolver pistonStructureResolver = new PistonStructureResolver(level, blockPos, direction, bl);
@@ -339,7 +315,7 @@ public class PistonBaseBlock extends DirectionalBlock {
             blockPos5 = blockPos5.relative(direction2);
             map.remove(blockPos5);
             BlockState blockState4 = Blocks.MOVING_PISTON.defaultBlockState().setValue(FACING, direction);
-            level.setBlock(blockPos5, blockState4, 68);
+            level.setBlock(blockPos5, blockState4, 324);
             level.setBlockEntity(MovingPistonBlock.newMovingBlockEntity(blockPos5, blockState4, list2.get(k), direction, bl, false));
             blockStates[i++] = blockState3;
         }
@@ -355,7 +331,7 @@ public class PistonBaseBlock extends DirectionalBlock {
                 .setValue(MovingPistonBlock.FACING, direction)
                 .setValue(MovingPistonBlock.TYPE, this.isSticky ? PistonType.STICKY : PistonType.DEFAULT);
             map.remove(blockPos2);
-            level.setBlock(blockPos2, blockState6, 68);
+            level.setBlock(blockPos2, blockState6, 324);
             level.setBlockEntity(MovingPistonBlock.newMovingBlockEntity(blockPos2, blockState6, blockState5, direction, true, true));
         }
 

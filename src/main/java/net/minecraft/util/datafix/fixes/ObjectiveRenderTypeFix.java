@@ -8,8 +8,8 @@ import com.mojang.datafixers.types.Type;
 import java.util.Optional;
 
 public class ObjectiveRenderTypeFix extends DataFix {
-    public ObjectiveRenderTypeFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ObjectiveRenderTypeFix(Schema schema) {
+        super(schema, false);
     }
 
     private static String getRenderType(String string) {

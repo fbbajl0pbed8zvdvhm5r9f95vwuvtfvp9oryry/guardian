@@ -12,10 +12,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.SmithingTransformRecipe;
+import net.minecraft.world.item.crafting.TransmuteResult;
 
 public class SmithingTransformRecipeBuilder {
     private final Ingredient template;
@@ -56,7 +56,7 @@ public class SmithingTransformRecipeBuilder {
             .requirements(AdvancementRequirements.Strategy.OR);
         this.criteria.forEach(builder::addCriterion);
         SmithingTransformRecipe smithingTransformRecipe = new SmithingTransformRecipe(
-            Optional.of(this.template), Optional.of(this.base), Optional.of(this.addition), new ItemStack(this.result)
+            Optional.of(this.template), Optional.of(this.base), Optional.of(this.addition), new TransmuteResult(this.result)
         );
         recipeOutput.accept(
             resourceKey, smithingTransformRecipe, builder.build(resourceKey.location().withPrefix("recipes/" + this.category.getFolderName() + "/"))

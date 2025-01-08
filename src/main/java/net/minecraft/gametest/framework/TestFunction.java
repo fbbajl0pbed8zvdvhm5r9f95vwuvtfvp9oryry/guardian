@@ -25,6 +25,12 @@ public record TestFunction(
         this(string, string2, string3, rotation, i, l, bl, false, 1, 1, false, consumer);
     }
 
+    public TestFunction(
+        String string, String string2, String string3, Rotation rotation, int i, long l, boolean bl, boolean bl2, Consumer<GameTestHelper> consumer
+    ) {
+        this(string, string2, string3, rotation, i, l, bl, false, 1, 1, bl2, consumer);
+    }
+
     public void run(GameTestHelper gameTestHelper) {
         this.function.accept(gameTestHelper);
     }

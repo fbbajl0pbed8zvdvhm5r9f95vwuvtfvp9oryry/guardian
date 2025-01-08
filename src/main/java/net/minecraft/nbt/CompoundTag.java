@@ -18,6 +18,7 @@ import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
+import net.minecraft.Util;
 
 public class CompoundTag implements Tag {
     public static final Codec<CompoundTag> CODEC = Codec.PASSTHROUGH
@@ -351,14 +352,18 @@ public class CompoundTag implements Tag {
     }
 
     public float getFloat(String string) {
+        return this.getFloatOrDefault(string, 0.0F);
+    }
+
+    public float getFloatOrDefault(String string, float f) {
         try {
             if (this.contains(string, 99)) {
                 return ((NumericTag)this.tags.get(string)).getAsFloat();
             }
-        } catch (ClassCastException var3) {
+        } catch (ClassCastException var4) {
         }
 
-        return 0.0F;
+        return f;
     }
 
     public double getDouble(String string) {
@@ -479,8 +484,7 @@ public class CompoundTag implements Tag {
     }
 
     public CompoundTag copy() {
-        Map<String, Tag> map = Maps.newHashMap(Maps.transformValues(this.tags, Tag::copy));
-        return new CompoundTag(map);
+        return new CompoundTag(Util.mapValues(this.tags, Tag::copy));
     }
 
     @Override

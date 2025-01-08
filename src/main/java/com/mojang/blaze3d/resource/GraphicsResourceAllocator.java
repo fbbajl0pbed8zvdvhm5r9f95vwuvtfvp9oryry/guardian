@@ -8,7 +8,9 @@ public interface GraphicsResourceAllocator {
     GraphicsResourceAllocator UNPOOLED = new GraphicsResourceAllocator() {
         @Override
         public <T> T acquire(ResourceDescriptor<T> resourceDescriptor) {
-            return resourceDescriptor.allocate();
+            T object = resourceDescriptor.allocate();
+            resourceDescriptor.prepare(object);
+            return object;
         }
 
         @Override

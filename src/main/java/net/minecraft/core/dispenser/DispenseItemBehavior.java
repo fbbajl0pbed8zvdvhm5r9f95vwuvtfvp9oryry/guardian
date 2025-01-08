@@ -22,7 +22,6 @@ import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.PrimedTnt;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BoneMealItem;
 import net.minecraft.world.item.DispensibleContainerItem;
 import net.minecraft.world.item.DyeColor;
@@ -254,7 +253,7 @@ public interface DispenseItemBehavior {
                     serverLevel.setBlockAndUpdate(blockPos, blockState.setValue(BlockStateProperties.LIT, true));
                     serverLevel.gameEvent(null, GameEvent.BLOCK_CHANGE, blockPos);
                 } else if (blockState.getBlock() instanceof TntBlock) {
-                    TntBlock.explode(serverLevel, blockPos);
+                    TntBlock.prime(serverLevel, blockPos);
                     serverLevel.removeBlock(blockPos, false);
                 } else {
                     this.setSuccess(false);
@@ -482,7 +481,7 @@ public interface DispenseItemBehavior {
                         }
                     }
 
-                    serverLevel.playSound((Player)null, blockPos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    serverLevel.playSound(null, blockPos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
                     serverLevel.gameEvent(null, GameEvent.FLUID_PLACE, blockPos);
                     serverLevel.setBlockAndUpdate(blockPos2, Blocks.MUD.defaultBlockState());
                     return this.consumeWithRemainder(blockSource, itemStack, new ItemStack(Items.GLASS_BOTTLE));

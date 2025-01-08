@@ -30,7 +30,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
@@ -436,11 +435,9 @@ public class Options {
         "options.allowServerListing", OptionInstance.cachedConstantTooltip(ALLOW_SERVER_LISTING_TOOLTIP), true, boolean_ -> {}
     );
     private final OptionInstance<Boolean> reducedDebugInfo = OptionInstance.createBoolean("options.reducedDebugInfo", false);
-    private final Map<SoundSource, OptionInstance<Double>> soundSourceVolumes = Util.make(new EnumMap<>(SoundSource.class), enumMap -> {
-        for (SoundSource soundSource : SoundSource.values()) {
-            enumMap.put(soundSource, this.createSoundSliderOptionInstance("soundCategory." + soundSource.getName(), soundSource));
-        }
-    });
+    private final Map<SoundSource, OptionInstance<Double>> soundSourceVolumes = Util.makeEnumMap(
+        SoundSource.class, soundSource -> this.createSoundSliderOptionInstance("soundCategory." + soundSource.getName(), soundSource)
+    );
     private final OptionInstance<Boolean> showSubtitles = OptionInstance.createBoolean("options.showSubtitles", false);
     private static final Component DIRECTIONAL_AUDIO_TOOLTIP_ON = Component.translatable("options.directionalAudio.on.tooltip");
     private static final Component DIRECTIONAL_AUDIO_TOOLTIP_OFF = Component.translatable("options.directionalAudio.off.tooltip");
@@ -734,6 +731,7 @@ public class Options {
     );
     public boolean onboardAccessibility = true;
     public boolean syncWrites;
+    public boolean startedCleanly = true;
 
     public OptionInstance<Boolean> darkMojangStudiosBackground() {
         return this.darkMojangStudiosBackground;
@@ -1233,6 +1231,7 @@ public class Options {
         fieldAccess.process("telemetryOptInExtra", this.telemetryOptInExtra);
         this.onboardAccessibility = fieldAccess.process("onboardAccessibility", this.onboardAccessibility);
         fieldAccess.process("menuBackgroundBlurriness", this.menuBackgroundBlurriness);
+        this.startedCleanly = fieldAccess.process("startedCleanly", this.startedCleanly);
 
         for (KeyMapping keyMapping : this.keyMappings) {
             String string = keyMapping.saveString();
@@ -1447,14 +1446,25 @@ public class Options {
                     }
                 }
             );
-            if (this.minecraft.getWindow().getPreferredFullscreenVideoMode().isPresent()) {
-                printWriter.println("fullscreenResolution:" + this.minecraft.getWindow().getPreferredFullscreenVideoMode().get().write());
+            String string = this.getFullscreenVideoModeString();
+            if (string != null) {
+                printWriter.println("fullscreenResolution:" + string);
             }
         } catch (Exception exception) {
             LOGGER.error("Failed to save options", exception);
         }
 
         this.broadcastOptions();
+    }
+
+    @Nullable
+    private String getFullscreenVideoModeString() {
+        Window window = this.minecraft.getWindow();
+        if (window == null) {
+            return this.fullscreenVideoModeString;
+        } else {
+            return window.getPreferredFullscreenVideoMode().isPresent() ? window.getPreferredFullscreenVideoMode().get().write() : null;
+        }
     }
 
     public ClientInformation buildPlayerInformation() {

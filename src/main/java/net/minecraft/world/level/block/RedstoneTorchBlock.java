@@ -54,9 +54,9 @@ public class RedstoneTorchBlock extends BaseTorchBlock {
     }
 
     @Override
-    protected void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
+    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
         if (!bl) {
-            this.notifyNeighbors(level, blockPos, blockState);
+            this.notifyNeighbors(serverLevel, blockPos, blockState);
         }
     }
 

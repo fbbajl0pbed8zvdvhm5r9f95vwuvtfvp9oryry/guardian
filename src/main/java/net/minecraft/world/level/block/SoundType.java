@@ -436,6 +436,15 @@ public class SoundType {
         SoundEvents.PINK_PETALS_HIT,
         SoundEvents.PINK_PETALS_FALL
     );
+    public static final SoundType LEAF_LITTER = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.LEAF_LITTER_BREAK,
+        SoundEvents.LEAF_LITTER_STEP,
+        SoundEvents.LEAF_LITTER_PLACE,
+        SoundEvents.LEAF_LITTER_HIT,
+        SoundEvents.LEAF_LITTER_FALL
+    );
     public static final SoundType MOSS = new SoundType(
         1.0F, 1.0F, SoundEvents.MOSS_BREAK, SoundEvents.MOSS_STEP, SoundEvents.MOSS_PLACE, SoundEvents.MOSS_HIT, SoundEvents.MOSS_FALL
     );
@@ -792,6 +801,9 @@ public class SoundType {
         SoundEvents.RESIN_BRICKS_PLACE,
         SoundEvents.RESIN_BRICKS_HIT,
         SoundEvents.RESIN_BRICKS_FALL
+    );
+    public static final SoundType IRON = new SoundType(
+        1.0F, 1.0F, SoundEvents.IRON_BREAK, SoundEvents.IRON_STEP, SoundEvents.IRON_PLACE, SoundEvents.IRON_HIT, SoundEvents.IRON_FALL
     );
     public final float volume;
     public final float pitch;

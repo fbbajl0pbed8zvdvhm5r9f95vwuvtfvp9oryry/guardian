@@ -34,17 +34,7 @@ public class CakeBlock extends Block {
     public static final int MAX_BITES = 6;
     public static final IntegerProperty BITES = BlockStateProperties.BITES;
     public static final int FULL_CAKE_SIGNAL = getOutputSignal(0);
-    protected static final float AABB_OFFSET = 1.0F;
-    protected static final float AABB_SIZE_PER_BITE = 2.0F;
-    protected static final VoxelShape[] SHAPE_BY_BITE = new VoxelShape[]{
-        Block.box(1.0, 0.0, 1.0, 15.0, 8.0, 15.0),
-        Block.box(3.0, 0.0, 1.0, 15.0, 8.0, 15.0),
-        Block.box(5.0, 0.0, 1.0, 15.0, 8.0, 15.0),
-        Block.box(7.0, 0.0, 1.0, 15.0, 8.0, 15.0),
-        Block.box(9.0, 0.0, 1.0, 15.0, 8.0, 15.0),
-        Block.box(11.0, 0.0, 1.0, 15.0, 8.0, 15.0),
-        Block.box(13.0, 0.0, 1.0, 15.0, 8.0, 15.0)
-    };
+    private static final VoxelShape[] SHAPES = Block.boxes(6, i -> Block.box(1 + i * 2, 0.0, 1.0, 15.0, 8.0, 15.0));
 
     @Override
     public MapCodec<CakeBlock> codec() {
@@ -58,7 +48,7 @@ public class CakeBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPE_BY_BITE[blockState.getValue(BITES)];
+        return SHAPES[blockState.getValue(BITES)];
     }
 
     @Override
@@ -74,7 +64,7 @@ public class CakeBlock extends Block {
         Item item = itemStack.getItem();
         if (itemStack.is(ItemTags.CANDLES) && blockState.getValue(BITES) == 0 && Block.byItem(item) instanceof CandleBlock candleBlock) {
             itemStack.consume(1, player);
-            level.playSound((Player)null, blockPos, SoundEvents.CAKE_ADD_CANDLE, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, blockPos, SoundEvents.CAKE_ADD_CANDLE, SoundSource.BLOCKS, 1.0F, 1.0F);
             level.setBlockAndUpdate(blockPos, CandleCakeBlock.byCandle(candleBlock));
             level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
             player.awardStat(Stats.ITEM_USED.get(item));

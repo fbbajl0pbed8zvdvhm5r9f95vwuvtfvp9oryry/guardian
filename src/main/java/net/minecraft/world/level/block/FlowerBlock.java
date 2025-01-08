@@ -13,7 +13,6 @@ import net.minecraft.world.item.component.SuspiciousStewEffects;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -22,8 +21,7 @@ public class FlowerBlock extends BushBlock implements SuspiciousEffectHolder {
     public static final MapCodec<FlowerBlock> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(EFFECTS_FIELD.forGetter(FlowerBlock::getSuspiciousEffects), propertiesCodec()).apply(instance, FlowerBlock::new)
     );
-    protected static final float AABB_OFFSET = 3.0F;
-    protected static final VoxelShape SHAPE = Block.box(5.0, 0.0, 5.0, 11.0, 10.0, 11.0);
+    private static final VoxelShape SHAPE = Block.column(6.0, 0.0, 10.0);
     private final SuspiciousStewEffects suspiciousStewEffects;
 
     @Override
@@ -46,8 +44,7 @@ public class FlowerBlock extends BushBlock implements SuspiciousEffectHolder {
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        Vec3 vec3 = blockState.getOffset(blockPos);
-        return SHAPE.move(vec3.x, vec3.y, vec3.z);
+        return SHAPE.move(blockState.getOffset(blockPos));
     }
 
     @Override

@@ -10,7 +10,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.EncoderCache;
@@ -51,6 +50,7 @@ import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.item.component.UseCooldown;
 import net.minecraft.world.item.component.UseRemainder;
+import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.component.WritableBookContent;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.item.crafting.Recipe;
@@ -80,11 +80,10 @@ public class DataComponents {
         "unbreakable", builder -> builder.persistent(Unbreakable.CODEC).networkSynchronized(Unbreakable.STREAM_CODEC)
     );
     public static final DataComponentType<Component> CUSTOM_NAME = register(
-        "custom_name",
-        builder -> builder.persistent(ComponentSerialization.FLAT_CODEC).networkSynchronized(ComponentSerialization.STREAM_CODEC).cacheEncoding()
+        "custom_name", builder -> builder.persistent(ComponentSerialization.CODEC).networkSynchronized(ComponentSerialization.STREAM_CODEC).cacheEncoding()
     );
     public static final DataComponentType<Component> ITEM_NAME = register(
-        "item_name", builder -> builder.persistent(ComponentSerialization.FLAT_CODEC).networkSynchronized(ComponentSerialization.STREAM_CODEC).cacheEncoding()
+        "item_name", builder -> builder.persistent(ComponentSerialization.CODEC).networkSynchronized(ComponentSerialization.STREAM_CODEC).cacheEncoding()
     );
     public static final DataComponentType<ResourceLocation> ITEM_MODEL = register(
         "item_model", builder -> builder.persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC).cacheEncoding()
@@ -112,17 +111,15 @@ public class DataComponents {
         "custom_model_data", builder -> builder.persistent(CustomModelData.CODEC).networkSynchronized(CustomModelData.STREAM_CODEC)
     );
     public static final DataComponentType<Unit> HIDE_ADDITIONAL_TOOLTIP = register(
-        "hide_additional_tooltip", builder -> builder.persistent(Unit.CODEC).networkSynchronized(StreamCodec.unit(Unit.INSTANCE))
+        "hide_additional_tooltip", builder -> builder.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC)
     );
     public static final DataComponentType<Unit> HIDE_TOOLTIP = register(
-        "hide_tooltip", builder -> builder.persistent(Codec.unit(Unit.INSTANCE)).networkSynchronized(StreamCodec.unit(Unit.INSTANCE))
+        "hide_tooltip", builder -> builder.persistent(Codec.unit(Unit.INSTANCE)).networkSynchronized(Unit.STREAM_CODEC)
     );
     public static final DataComponentType<Integer> REPAIR_COST = register(
         "repair_cost", builder -> builder.persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT)
     );
-    public static final DataComponentType<Unit> CREATIVE_SLOT_LOCK = register(
-        "creative_slot_lock", builder -> builder.networkSynchronized(StreamCodec.unit(Unit.INSTANCE))
-    );
+    public static final DataComponentType<Unit> CREATIVE_SLOT_LOCK = register("creative_slot_lock", builder -> builder.networkSynchronized(Unit.STREAM_CODEC));
     public static final DataComponentType<Boolean> ENCHANTMENT_GLINT_OVERRIDE = register(
         "enchantment_glint_override", builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL)
     );
@@ -145,6 +142,9 @@ public class DataComponents {
     public static final DataComponentType<Tool> TOOL = register(
         "tool", builder -> builder.persistent(Tool.CODEC).networkSynchronized(Tool.STREAM_CODEC).cacheEncoding()
     );
+    public static final DataComponentType<Weapon> WEAPON = register(
+        "weapon", builder -> builder.persistent(Weapon.CODEC).networkSynchronized(Weapon.STREAM_CODEC).cacheEncoding()
+    );
     public static final DataComponentType<Enchantable> ENCHANTABLE = register(
         "enchantable", builder -> builder.persistent(Enchantable.CODEC).networkSynchronized(Enchantable.STREAM_CODEC).cacheEncoding()
     );
@@ -154,9 +154,7 @@ public class DataComponents {
     public static final DataComponentType<Repairable> REPAIRABLE = register(
         "repairable", builder -> builder.persistent(Repairable.CODEC).networkSynchronized(Repairable.STREAM_CODEC).cacheEncoding()
     );
-    public static final DataComponentType<Unit> GLIDER = register(
-        "glider", builder -> builder.persistent(Unit.CODEC).networkSynchronized(StreamCodec.unit(Unit.INSTANCE))
-    );
+    public static final DataComponentType<Unit> GLIDER = register("glider", builder -> builder.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC));
     public static final DataComponentType<ResourceLocation> TOOLTIP_STYLE = register(
         "tooltip_style", builder -> builder.persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC).cacheEncoding()
     );
@@ -187,6 +185,9 @@ public class DataComponents {
     );
     public static final DataComponentType<PotionContents> POTION_CONTENTS = register(
         "potion_contents", builder -> builder.persistent(PotionContents.CODEC).networkSynchronized(PotionContents.STREAM_CODEC).cacheEncoding()
+    );
+    public static final DataComponentType<Float> POTION_DURATION_SCALE = register(
+        "potion_duration_scale", builder -> builder.persistent(ExtraCodecs.NON_NEGATIVE_FLOAT).networkSynchronized(ByteBufCodecs.FLOAT).cacheEncoding()
     );
     public static final DataComponentType<SuspiciousStewEffects> SUSPICIOUS_STEW_EFFECTS = register(
         "suspicious_stew_effects",

@@ -65,6 +65,16 @@ public abstract class StateHolder<O, S> {
         return stringBuilder.toString();
     }
 
+    @Override
+    public final boolean equals(Object object) {
+        return super.equals(object);
+    }
+
+    @Override
+    public int hashCode() {
+        return super.hashCode();
+    }
+
     public Collection<Property<?>> getProperties() {
         return Collections.unmodifiableCollection(this.values.keySet());
     }
@@ -91,7 +101,7 @@ public abstract class StateHolder<O, S> {
     }
 
     @Nullable
-    public <T extends Comparable<T>> T getNullableValue(Property<T> property) {
+    private <T extends Comparable<T>> T getNullableValue(Property<T> property) {
         Comparable<?> comparable = this.values.get(property);
         return comparable == null ? null : property.getValueClass().cast(comparable);
     }

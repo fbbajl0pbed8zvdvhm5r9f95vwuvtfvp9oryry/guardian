@@ -32,7 +32,7 @@ public record EnchantmentsByCostWithDifficulty(HolderSet<Enchantment> enchantmen
         int i = Mth.randomBetweenInclusive(randomSource, this.minCost, this.minCost + (int)(f * this.maxCostSpan));
 
         for (EnchantmentInstance enchantmentInstance : EnchantmentHelper.selectEnchantment(randomSource, itemStack, i, this.enchantments.stream())) {
-            mutable.upgrade(enchantmentInstance.enchantment, enchantmentInstance.level);
+            mutable.upgrade(enchantmentInstance.enchantment(), enchantmentInstance.level());
         }
     }
 

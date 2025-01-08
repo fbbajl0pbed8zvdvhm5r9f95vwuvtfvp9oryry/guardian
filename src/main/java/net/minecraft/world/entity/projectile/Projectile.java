@@ -336,8 +336,6 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     @Override
     public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
         super.recreateFromPacket(clientboundAddEntityPacket);
-        Vec3 vec3 = new Vec3(clientboundAddEntityPacket.getXa(), clientboundAddEntityPacket.getYa(), clientboundAddEntityPacket.getZa());
-        this.setDeltaMovement(vec3);
         Entity entity = this.level().getEntity(clientboundAddEntityPacket.getData());
         if (entity != null) {
             this.setOwner(entity);

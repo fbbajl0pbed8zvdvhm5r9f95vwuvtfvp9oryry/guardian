@@ -240,7 +240,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         if (livingEntity instanceof Player || livingEntity.hasCustomName()) {
             String string = ChatFormatting.stripFormatting(livingEntity.getName().getString());
             if ("Dinnerbone".equals(string) || "Grumm".equals(string)) {
-                return !(livingEntity instanceof Player) || ((Player)livingEntity).isModelPartShown(PlayerModelPart.CAPE);
+                return !(livingEntity instanceof Player player && !player.isModelPartShown(PlayerModelPart.CAPE));
             }
         }
 

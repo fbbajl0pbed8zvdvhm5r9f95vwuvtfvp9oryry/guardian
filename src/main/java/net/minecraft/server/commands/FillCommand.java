@@ -2,6 +2,8 @@ package net.minecraft.server.commands;
 
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.ArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -19,11 +21,9 @@ import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.Clearable;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
@@ -43,18 +43,13 @@ public class FillCommand {
                         .then(
                             Commands.argument("to", BlockPosArgument.blockPos())
                                 .then(
-                                    Commands.argument("block", BlockStateArgument.block(commandBuildContext))
-                                        .executes(
-                                            commandContext -> fillBlocks(
-                                                commandContext.getSource(),
-                                                BoundingBox.fromCorners(
-                                                    BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
-                                                    BlockPosArgument.getLoadedBlockPos(commandContext, "to")
-                                                ),
-                                                BlockStateArgument.getBlock(commandContext, "block"),
-                                                FillCommand.Mode.REPLACE,
-                                                null
-                                            )
+                                    wrapWithMode(
+                                            commandBuildContext,
+                                            Commands.argument("block", BlockStateArgument.block(commandBuildContext)),
+                                            commandContext -> BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
+                                            commandContext -> BlockPosArgument.getLoadedBlockPos(commandContext, "to"),
+                                            commandContext -> BlockStateArgument.getBlock(commandContext, "block"),
+                                            commandContext -> null
                                         )
                                         .then(
                                             Commands.literal("replace")
@@ -67,23 +62,19 @@ public class FillCommand {
                                                         ),
                                                         BlockStateArgument.getBlock(commandContext, "block"),
                                                         FillCommand.Mode.REPLACE,
-                                                        null
+                                                        null,
+                                                        false
                                                     )
                                                 )
                                                 .then(
-                                                    Commands.argument("filter", BlockPredicateArgument.blockPredicate(commandBuildContext))
-                                                        .executes(
-                                                            commandContext -> fillBlocks(
-                                                                commandContext.getSource(),
-                                                                BoundingBox.fromCorners(
-                                                                    BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
-                                                                    BlockPosArgument.getLoadedBlockPos(commandContext, "to")
-                                                                ),
-                                                                BlockStateArgument.getBlock(commandContext, "block"),
-                                                                FillCommand.Mode.REPLACE,
-                                                                BlockPredicateArgument.getBlockPredicate(commandContext, "filter")
-                                                            )
-                                                        )
+                                                    wrapWithMode(
+                                                        commandBuildContext,
+                                                        Commands.argument("filter", BlockPredicateArgument.blockPredicate(commandBuildContext)),
+                                                        commandContext -> BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
+                                                        commandContext -> BlockPosArgument.getLoadedBlockPos(commandContext, "to"),
+                                                        commandContext -> BlockStateArgument.getBlock(commandContext, "block"),
+                                                        commandContext -> BlockPredicateArgument.getBlockPredicate(commandContext, "filter")
+                                                    )
                                                 )
                                         )
                                         .then(
@@ -97,52 +88,8 @@ public class FillCommand {
                                                         ),
                                                         BlockStateArgument.getBlock(commandContext, "block"),
                                                         FillCommand.Mode.REPLACE,
-                                                        blockInWorld -> blockInWorld.getLevel().isEmptyBlock(blockInWorld.getPos())
-                                                    )
-                                                )
-                                        )
-                                        .then(
-                                            Commands.literal("outline")
-                                                .executes(
-                                                    commandContext -> fillBlocks(
-                                                        commandContext.getSource(),
-                                                        BoundingBox.fromCorners(
-                                                            BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
-                                                            BlockPosArgument.getLoadedBlockPos(commandContext, "to")
-                                                        ),
-                                                        BlockStateArgument.getBlock(commandContext, "block"),
-                                                        FillCommand.Mode.OUTLINE,
-                                                        null
-                                                    )
-                                                )
-                                        )
-                                        .then(
-                                            Commands.literal("hollow")
-                                                .executes(
-                                                    commandContext -> fillBlocks(
-                                                        commandContext.getSource(),
-                                                        BoundingBox.fromCorners(
-                                                            BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
-                                                            BlockPosArgument.getLoadedBlockPos(commandContext, "to")
-                                                        ),
-                                                        BlockStateArgument.getBlock(commandContext, "block"),
-                                                        FillCommand.Mode.HOLLOW,
-                                                        null
-                                                    )
-                                                )
-                                        )
-                                        .then(
-                                            Commands.literal("destroy")
-                                                .executes(
-                                                    commandContext -> fillBlocks(
-                                                        commandContext.getSource(),
-                                                        BoundingBox.fromCorners(
-                                                            BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
-                                                            BlockPosArgument.getLoadedBlockPos(commandContext, "to")
-                                                        ),
-                                                        BlockStateArgument.getBlock(commandContext, "block"),
-                                                        FillCommand.Mode.DESTROY,
-                                                        null
+                                                        blockInWorld -> blockInWorld.getLevel().isEmptyBlock(blockInWorld.getPos()),
+                                                        false
                                                     )
                                                 )
                                         )
@@ -152,12 +99,85 @@ public class FillCommand {
         );
     }
 
+    private static ArgumentBuilder<CommandSourceStack, ?> wrapWithMode(
+        CommandBuildContext commandBuildContext,
+        ArgumentBuilder<CommandSourceStack, ?> argumentBuilder,
+        FillCommand.CommandFunction<CommandContext<CommandSourceStack>, BlockPos> commandFunction,
+        FillCommand.CommandFunction<CommandContext<CommandSourceStack>, BlockPos> commandFunction2,
+        FillCommand.CommandFunction<CommandContext<CommandSourceStack>, BlockInput> commandFunction3,
+        FillCommand.NullableCommandFunction<CommandContext<CommandSourceStack>, Predicate<BlockInWorld>> nullableCommandFunction
+    ) {
+        return argumentBuilder.executes(
+                commandContext -> fillBlocks(
+                    commandContext.getSource(),
+                    BoundingBox.fromCorners(commandFunction.apply(commandContext), commandFunction2.apply(commandContext)),
+                    commandFunction3.apply(commandContext),
+                    FillCommand.Mode.REPLACE,
+                    nullableCommandFunction.apply(commandContext),
+                    false
+                )
+            )
+            .then(
+                Commands.literal("outline")
+                    .executes(
+                        commandContext -> fillBlocks(
+                            commandContext.getSource(),
+                            BoundingBox.fromCorners(commandFunction.apply(commandContext), commandFunction2.apply(commandContext)),
+                            commandFunction3.apply(commandContext),
+                            FillCommand.Mode.OUTLINE,
+                            nullableCommandFunction.apply(commandContext),
+                            false
+                        )
+                    )
+            )
+            .then(
+                Commands.literal("hollow")
+                    .executes(
+                        commandContext -> fillBlocks(
+                            commandContext.getSource(),
+                            BoundingBox.fromCorners(commandFunction.apply(commandContext), commandFunction2.apply(commandContext)),
+                            commandFunction3.apply(commandContext),
+                            FillCommand.Mode.HOLLOW,
+                            nullableCommandFunction.apply(commandContext),
+                            false
+                        )
+                    )
+            )
+            .then(
+                Commands.literal("destroy")
+                    .executes(
+                        commandContext -> fillBlocks(
+                            commandContext.getSource(),
+                            BoundingBox.fromCorners(commandFunction.apply(commandContext), commandFunction2.apply(commandContext)),
+                            commandFunction3.apply(commandContext),
+                            FillCommand.Mode.DESTROY,
+                            nullableCommandFunction.apply(commandContext),
+                            false
+                        )
+                    )
+            )
+            .then(
+                Commands.literal("strict")
+                    .executes(
+                        commandContext -> fillBlocks(
+                            commandContext.getSource(),
+                            BoundingBox.fromCorners(commandFunction.apply(commandContext), commandFunction2.apply(commandContext)),
+                            commandFunction3.apply(commandContext),
+                            FillCommand.Mode.REPLACE,
+                            nullableCommandFunction.apply(commandContext),
+                            true
+                        )
+                    )
+            );
+    }
+
     private static int fillBlocks(
         CommandSourceStack commandSourceStack,
         BoundingBox boundingBox,
         BlockInput blockInput,
         FillCommand.Mode mode,
-        @Nullable Predicate<BlockInWorld> predicate
+        @Nullable Predicate<BlockInWorld> predicate,
+        boolean bl
     ) throws CommandSyntaxException {
         int i = boundingBox.getXSpan() * boundingBox.getYSpan() * boundingBox.getZSpan();
         int j = commandSourceStack.getLevel().getGameRules().getInt(GameRules.RULE_COMMAND_MODIFICATION_BLOCK_LIMIT);
@@ -167,27 +187,43 @@ public class FillCommand {
 
         List<BlockPos> list = Lists.newArrayList();
         ServerLevel serverLevel = commandSourceStack.getLevel();
+        if (serverLevel.isDebug()) {
+            throw ERROR_FAILED.create();
+        }
+
         int k = 0;
 
         for (BlockPos blockPos : BlockPos.betweenClosed(
             boundingBox.minX(), boundingBox.minY(), boundingBox.minZ(), boundingBox.maxX(), boundingBox.maxY(), boundingBox.maxZ()
         )) {
             if (predicate == null || predicate.test(new BlockInWorld(serverLevel, blockPos, true))) {
+                boolean bl2 = false;
+                if (mode.affector.affect(serverLevel, blockPos)) {
+                    bl2 = true;
+                }
+
                 BlockInput blockInput2 = mode.filter.filter(boundingBox, blockPos, blockInput, serverLevel);
-                if (blockInput2 != null) {
-                    BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos);
-                    Clearable.tryClear(blockEntity);
-                    if (blockInput2.place(serverLevel, blockPos, 2)) {
-                        list.add(blockPos.immutable());
+                if (blockInput2 == null) {
+                    if (bl2) {
                         k++;
                     }
+                } else if (!blockInput2.place(serverLevel, blockPos, 2 | (bl ? 304 : 256))) {
+                    if (bl2) {
+                        k++;
+                    }
+                } else {
+                    if (!bl) {
+                        list.add(blockPos.immutable());
+                    }
+
+                    k++;
                 }
             }
         }
 
         for (BlockPos blockPos2 : list) {
             Block block = serverLevel.getBlockState(blockPos2).getBlock();
-            serverLevel.blockUpdated(blockPos2, block);
+            serverLevel.updateNeighborsAt(blockPos2, block);
         }
 
         if (k == 0) {
@@ -199,9 +235,30 @@ public class FillCommand {
         return k;
     }
 
+    @FunctionalInterface
+    public interface Affector {
+        FillCommand.Affector NOOP = (serverLevel, blockPos) -> false;
+
+        boolean affect(ServerLevel serverLevel, BlockPos blockPos);
+    }
+
+    @FunctionalInterface
+    interface CommandFunction<T, R> {
+        R apply(T object) throws CommandSyntaxException;
+    }
+
+    @FunctionalInterface
+    public interface Filter {
+        FillCommand.Filter NOOP = (boundingBox, blockPos, blockInput, serverLevel) -> blockInput;
+
+        @Nullable
+        BlockInput filter(BoundingBox boundingBox, BlockPos blockPos, BlockInput blockInput, ServerLevel serverLevel);
+    }
+
     enum Mode {
-        REPLACE((boundingBox, blockPos, blockInput, serverLevel) -> blockInput),
+        REPLACE(FillCommand.Affector.NOOP, FillCommand.Filter.NOOP),
         OUTLINE(
+            FillCommand.Affector.NOOP,
             (boundingBox, blockPos, blockInput, serverLevel) -> blockPos.getX() != boundingBox.minX()
                     && blockPos.getX() != boundingBox.maxX()
                     && blockPos.getY() != boundingBox.minY()
@@ -212,6 +269,7 @@ public class FillCommand {
                 : blockInput
         ),
         HOLLOW(
+            FillCommand.Affector.NOOP,
             (boundingBox, blockPos, blockInput, serverLevel) -> blockPos.getX() != boundingBox.minX()
                     && blockPos.getX() != boundingBox.maxX()
                     && blockPos.getY() != boundingBox.minY()
@@ -221,16 +279,21 @@ public class FillCommand {
                 ? FillCommand.HOLLOW_CORE
                 : blockInput
         ),
-        DESTROY((boundingBox, blockPos, blockInput, serverLevel) -> {
-            serverLevel.destroyBlock(blockPos, true);
-            return blockInput;
-        });
+        DESTROY((serverLevel, blockPos) -> serverLevel.destroyBlock(blockPos, true), FillCommand.Filter.NOOP);
 
-        public final SetBlockCommand.Filter filter;
+        public final FillCommand.Filter filter;
+        public final FillCommand.Affector affector;
 
-        Mode(final SetBlockCommand.Filter filter) {
+        Mode(final FillCommand.Affector affector, final FillCommand.Filter filter) {
+            this.affector = affector;
             this.filter = filter;
         }
+    }
+
+    @FunctionalInterface
+    interface NullableCommandFunction<T, R> {
+        @Nullable
+        R apply(T object) throws CommandSyntaxException;
     }
 }
 

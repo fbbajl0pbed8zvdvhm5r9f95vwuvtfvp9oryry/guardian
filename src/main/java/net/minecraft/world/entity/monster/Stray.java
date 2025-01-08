@@ -63,7 +63,7 @@ public class Stray extends AbstractSkeleton {
     protected AbstractArrow getArrow(ItemStack itemStack, float f, @Nullable ItemStack itemStack2) {
         AbstractArrow abstractArrow = super.getArrow(itemStack, f, itemStack2);
         if (abstractArrow instanceof Arrow) {
-            ((Arrow)abstractArrow).addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 600));
+            ((Arrow)abstractArrow).addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 600));
         }
 
         return abstractArrow;

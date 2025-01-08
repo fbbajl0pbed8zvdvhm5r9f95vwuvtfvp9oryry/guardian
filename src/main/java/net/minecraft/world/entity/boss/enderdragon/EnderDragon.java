@@ -252,11 +252,7 @@ public class EnderDragon extends Mob implements Enemy {
                         this.setDeltaMovement(this.getDeltaMovement().multiply(r, 0.91F, r));
                     }
                 } else {
-                    if (this.lerpSteps > 0) {
-                        this.lerpPositionAndRotationStep(this.lerpSteps, this.lerpX, this.lerpY, this.lerpZ, this.lerpYRot, this.lerpXRot);
-                        this.lerpSteps--;
-                    }
-
+                    this.interpolation.interpolate();
                     this.phaseManager.getCurrentPhase().doClientTick();
                 }
 
@@ -811,18 +807,18 @@ public class EnderDragon extends Mob implements Enemy {
     }
 
     public void onCrystalDestroyed(ServerLevel serverLevel, EndCrystal endCrystal, BlockPos blockPos, DamageSource damageSource) {
-        Player player;
-        if (damageSource.getEntity() instanceof Player) {
-            player = (Player)damageSource.getEntity();
+        Player player2;
+        if (damageSource.getEntity() instanceof Player player) {
+            player2 = player;
         } else {
-            player = serverLevel.getNearestPlayer(CRYSTAL_DESTROY_TARGETING, blockPos.getX(), blockPos.getY(), blockPos.getZ());
+            player2 = serverLevel.getNearestPlayer(CRYSTAL_DESTROY_TARGETING, blockPos.getX(), blockPos.getY(), blockPos.getZ());
         }
 
         if (endCrystal == this.nearestCrystal) {
-            this.hurt(serverLevel, this.head, this.damageSources().explosion(endCrystal, player), 10.0F);
+            this.hurt(serverLevel, this.head, this.damageSources().explosion(endCrystal, player2), 10.0F);
         }
 
-        this.phaseManager.getCurrentPhase().onCrystalDestroyed(endCrystal, blockPos, damageSource, player);
+        this.phaseManager.getCurrentPhase().onCrystalDestroyed(endCrystal, blockPos, damageSource, player2);
     }
 
     @Override

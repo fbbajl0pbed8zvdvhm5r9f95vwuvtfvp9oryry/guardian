@@ -7,11 +7,14 @@ import java.util.UUID;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
@@ -78,7 +81,7 @@ public class CustomBossEvent extends ServerBossEvent {
         return ComponentUtils.wrapInSquareBrackets(this.getName())
             .withStyle(
                 style -> style.withColor(this.getColor().getFormatting())
-                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(this.getTextId().toString())))
+                    .withHoverEvent(new HoverEvent.ShowText(Component.literal(this.getTextId().toString())))
                     .withInsertion(this.getTextId().toString())
             );
     }
@@ -137,7 +140,7 @@ public class CustomBossEvent extends ServerBossEvent {
 
     public CompoundTag save(HolderLookup.Provider provider) {
         CompoundTag compoundTag = new CompoundTag();
-        compoundTag.putString("Name", Component.Serializer.toJson(this.name, provider));
+        compoundTag.put("Name", ComponentSerialization.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), this.name).getOrThrow());
         compoundTag.putBoolean("Visible", this.isVisible());
         compoundTag.putInt("Value", this.value);
         compoundTag.putInt("Max", this.max);
@@ -157,7 +160,9 @@ public class CustomBossEvent extends ServerBossEvent {
     }
 
     public static CustomBossEvent load(CompoundTag compoundTag, ResourceLocation resourceLocation, HolderLookup.Provider provider) {
-        CustomBossEvent customBossEvent = new CustomBossEvent(resourceLocation, Component.Serializer.fromJson(compoundTag.getString("Name"), provider));
+        RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
+        Component component = ComponentSerialization.CODEC.parse(registryOps, compoundTag.get("Name")).getOrThrow();
+        CustomBossEvent customBossEvent = new CustomBossEvent(resourceLocation, component);
         customBossEvent.setVisible(compoundTag.getBoolean("Visible"));
         customBossEvent.setValue(compoundTag.getInt("Value"));
         customBossEvent.setMax(compoundTag.getInt("Max"));

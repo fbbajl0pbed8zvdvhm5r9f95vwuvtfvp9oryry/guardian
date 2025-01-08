@@ -4,14 +4,12 @@ import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Rotations;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -22,9 +20,12 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashBiMap;
+import net.minecraft.world.entity.EntityReference;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.animal.CatVariant;
 import net.minecraft.world.entity.animal.FrogVariant;
+import net.minecraft.world.entity.animal.PigVariant;
 import net.minecraft.world.entity.animal.WolfVariant;
 import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.entity.animal.sniffer.Sniffer;
@@ -84,8 +85,8 @@ public class EntityDataSerializers {
         BlockPos.STREAM_CODEC.apply(ByteBufCodecs::optional)
     );
     public static final EntityDataSerializer<Direction> DIRECTION = EntityDataSerializer.forValueType(Direction.STREAM_CODEC);
-    public static final EntityDataSerializer<Optional<UUID>> OPTIONAL_UUID = EntityDataSerializer.forValueType(
-        UUIDUtil.STREAM_CODEC.apply(ByteBufCodecs::optional)
+    public static final EntityDataSerializer<Optional<EntityReference<LivingEntity>>> OPTIONAL_LIVING_ENTITY_REFERENCE = EntityDataSerializer.forValueType(
+        EntityReference.streamCodec().apply(ByteBufCodecs::optional)
     );
     public static final EntityDataSerializer<Optional<GlobalPos>> OPTIONAL_GLOBAL_POS = EntityDataSerializer.forValueType(
         GlobalPos.STREAM_CODEC.apply(ByteBufCodecs::optional)
@@ -116,6 +117,7 @@ public class EntityDataSerializers {
     public static final EntityDataSerializer<Holder<CatVariant>> CAT_VARIANT = EntityDataSerializer.forValueType(CatVariant.STREAM_CODEC);
     public static final EntityDataSerializer<Holder<WolfVariant>> WOLF_VARIANT = EntityDataSerializer.forValueType(WolfVariant.STREAM_CODEC);
     public static final EntityDataSerializer<Holder<FrogVariant>> FROG_VARIANT = EntityDataSerializer.forValueType(FrogVariant.STREAM_CODEC);
+    public static final EntityDataSerializer<Holder<PigVariant>> PIG_VARIANT = EntityDataSerializer.forValueType(PigVariant.STREAM_CODEC);
     public static final EntityDataSerializer<Holder<PaintingVariant>> PAINTING_VARIANT = EntityDataSerializer.forValueType(PaintingVariant.STREAM_CODEC);
     public static final EntityDataSerializer<Armadillo.ArmadilloState> ARMADILLO_STATE = EntityDataSerializer.forValueType(
         Armadillo.ArmadilloState.STREAM_CODEC
@@ -154,7 +156,7 @@ public class EntityDataSerializers {
         registerSerializer(BLOCK_POS);
         registerSerializer(OPTIONAL_BLOCK_POS);
         registerSerializer(DIRECTION);
-        registerSerializer(OPTIONAL_UUID);
+        registerSerializer(OPTIONAL_LIVING_ENTITY_REFERENCE);
         registerSerializer(BLOCK_STATE);
         registerSerializer(OPTIONAL_BLOCK_STATE);
         registerSerializer(COMPOUND_TAG);
@@ -166,6 +168,7 @@ public class EntityDataSerializers {
         registerSerializer(CAT_VARIANT);
         registerSerializer(WOLF_VARIANT);
         registerSerializer(FROG_VARIANT);
+        registerSerializer(PIG_VARIANT);
         registerSerializer(OPTIONAL_GLOBAL_POS);
         registerSerializer(PAINTING_VARIANT);
         registerSerializer(SNIFFER_STATE);

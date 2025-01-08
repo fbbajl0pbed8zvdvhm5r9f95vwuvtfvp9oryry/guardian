@@ -78,7 +78,7 @@ public class FlatLevelSource extends ChunkGenerator {
 
                 for (int k = 0; k < 16; k++) {
                     for (int l = 0; l < 16; l++) {
-                        chunkAccess.setBlockState(mutableBlockPos.set(k, j, l), blockState, false);
+                        chunkAccess.setBlockState(mutableBlockPos.set(k, j, l), blockState);
                         heightmap.update(k, j, l, blockState);
                         heightmap2.update(k, j, l, blockState);
                     }

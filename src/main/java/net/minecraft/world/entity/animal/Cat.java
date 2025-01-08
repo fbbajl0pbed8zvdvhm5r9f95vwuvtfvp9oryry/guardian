@@ -313,7 +313,7 @@ public class Cat extends TamableAnimal implements VariantHolder<Holder<CatVarian
             }
 
             if (this.isTame()) {
-                cat.setOwnerUUID(this.getOwnerUUID());
+                cat.setOwnerReference(this.getOwnerReference());
                 cat.setTame(true, true);
                 DyeColor dyeColor = this.getCollarColor();
                 DyeColor dyeColor2 = cat2.getCollarColor();
@@ -493,8 +493,8 @@ public class Cat extends TamableAnimal implements VariantHolder<Holder<CatVarian
             }
 
             LivingEntity livingEntity = this.cat.getOwner();
-            if (livingEntity instanceof Player) {
-                this.ownerPlayer = (Player)livingEntity;
+            if (livingEntity instanceof Player player) {
+                this.ownerPlayer = player;
                 if (!livingEntity.isSleeping()) {
                     return false;
                 }

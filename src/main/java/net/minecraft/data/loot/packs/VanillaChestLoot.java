@@ -739,6 +739,12 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.ENCHANTED_GOLDEN_APPLE).setWeight(1))
                         .add(LootItem.lootTableItem(Items.GOLD_BLOCK).setWeight(1).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
                 )
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(EmptyLootItem.emptyItem().setWeight(1))
+                        .add(LootItem.lootTableItem(Items.LODESTONE).setWeight(2).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
+                )
         );
         biConsumer.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_CORRIDOR_DISPENSER,
@@ -1405,7 +1411,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                             .apply(
                                 SetStewEffectFunction.stewEffect()
                                     .withEffect(MobEffects.NIGHT_VISION, UniformGenerator.between(7.0F, 10.0F))
-                                    .withEffect(MobEffects.JUMP, UniformGenerator.between(7.0F, 10.0F))
+                                    .withEffect(MobEffects.JUMP_BOOST, UniformGenerator.between(7.0F, 10.0F))
                                     .withEffect(MobEffects.WEAKNESS, UniformGenerator.between(6.0F, 8.0F))
                                     .withEffect(MobEffects.BLINDNESS, UniformGenerator.between(5.0F, 7.0F))
                                     .withEffect(MobEffects.POISON, UniformGenerator.between(10.0F, 20.0F))

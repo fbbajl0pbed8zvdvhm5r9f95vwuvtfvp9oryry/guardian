@@ -184,8 +184,8 @@ public class Axolotl extends Animal implements VariantHolder<Axolotl.Variant>, B
     public void baseTick() {
         int i = this.getAirSupply();
         super.baseTick();
-        if (!this.isNoAi()) {
-            this.handleAirSupply(i);
+        if (!this.isNoAi() && this.level() instanceof ServerLevel serverLevel) {
+            this.handleAirSupply(serverLevel, i);
         }
 
         if (this.level().isClientSide()) {
@@ -197,7 +197,7 @@ public class Axolotl extends Animal implements VariantHolder<Axolotl.Variant>, B
         Axolotl.AnimationState animationState;
         if (this.isPlayingDead()) {
             animationState = Axolotl.AnimationState.PLAYING_DEAD;
-        } else if (this.isInWaterOrBubble()) {
+        } else if (this.isInWater()) {
             animationState = Axolotl.AnimationState.IN_WATER;
         } else if (this.onGround()) {
             animationState = Axolotl.AnimationState.ON_GROUND;
@@ -212,12 +212,12 @@ public class Axolotl extends Animal implements VariantHolder<Axolotl.Variant>, B
         this.movingAnimator.tick(bl);
     }
 
-    protected void handleAirSupply(int i) {
-        if (this.isAlive() && !this.isInWaterRainOrBubble()) {
+    protected void handleAirSupply(ServerLevel serverLevel, int i) {
+        if (this.isAlive() && !this.isInWaterOrRain()) {
             this.setAirSupply(i - 1);
             if (this.getAirSupply() == -20) {
                 this.setAirSupply(0);
-                this.hurt(this.damageSources().dryOut(), 2.0F);
+                this.hurtServer(serverLevel, this.damageSources().dryOut(), 2.0F);
             }
         } else {
             this.setAirSupply(this.getMaxAirSupply());
@@ -432,7 +432,7 @@ public class Axolotl extends Animal implements VariantHolder<Axolotl.Variant>, B
             player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, j, 0), this);
         }
 
-        player.removeEffect(MobEffects.DIG_SLOWDOWN);
+        player.removeEffect(MobEffects.MINING_FATIGUE);
     }
 
     @Override
@@ -490,7 +490,7 @@ public class Axolotl extends Animal implements VariantHolder<Axolotl.Variant>, B
 
     @Override
     public void travel(Vec3 vec3) {
-        if (this.isControlledByLocalInstance() && this.isInWater()) {
+        if (this.isInWater()) {
             this.moveRelative(this.getSpeed(), vec3);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.9));

@@ -25,7 +25,7 @@ public class RandomStroll {
 
     public static OneShot<PathfinderMob> stroll(float f, boolean bl) {
         return strollFlyOrSwim(
-            f, pathfinderMob -> LandRandomPos.getPos(pathfinderMob, 10, 7), bl ? pathfinderMob -> true : pathfinderMob -> !pathfinderMob.isInWaterOrBubble()
+            f, pathfinderMob -> LandRandomPos.getPos(pathfinderMob, 10, 7), bl ? pathfinderMob -> true : pathfinderMob -> !pathfinderMob.isInWater()
         );
     }
 
@@ -38,7 +38,7 @@ public class RandomStroll {
     }
 
     public static BehaviorControl<PathfinderMob> swim(float f) {
-        return strollFlyOrSwim(f, RandomStroll::getTargetSwimPos, Entity::isInWaterOrBubble);
+        return strollFlyOrSwim(f, RandomStroll::getTargetSwimPos, Entity::isInWater);
     }
 
     private static OneShot<PathfinderMob> strollFlyOrSwim(float f, Function<PathfinderMob, Vec3> function, Predicate<PathfinderMob> predicate) {

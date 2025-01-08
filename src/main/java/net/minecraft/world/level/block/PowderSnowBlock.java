@@ -131,7 +131,7 @@ public class PowderSnowBlock extends Block implements BucketPickup {
     }
 
     @Override
-    public ItemStack pickupBlock(@Nullable Player player, LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
+    public ItemStack pickupBlock(@Nullable LivingEntity livingEntity, LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
         levelAccessor.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 11);
         if (!levelAccessor.isClientSide()) {
             levelAccessor.levelEvent(2001, blockPos, Block.getId(blockState));

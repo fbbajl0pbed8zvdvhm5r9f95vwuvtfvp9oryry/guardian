@@ -1,60 +1,27 @@
 package net.minecraft.commands;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonParseException;
-import com.google.gson.internal.Streams;
-import com.google.gson.stream.JsonReader;
 import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.JsonOps;
-import java.lang.reflect.Field;
+import com.mojang.serialization.DataResult;
 import net.minecraft.CharPredicate;
-import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.TagParser;
 
 public class ParserUtils {
-    private static final Field JSON_READER_POS = Util.make(() -> {
-        try {
-            Field field = JsonReader.class.getDeclaredField("pos");
-            field.setAccessible(true);
-            return field;
-        } catch (NoSuchFieldException noSuchFieldException) {
-            throw new IllegalStateException("Couldn't get field 'pos' for JsonReader", noSuchFieldException);
-        }
-    });
-    private static final Field JSON_READER_LINESTART = Util.make(() -> {
-        try {
-            Field field = JsonReader.class.getDeclaredField("lineStart");
-            field.setAccessible(true);
-            return field;
-        } catch (NoSuchFieldException noSuchFieldException) {
-            throw new IllegalStateException("Couldn't get field 'lineStart' for JsonReader", noSuchFieldException);
-        }
-    });
-
-    private static int getPos(JsonReader jsonReader) {
-        try {
-            return JSON_READER_POS.getInt(jsonReader) - JSON_READER_LINESTART.getInt(jsonReader);
-        } catch (IllegalAccessException illegalAccessException) {
-            throw new IllegalStateException("Couldn't read position of JsonReader", illegalAccessException);
-        }
-    }
-
-    public static <T> T parseJson(HolderLookup.Provider provider, StringReader stringReader, Codec<T> codec) {
-        JsonReader jsonReader = new JsonReader(new java.io.StringReader(stringReader.getRemaining()));
-        jsonReader.setLenient(false);
-
-        Object var5;
-        try {
-            JsonElement jsonElement = Streams.parse(jsonReader);
-            var5 = codec.parse(provider.createSerializationContext(JsonOps.INSTANCE), jsonElement).getOrThrow(JsonParseException::new);
-        } catch (StackOverflowError stackOverflowError) {
-            throw new JsonParseException(stackOverflowError);
-        } finally {
-            stringReader.setCursor(stringReader.getCursor() + getPos(jsonReader));
-        }
-
-        return (T)var5;
+    public static <T> T parseSnbtWithCodec(
+        Codec<T> codec, HolderLookup.Provider provider, DynamicCommandExceptionType dynamicCommandExceptionType, StringReader stringReader
+    ) throws CommandSyntaxException {
+        int i = stringReader.getCursor();
+        Tag tag = new TagParser(stringReader).readValue();
+        DataResult<T> dataResult = codec.parse(provider.createSerializationContext(NbtOps.INSTANCE), tag);
+        return dataResult.getOrThrow(string -> {
+            stringReader.setCursor(i);
+            return dynamicCommandExceptionType.createWithContext(stringReader, string);
+        });
     }
 
     public static String readWhile(StringReader stringReader, CharPredicate charPredicate) {

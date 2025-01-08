@@ -12,6 +12,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -63,9 +64,9 @@ public class MinecartTNT extends AbstractMinecart {
 
     @Override
     public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
-        if (damageSource.getDirectEntity() instanceof Projectile projectile && projectile.isOnFire()) {
+        if (damageSource.getDirectEntity() instanceof AbstractArrow abstractArrow && abstractArrow.isOnFire()) {
             DamageSource damageSource2 = this.damageSources().explosion(this, damageSource.getEntity());
-            this.explode(damageSource2, projectile.getDeltaMovement().lengthSqr());
+            this.explode(damageSource2, abstractArrow.getDeltaMovement().lengthSqr());
         }
 
         return super.hurtServer(serverLevel, damageSource, f);
@@ -211,7 +212,9 @@ public class MinecartTNT extends AbstractMinecart {
     }
 
     private static boolean damageSourceIgnitesTnt(DamageSource damageSource) {
-        return damageSource.is(DamageTypeTags.IS_FIRE) || damageSource.is(DamageTypeTags.IS_EXPLOSION);
+        return damageSource.getDirectEntity() instanceof Projectile projectile
+            ? projectile.isOnFire()
+            : damageSource.is(DamageTypeTags.IS_FIRE) || damageSource.is(DamageTypeTags.IS_EXPLOSION);
     }
 }
 

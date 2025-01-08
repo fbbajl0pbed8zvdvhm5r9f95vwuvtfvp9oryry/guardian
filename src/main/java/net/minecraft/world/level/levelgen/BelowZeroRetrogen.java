@@ -78,7 +78,7 @@ public final class BelowZeroRetrogen {
         int i = 4;
         BlockPos.betweenClosed(0, 0, 0, 15, 4, 15).forEach(blockPos -> {
             if (protoChunk.getBlockState(blockPos).is(Blocks.BEDROCK)) {
-                protoChunk.setBlockState(blockPos, Blocks.DEEPSLATE.defaultBlockState(), false);
+                protoChunk.setBlockState(blockPos, Blocks.DEEPSLATE.defaultBlockState());
             }
         });
     }
@@ -91,7 +91,7 @@ public final class BelowZeroRetrogen {
         for (int k = 0; k < 16; k++) {
             for (int l = 0; l < 16; l++) {
                 if (this.hasBedrockHole(k, l)) {
-                    BlockPos.betweenClosed(k, i, l, k, j, l).forEach(blockPos -> protoChunk.setBlockState(blockPos, Blocks.AIR.defaultBlockState(), false));
+                    BlockPos.betweenClosed(k, i, l, k, j, l).forEach(blockPos -> protoChunk.setBlockState(blockPos, Blocks.AIR.defaultBlockState()));
                 }
             }
         }

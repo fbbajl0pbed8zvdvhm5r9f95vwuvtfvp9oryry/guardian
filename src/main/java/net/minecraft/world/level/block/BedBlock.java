@@ -1,10 +1,13 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.math.OctahedralGroup;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -49,17 +52,11 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     );
     public static final EnumProperty<BedPart> PART = BlockStateProperties.BED_PART;
     public static final BooleanProperty OCCUPIED = BlockStateProperties.OCCUPIED;
-    protected static final int HEIGHT = 9;
-    protected static final VoxelShape BASE = Block.box(0.0, 3.0, 0.0, 16.0, 9.0, 16.0);
-    private static final int LEG_WIDTH = 3;
-    protected static final VoxelShape LEG_NORTH_WEST = Block.box(0.0, 0.0, 0.0, 3.0, 3.0, 3.0);
-    protected static final VoxelShape LEG_SOUTH_WEST = Block.box(0.0, 0.0, 13.0, 3.0, 3.0, 16.0);
-    protected static final VoxelShape LEG_NORTH_EAST = Block.box(13.0, 0.0, 0.0, 16.0, 3.0, 3.0);
-    protected static final VoxelShape LEG_SOUTH_EAST = Block.box(13.0, 0.0, 13.0, 16.0, 3.0, 16.0);
-    protected static final VoxelShape NORTH_SHAPE = Shapes.or(BASE, LEG_NORTH_WEST, LEG_NORTH_EAST);
-    protected static final VoxelShape SOUTH_SHAPE = Shapes.or(BASE, LEG_SOUTH_WEST, LEG_SOUTH_EAST);
-    protected static final VoxelShape WEST_SHAPE = Shapes.or(BASE, LEG_NORTH_WEST, LEG_SOUTH_WEST);
-    protected static final VoxelShape EAST_SHAPE = Shapes.or(BASE, LEG_NORTH_EAST, LEG_SOUTH_EAST);
+    private static final Map<Direction, VoxelShape> SHAPES = Util.make(() -> {
+        VoxelShape voxelShape = Block.box(0.0, 0.0, 0.0, 3.0, 3.0, 3.0);
+        VoxelShape voxelShape2 = Shapes.rotate(voxelShape, OctahedralGroup.fromAngles(0, 90));
+        return Shapes.rotateHorizontal(Shapes.or(Block.column(16.0, 3.0, 9.0), voxelShape, voxelShape2));
+    });
     private final DyeColor color;
 
     @Override
@@ -181,7 +178,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
-        if (!level.isClientSide && player.isCreative()) {
+        if (!level.isClientSide && player.preventsBlockDrops()) {
             BedPart bedPart = blockState.getValue(PART);
             if (bedPart == BedPart.FOOT) {
                 BlockPos blockPos2 = blockPos.relative(getNeighbourDirection(bedPart, blockState.getValue(FACING)));
@@ -210,17 +207,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        Direction direction = getConnectedDirection(blockState).getOpposite();
-        switch (direction) {
-            case NORTH:
-                return NORTH_SHAPE;
-            case SOUTH:
-                return SOUTH_SHAPE;
-            case WEST:
-                return WEST_SHAPE;
-            default:
-                return EAST_SHAPE;
-        }
+        return SHAPES.get(getConnectedDirection(blockState).getOpposite());
     }
 
     public static Direction getConnectedDirection(BlockState blockState) {
@@ -311,7 +298,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         if (!level.isClientSide) {
             BlockPos blockPos2 = blockPos.relative(blockState.getValue(FACING));
             level.setBlock(blockPos2, blockState.setValue(PART, BedPart.HEAD), 3);
-            level.blockUpdated(blockPos, Blocks.AIR);
+            level.updateNeighborsAt(blockPos, Blocks.AIR);
             blockState.updateNeighbourShapes(level, blockPos, 3);
         }
     }

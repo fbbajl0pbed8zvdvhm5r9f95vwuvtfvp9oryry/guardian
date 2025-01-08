@@ -2,6 +2,7 @@ package net.minecraft.world.level.block;
 
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
+import java.util.Map;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.BlockUtil;
@@ -36,16 +37,15 @@ import net.minecraft.world.level.portal.PortalShape;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.slf4j.Logger;
 
 public class NetherPortalBlock extends Block implements Portal {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final MapCodec<NetherPortalBlock> CODEC = simpleCodec(NetherPortalBlock::new);
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
-    private static final Logger LOGGER = LogUtils.getLogger();
-    protected static final int AABB_OFFSET = 2;
-    protected static final VoxelShape X_AXIS_AABB = Block.box(0.0, 0.0, 6.0, 16.0, 16.0, 10.0);
-    protected static final VoxelShape Z_AXIS_AABB = Block.box(6.0, 0.0, 0.0, 10.0, 16.0, 16.0);
+    private static final Map<Direction.Axis, VoxelShape> SHAPES = Shapes.rotateHorizontalAxis(Block.column(4.0, 16.0, 0.0, 16.0));
 
     @Override
     public MapCodec<NetherPortalBlock> codec() {
@@ -59,13 +59,7 @@ public class NetherPortalBlock extends Block implements Portal {
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        switch ((Direction.Axis)blockState.getValue(AXIS)) {
-            case Z:
-                return Z_AXIS_AABB;
-            case X:
-            default:
-                return X_AXIS_AABB;
-        }
+        return SHAPES.get(blockState.getValue(AXIS));
     }
 
     @Override
@@ -278,10 +272,10 @@ public class NetherPortalBlock extends Block implements Portal {
             case COUNTERCLOCKWISE_90:
             case CLOCKWISE_90:
                 switch ((Direction.Axis)blockState.getValue(AXIS)) {
-                    case Z:
-                        return blockState.setValue(AXIS, Direction.Axis.X);
                     case X:
                         return blockState.setValue(AXIS, Direction.Axis.Z);
+                    case Z:
+                        return blockState.setValue(AXIS, Direction.Axis.X);
                     default:
                         return blockState;
                 }

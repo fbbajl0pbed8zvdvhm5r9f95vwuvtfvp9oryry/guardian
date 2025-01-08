@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -38,20 +39,12 @@ public class AtlasSet implements AutoCloseable {
     }
 
     public Map<ResourceLocation, CompletableFuture<AtlasSet.StitchResult>> scheduleLoad(ResourceManager resourceManager, int i, Executor executor) {
-        return this.atlases
-            .entrySet()
-            .stream()
-            .collect(
-                Collectors.toMap(
-                    Entry::getKey,
-                    entry -> {
-                        AtlasSet.AtlasEntry atlasEntry = entry.getValue();
-                        return SpriteLoader.create(atlasEntry.atlas)
-                            .loadAndStitch(resourceManager, atlasEntry.atlasInfoLocation, i, executor)
-                            .thenApply(preparations -> new AtlasSet.StitchResult(atlasEntry.atlas, preparations));
-                    }
-                )
-            );
+        return Util.mapValues(
+            this.atlases,
+            atlasEntry -> SpriteLoader.create(atlasEntry.atlas)
+                .loadAndStitch(resourceManager, atlasEntry.atlasInfoLocation, i, executor)
+                .thenApply(preparations -> new AtlasSet.StitchResult(atlasEntry.atlas, preparations))
+        );
     }
 
     @Environment(EnvType.CLIENT)

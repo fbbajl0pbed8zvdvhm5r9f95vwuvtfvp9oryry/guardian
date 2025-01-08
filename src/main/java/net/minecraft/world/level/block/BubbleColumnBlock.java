@@ -12,7 +12,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
@@ -49,36 +49,9 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
     @Override
     protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity) {
         BlockState blockState2 = level.getBlockState(blockPos.above());
-        if (blockState2.isAir()) {
-            entity.onAboveBubbleCol(blockState.getValue(DRAG_DOWN));
-            if (!level.isClientSide) {
-                ServerLevel serverLevel = (ServerLevel)level;
-
-                for (int i = 0; i < 2; i++) {
-                    serverLevel.sendParticles(
-                        ParticleTypes.SPLASH,
-                        blockPos.getX() + level.random.nextDouble(),
-                        blockPos.getY() + 1,
-                        blockPos.getZ() + level.random.nextDouble(),
-                        1,
-                        0.0,
-                        0.0,
-                        0.0,
-                        1.0
-                    );
-                    serverLevel.sendParticles(
-                        ParticleTypes.BUBBLE,
-                        blockPos.getX() + level.random.nextDouble(),
-                        blockPos.getY() + 1,
-                        blockPos.getZ() + level.random.nextDouble(),
-                        1,
-                        0.0,
-                        0.01,
-                        0.0,
-                        0.2
-                    );
-                }
-            }
+        boolean bl = blockState2.getCollisionShape(level, blockPos).isEmpty() && blockState2.getFluidState().isEmpty();
+        if (bl) {
+            entity.onAboveBubbleCol(blockState.getValue(DRAG_DOWN), blockPos);
         } else {
             entity.onInsideBubbleColumn(blockState.getValue(DRAG_DOWN));
         }
@@ -211,7 +184,7 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
     }
 
     @Override
-    public ItemStack pickupBlock(@Nullable Player player, LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
+    public ItemStack pickupBlock(@Nullable LivingEntity livingEntity, LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
         levelAccessor.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 11);
         return new ItemStack(Items.WATER_BUCKET);
     }

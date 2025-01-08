@@ -47,7 +47,7 @@ public class LongJumpToPreferredBlock<E extends Mob> extends LongJumpToRandomPos
             Optional<LongJumpToRandomPos.PossibleJump> optional = super.getJumpCandidate(serverLevel);
             if (optional.isPresent()) {
                 LongJumpToRandomPos.PossibleJump possibleJump = optional.get();
-                if (serverLevel.getBlockState(mutableBlockPos.setWithOffset(possibleJump.getJumpTarget(), Direction.DOWN)).is(this.preferredBlockTag)) {
+                if (serverLevel.getBlockState(mutableBlockPos.setWithOffset(possibleJump.targetPos(), Direction.DOWN)).is(this.preferredBlockTag)) {
                     return optional;
                 }
 

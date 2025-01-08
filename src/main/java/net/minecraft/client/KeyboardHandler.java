@@ -261,7 +261,7 @@ public class KeyboardHandler {
                 this.minecraft.getTextureManager().dumpAllSheets(path2);
                 Component component = Component.literal(path.relativize(path2).toString())
                     .withStyle(ChatFormatting.UNDERLINE)
-                    .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, path2.toFile().toString())));
+                    .withStyle(style -> style.withClickEvent(new ClickEvent.OpenFile(path2)));
                 this.debugFeedbackTranslated("debug.dump_dynamic_textures", component);
                 return true;
             case 84:

@@ -216,7 +216,7 @@ public abstract class Raider extends PatrollingMonster {
             && ItemStack.matches(itemStack, Raid.getOminousBannerInstance(this.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)))) {
             EquipmentSlot equipmentSlot = EquipmentSlot.HEAD;
             ItemStack itemStack2 = this.getItemBySlot(equipmentSlot);
-            double d = this.getEquipmentDropChance(equipmentSlot);
+            double d = this.getDropChances().byEquipment(equipmentSlot);
             if (!itemStack2.isEmpty() && Math.max(this.random.nextFloat() - 0.1F, 0.0F) < d) {
                 this.spawnAtLocation(serverLevel, itemStack2);
             }

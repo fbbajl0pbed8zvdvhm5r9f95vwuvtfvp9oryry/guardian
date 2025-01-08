@@ -27,7 +27,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.Clearable;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -278,9 +277,7 @@ public class StructureTemplate {
                     FluidState fluidState = structurePlaceSettings.shouldApplyWaterlogging() ? serverLevelAccessor.getFluidState(blockPos3) : null;
                     BlockState blockState = structureBlockInfo.state.mirror(structurePlaceSettings.getMirror()).rotate(structurePlaceSettings.getRotation());
                     if (structureBlockInfo.nbt != null) {
-                        BlockEntity blockEntity = serverLevelAccessor.getBlockEntity(blockPos3);
-                        Clearable.tryClear(blockEntity);
-                        serverLevelAccessor.setBlock(blockPos3, Blocks.BARRIER.defaultBlockState(), 20);
+                        serverLevelAccessor.setBlock(blockPos3, Blocks.BARRIER.defaultBlockState(), 308);
                     }
 
                     if (serverLevelAccessor.setBlock(blockPos3, blockState, i)) {
@@ -292,13 +289,13 @@ public class StructureTemplate {
                         o = Math.max(o, blockPos3.getZ());
                         list4.add(Pair.of(blockPos3, structureBlockInfo.nbt));
                         if (structureBlockInfo.nbt != null) {
-                            BlockEntity blockEntity2 = serverLevelAccessor.getBlockEntity(blockPos3);
-                            if (blockEntity2 != null) {
-                                if (blockEntity2 instanceof RandomizableContainer) {
+                            BlockEntity blockEntity = serverLevelAccessor.getBlockEntity(blockPos3);
+                            if (blockEntity != null) {
+                                if (blockEntity instanceof RandomizableContainer) {
                                     structureBlockInfo.nbt.putLong("LootTableSeed", randomSource.nextLong());
                                 }
 
-                                blockEntity2.loadWithComponents(structureBlockInfo.nbt, serverLevelAccessor.registryAccess());
+                                blockEntity.loadWithComponents(structureBlockInfo.nbt, serverLevelAccessor.registryAccess());
                             }
                         }
 
@@ -371,13 +368,13 @@ public class StructureTemplate {
                             serverLevelAccessor.setBlock(blockPos7, blockState4, i & -2 | 16);
                         }
 
-                        serverLevelAccessor.blockUpdated(blockPos7, blockState4.getBlock());
+                        serverLevelAccessor.updateNeighborsAt(blockPos7, blockState4.getBlock());
                     }
 
                     if (pair2.getSecond() != null) {
-                        BlockEntity blockEntity3 = serverLevelAccessor.getBlockEntity(blockPos7);
-                        if (blockEntity3 != null) {
-                            blockEntity3.setChanged();
+                        BlockEntity blockEntity2 = serverLevelAccessor.getBlockEntity(blockPos7);
+                        if (blockEntity2 != null) {
+                            blockEntity2.setChanged();
                         }
                     }
                 }

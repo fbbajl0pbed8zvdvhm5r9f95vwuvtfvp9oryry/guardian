@@ -16,10 +16,14 @@ import net.minecraft.core.component.PatchedDataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Container;
+import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -213,6 +217,12 @@ public abstract class BlockEntity {
         this.remove = false;
     }
 
+    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState, boolean bl) {
+        if (this instanceof Container container && this.level != null) {
+            Containers.dropContents(this.level, blockPos, container);
+        }
+    }
+
     public boolean triggerEvent(int i, int j) {
         return false;
     }
@@ -292,13 +302,13 @@ public abstract class BlockEntity {
     }
 
     @Nullable
-    public static Component parseCustomNameSafe(String string, HolderLookup.Provider provider) {
-        try {
-            return Component.Serializer.fromJson(string, provider);
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to parse custom name from string '{}', discarding", string, exception);
-            return null;
-        }
+    public static Component parseCustomNameSafe(@Nullable Tag tag, HolderLookup.Provider provider) {
+        return tag == null
+            ? null
+            : ComponentSerialization.CODEC
+                .parse(provider.createSerializationContext(NbtOps.INSTANCE), tag)
+                .resultOrPartial(string -> LOGGER.warn("Failed to parse custom name, discarding: {}", string))
+                .orElse(null);
     }
 
     static class ComponentHelper {

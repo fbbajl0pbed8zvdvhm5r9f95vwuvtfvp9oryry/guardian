@@ -1032,6 +1032,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.shapeless(RecipeCategory.MISC, Items.GRAY_DYE, 2)
             .requires(Items.BLACK_DYE)
             .requires(Items.WHITE_DYE)
+            .group("gray_dye")
             .unlockedBy("has_white_dye", this.has(Items.WHITE_DYE))
             .unlockedBy("has_black_dye", this.has(Items.BLACK_DYE))
             .save(this.output);
@@ -1883,6 +1884,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .save(this.output);
         this.oneToOneConversionRecipe(Items.YELLOW_DYE, Blocks.DANDELION, "yellow_dye");
         this.oneToOneConversionRecipe(Items.YELLOW_DYE, Blocks.SUNFLOWER, "yellow_dye", 2);
+        this.oneToOneConversionRecipe(Items.YELLOW_DYE, Blocks.WILDFLOWERS, "yellow_dye");
         this.nineBlockStorageRecipes(RecipeCategory.FOOD, Items.DRIED_KELP, RecipeCategory.BUILDING_BLOCKS, Items.DRIED_KELP_BLOCK);
         this.shaped(RecipeCategory.MISC, Blocks.CONDUIT)
             .define('#', Items.NAUTILUS_SHELL)
@@ -1992,11 +1994,12 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .save(this.output);
         this.shaped(RecipeCategory.DECORATIONS, Blocks.LODESTONE)
             .define('S', Items.CHISELED_STONE_BRICKS)
-            .define('#', Items.NETHERITE_INGOT)
+            .define('#', Items.IRON_INGOT)
             .pattern("SSS")
             .pattern("S#S")
             .pattern("SSS")
-            .unlockedBy("has_netherite_ingot", this.has(Items.NETHERITE_INGOT))
+            .unlockedBy("has_iron_ingot", this.has(Items.IRON_INGOT))
+            .unlockedBy("has_lodestone", this.has(Items.LODESTONE))
             .save(this.output);
         this.nineBlockStorageRecipesRecipesWithCustomUnpacking(
             RecipeCategory.MISC,
@@ -2308,6 +2311,9 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .save(this.output);
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.COBBLED_DEEPSLATE), RecipeCategory.BUILDING_BLOCKS, Blocks.DEEPSLATE, 0.1F, 200)
             .unlockedBy("has_cobbled_deepslate", this.has(Blocks.COBBLED_DEEPSLATE))
+            .save(this.output);
+        SimpleCookingRecipeBuilder.smelting(this.tag(ItemTags.LEAVES), RecipeCategory.MISC, Blocks.LEAF_LITTER, 0.1F, 200)
+            .unlockedBy("has_leaves", this.has(ItemTags.LEAVES))
             .save(this.output);
         this.oreBlasting(COAL_SMELTABLES, RecipeCategory.MISC, Items.COAL, 0.1F, 100, "coal");
         this.oreBlasting(IRON_SMELTABLES, RecipeCategory.MISC, Items.IRON_INGOT, 0.7F, 100, "iron_ingot");

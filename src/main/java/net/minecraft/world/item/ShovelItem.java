@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 
-public class ShovelItem extends DiggerItem {
+public class ShovelItem extends Item {
     protected static final Map<Block, BlockState> FLATTENABLES = Maps.newHashMap(
         new Builder()
             .put(Blocks.GRASS_BLOCK, Blocks.DIRT_PATH.defaultBlockState())
@@ -32,7 +32,7 @@ public class ShovelItem extends DiggerItem {
     );
 
     public ShovelItem(ToolMaterial toolMaterial, float f, float g, Item.Properties properties) {
-        super(toolMaterial, BlockTags.MINEABLE_WITH_SHOVEL, f, g, properties);
+        super(properties.tool(toolMaterial, BlockTags.MINEABLE_WITH_SHOVEL, f, g, false));
     }
 
     @Override

@@ -87,7 +87,7 @@ public class SurfaceSystem {
             public void setBlock(int i, BlockState blockState) {
                 LevelHeightAccessor levelHeightAccessor = chunkAccess.getHeightAccessorForGeneration();
                 if (levelHeightAccessor.isInsideBuildHeight(i)) {
-                    chunkAccess.setBlockState(mutableBlockPos.setY(i), blockState, false);
+                    chunkAccess.setBlockState(mutableBlockPos.setY(i), blockState);
                     if (!blockState.getFluidState().isEmpty()) {
                         chunkAccess.markPosForPostprocessing(mutableBlockPos);
                     }

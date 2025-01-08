@@ -11,19 +11,25 @@ import org.slf4j.Logger;
 
 public class BlockMath {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final Map<Direction, Transformation> VANILLA_UV_TRANSFORM_LOCAL_TO_GLOBAL = Util.make(Maps.newEnumMap(Direction.class), enumMap -> {
-        enumMap.put(Direction.SOUTH, Transformation.identity());
-        enumMap.put(Direction.EAST, new Transformation(null, new Quaternionf().rotateY((float) (Math.PI / 2)), null, null));
-        enumMap.put(Direction.WEST, new Transformation(null, new Quaternionf().rotateY((float) (-Math.PI / 2)), null, null));
-        enumMap.put(Direction.NORTH, new Transformation(null, new Quaternionf().rotateY((float) Math.PI), null, null));
-        enumMap.put(Direction.UP, new Transformation(null, new Quaternionf().rotateX((float) (-Math.PI / 2)), null, null));
-        enumMap.put(Direction.DOWN, new Transformation(null, new Quaternionf().rotateX((float) (Math.PI / 2)), null, null));
-    });
-    public static final Map<Direction, Transformation> VANILLA_UV_TRANSFORM_GLOBAL_TO_LOCAL = Util.make(Maps.newEnumMap(Direction.class), enumMap -> {
-        for (Direction direction : Direction.values()) {
-            enumMap.put(direction, VANILLA_UV_TRANSFORM_LOCAL_TO_GLOBAL.get(direction).inverse());
-        }
-    });
+    private static final Map<Direction, Transformation> VANILLA_UV_TRANSFORM_LOCAL_TO_GLOBAL = Maps.newEnumMap(
+        Map.of(
+            Direction.SOUTH,
+            Transformation.identity(),
+            Direction.EAST,
+            new Transformation(null, new Quaternionf().rotateY((float) (Math.PI / 2)), null, null),
+            Direction.WEST,
+            new Transformation(null, new Quaternionf().rotateY((float) (-Math.PI / 2)), null, null),
+            Direction.NORTH,
+            new Transformation(null, new Quaternionf().rotateY((float) Math.PI), null, null),
+            Direction.UP,
+            new Transformation(null, new Quaternionf().rotateX((float) (-Math.PI / 2)), null, null),
+            Direction.DOWN,
+            new Transformation(null, new Quaternionf().rotateX((float) (Math.PI / 2)), null, null)
+        )
+    );
+    private static final Map<Direction, Transformation> VANILLA_UV_TRANSFORM_GLOBAL_TO_LOCAL = Maps.newEnumMap(
+        Util.mapValues(VANILLA_UV_TRANSFORM_LOCAL_TO_GLOBAL, Transformation::inverse)
+    );
 
     public static Transformation blockCenterToCorner(Transformation transformation) {
         Matrix4f matrix4f = new Matrix4f().translation(0.5F, 0.5F, 0.5F);

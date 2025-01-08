@@ -70,7 +70,7 @@ public class StonecutterMenu extends AbstractContainerMenu {
                 containerLevelAccess.execute((level, blockPos) -> {
                     long l = level.getGameTime();
                     if (StonecutterMenu.this.lastSoundTime != l) {
-                        level.playSound((Player)null, blockPos, SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
+                        level.playSound(null, blockPos, SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
                         StonecutterMenu.this.lastSoundTime = l;
                     }
                 });

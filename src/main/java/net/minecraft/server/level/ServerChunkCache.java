@@ -3,6 +3,7 @@ package net.minecraft.server.level;
 import com.google.common.annotations.VisibleForTesting;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -37,6 +38,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.LocalMobCapCalculator;
 import net.minecraft.world.level.NaturalSpawner;
+import net.minecraft.world.level.TicketStorage;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
@@ -61,6 +63,7 @@ public class ServerChunkCache extends ChunkSource {
     private final ServerChunkCache.MainThreadExecutor mainThreadProcessor;
     public final ChunkMap chunkMap;
     private final DimensionDataStorage dataStorage;
+    private final TicketStorage ticketStorage;
     private long lastInhabitedUpdate;
     private boolean spawnEnemies = true;
     private boolean spawnFriendlies = true;
@@ -100,6 +103,7 @@ public class ServerChunkCache extends ChunkSource {
         }
 
         this.dataStorage = new DimensionDataStorage(path, dataFixer, serverLevel.registryAccess());
+        this.ticketStorage = this.dataStorage.computeIfAbsent(TicketStorage.factory(), "chunks");
         this.chunkMap = new ChunkMap(
             serverLevel,
             levelStorageAccess,
@@ -112,6 +116,7 @@ public class ServerChunkCache extends ChunkSource {
             chunkProgressListener,
             chunkStatusUpdateListener,
             supplier,
+            this.ticketStorage,
             i,
             bl
         );
@@ -240,7 +245,7 @@ public class ServerChunkCache extends ChunkSource {
         int k = ChunkLevel.byStatus(chunkStatus);
         ChunkHolder chunkHolder = this.getVisibleChunkIfPresent(l);
         if (bl) {
-            this.distanceManager.addTicket(TicketType.UNKNOWN, chunkPos, k, chunkPos);
+            this.addTicket(new Ticket(TicketType.UNKNOWN, k), chunkPos);
             if (this.chunkAbsent(chunkHolder, k)) {
                 ProfilerFiller profilerFiller = Profiler.get();
                 profilerFiller.push("chunkLoad");
@@ -324,7 +329,7 @@ public class ServerChunkCache extends ChunkSource {
         ProfilerFiller profilerFiller = Profiler.get();
         profilerFiller.push("purge");
         if (this.level.tickRateManager().runsNormally() || !bl) {
-            this.distanceManager.purgeStaleTickets();
+            this.ticketStorage.purgeStaleTickets();
         }
 
         this.runDistanceManagerUpdates();
@@ -479,17 +484,26 @@ public class ServerChunkCache extends ChunkSource {
         });
     }
 
-    public <T> void addRegionTicket(TicketType<T> ticketType, ChunkPos chunkPos, int i, T object) {
-        this.distanceManager.addRegionTicket(ticketType, chunkPos, i, object);
+    public void addTicket(Ticket ticket, ChunkPos chunkPos) {
+        this.ticketStorage.addTicket(ticket, chunkPos);
     }
 
-    public <T> void removeRegionTicket(TicketType<T> ticketType, ChunkPos chunkPos, int i, T object) {
-        this.distanceManager.removeRegionTicket(ticketType, chunkPos, i, object);
+    public void addTicketWithRadius(TicketType ticketType, ChunkPos chunkPos, int i) {
+        this.ticketStorage.addTicketWithRadius(ticketType, chunkPos, i);
+    }
+
+    public void removeTicketWithRadius(TicketType ticketType, ChunkPos chunkPos, int i) {
+        this.ticketStorage.removeTicketWithRadius(ticketType, chunkPos, i);
     }
 
     @Override
-    public void updateChunkForced(ChunkPos chunkPos, boolean bl) {
-        this.distanceManager.updateChunkForced(chunkPos, bl);
+    public boolean updateChunkForced(ChunkPos chunkPos, boolean bl) {
+        return this.ticketStorage.updateChunkForced(chunkPos, bl);
+    }
+
+    @Override
+    public LongSet getForceLoadedChunks() {
+        return this.ticketStorage.getForceLoadedChunks();
     }
 
     public void move(ServerPlayer serverPlayer) {
@@ -550,17 +564,14 @@ public class ServerChunkCache extends ChunkSource {
         return this.lastSpawnState;
     }
 
-    public void removeTicketsOnClosing() {
-        this.distanceManager.removeTicketsOnClosing();
+    public void deactivateTicketsOnClosing() {
+        this.ticketStorage.deactivateTicketsOnClosing();
     }
 
     public void onChunkReadyToSend(ChunkHolder chunkHolder) {
         if (chunkHolder.hasChangesToBroadcast()) {
             this.chunkHoldersToBroadcast.add(chunkHolder);
         }
-    }
-
-    record ChunkAndHolder(LevelChunk chunk, ChunkHolder holder) {
     }
 
     final class MainThreadExecutor extends BlockableEventLoop<Runnable> {

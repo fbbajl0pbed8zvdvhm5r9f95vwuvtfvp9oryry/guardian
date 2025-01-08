@@ -25,8 +25,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.ticks.TickPriority;
 
 public abstract class DiodeBlock extends HorizontalDirectionalBlock {
-    protected static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 2.0, 16.0);
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+    private static final VoxelShape SHAPE = Block.column(16.0, 0.0, 2.0);
 
     protected DiodeBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -166,10 +166,9 @@ public abstract class DiodeBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!bl && !blockState.is(blockState2.getBlock())) {
-            super.onRemove(blockState, level, blockPos, blockState2, bl);
-            this.updateNeighborsInFront(level, blockPos, blockState);
+    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
+        if (!bl) {
+            this.updateNeighborsInFront(serverLevel, blockPos, blockState);
         }
     }
 

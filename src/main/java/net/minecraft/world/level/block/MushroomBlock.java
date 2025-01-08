@@ -26,8 +26,7 @@ public class MushroomBlock extends BushBlock implements BonemealableBlock {
             )
             .apply(instance, MushroomBlock::new)
     );
-    protected static final float AABB_OFFSET = 3.0F;
-    protected static final VoxelShape SHAPE = Block.box(5.0, 0.0, 5.0, 11.0, 6.0, 11.0);
+    private static final VoxelShape SHAPE = Block.column(6.0, 0.0, 6.0);
     private final ResourceKey<ConfiguredFeature<?, ?>> feature;
 
     @Override

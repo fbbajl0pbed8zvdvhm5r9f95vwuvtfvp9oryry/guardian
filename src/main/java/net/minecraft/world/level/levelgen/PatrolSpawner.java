@@ -36,7 +36,7 @@ public class PatrolSpawner implements CustomSpawner {
 
         this.nextTick = this.nextTick + 12000 + randomSource.nextInt(1200);
         long l = serverLevel.getDayTime() / 24000L;
-        if (l < 5L || !serverLevel.isDay()) {
+        if (l < 5L || !serverLevel.isBrightOutside()) {
             return 0;
         }
 

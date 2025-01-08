@@ -4,9 +4,12 @@ import javax.annotation.Nullable;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.numbers.NumberFormat;
 import net.minecraft.network.chat.numbers.NumberFormatTypes;
+import net.minecraft.resources.RegistryOps;
 
 public class Score implements ReadOnlyScoreInfo {
     private static final String TAG_SCORE = "Score";
@@ -61,14 +64,13 @@ public class Score implements ReadOnlyScoreInfo {
         CompoundTag compoundTag = new CompoundTag();
         compoundTag.putInt("Score", this.value);
         compoundTag.putBoolean("Locked", this.locked);
+        RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
         if (this.display != null) {
-            compoundTag.putString("display", Component.Serializer.toJson(this.display, provider));
+            compoundTag.put("display", ComponentSerialization.CODEC.encodeStart(registryOps, this.display).getOrThrow());
         }
 
         if (this.numberFormat != null) {
-            NumberFormatTypes.CODEC
-                .encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), this.numberFormat)
-                .ifSuccess(tag -> compoundTag.put("format", tag));
+            NumberFormatTypes.CODEC.encodeStart(registryOps, this.numberFormat).ifSuccess(tag -> compoundTag.put("format", tag));
         }
 
         return compoundTag;
@@ -78,14 +80,13 @@ public class Score implements ReadOnlyScoreInfo {
         Score score = new Score();
         score.value = compoundTag.getInt("Score");
         score.locked = compoundTag.getBoolean("Locked");
-        if (compoundTag.contains("display", 8)) {
-            score.display = Component.Serializer.fromJson(compoundTag.getString("display"), provider);
+        RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
+        if (compoundTag.contains("display")) {
+            ComponentSerialization.CODEC.parse(registryOps, compoundTag.get("display")).ifSuccess(component -> score.display = component);
         }
 
         if (compoundTag.contains("format", 10)) {
-            NumberFormatTypes.CODEC
-                .parse(provider.createSerializationContext(NbtOps.INSTANCE), compoundTag.get("format"))
-                .ifSuccess(numberFormat -> score.numberFormat = numberFormat);
+            NumberFormatTypes.CODEC.parse(registryOps, compoundTag.get("format")).ifSuccess(numberFormat -> score.numberFormat = numberFormat);
         }
 
         return score;

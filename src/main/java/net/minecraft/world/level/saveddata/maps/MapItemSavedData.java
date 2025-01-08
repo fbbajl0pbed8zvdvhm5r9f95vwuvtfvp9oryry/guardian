@@ -132,13 +132,7 @@ public class MapItemSavedData extends SavedData {
             if (mapFrame != null) {
                 mapItemSavedData.frameMarkers.put(mapFrame.getId(), mapFrame);
                 mapItemSavedData.addDecoration(
-                    MapDecorationTypes.FRAME,
-                    null,
-                    getFrameKey(mapFrame.getEntityId()),
-                    mapFrame.getPos().getX(),
-                    mapFrame.getPos().getZ(),
-                    mapFrame.getRotation(),
-                    null
+                    MapDecorationTypes.FRAME, null, getFrameKey(mapFrame.entityId()), mapFrame.pos().getX(), mapFrame.pos().getZ(), mapFrame.rotation(), null
                 );
             }
         }
@@ -228,8 +222,8 @@ public class MapItemSavedData extends SavedData {
             ItemFrame itemFrame = itemStack.getFrame();
             BlockPos blockPos = itemFrame.getPos();
             MapFrame mapFrame = this.frameMarkers.get(MapFrame.frameId(blockPos));
-            if (mapFrame != null && itemFrame.getId() != mapFrame.getEntityId() && this.frameMarkers.containsKey(mapFrame.getId())) {
-                this.removeDecoration(getFrameKey(mapFrame.getEntityId()));
+            if (mapFrame != null && itemFrame.getId() != mapFrame.entityId() && this.frameMarkers.containsKey(mapFrame.getId())) {
+                this.removeDecoration(getFrameKey(mapFrame.entityId()));
             }
 
             MapFrame mapFrame2 = new MapFrame(blockPos, itemFrame.getDirection().get2DDataValue() * 90, itemFrame.getId());
@@ -242,7 +236,10 @@ public class MapItemSavedData extends SavedData {
                 itemFrame.getDirection().get2DDataValue() * 90,
                 null
             );
-            this.frameMarkers.put(mapFrame2.getId(), mapFrame2);
+            MapFrame mapFrame3 = this.frameMarkers.put(mapFrame2.getId(), mapFrame2);
+            if (!mapFrame2.equals(mapFrame3)) {
+                this.setDirty();
+            }
         }
 
         MapDecorations mapDecorations = itemStack.getOrDefault(DataComponents.MAP_DECORATIONS, MapDecorations.EMPTY);
@@ -390,7 +387,6 @@ public class MapItemSavedData extends SavedData {
     }
 
     private void setDecorationsDirty() {
-        this.setDirty();
         this.carriedBy.forEach(MapItemSavedData.HoldingPlayer::markDecorationsDirty);
     }
 
@@ -420,12 +416,14 @@ public class MapItemSavedData extends SavedData {
 
             if (this.bannerMarkers.remove(mapBanner.getId(), mapBanner)) {
                 this.removeDecoration(mapBanner.getId());
+                this.setDirty();
                 return true;
             }
 
             if (!this.isTrackedCountOverLimit(256)) {
                 this.bannerMarkers.put(mapBanner.getId(), mapBanner);
                 this.addDecoration(mapBanner.getDecoration(), levelAccessor, mapBanner.getId(), d, e, 180.0, mapBanner.name().orElse(null));
+                this.setDirty();
                 return true;
             }
         }
@@ -443,6 +441,7 @@ public class MapItemSavedData extends SavedData {
                 if (!mapBanner.equals(mapBanner2)) {
                     iterator.remove();
                     this.removeDecoration(mapBanner.getId());
+                    this.setDirty();
                 }
             }
         }

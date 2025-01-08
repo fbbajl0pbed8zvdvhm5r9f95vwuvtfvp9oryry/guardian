@@ -6,10 +6,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -17,14 +15,12 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BambooLeaves;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class BambooSaplingBlock extends Block implements BonemealableBlock {
     public static final MapCodec<BambooSaplingBlock> CODEC = simpleCodec(BambooSaplingBlock::new);
-    protected static final float SAPLING_AABB_OFFSET = 4.0F;
-    protected static final VoxelShape SAPLING_SHAPE = Block.box(4.0, 0.0, 4.0, 12.0, 12.0, 12.0);
+    private static final VoxelShape SHAPE = Block.column(8.0, 0.0, 12.0);
 
     @Override
     public MapCodec<BambooSaplingBlock> codec() {
@@ -37,8 +33,7 @@ public class BambooSaplingBlock extends Block implements BonemealableBlock {
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        Vec3 vec3 = blockState.getOffset(blockPos);
-        return SAPLING_SHAPE.move(vec3.x, vec3.y, vec3.z);
+        return SHAPE.move(blockState.getOffset(blockPos));
     }
 
     @Override
@@ -91,11 +86,6 @@ public class BambooSaplingBlock extends Block implements BonemealableBlock {
     @Override
     public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
         this.growBamboo(serverLevel, blockPos);
-    }
-
-    @Override
-    protected float getDestroyProgress(BlockState blockState, Player player, BlockGetter blockGetter, BlockPos blockPos) {
-        return player.getMainHandItem().getItem() instanceof SwordItem ? 1.0F : super.getDestroyProgress(blockState, player, blockGetter, blockPos);
     }
 
     protected void growBamboo(Level level, BlockPos blockPos) {
