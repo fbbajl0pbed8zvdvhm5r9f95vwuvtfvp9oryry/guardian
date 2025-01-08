@@ -11,7 +11,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.util.random.SimpleWeightedRandomList;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityDimensions;
@@ -119,11 +119,11 @@ public class Salmon extends AbstractSchoolingFish implements VariantHolder<Salmo
         EntitySpawnReason entitySpawnReason,
         @Nullable SpawnGroupData spawnGroupData
     ) {
-        SimpleWeightedRandomList.Builder<Salmon.Variant> builder = SimpleWeightedRandomList.builder();
+        WeightedList.Builder<Salmon.Variant> builder = WeightedList.builder();
         builder.add(Salmon.Variant.SMALL, 30);
         builder.add(Salmon.Variant.MEDIUM, 50);
         builder.add(Salmon.Variant.LARGE, 15);
-        builder.build().getRandomValue(this.random).ifPresent(this::setVariant);
+        builder.build().getRandom(this.random).ifPresent(this::setVariant);
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
     }
 

@@ -19,7 +19,7 @@ record UnobstructedPredicate(Vec3i offset) implements BlockPredicate {
     }
 
     public boolean test(WorldGenLevel worldGenLevel, BlockPos blockPos) {
-        return worldGenLevel.isUnobstructed(null, Shapes.block().move(blockPos.getX(), blockPos.getY(), blockPos.getZ()));
+        return worldGenLevel.isUnobstructed(null, Shapes.block().move(blockPos));
     }
 }
 

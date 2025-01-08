@@ -1,9 +1,11 @@
 package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.ImmutableMap.Builder;
+import com.google.common.collect.Maps;
 import com.mojang.serialization.MapCodec;
 import java.util.Map;
+import java.util.Map.Entry;
+import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -31,24 +33,18 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class WallBlock extends Block implements SimpleWaterloggedBlock {
     public static final MapCodec<WallBlock> CODEC = simpleCodec(WallBlock::new);
     public static final BooleanProperty UP = BlockStateProperties.UP;
-    public static final EnumProperty<WallSide> EAST_WALL = BlockStateProperties.EAST_WALL;
-    public static final EnumProperty<WallSide> NORTH_WALL = BlockStateProperties.NORTH_WALL;
-    public static final EnumProperty<WallSide> SOUTH_WALL = BlockStateProperties.SOUTH_WALL;
-    public static final EnumProperty<WallSide> WEST_WALL = BlockStateProperties.WEST_WALL;
+    public static final EnumProperty<WallSide> EAST = BlockStateProperties.EAST_WALL;
+    public static final EnumProperty<WallSide> NORTH = BlockStateProperties.NORTH_WALL;
+    public static final EnumProperty<WallSide> SOUTH = BlockStateProperties.SOUTH_WALL;
+    public static final EnumProperty<WallSide> WEST = BlockStateProperties.WEST_WALL;
+    public static final Map<Direction, EnumProperty<WallSide>> PROPERTY_BY_DIRECTION = ImmutableMap.copyOf(
+        Maps.newEnumMap(Map.of(Direction.NORTH, NORTH, Direction.EAST, EAST, Direction.SOUTH, SOUTH, Direction.WEST, WEST))
+    );
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-    private final Map<BlockState, VoxelShape> shapeByIndex;
-    private final Map<BlockState, VoxelShape> collisionShapeByIndex;
-    private static final int WALL_WIDTH = 3;
-    private static final int WALL_HEIGHT = 14;
-    private static final int POST_WIDTH = 4;
-    private static final int POST_COVER_WIDTH = 1;
-    private static final int WALL_COVER_START = 7;
-    private static final int WALL_COVER_END = 9;
-    private static final VoxelShape POST_TEST = Block.box(7.0, 0.0, 7.0, 9.0, 16.0, 9.0);
-    private static final VoxelShape NORTH_TEST = Block.box(7.0, 0.0, 0.0, 9.0, 16.0, 9.0);
-    private static final VoxelShape SOUTH_TEST = Block.box(7.0, 0.0, 7.0, 9.0, 16.0, 16.0);
-    private static final VoxelShape WEST_TEST = Block.box(0.0, 0.0, 7.0, 9.0, 16.0, 9.0);
-    private static final VoxelShape EAST_TEST = Block.box(7.0, 0.0, 7.0, 16.0, 16.0, 9.0);
+    private final Function<BlockState, VoxelShape> shapes;
+    private final Function<BlockState, VoxelShape> collisionShapes;
+    private static final VoxelShape TEST_SHAPE_POST = Block.column(2.0, 0.0, 16.0);
+    private static final Map<Direction, VoxelShape> TEST_SHAPES_WALL = Shapes.rotateHorizontal(Block.boxZ(2.0, 16.0, 0.0, 9.0));
 
     @Override
     public MapCodec<WallBlock> codec() {
@@ -61,79 +57,44 @@ public class WallBlock extends Block implements SimpleWaterloggedBlock {
             this.stateDefinition
                 .any()
                 .setValue(UP, true)
-                .setValue(NORTH_WALL, WallSide.NONE)
-                .setValue(EAST_WALL, WallSide.NONE)
-                .setValue(SOUTH_WALL, WallSide.NONE)
-                .setValue(WEST_WALL, WallSide.NONE)
+                .setValue(NORTH, WallSide.NONE)
+                .setValue(EAST, WallSide.NONE)
+                .setValue(SOUTH, WallSide.NONE)
+                .setValue(WEST, WallSide.NONE)
                 .setValue(WATERLOGGED, false)
         );
-        this.shapeByIndex = this.makeShapes(4.0F, 3.0F, 16.0F, 0.0F, 14.0F, 16.0F);
-        this.collisionShapeByIndex = this.makeShapes(4.0F, 3.0F, 24.0F, 0.0F, 24.0F, 24.0F);
+        this.shapes = this.makeShapes(16.0F, 14.0F);
+        this.collisionShapes = this.makeShapes(24.0F, 24.0F);
     }
 
-    private static VoxelShape applyWallShape(VoxelShape voxelShape, WallSide wallSide, VoxelShape voxelShape2, VoxelShape voxelShape3) {
-        if (wallSide == WallSide.TALL) {
-            return Shapes.or(voxelShape, voxelShape3);
-        } else {
-            return wallSide == WallSide.LOW ? Shapes.or(voxelShape, voxelShape2) : voxelShape;
-        }
-    }
+    private Function<BlockState, VoxelShape> makeShapes(float f, float g) {
+        VoxelShape voxelShape = Block.column(8.0, 0.0, f);
+        int i = 6;
+        Map<Direction, VoxelShape> map = Shapes.rotateHorizontal(Block.boxZ(6.0, 0.0, g, 0.0, 11.0));
+        Map<Direction, VoxelShape> map2 = Shapes.rotateHorizontal(Block.boxZ(6.0, 0.0, f, 0.0, 11.0));
+        return this.getShapeForEachState(blockState -> {
+            VoxelShape voxelShape2 = blockState.getValue(UP) ? voxelShape : Shapes.empty();
 
-    private Map<BlockState, VoxelShape> makeShapes(float f, float g, float h, float i, float j, float k) {
-        float l = 8.0F - f;
-        float m = 8.0F + f;
-        float n = 8.0F - g;
-        float o = 8.0F + g;
-        VoxelShape voxelShape = Block.box(l, 0.0, l, m, h, m);
-        VoxelShape voxelShape2 = Block.box(n, i, 0.0, o, j, o);
-        VoxelShape voxelShape3 = Block.box(n, i, n, o, j, 16.0);
-        VoxelShape voxelShape4 = Block.box(0.0, i, n, o, j, o);
-        VoxelShape voxelShape5 = Block.box(n, i, n, 16.0, j, o);
-        VoxelShape voxelShape6 = Block.box(n, i, 0.0, o, k, o);
-        VoxelShape voxelShape7 = Block.box(n, i, n, o, k, 16.0);
-        VoxelShape voxelShape8 = Block.box(0.0, i, n, o, k, o);
-        VoxelShape voxelShape9 = Block.box(n, i, n, 16.0, k, o);
-        Builder<BlockState, VoxelShape> builder = ImmutableMap.builder();
-
-        for (Boolean boolean_ : UP.getPossibleValues()) {
-            for (WallSide wallSide : EAST_WALL.getPossibleValues()) {
-                for (WallSide wallSide2 : NORTH_WALL.getPossibleValues()) {
-                    for (WallSide wallSide3 : WEST_WALL.getPossibleValues()) {
-                        for (WallSide wallSide4 : SOUTH_WALL.getPossibleValues()) {
-                            VoxelShape voxelShape10 = Shapes.empty();
-                            voxelShape10 = applyWallShape(voxelShape10, wallSide, voxelShape5, voxelShape9);
-                            voxelShape10 = applyWallShape(voxelShape10, wallSide3, voxelShape4, voxelShape8);
-                            voxelShape10 = applyWallShape(voxelShape10, wallSide2, voxelShape2, voxelShape6);
-                            voxelShape10 = applyWallShape(voxelShape10, wallSide4, voxelShape3, voxelShape7);
-                            if (boolean_) {
-                                voxelShape10 = Shapes.or(voxelShape10, voxelShape);
-                            }
-
-                            BlockState blockState = this.defaultBlockState()
-                                .setValue(UP, boolean_)
-                                .setValue(EAST_WALL, wallSide)
-                                .setValue(WEST_WALL, wallSide3)
-                                .setValue(NORTH_WALL, wallSide2)
-                                .setValue(SOUTH_WALL, wallSide4);
-                            builder.put(blockState.setValue(WATERLOGGED, false), voxelShape10);
-                            builder.put(blockState.setValue(WATERLOGGED, true), voxelShape10);
-                        }
-                    }
-                }
+            for (Entry<Direction, EnumProperty<WallSide>> entry : PROPERTY_BY_DIRECTION.entrySet()) {
+                voxelShape2 = Shapes.or(voxelShape2, switch ((WallSide)blockState.getValue(entry.getValue())) {
+                    case NONE -> Shapes.empty();
+                    case LOW -> (VoxelShape)map.get(entry.getKey());
+                    case TALL -> (VoxelShape)map2.get(entry.getKey());
+                });
             }
-        }
 
-        return builder.build();
+            return voxelShape2;
+        }, WATERLOGGED);
     }
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return this.shapeByIndex.get(blockState);
+        return this.shapes.apply(blockState);
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return this.collisionShapeByIndex.get(blockState);
+        return this.collisionShapes.apply(blockState);
     }
 
     @Override
@@ -203,10 +164,10 @@ public class WallBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     private BlockState topUpdate(LevelReader levelReader, BlockState blockState, BlockPos blockPos, BlockState blockState2) {
-        boolean bl = isConnected(blockState, NORTH_WALL);
-        boolean bl2 = isConnected(blockState, EAST_WALL);
-        boolean bl3 = isConnected(blockState, SOUTH_WALL);
-        boolean bl4 = isConnected(blockState, WEST_WALL);
+        boolean bl = isConnected(blockState, NORTH);
+        boolean bl2 = isConnected(blockState, EAST);
+        boolean bl3 = isConnected(blockState, SOUTH);
+        boolean bl4 = isConnected(blockState, WEST);
         return this.updateShape(levelReader, blockState, blockPos, blockState2, bl, bl2, bl3, bl4);
     }
 
@@ -216,16 +177,16 @@ public class WallBlock extends Block implements SimpleWaterloggedBlock {
         Direction direction2 = direction.getOpposite();
         boolean bl = direction == Direction.NORTH
             ? this.connectsTo(blockState2, blockState2.isFaceSturdy(levelReader, blockPos2, direction2), direction2)
-            : isConnected(blockState, NORTH_WALL);
+            : isConnected(blockState, NORTH);
         boolean bl2 = direction == Direction.EAST
             ? this.connectsTo(blockState2, blockState2.isFaceSturdy(levelReader, blockPos2, direction2), direction2)
-            : isConnected(blockState, EAST_WALL);
+            : isConnected(blockState, EAST);
         boolean bl3 = direction == Direction.SOUTH
             ? this.connectsTo(blockState2, blockState2.isFaceSturdy(levelReader, blockPos2, direction2), direction2)
-            : isConnected(blockState, SOUTH_WALL);
+            : isConnected(blockState, SOUTH);
         boolean bl4 = direction == Direction.WEST
             ? this.connectsTo(blockState2, blockState2.isFaceSturdy(levelReader, blockPos2, direction2), direction2)
-            : isConnected(blockState, WEST_WALL);
+            : isConnected(blockState, WEST);
         BlockPos blockPos3 = blockPos.above();
         BlockState blockState3 = levelReader.getBlockState(blockPos3);
         return this.updateShape(levelReader, blockState, blockPos3, blockState3, bl, bl2, bl3, bl4);
@@ -245,10 +206,10 @@ public class WallBlock extends Block implements SimpleWaterloggedBlock {
             return true;
         }
 
-        WallSide wallSide = blockState.getValue(NORTH_WALL);
-        WallSide wallSide2 = blockState.getValue(SOUTH_WALL);
-        WallSide wallSide3 = blockState.getValue(EAST_WALL);
-        WallSide wallSide4 = blockState.getValue(WEST_WALL);
+        WallSide wallSide = blockState.getValue(NORTH);
+        WallSide wallSide2 = blockState.getValue(SOUTH);
+        WallSide wallSide3 = blockState.getValue(EAST);
+        WallSide wallSide4 = blockState.getValue(WEST);
         boolean bl2 = wallSide2 == WallSide.NONE;
         boolean bl3 = wallSide4 == WallSide.NONE;
         boolean bl4 = wallSide3 == WallSide.NONE;
@@ -259,14 +220,14 @@ public class WallBlock extends Block implements SimpleWaterloggedBlock {
         }
 
         boolean bl7 = wallSide == WallSide.TALL && wallSide2 == WallSide.TALL || wallSide3 == WallSide.TALL && wallSide4 == WallSide.TALL;
-        return bl7 ? false : blockState2.is(BlockTags.WALL_POST_OVERRIDE) || isCovered(voxelShape, POST_TEST);
+        return bl7 ? false : blockState2.is(BlockTags.WALL_POST_OVERRIDE) || isCovered(voxelShape, TEST_SHAPE_POST);
     }
 
     private BlockState updateSides(BlockState blockState, boolean bl, boolean bl2, boolean bl3, boolean bl4, VoxelShape voxelShape) {
-        return blockState.setValue(NORTH_WALL, this.makeWallState(bl, voxelShape, NORTH_TEST))
-            .setValue(EAST_WALL, this.makeWallState(bl2, voxelShape, EAST_TEST))
-            .setValue(SOUTH_WALL, this.makeWallState(bl3, voxelShape, SOUTH_TEST))
-            .setValue(WEST_WALL, this.makeWallState(bl4, voxelShape, WEST_TEST));
+        return blockState.setValue(NORTH, this.makeWallState(bl, voxelShape, TEST_SHAPES_WALL.get(Direction.NORTH)))
+            .setValue(EAST, this.makeWallState(bl2, voxelShape, TEST_SHAPES_WALL.get(Direction.EAST)))
+            .setValue(SOUTH, this.makeWallState(bl3, voxelShape, TEST_SHAPES_WALL.get(Direction.SOUTH)))
+            .setValue(WEST, this.makeWallState(bl4, voxelShape, TEST_SHAPES_WALL.get(Direction.WEST)));
     }
 
     private WallSide makeWallState(boolean bl, VoxelShape voxelShape, VoxelShape voxelShape2) {
@@ -289,27 +250,27 @@ public class WallBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(UP, NORTH_WALL, EAST_WALL, WEST_WALL, SOUTH_WALL, WATERLOGGED);
+        builder.add(UP, NORTH, EAST, WEST, SOUTH, WATERLOGGED);
     }
 
     @Override
     protected BlockState rotate(BlockState blockState, Rotation rotation) {
         switch (rotation) {
             case CLOCKWISE_180:
-                return blockState.setValue(NORTH_WALL, blockState.getValue(SOUTH_WALL))
-                    .setValue(EAST_WALL, blockState.getValue(WEST_WALL))
-                    .setValue(SOUTH_WALL, blockState.getValue(NORTH_WALL))
-                    .setValue(WEST_WALL, blockState.getValue(EAST_WALL));
+                return blockState.setValue(NORTH, blockState.getValue(SOUTH))
+                    .setValue(EAST, blockState.getValue(WEST))
+                    .setValue(SOUTH, blockState.getValue(NORTH))
+                    .setValue(WEST, blockState.getValue(EAST));
             case COUNTERCLOCKWISE_90:
-                return blockState.setValue(NORTH_WALL, blockState.getValue(EAST_WALL))
-                    .setValue(EAST_WALL, blockState.getValue(SOUTH_WALL))
-                    .setValue(SOUTH_WALL, blockState.getValue(WEST_WALL))
-                    .setValue(WEST_WALL, blockState.getValue(NORTH_WALL));
+                return blockState.setValue(NORTH, blockState.getValue(EAST))
+                    .setValue(EAST, blockState.getValue(SOUTH))
+                    .setValue(SOUTH, blockState.getValue(WEST))
+                    .setValue(WEST, blockState.getValue(NORTH));
             case CLOCKWISE_90:
-                return blockState.setValue(NORTH_WALL, blockState.getValue(WEST_WALL))
-                    .setValue(EAST_WALL, blockState.getValue(NORTH_WALL))
-                    .setValue(SOUTH_WALL, blockState.getValue(EAST_WALL))
-                    .setValue(WEST_WALL, blockState.getValue(SOUTH_WALL));
+                return blockState.setValue(NORTH, blockState.getValue(WEST))
+                    .setValue(EAST, blockState.getValue(NORTH))
+                    .setValue(SOUTH, blockState.getValue(EAST))
+                    .setValue(WEST, blockState.getValue(SOUTH));
             default:
                 return blockState;
         }
@@ -319,9 +280,9 @@ public class WallBlock extends Block implements SimpleWaterloggedBlock {
     protected BlockState mirror(BlockState blockState, Mirror mirror) {
         switch (mirror) {
             case LEFT_RIGHT:
-                return blockState.setValue(NORTH_WALL, blockState.getValue(SOUTH_WALL)).setValue(SOUTH_WALL, blockState.getValue(NORTH_WALL));
+                return blockState.setValue(NORTH, blockState.getValue(SOUTH)).setValue(SOUTH, blockState.getValue(NORTH));
             case FRONT_BACK:
-                return blockState.setValue(EAST_WALL, blockState.getValue(WEST_WALL)).setValue(WEST_WALL, blockState.getValue(EAST_WALL));
+                return blockState.setValue(EAST, blockState.getValue(WEST)).setValue(WEST, blockState.getValue(EAST));
             default:
                 return super.mirror(blockState, mirror);
         }

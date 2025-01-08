@@ -2,28 +2,31 @@ package net.minecraft.util.datafix.fixes;
 
 import com.google.common.collect.Streams;
 import com.mojang.datafixers.DSL;
-import com.mojang.datafixers.Typed;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.OpticFinder;
+import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.Dynamic;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
-import net.minecraft.util.datafix.ComponentDataFixUtils;
+import net.minecraft.Util;
+import net.minecraft.util.datafix.LegacyComponentDataFixUtils;
 
-public class DropInvalidSignDataFix extends NamedEntityFix {
-    private static final String[] FIELDS_TO_DROP = new String[]{
-        "Text1", "Text2", "Text3", "Text4", "FilteredText1", "FilteredText2", "FilteredText3", "FilteredText4", "Color", "GlowingText"
-    };
+public class DropInvalidSignDataFix extends DataFix {
+    private final String entityName;
 
-    public DropInvalidSignDataFix(Schema schema, String string, String string2) {
-        super(schema, false, string, References.BLOCK_ENTITY, string2);
+    public DropInvalidSignDataFix(Schema schema, String string) {
+        super(schema, false);
+        this.entityName = string;
     }
 
-    private static <T> Dynamic<T> fix(Dynamic<T> dynamic) {
+    private <T> Dynamic<T> fix(Dynamic<T> dynamic) {
         dynamic = dynamic.update("front_text", DropInvalidSignDataFix::fixText);
         dynamic = dynamic.update("back_text", DropInvalidSignDataFix::fixText);
 
-        for (String string : FIELDS_TO_DROP) {
+        for (String string : BlockEntitySignDoubleSidedEditableTextFix.FIELDS_TO_DROP) {
             dynamic = dynamic.remove(string);
         }
 
@@ -31,30 +34,39 @@ public class DropInvalidSignDataFix extends NamedEntityFix {
     }
 
     private static <T> Dynamic<T> fixText(Dynamic<T> dynamic) {
-        boolean bl = dynamic.get("_filtered_correct").asBoolean(false);
-        if (bl) {
-            return dynamic.remove("_filtered_correct");
-        }
-
         Optional<Stream<Dynamic<T>>> optional = dynamic.get("filtered_messages").asStreamOpt().result();
         if (optional.isEmpty()) {
             return dynamic;
         }
 
-        Dynamic<T> dynamic2 = ComponentDataFixUtils.createEmptyComponent(dynamic.getOps());
+        Dynamic<T> dynamic2 = LegacyComponentDataFixUtils.createEmptyComponent(dynamic.getOps());
         List<Dynamic<T>> list = dynamic.get("messages").asStreamOpt().result().orElse(Stream.of()).toList();
         List<Dynamic<T>> list2 = Streams.mapWithIndex(optional.get(), (dynamic2x, l) -> {
             Dynamic<T> dynamic3 = l < list.size() ? list.get((int)l) : dynamic2;
             return dynamic2x.equals(dynamic2) ? dynamic3 : dynamic2x;
         }).toList();
-        return list2.stream().allMatch(dynamic2x -> dynamic2x.equals(dynamic2))
-            ? dynamic.remove("filtered_messages")
-            : dynamic.set("filtered_messages", dynamic.createList(list2.stream()));
+        return list2.equals(list) ? dynamic.remove("filtered_messages") : dynamic.set("filtered_messages", dynamic.createList(list2.stream()));
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        return typed.update(DSL.remainderFinder(), DropInvalidSignDataFix::fix);
+    public TypeRewriteRule makeRule() {
+        Type<?> type = this.getInputSchema().getType(References.BLOCK_ENTITY);
+        Type<?> type2 = this.getInputSchema().getChoiceType(References.BLOCK_ENTITY, this.entityName);
+        OpticFinder<?> opticFinder = DSL.namedChoice(this.entityName, type2);
+        return this.fixTypeEverywhereTyped(
+            "DropInvalidSignDataFix for " + this.entityName,
+            type,
+            typed -> typed.updateTyped(
+                opticFinder,
+                type2,
+                typedx -> {
+                    boolean bl = typedx.get(DSL.remainderFinder()).get("_filtered_correct").asBoolean(false);
+                    return bl
+                        ? typedx.update(DSL.remainderFinder(), dynamic -> dynamic.remove("_filtered_correct"))
+                        : Util.writeAndReadTypedOrThrow(typedx, type2, this::fix);
+                }
+            )
+        );
     }
 }
 

@@ -13,6 +13,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
@@ -36,15 +37,15 @@ public class ActiveProfiler implements ProfileCollector {
     private boolean started;
     @Nullable
     private ActiveProfiler.PathEntry currentEntry;
-    private final boolean warn;
+    private final BooleanSupplier suppressWarnings;
     private final Set<Pair<String, MetricCategory>> chartedPaths = new ObjectArraySet<>();
 
-    public ActiveProfiler(LongSupplier longSupplier, IntSupplier intSupplier, boolean bl) {
+    public ActiveProfiler(LongSupplier longSupplier, IntSupplier intSupplier, BooleanSupplier booleanSupplier) {
         this.startTimeNano = longSupplier.getAsLong();
         this.getRealTime = longSupplier;
         this.startTimeTicks = intSupplier.getAsInt();
         this.getTickTime = intSupplier;
-        this.warn = bl;
+        this.suppressWarnings = booleanSupplier;
     }
 
     @Override
@@ -117,7 +118,7 @@ public class ActiveProfiler implements ProfileCollector {
             pathEntry.count++;
             pathEntry.maxDuration = Math.max(pathEntry.maxDuration, n);
             pathEntry.minDuration = Math.min(pathEntry.minDuration, n);
-            if (this.warn && n > WARNING_TIME_NANOS) {
+            if (n > WARNING_TIME_NANOS && !this.suppressWarnings.getAsBoolean()) {
                 LOGGER.warn(
                     "Something's taking too long! '{}' took aprox {} ms",
                     LogUtils.defer(() -> ProfileResults.demanglePath(this.path)),

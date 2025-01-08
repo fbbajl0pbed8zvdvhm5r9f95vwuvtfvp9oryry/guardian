@@ -21,13 +21,18 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.DependantName;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
@@ -58,6 +63,8 @@ import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.Enchantable;
 import net.minecraft.world.item.enchantment.Repairable;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.ItemLike;
@@ -76,6 +83,7 @@ public class Item implements FeatureElement, ItemLike {
         .validate(
             holder -> holder.is(Items.AIR.builtInRegistryHolder()) ? DataResult.error(() -> "Item must not be minecraft:air") : DataResult.success(holder)
         );
+    public static final StreamCodec<RegistryFriendlyByteBuf, Holder<Item>> STREAM_CODEC = ByteBufCodecs.holderRegistry(Registries.ITEM);
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final Map<Block, Item> BY_BLOCK = Maps.newHashMap();
     public static final ResourceLocation BASE_ATTACK_DAMAGE_ID = ResourceLocation.withDefaultNamespace("base_attack_damage");
@@ -138,8 +146,9 @@ public class Item implements FeatureElement, ItemLike {
     public void verifyComponentsAfterLoad(ItemStack itemStack) {
     }
 
-    public boolean canAttackBlock(BlockState blockState, Level level, BlockPos blockPos, Player player) {
-        return true;
+    public boolean canDestroyBlock(ItemStack itemStack, BlockState blockState, Level level, BlockPos blockPos, LivingEntity livingEntity) {
+        Tool tool = itemStack.get(DataComponents.TOOL);
+        return tool != null && !tool.canDestroyBlocksInCreative() ? !(livingEntity instanceof Player player && player.getAbilities().instabuild) : true;
     }
 
     @Override
@@ -203,8 +212,7 @@ public class Item implements FeatureElement, ItemLike {
         return null;
     }
 
-    public boolean hurtEnemy(ItemStack itemStack, LivingEntity livingEntity, LivingEntity livingEntity2) {
-        return false;
+    public void hurtEnemy(ItemStack itemStack, LivingEntity livingEntity, LivingEntity livingEntity2) {
     }
 
     public void postHurtEnemy(ItemStack itemStack, LivingEntity livingEntity, LivingEntity livingEntity2) {
@@ -395,6 +403,29 @@ public class Item implements FeatureElement, ItemLike {
 
         public Item.Properties equippableUnswappable(EquipmentSlot equipmentSlot) {
             return this.component(DataComponents.EQUIPPABLE, Equippable.builder(equipmentSlot).setSwappable(false).build());
+        }
+
+        public Item.Properties tool(ToolMaterial toolMaterial, TagKey<Block> tagKey, float f, float g, boolean bl) {
+            return toolMaterial.applyToolProperties(this, tagKey, f, g, bl);
+        }
+
+        public Item.Properties pickaxe(ToolMaterial toolMaterial, float f, float g) {
+            return this.tool(toolMaterial, BlockTags.MINEABLE_WITH_PICKAXE, f, g, false);
+        }
+
+        public Item.Properties sword(ToolMaterial toolMaterial, float f, float g) {
+            return toolMaterial.applySwordProperties(this, f, g);
+        }
+
+        public Item.Properties humanoidArmor(ArmorMaterial armorMaterial, ArmorType armorType) {
+            return this.durability(armorType.getDurability(armorMaterial.durability()))
+                .attributes(armorMaterial.createAttributes(armorType))
+                .enchantable(armorMaterial.enchantmentValue())
+                .component(
+                    DataComponents.EQUIPPABLE,
+                    Equippable.builder(armorType.getSlot()).setEquipSound(armorMaterial.equipSound()).setAsset(armorMaterial.assetId()).build()
+                )
+                .repairable(armorMaterial.repairIngredient());
         }
 
         public Item.Properties requiredFeatures(FeatureFlag... featureFlags) {

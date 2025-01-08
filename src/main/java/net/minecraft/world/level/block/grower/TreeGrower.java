@@ -136,18 +136,18 @@ public final class TreeGrower {
                         if (isTwoByTwoSapling(blockState, serverLevel, blockPos, i, j)) {
                             ConfiguredFeature<?, ?> configuredFeature = holder.value();
                             BlockState blockState2 = Blocks.AIR.defaultBlockState();
-                            serverLevel.setBlock(blockPos.offset(i, 0, j), blockState2, 4);
-                            serverLevel.setBlock(blockPos.offset(i + 1, 0, j), blockState2, 4);
-                            serverLevel.setBlock(blockPos.offset(i, 0, j + 1), blockState2, 4);
-                            serverLevel.setBlock(blockPos.offset(i + 1, 0, j + 1), blockState2, 4);
+                            serverLevel.setBlock(blockPos.offset(i, 0, j), blockState2, 260);
+                            serverLevel.setBlock(blockPos.offset(i + 1, 0, j), blockState2, 260);
+                            serverLevel.setBlock(blockPos.offset(i, 0, j + 1), blockState2, 260);
+                            serverLevel.setBlock(blockPos.offset(i + 1, 0, j + 1), blockState2, 260);
                             if (configuredFeature.place(serverLevel, chunkGenerator, randomSource, blockPos.offset(i, 0, j))) {
                                 return true;
                             }
 
-                            serverLevel.setBlock(blockPos.offset(i, 0, j), blockState, 4);
-                            serverLevel.setBlock(blockPos.offset(i + 1, 0, j), blockState, 4);
-                            serverLevel.setBlock(blockPos.offset(i, 0, j + 1), blockState, 4);
-                            serverLevel.setBlock(blockPos.offset(i + 1, 0, j + 1), blockState, 4);
+                            serverLevel.setBlock(blockPos.offset(i, 0, j), blockState, 260);
+                            serverLevel.setBlock(blockPos.offset(i + 1, 0, j), blockState, 260);
+                            serverLevel.setBlock(blockPos.offset(i, 0, j + 1), blockState, 260);
+                            serverLevel.setBlock(blockPos.offset(i + 1, 0, j + 1), blockState, 260);
                             return false;
                         }
                     }
@@ -167,7 +167,7 @@ public final class TreeGrower {
 
         ConfiguredFeature<?, ?> configuredFeature2 = holder2.value();
         BlockState blockState3 = serverLevel.getFluidState(blockPos).createLegacyBlock();
-        serverLevel.setBlock(blockPos, blockState3, 4);
+        serverLevel.setBlock(blockPos, blockState3, 260);
         if (configuredFeature2.place(serverLevel, chunkGenerator, randomSource, blockPos)) {
             if (serverLevel.getBlockState(blockPos) == blockState3) {
                 serverLevel.sendBlockUpdated(blockPos, blockState, blockState3, 2);
@@ -175,7 +175,7 @@ public final class TreeGrower {
 
             return true;
         } else {
-            serverLevel.setBlock(blockPos, blockState, 4);
+            serverLevel.setBlock(blockPos, blockState, 260);
             return false;
         }
     }

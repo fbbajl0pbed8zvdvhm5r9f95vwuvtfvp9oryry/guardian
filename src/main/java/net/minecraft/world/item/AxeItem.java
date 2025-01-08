@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 
-public class AxeItem extends DiggerItem {
+public class AxeItem extends Item {
     protected static final Map<Block, Block> STRIPPABLES = new Builder<Block, Block>()
         .put(Blocks.OAK_WOOD, Blocks.STRIPPED_OAK_WOOD)
         .put(Blocks.OAK_LOG, Blocks.STRIPPED_OAK_LOG)
@@ -51,7 +51,7 @@ public class AxeItem extends DiggerItem {
         .build();
 
     public AxeItem(ToolMaterial toolMaterial, float f, float g, Item.Properties properties) {
-        super(toolMaterial, BlockTags.MINEABLE_WITH_AXE, f, g, properties);
+        super(properties.tool(toolMaterial, BlockTags.MINEABLE_WITH_AXE, f, g, true));
     }
 
     @Override

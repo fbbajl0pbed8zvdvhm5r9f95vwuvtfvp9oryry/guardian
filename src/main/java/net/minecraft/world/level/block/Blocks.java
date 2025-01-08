@@ -262,7 +262,7 @@ public class Blocks {
         "pale_oak_sapling",
         properties -> new SaplingBlock(TreeGrower.PALE_OAK, properties),
         BlockBehaviour.Properties.of()
-            .mapColor(MapColor.QUARTZ)
+            .mapColor(MapColor.METAL)
             .noCollission()
             .randomTicks()
             .instabreak()
@@ -565,14 +565,24 @@ public class Blocks {
     public static final Block STRIPPED_MANGROVE_WOOD = register(
         "stripped_mangrove_wood", RotatedPillarBlock::new, logProperties(MapColor.COLOR_RED, MapColor.COLOR_RED, SoundType.WOOD)
     );
-    public static final Block OAK_LEAVES = register("oak_leaves", LeavesBlock::new, leavesProperties(SoundType.GRASS));
-    public static final Block SPRUCE_LEAVES = register("spruce_leaves", LeavesBlock::new, leavesProperties(SoundType.GRASS));
-    public static final Block BIRCH_LEAVES = register("birch_leaves", LeavesBlock::new, leavesProperties(SoundType.GRASS));
-    public static final Block JUNGLE_LEAVES = register("jungle_leaves", LeavesBlock::new, leavesProperties(SoundType.GRASS));
-    public static final Block ACACIA_LEAVES = register("acacia_leaves", LeavesBlock::new, leavesProperties(SoundType.GRASS));
+    public static final Block OAK_LEAVES = register(
+        "oak_leaves", properties -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, properties), leavesProperties(SoundType.GRASS)
+    );
+    public static final Block SPRUCE_LEAVES = register(
+        "spruce_leaves", properties -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, properties), leavesProperties(SoundType.GRASS)
+    );
+    public static final Block BIRCH_LEAVES = register(
+        "birch_leaves", properties -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, properties), leavesProperties(SoundType.GRASS)
+    );
+    public static final Block JUNGLE_LEAVES = register(
+        "jungle_leaves", properties -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, properties), leavesProperties(SoundType.GRASS)
+    );
+    public static final Block ACACIA_LEAVES = register(
+        "acacia_leaves", properties -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, properties), leavesProperties(SoundType.GRASS)
+    );
     public static final Block CHERRY_LEAVES = register(
         "cherry_leaves",
-        properties -> new ParticleLeavesBlock(10, ParticleTypes.CHERRY_LEAVES, properties),
+        properties -> new LeavesBlock(10, ParticleTypes.CHERRY_LEAVES, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_PINK)
             .strength(0.2F)
@@ -586,12 +596,14 @@ public class Blocks {
             .pushReaction(PushReaction.DESTROY)
             .isRedstoneConductor(Blocks::never)
     );
-    public static final Block DARK_OAK_LEAVES = register("dark_oak_leaves", LeavesBlock::new, leavesProperties(SoundType.GRASS));
+    public static final Block DARK_OAK_LEAVES = register(
+        "dark_oak_leaves", properties -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, properties), leavesProperties(SoundType.GRASS)
+    );
     public static final Block PALE_OAK_LEAVES = register(
         "pale_oak_leaves",
-        properties -> new ParticleLeavesBlock(50, ParticleTypes.PALE_OAK_LEAVES, properties),
+        properties -> new LeavesBlock(50, ParticleTypes.PALE_OAK_LEAVES, properties),
         BlockBehaviour.Properties.of()
-            .mapColor(MapColor.TERRACOTTA_GREEN)
+            .mapColor(MapColor.METAL)
             .strength(0.2F)
             .randomTicks()
             .sound(SoundType.GRASS)
@@ -603,9 +615,15 @@ public class Blocks {
             .pushReaction(PushReaction.DESTROY)
             .isRedstoneConductor(Blocks::never)
     );
-    public static final Block MANGROVE_LEAVES = register("mangrove_leaves", MangroveLeavesBlock::new, leavesProperties(SoundType.GRASS));
-    public static final Block AZALEA_LEAVES = register("azalea_leaves", LeavesBlock::new, leavesProperties(SoundType.AZALEA_LEAVES));
-    public static final Block FLOWERING_AZALEA_LEAVES = register("flowering_azalea_leaves", LeavesBlock::new, leavesProperties(SoundType.AZALEA_LEAVES));
+    public static final Block MANGROVE_LEAVES = register(
+        "mangrove_leaves", properties -> new MangroveLeavesBlock(100, ParticleTypes.TINTED_LEAVES, properties), leavesProperties(SoundType.GRASS)
+    );
+    public static final Block AZALEA_LEAVES = register(
+        "azalea_leaves", properties -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, properties), leavesProperties(SoundType.AZALEA_LEAVES)
+    );
+    public static final Block FLOWERING_AZALEA_LEAVES = register(
+        "flowering_azalea_leaves", properties -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, properties), leavesProperties(SoundType.AZALEA_LEAVES)
+    );
     public static final Block SPONGE = register(
         "sponge", SpongeBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.6F).sound(SoundType.SPONGE)
     );
@@ -1034,7 +1052,7 @@ public class Blocks {
     );
     public static final Block CORNFLOWER = register(
         "cornflower",
-        properties -> new FlowerBlock(MobEffects.JUMP, 5.0F, properties),
+        properties -> new FlowerBlock(MobEffects.JUMP_BOOST, 5.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
             .noCollission()
@@ -1106,7 +1124,7 @@ public class Blocks {
             .instrument(NoteBlockInstrument.IRON_XYLOPHONE)
             .requiresCorrectToolForDrops()
             .strength(5.0F, 6.0F)
-            .sound(SoundType.METAL)
+            .sound(SoundType.IRON)
     );
     public static final Block BRICKS = register(
         "bricks",
@@ -2249,7 +2267,7 @@ public class Blocks {
         BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).instrument(NoteBlockInstrument.BASS).strength(0.2F).sound(SoundType.WOOD).ignitedByLava()
     );
     public static final Block IRON_BARS = register(
-        "iron_bars", IronBarsBlock::new, BlockBehaviour.Properties.of().requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.METAL).noOcclusion()
+        "iron_bars", IronBarsBlock::new, BlockBehaviour.Properties.of().requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.IRON).noOcclusion()
     );
     public static final Block CHAIN = register(
         "chain",
@@ -5996,7 +6014,7 @@ public class Blocks {
     );
     public static final Block AMETHYST_CLUSTER = register(
         "amethyst_cluster",
-        properties -> new AmethystClusterBlock(7.0F, 3.0F, properties),
+        properties -> new AmethystClusterBlock(7.0F, 10.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_PURPLE)
             .forceSolidOn()
@@ -6008,17 +6026,17 @@ public class Blocks {
     );
     public static final Block LARGE_AMETHYST_BUD = register(
         "large_amethyst_bud",
-        properties -> new AmethystClusterBlock(5.0F, 3.0F, properties),
+        properties -> new AmethystClusterBlock(5.0F, 10.0F, properties),
         BlockBehaviour.Properties.ofLegacyCopy(AMETHYST_CLUSTER).sound(SoundType.MEDIUM_AMETHYST_BUD).lightLevel(blockStatex -> 4)
     );
     public static final Block MEDIUM_AMETHYST_BUD = register(
         "medium_amethyst_bud",
-        properties -> new AmethystClusterBlock(4.0F, 3.0F, properties),
+        properties -> new AmethystClusterBlock(4.0F, 10.0F, properties),
         BlockBehaviour.Properties.ofLegacyCopy(AMETHYST_CLUSTER).sound(SoundType.LARGE_AMETHYST_BUD).lightLevel(blockStatex -> 2)
     );
     public static final Block SMALL_AMETHYST_BUD = register(
         "small_amethyst_bud",
-        properties -> new AmethystClusterBlock(3.0F, 4.0F, properties),
+        properties -> new AmethystClusterBlock(3.0F, 8.0F, properties),
         BlockBehaviour.Properties.ofLegacyCopy(AMETHYST_CLUSTER).sound(SoundType.SMALL_AMETHYST_BUD).lightLevel(blockStatex -> 1)
     );
     public static final Block TUFF = register(
@@ -6510,8 +6528,18 @@ public class Blocks {
     );
     public static final Block PINK_PETALS = register(
         "pink_petals",
-        PinkPetalsBlock::new,
+        FlowerBedBlock::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.DESTROY)
+    );
+    public static final Block WILDFLOWERS = register(
+        "wildflowers",
+        FlowerBedBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.DESTROY)
+    );
+    public static final Block LEAF_LITTER = register(
+        "leaf_litter",
+        LeafLitterBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().sound(SoundType.LEAF_LITTER).pushReaction(PushReaction.DESTROY)
     );
     public static final Block MOSS_BLOCK = register(
         "moss_block",

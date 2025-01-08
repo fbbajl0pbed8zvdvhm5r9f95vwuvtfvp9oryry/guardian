@@ -202,9 +202,8 @@ public class SignBlockEntity extends BlockEntity {
 
         for (Component component : this.getText(bl).getMessages(player.isTextFilteringEnabled())) {
             Style style = component.getStyle();
-            ClickEvent clickEvent = style.getClickEvent();
-            if (clickEvent != null && clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
-                player.getServer().getCommands().performPrefixedCommand(createCommandSourceStack(player, level, blockPos), clickEvent.getValue());
+            if (style.getClickEvent() instanceof ClickEvent.RunCommand(String string)) {
+                player.getServer().getCommands().performPrefixedCommand(createCommandSourceStack(player, level, blockPos), string);
                 bl2 = true;
             }
         }

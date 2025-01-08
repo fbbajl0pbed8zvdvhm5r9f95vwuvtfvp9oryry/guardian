@@ -6,7 +6,9 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Nameable;
@@ -37,15 +39,17 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Nameable 
     protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.saveAdditional(compoundTag, provider);
         if (this.hasCustomName()) {
-            compoundTag.putString("CustomName", Component.Serializer.toJson(this.name, provider));
+            compoundTag.put(
+                "CustomName", ComponentSerialization.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), this.name).getOrThrow()
+            );
         }
     }
 
     @Override
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
-        if (compoundTag.contains("CustomName", 8)) {
-            this.name = parseCustomNameSafe(compoundTag.getString("CustomName"), provider);
+        if (compoundTag.contains("CustomName")) {
+            this.name = parseCustomNameSafe(compoundTag.get("CustomName"), provider);
         }
     }
 

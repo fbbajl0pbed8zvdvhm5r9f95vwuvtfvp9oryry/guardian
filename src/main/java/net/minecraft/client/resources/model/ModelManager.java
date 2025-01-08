@@ -139,9 +139,7 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
             )
             .thenApplyAsync(
                 void_ -> {
-                    Map<ResourceLocation, AtlasSet.StitchResult> map2 = map.entrySet()
-                        .stream()
-                        .collect(Collectors.toMap(Entry::getKey, entry -> entry.getValue().join()));
+                    Map<ResourceLocation, AtlasSet.StitchResult> map2 = Util.mapValues(map, CompletableFuture::join);
                     ModelDiscovery modelDiscovery = completableFuture6.join();
                     Object2IntMap<BlockState> object2IntMap = completableFuture7.join();
                     Set<ResourceLocation> set = modelDiscovery.getUnreferencedModels();

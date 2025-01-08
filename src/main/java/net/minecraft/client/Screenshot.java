@@ -60,7 +60,7 @@ public class Screenshot {
                         nativeImage.writeToFile(file3);
                         Component component = Component.literal(file3.getName())
                             .withStyle(ChatFormatting.UNDERLINE)
-                            .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file3.getAbsolutePath())));
+                            .withStyle(style -> style.withClickEvent(new ClickEvent.OpenFile(file3.getAbsoluteFile())));
                         consumer.accept(Component.translatable("screenshot.success", component));
                     } catch (Exception exception) {
                         LOGGER.warn("Couldn't save screenshot", exception);

@@ -67,7 +67,7 @@ public class WanderingTrader extends AbstractVillager implements Consumable.Over
                     this,
                     PotionContents.createItemStack(Items.POTION, Potions.INVISIBILITY),
                     SoundEvents.WANDERING_TRADER_DISAPPEARED,
-                    wanderingTrader -> this.level().isNight() && !wanderingTrader.isInvisible()
+                    wanderingTrader -> this.level().isDarkOutside() && !wanderingTrader.isInvisible()
                 )
             );
         this.goalSelector
@@ -77,7 +77,7 @@ public class WanderingTrader extends AbstractVillager implements Consumable.Over
                     this,
                     new ItemStack(Items.MILK_BUCKET),
                     SoundEvents.WANDERING_TRADER_REAPPEARED,
-                    wanderingTrader -> this.level().isDay() && wanderingTrader.isInvisible()
+                    wanderingTrader -> this.level().isBrightOutside() && wanderingTrader.isInvisible()
                 )
             );
         this.goalSelector.addGoal(1, new TradeWithPlayerGoal(this));

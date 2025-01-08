@@ -46,7 +46,7 @@ public class BeehiveBlockEntity extends BlockEntity {
     private static final String BEES = "bees";
     static final List<String> IGNORED_BEE_TAGS = Arrays.asList(
         "Air",
-        "ArmorDropChances",
+        "drop_chances",
         "ArmorItems",
         "Brain",
         "CanPickUpLoot",
@@ -54,7 +54,6 @@ public class BeehiveBlockEntity extends BlockEntity {
         "FallDistance",
         "FallFlying",
         "Fire",
-        "HandDropChances",
         "HandItems",
         "HurtByTimestamp",
         "HurtTime",
@@ -238,7 +237,7 @@ public class BeehiveBlockEntity extends BlockEntity {
                 entity.moveTo(e, g, h, entity.getYRot(), entity.getXRot());
             }
 
-            level.playSound((Player)null, blockPos, SoundEvents.BEEHIVE_EXIT, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, blockPos, SoundEvents.BEEHIVE_EXIT, SoundSource.BLOCKS, 1.0F, 1.0F);
             level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(entity, level.getBlockState(blockPos)));
             return level.addFreshEntity(entity);
         } else {

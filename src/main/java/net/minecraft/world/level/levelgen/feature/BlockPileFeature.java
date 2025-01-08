@@ -49,7 +49,7 @@ public class BlockPileFeature extends Feature<BlockPileConfiguration> {
 
     private void tryPlaceBlock(LevelAccessor levelAccessor, BlockPos blockPos, RandomSource randomSource, BlockPileConfiguration blockPileConfiguration) {
         if (levelAccessor.isEmptyBlock(blockPos) && this.mayPlaceOn(levelAccessor, blockPos, randomSource)) {
-            levelAccessor.setBlock(blockPos, blockPileConfiguration.stateProvider.getState(randomSource, blockPos), 4);
+            levelAccessor.setBlock(blockPos, blockPileConfiguration.stateProvider.getState(randomSource, blockPos), 260);
         }
     }
 }

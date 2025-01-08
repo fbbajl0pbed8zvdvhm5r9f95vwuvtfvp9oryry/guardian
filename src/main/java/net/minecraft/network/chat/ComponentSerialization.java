@@ -1,8 +1,6 @@
 package net.minecraft.network.chat;
 
 import com.google.gson.JsonElement;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
 import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
@@ -44,33 +42,27 @@ public class ComponentSerialization {
         ByteBufCodecs::optional
     );
     public static final StreamCodec<ByteBuf, Component> TRUSTED_CONTEXT_FREE_STREAM_CODEC = ByteBufCodecs.fromCodecTrusted(CODEC);
-    public static final Codec<Component> FLAT_CODEC = flatCodec(Integer.MAX_VALUE);
 
-    public static Codec<Component> flatCodec(int i) {
-        final Codec<String> codec = Codec.string(0, i);
+    public static Codec<Component> flatRestrictedCodec(final int i) {
         return new Codec<Component>() {
             @Override
             public <T> DataResult<Pair<Component, T>> decode(DynamicOps<T> dynamicOps, T object) {
-                DynamicOps<JsonElement> dynamicOps2 = asJsonOps(dynamicOps);
-                return codec.decode(dynamicOps, object).flatMap(pair -> {
-                    try {
-                        JsonElement jsonElement = JsonParser.parseString(pair.getFirst());
-                        return ComponentSerialization.CODEC.parse(dynamicOps2, jsonElement).map(component -> Pair.of(component, (T)pair.getSecond()));
-                    } catch (JsonParseException jsonParseException) {
-                        return DataResult.error(jsonParseException::getMessage);
-                    }
-                });
+                return ComponentSerialization.CODEC
+                    .decode(dynamicOps, object)
+                    .flatMap(
+                        pair -> this.isTooLarge(dynamicOps, pair.getFirst())
+                            ? DataResult.error(() -> "Component was too large: greater than max size " + i)
+                            : DataResult.success((Pair<Component, T>)pair)
+                    );
             }
 
             public <T> DataResult<T> encode(Component component, DynamicOps<T> dynamicOps, T object) {
-                DynamicOps<JsonElement> dynamicOps2 = asJsonOps(dynamicOps);
-                return ComponentSerialization.CODEC.encodeStart(dynamicOps2, component).flatMap(jsonElement -> {
-                    try {
-                        return codec.encodeStart(dynamicOps, GsonHelper.toStableString(jsonElement));
-                    } catch (IllegalArgumentException illegalArgumentException) {
-                        return DataResult.error(illegalArgumentException::getMessage);
-                    }
-                });
+                return ComponentSerialization.CODEC.encodeStart(dynamicOps, component);
+            }
+
+            private <T> boolean isTooLarge(DynamicOps<T> dynamicOps, Component component) {
+                DataResult<JsonElement> dataResult = ComponentSerialization.CODEC.encodeStart(asJsonOps(dynamicOps), component);
+                return dataResult.isSuccess() && GsonHelper.encodesLongerThan(dataResult.getOrThrow(), i);
             }
 
             private static <T> DynamicOps<JsonElement> asJsonOps(DynamicOps<T> dynamicOps) {

@@ -46,7 +46,7 @@ public class TntBlock extends Block {
     protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (!blockState2.is(blockState.getBlock())) {
             if (level.hasNeighborSignal(blockPos)) {
-                explode(level, blockPos);
+                prime(level, blockPos);
                 level.removeBlock(blockPos, false);
             }
         }
@@ -55,15 +55,15 @@ public class TntBlock extends Block {
     @Override
     protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
         if (level.hasNeighborSignal(blockPos)) {
-            explode(level, blockPos);
+            prime(level, blockPos);
             level.removeBlock(blockPos, false);
         }
     }
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
-        if (!level.isClientSide() && !player.isCreative() && blockState.getValue(UNSTABLE)) {
-            explode(level, blockPos);
+        if (!level.isClientSide() && !player.getAbilities().instabuild && blockState.getValue(UNSTABLE)) {
+            prime(level, blockPos);
         }
 
         return super.playerWillDestroy(level, blockPos, blockState, player);
@@ -77,11 +77,11 @@ public class TntBlock extends Block {
         serverLevel.addFreshEntity(primedTnt);
     }
 
-    public static void explode(Level level, BlockPos blockPos) {
-        explode(level, blockPos, null);
+    public static void prime(Level level, BlockPos blockPos) {
+        prime(level, blockPos, null);
     }
 
-    private static void explode(Level level, BlockPos blockPos, @Nullable LivingEntity livingEntity) {
+    private static void prime(Level level, BlockPos blockPos, @Nullable LivingEntity livingEntity) {
         if (!level.isClientSide) {
             PrimedTnt primedTnt = new PrimedTnt(level, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, livingEntity);
             level.addFreshEntity(primedTnt);
@@ -104,7 +104,7 @@ public class TntBlock extends Block {
             return super.useItemOn(itemStack, blockState, level, blockPos, player, interactionHand, blockHitResult);
         }
 
-        explode(level, blockPos, player);
+        prime(level, blockPos, player);
         level.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 11);
         Item item = itemStack.getItem();
         if (itemStack.is(Items.FLINT_AND_STEEL)) {
@@ -123,7 +123,7 @@ public class TntBlock extends Block {
             BlockPos blockPos = blockHitResult.getBlockPos();
             Entity entity = projectile.getOwner();
             if (projectile.isOnFire() && projectile.mayInteract(serverLevel, blockPos)) {
-                explode(level, blockPos, entity instanceof LivingEntity ? (LivingEntity)entity : null);
+                prime(level, blockPos, entity instanceof LivingEntity ? (LivingEntity)entity : null);
                 level.removeBlock(blockPos, false);
             }
         }

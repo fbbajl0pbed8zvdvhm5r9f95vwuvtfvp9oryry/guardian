@@ -134,7 +134,8 @@ public class AdvancementCommands {
                                                 commandContext.getSource(),
                                                 EntityArgument.getPlayers(commandContext, "targets"),
                                                 AdvancementCommands.Action.GRANT,
-                                                commandContext.getSource().getServer().getAdvancements().getAllAdvancements()
+                                                commandContext.getSource().getServer().getAdvancements().getAllAdvancements(),
+                                                false
                                             )
                                         )
                                 )
@@ -256,10 +257,20 @@ public class AdvancementCommands {
         AdvancementCommands.Action action,
         Collection<AdvancementHolder> collection2
     ) throws CommandSyntaxException {
+        return perform(commandSourceStack, collection, action, collection2, true);
+    }
+
+    private static int perform(
+        CommandSourceStack commandSourceStack,
+        Collection<ServerPlayer> collection,
+        AdvancementCommands.Action action,
+        Collection<AdvancementHolder> collection2,
+        boolean bl
+    ) throws CommandSyntaxException {
         int i = 0;
 
         for (ServerPlayer serverPlayer : collection) {
-            i += action.perform(serverPlayer, collection2);
+            i += action.perform(serverPlayer, collection2, bl);
         }
 
         if (i == 0) {
@@ -453,13 +464,20 @@ public class AdvancementCommands {
             this.key = "commands.advancement." + string;
         }
 
-        public int perform(ServerPlayer serverPlayer, Iterable<AdvancementHolder> iterable) {
+        public int perform(ServerPlayer serverPlayer, Iterable<AdvancementHolder> iterable, boolean bl) {
             int i = 0;
+            if (!bl) {
+                serverPlayer.getAdvancements().flushDirty(serverPlayer, true);
+            }
 
             for (AdvancementHolder advancementHolder : iterable) {
                 if (this.perform(serverPlayer, advancementHolder)) {
                     i++;
                 }
+            }
+
+            if (!bl) {
+                serverPlayer.getAdvancements().flushDirty(serverPlayer, false);
             }
 
             return i;

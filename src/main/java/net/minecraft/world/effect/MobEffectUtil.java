@@ -23,14 +23,14 @@ public final class MobEffectUtil {
     }
 
     public static boolean hasDigSpeed(LivingEntity livingEntity) {
-        return livingEntity.hasEffect(MobEffects.DIG_SPEED) || livingEntity.hasEffect(MobEffects.CONDUIT_POWER);
+        return livingEntity.hasEffect(MobEffects.HASTE) || livingEntity.hasEffect(MobEffects.CONDUIT_POWER);
     }
 
     public static int getDigSpeedAmplification(LivingEntity livingEntity) {
         int i = 0;
         int j = 0;
-        if (livingEntity.hasEffect(MobEffects.DIG_SPEED)) {
-            i = livingEntity.getEffect(MobEffects.DIG_SPEED).getAmplifier();
+        if (livingEntity.hasEffect(MobEffects.HASTE)) {
+            i = livingEntity.getEffect(MobEffects.HASTE).getAmplifier();
         }
 
         if (livingEntity.hasEffect(MobEffects.CONDUIT_POWER)) {

@@ -36,7 +36,7 @@ public class TreeFeature extends Feature<TreeConfiguration> {
         super(codec);
     }
 
-    private static boolean isVine(LevelSimulatedReader levelSimulatedReader, BlockPos blockPos) {
+    public static boolean isVine(LevelSimulatedReader levelSimulatedReader, BlockPos blockPos) {
         return levelSimulatedReader.isStateAtPosition(blockPos, blockState -> blockState.is(Blocks.VINE));
     }
 
@@ -230,6 +230,22 @@ public class TreeFeature extends Feature<TreeConfiguration> {
 
             k++;
         }
+    }
+
+    public static List<BlockPos> getLowestTrunkOrRootOfTree(TreeDecorator.Context context) {
+        List<BlockPos> list = Lists.newArrayList();
+        List<BlockPos> list2 = context.roots();
+        List<BlockPos> list3 = context.logs();
+        if (list2.isEmpty()) {
+            list.addAll(list3);
+        } else if (!list3.isEmpty() && list2.get(0).getY() == list3.get(0).getY()) {
+            list.addAll(list3);
+            list.addAll(list2);
+        } else {
+            list.addAll(list2);
+        }
+
+        return list;
     }
 }
 

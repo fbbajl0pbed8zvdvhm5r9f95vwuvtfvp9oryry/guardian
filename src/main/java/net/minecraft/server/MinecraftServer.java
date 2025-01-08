@@ -13,7 +13,6 @@ import com.mojang.datafixers.DataFixer;
 import com.mojang.jtracy.DiscontinuousFrame;
 import com.mojang.jtracy.TracyClient;
 import com.mojang.logging.LogUtils;
-import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import java.awt.image.BufferedImage;
@@ -141,11 +140,11 @@ import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.DataPackConfig;
-import net.minecraft.world.level.ForcedChunksSavedData;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.TicketStorage;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.Block;
@@ -514,15 +513,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.waitUntilNextTick();
 
         for (ServerLevel serverLevel2 : this.levels.values()) {
-            ForcedChunksSavedData forcedChunksSavedData = serverLevel2.getDataStorage().get(ForcedChunksSavedData.factory(), "chunks");
-            if (forcedChunksSavedData != null) {
-                LongIterator longIterator = forcedChunksSavedData.getChunks().iterator();
-
-                while (longIterator.hasNext()) {
-                    long l = longIterator.nextLong();
-                    ChunkPos chunkPos = new ChunkPos(l);
-                    serverLevel2.getChunkSource().updateChunkForced(chunkPos, true);
-                }
+            TicketStorage ticketStorage = serverLevel2.getDataStorage().get(TicketStorage.factory(), "chunks");
+            if (ticketStorage != null) {
+                ticketStorage.activateAllDeactivatedTickets();
             }
         }
 
@@ -615,7 +608,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             this.nextTickTimeNanos = Util.getNanos() + TimeUtil.NANOSECONDS_PER_MILLISECOND;
 
             for (ServerLevel serverLevel2 : this.getAllLevels()) {
-                serverLevel2.getChunkSource().removeTicketsOnClosing();
+                serverLevel2.getChunkSource().deactivateTicketsOnClosing();
                 serverLevel2.getChunkSource().tick(() -> true, false);
             }
 

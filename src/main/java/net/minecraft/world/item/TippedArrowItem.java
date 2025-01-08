@@ -22,7 +22,7 @@ public class TippedArrowItem extends ArrowItem {
     public void appendHoverText(ItemStack itemStack, Item.TooltipContext tooltipContext, List<Component> list, TooltipFlag tooltipFlag) {
         PotionContents potionContents = itemStack.get(DataComponents.POTION_CONTENTS);
         if (potionContents != null) {
-            potionContents.addPotionTooltip(list::add, 0.125F, tooltipContext.tickRate());
+            potionContents.addPotionTooltip(list::add, itemStack.getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0F), tooltipContext.tickRate());
         }
     }
 

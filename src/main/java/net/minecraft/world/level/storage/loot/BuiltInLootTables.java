@@ -1,7 +1,6 @@
 package net.minecraft.world.level.storage.loot;
 
 import java.util.Collections;
-import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -77,9 +76,7 @@ public class BuiltInLootTables {
     public static final ResourceKey<LootTable> EQUIPMENT_TRIAL_CHAMBER = register("equipment/trial_chamber");
     public static final ResourceKey<LootTable> EQUIPMENT_TRIAL_CHAMBER_RANGED = register("equipment/trial_chamber_ranged");
     public static final ResourceKey<LootTable> EQUIPMENT_TRIAL_CHAMBER_MELEE = register("equipment/trial_chamber_melee");
-    public static final Map<DyeColor, ResourceKey<LootTable>> SHEEP_BY_DYE = Util.make(
-        new EnumMap<>(DyeColor.class), enumMap -> makeDyeKeyMap((EnumMap<DyeColor, ResourceKey<LootTable>>)enumMap, "entities/sheep")
-    );
+    public static final Map<DyeColor, ResourceKey<LootTable>> SHEEP_BY_DYE = makeDyeKeyMap("entities/sheep");
     public static final ResourceKey<LootTable> FISHING = register("gameplay/fishing");
     public static final ResourceKey<LootTable> FISHING_JUNK = register("gameplay/fishing/junk");
     public static final ResourceKey<LootTable> FISHING_TREASURE = register("gameplay/fishing/treasure");
@@ -116,9 +113,7 @@ public class BuiltInLootTables {
     public static final ResourceKey<LootTable> SHEAR_BROWN_MOOSHROOM = register("shearing/mooshroom/brown");
     public static final ResourceKey<LootTable> SHEAR_SNOW_GOLEM = register("shearing/snow_golem");
     public static final ResourceKey<LootTable> SHEAR_SHEEP = register("shearing/sheep");
-    public static final Map<DyeColor, ResourceKey<LootTable>> SHEAR_SHEEP_BY_DYE = Util.make(
-        new EnumMap<>(DyeColor.class), enumMap -> makeDyeKeyMap((EnumMap<DyeColor, ResourceKey<LootTable>>)enumMap, "shearing/sheep")
-    );
+    public static final Map<DyeColor, ResourceKey<LootTable>> SHEAR_SHEEP_BY_DYE = makeDyeKeyMap("shearing/sheep");
     public static final ResourceKey<LootTable> DESERT_WELL_ARCHAEOLOGY = register("archaeology/desert_well");
     public static final ResourceKey<LootTable> DESERT_PYRAMID_ARCHAEOLOGY = register("archaeology/desert_pyramid");
     public static final ResourceKey<LootTable> TRAIL_RUINS_ARCHAEOLOGY_COMMON = register("archaeology/trail_ruins_common");
@@ -126,10 +121,8 @@ public class BuiltInLootTables {
     public static final ResourceKey<LootTable> OCEAN_RUIN_WARM_ARCHAEOLOGY = register("archaeology/ocean_ruin_warm");
     public static final ResourceKey<LootTable> OCEAN_RUIN_COLD_ARCHAEOLOGY = register("archaeology/ocean_ruin_cold");
 
-    private static void makeDyeKeyMap(EnumMap<DyeColor, ResourceKey<LootTable>> enumMap, String string) {
-        for (DyeColor dyeColor : DyeColor.values()) {
-            enumMap.put(dyeColor, register(string + "/" + dyeColor.getName()));
-        }
+    private static Map<DyeColor, ResourceKey<LootTable>> makeDyeKeyMap(String string) {
+        return Util.makeEnumMap(DyeColor.class, dyeColor -> register(string + "/" + dyeColor.getName()));
     }
 
     private static ResourceKey<LootTable> register(String string) {

@@ -144,6 +144,11 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
         return container.hasAnyMatching(ItemStack::isEmpty);
     }
 
+    @Override
+    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState, boolean bl) {
+        this.popOutTheItem();
+    }
+
     @VisibleForTesting
     public void setSongItemWithoutPlaying(ItemStack itemStack) {
         this.item = itemStack;

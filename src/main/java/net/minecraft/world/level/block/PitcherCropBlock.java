@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block;
 
 import com.mojang.serialization.MapCodec;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,24 +22,22 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBlock {
     public static final MapCodec<PitcherCropBlock> CODEC = simpleCodec(PitcherCropBlock::new);
-    public static final IntegerProperty AGE = BlockStateProperties.AGE_4;
     public static final int MAX_AGE = 4;
+    public static final IntegerProperty AGE = BlockStateProperties.AGE_4;
+    public static final EnumProperty<DoubleBlockHalf> HALF = DoublePlantBlock.HALF;
     private static final int DOUBLE_PLANT_AGE_INTERSECTION = 3;
     private static final int BONEMEAL_INCREASE = 1;
-    private static final VoxelShape FULL_UPPER_SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 15.0, 13.0);
-    private static final VoxelShape FULL_LOWER_SHAPE = Block.box(3.0, -1.0, 3.0, 13.0, 16.0, 13.0);
-    private static final VoxelShape COLLISION_SHAPE_BULB = Block.box(5.0, -1.0, 5.0, 11.0, 3.0, 11.0);
-    private static final VoxelShape COLLISION_SHAPE_CROP = Block.box(3.0, -1.0, 3.0, 13.0, 5.0, 13.0);
-    private static final VoxelShape[] UPPER_SHAPE_BY_AGE = new VoxelShape[]{Block.box(3.0, 0.0, 3.0, 13.0, 11.0, 13.0), FULL_UPPER_SHAPE};
-    private static final VoxelShape[] LOWER_SHAPE_BY_AGE = new VoxelShape[]{
-        COLLISION_SHAPE_BULB, Block.box(3.0, -1.0, 3.0, 13.0, 14.0, 13.0), FULL_LOWER_SHAPE, FULL_LOWER_SHAPE, FULL_LOWER_SHAPE
-    };
+    private static final VoxelShape SHAPE_BULB = Block.column(6.0, -1.0, 3.0);
+    private static final VoxelShape SHAPE_CROP = Block.column(10.0, -1.0, 5.0);
+    private final Function<BlockState, VoxelShape> shapes = this.makeShapes();
 
     @Override
     public MapCodec<PitcherCropBlock> codec() {
@@ -49,6 +48,19 @@ public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBl
         super(properties);
     }
 
+    private Function<BlockState, VoxelShape> makeShapes() {
+        int[] is = new int[]{0, 9, 11, 22, 26};
+        return this.getShapeForEachState(blockState -> {
+            int i = (blockState.getValue(AGE) == 0 ? 4 : 6) + is[blockState.getValue(AGE)];
+            int j = blockState.getValue(AGE) == 0 ? 6 : 10;
+
+            return switch ((DoubleBlockHalf)blockState.getValue(HALF)) {
+                case LOWER -> Block.column(j, -1.0, Math.min(16, -1 + i));
+                case UPPER -> Block.column(j, 0.0, Math.max(0, -1 + i - 16));
+            };
+        });
+    }
+
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
@@ -57,19 +69,15 @@ public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBl
 
     @Override
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return blockState.getValue(HALF) == DoubleBlockHalf.UPPER
-            ? UPPER_SHAPE_BY_AGE[Math.min(Math.abs(4 - (blockState.getValue(AGE) + 1)), UPPER_SHAPE_BY_AGE.length - 1)]
-            : LOWER_SHAPE_BY_AGE[blockState.getValue(AGE)];
+        return this.shapes.apply(blockState);
     }
 
     @Override
     public VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        if (blockState.getValue(AGE) == 0) {
-            return COLLISION_SHAPE_BULB;
+        if (blockState.getValue(HALF) == DoubleBlockHalf.LOWER) {
+            return blockState.getValue(AGE) == 0 ? SHAPE_BULB : SHAPE_CROP;
         } else {
-            return blockState.getValue(HALF) == DoubleBlockHalf.LOWER
-                ? COLLISION_SHAPE_CROP
-                : super.getCollisionShape(blockState, blockGetter, blockPos, collisionContext);
+            return Shapes.empty();
         }
     }
 

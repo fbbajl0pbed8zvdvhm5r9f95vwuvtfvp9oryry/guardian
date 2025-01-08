@@ -386,10 +386,8 @@ public class TestCommand {
                         Style.EMPTY
                             .withBold(true)
                             .withColor(ChatFormatting.GREEN)
-                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Click to copy to clipboard")))
-                            .withClickEvent(
-                                new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, "final BlockPos " + string + " = new BlockPos(" + string2 + ");")
-                            )
+                            .withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to copy to clipboard")))
+                            .withClickEvent(new ClickEvent.CopyToClipboard("final BlockPos " + string + " = new BlockPos(" + string2 + ");"))
                     );
                 commandSourceStack.sendSuccess(() -> Component.literal("Position relative to " + string3 + ": ").append(component), false);
                 DebugPackets.sendGameTestAddMarker(serverLevel, new BlockPos(blockPos), string2, -2147418368, 10000);
@@ -671,8 +669,8 @@ public class TestCommand {
                                 )
                                 .withStyle(
                                     style -> style.withColor(ChatFormatting.GREEN)
-                                        .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, string))
-                                        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("chat.coordinates.tooltip")))
+                                        .withClickEvent(new ClickEvent.SuggestCommand(string))
+                                        .withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat.coordinates.tooltip")))
                                 );
                             Component component2 = Component.literal("Found structure at: ").append(component).append(" (distance: " + l + ")");
                             this.finder.source().sendSuccess(() -> component2, false);

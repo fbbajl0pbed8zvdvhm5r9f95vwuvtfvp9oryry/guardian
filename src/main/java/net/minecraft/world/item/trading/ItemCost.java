@@ -6,7 +6,6 @@ import java.util.Optional;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentPredicate;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -25,13 +24,7 @@ public record ItemCost(Holder<Item> item, int count, DataComponentPredicate comp
             .apply(instance, ItemCost::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, ItemCost> STREAM_CODEC = StreamCodec.composite(
-        ByteBufCodecs.holderRegistry(Registries.ITEM),
-        ItemCost::item,
-        ByteBufCodecs.VAR_INT,
-        ItemCost::count,
-        DataComponentPredicate.STREAM_CODEC,
-        ItemCost::components,
-        ItemCost::new
+        Item.STREAM_CODEC, ItemCost::item, ByteBufCodecs.VAR_INT, ItemCost::count, DataComponentPredicate.STREAM_CODEC, ItemCost::components, ItemCost::new
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, Optional<ItemCost>> OPTIONAL_STREAM_CODEC = STREAM_CODEC.apply(ByteBufCodecs::optional);
 

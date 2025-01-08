@@ -20,7 +20,7 @@ public record ItemLore(List<Component> lines, List<Component> styledLines) imple
     public static final ItemLore EMPTY = new ItemLore(List.of());
     public static final int MAX_LINES = 256;
     private static final Style LORE_STYLE = Style.EMPTY.withColor(ChatFormatting.DARK_PURPLE).withItalic(true);
-    public static final Codec<ItemLore> CODEC = ComponentSerialization.FLAT_CODEC.sizeLimitedListOf(256).xmap(ItemLore::new, ItemLore::lines);
+    public static final Codec<ItemLore> CODEC = ComponentSerialization.CODEC.sizeLimitedListOf(256).xmap(ItemLore::new, ItemLore::lines);
     public static final StreamCodec<RegistryFriendlyByteBuf, ItemLore> STREAM_CODEC = ComponentSerialization.STREAM_CODEC
         .apply(ByteBufCodecs.list(256))
         .map(ItemLore::new, ItemLore::lines);

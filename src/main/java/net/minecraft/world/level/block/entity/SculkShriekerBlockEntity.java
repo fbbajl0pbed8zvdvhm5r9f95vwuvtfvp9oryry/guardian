@@ -148,6 +148,13 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
             && serverLevel.getGameRules().getBoolean(GameRules.RULE_DO_WARDEN_SPAWNING);
     }
 
+    @Override
+    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState, boolean bl) {
+        if (blockState.getValue(SculkShriekerBlock.SHRIEKING) && this.level instanceof ServerLevel serverLevel) {
+            this.tryRespond(serverLevel);
+        }
+    }
+
     public void tryRespond(ServerLevel serverLevel) {
         if (this.canRespond(serverLevel) && this.warningLevel > 0) {
             if (!this.trySummonWarden(serverLevel)) {

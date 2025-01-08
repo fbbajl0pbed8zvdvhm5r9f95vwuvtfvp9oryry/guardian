@@ -41,7 +41,7 @@ import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.MossyCarpetBlock;
 import net.minecraft.world.level.block.MultifaceBlock;
-import net.minecraft.world.level.block.PinkPetalsBlock;
+import net.minecraft.world.level.block.SegmentableBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -669,28 +669,31 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
             );
     }
 
-    protected LootTable.Builder createPetalsDrops(Block block) {
-        return LootTable.lootTable()
-            .withPool(
-                LootPool.lootPool()
-                    .setRolls(ConstantValue.exactly(1.0F))
-                    .add(
-                        (LootPoolEntryContainer.Builder<?>)this.applyExplosionDecay(
-                            block,
-                            LootItem.lootTableItem(block)
-                                .apply(
-                                    IntStream.rangeClosed(1, 4).boxed().toList(),
-                                    integer -> SetItemCountFunction.setCount(ConstantValue.exactly(integer.intValue()))
-                                        .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
-                                                .setProperties(
-                                                    StatePropertiesPredicate.Builder.properties().hasProperty(PinkPetalsBlock.AMOUNT, integer.intValue())
-                                                )
-                                        )
-                                )
+    public LootTable.Builder createSegmentedBlockDrops(Block block) {
+        return block instanceof SegmentableBlock segmentableBlock
+            ? LootTable.lootTable()
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(
+                            (LootPoolEntryContainer.Builder<?>)this.applyExplosionDecay(
+                                block,
+                                LootItem.lootTableItem(block)
+                                    .apply(
+                                        IntStream.rangeClosed(1, 4).boxed().toList(),
+                                        integer -> SetItemCountFunction.setCount(ConstantValue.exactly(integer.intValue()))
+                                            .when(
+                                                LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
+                                                    .setProperties(
+                                                        StatePropertiesPredicate.Builder.properties()
+                                                            .hasProperty(segmentableBlock.getSegmentAmountProperty(), integer.intValue())
+                                                    )
+                                            )
+                                    )
+                            )
                         )
-                    )
-            );
+                )
+            : noDrop();
     }
 
     protected static LootTable.Builder createCandleCakeDrops(Block block) {

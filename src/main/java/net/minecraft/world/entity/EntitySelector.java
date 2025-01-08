@@ -11,8 +11,9 @@ public final class EntitySelector {
     public static final Predicate<Entity> LIVING_ENTITY_STILL_ALIVE = entity -> entity.isAlive() && entity instanceof LivingEntity;
     public static final Predicate<Entity> ENTITY_NOT_BEING_RIDDEN = entity -> entity.isAlive() && !entity.isVehicle() && !entity.isPassenger();
     public static final Predicate<Entity> CONTAINER_ENTITY_SELECTOR = entity -> entity instanceof Container && entity.isAlive();
-    public static final Predicate<Entity> NO_CREATIVE_OR_SPECTATOR = entity -> !(entity instanceof Player)
-        || !entity.isSpectator() && !((Player)entity).isCreative();
+    public static final Predicate<Entity> NO_CREATIVE_OR_SPECTATOR = entity -> !(
+        entity instanceof Player player && (entity.isSpectator() || player.isCreative())
+    );
     public static final Predicate<Entity> NO_SPECTATORS = entity -> !entity.isSpectator();
     public static final Predicate<Entity> CAN_BE_COLLIDED_WITH = NO_SPECTATORS.and(Entity::canBeCollidedWith);
     public static final Predicate<Entity> CAN_BE_PICKED = NO_SPECTATORS.and(Entity::isPickable);
@@ -36,7 +37,7 @@ public final class EntitySelector {
                         return false;
                     }
 
-                    if (!entity.level().isClientSide || entity2 instanceof Player && ((Player)entity2).isLocalPlayer()) {
+                    if (!entity.level().isClientSide || entity2 instanceof Player player && player.isLocalPlayer()) {
                         Team team2 = entity2.getTeam();
                         Team.CollisionRule collisionRule2 = team2 == null ? Team.CollisionRule.ALWAYS : team2.getCollisionRule();
                         if (collisionRule2 == Team.CollisionRule.NEVER) {

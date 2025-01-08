@@ -825,22 +825,19 @@ public class GuiGraphics {
 
     public void renderComponentHoverEffect(Font font, @Nullable Style style, int i, int j) {
         if (style != null && style.getHoverEvent() != null) {
-            HoverEvent hoverEvent = style.getHoverEvent();
-            HoverEvent.ItemStackInfo itemStackInfo = hoverEvent.getValue(HoverEvent.Action.SHOW_ITEM);
-            if (itemStackInfo != null) {
-                this.renderTooltip(font, itemStackInfo.getItemStack(), i, j);
-            } else {
-                HoverEvent.EntityTooltipInfo entityTooltipInfo = hoverEvent.getValue(HoverEvent.Action.SHOW_ENTITY);
-                if (entityTooltipInfo != null) {
+            switch (style.getHoverEvent()) {
+                case HoverEvent.ShowItem(ItemStack itemStack):
+                    this.renderTooltip(font, itemStack, i, j);
+                    break;
+                case HoverEvent.ShowEntity(HoverEvent.EntityTooltipInfo entityTooltipInfo):
                     if (this.minecraft.options.advancedItemTooltips) {
                         this.renderComponentTooltip(font, entityTooltipInfo.getTooltipLines(), i, j);
                     }
-                } else {
-                    Component component = hoverEvent.getValue(HoverEvent.Action.SHOW_TEXT);
-                    if (component != null) {
-                        this.renderTooltip(font, font.split(component, Math.max(this.guiWidth() / 2, 200)), i, j);
-                    }
-                }
+                    break;
+                case HoverEvent.ShowText(Component component):
+                    this.renderTooltip(font, font.split(component, Math.max(this.guiWidth() / 2, 200)), i, j);
+                    break;
+                default:
             }
         }
     }

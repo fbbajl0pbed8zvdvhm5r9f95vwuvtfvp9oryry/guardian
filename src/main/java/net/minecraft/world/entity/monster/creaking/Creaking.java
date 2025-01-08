@@ -44,6 +44,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CreakingHeartBlock;
 import net.minecraft.world.level.block.entity.CreakingHeartBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.CreakingHeartState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.PathType;
@@ -166,6 +167,7 @@ public class Creaking extends Monster {
 
             this.invulnerabilityAnimationRemainingTicks = 8;
             this.level().broadcastEntityEvent(this, (byte)66);
+            this.gameEvent(GameEvent.ENTITY_ACTION);
             if (this.level().getBlockEntity(blockPos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
                 && creakingHeartBlockEntity.isProtector(this)) {
                 if (player != null) {
@@ -296,7 +298,9 @@ public class Creaking extends Monster {
                 new BlockParticleOption(ParticleTypes.BLOCK_CRUMBLE, Blocks.PALE_OAK_WOOD.defaultBlockState()), vec3.x, vec3.y, vec3.z, 100, d, e, f, 0.0
             );
             serverLevel.sendParticles(
-                new BlockParticleOption(ParticleTypes.BLOCK_CRUMBLE, Blocks.CREAKING_HEART.defaultBlockState().setValue(CreakingHeartBlock.ACTIVE, true)),
+                new BlockParticleOption(
+                    ParticleTypes.BLOCK_CRUMBLE, Blocks.CREAKING_HEART.defaultBlockState().setValue(CreakingHeartBlock.STATE, CreakingHeartState.AWAKE)
+                ),
                 vec3.x,
                 vec3.y,
                 vec3.z,
@@ -334,11 +338,6 @@ public class Creaking extends Monster {
     @Override
     public boolean fireImmune() {
         return this.isHeartBound() || super.fireImmune();
-    }
-
-    @Override
-    public boolean canBeNameTagged() {
-        return !this.isHeartBound() && super.canBeNameTagged();
     }
 
     @Override

@@ -96,7 +96,7 @@ public class LoomMenu extends AbstractContainerMenu {
                 containerLevelAccess.execute((level, blockPos) -> {
                     long l = level.getGameTime();
                     if (LoomMenu.this.lastSoundTime != l) {
-                        level.playSound((Player)null, blockPos, SoundEvents.UI_LOOM_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
+                        level.playSound(null, blockPos, SoundEvents.UI_LOOM_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
                         LoomMenu.this.lastSoundTime = l;
                     }
                 });

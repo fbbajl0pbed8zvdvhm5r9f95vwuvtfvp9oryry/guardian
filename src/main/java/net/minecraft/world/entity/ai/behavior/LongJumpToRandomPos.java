@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.util.random.WeightedEntry;
 import net.minecraft.util.random.WeightedRandom;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.Mob;
@@ -90,7 +89,7 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
         boolean bl = this.initialPosition.isPresent()
             && this.initialPosition.get().equals(mob.position())
             && this.findJumpTries > 0
-            && !mob.isInWaterOrBubble()
+            && !mob.isInWater()
             && (this.chosenJump != null || !this.jumpCandidates.isEmpty());
         if (!bl && mob.getBrain().getMemory(MemoryModuleType.LONG_JUMP_MID_JUMP).isEmpty()) {
             mob.getBrain().setMemory(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, this.timeBetweenLongJumps.sample(serverLevel.random) / 2);
@@ -143,7 +142,7 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
             Optional<LongJumpToRandomPos.PossibleJump> optional = this.getJumpCandidate(serverLevel);
             if (!optional.isEmpty()) {
                 LongJumpToRandomPos.PossibleJump possibleJump = optional.get();
-                BlockPos blockPos = possibleJump.getJumpTarget();
+                BlockPos blockPos = possibleJump.targetPos();
                 if (this.isAcceptableLandingPosition(serverLevel, mob, blockPos)) {
                     Vec3 vec3 = Vec3.atCenterOf(blockPos);
                     Vec3 vec32 = this.calculateOptimalJumpVector(mob, vec3);
@@ -163,7 +162,9 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
     }
 
     protected Optional<LongJumpToRandomPos.PossibleJump> getJumpCandidate(ServerLevel serverLevel) {
-        Optional<LongJumpToRandomPos.PossibleJump> optional = WeightedRandom.getRandomItem(serverLevel.random, this.jumpCandidates);
+        Optional<LongJumpToRandomPos.PossibleJump> optional = WeightedRandom.getRandomItem(
+            serverLevel.random, this.jumpCandidates, LongJumpToRandomPos.PossibleJump::weight
+        );
         optional.ifPresent(this.jumpCandidates::remove);
         return optional;
     }
@@ -191,17 +192,7 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
         return null;
     }
 
-    public static class PossibleJump extends WeightedEntry.IntrusiveBase {
-        private final BlockPos jumpTarget;
-
-        public PossibleJump(BlockPos blockPos, int i) {
-            super(i);
-            this.jumpTarget = blockPos;
-        }
-
-        public BlockPos getJumpTarget() {
-            return this.jumpTarget;
-        }
+    public record PossibleJump(BlockPos targetPos, int weight) {
     }
 }
 

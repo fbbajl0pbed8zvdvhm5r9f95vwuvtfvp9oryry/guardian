@@ -1,7 +1,8 @@
 package net.minecraft.util.datafix.fixes;
 
+import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
-import com.mojang.serialization.Dynamic;
+import net.minecraft.Util;
 
 public class FilteredBooksFix extends ItemStackTagFix {
     public FilteredBooksFix(Schema schema) {
@@ -9,8 +10,8 @@ public class FilteredBooksFix extends ItemStackTagFix {
     }
 
     @Override
-    protected <T> Dynamic<T> fixItemStackTag(Dynamic<T> dynamic) {
-        return dynamic.remove("filtered_title").remove("filtered_pages");
+    protected Typed<?> fixItemStackTag(Typed<?> typed) {
+        return Util.writeAndReadTypedOrThrow(typed, typed.getType(), dynamic -> dynamic.remove("filtered_title").remove("filtered_pages"));
     }
 }
 

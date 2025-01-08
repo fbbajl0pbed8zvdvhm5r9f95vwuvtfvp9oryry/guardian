@@ -26,14 +26,6 @@ public record ArmorMaterial(
     TagKey<Item> repairIngredient,
     ResourceKey<EquipmentAsset> assetId
 ) {
-    public Item.Properties humanoidProperties(Item.Properties properties, ArmorType armorType) {
-        return properties.durability(armorType.getDurability(this.durability))
-            .attributes(this.createAttributes(armorType))
-            .enchantable(this.enchantmentValue)
-            .component(DataComponents.EQUIPPABLE, Equippable.builder(armorType.getSlot()).setEquipSound(this.equipSound).setAsset(this.assetId).build())
-            .repairable(this.repairIngredient);
-    }
-
     public Item.Properties animalProperties(Item.Properties properties, HolderSet<EntityType<?>> holderSet) {
         return properties.durability(ArmorType.BODY.getDurability(this.durability))
             .attributes(this.createAttributes(ArmorType.BODY))
@@ -56,7 +48,7 @@ public record ArmorMaterial(
             );
     }
 
-    private ItemAttributeModifiers createAttributes(ArmorType armorType) {
+    public ItemAttributeModifiers createAttributes(ArmorType armorType) {
         int i = this.defense.getOrDefault(armorType, 0);
         ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder();
         EquipmentSlotGroup equipmentSlotGroup = EquipmentSlotGroup.bySlot(armorType.getSlot());

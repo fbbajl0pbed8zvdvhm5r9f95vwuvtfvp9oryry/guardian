@@ -2,6 +2,7 @@ package net.minecraft.client.gui.components;
 
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import com.mojang.blaze3d.platform.GlUtil;
 import com.mojang.datafixers.DataFixUtils;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -9,7 +10,6 @@ import it.unimi.dsi.fastutil.longs.LongSets;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -82,14 +82,22 @@ public class DebugScreenOverlay {
     private static final int MARGIN_RIGHT = 2;
     private static final int MARGIN_LEFT = 2;
     private static final int MARGIN_TOP = 2;
-    private static final Map<Heightmap.Types, String> HEIGHTMAP_NAMES = Util.make(new EnumMap<>(Heightmap.Types.class), enumMap -> {
-        enumMap.put(Heightmap.Types.WORLD_SURFACE_WG, "SW");
-        enumMap.put(Heightmap.Types.WORLD_SURFACE, "S");
-        enumMap.put(Heightmap.Types.OCEAN_FLOOR_WG, "OW");
-        enumMap.put(Heightmap.Types.OCEAN_FLOOR, "O");
-        enumMap.put(Heightmap.Types.MOTION_BLOCKING, "M");
-        enumMap.put(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, "ML");
-    });
+    private static final Map<Heightmap.Types, String> HEIGHTMAP_NAMES = Maps.newEnumMap(
+        Map.of(
+            Heightmap.Types.WORLD_SURFACE_WG,
+            "SW",
+            Heightmap.Types.WORLD_SURFACE,
+            "S",
+            Heightmap.Types.OCEAN_FLOOR_WG,
+            "OW",
+            Heightmap.Types.OCEAN_FLOOR,
+            "O",
+            Heightmap.Types.MOTION_BLOCKING,
+            "M",
+            Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+            "ML"
+        )
+    );
     private final Minecraft minecraft;
     private final DebugScreenOverlay.AllocationRateCalculator allocationRateCalculator;
     private final Font font;
@@ -289,7 +297,7 @@ public class DebugScreenOverlay {
         }
 
         Level level = this.getLevel();
-        LongSet longSet = level instanceof ServerLevel ? ((ServerLevel)level).getForcedChunks() : LongSets.EMPTY_SET;
+        LongSet longSet = level instanceof ServerLevel ? ((ServerLevel)level).getForceLoadedChunks() : LongSets.EMPTY_SET;
         List<String> list = Lists.newArrayList(
             "Minecraft "
                 + SharedConstants.getCurrentVersion().getName()

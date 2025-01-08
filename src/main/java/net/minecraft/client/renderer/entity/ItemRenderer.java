@@ -110,7 +110,7 @@ public class ItemRenderer {
     }
 
     private static int getLayerColorSafe(int[] is, int i) {
-        return i >= is.length ? -1 : is[i];
+        return i >= 0 && i < is.length ? is[i] : -1;
     }
 
     private static void renderQuadList(PoseStack poseStack, VertexConsumer vertexConsumer, List<BakedQuad> list, int[] is, int i, int j) {

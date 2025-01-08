@@ -113,8 +113,8 @@ public class EnchantmentMenu extends AbstractContainerMenu {
                             List<EnchantmentInstance> list = this.getEnchantmentList(level.registryAccess(), itemStack, k, this.costs[k]);
                             if (list != null && !list.isEmpty()) {
                                 EnchantmentInstance enchantmentInstance = list.get(this.random.nextInt(list.size()));
-                                this.enchantClue[k] = idMap.getId(enchantmentInstance.enchantment);
-                                this.levelClue[k] = enchantmentInstance.level;
+                                this.enchantClue[k] = idMap.getId(enchantmentInstance.enchantment());
+                                this.levelClue[k] = enchantmentInstance.level();
                             }
                         }
                     }
@@ -143,45 +143,40 @@ public class EnchantmentMenu extends AbstractContainerMenu {
 
             if (this.costs[i] <= 0
                 || itemStack.isEmpty()
-                || (player.experienceLevel < j || player.experienceLevel < this.costs[i]) && !player.getAbilities().instabuild) {
+                || (player.experienceLevel < j || player.experienceLevel < this.costs[i]) && !player.hasInfiniteMaterials()) {
                 return false;
             }
 
-            this.access
-                .execute(
-                    (level, blockPos) -> {
-                        ItemStack itemStack3 = itemStack;
-                        List<EnchantmentInstance> list = this.getEnchantmentList(level.registryAccess(), itemStack3, i, this.costs[i]);
-                        if (!list.isEmpty()) {
-                            player.onEnchantmentPerformed(itemStack3, j);
-                            if (itemStack3.is(Items.BOOK)) {
-                                itemStack3 = itemStack.transmuteCopy(Items.ENCHANTED_BOOK);
-                                this.enchantSlots.setItem(0, itemStack3);
-                            }
-
-                            for (EnchantmentInstance enchantmentInstance : list) {
-                                itemStack3.enchant(enchantmentInstance.enchantment, enchantmentInstance.level);
-                            }
-
-                            itemStack2.consume(j, player);
-                            if (itemStack2.isEmpty()) {
-                                this.enchantSlots.setItem(1, ItemStack.EMPTY);
-                            }
-
-                            player.awardStat(Stats.ENCHANT_ITEM);
-                            if (player instanceof ServerPlayer) {
-                                CriteriaTriggers.ENCHANTED_ITEM.trigger((ServerPlayer)player, itemStack3, j);
-                            }
-
-                            this.enchantSlots.setChanged();
-                            this.enchantmentSeed.set(player.getEnchantmentSeed());
-                            this.slotsChanged(this.enchantSlots);
-                            level.playSound(
-                                (Player)null, blockPos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, level.random.nextFloat() * 0.1F + 0.9F
-                            );
-                        }
+            this.access.execute((level, blockPos) -> {
+                ItemStack itemStack3 = itemStack;
+                List<EnchantmentInstance> list = this.getEnchantmentList(level.registryAccess(), itemStack3, i, this.costs[i]);
+                if (!list.isEmpty()) {
+                    player.onEnchantmentPerformed(itemStack3, j);
+                    if (itemStack3.is(Items.BOOK)) {
+                        itemStack3 = itemStack.transmuteCopy(Items.ENCHANTED_BOOK);
+                        this.enchantSlots.setItem(0, itemStack3);
                     }
-                );
+
+                    for (EnchantmentInstance enchantmentInstance : list) {
+                        itemStack3.enchant(enchantmentInstance.enchantment(), enchantmentInstance.level());
+                    }
+
+                    itemStack2.consume(j, player);
+                    if (itemStack2.isEmpty()) {
+                        this.enchantSlots.setItem(1, ItemStack.EMPTY);
+                    }
+
+                    player.awardStat(Stats.ENCHANT_ITEM);
+                    if (player instanceof ServerPlayer) {
+                        CriteriaTriggers.ENCHANTED_ITEM.trigger((ServerPlayer)player, itemStack3, j);
+                    }
+
+                    this.enchantSlots.setChanged();
+                    this.enchantmentSeed.set(player.getEnchantmentSeed());
+                    this.slotsChanged(this.enchantSlots);
+                    level.playSound(null, blockPos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, level.random.nextFloat() * 0.1F + 0.9F);
+                }
+            });
             return true;
         } else {
             Util.logAndPauseIfInIde(player.getName() + " pressed invalid button id: " + i);

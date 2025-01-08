@@ -10,6 +10,7 @@ import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.client.main.SilentInitException;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
 import org.slf4j.Logger;
 
@@ -28,7 +29,7 @@ public class GameNarrator {
         if (this.getStatus().shouldNarrateChat()) {
             String string = component.getString();
             this.logNarratedMessage(string);
-            this.narrator.say(string, false);
+            this.narrateMessage(string, false);
         }
     }
 
@@ -36,7 +37,7 @@ public class GameNarrator {
         String string = component.getString();
         if (this.getStatus().shouldNarrateSystem() && !string.isEmpty()) {
             this.logNarratedMessage(string);
-            this.narrator.say(string, false);
+            this.narrateMessage(string, false);
         }
     }
 
@@ -49,9 +50,14 @@ public class GameNarrator {
             this.logNarratedMessage(string);
             if (this.narrator.active()) {
                 this.narrator.clear();
-                this.narrator.say(string, true);
+                this.narrateMessage(string, true);
             }
         }
+    }
+
+    private void narrateMessage(String string, boolean bl) {
+        this.narrator
+            .say(string, bl, this.minecraft.options.getSoundSourceVolume(SoundSource.VOICE) * this.minecraft.options.getSoundSourceVolume(SoundSource.MASTER));
     }
 
     private NarratorStatus getStatus() {
@@ -66,7 +72,7 @@ public class GameNarrator {
 
     public void updateNarratorStatus(NarratorStatus narratorStatus) {
         this.clear();
-        this.narrator.say(Component.translatable("options.narrator").append(" : ").append(narratorStatus.getName()).getString(), true);
+        this.narrateMessage(Component.translatable("options.narrator").append(" : ").append(narratorStatus.getName()).getString(), true);
         ToastManager toastManager = Minecraft.getInstance().getToastManager();
         if (this.narrator.active()) {
             if (narratorStatus == NarratorStatus.OFF) {

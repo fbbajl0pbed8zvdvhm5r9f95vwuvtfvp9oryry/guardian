@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -25,23 +25,15 @@ public class EntityAttachments {
     }
 
     public EntityAttachments scale(float f, float g, float h) {
-        Map<EntityAttachment, List<Vec3>> map = new EnumMap<>(EntityAttachment.class);
+        return new EntityAttachments(Util.makeEnumMap(EntityAttachment.class, entityAttachment -> {
+            List<Vec3> list = new ArrayList<>();
 
-        for (Entry<EntityAttachment, List<Vec3>> entry : this.attachments.entrySet()) {
-            map.put(entry.getKey(), scalePoints(entry.getValue(), f, g, h));
-        }
+            for (Vec3 vec3 : this.attachments.get(entityAttachment)) {
+                list.add(vec3.multiply(f, g, h));
+            }
 
-        return new EntityAttachments(map);
-    }
-
-    private static List<Vec3> scalePoints(List<Vec3> list, float f, float g, float h) {
-        List<Vec3> list2 = new ArrayList<>(list.size());
-
-        for (Vec3 vec3 : list) {
-            list2.add(vec3.multiply(f, g, h));
-        }
-
-        return list2;
+            return list;
+        }));
     }
 
     @Nullable
@@ -89,13 +81,10 @@ public class EntityAttachments {
         }
 
         public EntityAttachments build(float f, float g) {
-            Map<EntityAttachment, List<Vec3>> map = new EnumMap<>(EntityAttachment.class);
-
-            for (EntityAttachment entityAttachment : EntityAttachment.values()) {
+            Map<EntityAttachment, List<Vec3>> map = Util.makeEnumMap(EntityAttachment.class, entityAttachment -> {
                 List<Vec3> list = this.attachments.get(entityAttachment);
-                map.put(entityAttachment, list != null ? List.copyOf(list) : entityAttachment.createFallbackPoints(f, g));
-            }
-
+                return list == null ? entityAttachment.createFallbackPoints(f, g) : List.copyOf(list);
+            });
             return new EntityAttachments(map);
         }
     }

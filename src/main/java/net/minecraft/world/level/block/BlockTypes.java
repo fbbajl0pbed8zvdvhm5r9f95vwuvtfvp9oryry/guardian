@@ -129,6 +129,7 @@ public class BlockTypes {
         Registry.register(registry, "lantern", LanternBlock.CODEC);
         Registry.register(registry, "lava_cauldron", LavaCauldronBlock.CODEC);
         Registry.register(registry, "layered_cauldron", LayeredCauldronBlock.CODEC);
+        Registry.register(registry, "leaf_litter", LeafLitterBlock.CODEC);
         Registry.register(registry, "leaves", LeavesBlock.CODEC);
         Registry.register(registry, "lectern", LecternBlock.CODEC);
         Registry.register(registry, "lever", LeverBlock.CODEC);
@@ -154,8 +155,7 @@ public class BlockTypes {
         Registry.register(registry, "nylium", NyliumBlock.CODEC);
         Registry.register(registry, "observer", ObserverBlock.CODEC);
         Registry.register(registry, "piglinwallskull", PiglinWallSkullBlock.CODEC);
-        Registry.register(registry, "particle_leaves", ParticleLeavesBlock.CODEC);
-        Registry.register(registry, "pink_petals", PinkPetalsBlock.CODEC);
+        Registry.register(registry, "flower_bed", FlowerBedBlock.CODEC);
         Registry.register(registry, "piston_base", PistonBaseBlock.CODEC);
         Registry.register(registry, "piston_head", PistonHeadBlock.CODEC);
         Registry.register(registry, "pitcher_crop", PitcherCropBlock.CODEC);

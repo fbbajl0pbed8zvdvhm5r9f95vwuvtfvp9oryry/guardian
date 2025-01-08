@@ -73,7 +73,7 @@ public record Advancement(
         Component component2 = ComponentUtils.mergeStyles(component.copy(), Style.EMPTY.withColor(chatFormatting))
             .append("\n")
             .append(displayInfo.getDescription());
-        Component component3 = component.copy().withStyle(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, component2)));
+        Component component3 = component.copy().withStyle(style -> style.withHoverEvent(new HoverEvent.ShowText(component2)));
         return ComponentUtils.wrapInSquareBrackets(component3).withStyle(chatFormatting);
     }
 

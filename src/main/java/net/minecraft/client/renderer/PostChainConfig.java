@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
@@ -96,6 +97,11 @@ public record PostChainConfig(Map<ResourceLocation, PostChainConfig.InternalTarg
 
         public ShaderProgram program() {
             return new ShaderProgram(this.programId, DefaultVertexFormat.POSITION, ShaderDefines.EMPTY);
+        }
+
+        public Stream<ResourceLocation> referencedTargets() {
+            Stream<ResourceLocation> stream = this.inputs.stream().flatMap(input -> input.referencedTargets().stream());
+            return Stream.concat(stream, Stream.of(this.outputTarget));
         }
     }
 

@@ -255,7 +255,7 @@ public class VaultBlockEntity extends BlockEntity {
                 blockState2 = blockState2.setValue(
                     VaultBlock.STATE, vaultState.tickAndGetNext(serverLevel, blockPos, vaultConfig, vaultServerData, vaultSharedData)
                 );
-                if (!blockState.equals(blockState2)) {
+                if (blockState != blockState2) {
                     setVaultState(serverLevel, blockPos, blockState, blockState2, vaultConfig, vaultSharedData);
                 }
             }

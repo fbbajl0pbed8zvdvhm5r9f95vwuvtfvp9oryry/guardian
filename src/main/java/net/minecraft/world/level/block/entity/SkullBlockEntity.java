@@ -21,6 +21,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Services;
@@ -124,7 +125,9 @@ public class SkullBlockEntity extends BlockEntity {
         }
 
         if (this.customName != null) {
-            compoundTag.putString("custom_name", Component.Serializer.toJson(this.customName, provider));
+            compoundTag.put(
+                "custom_name", ComponentSerialization.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), this.customName).getOrThrow()
+            );
         }
     }
 
@@ -142,8 +145,8 @@ public class SkullBlockEntity extends BlockEntity {
             this.noteBlockSound = ResourceLocation.tryParse(compoundTag.getString("note_block_sound"));
         }
 
-        if (compoundTag.contains("custom_name", 8)) {
-            this.customName = parseCustomNameSafe(compoundTag.getString("custom_name"), provider);
+        if (compoundTag.contains("custom_name")) {
+            this.customName = parseCustomNameSafe(compoundTag.get("custom_name"), provider);
         } else {
             this.customName = null;
         }

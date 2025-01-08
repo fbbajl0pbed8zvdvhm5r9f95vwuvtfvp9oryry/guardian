@@ -14,7 +14,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkSource;
@@ -63,22 +62,22 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess, Sch
 
     RandomSource getRandom();
 
-    default void blockUpdated(BlockPos blockPos, Block block) {
+    default void updateNeighborsAt(BlockPos blockPos, Block block) {
     }
 
     default void neighborShapeChanged(Direction direction, BlockPos blockPos, BlockPos blockPos2, BlockState blockState, int i, int j) {
         NeighborUpdater.executeShapeUpdate(this, direction, blockPos, blockPos2, blockState, i, j - 1);
     }
 
-    default void playSound(@Nullable Player player, BlockPos blockPos, SoundEvent soundEvent, SoundSource soundSource) {
-        this.playSound(player, blockPos, soundEvent, soundSource, 1.0F, 1.0F);
+    default void playSound(@Nullable Entity entity, BlockPos blockPos, SoundEvent soundEvent, SoundSource soundSource) {
+        this.playSound(entity, blockPos, soundEvent, soundSource, 1.0F, 1.0F);
     }
 
-    void playSound(@Nullable Player player, BlockPos blockPos, SoundEvent soundEvent, SoundSource soundSource, float f, float g);
+    void playSound(@Nullable Entity entity, BlockPos blockPos, SoundEvent soundEvent, SoundSource soundSource, float f, float g);
 
     void addParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i);
 
-    void levelEvent(@Nullable Player player, int i, BlockPos blockPos, int j);
+    void levelEvent(@Nullable Entity entity, int i, BlockPos blockPos, int j);
 
     default void levelEvent(int i, BlockPos blockPos, int j) {
         this.levelEvent(null, i, blockPos, j);

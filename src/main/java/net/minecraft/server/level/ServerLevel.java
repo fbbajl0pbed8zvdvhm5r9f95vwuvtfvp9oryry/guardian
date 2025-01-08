@@ -8,7 +8,6 @@ import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongSet;
-import it.unimi.dsi.fastutil.longs.LongSets;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
@@ -26,7 +25,6 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
@@ -75,7 +73,6 @@ import net.minecraft.util.CsvOutput;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.Unit;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -112,7 +109,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ExplosionDamageCalculator;
-import net.minecraft.world.level.ForcedChunksSavedData;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.NaturalSpawner;
@@ -372,7 +368,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
 
         this.handlingTick = false;
         profilerFiller.pop();
-        boolean bl2 = !this.players.isEmpty() || !this.getForcedChunks().isEmpty();
+        boolean bl2 = !this.players.isEmpty() || !this.getForceLoadedChunks().isEmpty();
         if (bl2) {
             this.resetEmptyTime();
         }
@@ -776,8 +772,10 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     }
 
     @Override
-    public boolean mayInteract(Player player, BlockPos blockPos) {
-        return !this.server.isUnderSpawnProtection(this, blockPos, player) && this.getWorldBorder().isWithinBounds(blockPos);
+    public boolean mayInteract(Entity entity, BlockPos blockPos) {
+        return !(
+            entity instanceof Player player && (this.server.isUnderSpawnProtection(this, blockPos, player) || !this.getWorldBorder().isWithinBounds(blockPos))
+        );
     }
 
     public void save(@Nullable ProgressListener progressListener, boolean bl, boolean bl2) {
@@ -892,7 +890,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     }
 
     private void addPlayer(ServerPlayer serverPlayer) {
-        Entity entity = this.getEntities().get(serverPlayer.getUUID());
+        Entity entity = this.getEntity(serverPlayer.getUUID());
         if (entity != null) {
             LOGGER.warn("Force-added player with duplicate UUID {}", serverPlayer.getUUID());
             entity.unRide();
@@ -945,25 +943,33 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
 
     @Override
     public void playSeededSound(
-        @Nullable Player player, double d, double e, double f, Holder<SoundEvent> holder, SoundSource soundSource, float g, float h, long l
+        @Nullable Entity entity, double d, double e, double f, Holder<SoundEvent> holder, SoundSource soundSource, float g, float h, long l
     ) {
         this.server
             .getPlayerList()
-            .broadcast(player, d, e, f, holder.value().getRange(g), this.dimension(), new ClientboundSoundPacket(holder, soundSource, d, e, f, g, h, l));
+            .broadcast(
+                entity instanceof Player player ? player : null,
+                d,
+                e,
+                f,
+                holder.value().getRange(g),
+                this.dimension(),
+                new ClientboundSoundPacket(holder, soundSource, d, e, f, g, h, l)
+            );
     }
 
     @Override
-    public void playSeededSound(@Nullable Player player, Entity entity, Holder<SoundEvent> holder, SoundSource soundSource, float f, float g, long l) {
+    public void playSeededSound(@Nullable Entity entity, Entity entity2, Holder<SoundEvent> holder, SoundSource soundSource, float f, float g, long l) {
         this.server
             .getPlayerList()
             .broadcast(
-                player,
-                entity.getX(),
-                entity.getY(),
-                entity.getZ(),
+                entity instanceof Player player ? player : null,
+                entity2.getX(),
+                entity2.getY(),
+                entity2.getZ(),
                 holder.value().getRange(f),
                 this.dimension(),
-                new ClientboundSoundEntityPacket(holder, soundSource, entity, f, g, l)
+                new ClientboundSoundEntityPacket(holder, soundSource, entity2, f, g, l)
             );
     }
 
@@ -992,11 +998,17 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     }
 
     @Override
-    public void levelEvent(@Nullable Player player, int i, BlockPos blockPos, int j) {
+    public void levelEvent(@Nullable Entity entity, int i, BlockPos blockPos, int j) {
         this.server
             .getPlayerList()
             .broadcast(
-                player, blockPos.getX(), blockPos.getY(), blockPos.getZ(), 64.0, this.dimension(), new ClientboundLevelEventPacket(i, blockPos, j, false)
+                entity instanceof Player player ? player : null,
+                blockPos.getX(),
+                blockPos.getY(),
+                blockPos.getZ(),
+                64.0,
+                this.dimension(),
+                new ClientboundLevelEventPacket(i, blockPos, j, false)
             );
     }
 
@@ -1232,11 +1244,6 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return this.getEntities().get(i);
     }
 
-    @Nullable
-    public Entity getEntity(UUID uUID) {
-        return this.getEntities().get(uUID);
-    }
-
     @Deprecated
     @Nullable
     public Entity getEntityOrPart(int i) {
@@ -1315,39 +1322,25 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         }
 
         if (this.lastSpawnChunkRadius > 1) {
-            this.getChunkSource().removeRegionTicket(TicketType.START, new ChunkPos(blockPos2), this.lastSpawnChunkRadius, Unit.INSTANCE);
+            this.getChunkSource().removeTicketWithRadius(TicketType.START, new ChunkPos(blockPos2), this.lastSpawnChunkRadius);
         }
 
         int i = this.getGameRules().getInt(GameRules.RULE_SPAWN_CHUNK_RADIUS) + 1;
         if (i > 1) {
-            this.getChunkSource().addRegionTicket(TicketType.START, new ChunkPos(blockPos), i, Unit.INSTANCE);
+            this.getChunkSource().addTicketWithRadius(TicketType.START, new ChunkPos(blockPos), i);
         }
 
         this.lastSpawnChunkRadius = i;
     }
 
-    public LongSet getForcedChunks() {
-        ForcedChunksSavedData forcedChunksSavedData = this.getDataStorage().get(ForcedChunksSavedData.factory(), "chunks");
-        return forcedChunksSavedData != null ? LongSets.unmodifiable(forcedChunksSavedData.getChunks()) : LongSets.EMPTY_SET;
+    public LongSet getForceLoadedChunks() {
+        return this.chunkSource.getForceLoadedChunks();
     }
 
     public boolean setChunkForced(int i, int j, boolean bl) {
-        ForcedChunksSavedData forcedChunksSavedData = this.getDataStorage().computeIfAbsent(ForcedChunksSavedData.factory(), "chunks");
-        ChunkPos chunkPos = new ChunkPos(i, j);
-        long l = chunkPos.toLong();
-        boolean bl2;
-        if (bl) {
-            bl2 = forcedChunksSavedData.getChunks().add(l);
-            if (bl2) {
-                this.getChunk(i, j);
-            }
-        } else {
-            bl2 = forcedChunksSavedData.getChunks().remove(l);
-        }
-
-        forcedChunksSavedData.setDirty(bl2);
-        if (bl2) {
-            this.getChunkSource().updateChunkForced(chunkPos, bl);
+        boolean bl2 = this.chunkSource.updateChunkForced(new ChunkPos(i, j), bl);
+        if (bl && bl2) {
+            this.getChunk(i, j);
         }
 
         return bl2;
@@ -1359,7 +1352,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     }
 
     @Override
-    public void onBlockStateChange(BlockPos blockPos, BlockState blockState, BlockState blockState2) {
+    public void updatePOIOnBlockStateChange(BlockPos blockPos, BlockState blockState, BlockState blockState2) {
         Optional<Holder<PoiType>> optional = PoiTypes.forState(blockState);
         Optional<Holder<PoiType>> optional2 = PoiTypes.forState(blockState2);
         if (!Objects.equals(optional, optional2)) {
@@ -1504,13 +1497,6 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     @VisibleForTesting
     public void clearBlockEvents(BoundingBox boundingBox) {
         this.blockEvents.removeIf(blockEventData -> boundingBox.isInside(blockEventData.pos()));
-    }
-
-    @Override
-    public void blockUpdated(BlockPos blockPos, Block block) {
-        if (!this.isDebug()) {
-            this.updateNeighborsAt(blockPos, block);
-        }
     }
 
     @Override

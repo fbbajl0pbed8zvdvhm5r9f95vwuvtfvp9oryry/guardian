@@ -17,7 +17,7 @@ public class V3325 extends NamespacedSchema {
         Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
         schema.register(map, "minecraft:item_display", string -> DSL.optionalFields("item", References.ITEM_STACK.in(schema)));
         schema.register(map, "minecraft:block_display", string -> DSL.optionalFields("block_state", References.BLOCK_STATE.in(schema)));
-        schema.registerSimple(map, "minecraft:text_display");
+        schema.register(map, "minecraft:text_display", () -> DSL.optionalFields("text", References.TEXT_COMPONENT.in(schema)));
         return map;
     }
 }

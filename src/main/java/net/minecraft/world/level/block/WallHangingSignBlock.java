@@ -1,7 +1,5 @@
 package net.minecraft.world.level.block;
 
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Maps;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
@@ -44,12 +42,9 @@ public class WallHangingSignBlock extends SignBlock {
             .apply(instance, WallHangingSignBlock::new)
     );
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
-    public static final VoxelShape PLANK_NORTHSOUTH = Block.box(0.0, 14.0, 6.0, 16.0, 16.0, 10.0);
-    public static final VoxelShape PLANK_EASTWEST = Block.box(6.0, 14.0, 0.0, 10.0, 16.0, 16.0);
-    public static final VoxelShape SHAPE_NORTHSOUTH = Shapes.or(PLANK_NORTHSOUTH, Block.box(1.0, 0.0, 7.0, 15.0, 10.0, 9.0));
-    public static final VoxelShape SHAPE_EASTWEST = Shapes.or(PLANK_EASTWEST, Block.box(7.0, 0.0, 1.0, 9.0, 10.0, 15.0));
-    private static final Map<Direction, VoxelShape> AABBS = Maps.newEnumMap(
-        ImmutableMap.of(Direction.NORTH, SHAPE_NORTHSOUTH, Direction.SOUTH, SHAPE_NORTHSOUTH, Direction.EAST, SHAPE_EASTWEST, Direction.WEST, SHAPE_EASTWEST)
+    private static final Map<Direction.Axis, VoxelShape> SHAPES_PLANK = Shapes.rotateHorizontalAxis(Block.column(16.0, 4.0, 14.0, 16.0));
+    private static final Map<Direction.Axis, VoxelShape> SHAPES = Shapes.rotateHorizontalAxis(
+        Shapes.or(SHAPES_PLANK.get(Direction.Axis.Z), Block.column(14.0, 2.0, 0.0, 10.0))
     );
 
     @Override
@@ -92,7 +87,7 @@ public class WallHangingSignBlock extends SignBlock {
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return AABBS.get(blockState.getValue(FACING));
+        return SHAPES.get(blockState.getValue(FACING).getAxis());
     }
 
     @Override
@@ -102,13 +97,7 @@ public class WallHangingSignBlock extends SignBlock {
 
     @Override
     protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        switch ((Direction)blockState.getValue(FACING)) {
-            case EAST:
-            case WEST:
-                return PLANK_EASTWEST;
-            default:
-                return PLANK_NORTHSOUTH;
-        }
+        return SHAPES_PLANK.get(blockState.getValue(FACING).getAxis());
     }
 
     public boolean canPlace(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {

@@ -68,16 +68,6 @@ public class MovingPistonBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!blockState.is(blockState2.getBlock())) {
-            BlockEntity blockEntity = level.getBlockEntity(blockPos);
-            if (blockEntity instanceof PistonMovingBlockEntity) {
-                ((PistonMovingBlockEntity)blockEntity).finalTick();
-            }
-        }
-    }
-
-    @Override
     public void destroy(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
         BlockPos blockPos2 = blockPos.relative(blockState.getValue(FACING).getOpposite());
         BlockState blockState2 = levelAccessor.getBlockState(blockPos2);

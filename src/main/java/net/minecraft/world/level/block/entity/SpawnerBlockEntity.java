@@ -27,7 +27,7 @@ public class SpawnerBlockEntity extends BlockEntity implements Spawner {
             super.setNextSpawnData(level, blockPos, spawnData);
             if (level != null) {
                 BlockState blockState = level.getBlockState(blockPos);
-                level.sendBlockUpdated(blockPos, blockState, blockState, 4);
+                level.sendBlockUpdated(blockPos, blockState, blockState, 260);
             }
         }
     };

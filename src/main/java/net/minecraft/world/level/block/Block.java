@@ -7,9 +7,15 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.objects.Object2ByteLinkedOpenHashMap;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
 import java.util.function.Function;
+import java.util.function.IntFunction;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
@@ -50,6 +56,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.StateHolder;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -81,9 +88,11 @@ public class Block extends BlockBehaviour implements ItemLike {
     public static final int UPDATE_SUPPRESS_DROPS = 32;
     public static final int UPDATE_MOVE_BY_PISTON = 64;
     public static final int UPDATE_SKIP_SHAPE_UPDATE_ON_WIRE = 128;
-    public static final int UPDATE_NONE = 4;
+    public static final int UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS = 256;
+    public static final int UPDATE_NONE = 260;
     public static final int UPDATE_ALL = 3;
     public static final int UPDATE_ALL_IMMEDIATE = 11;
+    public static final int UPDATE_SKIP_ALL_SIDEEFFECTS = 304;
     public static final float INDESTRUCTIBLE = -1.0F;
     public static final float INSTANT = 0.0F;
     public static final int UPDATE_LIMIT = 512;
@@ -129,7 +138,7 @@ public class Block extends BlockBehaviour implements ItemLike {
         VoxelShape voxelShape = Shapes.joinUnoptimized(
                 blockState.getCollisionShape(levelAccessor, blockPos), blockState2.getCollisionShape(levelAccessor, blockPos), BooleanOp.ONLY_SECOND
             )
-            .move(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+            .move(blockPos);
         if (voxelShape.isEmpty()) {
             return blockState2;
         }
@@ -144,6 +153,43 @@ public class Block extends BlockBehaviour implements ItemLike {
 
     public static VoxelShape box(double d, double e, double f, double g, double h, double i) {
         return Shapes.box(d / 16.0, e / 16.0, f / 16.0, g / 16.0, h / 16.0, i / 16.0);
+    }
+
+    public static VoxelShape[] boxes(int i, IntFunction<VoxelShape> intFunction) {
+        return IntStream.rangeClosed(0, i).mapToObj(intFunction).toArray(VoxelShape[]::new);
+    }
+
+    public static VoxelShape cube(double d) {
+        return cube(d, d, d);
+    }
+
+    public static VoxelShape cube(double d, double e, double f) {
+        double g = e / 2.0;
+        return column(d, f, 8.0 - g, 8.0 + g);
+    }
+
+    public static VoxelShape column(double d, double e, double f) {
+        return column(d, d, e, f);
+    }
+
+    public static VoxelShape column(double d, double e, double f, double g) {
+        double h = d / 2.0;
+        double i = e / 2.0;
+        return box(8.0 - h, f, 8.0 - i, 8.0 + h, g, 8.0 + i);
+    }
+
+    public static VoxelShape boxZ(double d, double e, double f) {
+        return boxZ(d, d, e, f);
+    }
+
+    public static VoxelShape boxZ(double d, double e, double f, double g) {
+        double h = e / 2.0;
+        return boxZ(d, 8.0 - h, 8.0 + h, f, g);
+    }
+
+    public static VoxelShape boxZ(double d, double e, double f, double g, double h) {
+        double i = d / 2.0;
+        return box(8.0 - i, e, g, 8.0 + i, f, h);
     }
 
     public static BlockState updateFromNeighbourShapes(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos) {
@@ -471,8 +517,29 @@ public class Block extends BlockBehaviour implements ItemLike {
         return this;
     }
 
-    protected ImmutableMap<BlockState, VoxelShape> getShapeForEachState(Function<BlockState, VoxelShape> function) {
-        return this.stateDefinition.getPossibleStates().stream().collect(ImmutableMap.toImmutableMap(Function.identity(), function));
+    protected Function<BlockState, VoxelShape> getShapeForEachState(Function<BlockState, VoxelShape> function) {
+        return this.stateDefinition.getPossibleStates().stream().collect(ImmutableMap.toImmutableMap(Function.identity(), function))::get;
+    }
+
+    protected Function<BlockState, VoxelShape> getShapeForEachState(Function<BlockState, VoxelShape> function, Property<?>... propertys) {
+        Map<? extends Property<?>, Object> map = Arrays.stream(propertys)
+            .collect(Collectors.toMap(property -> property, property -> property.getPossibleValues().getFirst()));
+        ImmutableMap<BlockState, VoxelShape> immutableMap = this.stateDefinition
+            .getPossibleStates()
+            .stream()
+            .filter(blockState -> map.entrySet().stream().allMatch(entry -> blockState.getValue((Property<?>)entry.getKey()) == entry.getValue()))
+            .collect(ImmutableMap.toImmutableMap(Function.identity(), function));
+        return blockState -> {
+            for (Entry<? extends Property<?>, Object> entry : map.entrySet()) {
+                blockState = setValueHelper(blockState, (Property<?>)entry.getKey(), entry.getValue());
+            }
+
+            return immutableMap.get(blockState);
+        };
+    }
+
+    private static <S extends StateHolder<?, S>, T extends Comparable<T>> S setValueHelper(S stateHolder, Property<T> property, Object object) {
+        return stateHolder.setValue(property, (Comparable)object);
     }
 
     @Deprecated

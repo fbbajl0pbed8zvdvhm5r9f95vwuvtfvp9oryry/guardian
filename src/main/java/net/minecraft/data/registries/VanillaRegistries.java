@@ -24,6 +24,7 @@ import net.minecraft.network.chat.ChatType;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.animal.PigVariants;
 import net.minecraft.world.entity.animal.WolfVariants;
 import net.minecraft.world.entity.decoration.PaintingVariants;
 import net.minecraft.world.item.Instruments;
@@ -71,7 +72,8 @@ public class VanillaRegistries {
         .add(Registries.ENCHANTMENT, Enchantments::bootstrap)
         .add(Registries.ENCHANTMENT_PROVIDER, VanillaEnchantmentProviders::bootstrap)
         .add(Registries.JUKEBOX_SONG, JukeboxSongs::bootstrap)
-        .add(Registries.INSTRUMENT, Instruments::bootstrap);
+        .add(Registries.INSTRUMENT, Instruments::bootstrap)
+        .add(Registries.PIG_VARIANT, PigVariants::bootstrap);
 
     private static void validateThatAllBiomeFeaturesHaveBiomeFilter(HolderLookup.Provider provider) {
         validateThatAllBiomeFeaturesHaveBiomeFilter(provider.lookupOrThrow(Registries.PLACED_FEATURE), provider.lookupOrThrow(Registries.BIOME));

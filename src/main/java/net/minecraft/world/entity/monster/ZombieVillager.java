@@ -187,7 +187,7 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         this.villagerConversionTime = i;
         this.getEntityData().set(DATA_CONVERTING_ID, true);
         this.removeEffect(MobEffects.WEAKNESS);
-        this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, i, Math.min(this.level().getDifficulty().getId() - 1, 0)));
+        this.addEffect(new MobEffectInstance(MobEffects.STRENGTH, i, Math.min(this.level().getDifficulty().getId() - 1, 0)));
         this.level().broadcastEntityEvent(this, (byte)16);
     }
 
@@ -244,7 +244,7 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
                     }
                 }
 
-                villager.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 0));
+                villager.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 200, 0));
                 if (!this.isSilent()) {
                     serverLevel.levelEvent(null, 1027, this.blockPosition(), 0);
                 }

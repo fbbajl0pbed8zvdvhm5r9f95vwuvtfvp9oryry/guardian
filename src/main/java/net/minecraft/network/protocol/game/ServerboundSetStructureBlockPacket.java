@@ -19,6 +19,7 @@ public class ServerboundSetStructureBlockPacket implements Packet<ServerGamePack
     private static final int FLAG_IGNORE_ENTITIES = 1;
     private static final int FLAG_SHOW_AIR = 2;
     private static final int FLAG_SHOW_BOUNDING_BOX = 4;
+    private static final int FLAG_STRICT = 8;
     private final BlockPos pos;
     private final StructureBlockEntity.UpdateType updateType;
     private final StructureMode mode;
@@ -29,6 +30,7 @@ public class ServerboundSetStructureBlockPacket implements Packet<ServerGamePack
     private final Rotation rotation;
     private final String data;
     private final boolean ignoreEntities;
+    private final boolean strict;
     private final boolean showAir;
     private final boolean showBoundingBox;
     private final float integrity;
@@ -47,6 +49,7 @@ public class ServerboundSetStructureBlockPacket implements Packet<ServerGamePack
         boolean bl,
         boolean bl2,
         boolean bl3,
+        boolean bl4,
         float f,
         long l
     ) {
@@ -60,8 +63,9 @@ public class ServerboundSetStructureBlockPacket implements Packet<ServerGamePack
         this.rotation = rotation;
         this.data = string2;
         this.ignoreEntities = bl;
-        this.showAir = bl2;
-        this.showBoundingBox = bl3;
+        this.strict = bl2;
+        this.showAir = bl3;
+        this.showBoundingBox = bl4;
         this.integrity = f;
         this.seed = l;
     }
@@ -86,6 +90,7 @@ public class ServerboundSetStructureBlockPacket implements Packet<ServerGamePack
         this.seed = friendlyByteBuf.readVarLong();
         int k = friendlyByteBuf.readByte();
         this.ignoreEntities = (k & 1) != 0;
+        this.strict = (k & 8) != 0;
         this.showAir = (k & 2) != 0;
         this.showBoundingBox = (k & 4) != 0;
     }
@@ -117,6 +122,10 @@ public class ServerboundSetStructureBlockPacket implements Packet<ServerGamePack
 
         if (this.showBoundingBox) {
             i |= 4;
+        }
+
+        if (this.strict) {
+            i |= 8;
         }
 
         friendlyByteBuf.writeByte(i);
@@ -169,6 +178,10 @@ public class ServerboundSetStructureBlockPacket implements Packet<ServerGamePack
 
     public boolean isIgnoreEntities() {
         return this.ignoreEntities;
+    }
+
+    public boolean isStrict() {
+        return this.strict;
     }
 
     public boolean isShowAir() {

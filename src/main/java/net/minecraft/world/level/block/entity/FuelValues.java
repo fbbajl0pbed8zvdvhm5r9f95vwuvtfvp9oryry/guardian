@@ -100,6 +100,7 @@ public class FuelValues {
             .add(Blocks.AZALEA, i / 2)
             .add(Blocks.FLOWERING_AZALEA, i / 2)
             .add(Blocks.MANGROVE_ROOTS, i * 3 / 2)
+            .add(Blocks.LEAF_LITTER, i / 2)
             .remove(ItemTags.NON_FLAMMABLE_WOOD)
             .build();
     }

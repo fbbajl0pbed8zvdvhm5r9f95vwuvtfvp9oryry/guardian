@@ -22,6 +22,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -96,7 +97,7 @@ public class BeehiveBlock extends BaseEntityBlock {
         if (!level.isClientSide && blockEntity instanceof BeehiveBlockEntity beehiveBlockEntity) {
             if (!EnchantmentHelper.hasTag(itemStack, EnchantmentTags.PREVENTS_BEE_SPAWNS_WHEN_MINING)) {
                 beehiveBlockEntity.emptyAllLivingFromHive(player, blockState, BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY);
-                level.updateNeighbourForOutputSignal(blockPos, this);
+                Containers.updateNeighboursAfterDestroy(blockState, level, blockPos);
                 this.angerNearbyBees(level, blockPos);
             }
 
@@ -276,7 +277,7 @@ public class BeehiveBlock extends BaseEntityBlock {
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
         if (level instanceof ServerLevel serverLevel
-            && player.isCreative()
+            && player.preventsBlockDrops()
             && serverLevel.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS)
             && level.getBlockEntity(blockPos) instanceof BeehiveBlockEntity beehiveBlockEntity) {
             int i = blockState.getValue(HONEY_LEVEL);

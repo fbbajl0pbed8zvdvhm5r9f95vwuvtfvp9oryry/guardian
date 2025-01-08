@@ -29,8 +29,8 @@ public class FungusBlock extends BushBlock implements BonemealableBlock {
             )
             .apply(instance, FungusBlock::new)
     );
-    protected static final VoxelShape SHAPE = Block.box(4.0, 0.0, 4.0, 12.0, 9.0, 12.0);
     private static final double BONEMEAL_SUCCESS_PROBABILITY = 0.4;
+    private static final VoxelShape SHAPE = Block.column(8.0, 0.0, 9.0);
     private final Block requiredBlock;
     private final ResourceKey<ConfiguredFeature<?, ?>> feature;
 

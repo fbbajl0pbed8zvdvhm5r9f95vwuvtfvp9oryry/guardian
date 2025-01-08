@@ -1,51 +1,71 @@
 package net.minecraft.server.level;
 
-import java.util.Objects;
+import javax.annotation.Nullable;
+import net.minecraft.Util;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 
-public final class Ticket<T> implements Comparable<Ticket<?>> {
-    private final TicketType<T> type;
+public class Ticket {
+    private final TicketType type;
     private final int ticketLevel;
-    private final T key;
-    private long createdTick;
+    private long ticksLeft;
 
-    protected Ticket(TicketType<T> ticketType, int i, T object) {
+    @Nullable
+    public static Ticket load(CompoundTag compoundTag) {
+        TicketType ticketType = BuiltInRegistries.TICKET_TYPE.getValue(ResourceLocation.tryParse(compoundTag.getString("type")));
+        if (ticketType == null) {
+            return null;
+        } else {
+            int i = compoundTag.getInt("level");
+            if (ticketType.hasTimeout()) {
+                long l = compoundTag.getLong("ticks_left");
+                return new Ticket(ticketType, i, l);
+            } else {
+                return new Ticket(ticketType, i, 0L);
+            }
+        }
+    }
+
+    public void save(CompoundTag compoundTag) {
+        ResourceLocation resourceLocation = BuiltInRegistries.TICKET_TYPE.getKey(this.type);
+        if (resourceLocation == null) {
+            throw new IllegalStateException("Unrecognised ticket type: " + this.type);
+        }
+
+        compoundTag.putString("type", resourceLocation.toString());
+        compoundTag.putInt("level", this.ticketLevel);
+        if (this.type.hasTimeout()) {
+            compoundTag.putLong("ticks_left", this.ticksLeft);
+        }
+    }
+
+    public Ticket(TicketType ticketType, int i) {
+        this(ticketType, i, ticketType.timeout());
+    }
+
+    private Ticket(TicketType ticketType, int i, long l) {
         this.type = ticketType;
         this.ticketLevel = i;
-        this.key = object;
-    }
-
-    public int compareTo(Ticket<?> ticket) {
-        int i = Integer.compare(this.ticketLevel, ticket.ticketLevel);
-        if (i != 0) {
-            return i;
-        }
-
-        int j = Integer.compare(System.identityHashCode(this.type), System.identityHashCode(ticket.type));
-        return j != 0 ? j : this.type.getComparator().compare(this.key, (T)ticket.key);
-    }
-
-    @Override
-    public boolean equals(Object object) {
-        if (this == object) {
-            return true;
-        } else {
-            return !(object instanceof Ticket<?> ticket)
-                ? false
-                : this.ticketLevel == ticket.ticketLevel && Objects.equals(this.type, ticket.type) && Objects.equals(this.key, ticket.key);
-        }
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.type, this.ticketLevel, this.key);
+        this.ticksLeft = l;
     }
 
     @Override
     public String toString() {
-        return "Ticket[" + this.type + " " + this.ticketLevel + " (" + this.key + ")] at " + this.createdTick;
+        return this.type.hasTimeout()
+            ? "Ticket["
+                + Util.getRegisteredName(BuiltInRegistries.TICKET_TYPE, this.type)
+                + " "
+                + this.ticketLevel
+                + "] with "
+                + this.ticksLeft
+                + " ticks left ( out of"
+                + this.type.timeout()
+                + ")"
+            : "Ticket[" + Util.getRegisteredName(BuiltInRegistries.TICKET_TYPE, this.type) + " " + this.ticketLevel + "] with no timeout";
     }
 
-    public TicketType<T> getType() {
+    public TicketType getType() {
         return this.type;
     }
 
@@ -53,13 +73,18 @@ public final class Ticket<T> implements Comparable<Ticket<?>> {
         return this.ticketLevel;
     }
 
-    protected void setCreatedTick(long l) {
-        this.createdTick = l;
+    public void resetTicksLeft() {
+        this.ticksLeft = this.type.timeout();
     }
 
-    protected boolean timedOut(long l) {
-        long m = this.type.timeout();
-        return m != 0L && l - this.createdTick > m;
+    public void decreaseTicksLeft() {
+        if (this.type.hasTimeout()) {
+            this.ticksLeft--;
+        }
+    }
+
+    public boolean isTimedOut() {
+        return this.type.hasTimeout() && this.ticksLeft <= 0L;
     }
 }
 

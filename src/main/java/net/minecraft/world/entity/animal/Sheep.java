@@ -1,10 +1,8 @@
 package net.minecraft.world.entity.animal;
 
-import com.google.common.collect.Maps;
-import java.util.Arrays;
 import java.util.Map;
-import java.util.stream.Collectors;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -52,9 +50,7 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 public class Sheep extends Animal implements Shearable {
     private static final int EAT_ANIMATION_TICKS = 40;
     private static final EntityDataAccessor<Byte> DATA_WOOL_ID = SynchedEntityData.defineId(Sheep.class, EntityDataSerializers.BYTE);
-    private static final Map<DyeColor, Integer> COLOR_BY_DYE = Maps.newEnumMap(
-        Arrays.stream(DyeColor.values()).collect(Collectors.toMap(dyeColor -> (DyeColor)dyeColor, Sheep::createSheepColor))
-    );
+    private static final Map<DyeColor, Integer> COLOR_BY_DYE = Util.makeEnumMap(DyeColor.class, Sheep::createSheepColor);
     private int eatAnimationTick;
     private EatBlockGoal eatBlockGoal;
 
@@ -144,7 +140,7 @@ public class Sheep extends Animal implements Shearable {
             float g = (this.eatAnimationTick - 4 - f) / 32.0F;
             return (float) (Math.PI / 5) + 0.21991149F * Mth.sin(g * 28.7F);
         } else {
-            return this.eatAnimationTick > 0 ? (float) (Math.PI / 5) : this.getXRot() * (float) (Math.PI / 180.0);
+            return this.eatAnimationTick > 0 ? (float) (Math.PI / 5) : this.getXRot(f) * (float) (Math.PI / 180.0);
         }
     }
 

@@ -1,11 +1,11 @@
 package net.minecraft.world.level.block;
 
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Maps;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Map.Entry;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -38,6 +38,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class CeilingHangingSignBlock extends SignBlock {
@@ -47,20 +48,11 @@ public class CeilingHangingSignBlock extends SignBlock {
     );
     public static final IntegerProperty ROTATION = BlockStateProperties.ROTATION_16;
     public static final BooleanProperty ATTACHED = BlockStateProperties.ATTACHED;
-    protected static final float AABB_OFFSET = 5.0F;
-    protected static final VoxelShape SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 16.0, 13.0);
-    private static final Map<Integer, VoxelShape> AABBS = Maps.newHashMap(
-        ImmutableMap.of(
-            0,
-            Block.box(1.0, 0.0, 7.0, 15.0, 10.0, 9.0),
-            4,
-            Block.box(7.0, 0.0, 1.0, 9.0, 10.0, 15.0),
-            8,
-            Block.box(1.0, 0.0, 7.0, 15.0, 10.0, 9.0),
-            12,
-            Block.box(7.0, 0.0, 1.0, 9.0, 10.0, 15.0)
-        )
-    );
+    private static final VoxelShape SHAPE_DEFAULT = Block.column(10.0, 0.0, 16.0);
+    private static final Map<Integer, VoxelShape> SHAPES = Shapes.rotateHorizontal(Block.column(14.0, 2.0, 0.0, 10.0))
+        .entrySet()
+        .stream()
+        .collect(Collectors.toMap(entry -> RotationSegment.convertToSegment(entry.getKey()), Entry::getValue));
 
     @Override
     public MapCodec<CeilingHangingSignBlock> codec() {
@@ -128,8 +120,7 @@ public class CeilingHangingSignBlock extends SignBlock {
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        VoxelShape voxelShape = AABBS.get(blockState.getValue(ROTATION));
-        return voxelShape == null ? SHAPE : voxelShape;
+        return SHAPES.getOrDefault(blockState.getValue(ROTATION), SHAPE_DEFAULT);
     }
 
     @Override

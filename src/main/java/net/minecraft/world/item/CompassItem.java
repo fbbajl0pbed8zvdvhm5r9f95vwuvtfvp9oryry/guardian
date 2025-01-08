@@ -49,7 +49,7 @@ public class CompassItem extends Item {
             return super.useOn(useOnContext);
         }
 
-        level.playSound((Player)null, blockPos, SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 1.0F, 1.0F);
+        level.playSound(null, blockPos, SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 1.0F, 1.0F);
         Player player = useOnContext.getPlayer();
         ItemStack itemStack = useOnContext.getItemInHand();
         boolean bl = !player.hasInfiniteMaterials() && itemStack.getCount() == 1;

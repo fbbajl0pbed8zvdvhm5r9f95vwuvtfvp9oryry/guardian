@@ -111,13 +111,9 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
     }
 
     @Override
-    protected void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!blockState.is(blockState2.getBlock())) {
-            if (blockState.getValue(POWERED)) {
-                this.updateNeighbours(blockState, level, blockPos);
-            }
-
-            super.onRemove(blockState, level, blockPos, blockState2, bl);
+    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
+        if (blockState.getValue(POWERED)) {
+            this.updateNeighbours(blockState, serverLevel, blockPos);
         }
     }
 

@@ -16,7 +16,9 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -47,9 +49,9 @@ import net.minecraft.world.phys.AABB;
 public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Nameable {
     private static final int MAX_LEVELS = 4;
     public static final List<List<Holder<MobEffect>>> BEACON_EFFECTS = List.of(
-        List.of(MobEffects.MOVEMENT_SPEED, MobEffects.DIG_SPEED),
-        List.of(MobEffects.DAMAGE_RESISTANCE, MobEffects.JUMP),
-        List.of(MobEffects.DAMAGE_BOOST),
+        List.of(MobEffects.SPEED, MobEffects.HASTE),
+        List.of(MobEffects.RESISTANCE, MobEffects.JUMP_BOOST),
+        List.of(MobEffects.STRENGTH),
         List.of(MobEffects.REGENERATION)
     );
     private static final Set<Holder<MobEffect>> VALID_EFFECTS = BEACON_EFFECTS.stream().flatMap(Collection::stream).collect(Collectors.toSet());
@@ -253,7 +255,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
     }
 
     public static void playSound(Level level, BlockPos blockPos, SoundEvent soundEvent) {
-        level.playSound((Player)null, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.playSound(null, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 
     public List<BeaconBlockEntity.BeaconBeamSection> getBeamSections() {
@@ -290,8 +292,8 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
         super.loadAdditional(compoundTag, provider);
         this.primaryPower = loadEffect(compoundTag, "primary_effect");
         this.secondaryPower = loadEffect(compoundTag, "secondary_effect");
-        if (compoundTag.contains("CustomName", 8)) {
-            this.name = parseCustomNameSafe(compoundTag.getString("CustomName"), provider);
+        if (compoundTag.contains("CustomName")) {
+            this.name = parseCustomNameSafe(compoundTag.get("CustomName"), provider);
         }
 
         this.lockKey = LockCode.fromTag(compoundTag, provider);
@@ -304,7 +306,9 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
         storeEffect(compoundTag, "secondary_effect", this.secondaryPower);
         compoundTag.putInt("Levels", this.levels);
         if (this.name != null) {
-            compoundTag.putString("CustomName", Component.Serializer.toJson(this.name, provider));
+            compoundTag.put(
+                "CustomName", ComponentSerialization.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), this.name).getOrThrow()
+            );
         }
 
         this.lockKey.addToTag(compoundTag, provider);

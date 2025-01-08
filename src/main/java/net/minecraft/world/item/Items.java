@@ -35,6 +35,7 @@ import net.minecraft.world.item.component.MapDecorations;
 import net.minecraft.world.item.component.MapItemColor;
 import net.minecraft.world.item.component.OminousBottleAmplifier;
 import net.minecraft.world.item.component.SuspiciousStewEffects;
+import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.component.WritableBookContent;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.equipment.ArmorMaterials;
@@ -304,6 +305,8 @@ public class Items {
     public static final Item SUGAR_CANE = registerBlock(Blocks.SUGAR_CANE);
     public static final Item KELP = registerBlock(Blocks.KELP);
     public static final Item PINK_PETALS = registerBlock(Blocks.PINK_PETALS);
+    public static final Item WILDFLOWERS = registerBlock(Blocks.WILDFLOWERS);
+    public static final Item LEAF_LITTER = registerBlock(Blocks.LEAF_LITTER);
     public static final Item MOSS_CARPET = registerBlock(Blocks.MOSS_CARPET);
     public static final Item MOSS_BLOCK = registerBlock(Blocks.MOSS_BLOCK);
     public static final Item PALE_MOSS_CARPET = registerBlock(Blocks.PALE_MOSS_CARPET);
@@ -1055,9 +1058,7 @@ public class Items {
     );
     public static final Item STRUCTURE_BLOCK = registerBlock(Blocks.STRUCTURE_BLOCK, GameMasterBlockItem::new, new Item.Properties().rarity(Rarity.EPIC));
     public static final Item JIGSAW = registerBlock(Blocks.JIGSAW, GameMasterBlockItem::new, new Item.Properties().rarity(Rarity.EPIC));
-    public static final Item TURTLE_HELMET = registerItem(
-        "turtle_helmet", properties -> new ArmorItem(ArmorMaterials.TURTLE_SCUTE, ArmorType.HELMET, properties)
-    );
+    public static final Item TURTLE_HELMET = registerItem("turtle_helmet", new Item.Properties().humanoidArmor(ArmorMaterials.TURTLE_SCUTE, ArmorType.HELMET));
     public static final Item TURTLE_SCUTE = registerItem("turtle_scute");
     public static final Item ARMADILLO_SCUTE = registerItem("armadillo_scute");
     public static final Item WOLF_ARMOR = registerItem(
@@ -1083,39 +1084,37 @@ public class Items {
     public static final Item GOLD_INGOT = registerItem("gold_ingot");
     public static final Item NETHERITE_INGOT = registerItem("netherite_ingot", new Item.Properties().fireResistant());
     public static final Item NETHERITE_SCRAP = registerItem("netherite_scrap", new Item.Properties().fireResistant());
-    public static final Item WOODEN_SWORD = registerItem("wooden_sword", properties -> new SwordItem(ToolMaterial.WOOD, 3.0F, -2.4F, properties));
+    public static final Item WOODEN_SWORD = registerItem("wooden_sword", new Item.Properties().sword(ToolMaterial.WOOD, 3.0F, -2.4F));
     public static final Item WOODEN_SHOVEL = registerItem("wooden_shovel", properties -> new ShovelItem(ToolMaterial.WOOD, 1.5F, -3.0F, properties));
-    public static final Item WOODEN_PICKAXE = registerItem("wooden_pickaxe", properties -> new PickaxeItem(ToolMaterial.WOOD, 1.0F, -2.8F, properties));
+    public static final Item WOODEN_PICKAXE = registerItem("wooden_pickaxe", new Item.Properties().pickaxe(ToolMaterial.WOOD, 1.0F, -2.8F));
     public static final Item WOODEN_AXE = registerItem("wooden_axe", properties -> new AxeItem(ToolMaterial.WOOD, 6.0F, -3.2F, properties));
     public static final Item WOODEN_HOE = registerItem("wooden_hoe", properties -> new HoeItem(ToolMaterial.WOOD, 0.0F, -3.0F, properties));
-    public static final Item STONE_SWORD = registerItem("stone_sword", properties -> new SwordItem(ToolMaterial.STONE, 3.0F, -2.4F, properties));
+    public static final Item STONE_SWORD = registerItem("stone_sword", new Item.Properties().sword(ToolMaterial.STONE, 3.0F, -2.4F));
     public static final Item STONE_SHOVEL = registerItem("stone_shovel", properties -> new ShovelItem(ToolMaterial.STONE, 1.5F, -3.0F, properties));
-    public static final Item STONE_PICKAXE = registerItem("stone_pickaxe", properties -> new PickaxeItem(ToolMaterial.STONE, 1.0F, -2.8F, properties));
+    public static final Item STONE_PICKAXE = registerItem("stone_pickaxe", new Item.Properties().pickaxe(ToolMaterial.STONE, 1.0F, -2.8F));
     public static final Item STONE_AXE = registerItem("stone_axe", properties -> new AxeItem(ToolMaterial.STONE, 7.0F, -3.2F, properties));
     public static final Item STONE_HOE = registerItem("stone_hoe", properties -> new HoeItem(ToolMaterial.STONE, -1.0F, -2.0F, properties));
-    public static final Item GOLDEN_SWORD = registerItem("golden_sword", properties -> new SwordItem(ToolMaterial.GOLD, 3.0F, -2.4F, properties));
+    public static final Item GOLDEN_SWORD = registerItem("golden_sword", new Item.Properties().sword(ToolMaterial.GOLD, 3.0F, -2.4F));
     public static final Item GOLDEN_SHOVEL = registerItem("golden_shovel", properties -> new ShovelItem(ToolMaterial.GOLD, 1.5F, -3.0F, properties));
-    public static final Item GOLDEN_PICKAXE = registerItem("golden_pickaxe", properties -> new PickaxeItem(ToolMaterial.GOLD, 1.0F, -2.8F, properties));
+    public static final Item GOLDEN_PICKAXE = registerItem("golden_pickaxe", new Item.Properties().pickaxe(ToolMaterial.GOLD, 1.0F, -2.8F));
     public static final Item GOLDEN_AXE = registerItem("golden_axe", properties -> new AxeItem(ToolMaterial.GOLD, 6.0F, -3.0F, properties));
     public static final Item GOLDEN_HOE = registerItem("golden_hoe", properties -> new HoeItem(ToolMaterial.GOLD, 0.0F, -3.0F, properties));
-    public static final Item IRON_SWORD = registerItem("iron_sword", properties -> new SwordItem(ToolMaterial.IRON, 3.0F, -2.4F, properties));
+    public static final Item IRON_SWORD = registerItem("iron_sword", new Item.Properties().sword(ToolMaterial.IRON, 3.0F, -2.4F));
     public static final Item IRON_SHOVEL = registerItem("iron_shovel", properties -> new ShovelItem(ToolMaterial.IRON, 1.5F, -3.0F, properties));
-    public static final Item IRON_PICKAXE = registerItem("iron_pickaxe", properties -> new PickaxeItem(ToolMaterial.IRON, 1.0F, -2.8F, properties));
+    public static final Item IRON_PICKAXE = registerItem("iron_pickaxe", new Item.Properties().pickaxe(ToolMaterial.IRON, 1.0F, -2.8F));
     public static final Item IRON_AXE = registerItem("iron_axe", properties -> new AxeItem(ToolMaterial.IRON, 6.0F, -3.1F, properties));
     public static final Item IRON_HOE = registerItem("iron_hoe", properties -> new HoeItem(ToolMaterial.IRON, -2.0F, -1.0F, properties));
-    public static final Item DIAMOND_SWORD = registerItem("diamond_sword", properties -> new SwordItem(ToolMaterial.DIAMOND, 3.0F, -2.4F, properties));
+    public static final Item DIAMOND_SWORD = registerItem("diamond_sword", new Item.Properties().sword(ToolMaterial.DIAMOND, 3.0F, -2.4F));
     public static final Item DIAMOND_SHOVEL = registerItem("diamond_shovel", properties -> new ShovelItem(ToolMaterial.DIAMOND, 1.5F, -3.0F, properties));
-    public static final Item DIAMOND_PICKAXE = registerItem("diamond_pickaxe", properties -> new PickaxeItem(ToolMaterial.DIAMOND, 1.0F, -2.8F, properties));
+    public static final Item DIAMOND_PICKAXE = registerItem("diamond_pickaxe", new Item.Properties().pickaxe(ToolMaterial.DIAMOND, 1.0F, -2.8F));
     public static final Item DIAMOND_AXE = registerItem("diamond_axe", properties -> new AxeItem(ToolMaterial.DIAMOND, 5.0F, -3.0F, properties));
     public static final Item DIAMOND_HOE = registerItem("diamond_hoe", properties -> new HoeItem(ToolMaterial.DIAMOND, -3.0F, 0.0F, properties));
-    public static final Item NETHERITE_SWORD = registerItem(
-        "netherite_sword", properties -> new SwordItem(ToolMaterial.NETHERITE, 3.0F, -2.4F, properties), new Item.Properties().fireResistant()
-    );
+    public static final Item NETHERITE_SWORD = registerItem("netherite_sword", new Item.Properties().sword(ToolMaterial.NETHERITE, 3.0F, -2.4F).fireResistant());
     public static final Item NETHERITE_SHOVEL = registerItem(
         "netherite_shovel", properties -> new ShovelItem(ToolMaterial.NETHERITE, 1.5F, -3.0F, properties), new Item.Properties().fireResistant()
     );
     public static final Item NETHERITE_PICKAXE = registerItem(
-        "netherite_pickaxe", properties -> new PickaxeItem(ToolMaterial.NETHERITE, 1.0F, -2.8F, properties), new Item.Properties().fireResistant()
+        "netherite_pickaxe", new Item.Properties().pickaxe(ToolMaterial.NETHERITE, 1.0F, -2.8F).fireResistant()
     );
     public static final Item NETHERITE_AXE = registerItem(
         "netherite_axe", properties -> new AxeItem(ToolMaterial.NETHERITE, 5.0F, -3.0F, properties), new Item.Properties().fireResistant()
@@ -1131,61 +1130,55 @@ public class Items {
     public static final Item WHEAT_SEEDS = registerItem("wheat_seeds", createBlockItemWithCustomItemName(Blocks.WHEAT));
     public static final Item WHEAT = registerItem("wheat");
     public static final Item BREAD = registerItem("bread", new Item.Properties().food(Foods.BREAD));
-    public static final Item LEATHER_HELMET = registerItem("leather_helmet", properties -> new ArmorItem(ArmorMaterials.LEATHER, ArmorType.HELMET, properties));
+    public static final Item LEATHER_HELMET = registerItem("leather_helmet", new Item.Properties().humanoidArmor(ArmorMaterials.LEATHER, ArmorType.HELMET));
     public static final Item LEATHER_CHESTPLATE = registerItem(
-        "leather_chestplate", properties -> new ArmorItem(ArmorMaterials.LEATHER, ArmorType.CHESTPLATE, properties)
+        "leather_chestplate", new Item.Properties().humanoidArmor(ArmorMaterials.LEATHER, ArmorType.CHESTPLATE)
     );
     public static final Item LEATHER_LEGGINGS = registerItem(
-        "leather_leggings", properties -> new ArmorItem(ArmorMaterials.LEATHER, ArmorType.LEGGINGS, properties)
+        "leather_leggings", new Item.Properties().humanoidArmor(ArmorMaterials.LEATHER, ArmorType.LEGGINGS)
     );
-    public static final Item LEATHER_BOOTS = registerItem("leather_boots", properties -> new ArmorItem(ArmorMaterials.LEATHER, ArmorType.BOOTS, properties));
+    public static final Item LEATHER_BOOTS = registerItem("leather_boots", new Item.Properties().humanoidArmor(ArmorMaterials.LEATHER, ArmorType.BOOTS));
     public static final Item CHAINMAIL_HELMET = registerItem(
-        "chainmail_helmet", properties -> new ArmorItem(ArmorMaterials.CHAINMAIL, ArmorType.HELMET, properties), new Item.Properties().rarity(Rarity.UNCOMMON)
+        "chainmail_helmet", new Item.Properties().humanoidArmor(ArmorMaterials.CHAINMAIL, ArmorType.HELMET).rarity(Rarity.UNCOMMON)
     );
     public static final Item CHAINMAIL_CHESTPLATE = registerItem(
-        "chainmail_chestplate",
-        properties -> new ArmorItem(ArmorMaterials.CHAINMAIL, ArmorType.CHESTPLATE, properties),
-        new Item.Properties().rarity(Rarity.UNCOMMON)
+        "chainmail_chestplate", new Item.Properties().humanoidArmor(ArmorMaterials.CHAINMAIL, ArmorType.CHESTPLATE).rarity(Rarity.UNCOMMON)
     );
     public static final Item CHAINMAIL_LEGGINGS = registerItem(
-        "chainmail_leggings",
-        properties -> new ArmorItem(ArmorMaterials.CHAINMAIL, ArmorType.LEGGINGS, properties),
-        new Item.Properties().rarity(Rarity.UNCOMMON)
+        "chainmail_leggings", new Item.Properties().humanoidArmor(ArmorMaterials.CHAINMAIL, ArmorType.LEGGINGS).rarity(Rarity.UNCOMMON)
     );
     public static final Item CHAINMAIL_BOOTS = registerItem(
-        "chainmail_boots", properties -> new ArmorItem(ArmorMaterials.CHAINMAIL, ArmorType.BOOTS, properties), new Item.Properties().rarity(Rarity.UNCOMMON)
+        "chainmail_boots", new Item.Properties().humanoidArmor(ArmorMaterials.CHAINMAIL, ArmorType.BOOTS).rarity(Rarity.UNCOMMON)
     );
-    public static final Item IRON_HELMET = registerItem("iron_helmet", properties -> new ArmorItem(ArmorMaterials.IRON, ArmorType.HELMET, properties));
-    public static final Item IRON_CHESTPLATE = registerItem(
-        "iron_chestplate", properties -> new ArmorItem(ArmorMaterials.IRON, ArmorType.CHESTPLATE, properties)
-    );
-    public static final Item IRON_LEGGINGS = registerItem("iron_leggings", properties -> new ArmorItem(ArmorMaterials.IRON, ArmorType.LEGGINGS, properties));
-    public static final Item IRON_BOOTS = registerItem("iron_boots", properties -> new ArmorItem(ArmorMaterials.IRON, ArmorType.BOOTS, properties));
-    public static final Item DIAMOND_HELMET = registerItem("diamond_helmet", properties -> new ArmorItem(ArmorMaterials.DIAMOND, ArmorType.HELMET, properties));
+    public static final Item IRON_HELMET = registerItem("iron_helmet", new Item.Properties().humanoidArmor(ArmorMaterials.IRON, ArmorType.HELMET));
+    public static final Item IRON_CHESTPLATE = registerItem("iron_chestplate", new Item.Properties().humanoidArmor(ArmorMaterials.IRON, ArmorType.CHESTPLATE));
+    public static final Item IRON_LEGGINGS = registerItem("iron_leggings", new Item.Properties().humanoidArmor(ArmorMaterials.IRON, ArmorType.LEGGINGS));
+    public static final Item IRON_BOOTS = registerItem("iron_boots", new Item.Properties().humanoidArmor(ArmorMaterials.IRON, ArmorType.BOOTS));
+    public static final Item DIAMOND_HELMET = registerItem("diamond_helmet", new Item.Properties().humanoidArmor(ArmorMaterials.DIAMOND, ArmorType.HELMET));
     public static final Item DIAMOND_CHESTPLATE = registerItem(
-        "diamond_chestplate", properties -> new ArmorItem(ArmorMaterials.DIAMOND, ArmorType.CHESTPLATE, properties)
+        "diamond_chestplate", new Item.Properties().humanoidArmor(ArmorMaterials.DIAMOND, ArmorType.CHESTPLATE)
     );
     public static final Item DIAMOND_LEGGINGS = registerItem(
-        "diamond_leggings", properties -> new ArmorItem(ArmorMaterials.DIAMOND, ArmorType.LEGGINGS, properties)
+        "diamond_leggings", new Item.Properties().humanoidArmor(ArmorMaterials.DIAMOND, ArmorType.LEGGINGS)
     );
-    public static final Item DIAMOND_BOOTS = registerItem("diamond_boots", properties -> new ArmorItem(ArmorMaterials.DIAMOND, ArmorType.BOOTS, properties));
-    public static final Item GOLDEN_HELMET = registerItem("golden_helmet", properties -> new ArmorItem(ArmorMaterials.GOLD, ArmorType.HELMET, properties));
+    public static final Item DIAMOND_BOOTS = registerItem("diamond_boots", new Item.Properties().humanoidArmor(ArmorMaterials.DIAMOND, ArmorType.BOOTS));
+    public static final Item GOLDEN_HELMET = registerItem("golden_helmet", new Item.Properties().humanoidArmor(ArmorMaterials.GOLD, ArmorType.HELMET));
     public static final Item GOLDEN_CHESTPLATE = registerItem(
-        "golden_chestplate", properties -> new ArmorItem(ArmorMaterials.GOLD, ArmorType.CHESTPLATE, properties)
+        "golden_chestplate", new Item.Properties().humanoidArmor(ArmorMaterials.GOLD, ArmorType.CHESTPLATE)
     );
-    public static final Item GOLDEN_LEGGINGS = registerItem("golden_leggings", properties -> new ArmorItem(ArmorMaterials.GOLD, ArmorType.LEGGINGS, properties));
-    public static final Item GOLDEN_BOOTS = registerItem("golden_boots", properties -> new ArmorItem(ArmorMaterials.GOLD, ArmorType.BOOTS, properties));
+    public static final Item GOLDEN_LEGGINGS = registerItem("golden_leggings", new Item.Properties().humanoidArmor(ArmorMaterials.GOLD, ArmorType.LEGGINGS));
+    public static final Item GOLDEN_BOOTS = registerItem("golden_boots", new Item.Properties().humanoidArmor(ArmorMaterials.GOLD, ArmorType.BOOTS));
     public static final Item NETHERITE_HELMET = registerItem(
-        "netherite_helmet", properties -> new ArmorItem(ArmorMaterials.NETHERITE, ArmorType.HELMET, properties), new Item.Properties().fireResistant()
+        "netherite_helmet", new Item.Properties().humanoidArmor(ArmorMaterials.NETHERITE, ArmorType.HELMET).fireResistant()
     );
     public static final Item NETHERITE_CHESTPLATE = registerItem(
-        "netherite_chestplate", properties -> new ArmorItem(ArmorMaterials.NETHERITE, ArmorType.CHESTPLATE, properties), new Item.Properties().fireResistant()
+        "netherite_chestplate", new Item.Properties().humanoidArmor(ArmorMaterials.NETHERITE, ArmorType.CHESTPLATE).fireResistant()
     );
     public static final Item NETHERITE_LEGGINGS = registerItem(
-        "netherite_leggings", properties -> new ArmorItem(ArmorMaterials.NETHERITE, ArmorType.LEGGINGS, properties), new Item.Properties().fireResistant()
+        "netherite_leggings", new Item.Properties().humanoidArmor(ArmorMaterials.NETHERITE, ArmorType.LEGGINGS).fireResistant()
     );
     public static final Item NETHERITE_BOOTS = registerItem(
-        "netherite_boots", properties -> new ArmorItem(ArmorMaterials.NETHERITE, ArmorType.BOOTS, properties), new Item.Properties().fireResistant()
+        "netherite_boots", new Item.Properties().humanoidArmor(ArmorMaterials.NETHERITE, ArmorType.BOOTS).fireResistant()
     );
     public static final Item FLINT = registerItem("flint");
     public static final Item PORKCHOP = registerItem("porkchop", new Item.Properties().food(Foods.PORKCHOP));
@@ -1623,6 +1616,7 @@ public class Items {
             .repairable(BREEZE_ROD)
             .attributes(MaceItem.createAttributes())
             .enchantable(15)
+            .component(DataComponents.WEAPON, new Weapon(1, false))
     );
     public static final Item ITEM_FRAME = registerItem("item_frame", properties -> new ItemFrameItem(EntityType.ITEM_FRAME, properties));
     public static final Item GLOW_ITEM_FRAME = registerItem("glow_item_frame", properties -> new ItemFrameItem(EntityType.GLOW_ITEM_FRAME, properties));
@@ -1827,10 +1821,17 @@ public class Items {
     );
     public static final Item SPECTRAL_ARROW = registerItem("spectral_arrow", SpectralArrowItem::new);
     public static final Item TIPPED_ARROW = registerItem(
-        "tipped_arrow", TippedArrowItem::new, new Item.Properties().component(DataComponents.POTION_CONTENTS, PotionContents.EMPTY)
+        "tipped_arrow",
+        TippedArrowItem::new,
+        new Item.Properties().component(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).component(DataComponents.POTION_DURATION_SCALE, 0.125F)
     );
     public static final Item LINGERING_POTION = registerItem(
-        "lingering_potion", LingeringPotionItem::new, new Item.Properties().stacksTo(1).component(DataComponents.POTION_CONTENTS, PotionContents.EMPTY)
+        "lingering_potion",
+        LingeringPotionItem::new,
+        new Item.Properties()
+            .stacksTo(1)
+            .component(DataComponents.POTION_CONTENTS, PotionContents.EMPTY)
+            .component(DataComponents.POTION_DURATION_SCALE, 0.25F)
     );
     public static final Item SHIELD = registerItem(
         "shield",
@@ -1926,6 +1927,7 @@ public class Items {
             .attributes(TridentItem.createAttributes())
             .component(DataComponents.TOOL, TridentItem.createToolProperties())
             .enchantable(1)
+            .component(DataComponents.WEAPON, new Weapon(1, false))
     );
     public static final Item NAUTILUS_SHELL = registerItem("nautilus_shell", new Item.Properties().rarity(Rarity.UNCOMMON));
     public static final Item HEART_OF_THE_SEA = registerItem("heart_of_the_sea", new Item.Properties().rarity(Rarity.UNCOMMON));

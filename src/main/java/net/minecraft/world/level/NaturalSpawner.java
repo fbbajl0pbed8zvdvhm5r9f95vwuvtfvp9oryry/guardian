@@ -25,7 +25,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.util.random.WeightedRandomList;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -188,12 +188,12 @@ public final class NaturalSpawner {
                                 }
 
                                 spawnerData = optional.get();
-                                o = spawnerData.minCount + serverLevel.random.nextInt(1 + spawnerData.maxCount - spawnerData.minCount);
+                                o = spawnerData.minCount() + serverLevel.random.nextInt(1 + spawnerData.maxCount() - spawnerData.minCount());
                             }
 
                             if (isValidSpawnPostitionForType(serverLevel, mobCategory, structureManager, chunkGenerator, spawnerData, mutableBlockPos, f)
-                                && spawnPredicate.test(spawnerData.type, mutableBlockPos, chunkAccess)) {
-                                Mob mob = getMobForSpawn(serverLevel, spawnerData.type);
+                                && spawnPredicate.test(spawnerData.type(), mutableBlockPos, chunkAccess)) {
+                                Mob mob = getMobForSpawn(serverLevel, spawnerData.type());
                                 if (mob == null) {
                                     return;
                                 }
@@ -245,7 +245,7 @@ public final class NaturalSpawner {
         BlockPos.MutableBlockPos mutableBlockPos,
         double d
     ) {
-        EntityType<?> entityType = spawnerData.type;
+        EntityType<?> entityType = spawnerData.type();
         if (entityType.getCategory() == MobCategory.MISC) {
             return false;
         } else if (!entityType.canSpawnFarFromPlayer() && d > entityType.getCategory().getDespawnDistance() * entityType.getCategory().getDespawnDistance()) {
@@ -307,7 +307,7 @@ public final class NaturalSpawner {
         return mobsAt(serverLevel, structureManager, chunkGenerator, mobCategory, blockPos, null).unwrap().contains(spawnerData);
     }
 
-    private static WeightedRandomList<MobSpawnSettings.SpawnerData> mobsAt(
+    private static WeightedList<MobSpawnSettings.SpawnerData> mobsAt(
         ServerLevel serverLevel,
         StructureManager structureManager,
         ChunkGenerator chunkGenerator,
@@ -354,16 +354,16 @@ public final class NaturalSpawner {
 
     public static void spawnMobsForChunkGeneration(ServerLevelAccessor serverLevelAccessor, Holder<Biome> holder, ChunkPos chunkPos, RandomSource randomSource) {
         MobSpawnSettings mobSpawnSettings = holder.value().getMobSettings();
-        WeightedRandomList<MobSpawnSettings.SpawnerData> weightedRandomList = mobSpawnSettings.getMobs(MobCategory.CREATURE);
-        if (!weightedRandomList.isEmpty()) {
+        WeightedList<MobSpawnSettings.SpawnerData> weightedList = mobSpawnSettings.getMobs(MobCategory.CREATURE);
+        if (!weightedList.isEmpty()) {
             int i = chunkPos.getMinBlockX();
             int j = chunkPos.getMinBlockZ();
 
             while (randomSource.nextFloat() < mobSpawnSettings.getCreatureProbability()) {
-                Optional<MobSpawnSettings.SpawnerData> optional = weightedRandomList.getRandom(randomSource);
+                Optional<MobSpawnSettings.SpawnerData> optional = weightedList.getRandom(randomSource);
                 if (!optional.isEmpty()) {
                     MobSpawnSettings.SpawnerData spawnerData = optional.get();
-                    int k = spawnerData.minCount + randomSource.nextInt(1 + spawnerData.maxCount - spawnerData.minCount);
+                    int k = spawnerData.minCount() + randomSource.nextInt(1 + spawnerData.maxCount() - spawnerData.minCount());
                     SpawnGroupData spawnGroupData = null;
                     int l = i + randomSource.nextInt(16);
                     int m = j + randomSource.nextInt(16);
@@ -374,14 +374,14 @@ public final class NaturalSpawner {
                         boolean bl = false;
 
                         for (int q = 0; !bl && q < 4; q++) {
-                            BlockPos blockPos = getTopNonCollidingPos(serverLevelAccessor, spawnerData.type, l, m);
-                            if (spawnerData.type.canSummon() && SpawnPlacements.isSpawnPositionOk(spawnerData.type, serverLevelAccessor, blockPos)) {
-                                float f = spawnerData.type.getWidth();
+                            BlockPos blockPos = getTopNonCollidingPos(serverLevelAccessor, spawnerData.type(), l, m);
+                            if (spawnerData.type().canSummon() && SpawnPlacements.isSpawnPositionOk(spawnerData.type(), serverLevelAccessor, blockPos)) {
+                                float f = spawnerData.type().getWidth();
                                 double d = Mth.clamp(l, (double)i + f, i + 16.0 - f);
                                 double e = Mth.clamp(m, (double)j + f, j + 16.0 - f);
-                                if (!serverLevelAccessor.noCollision(spawnerData.type.getSpawnAABB(d, blockPos.getY(), e))
+                                if (!serverLevelAccessor.noCollision(spawnerData.type().getSpawnAABB(d, blockPos.getY(), e))
                                     || !SpawnPlacements.checkSpawnRules(
-                                        spawnerData.type,
+                                        spawnerData.type(),
                                         serverLevelAccessor,
                                         EntitySpawnReason.CHUNK_GENERATION,
                                         BlockPos.containing(d, blockPos.getY(), e),
@@ -392,7 +392,7 @@ public final class NaturalSpawner {
 
                                 Entity entity;
                                 try {
-                                    entity = spawnerData.type.create(serverLevelAccessor.getLevel(), EntitySpawnReason.NATURAL);
+                                    entity = spawnerData.type().create(serverLevelAccessor.getLevel(), EntitySpawnReason.NATURAL);
                                 } catch (Exception exception) {
                                     LOGGER.warn("Failed to create mob", exception);
                                     continue;

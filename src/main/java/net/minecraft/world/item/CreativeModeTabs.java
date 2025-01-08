@@ -856,6 +856,8 @@ public class CreativeModeTabs {
                     output.accept(Items.OPEN_EYEBLOSSOM);
                     output.accept(Items.WITHER_ROSE);
                     output.accept(Items.PINK_PETALS);
+                    output.accept(Items.WILDFLOWERS);
+                    output.accept(Items.LEAF_LITTER);
                     output.accept(Items.SPORE_BLOSSOM);
                     output.accept(Items.BAMBOO);
                     output.accept(Items.SUGAR_CANE);

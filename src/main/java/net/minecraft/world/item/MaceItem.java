@@ -3,7 +3,6 @@ package net.minecraft.world.item;
 import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -12,19 +11,16 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public class MaceItem extends Item {
@@ -51,16 +47,11 @@ public class MaceItem extends Item {
     }
 
     public static Tool createToolProperties() {
-        return new Tool(List.of(), 1.0F, 2);
+        return new Tool(List.of(), 1.0F, 2, false);
     }
 
     @Override
-    public boolean canAttackBlock(BlockState blockState, Level level, BlockPos blockPos, Player player) {
-        return !player.isCreative();
-    }
-
-    @Override
-    public boolean hurtEnemy(ItemStack itemStack, LivingEntity livingEntity, LivingEntity livingEntity2) {
+    public void hurtEnemy(ItemStack itemStack, LivingEntity livingEntity, LivingEntity livingEntity2) {
         if (canSmashAttack(livingEntity2)) {
             ServerLevel serverLevel = (ServerLevel)livingEntity2.level();
             livingEntity2.setDeltaMovement(livingEntity2.getDeltaMovement().with(Direction.Axis.Y, 0.01F));
@@ -94,8 +85,6 @@ public class MaceItem extends Item {
 
             knockback(serverLevel, livingEntity2, livingEntity);
         }
-
-        return true;
     }
 
     private Vec3 calculateImpactPosition(ServerPlayer serverPlayer) {
@@ -108,7 +97,6 @@ public class MaceItem extends Item {
 
     @Override
     public void postHurtEnemy(ItemStack itemStack, LivingEntity livingEntity, LivingEntity livingEntity2) {
-        itemStack.hurtAndBreak(1, livingEntity2, EquipmentSlot.MAINHAND);
         if (canSmashAttack(livingEntity2)) {
             livingEntity2.resetFallDistance();
         }
@@ -162,7 +150,10 @@ public class MaceItem extends Item {
             boolean bl2 = livingEntity != entity && livingEntity != entity2;
             boolean bl3 = !entity.isAlliedTo(livingEntity);
             boolean bl4 = !(
-                livingEntity instanceof TamableAnimal tamableAnimal && tamableAnimal.isTame() && entity.getUUID().equals(tamableAnimal.getOwnerUUID())
+                livingEntity instanceof TamableAnimal tamableAnimal
+                    && entity2 instanceof LivingEntity livingEntity2
+                    && tamableAnimal.isTame()
+                    && tamableAnimal.isOwnedBy(livingEntity2)
             );
             boolean bl5 = !(livingEntity instanceof ArmorStand armorStand && armorStand.isMarker());
             boolean bl6 = entity2.distanceToSqr(livingEntity) <= Math.pow(3.5, 2.0);

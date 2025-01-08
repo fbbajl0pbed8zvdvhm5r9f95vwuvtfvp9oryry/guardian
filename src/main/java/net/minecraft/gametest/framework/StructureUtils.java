@@ -95,6 +95,7 @@ public class StructureUtils {
         serverLevel.setBlockAndUpdate(blockPos, Blocks.STRUCTURE_BLOCK.defaultBlockState());
         StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity(blockPos);
         structureBlockEntity.setIgnoreEntities(false);
+        structureBlockEntity.setStrict(false);
         structureBlockEntity.setStructureName(ResourceLocation.parse(string));
         structureBlockEntity.setMetaData(string);
         structureBlockEntity.setStructureSize(vec3i);
@@ -234,6 +235,7 @@ public class StructureUtils {
         structureBlockEntity.setMode(StructureMode.LOAD);
         structureBlockEntity.setRotation(rotation);
         structureBlockEntity.setIgnoreEntities(false);
+        structureBlockEntity.setStrict(false);
         structureBlockEntity.setStructureName(ResourceLocation.parse(gameTestInfo.getStructureName()));
         structureBlockEntity.setMetaData(gameTestInfo.getTestName());
         if (!structureBlockEntity.loadStructureInfo(serverLevel)) {
@@ -272,8 +274,8 @@ public class StructureUtils {
         }
 
         BlockInput blockInput = new BlockInput(blockState, Collections.emptySet(), null);
-        blockInput.place(serverLevel, blockPos, 2);
-        serverLevel.blockUpdated(blockPos, blockState.getBlock());
+        blockInput.place(serverLevel, blockPos, 306);
+        serverLevel.updateNeighborsAt(blockPos, blockState.getBlock());
     }
 
     private static boolean doesStructureContain(BlockPos blockPos, BlockPos blockPos2, ServerLevel serverLevel) {

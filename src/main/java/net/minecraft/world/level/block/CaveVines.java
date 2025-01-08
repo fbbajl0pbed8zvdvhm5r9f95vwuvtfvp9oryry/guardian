@@ -8,7 +8,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -19,14 +18,14 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public interface CaveVines {
-    VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 16.0, 15.0);
+    VoxelShape SHAPE = Block.column(14.0, 0.0, 16.0);
     BooleanProperty BERRIES = BlockStateProperties.BERRIES;
 
     static InteractionResult use(@Nullable Entity entity, BlockState blockState, Level level, BlockPos blockPos) {
         if (blockState.getValue(BERRIES)) {
             Block.popResource(level, blockPos, new ItemStack(Items.GLOW_BERRIES, 1));
             float f = Mth.randomBetween(level.random, 0.8F, 1.2F);
-            level.playSound((Player)null, blockPos, SoundEvents.CAVE_VINES_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, f);
+            level.playSound(null, blockPos, SoundEvents.CAVE_VINES_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, f);
             BlockState blockState2 = blockState.setValue(BERRIES, false);
             level.setBlock(blockPos, blockState2, 2);
             level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(entity, blockState2));

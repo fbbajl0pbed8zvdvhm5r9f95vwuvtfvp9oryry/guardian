@@ -27,6 +27,7 @@ import net.minecraft.client.Options;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
@@ -77,13 +78,16 @@ public class GameRenderer implements AutoCloseable {
     private static final boolean DEPTH_BUFFER_DEBUG = false;
     public static final float PROJECTION_Z_NEAR = 0.05F;
     private static final float GUI_Z_NEAR = 1000.0F;
+    private static final float PORTAL_SPINNING_SPEED = 20.0F;
+    private static final float NAUSEA_SPINNING_SPEED = 7.0F;
     private final Minecraft minecraft;
     private final ResourceManager resourceManager;
     private final RandomSource random = RandomSource.create();
     private float renderDistance;
     public final ItemInHandRenderer itemInHandRenderer;
     private final RenderBuffers renderBuffers;
-    private int confusionAnimationTick;
+    private float spinningEffectTime;
+    private float spinningEffectSpeed;
     private float fovModifier;
     private float oldFovModifier;
     private float darkenWorldAmount;
@@ -190,13 +194,22 @@ public class GameRenderer implements AutoCloseable {
     public void tick() {
         this.tickFov();
         this.lightTexture.tick();
+        LocalPlayer localPlayer = this.minecraft.player;
         if (this.minecraft.getCameraEntity() == null) {
-            this.minecraft.setCameraEntity(this.minecraft.player);
+            this.minecraft.setCameraEntity(localPlayer);
         }
 
         this.mainCamera.tick();
         this.itemInHandRenderer.tick();
-        this.confusionAnimationTick++;
+        float f = localPlayer.portalEffectIntensity;
+        float g = localPlayer.getEffectBlendFactor(MobEffects.NAUSEA, 1.0F);
+        if (!(f > 0.0F) && !(g > 0.0F)) {
+            this.spinningEffectSpeed = 0.0F;
+        } else {
+            this.spinningEffectSpeed = (f * 20.0F + g * 7.0F) / (f + g);
+            this.spinningEffectTime = this.spinningEffectTime + this.spinningEffectSpeed;
+        }
+
         if (this.minecraft.level.tickRateManager().runsNormally()) {
             this.minecraft.levelRenderer.tickParticles(this.mainCamera);
             this.darkenWorldAmountO = this.darkenWorldAmount;
@@ -619,9 +632,10 @@ public class GameRenderer implements AutoCloseable {
 
     public void renderLevel(DeltaTracker deltaTracker) {
         float f = deltaTracker.getGameTimeDeltaPartialTick(true);
+        LocalPlayer localPlayer = this.minecraft.player;
         this.lightTexture.updateLightTexture(f);
         if (this.minecraft.getCameraEntity() == null) {
-            this.minecraft.setCameraEntity(this.minecraft.player);
+            this.minecraft.setCameraEntity(localPlayer);
         }
 
         this.pick(f);
@@ -630,7 +644,7 @@ public class GameRenderer implements AutoCloseable {
         boolean bl = this.shouldRenderBlockOutline();
         profilerFiller.popPush("camera");
         Camera camera = this.mainCamera;
-        Entity entity = this.minecraft.getCameraEntity() == null ? this.minecraft.player : this.minecraft.getCameraEntity();
+        Entity entity = this.minecraft.getCameraEntity() == null ? localPlayer : this.minecraft.getCameraEntity();
         float g = this.minecraft.level.tickRateManager().isEntityFrozen(entity) ? 1.0F : f;
         camera.setup(
             this.minecraft.level, entity, !this.minecraft.options.getCameraType().isFirstPerson(), this.minecraft.options.getCameraType().isMirrored(), g
@@ -646,20 +660,21 @@ public class GameRenderer implements AutoCloseable {
 
         matrix4f.mul(poseStack.last().pose());
         float i = this.minecraft.options.screenEffectScale().get().floatValue();
-        float j = Mth.lerp(f, this.minecraft.player.oSpinningEffectIntensity, this.minecraft.player.spinningEffectIntensity) * (i * i);
-        if (j > 0.0F) {
-            int k = this.minecraft.player.hasEffect(MobEffects.CONFUSION) ? 7 : 20;
-            float l = 5.0F / (j * j + 5.0F) - j * 0.04F;
-            l *= l;
+        float j = Mth.lerp(f, localPlayer.oPortalEffectIntensity, localPlayer.portalEffectIntensity);
+        float k = localPlayer.getEffectBlendFactor(MobEffects.NAUSEA, f);
+        float l = Math.max(j, k) * (i * i);
+        if (l > 0.0F) {
+            float m = 5.0F / (l * l + 5.0F) - l * 0.04F;
+            m *= m;
             Vector3f vector3f = new Vector3f(0.0F, Mth.SQRT_OF_TWO / 2.0F, Mth.SQRT_OF_TWO / 2.0F);
-            float m = (this.confusionAnimationTick + f) * k * (float) (Math.PI / 180.0);
-            matrix4f.rotate(m, vector3f);
-            matrix4f.scale(1.0F / l, 1.0F, 1.0F);
-            matrix4f.rotate(-m, vector3f);
+            float n = (this.spinningEffectTime + f * this.spinningEffectSpeed) * (float) (Math.PI / 180.0);
+            matrix4f.rotate(n, vector3f);
+            matrix4f.scale(1.0F / m, 1.0F, 1.0F);
+            matrix4f.rotate(-n, vector3f);
         }
 
-        float n = Math.max(h, this.minecraft.options.fov().get().intValue());
-        Matrix4f matrix4f2 = this.getProjectionMatrix(n);
+        float o = Math.max(h, this.minecraft.options.fov().get().intValue());
+        Matrix4f matrix4f2 = this.getProjectionMatrix(o);
         RenderSystem.setProjectionMatrix(matrix4f, ProjectionType.PERSPECTIVE);
         Quaternionf quaternionf = camera.rotation().conjugate(new Quaternionf());
         Matrix4f matrix4f3 = new Matrix4f().rotation(quaternionf);

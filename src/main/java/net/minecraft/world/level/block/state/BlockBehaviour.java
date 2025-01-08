@@ -169,10 +169,7 @@ public abstract class BlockBehaviour implements FeatureElement {
     protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
     }
 
-    protected void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (blockState.hasBlockEntity() && !blockState.is(blockState2.getBlock())) {
-            level.removeBlockEntity(blockPos);
-        }
+    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
     }
 
     protected void onExplosionHit(
@@ -742,8 +739,8 @@ public abstract class BlockBehaviour implements FeatureElement {
             this.getBlock().onPlace(this.asState(), level, blockPos, blockState, bl);
         }
 
-        public void onRemove(Level level, BlockPos blockPos, BlockState blockState, boolean bl) {
-            this.getBlock().onRemove(this.asState(), level, blockPos, blockState, bl);
+        public void affectNeighborsAfterRemoval(ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
+            this.getBlock().affectNeighborsAfterRemoval(this.asState(), serverLevel, blockPos, bl);
         }
 
         public void onExplosionHit(ServerLevel serverLevel, BlockPos blockPos, Explosion explosion, BiConsumer<ItemStack, BlockPos> biConsumer) {

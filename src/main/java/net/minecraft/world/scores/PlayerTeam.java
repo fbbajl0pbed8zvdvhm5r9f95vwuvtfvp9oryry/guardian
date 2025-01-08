@@ -33,7 +33,7 @@ public class PlayerTeam extends Team {
         this.scoreboard = scoreboard;
         this.name = string;
         this.displayName = Component.literal(string);
-        this.displayNameStyle = Style.EMPTY.withInsertion(string).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(string)));
+        this.displayNameStyle = Style.EMPTY.withInsertion(string).withHoverEvent(new HoverEvent.ShowText(Component.literal(string)));
     }
 
     public Scoreboard getScoreboard() {

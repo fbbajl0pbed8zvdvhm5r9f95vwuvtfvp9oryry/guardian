@@ -15,8 +15,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 
 public class StyleArgument implements ArgumentType<Style> {
-    private static final Collection<String> EXAMPLES = List.of("{\"bold\": true}\n");
-    public static final DynamicCommandExceptionType ERROR_INVALID_JSON = new DynamicCommandExceptionType(
+    private static final Collection<String> EXAMPLES = List.of("{bold: true}", "{color: 'red'}", "{}");
+    public static final DynamicCommandExceptionType ERROR_INVALID_STYLE = new DynamicCommandExceptionType(
         object -> Component.translatableEscape("argument.style.invalid", object)
     );
     private final HolderLookup.Provider registries;
@@ -34,12 +34,7 @@ public class StyleArgument implements ArgumentType<Style> {
     }
 
     public Style parse(StringReader stringReader) throws CommandSyntaxException {
-        try {
-            return ParserUtils.parseJson(this.registries, stringReader, Style.Serializer.CODEC);
-        } catch (Exception exception) {
-            String string = exception.getCause() != null ? exception.getCause().getMessage() : exception.getMessage();
-            throw ERROR_INVALID_JSON.createWithContext(stringReader, string);
-        }
+        return ParserUtils.parseSnbtWithCodec(Style.Serializer.CODEC, this.registries, ERROR_INVALID_STYLE, stringReader);
     }
 
     @Override

@@ -33,23 +33,14 @@ public interface NeutralMob {
 
     default void readPersistentAngerSaveData(Level level, CompoundTag compoundTag) {
         this.setRemainingPersistentAngerTime(compoundTag.getInt("AngerTime"));
-        if (level instanceof ServerLevel) {
+        if (level instanceof ServerLevel serverLevel) {
             if (!compoundTag.hasUUID("AngryAt")) {
                 this.setPersistentAngerTarget(null);
             } else {
                 UUID uUID = compoundTag.getUUID("AngryAt");
                 this.setPersistentAngerTarget(uUID);
-                Entity entity = ((ServerLevel)level).getEntity(uUID);
-                if (entity != null) {
-                    if (entity instanceof Mob mob) {
-                        this.setTarget(mob);
-                        this.setLastHurtByMob(mob);
-                    }
-
-                    if (entity instanceof Player player) {
-                        this.setTarget(player);
-                        this.setLastHurtByPlayer(player);
-                    }
+                if (serverLevel.getEntity(uUID) instanceof LivingEntity livingEntity) {
+                    this.setTarget(livingEntity);
                 }
             }
         }
@@ -117,8 +108,6 @@ public interface NeutralMob {
     LivingEntity getLastHurtByMob();
 
     void setLastHurtByMob(@Nullable LivingEntity livingEntity);
-
-    void setLastHurtByPlayer(@Nullable Player player);
 
     void setTarget(@Nullable LivingEntity livingEntity);
 

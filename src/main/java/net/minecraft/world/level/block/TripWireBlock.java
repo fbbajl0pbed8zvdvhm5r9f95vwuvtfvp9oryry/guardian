@@ -39,8 +39,8 @@ public class TripWireBlock extends Block {
     public static final BooleanProperty SOUTH = PipeBlock.SOUTH;
     public static final BooleanProperty WEST = PipeBlock.WEST;
     private static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION = CrossCollisionBlock.PROPERTY_BY_DIRECTION;
-    protected static final VoxelShape AABB = Block.box(0.0, 1.0, 0.0, 16.0, 2.5, 16.0);
-    protected static final VoxelShape NOT_ATTACHED_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
+    private static final VoxelShape SHAPE_ATTACHED = Block.column(16.0, 1.0, 2.5);
+    private static final VoxelShape SHAPE_NOT_ATTACHED = Block.column(16.0, 0.0, 8.0);
     private static final int RECHECK_PERIOD = 10;
     private final Block hook;
 
@@ -67,7 +67,7 @@ public class TripWireBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return blockState.getValue(ATTACHED) ? AABB : NOT_ATTACHED_AABB;
+        return blockState.getValue(ATTACHED) ? SHAPE_ATTACHED : SHAPE_NOT_ATTACHED;
     }
 
     @Override
@@ -105,16 +105,16 @@ public class TripWireBlock extends Block {
     }
 
     @Override
-    protected void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!bl && !blockState.is(blockState2.getBlock())) {
-            this.updateSource(level, blockPos, blockState.setValue(POWERED, true));
+    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
+        if (!bl) {
+            this.updateSource(serverLevel, blockPos, blockState.setValue(POWERED, true));
         }
     }
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
         if (!level.isClientSide && !player.getMainHandItem().isEmpty() && player.getMainHandItem().is(Items.SHEARS)) {
-            level.setBlock(blockPos, blockState.setValue(DISARMED, true), 4);
+            level.setBlock(blockPos, blockState.setValue(DISARMED, true), 260);
             level.gameEvent(player, GameEvent.SHEAR, blockPos);
         }
 

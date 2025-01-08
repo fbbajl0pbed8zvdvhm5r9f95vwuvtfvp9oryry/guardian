@@ -34,7 +34,7 @@ public record TrimMaterial(String assetName, Holder<Item> ingredient, Map<Resour
     public static final StreamCodec<RegistryFriendlyByteBuf, TrimMaterial> DIRECT_STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.STRING_UTF8,
         TrimMaterial::assetName,
-        ByteBufCodecs.holderRegistry(Registries.ITEM),
+        Item.STREAM_CODEC,
         TrimMaterial::ingredient,
         ByteBufCodecs.map(Object2ObjectOpenHashMap::new, ResourceKey.streamCodec(EquipmentAssets.ROOT_ID), ByteBufCodecs.STRING_UTF8),
         TrimMaterial::overrideArmorAssets,

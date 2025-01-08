@@ -15,8 +15,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 
 public class ComponentArgument implements ArgumentType<Component> {
-    private static final Collection<String> EXAMPLES = Arrays.asList("\"hello world\"", "\"\"", "\"{\"text\":\"hello world\"}", "[\"\"]");
-    public static final DynamicCommandExceptionType ERROR_INVALID_JSON = new DynamicCommandExceptionType(
+    private static final Collection<String> EXAMPLES = Arrays.asList("\"hello world\"", "'hello world'", "\"\"", "{text:\"hello world\"}", "[\"\"]");
+    public static final DynamicCommandExceptionType ERROR_INVALID_COMPONENT = new DynamicCommandExceptionType(
         object -> Component.translatableEscape("argument.component.invalid", object)
     );
     private final HolderLookup.Provider registries;
@@ -34,12 +34,7 @@ public class ComponentArgument implements ArgumentType<Component> {
     }
 
     public Component parse(StringReader stringReader) throws CommandSyntaxException {
-        try {
-            return ParserUtils.parseJson(this.registries, stringReader, ComponentSerialization.CODEC);
-        } catch (Exception exception) {
-            String string = exception.getCause() != null ? exception.getCause().getMessage() : exception.getMessage();
-            throw ERROR_INVALID_JSON.createWithContext(stringReader, string);
-        }
+        return ParserUtils.parseSnbtWithCodec(ComponentSerialization.CODEC, this.registries, ERROR_INVALID_COMPONENT, stringReader);
     }
 
     @Override

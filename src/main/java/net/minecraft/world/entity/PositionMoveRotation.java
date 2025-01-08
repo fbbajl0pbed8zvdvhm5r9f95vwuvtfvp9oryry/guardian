@@ -21,13 +21,11 @@ public record PositionMoveRotation(Vec3 position, Vec3 deltaMovement, float yRot
     );
 
     public static PositionMoveRotation of(Entity entity) {
-        return new PositionMoveRotation(entity.position(), entity.getKnownMovement(), entity.getYRot(), entity.getXRot());
-    }
-
-    public static PositionMoveRotation ofEntityUsingLerpTarget(Entity entity) {
-        return new PositionMoveRotation(
-            new Vec3(entity.lerpTargetX(), entity.lerpTargetY(), entity.lerpTargetZ()), entity.getKnownMovement(), entity.getYRot(), entity.getXRot()
-        );
+        return entity.isInterpolating()
+            ? new PositionMoveRotation(
+                entity.getInterpolation().position(), entity.getKnownMovement(), entity.getInterpolation().yRot(), entity.getInterpolation().xRot()
+            )
+            : new PositionMoveRotation(entity.position(), entity.getKnownMovement(), entity.getYRot(), entity.getXRot());
     }
 
     public static PositionMoveRotation of(TeleportTransition teleportTransition) {

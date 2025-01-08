@@ -1,20 +1,29 @@
 package net.minecraft.client.renderer.entity;
 
+import com.google.common.collect.Maps;
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.model.AdultAndBabyModelPair;
+import net.minecraft.client.model.ColdPigModel;
 import net.minecraft.client.model.PigModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.layers.SaddleLayer;
 import net.minecraft.client.renderer.entity.state.PigRenderState;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.animal.PigVariant;
 
 @Environment(EnvType.CLIENT)
-public class PigRenderer extends AgeableMobRenderer<Pig, PigRenderState, PigModel> {
-    private static final ResourceLocation PIG_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/pig/pig.png");
+public class PigRenderer extends MobRenderer<Pig, PigRenderState, PigModel> {
+    private final Map<PigVariant.ModelType, AdultAndBabyModelPair<PigModel>> models;
 
     public PigRenderer(EntityRendererProvider.Context context) {
-        super(context, new PigModel(context.bakeLayer(ModelLayers.PIG)), new PigModel(context.bakeLayer(ModelLayers.PIG_BABY)), 0.7F);
+        super(context, new PigModel(context.bakeLayer(ModelLayers.PIG)), 0.7F);
+        this.models = bakeModels(context);
         this.addLayer(
             new SaddleLayer<>(
                 this,
@@ -25,8 +34,28 @@ public class PigRenderer extends AgeableMobRenderer<Pig, PigRenderState, PigMode
         );
     }
 
+    private static Map<PigVariant.ModelType, AdultAndBabyModelPair<PigModel>> bakeModels(EntityRendererProvider.Context context) {
+        return Maps.newEnumMap(
+            Map.of(
+                PigVariant.ModelType.NORMAL,
+                new AdultAndBabyModelPair<>(new PigModel(context.bakeLayer(ModelLayers.PIG)), new PigModel(context.bakeLayer(ModelLayers.PIG_BABY))),
+                PigVariant.ModelType.COLD,
+                new AdultAndBabyModelPair<>(
+                    new ColdPigModel(context.bakeLayer(ModelLayers.COLD_PIG)), new ColdPigModel(context.bakeLayer(ModelLayers.COLD_PIG_BABY))
+                )
+            )
+        );
+    }
+
+    public void render(PigRenderState pigRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+        if (pigRenderState.variant != null) {
+            this.model = this.models.get(pigRenderState.variant.model()).getModel(pigRenderState.isBaby);
+            super.render(pigRenderState, poseStack, multiBufferSource, i);
+        }
+    }
+
     public ResourceLocation getTextureLocation(PigRenderState pigRenderState) {
-        return PIG_LOCATION;
+        return pigRenderState.variant == null ? MissingTextureAtlasSprite.getLocation() : pigRenderState.variant.fullTexture();
     }
 
     public PigRenderState createRenderState() {
@@ -36,6 +65,7 @@ public class PigRenderer extends AgeableMobRenderer<Pig, PigRenderState, PigMode
     public void extractRenderState(Pig pig, PigRenderState pigRenderState, float f) {
         super.extractRenderState(pig, pigRenderState, f);
         pigRenderState.isSaddled = pig.isSaddled();
+        pigRenderState.variant = pig.getVariant().value();
     }
 }
 

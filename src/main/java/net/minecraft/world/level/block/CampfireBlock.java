@@ -14,7 +14,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -62,12 +61,12 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
             )
             .apply(instance, CampfireBlock::new)
     );
-    protected static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 7.0, 16.0);
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     public static final BooleanProperty SIGNAL_FIRE = BlockStateProperties.SIGNAL_FIRE;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
-    private static final VoxelShape VIRTUAL_FENCE_POST = Block.box(6.0, 0.0, 6.0, 10.0, 16.0, 10.0);
+    private static final VoxelShape SHAPE = Block.column(16.0, 0.0, 7.0);
+    private static final VoxelShape SHAPE_VIRTUAL_POST = Block.column(4.0, 0.0, 16.0);
     private static final int SMOKE_DISTANCE = 5;
     private final boolean spawnParticles;
     private final int fireDamage;
@@ -118,18 +117,6 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
         }
 
         super.entityInside(blockState, level, blockPos, entity);
-    }
-
-    @Override
-    protected void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!blockState.is(blockState2.getBlock())) {
-            BlockEntity blockEntity = level.getBlockEntity(blockPos);
-            if (blockEntity instanceof CampfireBlockEntity) {
-                Containers.dropContents(level, blockPos, ((CampfireBlockEntity)blockEntity).getItems());
-            }
-
-            super.onRemove(blockState, level, blockPos, blockState2, bl);
-        }
     }
 
     @Nullable
@@ -287,7 +274,7 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
                 return true;
             }
 
-            boolean bl = Shapes.joinIsNotEmpty(VIRTUAL_FENCE_POST, blockState.getCollisionShape(level, blockPos, CollisionContext.empty()), BooleanOp.AND);
+            boolean bl = Shapes.joinIsNotEmpty(SHAPE_VIRTUAL_POST, blockState.getCollisionShape(level, blockPos, CollisionContext.empty()), BooleanOp.AND);
             if (bl) {
                 BlockState blockState2 = level.getBlockState(blockPos2.below());
                 return isLitCampfire(blockState2);

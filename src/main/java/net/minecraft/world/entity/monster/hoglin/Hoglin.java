@@ -266,7 +266,7 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
 
     private void finishConversion() {
         this.convertTo(
-            EntityType.ZOGLIN, ConversionParams.single(this, true, false), zoglin -> zoglin.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 0))
+            EntityType.ZOGLIN, ConversionParams.single(this, true, false), zoglin -> zoglin.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 200, 0))
         );
     }
 

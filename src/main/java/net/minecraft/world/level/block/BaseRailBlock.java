@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -24,9 +25,9 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public abstract class BaseRailBlock extends Block implements SimpleWaterloggedBlock {
-    protected static final VoxelShape FLAT_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 2.0, 16.0);
-    protected static final VoxelShape HALF_BLOCK_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    private static final VoxelShape SHAPE_FLAT = Block.column(16.0, 0.0, 2.0);
+    private static final VoxelShape SHAPE_SLOPE = Block.column(16.0, 0.0, 8.0);
     private final boolean isStraight;
 
     public static boolean isRail(Level level, BlockPos blockPos) {
@@ -51,8 +52,7 @@ public abstract class BaseRailBlock extends Block implements SimpleWaterloggedBl
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        RailShape railShape = blockState.is(this) ? blockState.getValue(this.getShapeProperty()) : null;
-        return railShape != null && railShape.isSlope() ? HALF_BLOCK_AABB : FLAT_AABB;
+        return blockState.getValue(this.getShapeProperty()).isSlope() ? SHAPE_SLOPE : SHAPE_FLAT;
     }
 
     @Override
@@ -121,16 +121,15 @@ public abstract class BaseRailBlock extends Block implements SimpleWaterloggedBl
     }
 
     @Override
-    protected void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
+    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
         if (!bl) {
-            super.onRemove(blockState, level, blockPos, blockState2, bl);
             if (blockState.getValue(this.getShapeProperty()).isSlope()) {
-                level.updateNeighborsAt(blockPos.above(), this);
+                serverLevel.updateNeighborsAt(blockPos.above(), this);
             }
 
             if (this.isStraight) {
-                level.updateNeighborsAt(blockPos, this);
-                level.updateNeighborsAt(blockPos.below(), this);
+                serverLevel.updateNeighborsAt(blockPos, this);
+                serverLevel.updateNeighborsAt(blockPos.below(), this);
             }
         }
     }

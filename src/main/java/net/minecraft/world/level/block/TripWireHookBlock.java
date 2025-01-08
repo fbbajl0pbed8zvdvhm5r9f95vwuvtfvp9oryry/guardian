@@ -2,6 +2,7 @@ package net.minecraft.world.level.block;
 
 import com.google.common.base.MoreObjects;
 import com.mojang.serialization.MapCodec;
+import java.util.Map;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -11,7 +12,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -28,6 +28,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.redstone.ExperimentalRedstoneUtils;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class TripWireHookBlock extends Block {
@@ -38,11 +39,7 @@ public class TripWireHookBlock extends Block {
     protected static final int WIRE_DIST_MIN = 1;
     protected static final int WIRE_DIST_MAX = 42;
     private static final int RECHECK_PERIOD = 10;
-    protected static final int AABB_OFFSET = 3;
-    protected static final VoxelShape NORTH_AABB = Block.box(5.0, 0.0, 10.0, 11.0, 10.0, 16.0);
-    protected static final VoxelShape SOUTH_AABB = Block.box(5.0, 0.0, 0.0, 11.0, 10.0, 6.0);
-    protected static final VoxelShape WEST_AABB = Block.box(10.0, 0.0, 5.0, 16.0, 10.0, 11.0);
-    protected static final VoxelShape EAST_AABB = Block.box(0.0, 0.0, 5.0, 6.0, 10.0, 11.0);
+    private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateHorizontal(Block.boxZ(6.0, 0.0, 10.0, 10.0, 16.0));
 
     @Override
     public MapCodec<TripWireHookBlock> codec() {
@@ -56,17 +53,7 @@ public class TripWireHookBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        switch ((Direction)blockState.getValue(FACING)) {
-            case EAST:
-            default:
-                return EAST_AABB;
-            case WEST:
-                return WEST_AABB;
-            case SOUTH:
-                return SOUTH_AABB;
-            case NORTH:
-                return NORTH_AABB;
-        }
+        return SHAPES.get(blockState.getValue(FACING));
     }
 
     @Override
@@ -201,16 +188,16 @@ public class TripWireHookBlock extends Block {
 
     private static void emitState(Level level, BlockPos blockPos, boolean bl, boolean bl2, boolean bl3, boolean bl4) {
         if (bl2 && !bl4) {
-            level.playSound((Player)null, blockPos, SoundEvents.TRIPWIRE_CLICK_ON, SoundSource.BLOCKS, 0.4F, 0.6F);
+            level.playSound(null, blockPos, SoundEvents.TRIPWIRE_CLICK_ON, SoundSource.BLOCKS, 0.4F, 0.6F);
             level.gameEvent(null, GameEvent.BLOCK_ACTIVATE, blockPos);
         } else if (!bl2 && bl4) {
-            level.playSound((Player)null, blockPos, SoundEvents.TRIPWIRE_CLICK_OFF, SoundSource.BLOCKS, 0.4F, 0.5F);
+            level.playSound(null, blockPos, SoundEvents.TRIPWIRE_CLICK_OFF, SoundSource.BLOCKS, 0.4F, 0.5F);
             level.gameEvent(null, GameEvent.BLOCK_DEACTIVATE, blockPos);
         } else if (bl && !bl3) {
-            level.playSound((Player)null, blockPos, SoundEvents.TRIPWIRE_ATTACH, SoundSource.BLOCKS, 0.4F, 0.7F);
+            level.playSound(null, blockPos, SoundEvents.TRIPWIRE_ATTACH, SoundSource.BLOCKS, 0.4F, 0.7F);
             level.gameEvent(null, GameEvent.BLOCK_ATTACH, blockPos);
         } else if (!bl && bl3) {
-            level.playSound((Player)null, blockPos, SoundEvents.TRIPWIRE_DETACH, SoundSource.BLOCKS, 0.4F, 1.2F / (level.random.nextFloat() * 0.2F + 0.9F));
+            level.playSound(null, blockPos, SoundEvents.TRIPWIRE_DETACH, SoundSource.BLOCKS, 0.4F, 1.2F / (level.random.nextFloat() * 0.2F + 0.9F));
             level.gameEvent(null, GameEvent.BLOCK_DETACH, blockPos);
         }
     }
@@ -223,19 +210,17 @@ public class TripWireHookBlock extends Block {
     }
 
     @Override
-    protected void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!bl && !blockState.is(blockState2.getBlock())) {
+    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
+        if (!bl) {
             boolean bl2 = blockState.getValue(ATTACHED);
             boolean bl3 = blockState.getValue(POWERED);
             if (bl2 || bl3) {
-                calculateState(level, blockPos, blockState, true, false, -1, null);
+                calculateState(serverLevel, blockPos, blockState, true, false, -1, null);
             }
 
             if (bl3) {
-                notifyNeighbors(this, level, blockPos, blockState.getValue(FACING));
+                notifyNeighbors(this, serverLevel, blockPos, blockState.getValue(FACING));
             }
-
-            super.onRemove(blockState, level, blockPos, blockState2, bl);
         }
     }
 

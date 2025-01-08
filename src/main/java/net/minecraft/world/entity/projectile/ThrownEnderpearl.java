@@ -119,10 +119,6 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
         if (this.level() instanceof ServerLevel serverLevel && !this.isRemoved()) {
             Entity entity = this.getOwner();
             if (entity != null && isAllowedToTeleportOwner(entity, serverLevel)) {
-                if (entity.isPassenger()) {
-                    entity.unRide();
-                }
-
                 Vec3 vec3 = this.oldPosition();
                 if (entity instanceof ServerPlayer serverPlayer) {
                     if (serverPlayer.connection.isAcceptingMessages()) {

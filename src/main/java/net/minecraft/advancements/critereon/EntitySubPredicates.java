@@ -21,6 +21,8 @@ import net.minecraft.world.entity.animal.Fox;
 import net.minecraft.world.entity.animal.FrogVariant;
 import net.minecraft.world.entity.animal.MushroomCow;
 import net.minecraft.world.entity.animal.Parrot;
+import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.animal.PigVariant;
 import net.minecraft.world.entity.animal.Rabbit;
 import net.minecraft.world.entity.animal.Salmon;
 import net.minecraft.world.entity.animal.TropicalFish;
@@ -127,6 +129,12 @@ public class EntitySubPredicates {
         "wolf",
         EntitySubPredicates.EntityHolderVariantPredicateType.create(
             Registries.WOLF_VARIANT, entity -> entity instanceof Wolf wolf ? Optional.of(wolf.getVariant()) : Optional.empty()
+        )
+    );
+    public static final EntitySubPredicates.EntityHolderVariantPredicateType<PigVariant> PIG = register(
+        "pig",
+        EntitySubPredicates.EntityHolderVariantPredicateType.create(
+            Registries.PIG_VARIANT, entity -> entity instanceof Pig pig ? Optional.of(pig.getVariant()) : Optional.empty()
         )
     );
 

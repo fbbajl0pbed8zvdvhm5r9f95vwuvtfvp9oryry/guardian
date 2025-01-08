@@ -58,24 +58,30 @@ public class BlockInput implements Predicate<BlockInWorld> {
     }
 
     public boolean place(ServerLevel serverLevel, BlockPos blockPos, int i) {
-        BlockState blockState = Block.updateFromNeighbourShapes(this.state, serverLevel, blockPos);
+        BlockState blockState = (i & 16) != 0 ? this.state : Block.updateFromNeighbourShapes(this.state, serverLevel, blockPos);
         if (blockState.isAir()) {
             blockState = this.state;
         }
 
         blockState = this.overwriteWithDefinedProperties(blockState);
-        if (!serverLevel.setBlock(blockPos, blockState, i)) {
-            return false;
+        boolean bl = false;
+        if (serverLevel.setBlock(blockPos, blockState, i)) {
+            bl = true;
         }
 
         if (this.tag != null) {
             BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos);
             if (blockEntity != null) {
+                CompoundTag compoundTag = blockEntity.saveWithoutMetadata(serverLevel.registryAccess());
                 blockEntity.loadWithComponents(this.tag, serverLevel.registryAccess());
+                CompoundTag compoundTag2 = blockEntity.saveWithoutMetadata(serverLevel.registryAccess());
+                if (!compoundTag2.equals(compoundTag)) {
+                    bl = true;
+                }
             }
         }
 
-        return true;
+        return bl;
     }
 
     private BlockState overwriteWithDefinedProperties(BlockState blockState) {
@@ -91,7 +97,7 @@ public class BlockInput implements Predicate<BlockInWorld> {
     }
 
     private static <T extends Comparable<T>> BlockState copyProperty(BlockState blockState, BlockState blockState2, Property<T> property) {
-        return blockState.setValue(property, blockState2.getValue(property));
+        return blockState.trySetValue(property, blockState2.getValue(property));
     }
 }
 

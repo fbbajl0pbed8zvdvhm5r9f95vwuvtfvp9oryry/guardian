@@ -16,7 +16,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class WaterlilyBlock extends BushBlock {
     public static final MapCodec<WaterlilyBlock> CODEC = simpleCodec(WaterlilyBlock::new);
-    protected static final VoxelShape AABB = Block.box(1.0, 0.0, 1.0, 15.0, 1.5, 15.0);
+    private static final VoxelShape SHAPE = Block.column(14.0, 0.0, 1.5);
 
     @Override
     public MapCodec<WaterlilyBlock> codec() {
@@ -37,7 +37,7 @@ public class WaterlilyBlock extends BushBlock {
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return AABB;
+        return SHAPE;
     }
 
     @Override

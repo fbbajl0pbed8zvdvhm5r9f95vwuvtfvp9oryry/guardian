@@ -42,14 +42,19 @@ public class TreePlacements {
     public static final ResourceKey<PlacedFeature> JUNGLE_BUSH = PlacementUtils.createKey("jungle_bush");
     public static final ResourceKey<PlacedFeature> SUPER_BIRCH_BEES_0002 = PlacementUtils.createKey("super_birch_bees_0002");
     public static final ResourceKey<PlacedFeature> SUPER_BIRCH_BEES = PlacementUtils.createKey("super_birch_bees");
-    public static final ResourceKey<PlacedFeature> OAK_BEES_0002 = PlacementUtils.createKey("oak_bees_0002");
+    public static final ResourceKey<PlacedFeature> OAK_BEES_0002_LEAF_LITTER = PlacementUtils.createKey("oak_bees_0002_leaf_litter");
     public static final ResourceKey<PlacedFeature> OAK_BEES_002 = PlacementUtils.createKey("oak_bees_002");
     public static final ResourceKey<PlacedFeature> BIRCH_BEES_0002_PLACED = PlacementUtils.createKey("birch_bees_0002");
+    public static final ResourceKey<PlacedFeature> BIRCH_BEES_0002_LEAF_LITTER = PlacementUtils.createKey("birch_bees_0002_leaf_litter");
     public static final ResourceKey<PlacedFeature> BIRCH_BEES_002 = PlacementUtils.createKey("birch_bees_002");
-    public static final ResourceKey<PlacedFeature> FANCY_OAK_BEES_0002 = PlacementUtils.createKey("fancy_oak_bees_0002");
+    public static final ResourceKey<PlacedFeature> FANCY_OAK_BEES_0002_LEAF_LITTER = PlacementUtils.createKey("fancy_oak_bees_0002_leaf_litter");
     public static final ResourceKey<PlacedFeature> FANCY_OAK_BEES_002 = PlacementUtils.createKey("fancy_oak_bees_002");
     public static final ResourceKey<PlacedFeature> FANCY_OAK_BEES = PlacementUtils.createKey("fancy_oak_bees");
     public static final ResourceKey<PlacedFeature> CHERRY_BEES_005 = PlacementUtils.createKey("cherry_bees_005");
+    public static final ResourceKey<PlacedFeature> OAK_LEAF_LITTER = PlacementUtils.createKey("oak_leaf_litter");
+    public static final ResourceKey<PlacedFeature> DARK_OAK_LEAF_LITTER = PlacementUtils.createKey("dark_oak_leaf_litter");
+    public static final ResourceKey<PlacedFeature> BIRCH_LEAF_LITTER = PlacementUtils.createKey("birch_leaf_litter");
+    public static final ResourceKey<PlacedFeature> FANCY_OAK_LEAF_LITTER = PlacementUtils.createKey("fancy_oak_leaf_litter");
 
     public static void bootstrap(BootstrapContext<PlacedFeature> bootstrapContext) {
         HolderGetter<ConfiguredFeature<?, ?>> holderGetter = bootstrapContext.lookup(Registries.CONFIGURED_FEATURE);
@@ -74,14 +79,19 @@ public class TreePlacements {
         Holder<ConfiguredFeature<?, ?>> holder19 = holderGetter.getOrThrow(TreeFeatures.JUNGLE_BUSH);
         Holder<ConfiguredFeature<?, ?>> holder20 = holderGetter.getOrThrow(TreeFeatures.SUPER_BIRCH_BEES_0002);
         Holder<ConfiguredFeature<?, ?>> holder21 = holderGetter.getOrThrow(TreeFeatures.SUPER_BIRCH_BEES);
-        Holder<ConfiguredFeature<?, ?>> holder22 = holderGetter.getOrThrow(TreeFeatures.OAK_BEES_0002);
+        Holder<ConfiguredFeature<?, ?>> holder22 = holderGetter.getOrThrow(TreeFeatures.OAK_BEES_0002_LEAF_LITTER);
         Holder<ConfiguredFeature<?, ?>> holder23 = holderGetter.getOrThrow(TreeFeatures.OAK_BEES_002);
         Holder<ConfiguredFeature<?, ?>> holder24 = holderGetter.getOrThrow(TreeFeatures.BIRCH_BEES_0002);
-        Holder<ConfiguredFeature<?, ?>> holder25 = holderGetter.getOrThrow(TreeFeatures.BIRCH_BEES_002);
-        Holder<ConfiguredFeature<?, ?>> holder26 = holderGetter.getOrThrow(TreeFeatures.FANCY_OAK_BEES_0002);
-        Holder<ConfiguredFeature<?, ?>> holder27 = holderGetter.getOrThrow(TreeFeatures.FANCY_OAK_BEES_002);
-        Holder<ConfiguredFeature<?, ?>> holder28 = holderGetter.getOrThrow(TreeFeatures.FANCY_OAK_BEES);
-        Holder<ConfiguredFeature<?, ?>> holder29 = holderGetter.getOrThrow(TreeFeatures.CHERRY_BEES_005);
+        Holder<ConfiguredFeature<?, ?>> holder25 = holderGetter.getOrThrow(TreeFeatures.BIRCH_BEES_0002_LEAF_LITTER);
+        Holder<ConfiguredFeature<?, ?>> holder26 = holderGetter.getOrThrow(TreeFeatures.BIRCH_BEES_002);
+        Holder<ConfiguredFeature<?, ?>> holder27 = holderGetter.getOrThrow(TreeFeatures.FANCY_OAK_BEES_0002_LEAF_LITTER);
+        Holder<ConfiguredFeature<?, ?>> holder28 = holderGetter.getOrThrow(TreeFeatures.FANCY_OAK_BEES_002);
+        Holder<ConfiguredFeature<?, ?>> holder29 = holderGetter.getOrThrow(TreeFeatures.FANCY_OAK_BEES);
+        Holder<ConfiguredFeature<?, ?>> holder30 = holderGetter.getOrThrow(TreeFeatures.CHERRY_BEES_005);
+        Holder<ConfiguredFeature<?, ?>> holder31 = holderGetter.getOrThrow(TreeFeatures.OAK_LEAF_LITTER);
+        Holder<ConfiguredFeature<?, ?>> holder32 = holderGetter.getOrThrow(TreeFeatures.DARK_OAK_LEAF_LITTER);
+        Holder<ConfiguredFeature<?, ?>> holder33 = holderGetter.getOrThrow(TreeFeatures.BIRCH_LEAF_LITTER);
+        Holder<ConfiguredFeature<?, ?>> holder34 = holderGetter.getOrThrow(TreeFeatures.FANCY_OAK_LEAF_LITTER);
         PlacementUtils.register(bootstrapContext, CRIMSON_FUNGI, holder, CountOnEveryLayerPlacement.of(8), BiomeFilter.biome());
         PlacementUtils.register(bootstrapContext, WARPED_FUNGI, holder2, CountOnEveryLayerPlacement.of(8), BiomeFilter.biome());
         PlacementUtils.register(bootstrapContext, OAK_CHECKED, holder3, PlacementUtils.filteredByBlockSurvival(Blocks.OAK_SAPLING));
@@ -110,14 +120,19 @@ public class TreePlacements {
         PlacementUtils.register(bootstrapContext, JUNGLE_BUSH, holder19, PlacementUtils.filteredByBlockSurvival(Blocks.OAK_SAPLING));
         PlacementUtils.register(bootstrapContext, SUPER_BIRCH_BEES_0002, holder20, PlacementUtils.filteredByBlockSurvival(Blocks.BIRCH_SAPLING));
         PlacementUtils.register(bootstrapContext, SUPER_BIRCH_BEES, holder21, PlacementUtils.filteredByBlockSurvival(Blocks.BIRCH_SAPLING));
-        PlacementUtils.register(bootstrapContext, OAK_BEES_0002, holder22, PlacementUtils.filteredByBlockSurvival(Blocks.OAK_SAPLING));
+        PlacementUtils.register(bootstrapContext, OAK_BEES_0002_LEAF_LITTER, holder22, PlacementUtils.filteredByBlockSurvival(Blocks.OAK_SAPLING));
         PlacementUtils.register(bootstrapContext, OAK_BEES_002, holder23, PlacementUtils.filteredByBlockSurvival(Blocks.OAK_SAPLING));
         PlacementUtils.register(bootstrapContext, BIRCH_BEES_0002_PLACED, holder24, PlacementUtils.filteredByBlockSurvival(Blocks.BIRCH_SAPLING));
-        PlacementUtils.register(bootstrapContext, BIRCH_BEES_002, holder25, PlacementUtils.filteredByBlockSurvival(Blocks.BIRCH_SAPLING));
-        PlacementUtils.register(bootstrapContext, FANCY_OAK_BEES_0002, holder26, PlacementUtils.filteredByBlockSurvival(Blocks.OAK_SAPLING));
-        PlacementUtils.register(bootstrapContext, FANCY_OAK_BEES_002, holder27, PlacementUtils.filteredByBlockSurvival(Blocks.OAK_SAPLING));
-        PlacementUtils.register(bootstrapContext, FANCY_OAK_BEES, holder28, PlacementUtils.filteredByBlockSurvival(Blocks.OAK_SAPLING));
-        PlacementUtils.register(bootstrapContext, CHERRY_BEES_005, holder29, PlacementUtils.filteredByBlockSurvival(Blocks.CHERRY_SAPLING));
+        PlacementUtils.register(bootstrapContext, BIRCH_BEES_0002_LEAF_LITTER, holder25, PlacementUtils.filteredByBlockSurvival(Blocks.BIRCH_SAPLING));
+        PlacementUtils.register(bootstrapContext, BIRCH_BEES_002, holder26, PlacementUtils.filteredByBlockSurvival(Blocks.BIRCH_SAPLING));
+        PlacementUtils.register(bootstrapContext, FANCY_OAK_BEES_0002_LEAF_LITTER, holder27, PlacementUtils.filteredByBlockSurvival(Blocks.OAK_SAPLING));
+        PlacementUtils.register(bootstrapContext, FANCY_OAK_BEES_002, holder28, PlacementUtils.filteredByBlockSurvival(Blocks.OAK_SAPLING));
+        PlacementUtils.register(bootstrapContext, FANCY_OAK_BEES, holder29, PlacementUtils.filteredByBlockSurvival(Blocks.OAK_SAPLING));
+        PlacementUtils.register(bootstrapContext, CHERRY_BEES_005, holder30, PlacementUtils.filteredByBlockSurvival(Blocks.CHERRY_SAPLING));
+        PlacementUtils.register(bootstrapContext, OAK_LEAF_LITTER, holder31, PlacementUtils.filteredByBlockSurvival(Blocks.OAK_SAPLING));
+        PlacementUtils.register(bootstrapContext, DARK_OAK_LEAF_LITTER, holder32, PlacementUtils.filteredByBlockSurvival(Blocks.DARK_OAK_SAPLING));
+        PlacementUtils.register(bootstrapContext, BIRCH_LEAF_LITTER, holder33, PlacementUtils.filteredByBlockSurvival(Blocks.BIRCH_SAPLING));
+        PlacementUtils.register(bootstrapContext, FANCY_OAK_LEAF_LITTER, holder34, PlacementUtils.filteredByBlockSurvival(Blocks.OAK_SAPLING));
     }
 }
 

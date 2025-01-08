@@ -17,7 +17,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Bee;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -61,7 +60,7 @@ public class EyeblossomBlock extends FlowerBlock {
     @Override
     protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
         if (this.tryChangingState(blockState, serverLevel, blockPos, randomSource)) {
-            serverLevel.playSound((Player)null, blockPos, this.type.transform().longSwitchSound, SoundSource.BLOCKS, 1.0F, 1.0F);
+            serverLevel.playSound(null, blockPos, this.type.transform().longSwitchSound, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
 
         super.randomTick(blockState, serverLevel, blockPos, randomSource);
@@ -70,7 +69,7 @@ public class EyeblossomBlock extends FlowerBlock {
     @Override
     protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
         if (this.tryChangingState(blockState, serverLevel, blockPos, randomSource)) {
-            serverLevel.playSound((Player)null, blockPos, this.type.transform().shortSwitchSound, SoundSource.BLOCKS, 1.0F, 1.0F);
+            serverLevel.playSound(null, blockPos, this.type.transform().shortSwitchSound, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
 
         super.tick(blockState, serverLevel, blockPos, randomSource);
@@ -81,7 +80,7 @@ public class EyeblossomBlock extends FlowerBlock {
             return false;
         }
 
-        if (serverLevel.isDay() != this.type.open) {
+        if (CreakingHeartBlock.isNaturalNight(serverLevel) == this.type.open) {
             return false;
         }
 
@@ -118,7 +117,7 @@ public class EyeblossomBlock extends FlowerBlock {
 
     public enum Type {
         OPEN(true, MobEffects.BLINDNESS, 11.0F, SoundEvents.EYEBLOSSOM_OPEN_LONG, SoundEvents.EYEBLOSSOM_OPEN, 16545810),
-        CLOSED(false, MobEffects.CONFUSION, 7.0F, SoundEvents.EYEBLOSSOM_CLOSE_LONG, SoundEvents.EYEBLOSSOM_CLOSE, 6250335);
+        CLOSED(false, MobEffects.NAUSEA, 7.0F, SoundEvents.EYEBLOSSOM_CLOSE_LONG, SoundEvents.EYEBLOSSOM_CLOSE, 6250335);
 
         final boolean open;
         final Holder<MobEffect> effect;

@@ -25,8 +25,7 @@ public abstract class BaseFireBlock extends Block {
     private static final int MIN_FIRE_TICKS_TO_ADD = 1;
     private static final int MAX_FIRE_TICKS_TO_ADD = 3;
     private final float fireDamage;
-    protected static final float AABB_OFFSET = 1.0F;
-    protected static final VoxelShape DOWN_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 1.0, 16.0);
+    protected static final VoxelShape SHAPE = Block.column(16.0, 0.0, 1.0);
 
     public BaseFireBlock(BlockBehaviour.Properties properties, float f) {
         super(properties);
@@ -51,7 +50,7 @@ public abstract class BaseFireBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return DOWN_AABB;
+        return SHAPE;
     }
 
     @Override

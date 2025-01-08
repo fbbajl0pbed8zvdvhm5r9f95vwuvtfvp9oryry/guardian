@@ -18,21 +18,21 @@ public class SmithingTransformRecipe implements SmithingRecipe {
     final Optional<Ingredient> template;
     final Optional<Ingredient> base;
     final Optional<Ingredient> addition;
-    final ItemStack result;
+    final TransmuteResult result;
     @Nullable
     private PlacementInfo placementInfo;
 
-    public SmithingTransformRecipe(Optional<Ingredient> optional, Optional<Ingredient> optional2, Optional<Ingredient> optional3, ItemStack itemStack) {
+    public SmithingTransformRecipe(
+        Optional<Ingredient> optional, Optional<Ingredient> optional2, Optional<Ingredient> optional3, TransmuteResult transmuteResult
+    ) {
         this.template = optional;
         this.base = optional2;
         this.addition = optional3;
-        this.result = itemStack;
+        this.result = transmuteResult;
     }
 
     public ItemStack assemble(SmithingRecipeInput smithingRecipeInput, HolderLookup.Provider provider) {
-        ItemStack itemStack = smithingRecipeInput.base().transmuteCopy(this.result.getItem(), this.result.getCount());
-        itemStack.applyComponents(this.result.getComponentsPatch());
-        return itemStack;
+        return this.result.apply(smithingRecipeInput.base());
     }
 
     @Override
@@ -71,7 +71,7 @@ public class SmithingTransformRecipe implements SmithingRecipe {
                 Ingredient.optionalIngredientToDisplay(this.template),
                 Ingredient.optionalIngredientToDisplay(this.base),
                 Ingredient.optionalIngredientToDisplay(this.addition),
-                new SlotDisplay.ItemStackSlotDisplay(this.result),
+                this.result.display(),
                 new SlotDisplay.ItemSlotDisplay(Items.SMITHING_TABLE)
             )
         );
@@ -83,7 +83,7 @@ public class SmithingTransformRecipe implements SmithingRecipe {
                     Ingredient.CODEC.optionalFieldOf("template").forGetter(smithingTransformRecipe -> smithingTransformRecipe.template),
                     Ingredient.CODEC.optionalFieldOf("base").forGetter(smithingTransformRecipe -> smithingTransformRecipe.base),
                     Ingredient.CODEC.optionalFieldOf("addition").forGetter(smithingTransformRecipe -> smithingTransformRecipe.addition),
-                    ItemStack.STRICT_CODEC.fieldOf("result").forGetter(smithingTransformRecipe -> smithingTransformRecipe.result)
+                    TransmuteResult.CODEC.fieldOf("result").forGetter(smithingTransformRecipe -> smithingTransformRecipe.result)
                 )
                 .apply(instance, SmithingTransformRecipe::new)
         );
@@ -94,7 +94,7 @@ public class SmithingTransformRecipe implements SmithingRecipe {
             smithingTransformRecipe -> smithingTransformRecipe.base,
             Ingredient.OPTIONAL_CONTENTS_STREAM_CODEC,
             smithingTransformRecipe -> smithingTransformRecipe.addition,
-            ItemStack.STREAM_CODEC,
+            TransmuteResult.STREAM_CODEC,
             smithingTransformRecipe -> smithingTransformRecipe.result,
             SmithingTransformRecipe::new
         );

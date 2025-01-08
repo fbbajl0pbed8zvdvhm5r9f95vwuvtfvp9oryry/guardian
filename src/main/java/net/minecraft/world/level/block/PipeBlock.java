@@ -4,7 +4,8 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.mojang.serialization.MapCodec;
 import java.util.Map;
-import net.minecraft.Util;
+import java.util.Map.Entry;
+import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -17,64 +18,41 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public abstract class PipeBlock extends Block {
-    private static final Direction[] DIRECTIONS = Direction.values();
     public static final BooleanProperty NORTH = BlockStateProperties.NORTH;
     public static final BooleanProperty EAST = BlockStateProperties.EAST;
     public static final BooleanProperty SOUTH = BlockStateProperties.SOUTH;
     public static final BooleanProperty WEST = BlockStateProperties.WEST;
     public static final BooleanProperty UP = BlockStateProperties.UP;
     public static final BooleanProperty DOWN = BlockStateProperties.DOWN;
-    public static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION = ImmutableMap.copyOf(Util.make(Maps.newEnumMap(Direction.class), enumMap -> {
-        enumMap.put(Direction.NORTH, NORTH);
-        enumMap.put(Direction.EAST, EAST);
-        enumMap.put(Direction.SOUTH, SOUTH);
-        enumMap.put(Direction.WEST, WEST);
-        enumMap.put(Direction.UP, UP);
-        enumMap.put(Direction.DOWN, DOWN);
-    }));
-    protected final VoxelShape[] shapeByIndex;
+    public static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION = ImmutableMap.copyOf(
+        Maps.newEnumMap(
+            Map.of(Direction.NORTH, NORTH, Direction.EAST, EAST, Direction.SOUTH, SOUTH, Direction.WEST, WEST, Direction.UP, UP, Direction.DOWN, DOWN)
+        )
+    );
+    private final Function<BlockState, VoxelShape> shapes;
 
     protected PipeBlock(float f, BlockBehaviour.Properties properties) {
         super(properties);
-        this.shapeByIndex = this.makeShapes(f);
+        this.shapes = this.makeShapes(f);
     }
 
     @Override
     protected abstract MapCodec<? extends PipeBlock> codec();
 
-    private VoxelShape[] makeShapes(float f) {
-        float g = 0.5F - f;
-        float h = 0.5F + f;
-        VoxelShape voxelShape = Block.box(g * 16.0F, g * 16.0F, g * 16.0F, h * 16.0F, h * 16.0F, h * 16.0F);
-        VoxelShape[] voxelShapes = new VoxelShape[DIRECTIONS.length];
-
-        for (int i = 0; i < DIRECTIONS.length; i++) {
-            Direction direction = DIRECTIONS[i];
-            voxelShapes[i] = Shapes.box(
-                0.5 + Math.min(-f, direction.getStepX() * 0.5),
-                0.5 + Math.min(-f, direction.getStepY() * 0.5),
-                0.5 + Math.min(-f, direction.getStepZ() * 0.5),
-                0.5 + Math.max(f, direction.getStepX() * 0.5),
-                0.5 + Math.max(f, direction.getStepY() * 0.5),
-                0.5 + Math.max(f, direction.getStepZ() * 0.5)
-            );
-        }
-
-        VoxelShape[] voxelShapes2 = new VoxelShape[64];
-
-        for (int j = 0; j < 64; j++) {
+    private Function<BlockState, VoxelShape> makeShapes(float f) {
+        VoxelShape voxelShape = Block.cube(f);
+        Map<Direction, VoxelShape> map = Shapes.rotateAll(Block.boxZ(f, 0.0, 8.0));
+        return this.getShapeForEachState(blockState -> {
             VoxelShape voxelShape2 = voxelShape;
 
-            for (int k = 0; k < DIRECTIONS.length; k++) {
-                if ((j & 1 << k) != 0) {
-                    voxelShape2 = Shapes.or(voxelShape2, voxelShapes[k]);
+            for (Entry<Direction, BooleanProperty> entry : PROPERTY_BY_DIRECTION.entrySet()) {
+                if (blockState.getValue(entry.getValue())) {
+                    voxelShape2 = Shapes.or(map.get(entry.getKey()), voxelShape2);
                 }
             }
 
-            voxelShapes2[j] = voxelShape2;
-        }
-
-        return voxelShapes2;
+            return voxelShape2;
+        });
     }
 
     @Override
@@ -84,19 +62,7 @@ public abstract class PipeBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return this.shapeByIndex[this.getAABBIndex(blockState)];
-    }
-
-    protected int getAABBIndex(BlockState blockState) {
-        int i = 0;
-
-        for (int j = 0; j < DIRECTIONS.length; j++) {
-            if (blockState.getValue(PROPERTY_BY_DIRECTION.get(DIRECTIONS[j]))) {
-                i |= 1 << j;
-            }
-        }
-
-        return i;
+        return this.shapes.apply(blockState);
     }
 }
 

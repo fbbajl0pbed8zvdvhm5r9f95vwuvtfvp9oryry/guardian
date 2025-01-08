@@ -396,5 +396,13 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
             stackedItemContents.accountStack(itemStack);
         }
     }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState, boolean bl) {
+        super.preRemoveSideEffects(blockPos, blockState, bl);
+        if (this.level instanceof ServerLevel serverLevel) {
+            this.getRecipesToAwardAndPopExperience(serverLevel, Vec3.atCenterOf(blockPos));
+        }
+    }
 }
 

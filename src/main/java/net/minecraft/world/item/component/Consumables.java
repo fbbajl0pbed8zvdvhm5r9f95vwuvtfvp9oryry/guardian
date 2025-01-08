@@ -28,7 +28,7 @@ public class Consumables {
             new ApplyStatusEffectsConsumeEffect(
                 List.of(
                     new MobEffectInstance(MobEffects.REGENERATION, 400, 1),
-                    new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 6000, 0),
+                    new MobEffectInstance(MobEffects.RESISTANCE, 6000, 0),
                     new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 6000, 0),
                     new MobEffectInstance(MobEffects.ABSORPTION, 2400, 3)
                 )
@@ -51,7 +51,7 @@ public class Consumables {
                 List.of(
                     new MobEffectInstance(MobEffects.POISON, 1200, 1),
                     new MobEffectInstance(MobEffects.HUNGER, 300, 2),
-                    new MobEffectInstance(MobEffects.CONFUSION, 300, 0)
+                    new MobEffectInstance(MobEffects.NAUSEA, 300, 0)
                 )
             )
         )

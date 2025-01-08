@@ -64,10 +64,12 @@ public class BlockColors {
                     return -1;
                 }
             },
-            Blocks.PINK_PETALS
+            Blocks.PINK_PETALS,
+            Blocks.WILDFLOWERS
         );
         blockColors.register((blockState, blockAndTintGetter, blockPos, i) -> -10380959, Blocks.SPRUCE_LEAVES);
         blockColors.register((blockState, blockAndTintGetter, blockPos, i) -> -8345771, Blocks.BIRCH_LEAVES);
+        blockColors.register((blockState, blockAndTintGetter, blockPos, i) -> -9399763, Blocks.AZALEA_LEAVES, Blocks.FLOWERING_AZALEA_LEAVES);
         blockColors.register(
             (blockState, blockAndTintGetter, blockPos, i) -> blockAndTintGetter != null && blockPos != null
                 ? BiomeColors.getAverageFoliageColor(blockAndTintGetter, blockPos)

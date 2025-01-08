@@ -49,7 +49,7 @@ dependencies {
     implementation("com.mojang:jtracy:1.0.29")
     implementation("com.mojang:logging:1.5.10")
     implementation("com.mojang:patchy:2.2.10")
-    implementation("com.mojang:text2speech:1.17.9")
+    implementation("com.mojang:text2speech:1.18.10")
     implementation("com.nimbusds:content-type:2.3")
     implementation("com.nimbusds:lang-tag:1.7")
     implementation("com.nimbusds:nimbus-jose-jwt:9.40")

@@ -73,7 +73,7 @@ public class AnvilMenu extends ItemCombinerMenu {
 
     @Override
     protected void onTake(Player player, ItemStack itemStack) {
-        if (!player.getAbilities().instabuild) {
+        if (!player.hasInfiniteMaterials()) {
             player.giveExperienceLevels(-this.cost.get());
         }
 
@@ -175,7 +175,7 @@ public class AnvilMenu extends ItemCombinerMenu {
                         u = t == u ? u + 1 : Math.max(u, t);
                         Enchantment enchantment = holder.value();
                         boolean bl4 = enchantment.canEnchant(itemStack);
-                        if (this.player.getAbilities().instabuild || itemStack.is(Items.ENCHANTED_BOOK)) {
+                        if (this.player.hasInfiniteMaterials() || itemStack.is(Items.ENCHANTED_BOOK)) {
                             bl4 = true;
                         }
 
@@ -241,7 +241,7 @@ public class AnvilMenu extends ItemCombinerMenu {
                 this.onlyRenaming = true;
             }
 
-            if (this.cost.get() >= 40 && !this.player.getAbilities().instabuild) {
+            if (this.cost.get() >= 40 && !this.player.hasInfiniteMaterials()) {
                 itemStack2 = ItemStack.EMPTY;
             }
 

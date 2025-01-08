@@ -36,22 +36,20 @@ public class HugeRedMushroomFeature extends AbstractHugeMushroomFeature {
                     boolean bl6 = bl3 || bl4;
                     if (j >= i || bl5 != bl6) {
                         mutableBlockPos.setWithOffset(blockPos, m, j, n);
-                        if (!levelAccessor.getBlockState(mutableBlockPos).isSolidRender()) {
-                            BlockState blockState = hugeMushroomFeatureConfiguration.capProvider.getState(randomSource, blockPos);
-                            if (blockState.hasProperty(HugeMushroomBlock.WEST)
-                                && blockState.hasProperty(HugeMushroomBlock.EAST)
-                                && blockState.hasProperty(HugeMushroomBlock.NORTH)
-                                && blockState.hasProperty(HugeMushroomBlock.SOUTH)
-                                && blockState.hasProperty(HugeMushroomBlock.UP)) {
-                                blockState = blockState.setValue(HugeMushroomBlock.UP, j >= i - 1)
-                                    .setValue(HugeMushroomBlock.WEST, m < -l)
-                                    .setValue(HugeMushroomBlock.EAST, m > l)
-                                    .setValue(HugeMushroomBlock.NORTH, n < -l)
-                                    .setValue(HugeMushroomBlock.SOUTH, n > l);
-                            }
-
-                            this.setBlock(levelAccessor, mutableBlockPos, blockState);
+                        BlockState blockState = hugeMushroomFeatureConfiguration.capProvider.getState(randomSource, blockPos);
+                        if (blockState.hasProperty(HugeMushroomBlock.WEST)
+                            && blockState.hasProperty(HugeMushroomBlock.EAST)
+                            && blockState.hasProperty(HugeMushroomBlock.NORTH)
+                            && blockState.hasProperty(HugeMushroomBlock.SOUTH)
+                            && blockState.hasProperty(HugeMushroomBlock.UP)) {
+                            blockState = blockState.setValue(HugeMushroomBlock.UP, j >= i - 1)
+                                .setValue(HugeMushroomBlock.WEST, m < -l)
+                                .setValue(HugeMushroomBlock.EAST, m > l)
+                                .setValue(HugeMushroomBlock.NORTH, n < -l)
+                                .setValue(HugeMushroomBlock.SOUTH, n > l);
                         }
+
+                        this.placeMushroomBlock(levelAccessor, mutableBlockPos, blockState);
                     }
                 }
             }

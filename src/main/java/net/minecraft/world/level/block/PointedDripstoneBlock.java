@@ -65,15 +65,15 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
     private static final float GROWTH_PROBABILITY_PER_RANDOM_TICK = 0.011377778F;
     private static final int MAX_GROWTH_LENGTH = 7;
     private static final int MAX_STALAGMITE_SEARCH_RANGE_WHEN_GROWING = 10;
-    private static final float STALACTITE_DRIP_START_PIXEL = 0.6875F;
-    private static final VoxelShape TIP_MERGE_SHAPE = Block.box(5.0, 0.0, 5.0, 11.0, 16.0, 11.0);
-    private static final VoxelShape TIP_SHAPE_UP = Block.box(5.0, 0.0, 5.0, 11.0, 11.0, 11.0);
-    private static final VoxelShape TIP_SHAPE_DOWN = Block.box(5.0, 5.0, 5.0, 11.0, 16.0, 11.0);
-    private static final VoxelShape FRUSTUM_SHAPE = Block.box(4.0, 0.0, 4.0, 12.0, 16.0, 12.0);
-    private static final VoxelShape MIDDLE_SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 16.0, 13.0);
-    private static final VoxelShape BASE_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 16.0, 14.0);
-    private static final float MAX_HORIZONTAL_OFFSET = 0.125F;
-    private static final VoxelShape REQUIRED_SPACE_TO_DRIP_THROUGH_NON_SOLID_BLOCK = Block.box(6.0, 0.0, 6.0, 10.0, 16.0, 10.0);
+    private static final VoxelShape SHAPE_TIP_MERGE = Block.column(6.0, 0.0, 16.0);
+    private static final VoxelShape SHAPE_TIP_UP = Block.column(6.0, 0.0, 11.0);
+    private static final VoxelShape SHAPE_TIP_DOWN = Block.column(6.0, 5.0, 16.0);
+    private static final VoxelShape SHAPE_FRUSTUM = Block.column(8.0, 0.0, 16.0);
+    private static final VoxelShape SHAPE_MIDDLE = Block.column(10.0, 0.0, 16.0);
+    private static final VoxelShape SHAPE_BASE = Block.column(12.0, 0.0, 16.0);
+    private static final double STALACTITE_DRIP_START_PIXEL = SHAPE_TIP_DOWN.min(Direction.Axis.Y);
+    private static final float MAX_HORIZONTAL_OFFSET = (float)SHAPE_BASE.min(Direction.Axis.X);
+    private static final VoxelShape REQUIRED_SPACE_TO_DRIP_THROUGH_NON_SOLID_BLOCK = Block.column(4.0, 0.0, 16.0);
 
     @Override
     public MapCodec<PointedDripstoneBlock> codec() {
@@ -265,26 +265,14 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        DripstoneThickness dripstoneThickness = blockState.getValue(THICKNESS);
-        VoxelShape voxelShape;
-        if (dripstoneThickness == DripstoneThickness.TIP_MERGE) {
-            voxelShape = TIP_MERGE_SHAPE;
-        } else if (dripstoneThickness == DripstoneThickness.TIP) {
-            if (blockState.getValue(TIP_DIRECTION) == Direction.DOWN) {
-                voxelShape = TIP_SHAPE_DOWN;
-            } else {
-                voxelShape = TIP_SHAPE_UP;
-            }
-        } else if (dripstoneThickness == DripstoneThickness.FRUSTUM) {
-            voxelShape = FRUSTUM_SHAPE;
-        } else if (dripstoneThickness == DripstoneThickness.MIDDLE) {
-            voxelShape = MIDDLE_SHAPE;
-        } else {
-            voxelShape = BASE_SHAPE;
-        }
-
-        Vec3 vec3 = blockState.getOffset(blockPos);
-        return voxelShape.move(vec3.x, 0.0, vec3.z);
+        VoxelShape voxelShape = switch ((DripstoneThickness)blockState.getValue(THICKNESS)) {
+            case TIP_MERGE -> SHAPE_TIP_MERGE;
+            case TIP -> blockState.getValue(TIP_DIRECTION) == Direction.DOWN ? SHAPE_TIP_DOWN : SHAPE_TIP_UP;
+            case FRUSTUM -> SHAPE_FRUSTUM;
+            case MIDDLE -> SHAPE_MIDDLE;
+            case BASE -> SHAPE_BASE;
+        };
+        return voxelShape.move(blockState.getOffset(blockPos));
     }
 
     @Override
@@ -294,7 +282,7 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
 
     @Override
     protected float getMaxHorizontalOffset() {
-        return 0.125F;
+        return MAX_HORIZONTAL_OFFSET;
     }
 
     @Override
@@ -414,7 +402,7 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         Vec3 vec3 = blockState.getOffset(blockPos);
         double d = 0.0625;
         double e = blockPos.getX() + 0.5 + vec3.x;
-        double f = blockPos.getY() + 1 - 0.6875F - 0.0625;
+        double f = blockPos.getY() + STALACTITE_DRIP_START_PIXEL - 0.0625;
         double g = blockPos.getZ() + 0.5 + vec3.z;
         Fluid fluid2 = getDripFluid(level, fluid);
         ParticleOptions particleOptions = fluid2.is(FluidTags.LAVA) ? ParticleTypes.DRIPPING_DRIPSTONE_LAVA : ParticleTypes.DRIPPING_DRIPSTONE_WATER;

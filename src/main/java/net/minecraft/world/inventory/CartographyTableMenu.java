@@ -72,7 +72,7 @@ public class CartographyTableMenu extends AbstractContainerMenu {
                 containerLevelAccess.execute((level, blockPos) -> {
                     long l = level.getGameTime();
                     if (CartographyTableMenu.this.lastSoundTime != l) {
-                        level.playSound((Player)null, blockPos, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
+                        level.playSound(null, blockPos, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
                         CartographyTableMenu.this.lastSoundTime = l;
                     }
                 });

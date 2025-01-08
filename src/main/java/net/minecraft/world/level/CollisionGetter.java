@@ -30,7 +30,7 @@ public interface CollisionGetter extends BlockGetter {
 
     default boolean isUnobstructed(BlockState blockState, BlockPos blockPos, CollisionContext collisionContext) {
         VoxelShape voxelShape = blockState.getCollisionShape(this, blockPos, collisionContext);
-        return voxelShape.isEmpty() || this.isUnobstructed(null, voxelShape.move(blockPos.getX(), blockPos.getY(), blockPos.getZ()));
+        return voxelShape.isEmpty() || this.isUnobstructed(null, voxelShape.move(blockPos));
     }
 
     default boolean isUnobstructed(Entity entity) {

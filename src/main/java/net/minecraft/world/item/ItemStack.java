@@ -33,7 +33,6 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.component.PatchedDataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -81,6 +80,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.component.TooltipProvider;
 import net.minecraft.world.item.component.UseCooldown;
 import net.minecraft.world.item.component.UseRemainder;
+import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -101,8 +101,9 @@ public final class ItemStack implements DataComponentHolder {
         Component.translatable("item.op_warning.line2").withStyle(ChatFormatting.RED),
         Component.translatable("item.op_warning.line3").withStyle(ChatFormatting.RED)
     );
-    public static final Codec<ItemStack> CODEC = Codec.lazyInitialized(
-        () -> RecordCodecBuilder.create(
+    public static final MapCodec<ItemStack> MAP_CODEC = MapCodec.recursive(
+        "ItemStack",
+        codec -> RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     Item.CODEC.fieldOf("id").forGetter(ItemStack::getItemHolder),
                     ExtraCodecs.intRange(1, 99).fieldOf("count").orElse(1).forGetter(ItemStack::getCount),
@@ -111,6 +112,7 @@ public final class ItemStack implements DataComponentHolder {
                 .apply(instance, ItemStack::new)
         )
     );
+    public static final Codec<ItemStack> CODEC = Codec.lazyInitialized(MAP_CODEC::codec);
     public static final Codec<ItemStack> SINGLE_ITEM_CODEC = Codec.lazyInitialized(
         () -> RecordCodecBuilder.create(
             instance -> instance.group(
@@ -126,15 +128,13 @@ public final class ItemStack implements DataComponentHolder {
         .xmap(optional -> optional.orElse(ItemStack.EMPTY), itemStack -> itemStack.isEmpty() ? Optional.empty() : Optional.of(itemStack));
     public static final Codec<ItemStack> SIMPLE_ITEM_CODEC = Item.CODEC.xmap(ItemStack::new, ItemStack::getItemHolder);
     public static final StreamCodec<RegistryFriendlyByteBuf, ItemStack> OPTIONAL_STREAM_CODEC = new StreamCodec<RegistryFriendlyByteBuf, ItemStack>() {
-        private static final StreamCodec<RegistryFriendlyByteBuf, Holder<Item>> ITEM_STREAM_CODEC = ByteBufCodecs.holderRegistry(Registries.ITEM);
-
         public ItemStack decode(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
             int i = registryFriendlyByteBuf.readVarInt();
             if (i <= 0) {
                 return ItemStack.EMPTY;
             }
 
-            Holder<Item> holder = ITEM_STREAM_CODEC.decode(registryFriendlyByteBuf);
+            Holder<Item> holder = Item.STREAM_CODEC.decode(registryFriendlyByteBuf);
             DataComponentPatch dataComponentPatch = DataComponentPatch.STREAM_CODEC.decode(registryFriendlyByteBuf);
             return new ItemStack(holder, i, dataComponentPatch);
         }
@@ -144,7 +144,7 @@ public final class ItemStack implements DataComponentHolder {
                 registryFriendlyByteBuf.writeVarInt(0);
             } else {
                 registryFriendlyByteBuf.writeVarInt(itemStack.getCount());
-                ITEM_STREAM_CODEC.encode(registryFriendlyByteBuf, itemStack.getItemHolder());
+                Item.STREAM_CODEC.encode(registryFriendlyByteBuf, itemStack.getItemHolder());
                 DataComponentPatch.STREAM_CODEC.encode(registryFriendlyByteBuf, itemStack.components.asPatch());
             }
         }
@@ -182,7 +182,7 @@ public final class ItemStack implements DataComponentHolder {
     @Nullable
     private Entity entityRepresentation;
 
-    private static DataResult<ItemStack> validateStrict(ItemStack itemStack) {
+    public static DataResult<ItemStack> validateStrict(ItemStack itemStack) {
         DataResult<Unit> dataResult = validateComponents(itemStack.getComponents());
         if (dataResult.isError()) {
             return dataResult.map(unit -> itemStack);
@@ -554,7 +554,8 @@ public final class ItemStack implements DataComponentHolder {
 
     public boolean hurtEnemy(LivingEntity livingEntity, LivingEntity livingEntity2) {
         Item item = this.getItem();
-        if (item.hurtEnemy(this, livingEntity, livingEntity2)) {
+        item.hurtEnemy(this, livingEntity, livingEntity2);
+        if (this.has(DataComponents.WEAPON)) {
             if (livingEntity2 instanceof Player player) {
                 player.awardStat(Stats.ITEM_USED.get(item));
             }
@@ -567,6 +568,10 @@ public final class ItemStack implements DataComponentHolder {
 
     public void postHurtEnemy(LivingEntity livingEntity, LivingEntity livingEntity2) {
         this.getItem().postHurtEnemy(this, livingEntity, livingEntity2);
+        Weapon weapon = this.get(DataComponents.WEAPON);
+        if (weapon != null) {
+            this.hurtAndBreak(weapon.damagePerAttack(), livingEntity2, EquipmentSlot.MAINHAND);
+        }
     }
 
     public void mineBlock(Level level, BlockState blockState, BlockPos blockPos, Player player) {
@@ -723,7 +728,7 @@ public final class ItemStack implements DataComponentHolder {
     }
 
     @Nullable
-    public <T> T set(DataComponentType<? super T> dataComponentType, @Nullable T object) {
+    public <T> T set(DataComponentType<T> dataComponentType, @Nullable T object) {
         return this.components.set(dataComponentType, object);
     }
 
@@ -830,6 +835,7 @@ public final class ItemStack implements DataComponentHolder {
             this.getItem().appendHoverText(this, tooltipContext, list, tooltipFlag);
         }
 
+        this.addToTooltip(DataComponents.WRITTEN_BOOK_CONTENT, tooltipContext, consumer, tooltipFlag);
         this.addToTooltip(DataComponents.JUKEBOX_PLAYABLE, tooltipContext, consumer, tooltipFlag);
         this.addToTooltip(DataComponents.TRIM, tooltipContext, consumer, tooltipFlag);
         this.addToTooltip(DataComponents.STORED_ENCHANTMENTS, tooltipContext, consumer, tooltipFlag);
@@ -1030,8 +1036,7 @@ public final class ItemStack implements DataComponentHolder {
 
         MutableComponent mutableComponent2 = ComponentUtils.wrapInSquareBrackets(mutableComponent);
         if (!this.isEmpty()) {
-            mutableComponent2.withStyle(this.getRarity().color())
-                .withStyle(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ITEM, new HoverEvent.ItemStackInfo(this))));
+            mutableComponent2.withStyle(this.getRarity().color()).withStyle(style -> style.withHoverEvent(new HoverEvent.ShowItem(this)));
         }
 
         return mutableComponent2;
@@ -1114,6 +1119,10 @@ public final class ItemStack implements DataComponentHolder {
     public boolean isValidRepairItem(ItemStack itemStack) {
         Repairable repairable = this.get(DataComponents.REPAIRABLE);
         return repairable != null && repairable.isValidRepairItem(itemStack);
+    }
+
+    public boolean canDestroyBlock(BlockState blockState, Level level, BlockPos blockPos, Player player) {
+        return this.getItem().canDestroyBlock(this, blockState, level, blockPos, player);
     }
 }
 

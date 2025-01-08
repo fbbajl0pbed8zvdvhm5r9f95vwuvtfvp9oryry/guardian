@@ -167,14 +167,13 @@ public class VanillaPackResourcesBuilder {
     }
 
     public VanillaPackResources build(PackLocationInfo packLocationInfo) {
-        Map<PackType, List<Path>> map = new EnumMap<>(PackType.class);
-
-        for (PackType packType : PackType.values()) {
-            List<Path> list = copyAndReverse(this.pathsForType.getOrDefault(packType, Set.of()));
-            map.put(packType, list);
-        }
-
-        return new VanillaPackResources(packLocationInfo, this.metadata, Set.copyOf(this.namespaces), copyAndReverse(this.rootPaths), map);
+        return new VanillaPackResources(
+            packLocationInfo,
+            this.metadata,
+            Set.copyOf(this.namespaces),
+            copyAndReverse(this.rootPaths),
+            Util.makeEnumMap(PackType.class, packType -> copyAndReverse(this.pathsForType.getOrDefault(packType, Set.of())))
+        );
     }
 
     private static List<Path> copyAndReverse(Collection<Path> collection) {

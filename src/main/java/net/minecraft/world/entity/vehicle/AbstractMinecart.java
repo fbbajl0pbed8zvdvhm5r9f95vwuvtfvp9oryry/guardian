@@ -24,6 +24,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
@@ -54,26 +55,42 @@ public abstract class AbstractMinecart extends VehicleEntity {
     private boolean onRails;
     private boolean flipped;
     private final MinecartBehavior behavior;
-    private static final Map<RailShape, Pair<Vec3i, Vec3i>> EXITS = Util.make(Maps.newEnumMap(RailShape.class), enumMap -> {
-        Vec3i vec3i = Direction.WEST.getUnitVec3i();
-        Vec3i vec3i2 = Direction.EAST.getUnitVec3i();
-        Vec3i vec3i3 = Direction.NORTH.getUnitVec3i();
-        Vec3i vec3i4 = Direction.SOUTH.getUnitVec3i();
-        Vec3i vec3i5 = vec3i.below();
-        Vec3i vec3i6 = vec3i2.below();
-        Vec3i vec3i7 = vec3i3.below();
-        Vec3i vec3i8 = vec3i4.below();
-        enumMap.put(RailShape.NORTH_SOUTH, Pair.of(vec3i3, vec3i4));
-        enumMap.put(RailShape.EAST_WEST, Pair.of(vec3i, vec3i2));
-        enumMap.put(RailShape.ASCENDING_EAST, Pair.of(vec3i5, vec3i2));
-        enumMap.put(RailShape.ASCENDING_WEST, Pair.of(vec3i, vec3i6));
-        enumMap.put(RailShape.ASCENDING_NORTH, Pair.of(vec3i3, vec3i8));
-        enumMap.put(RailShape.ASCENDING_SOUTH, Pair.of(vec3i7, vec3i4));
-        enumMap.put(RailShape.SOUTH_EAST, Pair.of(vec3i4, vec3i2));
-        enumMap.put(RailShape.SOUTH_WEST, Pair.of(vec3i4, vec3i));
-        enumMap.put(RailShape.NORTH_WEST, Pair.of(vec3i3, vec3i));
-        enumMap.put(RailShape.NORTH_EAST, Pair.of(vec3i3, vec3i2));
-    });
+    private static final Map<RailShape, Pair<Vec3i, Vec3i>> EXITS = Maps.newEnumMap(
+        Util.make(
+            () -> {
+                Vec3i vec3i = Direction.WEST.getUnitVec3i();
+                Vec3i vec3i2 = Direction.EAST.getUnitVec3i();
+                Vec3i vec3i3 = Direction.NORTH.getUnitVec3i();
+                Vec3i vec3i4 = Direction.SOUTH.getUnitVec3i();
+                Vec3i vec3i5 = vec3i.below();
+                Vec3i vec3i6 = vec3i2.below();
+                Vec3i vec3i7 = vec3i3.below();
+                Vec3i vec3i8 = vec3i4.below();
+                return ImmutableMap.of(
+                    RailShape.NORTH_SOUTH,
+                    Pair.of(vec3i3, vec3i4),
+                    RailShape.EAST_WEST,
+                    Pair.of(vec3i, vec3i2),
+                    RailShape.ASCENDING_EAST,
+                    Pair.of(vec3i5, vec3i2),
+                    RailShape.ASCENDING_WEST,
+                    Pair.of(vec3i, vec3i6),
+                    RailShape.ASCENDING_NORTH,
+                    Pair.of(vec3i3, vec3i8),
+                    RailShape.ASCENDING_SOUTH,
+                    Pair.of(vec3i7, vec3i4),
+                    RailShape.SOUTH_EAST,
+                    Pair.of(vec3i4, vec3i2),
+                    RailShape.SOUTH_WEST,
+                    Pair.of(vec3i4, vec3i),
+                    RailShape.NORTH_WEST,
+                    Pair.of(vec3i3, vec3i),
+                    RailShape.NORTH_EAST,
+                    Pair.of(vec3i3, vec3i2)
+                );
+            }
+        )
+    );
 
     protected AbstractMinecart(EntityType<?> entityType, Level level) {
         super(entityType, level);
@@ -314,38 +331,8 @@ public abstract class AbstractMinecart extends VehicleEntity {
     }
 
     @Override
-    public void cancelLerp() {
-        this.behavior.cancelLerp();
-    }
-
-    @Override
-    public void lerpTo(double d, double e, double f, float g, float h, int i) {
-        this.behavior.lerpTo(d, e, f, g, h, i);
-    }
-
-    @Override
-    public double lerpTargetX() {
-        return this.behavior.lerpTargetX();
-    }
-
-    @Override
-    public double lerpTargetY() {
-        return this.behavior.lerpTargetY();
-    }
-
-    @Override
-    public double lerpTargetZ() {
-        return this.behavior.lerpTargetZ();
-    }
-
-    @Override
-    public float lerpTargetXRot() {
-        return this.behavior.lerpTargetXRot();
-    }
-
-    @Override
-    public float lerpTargetYRot() {
-        return this.behavior.lerpTargetYRot();
+    public InterpolationHandler getInterpolation() {
+        return this.behavior.getInterpolation();
     }
 
     @Override

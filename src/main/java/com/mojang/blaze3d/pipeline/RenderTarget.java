@@ -210,16 +210,20 @@ public abstract class RenderTarget {
     }
 
     public void clear() {
+        this.clear(this.clearChannels[0], this.clearChannels[1], this.clearChannels[2], this.clearChannels[3]);
+    }
+
+    public void clear(float f, float g, float h, float i) {
         RenderSystem.assertOnRenderThreadOrInit();
         this.bindWrite(true);
-        GlStateManager._clearColor(this.clearChannels[0], this.clearChannels[1], this.clearChannels[2], this.clearChannels[3]);
-        int i = 16384;
+        GlStateManager._clearColor(f, g, h, i);
+        int j = 16384;
         if (this.useDepth) {
             GlStateManager._clearDepth(1.0);
-            i |= 256;
+            j |= 256;
         }
 
-        GlStateManager._clear(i);
+        GlStateManager._clear(j);
         this.unbindWrite();
     }
 

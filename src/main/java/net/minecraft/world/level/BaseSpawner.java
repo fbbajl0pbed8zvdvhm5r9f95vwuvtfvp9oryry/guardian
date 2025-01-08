@@ -12,8 +12,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.random.SimpleWeightedRandomList;
-import net.minecraft.util.random.WeightedEntry;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
@@ -31,7 +30,7 @@ public abstract class BaseSpawner {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int EVENT_SPAWN = 1;
     private int spawnDelay = 20;
-    private SimpleWeightedRandomList<SpawnData> spawnPotentials = SimpleWeightedRandomList.empty();
+    private WeightedList<SpawnData> spawnPotentials = WeightedList.of();
     @Nullable
     private SpawnData nextSpawnData;
     private double spin;
@@ -188,7 +187,7 @@ public abstract class BaseSpawner {
             this.spawnDelay = this.minSpawnDelay + randomSource.nextInt(this.maxSpawnDelay - this.minSpawnDelay);
         }
 
-        this.spawnPotentials.getRandom(randomSource).ifPresent(wrapper -> this.setNextSpawnData(level, blockPos, wrapper.data()));
+        this.spawnPotentials.getRandom(randomSource).ifPresent(spawnData -> this.setNextSpawnData(level, blockPos, spawnData));
         this.broadcastEvent(level, blockPos, 1);
     }
 
@@ -209,9 +208,9 @@ public abstract class BaseSpawner {
             this.spawnPotentials = SpawnData.LIST_CODEC
                 .parse(NbtOps.INSTANCE, listTag)
                 .resultOrPartial(string -> LOGGER.warn("Invalid SpawnPotentials list: {}", string))
-                .orElseGet(SimpleWeightedRandomList::empty);
+                .orElseGet(WeightedList::of);
         } else {
-            this.spawnPotentials = SimpleWeightedRandomList.single(this.nextSpawnData != null ? this.nextSpawnData : new SpawnData());
+            this.spawnPotentials = WeightedList.of(this.nextSpawnData != null ? this.nextSpawnData : new SpawnData());
         }
 
         if (compoundTag.contains("MinSpawnDelay", 99)) {
@@ -290,7 +289,7 @@ public abstract class BaseSpawner {
             return this.nextSpawnData;
         }
 
-        this.setNextSpawnData(level, blockPos, this.spawnPotentials.getRandom(randomSource).map(WeightedEntry.Wrapper::data).orElseGet(SpawnData::new));
+        this.setNextSpawnData(level, blockPos, this.spawnPotentials.getRandom(randomSource).orElseGet(SpawnData::new));
         return this.nextSpawnData;
     }
 

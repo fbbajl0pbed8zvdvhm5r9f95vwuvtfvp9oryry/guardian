@@ -340,7 +340,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     }
 
     public static boolean isNightOrRaining(Level level) {
-        return level.dimensionType().hasSkyLight() && (level.isNight() || level.isRaining());
+        return level.dimensionType().hasSkyLight() && (level.isDarkOutside() || level.isRaining());
     }
 
     public void setStayOutOfHiveCountdown(int i) {
@@ -363,7 +363,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     @Override
     protected void customServerAiStep(ServerLevel serverLevel) {
         boolean bl = this.hasStung();
-        if (this.isInWaterOrBubble()) {
+        if (this.isInWater()) {
             this.underWaterTicks++;
         } else {
             this.underWaterTicks = 0;

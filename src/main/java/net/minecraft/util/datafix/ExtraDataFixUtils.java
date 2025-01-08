@@ -8,6 +8,7 @@ import com.mojang.datafixers.View;
 import com.mojang.datafixers.functions.PointFreeRule;
 import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.DynamicOps;
 import java.util.BitSet;
 import java.util.Map;
 import java.util.Optional;
@@ -31,6 +32,10 @@ public class ExtraDataFixUtils {
 
     public static <T, R> Typed<R> cast(Type<R> type, Typed<T> typed) {
         return new Typed<>(type, typed.getOps(), (R)typed.getValue());
+    }
+
+    public static <T> Typed<T> cast(Type<T> type, Object object, DynamicOps<?> dynamicOps) {
+        return new Typed<>(type, dynamicOps, (T)object);
     }
 
     public static Type<?> patchSubType(Type<?> type, Type<?> type2, Type<?> type3) {

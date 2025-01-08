@@ -43,6 +43,7 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
             Blocks.MANGROVE_PROPAGULE,
             Blocks.CHERRY_LEAVES,
             Blocks.PINK_PETALS,
+            Blocks.WILDFLOWERS,
             Blocks.CHORUS_FLOWER,
             Blocks.SPORE_BLOSSOM
         };
@@ -898,7 +899,16 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
         this.tag(BlockTags.CRYSTAL_SOUND_BLOCKS).add(Blocks.AMETHYST_BLOCK, Blocks.BUDDING_AMETHYST);
         this.tag(BlockTags.CAULDRONS).add(Blocks.CAULDRON, Blocks.WATER_CAULDRON, Blocks.LAVA_CAULDRON, Blocks.POWDER_SNOW_CAULDRON);
         this.tag(BlockTags.INSIDE_STEP_SOUND_BLOCKS)
-            .add(Blocks.POWDER_SNOW, Blocks.SCULK_VEIN, Blocks.GLOW_LICHEN, Blocks.LILY_PAD, Blocks.SMALL_AMETHYST_BUD, Blocks.PINK_PETALS);
+            .add(
+                Blocks.POWDER_SNOW,
+                Blocks.SCULK_VEIN,
+                Blocks.GLOW_LICHEN,
+                Blocks.LILY_PAD,
+                Blocks.SMALL_AMETHYST_BUD,
+                Blocks.PINK_PETALS,
+                Blocks.WILDFLOWERS,
+                Blocks.LEAF_LITTER
+            );
         this.tag(BlockTags.COMBINATION_STEP_SOUND_BLOCKS)
             .addTag(BlockTags.WOOL_CARPETS)
             .add(Blocks.MOSS_CARPET, Blocks.PALE_MOSS_CARPET, Blocks.SNOW, Blocks.NETHER_SPROUTS, Blocks.WARPED_ROOTS, Blocks.CRIMSON_ROOTS, Blocks.RESIN_CLUMP);
@@ -917,7 +927,20 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
             .add(Blocks.SNOW_BLOCK)
             .add(Blocks.POWDER_SNOW);
         this.tag(BlockTags.SMALL_DRIPLEAF_PLACEABLE).add(Blocks.CLAY).add(Blocks.MOSS_BLOCK);
-        this.tag(BlockTags.BIG_DRIPLEAF_PLACEABLE).addTag(BlockTags.SMALL_DRIPLEAF_PLACEABLE).addTag(BlockTags.DIRT).add(Blocks.FARMLAND);
+        this.tag(BlockTags.BIG_DRIPLEAF_PLACEABLE)
+            .addTag(BlockTags.SMALL_DRIPLEAF_PLACEABLE)
+            .add(
+                Blocks.DIRT,
+                Blocks.GRASS_BLOCK,
+                Blocks.PODZOL,
+                Blocks.COARSE_DIRT,
+                Blocks.MYCELIUM,
+                Blocks.ROOTED_DIRT,
+                Blocks.MOSS_BLOCK,
+                Blocks.MUD,
+                Blocks.MUDDY_MANGROVE_ROOTS,
+                Blocks.FARMLAND
+            );
         this.tag(BlockTags.OCCLUDES_VIBRATION_SIGNALS).addTag(BlockTags.WOOL);
         this.tag(BlockTags.DAMPENS_VIBRATIONS).addTag(BlockTags.WOOL).addTag(BlockTags.WOOL_CARPETS);
         this.tag(BlockTags.SNOW).add(Blocks.SNOW, Blocks.SNOW_BLOCK, Blocks.POWDER_SNOW);
@@ -1514,6 +1537,7 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.CRIMSON_ROOTS
             )
             .add(Blocks.CHORUS_PLANT, Blocks.CHORUS_FLOWER);
+        this.tag(BlockTags.SWORD_INSTANTLY_MINES).add(Blocks.BAMBOO, Blocks.BAMBOO_SAPLING);
         this.tag(BlockTags.NEEDS_DIAMOND_TOOL)
             .add(Blocks.OBSIDIAN, Blocks.CRYING_OBSIDIAN, Blocks.NETHERITE_BLOCK, Blocks.RESPAWN_ANCHOR, Blocks.ANCIENT_DEBRIS);
         this.tag(BlockTags.NEEDS_IRON_TOOL)
@@ -1769,6 +1793,28 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.PITCHER_PLANT
             )
             .add(Blocks.WATER, Blocks.SEAGRASS, Blocks.TALL_SEAGRASS)
+            .add(Blocks.WARPED_ROOTS, Blocks.NETHER_SPROUTS, Blocks.CRIMSON_ROOTS, Blocks.LEAF_LITTER);
+        this.tag(BlockTags.REPLACEABLE_BY_MUSHROOMS)
+            .addTag(BlockTags.LEAVES)
+            .addTag(BlockTags.SMALL_FLOWERS)
+            .add(Blocks.PALE_MOSS_CARPET)
+            .add(
+                Blocks.SHORT_GRASS,
+                Blocks.FERN,
+                Blocks.DEAD_BUSH,
+                Blocks.VINE,
+                Blocks.GLOW_LICHEN,
+                Blocks.SUNFLOWER,
+                Blocks.LILAC,
+                Blocks.ROSE_BUSH,
+                Blocks.PEONY,
+                Blocks.TALL_GRASS,
+                Blocks.LARGE_FERN,
+                Blocks.HANGING_ROOTS,
+                Blocks.PITCHER_PLANT
+            )
+            .add(Blocks.WATER, Blocks.SEAGRASS, Blocks.TALL_SEAGRASS)
+            .add(Blocks.BROWN_MUSHROOM, Blocks.RED_MUSHROOM, Blocks.BROWN_MUSHROOM_BLOCK, Blocks.RED_MUSHROOM_BLOCK)
             .add(Blocks.WARPED_ROOTS, Blocks.NETHER_SPROUTS, Blocks.CRIMSON_ROOTS);
         this.tag(BlockTags.COMPLETES_FIND_TREE_TUTORIAL).addTag(BlockTags.LOGS).addTag(BlockTags.LEAVES).addTag(BlockTags.WART_BLOCKS);
         this.tag(BlockTags.SNAPS_GOAT_HORN)

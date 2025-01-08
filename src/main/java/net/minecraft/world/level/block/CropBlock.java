@@ -26,16 +26,7 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
     public static final MapCodec<CropBlock> CODEC = simpleCodec(CropBlock::new);
     public static final int MAX_AGE = 7;
     public static final IntegerProperty AGE = BlockStateProperties.AGE_7;
-    private static final VoxelShape[] SHAPE_BY_AGE = new VoxelShape[]{
-        Block.box(0.0, 0.0, 0.0, 16.0, 2.0, 16.0),
-        Block.box(0.0, 0.0, 0.0, 16.0, 4.0, 16.0),
-        Block.box(0.0, 0.0, 0.0, 16.0, 6.0, 16.0),
-        Block.box(0.0, 0.0, 0.0, 16.0, 8.0, 16.0),
-        Block.box(0.0, 0.0, 0.0, 16.0, 10.0, 16.0),
-        Block.box(0.0, 0.0, 0.0, 16.0, 12.0, 16.0),
-        Block.box(0.0, 0.0, 0.0, 16.0, 14.0, 16.0),
-        Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 16.0)
-    };
+    private static final VoxelShape[] SHAPES = Block.boxes(7, i -> Block.column(16.0, 0.0, 2 + i * 2));
 
     @Override
     public MapCodec<? extends CropBlock> codec() {
@@ -49,7 +40,7 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPE_BY_AGE[this.getAge(blockState)];
+        return SHAPES[this.getAge(blockState)];
     }
 
     @Override
@@ -96,12 +87,7 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
     }
 
     public void growCrops(Level level, BlockPos blockPos, BlockState blockState) {
-        int i = this.getAge(blockState) + this.getBonemealAgeIncrease(level);
-        int j = this.getMaxAge();
-        if (i > j) {
-            i = j;
-        }
-
+        int i = Math.min(this.getMaxAge(), this.getAge(blockState) + this.getBonemealAgeIncrease(level));
         level.setBlock(blockPos, this.getStateForAge(i), 2);
     }
 

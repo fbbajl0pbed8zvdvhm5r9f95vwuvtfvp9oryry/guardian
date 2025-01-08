@@ -119,7 +119,7 @@ public class EnchantmentHelper {
 
     public static ItemStack createBook(EnchantmentInstance enchantmentInstance) {
         ItemStack itemStack = new ItemStack(Items.ENCHANTED_BOOK);
-        itemStack.enchant(enchantmentInstance.enchantment, enchantmentInstance.level);
+        itemStack.enchant(enchantmentInstance.enchantment(), enchantmentInstance.level());
         return itemStack;
     }
 
@@ -527,7 +527,7 @@ public class EnchantmentHelper {
         }
 
         for (EnchantmentInstance enchantmentInstance : list) {
-            itemStack.enchant(enchantmentInstance.enchantment, enchantmentInstance.level);
+            itemStack.enchant(enchantmentInstance.enchantment(), enchantmentInstance.level());
         }
 
         return itemStack;
@@ -545,7 +545,7 @@ public class EnchantmentHelper {
         i = Mth.clamp(Math.round(i + i * f), 1, Integer.MAX_VALUE);
         List<EnchantmentInstance> list2 = getAvailableEnchantmentResults(i, itemStack, stream);
         if (!list2.isEmpty()) {
-            WeightedRandom.getRandomItem(randomSource, list2).ifPresent(list::add);
+            WeightedRandom.getRandomItem(randomSource, list2, EnchantmentInstance::weight).ifPresent(list::add);
 
             while (randomSource.nextInt(50) <= i) {
                 if (!list.isEmpty()) {
@@ -556,7 +556,7 @@ public class EnchantmentHelper {
                     break;
                 }
 
-                WeightedRandom.getRandomItem(randomSource, list2).ifPresent(list::add);
+                WeightedRandom.getRandomItem(randomSource, list2, EnchantmentInstance::weight).ifPresent(list::add);
                 i /= 2;
             }
         }
@@ -565,7 +565,7 @@ public class EnchantmentHelper {
     }
 
     public static void filterCompatibleEnchantments(List<EnchantmentInstance> list, EnchantmentInstance enchantmentInstance) {
-        list.removeIf(enchantmentInstance2 -> !Enchantment.areCompatible(enchantmentInstance.enchantment, enchantmentInstance2.enchantment));
+        list.removeIf(enchantmentInstance2 -> !Enchantment.areCompatible(enchantmentInstance.enchantment(), enchantmentInstance2.enchantment()));
     }
 
     public static boolean isEnchantmentCompatible(Collection<Holder<Enchantment>> collection, Holder<Enchantment> holder) {

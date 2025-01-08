@@ -25,8 +25,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.random.SimpleWeightedRandomList;
-import net.minecraft.util.random.WeightedEntry;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -75,7 +74,7 @@ public class TrialSpawnerData {
     @Nullable
     protected Entity displayEntity;
     @Nullable
-    private SimpleWeightedRandomList<ItemStack> dispensing;
+    private WeightedList<ItemStack> dispensing;
     protected double spin;
     protected double oSpin;
 
@@ -243,10 +242,8 @@ public class TrialSpawnerData {
             return this.nextSpawnData.get();
         }
 
-        SimpleWeightedRandomList<SpawnData> simpleWeightedRandomList = trialSpawner.getConfig().spawnPotentialsDefinition();
-        Optional<SpawnData> optional = simpleWeightedRandomList.isEmpty()
-            ? this.nextSpawnData
-            : simpleWeightedRandomList.getRandom(randomSource).map(WeightedEntry.Wrapper::data);
+        WeightedList<SpawnData> weightedList = trialSpawner.getConfig().spawnPotentialsDefinition();
+        Optional<SpawnData> optional = weightedList.isEmpty() ? this.nextSpawnData : weightedList.getRandom(randomSource);
         this.nextSpawnData = Optional.of(optional.orElseGet(SpawnData::new));
         trialSpawner.markUpdated();
         return this.nextSpawnData.get();
@@ -292,7 +289,7 @@ public class TrialSpawnerData {
         return this.oSpin;
     }
 
-    SimpleWeightedRandomList<ItemStack> getDispensingItems(ServerLevel serverLevel, TrialSpawnerConfig trialSpawnerConfig, BlockPos blockPos) {
+    WeightedList<ItemStack> getDispensingItems(ServerLevel serverLevel, TrialSpawnerConfig trialSpawnerConfig, BlockPos blockPos) {
         if (this.dispensing != null) {
             return this.dispensing;
         }
@@ -302,10 +299,10 @@ public class TrialSpawnerData {
         long l = lowResolutionPosition(serverLevel, blockPos);
         ObjectArrayList<ItemStack> objectArrayList = lootTable.getRandomItems(lootParams, l);
         if (objectArrayList.isEmpty()) {
-            return SimpleWeightedRandomList.empty();
+            return WeightedList.of();
         }
 
-        SimpleWeightedRandomList.Builder<ItemStack> builder = new SimpleWeightedRandomList.Builder<>();
+        WeightedList.Builder<ItemStack> builder = WeightedList.builder();
 
         for (ItemStack itemStack : objectArrayList) {
             builder.add(itemStack.copyWithCount(1), itemStack.getCount());

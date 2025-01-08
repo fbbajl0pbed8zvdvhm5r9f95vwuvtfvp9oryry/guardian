@@ -26,6 +26,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
@@ -404,10 +405,8 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
     }
 
     @Override
-    public void lerpTo(double d, double e, double f, float g, float h, int i) {
-        this.lerpSteps = 0;
-        this.setPos(d, e, f);
-        this.setRot(g, h);
+    public InterpolationHandler getInterpolation() {
+        return null;
     }
 
     @Override

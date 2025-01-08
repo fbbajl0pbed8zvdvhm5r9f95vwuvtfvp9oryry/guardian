@@ -186,6 +186,13 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
         this.items.clear();
     }
 
+    @Override
+    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState, boolean bl) {
+        if (this.level != null) {
+            Containers.dropContents(this.level, blockPos, this.getItems());
+        }
+    }
+
     public void dowse() {
         if (this.level != null) {
             this.markUpdated();

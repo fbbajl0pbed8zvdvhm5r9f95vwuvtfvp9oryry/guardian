@@ -104,7 +104,7 @@ public class VillagerTrades {
                         new VillagerTrades.ItemListing[]{
                             new VillagerTrades.ItemsForEmeralds(Blocks.CAKE, 1, 1, 12, 15),
                             new VillagerTrades.SuspiciousStewForEmerald(MobEffects.NIGHT_VISION, 100, 15),
-                            new VillagerTrades.SuspiciousStewForEmerald(MobEffects.JUMP, 160, 15),
+                            new VillagerTrades.SuspiciousStewForEmerald(MobEffects.JUMP_BOOST, 160, 15),
                             new VillagerTrades.SuspiciousStewForEmerald(MobEffects.WEAKNESS, 140, 15),
                             new VillagerTrades.SuspiciousStewForEmerald(MobEffects.BLINDNESS, 120, 15),
                             new VillagerTrades.SuspiciousStewForEmerald(MobEffects.POISON, 280, 15),

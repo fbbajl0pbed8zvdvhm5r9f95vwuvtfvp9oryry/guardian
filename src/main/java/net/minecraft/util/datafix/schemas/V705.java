@@ -6,7 +6,6 @@ import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.templates.TypeTemplate;
 import com.mojang.datafixers.types.templates.Hook.HookFunction;
-import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import java.util.Map;
@@ -158,7 +157,11 @@ public class V705 extends NamespacedSchema {
             string -> DSL.optionalFields("DisplayTile", References.BLOCK_NAME.in(schema), "Items", DSL.list(References.ITEM_STACK.in(schema)))
         );
         registerMob(schema, map, "minecraft:chicken");
-        schema.register(map, "minecraft:commandblock_minecart", string -> DSL.optionalFields("DisplayTile", References.BLOCK_NAME.in(schema)));
+        schema.register(
+            map,
+            "minecraft:commandblock_minecart",
+            string -> DSL.optionalFields("DisplayTile", References.BLOCK_NAME.in(schema), "LastOutput", References.TEXT_COMPONENT.in(schema))
+        );
         registerMob(schema, map, "minecraft:cow");
         registerMob(schema, map, "minecraft:creeper");
         schema.register(
@@ -294,27 +297,13 @@ public class V705 extends NamespacedSchema {
     @Override
     public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
         super.registerTypes(schema, map, map2);
-        schema.registerType(true, References.ENTITY, () -> DSL.taggedChoiceLazy("id", namespacedString(), map));
+        schema.registerType(
+            true, References.ENTITY, () -> DSL.optionalFields("CustomName", DSL.constType(DSL.string()), DSL.taggedChoiceLazy("id", namespacedString(), map))
+        );
         schema.registerType(
             true,
             References.ITEM_STACK,
-            () -> DSL.hook(
-                DSL.optionalFields(
-                    "id",
-                    References.ITEM_NAME.in(schema),
-                    "tag",
-                    DSL.optionalFields(
-                        Pair.of("EntityTag", References.ENTITY_TREE.in(schema)),
-                        Pair.of("BlockEntityTag", References.BLOCK_ENTITY.in(schema)),
-                        Pair.of("CanDestroy", DSL.list(References.BLOCK_NAME.in(schema))),
-                        Pair.of("CanPlaceOn", DSL.list(References.BLOCK_NAME.in(schema))),
-                        Pair.of("Items", DSL.list(References.ITEM_STACK.in(schema))),
-                        Pair.of("ChargedProjectiles", DSL.list(References.ITEM_STACK.in(schema)))
-                    )
-                ),
-                ADD_NAMES,
-                HookFunction.IDENTITY
-            )
+            () -> DSL.hook(DSL.optionalFields("id", References.ITEM_NAME.in(schema), "tag", V99.itemStackTag(schema)), ADD_NAMES, HookFunction.IDENTITY)
         );
     }
 }

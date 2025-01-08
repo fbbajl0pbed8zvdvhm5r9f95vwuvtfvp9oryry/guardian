@@ -48,15 +48,16 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
     public static final int MAX_LEVEL = 7;
     public static final IntegerProperty LEVEL = BlockStateProperties.LEVEL_COMPOSTER;
     public static final Object2FloatMap<ItemLike> COMPOSTABLES = new Object2FloatOpenHashMap<>();
-    private static final int AABB_SIDE_THICKNESS = 2;
-    private static final VoxelShape OUTER_SHAPE = Shapes.block();
-    private static final VoxelShape[] SHAPES = Util.make(new VoxelShape[9], voxelShapes -> {
-        for (int i = 0; i < 8; i++) {
-            voxelShapes[i] = Shapes.join(OUTER_SHAPE, Block.box(2.0, Math.max(2, 1 + i * 2), 2.0, 14.0, 16.0, 14.0), BooleanOp.ONLY_FIRST);
+    private static final int HOLE_WIDTH = 12;
+    private static final VoxelShape[] SHAPES = Util.make(
+        () -> {
+            VoxelShape[] voxelShapes = Block.boxes(
+                8, i -> Shapes.join(Shapes.block(), Block.column(12.0, Math.clamp(1 + i * 2, 2, 16), 16.0), BooleanOp.ONLY_FIRST)
+            );
+            voxelShapes[8] = voxelShapes[7];
+            return voxelShapes;
         }
-
-        voxelShapes[8] = voxelShapes[7];
-    });
+    );
 
     @Override
     public MapCodec<ComposterBlock> codec() {
@@ -103,6 +104,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         add(0.3F, Items.PALE_MOSS_CARPET);
         add(0.3F, Items.PALE_HANGING_MOSS);
         add(0.3F, Items.PINK_PETALS);
+        add(0.3F, Items.WILDFLOWERS);
         add(0.3F, Items.SMALL_DRIPLEAF);
         add(0.3F, Items.HANGING_ROOTS);
         add(0.3F, Items.MANGROVE_ROOTS);
@@ -193,22 +195,23 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         BlockState blockState = level.getBlockState(blockPos);
         level.playLocalSound(blockPos, bl ? SoundEvents.COMPOSTER_FILL_SUCCESS : SoundEvents.COMPOSTER_FILL, SoundSource.BLOCKS, 1.0F, 1.0F, false);
         double d = blockState.getShape(level, blockPos).max(Direction.Axis.Y, 0.5, 0.5) + 0.03125;
-        double e = 0.13125F;
-        double f = 0.7375F;
+        double e = 2.0;
+        double f = 0.1875;
+        double g = 0.625;
         RandomSource randomSource = level.getRandom();
 
         for (int i = 0; i < 10; i++) {
-            double g = randomSource.nextGaussian() * 0.02;
             double h = randomSource.nextGaussian() * 0.02;
             double j = randomSource.nextGaussian() * 0.02;
+            double k = randomSource.nextGaussian() * 0.02;
             level.addParticle(
                 ParticleTypes.COMPOSTER,
-                blockPos.getX() + 0.13125F + 0.7375F * randomSource.nextFloat(),
+                blockPos.getX() + 0.1875 + 0.625 * randomSource.nextFloat(),
                 blockPos.getY() + d + randomSource.nextFloat() * (1.0 - d),
-                blockPos.getZ() + 0.13125F + 0.7375F * randomSource.nextFloat(),
-                g,
+                blockPos.getZ() + 0.1875 + 0.625 * randomSource.nextFloat(),
                 h,
-                j
+                j,
+                k
             );
         }
     }
@@ -220,7 +223,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
 
     @Override
     protected VoxelShape getInteractionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return OUTER_SHAPE;
+        return Shapes.block();
     }
 
     @Override
@@ -291,7 +294,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         }
 
         BlockState blockState2 = empty(entity, blockState, level, blockPos);
-        level.playSound((Player)null, blockPos, SoundEvents.COMPOSTER_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.playSound(null, blockPos, SoundEvents.COMPOSTER_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
         return blockState2;
     }
 
@@ -324,7 +327,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
     protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
         if (blockState.getValue(LEVEL) == 7) {
             serverLevel.setBlock(blockPos, blockState.cycle(LEVEL), 3);
-            serverLevel.playSound((Player)null, blockPos, SoundEvents.COMPOSTER_READY, SoundSource.BLOCKS, 1.0F, 1.0F);
+            serverLevel.playSound(null, blockPos, SoundEvents.COMPOSTER_READY, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
     }
 

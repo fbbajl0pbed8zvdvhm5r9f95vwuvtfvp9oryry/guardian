@@ -21,7 +21,15 @@ public class PigModel extends QuadrupedModel<LivingEntityRenderState> {
         super(modelPart);
     }
 
+    public static LayerDefinition createSaddleLayer(CubeDeformation cubeDeformation) {
+        return LayerDefinition.create(createBasePigModel(cubeDeformation), 64, 32);
+    }
+
     public static LayerDefinition createBodyLayer(CubeDeformation cubeDeformation) {
+        return LayerDefinition.create(createBasePigModel(cubeDeformation), 64, 64);
+    }
+
+    protected static MeshDefinition createBasePigModel(CubeDeformation cubeDeformation) {
         MeshDefinition meshDefinition = QuadrupedModel.createBodyMesh(6, cubeDeformation);
         PartDefinition partDefinition = meshDefinition.getRoot();
         partDefinition.addOrReplaceChild(
@@ -33,7 +41,7 @@ public class PigModel extends QuadrupedModel<LivingEntityRenderState> {
                 .addBox(-2.0F, 0.0F, -9.0F, 4.0F, 3.0F, 1.0F, cubeDeformation),
             PartPose.offset(0.0F, 12.0F, -6.0F)
         );
-        return LayerDefinition.create(meshDefinition, 64, 32);
+        return meshDefinition;
     }
 }
 

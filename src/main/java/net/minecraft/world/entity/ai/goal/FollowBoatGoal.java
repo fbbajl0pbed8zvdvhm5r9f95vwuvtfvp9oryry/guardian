@@ -5,7 +5,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
@@ -29,8 +28,7 @@ public class FollowBoatGoal extends Goal {
         boolean bl = false;
 
         for (AbstractBoat abstractBoat : list) {
-            Entity entity = abstractBoat.getControllingPassenger();
-            if (entity instanceof Player && (Mth.abs(((Player)entity).xxa) > 0.0F || Mth.abs(((Player)entity).zza) > 0.0F)) {
+            if (abstractBoat.getControllingPassenger() instanceof Player player && (Mth.abs(player.xxa) > 0.0F || Mth.abs(player.zza) > 0.0F)) {
                 bl = true;
                 break;
             }

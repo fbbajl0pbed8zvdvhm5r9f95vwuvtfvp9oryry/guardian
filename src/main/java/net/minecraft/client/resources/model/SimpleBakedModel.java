@@ -1,13 +1,13 @@
 package net.minecraft.client.resources.model;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Maps;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockElement;
 import net.minecraft.client.renderer.block.model.BlockElementFace;
@@ -133,7 +133,7 @@ public class SimpleBakedModel implements BakedModel {
     @Environment(EnvType.CLIENT)
     public static class Builder {
         private final ImmutableList.Builder<BakedQuad> unculledFaces = ImmutableList.builder();
-        private final EnumMap<Direction, ImmutableList.Builder<BakedQuad>> culledFaces = Maps.newEnumMap(Direction.class);
+        private final Map<Direction, ImmutableList.Builder<BakedQuad>> culledFaces = Util.makeEnumMap(Direction.class, direction -> ImmutableList.builder());
         private final boolean hasAmbientOcclusion;
         @Nullable
         private TextureAtlasSprite particleIcon;
@@ -146,10 +146,6 @@ public class SimpleBakedModel implements BakedModel {
             this.usesBlockLight = bl2;
             this.isGui3d = bl3;
             this.transforms = itemTransforms;
-
-            for (Direction direction : Direction.values()) {
-                this.culledFaces.put(direction, ImmutableList.builder());
-            }
         }
 
         public SimpleBakedModel.Builder addCulledFace(Direction direction, BakedQuad bakedQuad) {
@@ -176,7 +172,7 @@ public class SimpleBakedModel implements BakedModel {
                 throw new RuntimeException("Missing particle!");
             }
 
-            Map<Direction, List<BakedQuad>> map = Maps.transformValues(this.culledFaces, ImmutableList.Builder::build);
+            Map<Direction, List<BakedQuad>> map = Util.mapValues(this.culledFaces, ImmutableList.Builder::build);
             return new SimpleBakedModel(
                 this.unculledFaces.build(), new EnumMap<>(map), this.hasAmbientOcclusion, this.usesBlockLight, this.isGui3d, this.particleIcon, this.transforms
             );

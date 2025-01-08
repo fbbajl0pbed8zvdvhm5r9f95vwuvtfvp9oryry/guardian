@@ -1,18 +1,25 @@
 package net.minecraft.world.entity.animal;
 
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -27,6 +34,8 @@ import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.Saddleable;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
@@ -43,13 +52,16 @@ import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public class Pig extends Animal implements ItemSteerable, Saddleable {
+public class Pig extends Animal implements ItemSteerable, Saddleable, VariantHolder<Holder<PigVariant>> {
     private static final EntityDataAccessor<Boolean> DATA_SADDLE_ID = SynchedEntityData.defineId(Pig.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_BOOST_TIME = SynchedEntityData.defineId(Pig.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Holder<PigVariant>> DATA_VARIANT_ID = SynchedEntityData.defineId(Pig.class, EntityDataSerializers.PIG_VARIANT);
     private final ItemBasedSteering steering = new ItemBasedSteering(this.entityData, DATA_BOOST_TIME, DATA_SADDLE_ID);
 
     public Pig(EntityType<? extends Pig> entityType, Level level) {
@@ -95,11 +107,14 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
         super.defineSynchedData(builder);
         builder.define(DATA_SADDLE_ID, false);
         builder.define(DATA_BOOST_TIME, 0);
+        Registry<PigVariant> registry = this.registryAccess().lookupOrThrow(Registries.PIG_VARIANT);
+        builder.define(DATA_VARIANT_ID, registry.get(PigVariants.DEFAULT).or(registry::getAny).orElseThrow());
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
+        this.getVariant().unwrapKey().ifPresent(resourceKey -> compoundTag.putString("variant", resourceKey.location().toString()));
         this.steering.addAdditionalSaveData(compoundTag);
     }
 
@@ -107,6 +122,10 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
         this.steering.readAdditionalSaveData(compoundTag);
+        Optional.ofNullable(ResourceLocation.tryParse(compoundTag.getString("variant")))
+            .map(resourceLocation -> ResourceKey.create(Registries.PIG_VARIANT, resourceLocation))
+            .flatMap(resourceKey -> this.registryAccess().lookupOrThrow(Registries.PIG_VARIANT).get((ResourceKey<PigVariant>)resourceKey))
+            .ifPresent(this::setVariant);
     }
 
     @Override
@@ -248,7 +267,12 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
 
     @Nullable
     public Pig getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.PIG.create(serverLevel, EntitySpawnReason.BREEDING);
+        Pig pig = EntityType.PIG.create(serverLevel, EntitySpawnReason.BREEDING);
+        if (pig != null && ageableMob instanceof Pig pig2) {
+            pig.setVariant(this.random.nextBoolean() ? this.getVariant() : pig2.getVariant());
+        }
+
+        return pig;
     }
 
     @Override
@@ -259,6 +283,26 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
     @Override
     public Vec3 getLeashOffset() {
         return new Vec3(0.0, 0.6F * this.getEyeHeight(), this.getBbWidth() * 0.4F);
+    }
+
+    public void setVariant(Holder<PigVariant> holder) {
+        this.entityData.set(DATA_VARIANT_ID, holder);
+    }
+
+    public Holder<PigVariant> getVariant() {
+        return this.entityData.get(DATA_VARIANT_ID);
+    }
+
+    @Override
+    public SpawnGroupData finalizeSpawn(
+        ServerLevelAccessor serverLevelAccessor,
+        DifficultyInstance difficultyInstance,
+        EntitySpawnReason entitySpawnReason,
+        @Nullable SpawnGroupData spawnGroupData
+    ) {
+        Holder<Biome> holder = serverLevelAccessor.getBiome(this.blockPosition());
+        PigVariants.selectVariantToSpawn(this.random, this.registryAccess(), holder).ifPresent(this::setVariant);
+        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
     }
 }
 

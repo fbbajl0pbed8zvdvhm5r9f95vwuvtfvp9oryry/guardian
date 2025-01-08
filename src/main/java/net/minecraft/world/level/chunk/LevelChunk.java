@@ -257,78 +257,96 @@ public class LevelChunk extends ChunkAccess {
 
     @Nullable
     @Override
-    public BlockState setBlockState(BlockPos blockPos, BlockState blockState, boolean bl) {
-        int i = blockPos.getY();
-        LevelChunkSection levelChunkSection = this.getSection(this.getSectionIndex(i));
-        boolean bl2 = levelChunkSection.hasOnlyAir();
-        if (bl2 && blockState.isAir()) {
+    public BlockState setBlockState(BlockPos blockPos, BlockState blockState, int i) {
+        int j = blockPos.getY();
+        LevelChunkSection levelChunkSection = this.getSection(this.getSectionIndex(j));
+        boolean bl = levelChunkSection.hasOnlyAir();
+        if (bl && blockState.isAir()) {
             return null;
         }
 
-        int j = blockPos.getX() & 15;
-        int k = i & 15;
-        int l = blockPos.getZ() & 15;
-        BlockState blockState2 = levelChunkSection.setBlockState(j, k, l, blockState);
+        int k = blockPos.getX() & 15;
+        int l = j & 15;
+        int m = blockPos.getZ() & 15;
+        BlockState blockState2 = levelChunkSection.setBlockState(k, l, m, blockState);
         if (blockState2 == blockState) {
             return null;
         }
 
         Block block = blockState.getBlock();
-        this.heightmaps.get(Heightmap.Types.MOTION_BLOCKING).update(j, i, l, blockState);
-        this.heightmaps.get(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES).update(j, i, l, blockState);
-        this.heightmaps.get(Heightmap.Types.OCEAN_FLOOR).update(j, i, l, blockState);
-        this.heightmaps.get(Heightmap.Types.WORLD_SURFACE).update(j, i, l, blockState);
-        boolean bl3 = levelChunkSection.hasOnlyAir();
-        if (bl2 != bl3) {
-            this.level.getChunkSource().getLightEngine().updateSectionStatus(blockPos, bl3);
-            this.level.getChunkSource().onSectionEmptinessChanged(this.chunkPos.x, SectionPos.blockToSectionCoord(i), this.chunkPos.z, bl3);
+        this.heightmaps.get(Heightmap.Types.MOTION_BLOCKING).update(k, j, m, blockState);
+        this.heightmaps.get(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES).update(k, j, m, blockState);
+        this.heightmaps.get(Heightmap.Types.OCEAN_FLOOR).update(k, j, m, blockState);
+        this.heightmaps.get(Heightmap.Types.WORLD_SURFACE).update(k, j, m, blockState);
+        boolean bl2 = levelChunkSection.hasOnlyAir();
+        if (bl != bl2) {
+            this.level.getChunkSource().getLightEngine().updateSectionStatus(blockPos, bl2);
+            this.level.getChunkSource().onSectionEmptinessChanged(this.chunkPos.x, SectionPos.blockToSectionCoord(j), this.chunkPos.z, bl2);
         }
 
         if (LightEngine.hasDifferentLightProperties(blockState2, blockState)) {
             ProfilerFiller profilerFiller = Profiler.get();
             profilerFiller.push("updateSkyLightSources");
-            this.skyLightSources.update(this, j, i, l);
+            this.skyLightSources.update(this, k, j, m);
             profilerFiller.popPush("queueCheckLight");
             this.level.getChunkSource().getLightEngine().checkBlock(blockPos);
             profilerFiller.pop();
         }
 
-        boolean bl4 = blockState2.hasBlockEntity();
-        if (!this.level.isClientSide) {
-            blockState2.onRemove(this.level, blockPos, blockState, bl);
-        } else if (!blockState2.is(block) && bl4) {
-            this.removeBlockEntity(blockPos);
+        boolean bl3 = blockState2.hasBlockEntity();
+        boolean bl4 = !blockState2.is(block);
+        boolean bl5 = (i & 64) != 0;
+        boolean bl6 = (i & 256) == 0;
+        if (bl4) {
+            if (this.level instanceof ServerLevel serverLevel) {
+                if (bl3 && bl6) {
+                    BlockEntity blockEntity = this.level.getBlockEntity(blockPos);
+                    if (blockEntity != null) {
+                        blockEntity.preRemoveSideEffects(blockPos, blockState2, bl5);
+                    }
+                }
+
+                if (bl3) {
+                    this.removeBlockEntity(blockPos);
+                }
+
+                if ((i & 1) != 0) {
+                    blockState2.affectNeighborsAfterRemoval(serverLevel, blockPos, bl5);
+                }
+            } else if (bl3) {
+                this.removeBlockEntity(blockPos);
+            }
         }
 
-        if (!levelChunkSection.getBlockState(j, k, l).is(block)) {
+        if (!levelChunkSection.getBlockState(k, l, m).is(block)) {
             return null;
         }
 
-        if (!this.level.isClientSide) {
-            blockState.onPlace(this.level, blockPos, blockState2, bl);
+        if (!this.level.isClientSide && bl6) {
+            blockState.onPlace(this.level, blockPos, blockState2, bl5);
         }
 
         if (blockState.hasBlockEntity()) {
-            BlockEntity blockEntity = this.getBlockEntity(blockPos, LevelChunk.EntityCreationType.CHECK);
-            if (blockEntity != null && !blockEntity.isValidBlockState(blockState)) {
+            BlockEntity blockEntity2 = this.getBlockEntity(blockPos, LevelChunk.EntityCreationType.CHECK);
+            if (blockEntity2 != null && !blockEntity2.isValidBlockState(blockState)) {
                 LOGGER.warn(
                     "Found mismatched block entity @ {}: type = {}, state = {}",
                     blockPos,
-                    blockEntity.getType().builtInRegistryHolder().key().location(),
+                    blockEntity2.getType().builtInRegistryHolder().key().location(),
                     blockState
                 );
                 this.removeBlockEntity(blockPos);
-                blockEntity = null;
+                blockEntity2 = null;
             }
 
-            if (blockEntity == null) {
-                blockEntity = ((EntityBlock)block).newBlockEntity(blockPos, blockState);
-                if (blockEntity != null) {
-                    this.addAndRegisterBlockEntity(blockEntity);
+            if (blockEntity2 == null) {
+                blockEntity2 = ((EntityBlock)block).newBlockEntity(blockPos, blockState);
+                if (blockEntity2 != null) {
+                    this.addAndRegisterBlockEntity(blockEntity2);
                 }
             } else {
-                blockEntity.setBlockState(blockState);
-                this.updateBlockEntityTicker(blockEntity);
+                blockEntity2.setBlockState(blockState);
+                this.updateBlockEntityTicker(blockEntity2);
             }
         }
 
@@ -564,7 +582,7 @@ public class LevelChunk extends ChunkAccess {
                     if (!(blockState.getBlock() instanceof LiquidBlock)) {
                         BlockState blockState2 = Block.updateFromNeighbourShapes(blockState, serverLevel, blockPos);
                         if (blockState2 != blockState) {
-                            serverLevel.setBlock(blockPos, blockState2, 20);
+                            serverLevel.setBlock(blockPos, blockState2, 276);
                         }
                     }
                 }

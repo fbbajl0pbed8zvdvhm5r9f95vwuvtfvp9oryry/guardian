@@ -309,12 +309,7 @@ public class BundleItem extends Item {
 
     private static void playDropContentsSound(Level level, Entity entity) {
         level.playSound(
-            (Player)null,
-            entity.blockPosition(),
-            SoundEvents.BUNDLE_DROP_CONTENTS,
-            SoundSource.PLAYERS,
-            0.8F,
-            0.8F + entity.level().getRandom().nextFloat() * 0.4F
+            null, entity.blockPosition(), SoundEvents.BUNDLE_DROP_CONTENTS, SoundSource.PLAYERS, 0.8F, 0.8F + entity.level().getRandom().nextFloat() * 0.4F
         );
     }
 

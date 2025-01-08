@@ -26,7 +26,7 @@ public record TrimPattern(ResourceLocation assetId, Holder<Item> templateItem, C
     public static final StreamCodec<RegistryFriendlyByteBuf, TrimPattern> DIRECT_STREAM_CODEC = StreamCodec.composite(
         ResourceLocation.STREAM_CODEC,
         TrimPattern::assetId,
-        ByteBufCodecs.holderRegistry(Registries.ITEM),
+        Item.STREAM_CODEC,
         TrimPattern::templateItem,
         ComponentSerialization.STREAM_CODEC,
         TrimPattern::description,

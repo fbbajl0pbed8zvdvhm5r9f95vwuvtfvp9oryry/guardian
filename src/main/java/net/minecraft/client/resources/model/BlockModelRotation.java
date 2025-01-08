@@ -43,18 +43,8 @@ public enum BlockModelRotation implements ModelState {
     BlockModelRotation(final int i, final int j) {
         this.index = getIndex(i, j);
         Quaternionf quaternionf = new Quaternionf().rotateYXZ(-j * (float) (Math.PI / 180.0), -i * (float) (Math.PI / 180.0), 0.0F);
-        OctahedralGroup octahedralGroup = OctahedralGroup.IDENTITY;
-
-        for (int k = 0; k < j; k += 90) {
-            octahedralGroup = octahedralGroup.compose(OctahedralGroup.ROT_90_Y_NEG);
-        }
-
-        for (int l = 0; l < i; l += 90) {
-            octahedralGroup = octahedralGroup.compose(OctahedralGroup.ROT_90_X_NEG);
-        }
-
         this.transformation = new Transformation(null, quaternionf, null, null);
-        this.actualRotation = octahedralGroup;
+        this.actualRotation = OctahedralGroup.fromAngles(i, j);
     }
 
     @Override

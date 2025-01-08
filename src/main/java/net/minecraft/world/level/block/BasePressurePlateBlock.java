@@ -22,9 +22,9 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public abstract class BasePressurePlateBlock extends Block {
-    protected static final VoxelShape PRESSED_AABB = Block.box(1.0, 0.0, 1.0, 15.0, 0.5, 15.0);
-    protected static final VoxelShape AABB = Block.box(1.0, 0.0, 1.0, 15.0, 1.0, 15.0);
-    protected static final AABB TOUCH_AABB = new AABB(0.0625, 0.0, 0.0625, 0.9375, 0.25, 0.9375);
+    private static final VoxelShape SHAPE_PRESSED = Block.column(14.0, 0.0, 0.5);
+    private static final VoxelShape SHAPE = Block.column(14.0, 0.0, 1.0);
+    protected static final AABB TOUCH_AABB = Block.column(14.0, 0.0, 4.0).toAabbs().getFirst();
     protected final BlockSetType type;
 
     protected BasePressurePlateBlock(BlockBehaviour.Properties properties, BlockSetType blockSetType) {
@@ -37,7 +37,7 @@ public abstract class BasePressurePlateBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return this.getSignalForState(blockState) > 0 ? PRESSED_AABB : AABB;
+        return this.getSignalForState(blockState) > 0 ? SHAPE_PRESSED : SHAPE;
     }
 
     protected int getPressedTime() {
@@ -114,13 +114,9 @@ public abstract class BasePressurePlateBlock extends Block {
     }
 
     @Override
-    protected void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!bl && !blockState.is(blockState2.getBlock())) {
-            if (this.getSignalForState(blockState) > 0) {
-                this.updateNeighbours(level, blockPos);
-            }
-
-            super.onRemove(blockState, level, blockPos, blockState2, bl);
+    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
+        if (!bl && this.getSignalForState(blockState) > 0) {
+            this.updateNeighbours(serverLevel, blockPos);
         }
     }
 

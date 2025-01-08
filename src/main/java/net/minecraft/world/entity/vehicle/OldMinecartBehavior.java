@@ -12,6 +12,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.player.Player;
@@ -28,57 +29,21 @@ public class OldMinecartBehavior extends MinecartBehavior {
     private static final double MAX_SPEED_IN_WATER = 0.2;
     private static final double MAX_SPEED_ON_LAND = 0.4;
     private static final double ABSOLUTE_MAX_SPEED = 0.4;
-    private int lerpSteps;
-    private double lerpX;
-    private double lerpY;
-    private double lerpZ;
-    private double lerpYRot;
-    private double lerpXRot;
+    private final InterpolationHandler interpolation;
     private Vec3 targetDeltaMovement = Vec3.ZERO;
 
     public OldMinecartBehavior(AbstractMinecart abstractMinecart) {
         super(abstractMinecart);
+        this.interpolation = new InterpolationHandler(abstractMinecart, this::onInterpolation);
     }
 
     @Override
-    public void cancelLerp() {
-        this.lerpSteps = 0;
+    public InterpolationHandler getInterpolation() {
+        return this.interpolation;
     }
 
-    @Override
-    public void lerpTo(double d, double e, double f, float g, float h, int i) {
-        this.lerpX = d;
-        this.lerpY = e;
-        this.lerpZ = f;
-        this.lerpYRot = g;
-        this.lerpXRot = h;
-        this.lerpSteps = i + 2;
+    public void onInterpolation(InterpolationHandler interpolationHandler) {
         this.setDeltaMovement(this.targetDeltaMovement);
-    }
-
-    @Override
-    public double lerpTargetX() {
-        return this.lerpSteps > 0 ? this.lerpX : this.minecart.getX();
-    }
-
-    @Override
-    public double lerpTargetY() {
-        return this.lerpSteps > 0 ? this.lerpY : this.minecart.getY();
-    }
-
-    @Override
-    public double lerpTargetZ() {
-        return this.lerpSteps > 0 ? this.lerpZ : this.minecart.getZ();
-    }
-
-    @Override
-    public float lerpTargetXRot() {
-        return this.lerpSteps > 0 ? (float)this.lerpXRot : this.getXRot();
-    }
-
-    @Override
-    public float lerpTargetYRot() {
-        return this.lerpSteps > 0 ? (float)this.lerpYRot : this.getYRot();
     }
 
     @Override
@@ -125,9 +90,8 @@ public class OldMinecartBehavior extends MinecartBehavior {
             this.setYRot(this.getYRot() % 360.0F);
             this.pushAndPickupEntities();
         } else {
-            if (this.lerpSteps > 0) {
-                this.minecart.lerpPositionAndRotationStep(this.lerpSteps, this.lerpX, this.lerpY, this.lerpZ, this.lerpYRot, this.lerpXRot);
-                this.lerpSteps--;
+            if (this.interpolation.hasActiveInterpolation()) {
+                this.interpolation.interpolate();
             } else {
                 this.minecart.reapplyPosition();
                 this.setXRot(this.getXRot() % 360.0F);

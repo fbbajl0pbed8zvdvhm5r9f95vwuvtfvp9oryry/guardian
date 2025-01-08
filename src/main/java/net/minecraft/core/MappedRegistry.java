@@ -2,7 +2,6 @@ package net.minecraft.core;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Iterators;
-import com.google.common.collect.Maps;
 import com.google.common.collect.ImmutableMap.Builder;
 import com.mojang.serialization.Lifecycle;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -232,7 +231,7 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
 
     @Override
     public Set<Entry<ResourceKey<T>, T>> entrySet() {
-        return Collections.unmodifiableSet(Maps.transformValues(this.byKey, Holder::value).entrySet());
+        return Collections.unmodifiableSet(Util.mapValuesLazy(this.byKey, Holder::value).entrySet());
     }
 
     @Override

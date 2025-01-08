@@ -138,7 +138,7 @@ public class BiomeTagsProvider extends TagsProvider<Biome> {
             .add(Biomes.OLD_GROWTH_SPRUCE_TAIGA)
             .add(Biomes.OLD_GROWTH_BIRCH_FOREST)
             .add(Biomes.JUNGLE);
-        this.tag(BiomeTags.HAS_WOODLAND_MANSION).add(Biomes.DARK_FOREST);
+        this.tag(BiomeTags.HAS_WOODLAND_MANSION).add(Biomes.DARK_FOREST).add(Biomes.PALE_GARDEN);
         this.tag(BiomeTags.STRONGHOLD_BIASED_TO)
             .add(Biomes.PLAINS)
             .add(Biomes.SUNFLOWER_PLAINS)
@@ -214,6 +214,24 @@ public class BiomeTagsProvider extends TagsProvider<Biome> {
             .addTag(BiomeTags.IS_NETHER)
             .addTag(BiomeTags.IS_BADLANDS)
             .add(Biomes.MANGROVE_SWAMP);
+        this.tag(BiomeTags.SPAWNS_COLD_VARIANT_FARM_ANIMALS)
+            .add(Biomes.SNOWY_TAIGA)
+            .add(Biomes.TAIGA)
+            .add(Biomes.OLD_GROWTH_PINE_TAIGA)
+            .add(Biomes.OLD_GROWTH_SPRUCE_TAIGA)
+            .add(Biomes.WINDSWEPT_HILLS)
+            .add(Biomes.WINDSWEPT_GRAVELLY_HILLS)
+            .add(Biomes.WINDSWEPT_FOREST);
+        this.tag(BiomeTags.SPAWNS_WARM_VARIANT_FARM_ANIMALS)
+            .add(Biomes.SAVANNA)
+            .add(Biomes.SAVANNA_PLATEAU)
+            .add(Biomes.WINDSWEPT_HILLS)
+            .add(Biomes.JUNGLE)
+            .add(Biomes.SPARSE_JUNGLE)
+            .add(Biomes.BAMBOO_JUNGLE)
+            .add(Biomes.ERODED_BADLANDS)
+            .add(Biomes.WOODED_BADLANDS)
+            .add(Biomes.BADLANDS);
         this.tag(BiomeTags.SPAWNS_GOLD_RABBITS).add(Biomes.DESERT);
         this.tag(BiomeTags.SPAWNS_WHITE_RABBITS)
             .add(Biomes.SNOWY_PLAINS)

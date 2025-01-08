@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -13,13 +14,13 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.LecternMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.WrittenBookItem;
 import net.minecraft.world.item.component.WritableBookContent;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.block.LecternBlock;
@@ -173,7 +174,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
 
     private ItemStack resolveBook(ItemStack itemStack, @Nullable Player player) {
         if (this.level instanceof ServerLevel serverLevel) {
-            WrittenBookItem.resolveBookComponents(itemStack, this.createCommandSourceStack(player, serverLevel), player);
+            WrittenBookContent.resolveForItem(itemStack, this.createCommandSourceStack(player, serverLevel), player);
         }
 
         return itemStack;
@@ -219,6 +220,19 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     @Override
     public void clearContent() {
         this.setBook(ItemStack.EMPTY);
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState, boolean bl) {
+        if (blockState.getValue(LecternBlock.HAS_BOOK) && this.level != null) {
+            Direction direction = blockState.getValue(LecternBlock.FACING);
+            ItemStack itemStack = this.getBook().copy();
+            float f = 0.25F * direction.getStepX();
+            float g = 0.25F * direction.getStepZ();
+            ItemEntity itemEntity = new ItemEntity(this.level, blockPos.getX() + 0.5 + f, blockPos.getY() + 1, blockPos.getZ() + 0.5 + g, itemStack);
+            itemEntity.setDefaultPickUpDelay();
+            this.level.addFreshEntity(itemEntity);
+        }
     }
 
     @Override

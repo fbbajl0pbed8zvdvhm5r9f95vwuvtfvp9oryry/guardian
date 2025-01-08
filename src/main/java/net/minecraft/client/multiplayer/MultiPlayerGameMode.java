@@ -113,7 +113,7 @@ public class MultiPlayerGameMode {
 
         Level level = this.minecraft.level;
         BlockState blockState = level.getBlockState(blockPos);
-        if (!this.minecraft.player.getMainHandItem().getItem().canAttackBlock(blockState, level, blockPos, this.minecraft.player)) {
+        if (!this.minecraft.player.getMainHandItem().canDestroyBlock(blockState, level, blockPos, this.minecraft.player)) {
             return false;
         }
 
@@ -145,7 +145,7 @@ public class MultiPlayerGameMode {
             return false;
         }
 
-        if (this.localPlayerMode.isCreative()) {
+        if (this.minecraft.player.getAbilities().instabuild) {
             BlockState blockState = this.minecraft.level.getBlockState(blockPos);
             this.minecraft.getTutorial().onDestroyBlock(this.minecraft.level, blockPos, blockState, 1.0F);
             this.startPrediction(this.minecraft.level, i -> {
@@ -205,7 +205,7 @@ public class MultiPlayerGameMode {
             return true;
         }
 
-        if (this.localPlayerMode.isCreative() && this.minecraft.level.getWorldBorder().isWithinBounds(blockPos)) {
+        if (this.minecraft.player.getAbilities().instabuild && this.minecraft.level.getWorldBorder().isWithinBounds(blockPos)) {
             this.destroyDelay = 5;
             BlockState blockState = this.minecraft.level.getBlockState(blockPos);
             this.minecraft.getTutorial().onDestroyBlock(this.minecraft.level, blockPos, blockState, 1.0F);
@@ -337,7 +337,7 @@ public class MultiPlayerGameMode {
         if (!itemStack.isEmpty() && !localPlayer.getCooldowns().isOnCooldown(itemStack)) {
             UseOnContext useOnContext = new UseOnContext(localPlayer, interactionHand, blockHitResult);
             InteractionResult interactionResult3;
-            if (this.localPlayerMode.isCreative()) {
+            if (localPlayer.hasInfiniteMaterials()) {
                 int i = itemStack.getCount();
                 interactionResult3 = itemStack.useOn(useOnContext);
                 itemStack.setCount(i);
@@ -456,14 +456,17 @@ public class MultiPlayerGameMode {
     }
 
     public void handleCreativeModeItemAdd(ItemStack itemStack, int i) {
-        if (this.localPlayerMode.isCreative() && this.connection.isFeatureEnabled(itemStack.getItem().requiredFeatures())) {
+        if (this.minecraft.player.hasInfiniteMaterials() && this.connection.isFeatureEnabled(itemStack.getItem().requiredFeatures())) {
             this.connection.send(new ServerboundSetCreativeModeSlotPacket(i, itemStack));
         }
     }
 
     public void handleCreativeModeItemDrop(ItemStack itemStack) {
         boolean bl = this.minecraft.screen instanceof AbstractContainerScreen && !(this.minecraft.screen instanceof CreativeModeInventoryScreen);
-        if (this.localPlayerMode.isCreative() && !bl && !itemStack.isEmpty() && this.connection.isFeatureEnabled(itemStack.getItem().requiredFeatures())) {
+        if (this.minecraft.player.hasInfiniteMaterials()
+            && !bl
+            && !itemStack.isEmpty()
+            && this.connection.isFeatureEnabled(itemStack.getItem().requiredFeatures())) {
             this.connection.send(new ServerboundSetCreativeModeSlotPacket(-1, itemStack));
             this.minecraft.player.getDropSpamThrottler().increment();
         }
@@ -481,10 +484,6 @@ public class MultiPlayerGameMode {
 
     public boolean hasMissTime() {
         return !this.localPlayerMode.isCreative();
-    }
-
-    public boolean hasInfiniteItems() {
-        return this.localPlayerMode.isCreative();
     }
 
     public boolean isServerControlledInventory() {

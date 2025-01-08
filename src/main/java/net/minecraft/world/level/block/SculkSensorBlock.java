@@ -15,7 +15,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -49,7 +48,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
     public static final EnumProperty<SculkSensorPhase> PHASE = BlockStateProperties.SCULK_SENSOR_PHASE;
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-    protected static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
+    private static final VoxelShape SHAPE = Block.column(16.0, 0.0, 8.0);
     private static final float[] RESONANCE_PITCH_BEND = Util.make(new float[16], fs -> {
         int[] is = new int[]{0, 0, 2, 4, 6, 7, 9, 10, 12, 14, 15, 18, 19, 21, 22, 24};
 
@@ -88,7 +87,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
                 serverLevel.setBlock(blockPos, blockState.setValue(PHASE, SculkSensorPhase.INACTIVE), 3);
                 if (!blockState.getValue(WATERLOGGED)) {
                     serverLevel.playSound(
-                        (Player)null, blockPos, SoundEvents.SCULK_CLICKING_STOP, SoundSource.BLOCKS, 1.0F, serverLevel.random.nextFloat() * 0.2F + 0.8F
+                        null, blockPos, SoundEvents.SCULK_CLICKING_STOP, SoundSource.BLOCKS, 1.0F, serverLevel.random.nextFloat() * 0.2F + 0.8F
                     );
                 }
             }
@@ -121,12 +120,9 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
     }
 
     @Override
-    protected void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!blockState.is(blockState2.getBlock())) {
-            super.onRemove(blockState, level, blockPos, blockState2, bl);
-            if (getPhase(blockState) == SculkSensorPhase.ACTIVE) {
-                updateNeighbours(level, blockPos, blockState);
-            }
+    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
+        if (getPhase(blockState) == SculkSensorPhase.ACTIVE) {
+            updateNeighbours(serverLevel, blockPos, blockState);
         }
     }
 
@@ -240,7 +236,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
             if (blockState.is(BlockTags.VIBRATION_RESONATORS)) {
                 level.gameEvent(VibrationSystem.getResonanceEventByFrequency(i), blockPos2, GameEvent.Context.of(entity, blockState));
                 float f = RESONANCE_PITCH_BEND[i];
-                level.playSound((Player)null, blockPos2, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.0F, f);
+                level.playSound(null, blockPos2, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.0F, f);
             }
         }
     }

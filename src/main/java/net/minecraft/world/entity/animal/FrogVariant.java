@@ -11,9 +11,9 @@ import net.minecraft.resources.ResourceLocation;
 
 public record FrogVariant(ResourceLocation texture) {
     public static final StreamCodec<RegistryFriendlyByteBuf, Holder<FrogVariant>> STREAM_CODEC = ByteBufCodecs.holderRegistry(Registries.FROG_VARIANT);
-    public static final ResourceKey<FrogVariant> TEMPERATE = createKey("temperate");
-    public static final ResourceKey<FrogVariant> WARM = createKey("warm");
-    public static final ResourceKey<FrogVariant> COLD = createKey("cold");
+    public static final ResourceKey<FrogVariant> TEMPERATE = createKey(TemperatureVariant.TEMPERATE.getId());
+    public static final ResourceKey<FrogVariant> WARM = createKey(TemperatureVariant.WARM.getId());
+    public static final ResourceKey<FrogVariant> COLD = createKey(TemperatureVariant.COLD.getId());
 
     private static ResourceKey<FrogVariant> createKey(String string) {
         return ResourceKey.create(Registries.FROG_VARIANT, ResourceLocation.withDefaultNamespace(string));

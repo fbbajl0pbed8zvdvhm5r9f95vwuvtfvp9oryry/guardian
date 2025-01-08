@@ -72,18 +72,18 @@ public final class Window implements AutoCloseable {
         Optional<VideoMode> optional = VideoMode.read(string);
         if (optional.isPresent()) {
             this.preferredFullscreenVideoMode = optional;
-        } else if (displayData.fullscreenWidth.isPresent() && displayData.fullscreenHeight.isPresent()) {
+        } else if (displayData.fullscreenWidth().isPresent() && displayData.fullscreenHeight().isPresent()) {
             this.preferredFullscreenVideoMode = Optional.of(
-                new VideoMode(displayData.fullscreenWidth.getAsInt(), displayData.fullscreenHeight.getAsInt(), 8, 8, 8, 60)
+                new VideoMode(displayData.fullscreenWidth().getAsInt(), displayData.fullscreenHeight().getAsInt(), 8, 8, 8, 60)
             );
         } else {
             this.preferredFullscreenVideoMode = Optional.empty();
         }
 
-        this.actuallyFullscreen = this.fullscreen = displayData.isFullscreen;
+        this.actuallyFullscreen = this.fullscreen = displayData.isFullscreen();
         Monitor monitor = screenManager.getMonitor(GLFW.glfwGetPrimaryMonitor());
-        this.windowedWidth = this.width = displayData.width > 0 ? displayData.width : 1;
-        this.windowedHeight = this.height = displayData.height > 0 ? displayData.height : 1;
+        this.windowedWidth = this.width = Math.max(displayData.width(), 1);
+        this.windowedHeight = this.height = Math.max(displayData.height(), 1);
         GLFW.glfwDefaultWindowHints();
         GLFW.glfwWindowHint(139265, 196609);
         GLFW.glfwWindowHint(139275, 221185);

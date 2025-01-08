@@ -1,12 +1,15 @@
 package net.minecraft.world.level.block;
 
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.ParticleUtils;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -27,11 +30,20 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class LeavesBlock extends Block implements SimpleWaterloggedBlock {
-    public static final MapCodec<LeavesBlock> CODEC = simpleCodec(LeavesBlock::new);
+    public static final MapCodec<LeavesBlock> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(
+                ExtraCodecs.POSITIVE_INT.fieldOf("leaf_particle_chance").forGetter(leavesBlock -> leavesBlock.leafParticleChance),
+                ParticleTypes.CODEC.fieldOf("leaf_particle").forGetter(leavesBlock -> leavesBlock.leafParticle),
+                propertiesCodec()
+            )
+            .apply(instance, LeavesBlock::new)
+    );
     public static final int DECAY_DISTANCE = 7;
     public static final IntegerProperty DISTANCE = BlockStateProperties.DISTANCE;
     public static final BooleanProperty PERSISTENT = BlockStateProperties.PERSISTENT;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    protected final ParticleOptions leafParticle;
+    protected final int leafParticleChance;
     private static final int TICK_DELAY = 1;
 
     @Override
@@ -39,8 +51,10 @@ public class LeavesBlock extends Block implements SimpleWaterloggedBlock {
         return CODEC;
     }
 
-    public LeavesBlock(BlockBehaviour.Properties properties) {
+    public LeavesBlock(int i, ParticleOptions particleOptions, BlockBehaviour.Properties properties) {
         super(properties);
+        this.leafParticleChance = i;
+        this.leafParticle = particleOptions;
         this.registerDefaultState(this.stateDefinition.any().setValue(DISTANCE, 7).setValue(PERSISTENT, false).setValue(WATERLOGGED, false));
     }
 
@@ -133,13 +147,27 @@ public class LeavesBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
+        super.animateTick(blockState, level, blockPos, randomSource);
+        BlockPos blockPos2 = blockPos.below();
+        BlockState blockState2 = level.getBlockState(blockPos2);
+        makeDrippingWaterParticles(level, blockPos, randomSource, blockState2, blockPos2);
+        this.makeFallingLeavesParticles(level, blockPos, randomSource, blockState2, blockPos2);
+    }
+
+    private static void makeDrippingWaterParticles(Level level, BlockPos blockPos, RandomSource randomSource, BlockState blockState, BlockPos blockPos2) {
         if (level.isRainingAt(blockPos.above())) {
             if (randomSource.nextInt(15) == 1) {
-                BlockPos blockPos2 = blockPos.below();
-                BlockState blockState2 = level.getBlockState(blockPos2);
-                if (!blockState2.canOcclude() || !blockState2.isFaceSturdy(level, blockPos2, Direction.UP)) {
+                if (!blockState.canOcclude() || !blockState.isFaceSturdy(level, blockPos2, Direction.UP)) {
                     ParticleUtils.spawnParticleBelow(level, blockPos, randomSource, ParticleTypes.DRIPPING_WATER);
                 }
+            }
+        }
+    }
+
+    private void makeFallingLeavesParticles(Level level, BlockPos blockPos, RandomSource randomSource, BlockState blockState, BlockPos blockPos2) {
+        if (randomSource.nextInt(this.leafParticleChance) == 0) {
+            if (!isFaceFull(blockState.getCollisionShape(level, blockPos2), Direction.UP)) {
+                ParticleUtils.spawnParticleBelow(level, blockPos, randomSource, this.leafParticle);
             }
         }
     }

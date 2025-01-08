@@ -46,7 +46,9 @@ public class MobEffect implements FeatureElement {
     private final Function<MobEffectInstance, ParticleOptions> particleFactory;
     @Nullable
     private String descriptionId;
-    private int blendDurationTicks;
+    private int blendInDurationTicks;
+    private int blendOutDurationTicks;
+    private int blendOutAdvanceTicks;
     private Optional<SoundEvent> soundOnAdded = Optional.empty();
     private FeatureFlagSet requiredFeatures = FeatureFlags.VANILLA_SET;
 
@@ -65,8 +67,16 @@ public class MobEffect implements FeatureElement {
         this.particleFactory = mobEffectInstance -> particleOptions;
     }
 
-    public int getBlendDurationTicks() {
-        return this.blendDurationTicks;
+    public int getBlendInDurationTicks() {
+        return this.blendInDurationTicks;
+    }
+
+    public int getBlendOutDurationTicks() {
+        return this.blendOutDurationTicks;
+    }
+
+    public int getBlendOutAdvanceTicks() {
+        return this.blendOutAdvanceTicks;
     }
 
     public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity livingEntity, int i) {
@@ -132,7 +142,13 @@ public class MobEffect implements FeatureElement {
     }
 
     public MobEffect setBlendDuration(int i) {
-        this.blendDurationTicks = i;
+        return this.setBlendDuration(i, i, i);
+    }
+
+    public MobEffect setBlendDuration(int i, int j, int k) {
+        this.blendInDurationTicks = i;
+        this.blendOutDurationTicks = j;
+        this.blendOutAdvanceTicks = k;
         return this;
     }
 

@@ -1,7 +1,6 @@
 package net.minecraft.world.entity;
 
 import java.util.Optional;
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -13,7 +12,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.players.OldUsersConverter;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
@@ -34,8 +32,8 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
     private static final int MAX_HORIZONTAL_DISTANCE_FROM_TARGET_AFTER_TELEPORTING = 3;
     private static final int MAX_VERTICAL_DISTANCE_FROM_TARGET_AFTER_TELEPORTING = 1;
     protected static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(TamableAnimal.class, EntityDataSerializers.BYTE);
-    protected static final EntityDataAccessor<Optional<UUID>> DATA_OWNERUUID_ID = SynchedEntityData.defineId(
-        TamableAnimal.class, EntityDataSerializers.OPTIONAL_UUID
+    protected static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> DATA_OWNERUUID_ID = SynchedEntityData.defineId(
+        TamableAnimal.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE
     );
     private boolean orderedToSit;
 
@@ -53,8 +51,9 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        if (this.getOwnerUUID() != null) {
-            compoundTag.putUUID("Owner", this.getOwnerUUID());
+        EntityReference<LivingEntity> entityReference = this.getOwnerReference();
+        if (entityReference != null) {
+            entityReference.store(compoundTag, "Owner");
         }
 
         compoundTag.putBoolean("Sitting", this.orderedToSit);
@@ -63,23 +62,16 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        UUID uUID;
-        if (compoundTag.hasUUID("Owner")) {
-            uUID = compoundTag.getUUID("Owner");
-        } else {
-            String string = compoundTag.getString("Owner");
-            uUID = OldUsersConverter.convertMobOwnerIfNecessary(this.getServer(), string);
-        }
-
-        if (uUID != null) {
+        EntityReference<LivingEntity> entityReference = EntityReference.readWithOldOwnerConversion(compoundTag, "Owner", this.level());
+        if (entityReference != null) {
             try {
-                this.setOwnerUUID(uUID);
+                this.entityData.set(DATA_OWNERUUID_ID, Optional.of(entityReference));
                 this.setTame(true, false);
             } catch (Throwable throwable) {
                 this.setTame(false, true);
             }
         } else {
-            this.setOwnerUUID(null);
+            this.entityData.set(DATA_OWNERUUID_ID, Optional.empty());
             this.setTame(false, true);
         }
 
@@ -165,17 +157,21 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
 
     @Nullable
     @Override
-    public UUID getOwnerUUID() {
+    public EntityReference<LivingEntity> getOwnerReference() {
         return this.entityData.get(DATA_OWNERUUID_ID).orElse(null);
     }
 
-    public void setOwnerUUID(@Nullable UUID uUID) {
-        this.entityData.set(DATA_OWNERUUID_ID, Optional.ofNullable(uUID));
+    public void setOwner(@Nullable LivingEntity livingEntity) {
+        this.entityData.set(DATA_OWNERUUID_ID, Optional.ofNullable(livingEntity).map(EntityReference::new));
+    }
+
+    public void setOwnerReference(@Nullable EntityReference<LivingEntity> entityReference) {
+        this.entityData.set(DATA_OWNERUUID_ID, Optional.ofNullable(entityReference));
     }
 
     public void tame(Player player) {
         this.setTame(true, true);
-        this.setOwnerUUID(player.getUUID());
+        this.setOwner(player);
         if (player instanceof ServerPlayer serverPlayer) {
             CriteriaTriggers.TAME_ANIMAL.trigger(serverPlayer, this);
         }

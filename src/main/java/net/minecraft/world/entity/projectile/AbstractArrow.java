@@ -139,12 +139,6 @@ public abstract class AbstractArrow extends Projectile {
     }
 
     @Override
-    public void lerpTo(double d, double e, double f, float g, float h, int i) {
-        this.setPos(d, e, f);
-        this.setRot(g, h);
-    }
-
-    @Override
     public void lerpMotion(double d, double e, double f) {
         super.lerpMotion(d, e, f);
         this.life = 0;
@@ -201,6 +195,10 @@ public abstract class AbstractArrow extends Projectile {
             this.inGroundTime++;
             if (this.isAlive()) {
                 this.applyEffectsFromBlocks();
+            }
+
+            if (!this.level().isClientSide) {
+                this.setSharedFlagOnFire(this.getRemainingFireTicks() > 0);
             }
         } else {
             this.inGroundTime = 0;
@@ -354,9 +352,20 @@ public abstract class AbstractArrow extends Projectile {
     }
 
     @Override
+    public void onAboveBubbleCol(boolean bl, BlockPos blockPos) {
+        if (!this.isInGround()) {
+            double d = bl ? -0.03 : 0.1;
+            this.setDeltaMovement(this.getDeltaMovement().add(0.0, d, 0.0));
+            this.sendBubbleColumnParticles(blockPos);
+        }
+    }
+
+    @Override
     public void onInsideBubbleColumn(boolean bl) {
         if (!this.isInGround()) {
-            super.onInsideBubbleColumn(bl);
+            double d = bl ? -0.03 : 0.06;
+            this.setDeltaMovement(this.getDeltaMovement().add(0.0, d, 0.0));
+            this.resetFallDistance();
         }
     }
 
@@ -428,19 +437,19 @@ public abstract class AbstractArrow extends Projectile {
                 }
 
                 this.doPostHurtEffects(livingEntity2);
-                if (livingEntity2 != entity2 && livingEntity2 instanceof Player && entity2 instanceof ServerPlayer && !this.isSilent()) {
-                    ((ServerPlayer)entity2).connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.ARROW_HIT_PLAYER, 0.0F));
+                if (livingEntity2 instanceof Player && entity2 instanceof ServerPlayer serverPlayer && !this.isSilent()) {
+                    serverPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.ARROW_HIT_PLAYER, 0.0F));
                 }
 
                 if (!entity.isAlive() && this.piercedAndKilledEntities != null) {
                     this.piercedAndKilledEntities.add(livingEntity2);
                 }
 
-                if (!this.level().isClientSide && entity2 instanceof ServerPlayer serverPlayer) {
+                if (!this.level().isClientSide && entity2 instanceof ServerPlayer serverPlayer2) {
                     if (this.piercedAndKilledEntities != null) {
-                        CriteriaTriggers.KILLED_BY_ARROW.trigger(serverPlayer, this.piercedAndKilledEntities, this.firedFromWeapon);
+                        CriteriaTriggers.KILLED_BY_ARROW.trigger(serverPlayer2, this.piercedAndKilledEntities, this.firedFromWeapon);
                     } else if (!entity.isAlive()) {
-                        CriteriaTriggers.KILLED_BY_ARROW.trigger(serverPlayer, List.of(entity), this.firedFromWeapon);
+                        CriteriaTriggers.KILLED_BY_ARROW.trigger(serverPlayer2, List.of(entity), this.firedFromWeapon);
                     }
                 }
             }
@@ -646,10 +655,6 @@ public abstract class AbstractArrow extends Projectile {
 
     public void setBaseDamage(double d) {
         this.baseDamage = d;
-    }
-
-    public double getBaseDamage() {
-        return this.baseDamage;
     }
 
     @Override

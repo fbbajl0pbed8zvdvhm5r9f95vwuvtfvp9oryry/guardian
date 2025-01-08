@@ -209,9 +209,9 @@ public class Spider extends Monster {
         public void setRandomEffect(RandomSource randomSource) {
             int i = randomSource.nextInt(5);
             if (i <= 1) {
-                this.effect = MobEffects.MOVEMENT_SPEED;
+                this.effect = MobEffects.SPEED;
             } else if (i <= 2) {
-                this.effect = MobEffects.DAMAGE_BOOST;
+                this.effect = MobEffects.STRENGTH;
             } else if (i <= 3) {
                 this.effect = MobEffects.REGENERATION;
             } else if (i <= 4) {

@@ -179,16 +179,13 @@ public class Llama extends AbstractChestedHorse implements VariantHolder<Llama.V
             this.level().addParticle(ParticleTypes.HAPPY_VILLAGER, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), 0.0, 0.0, 0.0);
             if (!this.level().isClientSide) {
                 this.ageUp(i);
+                bl = true;
             }
-
-            bl = true;
         }
 
-        if (j > 0 && (bl || !this.isTamed()) && this.getTemper() < this.getMaxTemper()) {
+        if (j > 0 && (bl || !this.isTamed()) && this.getTemper() < this.getMaxTemper() && !this.level().isClientSide) {
+            this.modifyTemper(j);
             bl = true;
-            if (!this.level().isClientSide) {
-                this.modifyTemper(j);
-            }
         }
 
         if (bl && !this.isSilent()) {

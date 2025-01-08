@@ -1,6 +1,5 @@
 package com.mojang.math;
 
-import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.booleans.BooleanArrayList;
 import it.unimi.dsi.fastutil.booleans.BooleanList;
@@ -11,6 +10,7 @@ import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.Direction;
 import net.minecraft.core.FrontAndTop;
+import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import org.joml.Matrix3f;
 
@@ -64,6 +64,7 @@ public enum OctahedralGroup implements StringRepresentable {
     ROT_90_REF_Z_NEG("rot_90_ref_z_neg", SymmetricGroup3.P213, false, true, true),
     ROT_90_REF_Z_POS("rot_90_ref_z_pos", SymmetricGroup3.P213, true, false, true);
 
+    private static final Direction.Axis[] AXES = Direction.Axis.values();
     private final Matrix3f transformation;
     private final String name;
     @Nullable
@@ -140,17 +141,13 @@ public enum OctahedralGroup implements StringRepresentable {
 
     public Direction rotate(Direction direction) {
         if (this.rotatedDirections == null) {
-            this.rotatedDirections = Maps.newEnumMap(Direction.class);
-            Direction.Axis[] axiss = Direction.Axis.values();
-
-            for (Direction direction2 : Direction.values()) {
-                Direction.Axis axis = direction2.getAxis();
-                Direction.AxisDirection axisDirection = direction2.getAxisDirection();
-                Direction.Axis axis2 = axiss[this.permutation.permutation(axis.ordinal())];
+            this.rotatedDirections = Util.makeEnumMap(Direction.class, directionx -> {
+                Direction.Axis axis = directionx.getAxis();
+                Direction.AxisDirection axisDirection = directionx.getAxisDirection();
+                Direction.Axis axis2 = this.permute(axis);
                 Direction.AxisDirection axisDirection2 = this.inverts(axis2) ? axisDirection.opposite() : axisDirection;
-                Direction direction3 = Direction.fromAxisAndDirection(axis2, axisDirection2);
-                this.rotatedDirections.put(direction2, direction3);
-            }
+                return Direction.fromAxisAndDirection(axis2, axisDirection2);
+            });
         }
 
         return this.rotatedDirections.get(direction);
@@ -168,8 +165,32 @@ public enum OctahedralGroup implements StringRepresentable {
         }
     }
 
+    public Direction.Axis permute(Direction.Axis axis) {
+        return AXES[this.permutation.permutation(axis.ordinal())];
+    }
+
     public FrontAndTop rotate(FrontAndTop frontAndTop) {
         return FrontAndTop.fromFrontAndTop(this.rotate(frontAndTop.front()), this.rotate(frontAndTop.top()));
+    }
+
+    public static OctahedralGroup fromAngles(int i, int j) {
+        i = Mth.positiveModulo(i, 360);
+        j = Mth.positiveModulo(j, 360);
+        if (i % 90 == 0 && j % 90 == 0) {
+            OctahedralGroup octahedralGroup = IDENTITY;
+
+            for (int k = 0; k < j; k += 90) {
+                octahedralGroup = octahedralGroup.compose(ROT_90_Y_NEG);
+            }
+
+            for (int l = 0; l < i; l += 90) {
+                octahedralGroup = octahedralGroup.compose(ROT_90_X_NEG);
+            }
+
+            return octahedralGroup;
+        } else {
+            throw new IllegalArgumentException("Angles must be divisible by 90");
+        }
     }
 }
 

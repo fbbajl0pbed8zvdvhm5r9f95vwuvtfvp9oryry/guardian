@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import com.google.common.util.concurrent.MoreExecutors;
 import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.Typed;
@@ -544,7 +545,7 @@ public class Util {
         return object;
     }
 
-    public static <K extends Enum<K>, V> EnumMap<K, V> makeEnumMap(Class<K> class_, Function<K, V> function) {
+    public static <K extends Enum<K>, V> Map<K, V> makeEnumMap(Class<K> class_, Function<K, V> function) {
         EnumMap<K, V> enumMap = new EnumMap<>(class_);
 
         for (K enum_ : (Enum[])class_.getEnumConstants()) {
@@ -552,6 +553,14 @@ public class Util {
         }
 
         return enumMap;
+    }
+
+    public static <K, V1, V2> Map<K, V2> mapValues(Map<K, V1> map, Function<? super V1, V2> function) {
+        return map.entrySet().stream().collect(Collectors.toMap(Entry::getKey, entry -> function.apply(entry.getValue())));
+    }
+
+    public static <K, V1, V2> Map<K, V2> mapValuesLazy(Map<K, V1> map, com.google.common.base.Function<V1, V2> function) {
+        return Maps.transformValues(map, function);
     }
 
     public static <V> CompletableFuture<List<V>> sequence(List<? extends CompletableFuture<V>> list) {

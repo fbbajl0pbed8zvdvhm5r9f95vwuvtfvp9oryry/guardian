@@ -88,11 +88,7 @@ public class SupportBlockRenderer implements DebugRenderer.SimpleDebugRenderer {
         DebugRenderer.renderVoxelShape(
             poseStack,
             multiBufferSource.getBuffer(RenderType.lines()),
-            this.minecraft
-                .level
-                .getBlockState(blockPos)
-                .getCollisionShape(this.minecraft.level, blockPos, CollisionContext.empty())
-                .move(blockPos.getX(), blockPos.getY(), blockPos.getZ()),
+            this.minecraft.level.getBlockState(blockPos).getCollisionShape(this.minecraft.level, blockPos, CollisionContext.empty()).move(blockPos),
             -d,
             -e,
             -f,

@@ -112,7 +112,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
                 int r = 86 - this.font.width(string);
                 FormattedText formattedText = EnchantmentNames.getInstance().getRandomName(this.font, r);
                 int s = 6839882;
-                if ((m < n + 1 || this.minecraft.player.experienceLevel < q) && !this.minecraft.player.getAbilities().instabuild) {
+                if ((m < n + 1 || this.minecraft.player.experienceLevel < q) && !this.minecraft.player.hasInfiniteMaterials()) {
                     guiGraphics.blitSprite(RenderType::guiTextured, ENCHANTMENT_SLOT_DISABLED_SPRITE, o, l + 14 + 19 * n, 108, 19);
                     guiGraphics.blitSprite(RenderType::guiTextured, DISABLED_LEVEL_SPRITES[n], o + 1, l + 15 + 19 * n, 16, 16);
                     guiGraphics.drawWordWrap(this.font, formattedText, p, l + 16 + 19 * n, r, (s & 16711422) >> 1, false);
@@ -168,7 +168,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
         float g = this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         super.render(guiGraphics, i, j, g);
         this.renderTooltip(guiGraphics, i, j);
-        boolean bl = this.minecraft.player.getAbilities().instabuild;
+        boolean bl = this.minecraft.player.hasInfiniteMaterials();
         int k = this.menu.getGoldCount();
 
         for (int l = 0; l < 3; l++) {

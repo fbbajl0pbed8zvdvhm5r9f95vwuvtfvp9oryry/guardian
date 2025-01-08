@@ -101,7 +101,7 @@ public class GameTestRunner {
                             GameTestRunner.this.currentBatch.afterBatchFunction().accept(GameTestRunner.this.level);
                             GameTestRunner.this.batchListeners
                                 .forEach(gameTestBatchListener -> gameTestBatchListener.testBatchFinished(GameTestRunner.this.currentBatch));
-                            LongSet longSet = new LongArraySet(GameTestRunner.this.level.getForcedChunks());
+                            LongSet longSet = new LongArraySet(GameTestRunner.this.level.getForceLoadedChunks());
                             longSet.forEach(l -> GameTestRunner.this.level.setChunkForced(ChunkPos.getX(l), ChunkPos.getZ(l), false));
                             GameTestRunner.this.runBatch(i + 1);
                         }
@@ -120,7 +120,7 @@ public class GameTestRunner {
                     public void testFailed(GameTestInfo gameTestInfo, GameTestRunner gameTestRunner) {
                         if (GameTestRunner.this.haltOnError) {
                             GameTestRunner.this.currentBatch.afterBatchFunction().accept(GameTestRunner.this.level);
-                            LongSet longSet = new LongArraySet(GameTestRunner.this.level.getForcedChunks());
+                            LongSet longSet = new LongArraySet(GameTestRunner.this.level.getForceLoadedChunks());
                             longSet.forEach(l -> GameTestRunner.this.level.setChunkForced(ChunkPos.getX(l), ChunkPos.getZ(l), false));
                             GameTestTicker.SINGLETON.clear();
                         } else {

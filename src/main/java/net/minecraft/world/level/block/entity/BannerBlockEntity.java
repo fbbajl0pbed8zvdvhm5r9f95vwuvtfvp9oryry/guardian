@@ -8,8 +8,11 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -50,20 +53,21 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     @Override
     protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.saveAdditional(compoundTag, provider);
+        RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
         if (!this.patterns.equals(BannerPatternLayers.EMPTY)) {
-            compoundTag.put("patterns", BannerPatternLayers.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), this.patterns).getOrThrow());
+            compoundTag.put("patterns", BannerPatternLayers.CODEC.encodeStart(registryOps, this.patterns).getOrThrow());
         }
 
         if (this.name != null) {
-            compoundTag.putString("CustomName", Component.Serializer.toJson(this.name, provider));
+            compoundTag.put("CustomName", ComponentSerialization.CODEC.encodeStart(registryOps, this.name).getOrThrow());
         }
     }
 
     @Override
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
-        if (compoundTag.contains("CustomName", 8)) {
-            this.name = parseCustomNameSafe(compoundTag.getString("CustomName"), provider);
+        if (compoundTag.contains("CustomName")) {
+            this.name = parseCustomNameSafe(compoundTag.get("CustomName"), provider);
         }
 
         if (compoundTag.contains("patterns")) {

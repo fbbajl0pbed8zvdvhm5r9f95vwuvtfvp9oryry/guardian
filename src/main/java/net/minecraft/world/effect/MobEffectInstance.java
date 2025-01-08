@@ -181,6 +181,12 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
         return !this.isInfiniteDuration() && this.duration <= i;
     }
 
+    public MobEffectInstance withScaledDuration(float f) {
+        MobEffectInstance mobEffectInstance = new MobEffectInstance(this);
+        mobEffectInstance.duration = mobEffectInstance.mapDuration(i -> Math.max(Mth.floor(i * f), 1));
+        return mobEffectInstance;
+    }
+
     public int mapDuration(Int2IntFunction int2IntFunction) {
         return !this.isInfiniteDuration() && this.duration != 0 ? int2IntFunction.applyAsInt(this.duration) : this.duration;
     }
@@ -209,37 +215,54 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
         return this.showIcon;
     }
 
-    public boolean tick(LivingEntity livingEntity, Runnable runnable) {
-        if (this.hasRemainingDuration()) {
-            int i = this.isInfiniteDuration() ? livingEntity.tickCount : this.duration;
-            if (livingEntity.level() instanceof ServerLevel serverLevel
-                && this.effect.value().shouldApplyEffectTickThisTick(i, this.amplifier)
-                && !this.effect.value().applyEffectTick(serverLevel, livingEntity, this.amplifier)) {
-                livingEntity.removeEffect(this.effect);
-            }
+    public boolean tickServer(ServerLevel serverLevel, LivingEntity livingEntity, Runnable runnable) {
+        if (!this.hasRemainingDuration()) {
+            return false;
+        }
 
+        int i = this.isInfiniteDuration() ? livingEntity.tickCount : this.duration;
+        if (this.effect.value().shouldApplyEffectTickThisTick(i, this.amplifier)
+            && !this.effect.value().applyEffectTick(serverLevel, livingEntity, this.amplifier)) {
+            return false;
+        }
+
+        this.tickDownDuration();
+        if (this.downgradeToHiddenEffect()) {
+            runnable.run();
+        }
+
+        return this.hasRemainingDuration();
+    }
+
+    public void tickClient() {
+        if (this.hasRemainingDuration()) {
             this.tickDownDuration();
-            if (this.duration == 0 && this.hiddenEffect != null) {
-                this.setDetailsFrom(this.hiddenEffect);
-                this.hiddenEffect = this.hiddenEffect.hiddenEffect;
-                runnable.run();
-            }
+            this.downgradeToHiddenEffect();
         }
 
         this.blendState.tick(this);
-        return this.hasRemainingDuration();
     }
 
     private boolean hasRemainingDuration() {
         return this.isInfiniteDuration() || this.duration > 0;
     }
 
-    private int tickDownDuration() {
+    private void tickDownDuration() {
         if (this.hiddenEffect != null) {
             this.hiddenEffect.tickDownDuration();
         }
 
-        return this.duration = this.mapDuration(i -> i - 1);
+        this.duration = this.mapDuration(i -> i - 1);
+    }
+
+    private boolean downgradeToHiddenEffect() {
+        if (this.duration == 0 && this.hiddenEffect != null) {
+            this.setDetailsFrom(this.hiddenEffect);
+            this.hiddenEffect = this.hiddenEffect.hiddenEffect;
+            return true;
+        } else {
+            return false;
+        }
     }
 
     public void onEffectStarted(LivingEntity livingEntity) {
@@ -353,7 +376,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
         private float factorPreviousFrame;
 
         public void setImmediate(MobEffectInstance mobEffectInstance) {
-            this.factor = computeTarget(mobEffectInstance);
+            this.factor = hasEffect(mobEffectInstance) ? 1.0F : 0.0F;
             this.factorPreviousFrame = this.factor;
         }
 
@@ -364,25 +387,22 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
 
         public void tick(MobEffectInstance mobEffectInstance) {
             this.factorPreviousFrame = this.factor;
-            int i = getBlendDuration(mobEffectInstance);
-            if (i == 0) {
-                this.factor = 1.0F;
-            } else {
-                float f = computeTarget(mobEffectInstance);
-                if (this.factor != f) {
+            boolean bl = hasEffect(mobEffectInstance);
+            float f = bl ? 1.0F : 0.0F;
+            if (this.factor != f) {
+                MobEffect mobEffect = mobEffectInstance.getEffect().value();
+                int i = bl ? mobEffect.getBlendInDurationTicks() : mobEffect.getBlendOutDurationTicks();
+                if (i == 0) {
+                    this.factor = f;
+                } else {
                     float g = 1.0F / i;
                     this.factor = this.factor + Mth.clamp(f - this.factor, -g, g);
                 }
             }
         }
 
-        private static float computeTarget(MobEffectInstance mobEffectInstance) {
-            boolean bl = !mobEffectInstance.endsWithin(getBlendDuration(mobEffectInstance));
-            return bl ? 1.0F : 0.0F;
-        }
-
-        private static int getBlendDuration(MobEffectInstance mobEffectInstance) {
-            return mobEffectInstance.getEffect().value().getBlendDurationTicks();
+        private static boolean hasEffect(MobEffectInstance mobEffectInstance) {
+            return !mobEffectInstance.endsWithin(mobEffectInstance.getEffect().value().getBlendOutAdvanceTicks());
         }
 
         public float getFactor(LivingEntity livingEntity, float f) {

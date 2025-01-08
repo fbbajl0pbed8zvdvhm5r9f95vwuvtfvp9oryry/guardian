@@ -10,7 +10,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.worldgen.Pools;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.random.SimpleWeightedRandomList;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 public interface PoolAliasBinding {
@@ -28,18 +28,18 @@ public interface PoolAliasBinding {
         return new Direct(resourceKey, resourceKey2);
     }
 
-    static Random random(String string, SimpleWeightedRandomList<String> simpleWeightedRandomList) {
-        SimpleWeightedRandomList.Builder<ResourceKey<StructureTemplatePool>> builder = SimpleWeightedRandomList.builder();
-        simpleWeightedRandomList.unwrap().forEach(wrapper -> builder.add(Pools.createKey(wrapper.data()), wrapper.getWeight().asInt()));
+    static Random random(String string, WeightedList<String> weightedList) {
+        WeightedList.Builder<ResourceKey<StructureTemplatePool>> builder = WeightedList.builder();
+        weightedList.unwrap().forEach(weighted -> builder.add(Pools.createKey(weighted.value()), weighted.weight()));
         return random(Pools.createKey(string), builder.build());
     }
 
-    static Random random(ResourceKey<StructureTemplatePool> resourceKey, SimpleWeightedRandomList<ResourceKey<StructureTemplatePool>> simpleWeightedRandomList) {
-        return new Random(resourceKey, simpleWeightedRandomList);
+    static Random random(ResourceKey<StructureTemplatePool> resourceKey, WeightedList<ResourceKey<StructureTemplatePool>> weightedList) {
+        return new Random(resourceKey, weightedList);
     }
 
-    static RandomGroup randomGroup(SimpleWeightedRandomList<List<PoolAliasBinding>> simpleWeightedRandomList) {
-        return new RandomGroup(simpleWeightedRandomList);
+    static RandomGroup randomGroup(WeightedList<List<PoolAliasBinding>> weightedList) {
+        return new RandomGroup(weightedList);
     }
 
     MapCodec<? extends PoolAliasBinding> codec();

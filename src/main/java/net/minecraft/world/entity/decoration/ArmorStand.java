@@ -536,10 +536,9 @@ public class ArmorStand extends LivingEntity {
     }
 
     @Override
-    protected float tickHeadTurn(float f, float g) {
+    protected void tickHeadTurn(float f) {
         this.yBodyRotO = this.yRotO;
         this.yBodyRot = this.getYRot();
-        return 0.0F;
     }
 
     @Override
@@ -735,7 +734,7 @@ public class ArmorStand extends LivingEntity {
 
     @Override
     public boolean skipAttackInteraction(Entity entity) {
-        return entity instanceof Player && !this.level().mayInteract((Player)entity, this.blockPosition());
+        return entity instanceof Player player && !this.level().mayInteract(player, this.blockPosition());
     }
 
     @Override

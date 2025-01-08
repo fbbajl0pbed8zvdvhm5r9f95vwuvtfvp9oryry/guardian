@@ -231,7 +231,7 @@ public class LongJump extends Behavior<Breeze> {
             float f = 0.058333334F * (float)breeze.getAttributeValue(Attributes.FOLLOW_RANGE);
             Optional<Vec3> optional = LongJumpUtil.calculateJumpVectorForAngle(breeze, vec3, f, i, false);
             if (optional.isPresent()) {
-                if (breeze.hasEffect(MobEffects.JUMP)) {
+                if (breeze.hasEffect(MobEffects.JUMP_BOOST)) {
                     double d = optional.get().normalize().y * breeze.getJumpBoostPower();
                     return optional.map(vec3x -> vec3x.add(0.0, d, 0.0));
                 }

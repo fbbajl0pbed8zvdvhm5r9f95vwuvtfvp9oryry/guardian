@@ -18,7 +18,7 @@ public record MapBanner(BlockPos pos, DyeColor color, Optional<Component> name) 
         instance -> instance.group(
                 BlockPos.CODEC.fieldOf("pos").forGetter(MapBanner::pos),
                 DyeColor.CODEC.lenientOptionalFieldOf("color", DyeColor.WHITE).forGetter(MapBanner::color),
-                ComponentSerialization.FLAT_CODEC.lenientOptionalFieldOf("name").forGetter(MapBanner::name)
+                ComponentSerialization.CODEC.lenientOptionalFieldOf("name").forGetter(MapBanner::name)
             )
             .apply(instance, MapBanner::new)
     );

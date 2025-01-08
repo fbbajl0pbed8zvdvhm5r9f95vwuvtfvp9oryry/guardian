@@ -155,7 +155,8 @@ public class PlaceCommand {
                                         Rotation.NONE,
                                         Mirror.NONE,
                                         1.0F,
-                                        0
+                                        0,
+                                        false
                                     )
                                 )
                                 .then(
@@ -168,7 +169,8 @@ public class PlaceCommand {
                                                 Rotation.NONE,
                                                 Mirror.NONE,
                                                 1.0F,
-                                                0
+                                                0,
+                                                false
                                             )
                                         )
                                         .then(
@@ -181,7 +183,8 @@ public class PlaceCommand {
                                                         TemplateRotationArgument.getRotation(commandContext, "rotation"),
                                                         Mirror.NONE,
                                                         1.0F,
-                                                        0
+                                                        0,
+                                                        false
                                                     )
                                                 )
                                                 .then(
@@ -194,7 +197,8 @@ public class PlaceCommand {
                                                                 TemplateRotationArgument.getRotation(commandContext, "rotation"),
                                                                 TemplateMirrorArgument.getMirror(commandContext, "mirror"),
                                                                 1.0F,
-                                                                0
+                                                                0,
+                                                                false
                                                             )
                                                         )
                                                         .then(
@@ -207,7 +211,8 @@ public class PlaceCommand {
                                                                         TemplateRotationArgument.getRotation(commandContext, "rotation"),
                                                                         TemplateMirrorArgument.getMirror(commandContext, "mirror"),
                                                                         FloatArgumentType.getFloat(commandContext, "integrity"),
-                                                                        0
+                                                                        0,
+                                                                        false
                                                                     )
                                                                 )
                                                                 .then(
@@ -220,8 +225,24 @@ public class PlaceCommand {
                                                                                 TemplateRotationArgument.getRotation(commandContext, "rotation"),
                                                                                 TemplateMirrorArgument.getMirror(commandContext, "mirror"),
                                                                                 FloatArgumentType.getFloat(commandContext, "integrity"),
-                                                                                IntegerArgumentType.getInteger(commandContext, "seed")
+                                                                                IntegerArgumentType.getInteger(commandContext, "seed"),
+                                                                                false
                                                                             )
+                                                                        )
+                                                                        .then(
+                                                                            Commands.literal("strict")
+                                                                                .executes(
+                                                                                    commandContext -> placeTemplate(
+                                                                                        commandContext.getSource(),
+                                                                                        ResourceLocationArgument.getId(commandContext, "template"),
+                                                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
+                                                                                        TemplateRotationArgument.getRotation(commandContext, "rotation"),
+                                                                                        TemplateMirrorArgument.getMirror(commandContext, "mirror"),
+                                                                                        FloatArgumentType.getFloat(commandContext, "integrity"),
+                                                                                        IntegerArgumentType.getInteger(commandContext, "seed"),
+                                                                                        true
+                                                                                    )
+                                                                                )
                                                                         )
                                                                 )
                                                         )
@@ -315,7 +336,14 @@ public class PlaceCommand {
     }
 
     public static int placeTemplate(
-        CommandSourceStack commandSourceStack, ResourceLocation resourceLocation, BlockPos blockPos, Rotation rotation, Mirror mirror, float f, int i
+        CommandSourceStack commandSourceStack,
+        ResourceLocation resourceLocation,
+        BlockPos blockPos,
+        Rotation rotation,
+        Mirror mirror,
+        float f,
+        int i,
+        boolean bl
     ) throws CommandSyntaxException {
         ServerLevel serverLevel = commandSourceStack.getLevel();
         StructureTemplateManager structureTemplateManager = serverLevel.getStructureManager();
@@ -333,13 +361,15 @@ public class PlaceCommand {
 
         StructureTemplate structureTemplate = optional.get();
         checkLoaded(serverLevel, new ChunkPos(blockPos), new ChunkPos(blockPos.offset(structureTemplate.getSize())));
-        StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings().setMirror(mirror).setRotation(rotation);
+        StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings().setMirror(mirror).setRotation(rotation).setKnownShape(bl);
         if (f < 1.0F) {
             structurePlaceSettings.clearProcessors().addProcessor(new BlockRotProcessor(f)).setRandom(StructureBlockEntity.createRandom(i));
         }
 
-        boolean bl = structureTemplate.placeInWorld(serverLevel, blockPos, blockPos, structurePlaceSettings, StructureBlockEntity.createRandom(i), 2);
-        if (!bl) {
+        boolean bl2 = structureTemplate.placeInWorld(
+            serverLevel, blockPos, blockPos, structurePlaceSettings, StructureBlockEntity.createRandom(i), 2 | (bl ? 304 : 0)
+        );
+        if (!bl2) {
             throw ERROR_TEMPLATE_FAILED.create();
         }
 

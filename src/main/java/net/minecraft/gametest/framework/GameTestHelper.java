@@ -284,8 +284,8 @@ public class GameTestHelper {
             }
 
             @Override
-            public boolean isLocalPlayer() {
-                return true;
+            public boolean isClientAuthoritative() {
+                return false;
             }
         };
     }
@@ -830,6 +830,12 @@ public class GameTestHelper {
         BlockPos blockPos2 = this.absolutePos(blockPos);
         ServerLevel serverLevel = this.getLevel();
         serverLevel.getBlockState(blockPos2).randomTick(serverLevel, blockPos2, serverLevel.random);
+    }
+
+    public void tickBlock(BlockPos blockPos) {
+        BlockPos blockPos2 = this.absolutePos(blockPos);
+        ServerLevel serverLevel = this.getLevel();
+        serverLevel.getBlockState(blockPos2).tick(serverLevel, blockPos2, serverLevel.random);
     }
 
     public void tickPrecipitation(BlockPos blockPos) {

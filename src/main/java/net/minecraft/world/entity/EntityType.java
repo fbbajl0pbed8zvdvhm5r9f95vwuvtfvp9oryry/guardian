@@ -1126,7 +1126,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     public T spawn(
         ServerLevel serverLevel,
         @Nullable ItemStack itemStack,
-        @Nullable Player player,
+        @Nullable LivingEntity livingEntity,
         BlockPos blockPos,
         EntitySpawnReason entitySpawnReason,
         boolean bl,
@@ -1134,7 +1134,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     ) {
         Consumer<T> consumer;
         if (itemStack != null) {
-            consumer = createDefaultStackConfig(serverLevel, itemStack, player);
+            consumer = createDefaultStackConfig(serverLevel, itemStack, livingEntity);
         } else {
             consumer = entity -> {};
         }
@@ -1142,12 +1142,14 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         return this.spawn(serverLevel, consumer, blockPos, entitySpawnReason, bl, bl2);
     }
 
-    public static <T extends Entity> Consumer<T> createDefaultStackConfig(Level level, ItemStack itemStack, @Nullable Player player) {
-        return appendDefaultStackConfig(entity -> {}, level, itemStack, player);
+    public static <T extends Entity> Consumer<T> createDefaultStackConfig(Level level, ItemStack itemStack, @Nullable LivingEntity livingEntity) {
+        return appendDefaultStackConfig(entity -> {}, level, itemStack, livingEntity);
     }
 
-    public static <T extends Entity> Consumer<T> appendDefaultStackConfig(Consumer<T> consumer, Level level, ItemStack itemStack, @Nullable Player player) {
-        return appendCustomEntityStackConfig(appendCustomNameConfig(consumer, itemStack), level, itemStack, player);
+    public static <T extends Entity> Consumer<T> appendDefaultStackConfig(
+        Consumer<T> consumer, Level level, ItemStack itemStack, @Nullable LivingEntity livingEntity
+    ) {
+        return appendCustomEntityStackConfig(appendCustomNameConfig(consumer, itemStack), level, itemStack, livingEntity);
     }
 
     public static <T extends Entity> Consumer<T> appendCustomNameConfig(Consumer<T> consumer, ItemStack itemStack) {
@@ -1155,9 +1157,11 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         return component != null ? consumer.andThen(entity -> entity.setCustomName(component)) : consumer;
     }
 
-    public static <T extends Entity> Consumer<T> appendCustomEntityStackConfig(Consumer<T> consumer, Level level, ItemStack itemStack, @Nullable Player player) {
+    public static <T extends Entity> Consumer<T> appendCustomEntityStackConfig(
+        Consumer<T> consumer, Level level, ItemStack itemStack, @Nullable LivingEntity livingEntity
+    ) {
         CustomData customData = itemStack.getOrDefault(DataComponents.ENTITY_DATA, CustomData.EMPTY);
-        return !customData.isEmpty() ? consumer.andThen(entity -> updateCustomEntityTag(level, player, entity, customData)) : consumer;
+        return !customData.isEmpty() ? consumer.andThen(entity -> updateCustomEntityTag(level, livingEntity, entity, customData)) : consumer;
     }
 
     @Nullable
@@ -1217,14 +1221,14 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         return 1.0 + Shapes.collide(Direction.Axis.Y, aABB, iterable, bl ? -2.0 : -1.0);
     }
 
-    public static void updateCustomEntityTag(Level level, @Nullable Player player, @Nullable Entity entity, CustomData customData) {
+    public static void updateCustomEntityTag(Level level, @Nullable LivingEntity livingEntity, @Nullable Entity entity, CustomData customData) {
         MinecraftServer minecraftServer = level.getServer();
         if (minecraftServer != null && entity != null) {
             EntityType<?> entityType = customData.parseEntityType(minecraftServer.registryAccess(), Registries.ENTITY_TYPE);
             if (entity.getType() == entityType) {
                 if (level.isClientSide
                     || !entity.getType().onlyOpCanSetNbt()
-                    || player != null && minecraftServer.getPlayerList().isOp(player.getGameProfile())) {
+                    || livingEntity instanceof Player player && minecraftServer.getPlayerList().isOp(player.getGameProfile())) {
                     customData.loadInto(entity);
                 }
             }
@@ -1359,6 +1363,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
                 }));
             }
 
+            @Nullable
             @Override
             public Spliterator<Entity> trySplit() {
                 return null;
@@ -1466,7 +1471,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         private DependantName<EntityType<?>, Optional<ResourceKey<LootTable>>> lootTable = resourceKey -> Optional.of(
             ResourceKey.create(Registries.LOOT_TABLE, resourceKey.location().withPrefix("entities/"))
         );
-        private DependantName<EntityType<?>, String> descriptionId = resourceKey -> Util.makeDescriptionId("entity", resourceKey.location());
+        private final DependantName<EntityType<?>, String> descriptionId = resourceKey -> Util.makeDescriptionId("entity", resourceKey.location());
 
         private Builder(EntityType.EntityFactory<T> entityFactory, MobCategory mobCategory) {
             this.factory = entityFactory;
@@ -1606,6 +1611,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
 
     @FunctionalInterface
     public interface EntityFactory<T extends Entity> {
+        @Nullable
         T create(EntityType<T> entityType, Level level);
     }
 }

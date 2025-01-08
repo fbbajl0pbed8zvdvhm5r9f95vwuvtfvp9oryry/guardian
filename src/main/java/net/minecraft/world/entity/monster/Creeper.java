@@ -248,6 +248,7 @@ public class Creeper extends Monster {
             areaEffectCloud.setRadiusOnUse(-0.5F);
             areaEffectCloud.setWaitTime(10);
             areaEffectCloud.setDuration(areaEffectCloud.getDuration() / 2);
+            areaEffectCloud.setPotionDurationScale(0.25F);
             areaEffectCloud.setRadiusPerTick(-areaEffectCloud.getRadius() / areaEffectCloud.getDuration());
 
             for (MobEffectInstance mobEffectInstance : collection) {
