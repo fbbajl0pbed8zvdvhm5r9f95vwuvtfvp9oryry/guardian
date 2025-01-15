@@ -105,6 +105,8 @@ import net.minecraft.world.level.block.entity.CommandBlockEntity;
 import net.minecraft.world.level.block.entity.JigsawBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.StructureBlockEntity;
+import net.minecraft.world.level.block.entity.TestBlockEntity;
+import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -205,7 +207,7 @@ public abstract class Player extends LivingEntity {
         this.gameProfile = gameProfile;
         this.inventoryMenu = new InventoryMenu(this.inventory, !level.isClientSide, this);
         this.containerMenu = this.inventoryMenu;
-        this.moveTo(blockPos.getX() + 0.5, blockPos.getY() + 1, blockPos.getZ() + 0.5, f, 0.0F);
+        this.snapTo(blockPos.getX() + 0.5, blockPos.getY() + 1, blockPos.getZ() + 0.5, f, 0.0F);
     }
 
     public boolean blockActionRestricted(Level level, BlockPos blockPos, GameType gameType) {
@@ -585,7 +587,7 @@ public abstract class Player extends LivingEntity {
 
         this.playShoulderEntityAmbientSound(this.getShoulderEntityLeft());
         this.playShoulderEntityAmbientSound(this.getShoulderEntityRight());
-        if (!this.level().isClientSide && (this.fallDistance > 0.5F || this.isInWater()) || this.abilities.flying || this.isSleeping() || this.isInPowderSnow) {
+        if (!this.level().isClientSide && (this.fallDistance > 0.5 || this.isInWater()) || this.abilities.flying || this.isSleeping() || this.isInPowderSnow) {
             this.removeEntitiesOnShoulder();
         }
     }
@@ -988,6 +990,12 @@ public abstract class Player extends LivingEntity {
     public void openStructureBlock(StructureBlockEntity structureBlockEntity) {
     }
 
+    public void openTestBlock(TestBlockEntity testBlockEntity) {
+    }
+
+    public void openTestInstanceBlock(TestInstanceBlockEntity testInstanceBlockEntity) {
+    }
+
     public void openJigsawBlock(JigsawBlockEntity jigsawBlockEntity) {
     }
 
@@ -1113,9 +1121,13 @@ public abstract class Player extends LivingEntity {
         return this.onGround() || this.fallDistance < f && !this.canFallAtLeast(0.0, 0.0, f - this.fallDistance);
     }
 
-    private boolean canFallAtLeast(double d, double e, float f) {
+    private boolean canFallAtLeast(double d, double e, double f) {
         AABB aABB = this.getBoundingBox();
-        return this.level().noCollision(this, new AABB(aABB.minX + d, aABB.minY - f - 1.0E-5F, aABB.minZ + e, aABB.maxX + d, aABB.minY, aABB.maxZ + e));
+        return this.level()
+            .noCollision(
+                this,
+                new AABB(aABB.minX + 1.0E-7 + d, aABB.minY - f - 1.0E-7, aABB.minZ + 1.0E-7 + e, aABB.maxX - 1.0E-7 + d, aABB.minY, aABB.maxZ - 1.0E-7 + e)
+            );
     }
 
     public void attack(Entity entity) {
@@ -1147,7 +1159,7 @@ public abstract class Player extends LivingEntity {
 
                         f += itemStack.getItem().getAttackDamageBonus(entity, f, damageSource);
                         boolean bl4 = bl
-                            && this.fallDistance > 0.0F
+                            && this.fallDistance > 0.0
                             && !this.onGround()
                             && !this.onClimbable()
                             && !this.isInWater()
@@ -1508,30 +1520,30 @@ public abstract class Player extends LivingEntity {
     }
 
     @Override
-    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
+    public boolean causeFallDamage(double d, float f, DamageSource damageSource) {
         if (this.abilities.mayfly) {
             return false;
         }
 
-        if (f >= 2.0F) {
-            this.awardStat(Stats.FALL_ONE_CM, (int)Math.round(f * 100.0));
+        if (d >= 2.0) {
+            this.awardStat(Stats.FALL_ONE_CM, (int)Math.round(d * 100.0));
         }
 
         boolean bl = this.currentImpulseImpactPos != null && this.ignoreFallDamageFromCurrentImpulse;
-        float h;
+        double e;
         if (bl) {
-            h = Math.min(f, (float)(this.currentImpulseImpactPos.y - this.getY()));
-            boolean bl2 = h <= 0.0F;
+            e = Math.min(d, this.currentImpulseImpactPos.y - this.getY());
+            boolean bl2 = e <= 0.0;
             if (bl2) {
                 this.resetCurrentImpulseContext();
             } else {
                 this.tryResetCurrentImpulseContext();
             }
         } else {
-            h = f;
+            e = d;
         }
 
-        if (h > 0.0F && super.causeFallDamage(h, g, damageSource)) {
+        if (e > 0.0 && super.causeFallDamage(e, f, damageSource)) {
             this.resetCurrentImpulseContext();
             return true;
         } else {
@@ -1760,21 +1772,6 @@ public abstract class Player extends LivingEntity {
 
     public boolean addItem(ItemStack itemStack) {
         return this.inventory.add(itemStack);
-    }
-
-    @Override
-    public Iterable<ItemStack> getHandSlots() {
-        return Lists.newArrayList(this.getMainHandItem(), this.getOffhandItem());
-    }
-
-    @Override
-    public Iterable<ItemStack> getArmorSlots() {
-        return this.inventory.armor;
-    }
-
-    @Override
-    public boolean canUseSlot(EquipmentSlot equipmentSlot) {
-        return equipmentSlot != EquipmentSlot.BODY;
     }
 
     public boolean setEntityOnShoulder(CompoundTag compoundTag) {

@@ -26,6 +26,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentHolder;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentPatch;
@@ -87,6 +88,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.enchantment.Repairable;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -570,7 +572,7 @@ public final class ItemStack implements DataComponentHolder {
         this.getItem().postHurtEnemy(this, livingEntity, livingEntity2);
         Weapon weapon = this.get(DataComponents.WEAPON);
         if (weapon != null) {
-            this.hurtAndBreak(weapon.damagePerAttack(), livingEntity2, EquipmentSlot.MAINHAND);
+            this.hurtAndBreak(weapon.itemDamagePerAttack(), livingEntity2, EquipmentSlot.MAINHAND);
         }
     }
 
@@ -586,6 +588,14 @@ public final class ItemStack implements DataComponentHolder {
     }
 
     public InteractionResult interactLivingEntity(Player player, LivingEntity livingEntity, InteractionHand interactionHand) {
+        Equippable equippable = this.get(DataComponents.EQUIPPABLE);
+        if (equippable != null && equippable.equipOnInteract()) {
+            InteractionResult interactionResult = equippable.equipOnTarget(player, livingEntity, this);
+            if (interactionResult != InteractionResult.PASS) {
+                return interactionResult;
+            }
+        }
+
         return this.getItem().interactLivingEntity(this, player, livingEntity, interactionHand);
     }
 
@@ -730,6 +740,10 @@ public final class ItemStack implements DataComponentHolder {
     @Nullable
     public <T> T set(DataComponentType<T> dataComponentType, @Nullable T object) {
         return this.components.set(dataComponentType, object);
+    }
+
+    public <T> void copyFrom(DataComponentType<T> dataComponentType, DataComponentGetter dataComponentGetter) {
+        this.set(dataComponentType, dataComponentGetter.get(dataComponentType));
     }
 
     @Nullable

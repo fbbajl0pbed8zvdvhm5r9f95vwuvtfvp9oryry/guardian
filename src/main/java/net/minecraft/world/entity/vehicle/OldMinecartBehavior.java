@@ -402,7 +402,9 @@ public class OldMinecartBehavior extends MinecartBehavior {
 
     @Override
     public Vec3 getKnownMovement(Vec3 vec3) {
-        return new Vec3(Mth.clamp(vec3.x, -0.4, 0.4), vec3.y, Mth.clamp(vec3.z, -0.4, 0.4));
+        return !Double.isNaN(vec3.x) && !Double.isNaN(vec3.y) && !Double.isNaN(vec3.z)
+            ? new Vec3(Mth.clamp(vec3.x, -0.4, 0.4), vec3.y, Mth.clamp(vec3.z, -0.4, 0.4))
+            : Vec3.ZERO;
     }
 
     @Override

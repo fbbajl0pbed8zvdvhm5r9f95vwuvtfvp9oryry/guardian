@@ -28,6 +28,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
@@ -293,37 +294,30 @@ public class LevelChunk extends ChunkAccess {
             profilerFiller.pop();
         }
 
-        boolean bl3 = blockState2.hasBlockEntity();
-        boolean bl4 = !blockState2.is(block);
-        boolean bl5 = (i & 64) != 0;
-        boolean bl6 = (i & 256) == 0;
-        if (bl4) {
-            if (this.level instanceof ServerLevel serverLevel) {
-                if (bl3 && bl6) {
-                    BlockEntity blockEntity = this.level.getBlockEntity(blockPos);
-                    if (blockEntity != null) {
-                        blockEntity.preRemoveSideEffects(blockPos, blockState2, bl5);
-                    }
+        boolean bl3 = !blockState2.is(block);
+        boolean bl4 = (i & 64) != 0;
+        boolean bl5 = (i & 256) == 0;
+        if (bl3 && blockState2.hasBlockEntity()) {
+            if (!this.level.isClientSide && bl5) {
+                BlockEntity blockEntity = this.level.getBlockEntity(blockPos);
+                if (blockEntity != null) {
+                    blockEntity.preRemoveSideEffects(blockPos, blockState2);
                 }
-
-                if (bl3) {
-                    this.removeBlockEntity(blockPos);
-                }
-
-                if ((i & 1) != 0) {
-                    blockState2.affectNeighborsAfterRemoval(serverLevel, blockPos, bl5);
-                }
-            } else if (bl3) {
-                this.removeBlockEntity(blockPos);
             }
+
+            this.removeBlockEntity(blockPos);
+        }
+
+        if ((bl3 || block instanceof BaseRailBlock) && this.level instanceof ServerLevel serverLevel && ((i & 1) != 0 || bl4)) {
+            blockState2.affectNeighborsAfterRemoval(serverLevel, blockPos, bl4);
         }
 
         if (!levelChunkSection.getBlockState(k, l, m).is(block)) {
             return null;
         }
 
-        if (!this.level.isClientSide && bl6) {
-            blockState.onPlace(this.level, blockPos, blockState2, bl5);
+        if (!this.level.isClientSide && bl5) {
+            blockState.onPlace(this.level, blockPos, blockState2, bl4);
         }
 
         if (blockState.hasBlockEntity()) {

@@ -1,13 +1,19 @@
 package net.minecraft.world.entity.animal;
 
 import com.mojang.serialization.Codec;
+import io.netty.buffer.ByteBuf;
 import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -30,7 +36,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -65,7 +70,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
-public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
+public class Rabbit extends Animal {
     public static final double STROLL_SPEED_MOD = 0.6;
     public static final double BREED_SPEED_MOD = 0.8;
     public static final double FOLLOW_SPEED_MOD = 1.0;
@@ -341,7 +346,7 @@ public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
         return Rabbit.Variant.byId(this.entityData.get(DATA_TYPE_ID));
     }
 
-    public void setVariant(Rabbit.Variant variant) {
+    private void setVariant(Rabbit.Variant variant) {
         if (variant == Rabbit.Variant.EVIL) {
             this.getAttribute(Attributes.ARMOR).setBaseValue(8.0);
             this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.4, true));
@@ -358,6 +363,30 @@ public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
         }
 
         this.entityData.set(DATA_TYPE_ID, variant.id);
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+        return dataComponentType == DataComponents.RABBIT_VARIANT
+            ? castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant())
+            : super.get(dataComponentType);
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
+        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.RABBIT_VARIANT);
+        super.applyImplicitComponents(dataComponentGetter);
+    }
+
+    @Override
+    protected <T> boolean applyImplicitComponent(DataComponentType<T> dataComponentType, T object) {
+        if (dataComponentType == DataComponents.RABBIT_VARIANT) {
+            this.setVariant(castComponentValue(DataComponents.RABBIT_VARIANT, object));
+            return true;
+        } else {
+            return super.applyImplicitComponent(dataComponentType, object);
+        }
     }
 
     @Nullable
@@ -603,6 +632,7 @@ public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
 
         private static final IntFunction<Rabbit.Variant> BY_ID = ByIdMap.sparse(Rabbit.Variant::id, values(), BROWN);
         public static final Codec<Rabbit.Variant> CODEC = StringRepresentable.fromEnum(Rabbit.Variant::values);
+        public static final StreamCodec<ByteBuf, Rabbit.Variant> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Rabbit.Variant::id);
         final int id;
         private final String name;
 

@@ -38,7 +38,12 @@ class ArmorSlot extends Slot {
 
     @Override
     public boolean mayPlace(ItemStack itemStack) {
-        return this.slot == this.owner.getEquipmentSlotForItem(itemStack);
+        return this.owner.isEquippableInSlot(itemStack, this.slot);
+    }
+
+    @Override
+    public boolean isActive() {
+        return this.owner.canUseSlot(this.slot);
     }
 
     @Override

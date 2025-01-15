@@ -334,7 +334,7 @@ public class ServerPlayer extends Player {
         this.server = minecraftServer;
         this.stats = minecraftServer.getPlayerList().getPlayerStats(this);
         this.advancements = minecraftServer.getPlayerList().getPlayerAdvancements(this);
-        this.moveTo(this.adjustSpawnLocation(serverLevel, serverLevel.getSharedSpawnPos()).getBottomCenter(), 0.0F, 0.0F);
+        this.snapTo(this.adjustSpawnLocation(serverLevel, serverLevel.getSharedSpawnPos()).getBottomCenter(), 0.0F, 0.0F);
         this.updateOptions(clientInformation);
         this.object = null;
     }
@@ -672,7 +672,7 @@ public class ServerPlayer extends Player {
         Entity entity = this.getCamera();
         if (entity != this) {
             if (entity.isAlive()) {
-                this.absMoveTo(entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot());
+                this.absSnapTo(entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot());
                 this.serverLevel().getChunkSource().move(this);
                 if (this.wantsToStopRiding()) {
                     this.setCamera(this);
@@ -823,7 +823,7 @@ public class ServerPlayer extends Player {
     }
 
     public void trackStartFallingPosition() {
-        if (this.fallDistance > 0.0F && this.startingToFallPosition == null) {
+        if (this.fallDistance > 0.0 && this.startingToFallPosition == null) {
             this.startingToFallPosition = this.position();
             if (this.currentImpulseImpactPos != null && this.currentImpulseImpactPos.y <= this.startingToFallPosition.y) {
                 CriteriaTriggers.FALL_AFTER_EXPLOSION.trigger(this, this.currentImpulseImpactPos, this.currentExplosionCause);
@@ -1229,9 +1229,9 @@ public class ServerPlayer extends Player {
 
     @Override
     protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
-        if (this.spawnExtraParticlesOnFall && bl && this.fallDistance > 0.0F) {
+        if (this.spawnExtraParticlesOnFall && bl && this.fallDistance > 0.0) {
             Vec3 vec3 = blockPos.getCenter().add(0.0, 0.5, 0.0);
-            int i = (int)Mth.clamp(50.0F * this.fallDistance, 0.0F, 200.0F);
+            int i = (int)Mth.clamp(50.0 * this.fallDistance, 0.0, 200.0);
             this.serverLevel().sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, blockState), vec3.x, vec3.y, vec3.z, i, 0.3F, 0.3F, 0.3F, 0.15F);
             this.spawnExtraParticlesOnFall = false;
         }
@@ -1622,8 +1622,8 @@ public class ServerPlayer extends Player {
     }
 
     @Override
-    public void moveTo(double d, double e, double f) {
-        super.moveTo(d, e, f);
+    public void snapTo(double d, double e, double f) {
+        super.snapTo(d, e, f);
         this.connection.resetPosition();
     }
 

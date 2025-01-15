@@ -19,7 +19,6 @@ import net.minecraft.advancements.critereon.EnchantmentPredicate;
 import net.minecraft.advancements.critereon.EntityEquipmentPredicate;
 import net.minecraft.advancements.critereon.EntityFlagsPredicate;
 import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.EntitySubPredicates;
 import net.minecraft.advancements.critereon.FilledBucketTrigger;
 import net.minecraft.advancements.critereon.FishingRodHookedTrigger;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
@@ -36,7 +35,6 @@ import net.minecraft.advancements.critereon.TameAnimalTrigger;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponentPredicate;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -638,7 +636,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                                         .body(
                                             ItemPredicate.Builder.item()
                                                 .of(holderGetter2, Items.WOLF_ARMOR)
-                                                .hasComponents(DataComponentPredicate.builder().expect(DataComponents.DAMAGE, 0).build())
+                                                .hasComponents(DataComponentPredicate.expect(DataComponents.DAMAGE, 0))
                                         )
                                 )
                         )
@@ -683,7 +681,9 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                         ItemPredicate.Builder.item().of(holderGetter2, Items.LEAD),
                         Optional.of(
                             EntityPredicate.wrap(
-                                EntityPredicate.Builder.entity().of(holderGetter, EntityType.FROG).subPredicate(EntitySubPredicates.frogVariant(reference))
+                                EntityPredicate.Builder.entity()
+                                    .of(holderGetter, EntityType.FROG)
+                                    .components(DataComponentPredicate.expect(DataComponents.FROG_VARIANT, reference))
                             )
                         )
                     )
@@ -753,7 +753,9 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
             .forEach(
                 reference -> builder.addCriterion(
                     reference.key().location().toString(),
-                    TameAnimalTrigger.TriggerInstance.tamedAnimal(EntityPredicate.Builder.entity().subPredicate(EntitySubPredicates.catVariant(reference)))
+                    TameAnimalTrigger.TriggerInstance.tamedAnimal(
+                        EntityPredicate.Builder.entity().components(DataComponentPredicate.expect(DataComponents.CAT_VARIANT, reference))
+                    )
                 )
             );
         return builder;
@@ -769,7 +771,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                     builder.addCriterion(
                         resourceKey.location().toString(),
                         TameAnimalTrigger.TriggerInstance.tamedAnimal(
-                            EntityPredicate.Builder.entity().subPredicate(EntitySubPredicates.wolfVariant(HolderSet.direct(holder)))
+                            EntityPredicate.Builder.entity().components(DataComponentPredicate.expect(DataComponents.WOLF_VARIANT, holder))
                         )
                     );
                 }

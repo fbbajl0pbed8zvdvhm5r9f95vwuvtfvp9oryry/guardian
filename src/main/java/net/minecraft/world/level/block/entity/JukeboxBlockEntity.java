@@ -145,7 +145,7 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
     }
 
     @Override
-    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState, boolean bl) {
+    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState) {
         this.popOutTheItem();
     }
 

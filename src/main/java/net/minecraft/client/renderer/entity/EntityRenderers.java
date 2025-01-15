@@ -112,7 +112,7 @@ public class EntityRenderers {
         register(EntityType.CREAKING, CreakingRenderer::new);
         register(EntityType.CREEPER, CreeperRenderer::new);
         register(EntityType.DOLPHIN, DolphinRenderer::new);
-        register(EntityType.DONKEY, context -> new DonkeyRenderer<>(context, ModelLayers.DONKEY, ModelLayers.DONKEY_BABY, false));
+        register(EntityType.DONKEY, context -> new DonkeyRenderer<>(context, DonkeyRenderer.Type.DONKEY));
         register(EntityType.DRAGON_FIREBALL, DragonFireballRenderer::new);
         register(EntityType.DROWNED, DrownedRenderer::new);
         register(EntityType.EGG, ThrownItemRenderer::new);
@@ -164,7 +164,7 @@ public class EntityRenderers {
         register(EntityType.MARKER, NoopRenderer::new);
         register(EntityType.MINECART, context -> new MinecartRenderer(context, ModelLayers.MINECART));
         register(EntityType.MOOSHROOM, MushroomCowRenderer::new);
-        register(EntityType.MULE, context -> new DonkeyRenderer<>(context, ModelLayers.MULE, ModelLayers.MULE_BABY, true));
+        register(EntityType.MULE, context -> new DonkeyRenderer<>(context, DonkeyRenderer.Type.MULE));
         register(EntityType.OCELOT, OcelotRenderer::new);
         register(EntityType.PAINTING, PaintingRenderer::new);
         register(EntityType.PANDA, PandaRenderer::new);
@@ -207,7 +207,7 @@ public class EntityRenderers {
         register(EntityType.SHULKER_BULLET, ShulkerBulletRenderer::new);
         register(EntityType.SILVERFISH, SilverfishRenderer::new);
         register(EntityType.SKELETON, SkeletonRenderer::new);
-        register(EntityType.SKELETON_HORSE, context -> new UndeadHorseRenderer(context, ModelLayers.SKELETON_HORSE, ModelLayers.SKELETON_HORSE_BABY, true));
+        register(EntityType.SKELETON_HORSE, context -> new UndeadHorseRenderer(context, UndeadHorseRenderer.Type.SKELETON));
         register(EntityType.SLIME, SlimeRenderer::new);
         register(EntityType.SMALL_FIREBALL, context -> new ThrownItemRenderer<>(context, 0.75F, true));
         register(EntityType.SNIFFER, SnifferRenderer::new);
@@ -245,7 +245,7 @@ public class EntityRenderers {
         register(EntityType.WOLF, WolfRenderer::new);
         register(EntityType.ZOGLIN, ZoglinRenderer::new);
         register(EntityType.ZOMBIE, ZombieRenderer::new);
-        register(EntityType.ZOMBIE_HORSE, context -> new UndeadHorseRenderer(context, ModelLayers.ZOMBIE_HORSE, ModelLayers.ZOMBIE_HORSE_BABY, false));
+        register(EntityType.ZOMBIE_HORSE, context -> new UndeadHorseRenderer(context, UndeadHorseRenderer.Type.ZOMBIE));
         register(EntityType.ZOMBIE_VILLAGER, ZombieVillagerRenderer::new);
         register(
             EntityType.ZOMBIFIED_PIGLIN,

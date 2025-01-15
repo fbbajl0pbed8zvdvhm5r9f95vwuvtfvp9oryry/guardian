@@ -13,8 +13,8 @@ public class V4071 extends NamespacedSchema {
     @Override
     public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
-        schema.register(map, "minecraft:creaking", () -> V100.equipment(schema));
-        schema.register(map, "minecraft:creaking_transient", () -> V100.equipment(schema));
+        schema.registerSimple(map, "minecraft:creaking");
+        schema.registerSimple(map, "minecraft:creaking_transient");
         return map;
     }
 

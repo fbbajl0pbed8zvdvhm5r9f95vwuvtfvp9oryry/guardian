@@ -118,7 +118,7 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
         if (endCrystal != null) {
             endCrystal.setBeamTarget(spikeConfiguration.getCrystalBeamTarget());
             endCrystal.setInvulnerable(spikeConfiguration.isCrystalInvulnerable());
-            endCrystal.moveTo(endSpike.getCenterX() + 0.5, endSpike.getHeight() + 1, endSpike.getCenterZ() + 0.5, randomSource.nextFloat() * 360.0F, 0.0F);
+            endCrystal.snapTo(endSpike.getCenterX() + 0.5, endSpike.getHeight() + 1, endSpike.getCenterZ() + 0.5, randomSource.nextFloat() * 360.0F, 0.0F);
             serverLevelAccessor.addFreshEntity(endCrystal);
             BlockPos blockPos2 = endCrystal.blockPosition();
             this.setBlock(serverLevelAccessor, blockPos2.below(), Blocks.BEDROCK.defaultBlockState());

@@ -22,8 +22,7 @@ public class V1929 extends NamespacedSchema {
                 "Inventory",
                 DSL.list(References.ITEM_STACK.in(schema)),
                 "Offers",
-                DSL.optionalFields("Recipes", DSL.list(References.VILLAGER_TRADE.in(schema))),
-                V100.equipment(schema)
+                DSL.optionalFields("Recipes", DSL.list(References.VILLAGER_TRADE.in(schema)))
             )
         );
         schema.register(
@@ -35,8 +34,7 @@ public class V1929 extends NamespacedSchema {
                 "SaddleItem",
                 References.ITEM_STACK.in(schema),
                 "DecorItem",
-                References.ITEM_STACK.in(schema),
-                V100.equipment(schema)
+                References.ITEM_STACK.in(schema)
             )
         );
         return map;

@@ -7,6 +7,9 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -31,7 +34,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -56,7 +58,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
-public class Shulker extends AbstractGolem implements VariantHolder<Optional<DyeColor>>, Enemy {
+public class Shulker extends AbstractGolem implements Enemy {
     private static final ResourceLocation COVERED_ARMOR_MODIFIER_ID = ResourceLocation.withDefaultNamespace("covered");
     private static final AttributeModifier COVERED_ARMOR_MODIFIER = new AttributeModifier(
         COVERED_ARMOR_MODIFIER_ID, 20.0, AttributeModifier.Operation.ADD_VALUE
@@ -448,7 +450,7 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
                 Shulker shulker = EntityType.SHULKER.create(this.level(), EntitySpawnReason.BREEDING);
                 if (shulker != null) {
                     shulker.setVariant(this.getVariant());
-                    shulker.moveTo(vec3);
+                    shulker.snapTo(vec3);
                     this.level().addFreshEntity(shulker);
                 }
             }
@@ -543,7 +545,7 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
         return Math.min(f, 3.0F);
     }
 
-    public void setVariant(Optional<DyeColor> optional) {
+    private void setVariant(Optional<DyeColor> optional) {
         this.entityData.set(DATA_COLOR_ID, optional.<Byte>map(dyeColor -> (byte)dyeColor.getId()).orElse((byte)16));
     }
 
@@ -555,6 +557,30 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
     public DyeColor getColor() {
         byte b = this.entityData.get(DATA_COLOR_ID);
         return b != 16 && b <= 15 ? DyeColor.byId(b) : null;
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+        return dataComponentType == DataComponents.SHULKER_COLOR
+            ? castComponentValue((DataComponentType<T>)dataComponentType, this.getColor())
+            : super.get(dataComponentType);
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
+        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.SHULKER_COLOR);
+        super.applyImplicitComponents(dataComponentGetter);
+    }
+
+    @Override
+    protected <T> boolean applyImplicitComponent(DataComponentType<T> dataComponentType, T object) {
+        if (dataComponentType == DataComponents.SHULKER_COLOR) {
+            this.setVariant(Optional.of(castComponentValue(DataComponents.SHULKER_COLOR, object)));
+            return true;
+        } else {
+            return super.applyImplicitComponent(dataComponentType, object);
+        }
     }
 
     class ShulkerAttackGoal extends Goal {

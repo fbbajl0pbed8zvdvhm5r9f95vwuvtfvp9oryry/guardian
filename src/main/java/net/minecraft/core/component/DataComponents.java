@@ -16,6 +16,21 @@ import net.minecraft.util.EncoderCache;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Unit;
 import net.minecraft.world.LockCode;
+import net.minecraft.world.entity.animal.CatVariant;
+import net.minecraft.world.entity.animal.Fox;
+import net.minecraft.world.entity.animal.FrogVariant;
+import net.minecraft.world.entity.animal.MushroomCow;
+import net.minecraft.world.entity.animal.Parrot;
+import net.minecraft.world.entity.animal.PigVariant;
+import net.minecraft.world.entity.animal.Rabbit;
+import net.minecraft.world.entity.animal.Salmon;
+import net.minecraft.world.entity.animal.TropicalFish;
+import net.minecraft.world.entity.animal.WolfVariant;
+import net.minecraft.world.entity.animal.axolotl.Axolotl;
+import net.minecraft.world.entity.animal.horse.Llama;
+import net.minecraft.world.entity.animal.horse.Variant;
+import net.minecraft.world.entity.decoration.PaintingVariant;
+import net.minecraft.world.entity.npc.VillagerType;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.AdventureModePredicate;
 import net.minecraft.world.item.DyeColor;
@@ -265,6 +280,69 @@ public class DataComponents {
     public static final DataComponentType<LockCode> LOCK = register("lock", builder -> builder.persistent(LockCode.CODEC));
     public static final DataComponentType<SeededContainerLoot> CONTAINER_LOOT = register(
         "container_loot", builder -> builder.persistent(SeededContainerLoot.CODEC)
+    );
+    public static final DataComponentType<Holder<VillagerType>> VILLAGER_VARIANT = register(
+        "villager/variant", builder -> builder.persistent(VillagerType.CODEC).networkSynchronized(VillagerType.STREAM_CODEC)
+    );
+    public static final DataComponentType<Holder<WolfVariant>> WOLF_VARIANT = register(
+        "wolf/variant", builder -> builder.persistent(WolfVariant.CODEC).networkSynchronized(WolfVariant.STREAM_CODEC)
+    );
+    public static final DataComponentType<DyeColor> WOLF_COLLAR = register(
+        "wolf/collar", builder -> builder.persistent(DyeColor.CODEC).networkSynchronized(DyeColor.STREAM_CODEC)
+    );
+    public static final DataComponentType<Fox.Variant> FOX_VARIANT = register(
+        "fox/variant", builder -> builder.persistent(Fox.Variant.CODEC).networkSynchronized(Fox.Variant.STREAM_CODEC)
+    );
+    public static final DataComponentType<Salmon.Variant> SALMON_SIZE = register(
+        "salmon/size", builder -> builder.persistent(Salmon.Variant.CODEC).networkSynchronized(Salmon.Variant.STREAM_CODEC)
+    );
+    public static final DataComponentType<Parrot.Variant> PARROT_VARIANT = register(
+        "parrot/variant", builder -> builder.persistent(Parrot.Variant.CODEC).networkSynchronized(Parrot.Variant.STREAM_CODEC)
+    );
+    public static final DataComponentType<TropicalFish.Pattern> TROPICAL_FISH_PATTERN = register(
+        "tropical_fish/pattern", builder -> builder.persistent(TropicalFish.Pattern.CODEC).networkSynchronized(TropicalFish.Pattern.STREAM_CODEC)
+    );
+    public static final DataComponentType<DyeColor> TROPICAL_FISH_BASE_COLOR = register(
+        "tropical_fish/base_color", builder -> builder.persistent(DyeColor.CODEC).networkSynchronized(DyeColor.STREAM_CODEC)
+    );
+    public static final DataComponentType<DyeColor> TROPICAL_FISH_PATTERN_COLOR = register(
+        "tropical_fish/pattern_color", builder -> builder.persistent(DyeColor.CODEC).networkSynchronized(DyeColor.STREAM_CODEC)
+    );
+    public static final DataComponentType<MushroomCow.Variant> MOOSHROOM_VARIANT = register(
+        "mooshroom/variant", builder -> builder.persistent(MushroomCow.Variant.CODEC).networkSynchronized(MushroomCow.Variant.STREAM_CODEC)
+    );
+    public static final DataComponentType<Rabbit.Variant> RABBIT_VARIANT = register(
+        "rabbit/variant", builder -> builder.persistent(Rabbit.Variant.CODEC).networkSynchronized(Rabbit.Variant.STREAM_CODEC)
+    );
+    public static final DataComponentType<Holder<PigVariant>> PIG_VARIANT = register(
+        "pig/variant", builder -> builder.persistent(PigVariant.CODEC).networkSynchronized(PigVariant.STREAM_CODEC)
+    );
+    public static final DataComponentType<Holder<FrogVariant>> FROG_VARIANT = register(
+        "frog/variant", builder -> builder.persistent(FrogVariant.CODEC).networkSynchronized(FrogVariant.STREAM_CODEC)
+    );
+    public static final DataComponentType<Variant> HORSE_VARIANT = register(
+        "horse/variant", builder -> builder.persistent(Variant.CODEC).networkSynchronized(Variant.STREAM_CODEC)
+    );
+    public static final DataComponentType<Holder<PaintingVariant>> PAINTING_VARIANT = register(
+        "painting/variant", builder -> builder.persistent(PaintingVariant.CODEC).networkSynchronized(PaintingVariant.STREAM_CODEC)
+    );
+    public static final DataComponentType<Llama.Variant> LLAMA_VARIANT = register(
+        "llama/variant", builder -> builder.persistent(Llama.Variant.CODEC).networkSynchronized(Llama.Variant.STREAM_CODEC)
+    );
+    public static final DataComponentType<Axolotl.Variant> AXOLOTL_VARIANT = register(
+        "axolotl/variant", builder -> builder.persistent(Axolotl.Variant.CODEC).networkSynchronized(Axolotl.Variant.STREAM_CODEC)
+    );
+    public static final DataComponentType<Holder<CatVariant>> CAT_VARIANT = register(
+        "cat/variant", builder -> builder.persistent(CatVariant.CODEC).networkSynchronized(CatVariant.STREAM_CODEC)
+    );
+    public static final DataComponentType<DyeColor> CAT_COLLAR = register(
+        "cat/collar", builder -> builder.persistent(DyeColor.CODEC).networkSynchronized(DyeColor.STREAM_CODEC)
+    );
+    public static final DataComponentType<DyeColor> SHEEP_COLOR = register(
+        "sheep/color", builder -> builder.persistent(DyeColor.CODEC).networkSynchronized(DyeColor.STREAM_CODEC)
+    );
+    public static final DataComponentType<DyeColor> SHULKER_COLOR = register(
+        "shulker/color", builder -> builder.persistent(DyeColor.CODEC).networkSynchronized(DyeColor.STREAM_CODEC)
     );
     public static final DataComponentMap COMMON_ITEM_COMPONENTS = DataComponentMap.builder()
         .set(MAX_STACK_SIZE, 64)

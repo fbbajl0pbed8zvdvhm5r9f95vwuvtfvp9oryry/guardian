@@ -109,7 +109,7 @@ public class VillagerMakeLove extends Behavior<Villager> {
         villager.setAge(6000);
         villager2.setAge(6000);
         villager3.setAge(-24000);
-        villager3.moveTo(villager.getX(), villager.getY(), villager.getZ(), 0.0F, 0.0F);
+        villager3.snapTo(villager.getX(), villager.getY(), villager.getZ(), 0.0F, 0.0F);
         serverLevel.addFreshEntityWithPassengers(villager3);
         serverLevel.broadcastEntityEvent(villager3, (byte)12);
         return Optional.of(villager3);

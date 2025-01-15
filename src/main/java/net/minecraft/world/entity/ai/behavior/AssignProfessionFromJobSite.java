@@ -26,7 +26,7 @@ public class AssignProfessionFromJobSite {
                         memoryAccessor.erase();
                         memoryAccessor2.set(globalPos);
                         serverLevel.broadcastEntityEvent(villager, (byte)14);
-                        if (villager.getVillagerData().getProfession() != VillagerProfession.NONE) {
+                        if (!villager.getVillagerData().profession().is(VillagerProfession.NONE)) {
                             return true;
                         }
 
@@ -35,12 +35,12 @@ public class AssignProfessionFromJobSite {
                             .flatMap(serverLevelx -> serverLevelx.getPoiManager().getType(globalPos.pos()))
                             .flatMap(
                                 holder -> BuiltInRegistries.VILLAGER_PROFESSION
-                                    .stream()
-                                    .filter(villagerProfession -> villagerProfession.heldJobSite().test((Holder<PoiType>)holder))
+                                    .listElements()
+                                    .filter(reference -> reference.value().heldJobSite().test((Holder<PoiType>)holder))
                                     .findFirst()
                             )
-                            .ifPresent(villagerProfession -> {
-                                villager.setVillagerData(villager.getVillagerData().setProfession(villagerProfession));
+                            .ifPresent(reference -> {
+                                villager.setVillagerData(villager.getVillagerData().withProfession(reference));
                                 villager.refreshBrain(serverLevel);
                             });
                         return true;

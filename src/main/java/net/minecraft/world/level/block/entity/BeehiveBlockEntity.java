@@ -12,6 +12,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -51,7 +52,7 @@ public class BeehiveBlockEntity extends BlockEntity {
         "Brain",
         "CanPickUpLoot",
         "DeathTime",
-        "FallDistance",
+        "fall_distance",
         "FallFlying",
         "Fire",
         "HandItems",
@@ -234,7 +235,7 @@ public class BeehiveBlockEntity extends BlockEntity {
                 double e = blockPos.getX() + 0.5 + d * direction.getStepX();
                 double g = blockPos.getY() + 0.5 - entity.getBbHeight() / 2.0F;
                 double h = blockPos.getZ() + 0.5 + d * direction.getStepZ();
-                entity.moveTo(e, g, h, entity.getYRot(), entity.getXRot());
+                entity.snapTo(e, g, h, entity.getYRot(), entity.getXRot());
             }
 
             level.playSound(null, blockPos, SoundEvents.BEEHIVE_EXIT, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -309,10 +310,10 @@ public class BeehiveBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void applyImplicitComponents(BlockEntity.DataComponentInput dataComponentInput) {
-        super.applyImplicitComponents(dataComponentInput);
+    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
+        super.applyImplicitComponents(dataComponentGetter);
         this.stored.clear();
-        List<BeehiveBlockEntity.Occupant> list = dataComponentInput.getOrDefault(DataComponents.BEES, List.of());
+        List<BeehiveBlockEntity.Occupant> list = dataComponentGetter.getOrDefault(DataComponents.BEES, List.of());
         list.forEach(this::storeBee);
     }
 

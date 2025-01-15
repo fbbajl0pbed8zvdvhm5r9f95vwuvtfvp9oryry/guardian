@@ -23,9 +23,9 @@ public class SlimeBlock extends HalfTransparentBlock {
     }
 
     @Override
-    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, float f) {
+    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, double d) {
         if (!entity.isSuppressingBounce()) {
-            entity.causeFallDamage(f, 0.0F, level.damageSources().fall());
+            entity.causeFallDamage(d, 0.0F, level.damageSources().fall());
         }
     }
 

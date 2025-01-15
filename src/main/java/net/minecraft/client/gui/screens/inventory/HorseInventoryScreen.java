@@ -35,7 +35,7 @@ public class HorseInventoryScreen extends AbstractContainerScreen<HorseInventory
             guiGraphics.blitSprite(RenderType::guiTextured, CHEST_SLOTS_SPRITE, 90, 54, 0, 0, k + 79, l + 17, this.inventoryColumns * 18, 54);
         }
 
-        if (this.horse.isSaddleable()) {
+        if (this.horse.canUseSlot(EquipmentSlot.SADDLE)) {
             this.drawSlot(guiGraphics, k + 7, l + 35 - 18);
         }
 

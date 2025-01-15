@@ -147,9 +147,9 @@ public interface HoverEvent {
         }
     }
 
-    record ShowText(Component text) implements HoverEvent {
+    record ShowText(Component value) implements HoverEvent {
         public static final MapCodec<HoverEvent.ShowText> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(ComponentSerialization.CODEC.fieldOf("text").forGetter(HoverEvent.ShowText::text))
+            instance -> instance.group(ComponentSerialization.CODEC.fieldOf("value").forGetter(HoverEvent.ShowText::value))
                 .apply(instance, HoverEvent.ShowText::new)
         );
 

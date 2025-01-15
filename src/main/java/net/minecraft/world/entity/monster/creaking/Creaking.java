@@ -115,7 +115,7 @@ public class Creaking extends Monster {
 
     @Override
     protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        return CreakingAi.makeBrain(this.brainProvider().makeBrain(dynamic));
+        return CreakingAi.makeBrain(this, this.brainProvider().makeBrain(dynamic));
     }
 
     @Override

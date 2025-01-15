@@ -17,6 +17,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
@@ -634,8 +636,8 @@ public class PiglinAi {
     }
 
     public static boolean isWearingSafeArmor(LivingEntity livingEntity) {
-        for (ItemStack itemStack : livingEntity.getArmorAndBodyArmorSlots()) {
-            if (itemStack.is(ItemTags.PIGLIN_SAFE_ARMOR)) {
+        for (EquipmentSlot equipmentSlot : EquipmentSlotGroup.ARMOR) {
+            if (livingEntity.getItemBySlot(equipmentSlot).is(ItemTags.PIGLIN_SAFE_ARMOR)) {
                 return true;
             }
         }

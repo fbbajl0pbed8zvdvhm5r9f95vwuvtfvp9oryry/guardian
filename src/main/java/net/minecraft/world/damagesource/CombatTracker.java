@@ -37,7 +37,7 @@ public class CombatTracker {
     public void recordDamage(DamageSource damageSource, float f) {
         this.recheckStatus();
         FallLocation fallLocation = FallLocation.getCurrentFallLocation(this.mob);
-        CombatEntry combatEntry = new CombatEntry(damageSource, f, fallLocation, this.mob.fallDistance);
+        CombatEntry combatEntry = new CombatEntry(damageSource, f, fallLocation, (float)this.mob.fallDistance);
         this.entries.add(combatEntry);
         this.lastDamageTime = this.mob.tickCount;
         this.takingDamage = true;

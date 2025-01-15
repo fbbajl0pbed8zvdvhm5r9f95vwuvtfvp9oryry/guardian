@@ -16,6 +16,7 @@ import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -216,11 +217,11 @@ public class SkullBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void applyImplicitComponents(BlockEntity.DataComponentInput dataComponentInput) {
-        super.applyImplicitComponents(dataComponentInput);
-        this.setOwner(dataComponentInput.get(DataComponents.PROFILE));
-        this.noteBlockSound = dataComponentInput.get(DataComponents.NOTE_BLOCK_SOUND);
-        this.customName = dataComponentInput.get(DataComponents.CUSTOM_NAME);
+    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
+        super.applyImplicitComponents(dataComponentGetter);
+        this.setOwner(dataComponentGetter.get(DataComponents.PROFILE));
+        this.noteBlockSound = dataComponentGetter.get(DataComponents.NOTE_BLOCK_SOUND);
+        this.customName = dataComponentGetter.get(DataComponents.CUSTOM_NAME);
     }
 
     @Override

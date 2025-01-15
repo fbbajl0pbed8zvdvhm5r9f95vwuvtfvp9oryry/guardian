@@ -350,6 +350,12 @@ public class Brain<E extends LivingEntity> {
     }
 
     public void addActivityWithConditions(
+        Activity activity, int i, ImmutableList<? extends BehaviorControl<? super E>> immutableList, Set<Pair<MemoryModuleType<?>, MemoryStatus>> set
+    ) {
+        this.addActivityWithConditions(activity, this.createPriorityPairs(i, immutableList), set);
+    }
+
+    public void addActivityWithConditions(
         Activity activity,
         ImmutableList<? extends Pair<Integer, ? extends BehaviorControl<? super E>>> immutableList,
         Set<Pair<MemoryModuleType<?>, MemoryStatus>> set

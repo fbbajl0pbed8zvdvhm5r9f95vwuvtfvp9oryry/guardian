@@ -1,42 +1,36 @@
 package net.minecraft.gametest.framework;
 
 import com.mojang.brigadier.context.CommandContext;
+import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 
-public class TestFinder<T> implements StructureBlockPosFinder, TestFunctionFinder {
-    static final TestFunctionFinder NO_FUNCTIONS = Stream::empty;
-    static final StructureBlockPosFinder NO_STRUCTURES = Stream::empty;
-    private final TestFunctionFinder testFunctionFinder;
-    private final StructureBlockPosFinder structureBlockPosFinder;
+public class TestFinder implements TestInstanceFinder, TestPosFinder {
+    static final TestInstanceFinder NO_FUNCTIONS = Stream::empty;
+    static final TestPosFinder NO_STRUCTURES = Stream::empty;
+    private final TestInstanceFinder testInstanceFinder;
+    private final TestPosFinder testPosFinder;
     private final CommandSourceStack source;
-    private final Function<TestFinder<T>, T> contextProvider;
 
     @Override
-    public Stream<BlockPos> findStructureBlockPos() {
-        return this.structureBlockPosFinder.findStructureBlockPos();
+    public Stream<BlockPos> findTestPos() {
+        return this.testPosFinder.findTestPos();
     }
 
-    TestFinder(
-        CommandSourceStack commandSourceStack,
-        Function<TestFinder<T>, T> function,
-        TestFunctionFinder testFunctionFinder,
-        StructureBlockPosFinder structureBlockPosFinder
-    ) {
+    public static TestFinder.Builder builder() {
+        return new TestFinder.Builder();
+    }
+
+    TestFinder(CommandSourceStack commandSourceStack, TestInstanceFinder testInstanceFinder, TestPosFinder testPosFinder) {
         this.source = commandSourceStack;
-        this.contextProvider = function;
-        this.testFunctionFinder = testFunctionFinder;
-        this.structureBlockPosFinder = structureBlockPosFinder;
-    }
-
-    T get() {
-        return this.contextProvider.apply(this);
+        this.testInstanceFinder = testInstanceFinder;
+        this.testPosFinder = testPosFinder;
     }
 
     public CommandSourceStack source() {
@@ -44,33 +38,28 @@ public class TestFinder<T> implements StructureBlockPosFinder, TestFunctionFinde
     }
 
     @Override
-    public Stream<TestFunction> findTestFunctions() {
-        return this.testFunctionFinder.findTestFunctions();
+    public Stream<Holder.Reference<GameTestInstance>> findTests() {
+        return this.testInstanceFinder.findTests();
     }
 
-    public static class Builder<T> {
-        private final Function<TestFinder<T>, T> contextProvider;
-        private final UnaryOperator<Supplier<Stream<TestFunction>>> testFunctionFinderWrapper;
+    public static class Builder {
+        private final UnaryOperator<Supplier<Stream<Holder.Reference<GameTestInstance>>>> testFinderWrapper;
         private final UnaryOperator<Supplier<Stream<BlockPos>>> structureBlockPosFinderWrapper;
 
-        public Builder(Function<TestFinder<T>, T> function) {
-            this.contextProvider = function;
-            this.testFunctionFinderWrapper = supplier -> supplier;
+        public Builder() {
+            this.testFinderWrapper = supplier -> supplier;
             this.structureBlockPosFinderWrapper = supplier -> supplier;
         }
 
         private Builder(
-            Function<TestFinder<T>, T> function,
-            UnaryOperator<Supplier<Stream<TestFunction>>> unaryOperator,
-            UnaryOperator<Supplier<Stream<BlockPos>>> unaryOperator2
+            UnaryOperator<Supplier<Stream<Holder.Reference<GameTestInstance>>>> unaryOperator, UnaryOperator<Supplier<Stream<BlockPos>>> unaryOperator2
         ) {
-            this.contextProvider = function;
-            this.testFunctionFinderWrapper = unaryOperator;
+            this.testFinderWrapper = unaryOperator;
             this.structureBlockPosFinderWrapper = unaryOperator2;
         }
 
-        public TestFinder.Builder<T> createMultipleCopies(int i) {
-            return new TestFinder.Builder<>(this.contextProvider, createCopies(i), createCopies(i));
+        public TestFinder.Builder createMultipleCopies(int i) {
+            return new TestFinder.Builder(createCopies(i), createCopies(i));
         }
 
         private static <Q> UnaryOperator<Supplier<Stream<Q>>> createCopies(int i) {
@@ -86,92 +75,58 @@ public class TestFinder<T> implements StructureBlockPosFinder, TestFunctionFinde
             };
         }
 
-        private T build(CommandSourceStack commandSourceStack, TestFunctionFinder testFunctionFinder, StructureBlockPosFinder structureBlockPosFinder) {
-            return new TestFinder<>(
-                    commandSourceStack,
-                    this.contextProvider,
-                    this.testFunctionFinderWrapper.apply(testFunctionFinder::findTestFunctions)::get,
-                    this.structureBlockPosFinderWrapper.apply(structureBlockPosFinder::findStructureBlockPos)::get
-                )
-                .get();
-        }
-
-        public T radius(CommandContext<CommandSourceStack> commandContext, int i) {
-            CommandSourceStack commandSourceStack = commandContext.getSource();
-            BlockPos blockPos = BlockPos.containing(commandSourceStack.getPosition());
-            return this.build(commandSourceStack, TestFinder.NO_FUNCTIONS, () -> StructureUtils.findStructureBlocks(blockPos, i, commandSourceStack.getLevel()));
-        }
-
-        public T nearest(CommandContext<CommandSourceStack> commandContext) {
-            CommandSourceStack commandSourceStack = commandContext.getSource();
-            BlockPos blockPos = BlockPos.containing(commandSourceStack.getPosition());
-            return this.build(
+        private TestFinder build(CommandSourceStack commandSourceStack, TestInstanceFinder testInstanceFinder, TestPosFinder testPosFinder) {
+            return new TestFinder(
                 commandSourceStack,
-                TestFinder.NO_FUNCTIONS,
-                () -> StructureUtils.findNearestStructureBlock(blockPos, 15, commandSourceStack.getLevel()).stream()
+                this.testFinderWrapper.apply(testInstanceFinder::findTests)::get,
+                this.structureBlockPosFinderWrapper.apply(testPosFinder::findTestPos)::get
             );
         }
 
-        public T allNearby(CommandContext<CommandSourceStack> commandContext) {
+        public TestFinder radius(CommandContext<CommandSourceStack> commandContext, int i) {
+            CommandSourceStack commandSourceStack = commandContext.getSource();
+            BlockPos blockPos = BlockPos.containing(commandSourceStack.getPosition());
+            return this.build(commandSourceStack, TestFinder.NO_FUNCTIONS, () -> StructureUtils.findTestBlocks(blockPos, i, commandSourceStack.getLevel()));
+        }
+
+        public TestFinder nearest(CommandContext<CommandSourceStack> commandContext) {
             CommandSourceStack commandSourceStack = commandContext.getSource();
             BlockPos blockPos = BlockPos.containing(commandSourceStack.getPosition());
             return this.build(
-                commandSourceStack, TestFinder.NO_FUNCTIONS, () -> StructureUtils.findStructureBlocks(blockPos, 200, commandSourceStack.getLevel())
+                commandSourceStack, TestFinder.NO_FUNCTIONS, () -> StructureUtils.findNearestTest(blockPos, 15, commandSourceStack.getLevel()).stream()
             );
         }
 
-        public T lookedAt(CommandContext<CommandSourceStack> commandContext) {
+        public TestFinder allNearby(CommandContext<CommandSourceStack> commandContext) {
+            CommandSourceStack commandSourceStack = commandContext.getSource();
+            BlockPos blockPos = BlockPos.containing(commandSourceStack.getPosition());
+            return this.build(commandSourceStack, TestFinder.NO_FUNCTIONS, () -> StructureUtils.findTestBlocks(blockPos, 200, commandSourceStack.getLevel()));
+        }
+
+        public TestFinder lookedAt(CommandContext<CommandSourceStack> commandContext) {
             CommandSourceStack commandSourceStack = commandContext.getSource();
             return this.build(
                 commandSourceStack,
                 TestFinder.NO_FUNCTIONS,
-                () -> StructureUtils.lookedAtStructureBlockPos(
+                () -> StructureUtils.lookedAtTestPos(
                     BlockPos.containing(commandSourceStack.getPosition()), commandSourceStack.getPlayer().getCamera(), commandSourceStack.getLevel()
                 )
             );
         }
 
-        public T allTests(CommandContext<CommandSourceStack> commandContext) {
+        public TestFinder failedTests(CommandContext<CommandSourceStack> commandContext, boolean bl) {
             return this.build(
                 commandContext.getSource(),
-                () -> GameTestRegistry.getAllTestFunctions().stream().filter(testFunction -> !testFunction.manualOnly()),
+                () -> FailedTestTracker.getLastFailedTests().filter(reference -> !bl || reference.value().required()),
                 TestFinder.NO_STRUCTURES
             );
         }
 
-        public T allTestsInClass(CommandContext<CommandSourceStack> commandContext, String string) {
-            return this.build(
-                commandContext.getSource(),
-                () -> GameTestRegistry.getTestFunctionsForClassName(string).filter(testFunction -> !testFunction.manualOnly()),
-                TestFinder.NO_STRUCTURES
-            );
+        public TestFinder byResourceSelection(CommandContext<CommandSourceStack> commandContext, Collection<Holder.Reference<GameTestInstance>> collection) {
+            return this.build(commandContext.getSource(), collection::stream, TestFinder.NO_STRUCTURES);
         }
 
-        public T failedTests(CommandContext<CommandSourceStack> commandContext, boolean bl) {
-            return this.build(
-                commandContext.getSource(),
-                () -> GameTestRegistry.getLastFailedTests().filter(testFunction -> !bl || testFunction.required()),
-                TestFinder.NO_STRUCTURES
-            );
-        }
-
-        public T byArgument(CommandContext<CommandSourceStack> commandContext, String string) {
-            return this.build(
-                commandContext.getSource(), () -> Stream.of(TestFunctionArgument.getTestFunction(commandContext, string)), TestFinder.NO_STRUCTURES
-            );
-        }
-
-        public T locateByName(CommandContext<CommandSourceStack> commandContext, String string) {
-            CommandSourceStack commandSourceStack = commandContext.getSource();
-            BlockPos blockPos = BlockPos.containing(commandSourceStack.getPosition());
-            return this.build(
-                commandSourceStack,
-                TestFinder.NO_FUNCTIONS,
-                () -> StructureUtils.findStructureByTestFunction(blockPos, 1024, commandSourceStack.getLevel(), string)
-            );
-        }
-
-        public T failedTests(CommandContext<CommandSourceStack> commandContext) {
+        public TestFinder failedTests(CommandContext<CommandSourceStack> commandContext) {
             return this.failedTests(commandContext, false);
         }
     }

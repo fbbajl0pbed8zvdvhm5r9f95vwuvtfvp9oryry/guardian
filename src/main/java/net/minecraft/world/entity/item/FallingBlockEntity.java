@@ -246,12 +246,12 @@ public class FallingBlockEntity extends Entity {
     }
 
     @Override
-    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
+    public boolean causeFallDamage(double d, float f, DamageSource damageSource) {
         if (!this.hurtEntities) {
             return false;
         }
 
-        int i = Mth.ceil(f - 1.0F);
+        int i = Mth.ceil(d - 1.0);
         if (i < 0) {
             return false;
         }
@@ -260,10 +260,10 @@ public class FallingBlockEntity extends Entity {
         DamageSource damageSource2 = this.blockState.getBlock() instanceof Fallable fallable
             ? fallable.getFallDamageSource(this)
             : this.damageSources().fallingBlock(this);
-        float h = Math.min(Mth.floor(i * this.fallDamagePerDistance), this.fallDamageMax);
-        this.level().getEntities(this, this.getBoundingBox(), predicate).forEach(entity -> entity.hurt(damageSource2, h));
+        float g = Math.min(Mth.floor(i * this.fallDamagePerDistance), this.fallDamageMax);
+        this.level().getEntities(this, this.getBoundingBox(), predicate).forEach(entity -> entity.hurt(damageSource2, g));
         boolean bl = this.blockState.is(BlockTags.ANVIL);
-        if (bl && h > 0.0F && this.random.nextFloat() < 0.05F + i * 0.05F) {
+        if (bl && g > 0.0F && this.random.nextFloat() < 0.05F + i * 0.05F) {
             BlockState blockState = AnvilBlock.damage(this.blockState);
             if (blockState == null) {
                 this.cancelDrop = true;

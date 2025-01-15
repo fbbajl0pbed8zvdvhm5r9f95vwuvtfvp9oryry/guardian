@@ -175,16 +175,10 @@ public record PotionContents(Optional<Holder<Potion>> potion, Optional<Integer> 
 
         for (MobEffectInstance mobEffectInstance : iterable) {
             bl = false;
-            MutableComponent mutableComponent = Component.translatable(mobEffectInstance.getDescriptionId());
             Holder<MobEffect> holder = mobEffectInstance.getEffect();
-            holder.value()
-                .createModifiers(mobEffectInstance.getAmplifier(), (holderx, attributeModifierx) -> list.add(new Pair<>(holderx, attributeModifierx)));
-            if (mobEffectInstance.getAmplifier() > 0) {
-                mutableComponent = Component.translatable(
-                    "potion.withAmplifier", mutableComponent, Component.translatable("potion.potency." + mobEffectInstance.getAmplifier())
-                );
-            }
-
+            int i = mobEffectInstance.getAmplifier();
+            holder.value().createModifiers(i, (holderx, attributeModifierx) -> list.add(new Pair<>(holderx, attributeModifierx)));
+            MutableComponent mutableComponent = getPotionDescription(holder, i);
             if (!mobEffectInstance.endsWithin(20)) {
                 mutableComponent = Component.translatable("potion.withDuration", mutableComponent, MobEffectUtil.formatDuration(mobEffectInstance, f, g));
             }
@@ -233,6 +227,11 @@ public record PotionContents(Optional<Holder<Potion>> potion, Optional<Integer> 
                 }
             }
         }
+    }
+
+    public static MutableComponent getPotionDescription(Holder<MobEffect> holder, int i) {
+        MutableComponent mutableComponent = Component.translatable(holder.value().getDescriptionId());
+        return i > 0 ? Component.translatable("potion.withAmplifier", mutableComponent, Component.translatable("potion.potency." + i)) : mutableComponent;
     }
 
     @Override

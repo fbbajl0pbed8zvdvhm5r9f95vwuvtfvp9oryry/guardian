@@ -4,6 +4,7 @@ import java.util.Set;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
@@ -42,7 +43,7 @@ public record PositionMoveRotation(Vec3 position, Vec3 deltaMovement, float yRot
         float h = set.contains(Relative.X_ROT) ? positionMoveRotation.xRot : 0.0F;
         Vec3 vec3 = new Vec3(d + positionMoveRotation2.position.x, e + positionMoveRotation2.position.y, f + positionMoveRotation2.position.z);
         float i = g + positionMoveRotation2.yRot;
-        float j = h + positionMoveRotation2.xRot;
+        float j = Mth.clamp(h + positionMoveRotation2.xRot, -90.0F, 90.0F);
         Vec3 vec32 = positionMoveRotation.deltaMovement;
         if (set.contains(Relative.ROTATE_DELTA)) {
             float k = positionMoveRotation.yRot - i;

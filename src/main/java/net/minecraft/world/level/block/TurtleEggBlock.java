@@ -61,12 +61,12 @@ public class TurtleEggBlock extends Block {
     }
 
     @Override
-    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, float f) {
+    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, double d) {
         if (!(entity instanceof Zombie)) {
             this.destroyEgg(level, blockState, blockPos, entity, 3);
         }
 
-        super.fallOn(level, blockState, blockPos, entity, f);
+        super.fallOn(level, blockState, blockPos, entity, d);
     }
 
     private void destroyEgg(Level level, BlockState blockState, BlockPos blockPos, Entity entity, int i) {
@@ -109,7 +109,7 @@ public class TurtleEggBlock extends Block {
                     if (turtle != null) {
                         turtle.setAge(-24000);
                         turtle.setHomePos(blockPos);
-                        turtle.moveTo(blockPos.getX() + 0.3 + j * 0.2, blockPos.getY(), blockPos.getZ() + 0.3, 0.0F, 0.0F);
+                        turtle.snapTo(blockPos.getX() + 0.3 + j * 0.2, blockPos.getY(), blockPos.getZ() + 0.3, 0.0F, 0.0F);
                         serverLevel.addFreshEntity(turtle);
                     }
                 }

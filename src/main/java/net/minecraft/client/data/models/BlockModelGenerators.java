@@ -72,6 +72,7 @@ import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.PitcherCropBlock;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.SnifferEggBlock;
+import net.minecraft.world.level.block.TestBlock;
 import net.minecraft.world.level.block.VaultBlock;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BambooLeaves;
@@ -93,6 +94,7 @@ import net.minecraft.world.level.block.state.properties.RedstoneSide;
 import net.minecraft.world.level.block.state.properties.SculkSensorPhase;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.block.state.properties.StairsShape;
+import net.minecraft.world.level.block.state.properties.TestBlockMode;
 import net.minecraft.world.level.block.state.properties.Tilt;
 import net.minecraft.world.level.block.state.properties.WallSide;
 
@@ -4079,6 +4081,42 @@ public class BlockModelGenerators {
             );
     }
 
+    private void createTestBlock() {
+        Map<TestBlockMode, ResourceLocation> map = new HashMap<>();
+
+        for (TestBlockMode testBlockMode : TestBlockMode.values()) {
+            map.put(
+                testBlockMode,
+                this.createSuffixedVariant(Blocks.TEST_BLOCK, "_" + testBlockMode.getSerializedName(), ModelTemplates.CUBE_ALL, TextureMapping::cube)
+            );
+        }
+
+        this.blockStateOutput
+            .accept(
+                MultiVariantGenerator.multiVariant(Blocks.TEST_BLOCK)
+                    .with(
+                        PropertyDispatch.property(BlockStateProperties.TEST_BLOCK_MODE)
+                            .generate(testBlockModex -> Variant.variant().with(VariantProperties.MODEL, map.get(testBlockModex)))
+                    )
+            );
+        this.itemModelOutput
+            .accept(
+                Items.TEST_BLOCK,
+                ItemModelUtils.selectBlockItemProperty(
+                    TestBlock.MODE,
+                    ItemModelUtils.plainModel(map.get(TestBlockMode.START)),
+                    Map.of(
+                        TestBlockMode.FAIL,
+                        ItemModelUtils.plainModel(map.get(TestBlockMode.FAIL)),
+                        TestBlockMode.LOG,
+                        ItemModelUtils.plainModel(map.get(TestBlockMode.LOG)),
+                        TestBlockMode.ACCEPT,
+                        ItemModelUtils.plainModel(map.get(TestBlockMode.ACCEPT))
+                    )
+                )
+            );
+    }
+
     private void createSweetBerryBush() {
         this.registerSimpleFlatItemModel(Items.SWEET_BERRIES);
         this.blockStateOutput
@@ -5147,6 +5185,8 @@ public class BlockModelGenerators {
         this.createStonecutter();
         this.createStructureBlock();
         this.createSweetBerryBush();
+        this.createTestBlock();
+        this.createTrivialCube(Blocks.TEST_INSTANCE_BLOCK);
         this.createTripwire();
         this.createTripwireHook();
         this.createTurtleEgg();

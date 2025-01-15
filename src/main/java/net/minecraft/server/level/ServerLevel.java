@@ -476,7 +476,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
 
                 LightningBolt lightningBolt = EntityType.LIGHTNING_BOLT.create(this, EntitySpawnReason.EVENT);
                 if (lightningBolt != null) {
-                    lightningBolt.moveTo(Vec3.atBottomCenterOf(blockPos));
+                    lightningBolt.snapTo(Vec3.atBottomCenterOf(blockPos));
                     lightningBolt.setVisualOnly(bl2);
                     this.addFreshEntity(lightningBolt);
                 }
@@ -1608,12 +1608,16 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return this.entityManager.areEntitiesLoaded(l);
     }
 
-    private boolean isPositionTickingWithEntitiesLoaded(long l) {
+    public boolean isPositionTickingWithEntitiesLoaded(long l) {
         return this.areEntitiesLoaded(l) && this.chunkSource.isPositionTicking(l);
     }
 
     public boolean isPositionEntityTicking(BlockPos blockPos) {
         return this.entityManager.canPositionTick(blockPos) && this.chunkSource.chunkMap.getDistanceManager().inEntityTickingRange(ChunkPos.asLong(blockPos));
+    }
+
+    public boolean areEntitiesActuallyTicking(ChunkPos chunkPos) {
+        return this.entityManager.isTicking(chunkPos);
     }
 
     public boolean isNaturalSpawningAllowed(BlockPos blockPos) {

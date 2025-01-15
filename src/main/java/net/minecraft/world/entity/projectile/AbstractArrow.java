@@ -83,7 +83,7 @@ public abstract class AbstractArrow extends Projectile {
     ) {
         this(entityType, level);
         this.pickupItemStack = itemStack.copy();
-        this.setCustomName(itemStack.get(DataComponents.CUSTOM_NAME));
+        this.applyComponentsFromItemStack(itemStack);
         Unit unit = itemStack.remove(DataComponents.INTANGIBLE_PROJECTILE);
         if (unit != null) {
             this.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;

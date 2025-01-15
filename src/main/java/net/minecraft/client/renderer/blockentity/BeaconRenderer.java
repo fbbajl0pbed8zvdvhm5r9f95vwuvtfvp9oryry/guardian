@@ -12,26 +12,28 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.entity.BeaconBlockEntity;
+import net.minecraft.world.level.block.entity.BeaconBeamOwner;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public class BeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
+public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements BlockEntityRenderer<T> {
     public static final ResourceLocation BEAM_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/beacon_beam.png");
     public static final int MAX_RENDER_Y = 1024;
 
     public BeaconRenderer(BlockEntityRendererProvider.Context context) {
     }
 
-    public void render(BeaconBlockEntity beaconBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
-        long l = beaconBlockEntity.getLevel().getGameTime();
-        List<BeaconBlockEntity.BeaconBeamSection> list = beaconBlockEntity.getBeamSections();
+    @Override
+    public void render(T blockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
+        long l = blockEntity.getLevel().getGameTime();
+        List<BeaconBeamOwner.Section> list = blockEntity.getBeamSections();
         int k = 0;
 
         for (int m = 0; m < list.size(); m++) {
-            BeaconBlockEntity.BeaconBeamSection beaconBeamSection = list.get(m);
-            renderBeaconBeam(poseStack, multiBufferSource, f, l, k, m == list.size() - 1 ? 1024 : beaconBeamSection.getHeight(), beaconBeamSection.getColor());
-            k += beaconBeamSection.getHeight();
+            BeaconBeamOwner.Section section = list.get(m);
+            renderBeaconBeam(poseStack, multiBufferSource, f, l, k, m == list.size() - 1 ? 1024 : section.getHeight(), section.getColor());
+            k += section.getHeight();
         }
     }
 
@@ -170,7 +172,8 @@ public class BeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
             .setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
-    public boolean shouldRenderOffScreen(BeaconBlockEntity beaconBlockEntity) {
+    @Override
+    public boolean shouldRenderOffScreen(T blockEntity) {
         return true;
     }
 
@@ -179,8 +182,9 @@ public class BeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
         return 256;
     }
 
-    public boolean shouldRender(BeaconBlockEntity beaconBlockEntity, Vec3 vec3) {
-        return Vec3.atCenterOf(beaconBlockEntity.getBlockPos()).multiply(1.0, 0.0, 1.0).closerThan(vec3.multiply(1.0, 0.0, 1.0), this.getViewDistance());
+    @Override
+    public boolean shouldRender(T blockEntity, Vec3 vec3) {
+        return Vec3.atCenterOf(blockEntity.getBlockPos()).multiply(1.0, 0.0, 1.0).closerThan(vec3.multiply(1.0, 0.0, 1.0), this.getViewDistance());
     }
 }
 

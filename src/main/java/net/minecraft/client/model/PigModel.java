@@ -21,10 +21,6 @@ public class PigModel extends QuadrupedModel<LivingEntityRenderState> {
         super(modelPart);
     }
 
-    public static LayerDefinition createSaddleLayer(CubeDeformation cubeDeformation) {
-        return LayerDefinition.create(createBasePigModel(cubeDeformation), 64, 32);
-    }
-
     public static LayerDefinition createBodyLayer(CubeDeformation cubeDeformation) {
         return LayerDefinition.create(createBasePigModel(cubeDeformation), 64, 64);
     }

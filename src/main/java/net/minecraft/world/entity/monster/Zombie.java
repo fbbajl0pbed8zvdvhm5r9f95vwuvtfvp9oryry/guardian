@@ -500,7 +500,7 @@ public class Zombie extends Monster {
                     } else if (randomSource.nextFloat() < 0.05) {
                         Chicken chicken2 = EntityType.CHICKEN.create(this.level(), EntitySpawnReason.JOCKEY);
                         if (chicken2 != null) {
-                            chicken2.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
+                            chicken2.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
                             chicken2.finalizeSpawn(serverLevelAccessor, difficultyInstance, EntitySpawnReason.JOCKEY, null);
                             chicken2.setChickenJockey(true);
                             this.startRiding(chicken2);

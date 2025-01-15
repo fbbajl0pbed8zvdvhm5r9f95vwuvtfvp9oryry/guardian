@@ -102,16 +102,16 @@ public class FillCommand {
     private static ArgumentBuilder<CommandSourceStack, ?> wrapWithMode(
         CommandBuildContext commandBuildContext,
         ArgumentBuilder<CommandSourceStack, ?> argumentBuilder,
-        FillCommand.CommandFunction<CommandContext<CommandSourceStack>, BlockPos> commandFunction,
-        FillCommand.CommandFunction<CommandContext<CommandSourceStack>, BlockPos> commandFunction2,
-        FillCommand.CommandFunction<CommandContext<CommandSourceStack>, BlockInput> commandFunction3,
+        InCommandFunction<CommandContext<CommandSourceStack>, BlockPos> inCommandFunction,
+        InCommandFunction<CommandContext<CommandSourceStack>, BlockPos> inCommandFunction2,
+        InCommandFunction<CommandContext<CommandSourceStack>, BlockInput> inCommandFunction3,
         FillCommand.NullableCommandFunction<CommandContext<CommandSourceStack>, Predicate<BlockInWorld>> nullableCommandFunction
     ) {
         return argumentBuilder.executes(
                 commandContext -> fillBlocks(
                     commandContext.getSource(),
-                    BoundingBox.fromCorners(commandFunction.apply(commandContext), commandFunction2.apply(commandContext)),
-                    commandFunction3.apply(commandContext),
+                    BoundingBox.fromCorners(inCommandFunction.apply(commandContext), inCommandFunction2.apply(commandContext)),
+                    inCommandFunction3.apply(commandContext),
                     FillCommand.Mode.REPLACE,
                     nullableCommandFunction.apply(commandContext),
                     false
@@ -122,8 +122,8 @@ public class FillCommand {
                     .executes(
                         commandContext -> fillBlocks(
                             commandContext.getSource(),
-                            BoundingBox.fromCorners(commandFunction.apply(commandContext), commandFunction2.apply(commandContext)),
-                            commandFunction3.apply(commandContext),
+                            BoundingBox.fromCorners(inCommandFunction.apply(commandContext), inCommandFunction2.apply(commandContext)),
+                            inCommandFunction3.apply(commandContext),
                             FillCommand.Mode.OUTLINE,
                             nullableCommandFunction.apply(commandContext),
                             false
@@ -135,8 +135,8 @@ public class FillCommand {
                     .executes(
                         commandContext -> fillBlocks(
                             commandContext.getSource(),
-                            BoundingBox.fromCorners(commandFunction.apply(commandContext), commandFunction2.apply(commandContext)),
-                            commandFunction3.apply(commandContext),
+                            BoundingBox.fromCorners(inCommandFunction.apply(commandContext), inCommandFunction2.apply(commandContext)),
+                            inCommandFunction3.apply(commandContext),
                             FillCommand.Mode.HOLLOW,
                             nullableCommandFunction.apply(commandContext),
                             false
@@ -148,8 +148,8 @@ public class FillCommand {
                     .executes(
                         commandContext -> fillBlocks(
                             commandContext.getSource(),
-                            BoundingBox.fromCorners(commandFunction.apply(commandContext), commandFunction2.apply(commandContext)),
-                            commandFunction3.apply(commandContext),
+                            BoundingBox.fromCorners(inCommandFunction.apply(commandContext), inCommandFunction2.apply(commandContext)),
+                            inCommandFunction3.apply(commandContext),
                             FillCommand.Mode.DESTROY,
                             nullableCommandFunction.apply(commandContext),
                             false
@@ -161,8 +161,8 @@ public class FillCommand {
                     .executes(
                         commandContext -> fillBlocks(
                             commandContext.getSource(),
-                            BoundingBox.fromCorners(commandFunction.apply(commandContext), commandFunction2.apply(commandContext)),
-                            commandFunction3.apply(commandContext),
+                            BoundingBox.fromCorners(inCommandFunction.apply(commandContext), inCommandFunction2.apply(commandContext)),
+                            inCommandFunction3.apply(commandContext),
                             FillCommand.Mode.REPLACE,
                             nullableCommandFunction.apply(commandContext),
                             true
@@ -240,11 +240,6 @@ public class FillCommand {
         FillCommand.Affector NOOP = (serverLevel, blockPos) -> false;
 
         boolean affect(ServerLevel serverLevel, BlockPos blockPos);
-    }
-
-    @FunctionalInterface
-    interface CommandFunction<T, R> {
-        R apply(T object) throws CommandSyntaxException;
     }
 
     @FunctionalInterface

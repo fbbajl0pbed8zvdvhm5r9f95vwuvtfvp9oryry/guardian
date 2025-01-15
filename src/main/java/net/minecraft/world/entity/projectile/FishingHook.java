@@ -88,7 +88,7 @@ public class FishingHook extends Projectile {
         double d = player.getX() - k * 0.3;
         double e = player.getEyeY();
         double n = player.getZ() - h * 0.3;
-        this.moveTo(d, e, n, g, f);
+        this.snapTo(d, e, n, g, f);
         Vec3 vec3 = new Vec3(-k, Mth.clamp(-(m / l), -5.0F, 5.0F), -h);
         double o = vec3.length();
         vec3 = vec3.multiply(

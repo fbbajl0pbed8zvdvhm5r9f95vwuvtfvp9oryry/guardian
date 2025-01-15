@@ -3,9 +3,13 @@ package net.minecraft.client.renderer.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.CamelModel;
+import net.minecraft.client.model.CamelSaddleModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.entity.layers.SimpleEquipmentLayer;
 import net.minecraft.client.renderer.entity.state.CamelRenderState;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.camel.Camel;
 
 @Environment(EnvType.CLIENT)
@@ -14,6 +18,16 @@ public class CamelRenderer extends AgeableMobRenderer<Camel, CamelRenderState, C
 
     public CamelRenderer(EntityRendererProvider.Context context) {
         super(context, new CamelModel(context.bakeLayer(ModelLayers.CAMEL)), new CamelModel(context.bakeLayer(ModelLayers.CAMEL_BABY)), 0.7F);
+        this.addLayer(
+            new SimpleEquipmentLayer<>(
+                this,
+                context.getEquipmentRenderer(),
+                EquipmentClientInfo.LayerType.CAMEL_SADDLE,
+                camelRenderState -> camelRenderState.saddle,
+                new CamelSaddleModel(context.bakeLayer(ModelLayers.CAMEL_SADDLE)),
+                new CamelSaddleModel(context.bakeLayer(ModelLayers.CAMEL_BABY_SADDLE))
+            )
+        );
     }
 
     public ResourceLocation getTextureLocation(CamelRenderState camelRenderState) {
@@ -26,7 +40,7 @@ public class CamelRenderer extends AgeableMobRenderer<Camel, CamelRenderState, C
 
     public void extractRenderState(Camel camel, CamelRenderState camelRenderState, float f) {
         super.extractRenderState(camel, camelRenderState, f);
-        camelRenderState.isSaddled = camel.isSaddled();
+        camelRenderState.saddle = camel.getItemBySlot(EquipmentSlot.SADDLE).copy();
         camelRenderState.isRidden = camel.isVehicle();
         camelRenderState.jumpCooldown = Math.max(camel.getJumpCooldown() - f, 0.0F);
         camelRenderState.sitAnimationState.copyFrom(camel.sitAnimationState);

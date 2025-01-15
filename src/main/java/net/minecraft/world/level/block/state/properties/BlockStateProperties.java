@@ -150,5 +150,6 @@ public class BlockStateProperties {
     public static final EnumProperty<VaultState> VAULT_STATE = EnumProperty.create("vault_state", VaultState.class);
     public static final EnumProperty<CreakingHeartState> CREAKING_HEART_STATE = EnumProperty.create("creaking_heart_state", CreakingHeartState.class);
     public static final BooleanProperty OMINOUS = BooleanProperty.create("ominous");
+    public static final EnumProperty<TestBlockMode> TEST_BLOCK_MODE = EnumProperty.create("test_block_mode", TestBlockMode.class);
 }
 

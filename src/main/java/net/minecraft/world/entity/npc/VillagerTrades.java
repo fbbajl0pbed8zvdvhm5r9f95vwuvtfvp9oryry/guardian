@@ -75,7 +75,7 @@ public class VillagerTrades {
     private static final int XP_LEVEL_5_TRADE = 30;
     private static final float LOW_TIER_PRICE_MULTIPLIER = 0.05F;
     private static final float HIGH_TIER_PRICE_MULTIPLIER = 0.2F;
-    public static final Map<VillagerProfession, Int2ObjectMap<VillagerTrades.ItemListing[]>> TRADES = Util.make(
+    public static final Map<ResourceKey<VillagerProfession>, Int2ObjectMap<VillagerTrades.ItemListing[]>> TRADES = Util.make(
         Maps.newHashMap(),
         hashMap -> {
             hashMap.put(
@@ -149,7 +149,7 @@ public class VillagerTrades {
                                 1,
                                 12,
                                 30,
-                                ImmutableMap.<VillagerType, Item>builder()
+                                ImmutableMap.<ResourceKey<VillagerType>, Item>builder()
                                     .put(VillagerType.PLAINS, Items.OAK_BOAT)
                                     .put(VillagerType.TAIGA, Items.SPRUCE_BOAT)
                                     .put(VillagerType.SNOW, Items.SPRUCE_BOAT)
@@ -761,7 +761,7 @@ public class VillagerTrades {
     private static final VillagerTrades.TreasureMapForEmeralds SWAMP_MAP = new VillagerTrades.TreasureMapForEmeralds(
         8, StructureTags.ON_SWAMP_EXPLORER_MAPS, "filled_map.explorer_swamp", MapDecorationTypes.SWAMP_HUT, 12, 5
     );
-    public static final Map<VillagerProfession, Int2ObjectMap<VillagerTrades.ItemListing[]>> EXPERIMENTAL_TRADES = Map.of(
+    public static final Map<ResourceKey<VillagerProfession>, Int2ObjectMap<VillagerTrades.ItemListing[]>> EXPERIMENTAL_TRADES = Map.of(
         VillagerProfession.LIBRARIAN,
         toIntMap(
             ImmutableMap.<Integer, VillagerTrades.ItemListing[]>builder()
@@ -1177,7 +1177,7 @@ public class VillagerTrades {
                 new VillagerTrades.ItemListing[]{
                     new VillagerTrades.EmeraldForItems(Items.GLASS_PANE, 11, 16, 10),
                     new VillagerTrades.TypeSpecificTrade(
-                        ImmutableMap.<VillagerType, VillagerTrades.ItemListing>builder()
+                        ImmutableMap.<ResourceKey<VillagerType>, VillagerTrades.ItemListing>builder()
                             .put(VillagerType.DESERT, SAVANNA_MAP)
                             .put(VillagerType.SAVANNA, PLAINS_MAP)
                             .put(VillagerType.PLAINS, TAIGA_MAP)
@@ -1188,7 +1188,7 @@ public class VillagerTrades {
                             .build()
                     ),
                     new VillagerTrades.TypeSpecificTrade(
-                        ImmutableMap.<VillagerType, VillagerTrades.ItemListing>builder()
+                        ImmutableMap.<ResourceKey<VillagerType>, VillagerTrades.ItemListing>builder()
                             .put(VillagerType.DESERT, PLAINS_MAP)
                             .put(VillagerType.SAVANNA, DESERT_MAP)
                             .put(VillagerType.PLAINS, SAVANNA_MAP)
@@ -1199,7 +1199,7 @@ public class VillagerTrades {
                             .build()
                     ),
                     new VillagerTrades.TypeSpecificTrade(
-                        ImmutableMap.<VillagerType, VillagerTrades.ItemListing>builder()
+                        ImmutableMap.<ResourceKey<VillagerType>, VillagerTrades.ItemListing>builder()
                             .put(VillagerType.DESERT, JUNGLE_MAP)
                             .put(VillagerType.SAVANNA, JUNGLE_MAP)
                             .put(VillagerType.PLAINS, new VillagerTrades.FailureItemListing())
@@ -1365,7 +1365,7 @@ public class VillagerTrades {
 
     private static VillagerTrades.ItemListing commonBooks(int i) {
         return new VillagerTrades.TypeSpecificTrade(
-            ImmutableMap.<VillagerType, VillagerTrades.ItemListing>builder()
+            ImmutableMap.<ResourceKey<VillagerType>, VillagerTrades.ItemListing>builder()
                 .put(VillagerType.DESERT, new VillagerTrades.EnchantBookForEmeralds(i, EnchantmentTags.TRADES_DESERT_COMMON))
                 .put(VillagerType.JUNGLE, new VillagerTrades.EnchantBookForEmeralds(i, EnchantmentTags.TRADES_JUNGLE_COMMON))
                 .put(VillagerType.PLAINS, new VillagerTrades.EnchantBookForEmeralds(i, EnchantmentTags.TRADES_PLAINS_COMMON))
@@ -1379,7 +1379,7 @@ public class VillagerTrades {
 
     private static VillagerTrades.ItemListing specialBooks() {
         return new VillagerTrades.TypeSpecificTrade(
-            ImmutableMap.<VillagerType, VillagerTrades.ItemListing>builder()
+            ImmutableMap.<ResourceKey<VillagerType>, VillagerTrades.ItemListing>builder()
                 .put(VillagerType.DESERT, new VillagerTrades.EnchantBookForEmeralds(30, 3, 3, EnchantmentTags.TRADES_DESERT_SPECIAL))
                 .put(VillagerType.JUNGLE, new VillagerTrades.EnchantBookForEmeralds(30, 2, 2, EnchantmentTags.TRADES_JUNGLE_SPECIAL))
                 .put(VillagerType.PLAINS, new VillagerTrades.EnchantBookForEmeralds(30, 3, 3, EnchantmentTags.TRADES_PLAINS_SPECIAL))
@@ -1476,14 +1476,14 @@ public class VillagerTrades {
     }
 
     static class EmeraldsForVillagerTypeItem implements VillagerTrades.ItemListing {
-        private final Map<VillagerType, Item> trades;
+        private final Map<ResourceKey<VillagerType>, Item> trades;
         private final int cost;
         private final int maxUses;
         private final int villagerXp;
 
-        public EmeraldsForVillagerTypeItem(int i, int j, int k, Map<VillagerType, Item> map) {
-            BuiltInRegistries.VILLAGER_TYPE.stream().filter(villagerType -> !map.containsKey(villagerType)).findAny().ifPresent(villagerType -> {
-                throw new IllegalStateException("Missing trade for villager type: " + BuiltInRegistries.VILLAGER_TYPE.getKey(villagerType));
+        public EmeraldsForVillagerTypeItem(int i, int j, int k, Map<ResourceKey<VillagerType>, Item> map) {
+            BuiltInRegistries.VILLAGER_TYPE.registryKeySet().stream().filter(resourceKey -> !map.containsKey(resourceKey)).findAny().ifPresent(resourceKey -> {
+                throw new IllegalStateException("Missing trade for villager type: " + resourceKey);
             });
             this.trades = map;
             this.cost = i;
@@ -1495,7 +1495,12 @@ public class VillagerTrades {
         @Override
         public MerchantOffer getOffer(Entity entity, RandomSource randomSource) {
             if (entity instanceof VillagerDataHolder villagerDataHolder) {
-                ItemCost itemCost = new ItemCost(this.trades.get(villagerDataHolder.getVillagerData().getType()), this.cost);
+                ResourceKey<VillagerType> resourceKey = villagerDataHolder.getVillagerData().type().unwrapKey().orElse(null);
+                if (resourceKey == null) {
+                    return null;
+                }
+
+                ItemCost itemCost = new ItemCost(this.trades.get(resourceKey), this.cost);
                 return new MerchantOffer(itemCost, new ItemStack(Items.EMERALD), this.maxUses, this.villagerXp, 0.05F);
             } else {
                 return null;
@@ -1794,10 +1799,7 @@ public class VillagerTrades {
         @Nullable
         @Override
         public MerchantOffer getOffer(Entity entity, RandomSource randomSource) {
-            if (!(entity.level() instanceof ServerLevel)) {
-                return null;
-            } else {
-                ServerLevel serverLevel = (ServerLevel)entity.level();
+            if (entity.level() instanceof ServerLevel serverLevel) {
                 BlockPos blockPos = serverLevel.findNearestMapStructure(this.destination, entity.blockPosition(), 100, true);
                 if (blockPos != null) {
                     ItemStack itemStack = MapItem.create(serverLevel, blockPos.getX(), blockPos.getZ(), (byte)2, true, true);
@@ -1810,14 +1812,17 @@ public class VillagerTrades {
                 } else {
                     return null;
                 }
+            } else {
+                return null;
             }
         }
     }
 
-    record TypeSpecificTrade(Map<VillagerType, VillagerTrades.ItemListing> trades) implements VillagerTrades.ItemListing {
-        public static VillagerTrades.TypeSpecificTrade oneTradeInBiomes(VillagerTrades.ItemListing itemListing, VillagerType... villagerTypes) {
+    record TypeSpecificTrade(Map<ResourceKey<VillagerType>, VillagerTrades.ItemListing> trades) implements VillagerTrades.ItemListing {
+        @SafeVarargs
+        public static VillagerTrades.TypeSpecificTrade oneTradeInBiomes(VillagerTrades.ItemListing itemListing, ResourceKey<VillagerType>... resourceKeys) {
             return new VillagerTrades.TypeSpecificTrade(
-                Arrays.stream(villagerTypes).collect(Collectors.toMap(villagerType -> (VillagerType)villagerType, villagerType -> itemListing))
+                Arrays.stream(resourceKeys).collect(Collectors.toMap(resourceKey -> resourceKey, resourceKey -> itemListing))
             );
         }
 
@@ -1825,8 +1830,12 @@ public class VillagerTrades {
         @Override
         public MerchantOffer getOffer(Entity entity, RandomSource randomSource) {
             if (entity instanceof VillagerDataHolder villagerDataHolder) {
-                VillagerType villagerType = villagerDataHolder.getVillagerData().getType();
-                VillagerTrades.ItemListing itemListing = this.trades.get(villagerType);
+                ResourceKey<VillagerType> resourceKey = villagerDataHolder.getVillagerData().type().unwrapKey().orElse(null);
+                if (resourceKey == null) {
+                    return null;
+                }
+
+                VillagerTrades.ItemListing itemListing = this.trades.get(resourceKey);
                 return itemListing == null ? null : itemListing.getOffer(entity, randomSource);
             } else {
                 return null;

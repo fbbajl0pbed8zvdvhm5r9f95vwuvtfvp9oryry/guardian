@@ -1112,14 +1112,14 @@ public class ExecuteCommand {
         ContextChain<T> contextChain,
         @Nullable CompoundTag compoundTag,
         ExecutionControl<T> executionControl,
-        ExecuteCommand.CommandGetter<T, Collection<CommandFunction<T>>> commandGetter,
+        InCommandFunction<CommandContext<T>, Collection<CommandFunction<T>>> inCommandFunction,
         ChainModifiers chainModifiers
     ) {
         List<T> list2 = new ArrayList<>(list.size());
 
         Collection<CommandFunction<T>> collection;
         try {
-            collection = commandGetter.get(contextChain.getTopContext().copyFor(executionCommandSource));
+            collection = inCommandFunction.apply(contextChain.getTopContext().copyFor(executionCommandSource));
         } catch (CommandSyntaxException commandSyntaxException) {
             executionCommandSource.handleError(commandSyntaxException, chainModifiers.isForked(), executionControl.tracer());
             return;
@@ -1169,11 +1169,6 @@ public class ExecuteCommand {
             String string = contextChain.getTopContext().getInput();
             executionControl.queueNext(new BuildContexts.Continuation<>(string, contextChain2, chainModifiers, executionCommandSource, list2));
         }
-    }
-
-    @FunctionalInterface
-    public interface CommandGetter<T, R> {
-        R get(CommandContext<T> commandContext) throws CommandSyntaxException;
     }
 
     @FunctionalInterface

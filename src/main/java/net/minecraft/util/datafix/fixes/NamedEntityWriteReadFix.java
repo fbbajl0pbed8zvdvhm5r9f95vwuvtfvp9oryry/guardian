@@ -29,19 +29,19 @@ public abstract class NamedEntityWriteReadFix extends DataFix {
         Type<?> type = this.getInputSchema().getType(this.type);
         Type<?> type2 = this.getInputSchema().getChoiceType(this.type, this.entityName);
         Type<?> type3 = this.getOutputSchema().getType(this.type);
-        Type<?> type4 = this.getOutputSchema().getChoiceType(this.type, this.entityName);
         OpticFinder<?> opticFinder = DSL.namedChoice(this.entityName, type2);
-        Type<?> type5 = ExtraDataFixUtils.patchSubType(type2, type, type3);
-        return this.fix(type, type3, opticFinder, type4, type5);
+        Type<?> type4 = ExtraDataFixUtils.patchSubType(type, type, type3);
+        return this.fix(type, type3, type4, opticFinder);
     }
 
-    private <S, T, A, B> TypeRewriteRule fix(Type<S> type, Type<T> type2, OpticFinder<A> opticFinder, Type<B> type3, Type<?> type4) {
-        return this.fixTypeEverywhere(this.name, type, type2, dynamicOps -> object -> {
-            Typed<S> typed = new Typed<>(type, dynamicOps, object);
-            return (T)typed.update(opticFinder, type3, objectx -> {
-                Typed<A> typedx = new Typed<>((Type<A>)type4, dynamicOps, (A)objectx);
-                return Util.<A, B>writeAndReadTypedOrThrow(typedx, type3, this::fix).getValue();
-            }).getValue();
+    private <S, T, A> TypeRewriteRule fix(Type<S> type, Type<T> type2, Type<?> type3, OpticFinder<A> opticFinder) {
+        return this.fixTypeEverywhereTyped(this.name, type, type2, typed -> {
+            if (typed.getOptional(opticFinder).isEmpty()) {
+                return ExtraDataFixUtils.cast(type2, typed);
+            }
+
+            Typed<?> typed2 = ExtraDataFixUtils.cast(type3, typed);
+            return Util.writeAndReadTypedOrThrow(typed2, type2, this::fix);
         });
     }
 

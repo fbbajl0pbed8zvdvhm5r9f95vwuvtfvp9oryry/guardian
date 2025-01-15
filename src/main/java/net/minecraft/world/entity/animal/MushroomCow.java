@@ -1,13 +1,19 @@
 package net.minecraft.world.entity.animal;
 
+import io.netty.buffer.ByteBuf;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -16,6 +22,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
@@ -26,7 +33,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.Shearable;
-import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -42,8 +48,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
-public class MushroomCow extends Cow implements Shearable, VariantHolder<MushroomCow.Variant> {
-    private static final EntityDataAccessor<String> DATA_TYPE = SynchedEntityData.defineId(MushroomCow.class, EntityDataSerializers.STRING);
+public class MushroomCow extends Cow implements Shearable {
+    private static final EntityDataAccessor<Integer> DATA_TYPE = SynchedEntityData.defineId(MushroomCow.class, EntityDataSerializers.INT);
     private static final int MUTATE_CHANCE = 1024;
     private static final String TAG_STEW_EFFECTS = "stew_effects";
     @Nullable
@@ -79,7 +85,7 @@ public class MushroomCow extends Cow implements Shearable, VariantHolder<Mushroo
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_TYPE, MushroomCow.Variant.RED.type);
+        builder.define(DATA_TYPE, MushroomCow.Variant.RED.id);
     }
 
     @Override
@@ -204,12 +210,36 @@ public class MushroomCow extends Cow implements Shearable, VariantHolder<Mushroo
         return suspiciousEffectHolder != null ? Optional.of(suspiciousEffectHolder.getSuspiciousEffects()) : Optional.empty();
     }
 
-    public void setVariant(MushroomCow.Variant variant) {
-        this.entityData.set(DATA_TYPE, variant.type);
+    private void setVariant(MushroomCow.Variant variant) {
+        this.entityData.set(DATA_TYPE, variant.id);
     }
 
     public MushroomCow.Variant getVariant() {
-        return MushroomCow.Variant.byName(this.entityData.get(DATA_TYPE));
+        return MushroomCow.Variant.byId(this.entityData.get(DATA_TYPE));
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+        return dataComponentType == DataComponents.MOOSHROOM_VARIANT
+            ? castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant())
+            : super.get(dataComponentType);
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
+        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.MOOSHROOM_VARIANT);
+        super.applyImplicitComponents(dataComponentGetter);
+    }
+
+    @Override
+    protected <T> boolean applyImplicitComponent(DataComponentType<T> dataComponentType, T object) {
+        if (dataComponentType == DataComponents.MOOSHROOM_VARIANT) {
+            this.setVariant(castComponentValue(DataComponents.MOOSHROOM_VARIANT, object));
+            return true;
+        } else {
+            return super.applyImplicitComponent(dataComponentType, object);
+        }
     }
 
     @Nullable
@@ -236,15 +266,19 @@ public class MushroomCow extends Cow implements Shearable, VariantHolder<Mushroo
     }
 
     public enum Variant implements StringRepresentable {
-        RED("red", Blocks.RED_MUSHROOM.defaultBlockState()),
-        BROWN("brown", Blocks.BROWN_MUSHROOM.defaultBlockState());
+        RED("red", 0, Blocks.RED_MUSHROOM.defaultBlockState()),
+        BROWN("brown", 1, Blocks.BROWN_MUSHROOM.defaultBlockState());
 
         public static final StringRepresentable.EnumCodec<MushroomCow.Variant> CODEC = StringRepresentable.fromEnum(MushroomCow.Variant::values);
-        final String type;
+        private static final IntFunction<MushroomCow.Variant> BY_ID = ByIdMap.continuous(MushroomCow.Variant::id, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
+        public static final StreamCodec<ByteBuf, MushroomCow.Variant> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, MushroomCow.Variant::id);
+        private final String type;
+        final int id;
         private final BlockState blockState;
 
-        Variant(final String string, final BlockState blockState) {
+        Variant(final String string, final int i, final BlockState blockState) {
             this.type = string;
+            this.id = i;
             this.blockState = blockState;
         }
 
@@ -257,8 +291,16 @@ public class MushroomCow extends Cow implements Shearable, VariantHolder<Mushroo
             return this.type;
         }
 
+        private int id() {
+            return this.id;
+        }
+
         static MushroomCow.Variant byName(String string) {
             return CODEC.byName(string, RED);
+        }
+
+        static MushroomCow.Variant byId(int i) {
+            return BY_ID.apply(i);
         }
     }
 }

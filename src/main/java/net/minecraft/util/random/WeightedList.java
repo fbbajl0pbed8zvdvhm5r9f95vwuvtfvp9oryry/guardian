@@ -93,6 +93,16 @@ public final class WeightedList<E> {
         return ExtraCodecs.nonEmptyList(Weighted.codec(mapCodec).listOf()).xmap(WeightedList::of, WeightedList::unwrap);
     }
 
+    public boolean contains(E object) {
+        for (Weighted<E> weighted : this.items) {
+            if (weighted.value().equals(object)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     @Override
     public boolean equals(@Nullable Object object) {
         if (this == object) {

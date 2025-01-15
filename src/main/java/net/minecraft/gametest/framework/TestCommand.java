@@ -5,60 +5,59 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.logging.LogUtils;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+import com.mojang.brigadier.exceptions.Dynamic3CommandExceptionType;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Iterator;
+import java.util.Locale;
 import java.util.Optional;
-import java.util.function.Consumer;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
-import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
-import net.minecraft.FileUtil;
+import net.minecraft.SharedConstants;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.ResourceArgument;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.ResourceSelectorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
-import net.minecraft.data.CachedOutput;
-import net.minecraft.data.structures.NbtToSnbt;
-import net.minecraft.nbt.NbtIo;
-import net.minecraft.nbt.NbtUtils;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.commands.InCommandFunction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.entity.StructureBlockEntity;
+import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.BlockHitResult;
-import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.apache.commons.lang3.mutable.MutableInt;
-import org.slf4j.Logger;
 
 public class TestCommand {
-    public static final int STRUCTURE_BLOCK_NEARBY_SEARCH_RADIUS = 15;
-    public static final int STRUCTURE_BLOCK_FULL_SEARCH_RADIUS = 200;
+    public static final int TEST_NEARBY_SEARCH_RADIUS = 15;
+    public static final int TEST_FULL_SEARCH_RADIUS = 200;
     public static final int VERIFY_TEST_GRID_AXIS_SIZE = 10;
     public static final int VERIFY_TEST_BATCH_SIZE = 100;
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int DEFAULT_CLEAR_RADIUS = 200;
     private static final int MAX_CLEAR_RADIUS = 1024;
     private static final int TEST_POS_Z_OFFSET_FROM_PLAYER = 3;
@@ -66,32 +65,209 @@ public class TestCommand {
     private static final int DEFAULT_X_SIZE = 5;
     private static final int DEFAULT_Y_SIZE = 5;
     private static final int DEFAULT_Z_SIZE = 5;
-    private static final String STRUCTURE_BLOCK_ENTITY_COULD_NOT_BE_FOUND = "Structure block entity could not be found";
-    private static final TestFinder.Builder<TestCommand.Runner> testFinder = new TestFinder.Builder<>(TestCommand.Runner::new);
+    private static final SimpleCommandExceptionType CLEAR_NO_TESTS = new SimpleCommandExceptionType(
+        Component.translatable("commands.test.clear.error.no_tests")
+    );
+    private static final SimpleCommandExceptionType TEST_INSTANCE_COULD_NOT_BE_FOUND = new SimpleCommandExceptionType(
+        Component.translatable("commands.test.error.test_instance_not_found")
+    );
+    private static final SimpleCommandExceptionType NO_STRUCTURES_TO_EXPORT = new SimpleCommandExceptionType(
+        Component.literal("Could not find any structures to export")
+    );
+    private static final SimpleCommandExceptionType NO_TEST_INSTANCES = new SimpleCommandExceptionType(
+        Component.translatable("commands.test.error.no_test_instances")
+    );
+    private static final Dynamic3CommandExceptionType NO_TEST_CONTAINING = new Dynamic3CommandExceptionType(
+        (object, object2, object3) -> Component.translatableEscape("commands.test.error.no_test_containing_pos", object, object2, object3)
+    );
+
+    private static int reset(TestFinder testFinder) {
+        stopTests();
+        return toGameTestInfos(testFinder.source(), RetryOptions.noRetries(), testFinder)
+                .map(gameTestInfo -> resetGameTestInfo(testFinder.source(), gameTestInfo))
+                .toList()
+                .isEmpty()
+            ? 0
+            : 1;
+    }
+
+    private static int clear(TestFinder testFinder) throws CommandSyntaxException {
+        stopTests();
+        CommandSourceStack commandSourceStack = testFinder.source();
+        ServerLevel serverLevel = commandSourceStack.getLevel();
+        GameTestRunner.clearMarkers(serverLevel);
+        Stream<BlockPos> stream = testFinder.findTestPos();
+        int i = stream.mapToInt(blockPos -> {
+            if (serverLevel.getBlockEntity(blockPos) instanceof TestInstanceBlockEntity testInstanceBlockEntity) {
+                BoundingBox boundingBox = testInstanceBlockEntity.getStructureBoundingBox();
+                StructureUtils.clearSpaceForStructure(boundingBox, serverLevel);
+                return 1;
+            } else {
+                return 0;
+            }
+        }).sum();
+        if (i == 0) {
+            throw CLEAR_NO_TESTS.create();
+        }
+
+        commandSourceStack.sendSuccess(() -> Component.translatable("commands.test.clear.success", i), true);
+        return 1;
+    }
+
+    private static int export(TestFinder testFinder) throws CommandSyntaxException {
+        CommandSourceStack commandSourceStack = testFinder.source();
+        ServerLevel serverLevel = commandSourceStack.getLevel();
+        int i = 0;
+        boolean bl = true;
+
+        for (Iterator<BlockPos> iterator = testFinder.findTestPos().iterator(); iterator.hasNext(); i++) {
+            BlockPos blockPos = iterator.next();
+            if (!(serverLevel.getBlockEntity(blockPos) instanceof TestInstanceBlockEntity testInstanceBlockEntity)) {
+                throw TEST_INSTANCE_COULD_NOT_BE_FOUND.create();
+            }
+
+            if (!testInstanceBlockEntity.exportTest(commandSourceStack::sendSystemMessage)) {
+                bl = false;
+            }
+        }
+
+        if (i == 0) {
+            throw NO_STRUCTURES_TO_EXPORT.create();
+        }
+
+        String string = "Exported " + i + " structures";
+        testFinder.source().sendSuccess(() -> Component.literal(string), true);
+        return bl ? 0 : 1;
+    }
+
+    private static int verify(TestFinder testFinder) {
+        stopTests();
+        CommandSourceStack commandSourceStack = testFinder.source();
+        ServerLevel serverLevel = commandSourceStack.getLevel();
+        BlockPos blockPos = createTestPositionAround(commandSourceStack);
+        Collection<GameTestInfo> collection = Stream.concat(
+                toGameTestInfos(commandSourceStack, RetryOptions.noRetries(), testFinder),
+                toGameTestInfo(commandSourceStack, RetryOptions.noRetries(), testFinder, 0)
+            )
+            .toList();
+        GameTestRunner.clearMarkers(serverLevel);
+        FailedTestTracker.forgetFailedTests();
+        Collection<GameTestBatch> collection2 = new ArrayList<>();
+
+        for (GameTestInfo gameTestInfo : collection) {
+            for (Rotation rotation : Rotation.values()) {
+                Collection<GameTestInfo> collection3 = new ArrayList<>();
+
+                for (int i = 0; i < 100; i++) {
+                    GameTestInfo gameTestInfo2 = new GameTestInfo(gameTestInfo.getTestHolder(), rotation, serverLevel, new RetryOptions(1, true));
+                    gameTestInfo2.setTestBlockPos(gameTestInfo.getTestBlockPos());
+                    collection3.add(gameTestInfo2);
+                }
+
+                GameTestBatch gameTestBatch = GameTestBatchFactory.toGameTestBatch(collection3, gameTestInfo.getTest().batch(), rotation.ordinal());
+                collection2.add(gameTestBatch);
+            }
+        }
+
+        StructureGridSpawner structureGridSpawner = new StructureGridSpawner(blockPos, 10, true);
+        GameTestRunner gameTestRunner = GameTestRunner.Builder.fromBatches(collection2, serverLevel)
+            .batcher(GameTestBatchFactory.fromGameTestInfo(100))
+            .newStructureSpawner(structureGridSpawner)
+            .existingStructureSpawner(structureGridSpawner)
+            .haltOnError(true)
+            .build();
+        return trackAndStartRunner(commandSourceStack, gameTestRunner);
+    }
+
+    private static int run(TestFinder testFinder, RetryOptions retryOptions, int i, int j) {
+        stopTests();
+        CommandSourceStack commandSourceStack = testFinder.source();
+        ServerLevel serverLevel = commandSourceStack.getLevel();
+        BlockPos blockPos = createTestPositionAround(commandSourceStack);
+        Collection<GameTestInfo> collection = Stream.concat(
+                toGameTestInfos(commandSourceStack, retryOptions, testFinder), toGameTestInfo(commandSourceStack, retryOptions, testFinder, i)
+            )
+            .toList();
+        if (collection.isEmpty()) {
+            commandSourceStack.sendSuccess(() -> Component.translatable("commands.test.no_tests"), false);
+            return 0;
+        } else {
+            GameTestRunner.clearMarkers(serverLevel);
+            FailedTestTracker.forgetFailedTests();
+            commandSourceStack.sendSuccess(() -> Component.translatable("commands.test.run.running", collection.size()), false);
+            GameTestRunner gameTestRunner = GameTestRunner.Builder.fromInfo(collection, serverLevel)
+                .newStructureSpawner(new StructureGridSpawner(blockPos, j, false))
+                .build();
+            return trackAndStartRunner(commandSourceStack, gameTestRunner);
+        }
+    }
+
+    private static int locate(TestFinder testFinder) throws CommandSyntaxException {
+        testFinder.source().sendSystemMessage(Component.translatable("commands.test.locate.started"));
+        MutableInt mutableInt = new MutableInt(0);
+        BlockPos blockPos = BlockPos.containing(testFinder.source().getPosition());
+        testFinder.findTestPos()
+            .forEach(
+                blockPos2 -> {
+                    if (testFinder.source().getLevel().getBlockEntity(blockPos2) instanceof TestInstanceBlockEntity testInstanceBlockEntity) {
+                        Direction var13 = testInstanceBlockEntity.getRotation().rotate(Direction.NORTH);
+                        BlockPos blockPos3 = testInstanceBlockEntity.getBlockPos().relative(var13, 2);
+                        int ix = (int)var13.getOpposite().toYRot();
+                        String string = String.format(Locale.ROOT, "/tp @s %d %d %d %d 0", blockPos3.getX(), blockPos3.getY(), blockPos3.getZ(), ix);
+                        int j = blockPos.getX() - blockPos2.getX();
+                        int k = blockPos.getZ() - blockPos2.getZ();
+                        int l = Mth.floor(Mth.sqrt(j * j + k * k));
+                        MutableComponent component = ComponentUtils.wrapInSquareBrackets(
+                                Component.translatable("chat.coordinates", blockPos2.getX(), blockPos2.getY(), blockPos2.getZ())
+                            )
+                            .withStyle(
+                                style -> style.withColor(ChatFormatting.GREEN)
+                                    .withClickEvent(new ClickEvent.SuggestCommand(string))
+                                    .withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat.coordinates.tooltip")))
+                            );
+                        testFinder.source().sendSuccess(() -> Component.translatable("commands.test.locate.found", component, l), false);
+                        mutableInt.increment();
+                    }
+                }
+            );
+        int i = mutableInt.intValue();
+        if (i == 0) {
+            throw NO_TEST_INSTANCES.create();
+        }
+
+        testFinder.source().sendSuccess(() -> Component.translatable("commands.test.locate.done", i), true);
+        return i;
+    }
 
     private static ArgumentBuilder<CommandSourceStack, ?> runWithRetryOptions(
         ArgumentBuilder<CommandSourceStack, ?> argumentBuilder,
-        Function<CommandContext<CommandSourceStack>, TestCommand.Runner> function,
-        Function<ArgumentBuilder<CommandSourceStack, ?>, ArgumentBuilder<CommandSourceStack, ?>> function2
+        InCommandFunction<CommandContext<CommandSourceStack>, TestFinder> inCommandFunction,
+        Function<ArgumentBuilder<CommandSourceStack, ?>, ArgumentBuilder<CommandSourceStack, ?>> function
     ) {
-        return argumentBuilder.executes(commandContext -> function.apply(commandContext).run())
+        return argumentBuilder.executes(commandContext -> run(inCommandFunction.apply(commandContext), RetryOptions.noRetries(), 0, 8))
             .then(
                 Commands.argument("numberOfTimes", IntegerArgumentType.integer(0))
                     .executes(
-                        commandContext -> function.apply(commandContext)
-                            .run(new RetryOptions(IntegerArgumentType.getInteger(commandContext, "numberOfTimes"), false))
+                        commandContext -> run(
+                            inCommandFunction.apply(commandContext),
+                            new RetryOptions(IntegerArgumentType.getInteger(commandContext, "numberOfTimes"), false),
+                            0,
+                            8
+                        )
                     )
                     .then(
-                        function2.apply(
+                        function.apply(
                             Commands.argument("untilFailed", BoolArgumentType.bool())
                                 .executes(
-                                    commandContext -> function.apply(commandContext)
-                                        .run(
-                                            new RetryOptions(
-                                                IntegerArgumentType.getInteger(commandContext, "numberOfTimes"),
-                                                BoolArgumentType.getBool(commandContext, "untilFailed")
-                                            )
-                                        )
+                                    commandContext -> run(
+                                        inCommandFunction.apply(commandContext),
+                                        new RetryOptions(
+                                            IntegerArgumentType.getInteger(commandContext, "numberOfTimes"),
+                                            BoolArgumentType.getBool(commandContext, "untilFailed")
+                                        ),
+                                        0,
+                                        8
+                                    )
                                 )
                         )
                     )
@@ -99,261 +275,278 @@ public class TestCommand {
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> runWithRetryOptions(
-        ArgumentBuilder<CommandSourceStack, ?> argumentBuilder, Function<CommandContext<CommandSourceStack>, TestCommand.Runner> function
+        ArgumentBuilder<CommandSourceStack, ?> argumentBuilder, InCommandFunction<CommandContext<CommandSourceStack>, TestFinder> inCommandFunction
     ) {
-        return runWithRetryOptions(argumentBuilder, function, argumentBuilderx -> argumentBuilderx);
+        return runWithRetryOptions(argumentBuilder, inCommandFunction, argumentBuilderx -> argumentBuilderx);
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> runWithRetryOptionsAndBuildInfo(
-        ArgumentBuilder<CommandSourceStack, ?> argumentBuilder, Function<CommandContext<CommandSourceStack>, TestCommand.Runner> function
+        ArgumentBuilder<CommandSourceStack, ?> argumentBuilder, InCommandFunction<CommandContext<CommandSourceStack>, TestFinder> inCommandFunction
     ) {
         return runWithRetryOptions(
             argumentBuilder,
-            function,
+            inCommandFunction,
             argumentBuilderx -> argumentBuilderx.then(
                 Commands.argument("rotationSteps", IntegerArgumentType.integer())
                     .executes(
-                        commandContext -> function.apply(commandContext)
-                            .run(
-                                new RetryOptions(
-                                    IntegerArgumentType.getInteger(commandContext, "numberOfTimes"), BoolArgumentType.getBool(commandContext, "untilFailed")
-                                ),
-                                IntegerArgumentType.getInteger(commandContext, "rotationSteps")
-                            )
+                        commandContext -> run(
+                            inCommandFunction.apply(commandContext),
+                            new RetryOptions(
+                                IntegerArgumentType.getInteger(commandContext, "numberOfTimes"), BoolArgumentType.getBool(commandContext, "untilFailed")
+                            ),
+                            IntegerArgumentType.getInteger(commandContext, "rotationSteps"),
+                            8
+                        )
                     )
                     .then(
                         Commands.argument("testsPerRow", IntegerArgumentType.integer())
                             .executes(
-                                commandContext -> function.apply(commandContext)
-                                    .run(
-                                        new RetryOptions(
-                                            IntegerArgumentType.getInteger(commandContext, "numberOfTimes"),
-                                            BoolArgumentType.getBool(commandContext, "untilFailed")
-                                        ),
-                                        IntegerArgumentType.getInteger(commandContext, "rotationSteps"),
-                                        IntegerArgumentType.getInteger(commandContext, "testsPerRow")
-                                    )
+                                commandContext -> run(
+                                    inCommandFunction.apply(commandContext),
+                                    new RetryOptions(
+                                        IntegerArgumentType.getInteger(commandContext, "numberOfTimes"),
+                                        BoolArgumentType.getBool(commandContext, "untilFailed")
+                                    ),
+                                    IntegerArgumentType.getInteger(commandContext, "rotationSteps"),
+                                    IntegerArgumentType.getInteger(commandContext, "testsPerRow")
+                                )
                             )
                     )
             )
         );
     }
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
         ArgumentBuilder<CommandSourceStack, ?> argumentBuilder = runWithRetryOptionsAndBuildInfo(
             Commands.argument("onlyRequiredTests", BoolArgumentType.bool()),
-            commandContext -> testFinder.failedTests(commandContext, BoolArgumentType.getBool(commandContext, "onlyRequiredTests"))
+            commandContext -> TestFinder.builder().failedTests(commandContext, BoolArgumentType.getBool(commandContext, "onlyRequiredTests"))
         );
-        ArgumentBuilder<CommandSourceStack, ?> argumentBuilder2 = runWithRetryOptionsAndBuildInfo(
-            Commands.argument("testClassName", TestClassNameArgument.testClassName()),
-            commandContext -> testFinder.allTestsInClass(commandContext, TestClassNameArgument.getTestClassName(commandContext, "testClassName"))
-        );
-        commandDispatcher.register(
-            Commands.literal("test")
-                .then(
-                    Commands.literal("run")
-                        .then(
-                            runWithRetryOptionsAndBuildInfo(
-                                Commands.argument("testName", TestFunctionArgument.testFunctionArgument()),
-                                commandContext -> testFinder.byArgument(commandContext, "testName")
+        LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = Commands.literal("test")
+            .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+            .then(
+                Commands.literal("run")
+                    .then(
+                        runWithRetryOptionsAndBuildInfo(
+                            Commands.argument("tests", ResourceSelectorArgument.resourceSelector(commandBuildContext, Registries.TEST_INSTANCE)),
+                            commandContext -> TestFinder.builder()
+                                .byResourceSelection(
+                                    commandContext, ResourceSelectorArgument.getSelectedResources(commandContext, "tests", Registries.TEST_INSTANCE)
+                                )
+                        )
+                    )
+            )
+            .then(
+                Commands.literal("runmultiple")
+                    .then(
+                        Commands.argument("tests", ResourceSelectorArgument.resourceSelector(commandBuildContext, Registries.TEST_INSTANCE))
+                            .executes(
+                                commandContext -> run(
+                                    TestFinder.builder()
+                                        .byResourceSelection(
+                                            commandContext, ResourceSelectorArgument.getSelectedResources(commandContext, "tests", Registries.TEST_INSTANCE)
+                                        ),
+                                    RetryOptions.noRetries(),
+                                    0,
+                                    8
+                                )
                             )
-                        )
-                )
-                .then(
-                    Commands.literal("runmultiple")
-                        .then(
-                            Commands.argument("testName", TestFunctionArgument.testFunctionArgument())
-                                .executes(commandContext -> testFinder.byArgument(commandContext, "testName").run())
-                                .then(
-                                    Commands.argument("amount", IntegerArgumentType.integer())
-                                        .executes(
-                                            commandContext -> testFinder.createMultipleCopies(IntegerArgumentType.getInteger(commandContext, "amount"))
-                                                .byArgument(commandContext, "testName")
-                                                .run()
+                            .then(
+                                Commands.argument("amount", IntegerArgumentType.integer())
+                                    .executes(
+                                        commandContext -> run(
+                                            TestFinder.builder()
+                                                .createMultipleCopies(IntegerArgumentType.getInteger(commandContext, "amount"))
+                                                .byResourceSelection(
+                                                    commandContext,
+                                                    ResourceSelectorArgument.getSelectedResources(commandContext, "tests", Registries.TEST_INSTANCE)
+                                                ),
+                                            RetryOptions.noRetries(),
+                                            0,
+                                            8
+                                        )
+                                    )
+                            )
+                    )
+            )
+            .then(runWithRetryOptions(Commands.literal("runthese"), TestFinder.builder()::allNearby))
+            .then(runWithRetryOptions(Commands.literal("runclosest"), TestFinder.builder()::nearest))
+            .then(runWithRetryOptions(Commands.literal("runthat"), TestFinder.builder()::lookedAt))
+            .then(runWithRetryOptionsAndBuildInfo(Commands.literal("runfailed").then(argumentBuilder), TestFinder.builder()::failedTests))
+            .then(
+                Commands.literal("verify")
+                    .then(
+                        Commands.argument("tests", ResourceSelectorArgument.resourceSelector(commandBuildContext, Registries.TEST_INSTANCE))
+                            .executes(
+                                commandContext -> verify(
+                                    TestFinder.builder()
+                                        .byResourceSelection(
+                                            commandContext, ResourceSelectorArgument.getSelectedResources(commandContext, "tests", Registries.TEST_INSTANCE)
                                         )
                                 )
-                        )
-                )
-                .then(runWithRetryOptionsAndBuildInfo(Commands.literal("runall").then(argumentBuilder2), testFinder::allTests))
-                .then(runWithRetryOptions(Commands.literal("runthese"), testFinder::allNearby))
-                .then(runWithRetryOptions(Commands.literal("runclosest"), testFinder::nearest))
-                .then(runWithRetryOptions(Commands.literal("runthat"), testFinder::lookedAt))
-                .then(runWithRetryOptionsAndBuildInfo(Commands.literal("runfailed").then(argumentBuilder), testFinder::failedTests))
-                .then(
-                    Commands.literal("verify")
-                        .then(
-                            Commands.argument("testName", TestFunctionArgument.testFunctionArgument())
-                                .executes(commandContext -> testFinder.byArgument(commandContext, "testName").verify())
-                        )
-                )
-                .then(
-                    Commands.literal("verifyclass")
-                        .then(
-                            Commands.argument("testClassName", TestClassNameArgument.testClassName())
-                                .executes(
-                                    commandContext -> testFinder.allTestsInClass(
-                                            commandContext, TestClassNameArgument.getTestClassName(commandContext, "testClassName")
+                            )
+                    )
+            )
+            .then(
+                Commands.literal("locate")
+                    .then(
+                        Commands.argument("tests", ResourceArgument.resource(commandBuildContext, Registries.TEST_INSTANCE))
+                            .executes(
+                                commandContext -> locate(
+                                    TestFinder.builder()
+                                        .byResourceSelection(
+                                            commandContext, ResourceSelectorArgument.getSelectedResources(commandContext, "tests", Registries.TEST_INSTANCE)
                                         )
-                                        .verify()
                                 )
-                        )
-                )
-                .then(
-                    Commands.literal("locate")
-                        .then(
-                            Commands.argument("testName", TestFunctionArgument.testFunctionArgument())
-                                .executes(
-                                    commandContext -> testFinder.locateByName(
-                                            commandContext, "minecraft:" + TestFunctionArgument.getTestFunction(commandContext, "testName").structureName()
+                            )
+                    )
+            )
+            .then(Commands.literal("resetclosest").executes(commandContext -> reset(TestFinder.builder().nearest(commandContext))))
+            .then(Commands.literal("resetthese").executes(commandContext -> reset(TestFinder.builder().allNearby(commandContext))))
+            .then(Commands.literal("resetthat").executes(commandContext -> reset(TestFinder.builder().lookedAt(commandContext))))
+            .then(Commands.literal("clearthat").executes(commandContext -> clear(TestFinder.builder().lookedAt(commandContext))))
+            .then(Commands.literal("clearthese").executes(commandContext -> clear(TestFinder.builder().allNearby(commandContext))))
+            .then(
+                Commands.literal("clearall")
+                    .executes(commandContext -> clear(TestFinder.builder().radius(commandContext, 200)))
+                    .then(
+                        Commands.argument("radius", IntegerArgumentType.integer())
+                            .executes(
+                                commandContext -> clear(
+                                    TestFinder.builder().radius(commandContext, Mth.clamp(IntegerArgumentType.getInteger(commandContext, "radius"), 0, 1024))
+                                )
+                            )
+                    )
+            )
+            .then(Commands.literal("stop").executes(commandContext -> stopTests()))
+            .then(
+                Commands.literal("pos")
+                    .executes(commandContext -> showPos(commandContext.getSource(), "pos"))
+                    .then(
+                        Commands.argument("var", StringArgumentType.word())
+                            .executes(commandContext -> showPos(commandContext.getSource(), StringArgumentType.getString(commandContext, "var")))
+                    )
+            )
+            .then(
+                Commands.literal("create")
+                    .then(
+                        Commands.argument("id", ResourceLocationArgument.id())
+                            .suggests(TestCommand::suggestTestFunction)
+                            .executes(
+                                commandContext -> createNewStructure(commandContext.getSource(), ResourceLocationArgument.getId(commandContext, "id"), 5, 5, 5)
+                            )
+                            .then(
+                                Commands.argument("width", IntegerArgumentType.integer())
+                                    .executes(
+                                        commandContext -> createNewStructure(
+                                            commandContext.getSource(),
+                                            ResourceLocationArgument.getId(commandContext, "id"),
+                                            IntegerArgumentType.getInteger(commandContext, "width"),
+                                            IntegerArgumentType.getInteger(commandContext, "width"),
+                                            IntegerArgumentType.getInteger(commandContext, "width")
                                         )
-                                        .locate()
-                                )
-                        )
-                )
-                .then(Commands.literal("resetclosest").executes(commandContext -> testFinder.nearest(commandContext).reset()))
-                .then(Commands.literal("resetthese").executes(commandContext -> testFinder.allNearby(commandContext).reset()))
-                .then(Commands.literal("resetthat").executes(commandContext -> testFinder.lookedAt(commandContext).reset()))
-                .then(
+                                    )
+                                    .then(
+                                        Commands.argument("height", IntegerArgumentType.integer())
+                                            .then(
+                                                Commands.argument("depth", IntegerArgumentType.integer())
+                                                    .executes(
+                                                        commandContext -> createNewStructure(
+                                                            commandContext.getSource(),
+                                                            ResourceLocationArgument.getId(commandContext, "id"),
+                                                            IntegerArgumentType.getInteger(commandContext, "width"),
+                                                            IntegerArgumentType.getInteger(commandContext, "height"),
+                                                            IntegerArgumentType.getInteger(commandContext, "depth")
+                                                        )
+                                                    )
+                                            )
+                                    )
+                            )
+                    )
+            );
+        if (SharedConstants.IS_RUNNING_IN_IDE) {
+            literalArgumentBuilder = literalArgumentBuilder.then(
                     Commands.literal("export")
                         .then(
-                            Commands.argument("testName", StringArgumentType.word())
+                            Commands.argument("test", ResourceArgument.resource(commandBuildContext, Registries.TEST_INSTANCE))
                                 .executes(
                                     commandContext -> exportTestStructure(
-                                        commandContext.getSource(), "minecraft:" + StringArgumentType.getString(commandContext, "testName")
+                                        commandContext.getSource(), ResourceArgument.getResource(commandContext, "test", Registries.TEST_INSTANCE)
                                     )
                                 )
                         )
                 )
-                .then(Commands.literal("exportclosest").executes(commandContext -> testFinder.nearest(commandContext).export()))
-                .then(Commands.literal("exportthese").executes(commandContext -> testFinder.allNearby(commandContext).export()))
-                .then(Commands.literal("exportthat").executes(commandContext -> testFinder.lookedAt(commandContext).export()))
-                .then(Commands.literal("clearthat").executes(commandContext -> testFinder.lookedAt(commandContext).clear()))
-                .then(Commands.literal("clearthese").executes(commandContext -> testFinder.allNearby(commandContext).clear()))
-                .then(
-                    Commands.literal("clearall")
-                        .executes(commandContext -> testFinder.radius(commandContext, 200).clear())
-                        .then(
-                            Commands.argument("radius", IntegerArgumentType.integer())
-                                .executes(
-                                    commandContext -> testFinder.radius(
-                                            commandContext, Mth.clamp(IntegerArgumentType.getInteger(commandContext, "radius"), 0, 1024)
-                                        )
-                                        .clear()
-                                )
-                        )
-                )
-                .then(
-                    Commands.literal("import")
-                        .then(
-                            Commands.argument("testName", StringArgumentType.word())
-                                .executes(
-                                    commandContext -> importTestStructure(commandContext.getSource(), StringArgumentType.getString(commandContext, "testName"))
-                                )
-                        )
-                )
-                .then(Commands.literal("stop").executes(commandContext -> stopTests()))
-                .then(
-                    Commands.literal("pos")
-                        .executes(commandContext -> showPos(commandContext.getSource(), "pos"))
-                        .then(
-                            Commands.argument("var", StringArgumentType.word())
-                                .executes(commandContext -> showPos(commandContext.getSource(), StringArgumentType.getString(commandContext, "var")))
-                        )
-                )
-                .then(
-                    Commands.literal("create")
-                        .then(
-                            Commands.argument("testName", StringArgumentType.word())
-                                .suggests(TestFunctionArgument::suggestTestFunction)
-                                .executes(
-                                    commandContext -> createNewStructure(
-                                        commandContext.getSource(), StringArgumentType.getString(commandContext, "testName"), 5, 5, 5
-                                    )
-                                )
-                                .then(
-                                    Commands.argument("width", IntegerArgumentType.integer())
-                                        .executes(
-                                            commandContext -> createNewStructure(
-                                                commandContext.getSource(),
-                                                StringArgumentType.getString(commandContext, "testName"),
-                                                IntegerArgumentType.getInteger(commandContext, "width"),
-                                                IntegerArgumentType.getInteger(commandContext, "width"),
-                                                IntegerArgumentType.getInteger(commandContext, "width")
-                                            )
-                                        )
-                                        .then(
-                                            Commands.argument("height", IntegerArgumentType.integer())
-                                                .then(
-                                                    Commands.argument("depth", IntegerArgumentType.integer())
-                                                        .executes(
-                                                            commandContext -> createNewStructure(
-                                                                commandContext.getSource(),
-                                                                StringArgumentType.getString(commandContext, "testName"),
-                                                                IntegerArgumentType.getInteger(commandContext, "width"),
-                                                                IntegerArgumentType.getInteger(commandContext, "height"),
-                                                                IntegerArgumentType.getInteger(commandContext, "depth")
-                                                            )
-                                                        )
-                                                )
-                                        )
-                                )
-                        )
-                )
-        );
+                .then(Commands.literal("exportclosest").executes(commandContext -> export(TestFinder.builder().nearest(commandContext))))
+                .then(Commands.literal("exportthese").executes(commandContext -> export(TestFinder.builder().allNearby(commandContext))))
+                .then(Commands.literal("exportthat").executes(commandContext -> export(TestFinder.builder().lookedAt(commandContext))));
+        }
+
+        commandDispatcher.register(literalArgumentBuilder);
     }
 
-    private static int resetGameTestInfo(GameTestInfo gameTestInfo) {
-        gameTestInfo.getLevel().getEntities(null, gameTestInfo.getStructureBounds()).stream().forEach(entity -> entity.remove(Entity.RemovalReason.DISCARDED));
-        gameTestInfo.getStructureBlockEntity().placeStructure(gameTestInfo.getLevel());
-        StructureUtils.removeBarriers(gameTestInfo.getStructureBounds(), gameTestInfo.getLevel());
-        say(gameTestInfo.getLevel(), "Reset succeded for: " + gameTestInfo.getTestName(), ChatFormatting.GREEN);
+    public static CompletableFuture<Suggestions> suggestTestFunction(CommandContext<CommandSourceStack> commandContext, SuggestionsBuilder suggestionsBuilder) {
+        Stream<String> stream = commandContext.getSource()
+            .registryAccess()
+            .lookupOrThrow(Registries.TEST_FUNCTION)
+            .listElements()
+            .map(Holder::getRegisteredName);
+        return SharedSuggestionProvider.suggest(stream, suggestionsBuilder);
+    }
+
+    private static int resetGameTestInfo(CommandSourceStack commandSourceStack, GameTestInfo gameTestInfo) {
+        TestInstanceBlockEntity testInstanceBlockEntity = gameTestInfo.getTestInstanceBlockEntity();
+        testInstanceBlockEntity.resetTest(commandSourceStack::sendSystemMessage);
         return 1;
     }
 
-    static Stream<GameTestInfo> toGameTestInfos(
-        CommandSourceStack commandSourceStack, RetryOptions retryOptions, StructureBlockPosFinder structureBlockPosFinder
+    private static Stream<GameTestInfo> toGameTestInfos(CommandSourceStack commandSourceStack, RetryOptions retryOptions, TestPosFinder testPosFinder) {
+        return testPosFinder.findTestPos().map(blockPos -> createGameTestInfo(blockPos, commandSourceStack, retryOptions)).flatMap(Optional::stream);
+    }
+
+    private static Stream<GameTestInfo> toGameTestInfo(
+        CommandSourceStack commandSourceStack, RetryOptions retryOptions, TestInstanceFinder testInstanceFinder, int i
     ) {
-        return structureBlockPosFinder.findStructureBlockPos()
-            .map(blockPos -> createGameTestInfo(blockPos, commandSourceStack.getLevel(), retryOptions))
-            .flatMap(Optional::stream);
+        return testInstanceFinder.findTests()
+            .filter(reference -> verifyStructureExists(commandSourceStack, reference.value().structure()))
+            .map(
+                reference -> new GameTestInfo(
+                    (Holder.Reference<GameTestInstance>)reference, StructureUtils.getRotationForRotationSteps(i), commandSourceStack.getLevel(), retryOptions
+                )
+            );
     }
 
-    static Stream<GameTestInfo> toGameTestInfo(CommandSourceStack commandSourceStack, RetryOptions retryOptions, TestFunctionFinder testFunctionFinder, int i) {
-        return testFunctionFinder.findTestFunctions()
-            .filter(testFunction -> verifyStructureExists(commandSourceStack.getLevel(), testFunction.structureName()))
-            .map(testFunction -> new GameTestInfo(testFunction, StructureUtils.getRotationForRotationSteps(i), commandSourceStack.getLevel(), retryOptions));
-    }
-
-    private static Optional<GameTestInfo> createGameTestInfo(BlockPos blockPos, ServerLevel serverLevel, RetryOptions retryOptions) {
-        StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity(blockPos);
-        if (structureBlockEntity == null) {
-            say(serverLevel, "Structure block entity could not be found", ChatFormatting.RED);
-            return Optional.empty();
-        } else {
-            String string = structureBlockEntity.getMetaData();
-            Optional<TestFunction> optional = GameTestRegistry.findTestFunction(string);
+    private static Optional<GameTestInfo> createGameTestInfo(BlockPos blockPos, CommandSourceStack commandSourceStack, RetryOptions retryOptions) {
+        ServerLevel serverLevel = commandSourceStack.getLevel();
+        if (serverLevel.getBlockEntity(blockPos) instanceof TestInstanceBlockEntity testInstanceBlockEntity) {
+            Optional<Holder.Reference<GameTestInstance>> optional = testInstanceBlockEntity.test()
+                .flatMap(commandSourceStack.registryAccess().lookupOrThrow(Registries.TEST_INSTANCE)::get);
             if (optional.isEmpty()) {
-                say(serverLevel, "Test function for test " + string + " could not be found", ChatFormatting.RED);
+                commandSourceStack.sendFailure(Component.translatable("commands.test.error.non_existant_test", testInstanceBlockEntity.getTestName()));
                 return Optional.empty();
             } else {
-                TestFunction testFunction = optional.get();
-                GameTestInfo gameTestInfo = new GameTestInfo(testFunction, structureBlockEntity.getRotation(), serverLevel, retryOptions);
-                gameTestInfo.setStructureBlockPos(blockPos);
-                return !verifyStructureExists(serverLevel, gameTestInfo.getStructureName()) ? Optional.empty() : Optional.of(gameTestInfo);
+                Holder.Reference<GameTestInstance> reference = optional.get();
+                GameTestInfo gameTestInfo = new GameTestInfo(reference, testInstanceBlockEntity.getRotation(), serverLevel, retryOptions);
+                gameTestInfo.setTestBlockPos(blockPos);
+                return !verifyStructureExists(commandSourceStack, gameTestInfo.getStructure()) ? Optional.empty() : Optional.of(gameTestInfo);
             }
+        } else {
+            commandSourceStack.sendFailure(
+                Component.translatable("commands.test.error.test_instance_not_found.position", blockPos.getX(), blockPos.getY(), blockPos.getZ())
+            );
+            return Optional.empty();
         }
     }
 
-    private static int createNewStructure(CommandSourceStack commandSourceStack, String string, int i, int j, int k) {
+    private static int createNewStructure(CommandSourceStack commandSourceStack, ResourceLocation resourceLocation, int i, int j, int k) {
         if (i <= 48 && j <= 48 && k <= 48) {
             ServerLevel serverLevel = commandSourceStack.getLevel();
-            BlockPos blockPos = createTestPositionAround(commandSourceStack).below();
-            StructureUtils.createNewEmptyStructureBlock(string.toLowerCase(), blockPos, new Vec3i(i, j, k), Rotation.NONE, serverLevel);
-            BlockPos blockPos2 = blockPos.above();
+            BlockPos blockPos = createTestPositionAround(commandSourceStack);
+            TestInstanceBlockEntity testInstanceBlockEntity = StructureUtils.createNewEmptyTest(
+                resourceLocation, blockPos, new Vec3i(i, j, k), Rotation.NONE, serverLevel
+            );
+            BlockPos blockPos2 = testInstanceBlockEntity.getStructurePos();
             BlockPos blockPos3 = blockPos2.offset(i - 1, 0, k - 1);
             BlockPos.betweenClosedStream(blockPos2, blockPos3)
                 .forEach(blockPosx -> serverLevel.setBlockAndUpdate(blockPosx, Blocks.BEDROCK.defaultBlockState()));
-            StructureUtils.addCommandBlockAndButtonToStartTest(blockPos, new BlockPos(1, 0, -1), Rotation.NONE, serverLevel);
             return 0;
         } else {
             throw new IllegalArgumentException("The structure must be less than 48 blocks big in each axis");
@@ -364,335 +557,73 @@ public class TestCommand {
         BlockHitResult blockHitResult = (BlockHitResult)commandSourceStack.getPlayerOrException().pick(10.0, 1.0F, false);
         BlockPos blockPos = blockHitResult.getBlockPos();
         ServerLevel serverLevel = commandSourceStack.getLevel();
-        Optional<BlockPos> optional = StructureUtils.findStructureBlockContainingPos(blockPos, 15, serverLevel);
+        Optional<BlockPos> optional = StructureUtils.findTestContainingPos(blockPos, 15, serverLevel);
         if (optional.isEmpty()) {
-            optional = StructureUtils.findStructureBlockContainingPos(blockPos, 200, serverLevel);
+            optional = StructureUtils.findTestContainingPos(blockPos, 200, serverLevel);
         }
 
         if (optional.isEmpty()) {
-            commandSourceStack.sendFailure(Component.literal("Can't find a structure block that contains the targeted pos " + blockPos));
-            return 0;
+            throw NO_TEST_CONTAINING.create(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+        } else if (serverLevel.getBlockEntity(optional.get()) instanceof TestInstanceBlockEntity testInstanceBlockEntity) {
+            BlockPos blockPos2 = blockPos.subtract(optional.get());
+            String string2 = blockPos2.getX() + ", " + blockPos2.getY() + ", " + blockPos2.getZ();
+            String string3 = testInstanceBlockEntity.getTestName().getString();
+            MutableComponent component = Component.translatable("commands.test.coordinates", blockPos2.getX(), blockPos2.getY(), blockPos2.getZ())
+                .setStyle(
+                    Style.EMPTY
+                        .withBold(true)
+                        .withColor(ChatFormatting.GREEN)
+                        .withHoverEvent(new HoverEvent.ShowText(Component.translatable("commands.test.coordinates.copy")))
+                        .withClickEvent(new ClickEvent.CopyToClipboard("final BlockPos " + string + " = new BlockPos(" + string2 + ");"))
+                );
+            commandSourceStack.sendSuccess(() -> Component.translatable("commands.test.relative_position", string3, component), false);
+            DebugPackets.sendGameTestAddMarker(serverLevel, new BlockPos(blockPos), string2, -2147418368, 10000);
+            return 1;
         } else {
-            StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity(optional.get());
-            if (structureBlockEntity == null) {
-                say(serverLevel, "Structure block entity could not be found", ChatFormatting.RED);
-                return 0;
-            } else {
-                BlockPos blockPos2 = blockPos.subtract(optional.get());
-                String string2 = blockPos2.getX() + ", " + blockPos2.getY() + ", " + blockPos2.getZ();
-                String string3 = structureBlockEntity.getMetaData();
-                Component component = Component.literal(string2)
-                    .setStyle(
-                        Style.EMPTY
-                            .withBold(true)
-                            .withColor(ChatFormatting.GREEN)
-                            .withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to copy to clipboard")))
-                            .withClickEvent(new ClickEvent.CopyToClipboard("final BlockPos " + string + " = new BlockPos(" + string2 + ");"))
-                    );
-                commandSourceStack.sendSuccess(() -> Component.literal("Position relative to " + string3 + ": ").append(component), false);
-                DebugPackets.sendGameTestAddMarker(serverLevel, new BlockPos(blockPos), string2, -2147418368, 10000);
-                return 1;
-            }
+            throw TEST_INSTANCE_COULD_NOT_BE_FOUND.create();
         }
     }
 
-    static int stopTests() {
+    private static int stopTests() {
         GameTestTicker.SINGLETON.clear();
         return 1;
     }
 
-    static int trackAndStartRunner(CommandSourceStack commandSourceStack, ServerLevel serverLevel, GameTestRunner gameTestRunner) {
+    public static int trackAndStartRunner(CommandSourceStack commandSourceStack, GameTestRunner gameTestRunner) {
         gameTestRunner.addListener(new TestCommand.TestBatchSummaryDisplayer(commandSourceStack));
         MultipleTestTracker multipleTestTracker = new MultipleTestTracker(gameTestRunner.getTestInfos());
-        multipleTestTracker.addListener(new TestCommand.TestSummaryDisplayer(serverLevel, multipleTestTracker));
-        multipleTestTracker.addFailureListener(gameTestInfo -> GameTestRegistry.rememberFailedTest(gameTestInfo.getTestFunction()));
+        multipleTestTracker.addListener(new TestCommand.TestSummaryDisplayer(commandSourceStack, multipleTestTracker));
+        multipleTestTracker.addFailureListener(gameTestInfo -> FailedTestTracker.rememberFailedTest(gameTestInfo.getTestHolder()));
         gameTestRunner.start();
         return 1;
     }
 
-    static int saveAndExportTestStructure(CommandSourceStack commandSourceStack, StructureBlockEntity structureBlockEntity) {
-        String string = structureBlockEntity.getStructureName();
-        if (!structureBlockEntity.saveStructure(true)) {
-            say(commandSourceStack, "Failed to save structure " + string);
-        }
-
-        return exportTestStructure(commandSourceStack, string);
+    private static int exportTestStructure(CommandSourceStack commandSourceStack, Holder<GameTestInstance> holder) {
+        return !TestInstanceBlockEntity.export(commandSourceStack.getLevel(), holder.value().structure(), commandSourceStack::sendSystemMessage) ? 0 : 1;
     }
 
-    private static int exportTestStructure(CommandSourceStack commandSourceStack, String string) {
-        Path path = Paths.get(StructureUtils.testStructuresDir);
-        ResourceLocation resourceLocation = ResourceLocation.parse(string);
-        Path path2 = commandSourceStack.getLevel().getStructureManager().createAndValidatePathToGeneratedStructure(resourceLocation, ".nbt");
-        Path path3 = NbtToSnbt.convertStructure(CachedOutput.NO_CACHE, path2, resourceLocation.getPath(), path);
-        if (path3 == null) {
-            say(commandSourceStack, "Failed to export " + path2);
-            return 1;
-        }
-
-        try {
-            FileUtil.createDirectoriesSafe(path3.getParent());
-        } catch (IOException iOException) {
-            say(commandSourceStack, "Could not create folder " + path3.getParent());
-            LOGGER.error("Could not create export folder", iOException);
-            return 1;
-        }
-
-        say(commandSourceStack, "Exported " + string + " to " + path3.toAbsolutePath());
-        return 0;
-    }
-
-    private static boolean verifyStructureExists(ServerLevel serverLevel, String string) {
-        if (serverLevel.getStructureManager().get(ResourceLocation.parse(string)).isEmpty()) {
-            say(serverLevel, "Test structure " + string + " could not be found", ChatFormatting.RED);
+    private static boolean verifyStructureExists(CommandSourceStack commandSourceStack, ResourceLocation resourceLocation) {
+        if (commandSourceStack.getLevel().getStructureManager().get(resourceLocation).isEmpty()) {
+            commandSourceStack.sendFailure(Component.translatable("commands.test.error.structure_not_found", Component.translationArg(resourceLocation)));
             return false;
         } else {
             return true;
         }
     }
 
-    static BlockPos createTestPositionAround(CommandSourceStack commandSourceStack) {
+    private static BlockPos createTestPositionAround(CommandSourceStack commandSourceStack) {
         BlockPos blockPos = BlockPos.containing(commandSourceStack.getPosition());
         int i = commandSourceStack.getLevel().getHeightmapPos(Heightmap.Types.WORLD_SURFACE, blockPos).getY();
-        return new BlockPos(blockPos.getX(), i + 1, blockPos.getZ() + 3);
-    }
-
-    static void say(CommandSourceStack commandSourceStack, String string) {
-        commandSourceStack.sendSuccess(() -> Component.literal(string), false);
-    }
-
-    private static int importTestStructure(CommandSourceStack commandSourceStack, String string) {
-        Path path = Paths.get(StructureUtils.testStructuresDir, string + ".snbt");
-        ResourceLocation resourceLocation = ResourceLocation.withDefaultNamespace(string);
-        Path path2 = commandSourceStack.getLevel().getStructureManager().createAndValidatePathToGeneratedStructure(resourceLocation, ".nbt");
-
-        try {
-            BufferedReader bufferedReader = Files.newBufferedReader(path);
-            String string2 = IOUtils.toString(bufferedReader);
-            Files.createDirectories(path2.getParent());
-
-            try (OutputStream outputStream = Files.newOutputStream(path2)) {
-                NbtIo.writeCompressed(NbtUtils.snbtToStructure(string2), outputStream);
-            }
-
-            commandSourceStack.getLevel().getStructureManager().remove(resourceLocation);
-            say(commandSourceStack, "Imported to " + path2.toAbsolutePath());
-            return 0;
-        } catch (IOException | CommandSyntaxException exception) {
-            LOGGER.error("Failed to load structure {}", string, exception);
-            return 1;
-        }
-    }
-
-    static void say(ServerLevel serverLevel, String string, ChatFormatting chatFormatting) {
-        serverLevel.getPlayers(serverPlayer -> true)
-            .forEach(serverPlayer -> serverPlayer.sendSystemMessage(Component.literal(string).withStyle(chatFormatting)));
-    }
-
-    public static class Runner {
-        private final TestFinder<TestCommand.Runner> finder;
-
-        public Runner(TestFinder<TestCommand.Runner> testFinder) {
-            this.finder = testFinder;
-        }
-
-        public int reset() {
-            TestCommand.stopTests();
-            return TestCommand.toGameTestInfos(this.finder.source(), RetryOptions.noRetries(), this.finder)
-                    .map(TestCommand::resetGameTestInfo)
-                    .toList()
-                    .isEmpty()
-                ? 0
-                : 1;
-        }
-
-        private <T> void logAndRun(Stream<T> stream, ToIntFunction<T> toIntFunction, Runnable runnable, Consumer<Integer> consumer) {
-            int i = stream.mapToInt(toIntFunction).sum();
-            if (i == 0) {
-                runnable.run();
-            } else {
-                consumer.accept(i);
-            }
-        }
-
-        public int clear() {
-            TestCommand.stopTests();
-            CommandSourceStack commandSourceStack = this.finder.source();
-            ServerLevel serverLevel = commandSourceStack.getLevel();
-            GameTestRunner.clearMarkers(serverLevel);
-            this.logAndRun(
-                this.finder.findStructureBlockPos(),
-                blockPos -> {
-                    StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity(blockPos);
-                    if (structureBlockEntity == null) {
-                        return 0;
-                    }
-
-                    BoundingBox boundingBox = StructureUtils.getStructureBoundingBox(structureBlockEntity);
-                    StructureUtils.clearSpaceForStructure(boundingBox, serverLevel);
-                    return 1;
-                },
-                () -> TestCommand.say(serverLevel, "Could not find any structures to clear", ChatFormatting.RED),
-                integer -> TestCommand.say(commandSourceStack, "Cleared " + integer + " structures")
-            );
-            return 1;
-        }
-
-        public int export() {
-            MutableBoolean mutableBoolean = new MutableBoolean(true);
-            CommandSourceStack commandSourceStack = this.finder.source();
-            ServerLevel serverLevel = commandSourceStack.getLevel();
-            this.logAndRun(
-                this.finder.findStructureBlockPos(),
-                blockPos -> {
-                    StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity(blockPos);
-                    if (structureBlockEntity == null) {
-                        TestCommand.say(serverLevel, "Structure block entity could not be found", ChatFormatting.RED);
-                        mutableBoolean.setFalse();
-                        return 0;
-                    }
-
-                    if (TestCommand.saveAndExportTestStructure(commandSourceStack, structureBlockEntity) != 0) {
-                        mutableBoolean.setFalse();
-                    }
-
-                    return 1;
-                },
-                () -> TestCommand.say(serverLevel, "Could not find any structures to export", ChatFormatting.RED),
-                integer -> TestCommand.say(commandSourceStack, "Exported " + integer + " structures")
-            );
-            return mutableBoolean.getValue() ? 0 : 1;
-        }
-
-        int verify() {
-            TestCommand.stopTests();
-            CommandSourceStack commandSourceStack = this.finder.source();
-            ServerLevel serverLevel = commandSourceStack.getLevel();
-            BlockPos blockPos = TestCommand.createTestPositionAround(commandSourceStack);
-            Collection<GameTestInfo> collection = Stream.concat(
-                    TestCommand.toGameTestInfos(commandSourceStack, RetryOptions.noRetries(), this.finder),
-                    TestCommand.toGameTestInfo(commandSourceStack, RetryOptions.noRetries(), this.finder, 0)
-                )
-                .toList();
-            GameTestRunner.clearMarkers(serverLevel);
-            GameTestRegistry.forgetFailedTests();
-            Collection<GameTestBatch> collection2 = new ArrayList<>();
-
-            for (GameTestInfo gameTestInfo : collection) {
-                for (Rotation rotation : Rotation.values()) {
-                    Collection<GameTestInfo> collection3 = new ArrayList<>();
-
-                    for (int i = 0; i < 100; i++) {
-                        GameTestInfo gameTestInfo2 = new GameTestInfo(gameTestInfo.getTestFunction(), rotation, serverLevel, new RetryOptions(1, true));
-                        collection3.add(gameTestInfo2);
-                    }
-
-                    GameTestBatch gameTestBatch = GameTestBatchFactory.toGameTestBatch(
-                        collection3, gameTestInfo.getTestFunction().batchName(), rotation.ordinal()
-                    );
-                    collection2.add(gameTestBatch);
-                }
-            }
-
-            StructureGridSpawner structureGridSpawner = new StructureGridSpawner(blockPos, 10, true);
-            GameTestRunner gameTestRunner = GameTestRunner.Builder.fromBatches(collection2, serverLevel)
-                .batcher(GameTestBatchFactory.fromGameTestInfo(100))
-                .newStructureSpawner(structureGridSpawner)
-                .existingStructureSpawner(structureGridSpawner)
-                .haltOnError(true)
-                .build();
-            return TestCommand.trackAndStartRunner(commandSourceStack, serverLevel, gameTestRunner);
-        }
-
-        public int run(RetryOptions retryOptions, int i, int j) {
-            TestCommand.stopTests();
-            CommandSourceStack commandSourceStack = this.finder.source();
-            ServerLevel serverLevel = commandSourceStack.getLevel();
-            BlockPos blockPos = TestCommand.createTestPositionAround(commandSourceStack);
-            Collection<GameTestInfo> collection = Stream.concat(
-                    TestCommand.toGameTestInfos(commandSourceStack, retryOptions, this.finder),
-                    TestCommand.toGameTestInfo(commandSourceStack, retryOptions, this.finder, i)
-                )
-                .toList();
-            if (collection.isEmpty()) {
-                TestCommand.say(commandSourceStack, "No tests found");
-                return 0;
-            } else {
-                GameTestRunner.clearMarkers(serverLevel);
-                GameTestRegistry.forgetFailedTests();
-                TestCommand.say(commandSourceStack, "Running " + collection.size() + " tests...");
-                GameTestRunner gameTestRunner = GameTestRunner.Builder.fromInfo(collection, serverLevel)
-                    .newStructureSpawner(new StructureGridSpawner(blockPos, j, false))
-                    .build();
-                return TestCommand.trackAndStartRunner(commandSourceStack, serverLevel, gameTestRunner);
-            }
-        }
-
-        public int run(int i, int j) {
-            return this.run(RetryOptions.noRetries(), i, j);
-        }
-
-        public int run(int i) {
-            return this.run(RetryOptions.noRetries(), i, 8);
-        }
-
-        public int run(RetryOptions retryOptions, int i) {
-            return this.run(retryOptions, i, 8);
-        }
-
-        public int run(RetryOptions retryOptions) {
-            return this.run(retryOptions, 0, 8);
-        }
-
-        public int run() {
-            return this.run(RetryOptions.noRetries());
-        }
-
-        public int locate() {
-            TestCommand.say(this.finder.source(), "Started locating test structures, this might take a while..");
-            MutableInt mutableInt = new MutableInt(0);
-            BlockPos blockPos = BlockPos.containing(this.finder.source().getPosition());
-            this.finder
-                .findStructureBlockPos()
-                .forEach(
-                    blockPos2 -> {
-                        StructureBlockEntity structureBlockEntity = (StructureBlockEntity)this.finder.source().getLevel().getBlockEntity(blockPos2);
-                        if (structureBlockEntity != null) {
-                            Direction direction = structureBlockEntity.getRotation().rotate(Direction.NORTH);
-                            BlockPos blockPos3 = structureBlockEntity.getBlockPos().relative(direction, 2);
-                            int ix = (int)direction.getOpposite().toYRot();
-                            String string = String.format("/tp @s %d %d %d %d 0", blockPos3.getX(), blockPos3.getY(), blockPos3.getZ(), ix);
-                            int j = blockPos.getX() - blockPos2.getX();
-                            int k = blockPos.getZ() - blockPos2.getZ();
-                            int l = Mth.floor(Mth.sqrt(j * j + k * k));
-                            Component component = ComponentUtils.wrapInSquareBrackets(
-                                    Component.translatable("chat.coordinates", blockPos2.getX(), blockPos2.getY(), blockPos2.getZ())
-                                )
-                                .withStyle(
-                                    style -> style.withColor(ChatFormatting.GREEN)
-                                        .withClickEvent(new ClickEvent.SuggestCommand(string))
-                                        .withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat.coordinates.tooltip")))
-                                );
-                            Component component2 = Component.literal("Found structure at: ").append(component).append(" (distance: " + l + ")");
-                            this.finder.source().sendSuccess(() -> component2, false);
-                            mutableInt.increment();
-                        }
-                    }
-                );
-            int i = mutableInt.intValue();
-            if (i == 0) {
-                TestCommand.say(this.finder.source().getLevel(), "No such test structure found", ChatFormatting.RED);
-                return 0;
-            } else {
-                TestCommand.say(this.finder.source().getLevel(), "Finished locating, found " + i + " structure(s)", ChatFormatting.GREEN);
-                return 1;
-            }
-        }
+        return new BlockPos(blockPos.getX(), i, blockPos.getZ() + 3);
     }
 
     record TestBatchSummaryDisplayer(CommandSourceStack source) implements GameTestBatchListener {
         @Override
         public void testBatchStarting(GameTestBatch gameTestBatch) {
-            TestCommand.say(this.source, "Starting batch: " + gameTestBatch.name());
+            this.source
+                .sendSuccess(
+                    () -> Component.translatable("commands.test.batch.starting", gameTestBatch.environment().getRegisteredName(), gameTestBatch.index()), true
+                );
         }
 
         @Override
@@ -700,19 +631,19 @@ public class TestCommand {
         }
     }
 
-    public record TestSummaryDisplayer(ServerLevel level, MultipleTestTracker tracker) implements GameTestListener {
+    public record TestSummaryDisplayer(CommandSourceStack source, MultipleTestTracker tracker) implements GameTestListener {
         @Override
         public void testStructureLoaded(GameTestInfo gameTestInfo) {
         }
 
         @Override
         public void testPassed(GameTestInfo gameTestInfo, GameTestRunner gameTestRunner) {
-            showTestSummaryIfAllDone(this.level, this.tracker);
+            this.showTestSummaryIfAllDone();
         }
 
         @Override
         public void testFailed(GameTestInfo gameTestInfo, GameTestRunner gameTestRunner) {
-            showTestSummaryIfAllDone(this.level, this.tracker);
+            this.showTestSummaryIfAllDone();
         }
 
         @Override
@@ -720,17 +651,18 @@ public class TestCommand {
             this.tracker.addTestToTrack(gameTestInfo2);
         }
 
-        private static void showTestSummaryIfAllDone(ServerLevel serverLevel, MultipleTestTracker multipleTestTracker) {
-            if (multipleTestTracker.isDone()) {
-                TestCommand.say(serverLevel, "GameTest done! " + multipleTestTracker.getTotalCount() + " tests were run", ChatFormatting.WHITE);
-                if (multipleTestTracker.hasFailedRequired()) {
-                    TestCommand.say(serverLevel, multipleTestTracker.getFailedRequiredCount() + " required tests failed :(", ChatFormatting.RED);
+        private void showTestSummaryIfAllDone() {
+            if (this.tracker.isDone()) {
+                this.source
+                    .sendSuccess(() -> Component.translatable("commands.test.summary", this.tracker.getTotalCount()).withStyle(ChatFormatting.WHITE), true);
+                if (this.tracker.hasFailedRequired()) {
+                    this.source.sendFailure(Component.translatable("commands.test.summary.failed", this.tracker.getFailedRequiredCount()));
                 } else {
-                    TestCommand.say(serverLevel, "All required tests passed :)", ChatFormatting.GREEN);
+                    this.source.sendSuccess(() -> Component.translatable("commands.test.summary.all_required_passed").withStyle(ChatFormatting.GREEN), true);
                 }
 
-                if (multipleTestTracker.hasFailedOptional()) {
-                    TestCommand.say(serverLevel, multipleTestTracker.getFailedOptionalCount() + " optional tests failed", ChatFormatting.GRAY);
+                if (this.tracker.hasFailedOptional()) {
+                    this.source.sendSystemMessage(Component.translatable("commands.test.summary.optional_failed", this.tracker.getFailedOptionalCount()));
                 }
             }
         }

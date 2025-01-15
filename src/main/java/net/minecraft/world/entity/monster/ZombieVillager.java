@@ -73,14 +73,19 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         super(entityType, level);
         BuiltInRegistries.VILLAGER_PROFESSION
             .getRandom(this.random)
-            .ifPresent(reference -> this.setVillagerData(this.getVillagerData().setProfession(reference.value())));
+            .ifPresent(reference -> this.setVillagerData(this.getVillagerData().withProfession(reference)));
     }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_CONVERTING_ID, false);
-        builder.define(DATA_VILLAGER_DATA, new VillagerData(VillagerType.PLAINS, VillagerProfession.NONE, 1));
+        builder.define(
+            DATA_VILLAGER_DATA,
+            new VillagerData(
+                BuiltInRegistries.VILLAGER_TYPE.getOrThrow(VillagerType.PLAINS), BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NONE), 1
+            )
+        );
     }
 
     @Override
@@ -330,14 +335,16 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         EntitySpawnReason entitySpawnReason,
         @Nullable SpawnGroupData spawnGroupData
     ) {
-        this.setVillagerData(this.getVillagerData().setType(VillagerType.byBiome(serverLevelAccessor.getBiome(this.blockPosition()))));
+        this.setVillagerData(
+            this.getVillagerData().withType(serverLevelAccessor.registryAccess(), VillagerType.byBiome(serverLevelAccessor.getBiome(this.blockPosition())))
+        );
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
     }
 
     @Override
     public void setVillagerData(VillagerData villagerData) {
         VillagerData villagerData2 = this.getVillagerData();
-        if (villagerData2.getProfession() != villagerData.getProfession()) {
+        if (!villagerData2.profession().equals(villagerData.profession())) {
             this.tradeOffers = null;
         }
 

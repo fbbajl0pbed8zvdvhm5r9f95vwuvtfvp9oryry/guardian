@@ -169,7 +169,10 @@ public class CreateWorldScreen extends Screen {
     ) {
         queueLoadScreen(minecraft, PREPARING_WORLD_DATA);
         PackRepository packRepository = new PackRepository(new ServerPacksSource(minecraft.directoryValidator()));
-        WorldLoader.InitConfig initConfig = createDefaultLoadConfig(packRepository, WorldDataConfiguration.DEFAULT);
+        WorldDataConfiguration worldDataConfiguration = SharedConstants.IS_RUNNING_IN_IDE
+            ? new WorldDataConfiguration(new DataPackConfig(List.of("vanilla", "tests"), List.of()), FeatureFlags.DEFAULT_FLAGS)
+            : WorldDataConfiguration.DEFAULT;
+        WorldLoader.InitConfig initConfig = createDefaultLoadConfig(packRepository, worldDataConfiguration);
         CompletableFuture<WorldCreationContext> completableFuture = WorldLoader.load(
             initConfig,
             dataLoadContext -> new WorldLoader.DataLoadOutput<>(

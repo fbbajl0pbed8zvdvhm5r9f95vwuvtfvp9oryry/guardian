@@ -1328,7 +1328,7 @@ public class WoodlandMansionPieces {
                 for (Mob mob : list) {
                     if (mob != null) {
                         mob.setPersistenceRequired();
-                        mob.moveTo(blockPos, 0.0F, 0.0F);
+                        mob.snapTo(blockPos, 0.0F, 0.0F);
                         mob.finalizeSpawn(
                             serverLevelAccessor, serverLevelAccessor.getCurrentDifficultyAt(mob.blockPosition()), EntitySpawnReason.STRUCTURE, null
                         );

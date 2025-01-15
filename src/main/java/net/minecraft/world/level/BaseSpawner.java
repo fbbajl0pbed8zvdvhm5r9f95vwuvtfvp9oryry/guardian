@@ -121,7 +121,7 @@ public abstract class BaseSpawner {
                         }
 
                         Entity entity = EntityType.loadEntityRecursive(compoundTag, serverLevel, EntitySpawnReason.SPAWNER, entityx -> {
-                            entityx.moveTo(d, e, f, entityx.getYRot(), entityx.getXRot());
+                            entityx.snapTo(d, e, f, entityx.getYRot(), entityx.getXRot());
                             return entityx;
                         });
                         if (entity == null) {
@@ -141,7 +141,7 @@ public abstract class BaseSpawner {
                             return;
                         }
 
-                        entity.moveTo(entity.getX(), entity.getY(), entity.getZ(), randomSource.nextFloat() * 360.0F, 0.0F);
+                        entity.snapTo(entity.getX(), entity.getY(), entity.getZ(), randomSource.nextFloat() * 360.0F, 0.0F);
                         if (entity instanceof Mob mob) {
                             if (spawnData.getCustomSpawnRules().isEmpty() && !mob.checkSpawnRules(serverLevel, EntitySpawnReason.SPAWNER)
                                 || !mob.checkSpawnObstruction(serverLevel)) {

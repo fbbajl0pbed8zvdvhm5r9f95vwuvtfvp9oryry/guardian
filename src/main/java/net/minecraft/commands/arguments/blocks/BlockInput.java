@@ -77,6 +77,8 @@ public class BlockInput implements Predicate<BlockInWorld> {
                 CompoundTag compoundTag2 = blockEntity.saveWithoutMetadata(serverLevel.registryAccess());
                 if (!compoundTag2.equals(compoundTag)) {
                     bl = true;
+                    blockEntity.setChanged();
+                    serverLevel.getChunkSource().blockChanged(blockPos);
                 }
             }
         }

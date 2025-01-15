@@ -489,7 +489,7 @@ public class StructureTemplate {
                         entity -> {
                             float f = entity.rotate(rotation);
                             f += entity.mirror(mirror) - entity.getYRot();
-                            entity.moveTo(vec32.x, vec32.y, vec32.z, f, entity.getXRot());
+                            entity.snapTo(vec32.x, vec32.y, vec32.z, f, entity.getXRot());
                             if (bl && entity instanceof Mob) {
                                 ((Mob)entity)
                                     .finalizeSpawn(

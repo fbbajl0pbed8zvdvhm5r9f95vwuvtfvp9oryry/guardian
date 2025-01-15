@@ -24,7 +24,7 @@ public class V1451_3 extends NamespacedSchema {
         schema.registerSimple(map, "minecraft:wither_skull");
         schema.registerSimple(map, "minecraft:xp_bottle");
         schema.register(map, "minecraft:arrow", () -> DSL.optionalFields("inBlockState", References.BLOCK_STATE.in(schema)));
-        schema.register(map, "minecraft:enderman", () -> DSL.optionalFields("carriedBlockState", References.BLOCK_STATE.in(schema), V100.equipment(schema)));
+        schema.register(map, "minecraft:enderman", () -> DSL.optionalFields("carriedBlockState", References.BLOCK_STATE.in(schema)));
         schema.register(
             map,
             "minecraft:falling_block",

@@ -11,7 +11,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
-public final class DataComponentPredicate implements Predicate<DataComponentMap> {
+public final class DataComponentPredicate implements Predicate<DataComponentGetter> {
     public static final Codec<DataComponentPredicate> CODEC = DataComponentType.VALUE_MAP_CODEC
         .xmap(
             map -> new DataComponentPredicate(map.entrySet().stream().map(TypedDataComponent::fromEntryUnchecked).collect(Collectors.toList())),
@@ -32,6 +32,10 @@ public final class DataComponentPredicate implements Predicate<DataComponentMap>
 
     public static DataComponentPredicate.Builder builder() {
         return new DataComponentPredicate.Builder();
+    }
+
+    public static <T> DataComponentPredicate expect(DataComponentType<T> dataComponentType, T object) {
+        return new DataComponentPredicate(List.of(new TypedDataComponent<>(dataComponentType, object)));
     }
 
     public static DataComponentPredicate allOf(DataComponentMap dataComponentMap) {
@@ -66,19 +70,15 @@ public final class DataComponentPredicate implements Predicate<DataComponentMap>
         return this.expectedComponents.toString();
     }
 
-    public boolean test(DataComponentMap dataComponentMap) {
+    public boolean test(DataComponentGetter dataComponentGetter) {
         for (TypedDataComponent<?> typedDataComponent : this.expectedComponents) {
-            Object object = dataComponentMap.get(typedDataComponent.type());
+            Object object = dataComponentGetter.get(typedDataComponent.type());
             if (!Objects.equals(typedDataComponent.value(), object)) {
                 return false;
             }
         }
 
         return true;
-    }
-
-    public boolean test(DataComponentHolder dataComponentHolder) {
-        return this.test(dataComponentHolder.getComponents());
     }
 
     public boolean alwaysMatches() {

@@ -66,7 +66,7 @@ public class PhantomSpawner implements CustomSpawner {
                                 for (int m = 0; m < l; m++) {
                                     Phantom phantom = EntityType.PHANTOM.create(serverLevel, EntitySpawnReason.NATURAL);
                                     if (phantom != null) {
-                                        phantom.moveTo(blockPos2, 0.0F, 0.0F);
+                                        phantom.snapTo(blockPos2, 0.0F, 0.0F);
                                         spawnGroupData = phantom.finalizeSpawn(serverLevel, difficultyInstance, EntitySpawnReason.NATURAL, spawnGroupData);
                                         serverLevel.addFreshEntityWithPassengers(phantom);
                                         i++;

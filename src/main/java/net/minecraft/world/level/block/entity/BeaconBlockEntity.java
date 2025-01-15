@@ -2,6 +2,7 @@ package net.minecraft.world.level.block.entity;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -12,6 +13,7 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -46,7 +48,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 
-public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Nameable {
+public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Nameable, BeaconBeamOwner {
     private static final int MAX_LEVELS = 4;
     public static final List<List<Holder<MobEffect>>> BEACON_EFFECTS = List.of(
         List.of(MobEffects.SPEED, MobEffects.HASTE),
@@ -63,8 +65,8 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
     private static final Component DEFAULT_NAME = Component.translatable("container.beacon");
     private static final String TAG_PRIMARY = "primary_effect";
     private static final String TAG_SECONDARY = "secondary_effect";
-    List<BeaconBlockEntity.BeaconBeamSection> beamSections = Lists.newArrayList();
-    private List<BeaconBlockEntity.BeaconBeamSection> checkingBeamSections = Lists.newArrayList();
+    List<BeaconBeamOwner.Section> beamSections = new ArrayList<>();
+    private List<BeaconBeamOwner.Section> checkingBeamSections = new ArrayList<>();
     int levels;
     private int lastCheckY;
     @Nullable
@@ -131,7 +133,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
             blockPos2 = new BlockPos(i, beaconBlockEntity.lastCheckY + 1, k);
         }
 
-        BeaconBlockEntity.BeaconBeamSection beaconBeamSection = beaconBlockEntity.checkingBeamSections.isEmpty()
+        BeaconBeamOwner.Section section = beaconBlockEntity.checkingBeamSections.isEmpty()
             ? null
             : beaconBlockEntity.checkingBeamSections.get(beaconBlockEntity.checkingBeamSections.size() - 1);
         int l = level.getHeight(Heightmap.Types.WORLD_SURFACE, i, k);
@@ -141,24 +143,24 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
             if (blockState2.getBlock() instanceof BeaconBeamBlock beaconBeamBlock) {
                 int n = beaconBeamBlock.getColor().getTextureDiffuseColor();
                 if (beaconBlockEntity.checkingBeamSections.size() <= 1) {
-                    beaconBeamSection = new BeaconBlockEntity.BeaconBeamSection(n);
-                    beaconBlockEntity.checkingBeamSections.add(beaconBeamSection);
-                } else if (beaconBeamSection != null) {
-                    if (n == beaconBeamSection.color) {
-                        beaconBeamSection.increaseHeight();
+                    section = new BeaconBeamOwner.Section(n);
+                    beaconBlockEntity.checkingBeamSections.add(section);
+                } else if (section != null) {
+                    if (n == section.getColor()) {
+                        section.increaseHeight();
                     } else {
-                        beaconBeamSection = new BeaconBlockEntity.BeaconBeamSection(ARGB.average(beaconBeamSection.color, n));
-                        beaconBlockEntity.checkingBeamSections.add(beaconBeamSection);
+                        section = new BeaconBeamOwner.Section(ARGB.average(section.getColor(), n));
+                        beaconBlockEntity.checkingBeamSections.add(section);
                     }
                 }
             } else {
-                if (beaconBeamSection == null || blockState2.getLightBlock() >= 15 && !blockState2.is(Blocks.BEDROCK)) {
+                if (section == null || blockState2.getLightBlock() >= 15 && !blockState2.is(Blocks.BEDROCK)) {
                     beaconBlockEntity.checkingBeamSections.clear();
                     beaconBlockEntity.lastCheckY = l;
                     break;
                 }
 
-                beaconBeamSection.increaseHeight();
+                section.increaseHeight();
             }
 
             blockPos2 = blockPos2.above();
@@ -258,7 +260,8 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
         level.playSound(null, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 
-    public List<BeaconBlockEntity.BeaconBeamSection> getBeamSections() {
+    @Override
+    public List<BeaconBeamOwner.Section> getBeamSections() {
         return this.levels == 0 ? ImmutableList.of() : this.beamSections;
     }
 
@@ -343,10 +346,10 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
     }
 
     @Override
-    protected void applyImplicitComponents(BlockEntity.DataComponentInput dataComponentInput) {
-        super.applyImplicitComponents(dataComponentInput);
-        this.name = dataComponentInput.get(DataComponents.CUSTOM_NAME);
-        this.lockKey = dataComponentInput.getOrDefault(DataComponents.LOCK, LockCode.NO_LOCK);
+    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
+        super.applyImplicitComponents(dataComponentGetter);
+        this.name = dataComponentGetter.get(DataComponents.CUSTOM_NAME);
+        this.lockKey = dataComponentGetter.getOrDefault(DataComponents.LOCK, LockCode.NO_LOCK);
     }
 
     @Override
@@ -368,28 +371,6 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
     public void setLevel(Level level) {
         super.setLevel(level);
         this.lastCheckY = level.getMinY() - 1;
-    }
-
-    public static class BeaconBeamSection {
-        final int color;
-        private int height;
-
-        public BeaconBeamSection(int i) {
-            this.color = i;
-            this.height = 1;
-        }
-
-        protected void increaseHeight() {
-            this.height++;
-        }
-
-        public int getColor() {
-            return this.color;
-        }
-
-        public int getHeight() {
-            return this.height;
-        }
     }
 }
 

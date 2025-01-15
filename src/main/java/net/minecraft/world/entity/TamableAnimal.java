@@ -267,7 +267,7 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
             return false;
         }
 
-        this.moveTo(i + 0.5, j, k + 0.5, this.getYRot(), this.getXRot());
+        this.snapTo(i + 0.5, j, k + 0.5, this.getYRot(), this.getXRot());
         this.navigation.stop();
         return true;
     }

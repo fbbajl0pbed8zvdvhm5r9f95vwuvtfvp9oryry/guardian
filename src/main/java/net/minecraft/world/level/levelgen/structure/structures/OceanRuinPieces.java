@@ -327,7 +327,7 @@ public class OceanRuinPieces {
                 Drowned drowned = EntityType.DROWNED.create(serverLevelAccessor.getLevel(), EntitySpawnReason.STRUCTURE);
                 if (drowned != null) {
                     drowned.setPersistenceRequired();
-                    drowned.moveTo(blockPos, 0.0F, 0.0F);
+                    drowned.snapTo(blockPos, 0.0F, 0.0F);
                     drowned.finalizeSpawn(serverLevelAccessor, serverLevelAccessor.getCurrentDifficultyAt(blockPos), EntitySpawnReason.STRUCTURE, null);
                     serverLevelAccessor.addFreshEntityWithPassengers(drowned);
                     if (blockPos.getY() > serverLevelAccessor.getSeaLevel()) {

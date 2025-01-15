@@ -50,7 +50,7 @@ public class InterpolationHandler {
 
     public void interpolateTo(Vec3 vec3, float f, float g) {
         if (this.interpolationSteps == 0) {
-            this.entity.moveTo(vec3, f, g);
+            this.entity.snapTo(vec3, f, g);
             this.cancel();
         } else {
             this.interpolationData.steps = this.interpolationSteps;

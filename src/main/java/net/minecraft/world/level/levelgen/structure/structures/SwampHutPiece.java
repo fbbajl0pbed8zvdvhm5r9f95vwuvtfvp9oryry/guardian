@@ -115,7 +115,7 @@ public class SwampHutPiece extends ScatteredFeaturePiece {
                     Witch witch = EntityType.WITCH.create(worldGenLevel.getLevel(), EntitySpawnReason.STRUCTURE);
                     if (witch != null) {
                         witch.setPersistenceRequired();
-                        witch.moveTo(blockPos2.getX() + 0.5, blockPos2.getY(), blockPos2.getZ() + 0.5, 0.0F, 0.0F);
+                        witch.snapTo(blockPos2.getX() + 0.5, blockPos2.getY(), blockPos2.getZ() + 0.5, 0.0F, 0.0F);
                         witch.finalizeSpawn(worldGenLevel, worldGenLevel.getCurrentDifficultyAt(blockPos2), EntitySpawnReason.STRUCTURE, null);
                         worldGenLevel.addFreshEntityWithPassengers(witch);
                     }
@@ -134,7 +134,7 @@ public class SwampHutPiece extends ScatteredFeaturePiece {
                 Cat cat = EntityType.CAT.create(serverLevelAccessor.getLevel(), EntitySpawnReason.STRUCTURE);
                 if (cat != null) {
                     cat.setPersistenceRequired();
-                    cat.moveTo(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, 0.0F, 0.0F);
+                    cat.snapTo(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, 0.0F, 0.0F);
                     cat.finalizeSpawn(serverLevelAccessor, serverLevelAccessor.getCurrentDifficultyAt(blockPos), EntitySpawnReason.STRUCTURE, null);
                     serverLevelAccessor.addFreshEntityWithPassengers(cat);
                 }

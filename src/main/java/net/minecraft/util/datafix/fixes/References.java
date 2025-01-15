@@ -29,6 +29,7 @@ public class References {
     public static final TypeReference VILLAGER_TRADE = reference("villager_trade");
     public static final TypeReference PARTICLE = reference("particle");
     public static final TypeReference TEXT_COMPONENT = reference("text_component");
+    public static final TypeReference ENTITY_EQUIPMENT = reference("entity_equipment");
     public static final TypeReference ENTITY_NAME = reference("entity_name");
     public static final TypeReference ENTITY_TREE = reference("entity_tree");
     public static final TypeReference ENTITY = reference("entity");
