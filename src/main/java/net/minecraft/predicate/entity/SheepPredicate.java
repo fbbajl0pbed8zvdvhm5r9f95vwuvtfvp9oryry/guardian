@@ -8,16 +8,11 @@ import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.SheepEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.DyeColor;
 import net.minecraft.util.math.Vec3d;
 
-public record SheepPredicate(Optional<Boolean> sheared, Optional<DyeColor> color) implements EntitySubPredicate {
+public record SheepPredicate(Optional<Boolean> sheared) implements EntitySubPredicate {
     public static final MapCodec<SheepPredicate> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                Codec.BOOL.optionalFieldOf("sheared").forGetter(SheepPredicate::sheared),
-                DyeColor.CODEC.optionalFieldOf("color").forGetter(SheepPredicate::color)
-            )
-            .apply(instance, SheepPredicate::new)
+        instance -> instance.group(Codec.BOOL.optionalFieldOf("sheared").forGetter(SheepPredicate::sheared)).apply(instance, SheepPredicate::new)
     );
 
     @Override
@@ -27,17 +22,11 @@ public record SheepPredicate(Optional<Boolean> sheared, Optional<DyeColor> color
 
     @Override
     public boolean test(Entity entity, ServerWorld world, @Nullable Vec3d pos) {
-        if (entity instanceof SheepEntity sheepEntity) {
-            return this.sheared.isPresent() && sheepEntity.isSheared() != this.sheared.get()
-                ? false
-                : !this.color.isPresent() || sheepEntity.getColor() == this.color.get();
-        } else {
-            return false;
-        }
+        return entity instanceof SheepEntity sheepEntity ? !this.sheared.isPresent() || sheepEntity.isSheared() == this.sheared.get() : false;
     }
 
-    public static SheepPredicate unsheared(DyeColor color) {
-        return new SheepPredicate(Optional.of(false), Optional.of(color));
+    public static SheepPredicate unsheared() {
+        return new SheepPredicate(Optional.of(false));
     }
 }
 

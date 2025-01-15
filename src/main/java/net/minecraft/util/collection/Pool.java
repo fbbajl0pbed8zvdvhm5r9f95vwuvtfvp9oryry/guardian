@@ -93,6 +93,16 @@ public final class Pool<E> {
         return Codecs.nonEmptyList(Weighted.createCodec(entryCodec).listOf()).xmap(Pool::of, Pool::getEntries);
     }
 
+    public boolean contains(E value) {
+        for (Weighted<E> weighted : this.entries) {
+            if (weighted.value().equals(value)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     @Override
     public boolean equals(@Nullable Object o) {
         if (this == o) {

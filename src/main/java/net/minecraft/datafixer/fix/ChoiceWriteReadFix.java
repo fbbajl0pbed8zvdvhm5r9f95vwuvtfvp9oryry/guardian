@@ -29,21 +29,19 @@ public abstract class ChoiceWriteReadFix extends DataFix {
         Type<?> type = this.getInputSchema().getType(this.type);
         Type<?> type2 = this.getInputSchema().getChoiceType(this.type, this.choiceName);
         Type<?> type3 = this.getOutputSchema().getType(this.type);
-        Type<?> type4 = this.getOutputSchema().getChoiceType(this.type, this.choiceName);
         OpticFinder<?> opticFinder = DSL.namedChoice(this.choiceName, type2);
-        Type<?> type5 = FixUtil.withTypeChanged(type2, type, type3);
-        return this.makeRule(type, type3, opticFinder, type4, type5);
+        Type<?> type4 = FixUtil.withTypeChanged(type, type, type3);
+        return this.makeRule(type, type3, type4, opticFinder);
     }
 
-    private <S, T, A, B> TypeRewriteRule makeRule(
-        Type<S> inputType, Type<T> outputType, OpticFinder<A> opticFinder, Type<B> outputSubtype, Type<?> rewrittenType
-    ) {
-        return this.fixTypeEverywhere(this.name, inputType, outputType, dynamicOps -> input -> {
-            Typed<S> typed = new Typed<>(inputType, dynamicOps, input);
-            return (T)typed.update(opticFinder, outputSubtype, object -> {
-                Typed<A> typedx = new Typed<>((Type<A>)rewrittenType, dynamicOps, object);
-                return Util.apply(typedx, outputSubtype, this::transform).getValue();
-            }).getValue();
+    private <S, T, A> TypeRewriteRule makeRule(Type<S> type, Type<T> outputType, Type<?> type2, OpticFinder<A> opticFinder) {
+        return this.fixTypeEverywhereTyped(this.name, type, outputType, typed -> {
+            if (typed.getOptional(opticFinder).isEmpty()) {
+                return FixUtil.withType(outputType, typed);
+            }
+
+            Typed<?> typed2 = FixUtil.withType(type2, typed);
+            return Util.apply(typed2, outputType, this::transform);
         });
     }
 

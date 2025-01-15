@@ -15,6 +15,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.State;
 import net.minecraft.state.property.Property;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
@@ -124,6 +125,11 @@ public final class FluidState extends State<Fluid, FluidState> {
 
     public VoxelShape getShape(BlockView world, BlockPos pos) {
         return this.getFluid().getShape(this, world, pos);
+    }
+
+    @Nullable
+    public Box getCollisionBox(BlockView world, BlockPos pos) {
+        return this.getFluid().getCollisionBox(this, world, pos);
     }
 
     public RegistryEntry<Fluid> getRegistryEntry() {

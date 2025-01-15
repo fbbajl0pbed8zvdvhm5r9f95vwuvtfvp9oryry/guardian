@@ -5,6 +5,9 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.component.ComponentType;
+import net.minecraft.component.ComponentsAccess;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -12,7 +15,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.PositionInterpolator;
 import net.minecraft.entity.SpawnReason;
-import net.minecraft.entity.VariantHolder;
 import net.minecraft.entity.ai.control.BodyControl;
 import net.minecraft.entity.ai.control.LookControl;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -56,7 +58,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 import org.joml.Vector3f;
 
-public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional<DyeColor>>, Monster {
+public class ShulkerEntity extends GolemEntity implements Monster {
     private static final Identifier COVERED_ARMOR_MODIFIER_ID = Identifier.ofVanilla("covered");
     private static final EntityAttributeModifier COVERED_ARMOR_BONUS = new EntityAttributeModifier(
         COVERED_ARMOR_MODIFIER_ID, 20.0, EntityAttributeModifier.Operation.ADD_VALUE
@@ -440,7 +442,7 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
             if (!(this.getWorld().random.nextFloat() < f)) {
                 ShulkerEntity shulkerEntity = EntityType.SHULKER.create(this.getWorld(), SpawnReason.BREEDING);
                 if (shulkerEntity != null) {
-                    shulkerEntity.setVariant(this.getVariant());
+                    shulkerEntity.setColor(this.getColorOptional());
                     shulkerEntity.refreshPositionAfterTeleport(vec3d);
                     this.getWorld().spawnEntity(shulkerEntity);
                 }
@@ -536,11 +538,11 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
         return Math.min(scale, 3.0F);
     }
 
-    public void setVariant(Optional<DyeColor> optional) {
-        this.dataTracker.set(COLOR, optional.<Byte>map(color -> (byte)color.getId()).orElse((byte)16));
+    private void setColor(Optional<DyeColor> color) {
+        this.dataTracker.set(COLOR, color.<Byte>map(colorx -> (byte)colorx.getId()).orElse((byte)16));
     }
 
-    public Optional<DyeColor> getVariant() {
+    public Optional<DyeColor> getColorOptional() {
         return Optional.ofNullable(this.getColor());
     }
 
@@ -548,6 +550,28 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
     public DyeColor getColor() {
         byte b = this.dataTracker.get(COLOR);
         return b != 16 && b <= 15 ? DyeColor.byId(b) : null;
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(ComponentType<? extends T> type) {
+        return type == DataComponentTypes.SHULKER_COLOR ? castComponentValue((ComponentType<T>)type, this.getColor()) : super.get(type);
+    }
+
+    @Override
+    protected void copyComponentsFrom(ComponentsAccess from) {
+        this.copyComponentFrom(from, DataComponentTypes.SHULKER_COLOR);
+        super.copyComponentsFrom(from);
+    }
+
+    @Override
+    protected <T> boolean setApplicableComponent(ComponentType<T> type, T value) {
+        if (type == DataComponentTypes.SHULKER_COLOR) {
+            this.setColor(Optional.of(castComponentValue(DataComponentTypes.SHULKER_COLOR, value)));
+            return true;
+        } else {
+            return super.setApplicableComponent(type, value);
+        }
     }
 
     class PeekGoal extends Goal {

@@ -139,8 +139,8 @@ public class GoatEntity extends AnimalEntity {
     }
 
     @Override
-    protected int computeFallDamage(float fallDistance, float damageMultiplier) {
-        return super.computeFallDamage(fallDistance, damageMultiplier) - 10;
+    protected int computeFallDamage(double fallDistance, float damagePerDistance) {
+        return super.computeFallDamage(fallDistance, damagePerDistance) - 10;
     }
 
     @Override

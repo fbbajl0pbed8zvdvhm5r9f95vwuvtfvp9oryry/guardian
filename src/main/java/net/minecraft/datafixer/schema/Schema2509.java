@@ -14,7 +14,7 @@ public class Schema2509 extends IdentifierNormalizingSchema {
     public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
         map.remove("minecraft:zombie_pigman");
-        schema.register(map, "minecraft:zombified_piglin", () -> Schema100.targetItems(schema));
+        schema.registerSimple(map, "minecraft:zombified_piglin");
         return map;
     }
 }

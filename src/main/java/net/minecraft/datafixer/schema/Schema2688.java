@@ -15,7 +15,7 @@ public class Schema2688 extends IdentifierNormalizingSchema {
     @Override
     public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
-        schema.register(map, "minecraft:glow_squid", () -> Schema100.targetItems(schema));
+        schema.registerSimple(map, "minecraft:glow_squid");
         schema.register(map, "minecraft:glow_item_frame", string -> DSL.optionalFields("Item", TypeReferences.ITEM_STACK.in(schema)));
         return map;
     }

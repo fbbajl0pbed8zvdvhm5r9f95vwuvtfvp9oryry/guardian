@@ -87,7 +87,7 @@ public class PigVariant {
         COLD(1, "cold");
 
         public static final Codec<PigVariant.Model> CODEC = StringIdentifiable.createCodec(PigVariant.Model::values);
-        private static final IntFunction<PigVariant.Model> BY_ID = ValueLists.createIdToValueFunction(
+        private static final IntFunction<PigVariant.Model> BY_ID = ValueLists.createIndexToValueFunction(
             model -> model.id, values(), ValueLists.OutOfBoundsHandling.CLAMP
         );
         public static final PacketCodec<ByteBuf, PigVariant.Model> PACKET_CODEC = PacketCodecs.indexed(BY_ID, model -> model.id);

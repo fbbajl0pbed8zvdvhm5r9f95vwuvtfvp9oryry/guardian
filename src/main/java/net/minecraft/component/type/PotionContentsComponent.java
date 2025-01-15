@@ -169,14 +169,10 @@ public record PotionContentsComponent(
 
         for (StatusEffectInstance statusEffectInstance : effects) {
             bl = false;
-            MutableText mutableText = Text.translatable(statusEffectInstance.getTranslationKey());
             RegistryEntry<StatusEffect> registryEntry = statusEffectInstance.getEffectType();
-            registryEntry.value()
-                .forEachAttributeModifier(statusEffectInstance.getAmplifier(), (attribute, modifier) -> list.add(new Pair<>(attribute, modifier)));
-            if (statusEffectInstance.getAmplifier() > 0) {
-                mutableText = Text.translatable("potion.withAmplifier", mutableText, Text.translatable("potion.potency." + statusEffectInstance.getAmplifier()));
-            }
-
+            int i = statusEffectInstance.getAmplifier();
+            registryEntry.value().forEachAttributeModifier(i, (attribute, modifier) -> list.add(new Pair<>(attribute, modifier)));
+            MutableText mutableText = getEffectText(registryEntry, i);
             if (!statusEffectInstance.isDurationBelow(20)) {
                 mutableText = Text.translatable(
                     "potion.withDuration", mutableText, StatusEffectUtil.getDurationText(statusEffectInstance, durationMultiplier, tickRate)
@@ -227,6 +223,11 @@ public record PotionContentsComponent(
                 }
             }
         }
+    }
+
+    public static MutableText getEffectText(RegistryEntry<StatusEffect> effect, int amplifier) {
+        MutableText mutableText = Text.translatable(effect.value().getTranslationKey());
+        return amplifier > 0 ? Text.translatable("potion.withAmplifier", mutableText, Text.translatable("potion.potency." + amplifier)) : mutableText;
     }
 
     @Override

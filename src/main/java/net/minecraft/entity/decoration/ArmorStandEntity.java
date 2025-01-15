@@ -1,5 +1,6 @@
 package net.minecraft.entity.decoration;
 
+import com.mojang.logging.LogUtils;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
@@ -8,6 +9,7 @@ import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityDimensions;
+import net.minecraft.entity.EntityEquipment;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
@@ -28,8 +30,10 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
@@ -37,7 +41,6 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
-import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.EulerAngle;
@@ -47,10 +50,12 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.explosion.Explosion;
+import org.slf4j.Logger;
 
 public class ArmorStandEntity extends LivingEntity {
     public static final int field_30443 = 5;
     private static final boolean field_30445 = true;
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final EulerAngle DEFAULT_HEAD_ROTATION = new EulerAngle(0.0F, 0.0F, 0.0F);
     public static final EulerAngle DEFAULT_BODY_ROTATION = new EulerAngle(0.0F, 0.0F, 0.0F);
     public static final EulerAngle DEFAULT_LEFT_ARM_ROTATION = new EulerAngle(-10.0F, 0.0F, -10.0F);
@@ -86,8 +91,7 @@ public class ArmorStandEntity extends LivingEntity {
     );
     private static final Predicate<Entity> RIDEABLE_MINECART_PREDICATE = entity -> entity instanceof AbstractMinecartEntity abstractMinecartEntity
         && abstractMinecartEntity.isRideable();
-    private final DefaultedList<ItemStack> heldItems = DefaultedList.ofSize(2, ItemStack.EMPTY);
-    private final DefaultedList<ItemStack> armorItems = DefaultedList.ofSize(4, ItemStack.EMPTY);
+    private EntityEquipment equipment = new EntityEquipment();
     private boolean invisible;
     public long lastHitTime;
     private int disabledSlots;
@@ -142,61 +146,30 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     @Override
-    public Iterable<ItemStack> getHandItems() {
-        return this.heldItems;
-    }
-
-    @Override
-    public Iterable<ItemStack> getArmorItems() {
-        return this.armorItems;
-    }
-
-    @Override
     public ItemStack getEquippedStack(EquipmentSlot slot) {
-        switch (slot.getType()) {
-            case HAND:
-                return this.heldItems.get(slot.getEntitySlotId());
-            case HUMANOID_ARMOR:
-                return this.armorItems.get(slot.getEntitySlotId());
-            default:
-                return ItemStack.EMPTY;
-        }
+        return this.equipment.get(slot);
     }
 
     @Override
     public boolean canUseSlot(EquipmentSlot slot) {
-        return slot != EquipmentSlot.BODY && !this.isSlotDisabled(slot);
+        return slot != EquipmentSlot.BODY && slot != EquipmentSlot.SADDLE && !this.isSlotDisabled(slot);
     }
 
     @Override
     public void equipStack(EquipmentSlot slot, ItemStack stack) {
         this.processEquippedStack(stack);
-        switch (slot.getType()) {
-            case HAND:
-                this.onEquipStack(slot, this.heldItems.set(slot.getEntitySlotId(), stack), stack);
-                break;
-            case HUMANOID_ARMOR:
-                this.onEquipStack(slot, this.armorItems.set(slot.getEntitySlotId(), stack), stack);
-        }
+        ItemStack itemStack = this.equipment.put(slot, stack);
+        this.onEquipStack(slot, itemStack, stack);
     }
 
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        NbtList nbtList = new NbtList();
-
-        for (ItemStack itemStack : this.armorItems) {
-            nbtList.add(itemStack.toNbtAllowEmpty(this.getRegistryManager()));
+        if (!this.equipment.isEmpty()) {
+            RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+            nbt.put("equipment", EntityEquipment.CODEC.encodeStart(registryOps, this.equipment).getOrThrow());
         }
 
-        nbt.put("ArmorItems", nbtList);
-        NbtList nbtList2 = new NbtList();
-
-        for (ItemStack itemStack2 : this.heldItems) {
-            nbtList2.add(itemStack2.toNbtAllowEmpty(this.getRegistryManager()));
-        }
-
-        nbt.put("HandItems", nbtList2);
         nbt.putBoolean("Invisible", this.isInvisible());
         nbt.putBoolean("Small", this.isSmall());
         nbt.putBoolean("ShowArms", this.shouldShowArms());
@@ -212,22 +185,14 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        if (nbt.contains("ArmorItems", NbtElement.LIST_TYPE)) {
-            NbtList nbtList = nbt.getList("ArmorItems", NbtElement.COMPOUND_TYPE);
-
-            for (int i = 0; i < this.armorItems.size(); i++) {
-                NbtCompound nbtCompound = nbtList.getCompound(i);
-                this.armorItems.set(i, ItemStack.fromNbtOrEmpty(this.getRegistryManager(), nbtCompound));
-            }
-        }
-
-        if (nbt.contains("HandItems", NbtElement.LIST_TYPE)) {
-            NbtList nbtList2 = nbt.getList("HandItems", NbtElement.COMPOUND_TYPE);
-
-            for (int j = 0; j < this.heldItems.size(); j++) {
-                NbtCompound nbtCompound2 = nbtList2.getCompound(j);
-                this.heldItems.set(j, ItemStack.fromNbtOrEmpty(this.getRegistryManager(), nbtCompound2));
-            }
+        if (nbt.contains("equipment")) {
+            RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+            EntityEquipment.CODEC
+                .parse(registryOps, nbt.get("equipment"))
+                .resultOrPartial(string -> LOGGER.warn("Failed to parse equipment: {}", string))
+                .ifPresent(equipment -> this.equipment = equipment);
+        } else {
+            this.equipment = new EntityEquipment();
         }
 
         this.setInvisible(nbt.getBoolean("Invisible"));
@@ -237,8 +202,8 @@ public class ArmorStandEntity extends LivingEntity {
         this.setHideBasePlate(nbt.getBoolean("NoBasePlate"));
         this.setMarker(nbt.getBoolean("Marker"));
         this.noClip = !this.canClip();
-        NbtCompound nbtCompound3 = nbt.getCompound("Pose");
-        this.readPoseNbt(nbtCompound3);
+        NbtCompound nbtCompound = nbt.getCompound("Pose");
+        this.readPoseNbt(nbtCompound);
     }
 
     private void readPoseNbt(NbtCompound nbt) {
@@ -526,19 +491,10 @@ public class ArmorStandEntity extends LivingEntity {
         this.playBreakSound();
         this.drop(world, damageSource);
 
-        for (int i = 0; i < this.heldItems.size(); i++) {
-            ItemStack itemStack = this.heldItems.get(i);
+        for (EquipmentSlot equipmentSlot : EquipmentSlot.VALUES) {
+            ItemStack itemStack = this.equipment.put(equipmentSlot, ItemStack.EMPTY);
             if (!itemStack.isEmpty()) {
                 Block.dropStack(this.getWorld(), this.getBlockPos().up(), itemStack);
-                this.heldItems.set(i, ItemStack.EMPTY);
-            }
-        }
-
-        for (int j = 0; j < this.armorItems.size(); j++) {
-            ItemStack itemStack2 = this.armorItems.get(j);
-            if (!itemStack2.isEmpty()) {
-                Block.dropStack(this.getWorld(), this.getBlockPos().up(), itemStack2);
-                this.armorItems.set(j, ItemStack.EMPTY);
             }
         }
     }

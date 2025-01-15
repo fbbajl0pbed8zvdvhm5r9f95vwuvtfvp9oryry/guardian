@@ -59,7 +59,7 @@ public class TurtleEggBlock extends Block {
     }
 
     @Override
-    public void onLandedUpon(World world, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
+    public void onLandedUpon(World world, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
         if (!(entity instanceof ZombieEntity)) {
             this.tryBreakEgg(world, state, pos, entity, 3);
         }

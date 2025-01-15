@@ -31,7 +31,7 @@ public class Schema4292 extends IdentifierNormalizingSchema {
                         DSL.string(),
                         Map.of(
                             "show_text",
-                            DSL.optionalFields("text", TypeReferences.TEXT_COMPONENT.in(schema)),
+                            DSL.optionalFields("value", TypeReferences.TEXT_COMPONENT.in(schema)),
                             "show_item",
                             TypeReferences.ITEM_STACK.in(schema),
                             "show_entity",

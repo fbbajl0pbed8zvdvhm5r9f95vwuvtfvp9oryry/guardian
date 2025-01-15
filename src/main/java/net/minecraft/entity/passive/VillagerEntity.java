@@ -13,6 +13,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiPredicate;
 import javax.annotation.Nullable;
+import net.minecraft.component.ComponentType;
+import net.minecraft.component.ComponentsAccess;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityInteraction;
@@ -59,6 +62,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.resource.featuretoggle.FeatureFlags;
@@ -171,7 +175,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
         MemoryModuleType.HOME,
         (villager, registryEntry) -> registryEntry.matchesKey(PointOfInterestTypes.HOME),
         MemoryModuleType.JOB_SITE,
-        (villager, registryEntry) -> villager.getVillagerData().getProfession().heldWorkstation().test(registryEntry),
+        (villager, registryEntry) -> villager.getVillagerData().profession().value().heldWorkstation().test(registryEntry),
         MemoryModuleType.POTENTIAL_JOB_SITE,
         (villager, registryEntry) -> VillagerProfession.IS_ACQUIRABLE_JOB_SITE.test(registryEntry),
         MemoryModuleType.MEETING_POINT,
@@ -182,13 +186,17 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
         this(entityType, world, VillagerType.PLAINS);
     }
 
-    public VillagerEntity(EntityType<? extends VillagerEntity> entityType, World world, VillagerType type) {
+    public VillagerEntity(EntityType<? extends VillagerEntity> entityType, World world, RegistryKey<VillagerType> registryKey) {
+        this(entityType, world, world.getRegistryManager().getEntryOrThrow(registryKey));
+    }
+
+    public VillagerEntity(EntityType<? extends VillagerEntity> entityType, World world, RegistryEntry<VillagerType> registryEntry) {
         super(entityType, world);
         ((MobNavigation)this.getNavigation()).setCanPathThroughDoors(true);
         this.getNavigation().setCanSwim(true);
         this.getNavigation().setMaxFollowRange(48.0F);
         this.setCanPickUpLoot(true);
-        this.setVillagerData(this.getVillagerData().withType(type).withProfession(VillagerProfession.NONE));
+        this.setVillagerData(this.getVillagerData().withType(registryEntry).withProfession(world.getRegistryManager(), VillagerProfession.NONE));
     }
 
     @Override
@@ -216,7 +224,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     }
 
     private void initBrain(Brain<VillagerEntity> brain) {
-        VillagerProfession villagerProfession = this.getVillagerData().getProfession();
+        RegistryEntry<VillagerProfession> registryEntry = this.getVillagerData().profession();
         if (this.isBaby()) {
             brain.setSchedule(Schedule.VILLAGER_BABY);
             brain.setTaskList(Activity.PLAY, VillagerTaskListProvider.createPlayTasks(0.5F));
@@ -224,23 +232,23 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
             brain.setSchedule(Schedule.VILLAGER_DEFAULT);
             brain.setTaskList(
                 Activity.WORK,
-                VillagerTaskListProvider.createWorkTasks(villagerProfession, 0.5F),
+                VillagerTaskListProvider.createWorkTasks(registryEntry, 0.5F),
                 ImmutableSet.of(Pair.of(MemoryModuleType.JOB_SITE, MemoryModuleState.VALUE_PRESENT))
             );
         }
 
-        brain.setTaskList(Activity.CORE, VillagerTaskListProvider.createCoreTasks(villagerProfession, 0.5F));
+        brain.setTaskList(Activity.CORE, VillagerTaskListProvider.createCoreTasks(registryEntry, 0.5F));
         brain.setTaskList(
             Activity.MEET,
-            VillagerTaskListProvider.createMeetTasks(villagerProfession, 0.5F),
+            VillagerTaskListProvider.createMeetTasks(registryEntry, 0.5F),
             ImmutableSet.of(Pair.of(MemoryModuleType.MEETING_POINT, MemoryModuleState.VALUE_PRESENT))
         );
-        brain.setTaskList(Activity.REST, VillagerTaskListProvider.createRestTasks(villagerProfession, 0.5F));
-        brain.setTaskList(Activity.IDLE, VillagerTaskListProvider.createIdleTasks(villagerProfession, 0.5F));
-        brain.setTaskList(Activity.PANIC, VillagerTaskListProvider.createPanicTasks(villagerProfession, 0.5F));
-        brain.setTaskList(Activity.PRE_RAID, VillagerTaskListProvider.createPreRaidTasks(villagerProfession, 0.5F));
-        brain.setTaskList(Activity.RAID, VillagerTaskListProvider.createRaidTasks(villagerProfession, 0.5F));
-        brain.setTaskList(Activity.HIDE, VillagerTaskListProvider.createHideTasks(villagerProfession, 0.5F));
+        brain.setTaskList(Activity.REST, VillagerTaskListProvider.createRestTasks(registryEntry, 0.5F));
+        brain.setTaskList(Activity.IDLE, VillagerTaskListProvider.createIdleTasks(registryEntry, 0.5F));
+        brain.setTaskList(Activity.PANIC, VillagerTaskListProvider.createPanicTasks(registryEntry, 0.5F));
+        brain.setTaskList(Activity.PRE_RAID, VillagerTaskListProvider.createPreRaidTasks(registryEntry, 0.5F));
+        brain.setTaskList(Activity.RAID, VillagerTaskListProvider.createRaidTasks(registryEntry, 0.5F));
+        brain.setTaskList(Activity.HIDE, VillagerTaskListProvider.createHideTasks(registryEntry, 0.5F));
         brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
         brain.setDefaultActivity(Activity.IDLE);
         brain.doExclusively(Activity.IDLE);
@@ -298,7 +306,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
             }
         }
 
-        if (this.getVillagerData().getProfession() == VillagerProfession.NONE && this.hasCustomer()) {
+        if (this.getVillagerData().profession().matchesKey(VillagerProfession.NONE) && this.hasCustomer()) {
             this.resetCustomer();
         }
 
@@ -357,7 +365,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     private void beginTradeWith(PlayerEntity customer) {
         this.prepareOffersFor(customer);
         this.setCustomer(customer);
-        this.sendOffers(customer, this.getDisplayName(), this.getVillagerData().getLevel());
+        this.sendOffers(customer, this.getDisplayName(), this.getVillagerData().level());
     }
 
     @Override
@@ -410,7 +418,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
             playerEntity.sendTradeOffers(
                 playerEntity.currentScreenHandler.syncId,
                 tradeOfferList,
-                this.getVillagerData().getLevel(),
+                this.getVillagerData().level(),
                 this.getExperience(),
                 this.isLeveledMerchant(),
                 this.canRefreshTrades()
@@ -504,7 +512,10 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
-        builder.add(VILLAGER_DATA, new VillagerData(VillagerType.PLAINS, VillagerProfession.NONE, 1));
+        builder.add(
+            VILLAGER_DATA,
+            new VillagerData(Registries.VILLAGER_TYPE.getOrThrow(VillagerType.PLAINS), Registries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NONE), 1)
+        );
     }
 
     @Override
@@ -583,13 +594,13 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     }
 
     public void playWorkSound() {
-        this.playSound(this.getVillagerData().getProfession().workSound());
+        this.playSound(this.getVillagerData().profession().value().workSound());
     }
 
     @Override
     public void setVillagerData(VillagerData villagerData) {
         VillagerData villagerData2 = this.getVillagerData();
-        if (villagerData2.getProfession() != villagerData.getProfession()) {
+        if (!villagerData2.profession().equals(villagerData.profession())) {
             this.offers = null;
         }
 
@@ -726,20 +737,18 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     }
 
     private boolean canLevelUp() {
-        int i = this.getVillagerData().getLevel();
+        int i = this.getVillagerData().level();
         return VillagerData.canLevelUp(i) && this.experience >= VillagerData.getUpperLevelExperience(i);
     }
 
     private void levelUp() {
-        this.setVillagerData(this.getVillagerData().withLevel(this.getVillagerData().getLevel() + 1));
+        this.setVillagerData(this.getVillagerData().withLevel(this.getVillagerData().level() + 1));
         this.fillRecipes();
     }
 
     @Override
     protected Text getDefaultName() {
-        return Text.translatable(
-            this.getType().getTranslationKey() + "." + Registries.VILLAGER_PROFESSION.getId(this.getVillagerData().getProfession()).getPath()
-        );
+        return this.getVillagerData().profession().value().id();
     }
 
     @Override
@@ -761,14 +770,14 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     @Override
     public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         if (spawnReason == SpawnReason.BREEDING) {
-            this.setVillagerData(this.getVillagerData().withProfession(VillagerProfession.NONE));
+            this.setVillagerData(this.getVillagerData().withProfession(world.getRegistryManager(), VillagerProfession.NONE));
         }
 
         if (spawnReason == SpawnReason.COMMAND
             || spawnReason == SpawnReason.SPAWN_ITEM_USE
             || SpawnReason.isAnySpawner(spawnReason)
             || spawnReason == SpawnReason.DISPENSER) {
-            this.setVillagerData(this.getVillagerData().withType(VillagerType.forBiome(world.getBiome(this.getBlockPos()))));
+            this.setVillagerData(this.getVillagerData().withType(world.getRegistryManager(), VillagerType.forBiome(world.getBiome(this.getBlockPos()))));
         }
 
         if (spawnReason == SpawnReason.STRUCTURE) {
@@ -781,16 +790,16 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     @Nullable
     public VillagerEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
         double d = this.random.nextDouble();
-        VillagerType villagerType;
+        RegistryEntry<VillagerType> registryEntry;
         if (d < 0.5) {
-            villagerType = VillagerType.forBiome(serverWorld.getBiome(this.getBlockPos()));
+            registryEntry = serverWorld.getRegistryManager().getEntryOrThrow(VillagerType.forBiome(serverWorld.getBiome(this.getBlockPos())));
         } else if (d < 0.75) {
-            villagerType = this.getVillagerData().getType();
+            registryEntry = this.getVillagerData().type();
         } else {
-            villagerType = ((VillagerEntity)passiveEntity).getVillagerData().getType();
+            registryEntry = ((VillagerEntity)passiveEntity).getVillagerData().type();
         }
 
-        VillagerEntity villagerEntity = new VillagerEntity(EntityType.VILLAGER, serverWorld, villagerType);
+        VillagerEntity villagerEntity = new VillagerEntity(EntityType.VILLAGER, serverWorld, registryEntry);
         villagerEntity.initialize(serverWorld, serverWorld.getLocalDifficulty(villagerEntity.getBlockPos()), SpawnReason.BREEDING, null);
         return villagerEntity;
     }
@@ -820,7 +829,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     @Override
     public boolean canGather(ServerWorld world, ItemStack stack) {
         Item item = stack.getItem();
-        return (stack.isIn(ItemTags.VILLAGER_PICKS_UP) || this.getVillagerData().getProfession().gatherableItems().contains(item))
+        return (stack.isIn(ItemTags.VILLAGER_PICKS_UP) || this.getVillagerData().profession().value().gatherableItems().contains(item))
             && this.getInventory().canInsert(stack);
     }
 
@@ -844,19 +853,22 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     @Override
     protected void fillRecipes() {
         VillagerData villagerData = this.getVillagerData();
-        Int2ObjectMap<TradeOffers.Factory[]> int2ObjectMap2;
-        if (this.getWorld().getEnabledFeatures().contains(FeatureFlags.TRADE_REBALANCE)) {
-            Int2ObjectMap<TradeOffers.Factory[]> int2ObjectMap = TradeOffers.REBALANCED_PROFESSION_TO_LEVELED_TRADE.get(villagerData.getProfession());
-            int2ObjectMap2 = int2ObjectMap != null ? int2ObjectMap : TradeOffers.PROFESSION_TO_LEVELED_TRADE.get(villagerData.getProfession());
-        } else {
-            int2ObjectMap2 = TradeOffers.PROFESSION_TO_LEVELED_TRADE.get(villagerData.getProfession());
-        }
+        RegistryKey<VillagerProfession> registryKey = villagerData.profession().getKey().orElse(null);
+        if (registryKey != null) {
+            Int2ObjectMap<TradeOffers.Factory[]> int2ObjectMap2;
+            if (this.getWorld().getEnabledFeatures().contains(FeatureFlags.TRADE_REBALANCE)) {
+                Int2ObjectMap<TradeOffers.Factory[]> int2ObjectMap = TradeOffers.REBALANCED_PROFESSION_TO_LEVELED_TRADE.get(registryKey);
+                int2ObjectMap2 = int2ObjectMap != null ? int2ObjectMap : TradeOffers.PROFESSION_TO_LEVELED_TRADE.get(registryKey);
+            } else {
+                int2ObjectMap2 = TradeOffers.PROFESSION_TO_LEVELED_TRADE.get(registryKey);
+            }
 
-        if (int2ObjectMap2 != null && !int2ObjectMap2.isEmpty()) {
-            TradeOffers.Factory[] factorys = int2ObjectMap2.get(villagerData.getLevel());
-            if (factorys != null) {
-                TradeOfferList tradeOfferList = this.getOffers();
-                this.fillRecipesFromPool(tradeOfferList, factorys, 2);
+            if (int2ObjectMap2 != null && !int2ObjectMap2.isEmpty()) {
+                TradeOffers.Factory[] factorys = int2ObjectMap2.get(villagerData.level());
+                if (factorys != null) {
+                    TradeOfferList tradeOfferList = this.getOffers();
+                    this.fillRecipesFromPool(tradeOfferList, factorys, 2);
+                }
             }
         }
     }
@@ -968,6 +980,29 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     private boolean hasRecentlySlept(long worldTime) {
         Optional<Long> optional = this.brain.getOptionalRegisteredMemory(MemoryModuleType.LAST_SLEPT);
         return optional.filter(lastSlept -> worldTime - lastSlept < 24000L).isPresent();
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(ComponentType<? extends T> type) {
+        return type == DataComponentTypes.VILLAGER_VARIANT ? castComponentValue((ComponentType<T>)type, this.getVillagerData().type()) : super.get(type);
+    }
+
+    @Override
+    protected void copyComponentsFrom(ComponentsAccess from) {
+        this.copyComponentFrom(from, DataComponentTypes.VILLAGER_VARIANT);
+        super.copyComponentsFrom(from);
+    }
+
+    @Override
+    protected <T> boolean setApplicableComponent(ComponentType<T> type, T value) {
+        if (type == DataComponentTypes.VILLAGER_VARIANT) {
+            RegistryEntry<VillagerType> registryEntry = castComponentValue(DataComponentTypes.VILLAGER_VARIANT, value);
+            this.setVillagerData(this.getVillagerData().withType(registryEntry));
+            return true;
+        } else {
+            return super.setApplicableComponent(type, value);
+        }
     }
 }
 

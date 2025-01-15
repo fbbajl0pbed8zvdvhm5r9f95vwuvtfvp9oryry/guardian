@@ -1,14 +1,15 @@
 package net.minecraft.entity.decoration.painting;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
+import net.minecraft.component.ComponentType;
+import net.minecraft.component.ComponentsAccess;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.VariantHolder;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
@@ -35,12 +36,11 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 
-public class PaintingEntity extends AbstractDecorationEntity implements VariantHolder<RegistryEntry<PaintingVariant>> {
+public class PaintingEntity extends AbstractDecorationEntity {
     private static final TrackedData<RegistryEntry<PaintingVariant>> VARIANT = DataTracker.registerData(
         PaintingEntity.class, TrackedDataHandlerRegistry.PAINTING_VARIANT
     );
-    public static final MapCodec<RegistryEntry<PaintingVariant>> VARIANT_MAP_CODEC = PaintingVariant.ENTRY_CODEC.fieldOf("variant");
-    public static final Codec<RegistryEntry<PaintingVariant>> VARIANT_ENTRY_CODEC = VARIANT_MAP_CODEC.codec();
+    private static final Codec<RegistryEntry<PaintingVariant>> VARIANT_ENTRY_CODEC = PaintingVariant.ENTRY_CODEC.fieldOf("variant").codec();
     public static final float field_51595 = 0.0625F;
 
     public PaintingEntity(EntityType<? extends PaintingEntity> entityType, World world) {
@@ -59,12 +59,34 @@ public class PaintingEntity extends AbstractDecorationEntity implements VariantH
         }
     }
 
-    public void setVariant(RegistryEntry<PaintingVariant> variant) {
+    private void setVariant(RegistryEntry<PaintingVariant> variant) {
         this.dataTracker.set(VARIANT, variant);
     }
 
     public RegistryEntry<PaintingVariant> getVariant() {
         return this.dataTracker.get(VARIANT);
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(ComponentType<? extends T> type) {
+        return type == DataComponentTypes.PAINTING_VARIANT ? castComponentValue((ComponentType<T>)type, this.getVariant()) : super.get(type);
+    }
+
+    @Override
+    protected void copyComponentsFrom(ComponentsAccess from) {
+        this.copyComponentFrom(from, DataComponentTypes.PAINTING_VARIANT);
+        super.copyComponentsFrom(from);
+    }
+
+    @Override
+    protected <T> boolean setApplicableComponent(ComponentType<T> type, T value) {
+        if (type == DataComponentTypes.PAINTING_VARIANT) {
+            this.setVariant(castComponentValue(DataComponentTypes.PAINTING_VARIANT, value));
+            return true;
+        } else {
+            return super.setApplicableComponent(type, value);
+        }
     }
 
     public static Optional<PaintingEntity> placePainting(World world, BlockPos pos, Direction facing) {

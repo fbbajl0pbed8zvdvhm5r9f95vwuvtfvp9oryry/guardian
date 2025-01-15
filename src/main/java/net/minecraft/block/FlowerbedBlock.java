@@ -93,7 +93,7 @@ public class FlowerbedBlock extends PlantBlock implements Fertilizable, Segmente
     @Override
     public void grow(ServerWorld world, Random random, BlockPos pos, BlockState state) {
         int i = state.get(FLOWER_AMOUNT);
-        if (i < 1) {
+        if (i < 4) {
             world.setBlockState(pos, state.with(FLOWER_AMOUNT, i + 1), Block.NOTIFY_LISTENERS);
         } else {
             dropStack(world, pos, new ItemStack(this));

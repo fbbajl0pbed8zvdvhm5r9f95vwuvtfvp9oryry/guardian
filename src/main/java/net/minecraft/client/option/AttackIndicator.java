@@ -12,7 +12,7 @@ public enum AttackIndicator implements TranslatableOption {
     CROSSHAIR(1, "options.attack.crosshair"),
     HOTBAR(2, "options.attack.hotbar");
 
-    private static final IntFunction<AttackIndicator> BY_ID = ValueLists.createIdToValueFunction(
+    private static final IntFunction<AttackIndicator> BY_ID = ValueLists.createIndexToValueFunction(
         AttackIndicator::getId, values(), ValueLists.OutOfBoundsHandling.WRAP
     );
     private final int id;

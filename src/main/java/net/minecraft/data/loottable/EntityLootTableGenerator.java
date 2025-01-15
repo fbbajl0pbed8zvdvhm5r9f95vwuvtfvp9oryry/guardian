@@ -11,6 +11,7 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.FrogVariant;
@@ -23,12 +24,12 @@ import net.minecraft.loot.condition.LootCondition;
 import net.minecraft.loot.context.LootContext;
 import net.minecraft.loot.entry.AlternativeEntry;
 import net.minecraft.loot.entry.LootTableEntry;
+import net.minecraft.predicate.ComponentPredicate;
 import net.minecraft.predicate.NumberRange;
 import net.minecraft.predicate.entity.DamageSourcePredicate;
 import net.minecraft.predicate.entity.EntityEquipmentPredicate;
 import net.minecraft.predicate.entity.EntityFlagsPredicate;
 import net.minecraft.predicate.entity.EntityPredicate;
-import net.minecraft.predicate.entity.EntitySubPredicateTypes;
 import net.minecraft.predicate.entity.SheepPredicate;
 import net.minecraft.predicate.item.EnchantmentPredicate;
 import net.minecraft.predicate.item.EnchantmentsPredicate;
@@ -92,7 +93,10 @@ public abstract class EntityLootTableGenerator implements LootTableGenerator {
                 LootTableEntry.builder(entry.getValue())
                     .conditionally(
                         EntityPropertiesLootCondition.builder(
-                            LootContext.EntityTarget.THIS, EntityPredicate.Builder.create().typeSpecific(SheepPredicate.unsheared(entry.getKey()))
+                            LootContext.EntityTarget.THIS,
+                            EntityPredicate.Builder.create()
+                                .components(ComponentPredicate.of(DataComponentTypes.SHEEP_COLOR, entry.getKey()))
+                                .typeSpecific(SheepPredicate.unsheared())
                         )
                     )
             );
@@ -168,7 +172,7 @@ public abstract class EntityLootTableGenerator implements LootTableGenerator {
                 .sourceEntity(
                     EntityPredicate.Builder.create()
                         .type(registryLookup, EntityType.FROG)
-                        .typeSpecific(EntitySubPredicateTypes.frogVariant(Registries.FROG_VARIANT.getOrThrow(frogVariant)))
+                        .components(ComponentPredicate.of(DataComponentTypes.FROG_VARIANT, Registries.FROG_VARIANT.getOrThrow(frogVariant)))
                 )
         );
     }

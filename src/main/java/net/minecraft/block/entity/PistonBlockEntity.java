@@ -288,7 +288,7 @@ public class PistonBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void onStateReplaced(BlockPos pos, BlockState oldState, boolean moved) {
+    public void onStateReplaced(BlockPos pos, BlockState oldState) {
         this.finish();
     }
 

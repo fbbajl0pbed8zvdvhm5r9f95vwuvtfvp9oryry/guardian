@@ -44,6 +44,20 @@ import net.minecraft.component.type.UseRemainderComponent;
 import net.minecraft.component.type.WeaponComponent;
 import net.minecraft.component.type.WritableBookContentComponent;
 import net.minecraft.component.type.WrittenBookContentComponent;
+import net.minecraft.entity.decoration.painting.PaintingVariant;
+import net.minecraft.entity.passive.AxolotlEntity;
+import net.minecraft.entity.passive.CatVariant;
+import net.minecraft.entity.passive.FoxEntity;
+import net.minecraft.entity.passive.FrogVariant;
+import net.minecraft.entity.passive.HorseColor;
+import net.minecraft.entity.passive.LlamaEntity;
+import net.minecraft.entity.passive.MooshroomEntity;
+import net.minecraft.entity.passive.ParrotEntity;
+import net.minecraft.entity.passive.PigVariant;
+import net.minecraft.entity.passive.RabbitEntity;
+import net.minecraft.entity.passive.SalmonEntity;
+import net.minecraft.entity.passive.TropicalFishEntity;
+import net.minecraft.entity.passive.WolfVariant;
 import net.minecraft.inventory.ContainerLock;
 import net.minecraft.item.BlockPredicatesChecker;
 import net.minecraft.item.Instrument;
@@ -63,6 +77,7 @@ import net.minecraft.util.Rarity;
 import net.minecraft.util.Unit;
 import net.minecraft.util.dynamic.CodecCache;
 import net.minecraft.util.dynamic.Codecs;
+import net.minecraft.village.VillagerType;
 
 public class DataComponentTypes {
     static final CodecCache CACHE = new CodecCache(512);
@@ -258,6 +273,67 @@ public class DataComponentTypes {
     public static final ComponentType<ContainerLock> LOCK = register("lock", builder -> builder.codec(ContainerLock.CODEC));
     public static final ComponentType<ContainerLootComponent> CONTAINER_LOOT = register(
         "container_loot", builder -> builder.codec(ContainerLootComponent.CODEC)
+    );
+    public static final ComponentType<RegistryEntry<VillagerType>> VILLAGER_VARIANT = register(
+        "villager/variant", builder -> builder.codec(VillagerType.CODEC).packetCodec(VillagerType.PACKET_CODEC)
+    );
+    public static final ComponentType<RegistryEntry<WolfVariant>> WOLF_VARIANT = register(
+        "wolf/variant", builder -> builder.codec(WolfVariant.ENTRY_CODEC).packetCodec(WolfVariant.ENTRY_PACKET_CODEC)
+    );
+    public static final ComponentType<DyeColor> WOLF_COLLAR = register(
+        "wolf/collar", builder -> builder.codec(DyeColor.CODEC).packetCodec(DyeColor.PACKET_CODEC)
+    );
+    public static final ComponentType<FoxEntity.Variant> FOX_VARIANT = register(
+        "fox/variant", builder -> builder.codec(FoxEntity.Variant.CODEC).packetCodec(FoxEntity.Variant.PACKET_CODEC)
+    );
+    public static final ComponentType<SalmonEntity.Variant> SALMON_SIZE = register(
+        "salmon/size", builder -> builder.codec(SalmonEntity.Variant.CODEC).packetCodec(SalmonEntity.Variant.PACKET_CODEC)
+    );
+    public static final ComponentType<ParrotEntity.Variant> PARROT_VARIANT = register(
+        "parrot/variant", builder -> builder.codec(ParrotEntity.Variant.CODEC).packetCodec(ParrotEntity.Variant.PACKET_CODEC)
+    );
+    public static final ComponentType<TropicalFishEntity.Variety> TROPICAL_FISH_PATTERN = register(
+        "tropical_fish/pattern", builder -> builder.codec(TropicalFishEntity.Variety.CODEC).packetCodec(TropicalFishEntity.Variety.PACKET_CODEC)
+    );
+    public static final ComponentType<DyeColor> TROPICAL_FISH_BASE_COLOR = register(
+        "tropical_fish/base_color", builder -> builder.codec(DyeColor.CODEC).packetCodec(DyeColor.PACKET_CODEC)
+    );
+    public static final ComponentType<DyeColor> TROPICAL_FISH_PATTERN_COLOR = register(
+        "tropical_fish/pattern_color", builder -> builder.codec(DyeColor.CODEC).packetCodec(DyeColor.PACKET_CODEC)
+    );
+    public static final ComponentType<MooshroomEntity.Variant> MOOSHROOM_VARIANT = register(
+        "mooshroom/variant", builder -> builder.codec(MooshroomEntity.Variant.CODEC).packetCodec(MooshroomEntity.Variant.PACKET_CODEC)
+    );
+    public static final ComponentType<RabbitEntity.Variant> RABBIT_VARIANT = register(
+        "rabbit/variant", builder -> builder.codec(RabbitEntity.Variant.CODEC).packetCodec(RabbitEntity.Variant.PACKET_CODEC)
+    );
+    public static final ComponentType<RegistryEntry<PigVariant>> PIG_VARIANT = register(
+        "pig/variant", builder -> builder.codec(PigVariant.ENTRY_CODEC).packetCodec(PigVariant.ENTRY_PACKET_CODEC)
+    );
+    public static final ComponentType<RegistryEntry<FrogVariant>> FROG_VARIANT = register(
+        "frog/variant", builder -> builder.codec(FrogVariant.CODEC).packetCodec(FrogVariant.PACKET_CODEC)
+    );
+    public static final ComponentType<HorseColor> HORSE_VARIANT = register(
+        "horse/variant", builder -> builder.codec(HorseColor.CODEC).packetCodec(HorseColor.PACKET_CODEC)
+    );
+    public static final ComponentType<RegistryEntry<PaintingVariant>> PAINTING_VARIANT = register(
+        "painting/variant", builder -> builder.codec(PaintingVariant.ENTRY_CODEC).packetCodec(PaintingVariant.ENTRY_PACKET_CODEC)
+    );
+    public static final ComponentType<LlamaEntity.Variant> LLAMA_VARIANT = register(
+        "llama/variant", builder -> builder.codec(LlamaEntity.Variant.CODEC).packetCodec(LlamaEntity.Variant.PACKET_CODEC)
+    );
+    public static final ComponentType<AxolotlEntity.Variant> AXOLOTL_VARIANT = register(
+        "axolotl/variant", builder -> builder.codec(AxolotlEntity.Variant.CODEC).packetCodec(AxolotlEntity.Variant.PACKET_CODEC)
+    );
+    public static final ComponentType<RegistryEntry<CatVariant>> CAT_VARIANT = register(
+        "cat/variant", builder -> builder.codec(CatVariant.CODEC).packetCodec(CatVariant.PACKET_CODEC)
+    );
+    public static final ComponentType<DyeColor> CAT_COLLAR = register("cat/collar", builder -> builder.codec(DyeColor.CODEC).packetCodec(DyeColor.PACKET_CODEC));
+    public static final ComponentType<DyeColor> SHEEP_COLOR = register(
+        "sheep/color", builder -> builder.codec(DyeColor.CODEC).packetCodec(DyeColor.PACKET_CODEC)
+    );
+    public static final ComponentType<DyeColor> SHULKER_COLOR = register(
+        "shulker/color", builder -> builder.codec(DyeColor.CODEC).packetCodec(DyeColor.PACKET_CODEC)
     );
     public static final ComponentMap DEFAULT_ITEM_COMPONENTS = ComponentMap.builder()
         .add(MAX_STACK_SIZE, 64)

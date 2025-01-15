@@ -1,5 +1,6 @@
 package net.minecraft.entity.passive;
 
+import io.netty.buffer.ByteBuf;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
@@ -14,6 +15,8 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CaveVines;
 import net.minecraft.block.SweetBerryBushBlock;
+import net.minecraft.component.ComponentType;
+import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -27,7 +30,6 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
-import net.minecraft.entity.VariantHolder;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.ai.control.LookControl;
 import net.minecraft.entity.ai.control.MoveControl;
@@ -60,6 +62,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.particle.ItemStackParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.predicate.entity.EntityPredicates;
@@ -89,8 +93,8 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.event.GameEvent;
 
-public class FoxEntity extends AnimalEntity implements VariantHolder<FoxEntity.Type> {
-    private static final TrackedData<Integer> TYPE = DataTracker.registerData(FoxEntity.class, TrackedDataHandlerRegistry.INTEGER);
+public class FoxEntity extends AnimalEntity {
+    private static final TrackedData<Integer> VARIANT = DataTracker.registerData(FoxEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Byte> FOX_FLAGS = DataTracker.registerData(FoxEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final int SITTING_FLAG = 1;
     public static final int CROUCHING_FLAG = 4;
@@ -138,7 +142,7 @@ public class FoxEntity extends AnimalEntity implements VariantHolder<FoxEntity.T
         super.initDataTracker(builder);
         builder.add(OWNER, Optional.empty());
         builder.add(OTHER_TRUSTED, Optional.empty());
-        builder.add(TYPE, 0);
+        builder.add(VARIANT, 0);
         builder.add(FOX_FLAGS, (byte)0);
     }
 
@@ -314,18 +318,18 @@ public class FoxEntity extends AnimalEntity implements VariantHolder<FoxEntity.T
     @Override
     public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         RegistryEntry<Biome> registryEntry = world.getBiome(this.getBlockPos());
-        FoxEntity.Type type = FoxEntity.Type.fromBiome(registryEntry);
+        FoxEntity.Variant variant = FoxEntity.Variant.fromBiome(registryEntry);
         boolean bl = false;
         if (entityData instanceof FoxEntity.FoxData foxData) {
-            type = foxData.type;
+            variant = foxData.type;
             if (foxData.getSpawnedCount() >= 2) {
                 bl = true;
             }
         } else {
-            entityData = new FoxEntity.FoxData(type);
+            entityData = new FoxEntity.FoxData(variant);
         }
 
-        this.setVariant(type);
+        this.setVariant(variant);
         if (bl) {
             this.setBreedingAge(-24000);
         }
@@ -339,7 +343,7 @@ public class FoxEntity extends AnimalEntity implements VariantHolder<FoxEntity.T
     }
 
     private void addTypeSpecificGoals() {
-        if (this.getVariant() == FoxEntity.Type.RED) {
+        if (this.getVariant() == FoxEntity.Variant.RED) {
             this.targetSelector.add(4, this.followChickenAndRabbitGoal);
             this.targetSelector.add(4, this.followBabyTurtleGoal);
             this.targetSelector.add(6, this.followFishGoal);
@@ -360,12 +364,34 @@ public class FoxEntity extends AnimalEntity implements VariantHolder<FoxEntity.T
         return this.isBaby() ? BABY_BASE_DIMENSIONS : super.getBaseDimensions(pose);
     }
 
-    public FoxEntity.Type getVariant() {
-        return FoxEntity.Type.fromId(this.dataTracker.get(TYPE));
+    public FoxEntity.Variant getVariant() {
+        return FoxEntity.Variant.byIndex(this.dataTracker.get(VARIANT));
     }
 
-    public void setVariant(FoxEntity.Type type) {
-        this.dataTracker.set(TYPE, type.getId());
+    private void setVariant(FoxEntity.Variant variant) {
+        this.dataTracker.set(VARIANT, variant.getIndex());
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(ComponentType<? extends T> type) {
+        return type == DataComponentTypes.FOX_VARIANT ? castComponentValue((ComponentType<T>)type, this.getVariant()) : super.get(type);
+    }
+
+    @Override
+    protected void copyComponentsFrom(ComponentsAccess from) {
+        this.copyComponentFrom(from, DataComponentTypes.FOX_VARIANT);
+        super.copyComponentsFrom(from);
+    }
+
+    @Override
+    protected <T> boolean setApplicableComponent(ComponentType<T> type, T value) {
+        if (type == DataComponentTypes.FOX_VARIANT) {
+            this.setVariant(castComponentValue(DataComponentTypes.FOX_VARIANT, value));
+            return true;
+        } else {
+            return super.setApplicableComponent(type, value);
+        }
     }
 
     Stream<LazyEntityReference<LivingEntity>> getTrustedEntities() {
@@ -406,7 +432,7 @@ public class FoxEntity extends AnimalEntity implements VariantHolder<FoxEntity.T
         }
 
         this.setSleeping(nbt.getBoolean("Sleeping"));
-        this.setVariant(FoxEntity.Type.byName(nbt.getString("Type")));
+        this.setVariant(FoxEntity.Variant.byId(nbt.getString("Type")));
         this.setSitting(nbt.getBoolean("Sitting"));
         this.setCrouching(nbt.getBoolean("Crouching"));
         if (this.getWorld() instanceof ServerWorld) {
@@ -1006,9 +1032,9 @@ public class FoxEntity extends AnimalEntity implements VariantHolder<FoxEntity.T
     }
 
     public static class FoxData extends PassiveEntity.PassiveData {
-        public final FoxEntity.Type type;
+        public final FoxEntity.Variant type;
 
-        public FoxData(FoxEntity.Type type) {
+        public FoxData(FoxEntity.Variant type) {
             super(false);
             this.type = type;
         }
@@ -1463,40 +1489,41 @@ public class FoxEntity extends AnimalEntity implements VariantHolder<FoxEntity.T
         }
     }
 
-    public enum Type implements StringIdentifiable {
+    public enum Variant implements StringIdentifiable {
         RED(0, "red"),
         SNOW(1, "snow");
 
-        public static final StringIdentifiable.EnumCodec<FoxEntity.Type> CODEC = StringIdentifiable.createCodec(FoxEntity.Type::values);
-        private static final IntFunction<FoxEntity.Type> BY_ID = ValueLists.createIdToValueFunction(
-            FoxEntity.Type::getId, values(), ValueLists.OutOfBoundsHandling.ZERO
+        public static final StringIdentifiable.EnumCodec<FoxEntity.Variant> CODEC = StringIdentifiable.createCodec(FoxEntity.Variant::values);
+        private static final IntFunction<FoxEntity.Variant> INDEX_MAPPER = ValueLists.createIndexToValueFunction(
+            FoxEntity.Variant::getIndex, values(), ValueLists.OutOfBoundsHandling.ZERO
         );
-        private final int id;
-        private final String key;
+        public static final PacketCodec<ByteBuf, FoxEntity.Variant> PACKET_CODEC = PacketCodecs.indexed(INDEX_MAPPER, FoxEntity.Variant::getIndex);
+        private final int index;
+        private final String id;
 
-        Type(final int id, final String key) {
+        Variant(final int index, final String id) {
+            this.index = index;
             this.id = id;
-            this.key = key;
         }
 
         @Override
         public String asString() {
-            return this.key;
-        }
-
-        public int getId() {
             return this.id;
         }
 
-        public static FoxEntity.Type byName(String name) {
-            return CODEC.byId(name, RED);
+        public int getIndex() {
+            return this.index;
         }
 
-        public static FoxEntity.Type fromId(int id) {
-            return BY_ID.apply(id);
+        public static FoxEntity.Variant byId(String id) {
+            return CODEC.byId(id, RED);
         }
 
-        public static FoxEntity.Type fromBiome(RegistryEntry<Biome> biome) {
+        public static FoxEntity.Variant byIndex(int index) {
+            return INDEX_MAPPER.apply(index);
+        }
+
+        public static FoxEntity.Variant fromBiome(RegistryEntry<Biome> biome) {
             return biome.isIn(BiomeTags.SPAWNS_SNOW_FOXES) ? SNOW : RED;
         }
     }

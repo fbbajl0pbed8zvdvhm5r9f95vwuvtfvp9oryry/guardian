@@ -84,5 +84,26 @@ public class FixUtil {
     public static Dynamic<?> apply(Dynamic<?> dynamic, String fieldName, UnaryOperator<String> applier) {
         return dynamic.update(fieldName, value -> DataFixUtils.orElse(value.asString().map(applier).map(dynamic::createString).result(), value));
     }
+
+    public static String getColorName(int index) {
+        return switch (index) {
+            case 1 -> "orange";
+            case 2 -> "magenta";
+            case 3 -> "light_blue";
+            case 4 -> "yellow";
+            case 5 -> "lime";
+            case 6 -> "pink";
+            case 7 -> "gray";
+            case 8 -> "light_gray";
+            case 9 -> "cyan";
+            case 10 -> "purple";
+            case 11 -> "blue";
+            case 12 -> "brown";
+            case 13 -> "green";
+            case 14 -> "red";
+            case 15 -> "black";
+            default -> "white";
+        };
+    }
 }
 

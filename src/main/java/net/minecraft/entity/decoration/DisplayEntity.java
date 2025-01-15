@@ -500,7 +500,7 @@ public abstract class DisplayEntity extends Entity {
         CENTER((byte)3, "center");
 
         public static final Codec<DisplayEntity.BillboardMode> CODEC = StringIdentifiable.createCodec(DisplayEntity.BillboardMode::values);
-        public static final IntFunction<DisplayEntity.BillboardMode> FROM_INDEX = ValueLists.createIdToValueFunction(
+        public static final IntFunction<DisplayEntity.BillboardMode> FROM_INDEX = ValueLists.createIndexToValueFunction(
             DisplayEntity.BillboardMode::getIndex, values(), ValueLists.OutOfBoundsHandling.ZERO
         );
         private final byte index;

@@ -218,7 +218,7 @@ public abstract class SpellcastingIllagerEntity extends IllagerEntity {
         DISAPPEAR(4, 0.3, 0.3, 0.8),
         BLINDNESS(5, 0.1, 0.1, 0.2);
 
-        private static final IntFunction<SpellcastingIllagerEntity.Spell> BY_ID = ValueLists.createIdToValueFunction(
+        private static final IntFunction<SpellcastingIllagerEntity.Spell> BY_ID = ValueLists.createIndexToValueFunction(
             spell -> spell.id, values(), ValueLists.OutOfBoundsHandling.ZERO
         );
         final int id;

@@ -115,7 +115,7 @@ public record FireworkExplosionComponent(FireworkExplosionComponent.Type shape, 
         CREEPER(3, "creeper"),
         BURST(4, "burst");
 
-        private static final IntFunction<FireworkExplosionComponent.Type> BY_ID = ValueLists.createIdToValueFunction(
+        private static final IntFunction<FireworkExplosionComponent.Type> BY_ID = ValueLists.createIndexToValueFunction(
             FireworkExplosionComponent.Type::getId, values(), ValueLists.OutOfBoundsHandling.ZERO
         );
         public static final PacketCodec<ByteBuf, FireworkExplosionComponent.Type> PACKET_CODEC = PacketCodecs.indexed(

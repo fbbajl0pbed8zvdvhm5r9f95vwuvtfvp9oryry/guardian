@@ -277,12 +277,12 @@ public class BreezeEntity extends HostileEntity {
     }
 
     @Override
-    public boolean handleFallDamage(float fallDistance, float damageMultiplier, DamageSource damageSource) {
-        if (fallDistance > 3.0F) {
+    public boolean handleFallDamage(double fallDistance, float damagePerDistance, DamageSource damageSource) {
+        if (fallDistance > 3.0) {
             this.playSound(SoundEvents.ENTITY_BREEZE_LAND, 1.0F, 1.0F);
         }
 
-        return super.handleFallDamage(fallDistance, damageMultiplier, damageSource);
+        return super.handleFallDamage(fallDistance, damagePerDistance, damageSource);
     }
 
     @Override

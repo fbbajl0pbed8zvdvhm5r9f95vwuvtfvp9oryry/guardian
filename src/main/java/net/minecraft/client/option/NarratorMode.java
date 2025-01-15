@@ -29,7 +29,7 @@ public enum NarratorMode {
      */
     SYSTEM(3, "options.narrator.system");
 
-    private static final IntFunction<NarratorMode> BY_ID = ValueLists.createIdToValueFunction(
+    private static final IntFunction<NarratorMode> BY_ID = ValueLists.createIndexToValueFunction(
         NarratorMode::getId, values(), ValueLists.OutOfBoundsHandling.WRAP
     );
     private final int id;

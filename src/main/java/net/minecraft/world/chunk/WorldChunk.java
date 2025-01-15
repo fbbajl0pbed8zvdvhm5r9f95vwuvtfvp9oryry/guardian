@@ -11,6 +11,7 @@ import java.util.Map.Entry;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
+import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.BlockState;
@@ -292,37 +293,30 @@ public class WorldChunk extends Chunk {
             profiler.pop();
         }
 
-        boolean bl3 = blockState.hasBlockEntity();
-        boolean bl4 = !blockState.isOf(block);
-        boolean bl5 = (flags & 64) != 0;
-        boolean bl6 = (flags & 256) == 0;
-        if (bl4) {
-            if (this.world instanceof ServerWorld serverWorld) {
-                if (bl3 && bl6) {
-                    BlockEntity blockEntity = this.world.getBlockEntity(pos);
-                    if (blockEntity != null) {
-                        blockEntity.onStateReplaced(pos, blockState, bl5);
-                    }
+        boolean bl3 = !blockState.isOf(block);
+        boolean bl4 = (flags & 64) != 0;
+        boolean bl5 = (flags & 256) == 0;
+        if (bl3 && blockState.hasBlockEntity()) {
+            if (!this.world.isClient && bl5) {
+                BlockEntity blockEntity = this.world.getBlockEntity(pos);
+                if (blockEntity != null) {
+                    blockEntity.onStateReplaced(pos, blockState);
                 }
-
-                if (bl3) {
-                    this.removeBlockEntity(pos);
-                }
-
-                if ((flags & 1) != 0) {
-                    blockState.onStateReplaced(serverWorld, pos, bl5);
-                }
-            } else if (bl3) {
-                this.removeBlockEntity(pos);
             }
+
+            this.removeBlockEntity(pos);
+        }
+
+        if ((bl3 || block instanceof AbstractRailBlock) && this.world instanceof ServerWorld serverWorld && ((flags & 1) != 0 || bl4)) {
+            blockState.onStateReplaced(serverWorld, pos, bl4);
         }
 
         if (!chunkSection.getBlockState(j, k, l).isOf(block)) {
             return null;
         }
 
-        if (!this.world.isClient && bl6) {
-            state.onBlockAdded(this.world, pos, blockState, bl5);
+        if (!this.world.isClient && bl5) {
+            state.onBlockAdded(this.world, pos, blockState, bl4);
         }
 
         if (state.hasBlockEntity()) {

@@ -7,59 +7,34 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.screen.slot.ArmorSlot;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.util.Identifier;
 
 public class HorseScreenHandler extends ScreenHandler {
-    static final Identifier EMPTY_SADDLE_SLOT_TEXTURE = Identifier.ofVanilla("container/slot/saddle");
+    private static final Identifier EMPTY_SADDLE_SLOT_TEXTURE = Identifier.ofVanilla("container/slot/saddle");
     private static final Identifier EMPTY_LLAMA_ARMOR_SLOT_TEXTURE = Identifier.ofVanilla("container/slot/llama_armor");
     private static final Identifier EMPTY_HORSE_ARMOR_SLOT_TEXTURE = Identifier.ofVanilla("container/slot/horse_armor");
     private final Inventory inventory;
-    private final Inventory horseArmorInventory;
     private final AbstractHorseEntity entity;
+    private static final int field_55978 = 0;
     private static final int field_48835 = 1;
     private static final int field_48836 = 2;
 
-    public HorseScreenHandler(int syncId, PlayerInventory playerInventory, Inventory inventory, final AbstractHorseEntity entity, int slotColumnCount) {
+    public HorseScreenHandler(int syncId, PlayerInventory playerInventory, Inventory inventory, AbstractHorseEntity entity, int slotColumnCount) {
         super(null, syncId);
         this.inventory = inventory;
-        this.horseArmorInventory = entity.getArmorInventory();
         this.entity = entity;
         inventory.onOpen(playerInventory.player);
-        this.addSlot(new Slot(inventory, 0, 8, 18) {
-            @Override
-            public boolean canInsert(ItemStack stack) {
-                return stack.isOf(Items.SADDLE) && !this.hasStack() && entity.canBeSaddled();
-            }
-
-            @Override
-            public boolean isEnabled() {
-                return entity.canBeSaddled();
-            }
-
-            @Override
-            public Identifier getBackgroundSprite() {
-                return HorseScreenHandler.EMPTY_SADDLE_SLOT_TEXTURE;
-            }
-        });
+        Inventory inventory2 = entity.createEquipmentInventory(EquipmentSlot.BODY);
+        Inventory inventory3 = entity.createEquipmentInventory(EquipmentSlot.SADDLE);
+        this.addSlot(new ArmorSlot(inventory3, entity, EquipmentSlot.SADDLE, 0, 8, 18, EMPTY_SADDLE_SLOT_TEXTURE));
         Identifier identifier = entity instanceof LlamaEntity ? EMPTY_LLAMA_ARMOR_SLOT_TEXTURE : EMPTY_HORSE_ARMOR_SLOT_TEXTURE;
-        this.addSlot(new ArmorSlot(this.horseArmorInventory, entity, EquipmentSlot.BODY, 0, 8, 36, identifier) {
-            @Override
-            public boolean canInsert(ItemStack stack) {
-                return entity.canEquip(stack, EquipmentSlot.BODY);
-            }
-
-            @Override
-            public boolean isEnabled() {
-                return entity.canUseSlot(EquipmentSlot.BODY);
-            }
-        });
+        this.addSlot(new ArmorSlot(inventory2, entity, EquipmentSlot.BODY, 0, 8, 36, identifier));
         if (slotColumnCount > 0) {
             for (int i = 0; i < 3; i++) {
                 for (int j = 0; j < slotColumnCount; j++) {
-                    this.addSlot(new Slot(inventory, 1 + j + i * slotColumnCount, 80 + j * 18, 18 + i * 18));
+                    this.addSlot(new Slot(inventory, j + i * slotColumnCount, 80 + j * 18, 18 + i * 18));
                 }
             }
         }
@@ -71,7 +46,6 @@ public class HorseScreenHandler extends ScreenHandler {
     public boolean canUse(PlayerEntity player) {
         return !this.entity.areInventoriesDifferent(this.inventory)
             && this.inventory.canPlayerUse(player)
-            && this.horseArmorInventory.canPlayerUse(player)
             && this.entity.isAlive()
             && player.canInteractWithEntity(this.entity, 4.0);
     }
@@ -83,7 +57,7 @@ public class HorseScreenHandler extends ScreenHandler {
         if (slot2 != null && slot2.hasStack()) {
             ItemStack itemStack2 = slot2.getStack();
             itemStack = itemStack2.copy();
-            int i = this.inventory.size() + 1;
+            int i = 2 + this.inventory.size();
             if (slot < i) {
                 if (!this.insertItem(itemStack2, i, this.slots.size(), true)) {
                     return ItemStack.EMPTY;
@@ -92,24 +66,23 @@ public class HorseScreenHandler extends ScreenHandler {
                 if (!this.insertItem(itemStack2, 1, 2, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (this.getSlot(0).canInsert(itemStack2)) {
+            } else if (this.getSlot(0).canInsert(itemStack2) && !this.getSlot(0).hasStack()) {
                 if (!this.insertItem(itemStack2, 0, 1, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (i <= 1 || !this.insertItem(itemStack2, 2, i, false)) {
-                int j = i;
-                int k = j + 27;
-                int l = k;
-                int m = l + 9;
-                if (slot >= l && slot < m) {
-                    if (!this.insertItem(itemStack2, j, k, false)) {
+            } else if (this.inventory.size() == 0 || !this.insertItem(itemStack2, 2, i, false)) {
+                int j = i + 27;
+                int k = j;
+                int l = k + 9;
+                if (slot >= k && slot < l) {
+                    if (!this.insertItem(itemStack2, i, j, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (slot >= j && slot < k) {
-                    if (!this.insertItem(itemStack2, l, m, false)) {
+                } else if (slot >= i && slot < j) {
+                    if (!this.insertItem(itemStack2, k, l, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (!this.insertItem(itemStack2, l, k, false)) {
+                } else if (!this.insertItem(itemStack2, k, j, false)) {
                     return ItemStack.EMPTY;
                 }
 

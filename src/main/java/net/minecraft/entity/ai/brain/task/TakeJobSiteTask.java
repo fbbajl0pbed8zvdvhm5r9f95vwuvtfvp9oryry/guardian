@@ -31,7 +31,7 @@ public class TakeJobSiteTask {
                             return false;
                         }
 
-                        if (entity.getVillagerData().getProfession() != VillagerProfession.NONE) {
+                        if (!entity.getVillagerData().profession().matchesKey(VillagerProfession.NONE)) {
                             return false;
                         }
 
@@ -70,8 +70,8 @@ public class TakeJobSiteTask {
             return false;
         } else {
             Optional<GlobalPos> optional = villager.getBrain().getOptionalRegisteredMemory(MemoryModuleType.JOB_SITE);
-            VillagerProfession villagerProfession = villager.getVillagerData().getProfession();
-            if (villagerProfession.heldWorkstation().test(poiType)) {
+            RegistryEntry<VillagerProfession> registryEntry = villager.getVillagerData().profession();
+            if (registryEntry.value().heldWorkstation().test(poiType)) {
                 return optional.isEmpty() ? canReachJobSite(villager, pos, poiType.value()) : optional.get().pos().equals(pos);
             } else {
                 return false;

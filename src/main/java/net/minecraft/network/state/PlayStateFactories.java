@@ -54,9 +54,11 @@ import net.minecraft.network.packet.c2s.play.RecipeCategoryOptionsC2SPacket;
 import net.minecraft.network.packet.c2s.play.RenameItemC2SPacket;
 import net.minecraft.network.packet.c2s.play.RequestCommandCompletionsC2SPacket;
 import net.minecraft.network.packet.c2s.play.SelectMerchantTradeC2SPacket;
+import net.minecraft.network.packet.c2s.play.SetTestBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.SlotChangedStateC2SPacket;
 import net.minecraft.network.packet.c2s.play.SpectatorTeleportC2SPacket;
 import net.minecraft.network.packet.c2s.play.TeleportConfirmC2SPacket;
+import net.minecraft.network.packet.c2s.play.TestInstanceBlockActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.UpdateBeaconC2SPacket;
 import net.minecraft.network.packet.c2s.play.UpdateCommandBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.UpdateCommandBlockMinecartC2SPacket;
@@ -182,6 +184,7 @@ import net.minecraft.network.packet.s2c.play.StopSoundS2CPacket;
 import net.minecraft.network.packet.s2c.play.SubtitleS2CPacket;
 import net.minecraft.network.packet.s2c.play.SynchronizeRecipesS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
+import net.minecraft.network.packet.s2c.play.TestInstanceBlockStatusS2CPacket;
 import net.minecraft.network.packet.s2c.play.TickStepS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitleS2CPacket;
@@ -259,9 +262,11 @@ public class PlayStateFactories {
             .add(PlayPackets.SET_CREATIVE_MODE_SLOT, CreativeInventoryActionC2SPacket.CODEC)
             .add(PlayPackets.SET_JIGSAW_BLOCK, UpdateJigsawC2SPacket.CODEC)
             .add(PlayPackets.SET_STRUCTURE_BLOCK, UpdateStructureBlockC2SPacket.CODEC)
+            .add(PlayPackets.SET_TEST_BLOCK, SetTestBlockC2SPacket.CODEC)
             .add(PlayPackets.SIGN_UPDATE, UpdateSignC2SPacket.CODEC)
             .add(PlayPackets.SWING, HandSwingC2SPacket.CODEC)
             .add(PlayPackets.TELEPORT_TO_ENTITY, SpectatorTeleportC2SPacket.CODEC)
+            .add(PlayPackets.TEST_INSTANCE_BLOCK_ACTION, TestInstanceBlockActionC2SPacket.CODEC)
             .add(PlayPackets.USE_ITEM_ON, PlayerInteractBlockC2SPacket.CODEC)
             .add(PlayPackets.USE_ITEM, PlayerInteractItemC2SPacket.CODEC)
     );
@@ -386,6 +391,7 @@ public class PlayStateFactories {
             .add(PlayPackets.TAG_QUERY, NbtQueryResponseS2CPacket.CODEC)
             .add(PlayPackets.TAKE_ITEM_ENTITY, ItemPickupAnimationS2CPacket.CODEC)
             .add(PlayPackets.TELEPORT_ENTITY, EntityPositionS2CPacket.CODEC)
+            .add(PlayPackets.TEST_INSTANCE_BLOCK_STATUS, TestInstanceBlockStatusS2CPacket.CODEC)
             .add(PlayPackets.TICKING_STATE, UpdateTickRateS2CPacket.CODEC)
             .add(PlayPackets.TICKING_STEP, TickStepS2CPacket.CODEC)
             .add(CommonPackets.TRANSFER, ServerTransferS2CPacket.CODEC)

@@ -21,6 +21,7 @@ public class SelectProperties {
         ID_MAPPER.put(Identifier.ofVanilla("local_time"), LocalTimeProperty.TYPE);
         ID_MAPPER.put(Identifier.ofVanilla("context_entity_type"), ContextEntityTypeProperty.TYPE);
         ID_MAPPER.put(Identifier.ofVanilla("context_dimension"), ContextDimensionProperty.TYPE);
+        ID_MAPPER.put(Identifier.ofVanilla("component"), ComponentProperty.getTypeInstance());
     }
 }
 

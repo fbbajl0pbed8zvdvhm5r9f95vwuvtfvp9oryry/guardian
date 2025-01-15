@@ -106,7 +106,6 @@ public interface StringIdentifiable {
         }
     }
 
-    @Deprecated
     class EnumCodec<E extends Enum<E> & StringIdentifiable> extends StringIdentifiable.BasicCodec<E> {
         private final Function<String, E> idToIdentifiable;
 

@@ -52,7 +52,7 @@ public class FarmerVillagerTask extends MultiTickTask<VillagerEntity> {
             return false;
         }
 
-        if (villagerEntity.getVillagerData().getProfession() != VillagerProfession.FARMER) {
+        if (!villagerEntity.getVillagerData().profession().matchesKey(VillagerProfession.FARMER)) {
             return false;
         }
 

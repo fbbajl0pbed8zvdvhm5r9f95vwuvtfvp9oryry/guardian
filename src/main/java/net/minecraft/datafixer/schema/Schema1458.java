@@ -18,7 +18,10 @@ public class Schema1458 extends IdentifierNormalizingSchema {
         schema.registerType(
             true,
             TypeReferences.ENTITY,
-            () -> DSL.optionalFields("CustomName", TypeReferences.TEXT_COMPONENT.in(schema), DSL.taggedChoiceLazy("id", getIdentifierType(), map))
+            () -> DSL.and(
+                TypeReferences.ENTITY_EQUIPMENT.in(schema),
+                DSL.optionalFields("CustomName", TypeReferences.TEXT_COMPONENT.in(schema), DSL.taggedChoiceLazy("id", getIdentifierType(), map))
+            )
         );
     }
 

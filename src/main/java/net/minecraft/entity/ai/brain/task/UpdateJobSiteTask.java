@@ -26,7 +26,7 @@ public class UpdateJobSiteTask {
                         potentialJobSite.forget();
                         jobSite.remember(globalPos);
                         world.sendEntityStatus(entity, EntityStatuses.ADD_VILLAGER_HAPPY_PARTICLES);
-                        if (entity.getVillagerData().getProfession() != VillagerProfession.NONE) {
+                        if (!entity.getVillagerData().profession().matchesKey(VillagerProfession.NONE)) {
                             return true;
                         }
 
@@ -35,8 +35,8 @@ public class UpdateJobSiteTask {
                             .flatMap(jobSiteWorld -> jobSiteWorld.getPointOfInterestStorage().getType(globalPos.pos()))
                             .flatMap(
                                 poiType -> Registries.VILLAGER_PROFESSION
-                                    .stream()
-                                    .filter(profession -> profession.heldWorkstation().test((RegistryEntry<PointOfInterestType>)poiType))
+                                    .streamEntries()
+                                    .filter(profession -> profession.value().heldWorkstation().test((RegistryEntry<PointOfInterestType>)poiType))
                                     .findFirst()
                             )
                             .ifPresent(profession -> {

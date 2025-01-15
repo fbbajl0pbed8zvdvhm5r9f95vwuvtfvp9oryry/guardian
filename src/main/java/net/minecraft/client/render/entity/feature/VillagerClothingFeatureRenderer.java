@@ -13,9 +13,10 @@ import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.ModelWithHat;
 import net.minecraft.client.render.entity.state.LivingEntityRenderState;
 import net.minecraft.client.render.entity.state.VillagerDataRenderState;
+import net.minecraft.client.texture.MissingSprite;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.registry.DefaultedRegistry;
-import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
@@ -34,8 +35,8 @@ public class VillagerClothingFeatureRenderer<S extends LivingEntityRenderState &
         levelToId.put(4, Identifier.ofVanilla("emerald"));
         levelToId.put(5, Identifier.ofVanilla("diamond"));
     });
-    private final Object2ObjectMap<VillagerType, VillagerResourceMetadata.HatType> villagerTypeToHat = new Object2ObjectOpenHashMap<>();
-    private final Object2ObjectMap<VillagerProfession, VillagerResourceMetadata.HatType> professionToHat = new Object2ObjectOpenHashMap<>();
+    private final Object2ObjectMap<RegistryKey<VillagerType>, VillagerResourceMetadata.HatType> villagerTypeToHat = new Object2ObjectOpenHashMap<>();
+    private final Object2ObjectMap<RegistryKey<VillagerProfession>, VillagerResourceMetadata.HatType> professionToHat = new Object2ObjectOpenHashMap<>();
     private final ResourceManager resourceManager;
     private final String entityType;
 
@@ -48,26 +49,28 @@ public class VillagerClothingFeatureRenderer<S extends LivingEntityRenderState &
     public void render(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, S livingEntityRenderState, float f, float g) {
         if (!livingEntityRenderState.invisible) {
             VillagerData villagerData = livingEntityRenderState.getVillagerData();
-            VillagerType villagerType = villagerData.getType();
-            VillagerProfession villagerProfession = villagerData.getProfession();
-            VillagerResourceMetadata.HatType hatType = this.getHatType(this.villagerTypeToHat, "type", Registries.VILLAGER_TYPE, villagerType);
-            VillagerResourceMetadata.HatType hatType2 = this.getHatType(this.professionToHat, "profession", Registries.VILLAGER_PROFESSION, villagerProfession);
-            M entityModel = this.getContextModel();
-            entityModel.setHatVisible(
-                hatType2 == VillagerResourceMetadata.HatType.NONE
-                    || hatType2 == VillagerResourceMetadata.HatType.PARTIAL && hatType != VillagerResourceMetadata.HatType.FULL
-            );
-            Identifier identifier = this.getTexture("type", Registries.VILLAGER_TYPE.getId(villagerType));
-            renderModel(entityModel, identifier, matrixStack, vertexConsumerProvider, i, livingEntityRenderState, -1);
-            entityModel.setHatVisible(true);
-            if (villagerProfession != VillagerProfession.NONE && !livingEntityRenderState.baby) {
-                Identifier identifier2 = this.getTexture("profession", Registries.VILLAGER_PROFESSION.getId(villagerProfession));
-                renderModel(entityModel, identifier2, matrixStack, vertexConsumerProvider, i, livingEntityRenderState, -1);
-                if (villagerProfession != VillagerProfession.NITWIT) {
-                    Identifier identifier3 = this.getTexture(
-                        "profession_level", LEVEL_TO_ID.get(MathHelper.clamp(villagerData.getLevel(), 1, LEVEL_TO_ID.size()))
-                    );
-                    renderModel(entityModel, identifier3, matrixStack, vertexConsumerProvider, i, livingEntityRenderState, -1);
+            if (villagerData != null) {
+                RegistryEntry<VillagerType> registryEntry = villagerData.type();
+                RegistryEntry<VillagerProfession> registryEntry2 = villagerData.profession();
+                VillagerResourceMetadata.HatType hatType = this.getHatType(this.villagerTypeToHat, "type", registryEntry);
+                VillagerResourceMetadata.HatType hatType2 = this.getHatType(this.professionToHat, "profession", registryEntry2);
+                M entityModel = this.getContextModel();
+                entityModel.setHatVisible(
+                    hatType2 == VillagerResourceMetadata.HatType.NONE
+                        || hatType2 == VillagerResourceMetadata.HatType.PARTIAL && hatType != VillagerResourceMetadata.HatType.FULL
+                );
+                Identifier identifier = this.getTexture("type", registryEntry);
+                renderModel(entityModel, identifier, matrixStack, vertexConsumerProvider, i, livingEntityRenderState, -1);
+                entityModel.setHatVisible(true);
+                if (!registryEntry2.matchesKey(VillagerProfession.NONE) && !livingEntityRenderState.baby) {
+                    Identifier identifier2 = this.getTexture("profession", registryEntry2);
+                    renderModel(entityModel, identifier2, matrixStack, vertexConsumerProvider, i, livingEntityRenderState, -1);
+                    if (!registryEntry2.matchesKey(VillagerProfession.NITWIT)) {
+                        Identifier identifier3 = this.getTexture(
+                            "profession_level", LEVEL_TO_ID.get(MathHelper.clamp(villagerData.level(), 1, LEVEL_TO_ID.size()))
+                        );
+                        renderModel(entityModel, identifier3, matrixStack, vertexConsumerProvider, i, livingEntityRenderState, -1);
+                    }
                 }
             }
         }
@@ -77,16 +80,25 @@ public class VillagerClothingFeatureRenderer<S extends LivingEntityRenderState &
         return keyId.withPath(path -> "textures/entity/" + this.entityType + "/" + keyType + "/" + path + ".png");
     }
 
+    private Identifier getTexture(String keyType, RegistryEntry<?> entry) {
+        return entry.getKey().map(key -> this.getTexture(keyType, key.getValue())).orElse(MissingSprite.getMissingSpriteId());
+    }
+
     public <K> VillagerResourceMetadata.HatType getHatType(
-        Object2ObjectMap<K, VillagerResourceMetadata.HatType> hatLookUp, String keyType, DefaultedRegistry<K> registry, K key
+        Object2ObjectMap<RegistryKey<K>, VillagerResourceMetadata.HatType> metadataMap, String keyType, RegistryEntry<K> entry
     ) {
-        return hatLookUp.computeIfAbsent(key, k -> this.resourceManager.getResource(this.getTexture(keyType, registry.getId(key))).flatMap(resource -> {
-            try {
-                return resource.getMetadata().decode(VillagerResourceMetadata.SERIALIZER).map(VillagerResourceMetadata::hatType);
-            } catch (IOException iOException) {
-                return Optional.empty();
-            }
-        }).orElse(VillagerResourceMetadata.HatType.NONE));
+        RegistryKey<K> registryKey = entry.getKey().orElse(null);
+        return registryKey == null
+            ? VillagerResourceMetadata.HatType.NONE
+            : metadataMap.computeIfAbsent(
+                registryKey, object -> this.resourceManager.getResource(this.getTexture(keyType, registryKey.getValue())).flatMap(resource -> {
+                    try {
+                        return resource.getMetadata().decode(VillagerResourceMetadata.SERIALIZER).map(VillagerResourceMetadata::hatType);
+                    } catch (IOException iOException) {
+                        return Optional.empty();
+                    }
+                }).orElse(VillagerResourceMetadata.HatType.NONE)
+            );
     }
 }
 

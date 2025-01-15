@@ -108,7 +108,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ApiServices;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.ModStatus;
-import net.minecraft.util.PathUtil;
 import net.minecraft.util.SystemDetails;
 import net.minecraft.util.TickDurationMonitor;
 import net.minecraft.util.TimeHelper;
@@ -129,6 +128,7 @@ import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.math.random.RandomSequencesState;
+import net.minecraft.util.path.PathUtil;
 import net.minecraft.util.profiler.DebugRecorder;
 import net.minecraft.util.profiler.DummyRecorder;
 import net.minecraft.util.profiler.EmptyProfileResult;
@@ -1117,7 +1117,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         this.tickNetworkIo();
         profiler.swap("players");
         this.playerManager.updatePlayerLatency();
-        if (SharedConstants.isDevelopment && this.tickManager.shouldTick()) {
+        if (this.tickManager.shouldTick()) {
             TestManager.INSTANCE.tick();
         }
 

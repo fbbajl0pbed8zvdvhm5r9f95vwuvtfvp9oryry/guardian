@@ -16,6 +16,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.pattern.CachedBlockPosition;
+import net.minecraft.command.ArgumentGetter;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.argument.BlockPosArgumentType;
 import net.minecraft.command.argument.BlockPredicateArgumentType;
@@ -54,7 +55,7 @@ public class CloneCommand {
     }
 
     private static ArgumentBuilder<ServerCommandSource, ?> createSourceArgs(
-        CommandRegistryAccess commandRegistryAccess, CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, ServerWorld> worldGetter
+        CommandRegistryAccess commandRegistryAccess, ArgumentGetter<CommandContext<ServerCommandSource>, ServerWorld> worldGetter
     ) {
         return CommandManager.argument("begin", BlockPosArgumentType.blockPos())
             .then(
@@ -83,16 +84,16 @@ public class CloneCommand {
 
     private static ArgumentBuilder<ServerCommandSource, ?> createDestinationArgs(
         CommandRegistryAccess registries,
-        CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, ServerWorld> currentWorldGetter,
-        CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, ServerWorld> targetWorldGetter
+        ArgumentGetter<CommandContext<ServerCommandSource>, ServerWorld> currentWorldGetter,
+        ArgumentGetter<CommandContext<ServerCommandSource>, ServerWorld> targetWorldGetter
     ) {
-        CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> argumentGetter = context -> createDimensionalPos(
+        ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> argumentGetter = context -> createDimensionalPos(
             context, currentWorldGetter.apply(context), "begin"
         );
-        CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> argumentGetter2 = context -> createDimensionalPos(
+        ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> argumentGetter2 = context -> createDimensionalPos(
             context, currentWorldGetter.apply(context), "end"
         );
-        CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> argumentGetter3 = context -> createDimensionalPos(
+        ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> argumentGetter3 = context -> createDimensionalPos(
             context, targetWorldGetter.apply(context), "destination"
         );
         return appendMode(
@@ -103,9 +104,9 @@ public class CloneCommand {
 
     private static ArgumentBuilder<ServerCommandSource, ?> appendMode(
         CommandRegistryAccess registries,
-        CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> beginPosGetter,
-        CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> endPosGetter,
-        CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> destinationPosGetter,
+        ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> beginPosGetter,
+        ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> endPosGetter,
+        ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> destinationPosGetter,
         boolean strict,
         ArgumentBuilder<ServerCommandSource, ?> builder
     ) {
@@ -138,10 +139,10 @@ public class CloneCommand {
     }
 
     private static ArgumentBuilder<ServerCommandSource, ?> createModeArgs(
-        CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> beginPosGetter,
-        CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> endPosGetter,
-        CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> destinationPosGetter,
-        CloneCommand.ArgumentGetter<CommandContext<ServerCommandSource>, Predicate<CachedBlockPosition>> filterGetter,
+        ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> beginPosGetter,
+        ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> endPosGetter,
+        ArgumentGetter<CommandContext<ServerCommandSource>, CloneCommand.DimensionalPos> destinationPosGetter,
+        ArgumentGetter<CommandContext<ServerCommandSource>, Predicate<CachedBlockPosition>> filterGetter,
         boolean strict,
         ArgumentBuilder<ServerCommandSource, ?> builder
     ) {
@@ -326,11 +327,6 @@ public class CloneCommand {
         } else {
             throw BlockPosArgumentType.UNLOADED_EXCEPTION.create();
         }
-    }
-
-    @FunctionalInterface
-    interface ArgumentGetter<T, R> {
-        R apply(T value) throws CommandSyntaxException;
     }
 
     record BlockEntityInfo(NbtCompound nbt, ComponentMap components) {

@@ -31,11 +31,12 @@ public enum EquipmentSlot implements StringIdentifiable {
     LEGS(EquipmentSlot.Type.HUMANOID_ARMOR, 1, 1, 2, "legs"),
     CHEST(EquipmentSlot.Type.HUMANOID_ARMOR, 2, 1, 3, "chest"),
     HEAD(EquipmentSlot.Type.HUMANOID_ARMOR, 3, 1, 4, "head"),
-    BODY(EquipmentSlot.Type.ANIMAL_ARMOR, 0, 1, 6, "body");
+    BODY(EquipmentSlot.Type.ANIMAL_ARMOR, 0, 1, 6, "body"),
+    SADDLE(EquipmentSlot.Type.SADDLE, 0, 1, 7, "saddle");
 
     public static final int NO_MAX_COUNT = 0;
     public static final List<EquipmentSlot> VALUES = List.of(values());
-    public static final IntFunction<EquipmentSlot> FROM_INDEX = ValueLists.createIdToValueFunction(
+    public static final IntFunction<EquipmentSlot> FROM_INDEX = ValueLists.createIndexToValueFunction(
         slot -> slot.index, values(), ValueLists.OutOfBoundsHandling.ZERO
     );
     public static final StringIdentifiable.EnumCodec<EquipmentSlot> CODEC = StringIdentifiable.createCodec(EquipmentSlot::values);
@@ -121,6 +122,10 @@ public enum EquipmentSlot implements StringIdentifiable {
         return this.name;
     }
 
+    public boolean increasesDroppedExperience() {
+        return this.type != EquipmentSlot.Type.SADDLE;
+    }
+
     /**
      * {@return the slot where {@linkplain #getName the name} is equal to {@code name}}
      * If no slot matching the input name is found, this throws {@link IllegalArgumentException}.
@@ -142,7 +147,8 @@ public enum EquipmentSlot implements StringIdentifiable {
     public enum Type {
         HAND,
         HUMANOID_ARMOR,
-        ANIMAL_ARMOR;
+        ANIMAL_ARMOR,
+        SADDLE;
     }
 }
 

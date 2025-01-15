@@ -39,7 +39,7 @@ public class SlotRanges {
         createAndAdd(list, "armor.feet", n);
         createAndAdd(list, "armor.body", o);
         createAndAdd(list, "armor.*", i, j, m, n, o);
-        createAndAdd(list, "horse.saddle", 400);
+        createAndAdd(list, "saddle", EquipmentSlot.SADDLE.getOffsetEntitySlotId(106));
         createAndAdd(list, "horse.chest", 499);
         createAndAdd(list, "player.cursor", 499);
         createAndAdd(list, "player.crafting.", 500, 4);

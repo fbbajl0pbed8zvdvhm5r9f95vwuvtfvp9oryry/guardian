@@ -79,9 +79,9 @@ public class CreeperEntity extends HostileEntity {
     }
 
     @Override
-    public boolean handleFallDamage(float fallDistance, float damageMultiplier, DamageSource damageSource) {
-        boolean bl = super.handleFallDamage(fallDistance, damageMultiplier, damageSource);
-        this.currentFuseTime += (int)(fallDistance * 1.5F);
+    public boolean handleFallDamage(double fallDistance, float damagePerDistance, DamageSource damageSource) {
+        boolean bl = super.handleFallDamage(fallDistance, damagePerDistance, damageSource);
+        this.currentFuseTime += (int)(fallDistance * 1.5);
         if (this.currentFuseTime > this.fuseTime - 5) {
             this.currentFuseTime = this.fuseTime - 5;
         }

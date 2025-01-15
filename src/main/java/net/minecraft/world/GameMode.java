@@ -17,7 +17,7 @@ public enum GameMode implements StringIdentifiable {
 
     public static final GameMode DEFAULT = SURVIVAL;
     public static final StringIdentifiable.EnumCodec<GameMode> CODEC = StringIdentifiable.createCodec(GameMode::values);
-    private static final IntFunction<GameMode> BY_ID = ValueLists.createIdToValueFunction(GameMode::getId, values(), ValueLists.OutOfBoundsHandling.ZERO);
+    private static final IntFunction<GameMode> BY_ID = ValueLists.createIndexToValueFunction(GameMode::getId, values(), ValueLists.OutOfBoundsHandling.ZERO);
     private static final int UNKNOWN = -1;
     private final int id;
     private final String name;

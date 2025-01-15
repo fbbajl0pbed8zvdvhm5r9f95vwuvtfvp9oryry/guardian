@@ -73,16 +73,17 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
 
     public ZombieVillagerEntity(EntityType<? extends ZombieVillagerEntity> entityType, World world) {
         super(entityType, world);
-        Registries.VILLAGER_PROFESSION
-            .getRandom(this.random)
-            .ifPresent(profession -> this.setVillagerData(this.getVillagerData().withProfession(profession.value())));
+        Registries.VILLAGER_PROFESSION.getRandom(this.random).ifPresent(profession -> this.setVillagerData(this.getVillagerData().withProfession(profession)));
     }
 
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
         builder.add(CONVERTING, false);
-        builder.add(VILLAGER_DATA, new VillagerData(VillagerType.PLAINS, VillagerProfession.NONE, 1));
+        builder.add(
+            VILLAGER_DATA,
+            new VillagerData(Registries.VILLAGER_TYPE.getOrThrow(VillagerType.PLAINS), Registries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NONE), 1)
+        );
     }
 
     @Override
@@ -325,14 +326,14 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
     @Nullable
     @Override
     public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
-        this.setVillagerData(this.getVillagerData().withType(VillagerType.forBiome(world.getBiome(this.getBlockPos()))));
+        this.setVillagerData(this.getVillagerData().withType(world.getRegistryManager(), VillagerType.forBiome(world.getBiome(this.getBlockPos()))));
         return super.initialize(world, difficulty, spawnReason, entityData);
     }
 
     @Override
     public void setVillagerData(VillagerData villagerData) {
         VillagerData villagerData2 = this.getVillagerData();
-        if (villagerData2.getProfession() != villagerData.getProfession()) {
+        if (!villagerData2.profession().equals(villagerData.profession())) {
             this.offerData = null;
         }
 

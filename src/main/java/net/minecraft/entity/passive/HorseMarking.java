@@ -10,21 +10,21 @@ public enum HorseMarking {
     WHITE_DOTS(3),
     BLACK_DOTS(4);
 
-    private static final IntFunction<HorseMarking> BY_ID = ValueLists.createIdToValueFunction(
-        HorseMarking::getId, values(), ValueLists.OutOfBoundsHandling.WRAP
+    private static final IntFunction<HorseMarking> INDEX_MAPPER = ValueLists.createIndexToValueFunction(
+        HorseMarking::getIndex, values(), ValueLists.OutOfBoundsHandling.WRAP
     );
-    private final int id;
+    private final int index;
 
-    HorseMarking(final int id) {
-        this.id = id;
+    HorseMarking(final int index) {
+        this.index = index;
     }
 
-    public int getId() {
-        return this.id;
+    public int getIndex() {
+        return this.index;
     }
 
     public static HorseMarking byIndex(int index) {
-        return BY_ID.apply(index);
+        return INDEX_MAPPER.apply(index);
     }
 }
 

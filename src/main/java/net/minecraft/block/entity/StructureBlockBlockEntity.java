@@ -32,7 +32,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.math.random.Random;
 
-public class StructureBlockBlockEntity extends BlockEntity {
+public class StructureBlockBlockEntity extends BlockEntity implements StructureBoxRendering {
     private static final int field_31367 = 5;
     public static final int field_31364 = 48;
     public static final int field_31365 = 48;
@@ -327,27 +327,32 @@ public class StructureBlockBlockEntity extends BlockEntity {
         return this.mode != StructureBlockMode.SAVE ? false : this.saveStructure(true);
     }
 
-    public boolean saveStructure(boolean interactive) {
-        if (this.templateName == null) {
+    public boolean saveStructure(boolean toDisk) {
+        if (this.templateName != null && this.world instanceof ServerWorld serverWorld) {
+            BlockPos blockPos = this.getPos().add(this.offset);
+            return saveStructure(serverWorld, this.templateName, blockPos, this.size, this.ignoreEntities, this.author, toDisk);
+        } else {
             return false;
         }
+    }
 
-        BlockPos blockPos = this.getPos().add(this.offset);
-        ServerWorld serverWorld = (ServerWorld)this.world;
-        StructureTemplateManager structureTemplateManager = serverWorld.getStructureTemplateManager();
+    public static boolean saveStructure(
+        ServerWorld world, Identifier templateId, BlockPos start, Vec3i size, boolean ignoreEntities, String author, boolean toDisk
+    ) {
+        StructureTemplateManager structureTemplateManager = world.getStructureTemplateManager();
 
         StructureTemplate structureTemplate;
         try {
-            structureTemplate = structureTemplateManager.getTemplateOrBlank(this.templateName);
+            structureTemplate = structureTemplateManager.getTemplateOrBlank(templateId);
         } catch (InvalidIdentifierException invalidIdentifierException) {
             return false;
         }
 
-        structureTemplate.saveFromWorld(this.world, blockPos, this.size, !this.ignoreEntities, Blocks.STRUCTURE_VOID);
-        structureTemplate.setAuthor(this.author);
-        if (interactive) {
+        structureTemplate.saveFromWorld(world, start, size, !ignoreEntities, Blocks.STRUCTURE_VOID);
+        structureTemplate.setAuthor(author);
+        if (toDisk) {
             try {
-                return structureTemplateManager.saveTemplate(this.templateName);
+                return structureTemplateManager.saveTemplate(templateId);
             } catch (InvalidIdentifierException invalidIdentifierException2) {
                 return false;
             }
@@ -467,6 +472,74 @@ public class StructureBlockBlockEntity extends BlockEntity {
 
     public void setShowBoundingBox(boolean showBoundingBox) {
         this.showBoundingBox = showBoundingBox;
+    }
+
+    @Override
+    public StructureBoxRendering.RenderMode getRenderMode() {
+        if (this.mode != StructureBlockMode.SAVE && this.mode != StructureBlockMode.LOAD) {
+            return StructureBoxRendering.RenderMode.NONE;
+        } else if (this.mode == StructureBlockMode.SAVE && this.showAir) {
+            return StructureBoxRendering.RenderMode.BOX_AND_INVISIBLE_BLOCKS;
+        } else {
+            return this.mode != StructureBlockMode.SAVE && !this.showBoundingBox ? StructureBoxRendering.RenderMode.NONE : StructureBoxRendering.RenderMode.BOX;
+        }
+    }
+
+    @Override
+    public StructureBoxRendering.StructureBox getStructureBox() {
+        BlockPos blockPos = this.getOffset();
+        Vec3i vec3i = this.getSize();
+        int i = blockPos.getX();
+        int j = blockPos.getZ();
+        int k = blockPos.getY();
+        int l = k + vec3i.getY();
+        int m;
+        int n;
+        switch (this.mirror) {
+            case LEFT_RIGHT:
+                m = vec3i.getX();
+                n = -vec3i.getZ();
+                break;
+            case FRONT_BACK:
+                m = -vec3i.getX();
+                n = vec3i.getZ();
+                break;
+            default:
+                m = vec3i.getX();
+                n = vec3i.getZ();
+        }
+
+        int eb;
+        int fb;
+        int gb;
+        int hb;
+        switch (this.rotation) {
+            case CLOCKWISE_90:
+                eb = n < 0 ? i : i + 1;
+                fb = m < 0 ? j + 1 : j;
+                gb = eb - n;
+                hb = fb + m;
+                break;
+            case CLOCKWISE_180:
+                eb = m < 0 ? i : i + 1;
+                fb = n < 0 ? j : j + 1;
+                gb = eb - m;
+                hb = fb - n;
+                break;
+            case COUNTERCLOCKWISE_90:
+                eb = n < 0 ? i + 1 : i;
+                fb = m < 0 ? j : j + 1;
+                gb = eb + n;
+                hb = fb - m;
+                break;
+            default:
+                eb = m < 0 ? i + 1 : i;
+                fb = n < 0 ? j + 1 : j;
+                gb = eb + m;
+                hb = fb + n;
+        }
+
+        return StructureBoxRendering.StructureBox.create(eb, k, fb, gb, l, hb);
     }
 
     public enum Action {

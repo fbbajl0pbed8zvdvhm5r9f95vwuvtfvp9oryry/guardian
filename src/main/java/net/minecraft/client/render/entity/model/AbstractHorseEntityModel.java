@@ -23,34 +23,6 @@ public abstract class AbstractHorseEntityModel<T extends LivingHorseEntityRender
      * The key of the model part containing the head model parts, whose value is {@value}.
      */
     protected static final String HEAD_PARTS = "head_parts";
-    /**
-     * The key of the saddle mane model part, whose value is {@value}.
-     */
-    private static final String SADDLE = "saddle";
-    /**
-     * The key of the left saddle mouth model part, whose value is {@value}.
-     */
-    private static final String LEFT_SADDLE_MOUTH = "left_saddle_mouth";
-    /**
-     * The key of the left saddle line model part, whose value is {@value}.
-     */
-    private static final String LEFT_SADDLE_LINE = "left_saddle_line";
-    /**
-     * The key of the right saddle mouth model part, whose value is {@value}.
-     */
-    private static final String RIGHT_SADDLE_MOUTH = "right_saddle_mouth";
-    /**
-     * The key of the right saddle line model part, whose value is {@value}.
-     */
-    private static final String RIGHT_SADDLE_LINE = "right_saddle_line";
-    /**
-     * The key of the head saddle model part, whose value is {@value}.
-     */
-    private static final String HEAD_SADDLE = "head_saddle";
-    /**
-     * The key of the mouth saddle wrap mane model part, whose value is {@value}.
-     */
-    private static final String MOUTH_SADDLE_WRAP = "mouth_saddle_wrap";
     protected static final ModelTransformer BABY_TRANSFORMER = new BabyModelTransformer(true, 16.2F, 1.36F, 2.7272F, 2.0F, 20.0F, Set.of("head_parts"));
     protected final ModelPart body;
     protected final ModelPart head;
@@ -59,8 +31,6 @@ public abstract class AbstractHorseEntityModel<T extends LivingHorseEntityRender
     private final ModelPart rightFrontLeg;
     private final ModelPart leftFrontLeg;
     private final ModelPart tail;
-    private final ModelPart[] saddle;
-    private final ModelPart[] straps;
 
     public AbstractHorseEntityModel(ModelPart modelPart) {
         super(modelPart);
@@ -71,15 +41,6 @@ public abstract class AbstractHorseEntityModel<T extends LivingHorseEntityRender
         this.rightFrontLeg = modelPart.getChild(EntityModelPartNames.RIGHT_FRONT_LEG);
         this.leftFrontLeg = modelPart.getChild(EntityModelPartNames.LEFT_FRONT_LEG);
         this.tail = this.body.getChild(EntityModelPartNames.TAIL);
-        ModelPart modelPart2 = this.body.getChild("saddle");
-        ModelPart modelPart3 = this.head.getChild("left_saddle_mouth");
-        ModelPart modelPart4 = this.head.getChild("right_saddle_mouth");
-        ModelPart modelPart5 = this.head.getChild("left_saddle_line");
-        ModelPart modelPart6 = this.head.getChild("right_saddle_line");
-        ModelPart modelPart7 = this.head.getChild("head_saddle");
-        ModelPart modelPart8 = this.head.getChild("mouth_saddle_wrap");
-        this.saddle = new ModelPart[]{modelPart2, modelPart3, modelPart4, modelPart7, modelPart8};
-        this.straps = new ModelPart[]{modelPart5, modelPart6};
     }
 
     public static ModelData getModelData(Dilation dilation) {
@@ -129,31 +90,6 @@ public abstract class AbstractHorseEntityModel<T extends LivingHorseEntityRender
             ModelPartBuilder.create().uv(42, 36).cuboid(-1.5F, 0.0F, 0.0F, 3.0F, 14.0F, 4.0F, dilation),
             ModelTransform.of(0.0F, -5.0F, 2.0F, (float) (Math.PI / 6), 0.0F, 0.0F)
         );
-        modelPartData2.addChild(
-            "saddle", ModelPartBuilder.create().uv(26, 0).cuboid(-5.0F, -8.0F, -9.0F, 10.0F, 9.0F, 9.0F, new Dilation(0.5F)), ModelTransform.NONE
-        );
-        modelPartData3.addChild(
-            "left_saddle_mouth", ModelPartBuilder.create().uv(29, 5).cuboid(2.0F, -9.0F, -6.0F, 1.0F, 2.0F, 2.0F, dilation), ModelTransform.NONE
-        );
-        modelPartData3.addChild(
-            "right_saddle_mouth", ModelPartBuilder.create().uv(29, 5).cuboid(-3.0F, -9.0F, -6.0F, 1.0F, 2.0F, 2.0F, dilation), ModelTransform.NONE
-        );
-        modelPartData3.addChild(
-            "left_saddle_line",
-            ModelPartBuilder.create().uv(32, 2).cuboid(3.1F, -6.0F, -8.0F, 0.0F, 3.0F, 16.0F),
-            ModelTransform.rotation((float) (-Math.PI / 6), 0.0F, 0.0F)
-        );
-        modelPartData3.addChild(
-            "right_saddle_line",
-            ModelPartBuilder.create().uv(32, 2).cuboid(-3.1F, -6.0F, -8.0F, 0.0F, 3.0F, 16.0F),
-            ModelTransform.rotation((float) (-Math.PI / 6), 0.0F, 0.0F)
-        );
-        modelPartData3.addChild(
-            "head_saddle", ModelPartBuilder.create().uv(1, 1).cuboid(-3.0F, -11.0F, -1.9F, 6.0F, 5.0F, 6.0F, new Dilation(0.22F)), ModelTransform.NONE
-        );
-        modelPartData3.addChild(
-            "mouth_saddle_wrap", ModelPartBuilder.create().uv(19, 0).cuboid(-2.0F, -11.0F, -4.0F, 4.0F, 5.0F, 2.0F, new Dilation(0.2F)), ModelTransform.NONE
-        );
         modelPartData4.addChild(
             EntityModelPartNames.LEFT_EAR,
             ModelPartBuilder.create().uv(19, 16).cuboid(0.55F, -13.0F, 4.0F, 2.0F, 3.0F, 1.0F, new Dilation(-0.001F)),
@@ -200,15 +136,6 @@ public abstract class AbstractHorseEntityModel<T extends LivingHorseEntityRender
 
     public void setAngles(T livingHorseEntityRenderState) {
         super.setAngles(livingHorseEntityRenderState);
-
-        for (ModelPart modelPart : this.saddle) {
-            modelPart.visible = livingHorseEntityRenderState.saddled;
-        }
-
-        for (ModelPart modelPart2 : this.straps) {
-            modelPart2.visible = livingHorseEntityRenderState.hasPassengers && livingHorseEntityRenderState.saddled;
-        }
-
         float f = MathHelper.clamp(livingHorseEntityRenderState.yawDegrees, -20.0F, 20.0F);
         float g = livingHorseEntityRenderState.pitch * (float) (Math.PI / 180.0);
         float h = livingHorseEntityRenderState.limbAmplitudeMultiplier;

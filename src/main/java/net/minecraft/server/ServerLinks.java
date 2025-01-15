@@ -55,7 +55,7 @@ public record ServerLinks(List<ServerLinks.Entry> entries) {
         NEWS(8, "news"),
         ANNOUNCEMENTS(9, "announcements");
 
-        private static final IntFunction<ServerLinks.Known> FROM_ID = ValueLists.createIdToValueFunction(
+        private static final IntFunction<ServerLinks.Known> FROM_ID = ValueLists.createIndexToValueFunction(
             known -> known.id, values(), ValueLists.OutOfBoundsHandling.ZERO
         );
         public static final PacketCodec<ByteBuf, ServerLinks.Known> CODEC = PacketCodecs.indexed(FROM_ID, known -> known.id);

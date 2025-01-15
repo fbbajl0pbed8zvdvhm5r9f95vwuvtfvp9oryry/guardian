@@ -1,0 +1,60 @@
+package net.minecraft.client.render.item.property.select;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
+import java.util.List;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.render.item.model.SelectItemModel;
+import net.minecraft.client.world.ClientWorld;
+import net.minecraft.component.ComponentType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.ModelTransformationMode;
+import net.minecraft.registry.Registries;
+
+@Environment(EnvType.CLIENT)
+public record ComponentProperty<T>(ComponentType<T> componentType) implements SelectProperty<T> {
+    private static final SelectProperty.Type<? extends ComponentProperty<?>, ?> TYPE = createType();
+
+    private static <T> SelectProperty.Type<ComponentProperty<T>, T> createType() {
+        Codec<? extends ComponentType<?>> codec = Registries.DATA_COMPONENT_TYPE
+            .getCodec()
+            .validate(
+                componentType -> componentType.shouldSkipSerialization()
+                    ? DataResult.error(() -> "Component can't be serialized")
+                    : DataResult.success(componentType)
+            );
+        Codec<ComponentType<T>> codec2 = (Codec<ComponentType<T>>)codec;
+        MapCodec<SelectItemModel.UnbakedSwitch<ComponentProperty<T>, T>> mapCodec = codec2.dispatchMap(
+            "component",
+            unbakedSwitch -> unbakedSwitch.property().componentType,
+            componentType -> SelectProperty.Type.createCaseListCodec(componentType.getCodecOrThrow())
+                .xmap(
+                    cases -> new SelectItemModel.UnbakedSwitch<>(
+                        new ComponentProperty<>((ComponentType<T>)componentType), (List<SelectItemModel.SwitchCase<T>>)cases
+                    ),
+                    SelectItemModel.UnbakedSwitch::cases
+                )
+        );
+        return new SelectProperty.Type<>(mapCodec);
+    }
+
+    public static <T> SelectProperty.Type<ComponentProperty<T>, T> getTypeInstance() {
+        return (SelectProperty.Type<ComponentProperty<T>, T>)TYPE;
+    }
+
+    @Nullable
+    @Override
+    public T getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed, ModelTransformationMode modelTransformationMode) {
+        return stack.get(this.componentType);
+    }
+
+    @Override
+    public SelectProperty.Type<ComponentProperty<T>, T> getType() {
+        return getTypeInstance();
+    }
+}
+

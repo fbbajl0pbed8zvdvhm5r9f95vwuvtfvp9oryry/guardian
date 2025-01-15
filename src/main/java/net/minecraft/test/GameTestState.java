@@ -8,34 +8,37 @@ import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.Object2LongMap.Entry;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.minecraft.block.entity.StructureBlockBlockEntity;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.TestInstanceBlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.BlockRotation;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3i;
 
 public class GameTestState {
-    private final TestFunction testFunction;
+    private final RegistryEntry.Reference<TestInstance> instanceEntry;
     @Nullable
-    private BlockPos pos;
-    @Nullable
-    private BlockPos boxMinPos;
+    private BlockPos testBlockPos;
     private final ServerWorld world;
     private final Collection<TestListener> listeners = Lists.newArrayList();
     private final int tickLimit;
     private final Collection<TimedTaskRunner> timedTaskRunners = Lists.newCopyOnWriteArrayList();
     private final Object2LongMap<Runnable> ticksByRunnables = new Object2LongOpenHashMap<>();
-    private long startTime;
-    private int initialDelay = 20;
     private boolean initialized;
     private boolean tickedOnce;
-    private long tick;
+    private int tick;
     private boolean started;
     private final TestAttemptConfig testAttemptConfig;
     private final Stopwatch stopwatch = Stopwatch.createUnstarted();
@@ -44,72 +47,59 @@ public class GameTestState {
     @Nullable
     private Throwable throwable;
     @Nullable
-    private StructureBlockBlockEntity structureBlockEntity;
+    private TestInstanceBlockEntity blockEntity;
 
-    public GameTestState(TestFunction testFunction, BlockRotation rotation, ServerWorld world, TestAttemptConfig testAttemptConfig) {
-        this.testFunction = testFunction;
+    public GameTestState(RegistryEntry.Reference<TestInstance> instanceEntry, BlockRotation rotation, ServerWorld world, TestAttemptConfig testAttemptConfig) {
+        this.instanceEntry = instanceEntry;
         this.world = world;
         this.testAttemptConfig = testAttemptConfig;
-        this.tickLimit = testFunction.tickLimit();
-        this.rotation = testFunction.rotation().rotate(rotation);
+        this.tickLimit = instanceEntry.value().getMaxTicks();
+        this.rotation = rotation;
     }
 
-    void setPos(BlockPos pos) {
-        this.pos = pos;
+    public void setTestBlockPos(@Nullable BlockPos testBlockPos) {
+        this.testBlockPos = testBlockPos;
     }
 
     public GameTestState startCountdown(int additionalExpectedStopTime) {
-        this.startTime = this.world.getTime() + this.testFunction.setupTicks() + additionalExpectedStopTime;
-        this.stopwatch.start();
+        this.tick = -(this.instanceEntry.value().getSetupTicks() + additionalExpectedStopTime + 1);
         return this;
     }
 
-    public GameTestState initializeImmediately() {
-        if (this.initialized) {
-            return this;
-        }
+    public void initializeImmediately() {
+        if (!this.initialized) {
+            TestInstanceBlockEntity testInstanceBlockEntity = this.getTestInstanceBlockEntity();
+            if (!testInstanceBlockEntity.placeStructure()) {
+                this.fail(new IllegalStateException("Failed to place test structure for " + testInstanceBlockEntity.getTestName()));
+            }
 
-        this.initialDelay = 0;
-        this.initialized = true;
-        StructureBlockBlockEntity structureBlockBlockEntity = this.getStructureBlockBlockEntity();
-        structureBlockBlockEntity.loadAndPlaceStructure(this.world);
-        BlockBox blockBox = StructureTestUtil.getStructureBlockBox(structureBlockBlockEntity);
-        this.world.getBlockTickScheduler().clearNextTicks(blockBox);
-        this.world.clearUpdatesInArea(blockBox);
-        return this;
-    }
-
-    private boolean initialize() {
-        if (this.initialized) {
-            return true;
-        } else if (this.initialDelay > 0) {
-            this.initialDelay--;
-            return false;
-        } else {
-            this.initializeImmediately().startCountdown(0);
-            return true;
+            this.initialized = true;
+            testInstanceBlockEntity.placeBarriers();
+            BlockBox blockBox = testInstanceBlockEntity.getBlockBox();
+            this.world.getBlockTickScheduler().clearNextTicks(blockBox);
+            this.world.clearUpdatesInArea(blockBox);
+            this.listeners.forEach(listener -> listener.onStarted(this));
         }
     }
 
     public void tick(TestRunContext context) {
         if (!this.isCompleted()) {
-            if (this.structureBlockEntity == null) {
+            if (!this.initialized) {
+                this.fail(new IllegalStateException("Ticking test before placing structure"));
+            }
+
+            if (this.blockEntity == null) {
                 this.fail(new IllegalStateException("Running test without structure block entity"));
             }
 
-            if (this.tickedOnce
-                || StructureTestUtil.getStructureBlockBox(this.structureBlockEntity)
-                    .streamChunkPos()
-                    .allMatch(chunkPos -> this.world.shouldTickEntity(chunkPos.getStartPos()))) {
+            if (this.tickedOnce || this.blockEntity.getBlockBox().streamChunkPos().allMatch(this.world::shouldTickTest)) {
                 this.tickedOnce = true;
-                if (this.initialize()) {
-                    this.tickTests();
-                    if (this.isCompleted()) {
-                        if (this.throwable != null) {
-                            this.listeners.forEach(listener -> listener.onFailed(this, context));
-                        } else {
-                            this.listeners.forEach(listener -> listener.onPassed(this, context));
-                        }
+                this.tickTests();
+                if (this.isCompleted()) {
+                    if (this.throwable != null) {
+                        this.listeners.forEach(listener -> listener.onFailed(this, context));
+                    } else {
+                        this.listeners.forEach(listener -> listener.onPassed(this, context));
                     }
                 }
             }
@@ -117,8 +107,8 @@ public class GameTestState {
     }
 
     private void tickTests() {
-        this.tick = this.world.getTime() - this.startTime;
-        if (this.tick >= 0L) {
+        this.tick++;
+        if (this.tick >= 0) {
             if (!this.started) {
                 this.start();
             }
@@ -140,7 +130,7 @@ public class GameTestState {
 
             if (this.tick > this.tickLimit) {
                 if (this.timedTaskRunners.isEmpty()) {
-                    this.fail(new TickLimitExceededException("Didn't succeed or fail within " + this.testFunction.tickLimit() + " ticks"));
+                    this.fail(new TickLimitExceededException("Didn't succeed or fail within " + this.instanceEntry.value().getMaxTicks() + " ticks"));
                 } else {
                     this.timedTaskRunners.forEach(runner -> runner.runReported(this.tick));
                     if (this.throwable == null) {
@@ -156,9 +146,10 @@ public class GameTestState {
     private void start() {
         if (!this.started) {
             this.started = true;
+            this.getTestInstanceBlockEntity().setRunning();
 
             try {
-                this.testFunction.start(new TestContext(this));
+                this.instanceEntry.value().start(new TestContext(this));
             } catch (Exception exception) {
                 this.fail(exception);
             }
@@ -169,37 +160,40 @@ public class GameTestState {
         this.ticksByRunnables.put(runnable, tick);
     }
 
-    public String getTemplatePath() {
-        return this.testFunction.templatePath();
+    public Identifier getId() {
+        return this.instanceEntry.registryKey().getValue();
     }
 
     @Nullable
     public BlockPos getPos() {
-        return this.pos;
+        return this.testBlockPos;
     }
 
     public BlockPos getOrigin() {
-        return StructureTestUtil.getOrigin(this.structureBlockEntity);
+        return this.blockEntity.getStartPos();
     }
 
     public Box getBoundingBox() {
-        StructureBlockBlockEntity structureBlockBlockEntity = this.getStructureBlockBlockEntity();
-        return StructureTestUtil.getStructureBoundingBox(structureBlockBlockEntity);
+        TestInstanceBlockEntity testInstanceBlockEntity = this.getTestInstanceBlockEntity();
+        return testInstanceBlockEntity.getBox();
     }
 
-    public StructureBlockBlockEntity getStructureBlockBlockEntity() {
-        if (this.structureBlockEntity == null) {
-            if (this.pos == null) {
-                throw new IllegalStateException("Could not find a structureBlockEntity for this GameTestInfo");
+    public TestInstanceBlockEntity getTestInstanceBlockEntity() {
+        if (this.blockEntity == null) {
+            if (this.testBlockPos == null) {
+                throw new IllegalStateException("This GameTestInfo has no position");
             }
 
-            this.structureBlockEntity = (StructureBlockBlockEntity)this.world.getBlockEntity(this.pos);
-            if (this.structureBlockEntity == null) {
-                throw new IllegalStateException("Could not find a structureBlockEntity at the given coordinate " + this.pos);
+            if (this.world.getBlockEntity(this.testBlockPos) instanceof TestInstanceBlockEntity testInstanceBlockEntity) {
+                this.blockEntity = testInstanceBlockEntity;
+            }
+
+            if (this.blockEntity == null) {
+                throw new IllegalStateException("Could not find a test instance block entity at the given coordinate " + this.testBlockPos);
             }
         }
 
-        return this.structureBlockEntity;
+        return this.blockEntity;
     }
 
     public ServerWorld getWorld() {
@@ -256,7 +250,7 @@ public class GameTestState {
 
     @Override
     public String toString() {
-        return this.getTemplatePath();
+        return this.getId().toString();
     }
 
     public void addListener(TestListener listener) {
@@ -264,16 +258,23 @@ public class GameTestState {
     }
 
     public GameTestState init() {
-        BlockPos blockPos = this.getBoxMinPos();
-        this.structureBlockEntity = StructureTestUtil.initStructure(this, blockPos, this.getRotation(), this.world);
-        this.pos = this.structureBlockEntity.getPos();
-        StructureTestUtil.placeStartButton(this.pos, new BlockPos(1, 0, -1), this.getRotation(), this.world);
-        StructureTestUtil.placeBarrierBox(this.getBoundingBox(), this.world, !this.testFunction.skyAccess());
-        this.listeners.forEach(listener -> listener.onStarted(this));
+        this.blockEntity = this.placeTestInstance(Objects.requireNonNull(this.testBlockPos), this.rotation, this.world);
+        this.initializeImmediately();
         return this;
     }
 
-    long getTick() {
+    private TestInstanceBlockEntity placeTestInstance(BlockPos pos, BlockRotation rotation, ServerWorld world) {
+        world.setBlockState(pos, Blocks.TEST_INSTANCE_BLOCK.getDefaultState());
+        TestInstanceBlockEntity testInstanceBlockEntity = Objects.requireNonNull((TestInstanceBlockEntity)world.getBlockEntity(pos));
+        RegistryKey<TestInstance> registryKey = this.getInstanceEntry().registryKey();
+        Vec3i vec3i = TestInstanceBlockEntity.getStructureSize(world, registryKey).orElse(new Vec3i(1, 1, 1));
+        testInstanceBlockEntity.setData(
+            new TestInstanceBlockEntity.Data(Optional.of(registryKey), vec3i, rotation, false, TestInstanceBlockEntity.Status.CLEARED, Optional.empty())
+        );
+        return testInstanceBlockEntity;
+    }
+
+    int getTick() {
         return this.tick;
     }
 
@@ -284,23 +285,27 @@ public class GameTestState {
     }
 
     public boolean isRequired() {
-        return this.testFunction.required();
+        return this.instanceEntry.value().isRequired();
     }
 
     public boolean isOptional() {
-        return !this.testFunction.required();
+        return !this.instanceEntry.value().isRequired();
     }
 
-    public String getTemplateName() {
-        return this.testFunction.templateName();
+    public Identifier getStructure() {
+        return this.instanceEntry.value().getStructure();
     }
 
     public BlockRotation getRotation() {
-        return this.rotation;
+        return this.instanceEntry.value().getData().rotation().rotate(this.rotation);
     }
 
-    public TestFunction getTestFunction() {
-        return this.testFunction;
+    public TestInstance getInstance() {
+        return this.instanceEntry.value();
+    }
+
+    public RegistryEntry.Reference<TestInstance> getInstanceEntry() {
+        return this.instanceEntry;
     }
 
     public int getTickLimit() {
@@ -308,15 +313,15 @@ public class GameTestState {
     }
 
     public boolean isFlaky() {
-        return this.testFunction.isFlaky();
+        return this.instanceEntry.value().getMaxAttempts() > 1;
     }
 
     public int getMaxAttempts() {
-        return this.testFunction.maxAttempts();
+        return this.instanceEntry.value().getMaxAttempts();
     }
 
     public int getRequiredSuccesses() {
-        return this.testFunction.requiredSuccesses();
+        return this.instanceEntry.value().getRequiredSuccesses();
     }
 
     public TestAttemptConfig getTestAttemptConfig() {
@@ -328,29 +333,12 @@ public class GameTestState {
     }
 
     public GameTestState copy() {
-        GameTestState gameTestState = new GameTestState(this.testFunction, this.rotation, this.world, this.getTestAttemptConfig());
-        if (this.boxMinPos != null) {
-            gameTestState.setBoxMinPos(this.boxMinPos);
-        }
-
-        if (this.pos != null) {
-            gameTestState.setPos(this.pos);
+        GameTestState gameTestState = new GameTestState(this.instanceEntry, this.rotation, this.world, this.getTestAttemptConfig());
+        if (this.testBlockPos != null) {
+            gameTestState.setTestBlockPos(this.testBlockPos);
         }
 
         return gameTestState;
-    }
-
-    public BlockPos getBoxMinPos() {
-        if (this.boxMinPos == null) {
-            BlockBox blockBox = StructureTestUtil.getStructureBlockBox(this.getStructureBlockBlockEntity());
-            this.boxMinPos = new BlockPos(blockBox.getMinX(), blockBox.getMinY(), blockBox.getMinZ());
-        }
-
-        return this.boxMinPos;
-    }
-
-    public void setBoxMinPos(BlockPos boxMinPos) {
-        this.boxMinPos = boxMinPos;
     }
 }
 

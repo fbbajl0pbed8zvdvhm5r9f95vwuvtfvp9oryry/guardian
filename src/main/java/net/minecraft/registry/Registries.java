@@ -5,6 +5,7 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.MapCodec;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.Bootstrap;
 import net.minecraft.advancement.criterion.Criteria;
@@ -91,6 +92,10 @@ import net.minecraft.structure.processor.StructureProcessorType;
 import net.minecraft.structure.rule.PosRuleTestType;
 import net.minecraft.structure.rule.RuleTestType;
 import net.minecraft.structure.rule.blockentity.RuleBlockEntityModifierType;
+import net.minecraft.test.BuiltinTestFunctions;
+import net.minecraft.test.TestContext;
+import net.minecraft.test.TestEnvironmentDefinition;
+import net.minecraft.test.TestInstance;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.floatprovider.FloatProviderType;
@@ -153,9 +158,9 @@ public class Registries {
     public static final Registry<PositionSourceType<?>> POSITION_SOURCE_TYPE = create(RegistryKeys.POSITION_SOURCE_TYPE, registry -> PositionSourceType.BLOCK);
     public static final Registry<ArgumentSerializer<?, ?>> COMMAND_ARGUMENT_TYPE = create(RegistryKeys.COMMAND_ARGUMENT_TYPE, ArgumentTypes::register);
     public static final Registry<StatType<?>> STAT_TYPE = create(RegistryKeys.STAT_TYPE, registry -> Stats.USED);
-    public static final DefaultedRegistry<VillagerType> VILLAGER_TYPE = create(RegistryKeys.VILLAGER_TYPE, "plains", registry -> VillagerType.PLAINS);
+    public static final DefaultedRegistry<VillagerType> VILLAGER_TYPE = create(RegistryKeys.VILLAGER_TYPE, "plains", VillagerType::registerAndGetDefault);
     public static final DefaultedRegistry<VillagerProfession> VILLAGER_PROFESSION = create(
-        RegistryKeys.VILLAGER_PROFESSION, "none", registry -> VillagerProfession.NONE
+        RegistryKeys.VILLAGER_PROFESSION, "none", VillagerProfession::registerAndGetDefault
     );
     public static final Registry<PointOfInterestType> POINT_OF_INTEREST_TYPE = create(
         RegistryKeys.POINT_OF_INTEREST_TYPE, PointOfInterestTypes::registerAndGetDefault
@@ -276,6 +281,13 @@ public class Registries {
         RegistryKeys.RECIPE_BOOK_CATEGORY, RecipeBookCategories::registerAndGetDefault
     );
     public static final Registry<ChunkTicketType> TICKET_TYPE = create(RegistryKeys.TICKET_TYPE, registry -> ChunkTicketType.UNKNOWN);
+    public static final Registry<MapCodec<? extends TestEnvironmentDefinition>> TEST_ENVIRONMENT_DEFINITION_TYPE = create(
+        RegistryKeys.TEST_ENVIRONMENT_DEFINITION_TYPE, TestEnvironmentDefinition::registerAndGetDefault
+    );
+    public static final Registry<MapCodec<? extends TestInstance>> TEST_INSTANCE_TYPE = create(
+        RegistryKeys.TEST_INSTANCE_TYPE, TestInstance::registerAndGetDefault
+    );
+    public static final Registry<Consumer<TestContext>> TEST_FUNCTION = create(RegistryKeys.TEST_FUNCTION, BuiltinTestFunctions::registerAndGetDefault);
     public static final Registry<? extends Registry<?>> REGISTRIES = ROOT;
 
     private static <T> Registry<T> create(RegistryKey<? extends Registry<T>> key, Registries.Initializer<T> initializer) {

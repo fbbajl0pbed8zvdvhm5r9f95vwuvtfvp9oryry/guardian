@@ -35,7 +35,7 @@ public class HorseScreen extends HandledScreen<HorseScreenHandler> {
             context.drawGuiTexture(RenderLayer::getGuiTextured, CHEST_SLOTS_TEXTURE, 90, 54, 0, 0, i + 79, j + 17, this.slotColumnCount * 18, 54);
         }
 
-        if (this.entity.canBeSaddled()) {
+        if (this.entity.canUseSlot(EquipmentSlot.SADDLE)) {
             this.drawSlot(context, i + 7, j + 35 - 18);
         }
 

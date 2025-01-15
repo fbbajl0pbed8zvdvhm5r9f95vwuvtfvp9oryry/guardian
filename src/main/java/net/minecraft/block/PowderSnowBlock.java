@@ -75,19 +75,16 @@ public class PowderSnowBlock extends Block implements FluidDrainable {
         }
 
         entity.setInPowderSnow(true);
-        if (world instanceof ServerWorld serverWorld) {
-            if (entity.isOnFire()
-                && (serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) || entity instanceof PlayerEntity)
-                && entity.canModifyAt(serverWorld, pos)) {
-                world.breakBlock(pos, false);
-            }
-
-            entity.setOnFire(false);
+        if (world instanceof ServerWorld serverWorld
+            && entity.isOnFire()
+            && (serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) || entity instanceof PlayerEntity)
+            && entity.canModifyAt(serverWorld, pos)) {
+            world.breakBlock(pos, false);
         }
     }
 
     @Override
-    public void onLandedUpon(World world, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
+    public void onLandedUpon(World world, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
         if (!(fallDistance < 4.0) && entity instanceof LivingEntity livingEntity) {
             LivingEntity.FallSounds fallSounds = livingEntity.getFallSounds();
             SoundEvent soundEvent = fallDistance < 7.0 ? fallSounds.small() : fallSounds.big();
@@ -100,7 +97,7 @@ public class PowderSnowBlock extends Block implements FluidDrainable {
         if (context instanceof EntityShapeContext entityShapeContext) {
             Entity entity = entityShapeContext.getEntity();
             if (entity != null) {
-                if (entity.fallDistance > 2.5F) {
+                if (entity.fallDistance > 2.5) {
                     return FALLING_SHAPE;
                 }
 

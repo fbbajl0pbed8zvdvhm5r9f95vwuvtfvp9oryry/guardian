@@ -76,7 +76,7 @@ public class MineshaftStructure extends Structure {
         MESA("mesa", Blocks.DARK_OAK_LOG, Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_FENCE);
 
         public static final Codec<MineshaftStructure.Type> CODEC = StringIdentifiable.createCodec(MineshaftStructure.Type::values);
-        private static final IntFunction<MineshaftStructure.Type> BY_ID = ValueLists.createIdToValueFunction(
+        private static final IntFunction<MineshaftStructure.Type> BY_ID = ValueLists.createIndexToValueFunction(
             Enum::ordinal, values(), ValueLists.OutOfBoundsHandling.ZERO
         );
         private final String name;

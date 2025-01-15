@@ -40,6 +40,7 @@ public interface EntityTypeTags {
     TagKey<EntityType<?>> IMMUNE_TO_INFESTED = of("immune_to_infested");
     TagKey<EntityType<?>> REDIRECTABLE_PROJECTILE = of("redirectable_projectile");
     TagKey<EntityType<?>> BOAT = of("boat");
+    TagKey<EntityType<?>> CAN_EQUIP_SADDLE = of("can_equip_saddle");
 
     private static TagKey<EntityType<?>> of(String id) {
         return TagKey.of(RegistryKeys.ENTITY_TYPE, Identifier.ofVanilla(id));

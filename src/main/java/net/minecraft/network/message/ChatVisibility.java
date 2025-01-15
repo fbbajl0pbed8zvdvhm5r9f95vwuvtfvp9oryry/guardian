@@ -9,7 +9,7 @@ public enum ChatVisibility implements TranslatableOption {
     SYSTEM(1, "options.chat.visibility.system"),
     HIDDEN(2, "options.chat.visibility.hidden");
 
-    private static final IntFunction<ChatVisibility> BY_ID = ValueLists.createIdToValueFunction(
+    private static final IntFunction<ChatVisibility> BY_ID = ValueLists.createIndexToValueFunction(
         ChatVisibility::getId, values(), ValueLists.OutOfBoundsHandling.WRAP
     );
     private final int id;

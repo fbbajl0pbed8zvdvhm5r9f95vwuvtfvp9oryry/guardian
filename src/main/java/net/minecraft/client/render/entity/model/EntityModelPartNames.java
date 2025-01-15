@@ -216,6 +216,7 @@ public class EntityModelPartNames {
      * The key of a mouth model part, whose value is {@value}.
      */
     public static final String MOUTH = "mouth";
+    public static final String field_56091 = "upper_mouth";
     /**
      * The key of a head model part, whose value is {@value}.
      */

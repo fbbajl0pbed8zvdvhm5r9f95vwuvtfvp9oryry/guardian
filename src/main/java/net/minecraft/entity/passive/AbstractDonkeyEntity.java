@@ -81,11 +81,11 @@ public abstract class AbstractDonkeyEntity extends AbstractHorseEntity {
         if (this.hasChest()) {
             NbtList nbtList = new NbtList();
 
-            for (int i = 1; i < this.items.size(); i++) {
+            for (int i = 0; i < this.items.size(); i++) {
                 ItemStack itemStack = this.items.getStack(i);
                 if (!itemStack.isEmpty()) {
                     NbtCompound nbtCompound = new NbtCompound();
-                    nbtCompound.putByte("Slot", (byte)(i - 1));
+                    nbtCompound.putByte("Slot", (byte)i);
                     nbtList.add(itemStack.toNbt(this.getRegistryManager(), nbtCompound));
                 }
             }
@@ -105,13 +105,11 @@ public abstract class AbstractDonkeyEntity extends AbstractHorseEntity {
             for (int i = 0; i < nbtList.size(); i++) {
                 NbtCompound nbtCompound = nbtList.getCompound(i);
                 int j = nbtCompound.getByte("Slot") & 255;
-                if (j < this.items.size() - 1) {
-                    this.items.setStack(j + 1, ItemStack.fromNbt(this.getRegistryManager(), nbtCompound).orElse(ItemStack.EMPTY));
+                if (j < this.items.size()) {
+                    this.items.setStack(j, ItemStack.fromNbt(this.getRegistryManager(), nbtCompound).orElse(ItemStack.EMPTY));
                 }
             }
         }
-
-        this.updateSaddledFlag();
     }
 
     @Override

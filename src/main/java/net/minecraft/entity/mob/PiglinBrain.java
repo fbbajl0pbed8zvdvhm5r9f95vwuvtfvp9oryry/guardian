@@ -6,8 +6,10 @@ import com.mojang.datafixers.util.Pair;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.FuzzyTargeting;
@@ -644,8 +646,8 @@ public class PiglinBrain {
     }
 
     public static boolean isWearingPiglinSafeArmor(LivingEntity entity) {
-        for (ItemStack itemStack : entity.getAllArmorItems()) {
-            if (itemStack.isIn(ItemTags.PIGLIN_SAFE_ARMOR)) {
+        for (EquipmentSlot equipmentSlot : AttributeModifierSlot.ARMOR) {
+            if (entity.getEquippedStack(equipmentSlot).isIn(ItemTags.PIGLIN_SAFE_ARMOR)) {
                 return true;
             }
         }

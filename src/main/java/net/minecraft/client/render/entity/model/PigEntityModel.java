@@ -23,10 +23,6 @@ public class PigEntityModel extends QuadrupedEntityModel<LivingEntityRenderState
         super(modelPart);
     }
 
-    public static TexturedModelData getSaddleTexturedModelData(Dilation dilation) {
-        return TexturedModelData.of(getModelData(dilation), 64, 32);
-    }
-
     public static TexturedModelData getTexturedModelData(Dilation dilation) {
         return TexturedModelData.of(getModelData(dilation), 64, 64);
     }

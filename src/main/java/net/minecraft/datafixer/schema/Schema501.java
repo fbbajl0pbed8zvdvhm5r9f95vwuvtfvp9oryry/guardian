@@ -13,7 +13,7 @@ public class Schema501 extends Schema {
     @Override
     public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
-        schema.register(map, "PolarBear", () -> Schema100.targetItems(schema));
+        schema.registerSimple(map, "PolarBear");
         return map;
     }
 }

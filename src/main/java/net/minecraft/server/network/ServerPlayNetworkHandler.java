@@ -40,6 +40,8 @@ import net.minecraft.block.entity.CrafterBlockEntity;
 import net.minecraft.block.entity.JigsawBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.StructureBlockBlockEntity;
+import net.minecraft.block.entity.TestBlockEntity;
+import net.minecraft.block.entity.TestInstanceBlockEntity;
 import net.minecraft.command.argument.SignedArgumentList;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.WritableBookContentComponent;
@@ -125,9 +127,11 @@ import net.minecraft.network.packet.c2s.play.RecipeCategoryOptionsC2SPacket;
 import net.minecraft.network.packet.c2s.play.RenameItemC2SPacket;
 import net.minecraft.network.packet.c2s.play.RequestCommandCompletionsC2SPacket;
 import net.minecraft.network.packet.c2s.play.SelectMerchantTradeC2SPacket;
+import net.minecraft.network.packet.c2s.play.SetTestBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.SlotChangedStateC2SPacket;
 import net.minecraft.network.packet.c2s.play.SpectatorTeleportC2SPacket;
 import net.minecraft.network.packet.c2s.play.TeleportConfirmC2SPacket;
+import net.minecraft.network.packet.c2s.play.TestInstanceBlockActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.UpdateBeaconC2SPacket;
 import net.minecraft.network.packet.c2s.play.UpdateCommandBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.UpdateCommandBlockMinecartC2SPacket;
@@ -152,14 +156,17 @@ import net.minecraft.network.packet.s2c.play.PlayerListS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
 import net.minecraft.network.packet.s2c.play.PositionFlag;
 import net.minecraft.network.packet.s2c.play.ProfilelessChatMessageS2CPacket;
+import net.minecraft.network.packet.s2c.play.TestInstanceBlockStatusS2CPacket;
 import net.minecraft.network.packet.s2c.play.UpdateSelectedSlotS2CPacket;
 import net.minecraft.network.packet.s2c.play.VehicleMoveS2CPacket;
 import net.minecraft.network.packet.s2c.query.PingResultS2CPacket;
 import net.minecraft.network.state.ConfigurationStates;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.recipe.ServerRecipeManager;
+import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.screen.AbstractRecipeScreenHandler;
 import net.minecraft.screen.AnvilScreenHandler;
 import net.minecraft.screen.BeaconScreenHandler;
@@ -171,6 +178,7 @@ import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.filter.FilteredMessage;
 import net.minecraft.server.filter.TextStream;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.test.TestInstance;
 import net.minecraft.text.RawFilteredPair;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
@@ -187,6 +195,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.CommandBlockExecutor;
@@ -778,6 +787,64 @@ public class ServerPlayNetworkHandler
 
                 structureBlockBlockEntity.markDirty();
                 this.player.getWorld().updateListeners(blockPos, blockState, blockState, Block.NOTIFY_ALL);
+            }
+        }
+    }
+
+    @Override
+    public void onSetTestBlock(SetTestBlockC2SPacket packet) {
+        NetworkThreadUtils.forceMainThread(packet, this, this.player.getServerWorld());
+        if (this.player.isCreativeLevelTwoOp()) {
+            BlockPos blockPos = packet.position();
+            BlockState blockState = this.player.getWorld().getBlockState(blockPos);
+            if (this.player.getWorld().getBlockEntity(blockPos) instanceof TestBlockEntity testBlockEntity) {
+                testBlockEntity.setMode(packet.mode());
+                testBlockEntity.setMessage(packet.message());
+                testBlockEntity.markDirty();
+                this.player.getWorld().updateListeners(blockPos, blockState, testBlockEntity.getCachedState(), Block.NOTIFY_ALL);
+            }
+        }
+    }
+
+    @Override
+    public void onTestInstanceBlockAction(TestInstanceBlockActionC2SPacket packet) {
+        NetworkThreadUtils.forceMainThread(packet, this, this.player.getServerWorld());
+        BlockPos blockPos = packet.pos();
+        if (this.player.isCreativeLevelTwoOp() && this.player.getWorld().getBlockEntity(blockPos) instanceof TestInstanceBlockEntity testInstanceBlockEntity) {
+            if (packet.action() != TestInstanceBlockActionC2SPacket.Action.QUERY && packet.action() != TestInstanceBlockActionC2SPacket.Action.INIT) {
+                testInstanceBlockEntity.setData(packet.data());
+                if (packet.action() == TestInstanceBlockActionC2SPacket.Action.RESET) {
+                    testInstanceBlockEntity.reset(this.player::sendMessage);
+                } else if (packet.action() == TestInstanceBlockActionC2SPacket.Action.SAVE) {
+                    testInstanceBlockEntity.saveStructure(this.player::sendMessage);
+                } else if (packet.action() == TestInstanceBlockActionC2SPacket.Action.EXPORT) {
+                    testInstanceBlockEntity.export(this.player::sendMessage);
+                } else if (packet.action() == TestInstanceBlockActionC2SPacket.Action.RUN) {
+                    testInstanceBlockEntity.start(this.player::sendMessage);
+                }
+
+                BlockState blockState = this.player.getWorld().getBlockState(blockPos);
+                this.player.getWorld().updateListeners(blockPos, Blocks.AIR.getDefaultState(), blockState, Block.NOTIFY_ALL);
+            } else {
+                Registry<TestInstance> registry = this.player.getRegistryManager().getOrThrow(RegistryKeys.TEST_INSTANCE);
+                Optional<RegistryEntry.Reference<TestInstance>> optional = packet.data().test().flatMap(registry::getOptional);
+                Text text;
+                if (optional.isPresent()) {
+                    text = optional.get().value().getDescription();
+                } else {
+                    text = Text.translatable("test_instance.description.no_test").formatted(Formatting.RED);
+                }
+
+                Optional<Vec3i> optional2;
+                if (packet.action() == TestInstanceBlockActionC2SPacket.Action.QUERY) {
+                    optional2 = packet.data()
+                        .test()
+                        .flatMap(registryKey -> TestInstanceBlockEntity.getStructureSize(this.player.getServerWorld(), (RegistryKey<TestInstance>)registryKey));
+                } else {
+                    optional2 = Optional.empty();
+                }
+
+                this.connection.send(new TestInstanceBlockStatusS2CPacket(text, optional2));
             }
         }
     }

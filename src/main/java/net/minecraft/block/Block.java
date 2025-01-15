@@ -594,7 +594,7 @@ public class Block extends AbstractBlock implements ItemConvertible {
      * when overriding this method. The logical side can be checked using {@link
      * World#isClient}.
      */
-    public void onLandedUpon(World world, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
+    public void onLandedUpon(World world, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
         entity.handleFallDamage(fallDistance, 1.0F, entity.getDamageSources().fall());
     }
 

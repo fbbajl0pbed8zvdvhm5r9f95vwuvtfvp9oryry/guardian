@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.BabyModelPair;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.equipment.EquipmentModel;
 import net.minecraft.client.render.entity.feature.SaddleFeatureRenderer;
 import net.minecraft.client.render.entity.model.ColdPigEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
@@ -13,6 +14,7 @@ import net.minecraft.client.render.entity.model.PigEntityModel;
 import net.minecraft.client.render.entity.state.PigEntityRenderState;
 import net.minecraft.client.texture.MissingSprite;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.passive.PigEntity;
 import net.minecraft.entity.passive.PigVariant;
 import net.minecraft.util.Identifier;
@@ -27,9 +29,11 @@ public class PigEntityRenderer extends MobEntityRenderer<PigEntity, PigEntityRen
         this.addFeature(
             new SaddleFeatureRenderer<>(
                 this,
+                context.getEquipmentRenderer(),
+                EquipmentModel.LayerType.PIG_SADDLE,
+                pigEntityRenderState -> pigEntityRenderState.saddleStack,
                 new PigEntityModel(context.getPart(EntityModelLayers.PIG_SADDLE)),
-                new PigEntityModel(context.getPart(EntityModelLayers.PIG_BABY_SADDLE)),
-                Identifier.ofVanilla("textures/entity/pig/pig_saddle.png")
+                new PigEntityModel(context.getPart(EntityModelLayers.PIG_BABY_SADDLE))
             )
         );
     }
@@ -65,7 +69,7 @@ public class PigEntityRenderer extends MobEntityRenderer<PigEntity, PigEntityRen
 
     public void updateRenderState(PigEntity pigEntity, PigEntityRenderState pigEntityRenderState, float f) {
         super.updateRenderState(pigEntity, pigEntityRenderState, f);
-        pigEntityRenderState.saddled = pigEntity.isSaddled();
+        pigEntityRenderState.saddleStack = pigEntity.getEquippedStack(EquipmentSlot.SADDLE).copy();
         pigEntityRenderState.variant = pigEntity.getVariant().value();
     }
 }

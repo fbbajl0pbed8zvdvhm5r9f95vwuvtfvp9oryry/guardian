@@ -73,7 +73,7 @@ public class TradeOffers {
     private static final int MASTER_TRADE_EXPERIENCE = 30;
     private static final float LOW_PRICE_MULTIPLIER = 0.05F;
     private static final float HIGH_PRICE_MULTIPLIER = 0.2F;
-    public static final Map<VillagerProfession, Int2ObjectMap<TradeOffers.Factory[]>> PROFESSION_TO_LEVELED_TRADE = Util.make(
+    public static final Map<RegistryKey<VillagerProfession>, Int2ObjectMap<TradeOffers.Factory[]>> PROFESSION_TO_LEVELED_TRADE = Util.make(
         Maps.newHashMap(),
         map -> {
             map.put(
@@ -147,7 +147,7 @@ public class TradeOffers {
                                 1,
                                 12,
                                 30,
-                                ImmutableMap.<VillagerType, Item>builder()
+                                ImmutableMap.<RegistryKey<VillagerType>, Item>builder()
                                     .put(VillagerType.PLAINS, Items.OAK_BOAT)
                                     .put(VillagerType.TAIGA, Items.SPRUCE_BOAT)
                                     .put(VillagerType.SNOW, Items.SPRUCE_BOAT)
@@ -750,7 +750,7 @@ public class TradeOffers {
     private static final TradeOffers.SellMapFactory SELL_SWAMP_HUT_MAP_TRADE = new TradeOffers.SellMapFactory(
         8, StructureTags.ON_SWAMP_EXPLORER_MAPS, "filled_map.explorer_swamp", MapDecorationTypes.SWAMP_HUT, 12, 5
     );
-    public static final Map<VillagerProfession, Int2ObjectMap<TradeOffers.Factory[]>> REBALANCED_PROFESSION_TO_LEVELED_TRADE = Map.of(
+    public static final Map<RegistryKey<VillagerProfession>, Int2ObjectMap<TradeOffers.Factory[]>> REBALANCED_PROFESSION_TO_LEVELED_TRADE = Map.of(
         VillagerProfession.LIBRARIAN,
         copyToFastUtilMap(
             ImmutableMap.<Integer, TradeOffers.Factory[]>builder()
@@ -1094,7 +1094,7 @@ public class TradeOffers {
                 new TradeOffers.Factory[]{
                     new TradeOffers.BuyItemFactory(Items.GLASS_PANE, 11, 16, 10),
                     new TradeOffers.TypedWrapperFactory(
-                        ImmutableMap.<VillagerType, TradeOffers.Factory>builder()
+                        ImmutableMap.<RegistryKey<VillagerType>, TradeOffers.Factory>builder()
                             .put(VillagerType.DESERT, SELL_SAVANNA_VILLAGE_MAP_TRADE)
                             .put(VillagerType.SAVANNA, SELL_PLAINS_VILLAGE_MAP_TRADE)
                             .put(VillagerType.PLAINS, SELL_TAIGA_VILLAGE_MAP_TRADE)
@@ -1105,7 +1105,7 @@ public class TradeOffers {
                             .build()
                     ),
                     new TradeOffers.TypedWrapperFactory(
-                        ImmutableMap.<VillagerType, TradeOffers.Factory>builder()
+                        ImmutableMap.<RegistryKey<VillagerType>, TradeOffers.Factory>builder()
                             .put(VillagerType.DESERT, SELL_PLAINS_VILLAGE_MAP_TRADE)
                             .put(VillagerType.SAVANNA, SELL_DESERT_VILLAGE_MAP_TRADE)
                             .put(VillagerType.PLAINS, SELL_SAVANNA_VILLAGE_MAP_TRADE)
@@ -1116,7 +1116,7 @@ public class TradeOffers {
                             .build()
                     ),
                     new TradeOffers.TypedWrapperFactory(
-                        ImmutableMap.<VillagerType, TradeOffers.Factory>builder()
+                        ImmutableMap.<RegistryKey<VillagerType>, TradeOffers.Factory>builder()
                             .put(VillagerType.DESERT, SELL_JUNGLE_TEMPLE_MAP_TRADE)
                             .put(VillagerType.SAVANNA, SELL_JUNGLE_TEMPLE_MAP_TRADE)
                             .put(VillagerType.PLAINS, new TradeOffers.EmptyFactory())
@@ -1278,7 +1278,7 @@ public class TradeOffers {
 
     private static TradeOffers.Factory createLibrarianTradeFactory(int experience) {
         return new TradeOffers.TypedWrapperFactory(
-            ImmutableMap.<VillagerType, TradeOffers.Factory>builder()
+            ImmutableMap.<RegistryKey<VillagerType>, TradeOffers.Factory>builder()
                 .put(VillagerType.DESERT, new TradeOffers.EnchantBookFactory(experience, EnchantmentTags.DESERT_COMMON_TRADE))
                 .put(VillagerType.JUNGLE, new TradeOffers.EnchantBookFactory(experience, EnchantmentTags.JUNGLE_COMMON_TRADE))
                 .put(VillagerType.PLAINS, new TradeOffers.EnchantBookFactory(experience, EnchantmentTags.PLAINS_COMMON_TRADE))
@@ -1292,7 +1292,7 @@ public class TradeOffers {
 
     private static TradeOffers.Factory createMasterLibrarianTradeFactory() {
         return new TradeOffers.TypedWrapperFactory(
-            ImmutableMap.<VillagerType, TradeOffers.Factory>builder()
+            ImmutableMap.<RegistryKey<VillagerType>, TradeOffers.Factory>builder()
                 .put(VillagerType.DESERT, new TradeOffers.EnchantBookFactory(30, 3, 3, EnchantmentTags.DESERT_SPECIAL_TRADE))
                 .put(VillagerType.JUNGLE, new TradeOffers.EnchantBookFactory(30, 2, 2, EnchantmentTags.JUNGLE_SPECIAL_TRADE))
                 .put(VillagerType.PLAINS, new TradeOffers.EnchantBookFactory(30, 3, 3, EnchantmentTags.PLAINS_SPECIAL_TRADE))
@@ -1655,10 +1655,7 @@ public class TradeOffers {
         @Nullable
         @Override
         public TradeOffer create(Entity entity, Random random) {
-            if (!(entity.getWorld() instanceof ServerWorld)) {
-                return null;
-            } else {
-                ServerWorld serverWorld = (ServerWorld)entity.getWorld();
+            if (entity.getWorld() instanceof ServerWorld serverWorld) {
                 BlockPos blockPos = serverWorld.locateStructure(this.structure, entity.getBlockPos(), 100, true);
                 if (blockPos != null) {
                     ItemStack itemStack = FilledMapItem.createMap(serverWorld, blockPos.getX(), blockPos.getZ(), (byte)2, true, true);
@@ -1671,6 +1668,8 @@ public class TradeOffers {
                 } else {
                     return null;
                 }
+            } else {
+                return null;
             }
         }
     }
@@ -1737,14 +1736,14 @@ public class TradeOffers {
     }
 
     static class TypeAwareBuyForOneEmeraldFactory implements TradeOffers.Factory {
-        private final Map<VillagerType, Item> map;
+        private final Map<RegistryKey<VillagerType>, Item> map;
         private final int count;
         private final int maxUses;
         private final int experience;
 
-        public TypeAwareBuyForOneEmeraldFactory(int count, int maxUses, int experience, Map<VillagerType, Item> map) {
-            Registries.VILLAGER_TYPE.stream().filter(villagerType -> !map.containsKey(villagerType)).findAny().ifPresent(villagerType -> {
-                throw new IllegalStateException("Missing trade for villager type: " + Registries.VILLAGER_TYPE.getId(villagerType));
+        public TypeAwareBuyForOneEmeraldFactory(int count, int maxUses, int experience, Map<RegistryKey<VillagerType>, Item> map) {
+            Registries.VILLAGER_TYPE.getKeys().stream().filter(typeKey -> !map.containsKey(typeKey)).findAny().ifPresent(typeKey -> {
+                throw new IllegalStateException("Missing trade for villager type: " + typeKey);
             });
             this.map = map;
             this.count = count;
@@ -1756,7 +1755,12 @@ public class TradeOffers {
         @Override
         public TradeOffer create(Entity entity, Random random) {
             if (entity instanceof VillagerDataContainer villagerDataContainer) {
-                TradedItem tradedItem = new TradedItem(this.map.get(villagerDataContainer.getVillagerData().getType()), this.count);
+                RegistryKey<VillagerType> registryKey = villagerDataContainer.getVillagerData().type().getKey().orElse(null);
+                if (registryKey == null) {
+                    return null;
+                }
+
+                TradedItem tradedItem = new TradedItem(this.map.get(registryKey), this.count);
                 return new TradeOffer(tradedItem, new ItemStack(Items.EMERALD), this.maxUses, this.experience, 0.05F);
             } else {
                 return null;
@@ -1764,17 +1768,24 @@ public class TradeOffers {
         }
     }
 
-    record TypedWrapperFactory(Map<VillagerType, TradeOffers.Factory> typeToFactory) implements TradeOffers.Factory {
-        public static TradeOffers.TypedWrapperFactory of(TradeOffers.Factory factory, VillagerType... types) {
-            return new TradeOffers.TypedWrapperFactory(Arrays.stream(types).collect(Collectors.toMap(type -> (VillagerType)type, type -> factory)));
+    record TypedWrapperFactory(Map<RegistryKey<VillagerType>, TradeOffers.Factory> typeToFactory) implements TradeOffers.Factory {
+        @SafeVarargs
+        public static TradeOffers.TypedWrapperFactory of(TradeOffers.Factory factory, RegistryKey<VillagerType>... registryKeys) {
+            return new TradeOffers.TypedWrapperFactory(
+                Arrays.stream(registryKeys).collect(Collectors.toMap(registryKey -> registryKey, registryKey -> factory))
+            );
         }
 
         @Nullable
         @Override
         public TradeOffer create(Entity entity, Random random) {
             if (entity instanceof VillagerDataContainer villagerDataContainer) {
-                VillagerType villagerType = villagerDataContainer.getVillagerData().getType();
-                TradeOffers.Factory factory = this.typeToFactory.get(villagerType);
+                RegistryKey<VillagerType> registryKey = villagerDataContainer.getVillagerData().type().getKey().orElse(null);
+                if (registryKey == null) {
+                    return null;
+                }
+
+                TradeOffers.Factory factory = this.typeToFactory.get(registryKey);
                 return factory == null ? null : factory.create(entity, random);
             } else {
                 return null;

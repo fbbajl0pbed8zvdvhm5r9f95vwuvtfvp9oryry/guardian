@@ -15,16 +15,11 @@ import javax.annotation.Nullable;
  * @see ComponentMap
  * @see ComponentChanges
  */
-public interface ComponentHolder {
+public interface ComponentHolder extends ComponentsAccess {
     ComponentMap getComponents();
 
-    /**
-     * {@return the value for the component {@code type}, or {@code null} if the
-     * component is missing}
-     * 
-     * <p>The returned value should never be mutated.
-     */
     @Nullable
+    @Override
     default <T> T get(ComponentType<? extends T> type) {
         return this.getComponents().get(type);
     }
@@ -33,13 +28,7 @@ public interface ComponentHolder {
         return this.getComponents().stream().map(Component::value).filter(value -> valueClass.isAssignableFrom(value.getClass())).map(value -> (T)value);
     }
 
-    /**
-     * {@return the value for the component {@code type}, or {@code fallback} if the
-     * component is missing}
-     * 
-     * <p>This method does not initialize the components with {@code fallback}.
-     * The returned value should never be mutated.
-     */
+    @Override
     default <T> T getOrDefault(ComponentType<? extends T> type, T fallback) {
         return this.getComponents().getOrDefault(type, fallback);
     }

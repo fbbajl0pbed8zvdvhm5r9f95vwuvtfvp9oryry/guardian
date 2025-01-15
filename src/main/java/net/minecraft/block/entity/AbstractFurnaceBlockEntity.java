@@ -396,8 +396,8 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
     }
 
     @Override
-    public void onStateReplaced(BlockPos pos, BlockState oldState, boolean moved) {
-        super.onStateReplaced(pos, oldState, moved);
+    public void onStateReplaced(BlockPos pos, BlockState oldState) {
+        super.onStateReplaced(pos, oldState);
         if (this.world instanceof ServerWorld serverWorld) {
             this.getRecipesUsedAndDropExperience(serverWorld, Vec3d.ofCenter(pos));
         }

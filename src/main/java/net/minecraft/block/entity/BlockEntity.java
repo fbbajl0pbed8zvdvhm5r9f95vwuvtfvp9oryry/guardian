@@ -9,6 +9,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.component.ComponentChanges;
 import net.minecraft.component.ComponentMap;
 import net.minecraft.component.ComponentType;
+import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.MergedComponentMap;
 import net.minecraft.inventory.Inventory;
@@ -400,7 +401,7 @@ public abstract class BlockEntity {
         this.removed = false;
     }
 
-    public void onStateReplaced(BlockPos pos, BlockState oldState, boolean moved) {
+    public void onStateReplaced(BlockPos pos, BlockState oldState) {
         if (this instanceof Inventory inventory && this.world != null) {
             ItemScatterer.spawn(this.world, pos, inventory);
         }
@@ -438,7 +439,7 @@ public abstract class BlockEntity {
         this.cachedState = state;
     }
 
-    protected void readComponents(BlockEntity.ComponentsAccess components) {
+    protected void readComponents(ComponentsAccess components) {
     }
 
     public final void readComponents(ItemStack stack) {
@@ -450,10 +451,10 @@ public abstract class BlockEntity {
         set.add(DataComponentTypes.BLOCK_ENTITY_DATA);
         set.add(DataComponentTypes.BLOCK_STATE);
         final ComponentMap componentMap = MergedComponentMap.create(defaultComponents, components);
-        this.readComponents(new BlockEntity.ComponentsAccess() {
+        this.readComponents(new ComponentsAccess() {
             @Nullable
             @Override
-            public <T> T get(ComponentType<T> type) {
+            public <T> T get(ComponentType<? extends T> type) {
                 set.add(type);
                 return componentMap.get(type);
             }
@@ -505,13 +506,6 @@ public abstract class BlockEntity {
 
         private Components() {
         }
-    }
-
-    protected interface ComponentsAccess {
-        @Nullable
-        <T> T get(ComponentType<T> type);
-
-        <T> T getOrDefault(ComponentType<? extends T> type, T fallback);
     }
 }
 

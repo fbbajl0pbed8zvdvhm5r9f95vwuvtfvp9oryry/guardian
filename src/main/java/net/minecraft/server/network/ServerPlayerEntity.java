@@ -825,7 +825,7 @@ public class ServerPlayerEntity extends PlayerEntity {
     }
 
     public void tickFallStartPos() {
-        if (this.fallDistance > 0.0F && this.fallStartPos == null) {
+        if (this.fallDistance > 0.0 && this.fallStartPos == null) {
             this.fallStartPos = this.getPos();
             if (this.currentExplosionImpactPos != null && this.currentExplosionImpactPos.y <= this.fallStartPos.y) {
                 Criteria.FALL_AFTER_EXPLOSION.trigger(this, this.currentExplosionImpactPos, this.explodedBy);
@@ -1229,9 +1229,9 @@ public class ServerPlayerEntity extends PlayerEntity {
 
     @Override
     protected void fall(double heightDifference, boolean onGround, BlockState state, BlockPos landedPosition) {
-        if (this.spawnExtraParticlesOnFall && onGround && this.fallDistance > 0.0F) {
+        if (this.spawnExtraParticlesOnFall && onGround && this.fallDistance > 0.0) {
             Vec3d vec3d = landedPosition.toCenterPos().add(0.0, 0.5, 0.0);
-            int i = (int)MathHelper.clamp(50.0F * this.fallDistance, 0.0F, 200.0F);
+            int i = (int)MathHelper.clamp(50.0 * this.fallDistance, 0.0, 200.0);
             this.getServerWorld()
                 .spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, state), vec3d.x, vec3d.y, vec3d.z, i, 0.3F, 0.3F, 0.3F, 0.15F);
             this.spawnExtraParticlesOnFall = false;

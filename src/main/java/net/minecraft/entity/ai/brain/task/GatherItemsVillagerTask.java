@@ -46,13 +46,12 @@ public class GatherItemsVillagerTask extends MultiTickTask<VillagerEntity> {
         if (!(villagerEntity.squaredDistanceTo(villagerEntity2) > 5.0)) {
             TargetUtil.lookAtAndWalkTowardsEachOther(villagerEntity, villagerEntity2, 0.5F, 2);
             villagerEntity.talkWithVillager(serverWorld, villagerEntity2, l);
-            if (villagerEntity.canShareFoodForBreeding()
-                && (villagerEntity.getVillagerData().getProfession() == VillagerProfession.FARMER || villagerEntity2.needsFoodForBreeding())) {
+            boolean bl = villagerEntity.getVillagerData().profession().matchesKey(VillagerProfession.FARMER);
+            if (villagerEntity.canShareFoodForBreeding() && (bl || villagerEntity2.needsFoodForBreeding())) {
                 giveHalfOfStack(villagerEntity, VillagerEntity.ITEM_FOOD_VALUES.keySet(), villagerEntity2);
             }
 
-            if (villagerEntity2.getVillagerData().getProfession() == VillagerProfession.FARMER
-                && villagerEntity.getInventory().count(Items.WHEAT) > Items.WHEAT.getMaxCount() / 2) {
+            if (bl && villagerEntity.getInventory().count(Items.WHEAT) > Items.WHEAT.getMaxCount() / 2) {
                 giveHalfOfStack(villagerEntity, ImmutableSet.of(Items.WHEAT), villagerEntity2);
             }
 
@@ -67,8 +66,8 @@ public class GatherItemsVillagerTask extends MultiTickTask<VillagerEntity> {
     }
 
     private static Set<Item> getGatherableItems(VillagerEntity entity, VillagerEntity target) {
-        ImmutableSet<Item> immutableSet = target.getVillagerData().getProfession().gatherableItems();
-        ImmutableSet<Item> immutableSet2 = entity.getVillagerData().getProfession().gatherableItems();
+        ImmutableSet<Item> immutableSet = target.getVillagerData().profession().value().gatherableItems();
+        ImmutableSet<Item> immutableSet2 = entity.getVillagerData().profession().value().gatherableItems();
         return immutableSet.stream().filter(item -> !immutableSet2.contains(item)).collect(Collectors.toSet());
     }
 

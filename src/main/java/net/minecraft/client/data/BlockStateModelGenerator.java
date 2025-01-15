@@ -37,6 +37,7 @@ import net.minecraft.block.PitcherCropBlock;
 import net.minecraft.block.PropaguleBlock;
 import net.minecraft.block.SkullBlock;
 import net.minecraft.block.SnifferEggBlock;
+import net.minecraft.block.TestBlock;
 import net.minecraft.block.VaultBlock;
 import net.minecraft.block.enums.Attachment;
 import net.minecraft.block.enums.BambooLeaves;
@@ -52,6 +53,7 @@ import net.minecraft.block.enums.RailShape;
 import net.minecraft.block.enums.SculkSensorPhase;
 import net.minecraft.block.enums.SlabType;
 import net.minecraft.block.enums.StairShape;
+import net.minecraft.block.enums.TestBlockMode;
 import net.minecraft.block.enums.Thickness;
 import net.minecraft.block.enums.Tilt;
 import net.minecraft.block.enums.WallShape;
@@ -3872,6 +3874,39 @@ public class BlockStateModelGenerator {
             );
     }
 
+    private void registerTestBlock() {
+        Map<TestBlockMode, Identifier> map = new HashMap<>();
+
+        for (TestBlockMode testBlockMode : TestBlockMode.values()) {
+            map.put(testBlockMode, this.createSubModel(Blocks.TEST_BLOCK, "_" + testBlockMode.asString(), Models.CUBE_ALL, TextureMap::all));
+        }
+
+        this.blockStateCollector
+            .accept(
+                VariantsBlockStateSupplier.create(Blocks.TEST_BLOCK)
+                    .coordinate(
+                        BlockStateVariantMap.create(Properties.TEST_BLOCK_MODE)
+                            .register(testBlockModex -> BlockStateVariant.create().put(VariantSettings.MODEL, map.get(testBlockModex)))
+                    )
+            );
+        this.itemModelOutput
+            .accept(
+                Items.TEST_BLOCK,
+                ItemModels.select(
+                    TestBlock.MODE,
+                    ItemModels.basic(map.get(TestBlockMode.START)),
+                    Map.of(
+                        TestBlockMode.FAIL,
+                        ItemModels.basic(map.get(TestBlockMode.FAIL)),
+                        TestBlockMode.LOG,
+                        ItemModels.basic(map.get(TestBlockMode.LOG)),
+                        TestBlockMode.ACCEPT,
+                        ItemModels.basic(map.get(TestBlockMode.ACCEPT))
+                    )
+                )
+            );
+    }
+
     private void registerSweetBerryBush() {
         this.registerItemModel(Items.SWEET_BERRIES);
         this.blockStateCollector
@@ -4918,6 +4953,8 @@ public class BlockStateModelGenerator {
         this.registerStonecutter();
         this.registerStructureBlock();
         this.registerSweetBerryBush();
+        this.registerTestBlock();
+        this.registerSimpleCubeAll(Blocks.TEST_INSTANCE_BLOCK);
         this.registerTripwire();
         this.registerTripwireHook();
         this.registerTurtleEgg();

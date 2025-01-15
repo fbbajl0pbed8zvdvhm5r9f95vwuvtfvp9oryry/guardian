@@ -21,7 +21,7 @@ public enum UseAction implements StringIdentifiable {
     BRUSH(9, "brush"),
     BUNDLE(10, "bundle");
 
-    private static final IntFunction<UseAction> BY_ID = ValueLists.createIdToValueFunction(UseAction::getId, values(), ValueLists.OutOfBoundsHandling.ZERO);
+    private static final IntFunction<UseAction> BY_ID = ValueLists.createIndexToValueFunction(UseAction::getId, values(), ValueLists.OutOfBoundsHandling.ZERO);
     public static final Codec<UseAction> CODEC = StringIdentifiable.createCodec(UseAction::values);
     public static final PacketCodec<ByteBuf, UseAction> PACKET_CODEC = PacketCodecs.indexed(BY_ID, UseAction::getId);
     private final int id;

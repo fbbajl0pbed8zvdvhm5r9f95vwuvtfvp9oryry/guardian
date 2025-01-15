@@ -1,6 +1,9 @@
 package net.minecraft.entity.passive;
 
 import javax.annotation.Nullable;
+import net.minecraft.component.ComponentType;
+import net.minecraft.component.ComponentsAccess;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.EntityAttachmentType;
 import net.minecraft.entity.EntityAttachments;
 import net.minecraft.entity.EntityData;
@@ -9,7 +12,6 @@ import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.SpawnReason;
-import net.minecraft.entity.VariantHolder;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
@@ -30,7 +32,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 
-public class HorseEntity extends AbstractHorseEntity implements VariantHolder<HorseColor> {
+public class HorseEntity extends AbstractHorseEntity {
     private static final TrackedData<Integer> VARIANT = DataTracker.registerData(HorseEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final EntityDimensions BABY_BASE_DIMENSIONS = EntityType.HORSE
         .getDimensions()
@@ -75,15 +77,37 @@ public class HorseEntity extends AbstractHorseEntity implements VariantHolder<Ho
     }
 
     private void setHorseVariant(HorseColor color, HorseMarking marking) {
-        this.setHorseVariant(color.getId() & 0xFF | marking.getId() << 8 & 0xFF00);
+        this.setHorseVariant(color.getIndex() & 0xFF | marking.getIndex() << 8 & 0xFF00);
     }
 
-    public HorseColor getVariant() {
-        return HorseColor.byId(this.getHorseVariant() & 0xFF);
+    public HorseColor getHorseColor() {
+        return HorseColor.byIndex(this.getHorseVariant() & 0xFF);
     }
 
-    public void setVariant(HorseColor horseColor) {
-        this.setHorseVariant(horseColor.getId() & 0xFF | this.getHorseVariant() & -256);
+    private void setHorseColor(HorseColor color) {
+        this.setHorseVariant(color.getIndex() & 0xFF | this.getHorseVariant() & -256);
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(ComponentType<? extends T> type) {
+        return type == DataComponentTypes.HORSE_VARIANT ? castComponentValue((ComponentType<T>)type, this.getHorseColor()) : super.get(type);
+    }
+
+    @Override
+    protected void copyComponentsFrom(ComponentsAccess from) {
+        this.copyComponentFrom(from, DataComponentTypes.HORSE_VARIANT);
+        super.copyComponentsFrom(from);
+    }
+
+    @Override
+    protected <T> boolean setApplicableComponent(ComponentType<T> type, T value) {
+        if (type == DataComponentTypes.HORSE_VARIANT) {
+            this.setHorseColor(castComponentValue(DataComponentTypes.HORSE_VARIANT, value));
+            return true;
+        } else {
+            return super.setApplicableComponent(type, value);
+        }
     }
 
     public HorseMarking getMarking() {
@@ -172,9 +196,9 @@ public class HorseEntity extends AbstractHorseEntity implements VariantHolder<Ho
                 int i = this.random.nextInt(9);
                 HorseColor horseColor;
                 if (i < 4) {
-                    horseColor = this.getVariant();
+                    horseColor = this.getHorseColor();
                 } else if (i < 8) {
-                    horseColor = horseEntity.getVariant();
+                    horseColor = horseEntity.getHorseColor();
                 } else {
                     horseColor = Util.getRandom(HorseColor.values(), this.random);
                 }

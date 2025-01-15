@@ -2,10 +2,12 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.entity.equipment.EquipmentModel;
 import net.minecraft.client.render.entity.feature.SaddleFeatureRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.StriderEntityModel;
 import net.minecraft.client.render.entity.state.StriderEntityRenderState;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.passive.StriderEntity;
 import net.minecraft.util.Identifier;
 
@@ -25,9 +27,11 @@ public class StriderEntityRenderer extends AgeableMobEntityRenderer<StriderEntit
         this.addFeature(
             new SaddleFeatureRenderer<>(
                 this,
+                context.getEquipmentRenderer(),
+                EquipmentModel.LayerType.STRIDER_SADDLE,
+                striderEntityRenderState -> striderEntityRenderState.saddleStack,
                 new StriderEntityModel(context.getPart(EntityModelLayers.STRIDER_SADDLE)),
-                new StriderEntityModel(context.getPart(EntityModelLayers.STRIDER_BABY_SADDLE)),
-                Identifier.ofVanilla("textures/entity/strider/strider_saddle.png")
+                new StriderEntityModel(context.getPart(EntityModelLayers.STRIDER_BABY_SADDLE))
             )
         );
     }
@@ -47,7 +51,7 @@ public class StriderEntityRenderer extends AgeableMobEntityRenderer<StriderEntit
 
     public void updateRenderState(StriderEntity striderEntity, StriderEntityRenderState striderEntityRenderState, float f) {
         super.updateRenderState(striderEntity, striderEntityRenderState, f);
-        striderEntityRenderState.saddled = striderEntity.isSaddled();
+        striderEntityRenderState.saddleStack = striderEntity.getEquippedStack(EquipmentSlot.SADDLE).copy();
         striderEntityRenderState.cold = striderEntity.isCold();
         striderEntityRenderState.hasPassengers = striderEntity.hasPassengers();
     }

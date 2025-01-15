@@ -95,6 +95,7 @@ import net.minecraft.datafixer.fix.EntityCodSalmonFix;
 import net.minecraft.datafixer.fix.EntityCustomNameToTextFix;
 import net.minecraft.datafixer.fix.EntityElderGuardianSplitFix;
 import net.minecraft.datafixer.fix.EntityEquipmentToArmorAndHandFix;
+import net.minecraft.datafixer.fix.EntityFallDistanceFloatToDoubleFix;
 import net.minecraft.datafixer.fix.EntityHealthFix;
 import net.minecraft.datafixer.fix.EntityHorseSaddleFix;
 import net.minecraft.datafixer.fix.EntityHorseSplitFix;
@@ -120,6 +121,7 @@ import net.minecraft.datafixer.fix.EntityWolfColorFix;
 import net.minecraft.datafixer.fix.EntityZombieSplitFix;
 import net.minecraft.datafixer.fix.EntityZombieVillagerTypeFix;
 import net.minecraft.datafixer.fix.EntityZombifiedPiglinRenameFix;
+import net.minecraft.datafixer.fix.EquipmentFormatFix;
 import net.minecraft.datafixer.fix.EquippableAssetRenameFix;
 import net.minecraft.datafixer.fix.FireResistantToDamageResistantComponentFix;
 import net.minecraft.datafixer.fix.FoodToConsumableFix;
@@ -150,6 +152,7 @@ import net.minecraft.datafixer.fix.ItemStackComponentizationFix;
 import net.minecraft.datafixer.fix.ItemStackCustomNameToItemNameFix;
 import net.minecraft.datafixer.fix.ItemStackEnchantmentFix;
 import net.minecraft.datafixer.fix.ItemStackUuidFix;
+import net.minecraft.datafixer.fix.ItemVariantComponentizationFix;
 import net.minecraft.datafixer.fix.ItemWaterPotionFix;
 import net.minecraft.datafixer.fix.JigsawPropertiesFix;
 import net.minecraft.datafixer.fix.JigsawRotationFix;
@@ -207,6 +210,7 @@ import net.minecraft.datafixer.fix.RenameEntityAttributesFix;
 import net.minecraft.datafixer.fix.RenameEntityNbtKeyFix;
 import net.minecraft.datafixer.fix.RenameScoreboardDisplaySlotFix;
 import net.minecraft.datafixer.fix.RenameVariantsFix;
+import net.minecraft.datafixer.fix.SaddleEquipmentSlotFix;
 import net.minecraft.datafixer.fix.SimpleBlockPropertyRenameFix;
 import net.minecraft.datafixer.fix.StatsCounterFix;
 import net.minecraft.datafixer.fix.StatsRenameFix;
@@ -341,6 +345,9 @@ import net.minecraft.datafixer.schema.Schema4070;
 import net.minecraft.datafixer.schema.Schema4071;
 import net.minecraft.datafixer.schema.Schema4290;
 import net.minecraft.datafixer.schema.Schema4292;
+import net.minecraft.datafixer.schema.Schema4300;
+import net.minecraft.datafixer.schema.Schema4301;
+import net.minecraft.datafixer.schema.Schema4302;
 import net.minecraft.datafixer.schema.Schema501;
 import net.minecraft.datafixer.schema.Schema700;
 import net.minecraft.datafixer.schema.Schema701;
@@ -385,7 +392,7 @@ public class Schemas {
     private static void build(DataFixerBuilder builder) {
         builder.addSchema(99, Schema99::new);
         Schema schema = builder.addSchema(100, Schema100::new);
-        builder.addFixer(new EntityEquipmentToArmorAndHandFix(schema, true));
+        builder.addFixer(new EntityEquipmentToArmorAndHandFix(schema));
         Schema schema2 = builder.addSchema(101, EMPTY);
         builder.addFixer(new VillagerCanPickUpLootFix(schema2));
         Schema schema3 = builder.addSchema(102, Schema102::new);
@@ -1509,6 +1516,17 @@ public class Schemas {
         builder.addFixer(new AreaEffectCloudDurationScaleFix(schema249));
         Schema schema250 = builder.addSchema(4297, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(new ForcedChunkToTicketFix(schema250));
+        Schema schema251 = builder.addSchema(4299, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(new ItemVariantComponentizationFix(schema251));
+        Schema schema252 = builder.addSchema(4300, Schema4300::new);
+        builder.addFixer(new SaddleEquipmentSlotFix(schema252));
+        Schema schema253 = builder.addSchema(4301, Schema4301::new);
+        builder.addFixer(new EquipmentFormatFix(schema253));
+        Schema schema254 = builder.addSchema(4302, Schema4302::new);
+        builder.addFixer(new ChoiceTypesFix(schema254, "Added Test and Test Instance Block Entities", TypeReferences.BLOCK_ENTITY));
+        Schema schema255 = builder.addSchema(4303, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(new EntityFallDistanceFloatToDoubleFix(schema255, TypeReferences.ENTITY));
+        builder.addFixer(new EntityFallDistanceFloatToDoubleFix(schema255, TypeReferences.PLAYER));
     }
 
     private static UnaryOperator<String> replacingRaw(Map<String, String> replacements) {

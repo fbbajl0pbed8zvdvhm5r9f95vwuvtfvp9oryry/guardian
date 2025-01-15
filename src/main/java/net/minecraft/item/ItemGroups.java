@@ -13,15 +13,15 @@ import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LightBlock;
 import net.minecraft.block.SuspiciousStewIngredient;
+import net.minecraft.block.TestBlock;
+import net.minecraft.block.enums.TestBlockMode;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.FireworksComponent;
-import net.minecraft.component.type.NbtComponent;
 import net.minecraft.component.type.OminousBottleAmplifierComponent;
 import net.minecraft.component.type.PotionContentsComponent;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.EnchantmentLevelEntry;
-import net.minecraft.entity.decoration.painting.PaintingEntity;
 import net.minecraft.entity.decoration.painting.PaintingVariant;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
@@ -1843,6 +1843,11 @@ public class ItemGroups {
                             entries.add(Items.STRUCTURE_VOID);
                             entries.add(Items.BARRIER);
                             entries.add(Items.DEBUG_STICK);
+                            entries.add(Items.TEST_INSTANCE_BLOCK);
+
+                            for (TestBlockMode testBlockMode : TestBlockMode.values()) {
+                                entries.add(TestBlock.applyBlockStateToStack(new ItemStack(Items.TEST_BLOCK), testBlockMode));
+                            }
 
                             for (int i = 15; i >= 0; i--) {
                                 entries.add(LightBlock.addNbtForLevel(new ItemStack(Items.LIGHT), i));
@@ -1978,20 +1983,11 @@ public class ItemGroups {
         ItemGroup.StackVisibility stackVisibility
     ) {
         RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
-        registryWrapper.streamEntries()
-            .filter(filter)
-            .sorted(PAINTING_VARIANT_COMPARATOR)
-            .forEach(
-                paintingVariantEntry -> {
-                    NbtComponent nbtComponent = NbtComponent.DEFAULT
-                        .with(registryOps, PaintingEntity.VARIANT_MAP_CODEC, paintingVariantEntry)
-                        .getOrThrow()
-                        .apply(nbt -> nbt.putString("id", "minecraft:painting"));
-                    ItemStack itemStack = new ItemStack(Items.PAINTING);
-                    itemStack.set(DataComponentTypes.ENTITY_DATA, nbtComponent);
-                    entries.add(itemStack, stackVisibility);
-                }
-            );
+        registryWrapper.streamEntries().filter(filter).sorted(PAINTING_VARIANT_COMPARATOR).forEach(reference -> {
+            ItemStack itemStack = new ItemStack(Items.PAINTING);
+            itemStack.set(DataComponentTypes.PAINTING_VARIANT, reference);
+            entries.add(itemStack, stackVisibility);
+        });
     }
 
     public static List<ItemGroup> getGroupsToDisplay() {

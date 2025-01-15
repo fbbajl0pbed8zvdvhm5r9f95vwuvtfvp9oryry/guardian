@@ -82,7 +82,7 @@ public class TextComponentHoverAndClickEventFix extends DataFix {
         String string = dynamic.get("action").asString("");
 
         return switch (string) {
-            case "show_text" -> dynamic.renameField("contents", "text");
+            case "show_text" -> dynamic.renameField("contents", "value");
             case "show_item" -> {
                 Dynamic<?> dynamic2 = dynamic.get("contents").orElseEmptyMap();
                 Optional<String> optional = dynamic2.asString().result();

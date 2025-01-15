@@ -401,7 +401,7 @@ public class ArmadilloEntity extends AnimalEntity {
         };
 
         private static final StringIdentifiable.EnumCodec<ArmadilloEntity.State> CODEC = StringIdentifiable.createCodec(ArmadilloEntity.State::values);
-        private static final IntFunction<ArmadilloEntity.State> INDEX_TO_VALUE = ValueLists.createIdToValueFunction(
+        private static final IntFunction<ArmadilloEntity.State> INDEX_TO_VALUE = ValueLists.createIndexToValueFunction(
             ArmadilloEntity.State::getIndex, values(), ValueLists.OutOfBoundsHandling.ZERO
         );
         public static final PacketCodec<ByteBuf, ArmadilloEntity.State> PACKET_CODEC = PacketCodecs.indexed(INDEX_TO_VALUE, ArmadilloEntity.State::getIndex);

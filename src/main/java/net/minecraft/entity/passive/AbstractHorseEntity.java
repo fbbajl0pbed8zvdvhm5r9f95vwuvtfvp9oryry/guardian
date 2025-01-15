@@ -7,6 +7,7 @@ import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.EnchantmentEffectComponentTypes;
+import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Dismounting;
 import net.minecraft.entity.Entity;
@@ -20,7 +21,6 @@ import net.minecraft.entity.JumpingMount;
 import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.RideableInventory;
-import net.minecraft.entity.Saddleable;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.Tameable;
 import net.minecraft.entity.ai.TargetPredicate;
@@ -43,14 +43,11 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
-import net.minecraft.inventory.InventoryChangedListener;
 import net.minecraft.inventory.SimpleInventory;
-import net.minecraft.inventory.SingleStackInventory;
 import net.minecraft.inventory.StackReference;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -58,7 +55,6 @@ import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
@@ -76,8 +72,7 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 
-public abstract class AbstractHorseEntity extends AnimalEntity implements InventoryChangedListener, RideableInventory, Tameable, JumpingMount, Saddleable {
-    public static final int field_30413 = 400;
+public abstract class AbstractHorseEntity extends AnimalEntity implements RideableInventory, Tameable, JumpingMount {
     public static final int field_30414 = 499;
     public static final int field_30415 = 500;
     public static final double field_42647 = 0.15;
@@ -97,13 +92,10 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
         .setPredicate(IS_BRED_HORSE);
     private static final TrackedData<Byte> HORSE_FLAGS = DataTracker.registerData(AbstractHorseEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final int TAMED_FLAG = 2;
-    private static final int SADDLED_FLAG = 4;
     private static final int BRED_FLAG = 8;
     private static final int EATING_GRASS_FLAG = 16;
     private static final int ANGRY_FLAG = 32;
     private static final int EATING_FLAG = 64;
-    public static final int field_30416 = 0;
-    public static final int field_30418 = 1;
     public static final int field_52488 = 3;
     private int eatingGrassTicks;
     private int eatingTicks;
@@ -125,26 +117,6 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
     protected int soundTicks;
     @Nullable
     private LazyEntityReference<LivingEntity> ownerReference;
-    private final Inventory armorInventory = new SingleStackInventory() {
-        @Override
-        public ItemStack getStack() {
-            return AbstractHorseEntity.this.getBodyArmor();
-        }
-
-        @Override
-        public void setStack(ItemStack stack) {
-            AbstractHorseEntity.this.equipBodyArmor(stack);
-        }
-
-        @Override
-        public void markDirty() {
-        }
-
-        @Override
-        public boolean canPlayerUse(PlayerEntity player) {
-            return player.getVehicle() == AbstractHorseEntity.this || player.canInteractWithEntity(AbstractHorseEntity.this, 4.0);
-        }
-    };
 
     protected AbstractHorseEntity(EntityType<? extends AbstractHorseEntity> entityType, World world) {
         super(entityType, world);
@@ -243,13 +215,8 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
     }
 
     @Override
-    public boolean canBeSaddled() {
-        return this.isAlive() && !this.isBaby() && this.isTame();
-    }
-
-    @Override
-    public void saddle(ItemStack stack, @Nullable SoundCategory soundCategory) {
-        this.items.setStack(0, stack);
+    public boolean canUseSlot(EquipmentSlot slot) {
+        return slot != EquipmentSlot.SADDLE ? super.canUseSlot(slot) : this.isAlive() && !this.isBaby() && this.isTame();
     }
 
     public void equipHorseArmor(PlayerEntity player, ItemStack stack) {
@@ -260,12 +227,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
 
     @Override
     protected boolean canDispenserEquipSlot(EquipmentSlot slot) {
-        return slot == EquipmentSlot.BODY && this.isTame() || super.canDispenserEquipSlot(slot);
-    }
-
-    @Override
-    public boolean isSaddled() {
-        return this.getHorseFlag(SADDLED_FLAG);
+        return (slot == EquipmentSlot.BODY || slot == EquipmentSlot.SADDLE) && this.isTame() || super.canDispenserEquipSlot(slot);
     }
 
     public int getTemper() {
@@ -308,12 +270,12 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
     }
 
     @Override
-    public boolean handleFallDamage(float fallDistance, float damageMultiplier, DamageSource damageSource) {
-        if (fallDistance > 1.0F) {
+    public boolean handleFallDamage(double fallDistance, float damagePerDistance, DamageSource damageSource) {
+        if (fallDistance > 1.0) {
             this.playSound(SoundEvents.ENTITY_HORSE_LAND, 0.4F, 1.0F);
         }
 
-        int i = this.computeFallDamage(fallDistance, damageMultiplier);
+        int i = this.computeFallDamage(fallDistance, damagePerDistance);
         if (i <= 0) {
             return false;
         }
@@ -334,14 +296,13 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
     }
 
     public static int getInventorySize(int columns) {
-        return columns * 3 + 1;
+        return columns * 3;
     }
 
     protected void onChestedStatusChanged() {
         SimpleInventory simpleInventory = this.items;
         this.items = new SimpleInventory(this.getInventorySize());
         if (simpleInventory != null) {
-            simpleInventory.removeListener(this);
             int i = Math.min(simpleInventory.size(), this.items.size());
 
             for (int j = 0; j < i; j++) {
@@ -351,24 +312,11 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
                 }
             }
         }
-
-        this.items.addListener(this);
-        this.updateSaddledFlag();
-    }
-
-    protected void updateSaddledFlag() {
-        if (!this.getWorld().isClient) {
-            this.setHorseFlag(SADDLED_FLAG, !this.items.getStack(0).isEmpty());
-        }
     }
 
     @Override
-    public void onInventoryChanged(Inventory sender) {
-        boolean bl = this.isSaddled();
-        this.updateSaddledFlag();
-        if (this.age > 20 && !bl && this.isSaddled()) {
-            this.playSound(this.getSaddleSound(), 0.5F, 1.0F);
-        }
+    protected RegistryEntry<SoundEvent> getEquipSound(EquipmentSlot slot, ItemStack stack, EquippableComponent equippableComponent) {
+        return slot == EquipmentSlot.SADDLE ? SoundEvents.ENTITY_HORSE_SADDLE : super.getEquipSound(slot, stack, equippableComponent);
     }
 
     @Override
@@ -553,7 +501,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
 
     @Override
     public boolean isImmobile() {
-        return super.isImmobile() && this.hasPassengers() && this.isSaddled() || this.isEatingGrass() || this.isAngry();
+        return super.isImmobile() && this.hasPassengers() && this.hasSaddleEquipped() || this.isEatingGrass() || this.isAngry();
     }
 
     @Override
@@ -844,10 +792,6 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
         if (this.ownerReference != null) {
             this.ownerReference.writeNbt(nbt, "Owner");
         }
-
-        if (!this.items.getStack(0).isEmpty()) {
-            nbt.put("SaddleItem", this.items.getStack(0).toNbt(this.getRegistryManager()));
-        }
     }
 
     @Override
@@ -858,14 +802,6 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
         this.setTemper(nbt.getInt("Temper"));
         this.setTame(nbt.getBoolean("Tame"));
         this.ownerReference = LazyEntityReference.fromNbtOrPlayerName(nbt, "Owner", this.getWorld());
-        if (nbt.contains("SaddleItem", NbtElement.COMPOUND_TYPE)) {
-            ItemStack itemStack = ItemStack.fromNbt(this.getRegistryManager(), nbt.getCompound("SaddleItem")).orElse(ItemStack.EMPTY);
-            if (itemStack.isOf(Items.SADDLE)) {
-                this.items.setStack(0, itemStack);
-            }
-        }
-
-        this.updateSaddledFlag();
     }
 
     @Override
@@ -931,7 +867,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
 
     @Override
     public void setJumpStrength(int strength) {
-        if (this.isSaddled()) {
+        if (this.hasSaddleEquipped()) {
             if (strength < 0) {
                 strength = 0;
             } else {
@@ -949,7 +885,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
 
     @Override
     public boolean canJump() {
-        return this.isSaddled();
+        return this.hasSaddleEquipped();
     }
 
     @Override
@@ -1012,35 +948,14 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
 
     @Override
     public StackReference getStackReference(int mappedIndex) {
-        int i = mappedIndex - 400;
-        if (i == 0) {
-            return new StackReference() {
-                @Override
-                public ItemStack get() {
-                    return AbstractHorseEntity.this.items.getStack(0);
-                }
-
-                @Override
-                public boolean set(ItemStack stack) {
-                    if (!stack.isEmpty() && !stack.isOf(Items.SADDLE)) {
-                        return false;
-                    }
-
-                    AbstractHorseEntity.this.items.setStack(0, stack);
-                    AbstractHorseEntity.this.updateSaddledFlag();
-                    return true;
-                }
-            };
-        }
-
-        int j = mappedIndex - 500 + 1;
-        return j >= 1 && j < this.items.size() ? StackReference.of(this.items, j) : super.getStackReference(mappedIndex);
+        int i = mappedIndex - 500;
+        return i >= 0 && i < this.items.size() ? StackReference.of(this.items, i) : super.getStackReference(mappedIndex);
     }
 
     @Nullable
     @Override
     public LivingEntity getControllingPassenger() {
-        return this.isSaddled() && this.getFirstPassenger() instanceof PlayerEntity playerEntity ? playerEntity : super.getControllingPassenger();
+        return this.hasSaddleEquipped() && this.getFirstPassenger() instanceof PlayerEntity playerEntity ? playerEntity : super.getControllingPassenger();
     }
 
     @Nullable
@@ -1118,10 +1033,6 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
                 new Vec3d(0.0, 0.15 * this.lastAngryAnimationProgress * scaleFactor, -0.7 * this.lastAngryAnimationProgress * scaleFactor)
                     .rotateY(-this.getYaw() * (float) (Math.PI / 180.0))
             );
-    }
-
-    public final Inventory getArmorInventory() {
-        return this.armorInventory;
     }
 
     public int getInventoryColumns() {

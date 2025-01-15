@@ -12,7 +12,7 @@ public enum GraphicsMode implements TranslatableOption {
     FANCY(1, "options.graphics.fancy"),
     FABULOUS(2, "options.graphics.fabulous");
 
-    private static final IntFunction<GraphicsMode> BY_ID = ValueLists.createIdToValueFunction(
+    private static final IntFunction<GraphicsMode> BY_ID = ValueLists.createIndexToValueFunction(
         GraphicsMode::getId, values(), ValueLists.OutOfBoundsHandling.WRAP
     );
     private final int id;

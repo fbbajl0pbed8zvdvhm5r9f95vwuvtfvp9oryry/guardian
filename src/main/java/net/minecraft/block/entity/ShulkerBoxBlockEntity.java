@@ -161,6 +161,10 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
     }
 
     @Override
+    public void onStateReplaced(BlockPos pos, BlockState oldState) {
+    }
+
+    @Override
     public void onOpen(PlayerEntity player) {
         if (!this.removed && !player.isSpectator()) {
             if (this.viewerCount < 0) {

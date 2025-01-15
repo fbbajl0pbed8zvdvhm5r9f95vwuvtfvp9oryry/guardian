@@ -14,13 +14,13 @@ import net.minecraft.client.render.entity.state.PolarBearEntityRenderState;
 @Environment(EnvType.CLIENT)
 public class PolarBearEntityModel extends QuadrupedEntityModel<PolarBearEntityRenderState> {
     private static final float field_53834 = 2.25F;
-    public static final ModelTransformer BABY_TRANSFORMER = new BabyModelTransformer(true, 16.0F, 4.0F, 2.25F, 2.0F, 24.0F, Set.of("head"));
+    private static final ModelTransformer BABY_TRANSFORMER = new BabyModelTransformer(true, 16.0F, 4.0F, 2.25F, 2.0F, 24.0F, Set.of("head"));
 
     public PolarBearEntityModel(ModelPart modelPart) {
         super(modelPart);
     }
 
-    public static TexturedModelData getTexturedModelData() {
+    public static TexturedModelData getTexturedModelData(boolean bl) {
         ModelData modelData = new ModelData();
         ModelPartData modelPartData = modelData.getRoot();
         modelPartData.addChild(
@@ -49,7 +49,7 @@ public class PolarBearEntityModel extends QuadrupedEntityModel<PolarBearEntityRe
         ModelPartBuilder modelPartBuilder2 = ModelPartBuilder.create().uv(50, 40).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 10.0F, 6.0F);
         modelPartData.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder2, ModelTransform.pivot(-3.5F, 14.0F, -8.0F));
         modelPartData.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder2, ModelTransform.pivot(3.5F, 14.0F, -8.0F));
-        return TexturedModelData.of(modelData, 128, 64).transform(ModelTransformer.scaling(1.2F));
+        return TexturedModelData.of(modelData, 128, 64).transform(bl ? BABY_TRANSFORMER : ModelTransformer.NO_OP).transform(ModelTransformer.scaling(1.2F));
     }
 
     public void setAngles(PolarBearEntityRenderState polarBearEntityRenderState) {

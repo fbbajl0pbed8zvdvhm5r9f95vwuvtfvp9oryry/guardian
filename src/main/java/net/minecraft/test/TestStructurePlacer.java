@@ -32,8 +32,8 @@ public class TestStructurePlacer implements TestRunContext.TestStructureSpawner 
     public void onBatch(ServerWorld world) {
         if (this.clearBeforeBatch) {
             this.statesToClear.forEach(state -> {
-                BlockBox blockBox = StructureTestUtil.getStructureBlockBox(state.getStructureBlockBlockEntity());
-                StructureTestUtil.clearArea(blockBox, world);
+                BlockBox blockBox = state.getTestInstanceBlockEntity().getBlockBox();
+                TestInstanceUtil.clearArea(blockBox, world);
             });
             this.statesToClear.clear();
             this.box = new Box(this.origin);
@@ -44,9 +44,9 @@ public class TestStructurePlacer implements TestRunContext.TestStructureSpawner 
     @Override
     public Optional<GameTestState> spawnStructure(GameTestState oldState) {
         BlockPos blockPos = new BlockPos(this.mutablePos);
-        oldState.setBoxMinPos(blockPos);
-        oldState.init();
-        Box box = StructureTestUtil.getStructureBoundingBox(oldState.getStructureBlockBlockEntity());
+        oldState.setTestBlockPos(blockPos);
+        oldState.init().startCountdown(1);
+        Box box = oldState.getTestInstanceBlockEntity().getBox();
         this.box = this.box.union(box);
         this.mutablePos.move((int)box.getLengthX() + 5, 0, 0);
         if (this.mutablePos.getX() > this.maxX) {

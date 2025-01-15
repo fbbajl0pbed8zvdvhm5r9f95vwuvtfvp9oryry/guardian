@@ -9,14 +9,14 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import net.minecraft.component.Component;
 import net.minecraft.component.ComponentChanges;
-import net.minecraft.component.ComponentHolder;
 import net.minecraft.component.ComponentMap;
 import net.minecraft.component.ComponentType;
+import net.minecraft.component.ComponentsAccess;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 
-public final class ComponentPredicate implements Predicate<ComponentMap> {
+public final class ComponentPredicate implements Predicate<ComponentsAccess> {
     public static final Codec<ComponentPredicate> CODEC = ComponentType.TYPE_TO_VALUE_MAP_CODEC
         .xmap(
             map -> new ComponentPredicate(map.entrySet().stream().map(Component::of).collect(Collectors.toList())),
@@ -39,6 +39,10 @@ public final class ComponentPredicate implements Predicate<ComponentMap> {
         return new ComponentPredicate.Builder();
     }
 
+    public static <T> ComponentPredicate of(ComponentType<T> type, T value) {
+        return new ComponentPredicate(List.of(new Component<>(type, value)));
+    }
+
     public static ComponentPredicate of(ComponentMap components) {
         return new ComponentPredicate(ImmutableList.copyOf(components));
     }
@@ -47,7 +51,7 @@ public final class ComponentPredicate implements Predicate<ComponentMap> {
         ComponentPredicate.Builder builder = new ComponentPredicate.Builder();
 
         for (ComponentType<?> componentType : types) {
-            Component<?> component = components.copy(componentType);
+            Component<?> component = components.getTyped(componentType);
             if (component != null) {
                 builder.add(component);
             }
@@ -71,19 +75,15 @@ public final class ComponentPredicate implements Predicate<ComponentMap> {
         return this.components.toString();
     }
 
-    public boolean test(ComponentMap componentMap) {
+    public boolean test(ComponentsAccess componentsAccess) {
         for (Component<?> component : this.components) {
-            Object object = componentMap.get(component.type());
+            Object object = componentsAccess.get(component.type());
             if (!Objects.equals(component.value(), object)) {
                 return false;
             }
         }
 
         return true;
-    }
-
-    public boolean test(ComponentHolder holder) {
-        return this.test(holder.getComponents());
     }
 
     public boolean isEmpty() {

@@ -52,7 +52,7 @@ public class StepAndDestroyBlockGoal extends MoveToTargetPosGoal {
     @Override
     public void stop() {
         super.stop();
-        this.stepAndDestroyMob.fallDistance = 1.0F;
+        this.stepAndDestroyMob.fallDistance = 1.0;
     }
 
     @Override

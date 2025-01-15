@@ -186,6 +186,17 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
                 EntityType.MANGROVE_BOAT,
                 EntityType.BAMBOO_RAFT
             );
+        this.getOrCreateTagBuilder(EntityTypeTags.CAN_EQUIP_SADDLE)
+            .add(
+                EntityType.HORSE,
+                EntityType.SKELETON_HORSE,
+                EntityType.ZOMBIE_HORSE,
+                EntityType.DONKEY,
+                EntityType.MULE,
+                EntityType.PIG,
+                EntityType.STRIDER,
+                EntityType.CAMEL
+            );
     }
 }
 

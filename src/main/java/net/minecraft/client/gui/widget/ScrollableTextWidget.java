@@ -42,32 +42,7 @@ public class ScrollableTextWidget extends ScrollableTextFieldWidget {
 
     @Override
     protected void drawBox(DrawContext context) {
-        if (this.overflows()) {
-            super.drawBox(context);
-        } else if (this.isFocused()) {
-            this.draw(
-                context,
-                this.getX() - this.getTextMargin(),
-                this.getY() - this.getTextMargin(),
-                this.getWidth() + this.getPadding(),
-                this.getHeight() + this.getPadding()
-            );
-        }
-    }
-
-    @Override
-    public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
-        if (this.visible) {
-            if (!this.overflows()) {
-                this.drawBox(context);
-                context.getMatrices().push();
-                context.getMatrices().translate(this.getX(), this.getY(), 0.0F);
-                this.wrapped.render(context, mouseX, mouseY, delta);
-                context.getMatrices().pop();
-            } else {
-                super.renderWidget(context, mouseX, mouseY, delta);
-            }
-        }
+        super.drawBox(context);
     }
 
     public boolean textOverflows() {
@@ -85,6 +60,12 @@ public class ScrollableTextWidget extends ScrollableTextFieldWidget {
     @Override
     protected void appendClickableNarrations(NarrationMessageBuilder builder) {
         builder.put(NarrationPart.TITLE, this.getMessage());
+    }
+
+    @Override
+    public void setMessage(Text message) {
+        super.setMessage(message);
+        this.wrapped.setMessage(message);
     }
 }
 

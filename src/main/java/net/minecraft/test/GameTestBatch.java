@@ -1,12 +1,9 @@
 package net.minecraft.test;
 
 import java.util.Collection;
-import java.util.function.Consumer;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.registry.entry.RegistryEntry;
 
-public record GameTestBatch(String id, Collection<GameTestState> states, Consumer<ServerWorld> beforeBatchFunction, Consumer<ServerWorld> afterBatchFunction) {
-    public static final String DEFAULT_BATCH = "defaultBatch";
-
+public record GameTestBatch(int index, Collection<GameTestState> states, RegistryEntry<TestEnvironmentDefinition> environment) {
     public GameTestBatch {
         if (states.isEmpty()) {
             throw new IllegalArgumentException("A GameTestBatch must include at least one GameTestInfo!");

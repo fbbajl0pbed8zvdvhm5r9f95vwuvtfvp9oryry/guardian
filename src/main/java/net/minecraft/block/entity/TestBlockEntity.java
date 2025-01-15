@@ -1,0 +1,127 @@
+package net.minecraft.block.entity;
+
+import com.mojang.logging.LogUtils;
+import javax.annotation.Nullable;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.TestBlock;
+import net.minecraft.block.enums.TestBlockMode;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.util.math.BlockPos;
+import org.slf4j.Logger;
+
+public class TestBlockEntity extends BlockEntity {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private TestBlockMode mode;
+    private String message = "";
+    private boolean powered;
+    private boolean triggered;
+
+    public TestBlockEntity(BlockPos pos, BlockState state) {
+        super(BlockEntityType.TEST_BLOCK, pos, state);
+        this.mode = state.get(TestBlock.MODE);
+    }
+
+    @Override
+    public void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        nbt.putString("mode", this.mode.asString());
+        nbt.putString("message", this.message);
+        nbt.putBoolean("powered", this.powered);
+    }
+
+    @Override
+    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        String string = nbt.getString("mode");
+        TestBlockMode testBlockMode = TestBlockMode.CODEC.byId(string);
+        this.mode = testBlockMode != null ? testBlockMode : TestBlockMode.FAIL;
+        this.message = nbt.getString("message");
+        this.powered = nbt.getBoolean("powered");
+    }
+
+    private void update() {
+        if (this.world != null) {
+            BlockPos blockPos = this.getPos();
+            BlockState blockState = this.world.getBlockState(blockPos);
+            if (blockState.isOf(Blocks.TEST_BLOCK)) {
+                this.world.setBlockState(blockPos, blockState.with(TestBlock.MODE, this.mode), Block.NOTIFY_LISTENERS);
+            }
+        }
+    }
+
+    @Nullable
+    public BlockEntityUpdateS2CPacket toUpdatePacket() {
+        return BlockEntityUpdateS2CPacket.create(this);
+    }
+
+    @Override
+    public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registries) {
+        return this.createComponentlessNbt(registries);
+    }
+
+    public boolean isPowered() {
+        return this.powered;
+    }
+
+    public void setPowered(boolean powered) {
+        this.powered = powered;
+    }
+
+    public TestBlockMode getMode() {
+        return this.mode;
+    }
+
+    public void setMode(TestBlockMode mode) {
+        this.mode = mode;
+        this.update();
+    }
+
+    private Block getBlock() {
+        return this.getCachedState().getBlock();
+    }
+
+    public void reset() {
+        this.triggered = false;
+        if (this.mode == TestBlockMode.START && this.world != null) {
+            this.setPowered(false);
+            this.world.updateNeighbors(this.getPos(), this.getBlock());
+        }
+    }
+
+    public void trigger() {
+        if (this.mode == TestBlockMode.START && this.world != null) {
+            this.setPowered(true);
+            BlockPos blockPos = this.getPos();
+            this.world.updateNeighbors(blockPos, this.getBlock());
+            this.world.getBlockTickScheduler().isTicking(blockPos, this.getBlock());
+            this.logMessage();
+        } else {
+            if (this.mode == TestBlockMode.LOG) {
+                this.logMessage();
+            }
+
+            this.triggered = true;
+        }
+    }
+
+    public void logMessage() {
+        if (!this.message.isBlank()) {
+            LOGGER.info("Test {} (at {}): {}", this.mode.asString(), this.getPos(), this.message);
+        }
+    }
+
+    public boolean hasTriggered() {
+        return this.triggered;
+    }
+
+    public String getMessage() {
+        return this.message;
+    }
+
+    public void setMessage(String message) {
+        this.message = message;
+    }
+}
+

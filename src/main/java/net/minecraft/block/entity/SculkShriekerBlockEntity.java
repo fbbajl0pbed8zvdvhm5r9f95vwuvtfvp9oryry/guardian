@@ -152,7 +152,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
     }
 
     @Override
-    public void onStateReplaced(BlockPos pos, BlockState oldState, boolean moved) {
+    public void onStateReplaced(BlockPos pos, BlockState oldState) {
         if (oldState.get(SculkShriekerBlock.SHRIEKING) && this.world instanceof ServerWorld serverWorld) {
             this.warn(serverWorld);
         }

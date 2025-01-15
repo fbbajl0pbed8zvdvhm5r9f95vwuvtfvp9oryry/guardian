@@ -43,6 +43,7 @@ import net.minecraft.client.gui.screen.ingame.CommandBlockScreen;
 import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.gui.screen.ingame.HorseScreen;
+import net.minecraft.client.gui.screen.ingame.TestInstanceBlockScreen;
 import net.minecraft.client.gui.screen.recipebook.RecipeBookProvider;
 import net.minecraft.client.input.KeyboardInput;
 import net.minecraft.client.option.GameOptions;
@@ -258,6 +259,7 @@ import net.minecraft.network.packet.s2c.play.StopSoundS2CPacket;
 import net.minecraft.network.packet.s2c.play.SubtitleS2CPacket;
 import net.minecraft.network.packet.s2c.play.SynchronizeRecipesS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
+import net.minecraft.network.packet.s2c.play.TestInstanceBlockStatusS2CPacket;
 import net.minecraft.network.packet.s2c.play.TickStepS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitleS2CPacket;
@@ -2424,6 +2426,14 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     @Override
     public void onPingResult(PingResultS2CPacket packet) {
         this.pingMeasurer.onPingResult(packet);
+    }
+
+    @Override
+    public void onTestInstanceBlockStatus(TestInstanceBlockStatusS2CPacket packet) {
+        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        if (this.client.currentScreen instanceof TestInstanceBlockScreen testInstanceBlockScreen) {
+            testInstanceBlockScreen.handleStatus(packet.status(), packet.size());
+        }
     }
 
     private void updateLighting(

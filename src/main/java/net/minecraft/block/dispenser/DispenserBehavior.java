@@ -26,8 +26,6 @@ import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.PotionContentsComponent;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.Saddleable;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.TntEntity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
@@ -125,28 +123,6 @@ public interface DispenserBehavior {
             }
         );
         DispenserBlock.registerBehavior(
-            Items.SADDLE,
-            new FallibleItemDispenserBehavior() {
-                @Override
-                public ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
-                    BlockPos blockPos = pointer.pos().offset(pointer.state().get(DispenserBlock.FACING));
-                    List<LivingEntity> list = pointer.world()
-                        .getEntitiesByClass(
-                            LivingEntity.class,
-                            new Box(blockPos),
-                            entity -> !(entity instanceof Saddleable saddleable) ? false : !saddleable.isSaddled() && saddleable.canBeSaddled()
-                        );
-                    if (!list.isEmpty()) {
-                        ((Saddleable)list.get(0)).saddle(stack.split(1), SoundCategory.BLOCKS);
-                        this.setSuccess(true);
-                        return stack;
-                    } else {
-                        return super.dispenseSilently(pointer, stack);
-                    }
-                }
-            }
-        );
-        DispenserBlock.registerBehavior(
             Items.CHEST,
             new FallibleItemDispenserBehavior() {
                 @Override
@@ -154,7 +130,7 @@ public interface DispenserBehavior {
                     BlockPos blockPos = pointer.pos().offset(pointer.state().get(DispenserBlock.FACING));
 
                     for (AbstractDonkeyEntity abstractDonkeyEntity : pointer.world()
-                        .getEntitiesByClass(AbstractDonkeyEntity.class, new Box(blockPos), entity -> entity.isAlive() && !entity.hasChest())) {
+                        .getEntitiesByClass(AbstractDonkeyEntity.class, new Box(blockPos), donkey -> donkey.isAlive() && !donkey.hasChest())) {
                         if (abstractDonkeyEntity.isTame() && abstractDonkeyEntity.getStackReference(499).set(stack)) {
                             stack.decrement(1);
                             this.setSuccess(true);
@@ -187,7 +163,7 @@ public interface DispenserBehavior {
         DispenserBlock.registerBehavior(Items.PALE_OAK_CHEST_BOAT, new BoatDispenserBehavior(EntityType.PALE_OAK_CHEST_BOAT));
         DispenserBlock.registerBehavior(Items.BAMBOO_CHEST_RAFT, new BoatDispenserBehavior(EntityType.BAMBOO_CHEST_RAFT));
         DispenserBehavior dispenserBehavior = new ItemDispenserBehavior() {
-            private final ItemDispenserBehavior fallbackBehavior = new ItemDispenserBehavior();
+            private final ItemDispenserBehavior fallback = new ItemDispenserBehavior();
 
             @Override
             public ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
@@ -198,7 +174,7 @@ public interface DispenserBehavior {
                     fluidModificationItem.onEmptied(null, world, stack, blockPos);
                     return this.decrementStackWithRemainder(pointer, stack, new ItemStack(Items.BUCKET));
                 } else {
-                    return this.fallbackBehavior.dispense(pointer, stack);
+                    return this.fallback.dispense(pointer, stack);
                 }
             }
         };
@@ -347,9 +323,9 @@ public interface DispenserBehavior {
         DispenserBlock.registerBehavior(
             Items.GLASS_BOTTLE.asItem(),
             new FallibleItemDispenserBehavior() {
-                private ItemStack replace(BlockPointer pointer, ItemStack oldStack, ItemStack newStack) {
+                private ItemStack pickUpFluid(BlockPointer pointer, ItemStack inputStack, ItemStack outputStack) {
                     pointer.world().emitGameEvent(null, GameEvent.FLUID_PICKUP, pointer.pos());
-                    return this.decrementStackWithRemainder(pointer, oldStack, newStack);
+                    return this.decrementStackWithRemainder(pointer, inputStack, outputStack);
                 }
 
                 @Override
@@ -362,10 +338,10 @@ public interface DispenserBehavior {
                         && blockState.get(BeehiveBlock.HONEY_LEVEL) >= 5) {
                         ((BeehiveBlock)blockState.getBlock()).takeHoney(serverWorld, blockState, blockPos, null, BeehiveBlockEntity.BeeState.BEE_RELEASED);
                         this.setSuccess(true);
-                        return this.replace(pointer, stack, new ItemStack(Items.HONEY_BOTTLE));
+                        return this.pickUpFluid(pointer, stack, new ItemStack(Items.HONEY_BOTTLE));
                     } else if (serverWorld.getFluidState(blockPos).isIn(FluidTags.WATER)) {
                         this.setSuccess(true);
-                        return this.replace(pointer, stack, PotionContentsComponent.createStack(Items.POTION, Potions.WATER));
+                        return this.pickUpFluid(pointer, stack, PotionContentsComponent.createStack(Items.POTION, Potions.WATER));
                     } else {
                         return super.dispenseSilently(pointer, stack);
                     }

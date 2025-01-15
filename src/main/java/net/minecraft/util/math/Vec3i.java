@@ -3,8 +3,11 @@ package net.minecraft.util.math;
 import com.google.common.base.MoreObjects;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import io.netty.buffer.ByteBuf;
 import java.util.stream.IntStream;
 import javax.annotation.concurrent.Immutable;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.Util;
 
 /**
@@ -30,6 +33,9 @@ public class Vec3i implements Comparable<Vec3i> {
             stream -> Util.decodeFixedLengthArray(stream, 3).map(coordinates -> new Vec3i(coordinates[0], coordinates[1], coordinates[2])),
             vec -> IntStream.of(vec.getX(), vec.getY(), vec.getZ())
         );
+    public static final PacketCodec<ByteBuf, Vec3i> PACKET_CODEC = PacketCodec.tuple(
+        PacketCodecs.VAR_INT, Vec3i::getX, PacketCodecs.VAR_INT, Vec3i::getY, PacketCodecs.VAR_INT, Vec3i::getZ, Vec3i::new
+    );
     public static final Vec3i ZERO = new Vec3i(0, 0, 0);
     private int x;
     private int y;

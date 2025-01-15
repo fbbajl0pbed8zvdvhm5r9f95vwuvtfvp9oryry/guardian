@@ -270,7 +270,7 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
         this.updateWaterState();
         if (this.isInLava()) {
             this.setOnFireFromLava();
-            this.fallDistance *= 0.5F;
+            this.fallDistance *= 0.5;
         }
 
         this.firstUpdate = false;

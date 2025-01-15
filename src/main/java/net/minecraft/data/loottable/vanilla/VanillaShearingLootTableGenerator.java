@@ -1,6 +1,7 @@
 package net.minecraft.data.loottable.vanilla;
 
 import java.util.function.BiConsumer;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.data.loottable.EntityLootTableGenerator;
 import net.minecraft.data.loottable.LootTableData;
 import net.minecraft.data.loottable.LootTableGenerator;
@@ -17,8 +18,8 @@ import net.minecraft.loot.entry.LootTableEntry;
 import net.minecraft.loot.function.SetCountLootFunction;
 import net.minecraft.loot.provider.number.ConstantLootNumberProvider;
 import net.minecraft.loot.provider.number.UniformLootNumberProvider;
+import net.minecraft.predicate.ComponentPredicate;
 import net.minecraft.predicate.entity.EntityPredicate;
-import net.minecraft.predicate.entity.EntitySubPredicateTypes;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryWrapper;
 
@@ -57,7 +58,7 @@ public record VanillaShearingLootTableGenerator(RegistryWrapper.WrapperLookup re
                                         EntityPropertiesLootCondition.builder(
                                             LootContext.EntityTarget.THIS,
                                             EntityPredicate.Builder.create()
-                                                .typeSpecific(EntitySubPredicateTypes.MOOSHROOM.createPredicate(MooshroomEntity.Type.RED))
+                                                .components(ComponentPredicate.of(DataComponentTypes.MOOSHROOM_VARIANT, MooshroomEntity.Variant.RED))
                                         )
                                     ),
                                 LootTableEntry.builder(LootTables.MOOSHROOM_BROWN_SHEARING)
@@ -65,7 +66,7 @@ public record VanillaShearingLootTableGenerator(RegistryWrapper.WrapperLookup re
                                         EntityPropertiesLootCondition.builder(
                                             LootContext.EntityTarget.THIS,
                                             EntityPredicate.Builder.create()
-                                                .typeSpecific(EntitySubPredicateTypes.MOOSHROOM.createPredicate(MooshroomEntity.Type.BROWN))
+                                                .components(ComponentPredicate.of(DataComponentTypes.MOOSHROOM_VARIANT, MooshroomEntity.Variant.BROWN))
                                         )
                                     )
                             )

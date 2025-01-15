@@ -2,6 +2,7 @@ package net.minecraft.block.entity;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -13,6 +14,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.Stainable;
 import net.minecraft.component.ComponentMap;
+import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -47,7 +49,7 @@ import net.minecraft.util.math.ColorHelper;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 
-public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandlerFactory, Nameable {
+public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandlerFactory, Nameable, BeamEmitter {
     private static final int field_31304 = 4;
     public static final List<List<RegistryEntry<StatusEffect>>> EFFECTS_BY_LEVEL = List.of(
         List.of(StatusEffects.SPEED, StatusEffects.HASTE),
@@ -64,8 +66,8 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
     private static final Text CONTAINER_NAME_TEXT = Text.translatable("container.beacon");
     private static final String PRIMARY_EFFECT_NBT_KEY = "primary_effect";
     private static final String SECONDARY_EFFECT_NBT_KEY = "secondary_effect";
-    List<BeaconBlockEntity.BeamSegment> beamSegments = Lists.newArrayList();
-    private List<BeaconBlockEntity.BeamSegment> field_19178 = Lists.newArrayList();
+    List<BeamEmitter.BeamSegment> beamSegments = new ArrayList<>();
+    private List<BeamEmitter.BeamSegment> field_19178 = new ArrayList<>();
     int level;
     private int minY;
     @Nullable
@@ -132,7 +134,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
             blockPos = new BlockPos(i, blockEntity.minY + 1, k);
         }
 
-        BeaconBlockEntity.BeamSegment beamSegment = blockEntity.field_19178.isEmpty() ? null : blockEntity.field_19178.get(blockEntity.field_19178.size() - 1);
+        BeamEmitter.BeamSegment beamSegment = blockEntity.field_19178.isEmpty() ? null : blockEntity.field_19178.get(blockEntity.field_19178.size() - 1);
         int l = world.getTopY(Heightmap.Type.WORLD_SURFACE, i, k);
 
         for (int m = 0; m < 10 && blockPos.getY() <= l; m++) {
@@ -140,13 +142,13 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
             if (blockState.getBlock() instanceof Stainable stainable) {
                 int n = stainable.getColor().getEntityColor();
                 if (blockEntity.field_19178.size() <= 1) {
-                    beamSegment = new BeaconBlockEntity.BeamSegment(n);
+                    beamSegment = new BeamEmitter.BeamSegment(n);
                     blockEntity.field_19178.add(beamSegment);
                 } else if (beamSegment != null) {
-                    if (n == beamSegment.color) {
+                    if (n == beamSegment.getColor()) {
                         beamSegment.increaseHeight();
                     } else {
-                        beamSegment = new BeaconBlockEntity.BeamSegment(ColorHelper.average(beamSegment.color, n));
+                        beamSegment = new BeamEmitter.BeamSegment(ColorHelper.average(beamSegment.getColor(), n));
                         blockEntity.field_19178.add(beamSegment);
                     }
                 }
@@ -261,7 +263,8 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
         world.playSound(null, pos, sound, SoundCategory.BLOCKS, 1.0F, 1.0F);
     }
 
-    public List<BeaconBlockEntity.BeamSegment> getBeamSegments() {
+    @Override
+    public List<BeamEmitter.BeamSegment> getBeamSegments() {
         return this.level == 0 ? ImmutableList.of() : this.beamSegments;
     }
 
@@ -344,7 +347,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
     }
 
     @Override
-    protected void readComponents(BlockEntity.ComponentsAccess components) {
+    protected void readComponents(ComponentsAccess components) {
         super.readComponents(components);
         this.customName = components.get(DataComponentTypes.CUSTOM_NAME);
         this.lock = components.getOrDefault(DataComponentTypes.LOCK, ContainerLock.EMPTY);
@@ -369,28 +372,6 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
     public void setWorld(World world) {
         super.setWorld(world);
         this.minY = world.getBottomY() - 1;
-    }
-
-    public static class BeamSegment {
-        final int color;
-        private int height;
-
-        public BeamSegment(int color) {
-            this.color = color;
-            this.height = 1;
-        }
-
-        protected void increaseHeight() {
-            this.height++;
-        }
-
-        public int getColor() {
-            return this.color;
-        }
-
-        public int getHeight() {
-            return this.height;
-        }
     }
 }
 

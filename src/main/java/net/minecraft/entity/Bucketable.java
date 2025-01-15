@@ -32,7 +32,7 @@ public interface Bucketable {
 
     @Deprecated
     static void copyDataToStack(MobEntity entity, ItemStack stack) {
-        stack.set(DataComponentTypes.CUSTOM_NAME, entity.getCustomName());
+        stack.copy(DataComponentTypes.CUSTOM_NAME, entity);
         NbtComponent.set(DataComponentTypes.BUCKET_ENTITY_DATA, stack, nbtCompound -> {
             if (entity.isAiDisabled()) {
                 nbtCompound.putBoolean("NoAI", entity.isAiDisabled());

@@ -3,7 +3,6 @@ package net.minecraft.client.render.entity.model;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Dilation;
-import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
@@ -15,6 +14,10 @@ import net.minecraft.client.render.entity.state.DonkeyEntityRenderState;
 public class DonkeyEntityModel extends AbstractHorseEntityModel<DonkeyEntityRenderState> {
     public static final float field_55113 = 0.87F;
     public static final float field_55114 = 0.92F;
+    private static final ModelTransformer DONKEY_PARTS_ADDER = data -> {
+        addDonkeyParts(data.getRoot());
+        return data;
+    };
     private final ModelPart leftChest = this.body.getChild(EntityModelPartNames.LEFT_CHEST);
     private final ModelPart rightChest = this.body.getChild(EntityModelPartNames.RIGHT_CHEST);
 
@@ -23,15 +26,23 @@ public class DonkeyEntityModel extends AbstractHorseEntityModel<DonkeyEntityRend
     }
 
     public static TexturedModelData getTexturedModelData(float scale) {
-        ModelData modelData = AbstractHorseEntityModel.getModelData(Dilation.NONE);
-        addDonkeyParts(modelData.getRoot());
-        return TexturedModelData.of(modelData, 64, 64).transform(ModelTransformer.scaling(scale));
+        return TexturedModelData.of(AbstractHorseEntityModel.getModelData(Dilation.NONE), 64, 64)
+            .transform(DONKEY_PARTS_ADDER)
+            .transform(ModelTransformer.scaling(scale));
     }
 
     public static TexturedModelData getBabyTexturedModelData(float scale) {
-        ModelData modelData = AbstractHorseEntityModel.getBabyModelData(Dilation.NONE);
-        addDonkeyParts(modelData.getRoot());
-        return TexturedModelData.of(AbstractHorseEntityModel.BABY_TRANSFORMER.apply(modelData), 64, 64).transform(ModelTransformer.scaling(scale));
+        return TexturedModelData.of(AbstractHorseEntityModel.getBabyModelData(Dilation.NONE), 64, 64)
+            .transform(DONKEY_PARTS_ADDER)
+            .transform(BABY_TRANSFORMER)
+            .transform(ModelTransformer.scaling(scale));
+    }
+
+    public static TexturedModelData getSaddleTexturedModelData(float scale, boolean baby) {
+        return HorseSaddleEntityModel.getUntransformedTexturedModelData(baby)
+            .transform(DONKEY_PARTS_ADDER)
+            .transform(baby ? AbstractHorseEntityModel.BABY_TRANSFORMER : ModelTransformer.NO_OP)
+            .transform(ModelTransformer.scaling(scale));
     }
 
     private static void addDonkeyParts(ModelPartData root) {

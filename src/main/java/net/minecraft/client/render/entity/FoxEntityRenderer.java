@@ -32,7 +32,7 @@ public class FoxEntityRenderer extends AgeableMobEntityRenderer<FoxEntity, FoxEn
     }
 
     public Identifier getTexture(FoxEntityRenderState foxEntityRenderState) {
-        if (foxEntityRenderState.type == FoxEntity.Type.RED) {
+        if (foxEntityRenderState.type == FoxEntity.Variant.RED) {
             return foxEntityRenderState.sleeping ? SLEEPING_TEXTURE : TEXTURE;
         } else {
             return foxEntityRenderState.sleeping ? SLEEPING_SNOW_TEXTURE : SNOW_TEXTURE;

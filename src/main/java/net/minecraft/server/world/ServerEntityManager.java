@@ -128,6 +128,10 @@ public class ServerEntityManager<T extends EntityLike> implements AutoCloseable 
         return entity.isPlayer() ? EntityTrackingStatus.TICKING : current;
     }
 
+    public boolean shouldTickTest(ChunkPos pos) {
+        return this.trackingStatuses.get(pos.toLong()).shouldTick();
+    }
+
     /**
      * Loads a few entities from disk to this manager.
      */

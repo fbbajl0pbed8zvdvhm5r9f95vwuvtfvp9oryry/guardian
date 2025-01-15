@@ -42,9 +42,9 @@ public class TropicalFishEntityRenderer
 
     public void updateRenderState(TropicalFishEntity tropicalFishEntity, TropicalFishEntityRenderState tropicalFishEntityRenderState, float f) {
         super.updateRenderState(tropicalFishEntity, tropicalFishEntityRenderState, f);
-        tropicalFishEntityRenderState.variety = tropicalFishEntity.getVariant();
-        tropicalFishEntityRenderState.baseColor = tropicalFishEntity.getBaseColorComponents().getEntityColor();
-        tropicalFishEntityRenderState.patternColor = tropicalFishEntity.getPatternColorComponents().getEntityColor();
+        tropicalFishEntityRenderState.variety = tropicalFishEntity.getVariety();
+        tropicalFishEntityRenderState.baseColor = tropicalFishEntity.getBaseColor().getEntityColor();
+        tropicalFishEntityRenderState.patternColor = tropicalFishEntity.getPatternColor().getEntityColor();
     }
 
     public void render(

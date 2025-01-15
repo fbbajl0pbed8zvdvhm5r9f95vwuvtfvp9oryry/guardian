@@ -10,6 +10,8 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicLike;
 import java.util.Comparator;
 import java.util.Map;
@@ -273,6 +275,26 @@ public class GameRules {
     private final Map<GameRules.Key<?>, GameRules.Rule<?>> rules;
     private final FeatureSet enabledFeatures;
 
+    public static <T extends GameRules.Rule<T>> GameRules.Type<T> getRuleType(GameRules.Key<T> key) {
+        return (GameRules.Type<T>)RULE_TYPES.get(key);
+    }
+
+    public static <T extends GameRules.Rule<T>> Codec<GameRules.Key<T>> createKeyCodec(Class<T> ruleClass) {
+        return Codec.STRING
+            .comapFlatMap(
+                string -> RULE_TYPES.entrySet()
+                    .stream()
+                    .filter(ruleType -> ruleType.getValue().ruleClass == ruleClass)
+                    .map(Entry::getKey)
+                    .filter(key -> key.getName().equals(string))
+                    .map(key -> (GameRules.Key)key)
+                    .findFirst()
+                    .map(DataResult::success)
+                    .orElseGet(() -> DataResult.error(() -> "Invalid game rule ID for type: " + string)),
+                GameRules.Key::getName
+            );
+    }
+
     private static <T extends GameRules.Rule<T>> GameRules.Key<T> register(String name, GameRules.Category category, GameRules.Type<T> type) {
         GameRules.Key<T> key = new GameRules.Key<>(name, category);
         GameRules.Type<?> type2 = RULE_TYPES.put(key, type);
@@ -380,6 +402,7 @@ public class GameRules {
                 type -> new GameRules.BooleanRule(type, initialValue),
                 changeCallback,
                 GameRules.Visitor::visitBoolean,
+                GameRules.BooleanRule.class,
                 FeatureSet.empty()
             );
         }
@@ -465,6 +488,7 @@ public class GameRules {
                 type -> new GameRules.IntRule(type, initialValue),
                 changeCallback,
                 GameRules.Visitor::visitInt,
+                GameRules.IntRule.class,
                 FeatureSet.empty()
             );
         }
@@ -477,6 +501,7 @@ public class GameRules {
                 type -> new GameRules.IntRule(type, initialValue),
                 changeCallback,
                 GameRules.Visitor::visitInt,
+                GameRules.IntRule.class,
                 requiredFeatures
             );
         }
@@ -640,6 +665,7 @@ public class GameRules {
         private final Function<GameRules.Type<T>, T> ruleFactory;
         final BiConsumer<MinecraftServer, T> changeCallback;
         private final GameRules.Acceptor<T> ruleAcceptor;
+        final Class<T> ruleClass;
         final FeatureSet requiredFeatures;
 
         Type(
@@ -647,12 +673,14 @@ public class GameRules {
             Function<GameRules.Type<T>, T> ruleFactory,
             BiConsumer<MinecraftServer, T> changeCallback,
             GameRules.Acceptor<T> ruleAcceptor,
+            Class<T> ruleClass,
             FeatureSet requiredFeatures
         ) {
             this.argumentType = argumentType;
             this.ruleFactory = ruleFactory;
             this.changeCallback = changeCallback;
             this.ruleAcceptor = ruleAcceptor;
+            this.ruleClass = ruleClass;
             this.requiredFeatures = requiredFeatures;
         }
 

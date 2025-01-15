@@ -18,9 +18,7 @@ public class Schema3808_2 extends IdentifierNormalizingSchema {
         schema.register(
             map,
             "minecraft:trader_llama",
-            string -> DSL.optionalFields(
-                "Items", DSL.list(TypeReferences.ITEM_STACK.in(schema)), "SaddleItem", TypeReferences.ITEM_STACK.in(schema), Schema100.targetItems(schema)
-            )
+            string -> DSL.optionalFields("Items", DSL.list(TypeReferences.ITEM_STACK.in(schema)), "SaddleItem", TypeReferences.ITEM_STACK.in(schema))
         );
         return map;
     }

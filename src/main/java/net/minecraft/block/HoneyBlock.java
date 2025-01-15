@@ -48,7 +48,7 @@ public class HoneyBlock extends TranslucentBlock {
     }
 
     @Override
-    public void onLandedUpon(World world, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
+    public void onLandedUpon(World world, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
         entity.playSound(SoundEvents.BLOCK_HONEY_BLOCK_SLIDE, 1.0F, 1.0F);
         if (!world.isClient) {
             world.sendEntityStatus(entity, EntityStatuses.DRIP_RICH_HONEY);

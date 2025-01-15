@@ -9,7 +9,7 @@ import java.util.function.ToIntFunction;
 import net.minecraft.util.math.MathHelper;
 
 public class ValueLists {
-    private static <T> IntFunction<T> createIdToValueFunction(ToIntFunction<T> valueToIdFunction, T[] values) {
+    private static <T> IntFunction<T> createIndexToValueFunction(ToIntFunction<T> valueToIndexFunction, T[] values) {
         if (values.length == 0) {
             throw new IllegalArgumentException("Empty value list");
         }
@@ -17,7 +17,7 @@ public class ValueLists {
         Int2ObjectMap<T> int2ObjectMap = new Int2ObjectOpenHashMap<>();
 
         for (T object : values) {
-            int i = valueToIdFunction.applyAsInt(object);
+            int i = valueToIndexFunction.applyAsInt(object);
             T object2 = int2ObjectMap.put(i, object);
             if (object2 != null) {
                 throw new IllegalArgumentException("Duplicate entry on id " + i + ": current=" + object + ", previous=" + object2);
@@ -27,8 +27,8 @@ public class ValueLists {
         return int2ObjectMap;
     }
 
-    public static <T> IntFunction<T> createIdToValueFunction(ToIntFunction<T> valueToIdFunction, T[] values, T fallback) {
-        IntFunction<T> intFunction = createIdToValueFunction(valueToIdFunction, values);
+    public static <T> IntFunction<T> createIndexToValueFunction(ToIntFunction<T> valueToIndexFunction, T[] values, T fallback) {
+        IntFunction<T> intFunction = createIndexToValueFunction(valueToIndexFunction, values);
         return index -> Objects.requireNonNullElse(intFunction.apply(index), fallback);
     }
 
@@ -64,8 +64,10 @@ public class ValueLists {
         return objects;
     }
 
-    public static <T> IntFunction<T> createIdToValueFunction(ToIntFunction<T> valueToIdFunction, T[] values, ValueLists.OutOfBoundsHandling outOfBoundsHandling) {
-        T[] objects = validate(valueToIdFunction, values);
+    public static <T> IntFunction<T> createIndexToValueFunction(
+        ToIntFunction<T> valueToIndexFunction, T[] values, ValueLists.OutOfBoundsHandling outOfBoundsHandling
+    ) {
+        T[] objects = validate(valueToIndexFunction, values);
         int i = objects.length;
 
         return switch (outOfBoundsHandling) {

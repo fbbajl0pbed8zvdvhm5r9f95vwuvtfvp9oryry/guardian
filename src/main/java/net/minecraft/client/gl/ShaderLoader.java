@@ -31,7 +31,7 @@ import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.SinglePreparationResourceReloader;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.InvalidIdentifierException;
-import net.minecraft.util.PathUtil;
+import net.minecraft.util.path.PathUtil;
 import net.minecraft.util.profiler.Profiler;
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;

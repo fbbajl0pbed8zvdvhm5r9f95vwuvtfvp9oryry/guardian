@@ -39,6 +39,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3i;
 import org.slf4j.Logger;
 
 /**
@@ -199,10 +200,18 @@ public final class NbtHelper {
     /**
      * {@return the serialized block position}
      * 
+     * @implNote This uses {@link #fromVec3i} internally.
      * @see #toBlockPos(NbtCompound, String)
      */
     public static NbtElement fromBlockPos(BlockPos pos) {
-        return new NbtIntArray(new int[]{pos.getX(), pos.getY(), pos.getZ()});
+        return fromVec3i(pos);
+    }
+
+    /**
+     * {@return the serialized vector}
+     */
+    public static NbtElement fromVec3i(Vec3i vec) {
+        return new NbtIntArray(new int[]{vec.getX(), vec.getY(), vec.getZ()});
     }
 
     /**

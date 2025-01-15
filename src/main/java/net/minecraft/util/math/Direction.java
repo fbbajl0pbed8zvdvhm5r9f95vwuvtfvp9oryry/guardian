@@ -43,7 +43,7 @@ public enum Direction implements StringIdentifiable {
 
     public static final StringIdentifiable.EnumCodec<Direction> CODEC = StringIdentifiable.createCodec(Direction::values);
     public static final Codec<Direction> VERTICAL_CODEC = CODEC.validate(Direction::validateVertical);
-    public static final IntFunction<Direction> ID_TO_VALUE_FUNCTION = ValueLists.createIdToValueFunction(
+    public static final IntFunction<Direction> ID_TO_VALUE_FUNCTION = ValueLists.createIndexToValueFunction(
         Direction::getId, values(), ValueLists.OutOfBoundsHandling.WRAP
     );
     public static final PacketCodec<ByteBuf, Direction> PACKET_CODEC = PacketCodecs.indexed(ID_TO_VALUE_FUNCTION, Direction::getId);

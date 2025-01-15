@@ -40,7 +40,7 @@ public enum DyeColor implements StringIdentifiable {
     RED(14, "red", 11546150, MapColor.RED, 11743532, 16711680),
     BLACK(15, "black", 1908001, MapColor.BLACK, 1973019, 0);
 
-    private static final IntFunction<DyeColor> BY_ID = ValueLists.createIdToValueFunction(DyeColor::getId, values(), ValueLists.OutOfBoundsHandling.ZERO);
+    private static final IntFunction<DyeColor> BY_ID = ValueLists.createIndexToValueFunction(DyeColor::getId, values(), ValueLists.OutOfBoundsHandling.ZERO);
     private static final Int2ObjectOpenHashMap<DyeColor> BY_FIREWORK_COLOR = new Int2ObjectOpenHashMap<>(
         Arrays.stream(values()).collect(Collectors.toMap(color -> color.fireworkColor, color -> (DyeColor)color))
     );

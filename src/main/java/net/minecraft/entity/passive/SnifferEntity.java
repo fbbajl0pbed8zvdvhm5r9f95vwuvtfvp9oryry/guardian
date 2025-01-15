@@ -475,7 +475,7 @@ public class SnifferEntity extends AnimalEntity {
         DIGGING(5),
         RISING(6);
 
-        public static final IntFunction<SnifferEntity.State> INDEX_TO_VALUE = ValueLists.createIdToValueFunction(
+        public static final IntFunction<SnifferEntity.State> INDEX_TO_VALUE = ValueLists.createIndexToValueFunction(
             SnifferEntity.State::getIndex, values(), ValueLists.OutOfBoundsHandling.ZERO
         );
         public static final PacketCodec<ByteBuf, SnifferEntity.State> PACKET_CODEC = PacketCodecs.indexed(INDEX_TO_VALUE, SnifferEntity.State::getIndex);

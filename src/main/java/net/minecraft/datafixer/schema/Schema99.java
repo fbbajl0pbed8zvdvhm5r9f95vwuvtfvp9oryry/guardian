@@ -65,14 +65,6 @@ public class Schema99 extends Schema {
         super(versionKey, parent);
     }
 
-    protected static TypeTemplate targetEquipment(Schema schema) {
-        return DSL.optionalFields("Equipment", DSL.list(TypeReferences.ITEM_STACK.in(schema)));
-    }
-
-    protected static void targetEquipment(Schema schema, Map<String, Supplier<TypeTemplate>> map, String entityId) {
-        schema.register(map, entityId, () -> targetEquipment(schema));
-    }
-
     protected static void targetInTile(Schema schema, Map<String, Supplier<TypeTemplate>> map, String entityId) {
         schema.register(map, entityId, () -> DSL.optionalFields("inTile", TypeReferences.BLOCK_NAME.in(schema)));
     }
@@ -141,36 +133,36 @@ public class Schema99 extends Schema {
             "MinecartCommandBlock",
             () -> DSL.optionalFields("DisplayTile", TypeReferences.BLOCK_NAME.in(schema), "LastOutput", TypeReferences.TEXT_COMPONENT.in(schema))
         );
-        targetEquipment(schema, map, "ArmorStand");
-        targetEquipment(schema, map, "Creeper");
-        targetEquipment(schema, map, "Skeleton");
-        targetEquipment(schema, map, "Spider");
-        targetEquipment(schema, map, "Giant");
-        targetEquipment(schema, map, "Zombie");
-        targetEquipment(schema, map, "Slime");
-        targetEquipment(schema, map, "Ghast");
-        targetEquipment(schema, map, "PigZombie");
-        schema.register(map, "Enderman", name -> DSL.optionalFields("carried", TypeReferences.BLOCK_NAME.in(schema), targetEquipment(schema)));
-        targetEquipment(schema, map, "CaveSpider");
-        targetEquipment(schema, map, "Silverfish");
-        targetEquipment(schema, map, "Blaze");
-        targetEquipment(schema, map, "LavaSlime");
-        targetEquipment(schema, map, "EnderDragon");
-        targetEquipment(schema, map, "WitherBoss");
-        targetEquipment(schema, map, "Bat");
-        targetEquipment(schema, map, "Witch");
-        targetEquipment(schema, map, "Endermite");
-        targetEquipment(schema, map, "Guardian");
-        targetEquipment(schema, map, "Pig");
-        targetEquipment(schema, map, "Sheep");
-        targetEquipment(schema, map, "Cow");
-        targetEquipment(schema, map, "Chicken");
-        targetEquipment(schema, map, "Squid");
-        targetEquipment(schema, map, "Wolf");
-        targetEquipment(schema, map, "MushroomCow");
-        targetEquipment(schema, map, "SnowMan");
-        targetEquipment(schema, map, "Ozelot");
-        targetEquipment(schema, map, "VillagerGolem");
+        schema.registerSimple(map, "ArmorStand");
+        schema.registerSimple(map, "Creeper");
+        schema.registerSimple(map, "Skeleton");
+        schema.registerSimple(map, "Spider");
+        schema.registerSimple(map, "Giant");
+        schema.registerSimple(map, "Zombie");
+        schema.registerSimple(map, "Slime");
+        schema.registerSimple(map, "Ghast");
+        schema.registerSimple(map, "PigZombie");
+        schema.register(map, "Enderman", name -> DSL.optionalFields("carried", TypeReferences.BLOCK_NAME.in(schema)));
+        schema.registerSimple(map, "CaveSpider");
+        schema.registerSimple(map, "Silverfish");
+        schema.registerSimple(map, "Blaze");
+        schema.registerSimple(map, "LavaSlime");
+        schema.registerSimple(map, "EnderDragon");
+        schema.registerSimple(map, "WitherBoss");
+        schema.registerSimple(map, "Bat");
+        schema.registerSimple(map, "Witch");
+        schema.registerSimple(map, "Endermite");
+        schema.registerSimple(map, "Guardian");
+        schema.registerSimple(map, "Pig");
+        schema.registerSimple(map, "Sheep");
+        schema.registerSimple(map, "Cow");
+        schema.registerSimple(map, "Chicken");
+        schema.registerSimple(map, "Squid");
+        schema.registerSimple(map, "Wolf");
+        schema.registerSimple(map, "MushroomCow");
+        schema.registerSimple(map, "SnowMan");
+        schema.registerSimple(map, "Ozelot");
+        schema.registerSimple(map, "VillagerGolem");
         schema.register(
             map,
             "EntityHorse",
@@ -180,11 +172,10 @@ public class Schema99 extends Schema {
                 "ArmorItem",
                 TypeReferences.ITEM_STACK.in(schema),
                 "SaddleItem",
-                TypeReferences.ITEM_STACK.in(schema),
-                targetEquipment(schema)
+                TypeReferences.ITEM_STACK.in(schema)
             )
         );
-        targetEquipment(schema, map, "Rabbit");
+        schema.registerSimple(map, "Rabbit");
         schema.register(
             map,
             "Villager",
@@ -192,15 +183,14 @@ public class Schema99 extends Schema {
                 "Inventory",
                 DSL.list(TypeReferences.ITEM_STACK.in(schema)),
                 "Offers",
-                DSL.optionalFields("Recipes", DSL.list(TypeReferences.VILLAGER_TRADE.in(schema))),
-                targetEquipment(schema)
+                DSL.optionalFields("Recipes", DSL.list(TypeReferences.VILLAGER_TRADE.in(schema)))
             )
         );
         schema.registerSimple(map, "EnderCrystal");
         schema.register(map, "AreaEffectCloud", string -> DSL.optionalFields("Particle", TypeReferences.PARTICLE.in(schema)));
         schema.registerSimple(map, "ShulkerBullet");
         schema.registerSimple(map, "DragonFireball");
-        targetEquipment(schema, map, "Shulker");
+        schema.registerSimple(map, "Shulker");
         return map;
     }
 
@@ -285,7 +275,10 @@ public class Schema99 extends Schema {
         schema.registerType(
             true,
             TypeReferences.ENTITY,
-            () -> DSL.optionalFields("CustomName", DSL.constType(DSL.string()), DSL.taggedChoiceLazy("id", DSL.string(), entityTypes))
+            () -> DSL.and(
+                TypeReferences.ENTITY_EQUIPMENT.in(schema),
+                DSL.optionalFields("CustomName", DSL.constType(DSL.string()), DSL.taggedChoiceLazy("id", DSL.string(), entityTypes))
+            )
         );
         schema.registerType(
             true,
@@ -360,6 +353,21 @@ public class Schema99 extends Schema {
         );
         schema.registerType(true, TypeReferences.PARTICLE, () -> DSL.constType(DSL.string()));
         schema.registerType(true, TypeReferences.TEXT_COMPONENT, () -> DSL.constType(DSL.string()));
+        schema.registerType(
+            false,
+            TypeReferences.STRUCTURE,
+            () -> DSL.optionalFields(
+                "entities",
+                DSL.list(DSL.optionalFields("nbt", TypeReferences.ENTITY_TREE.in(schema))),
+                "blocks",
+                DSL.list(DSL.optionalFields("nbt", TypeReferences.BLOCK_ENTITY.in(schema))),
+                "palette",
+                DSL.list(TypeReferences.BLOCK_STATE.in(schema))
+            )
+        );
+        schema.registerType(false, TypeReferences.BLOCK_STATE, DSL::remainder);
+        schema.registerType(false, TypeReferences.FLAT_BLOCK_STATE, DSL::remainder);
+        schema.registerType(true, TypeReferences.ENTITY_EQUIPMENT, () -> DSL.optional(DSL.field("Equipment", DSL.list(TypeReferences.ITEM_STACK.in(schema)))));
     }
 
     public static TypeTemplate method_66195(Schema schema) {

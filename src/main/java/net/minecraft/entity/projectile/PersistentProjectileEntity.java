@@ -85,7 +85,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     ) {
         this(type, world);
         this.stack = stack.copy();
-        this.setCustomName(stack.get(DataComponentTypes.CUSTOM_NAME));
+        this.copyComponentsFrom(stack);
         Unit unit = stack.remove(DataComponentTypes.INTANGIBLE_PROJECTILE);
         if (unit != null) {
             this.pickupType = PersistentProjectileEntity.PickupPermission.CREATIVE_ONLY;

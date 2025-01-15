@@ -18,6 +18,7 @@ import net.minecraft.block.enums.SculkSensorPhase;
 import net.minecraft.block.enums.SlabType;
 import net.minecraft.block.enums.StairShape;
 import net.minecraft.block.enums.StructureBlockMode;
+import net.minecraft.block.enums.TestBlockMode;
 import net.minecraft.block.enums.Thickness;
 import net.minecraft.block.enums.Tilt;
 import net.minecraft.block.enums.TrialSpawnerState;
@@ -548,5 +549,9 @@ public class Properties {
      * A property that specifies whether a trial spawner or vault is ominous.
      */
     public static final BooleanProperty OMINOUS = BooleanProperty.of("ominous");
+    /**
+     * A property that specifies the mode of a test block.
+     */
+    public static final EnumProperty<TestBlockMode> TEST_BLOCK_MODE = EnumProperty.of("test_block_mode", TestBlockMode.class);
 }
 

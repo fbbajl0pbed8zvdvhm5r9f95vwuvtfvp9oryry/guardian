@@ -61,6 +61,7 @@ public class TypeReferences {
     public static final TypeReference VILLAGER_TRADE = create("villager_trade");
     public static final TypeReference PARTICLE = create("particle");
     public static final TypeReference TEXT_COMPONENT = create("text_component");
+    public static final TypeReference ENTITY_EQUIPMENT = create("entity_equipment");
     /**
      * A type reference which refers to an entity's identifier.
      */

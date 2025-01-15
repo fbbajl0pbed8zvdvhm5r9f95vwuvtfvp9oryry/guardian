@@ -7,7 +7,9 @@ import java.util.function.UnaryOperator;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LightBlock;
+import net.minecraft.block.TestBlock;
 import net.minecraft.block.entity.Sherds;
+import net.minecraft.block.enums.TestBlockMode;
 import net.minecraft.block.jukebox.JukeboxSongs;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BannerPatternsComponent;
@@ -959,7 +961,9 @@ public class Items {
     public static final Item DETECTOR_RAIL = register(Blocks.DETECTOR_RAIL);
     public static final Item RAIL = register(Blocks.RAIL);
     public static final Item ACTIVATOR_RAIL = register(Blocks.ACTIVATOR_RAIL);
-    public static final Item SADDLE = register("saddle", SaddleItem::new, new Item.Settings().maxCount(1));
+    public static final Item SADDLE = register(
+        "saddle", new Item.Settings().maxCount(1).component(DataComponentTypes.EQUIPPABLE, EquippableComponent.ofSaddle())
+    );
     public static final Item MINECART = register("minecart", settings -> new MinecartItem(EntityType.MINECART, settings), new Item.Settings().maxCount(1));
     public static final Item CHEST_MINECART = register(
         "chest_minecart", settings -> new MinecartItem(EntityType.CHEST_MINECART, settings), new Item.Settings().maxCount(1)
@@ -1044,6 +1048,14 @@ public class Items {
     );
     public static final Item STRUCTURE_BLOCK = register(Blocks.STRUCTURE_BLOCK, OperatorOnlyBlockItem::new, new Item.Settings().rarity(Rarity.EPIC));
     public static final Item JIGSAW = register(Blocks.JIGSAW, OperatorOnlyBlockItem::new, new Item.Settings().rarity(Rarity.EPIC));
+    public static final Item TEST_BLOCK = register(
+        Blocks.TEST_BLOCK,
+        OperatorOnlyBlockItem::new,
+        new Item.Settings()
+            .rarity(Rarity.EPIC)
+            .component(DataComponentTypes.BLOCK_STATE, BlockStateComponent.DEFAULT.with(TestBlock.MODE, TestBlockMode.START))
+    );
+    public static final Item TEST_INSTANCE_BLOCK = register(Blocks.TEST_INSTANCE_BLOCK, OperatorOnlyBlockItem::new, new Item.Settings().rarity(Rarity.EPIC));
     public static final Item TURTLE_HELMET = register("turtle_helmet", new Item.Settings().armor(ArmorMaterials.TURTLE_SCUTE, EquipmentType.HELMET));
     public static final Item TURTLE_SCUTE = register("turtle_scute");
     public static final Item ARMADILLO_SCUTE = register("armadillo_scute");

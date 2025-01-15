@@ -13,6 +13,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.state.StateManager;
 import net.minecraft.util.collection.IdList;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
@@ -101,6 +102,16 @@ public abstract class Fluid {
     }
 
     public abstract VoxelShape getShape(FluidState state, BlockView world, BlockPos pos);
+
+    @Nullable
+    public Box getCollisionBox(FluidState state, BlockView world, BlockPos pos) {
+        if (this.isEmpty()) {
+            return null;
+        }
+
+        float f = state.getHeight(world, pos);
+        return new Box(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1.0, pos.getY() + f, pos.getZ() + 1.0);
+    }
 
     /**
      * Returns the sound played when filling a bucket with this fluid.

@@ -8,6 +8,8 @@ import net.minecraft.enchantment.EnchantmentEffectContext;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -22,6 +24,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class ExperienceOrbEntity extends Entity {
+    protected static final TrackedData<Integer> VALUE = DataTracker.registerData(ExperienceOrbEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final int DESPAWN_AGE = 6000;
     private static final int EXPENSIVE_UPDATE_INTERVAL = 20;
     private static final int field_30057 = 8;
@@ -29,7 +32,6 @@ public class ExperienceOrbEntity extends Entity {
     private static final double field_30059 = 0.5;
     private int orbAge;
     private int health = 5;
-    private int amount;
     private int pickingCount = 1;
     @Nullable
     private PlayerEntity target;
@@ -45,7 +47,7 @@ public class ExperienceOrbEntity extends Entity {
             );
         }
 
-        this.amount = amount;
+        this.setValue(amount);
     }
 
     public ExperienceOrbEntity(EntityType<? extends ExperienceOrbEntity> entityType, World world) {
@@ -59,6 +61,7 @@ public class ExperienceOrbEntity extends Entity {
 
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
+        builder.add(VALUE, 0);
     }
 
     @Override
@@ -105,7 +108,6 @@ public class ExperienceOrbEntity extends Entity {
             this.setVelocity(this.getVelocity().multiply(f));
             if (this.groundCollision && d < -this.getFinalGravity()) {
                 this.setVelocity(new Vec3d(this.getVelocity().x, -d * 0.4, this.getVelocity().z));
-                this.velocityDirty = true;
             }
 
             this.orbAge++;
@@ -181,11 +183,11 @@ public class ExperienceOrbEntity extends Entity {
     }
 
     private boolean isMergeable(ExperienceOrbEntity other) {
-        return other != this && isMergeable(other, this.getId(), this.amount);
+        return other != this && isMergeable(other, this.getId(), this.getValue());
     }
 
     private static boolean isMergeable(ExperienceOrbEntity orb, int seed, int amount) {
-        return !orb.isRemoved() && (orb.getId() - seed) % 40 == 0 && orb.amount == amount;
+        return !orb.isRemoved() && (orb.getId() - seed) % 40 == 0 && orb.getValue() == amount;
     }
 
     private void merge(ExperienceOrbEntity other) {
@@ -227,7 +229,7 @@ public class ExperienceOrbEntity extends Entity {
     public void writeCustomDataToNbt(NbtCompound nbt) {
         nbt.putShort("Health", (short)this.health);
         nbt.putShort("Age", (short)this.orbAge);
-        nbt.putShort("Value", (short)this.amount);
+        nbt.putShort("Value", (short)this.getValue());
         nbt.putInt("Count", this.pickingCount);
     }
 
@@ -235,7 +237,7 @@ public class ExperienceOrbEntity extends Entity {
     public void readCustomDataFromNbt(NbtCompound nbt) {
         this.health = nbt.getShort("Health");
         this.orbAge = nbt.getShort("Age");
-        this.amount = nbt.getShort("Value");
+        this.setValue(nbt.getShort("Value"));
         this.pickingCount = Math.max(nbt.getInt("Count"), 1);
     }
 
@@ -245,7 +247,7 @@ public class ExperienceOrbEntity extends Entity {
             if (player.experiencePickUpDelay == 0) {
                 player.experiencePickUpDelay = 2;
                 player.sendPickup(this, 1);
-                int i = this.repairPlayerGears(serverPlayerEntity, this.amount);
+                int i = this.repairPlayerGears(serverPlayerEntity, this.getValue());
                 if (i > 0) {
                     player.addExperience(i);
                 }
@@ -286,31 +288,36 @@ public class ExperienceOrbEntity extends Entity {
         }
     }
 
-    public int getExperienceAmount() {
-        return this.amount;
+    public int getValue() {
+        return this.dataTracker.get(VALUE);
+    }
+
+    private void setValue(int value) {
+        this.dataTracker.set(VALUE, value);
     }
 
     public int getOrbSize() {
-        if (this.amount >= 2477) {
+        int i = this.getValue();
+        if (i >= 2477) {
             return 10;
-        } else if (this.amount >= 1237) {
+        } else if (i >= 1237) {
             return 9;
-        } else if (this.amount >= 617) {
+        } else if (i >= 617) {
             return 8;
-        } else if (this.amount >= 307) {
+        } else if (i >= 307) {
             return 7;
-        } else if (this.amount >= 149) {
+        } else if (i >= 149) {
             return 6;
-        } else if (this.amount >= 73) {
+        } else if (i >= 73) {
             return 5;
-        } else if (this.amount >= 37) {
+        } else if (i >= 37) {
             return 4;
-        } else if (this.amount >= 17) {
+        } else if (i >= 17) {
             return 3;
-        } else if (this.amount >= 7) {
+        } else if (i >= 7) {
             return 2;
         } else {
-            return this.amount >= 3 ? 1 : 0;
+            return i >= 3 ? 1 : 0;
         }
     }
 

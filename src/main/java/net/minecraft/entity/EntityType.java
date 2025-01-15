@@ -1347,12 +1347,11 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
     }
 
     public static <T extends Entity> Consumer<T> copier(Consumer<T> chained, World world, ItemStack stack, @Nullable LivingEntity spawner) {
-        return nbtCopier(customNameCopier(chained, stack), world, stack, spawner);
+        return nbtCopier(componentsCopier(chained, stack), world, stack, spawner);
     }
 
-    public static <T extends Entity> Consumer<T> customNameCopier(Consumer<T> chained, ItemStack stack) {
-        Text text = stack.get(DataComponentTypes.CUSTOM_NAME);
-        return text != null ? chained.andThen(entity -> entity.setCustomName(text)) : chained;
+    public static <T extends Entity> Consumer<T> componentsCopier(Consumer<T> chained, ItemStack stack) {
+        return chained.andThen(entity -> entity.copyComponentsFrom(stack));
     }
 
     public static <T extends Entity> Consumer<T> nbtCopier(Consumer<T> chained, World world, ItemStack stack, @Nullable LivingEntity spawner) {

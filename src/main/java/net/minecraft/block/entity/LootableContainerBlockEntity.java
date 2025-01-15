@@ -3,6 +3,7 @@ package net.minecraft.block.entity;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.ComponentMap;
+import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ContainerLootComponent;
 import net.minecraft.entity.player.PlayerEntity;
@@ -92,7 +93,7 @@ public abstract class LootableContainerBlockEntity extends LockableContainerBloc
     }
 
     @Override
-    protected void readComponents(BlockEntity.ComponentsAccess components) {
+    protected void readComponents(ComponentsAccess components) {
         super.readComponents(components);
         ContainerLootComponent containerLootComponent = components.get(DataComponentTypes.CONTAINER_LOOT);
         if (containerLootComponent != null) {

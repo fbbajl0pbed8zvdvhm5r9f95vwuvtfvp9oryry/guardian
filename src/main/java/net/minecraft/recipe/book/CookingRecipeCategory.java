@@ -13,7 +13,7 @@ public enum CookingRecipeCategory implements StringIdentifiable {
     BLOCKS(1, "blocks"),
     MISC(2, "misc");
 
-    private static final IntFunction<CookingRecipeCategory> BY_ID = ValueLists.createIdToValueFunction(
+    private static final IntFunction<CookingRecipeCategory> BY_ID = ValueLists.createIndexToValueFunction(
         category -> category.id, values(), ValueLists.OutOfBoundsHandling.ZERO
     );
     public static final Codec<CookingRecipeCategory> CODEC = StringIdentifiable.createCodec(CookingRecipeCategory::values);

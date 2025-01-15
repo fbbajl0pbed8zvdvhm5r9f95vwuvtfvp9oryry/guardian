@@ -7,6 +7,9 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
+import net.minecraft.component.ComponentType;
+import net.minecraft.component.ComponentsAccess;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.AnimationState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -15,7 +18,6 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.SpawnReason;
-import net.minecraft.entity.VariantHolder;
 import net.minecraft.entity.ai.brain.Brain;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.sensor.Sensor;
@@ -66,7 +68,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 
-public class FrogEntity extends AnimalEntity implements VariantHolder<RegistryEntry<FrogVariant>> {
+public class FrogEntity extends AnimalEntity {
     protected static final ImmutableList<SensorType<? extends Sensor<? super FrogEntity>>> SENSORS = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY, SensorType.FROG_ATTACKABLES, SensorType.FROG_TEMPTATIONS, SensorType.IS_IN_WATER
     );
@@ -158,8 +160,30 @@ public class FrogEntity extends AnimalEntity implements VariantHolder<RegistryEn
         return this.dataTracker.get(VARIANT);
     }
 
-    public void setVariant(RegistryEntry<FrogVariant> registryEntry) {
-        this.dataTracker.set(VARIANT, registryEntry);
+    private void setVariant(RegistryEntry<FrogVariant> variant) {
+        this.dataTracker.set(VARIANT, variant);
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(ComponentType<? extends T> type) {
+        return type == DataComponentTypes.FROG_VARIANT ? castComponentValue((ComponentType<T>)type, this.getVariant()) : super.get(type);
+    }
+
+    @Override
+    protected void copyComponentsFrom(ComponentsAccess from) {
+        this.copyComponentFrom(from, DataComponentTypes.FROG_VARIANT);
+        super.copyComponentsFrom(from);
+    }
+
+    @Override
+    protected <T> boolean setApplicableComponent(ComponentType<T> type, T value) {
+        if (type == DataComponentTypes.FROG_VARIANT) {
+            this.setVariant(castComponentValue(DataComponentTypes.FROG_VARIANT, value));
+            return true;
+        } else {
+            return super.setApplicableComponent(type, value);
+        }
     }
 
     @Override
@@ -325,8 +349,8 @@ public class FrogEntity extends AnimalEntity implements VariantHolder<RegistryEn
     }
 
     @Override
-    protected int computeFallDamage(float fallDistance, float damageMultiplier) {
-        return super.computeFallDamage(fallDistance, damageMultiplier) - 5;
+    protected int computeFallDamage(double fallDistance, float damagePerDistance) {
+        return super.computeFallDamage(fallDistance, damagePerDistance) - 5;
     }
 
     @Override

@@ -247,7 +247,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_CAMEL_DEATH = register("entity.camel.death");
     public static final SoundEvent ENTITY_CAMEL_EAT = register("entity.camel.eat");
     public static final SoundEvent ENTITY_CAMEL_HURT = register("entity.camel.hurt");
-    public static final SoundEvent ENTITY_CAMEL_SADDLE = register("entity.camel.saddle");
+    public static final RegistryEntry.Reference<SoundEvent> ENTITY_CAMEL_SADDLE = registerReference("entity.camel.saddle");
     public static final SoundEvent ENTITY_CAMEL_SIT = register("entity.camel.sit");
     public static final SoundEvent ENTITY_CAMEL_STAND = register("entity.camel.stand");
     public static final SoundEvent ENTITY_CAMEL_STEP = register("entity.camel.step");
@@ -750,7 +750,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_HORSE_HURT = register("entity.horse.hurt");
     public static final SoundEvent ENTITY_HORSE_JUMP = register("entity.horse.jump");
     public static final SoundEvent ENTITY_HORSE_LAND = register("entity.horse.land");
-    public static final SoundEvent ENTITY_HORSE_SADDLE = register("entity.horse.saddle");
+    public static final RegistryEntry.Reference<SoundEvent> ENTITY_HORSE_SADDLE = registerReference("entity.horse.saddle");
     public static final SoundEvent ENTITY_HORSE_STEP = register("entity.horse.step");
     public static final SoundEvent ENTITY_HORSE_STEP_WOOD = register("entity.horse.step_wood");
     public static final SoundEvent ENTITY_HOSTILE_BIG_FALL = register("entity.hostile.big_fall");
@@ -828,7 +828,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_LLAMA_HURT = register("entity.llama.hurt");
     public static final SoundEvent ENTITY_LLAMA_SPIT = register("entity.llama.spit");
     public static final SoundEvent ENTITY_LLAMA_STEP = register("entity.llama.step");
-    public static final RegistryEntry<SoundEvent> ENTITY_LLAMA_SWAG = registerReference("entity.llama.swag");
+    public static final RegistryEntry.Reference<SoundEvent> ENTITY_LLAMA_SWAG = registerReference("entity.llama.swag");
     public static final SoundEvent ENTITY_MAGMA_CUBE_DEATH_SMALL = register("entity.magma_cube.death_small");
     public static final SoundEvent BLOCK_LODESTONE_BREAK = register("block.lodestone.break");
     public static final SoundEvent BLOCK_LODESTONE_STEP = register("block.lodestone.step");
@@ -1115,7 +1115,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_PIG_AMBIENT = register("entity.pig.ambient");
     public static final SoundEvent ENTITY_PIG_DEATH = register("entity.pig.death");
     public static final SoundEvent ENTITY_PIG_HURT = register("entity.pig.hurt");
-    public static final SoundEvent ENTITY_PIG_SADDLE = register("entity.pig.saddle");
+    public static final RegistryEntry.Reference<SoundEvent> ENTITY_PIG_SADDLE = registerReference("entity.pig.saddle");
     public static final SoundEvent ENTITY_PIG_STEP = register("entity.pig.step");
     public static final SoundEvent ENTITY_PIGLIN_ADMIRING_ITEM = register("entity.piglin.admiring_item");
     public static final SoundEvent ENTITY_PIGLIN_AMBIENT = register("entity.piglin.ambient");
@@ -1364,7 +1364,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_STRIDER_STEP = register("entity.strider.step");
     public static final SoundEvent ENTITY_STRIDER_STEP_LAVA = register("entity.strider.step_lava");
     public static final SoundEvent ENTITY_STRIDER_EAT = register("entity.strider.eat");
-    public static final SoundEvent ENTITY_STRIDER_SADDLE = register("entity.strider.saddle");
+    public static final RegistryEntry.Reference<SoundEvent> ENTITY_STRIDER_SADDLE = registerReference("entity.strider.saddle");
     public static final SoundEvent ENTITY_SLIME_DEATH_SMALL = register("entity.slime.death_small");
     public static final SoundEvent ENTITY_SLIME_HURT_SMALL = register("entity.slime.hurt_small");
     public static final SoundEvent ENTITY_SLIME_JUMP_SMALL = register("entity.slime.jump_small");

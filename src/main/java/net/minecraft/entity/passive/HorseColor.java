@@ -1,7 +1,10 @@
 package net.minecraft.entity.passive;
 
 import com.mojang.serialization.Codec;
+import io.netty.buffer.ByteBuf;
 import java.util.function.IntFunction;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.function.ValueLists;
 
@@ -15,26 +18,29 @@ public enum HorseColor implements StringIdentifiable {
     DARK_BROWN(6, "dark_brown");
 
     public static final Codec<HorseColor> CODEC = StringIdentifiable.createCodec(HorseColor::values);
-    private static final IntFunction<HorseColor> BY_ID = ValueLists.createIdToValueFunction(HorseColor::getId, values(), ValueLists.OutOfBoundsHandling.WRAP);
-    private final int id;
-    private final String name;
+    private static final IntFunction<HorseColor> INDEX_MAPPER = ValueLists.createIndexToValueFunction(
+        HorseColor::getIndex, values(), ValueLists.OutOfBoundsHandling.WRAP
+    );
+    public static final PacketCodec<ByteBuf, HorseColor> PACKET_CODEC = PacketCodecs.indexed(INDEX_MAPPER, HorseColor::getIndex);
+    private final int index;
+    private final String id;
 
-    HorseColor(final int id, final String name) {
+    HorseColor(final int index, final String id) {
+        this.index = index;
         this.id = id;
-        this.name = name;
     }
 
-    public int getId() {
-        return this.id;
+    public int getIndex() {
+        return this.index;
     }
 
-    public static HorseColor byId(int id) {
-        return BY_ID.apply(id);
+    public static HorseColor byIndex(int index) {
+        return INDEX_MAPPER.apply(index);
     }
 
     @Override
     public String asString() {
-        return this.name;
+        return this.id;
     }
 }
 

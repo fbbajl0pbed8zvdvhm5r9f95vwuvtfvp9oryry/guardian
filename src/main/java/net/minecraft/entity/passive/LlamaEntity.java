@@ -1,10 +1,14 @@
 package net.minecraft.entity.passive;
 
 import com.mojang.serialization.Codec;
+import io.netty.buffer.ByteBuf;
 import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.component.ComponentType;
+import net.minecraft.component.ComponentsAccess;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityAttachmentType;
 import net.minecraft.entity.EntityAttachments;
@@ -15,7 +19,6 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
-import net.minecraft.entity.VariantHolder;
 import net.minecraft.entity.ai.RangedAttackMob;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.AnimalMateGoal;
@@ -41,6 +44,8 @@ import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
@@ -56,7 +61,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 
-public class LlamaEntity extends AbstractDonkeyEntity implements VariantHolder<LlamaEntity.Variant>, RangedAttackMob {
+public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob {
     private static final int MAX_STRENGTH = 5;
     private static final TrackedData<Integer> STRENGTH = DataTracker.registerData(LlamaEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Integer> VARIANT = DataTracker.registerData(LlamaEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -95,7 +100,7 @@ public class LlamaEntity extends AbstractDonkeyEntity implements VariantHolder<L
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        nbt.putInt("Variant", this.getVariant().id);
+        nbt.putInt("Variant", this.getVariant().index);
         nbt.putInt("Strength", this.getStrength());
     }
 
@@ -103,7 +108,7 @@ public class LlamaEntity extends AbstractDonkeyEntity implements VariantHolder<L
     public void readCustomDataFromNbt(NbtCompound nbt) {
         this.setStrength(nbt.getInt("Strength"));
         super.readCustomDataFromNbt(nbt);
-        this.setVariant(LlamaEntity.Variant.byId(nbt.getInt("Variant")));
+        this.setVariant(LlamaEntity.Variant.byIndex(nbt.getInt("Variant")));
     }
 
     @Override
@@ -135,11 +140,33 @@ public class LlamaEntity extends AbstractDonkeyEntity implements VariantHolder<L
     }
 
     public LlamaEntity.Variant getVariant() {
-        return LlamaEntity.Variant.byId(this.dataTracker.get(VARIANT));
+        return LlamaEntity.Variant.byIndex(this.dataTracker.get(VARIANT));
     }
 
-    public void setVariant(LlamaEntity.Variant variant) {
-        this.dataTracker.set(VARIANT, variant.id);
+    private void setVariant(LlamaEntity.Variant variant) {
+        this.dataTracker.set(VARIANT, variant.index);
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(ComponentType<? extends T> type) {
+        return type == DataComponentTypes.LLAMA_VARIANT ? castComponentValue((ComponentType<T>)type, this.getVariant()) : super.get(type);
+    }
+
+    @Override
+    protected void copyComponentsFrom(ComponentsAccess from) {
+        this.copyComponentFrom(from, DataComponentTypes.LLAMA_VARIANT);
+        super.copyComponentsFrom(from);
+    }
+
+    @Override
+    protected <T> boolean setApplicableComponent(ComponentType<T> type, T value) {
+        if (type == DataComponentTypes.LLAMA_VARIANT) {
+            this.setVariant(castComponentValue(DataComponentTypes.LLAMA_VARIANT, value));
+            return true;
+        } else {
+            return super.setApplicableComponent(type, value);
+        }
     }
 
     @Override
@@ -280,11 +307,6 @@ public class LlamaEntity extends AbstractDonkeyEntity implements VariantHolder<L
     }
 
     @Override
-    public boolean canBeSaddled() {
-        return false;
-    }
-
-    @Override
     public int getMaxTemper() {
         return 30;
     }
@@ -349,13 +371,13 @@ public class LlamaEntity extends AbstractDonkeyEntity implements VariantHolder<L
     }
 
     @Override
-    public boolean handleFallDamage(float fallDistance, float damageMultiplier, DamageSource damageSource) {
-        int i = this.computeFallDamage(fallDistance, damageMultiplier);
+    public boolean handleFallDamage(double fallDistance, float damagePerDistance, DamageSource damageSource) {
+        int i = this.computeFallDamage(fallDistance, damagePerDistance);
         if (i <= 0) {
             return false;
         }
 
-        if (fallDistance >= 6.0F) {
+        if (fallDistance >= 6.0) {
             this.serverDamage(damageSource, i);
             if (this.hasPassengers()) {
                 for (Entity entity : this.getPassengersDeep()) {
@@ -474,28 +496,29 @@ public class LlamaEntity extends AbstractDonkeyEntity implements VariantHolder<L
         GRAY(3, "gray");
 
         public static final Codec<LlamaEntity.Variant> CODEC = StringIdentifiable.createCodec(LlamaEntity.Variant::values);
-        private static final IntFunction<LlamaEntity.Variant> BY_ID = ValueLists.createIdToValueFunction(
+        private static final IntFunction<LlamaEntity.Variant> INDEX_MAPPER = ValueLists.createIndexToValueFunction(
             LlamaEntity.Variant::getIndex, values(), ValueLists.OutOfBoundsHandling.CLAMP
         );
-        final int id;
-        private final String name;
+        public static final PacketCodec<ByteBuf, LlamaEntity.Variant> PACKET_CODEC = PacketCodecs.indexed(INDEX_MAPPER, LlamaEntity.Variant::getIndex);
+        final int index;
+        private final String id;
 
-        Variant(final int id, final String name) {
+        Variant(final int index, final String id) {
+            this.index = index;
             this.id = id;
-            this.name = name;
         }
 
         public int getIndex() {
-            return this.id;
+            return this.index;
         }
 
-        public static LlamaEntity.Variant byId(int id) {
-            return BY_ID.apply(id);
+        public static LlamaEntity.Variant byIndex(int index) {
+            return INDEX_MAPPER.apply(index);
         }
 
         @Override
         public String asString() {
-            return this.name;
+            return this.id;
         }
     }
 }

@@ -1,40 +1,60 @@
 package net.minecraft.client.render.entity.feature;
 
+import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.equipment.EquipmentModel;
+import net.minecraft.client.render.entity.equipment.EquipmentRenderer;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.state.LivingEntityRenderState;
-import net.minecraft.client.render.entity.state.SaddleableRenderState;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Identifier;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.EquippableComponent;
+import net.minecraft.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
-public class SaddleFeatureRenderer<S extends LivingEntityRenderState & SaddleableRenderState, M extends EntityModel<? super S>> extends FeatureRenderer<S, M> {
-    private final Identifier texture;
-    private final M model;
-    private final M babyModel;
+public class SaddleFeatureRenderer<S extends LivingEntityRenderState, RM extends EntityModel<? super S>, EM extends EntityModel<? super S>>
+    extends FeatureRenderer<S, RM> {
+    private final EquipmentRenderer equipmentRenderer;
+    private final EquipmentModel.LayerType layerType;
+    private final Function<S, ItemStack> saddleStackGetter;
+    private final EM adultModel;
+    private final EM babyModel;
 
-    public SaddleFeatureRenderer(FeatureRendererContext<S, M> context, M model, M babyModel, Identifier texture) {
+    public SaddleFeatureRenderer(
+        FeatureRendererContext<S, RM> context,
+        EquipmentRenderer equipmentRenderer,
+        EquipmentModel.LayerType layerType,
+        Function<S, ItemStack> saddleStackGetter,
+        EM adultModel,
+        EM babyModel
+    ) {
         super(context);
-        this.model = model;
+        this.equipmentRenderer = equipmentRenderer;
+        this.layerType = layerType;
+        this.saddleStackGetter = saddleStackGetter;
+        this.adultModel = adultModel;
         this.babyModel = babyModel;
-        this.texture = texture;
     }
 
-    public SaddleFeatureRenderer(FeatureRendererContext<S, M> context, M model, Identifier texture) {
-        this(context, model, model, texture);
+    public SaddleFeatureRenderer(
+        FeatureRendererContext<S, RM> context,
+        EquipmentRenderer equipmentRenderer,
+        EM model,
+        EquipmentModel.LayerType layerType,
+        Function<S, ItemStack> saddleStackGetter
+    ) {
+        this(context, equipmentRenderer, layerType, saddleStackGetter, model, model);
     }
 
     public void render(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, S livingEntityRenderState, float f, float g) {
-        if (livingEntityRenderState.isSaddled()) {
-            M entityModel = livingEntityRenderState.baby ? this.babyModel : this.model;
+        ItemStack itemStack = this.saddleStackGetter.apply(livingEntityRenderState);
+        EquippableComponent equippableComponent = itemStack.get(DataComponentTypes.EQUIPPABLE);
+        if (equippableComponent != null && !equippableComponent.assetId().isEmpty()) {
+            EM entityModel = livingEntityRenderState.baby ? this.babyModel : this.adultModel;
             entityModel.setAngles(livingEntityRenderState);
-            VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getEntityCutoutNoCull(this.texture));
-            entityModel.render(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV);
+            this.equipmentRenderer.render(this.layerType, equippableComponent.assetId().get(), entityModel, itemStack, matrixStack, vertexConsumerProvider, i);
         }
     }
 }

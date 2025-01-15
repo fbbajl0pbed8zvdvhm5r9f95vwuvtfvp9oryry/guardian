@@ -7,6 +7,8 @@ import net.minecraft.component.EnchantmentEffectComponentTypes;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.equipment.EquipmentAsset;
@@ -14,11 +16,14 @@ import net.minecraft.item.equipment.EquipmentAssetKeys;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryCodecs;
+import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
+import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
@@ -34,7 +39,8 @@ public record EquippableComponent(
     Optional<RegistryEntryList<EntityType<?>>> allowedEntities,
     boolean dispensable,
     boolean swappable,
-    boolean damageOnHurt
+    boolean damageOnHurt,
+    boolean equipOnInteract
 ) {
     public static final Codec<EquippableComponent> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
@@ -45,7 +51,8 @@ public record EquippableComponent(
                 RegistryCodecs.entryList(RegistryKeys.ENTITY_TYPE).optionalFieldOf("allowed_entities").forGetter(EquippableComponent::allowedEntities),
                 Codec.BOOL.optionalFieldOf("dispensable", true).forGetter(EquippableComponent::dispensable),
                 Codec.BOOL.optionalFieldOf("swappable", true).forGetter(EquippableComponent::swappable),
-                Codec.BOOL.optionalFieldOf("damage_on_hurt", true).forGetter(EquippableComponent::damageOnHurt)
+                Codec.BOOL.optionalFieldOf("damage_on_hurt", true).forGetter(EquippableComponent::damageOnHurt),
+                Codec.BOOL.optionalFieldOf("equip_on_interact", false).forGetter(EquippableComponent::equipOnInteract)
             )
             .apply(instance, EquippableComponent::new)
     );
@@ -66,6 +73,8 @@ public record EquippableComponent(
         EquippableComponent::swappable,
         PacketCodecs.BOOLEAN,
         EquippableComponent::damageOnHurt,
+        PacketCodecs.BOOLEAN,
+        EquippableComponent::equipOnInteract,
         EquippableComponent::new
     );
 
@@ -77,39 +86,64 @@ public record EquippableComponent(
             .build();
     }
 
+    public static EquippableComponent ofSaddle() {
+        RegistryEntryLookup<EntityType<?>> registryEntryLookup = Registries.createEntryLookup(Registries.ENTITY_TYPE);
+        return builder(EquipmentSlot.SADDLE)
+            .equipSound(SoundEvents.ENTITY_HORSE_SADDLE)
+            .model(EquipmentAssetKeys.SADDLE)
+            .allowedEntities(registryEntryLookup.getOrThrow(EntityTypeTags.CAN_EQUIP_SADDLE))
+            .equipOnInteract(true)
+            .build();
+    }
+
     public static EquippableComponent.Builder builder(EquipmentSlot slot) {
         return new EquippableComponent.Builder(slot);
     }
 
     public ActionResult equip(ItemStack stack, PlayerEntity player) {
-        if (!player.canUseSlot(this.slot)) {
+        if (player.canUseSlot(this.slot) && this.allows(player.getType())) {
+            ItemStack itemStack = player.getEquippedStack(this.slot);
+            if ((!EnchantmentHelper.hasAnyEnchantmentsWith(itemStack, EnchantmentEffectComponentTypes.PREVENT_ARMOR_CHANGE) || player.isCreative())
+                && !ItemStack.areItemsAndComponentsEqual(stack, itemStack)) {
+                if (!player.getWorld().isClient()) {
+                    player.incrementStat(Stats.USED.getOrCreateStat(stack.getItem()));
+                }
+
+                if (stack.getCount() <= 1) {
+                    ItemStack itemStack2 = itemStack.isEmpty() ? stack : itemStack.copyAndEmpty();
+                    ItemStack itemStack3 = player.isCreative() ? stack.copy() : stack.copyAndEmpty();
+                    player.equipStack(this.slot, itemStack3);
+                    return ActionResult.SUCCESS.withNewHandStack(itemStack2);
+                }
+
+                ItemStack itemStack4 = itemStack.copyAndEmpty();
+                ItemStack itemStack5 = stack.splitUnlessCreative(1, player);
+                player.equipStack(this.slot, itemStack5);
+                if (!player.getInventory().insertStack(itemStack4)) {
+                    player.dropItem(itemStack4, false);
+                }
+
+                return ActionResult.SUCCESS.withNewHandStack(stack);
+            } else {
+                return ActionResult.FAIL;
+            }
+        } else {
             return ActionResult.PASS;
         }
+    }
 
-        ItemStack itemStack = player.getEquippedStack(this.slot);
-        if ((!EnchantmentHelper.hasAnyEnchantmentsWith(itemStack, EnchantmentEffectComponentTypes.PREVENT_ARMOR_CHANGE) || player.isCreative())
-            && !ItemStack.areItemsAndComponentsEqual(stack, itemStack)) {
+    public ActionResult equipOnInteract(PlayerEntity player, LivingEntity entity, ItemStack stack) {
+        if (entity.canEquip(stack, this.slot) && !entity.hasStackEquipped(this.slot) && entity.isAlive()) {
             if (!player.getWorld().isClient()) {
-                player.incrementStat(Stats.USED.getOrCreateStat(stack.getItem()));
+                entity.equipStack(this.slot, stack.split(1));
+                if (entity instanceof MobEntity mobEntity) {
+                    mobEntity.setDropGuaranteed(this.slot);
+                }
             }
 
-            if (stack.getCount() <= 1) {
-                ItemStack itemStack2 = itemStack.isEmpty() ? stack : itemStack.copyAndEmpty();
-                ItemStack itemStack3 = player.isCreative() ? stack.copy() : stack.copyAndEmpty();
-                player.equipStack(this.slot, itemStack3);
-                return ActionResult.SUCCESS.withNewHandStack(itemStack2);
-            }
-
-            ItemStack itemStack4 = itemStack.copyAndEmpty();
-            ItemStack itemStack5 = stack.splitUnlessCreative(1, player);
-            player.equipStack(this.slot, itemStack5);
-            if (!player.getInventory().insertStack(itemStack4)) {
-                player.dropItem(itemStack4, false);
-            }
-
-            return ActionResult.SUCCESS.withNewHandStack(stack);
+            return ActionResult.SUCCESS;
         } else {
-            return ActionResult.FAIL;
+            return ActionResult.PASS;
         }
     }
 
@@ -126,6 +160,7 @@ public record EquippableComponent(
         private boolean dispensable = true;
         private boolean swappable = true;
         private boolean damageOnHurt = true;
+        private boolean equipOnInteract;
 
         Builder(EquipmentSlot slot) {
             this.slot = slot;
@@ -136,8 +171,8 @@ public record EquippableComponent(
             return this;
         }
 
-        public EquippableComponent.Builder model(RegistryKey<EquipmentAsset> registryKey) {
-            this.model = Optional.of(registryKey);
+        public EquippableComponent.Builder model(RegistryKey<EquipmentAsset> model) {
+            this.model = Optional.of(model);
             return this;
         }
 
@@ -170,9 +205,22 @@ public record EquippableComponent(
             return this;
         }
 
+        public EquippableComponent.Builder equipOnInteract(boolean equipOnInteract) {
+            this.equipOnInteract = equipOnInteract;
+            return this;
+        }
+
         public EquippableComponent build() {
             return new EquippableComponent(
-                this.slot, this.equipSound, this.model, this.cameraOverlay, this.allowedEntities, this.dispensable, this.swappable, this.damageOnHurt
+                this.slot,
+                this.equipSound,
+                this.model,
+                this.cameraOverlay,
+                this.allowedEntities,
+                this.dispensable,
+                this.swappable,
+                this.damageOnHurt,
+                this.equipOnInteract
             );
         }
     }

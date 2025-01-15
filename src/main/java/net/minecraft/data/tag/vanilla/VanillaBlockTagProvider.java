@@ -1842,7 +1842,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             )
             .add(Blocks.WATER, Blocks.SEAGRASS, Blocks.TALL_SEAGRASS)
             .add(Blocks.BROWN_MUSHROOM, Blocks.RED_MUSHROOM, Blocks.BROWN_MUSHROOM_BLOCK, Blocks.RED_MUSHROOM_BLOCK)
-            .add(Blocks.WARPED_ROOTS, Blocks.NETHER_SPROUTS, Blocks.CRIMSON_ROOTS);
+            .add(Blocks.WARPED_ROOTS, Blocks.NETHER_SPROUTS, Blocks.CRIMSON_ROOTS, Blocks.LEAF_LITTER);
         this.getOrCreateTagBuilder(BlockTags.COMPLETES_FIND_TREE_TUTORIAL).addTag(BlockTags.LOGS).addTag(BlockTags.LEAVES).addTag(BlockTags.WART_BLOCKS);
         this.getOrCreateTagBuilder(BlockTags.SNAPS_GOAT_HORN)
             .addTag(BlockTags.OVERWORLD_NATURAL_LOGS)

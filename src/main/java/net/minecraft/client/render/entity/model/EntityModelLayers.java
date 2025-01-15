@@ -53,6 +53,8 @@ public class EntityModelLayers {
     public static final EntityModelLayer BREEZE_WIND = registerMain("breeze_wind");
     public static final EntityModelLayer CAMEL = registerMain("camel");
     public static final EntityModelLayer CAMEL_BABY = registerMain("camel_baby");
+    public static final EntityModelLayer CAMEL_SADDLE = register("camel", "saddle");
+    public static final EntityModelLayer CAMEL_BABY_SADDLE = register("camel_baby", "saddle");
     public static final EntityModelLayer CAT = registerMain("cat");
     public static final EntityModelLayer CAT_BABY = registerMain("cat_baby");
     public static final EntityModelLayer CAT_BABY_COLLAR = register("cat_baby", "collar");
@@ -86,6 +88,8 @@ public class EntityModelLayers {
     public static final EntityModelLayer DOLPHIN_BABY = registerMain("dolphin_baby");
     public static final EntityModelLayer DONKEY = registerMain("donkey");
     public static final EntityModelLayer DONKEY_BABY = registerMain("donkey_baby");
+    public static final EntityModelLayer DONKEY_SADDLE = register("donkey", "saddle");
+    public static final EntityModelLayer DONKEY_BABY_SADDLE = register("donkey_baby", "saddle");
     public static final EntityModelLayer DOUBLE_CHEST_LEFT = registerMain("double_chest_left");
     public static final EntityModelLayer DOUBLE_CHEST_RIGHT = registerMain("double_chest_right");
     public static final EntityModelLayer DRAGON_SKULL = registerMain("dragon_skull");
@@ -124,8 +128,10 @@ public class EntityModelLayers {
     public static final EntityModelLayer HOPPER_MINECART = registerMain("hopper_minecart");
     public static final EntityModelLayer HORSE = registerMain("horse");
     public static final EntityModelLayer HORSE_ARMOR = registerMain("horse_armor");
+    public static final EntityModelLayer HORSE_SADDLE = register("horse", "saddle");
     public static final EntityModelLayer HORSE_BABY = registerMain("horse_baby");
     public static final EntityModelLayer HORSE_ARMOR_BABY = registerMain("horse_armor_baby");
+    public static final EntityModelLayer HORSE_BABY_SADDLE = register("horse_baby", "saddle");
     public static final EntityModelLayer HUSK = registerMain("husk");
     public static final EntityModelLayer HUSK_BABY = registerMain("husk_baby");
     public static final EntityModelLayer HUSK_BABY_INNER_ARMOR = createInnerArmor("husk_baby");
@@ -150,6 +156,8 @@ public class EntityModelLayers {
     public static final EntityModelLayer MOOSHROOM_BABY = registerMain("mooshroom_baby");
     public static final EntityModelLayer MULE = registerMain("mule");
     public static final EntityModelLayer MULE_BABY = registerMain("mule_baby");
+    public static final EntityModelLayer MULE_SADDLE = register("mule", "saddle");
+    public static final EntityModelLayer MULE_BABY_SADDLE = register("mule_baby", "saddle");
     public static final EntityModelLayer OAK_BOAT = registerMain("boat/oak");
     public static final EntityModelLayer OAK_CHEST_BOAT = registerMain("chest_boat/oak");
     public static final EntityModelLayer OCELOT = registerMain("ocelot");
@@ -208,6 +216,8 @@ public class EntityModelLayers {
     public static final EntityModelLayer SKELETON = registerMain("skeleton");
     public static final EntityModelLayer SKELETON_HORSE = registerMain("skeleton_horse");
     public static final EntityModelLayer SKELETON_HORSE_BABY = registerMain("skeleton_horse_baby");
+    public static final EntityModelLayer SKELETON_HORSE_SADDLE = register("skeleton_horse", "saddle");
+    public static final EntityModelLayer SKELETON_HORSE_BABY_SADDLE = register("skeleton_horse_baby", "saddle");
     public static final EntityModelLayer SKELETON_INNER_ARMOR = createInnerArmor("skeleton");
     public static final EntityModelLayer SKELETON_OUTER_ARMOR = createOuterArmor("skeleton");
     public static final EntityModelLayer SKELETON_SKULL = registerMain("skeleton_skull");
@@ -269,6 +279,8 @@ public class EntityModelLayers {
     public static final EntityModelLayer ZOMBIE_HEAD = registerMain("zombie_head");
     public static final EntityModelLayer ZOMBIE_HORSE = registerMain("zombie_horse");
     public static final EntityModelLayer ZOMBIE_HORSE_BABY = registerMain("zombie_horse_baby");
+    public static final EntityModelLayer ZOMBIE_HORSE_SADDLE = register("zombie_horse", "saddle");
+    public static final EntityModelLayer ZOMBIE_HORSE_BABY_SADDLE = register("zombie_horse_baby", "saddle");
     public static final EntityModelLayer ZOMBIE_INNER_ARMOR = createInnerArmor("zombie");
     public static final EntityModelLayer ZOMBIE_OUTER_ARMOR = createOuterArmor("zombie");
     public static final EntityModelLayer ZOMBIE_VILLAGER = registerMain("zombie_villager");

@@ -9,8 +9,8 @@ import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.PathUtil;
 import net.minecraft.util.StringHelper;
+import net.minecraft.util.path.PathUtil;
 
 /**
  * Handles the flattening of "moj_" import strings in the loaded GLSL shader file.

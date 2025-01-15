@@ -16,6 +16,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.SkullBlock;
 import net.minecraft.component.ComponentMap;
+import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.nbt.NbtCompound;
@@ -215,7 +216,7 @@ public class SkullBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void readComponents(BlockEntity.ComponentsAccess components) {
+    protected void readComponents(ComponentsAccess components) {
         super.readComponents(components);
         this.setOwner(components.get(DataComponentTypes.PROFILE));
         this.noteBlockSound = components.get(DataComponentTypes.NOTE_BLOCK_SOUND);

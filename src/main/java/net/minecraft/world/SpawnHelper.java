@@ -285,7 +285,7 @@ public final class SpawnHelper {
         SpawnSettings.SpawnEntry spawnEntry,
         BlockPos pos
     ) {
-        return getSpawnEntries(world, structureAccessor, chunkGenerator, spawnGroup, pos, null).getEntries().contains(spawnEntry);
+        return getSpawnEntries(world, structureAccessor, chunkGenerator, spawnGroup, pos, null).contains(spawnEntry);
     }
 
     private static Pool<SpawnSettings.SpawnEntry> getSpawnEntries(

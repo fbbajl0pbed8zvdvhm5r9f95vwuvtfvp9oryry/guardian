@@ -17,8 +17,8 @@ import java.util.Set;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.PathUtil;
 import net.minecraft.util.Util;
+import net.minecraft.util.path.PathUtil;
 import org.slf4j.Logger;
 
 public class DirectoryResourcePack extends AbstractFileResourcePack {

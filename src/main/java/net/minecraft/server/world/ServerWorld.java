@@ -1555,12 +1555,12 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         Optional<RegistryEntry<PointOfInterestType>> optional2 = PointOfInterestTypes.getTypeForState(newState);
         if (!Objects.equals(optional, optional2)) {
             BlockPos blockPos = pos.toImmutable();
-            optional.ifPresent(registryEntry -> this.getServer().execute(() -> {
+            optional.ifPresent(oldPoiType -> this.getServer().execute(() -> {
                 this.getPointOfInterestStorage().remove(blockPos);
                 DebugInfoSender.sendPoiRemoval(this, blockPos);
             }));
-            optional2.ifPresent(registryEntry -> this.getServer().execute(() -> {
-                this.getPointOfInterestStorage().add(blockPos, (RegistryEntry<PointOfInterestType>)registryEntry);
+            optional2.ifPresent(newPoiType -> this.getServer().execute(() -> {
+                this.getPointOfInterestStorage().add(blockPos, (RegistryEntry<PointOfInterestType>)newPoiType);
                 DebugInfoSender.sendPoiAddition(this, blockPos);
             }));
         }
@@ -1822,7 +1822,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         return this.entityManager.isLoaded(chunkPos);
     }
 
-    private boolean isTickingFutureReady(long chunkPos) {
+    public boolean isTickingFutureReady(long chunkPos) {
         return this.isChunkLoaded(chunkPos) && this.chunkManager.isTickingFutureReady(chunkPos);
     }
 
@@ -1831,6 +1831,10 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
      */
     public boolean shouldTickEntity(BlockPos pos) {
         return this.entityManager.shouldTick(pos) && this.chunkManager.chunkLoadingManager.getLevelManager().shouldTickEntities(ChunkPos.toLong(pos));
+    }
+
+    public boolean shouldTickTest(ChunkPos pos) {
+        return this.entityManager.shouldTickTest(pos);
     }
 
     public boolean shouldTick(BlockPos pos) {

@@ -6,6 +6,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.network.packet.s2c.play.PositionFlag;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.TeleportTarget;
 
@@ -45,7 +46,7 @@ public record PlayerPosition(Vec3d position, Vec3d deltaMovement, float yaw, flo
         float h = flags.contains(PositionFlag.X_ROT) ? currentPos.pitch : 0.0F;
         Vec3d vec3d = new Vec3d(d + newPos.position.x, e + newPos.position.y, f + newPos.position.z);
         float i = g + newPos.yaw;
-        float j = h + newPos.pitch;
+        float j = MathHelper.clamp(h + newPos.pitch, -90.0F, 90.0F);
         Vec3d vec3d2 = currentPos.deltaMovement;
         if (flags.contains(PositionFlag.ROTATE_DELTA)) {
             float k = currentPos.yaw - i;

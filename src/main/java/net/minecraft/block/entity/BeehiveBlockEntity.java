@@ -14,6 +14,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.CampfireBlock;
 import net.minecraft.block.FireBlock;
 import net.minecraft.component.ComponentMap;
+import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Entity;
@@ -51,7 +52,7 @@ public class BeehiveBlockEntity extends BlockEntity {
         "Brain",
         "CanPickUpLoot",
         "DeathTime",
-        "FallDistance",
+        "fall_distance",
         "FallFlying",
         "Fire",
         "HandItems",
@@ -305,7 +306,7 @@ public class BeehiveBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void readComponents(BlockEntity.ComponentsAccess components) {
+    protected void readComponents(ComponentsAccess components) {
         super.readComponents(components);
         this.bees.clear();
         List<BeehiveBlockEntity.BeeData> list = components.getOrDefault(DataComponentTypes.BEES, List.of());

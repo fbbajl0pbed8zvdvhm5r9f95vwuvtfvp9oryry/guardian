@@ -4,12 +4,14 @@ import com.google.common.annotations.VisibleForTesting;
 import com.mojang.serialization.Dynamic;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
+import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.entity.AnimationState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.brain.Brain;
@@ -27,6 +29,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.network.DebugInfoSender;
@@ -261,7 +264,7 @@ public class CamelEntity extends AbstractHorseEntity {
 
     @Override
     public void setJumpStrength(int strength) {
-        if (this.isSaddled() && this.dashCooldown <= 0 && this.isOnGround()) {
+        if (this.hasSaddleEquipped() && this.dashCooldown <= 0 && this.isOnGround()) {
             super.setJumpStrength(strength);
         }
     }
@@ -588,8 +591,8 @@ public class CamelEntity extends AbstractHorseEntity {
     }
 
     @Override
-    public SoundEvent getSaddleSound() {
-        return SoundEvents.ENTITY_CAMEL_SADDLE;
+    protected RegistryEntry<SoundEvent> getEquipSound(EquipmentSlot slot, ItemStack stack, EquippableComponent equippableComponent) {
+        return slot == EquipmentSlot.SADDLE ? SoundEvents.ENTITY_CAMEL_SADDLE : super.getEquipSound(slot, stack, equippableComponent);
     }
 
     @Override

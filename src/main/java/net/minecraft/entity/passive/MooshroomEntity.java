@@ -1,11 +1,15 @@
 package net.minecraft.entity.passive;
 
+import io.netty.buffer.ByteBuf;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.SuspiciousStewIngredient;
+import net.minecraft.component.ComponentType;
+import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.SuspiciousStewEffectsComponent;
 import net.minecraft.entity.EntityType;
@@ -13,7 +17,6 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.Shearable;
 import net.minecraft.entity.SpawnReason;
-import net.minecraft.entity.VariantHolder;
 import net.minecraft.entity.conversion.EntityConversionContext;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
@@ -26,6 +29,8 @@ import net.minecraft.loot.LootTables;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
@@ -35,6 +40,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.StringIdentifiable;
+import net.minecraft.util.function.ValueLists;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
@@ -42,8 +48,8 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
 
-public class MooshroomEntity extends CowEntity implements Shearable, VariantHolder<MooshroomEntity.Type> {
-    private static final TrackedData<String> TYPE = DataTracker.registerData(MooshroomEntity.class, TrackedDataHandlerRegistry.STRING);
+public class MooshroomEntity extends CowEntity implements Shearable {
+    private static final TrackedData<Integer> VARIANT = DataTracker.registerData(MooshroomEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final int MUTATION_CHANCE = 1024;
     private static final String STEW_EFFECTS_NBT_KEY = "stew_effects";
     @Nullable
@@ -68,7 +74,7 @@ public class MooshroomEntity extends CowEntity implements Shearable, VariantHold
     public void onStruckByLightning(ServerWorld world, LightningEntity lightning) {
         UUID uUID = lightning.getUuid();
         if (!uUID.equals(this.lightningId)) {
-            this.setVariant(this.getVariant() == MooshroomEntity.Type.RED ? MooshroomEntity.Type.BROWN : MooshroomEntity.Type.RED);
+            this.setVariant(this.getVariant() == MooshroomEntity.Variant.RED ? MooshroomEntity.Variant.BROWN : MooshroomEntity.Variant.RED);
             this.lightningId = uUID;
             this.playSound(SoundEvents.ENTITY_MOOSHROOM_CONVERT, 2.0F, 1.0F);
         }
@@ -77,7 +83,7 @@ public class MooshroomEntity extends CowEntity implements Shearable, VariantHold
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
-        builder.add(TYPE, MooshroomEntity.Type.RED.name);
+        builder.add(VARIANT, MooshroomEntity.Variant.RED.index);
     }
 
     @Override
@@ -114,7 +120,7 @@ public class MooshroomEntity extends CowEntity implements Shearable, VariantHold
             }
 
             return ActionResult.SUCCESS;
-        } else if (this.getVariant() == MooshroomEntity.Type.BROWN) {
+        } else if (this.getVariant() == MooshroomEntity.Variant.BROWN) {
             Optional<SuspiciousStewEffectsComponent> optional = this.getStewEffectFrom(itemStack);
             if (optional.isEmpty()) {
                 return super.interactMob(player, hand);
@@ -189,7 +195,7 @@ public class MooshroomEntity extends CowEntity implements Shearable, VariantHold
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setVariant(MooshroomEntity.Type.fromName(nbt.getString("Type")));
+        this.setVariant(MooshroomEntity.Variant.fromName(nbt.getString("Type")));
         if (nbt.contains("stew_effects", NbtElement.LIST_TYPE)) {
             SuspiciousStewEffectsComponent.CODEC.parse(NbtOps.INSTANCE, nbt.get("stew_effects")).ifSuccess(stewEffects -> this.stewEffects = stewEffects);
         }
@@ -200,47 +206,75 @@ public class MooshroomEntity extends CowEntity implements Shearable, VariantHold
         return suspiciousStewIngredient != null ? Optional.of(suspiciousStewIngredient.getStewEffects()) : Optional.empty();
     }
 
-    public void setVariant(MooshroomEntity.Type type) {
-        this.dataTracker.set(TYPE, type.name);
+    private void setVariant(MooshroomEntity.Variant variant) {
+        this.dataTracker.set(VARIANT, variant.index);
     }
 
-    public MooshroomEntity.Type getVariant() {
-        return MooshroomEntity.Type.fromName(this.dataTracker.get(TYPE));
+    public MooshroomEntity.Variant getVariant() {
+        return MooshroomEntity.Variant.fromIndex(this.dataTracker.get(VARIANT));
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(ComponentType<? extends T> type) {
+        return type == DataComponentTypes.MOOSHROOM_VARIANT ? castComponentValue((ComponentType<T>)type, this.getVariant()) : super.get(type);
+    }
+
+    @Override
+    protected void copyComponentsFrom(ComponentsAccess from) {
+        this.copyComponentFrom(from, DataComponentTypes.MOOSHROOM_VARIANT);
+        super.copyComponentsFrom(from);
+    }
+
+    @Override
+    protected <T> boolean setApplicableComponent(ComponentType<T> type, T value) {
+        if (type == DataComponentTypes.MOOSHROOM_VARIANT) {
+            this.setVariant(castComponentValue(DataComponentTypes.MOOSHROOM_VARIANT, value));
+            return true;
+        } else {
+            return super.setApplicableComponent(type, value);
+        }
     }
 
     @Nullable
     public MooshroomEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
         MooshroomEntity mooshroomEntity = EntityType.MOOSHROOM.create(serverWorld, SpawnReason.BREEDING);
         if (mooshroomEntity != null) {
-            mooshroomEntity.setVariant(this.chooseBabyType((MooshroomEntity)passiveEntity));
+            mooshroomEntity.setVariant(this.chooseBabyVariant((MooshroomEntity)passiveEntity));
         }
 
         return mooshroomEntity;
     }
 
-    private MooshroomEntity.Type chooseBabyType(MooshroomEntity mooshroom) {
-        MooshroomEntity.Type type = this.getVariant();
-        MooshroomEntity.Type type2 = mooshroom.getVariant();
-        MooshroomEntity.Type type3;
-        if (type == type2 && this.random.nextInt(1024) == 0) {
-            type3 = type == MooshroomEntity.Type.BROWN ? MooshroomEntity.Type.RED : MooshroomEntity.Type.BROWN;
+    private MooshroomEntity.Variant chooseBabyVariant(MooshroomEntity mooshroom) {
+        MooshroomEntity.Variant variant = this.getVariant();
+        MooshroomEntity.Variant variant2 = mooshroom.getVariant();
+        MooshroomEntity.Variant variant3;
+        if (variant == variant2 && this.random.nextInt(1024) == 0) {
+            variant3 = variant == MooshroomEntity.Variant.BROWN ? MooshroomEntity.Variant.RED : MooshroomEntity.Variant.BROWN;
         } else {
-            type3 = this.random.nextBoolean() ? type : type2;
+            variant3 = this.random.nextBoolean() ? variant : variant2;
         }
 
-        return type3;
+        return variant3;
     }
 
-    public enum Type implements StringIdentifiable {
-        RED("red", Blocks.RED_MUSHROOM.getDefaultState()),
-        BROWN("brown", Blocks.BROWN_MUSHROOM.getDefaultState());
+    public enum Variant implements StringIdentifiable {
+        RED("red", 0, Blocks.RED_MUSHROOM.getDefaultState()),
+        BROWN("brown", 1, Blocks.BROWN_MUSHROOM.getDefaultState());
 
-        public static final StringIdentifiable.EnumCodec<MooshroomEntity.Type> CODEC = StringIdentifiable.createCodec(MooshroomEntity.Type::values);
-        final String name;
+        public static final StringIdentifiable.EnumCodec<MooshroomEntity.Variant> CODEC = StringIdentifiable.createCodec(MooshroomEntity.Variant::values);
+        private static final IntFunction<MooshroomEntity.Variant> INDEX_MAPPER = ValueLists.createIndexToValueFunction(
+            MooshroomEntity.Variant::getIndex, values(), ValueLists.OutOfBoundsHandling.CLAMP
+        );
+        public static final PacketCodec<ByteBuf, MooshroomEntity.Variant> PACKET_CODEC = PacketCodecs.indexed(INDEX_MAPPER, MooshroomEntity.Variant::getIndex);
+        private final String name;
+        final int index;
         private final BlockState mushroom;
 
-        Type(final String name, final BlockState mushroom) {
+        Variant(final String name, final int index, final BlockState mushroom) {
             this.name = name;
+            this.index = index;
             this.mushroom = mushroom;
         }
 
@@ -253,8 +287,16 @@ public class MooshroomEntity extends CowEntity implements Shearable, VariantHold
             return this.name;
         }
 
-        static MooshroomEntity.Type fromName(String name) {
+        private int getIndex() {
+            return this.index;
+        }
+
+        static MooshroomEntity.Variant fromName(String name) {
             return CODEC.byId(name, RED);
+        }
+
+        static MooshroomEntity.Variant fromIndex(int index) {
+            return INDEX_MAPPER.apply(index);
         }
     }
 }

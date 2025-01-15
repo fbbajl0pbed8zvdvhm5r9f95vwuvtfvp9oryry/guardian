@@ -3,6 +3,9 @@ package net.minecraft.entity.passive;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
+import net.minecraft.component.ComponentType;
+import net.minecraft.component.ComponentsAccess;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
@@ -238,6 +241,28 @@ public class SheepEntity extends AnimalEntity implements Shearable {
     public void setColor(DyeColor color) {
         byte b = this.dataTracker.get(COLOR);
         this.dataTracker.set(COLOR, (byte)(b & 240 | color.getId() & 15));
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(ComponentType<? extends T> type) {
+        return type == DataComponentTypes.SHEEP_COLOR ? castComponentValue((ComponentType<T>)type, this.getColor()) : super.get(type);
+    }
+
+    @Override
+    protected void copyComponentsFrom(ComponentsAccess from) {
+        this.copyComponentFrom(from, DataComponentTypes.SHEEP_COLOR);
+        super.copyComponentsFrom(from);
+    }
+
+    @Override
+    protected <T> boolean setApplicableComponent(ComponentType<T> type, T value) {
+        if (type == DataComponentTypes.SHEEP_COLOR) {
+            this.setColor(castComponentValue(DataComponentTypes.SHEEP_COLOR, value));
+            return true;
+        } else {
+            return super.setApplicableComponent(type, value);
+        }
     }
 
     public boolean isSheared() {

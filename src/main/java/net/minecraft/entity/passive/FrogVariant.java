@@ -1,5 +1,6 @@
 package net.minecraft.entity.passive;
 
+import com.mojang.serialization.Codec;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -7,9 +8,11 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.entry.RegistryFixedCodec;
 import net.minecraft.util.Identifier;
 
 public record FrogVariant(Identifier texture) {
+    public static final Codec<RegistryEntry<FrogVariant>> CODEC = RegistryFixedCodec.of(RegistryKeys.FROG_VARIANT);
     public static final PacketCodec<RegistryByteBuf, RegistryEntry<FrogVariant>> PACKET_CODEC = PacketCodecs.registryEntry(RegistryKeys.FROG_VARIANT);
     public static final RegistryKey<FrogVariant> TEMPERATE = of(AnimalTemperature.TEMPERATE.getName());
     public static final RegistryKey<FrogVariant> WARM = of(AnimalTemperature.WARM.getName());

@@ -39,7 +39,6 @@ import net.minecraft.predicate.NumberRange;
 import net.minecraft.predicate.entity.EntityEquipmentPredicate;
 import net.minecraft.predicate.entity.EntityFlagsPredicate;
 import net.minecraft.predicate.entity.EntityPredicate;
-import net.minecraft.predicate.entity.EntitySubPredicateTypes;
 import net.minecraft.predicate.entity.LocationPredicate;
 import net.minecraft.predicate.item.EnchantmentPredicate;
 import net.minecraft.predicate.item.EnchantmentsPredicate;
@@ -51,7 +50,6 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.registry.tag.ItemTags;
@@ -645,7 +643,7 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
                                         .body(
                                             ItemPredicate.Builder.create()
                                                 .items(registryEntryLookup2, Items.WOLF_ARMOR)
-                                                .component(ComponentPredicate.builder().add(DataComponentTypes.DAMAGE, 0).build())
+                                                .component(ComponentPredicate.of(DataComponentTypes.DAMAGE, 0))
                                         )
                                 )
                         )
@@ -692,7 +690,7 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
                             EntityPredicate.contextPredicateFromEntityPredicate(
                                 EntityPredicate.Builder.create()
                                     .type(registryEntryLookup, EntityType.FROG)
-                                    .typeSpecific(EntitySubPredicateTypes.frogVariant(reference))
+                                    .components(ComponentPredicate.of(DataComponentTypes.FROG_VARIANT, reference))
                             )
                         )
                     )
@@ -764,7 +762,9 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
             .forEach(
                 entry -> builder.criterion(
                     entry.registryKey().getValue().toString(),
-                    TameAnimalCriterion.Conditions.create(EntityPredicate.Builder.create().typeSpecific(EntitySubPredicateTypes.catVariant(entry)))
+                    TameAnimalCriterion.Conditions.create(
+                        EntityPredicate.Builder.create().components(ComponentPredicate.of(DataComponentTypes.CAT_VARIANT, entry))
+                    )
                 )
             );
         return builder;
@@ -780,7 +780,7 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
                     builder.criterion(
                         key.getValue().toString(),
                         TameAnimalCriterion.Conditions.create(
-                            EntityPredicate.Builder.create().typeSpecific(EntitySubPredicateTypes.wolfVariant(RegistryEntryList.of(registryEntry)))
+                            EntityPredicate.Builder.create().components(ComponentPredicate.of(DataComponentTypes.WOLF_VARIANT, registryEntry))
                         )
                     );
                 }

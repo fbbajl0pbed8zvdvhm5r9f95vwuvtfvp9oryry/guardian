@@ -14,7 +14,7 @@ public enum Rarity implements StringIdentifiable {
     EPIC(3, "epic", Formatting.LIGHT_PURPLE);
 
     public static final Codec<Rarity> CODEC = StringIdentifiable.createBasicCodec(Rarity::values);
-    public static final IntFunction<Rarity> ID_TO_VALUE = ValueLists.createIdToValueFunction(
+    public static final IntFunction<Rarity> ID_TO_VALUE = ValueLists.createIndexToValueFunction(
         value -> value.index, values(), ValueLists.OutOfBoundsHandling.ZERO
     );
     public static final PacketCodec<ByteBuf, Rarity> PACKET_CODEC = PacketCodecs.indexed(ID_TO_VALUE, value -> value.index);

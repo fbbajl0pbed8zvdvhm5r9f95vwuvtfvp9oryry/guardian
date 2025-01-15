@@ -6,9 +6,6 @@ import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
-import java.nio.file.FileSystemAlreadyExistsException;
-import java.nio.file.FileSystemNotFoundException;
-import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -26,6 +23,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.resource.metadata.ResourceMetadataMap;
 import net.minecraft.util.Util;
+import net.minecraft.util.path.PathResolving;
 import org.slf4j.Logger;
 
 public class DefaultResourcePackBuilder {
@@ -48,7 +46,7 @@ public class DefaultResourcePackBuilder {
                             LOGGER.warn("Assets URL '{}' uses unexpected schema", uRI);
                         }
 
-                        Path path = toPath(uRI);
+                        Path path = PathResolving.toPath(uRI);
                         builder.put(resourceType, path.getParent());
                     } catch (Exception exception) {
                         LOGGER.error("Couldn't resolve path to vanilla assets", exception);
@@ -63,22 +61,6 @@ public class DefaultResourcePackBuilder {
     private final Map<ResourceType, Set<Path>> paths = new EnumMap<>(ResourceType.class);
     private ResourceMetadataMap metadataMap = ResourceMetadataMap.of();
     private final Set<String> namespaces = new HashSet<>();
-
-    private static Path toPath(URI uri) throws IOException {
-        try {
-            return Paths.get(uri);
-        } catch (FileSystemNotFoundException var3) {
-        } catch (Throwable throwable) {
-            LOGGER.warn("Unable to get path for: {}", uri, throwable);
-        }
-
-        try {
-            FileSystems.newFileSystem(uri, Collections.emptyMap());
-        } catch (FileSystemAlreadyExistsException var2) {
-        }
-
-        return Paths.get(uri);
-    }
 
     private boolean exists(Path path) {
         if (!Files.exists(path)) {

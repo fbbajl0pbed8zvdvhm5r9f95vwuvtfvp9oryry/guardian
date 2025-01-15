@@ -16,6 +16,7 @@ import net.minecraft.loot.context.LootContext;
 import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.loot.context.LootWorldContext;
+import net.minecraft.predicate.ComponentPredicate;
 import net.minecraft.predicate.NbtPredicate;
 import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.registry.tag.TagKey;
@@ -40,7 +41,8 @@ public record EntityPredicate(
     Optional<EntityPredicate> passenger,
     Optional<EntityPredicate> targetedEntity,
     Optional<String> team,
-    Optional<SlotsPredicate> slots
+    Optional<SlotsPredicate> slots,
+    Optional<ComponentPredicate> components
 ) {
     public static final Codec<EntityPredicate> CODEC = Codec.recursive(
         "EntityPredicate",
@@ -60,7 +62,8 @@ public record EntityPredicate(
                     entityPredicateCodec.optionalFieldOf("passenger").forGetter(EntityPredicate::passenger),
                     entityPredicateCodec.optionalFieldOf("targeted_entity").forGetter(EntityPredicate::targetedEntity),
                     Codec.STRING.optionalFieldOf("team").forGetter(EntityPredicate::team),
-                    SlotsPredicate.CODEC.optionalFieldOf("slots").forGetter(EntityPredicate::slots)
+                    SlotsPredicate.CODEC.optionalFieldOf("slots").forGetter(EntityPredicate::slots),
+                    ComponentPredicate.CODEC.optionalFieldOf("components").forGetter(EntityPredicate::components)
                 )
                 .apply(instance, EntityPredicate::new)
         )
@@ -173,7 +176,11 @@ public record EntityPredicate(
             }
         }
 
-        return this.slots.isPresent() && !this.slots.get().matches(entity) ? false : !this.nbt.isPresent() || this.nbt.get().test(entity);
+        if (this.slots.isPresent() && !this.slots.get().matches(entity)) {
+            return false;
+        } else {
+            return this.components.isPresent() && !this.components.get().test(entity) ? false : this.nbt.isEmpty() || this.nbt.get().test(entity);
+        }
     }
 
     public static LootContext createAdvancementEntityLootContext(ServerPlayerEntity player, Entity target) {
@@ -202,6 +209,7 @@ public record EntityPredicate(
         private Optional<EntityPredicate> targetedEntity = Optional.empty();
         private Optional<String> team = Optional.empty();
         private Optional<SlotsPredicate> slots = Optional.empty();
+        private Optional<ComponentPredicate> components = Optional.empty();
 
         public static EntityPredicate.Builder create() {
             return new EntityPredicate.Builder();
@@ -307,6 +315,11 @@ public record EntityPredicate(
             return this;
         }
 
+        public EntityPredicate.Builder components(ComponentPredicate components) {
+            this.components = Optional.of(components);
+            return this;
+        }
+
         public EntityPredicate build() {
             return new EntityPredicate(
                 this.type,
@@ -323,7 +336,8 @@ public record EntityPredicate(
                 this.passenger,
                 this.targetedEntity,
                 this.team,
-                this.slots
+                this.slots,
+                this.components
             );
         }
     }

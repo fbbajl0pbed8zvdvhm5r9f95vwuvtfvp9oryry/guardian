@@ -101,6 +101,7 @@ import net.minecraft.network.packet.s2c.play.StopSoundS2CPacket;
 import net.minecraft.network.packet.s2c.play.SubtitleS2CPacket;
 import net.minecraft.network.packet.s2c.play.SynchronizeRecipesS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
+import net.minecraft.network.packet.s2c.play.TestInstanceBlockStatusS2CPacket;
 import net.minecraft.network.packet.s2c.play.TickStepS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitleS2CPacket;
@@ -358,5 +359,7 @@ public interface ClientPlayPacketListener extends ClientPingResultPacketListener
     void onSetCursorItem(SetCursorItemS2CPacket packet);
 
     void onSetPlayerInventory(SetPlayerInventoryS2CPacket packet);
+
+    void onTestInstanceBlockStatus(TestInstanceBlockStatusS2CPacket packet);
 }
 

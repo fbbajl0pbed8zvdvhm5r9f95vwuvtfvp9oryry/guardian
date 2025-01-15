@@ -137,6 +137,7 @@ public class CommandManager {
         TeamMsgCommand.register(this.dispatcher);
         TeleportCommand.register(this.dispatcher);
         TellRawCommand.register(this.dispatcher, commandRegistryAccess);
+        TestCommand.register(this.dispatcher, commandRegistryAccess);
         TickCommand.register(this.dispatcher);
         TimeCommand.register(this.dispatcher);
         TitleCommand.register(this.dispatcher, commandRegistryAccess);
@@ -148,7 +149,6 @@ public class CommandManager {
         }
 
         if (SharedConstants.isDevelopment) {
-            TestCommand.register(this.dispatcher);
             RaidCommand.register(this.dispatcher, commandRegistryAccess);
             DebugPathCommand.register(this.dispatcher);
             DebugMobSpawningCommand.register(this.dispatcher);

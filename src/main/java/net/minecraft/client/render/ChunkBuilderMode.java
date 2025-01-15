@@ -12,7 +12,7 @@ public enum ChunkBuilderMode implements TranslatableOption {
     PLAYER_AFFECTED(1, "options.prioritizeChunkUpdates.byPlayer"),
     NEARBY(2, "options.prioritizeChunkUpdates.nearby");
 
-    private static final IntFunction<ChunkBuilderMode> BY_ID = ValueLists.createIdToValueFunction(
+    private static final IntFunction<ChunkBuilderMode> BY_ID = ValueLists.createIndexToValueFunction(
         ChunkBuilderMode::getId, values(), ValueLists.OutOfBoundsHandling.WRAP
     );
     private final int id;

@@ -46,6 +46,7 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<List<PlayerEntity>> NEAREST_PLAYERS = register("nearest_players");
     public static final MemoryModuleType<PlayerEntity> NEAREST_VISIBLE_PLAYER = register("nearest_visible_player");
     public static final MemoryModuleType<PlayerEntity> NEAREST_VISIBLE_TARGETABLE_PLAYER = register("nearest_visible_targetable_player");
+    public static final MemoryModuleType<List<PlayerEntity>> NEAREST_VISIBLE_TARGETABLE_PLAYERS = register("nearest_visible_targetable_players");
     public static final MemoryModuleType<WalkTarget> WALK_TARGET = register("walk_target");
     public static final MemoryModuleType<LookTarget> LOOK_TARGET = register("look_target");
     public static final MemoryModuleType<LivingEntity> ATTACK_TARGET = register("attack_target");

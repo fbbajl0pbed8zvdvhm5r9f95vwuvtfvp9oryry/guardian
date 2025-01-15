@@ -30,7 +30,7 @@ public class EquippableDispenserBehavior extends ItemDispenserBehavior {
         ItemStack itemStack = stack.split(1);
         livingEntity.equipStack(equipmentSlot, itemStack);
         if (livingEntity instanceof MobEntity mobEntity) {
-            mobEntity.setEquipmentDropChance(equipmentSlot, 2.0F);
+            mobEntity.setDropGuaranteed(equipmentSlot);
             mobEntity.setPersistent();
         }
 

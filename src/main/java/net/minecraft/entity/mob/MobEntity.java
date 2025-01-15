@@ -1,11 +1,9 @@
 package net.minecraft.entity.mob;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.collect.Iterables;
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +21,7 @@ import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.provider.EnchantmentProviders;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityEquipment;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentDropChances;
@@ -57,6 +56,8 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.vehicle.AbstractBoatEntity;
 import net.minecraft.fluid.Fluid;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.SingleStackInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -68,10 +69,10 @@ import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.loot.context.LootWorldContext;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.network.DebugInfoSender;
@@ -81,7 +82,6 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -161,9 +161,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     @Nullable
     private LivingEntity target;
     private final MobVisibilityCache visibilityCache;
-    private final DefaultedList<ItemStack> handItems = DefaultedList.ofSize(2, ItemStack.EMPTY);
-    private final DefaultedList<ItemStack> armorItems = DefaultedList.ofSize(4, ItemStack.EMPTY);
-    private ItemStack bodyArmor = ItemStack.EMPTY;
+    private EntityEquipment equipment = new EntityEquipment();
     private EquipmentDropChances equipmentDropChances = EquipmentDropChances.DEFAULT;
     private boolean canPickUpLoot;
     private boolean persistent;
@@ -332,9 +330,11 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
             int i = this.experiencePoints;
 
             for (EquipmentSlot equipmentSlot : EquipmentSlot.VALUES) {
-                ItemStack itemStack = this.getEquippedStack(equipmentSlot);
-                if (!itemStack.isEmpty() && this.equipmentDropChances.get(equipmentSlot) <= 1.0F) {
-                    i += 1 + this.random.nextInt(3);
+                if (equipmentSlot.increasesDroppedExperience()) {
+                    ItemStack itemStack = this.getEquippedStack(equipmentSlot);
+                    if (!itemStack.isEmpty() && this.equipmentDropChances.get(equipmentSlot) <= 1.0F) {
+                        i += 1 + this.random.nextInt(3);
+                    }
                 }
             }
 
@@ -392,34 +392,13 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         super.writeCustomDataToNbt(nbt);
         nbt.putBoolean("CanPickUpLoot", this.canPickUpLoot());
         nbt.putBoolean("PersistenceRequired", this.persistent);
-        NbtList nbtList = new NbtList();
-
-        for (ItemStack itemStack : this.armorItems) {
-            if (!itemStack.isEmpty()) {
-                nbtList.add(itemStack.toNbt(this.getRegistryManager()));
-            } else {
-                nbtList.add(new NbtCompound());
-            }
+        if (!this.equipment.isEmpty()) {
+            RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+            nbt.put("equipment", EntityEquipment.CODEC.encodeStart(registryOps, this.equipment).getOrThrow());
         }
 
-        nbt.put("ArmorItems", nbtList);
         if (!this.equipmentDropChances.equals(EquipmentDropChances.DEFAULT)) {
             nbt.put("drop_chances", EquipmentDropChances.CODEC.encodeStart(NbtOps.INSTANCE, this.equipmentDropChances).getOrThrow());
-        }
-
-        NbtList nbtList2 = new NbtList();
-
-        for (ItemStack itemStack2 : this.handItems) {
-            if (!itemStack2.isEmpty()) {
-                nbtList2.add(itemStack2.toNbt(this.getRegistryManager()));
-            } else {
-                nbtList2.add(new NbtCompound());
-            }
-        }
-
-        nbt.put("HandItems", nbtList2);
-        if (!this.bodyArmor.isEmpty()) {
-            nbt.put("body_armor_item", this.bodyArmor.toNbt(this.getRegistryManager()));
         }
 
         this.writeLeashDataToNbt(nbt, this.leashData);
@@ -442,15 +421,14 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         super.readCustomDataFromNbt(nbt);
         this.setCanPickUpLoot(nbt.getBoolean("CanPickUpLoot"));
         this.persistent = nbt.getBoolean("PersistenceRequired");
-        if (nbt.contains("ArmorItems", NbtElement.LIST_TYPE)) {
-            NbtList nbtList = nbt.getList("ArmorItems", NbtElement.COMPOUND_TYPE);
-
-            for (int i = 0; i < this.armorItems.size(); i++) {
-                NbtCompound nbtCompound = nbtList.getCompound(i);
-                this.armorItems.set(i, ItemStack.fromNbtOrEmpty(this.getRegistryManager(), nbtCompound));
-            }
+        if (nbt.contains("equipment")) {
+            RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+            EntityEquipment.CODEC
+                .parse(registryOps, nbt.get("equipment"))
+                .resultOrPartial(string -> LOGGER.warn("Failed to parse equipment: {}", string))
+                .ifPresent(entityEquipment -> this.equipment = entityEquipment);
         } else {
-            Collections.fill(this.armorItems, ItemStack.EMPTY);
+            this.equipment = new EntityEquipment();
         }
 
         if (nbt.contains("drop_chances")) {
@@ -460,23 +438,6 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
                 .ifPresent(equipmentDropChances -> this.equipmentDropChances = equipmentDropChances);
         } else {
             this.equipmentDropChances = EquipmentDropChances.DEFAULT;
-        }
-
-        if (nbt.contains("HandItems", NbtElement.LIST_TYPE)) {
-            NbtList nbtList2 = nbt.getList("HandItems", NbtElement.COMPOUND_TYPE);
-
-            for (int j = 0; j < this.handItems.size(); j++) {
-                NbtCompound nbtCompound2 = nbtList2.getCompound(j);
-                this.handItems.set(j, ItemStack.fromNbtOrEmpty(this.getRegistryManager(), nbtCompound2));
-            }
-        } else {
-            Collections.fill(this.handItems, ItemStack.EMPTY);
-        }
-
-        if (nbt.contains("body_armor_item", NbtElement.COMPOUND_TYPE)) {
-            this.bodyArmor = ItemStack.fromNbt(this.getRegistryManager(), nbt.getCompound("body_armor_item")).orElse(ItemStack.EMPTY);
-        } else {
-            this.bodyArmor = ItemStack.EMPTY;
         }
 
         this.readLeashDataFromNbt(nbt);
@@ -577,6 +538,10 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
 
     public ItemStack tryEquip(ServerWorld world, ItemStack stack) {
         EquipmentSlot equipmentSlot = this.getPreferredEquipmentSlot(stack);
+        if (!this.canEquip(stack, equipmentSlot)) {
+            return ItemStack.EMPTY;
+        }
+
         ItemStack itemStack = this.getEquippedStack(equipmentSlot);
         boolean bl = this.prefersNewEquipment(stack, itemStack, equipmentSlot);
         if (equipmentSlot.isArmorSlot() && !bl) {
@@ -893,27 +858,16 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         return this.getSafeFallDistance(i);
     }
 
-    @Override
-    public Iterable<ItemStack> getHandItems() {
-        return this.handItems;
-    }
-
-    @Override
-    public Iterable<ItemStack> getArmorItems() {
-        return this.armorItems;
-    }
-
     public ItemStack getBodyArmor() {
-        return this.bodyArmor;
+        return this.getEquippedStack(EquipmentSlot.BODY);
     }
 
-    @Override
-    public boolean canUseSlot(EquipmentSlot slot) {
-        return slot != EquipmentSlot.BODY;
+    public boolean hasSaddleEquipped() {
+        return this.hasStackEquipped(EquipmentSlot.SADDLE);
     }
 
     public boolean isWearingBodyArmor() {
-        return !this.getEquippedStack(EquipmentSlot.BODY).isEmpty();
+        return this.hasStackEquipped(EquipmentSlot.BODY);
     }
 
     public void equipBodyArmor(ItemStack stack) {
@@ -921,34 +875,42 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     }
 
     @Override
-    public Iterable<ItemStack> getAllArmorItems() {
-        return this.bodyArmor.isEmpty() ? this.armorItems : Iterables.concat(this.armorItems, List.of(this.bodyArmor));
-    }
-
-    @Override
     public ItemStack getEquippedStack(EquipmentSlot slot) {
-        return switch (slot.getType()) {
-            case HAND -> (ItemStack)this.handItems.get(slot.getEntitySlotId());
-            case HUMANOID_ARMOR -> (ItemStack)this.armorItems.get(slot.getEntitySlotId());
-            case ANIMAL_ARMOR -> this.bodyArmor;
-        };
+        return this.equipment.get(slot);
     }
 
     @Override
     public void equipStack(EquipmentSlot slot, ItemStack stack) {
         this.processEquippedStack(stack);
-        switch (slot.getType()) {
-            case HAND:
-                this.onEquipStack(slot, this.handItems.set(slot.getEntitySlotId(), stack), stack);
-                break;
-            case HUMANOID_ARMOR:
-                this.onEquipStack(slot, this.armorItems.set(slot.getEntitySlotId(), stack), stack);
-                break;
-            case ANIMAL_ARMOR:
-                ItemStack itemStack = this.bodyArmor;
-                this.bodyArmor = stack;
-                this.onEquipStack(slot, itemStack, stack);
-        }
+        ItemStack itemStack = this.equipment.put(slot, stack);
+        this.onEquipStack(slot, itemStack, stack);
+    }
+
+    public Inventory createEquipmentInventory(final EquipmentSlot slot) {
+        return new SingleStackInventory() {
+            @Override
+            public ItemStack getStack() {
+                return MobEntity.this.getEquippedStack(slot);
+            }
+
+            @Override
+            public void setStack(ItemStack stack) {
+                MobEntity.this.equipStack(slot, stack);
+                if (!stack.isEmpty()) {
+                    MobEntity.this.setDropGuaranteed(slot);
+                    MobEntity.this.setPersistent();
+                }
+            }
+
+            @Override
+            public void markDirty() {
+            }
+
+            @Override
+            public boolean canPlayerUse(PlayerEntity player) {
+                return player.getVehicle() == MobEntity.this || player.canInteractWithEntity(MobEntity.this, 4.0);
+            }
+        };
     }
 
     @Override
@@ -1491,11 +1453,13 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     @Override
     protected void removeFromDimension() {
         super.removeFromDimension();
-        this.getEquippedItems().forEach(stack -> {
-            if (!stack.isEmpty()) {
-                stack.setCount(0);
+
+        for (EquipmentSlot equipmentSlot : EquipmentSlot.VALUES) {
+            ItemStack itemStack = this.getEquippedStack(equipmentSlot);
+            if (!itemStack.isEmpty()) {
+                itemStack.setCount(0);
             }
-        });
+        }
     }
 
     @Nullable

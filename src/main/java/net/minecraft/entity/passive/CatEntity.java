@@ -5,6 +5,8 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.BlockState;
+import net.minecraft.component.ComponentType;
+import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.EntityData;
@@ -14,7 +16,6 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
-import net.minecraft.entity.VariantHolder;
 import net.minecraft.entity.ai.goal.AnimalMateGoal;
 import net.minecraft.entity.ai.goal.AttackGoal;
 import net.minecraft.entity.ai.goal.CatSitOnBlockGoal;
@@ -69,7 +70,7 @@ import net.minecraft.world.World;
 /**
  * Meow.
  */
-public class CatEntity extends TameableEntity implements VariantHolder<RegistryEntry<CatVariant>> {
+public class CatEntity extends TameableEntity {
     public static final double CROUCHING_SPEED = 0.6;
     public static final double NORMAL_SPEED = 0.8;
     public static final double SPRINTING_SPEED = 1.33;
@@ -119,8 +120,38 @@ public class CatEntity extends TameableEntity implements VariantHolder<RegistryE
         return this.dataTracker.get(CAT_VARIANT);
     }
 
-    public void setVariant(RegistryEntry<CatVariant> registryEntry) {
-        this.dataTracker.set(CAT_VARIANT, registryEntry);
+    private void setVariant(RegistryEntry<CatVariant> variant) {
+        this.dataTracker.set(CAT_VARIANT, variant);
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(ComponentType<? extends T> type) {
+        if (type == DataComponentTypes.CAT_VARIANT) {
+            return castComponentValue((ComponentType<T>)type, this.getVariant());
+        } else {
+            return type == DataComponentTypes.CAT_COLLAR ? castComponentValue((ComponentType<T>)type, this.getCollarColor()) : super.get(type);
+        }
+    }
+
+    @Override
+    protected void copyComponentsFrom(ComponentsAccess from) {
+        this.copyComponentFrom(from, DataComponentTypes.CAT_VARIANT);
+        this.copyComponentFrom(from, DataComponentTypes.CAT_COLLAR);
+        super.copyComponentsFrom(from);
+    }
+
+    @Override
+    protected <T> boolean setApplicableComponent(ComponentType<T> type, T value) {
+        if (type == DataComponentTypes.CAT_VARIANT) {
+            this.setVariant(castComponentValue(DataComponentTypes.CAT_VARIANT, value));
+            return true;
+        } else if (type == DataComponentTypes.CAT_COLLAR) {
+            this.setCollarColor(castComponentValue(DataComponentTypes.CAT_COLLAR, value));
+            return true;
+        } else {
+            return super.setApplicableComponent(type, value);
+        }
     }
 
     /**

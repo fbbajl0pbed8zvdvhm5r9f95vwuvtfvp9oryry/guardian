@@ -101,9 +101,9 @@ public class FarmlandBlock extends Block {
     }
 
     @Override
-    public void onLandedUpon(World world, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
+    public void onLandedUpon(World world, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
         if (world instanceof ServerWorld serverWorld
-            && world.random.nextFloat() < fallDistance - 0.5F
+            && world.random.nextFloat() < fallDistance - 0.5
             && entity instanceof LivingEntity
             && (entity instanceof PlayerEntity || serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING))
             && entity.getWidth() * entity.getWidth() * entity.getHeight() > 0.512F) {

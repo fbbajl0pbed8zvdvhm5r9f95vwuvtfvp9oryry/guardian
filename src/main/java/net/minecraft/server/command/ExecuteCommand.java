@@ -34,6 +34,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.pattern.CachedBlockPosition;
+import net.minecraft.command.ArgumentGetter;
 import net.minecraft.command.CommandFunctionAction;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.CommandSource;
@@ -1097,14 +1098,14 @@ public class ExecuteCommand {
         ContextChain<T> contextChain,
         @Nullable NbtCompound args,
         ExecutionControl<T> control,
-        ExecuteCommand.FunctionNamesGetter<T, Collection<CommandFunction<T>>> functionNamesGetter,
+        ArgumentGetter<CommandContext<T>, Collection<CommandFunction<T>>> functionNamesGetter,
         ExecutionFlags flags
     ) {
         List<T> list = new ArrayList<>(sources.size());
 
         Collection<CommandFunction<T>> collection;
         try {
-            collection = functionNamesGetter.get(contextChain.getTopContext().copyFor(baseSource));
+            collection = functionNamesGetter.apply(contextChain.getTopContext().copyFor(baseSource));
         } catch (CommandSyntaxException commandSyntaxException) {
             baseSource.handleException(commandSyntaxException, flags.isSilent(), control.getTracer());
             return;
@@ -1164,11 +1165,6 @@ public class ExecuteCommand {
     @FunctionalInterface
     interface ExistsCondition {
         int test(CommandContext<ServerCommandSource> context) throws CommandSyntaxException;
-    }
-
-    @FunctionalInterface
-    public interface FunctionNamesGetter<T, R> {
-        R get(CommandContext<T> context) throws CommandSyntaxException;
     }
 
     static class IfUnlessRedirector implements Forkable.RedirectModifier<ServerCommandSource> {

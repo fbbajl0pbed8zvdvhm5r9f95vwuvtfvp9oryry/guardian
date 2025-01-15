@@ -29,6 +29,12 @@ public interface RegistryEntryLookup<T> {
         default <T> Optional<RegistryEntry.Reference<T>> getOptionalEntry(RegistryKey<T> registryRef) {
             return this.getOptional(registryRef.getRegistryRef()).flatMap(registryEntryLookup -> registryEntryLookup.getOptional(registryRef));
         }
+
+        default <T> RegistryEntry.Reference<T> getEntryOrThrow(RegistryKey<T> key) {
+            return this.getOptional(key.getRegistryRef())
+                .flatMap(registry -> registry.getOptional(key))
+                .orElseThrow(() -> new IllegalStateException("Missing element " + key));
+        }
     }
 }
 

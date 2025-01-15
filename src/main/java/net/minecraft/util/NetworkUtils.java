@@ -23,6 +23,7 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.OptionalLong;
 import javax.annotation.Nullable;
+import net.minecraft.util.path.PathUtil;
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 

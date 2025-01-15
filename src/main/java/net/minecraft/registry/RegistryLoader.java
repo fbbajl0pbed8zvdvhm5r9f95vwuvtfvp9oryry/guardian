@@ -46,6 +46,8 @@ import net.minecraft.resource.ResourceManager;
 import net.minecraft.structure.StructureSet;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.structure.processor.StructureProcessorType;
+import net.minecraft.test.TestEnvironmentDefinition;
+import net.minecraft.test.TestInstance;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashException;
@@ -102,7 +104,9 @@ public class RegistryLoader {
         new RegistryLoader.Entry<>(RegistryKeys.ENCHANTMENT, Enchantment.CODEC),
         new RegistryLoader.Entry<>(RegistryKeys.ENCHANTMENT_PROVIDER, EnchantmentProvider.CODEC),
         new RegistryLoader.Entry<>(RegistryKeys.JUKEBOX_SONG, JukeboxSong.CODEC),
-        new RegistryLoader.Entry<>(RegistryKeys.INSTRUMENT, Instrument.CODEC)
+        new RegistryLoader.Entry<>(RegistryKeys.INSTRUMENT, Instrument.CODEC),
+        new RegistryLoader.Entry<>(RegistryKeys.TEST_ENVIRONMENT, TestEnvironmentDefinition.CODEC),
+        new RegistryLoader.Entry<>(RegistryKeys.TEST_INSTANCE, TestInstance.CODEC)
     );
     public static final List<RegistryLoader.Entry<?>> DIMENSION_REGISTRIES = List.of(new RegistryLoader.Entry<>(RegistryKeys.DIMENSION, DimensionOptions.CODEC));
     public static final List<RegistryLoader.Entry<?>> SYNCED_REGISTRIES = List.of(
@@ -118,7 +122,9 @@ public class RegistryLoader {
         new RegistryLoader.Entry<>(RegistryKeys.BANNER_PATTERN, BannerPattern.CODEC),
         new RegistryLoader.Entry<>(RegistryKeys.ENCHANTMENT, Enchantment.CODEC),
         new RegistryLoader.Entry<>(RegistryKeys.JUKEBOX_SONG, JukeboxSong.CODEC),
-        new RegistryLoader.Entry<>(RegistryKeys.INSTRUMENT, Instrument.CODEC)
+        new RegistryLoader.Entry<>(RegistryKeys.INSTRUMENT, Instrument.CODEC),
+        new RegistryLoader.Entry<>(RegistryKeys.TEST_ENVIRONMENT, TestEnvironmentDefinition.CODEC),
+        new RegistryLoader.Entry<>(RegistryKeys.TEST_INSTANCE, TestInstance.CODEC)
     );
 
     public static DynamicRegistryManager.Immutable loadFromResource(
@@ -153,7 +159,7 @@ public class RegistryLoader {
             }
 
             if (loader.data.requiredNonEmpty && registry.size() == 0) {
-                map.put(registry.getKey(), new IllegalStateException("Registry must be non-empty"));
+                map.put(registry.getKey(), new IllegalStateException("Registry must be non-empty: " + registry.getKey().getValue()));
             }
         });
         if (!map.isEmpty()) {

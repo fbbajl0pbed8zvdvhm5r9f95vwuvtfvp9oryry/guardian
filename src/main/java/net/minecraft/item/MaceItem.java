@@ -71,7 +71,7 @@ public class MaceItem extends Item {
                     serverPlayerEntity2.setSpawnExtraParticlesOnFall(true);
                 }
 
-                SoundEvent soundEvent = attacker.fallDistance > 5.0F ? SoundEvents.ITEM_MACE_SMASH_GROUND_HEAVY : SoundEvents.ITEM_MACE_SMASH_GROUND;
+                SoundEvent soundEvent = attacker.fallDistance > 5.0 ? SoundEvents.ITEM_MACE_SMASH_GROUND_HEAVY : SoundEvents.ITEM_MACE_SMASH_GROUND;
                 serverWorld.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), soundEvent, attacker.getSoundCategory(), 1.0F, 1.0F);
             } else {
                 serverWorld.playSound(
@@ -105,21 +105,21 @@ public class MaceItem extends Item {
                 return 0.0F;
             }
 
-            float f = 3.0F;
-            float g = 8.0F;
-            float h = livingEntity.fallDistance;
-            float i;
-            if (h <= 3.0F) {
-                i = 4.0F * h;
-            } else if (h <= 8.0F) {
-                i = 12.0F + 2.0F * (h - 3.0F);
+            double d = 3.0;
+            double e = 8.0;
+            double f = livingEntity.fallDistance;
+            double g;
+            if (f <= 3.0) {
+                g = 4.0 * f;
+            } else if (f <= 8.0) {
+                g = 12.0 + 2.0 * (f - 3.0);
             } else {
-                i = 22.0F + h - 8.0F;
+                g = 22.0 + f - 8.0;
             }
 
             return livingEntity.getWorld() instanceof ServerWorld serverWorld
-                ? i + EnchantmentHelper.getSmashDamagePerFallenBlock(serverWorld, livingEntity.getWeaponStack(), target, damageSource, 0.0F) * h
-                : i;
+                ? (float)(g + EnchantmentHelper.getSmashDamagePerFallenBlock(serverWorld, livingEntity.getWeaponStack(), target, damageSource, 0.0F) * f)
+                : (float)g;
         } else {
             return 0.0F;
         }
@@ -160,12 +160,12 @@ public class MaceItem extends Item {
     private static double getKnockback(Entity attacker, LivingEntity attacked, Vec3d distance) {
         return (3.5 - distance.length())
             * 0.7F
-            * (attacker.fallDistance > 5.0F ? 2 : 1)
+            * (attacker.fallDistance > 5.0 ? 2 : 1)
             * (1.0 - attacked.getAttributeValue(EntityAttributes.KNOCKBACK_RESISTANCE));
     }
 
     public static boolean shouldDealAdditionalDamage(LivingEntity attacker) {
-        return attacker.fallDistance > 1.5F && !attacker.isGliding();
+        return attacker.fallDistance > 1.5 && !attacker.isGliding();
     }
 
     @Nullable

@@ -13,7 +13,7 @@ public class Schema2100 extends IdentifierNormalizingSchema {
     }
 
     protected static void registerEntity(Schema schema, Map<String, Supplier<TypeTemplate>> entityTypes, String name) {
-        schema.register(entityTypes, name, () -> Schema100.targetItems(schema));
+        schema.registerSimple(entityTypes, name);
     }
 
     @Override

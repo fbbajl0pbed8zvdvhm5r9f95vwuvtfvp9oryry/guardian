@@ -19,6 +19,8 @@ import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.structure.StructureSets;
 import net.minecraft.structure.pool.StructurePools;
 import net.minecraft.structure.processor.StructureProcessorLists;
+import net.minecraft.test.TestEnvironments;
+import net.minecraft.test.TestInstances;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.world.biome.Biome;
@@ -66,7 +68,9 @@ public class BuiltinRegistries {
         .addRegistry(RegistryKeys.ENCHANTMENT_PROVIDER, EnchantmentProviders::bootstrap)
         .addRegistry(RegistryKeys.JUKEBOX_SONG, JukeboxSongs::bootstrap)
         .addRegistry(RegistryKeys.INSTRUMENT, Instruments::bootstrap)
-        .addRegistry(RegistryKeys.PIG_VARIANT, PigVariants::bootstrap);
+        .addRegistry(RegistryKeys.PIG_VARIANT, PigVariants::bootstrap)
+        .addRegistry(RegistryKeys.TEST_ENVIRONMENT, TestEnvironments::bootstrap)
+        .addRegistry(RegistryKeys.TEST_INSTANCE, TestInstances::bootstrap);
 
     private static void validate(RegistryWrapper.WrapperLookup registries) {
         validate(registries.getOrThrow(RegistryKeys.PLACED_FEATURE), registries.getOrThrow(RegistryKeys.BIOME));

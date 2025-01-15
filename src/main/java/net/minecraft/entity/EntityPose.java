@@ -26,7 +26,7 @@ public enum EntityPose {
     SHOOTING(16),
     INHALING(17);
 
-    public static final IntFunction<EntityPose> INDEX_TO_VALUE = ValueLists.createIdToValueFunction(
+    public static final IntFunction<EntityPose> INDEX_TO_VALUE = ValueLists.createIndexToValueFunction(
         EntityPose::getIndex, values(), ValueLists.OutOfBoundsHandling.ZERO
     );
     public static final PacketCodec<ByteBuf, EntityPose> PACKET_CODEC = PacketCodecs.indexed(INDEX_TO_VALUE, EntityPose::getIndex);

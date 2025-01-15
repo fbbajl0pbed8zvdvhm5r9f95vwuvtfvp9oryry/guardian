@@ -57,7 +57,7 @@ public class PointedDripstoneBlock extends Block implements Falling, Waterloggab
     private static final float field_31214 = 1.0F;
     private static final int field_31215 = 40;
     private static final int field_31200 = 6;
-    private static final float field_31201 = 2.0F;
+    private static final float field_31201 = 2.5F;
     private static final int field_31202 = 2;
     private static final float field_33566 = 5.0F;
     private static final float field_33567 = 0.011377778F;
@@ -147,9 +147,9 @@ public class PointedDripstoneBlock extends Block implements Falling, Waterloggab
     }
 
     @Override
-    public void onLandedUpon(World world, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
+    public void onLandedUpon(World world, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
         if (state.get(VERTICAL_DIRECTION) == Direction.UP && state.get(THICKNESS) == Thickness.TIP) {
-            entity.handleFallDamage(fallDistance + 2.0F, 2.0F, world.getDamageSources().stalagmite());
+            entity.handleFallDamage(fallDistance + 2.5, 2.0F, world.getDamageSources().stalagmite());
         } else {
             super.onLandedUpon(world, state, pos, entity, fallDistance);
         }

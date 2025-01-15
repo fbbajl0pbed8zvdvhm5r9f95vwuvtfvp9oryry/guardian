@@ -23,6 +23,7 @@ import javax.annotation.Nullable;
 import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.logging.LogWriter;
 import net.minecraft.util.path.CacheFiles;
+import net.minecraft.util.path.PathUtil;
 import net.minecraft.util.thread.SimpleConsecutiveExecutor;
 import org.slf4j.Logger;
 

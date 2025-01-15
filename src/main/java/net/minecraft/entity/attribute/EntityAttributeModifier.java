@@ -80,7 +80,7 @@ public record EntityAttributeModifier(Identifier id, double value, EntityAttribu
          */
         ADD_MULTIPLIED_TOTAL("add_multiplied_total", 2);
 
-        public static final IntFunction<EntityAttributeModifier.Operation> ID_TO_VALUE = ValueLists.createIdToValueFunction(
+        public static final IntFunction<EntityAttributeModifier.Operation> ID_TO_VALUE = ValueLists.createIndexToValueFunction(
             EntityAttributeModifier.Operation::getId, values(), ValueLists.OutOfBoundsHandling.ZERO
         );
         public static final PacketCodec<ByteBuf, EntityAttributeModifier.Operation> PACKET_CODEC = PacketCodecs.indexed(

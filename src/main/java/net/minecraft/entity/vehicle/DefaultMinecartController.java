@@ -404,7 +404,9 @@ public class DefaultMinecartController extends MinecartController {
 
     @Override
     public Vec3d limitSpeed(Vec3d velocity) {
-        return new Vec3d(MathHelper.clamp(velocity.x, -0.4, 0.4), velocity.y, MathHelper.clamp(velocity.z, -0.4, 0.4));
+        return !Double.isNaN(velocity.x) && !Double.isNaN(velocity.y) && !Double.isNaN(velocity.z)
+            ? new Vec3d(MathHelper.clamp(velocity.x, -0.4, 0.4), velocity.y, MathHelper.clamp(velocity.z, -0.4, 0.4))
+            : Vec3d.ZERO;
     }
 
     @Override

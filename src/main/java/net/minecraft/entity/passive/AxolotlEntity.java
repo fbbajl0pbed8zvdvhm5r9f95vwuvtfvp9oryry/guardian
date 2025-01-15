@@ -3,11 +3,14 @@ package net.minecraft.entity.passive;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
+import io.netty.buffer.ByteBuf;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.IntFunction;
 import javax.annotation.Nullable;
+import net.minecraft.component.ComponentType;
+import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Bucketable;
@@ -17,7 +20,6 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.SpawnReason;
-import net.minecraft.entity.VariantHolder;
 import net.minecraft.entity.ai.brain.Brain;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.sensor.Sensor;
@@ -40,6 +42,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsage;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.network.DebugInfoSender;
@@ -96,7 +100,7 @@ import net.minecraft.world.WorldView;
  * </table>
  * </div>
  */
-public class AxolotlEntity extends AnimalEntity implements VariantHolder<AxolotlEntity.Variant>, Bucketable {
+public class AxolotlEntity extends AnimalEntity implements Bucketable {
     public static final int PLAY_DEAD_TICKS = 200;
     private static final int field_52482 = 10;
     protected static final ImmutableList<? extends SensorType<? extends Sensor<? super AxolotlEntity>>> SENSORS = ImmutableList.of(
@@ -162,14 +166,14 @@ public class AxolotlEntity extends AnimalEntity implements VariantHolder<Axolotl
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        nbt.putInt("Variant", this.getVariant().getId());
+        nbt.putInt("Variant", this.getVariant().getIndex());
         nbt.putBoolean("FromBucket", this.isFromBucket());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setVariant(AxolotlEntity.Variant.byId(nbt.getInt("Variant")));
+        this.setVariant(AxolotlEntity.Variant.byIndex(nbt.getInt("Variant")));
         this.setFromBucket(nbt.getBoolean("FromBucket"));
     }
 
@@ -259,11 +263,33 @@ public class AxolotlEntity extends AnimalEntity implements VariantHolder<Axolotl
     }
 
     public AxolotlEntity.Variant getVariant() {
-        return AxolotlEntity.Variant.byId(this.dataTracker.get(VARIANT));
+        return AxolotlEntity.Variant.byIndex(this.dataTracker.get(VARIANT));
     }
 
-    public void setVariant(AxolotlEntity.Variant variant) {
-        this.dataTracker.set(VARIANT, variant.getId());
+    private void setVariant(AxolotlEntity.Variant variant) {
+        this.dataTracker.set(VARIANT, variant.getIndex());
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(ComponentType<? extends T> type) {
+        return type == DataComponentTypes.AXOLOTL_VARIANT ? castComponentValue((ComponentType<T>)type, this.getVariant()) : super.get(type);
+    }
+
+    @Override
+    protected void copyComponentsFrom(ComponentsAccess from) {
+        this.copyComponentFrom(from, DataComponentTypes.AXOLOTL_VARIANT);
+        super.copyComponentsFrom(from);
+    }
+
+    @Override
+    protected <T> boolean setApplicableComponent(ComponentType<T> type, T value) {
+        if (type == DataComponentTypes.AXOLOTL_VARIANT) {
+            this.setVariant(castComponentValue(DataComponentTypes.AXOLOTL_VARIANT, value));
+            return true;
+        } else {
+            return super.setApplicableComponent(type, value);
+        }
     }
 
     private static boolean shouldBabyBeDifferent(Random random) {
@@ -394,8 +420,8 @@ public class AxolotlEntity extends AnimalEntity implements VariantHolder<Axolotl
     @Override
     public void copyDataToStack(ItemStack stack) {
         Bucketable.copyDataToStack(this, stack);
+        stack.copy(DataComponentTypes.AXOLOTL_VARIANT, stack);
         NbtComponent.set(DataComponentTypes.BUCKET_ENTITY_DATA, stack, nbt -> {
-            nbt.putInt("Variant", this.getVariant().getId());
             nbt.putInt("Age", this.getBreedingAge());
             Brain<?> brain = this.getBrain();
             if (brain.hasMemoryModule(MemoryModuleType.HAS_HUNTING_COOLDOWN)) {
@@ -407,7 +433,6 @@ public class AxolotlEntity extends AnimalEntity implements VariantHolder<Axolotl
     @Override
     public void copyDataFromNbt(NbtCompound nbt) {
         Bucketable.copyDataFromNbt(this, nbt);
-        this.setVariant(AxolotlEntity.Variant.byId(nbt.getInt("Variant")));
         if (nbt.contains("Age")) {
             this.setBreedingAge(nbt.getInt("Age"));
         }
@@ -603,35 +628,36 @@ public class AxolotlEntity extends AnimalEntity implements VariantHolder<Axolotl
         CYAN(3, "cyan", true),
         BLUE(4, "blue", false);
 
-        private static final IntFunction<AxolotlEntity.Variant> BY_ID = ValueLists.createIdToValueFunction(
-            AxolotlEntity.Variant::getId, values(), ValueLists.OutOfBoundsHandling.ZERO
+        private static final IntFunction<AxolotlEntity.Variant> INDEX_MAPPER = ValueLists.createIndexToValueFunction(
+            AxolotlEntity.Variant::getIndex, values(), ValueLists.OutOfBoundsHandling.ZERO
         );
+        public static final PacketCodec<ByteBuf, AxolotlEntity.Variant> PACKET_CODEC = PacketCodecs.indexed(INDEX_MAPPER, AxolotlEntity.Variant::getIndex);
         public static final Codec<AxolotlEntity.Variant> CODEC = StringIdentifiable.createCodec(AxolotlEntity.Variant::values);
-        private final int id;
-        private final String name;
+        private final int index;
+        private final String id;
         private final boolean natural;
 
-        Variant(final int id, final String name, final boolean natural) {
+        Variant(final int index, final String id, final boolean natural) {
+            this.index = index;
             this.id = id;
-            this.name = name;
             this.natural = natural;
         }
 
-        public int getId() {
-            return this.id;
+        public int getIndex() {
+            return this.index;
         }
 
-        public String getName() {
-            return this.name;
+        public String getId() {
+            return this.id;
         }
 
         @Override
         public String asString() {
-            return this.name;
+            return this.id;
         }
 
-        public static AxolotlEntity.Variant byId(int id) {
-            return BY_ID.apply(id);
+        public static AxolotlEntity.Variant byIndex(int index) {
+            return INDEX_MAPPER.apply(index);
         }
 
         public static AxolotlEntity.Variant getRandomNatural(Random random) {

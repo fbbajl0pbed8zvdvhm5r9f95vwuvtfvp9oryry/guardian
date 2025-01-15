@@ -17,7 +17,7 @@ public enum ModelTransformationMode implements StringIdentifiable {
     FIXED(8, "fixed");
 
     public static final Codec<ModelTransformationMode> CODEC = StringIdentifiable.createCodec(ModelTransformationMode::values);
-    public static final IntFunction<ModelTransformationMode> FROM_INDEX = ValueLists.createIdToValueFunction(
+    public static final IntFunction<ModelTransformationMode> FROM_INDEX = ValueLists.createIndexToValueFunction(
         ModelTransformationMode::getIndex, values(), ValueLists.OutOfBoundsHandling.ZERO
     );
     private final byte index;

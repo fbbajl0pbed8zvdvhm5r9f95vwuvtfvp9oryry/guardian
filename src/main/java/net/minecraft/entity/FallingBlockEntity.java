@@ -248,12 +248,12 @@ public class FallingBlockEntity extends Entity {
     }
 
     @Override
-    public boolean handleFallDamage(float fallDistance, float damageMultiplier, DamageSource damageSource) {
+    public boolean handleFallDamage(double fallDistance, float damagePerDistance, DamageSource damageSource) {
         if (!this.hurtEntities) {
             return false;
         }
 
-        int i = MathHelper.ceil(fallDistance - 1.0F);
+        int i = MathHelper.ceil(fallDistance - 1.0);
         if (i < 0) {
             return false;
         }

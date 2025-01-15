@@ -5596,6 +5596,14 @@ public class Blocks {
     public static final Block JIGSAW = register(
         "jigsaw", JigsawBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.LIGHT_GRAY).requiresTool().strength(-1.0F, 3600000.0F).dropsNothing()
     );
+    public static final Block TEST_BLOCK = register(
+        "test_block", TestBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.LIGHT_GRAY).strength(-1.0F, 3600000.0F).dropsNothing()
+    );
+    public static final Block TEST_INSTANCE_BLOCK = register(
+        "test_instance_block",
+        TestInstanceBlock::new,
+        AbstractBlock.Settings.create().nonOpaque().strength(-1.0F, 3600000.0F).dropsNothing().blockVision(Blocks::never)
+    );
     public static final Block COMPOSTER = register(
         "composter",
         ComposterBlock::new,

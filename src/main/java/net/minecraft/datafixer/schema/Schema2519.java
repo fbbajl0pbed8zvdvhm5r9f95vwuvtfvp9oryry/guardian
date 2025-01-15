@@ -13,7 +13,7 @@ public class Schema2519 extends IdentifierNormalizingSchema {
     @Override
     public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
-        schema.register(map, "minecraft:strider", () -> Schema100.targetItems(schema));
+        schema.registerSimple(map, "minecraft:strider");
         return map;
     }
 }

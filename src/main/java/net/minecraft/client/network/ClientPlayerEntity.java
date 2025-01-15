@@ -17,6 +17,8 @@ import net.minecraft.block.entity.HangingSignBlockEntity;
 import net.minecraft.block.entity.JigsawBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.StructureBlockBlockEntity;
+import net.minecraft.block.entity.TestBlockEntity;
+import net.minecraft.block.entity.TestInstanceBlockEntity;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.CreditsScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
@@ -29,6 +31,8 @@ import net.minecraft.client.gui.screen.ingame.JigsawBlockScreen;
 import net.minecraft.client.gui.screen.ingame.MinecartCommandBlockScreen;
 import net.minecraft.client.gui.screen.ingame.SignEditScreen;
 import net.minecraft.client.gui.screen.ingame.StructureBlockScreen;
+import net.minecraft.client.gui.screen.ingame.TestBlockScreen;
+import net.minecraft.client.gui.screen.ingame.TestInstanceBlockScreen;
 import net.minecraft.client.input.Input;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.recipebook.ClientRecipeBook;
@@ -574,6 +578,16 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
+    public void openTestBlockScreen(TestBlockEntity testBlock) {
+        this.client.setScreen(new TestBlockScreen(testBlock));
+    }
+
+    @Override
+    public void openTestInstanceBlockScreen(TestInstanceBlockEntity testInstanceBlock) {
+        this.client.setScreen(new TestInstanceBlockScreen(testInstanceBlock));
+    }
+
+    @Override
     public void openJigsawScreen(JigsawBlockEntity jigsaw) {
         this.client.setScreen(new JigsawBlockScreen(jigsaw));
     }
@@ -1060,7 +1074,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
     private boolean isWalking() {
         double d = 0.8;
-        return this.isSubmergedInWater() ? this.input.hasForwardMovement() : this.input.getMovementInput().y >= 0.8;
+        return this.input.hasForwardMovement() && (this.isSubmergedInWater() || this.input.getMovementInput().length() >= 0.8);
     }
 
     private boolean canSprint() {

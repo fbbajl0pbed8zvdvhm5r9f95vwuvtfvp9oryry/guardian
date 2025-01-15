@@ -18,11 +18,7 @@ public class Schema3081 extends IdentifierNormalizingSchema {
         schema.register(
             map,
             "minecraft:warden",
-            () -> DSL.optionalFields(
-                "listener",
-                DSL.optionalFields("event", DSL.optionalFields("game_event", TypeReferences.GAME_EVENT_NAME.in(schema))),
-                Schema100.targetItems(schema)
-            )
+            () -> DSL.optionalFields("listener", DSL.optionalFields("event", DSL.optionalFields("game_event", TypeReferences.GAME_EVENT_NAME.in(schema))))
         );
         return map;
     }

@@ -1,0 +1,47 @@
+package net.minecraft.entity;
+
+import com.mojang.serialization.Codec;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Objects;
+import net.minecraft.item.ItemStack;
+
+public class EntityEquipment {
+    public static final Codec<EntityEquipment> CODEC = Codec.unboundedMap(EquipmentSlot.CODEC, ItemStack.CODEC).xmap(map -> {
+        EnumMap<EquipmentSlot, ItemStack> enumMap = new EnumMap<>(EquipmentSlot.class);
+        enumMap.putAll((Map<? extends EquipmentSlot, ? extends ItemStack>)map);
+        return new EntityEquipment(enumMap);
+    }, equipment -> {
+        Map<EquipmentSlot, ItemStack> map = new EnumMap<>(equipment.map);
+        map.values().removeIf(ItemStack::isEmpty);
+        return map;
+    });
+    private final EnumMap<EquipmentSlot, ItemStack> map;
+
+    private EntityEquipment(EnumMap<EquipmentSlot, ItemStack> map) {
+        this.map = map;
+    }
+
+    public EntityEquipment() {
+        this(new EnumMap<>(EquipmentSlot.class));
+    }
+
+    public ItemStack put(EquipmentSlot slot, ItemStack stack) {
+        return Objects.requireNonNullElse(this.map.put(slot, stack), ItemStack.EMPTY);
+    }
+
+    public ItemStack get(EquipmentSlot slot) {
+        return this.map.getOrDefault(slot, ItemStack.EMPTY);
+    }
+
+    public boolean isEmpty() {
+        for (ItemStack itemStack : this.map.values()) {
+            if (!itemStack.isEmpty()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+}
+

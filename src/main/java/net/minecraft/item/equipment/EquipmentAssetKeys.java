@@ -18,6 +18,7 @@ public interface EquipmentAssetKeys {
     RegistryKey<EquipmentAsset> NETHERITE = register("netherite");
     RegistryKey<EquipmentAsset> ARMADILLO_SCUTE = register("armadillo_scute");
     RegistryKey<EquipmentAsset> ELYTRA = register("elytra");
+    RegistryKey<EquipmentAsset> SADDLE = register("saddle");
     Map<DyeColor, RegistryKey<EquipmentAsset>> CARPET_FROM_COLOR = Util.mapEnum(DyeColor.class, color -> register(color.asString() + "_carpet"));
     RegistryKey<EquipmentAsset> TRADER_LLAMA = register("trader_llama");
 

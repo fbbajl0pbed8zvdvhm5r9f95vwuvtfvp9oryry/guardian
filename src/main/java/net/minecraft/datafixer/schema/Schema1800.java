@@ -15,10 +15,8 @@ public class Schema1800 extends IdentifierNormalizingSchema {
     @Override
     public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
-        schema.register(map, "minecraft:panda", () -> Schema100.targetItems(schema));
-        schema.register(
-            map, "minecraft:pillager", name -> DSL.optionalFields("Inventory", DSL.list(TypeReferences.ITEM_STACK.in(schema)), Schema100.targetItems(schema))
-        );
+        schema.registerSimple(map, "minecraft:panda");
+        schema.register(map, "minecraft:pillager", name -> DSL.optionalFields("Inventory", DSL.list(TypeReferences.ITEM_STACK.in(schema))));
         return map;
     }
 }

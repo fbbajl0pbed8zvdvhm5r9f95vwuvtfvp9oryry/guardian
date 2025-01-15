@@ -3,6 +3,7 @@ package net.minecraft.block.entity;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.ComponentMap;
+import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ContainerComponent;
 import net.minecraft.entity.player.PlayerEntity;
@@ -144,7 +145,7 @@ public abstract class LockableContainerBlockEntity extends BlockEntity implement
     protected abstract ScreenHandler createScreenHandler(int syncId, PlayerInventory playerInventory);
 
     @Override
-    protected void readComponents(BlockEntity.ComponentsAccess components) {
+    protected void readComponents(ComponentsAccess components) {
         super.readComponents(components);
         this.customName = components.get(DataComponentTypes.CUSTOM_NAME);
         this.lock = components.getOrDefault(DataComponentTypes.LOCK, ContainerLock.EMPTY);

@@ -3,6 +3,7 @@ package net.minecraft.entity.passive;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.serialization.Codec;
+import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Map;
 import java.util.function.IntFunction;
@@ -11,13 +12,15 @@ import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
+import net.minecraft.component.ComponentType;
+import net.minecraft.component.ComponentsAccess;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.Flutterer;
 import net.minecraft.entity.SpawnReason;
-import net.minecraft.entity.VariantHolder;
 import net.minecraft.entity.ai.FuzzyTargeting;
 import net.minecraft.entity.ai.control.FlightMoveControl;
 import net.minecraft.entity.ai.goal.FlyGoal;
@@ -43,6 +46,8 @@ import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
@@ -65,7 +70,7 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
-public class ParrotEntity extends TameableShoulderEntity implements VariantHolder<ParrotEntity.Variant>, Flutterer {
+public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
     private static final TrackedData<Integer> VARIANT = DataTracker.registerData(ParrotEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final Predicate<MobEntity> CAN_IMITATE = new Predicate<MobEntity>() {
         public boolean test(@Nullable MobEntity mobEntity) {
@@ -395,8 +400,30 @@ public class ParrotEntity extends TameableShoulderEntity implements VariantHolde
         return ParrotEntity.Variant.byIndex(this.dataTracker.get(VARIANT));
     }
 
-    public void setVariant(ParrotEntity.Variant variant) {
+    private void setVariant(ParrotEntity.Variant variant) {
         this.dataTracker.set(VARIANT, variant.id);
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(ComponentType<? extends T> type) {
+        return type == DataComponentTypes.PARROT_VARIANT ? castComponentValue((ComponentType<T>)type, this.getVariant()) : super.get(type);
+    }
+
+    @Override
+    protected void copyComponentsFrom(ComponentsAccess from) {
+        this.copyComponentFrom(from, DataComponentTypes.PARROT_VARIANT);
+        super.copyComponentsFrom(from);
+    }
+
+    @Override
+    protected <T> boolean setApplicableComponent(ComponentType<T> type, T value) {
+        if (type == DataComponentTypes.PARROT_VARIANT) {
+            this.setVariant(castComponentValue(DataComponentTypes.PARROT_VARIANT, value));
+            return true;
+        } else {
+            return super.setApplicableComponent(type, value);
+        }
     }
 
     @Override
@@ -487,9 +514,10 @@ public class ParrotEntity extends TameableShoulderEntity implements VariantHolde
         GRAY(4, "gray");
 
         public static final Codec<ParrotEntity.Variant> CODEC = StringIdentifiable.createCodec(ParrotEntity.Variant::values);
-        private static final IntFunction<ParrotEntity.Variant> BY_ID = ValueLists.createIdToValueFunction(
+        private static final IntFunction<ParrotEntity.Variant> BY_ID = ValueLists.createIndexToValueFunction(
             ParrotEntity.Variant::getId, values(), ValueLists.OutOfBoundsHandling.CLAMP
         );
+        public static final PacketCodec<ByteBuf, ParrotEntity.Variant> PACKET_CODEC = PacketCodecs.indexed(BY_ID, ParrotEntity.Variant::getId);
         final int id;
         private final String name;
 

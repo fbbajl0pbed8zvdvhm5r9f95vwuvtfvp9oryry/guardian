@@ -245,6 +245,10 @@ public class BlockEntityType<T extends BlockEntity> {
     public static final BlockEntityType<CrafterBlockEntity> CRAFTER = create("crafter", CrafterBlockEntity::new, Blocks.CRAFTER);
     public static final BlockEntityType<TrialSpawnerBlockEntity> TRIAL_SPAWNER = create("trial_spawner", TrialSpawnerBlockEntity::new, Blocks.TRIAL_SPAWNER);
     public static final BlockEntityType<VaultBlockEntity> VAULT = create("vault", VaultBlockEntity::new, Blocks.VAULT);
+    public static final BlockEntityType<TestBlockEntity> TEST_BLOCK = create("test_block", TestBlockEntity::new, Blocks.TEST_BLOCK);
+    public static final BlockEntityType<TestInstanceBlockEntity> TEST_INSTANCE_BLOCK = create(
+        "test_instance_block", TestInstanceBlockEntity::new, Blocks.TEST_INSTANCE_BLOCK
+    );
     private static final Set<BlockEntityType<?>> POTENTIALLY_EXECUTES_COMMANDS = Set.of(COMMAND_BLOCK, LECTERN, SIGN, HANGING_SIGN, MOB_SPAWNER, TRIAL_SPAWNER);
     private final BlockEntityType.BlockEntityFactory<? extends T> factory;
     private final Set<Block> blocks;

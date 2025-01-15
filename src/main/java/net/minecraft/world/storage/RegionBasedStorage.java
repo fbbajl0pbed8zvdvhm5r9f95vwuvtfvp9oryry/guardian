@@ -10,9 +10,9 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtSizeTracker;
 import net.minecraft.nbt.scanner.NbtScanner;
-import net.minecraft.util.PathUtil;
 import net.minecraft.util.ThrowableDeliverer;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.path.PathUtil;
 
 public final class RegionBasedStorage implements AutoCloseable {
     public static final String MCA_EXTENSION = ".mca";

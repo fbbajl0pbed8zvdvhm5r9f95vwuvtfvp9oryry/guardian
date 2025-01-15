@@ -3,8 +3,12 @@ package net.minecraft.entity.mob;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.brain.Activity;
 import net.minecraft.entity.ai.brain.Brain;
+import net.minecraft.entity.ai.brain.MemoryModuleState;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.sensor.Sensor;
 import net.minecraft.entity.ai.brain.sensor.SensorType;
@@ -20,6 +24,7 @@ import net.minecraft.entity.ai.brain.task.StrollTask;
 import net.minecraft.entity.ai.brain.task.UpdateAttackTargetTask;
 import net.minecraft.entity.ai.brain.task.UpdateLookControlTask;
 import net.minecraft.entity.ai.brain.task.WaitTask;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
 
@@ -32,6 +37,7 @@ public class CreakingBrain {
         MemoryModuleType.VISIBLE_MOBS,
         MemoryModuleType.NEAREST_VISIBLE_PLAYER,
         MemoryModuleType.NEAREST_VISIBLE_TARGETABLE_PLAYER,
+        MemoryModuleType.NEAREST_VISIBLE_TARGETABLE_PLAYERS,
         MemoryModuleType.LOOK_TARGET,
         MemoryModuleType.WALK_TARGET,
         MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
@@ -65,23 +71,32 @@ public class CreakingBrain {
         );
     }
 
-    static void addFightTasks(Brain<CreakingEntity> brain) {
+    static void addFightTasks(CreakingEntity creaking, Brain<CreakingEntity> brain) {
         brain.setTaskList(
             Activity.FIGHT,
             10,
-            ImmutableList.of(RangedApproachTask.create(1.0F), MeleeAttackTask.create(CreakingEntity::isUnrooted, 40), ForgetAttackTargetTask.create()),
-            MemoryModuleType.ATTACK_TARGET
+            ImmutableList.of(
+                RangedApproachTask.create(1.0F),
+                MeleeAttackTask.create(CreakingEntity::isUnrooted, 40),
+                ForgetAttackTargetTask.create((world, target) -> !canTarget(creaking, target))
+            ),
+            ImmutableSet.of(Pair.of(MemoryModuleType.ATTACK_TARGET, MemoryModuleState.VALUE_PRESENT))
         );
+    }
+
+    private static boolean canTarget(CreakingEntity creaking, LivingEntity target) {
+        Optional<List<PlayerEntity>> optional = creaking.getBrain().getOptionalRegisteredMemory(MemoryModuleType.NEAREST_VISIBLE_TARGETABLE_PLAYERS);
+        return optional.<Boolean>map(players -> target instanceof PlayerEntity playerEntity && players.contains(playerEntity)).orElse(false);
     }
 
     public static Brain.Profile<CreakingEntity> createBrainProfile() {
         return Brain.createProfile(MEMORY_MODULES, SENSORS);
     }
 
-    public static Brain<CreakingEntity> create(Brain<CreakingEntity> brain) {
+    public static Brain<CreakingEntity> create(CreakingEntity creaking, Brain<CreakingEntity> brain) {
         addCoreTasks(brain);
         addIdleTasks(brain);
-        addFightTasks(brain);
+        addFightTasks(creaking, brain);
         brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
         brain.setDefaultActivity(Activity.IDLE);
         brain.resetPossibleActivities();

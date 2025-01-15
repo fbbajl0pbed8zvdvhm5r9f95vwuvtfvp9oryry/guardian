@@ -21,6 +21,8 @@ import net.minecraft.block.entity.JigsawBlockEntity;
 import net.minecraft.block.entity.SculkShriekerWarningManager;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.StructureBlockBlockEntity;
+import net.minecraft.block.entity.TestBlockEntity;
+import net.minecraft.block.entity.TestInstanceBlockEntity;
 import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.EnchantmentEffectComponentTypes;
@@ -605,10 +607,9 @@ public abstract class PlayerEntity extends LivingEntity {
 
         this.updateShoulderEntity(this.getShoulderEntityLeft());
         this.updateShoulderEntity(this.getShoulderEntityRight());
-        if (!this.getWorld().isClient && (this.fallDistance > 0.5F || this.isTouchingWater())
-            || this.abilities.flying
-            || this.isSleeping()
-            || this.inPowderSnow) {
+        if (!this.getWorld().isClient && (this.fallDistance > 0.5 || this.isTouchingWater()) || this.abilities.flying || this.isSleeping() || this.inPowderSnow
+            )
+         {
             this.dropShoulderEntities();
         }
     }
@@ -1022,6 +1023,12 @@ public abstract class PlayerEntity extends LivingEntity {
     public void openStructureBlockScreen(StructureBlockBlockEntity structureBlock) {
     }
 
+    public void openTestBlockScreen(TestBlockEntity testBlock) {
+    }
+
+    public void openTestInstanceBlockScreen(TestInstanceBlockEntity testInstanceBlock) {
+    }
+
     public void openJigsawScreen(JigsawBlockEntity jigsaw) {
     }
 
@@ -1167,10 +1174,20 @@ public abstract class PlayerEntity extends LivingEntity {
         return this.isOnGround() || this.fallDistance < f && !this.isSpaceAroundPlayerEmpty(0.0, 0.0, f - this.fallDistance);
     }
 
-    private boolean isSpaceAroundPlayerEmpty(double offsetX, double offsetZ, float f) {
+    private boolean isSpaceAroundPlayerEmpty(double offsetX, double offsetZ, double d) {
         Box box = this.getBoundingBox();
         return this.getWorld()
-            .isSpaceEmpty(this, new Box(box.minX + offsetX, box.minY - f - 1.0E-5F, box.minZ + offsetZ, box.maxX + offsetX, box.minY, box.maxZ + offsetZ));
+            .isSpaceEmpty(
+                this,
+                new Box(
+                    box.minX + 1.0E-7 + offsetX,
+                    box.minY - d - 1.0E-7,
+                    box.minZ + 1.0E-7 + offsetZ,
+                    box.maxX - 1.0E-7 + offsetX,
+                    box.minY,
+                    box.maxZ - 1.0E-7 + offsetZ
+                )
+            );
     }
 
     public void attack(Entity target) {
@@ -1211,7 +1228,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
                         f += itemStack.getItem().getBonusAttackDamage(target, f, damageSource);
                         boolean bl4 = bl
-                            && this.fallDistance > 0.0F
+                            && this.fallDistance > 0.0
                             && !this.isOnGround()
                             && !this.isClimbing()
                             && !this.isTouchingWater()
@@ -1652,30 +1669,30 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public boolean handleFallDamage(float fallDistance, float damageMultiplier, DamageSource damageSource) {
+    public boolean handleFallDamage(double fallDistance, float damagePerDistance, DamageSource damageSource) {
         if (this.abilities.allowFlying) {
             return false;
         }
 
-        if (fallDistance >= 2.0F) {
+        if (fallDistance >= 2.0) {
             this.increaseStat(Stats.FALL_ONE_CM, (int)Math.round(fallDistance * 100.0));
         }
 
         boolean bl = this.currentExplosionImpactPos != null && this.ignoreFallDamageFromCurrentExplosion;
-        float f;
+        double d;
         if (bl) {
-            f = Math.min(fallDistance, (float)(this.currentExplosionImpactPos.y - this.getY()));
-            boolean bl2 = f <= 0.0F;
+            d = Math.min(fallDistance, this.currentExplosionImpactPos.y - this.getY());
+            boolean bl2 = d <= 0.0;
             if (bl2) {
                 this.clearCurrentExplosion();
             } else {
                 this.tryClearCurrentExplosion();
             }
         } else {
-            f = fallDistance;
+            d = fallDistance;
         }
 
-        if (f > 0.0F && super.handleFallDamage(f, damageMultiplier, damageSource)) {
+        if (d > 0.0 && super.handleFallDamage(d, damagePerDistance, damageSource)) {
             this.clearCurrentExplosion();
             return true;
         } else {
@@ -1904,21 +1921,6 @@ public abstract class PlayerEntity extends LivingEntity {
 
     public boolean giveItemStack(ItemStack stack) {
         return this.inventory.insertStack(stack);
-    }
-
-    @Override
-    public Iterable<ItemStack> getHandItems() {
-        return Lists.newArrayList(this.getMainHandStack(), this.getOffHandStack());
-    }
-
-    @Override
-    public Iterable<ItemStack> getArmorItems() {
-        return this.inventory.armor;
-    }
-
-    @Override
-    public boolean canUseSlot(EquipmentSlot slot) {
-        return slot != EquipmentSlot.BODY;
     }
 
     public boolean addShoulderEntity(NbtCompound entityNbt) {

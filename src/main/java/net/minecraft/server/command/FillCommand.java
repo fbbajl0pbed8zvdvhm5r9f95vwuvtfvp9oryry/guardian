@@ -14,6 +14,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.pattern.CachedBlockPosition;
+import net.minecraft.command.ArgumentGetter;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.argument.BlockPosArgumentType;
 import net.minecraft.command.argument.BlockPredicateArgumentType;
@@ -100,9 +101,9 @@ public class FillCommand {
     private static ArgumentBuilder<ServerCommandSource, ?> buildModeTree(
         CommandRegistryAccess registries,
         ArgumentBuilder<ServerCommandSource, ?> argumentBuilder,
-        FillCommand.ArgumentResolver<CommandContext<ServerCommandSource>, BlockPos> from,
-        FillCommand.ArgumentResolver<CommandContext<ServerCommandSource>, BlockPos> to,
-        FillCommand.ArgumentResolver<CommandContext<ServerCommandSource>, BlockStateArgument> state,
+        ArgumentGetter<CommandContext<ServerCommandSource>, BlockPos> from,
+        ArgumentGetter<CommandContext<ServerCommandSource>, BlockPos> to,
+        ArgumentGetter<CommandContext<ServerCommandSource>, BlockStateArgument> state,
         FillCommand.OptionalArgumentResolver<CommandContext<ServerCommandSource>, Predicate<CachedBlockPosition>> filter
     ) {
         return argumentBuilder.executes(
@@ -233,11 +234,6 @@ public class FillCommand {
         int l = k;
         source.sendFeedback(() -> Text.translatable("commands.fill.success", l), true);
         return k;
-    }
-
-    @FunctionalInterface
-    interface ArgumentResolver<T, R> {
-        R apply(T object) throws CommandSyntaxException;
     }
 
     @FunctionalInterface

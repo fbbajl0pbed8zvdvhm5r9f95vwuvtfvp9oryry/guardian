@@ -15,7 +15,7 @@ import javax.annotation.Nullable;
 import net.minecraft.resource.metadata.ResourceMetadataMap;
 import net.minecraft.resource.metadata.ResourceMetadataSerializer;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.PathUtil;
+import net.minecraft.util.path.PathUtil;
 import org.slf4j.Logger;
 
 public class DefaultResourcePack implements ResourcePack {

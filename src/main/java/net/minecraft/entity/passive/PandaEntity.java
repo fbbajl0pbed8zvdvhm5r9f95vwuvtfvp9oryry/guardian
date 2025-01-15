@@ -723,7 +723,7 @@ public class PandaEntity extends AnimalEntity {
         AGGRESSIVE(6, "aggressive", false);
 
         public static final StringIdentifiable.EnumCodec<PandaEntity.Gene> CODEC = StringIdentifiable.createCodec(PandaEntity.Gene::values);
-        private static final IntFunction<PandaEntity.Gene> BY_ID = ValueLists.createIdToValueFunction(
+        private static final IntFunction<PandaEntity.Gene> BY_ID = ValueLists.createIndexToValueFunction(
             PandaEntity.Gene::getId, values(), ValueLists.OutOfBoundsHandling.ZERO
         );
         private static final int field_30350 = 6;

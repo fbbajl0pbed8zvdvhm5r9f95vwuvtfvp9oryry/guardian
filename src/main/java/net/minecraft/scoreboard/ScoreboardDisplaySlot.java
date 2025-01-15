@@ -28,7 +28,7 @@ public enum ScoreboardDisplaySlot implements StringIdentifiable {
     TEAM_WHITE(18, "sidebar.team.white");
 
     public static final StringIdentifiable.EnumCodec<ScoreboardDisplaySlot> CODEC = StringIdentifiable.createCodec(ScoreboardDisplaySlot::values);
-    public static final IntFunction<ScoreboardDisplaySlot> FROM_ID = ValueLists.createIdToValueFunction(
+    public static final IntFunction<ScoreboardDisplaySlot> FROM_ID = ValueLists.createIndexToValueFunction(
         ScoreboardDisplaySlot::getId, values(), ValueLists.OutOfBoundsHandling.ZERO
     );
     private final int id;

@@ -117,7 +117,7 @@ public class CreakingEntity extends HostileEntity {
 
     @Override
     protected Brain<?> deserializeBrain(Dynamic<?> dynamic) {
-        return CreakingBrain.create(this.createBrainProfile().deserialize(dynamic));
+        return CreakingBrain.create(this, this.createBrainProfile().deserialize(dynamic));
     }
 
     @Override

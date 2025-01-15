@@ -2,6 +2,8 @@ package net.minecraft.component.type;
 
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
+import java.util.Iterator;
+import java.util.List;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
 import net.minecraft.entity.EquipmentSlot;
@@ -10,7 +12,7 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.function.ValueLists;
 
-public enum AttributeModifierSlot implements StringIdentifiable {
+public enum AttributeModifierSlot implements StringIdentifiable, Iterable<EquipmentSlot> {
     ANY(0, "any", slot -> true),
     MAINHAND(1, "mainhand", EquipmentSlot.MAINHAND),
     OFFHAND(2, "offhand", EquipmentSlot.OFFHAND),
@@ -20,9 +22,10 @@ public enum AttributeModifierSlot implements StringIdentifiable {
     CHEST(6, "chest", EquipmentSlot.CHEST),
     HEAD(7, "head", EquipmentSlot.HEAD),
     ARMOR(8, "armor", EquipmentSlot::isArmorSlot),
-    BODY(9, "body", EquipmentSlot.BODY);
+    BODY(9, "body", EquipmentSlot.BODY),
+    SADDLE(10, "saddle", EquipmentSlot.SADDLE);
 
-    public static final IntFunction<AttributeModifierSlot> ID_TO_VALUE = ValueLists.createIdToValueFunction(
+    public static final IntFunction<AttributeModifierSlot> ID_TO_VALUE = ValueLists.createIndexToValueFunction(
         id -> id.id, values(), ValueLists.OutOfBoundsHandling.ZERO
     );
     public static final Codec<AttributeModifierSlot> CODEC = StringIdentifiable.createCodec(AttributeModifierSlot::values);
@@ -30,11 +33,13 @@ public enum AttributeModifierSlot implements StringIdentifiable {
     private final int id;
     private final String name;
     private final Predicate<EquipmentSlot> slotPredicate;
+    private final List<EquipmentSlot> slots;
 
     AttributeModifierSlot(final int id, final String name, final Predicate<EquipmentSlot> slotPredicate) {
         this.id = id;
         this.name = name;
         this.slotPredicate = slotPredicate;
+        this.slots = EquipmentSlot.VALUES.stream().filter(slotPredicate).toList();
     }
 
     AttributeModifierSlot(final int id, final String name, final EquipmentSlot slot) {
@@ -50,6 +55,7 @@ public enum AttributeModifierSlot implements StringIdentifiable {
             case CHEST -> CHEST;
             case HEAD -> HEAD;
             case BODY -> BODY;
+            case SADDLE -> SADDLE;
         };
     }
 
@@ -60,6 +66,15 @@ public enum AttributeModifierSlot implements StringIdentifiable {
 
     public boolean matches(EquipmentSlot slot) {
         return this.slotPredicate.test(slot);
+    }
+
+    public List<EquipmentSlot> getSlots() {
+        return this.slots;
+    }
+
+    @Override
+    public Iterator<EquipmentSlot> iterator() {
+        return this.slots.iterator();
     }
 }
 

@@ -2,7 +2,6 @@ package net.minecraft.client.render.entity.model;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.ModelPartBuilder;
@@ -18,25 +17,21 @@ public class CamelEntityModel extends EntityModel<CamelEntityRenderState> {
     private static final float LIMB_ANGLE_SCALE = 2.0F;
     private static final float LIMB_DISTANCE_SCALE = 2.5F;
     public static final ModelTransformer BABY_TRANSFORMER = ModelTransformer.scaling(0.45F);
-    private static final String SADDLE = "saddle";
-    private static final String BRIDLE = "bridle";
-    private static final String REINS = "reins";
-    private final ModelPart head;
-    private final ModelPart[] saddleAndBridle;
-    private final ModelPart[] reins;
+    protected final ModelPart head;
 
     public CamelEntityModel(ModelPart modelPart) {
         super(modelPart);
         ModelPart modelPart2 = modelPart.getChild(EntityModelPartNames.BODY);
         this.head = modelPart2.getChild(EntityModelPartNames.HEAD);
-        this.saddleAndBridle = new ModelPart[]{modelPart2.getChild("saddle"), this.head.getChild("bridle")};
-        this.reins = new ModelPart[]{this.head.getChild("reins")};
     }
 
     public static TexturedModelData getTexturedModelData() {
+        return TexturedModelData.of(getModelData(), 128, 128);
+    }
+
+    protected static ModelData getModelData() {
         ModelData modelData = new ModelData();
         ModelPartData modelPartData = modelData.getRoot();
-        Dilation dilation = new Dilation(0.05F);
         ModelPartData modelPartData2 = modelPartData.addChild(
             EntityModelPartNames.BODY,
             ModelPartBuilder.create().uv(0, 25).cuboid(-7.5F, -12.0F, -23.5F, 15.0F, 12.0F, 27.0F),
@@ -91,51 +86,12 @@ public class CamelEntityModel extends EntityModel<CamelEntityRenderState> {
             ModelPartBuilder.create().uv(0, 26).cuboid(-2.5F, 2.0F, -2.5F, 5.0F, 21.0F, 5.0F),
             ModelTransform.pivot(-4.9F, 1.0F, -10.5F)
         );
-        modelPartData2.addChild(
-            "saddle",
-            ModelPartBuilder.create()
-                .uv(74, 64)
-                .cuboid(-4.5F, -17.0F, -15.5F, 9.0F, 5.0F, 11.0F, dilation)
-                .uv(92, 114)
-                .cuboid(-3.5F, -20.0F, -15.5F, 7.0F, 3.0F, 11.0F, dilation)
-                .uv(0, 89)
-                .cuboid(-7.5F, -12.0F, -23.5F, 15.0F, 12.0F, 27.0F, dilation),
-            ModelTransform.pivot(0.0F, 0.0F, 0.0F)
-        );
-        modelPartData3.addChild(
-            "reins",
-            ModelPartBuilder.create()
-                .uv(98, 42)
-                .cuboid(3.51F, -18.0F, -17.0F, 0.0F, 7.0F, 15.0F)
-                .uv(84, 57)
-                .cuboid(-3.5F, -18.0F, -2.0F, 7.0F, 7.0F, 0.0F)
-                .uv(98, 42)
-                .cuboid(-3.51F, -18.0F, -17.0F, 0.0F, 7.0F, 15.0F),
-            ModelTransform.pivot(0.0F, 0.0F, 0.0F)
-        );
-        modelPartData3.addChild(
-            "bridle",
-            ModelPartBuilder.create()
-                .uv(60, 87)
-                .cuboid(-3.5F, -7.0F, -15.0F, 7.0F, 8.0F, 19.0F, dilation)
-                .uv(21, 64)
-                .cuboid(-3.5F, -21.0F, -15.0F, 7.0F, 14.0F, 7.0F, dilation)
-                .uv(50, 64)
-                .cuboid(-2.5F, -21.0F, -21.0F, 5.0F, 5.0F, 6.0F, dilation)
-                .uv(74, 70)
-                .cuboid(2.5F, -19.0F, -18.0F, 1.0F, 2.0F, 2.0F)
-                .uv(74, 70)
-                .mirrored()
-                .cuboid(-3.5F, -19.0F, -18.0F, 1.0F, 2.0F, 2.0F),
-            ModelTransform.pivot(0.0F, 0.0F, 0.0F)
-        );
-        return TexturedModelData.of(modelData, 128, 128);
+        return modelData;
     }
 
     public void setAngles(CamelEntityRenderState camelEntityRenderState) {
         super.setAngles(camelEntityRenderState);
         this.setHeadAngles(camelEntityRenderState, camelEntityRenderState.yawDegrees, camelEntityRenderState.pitch);
-        this.updateVisibleParts(camelEntityRenderState);
         this.animateWalking(CamelAnimations.WALKING, camelEntityRenderState.limbFrequency, camelEntityRenderState.limbAmplitudeMultiplier, 2.0F, 2.5F);
         this.animate(camelEntityRenderState.sittingTransitionAnimationState, CamelAnimations.SITTING_TRANSITION, camelEntityRenderState.age, 1.0F);
         this.animate(camelEntityRenderState.sittingAnimationState, CamelAnimations.SITTING, camelEntityRenderState.age, 1.0F);
@@ -154,19 +110,6 @@ public class CamelEntityModel extends EntityModel<CamelEntityRenderState> {
 
         this.head.yaw = headYaw * (float) (Math.PI / 180.0);
         this.head.pitch = headPitch * (float) (Math.PI / 180.0);
-    }
-
-    private void updateVisibleParts(CamelEntityRenderState state) {
-        boolean bl = state.saddled;
-        boolean bl2 = state.hasPassengers;
-
-        for (ModelPart modelPart : this.saddleAndBridle) {
-            modelPart.visible = bl;
-        }
-
-        for (ModelPart modelPart2 : this.reins) {
-            modelPart2.visible = bl2 && bl;
-        }
     }
 }
 

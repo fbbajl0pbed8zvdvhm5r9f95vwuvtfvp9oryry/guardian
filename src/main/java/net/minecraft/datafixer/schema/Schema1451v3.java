@@ -24,9 +24,7 @@ public class Schema1451v3 extends IdentifierNormalizingSchema {
         schema.registerSimple(map, "minecraft:wither_skull");
         schema.registerSimple(map, "minecraft:xp_bottle");
         schema.register(map, "minecraft:arrow", () -> DSL.optionalFields("inBlockState", TypeReferences.BLOCK_STATE.in(schema)));
-        schema.register(
-            map, "minecraft:enderman", () -> DSL.optionalFields("carriedBlockState", TypeReferences.BLOCK_STATE.in(schema), Schema100.targetItems(schema))
-        );
+        schema.register(map, "minecraft:enderman", () -> DSL.optionalFields("carriedBlockState", TypeReferences.BLOCK_STATE.in(schema)));
         schema.register(
             map,
             "minecraft:falling_block",

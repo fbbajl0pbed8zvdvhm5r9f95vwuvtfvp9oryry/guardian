@@ -26,6 +26,7 @@ import net.minecraft.component.ComponentChanges;
 import net.minecraft.component.ComponentHolder;
 import net.minecraft.component.ComponentMap;
 import net.minecraft.component.ComponentType;
+import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.MergedComponentMap;
 import net.minecraft.component.type.AttributeModifierSlot;
@@ -33,6 +34,7 @@ import net.minecraft.component.type.AttributeModifiersComponent;
 import net.minecraft.component.type.ConsumableComponent;
 import net.minecraft.component.type.ContainerComponent;
 import net.minecraft.component.type.DamageResistantComponent;
+import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.component.type.ItemEnchantmentsComponent;
 import net.minecraft.component.type.MapIdComponent;
 import net.minecraft.component.type.RepairableComponent;
@@ -754,7 +756,7 @@ public final class ItemStack implements ComponentHolder {
         this.getItem().postDamageEntity(this, target, user);
         WeaponComponent weaponComponent = this.get(DataComponentTypes.WEAPON);
         if (weaponComponent != null) {
-            this.damage(weaponComponent.damagePerAttack(), user, EquipmentSlot.MAINHAND);
+            this.damage(weaponComponent.itemDamagePerAttack(), user, EquipmentSlot.MAINHAND);
         }
     }
 
@@ -779,6 +781,14 @@ public final class ItemStack implements ComponentHolder {
     }
 
     public ActionResult useOnEntity(PlayerEntity user, LivingEntity entity, Hand hand) {
+        EquippableComponent equippableComponent = this.get(DataComponentTypes.EQUIPPABLE);
+        if (equippableComponent != null && equippableComponent.equipOnInteract()) {
+            ActionResult actionResult = equippableComponent.equipOnInteract(user, entity, this);
+            if (actionResult != ActionResult.PASS) {
+                return actionResult;
+            }
+        }
+
         return this.getItem().useOnEntity(this, user, entity, hand);
     }
 
@@ -994,6 +1004,10 @@ public final class ItemStack implements ComponentHolder {
     @Nullable
     public <T> T set(ComponentType<T> type, @Nullable T value) {
         return this.components.set(type, value);
+    }
+
+    public <T> void copy(ComponentType<T> type, ComponentsAccess from) {
+        this.set(type, from.get(type));
     }
 
     /**

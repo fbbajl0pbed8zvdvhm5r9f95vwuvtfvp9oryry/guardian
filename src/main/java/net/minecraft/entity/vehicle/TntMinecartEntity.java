@@ -33,6 +33,8 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
     private static final String FUSE_NBT_KEY = "fuse";
     private static final float DEFAULT_EXPLOSION_POWER = 4.0F;
     private static final float DEFAULT_EXPLOSION_SPEED_FACTOR = 1.0F;
+    @Nullable
+    private DamageSource damageSource;
     private int fuseTicks = -1;
     private float explosionPower = 4.0F;
     private float explosionSpeedFactor = 1.0F;
@@ -53,7 +55,7 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
             this.fuseTicks--;
             this.getWorld().addParticleClient(ParticleTypes.SMOKE, this.getX(), this.getY() + 0.5, this.getZ(), 0.0, 0.0, 0.0);
         } else if (this.fuseTicks == 0) {
-            this.explode(this.getVelocity().horizontalLengthSquared());
+            this.explode(this.damageSource, this.getVelocity().horizontalLengthSquared());
         }
 
         if (this.horizontalCollision) {
@@ -81,7 +83,7 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
             this.killAndDropItem(world, this.asItem());
         } else {
             if (this.fuseTicks < 0) {
-                this.prime();
+                this.prime(damageSource);
                 this.fuseTicks = this.random.nextInt(20) + this.random.nextInt(20);
             }
         }
@@ -120,34 +122,38 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
     }
 
     @Override
-    public boolean handleFallDamage(float fallDistance, float damageMultiplier, DamageSource damageSource) {
-        if (fallDistance >= 3.0F) {
-            float f = fallDistance / 10.0F;
-            this.explode(f * f);
+    public boolean handleFallDamage(double fallDistance, float damagePerDistance, DamageSource damageSource) {
+        if (fallDistance >= 3.0) {
+            double d = fallDistance / 10.0;
+            this.explode(d * d);
         }
 
-        return super.handleFallDamage(fallDistance, damageMultiplier, damageSource);
+        return super.handleFallDamage(fallDistance, damagePerDistance, damageSource);
     }
 
     @Override
     public void onActivatorRail(int x, int y, int z, boolean powered) {
         if (powered && this.fuseTicks < 0) {
-            this.prime();
+            this.prime(null);
         }
     }
 
     @Override
     public void handleStatus(byte status) {
         if (status == EntityStatuses.SET_SHEEP_EAT_GRASS_TIMER_OR_PRIME_TNT_MINECART) {
-            this.prime();
+            this.prime(null);
         } else {
             super.handleStatus(status);
         }
     }
 
-    public void prime() {
+    public void prime(@Nullable DamageSource source) {
         this.fuseTicks = 80;
         if (!this.getWorld().isClient) {
+            if (source != null && this.damageSource == null) {
+                this.damageSource = this.getDamageSources().explosion(this, source.getAttacker());
+            }
+
             this.getWorld().sendEntityStatus(this, EntityStatuses.SET_SHEEP_EAT_GRASS_TIMER_OR_PRIME_TNT_MINECART);
             if (!this.isSilent()) {
                 this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_TNT_PRIMED, SoundCategory.BLOCKS, 1.0F, 1.0F);

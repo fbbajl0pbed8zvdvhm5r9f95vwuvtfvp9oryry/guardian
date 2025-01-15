@@ -1,6 +1,7 @@
 package net.minecraft.registry;
 
 import com.mojang.serialization.MapCodec;
+import java.util.function.Consumer;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.criterion.Criterion;
 import net.minecraft.block.Block;
@@ -73,6 +74,9 @@ import net.minecraft.structure.processor.StructureProcessorType;
 import net.minecraft.structure.rule.PosRuleTestType;
 import net.minecraft.structure.rule.RuleTestType;
 import net.minecraft.structure.rule.blockentity.RuleBlockEntityModifierType;
+import net.minecraft.test.TestContext;
+import net.minecraft.test.TestEnvironmentDefinition;
+import net.minecraft.test.TestInstance;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.floatprovider.FloatProviderType;
 import net.minecraft.util.math.intprovider.IntProviderType;
@@ -205,6 +209,11 @@ public class RegistryKeys {
     public static final RegistryKey<Registry<SlotDisplay.Serializer<?>>> SLOT_DISPLAY = of("slot_display");
     public static final RegistryKey<Registry<RecipeBookCategory>> RECIPE_BOOK_CATEGORY = of("recipe_book_category");
     public static final RegistryKey<Registry<ChunkTicketType>> TICKET_TYPE = of("ticket_type");
+    public static final RegistryKey<Registry<Consumer<TestContext>>> TEST_FUNCTION = of("test_function");
+    public static final RegistryKey<Registry<MapCodec<? extends TestEnvironmentDefinition>>> TEST_ENVIRONMENT_DEFINITION_TYPE = of(
+        "test_environment_definition_type"
+    );
+    public static final RegistryKey<Registry<MapCodec<? extends TestInstance>>> TEST_INSTANCE_TYPE = of("test_instance_type");
     public static final RegistryKey<Registry<Biome>> BIOME = of("worldgen/biome");
     public static final RegistryKey<Registry<MessageType>> MESSAGE_TYPE = of("chat_type");
     public static final RegistryKey<Registry<ConfiguredCarver<?>>> CONFIGURED_CARVER = of("worldgen/configured_carver");
@@ -223,6 +232,8 @@ public class RegistryKeys {
     public static final RegistryKey<Registry<StructureSet>> STRUCTURE_SET = of("worldgen/structure_set");
     public static final RegistryKey<Registry<StructurePool>> TEMPLATE_POOL = of("worldgen/template_pool");
     public static final RegistryKey<Registry<Criterion<?>>> CRITERION = of("trigger_type");
+    public static final RegistryKey<Registry<TestEnvironmentDefinition>> TEST_ENVIRONMENT = of("test_environment");
+    public static final RegistryKey<Registry<TestInstance>> TEST_INSTANCE = of("test_instance");
     public static final RegistryKey<Registry<ArmorTrimMaterial>> TRIM_MATERIAL = of("trim_material");
     public static final RegistryKey<Registry<ArmorTrimPattern>> TRIM_PATTERN = of("trim_pattern");
     public static final RegistryKey<Registry<WorldPreset>> WORLD_PRESET = of("worldgen/world_preset");

@@ -22,8 +22,7 @@ public class Schema1929 extends IdentifierNormalizingSchema {
                 "Inventory",
                 DSL.list(TypeReferences.ITEM_STACK.in(schema)),
                 "Offers",
-                DSL.optionalFields("Recipes", DSL.list(TypeReferences.VILLAGER_TRADE.in(schema))),
-                Schema100.targetItems(schema)
+                DSL.optionalFields("Recipes", DSL.list(TypeReferences.VILLAGER_TRADE.in(schema)))
             )
         );
         schema.register(
@@ -35,8 +34,7 @@ public class Schema1929 extends IdentifierNormalizingSchema {
                 "SaddleItem",
                 TypeReferences.ITEM_STACK.in(schema),
                 "DecorItem",
-                TypeReferences.ITEM_STACK.in(schema),
-                Schema100.targetItems(schema)
+                TypeReferences.ITEM_STACK.in(schema)
             )
         );
         return map;

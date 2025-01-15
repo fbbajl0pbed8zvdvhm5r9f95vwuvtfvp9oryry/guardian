@@ -3,7 +3,8 @@ package net.minecraft.client.render.block.entity;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.entity.BeaconBlockEntity;
+import net.minecraft.block.entity.BeamEmitter;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
@@ -17,22 +18,23 @@ import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
-public class BeaconBlockEntityRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
+public class BeaconBlockEntityRenderer<T extends BlockEntity & BeamEmitter> implements BlockEntityRenderer<T> {
     public static final Identifier BEAM_TEXTURE = Identifier.ofVanilla("textures/entity/beacon_beam.png");
     public static final int MAX_BEAM_HEIGHT = 1024;
 
     public BeaconBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
     }
 
-    public void render(BeaconBlockEntity beaconBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j) {
-        long l = beaconBlockEntity.getWorld().getTime();
-        List<BeaconBlockEntity.BeamSegment> list = beaconBlockEntity.getBeamSegments();
-        int k = 0;
+    @Override
+    public void render(T entity, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
+        long l = entity.getWorld().getTime();
+        List<BeamEmitter.BeamSegment> list = entity.getBeamSegments();
+        int i = 0;
 
-        for (int m = 0; m < list.size(); m++) {
-            BeaconBlockEntity.BeamSegment beamSegment = list.get(m);
-            renderBeam(matrixStack, vertexConsumerProvider, f, l, k, m == list.size() - 1 ? 1024 : beamSegment.getHeight(), beamSegment.getColor());
-            k += beamSegment.getHeight();
+        for (int j = 0; j < list.size(); j++) {
+            BeamEmitter.BeamSegment beamSegment = list.get(j);
+            renderBeam(matrices, vertexConsumers, tickDelta, l, i, j == list.size() - 1 ? 1024 : beamSegment.getHeight(), beamSegment.getColor());
+            i += beamSegment.getHeight();
         }
     }
 
@@ -185,7 +187,8 @@ public class BeaconBlockEntityRenderer implements BlockEntityRenderer<BeaconBloc
             .normal(matrix, 0.0F, 1.0F, 0.0F);
     }
 
-    public boolean rendersOutsideBoundingBox(BeaconBlockEntity beaconBlockEntity) {
+    @Override
+    public boolean rendersOutsideBoundingBox(T blockEntity) {
         return true;
     }
 
@@ -194,8 +197,9 @@ public class BeaconBlockEntityRenderer implements BlockEntityRenderer<BeaconBloc
         return 256;
     }
 
-    public boolean isInRenderDistance(BeaconBlockEntity beaconBlockEntity, Vec3d vec3d) {
-        return Vec3d.ofCenter(beaconBlockEntity.getPos()).multiply(1.0, 0.0, 1.0).isInRange(vec3d.multiply(1.0, 0.0, 1.0), this.getRenderDistance());
+    @Override
+    public boolean isInRenderDistance(T blockEntity, Vec3d pos) {
+        return Vec3d.ofCenter(blockEntity.getPos()).multiply(1.0, 0.0, 1.0).isInRange(pos.multiply(1.0, 0.0, 1.0), this.getRenderDistance());
     }
 }
 

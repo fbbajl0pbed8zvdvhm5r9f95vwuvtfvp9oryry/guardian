@@ -3,16 +3,15 @@ package net.minecraft.item;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.AbstractDecorationEntity;
 import net.minecraft.entity.decoration.GlowItemFrameEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.painting.PaintingEntity;
+import net.minecraft.entity.decoration.painting.PaintingVariant;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
@@ -60,11 +59,7 @@ public class DecorationItem extends Item {
             abstractDecorationEntity = new GlowItemFrameEntity(world, blockPos2, direction);
         }
 
-        NbtComponent nbtComponent = itemStack.getOrDefault(DataComponentTypes.ENTITY_DATA, NbtComponent.DEFAULT);
-        if (!nbtComponent.isEmpty()) {
-            EntityType.loadFromEntityNbt(world, playerEntity, abstractDecorationEntity, nbtComponent);
-        }
-
+        EntityType.<AbstractDecorationEntity>copier(world, itemStack, playerEntity).accept(abstractDecorationEntity);
         if (abstractDecorationEntity.canStayAttached()) {
             if (!world.isClient) {
                 abstractDecorationEntity.onPlace();
@@ -86,15 +81,12 @@ public class DecorationItem extends Item {
     @Override
     public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType type) {
         super.appendTooltip(stack, context, tooltip, type);
-        RegistryWrapper.WrapperLookup wrapperLookup = context.getRegistryLookup();
-        if (wrapperLookup != null && this.entityType == EntityType.PAINTING) {
-            NbtComponent nbtComponent = stack.getOrDefault(DataComponentTypes.ENTITY_DATA, NbtComponent.DEFAULT);
-            if (!nbtComponent.isEmpty()) {
-                nbtComponent.get(wrapperLookup.getOps(NbtOps.INSTANCE), PaintingEntity.VARIANT_MAP_CODEC).result().ifPresentOrElse(variant -> {
-                    variant.value().title().ifPresent(tooltip::add);
-                    variant.value().author().ifPresent(tooltip::add);
-                    tooltip.add(Text.translatable("painting.dimensions", variant.value().width(), variant.value().height()));
-                }, () -> tooltip.add(RANDOM_TEXT));
+        if (this.entityType == EntityType.PAINTING) {
+            RegistryEntry<PaintingVariant> registryEntry = stack.get(DataComponentTypes.PAINTING_VARIANT);
+            if (registryEntry != null) {
+                registryEntry.value().title().ifPresent(tooltip::add);
+                registryEntry.value().author().ifPresent(tooltip::add);
+                tooltip.add(Text.translatable("painting.dimensions", registryEntry.value().width(), registryEntry.value().height()));
             } else if (type.isCreative()) {
                 tooltip.add(RANDOM_TEXT);
             }

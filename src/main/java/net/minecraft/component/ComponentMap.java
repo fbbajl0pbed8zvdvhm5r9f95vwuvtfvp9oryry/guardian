@@ -19,7 +19,7 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
 
-public interface ComponentMap extends Iterable<Component<?>> {
+public interface ComponentMap extends Iterable<Component<?>>, ComponentsAccess {
     ComponentMap EMPTY = new ComponentMap() {
         @Nullable
         @Override
@@ -82,29 +82,15 @@ public interface ComponentMap extends Iterable<Component<?>> {
         return new ComponentMap.Builder();
     }
 
-    @Nullable
-    <T> T get(ComponentType<? extends T> type);
-
     Set<ComponentType<?>> getTypes();
 
     default boolean contains(ComponentType<?> type) {
         return this.get(type) != null;
     }
 
-    default <T> T getOrDefault(ComponentType<? extends T> type, T fallback) {
-        T object = this.get(type);
-        return object != null ? object : fallback;
-    }
-
-    @Nullable
-    default <T> Component<T> copy(ComponentType<T> type) {
-        T object = this.get(type);
-        return object != null ? new Component<>(type, object) : null;
-    }
-
     @Override
     default Iterator<Component<?>> iterator() {
-        return Iterators.transform(this.getTypes().iterator(), type -> Objects.requireNonNull(this.copy((ComponentType<?>)type)));
+        return Iterators.transform(this.getTypes().iterator(), type -> Objects.requireNonNull(this.getTyped((ComponentType<?>)type)));
     }
 
     default Stream<Component<?>> stream() {

@@ -68,9 +68,9 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.PathUtil;
 import net.minecraft.util.Util;
 import net.minecraft.util.WorldSavePath;
+import net.minecraft.util.path.PathUtil;
 import net.minecraft.util.path.SymlinkFinder;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
@@ -174,7 +174,10 @@ public class CreateWorldScreen extends Screen {
     ) {
         showMessage(client, PREPARING_TEXT);
         ResourcePackManager resourcePackManager = new ResourcePackManager(new VanillaDataPackProvider(client.getSymlinkFinder()));
-        SaveLoading.ServerConfig serverConfig = createServerConfig(resourcePackManager, DataConfiguration.SAFE_MODE);
+        DataConfiguration dataConfiguration = SharedConstants.isDevelopment
+            ? new DataConfiguration(new DataPackSettings(List.of("vanilla", "tests"), List.of()), FeatureFlags.DEFAULT_ENABLED_FEATURES)
+            : DataConfiguration.SAFE_MODE;
+        SaveLoading.ServerConfig serverConfig = createServerConfig(resourcePackManager, dataConfiguration);
         CompletableFuture<GeneratorOptionsHolder> completableFuture = SaveLoading.load(
             serverConfig,
             context -> new SaveLoading.LoadContext<>(

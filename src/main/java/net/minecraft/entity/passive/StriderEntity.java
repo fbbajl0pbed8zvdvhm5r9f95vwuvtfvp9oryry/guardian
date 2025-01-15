@@ -7,6 +7,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FluidBlock;
 import net.minecraft.block.ShapeContext;
+import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.entity.Dismounting;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -16,7 +17,6 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemSteerable;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.Saddleable;
 import net.minecraft.entity.SaddledComponent;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.goal.AnimalMateGoal;
@@ -47,12 +47,11 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
@@ -70,7 +69,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
-public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddleable {
+public class StriderEntity extends AnimalEntity implements ItemSteerable {
     private static final Identifier SUFFOCATING_MODIFIER_ID = Identifier.ofVanilla("suffocating");
     private static final EntityAttributeModifier SUFFOCATING_MODIFIER = new EntityAttributeModifier(
         SUFFOCATING_MODIFIER_ID, -0.34F, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
@@ -79,8 +78,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
     private static final float DEFAULT_SADDLED_SPEED = 0.55F;
     private static final TrackedData<Integer> BOOST_TIME = DataTracker.registerData(StriderEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Boolean> COLD = DataTracker.registerData(StriderEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> SADDLED = DataTracker.registerData(StriderEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private final SaddledComponent saddledComponent = new SaddledComponent(this.dataTracker, BOOST_TIME, SADDLED);
+    private final SaddledComponent saddledComponent = new SaddledComponent(this.dataTracker, BOOST_TIME);
     @Nullable
     private TemptGoal temptGoal;
 
@@ -117,37 +115,21 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
         super.initDataTracker(builder);
         builder.add(BOOST_TIME, 0);
         builder.add(COLD, false);
-        builder.add(SADDLED, false);
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        this.saddledComponent.writeNbt(nbt);
+    public boolean canUseSlot(EquipmentSlot slot) {
+        return slot != EquipmentSlot.SADDLE ? super.canUseSlot(slot) : this.isAlive() && !this.isBaby();
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.saddledComponent.readNbt(nbt);
+    protected boolean canDispenserEquipSlot(EquipmentSlot slot) {
+        return slot == EquipmentSlot.SADDLE || super.canDispenserEquipSlot(slot);
     }
 
     @Override
-    public boolean isSaddled() {
-        return this.saddledComponent.isSaddled();
-    }
-
-    @Override
-    public boolean canBeSaddled() {
-        return this.isAlive() && !this.isBaby();
-    }
-
-    @Override
-    public void saddle(ItemStack stack, @Nullable SoundCategory soundCategory) {
-        this.saddledComponent.setSaddled(true);
-        if (soundCategory != null) {
-            this.getWorld().playSoundFromEntity(null, this, SoundEvents.ENTITY_STRIDER_SADDLE, soundCategory, 0.5F, 1.0F);
-        }
+    protected RegistryEntry<SoundEvent> getEquipSound(EquipmentSlot slot, ItemStack stack, EquippableComponent equippableComponent) {
+        return slot == EquipmentSlot.SADDLE ? SoundEvents.ENTITY_STRIDER_SADDLE : super.getEquipSound(slot, stack, equippableComponent);
     }
 
     @Override
@@ -205,7 +187,9 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
     @Nullable
     @Override
     public LivingEntity getControllingPassenger() {
-        return this.isSaddled() && this.getFirstPassenger() instanceof PlayerEntity playerEntity && playerEntity.isHolding(Items.WARPED_FUNGUS_ON_A_STICK)
+        return this.hasSaddleEquipped()
+                && this.getFirstPassenger() instanceof PlayerEntity playerEntity
+                && playerEntity.isHolding(Items.WARPED_FUNGUS_ON_A_STICK)
             ? playerEntity
             : super.getControllingPassenger();
     }
@@ -399,17 +383,9 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
     }
 
     @Override
-    protected void dropInventory(ServerWorld world) {
-        super.dropInventory(world);
-        if (this.isSaddled()) {
-            this.dropItem(world, Items.SADDLE);
-        }
-    }
-
-    @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         boolean bl = this.isBreedingItem(player.getStackInHand(hand));
-        if (!bl && this.isSaddled() && !this.hasPassengers() && !player.shouldCancelInteraction()) {
+        if (!bl && this.hasSaddleEquipped() && !this.hasPassengers() && !player.shouldCancelInteraction()) {
             if (!this.getWorld().isClient) {
                 player.startRiding(this);
             }
@@ -419,7 +395,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
             ActionResult actionResult = super.interactMob(player, hand);
             if (!actionResult.isAccepted()) {
                 ItemStack itemStack = player.getStackInHand(hand);
-                return itemStack.isOf(Items.SADDLE) ? itemStack.useOnEntity(player, this, hand) : ActionResult.PASS;
+                return this.canEquip(itemStack, EquipmentSlot.SADDLE) ? itemStack.useOnEntity(player, this, hand) : ActionResult.PASS;
             }
 
             if (bl && !this.isSilent()) {
@@ -458,7 +434,8 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
             if (mobEntity != null) {
                 entityData = this.initializeRider(world, difficulty, mobEntity, new ZombieEntity.ZombieData(ZombieEntity.shouldBeBaby(random), false));
                 mobEntity.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.WARPED_FUNGUS_ON_A_STICK));
-                this.saddle(new ItemStack(Items.SADDLE), null);
+                this.equipStack(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
+                this.setDropGuaranteed(EquipmentSlot.SADDLE);
             }
         } else if (random.nextInt(10) == 0) {
             PassiveEntity passiveEntity = EntityType.STRIDER.create(world.toServerWorld(), SpawnReason.JOCKEY);

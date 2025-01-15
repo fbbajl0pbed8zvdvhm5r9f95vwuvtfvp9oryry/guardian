@@ -117,7 +117,7 @@ public record Decoration(String translationKey, List<Decoration.Parameter> param
         TARGET(1, "target", (content, params) -> params.targetName().orElse(ScreenTexts.EMPTY)),
         CONTENT(2, "content", (content, params) -> content);
 
-        private static final IntFunction<Decoration.Parameter> BY_ID = ValueLists.createIdToValueFunction(
+        private static final IntFunction<Decoration.Parameter> BY_ID = ValueLists.createIndexToValueFunction(
             parameter -> parameter.id, values(), ValueLists.OutOfBoundsHandling.ZERO
         );
         public static final Codec<Decoration.Parameter> CODEC = StringIdentifiable.createCodec(Decoration.Parameter::values);

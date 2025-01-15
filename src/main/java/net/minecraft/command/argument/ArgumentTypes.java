@@ -10,7 +10,6 @@ import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.Locale;
 import java.util.Map;
-import net.minecraft.SharedConstants;
 import net.minecraft.command.argument.serialize.ArgumentSerializer;
 import net.minecraft.command.argument.serialize.ConstantArgumentSerializer;
 import net.minecraft.command.argument.serialize.DoubleArgumentSerializer;
@@ -90,6 +89,7 @@ public class ArgumentTypes {
         register(registry, "resource_or_tag_key", upcast(RegistryPredicateArgumentType.class), new RegistryPredicateArgumentType.Serializer());
         register(registry, "resource", upcast(RegistryEntryReferenceArgumentType.class), new RegistryEntryReferenceArgumentType.Serializer());
         register(registry, "resource_key", upcast(RegistryKeyArgumentType.class), new RegistryKeyArgumentType.Serializer());
+        register(registry, "resource_selector", upcast(RegistrySelectorArgumentType.class), new RegistrySelectorArgumentType.Serializer());
         register(registry, "template_mirror", BlockMirrorArgumentType.class, ConstantArgumentSerializer.of(BlockMirrorArgumentType::blockMirror));
         register(registry, "template_rotation", BlockRotationArgumentType.class, ConstantArgumentSerializer.of(BlockRotationArgumentType::blockRotation));
         register(registry, "heightmap", HeightmapArgumentType.class, ConstantArgumentSerializer.of(HeightmapArgumentType::heightmap));
@@ -108,11 +108,6 @@ public class ArgumentTypes {
             RegistryEntryArgumentType.LootFunctionArgumentType.class,
             ConstantArgumentSerializer.of(RegistryEntryArgumentType::lootFunction)
         );
-        if (SharedConstants.isDevelopment) {
-            register(registry, "test_argument", TestFunctionArgumentType.class, ConstantArgumentSerializer.of(TestFunctionArgumentType::testFunction));
-            register(registry, "test_class", TestClassArgumentType.class, ConstantArgumentSerializer.of(TestClassArgumentType::testClass));
-        }
-
         return register(registry, "uuid", UuidArgumentType.class, ConstantArgumentSerializer.of(UuidArgumentType::uuid));
     }
 

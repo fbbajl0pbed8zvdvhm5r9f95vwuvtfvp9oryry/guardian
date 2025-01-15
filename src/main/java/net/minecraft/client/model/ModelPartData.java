@@ -37,7 +37,12 @@ public class ModelPartData {
     }
 
     public ModelPartData addChild(String name) {
-        return this.addChild(name, ModelPartBuilder.create(), ModelTransform.NONE);
+        ModelPartData modelPartData = this.children.get(name);
+        if (modelPartData == null) {
+            throw new IllegalArgumentException("No child with name: " + name);
+        } else {
+            return this.addChild(name, ModelPartBuilder.create(), modelPartData.rotationData);
+        }
     }
 
     public ModelPart createPart(int textureWidth, int textureHeight) {

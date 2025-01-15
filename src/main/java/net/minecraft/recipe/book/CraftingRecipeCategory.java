@@ -15,7 +15,7 @@ public enum CraftingRecipeCategory implements StringIdentifiable {
     MISC("misc", 3);
 
     public static final Codec<CraftingRecipeCategory> CODEC = StringIdentifiable.createCodec(CraftingRecipeCategory::values);
-    public static final IntFunction<CraftingRecipeCategory> INDEX_TO_VALUE = ValueLists.createIdToValueFunction(
+    public static final IntFunction<CraftingRecipeCategory> INDEX_TO_VALUE = ValueLists.createIndexToValueFunction(
         CraftingRecipeCategory::getIndex, values(), ValueLists.OutOfBoundsHandling.ZERO
     );
     public static final PacketCodec<ByteBuf, CraftingRecipeCategory> PACKET_CODEC = PacketCodecs.indexed(INDEX_TO_VALUE, CraftingRecipeCategory::getIndex);

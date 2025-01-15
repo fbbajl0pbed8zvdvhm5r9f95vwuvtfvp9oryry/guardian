@@ -21,7 +21,7 @@ public class GiveGiftsToHeroTask extends MultiTickTask<VillagerEntity> {
     private static final int DEFAULT_DURATION = 600;
     private static final int MAX_NEXT_GIFT_DELAY = 6600;
     private static final int RUN_TIME = 20;
-    private static final Map<VillagerProfession, RegistryKey<LootTable>> GIFTS = ImmutableMap.<VillagerProfession, RegistryKey<LootTable>>builder()
+    private static final Map<RegistryKey<VillagerProfession>, RegistryKey<LootTable>> GIFTS = ImmutableMap.<RegistryKey<VillagerProfession>, RegistryKey<LootTable>>builder()
         .put(VillagerProfession.ARMORER, LootTables.HERO_OF_THE_VILLAGE_ARMORER_GIFT_GAMEPLAY)
         .put(VillagerProfession.BUTCHER, LootTables.HERO_OF_THE_VILLAGE_BUTCHER_GIFT_GAMEPLAY)
         .put(VillagerProfession.CARTOGRAPHER, LootTables.HERO_OF_THE_VILLAGE_CARTOGRAPHER_GIFT_GAMEPLAY)
@@ -109,8 +109,10 @@ public class GiveGiftsToHeroTask extends MultiTickTask<VillagerEntity> {
             return LootTables.HERO_OF_THE_VILLAGE_BABY_GIFT_GAMEPLAY;
         }
 
-        VillagerProfession villagerProfession = villager.getVillagerData().getProfession();
-        return GIFTS.getOrDefault(villagerProfession, LootTables.HERO_OF_THE_VILLAGE_UNEMPLOYED_GIFT_GAMEPLAY);
+        Optional<RegistryKey<VillagerProfession>> optional = villager.getVillagerData().profession().getKey();
+        return optional.isEmpty()
+            ? LootTables.HERO_OF_THE_VILLAGE_UNEMPLOYED_GIFT_GAMEPLAY
+            : GIFTS.getOrDefault(optional.get(), LootTables.HERO_OF_THE_VILLAGE_UNEMPLOYED_GIFT_GAMEPLAY);
     }
 
     private boolean isNearestPlayerHero(VillagerEntity villager) {

@@ -72,7 +72,8 @@ public class GrassBlock extends SpreadableBlock implements Fertilizable {
                         continue;
                     }
 
-                    registryEntry = ((RandomPatchFeatureConfig)list.get(0).config()).feature();
+                    int k = random.nextInt(list.size());
+                    registryEntry = ((RandomPatchFeatureConfig)list.get(k).config()).feature();
                 } else {
                     if (!optional.isPresent()) {
                         continue;

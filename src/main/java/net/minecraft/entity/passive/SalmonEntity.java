@@ -1,16 +1,17 @@
 package net.minecraft.entity.passive;
 
+import io.netty.buffer.ByteBuf;
 import java.util.function.IntFunction;
 import javax.annotation.Nullable;
+import net.minecraft.component.ComponentType;
+import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Bucketable;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
-import net.minecraft.entity.VariantHolder;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
@@ -18,6 +19,8 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.StringIdentifiable;
@@ -27,7 +30,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 
-public class SalmonEntity extends SchoolingFishEntity implements VariantHolder<SalmonEntity.Variant> {
+public class SalmonEntity extends SchoolingFishEntity {
     private static final String TYPE_KEY = "type";
     private static final TrackedData<Integer> VARIANT = DataTracker.registerData(SalmonEntity.class, TrackedDataHandlerRegistry.INTEGER);
 
@@ -95,21 +98,37 @@ public class SalmonEntity extends SchoolingFishEntity implements VariantHolder<S
     @Override
     public void copyDataToStack(ItemStack stack) {
         Bucketable.copyDataToStack(this, stack);
-        NbtComponent.set(DataComponentTypes.BUCKET_ENTITY_DATA, stack, nbt -> nbt.putString("type", this.getVariant().asString()));
+        stack.copy(DataComponentTypes.SALMON_SIZE, this);
     }
 
-    @Override
-    public void copyDataFromNbt(NbtCompound nbt) {
-        Bucketable.copyDataFromNbt(this, nbt);
-        this.setVariant(SalmonEntity.Variant.byId(nbt.getString("type")));
-    }
-
-    public void setVariant(SalmonEntity.Variant variant) {
+    private void setVariant(SalmonEntity.Variant variant) {
         this.dataTracker.set(VARIANT, variant.index);
     }
 
     public SalmonEntity.Variant getVariant() {
         return SalmonEntity.Variant.FROM_INDEX.apply(this.dataTracker.get(VARIANT));
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(ComponentType<? extends T> type) {
+        return type == DataComponentTypes.SALMON_SIZE ? castComponentValue((ComponentType<T>)type, this.getVariant()) : super.get(type);
+    }
+
+    @Override
+    protected void copyComponentsFrom(ComponentsAccess from) {
+        this.copyComponentFrom(from, DataComponentTypes.SALMON_SIZE);
+        super.copyComponentsFrom(from);
+    }
+
+    @Override
+    protected <T> boolean setApplicableComponent(ComponentType<T> type, T value) {
+        if (type == DataComponentTypes.SALMON_SIZE) {
+            this.setVariant(castComponentValue(DataComponentTypes.SALMON_SIZE, value));
+            return true;
+        } else {
+            return super.setApplicableComponent(type, value);
+        }
     }
 
     @Nullable
@@ -138,9 +157,10 @@ public class SalmonEntity extends SchoolingFishEntity implements VariantHolder<S
         LARGE("large", 2, 1.5F);
 
         public static final StringIdentifiable.EnumCodec<SalmonEntity.Variant> CODEC = StringIdentifiable.createCodec(SalmonEntity.Variant::values);
-        static final IntFunction<SalmonEntity.Variant> FROM_INDEX = ValueLists.createIdToValueFunction(
+        static final IntFunction<SalmonEntity.Variant> FROM_INDEX = ValueLists.createIndexToValueFunction(
             SalmonEntity.Variant::getIndex, values(), ValueLists.OutOfBoundsHandling.CLAMP
         );
+        public static final PacketCodec<ByteBuf, SalmonEntity.Variant> PACKET_CODEC = PacketCodecs.indexed(FROM_INDEX, SalmonEntity.Variant::getIndex);
         private final String id;
         final int index;
         final float scale;

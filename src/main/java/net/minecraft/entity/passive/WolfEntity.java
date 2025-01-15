@@ -4,6 +4,8 @@ import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
+import net.minecraft.component.ComponentType;
+import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.EnchantmentEffectComponentTypes;
 import net.minecraft.component.type.FoodComponent;
@@ -14,7 +16,6 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
-import net.minecraft.entity.VariantHolder;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.AnimalMateGoal;
@@ -82,12 +83,12 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.event.GameEvent;
 
-public class WolfEntity extends TameableEntity implements Angerable, VariantHolder<RegistryEntry<WolfVariant>> {
+public class WolfEntity extends TameableEntity implements Angerable {
     private static final TrackedData<Boolean> BEGGING = DataTracker.registerData(WolfEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Integer> COLLAR_COLOR = DataTracker.registerData(WolfEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Integer> ANGER_TIME = DataTracker.registerData(WolfEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<RegistryEntry<WolfVariant>> VARIANT = DataTracker.registerData(WolfEntity.class, TrackedDataHandlerRegistry.WOLF_VARIANT);
-    public static final TargetPredicate.EntityPredicate FOLLOW_TAMED_PREDICATE = (entity, serverWorld) -> {
+    public static final TargetPredicate.EntityPredicate FOLLOW_TAMED_PREDICATE = (entity, world) -> {
         EntityType<?> entityType = entity.getType();
         return entityType == EntityType.SHEEP || entityType == EntityType.RABBIT || entityType == EntityType.FOX;
     };
@@ -145,12 +146,42 @@ public class WolfEntity extends TameableEntity implements Angerable, VariantHold
         }
     }
 
-    public RegistryEntry<WolfVariant> getVariant() {
+    private RegistryEntry<WolfVariant> getVariant() {
         return this.dataTracker.get(VARIANT);
     }
 
-    public void setVariant(RegistryEntry<WolfVariant> registryEntry) {
-        this.dataTracker.set(VARIANT, registryEntry);
+    private void setVariant(RegistryEntry<WolfVariant> variant) {
+        this.dataTracker.set(VARIANT, variant);
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(ComponentType<? extends T> type) {
+        if (type == DataComponentTypes.WOLF_VARIANT) {
+            return castComponentValue((ComponentType<T>)type, this.getVariant());
+        } else {
+            return type == DataComponentTypes.WOLF_COLLAR ? castComponentValue((ComponentType<T>)type, this.getCollarColor()) : super.get(type);
+        }
+    }
+
+    @Override
+    protected void copyComponentsFrom(ComponentsAccess from) {
+        this.copyComponentFrom(from, DataComponentTypes.WOLF_VARIANT);
+        this.copyComponentFrom(from, DataComponentTypes.WOLF_COLLAR);
+        super.copyComponentsFrom(from);
+    }
+
+    @Override
+    protected <T> boolean setApplicableComponent(ComponentType<T> type, T value) {
+        if (type == DataComponentTypes.WOLF_VARIANT) {
+            this.setVariant(castComponentValue(DataComponentTypes.WOLF_VARIANT, value));
+            return true;
+        } else if (type == DataComponentTypes.WOLF_COLLAR) {
+            this.setCollarColor(castComponentValue(DataComponentTypes.WOLF_COLLAR, value));
+            return true;
+        } else {
+            return super.setApplicableComponent(type, value);
+        }
     }
 
     public static DefaultAttributeContainer.Builder createWolfAttributes() {
@@ -180,7 +211,7 @@ public class WolfEntity extends TameableEntity implements Angerable, VariantHold
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         nbt.putByte("CollarColor", (byte)this.getCollarColor().getId());
-        this.getVariant().getKey().ifPresent(registryKey -> nbt.putString("variant", registryKey.getValue().toString()));
+        this.getVariant().getKey().ifPresent(key -> nbt.putString("variant", key.getValue().toString()));
         this.writeAngerToNbt(nbt);
     }
 
@@ -352,11 +383,6 @@ public class WolfEntity extends TameableEntity implements Angerable, VariantHold
 
         this.setSitting(false);
         return super.damage(world, source, amount);
-    }
-
-    @Override
-    public boolean canUseSlot(EquipmentSlot slot) {
-        return true;
     }
 
     @Override

@@ -4,7 +4,7 @@ import com.google.common.hash.HashCode;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import net.minecraft.util.PathUtil;
+import net.minecraft.util.path.PathUtil;
 
 public interface DataWriter {
     DataWriter UNCACHED = (path, data, hashCode) -> {

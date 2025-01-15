@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import java.util.function.UnaryOperator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.entity.model.ModelTransformer;
 
 @Environment(EnvType.CLIENT)
 public class ModelData {
@@ -23,6 +24,10 @@ public class ModelData {
 
     public ModelData transform(UnaryOperator<ModelTransform> transformer) {
         return new ModelData(this.data.applyTransformer(transformer));
+    }
+
+    public ModelData transform(ModelTransformer transformer) {
+        return transformer.apply(this);
     }
 }
 

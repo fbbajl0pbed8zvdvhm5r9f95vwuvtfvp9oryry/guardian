@@ -78,6 +78,8 @@ public class BlockStateArgument implements Predicate<CachedBlockPosition> {
                 NbtCompound nbtCompound2 = blockEntity.createNbt(world.getRegistryManager());
                 if (!nbtCompound2.equals(nbtCompound)) {
                     bl = true;
+                    blockEntity.markDirty();
+                    world.getChunkManager().markForUpdate(pos);
                 }
             }
         }

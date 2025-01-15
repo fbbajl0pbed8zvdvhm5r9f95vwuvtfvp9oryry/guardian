@@ -150,7 +150,7 @@ public class JukeboxBlockEntity extends BlockEntity implements SingleStackInvent
     }
 
     @Override
-    public void onStateReplaced(BlockPos pos, BlockState oldState, boolean moved) {
+    public void onStateReplaced(BlockPos pos, BlockState oldState) {
         this.dropRecord();
     }
 

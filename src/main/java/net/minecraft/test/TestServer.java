@@ -1,24 +1,30 @@
 package net.minecraft.test;
 
 import com.google.common.base.Stopwatch;
-import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.yggdrasil.ServicesKeySet;
+import com.mojang.brigadier.StringReader;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Lifecycle;
 import java.net.Proxy;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
+import java.util.stream.Stream;
+import java.util.stream.Stream.Builder;
 import javax.annotation.Nullable;
+import net.minecraft.command.argument.RegistrySelectorArgumentType;
 import net.minecraft.datafixer.Schemas;
 import net.minecraft.registry.CombinedDynamicRegistries;
+import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.ServerDynamicRegistryType;
 import net.minecraft.registry.SimpleRegistry;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.resource.DataConfiguration;
 import net.minecraft.resource.DataPackSettings;
 import net.minecraft.resource.ResourcePackManager;
@@ -32,6 +38,7 @@ import net.minecraft.server.WorldGenerationProgressLogger;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ApiServices;
+import net.minecraft.util.BlockRotation;
 import net.minecraft.util.SystemDetails;
 import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashReport;
@@ -60,32 +67,23 @@ public class TestServer extends MinecraftServer {
         .getFeatureSet()
         .subtract(FeatureSet.of(FeatureFlags.REDSTONE_EXPERIMENTS, FeatureFlags.MINECART_IMPROVEMENTS));
     private final MultiValueDebugSampleLogImpl debugSampleLog = new MultiValueDebugSampleLogImpl(4);
+    private final Optional<String> tests;
+    private final boolean verify;
     private List<GameTestBatch> batches = new ArrayList<>();
-    private final List<TestFunction> testFunctions;
-    private final BlockPos pos;
     private final Stopwatch stopwatch = Stopwatch.createUnstarted();
-    private static final GameRules GAME_RULES = Util.make(new GameRules(ENABLED_FEATURES), gameRules -> {
-        gameRules.get(GameRules.DO_MOB_SPAWNING).set(false, null);
-        gameRules.get(GameRules.DO_WEATHER_CYCLE).set(false, null);
-        gameRules.get(GameRules.RANDOM_TICK_SPEED).set(0, null);
-        gameRules.get(GameRules.DO_FIRE_TICK).set(false, null);
-    });
     private static final GeneratorOptions TEST_LEVEL = new GeneratorOptions(0L, false, false);
     @Nullable
     private TestSet testSet;
 
     public static TestServer create(
-        Thread thread, LevelStorage.Session session, ResourcePackManager resourcePackManager, Collection<TestFunction> batches, BlockPos pos
+        Thread thread, LevelStorage.Session session, ResourcePackManager resourcePackManager, Optional<String> tests, boolean verify
     ) {
-        if (batches.isEmpty()) {
-            throw new IllegalArgumentException("No test functions were given!");
-        }
-
         resourcePackManager.scanPacks();
-        DataConfiguration dataConfiguration = new DataConfiguration(
-            new DataPackSettings(new ArrayList<>(resourcePackManager.getIds()), List.of()), ENABLED_FEATURES
-        );
-        LevelInfo levelInfo = new LevelInfo("Test Level", GameMode.CREATIVE, false, Difficulty.NORMAL, true, GAME_RULES, dataConfiguration);
+        ArrayList<String> arrayList = new ArrayList<>(resourcePackManager.getIds());
+        arrayList.remove("vanilla");
+        arrayList.addFirst("vanilla");
+        DataConfiguration dataConfiguration = new DataConfiguration(new DataPackSettings(arrayList, List.of()), ENABLED_FEATURES);
+        LevelInfo levelInfo = new LevelInfo("Test Level", GameMode.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(ENABLED_FEATURES), dataConfiguration);
         SaveLoading.DataPacks dataPacks = new SaveLoading.DataPacks(resourcePackManager, dataConfiguration, false, true);
         SaveLoading.ServerConfig serverConfig = new SaveLoading.ServerConfig(dataPacks, CommandManager.RegistrationEnvironment.DEDICATED, 4);
 
@@ -116,7 +114,7 @@ public class TestServer extends MinecraftServer {
                 .get();
             stopwatch.stop();
             LOGGER.debug("Finished resource loading after {} ms", stopwatch.elapsed(TimeUnit.MILLISECONDS));
-            return new TestServer(thread, session, resourcePackManager, saveLoader, batches, pos);
+            return new TestServer(thread, session, resourcePackManager, saveLoader, tests, verify);
         } catch (Exception exception) {
             LOGGER.warn("Failed to load vanilla datapack, bit oops", exception);
             System.exit(-1);
@@ -125,16 +123,11 @@ public class TestServer extends MinecraftServer {
     }
 
     private TestServer(
-        Thread serverThread,
-        LevelStorage.Session session,
-        ResourcePackManager dataPackManager,
-        SaveLoader saveLoader,
-        Collection<TestFunction> testFunctions,
-        BlockPos pos
+        Thread serverThread, LevelStorage.Session session, ResourcePackManager dataPackManager, SaveLoader saveLoader, Optional<String> tests, boolean verify
     ) {
         super(serverThread, session, dataPackManager, saveLoader, Proxy.NO_PROXY, Schemas.getFixer(), NONE_API_SERVICES, WorldGenerationProgressLogger::create);
-        this.testFunctions = Lists.newArrayList(testFunctions);
-        this.pos = pos;
+        this.tests = tests;
+        this.verify = verify;
     }
 
     @Override
@@ -142,12 +135,46 @@ public class TestServer extends MinecraftServer {
         this.setPlayerManager(new PlayerManager(this, this.getCombinedDynamicRegistries(), this.saveHandler, 1) {});
         this.loadWorld();
         ServerWorld serverWorld = this.getOverworld();
-        this.batches = Lists.newArrayList(Batches.createBatches(this.testFunctions, serverWorld));
-        serverWorld.setSpawnPos(this.pos, 0.0F);
-        int i = 20000000;
-        serverWorld.setWeather(20000000, 20000000, false, false);
+        this.batches = this.batch(serverWorld);
         LOGGER.info("Started game test server");
         return true;
+    }
+
+    private List<GameTestBatch> batch(ServerWorld world) {
+        Registry<TestInstance> registry = world.getRegistryManager().getOrThrow(RegistryKeys.TEST_INSTANCE);
+        Collection<RegistryEntry.Reference<TestInstance>> collection;
+        Batches.Decorator decorator;
+        if (this.tests.isPresent()) {
+            collection = selectInstances(world.getRegistryManager(), this.tests.get()).filter(instance -> !instance.value().isManualOnly()).toList();
+            if (this.verify) {
+                decorator = TestServer::makeVerificationBatches;
+                LOGGER.info("Verify requested. Will run each test that matches {} {} times", this.tests.get(), 100 * BlockRotation.values().length);
+            } else {
+                decorator = Batches.DEFAULT_DECORATOR;
+                LOGGER.info("Will run tests matching {} ({} tests)", this.tests.get(), collection.size());
+            }
+        } else {
+            collection = registry.streamEntries().filter(instance -> !instance.value().isManualOnly()).toList();
+            decorator = Batches.DEFAULT_DECORATOR;
+        }
+
+        return Batches.batch(collection, decorator, world);
+    }
+
+    private static Stream<GameTestState> makeVerificationBatches(RegistryEntry.Reference<TestInstance> instance, ServerWorld world) {
+        Builder<GameTestState> builder = Stream.builder();
+
+        for (BlockRotation blockRotation : BlockRotation.values()) {
+            for (int i = 0; i < 100; i++) {
+                builder.add(new GameTestState(instance, blockRotation, world, TestAttemptConfig.once()));
+            }
+        }
+
+        return builder.build();
+    }
+
+    public static Stream<RegistryEntry.Reference<TestInstance>> selectInstances(DynamicRegistryManager registryManager, String selector) {
+        return RegistrySelectorArgumentType.select(new StringReader(selector), registryManager.getOrThrow(RegistryKeys.TEST_INSTANCE)).stream();
     }
 
     @Override
@@ -169,14 +196,14 @@ public class TestServer extends MinecraftServer {
             LOGGER.info("========= {} GAME TESTS COMPLETE IN {} ======================", this.testSet.getTestCount(), this.stopwatch.stop());
             if (this.testSet.failed()) {
                 LOGGER.info("{} required tests failed :(", this.testSet.getFailedRequiredTestCount());
-                this.testSet.getRequiredTests().forEach(test -> LOGGER.info("   - {}", test.getTemplatePath()));
+                this.testSet.getRequiredTests().forEach(test -> LOGGER.info("   - {}", test.getId()));
             } else {
                 LOGGER.info("All {} required tests passed :)", this.testSet.getTestCount());
             }
 
             if (this.testSet.hasFailedOptionalTests()) {
                 LOGGER.info("{} optional tests failed", this.testSet.getFailedOptionalTestCount());
-                this.testSet.getOptionalTests().forEach(test -> LOGGER.info("   - {} with rotation: {}", test.getTemplatePath(), test.getRotation()));
+                this.testSet.getOptionalTests().forEach(test -> LOGGER.info("   - {} with rotation: {}", test.getId(), test.getRotation()));
             }
 
             LOGGER.info("====================================================");
@@ -208,7 +235,7 @@ public class TestServer extends MinecraftServer {
     public void exit() {
         super.exit();
         LOGGER.info("Game test server shutting down");
-        System.exit(this.testSet.getFailedRequiredTestCount());
+        System.exit(this.testSet != null ? this.testSet.getFailedRequiredTestCount() : -1);
     }
 
     @Override
@@ -220,6 +247,7 @@ public class TestServer extends MinecraftServer {
 
     private void runTestBatches(ServerWorld world) {
         BlockPos blockPos = new BlockPos(world.random.nextBetween(-14999992, 14999992), -59, world.random.nextBetween(-14999992, 14999992));
+        world.setSpawnPos(blockPos, 0.0F);
         TestRunContext testRunContext = TestRunContext.Builder.of(this.batches, world).initialSpawner(new TestStructurePlacer(blockPos, 8, false)).build();
         Collection<GameTestState> collection = testRunContext.getStates();
         this.testSet = new TestSet(collection);

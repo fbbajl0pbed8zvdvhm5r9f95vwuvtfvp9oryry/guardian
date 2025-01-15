@@ -1,22 +1,12 @@
 package net.minecraft.test;
 
 import com.google.common.base.MoreObjects;
-import java.util.Arrays;
-import java.util.List;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.LecternBlock;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.WritableBookContentComponent;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import java.util.Optional;
+import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.block.entity.TestInstanceBlockEntity;
 import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.structure.StructureTemplate;
-import net.minecraft.text.RawFilteredPair;
 import net.minecraft.text.Text;
-import net.minecraft.util.BlockMirror;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
@@ -31,7 +21,6 @@ class StructureTestListener implements TestListener {
 
     @Override
     public void onStarted(GameTestState test) {
-        visualizeTest(test, Blocks.LIGHT_GRAY_STAINED_GLASS);
         this.attempt++;
     }
 
@@ -43,7 +32,7 @@ class StructureTestListener implements TestListener {
         }
 
         string = string + "]";
-        String string2 = state.getTemplatePath() + " " + (lastPassed ? "passed" : "failed") + "! " + state.getElapsedMilliseconds() + "ms";
+        String string2 = state.getId() + " " + (lastPassed ? "passed" : "failed") + "! " + state.getElapsedMilliseconds() + "ms";
         String string3 = String.format("%-53s%s", string, string2);
         if (lastPassed) {
             passTest(state, string3);
@@ -62,7 +51,7 @@ class StructureTestListener implements TestListener {
         if (test.getTestAttemptConfig().needsMultipleAttempts()) {
             this.retry(test, context, true);
         } else if (!test.isFlaky()) {
-            passTest(test, test.getTemplatePath() + " passed! (" + test.getElapsedMilliseconds() + "ms)");
+            passTest(test, test.getId() + " passed! (" + test.getElapsedMilliseconds() + "ms)");
         } else {
             if (this.successes >= test.getRequiredSuccesses()) {
                 passTest(test, test + " passed " + this.successes + " times of " + this.attempt + " attempts.");
@@ -83,10 +72,10 @@ class StructureTestListener implements TestListener {
                 this.retry(test, context, false);
             }
         } else {
-            TestFunction testFunction = test.getTestFunction();
-            String string = "Flaky test " + test + " failed, attempt: " + this.attempt + "/" + testFunction.maxAttempts();
-            if (testFunction.requiredSuccesses() > 1) {
-                string = string + ", successes: " + this.successes + " (" + testFunction.requiredSuccesses() + " required)";
+            TestInstance testInstance = test.getInstance();
+            String string = "Flaky test " + test + " failed, attempt: " + this.attempt + "/" + testInstance.getMaxAttempts();
+            if (testInstance.getRequiredSuccesses() > 1) {
+                string = string + ", successes: " + this.successes + " (" + testInstance.getRequiredSuccesses() + " required)";
             }
 
             sendMessageToAllPlayers(test.getWorld(), Formatting.YELLOW, string);
@@ -104,7 +93,7 @@ class StructureTestListener implements TestListener {
     }
 
     public static void passTest(GameTestState test, String output) {
-        placeAboveBeacon(test, Blocks.LIME_STAINED_GLASS);
+        getTestInstanceBlockEntity(test).ifPresent(testInstanceBlockEntity -> testInstanceBlockEntity.setFinished());
         finishPassedTest(test, output);
     }
 
@@ -114,14 +103,20 @@ class StructureTestListener implements TestListener {
     }
 
     protected static void failTest(GameTestState test, Throwable output) {
-        placeAboveBeacon(test, test.isRequired() ? Blocks.RED_STAINED_GLASS : Blocks.ORANGE_STAINED_GLASS);
-        createTestOutputLectern(test, Util.getInnermostMessage(output));
+        Text text;
+        if (output instanceof GameTestException gameTestException) {
+            text = gameTestException.getText();
+        } else {
+            text = Text.literal(Util.getInnermostMessage(output));
+        }
+
+        getTestInstanceBlockEntity(test).ifPresent(testInstanceBlockEntity -> testInstanceBlockEntity.setErrorMessage(text));
         finishFailedTest(test, output);
     }
 
     protected static void finishFailedTest(GameTestState test, Throwable output) {
         String string = output.getMessage() + (output.getCause() == null ? "" : " cause: " + Util.getInnermostMessage(output.getCause()));
-        String string2 = (test.isRequired() ? "" : "(optional) ") + test.getTemplatePath() + " failed! " + string;
+        String string2 = (test.isRequired() ? "" : "(optional) ") + test.getId() + " failed! " + string;
         sendMessageToAllPlayers(test.getWorld(), test.isRequired() ? Formatting.RED : Formatting.YELLOW, string2);
         Throwable throwable = MoreObjects.firstNonNull(ExceptionUtils.getRootCause(output), output);
         if (throwable instanceof PositionedException positionedException) {
@@ -131,57 +126,10 @@ class StructureTestListener implements TestListener {
         TestFailureLogger.failTest(test);
     }
 
-    protected static void visualizeTest(GameTestState test, Block block) {
-        ServerWorld serverWorld = test.getWorld();
-        BlockPos blockPos = getBeaconPos(test);
-        serverWorld.setBlockState(blockPos, Blocks.BEACON.getDefaultState().rotate(test.getRotation()));
-        placeAboveBeacon(test, block);
-
-        for (int i = -1; i <= 1; i++) {
-            for (int j = -1; j <= 1; j++) {
-                BlockPos blockPos2 = blockPos.add(i, -1, j);
-                serverWorld.setBlockState(blockPos2, Blocks.IRON_BLOCK.getDefaultState());
-            }
-        }
-    }
-
-    private static BlockPos getBeaconPos(GameTestState state) {
-        BlockPos blockPos = state.getPos();
-        BlockPos blockPos2 = new BlockPos(-1, -2, -1);
-        return StructureTemplate.transformAround(blockPos.add(blockPos2), BlockMirror.NONE, state.getRotation(), blockPos);
-    }
-
-    private static void placeAboveBeacon(GameTestState state, Block block) {
+    private static Optional<TestInstanceBlockEntity> getTestInstanceBlockEntity(GameTestState state) {
         ServerWorld serverWorld = state.getWorld();
-        BlockPos blockPos = getBeaconPos(state);
-        if (serverWorld.getBlockState(blockPos).isOf(Blocks.BEACON)) {
-            BlockPos blockPos2 = blockPos.add(0, 1, 0);
-            serverWorld.setBlockState(blockPos2, block.getDefaultState());
-        }
-    }
-
-    private static void createTestOutputLectern(GameTestState test, String output) {
-        ServerWorld serverWorld = test.getWorld();
-        BlockPos blockPos = test.getPos();
-        BlockPos blockPos2 = new BlockPos(-1, 0, -1);
-        BlockPos blockPos3 = StructureTemplate.transformAround(blockPos.add(blockPos2), BlockMirror.NONE, test.getRotation(), blockPos);
-        serverWorld.setBlockState(blockPos3, Blocks.LECTERN.getDefaultState().rotate(test.getRotation()));
-        BlockState blockState = serverWorld.getBlockState(blockPos3);
-        ItemStack itemStack = createBookWithText(test.getTemplatePath(), test.isRequired(), output);
-        LecternBlock.putBookIfAbsent(null, serverWorld, blockPos3, blockState, itemStack);
-    }
-
-    private static ItemStack createBookWithText(String text, boolean required, String output) {
-        StringBuffer stringBuffer = new StringBuffer();
-        Arrays.stream(text.split("\\.")).forEach(line -> stringBuffer.append(line).append('\n'));
-        if (!required) {
-            stringBuffer.append("(optional)\n");
-        }
-
-        stringBuffer.append("-------------------\n");
-        ItemStack itemStack = new ItemStack(Items.WRITABLE_BOOK);
-        itemStack.set(DataComponentTypes.WRITABLE_BOOK_CONTENT, new WritableBookContentComponent(List.of(RawFilteredPair.of(stringBuffer + output))));
-        return itemStack;
+        Optional<BlockPos> optional = Optional.ofNullable(state.getPos());
+        return optional.flatMap(pos -> serverWorld.getBlockEntity(pos, BlockEntityType.TEST_INSTANCE_BLOCK));
     }
 
     protected static void sendMessageToAllPlayers(ServerWorld world, Formatting formatting, String message) {
