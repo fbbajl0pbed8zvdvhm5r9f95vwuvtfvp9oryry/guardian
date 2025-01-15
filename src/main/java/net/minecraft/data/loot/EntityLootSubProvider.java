@@ -16,7 +16,6 @@ import net.minecraft.advancements.critereon.EnchantmentPredicate;
 import net.minecraft.advancements.critereon.EntityEquipmentPredicate;
 import net.minecraft.advancements.critereon.EntityFlagsPredicate;
 import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.EntitySubPredicates;
 import net.minecraft.advancements.critereon.ItemEnchantmentsPredicate;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.advancements.critereon.ItemSubPredicates;
@@ -24,6 +23,8 @@ import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.advancements.critereon.SheepPredicate;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentPredicate;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -92,7 +93,10 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
                 NestedLootTable.lootTableReference(entry.getValue())
                     .when(
                         LootItemEntityPropertyCondition.hasProperties(
-                            LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().subPredicate(SheepPredicate.hasWool(entry.getKey()))
+                            LootContext.EntityTarget.THIS,
+                            EntityPredicate.Builder.entity()
+                                .components(DataComponentPredicate.expect(DataComponents.SHEEP_COLOR, entry.getKey()))
+                                .subPredicate(SheepPredicate.hasWool())
                         )
                     )
             );
@@ -168,7 +172,7 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
                 .source(
                     EntityPredicate.Builder.entity()
                         .of(holderGetter, EntityType.FROG)
-                        .subPredicate(EntitySubPredicates.frogVariant(BuiltInRegistries.FROG_VARIANT.getOrThrow(resourceKey)))
+                        .components(DataComponentPredicate.expect(DataComponents.FROG_VARIANT, BuiltInRegistries.FROG_VARIANT.getOrThrow(resourceKey)))
                 )
         );
     }

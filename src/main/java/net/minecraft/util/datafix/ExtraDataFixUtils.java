@@ -84,5 +84,26 @@ public class ExtraDataFixUtils {
     public static Dynamic<?> fixStringField(Dynamic<?> dynamic, String string, UnaryOperator<String> unaryOperator) {
         return dynamic.update(string, dynamic2 -> DataFixUtils.orElse(dynamic2.asString().map(unaryOperator).map(dynamic::createString).result(), dynamic2));
     }
+
+    public static String dyeColorIdToName(int i) {
+        return switch (i) {
+            case 1 -> "orange";
+            case 2 -> "magenta";
+            case 3 -> "light_blue";
+            case 4 -> "yellow";
+            case 5 -> "lime";
+            case 6 -> "pink";
+            case 7 -> "gray";
+            case 8 -> "light_gray";
+            case 9 -> "cyan";
+            case 10 -> "purple";
+            case 11 -> "blue";
+            case 12 -> "brown";
+            case 13 -> "green";
+            case 14 -> "red";
+            case 15 -> "black";
+            default -> "white";
+        };
+    }
 }
 

@@ -3,10 +3,11 @@ package net.minecraft.core.component;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 
-public interface DataComponentHolder {
+public interface DataComponentHolder extends DataComponentGetter {
     DataComponentMap getComponents();
 
     @Nullable
+    @Override
     default <T> T get(DataComponentType<? extends T> dataComponentType) {
         return this.getComponents().get(dataComponentType);
     }
@@ -19,6 +20,7 @@ public interface DataComponentHolder {
             .map(object -> (T)object);
     }
 
+    @Override
     default <T> T getOrDefault(DataComponentType<? extends T> dataComponentType, T object) {
         return this.getComponents().getOrDefault(dataComponentType, object);
     }

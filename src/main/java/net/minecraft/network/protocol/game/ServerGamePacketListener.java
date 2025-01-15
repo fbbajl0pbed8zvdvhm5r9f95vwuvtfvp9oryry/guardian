@@ -86,6 +86,10 @@ public interface ServerGamePacketListener extends ServerPingPacketListener, Serv
 
     void handleSetStructureBlock(ServerboundSetStructureBlockPacket serverboundSetStructureBlockPacket);
 
+    void handleSetTestBlock(ServerboundSetTestBlockPacket serverboundSetTestBlockPacket);
+
+    void handleTestInstanceBlockAction(ServerboundTestInstanceBlockActionPacket serverboundTestInstanceBlockActionPacket);
+
     void handleSelectTrade(ServerboundSelectTradePacket serverboundSelectTradePacket);
 
     void handleEditBook(ServerboundEditBookPacket serverboundEditBookPacket);

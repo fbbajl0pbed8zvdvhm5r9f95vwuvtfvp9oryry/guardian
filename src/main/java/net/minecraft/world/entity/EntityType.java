@@ -1149,12 +1149,11 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     public static <T extends Entity> Consumer<T> appendDefaultStackConfig(
         Consumer<T> consumer, Level level, ItemStack itemStack, @Nullable LivingEntity livingEntity
     ) {
-        return appendCustomEntityStackConfig(appendCustomNameConfig(consumer, itemStack), level, itemStack, livingEntity);
+        return appendCustomEntityStackConfig(appendComponentsConfig(consumer, itemStack), level, itemStack, livingEntity);
     }
 
-    public static <T extends Entity> Consumer<T> appendCustomNameConfig(Consumer<T> consumer, ItemStack itemStack) {
-        Component component = itemStack.get(DataComponents.CUSTOM_NAME);
-        return component != null ? consumer.andThen(entity -> entity.setCustomName(component)) : consumer;
+    public static <T extends Entity> Consumer<T> appendComponentsConfig(Consumer<T> consumer, ItemStack itemStack) {
+        return consumer.andThen(entity -> entity.applyComponentsFromItemStack(itemStack));
     }
 
     public static <T extends Entity> Consumer<T> appendCustomEntityStackConfig(
@@ -1197,7 +1196,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             d = 0.0;
         }
 
-        entity.moveTo(blockPos.getX() + 0.5, blockPos.getY() + d, blockPos.getZ() + 0.5, Mth.wrapDegrees(serverLevel.random.nextFloat() * 360.0F), 0.0F);
+        entity.snapTo(blockPos.getX() + 0.5, blockPos.getY() + d, blockPos.getZ() + 0.5, Mth.wrapDegrees(serverLevel.random.nextFloat() * 360.0F), 0.0F);
         if (entity instanceof Mob mob) {
             mob.yHeadRot = mob.getYRot();
             mob.yBodyRot = mob.getYRot();

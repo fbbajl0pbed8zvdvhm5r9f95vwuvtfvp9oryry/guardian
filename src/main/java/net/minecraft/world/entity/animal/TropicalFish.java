@@ -1,14 +1,19 @@
 package net.minecraft.world.entity.animal;
 
 import com.mojang.serialization.Codec;
+import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -24,18 +29,16 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 
-public class TropicalFish extends AbstractSchoolingFish implements VariantHolder<TropicalFish.Pattern> {
-    public static final String BUCKET_VARIANT_TAG = "BucketVariantTag";
+public class TropicalFish extends AbstractSchoolingFish {
+    public static final TropicalFish.Variant DEFAULT_VARIANT = new TropicalFish.Variant(TropicalFish.Pattern.KOB, DyeColor.WHITE, DyeColor.WHITE);
     private static final EntityDataAccessor<Integer> DATA_ID_TYPE_VARIANT = SynchedEntityData.defineId(TropicalFish.class, EntityDataSerializers.INT);
     public static final List<TropicalFish.Variant> COMMON_VARIANTS = List.of(
         new TropicalFish.Variant(TropicalFish.Pattern.STRIPEY, DyeColor.ORANGE, DyeColor.GRAY),
@@ -90,7 +93,7 @@ public class TropicalFish extends AbstractSchoolingFish implements VariantHolder
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_ID_TYPE_VARIANT, 0);
+        builder.define(DATA_ID_TYPE_VARIANT, DEFAULT_VARIANT.getPackedId());
     }
 
     @Override
@@ -126,21 +129,75 @@ public class TropicalFish extends AbstractSchoolingFish implements VariantHolder
         return getPatternColor(this.getPackedVariant());
     }
 
-    public TropicalFish.Pattern getVariant() {
+    public TropicalFish.Pattern getPattern() {
         return getPattern(this.getPackedVariant());
     }
 
-    public void setVariant(TropicalFish.Pattern pattern) {
+    private void setPattern(TropicalFish.Pattern pattern) {
         int i = this.getPackedVariant();
         DyeColor dyeColor = getBaseColor(i);
         DyeColor dyeColor2 = getPatternColor(i);
         this.setPackedVariant(packVariant(pattern, dyeColor, dyeColor2));
     }
 
+    private void setBaseColor(DyeColor dyeColor) {
+        int i = this.getPackedVariant();
+        TropicalFish.Pattern pattern = getPattern(i);
+        DyeColor dyeColor2 = getPatternColor(i);
+        this.setPackedVariant(packVariant(pattern, dyeColor, dyeColor2));
+    }
+
+    private void setPatternColor(DyeColor dyeColor) {
+        int i = this.getPackedVariant();
+        TropicalFish.Pattern pattern = getPattern(i);
+        DyeColor dyeColor2 = getBaseColor(i);
+        this.setPackedVariant(packVariant(pattern, dyeColor2, dyeColor));
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+        if (dataComponentType == DataComponents.TROPICAL_FISH_PATTERN) {
+            return castComponentValue((DataComponentType<T>)dataComponentType, this.getPattern());
+        } else if (dataComponentType == DataComponents.TROPICAL_FISH_BASE_COLOR) {
+            return castComponentValue((DataComponentType<T>)dataComponentType, this.getBaseColor());
+        } else {
+            return dataComponentType == DataComponents.TROPICAL_FISH_PATTERN_COLOR
+                ? castComponentValue((DataComponentType<T>)dataComponentType, this.getPatternColor())
+                : super.get(dataComponentType);
+        }
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
+        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.TROPICAL_FISH_PATTERN);
+        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.TROPICAL_FISH_BASE_COLOR);
+        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.TROPICAL_FISH_PATTERN_COLOR);
+        super.applyImplicitComponents(dataComponentGetter);
+    }
+
+    @Override
+    protected <T> boolean applyImplicitComponent(DataComponentType<T> dataComponentType, T object) {
+        if (dataComponentType == DataComponents.TROPICAL_FISH_PATTERN) {
+            this.setPattern(castComponentValue(DataComponents.TROPICAL_FISH_PATTERN, object));
+            return true;
+        } else if (dataComponentType == DataComponents.TROPICAL_FISH_BASE_COLOR) {
+            this.setBaseColor(castComponentValue(DataComponents.TROPICAL_FISH_BASE_COLOR, object));
+            return true;
+        } else if (dataComponentType == DataComponents.TROPICAL_FISH_PATTERN_COLOR) {
+            this.setPatternColor(castComponentValue(DataComponents.TROPICAL_FISH_PATTERN_COLOR, object));
+            return true;
+        } else {
+            return super.applyImplicitComponent(dataComponentType, object);
+        }
+    }
+
     @Override
     public void saveToBucketTag(ItemStack itemStack) {
         super.saveToBucketTag(itemStack);
-        CustomData.update(DataComponents.BUCKET_ENTITY_DATA, itemStack, compoundTag -> compoundTag.putInt("BucketVariantTag", this.getPackedVariant()));
+        itemStack.copyFrom(DataComponents.TROPICAL_FISH_PATTERN, this);
+        itemStack.copyFrom(DataComponents.TROPICAL_FISH_BASE_COLOR, this);
+        itemStack.copyFrom(DataComponents.TROPICAL_FISH_PATTERN_COLOR, this);
     }
 
     @Override
@@ -166,14 +223,6 @@ public class TropicalFish extends AbstractSchoolingFish implements VariantHolder
     @Override
     protected SoundEvent getFlopSound() {
         return SoundEvents.TROPICAL_FISH_FLOP;
-    }
-
-    @Override
-    public void loadFromBucketTag(CompoundTag compoundTag) {
-        super.loadFromBucketTag(compoundTag);
-        if (compoundTag.contains("BucketVariantTag", 3)) {
-            this.setPackedVariant(compoundTag.getInt("BucketVariantTag"));
-        }
     }
 
     @Nullable
@@ -244,6 +293,7 @@ public class TropicalFish extends AbstractSchoolingFish implements VariantHolder
 
         public static final Codec<TropicalFish.Pattern> CODEC = StringRepresentable.fromEnum(TropicalFish.Pattern::values);
         private static final IntFunction<TropicalFish.Pattern> BY_ID = ByIdMap.sparse(TropicalFish.Pattern::getPackedId, values(), KOB);
+        public static final StreamCodec<ByteBuf, TropicalFish.Pattern> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, TropicalFish.Pattern::getPackedId);
         private final String name;
         private final Component displayName;
         private final TropicalFish.Base base;

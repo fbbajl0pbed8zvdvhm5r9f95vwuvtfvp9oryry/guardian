@@ -39,7 +39,12 @@ public class PartDefinition {
     }
 
     public PartDefinition clearChild(String string) {
-        return this.addOrReplaceChild(string, CubeListBuilder.create(), PartPose.ZERO);
+        PartDefinition partDefinition = this.children.get(string);
+        if (partDefinition == null) {
+            throw new IllegalArgumentException("No child with name: " + string);
+        } else {
+            return this.addOrReplaceChild(string, CubeListBuilder.create(), partDefinition.partPose);
+        }
     }
 
     public ModelPart bake(int i, int j) {

@@ -131,8 +131,8 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     }
 
     @Override
-    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, float f) {
-        super.fallOn(level, blockState, blockPos, entity, f * 0.5F);
+    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, double d) {
+        super.fallOn(level, blockState, blockPos, entity, d * 0.5);
     }
 
     @Override

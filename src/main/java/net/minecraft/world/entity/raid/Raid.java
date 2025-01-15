@@ -513,7 +513,7 @@ public class Raid {
                     k++;
                     if (raider2 != null) {
                         this.joinRaid(i, raider2, blockPos, false);
-                        raider2.moveTo(blockPos, 0.0F, 0.0F);
+                        raider2.snapTo(blockPos, 0.0F, 0.0F);
                         raider2.startRiding(raider);
                     }
                 }

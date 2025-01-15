@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.decoration;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -10,6 +9,9 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -25,7 +27,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.PaintingVariantTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -34,12 +35,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public class Painting extends HangingEntity implements VariantHolder<Holder<PaintingVariant>> {
+public class Painting extends HangingEntity {
     private static final EntityDataAccessor<Holder<PaintingVariant>> DATA_PAINTING_VARIANT_ID = SynchedEntityData.defineId(
         Painting.class, EntityDataSerializers.PAINTING_VARIANT
     );
-    public static final MapCodec<Holder<PaintingVariant>> VARIANT_MAP_CODEC = PaintingVariant.CODEC.fieldOf("variant");
-    public static final Codec<Holder<PaintingVariant>> VARIANT_CODEC = VARIANT_MAP_CODEC.codec();
+    private static final Codec<Holder<PaintingVariant>> VARIANT_CODEC = PaintingVariant.CODEC.fieldOf("variant").codec();
     public static final float DEPTH = 0.0625F;
 
     public Painting(EntityType<? extends Painting> entityType, Level level) {
@@ -58,12 +58,36 @@ public class Painting extends HangingEntity implements VariantHolder<Holder<Pain
         }
     }
 
-    public void setVariant(Holder<PaintingVariant> holder) {
+    private void setVariant(Holder<PaintingVariant> holder) {
         this.entityData.set(DATA_PAINTING_VARIANT_ID, holder);
     }
 
     public Holder<PaintingVariant> getVariant() {
         return this.entityData.get(DATA_PAINTING_VARIANT_ID);
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+        return dataComponentType == DataComponents.PAINTING_VARIANT
+            ? castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant())
+            : super.get(dataComponentType);
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
+        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.PAINTING_VARIANT);
+        super.applyImplicitComponents(dataComponentGetter);
+    }
+
+    @Override
+    protected <T> boolean applyImplicitComponent(DataComponentType<T> dataComponentType, T object) {
+        if (dataComponentType == DataComponents.PAINTING_VARIANT) {
+            this.setVariant(castComponentValue(DataComponents.PAINTING_VARIANT, object));
+            return true;
+        } else {
+            return super.applyImplicitComponent(dataComponentType, object);
+        }
     }
 
     public static Optional<Painting> create(Level level, BlockPos blockPos, Direction direction) {
@@ -161,7 +185,7 @@ public class Painting extends HangingEntity implements VariantHolder<Holder<Pain
     }
 
     @Override
-    public void moveTo(double d, double e, double f, float g, float h) {
+    public void snapTo(double d, double e, double f, float g, float h) {
         this.setPos(d, e, f);
     }
 

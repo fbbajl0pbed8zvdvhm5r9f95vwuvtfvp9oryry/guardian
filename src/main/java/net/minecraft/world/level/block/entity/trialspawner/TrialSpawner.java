@@ -228,7 +228,7 @@ public final class TrialSpawner {
         }
 
         Entity entity = EntityType.loadEntityRecursive(compoundTag, serverLevel, EntitySpawnReason.TRIAL_SPAWNER, entityx -> {
-            entityx.moveTo(d, e, f, randomSource.nextFloat() * 360.0F, 0.0F);
+            entityx.snapTo(d, e, f, randomSource.nextFloat() * 360.0F, 0.0F);
             return entityx;
         });
         if (entity == null) {

@@ -160,6 +160,10 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
     }
 
     @Override
+    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState) {
+    }
+
+    @Override
     public void startOpen(Player player) {
         if (!this.remove && !player.isSpectator()) {
             if (this.openCount < 0) {

@@ -31,7 +31,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
-public class StructureBlockEntity extends BlockEntity {
+public class StructureBlockEntity extends BlockEntity implements BoundingBoxRenderable {
     private static final int SCAN_CORNER_BLOCKS_RANGE = 5;
     public static final int MAX_OFFSET_PER_AXIS = 48;
     public static final int MAX_SIZE_PER_AXIS = 48;
@@ -333,26 +333,31 @@ public class StructureBlockEntity extends BlockEntity {
     }
 
     public boolean saveStructure(boolean bl) {
-        if (this.structureName == null) {
+        if (this.structureName != null && this.level instanceof ServerLevel serverLevel) {
+            BlockPos blockPos = this.getBlockPos().offset(this.structurePos);
+            return saveStructure(serverLevel, this.structureName, blockPos, this.structureSize, this.ignoreEntities, this.author, bl);
+        } else {
             return false;
         }
+    }
 
-        BlockPos blockPos = this.getBlockPos().offset(this.structurePos);
-        ServerLevel serverLevel = (ServerLevel)this.level;
+    public static boolean saveStructure(
+        ServerLevel serverLevel, ResourceLocation resourceLocation, BlockPos blockPos, Vec3i vec3i, boolean bl, String string, boolean bl2
+    ) {
         StructureTemplateManager structureTemplateManager = serverLevel.getStructureManager();
 
         StructureTemplate structureTemplate;
         try {
-            structureTemplate = structureTemplateManager.getOrCreate(this.structureName);
+            structureTemplate = structureTemplateManager.getOrCreate(resourceLocation);
         } catch (ResourceLocationException resourceLocationException) {
             return false;
         }
 
-        structureTemplate.fillFromWorld(this.level, blockPos, this.structureSize, !this.ignoreEntities, Blocks.STRUCTURE_VOID);
-        structureTemplate.setAuthor(this.author);
-        if (bl) {
+        structureTemplate.fillFromWorld(serverLevel, blockPos, vec3i, !bl, Blocks.STRUCTURE_VOID);
+        structureTemplate.setAuthor(string);
+        if (bl2) {
             try {
-                return structureTemplateManager.save(this.structureName);
+                return structureTemplateManager.save(resourceLocation);
             } catch (ResourceLocationException resourceLocationException2) {
                 return false;
             }
@@ -472,6 +477,74 @@ public class StructureBlockEntity extends BlockEntity {
 
     public void setShowBoundingBox(boolean bl) {
         this.showBoundingBox = bl;
+    }
+
+    @Override
+    public BoundingBoxRenderable.Mode renderMode() {
+        if (this.mode != StructureMode.SAVE && this.mode != StructureMode.LOAD) {
+            return BoundingBoxRenderable.Mode.NONE;
+        } else if (this.mode == StructureMode.SAVE && this.showAir) {
+            return BoundingBoxRenderable.Mode.BOX_AND_INVISIBLE_BLOCKS;
+        } else {
+            return this.mode != StructureMode.SAVE && !this.showBoundingBox ? BoundingBoxRenderable.Mode.NONE : BoundingBoxRenderable.Mode.BOX;
+        }
+    }
+
+    @Override
+    public BoundingBoxRenderable.RenderableBox getRenderableBox() {
+        BlockPos blockPos = this.getStructurePos();
+        Vec3i vec3i = this.getStructureSize();
+        int i = blockPos.getX();
+        int j = blockPos.getZ();
+        int k = blockPos.getY();
+        int l = k + vec3i.getY();
+        int m;
+        int n;
+        switch (this.mirror) {
+            case LEFT_RIGHT:
+                m = vec3i.getX();
+                n = -vec3i.getZ();
+                break;
+            case FRONT_BACK:
+                m = -vec3i.getX();
+                n = vec3i.getZ();
+                break;
+            default:
+                m = vec3i.getX();
+                n = vec3i.getZ();
+        }
+
+        int eb;
+        int fb;
+        int gb;
+        int hb;
+        switch (this.rotation) {
+            case CLOCKWISE_90:
+                eb = n < 0 ? i : i + 1;
+                fb = m < 0 ? j + 1 : j;
+                gb = eb - n;
+                hb = fb + m;
+                break;
+            case CLOCKWISE_180:
+                eb = m < 0 ? i : i + 1;
+                fb = n < 0 ? j : j + 1;
+                gb = eb - m;
+                hb = fb - n;
+                break;
+            case COUNTERCLOCKWISE_90:
+                eb = n < 0 ? i + 1 : i;
+                fb = m < 0 ? j : j + 1;
+                gb = eb + n;
+                hb = fb - m;
+                break;
+            default:
+                eb = m < 0 ? i + 1 : i;
+                fb = n < 0 ? j + 1 : j;
+                gb = eb + m;
+                hb = fb + n;
+        }
+
+        return BoundingBoxRenderable.RenderableBox.fromCorners(eb, k, fb, gb, l, hb);
     }
 
     public enum UpdateType {

@@ -278,12 +278,12 @@ public class Breeze extends Monster {
     }
 
     @Override
-    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
-        if (f > 3.0F) {
+    public boolean causeFallDamage(double d, float f, DamageSource damageSource) {
+        if (d > 3.0) {
             this.playSound(SoundEvents.BREEZE_LAND, 1.0F, 1.0F);
         }
 
-        return super.causeFallDamage(f, g, damageSource);
+        return super.causeFallDamage(d, f, damageSource);
     }
 
     @Override

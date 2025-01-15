@@ -73,7 +73,7 @@ public class SnifferEggBlock extends Block {
             if (sniffer != null) {
                 Vec3 vec3 = blockPos.getCenter();
                 sniffer.setBaby(true);
-                sniffer.moveTo(vec3.x(), vec3.y(), vec3.z(), Mth.wrapDegrees(serverLevel.random.nextFloat() * 360.0F), 0.0F);
+                sniffer.snapTo(vec3.x(), vec3.y(), vec3.z(), Mth.wrapDegrees(serverLevel.random.nextFloat() * 360.0F), 0.0F);
                 serverLevel.addFreshEntity(sniffer);
             }
         }

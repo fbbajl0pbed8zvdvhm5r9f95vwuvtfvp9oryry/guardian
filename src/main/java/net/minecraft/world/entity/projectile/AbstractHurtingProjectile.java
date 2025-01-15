@@ -31,7 +31,7 @@ public abstract class AbstractHurtingProjectile extends Projectile {
 
     public AbstractHurtingProjectile(EntityType<? extends AbstractHurtingProjectile> entityType, double d, double e, double f, Vec3 vec3, Level level) {
         this(entityType, level);
-        this.moveTo(d, e, f, this.getYRot(), this.getXRot());
+        this.snapTo(d, e, f, this.getYRot(), this.getXRot());
         this.reapplyPosition();
         this.assignDirectionalMovement(vec3, this.accelerationPower);
     }

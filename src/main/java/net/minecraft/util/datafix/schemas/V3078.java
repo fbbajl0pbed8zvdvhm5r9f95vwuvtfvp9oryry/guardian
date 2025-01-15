@@ -13,7 +13,7 @@ public class V3078 extends NamespacedSchema {
     }
 
     protected static void registerMob(Schema schema, Map<String, Supplier<TypeTemplate>> map, String string) {
-        schema.register(map, string, () -> V100.equipment(schema));
+        schema.registerSimple(map, string);
     }
 
     @Override

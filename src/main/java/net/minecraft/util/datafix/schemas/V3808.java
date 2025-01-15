@@ -15,7 +15,7 @@ public class V3808 extends NamespacedSchema {
     @Override
     public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
-        schema.register(map, "minecraft:horse", string -> DSL.optionalFields("SaddleItem", References.ITEM_STACK.in(schema), V100.equipment(schema)));
+        schema.register(map, "minecraft:horse", string -> DSL.optionalFields("SaddleItem", References.ITEM_STACK.in(schema)));
         return map;
     }
 }

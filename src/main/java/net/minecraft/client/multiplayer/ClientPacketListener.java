@@ -44,6 +44,7 @@ import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.gui.screens.inventory.CommandBlockEditScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.HorseInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.TestInstanceBlockEditScreen;
 import net.minecraft.client.gui.screens.multiplayer.ServerReconfigScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 import net.minecraft.client.particle.ItemPickupParticle;
@@ -221,6 +222,7 @@ import net.minecraft.network.protocol.game.ClientboundTabListPacket;
 import net.minecraft.network.protocol.game.ClientboundTagQueryPacket;
 import net.minecraft.network.protocol.game.ClientboundTakeItemEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
+import net.minecraft.network.protocol.game.ClientboundTestInstanceBlockStatus;
 import net.minecraft.network.protocol.game.ClientboundTickingStatePacket;
 import net.minecraft.network.protocol.game.ClientboundTickingStepPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAdvancementsPacket;
@@ -561,7 +563,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                 if (this.level.isTickingEntity(entity) && !bl) {
                     entity.moveOrInterpolateTo(vec3, f, g);
                 } else {
-                    entity.moveTo(vec3, f, g);
+                    entity.snapTo(vec3, f, g);
                 }
 
                 if (entity.isInterpolating() && entity.hasIndirectPassenger(this.minecraft.player)) {
@@ -2055,7 +2057,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                     entity.getInterpolation().cancel();
                 }
 
-                entity.absMoveTo(vec3.x(), vec3.y(), vec3.z(), clientboundMoveVehiclePacket.yRot(), clientboundMoveVehiclePacket.xRot());
+                entity.absSnapTo(vec3.x(), vec3.y(), vec3.z(), clientboundMoveVehiclePacket.yRot(), clientboundMoveVehiclePacket.xRot());
             }
 
             this.connection.send(ServerboundMoveVehiclePacket.fromEntity(entity));
@@ -2466,6 +2468,14 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     @Override
     public void handlePongResponse(ClientboundPongResponsePacket clientboundPongResponsePacket) {
         this.pingDebugMonitor.onPongReceived(clientboundPongResponsePacket);
+    }
+
+    @Override
+    public void handleTestInstanceBlockStatus(ClientboundTestInstanceBlockStatus clientboundTestInstanceBlockStatus) {
+        PacketUtils.ensureRunningOnSameThread(clientboundTestInstanceBlockStatus, this, this.minecraft);
+        if (this.minecraft.screen instanceof TestInstanceBlockEditScreen testInstanceBlockEditScreen) {
+            testInstanceBlockEditScreen.setStatus(clientboundTestInstanceBlockStatus.status(), clientboundTestInstanceBlockStatus.size());
+        }
     }
 
     private void readSectionList(

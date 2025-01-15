@@ -20,6 +20,8 @@ import net.minecraft.data.worldgen.Structures;
 import net.minecraft.data.worldgen.biome.BiomeData;
 import net.minecraft.data.worldgen.features.FeatureUtils;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
+import net.minecraft.gametest.framework.GameTestEnvironments;
+import net.minecraft.gametest.framework.GameTestInstances;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -73,7 +75,9 @@ public class VanillaRegistries {
         .add(Registries.ENCHANTMENT_PROVIDER, VanillaEnchantmentProviders::bootstrap)
         .add(Registries.JUKEBOX_SONG, JukeboxSongs::bootstrap)
         .add(Registries.INSTRUMENT, Instruments::bootstrap)
-        .add(Registries.PIG_VARIANT, PigVariants::bootstrap);
+        .add(Registries.PIG_VARIANT, PigVariants::bootstrap)
+        .add(Registries.TEST_ENVIRONMENT, GameTestEnvironments::bootstrap)
+        .add(Registries.TEST_INSTANCE, GameTestInstances::bootstrap);
 
     private static void validateThatAllBiomeFeaturesHaveBiomeFilter(HolderLookup.Provider provider) {
         validateThatAllBiomeFeaturesHaveBiomeFilter(provider.lookupOrThrow(Registries.PLACED_FEATURE), provider.lookupOrThrow(Registries.BIOME));

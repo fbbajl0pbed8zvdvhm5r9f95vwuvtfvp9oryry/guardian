@@ -44,7 +44,7 @@ public record SummonEntityEffect(HolderSet<EntityType<?>> entityTypes, boolean j
                         serverLevel.getScoreboard().addPlayerToTeam(entity2.getScoreboardName(), entity.getTeam());
                     }
 
-                    entity2.moveTo(vec3.x, vec3.y, vec3.z, entity2.getYRot(), entity2.getXRot());
+                    entity2.snapTo(vec3.x, vec3.y, vec3.z, entity2.getYRot(), entity2.getXRot());
                 }
             }
         }

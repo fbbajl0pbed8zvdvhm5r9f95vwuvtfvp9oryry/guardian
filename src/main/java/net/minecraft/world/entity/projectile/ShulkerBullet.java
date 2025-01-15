@@ -53,7 +53,7 @@ public class ShulkerBullet extends Projectile {
         this(EntityType.SHULKER_BULLET, level);
         this.setOwner(livingEntity);
         Vec3 vec3 = livingEntity.getBoundingBox().getCenter();
-        this.moveTo(vec3.x, vec3.y, vec3.z, this.getYRot(), this.getXRot());
+        this.snapTo(vec3.x, vec3.y, vec3.z, this.getYRot(), this.getXRot());
         this.finalTarget = entity;
         this.currentMoveDirection = Direction.UP;
         this.selectNextMoveDirection(axis);

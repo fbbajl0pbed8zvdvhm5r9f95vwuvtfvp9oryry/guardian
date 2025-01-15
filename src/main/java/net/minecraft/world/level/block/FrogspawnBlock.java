@@ -119,7 +119,7 @@ public class FrogspawnBlock extends Block {
                 double d = blockPos.getX() + this.getRandomTadpolePositionOffset(randomSource);
                 double e = blockPos.getZ() + this.getRandomTadpolePositionOffset(randomSource);
                 int k = randomSource.nextInt(1, 361);
-                tadpole.moveTo(d, blockPos.getY() - 0.5, e, k, 0.0F);
+                tadpole.snapTo(d, blockPos.getY() - 0.5, e, k, 0.0F);
                 tadpole.setPersistenceRequired();
                 serverLevel.addFreshEntity(tadpole);
             }

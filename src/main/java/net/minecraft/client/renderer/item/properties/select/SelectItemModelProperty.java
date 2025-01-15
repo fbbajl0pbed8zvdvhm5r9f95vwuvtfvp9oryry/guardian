@@ -27,39 +27,41 @@ public interface SelectItemModelProperty<T> {
     @Environment(EnvType.CLIENT)
     record Type<P extends SelectItemModelProperty<T>, T>(MapCodec<SelectItemModel.UnbakedSwitch<P, T>> switchCodec) {
         public static <P extends SelectItemModelProperty<T>, T> SelectItemModelProperty.Type<P, T> create(MapCodec<P> mapCodec, Codec<T> codec) {
-            Codec<List<SelectItemModel.SwitchCase<T>>> codec2 = SelectItemModel.SwitchCase.codec(codec)
-                .listOf()
-                .validate(
-                    list -> {
-                        if (list.isEmpty()) {
-                            return DataResult.error(() -> "Empty case list");
-                        }
-
-                        Multiset<T> multiset = HashMultiset.create();
-
-                        for (SelectItemModel.SwitchCase<T> switchCase : list) {
-                            multiset.addAll(switchCase.values());
-                        }
-
-                        return multiset.size() != multiset.entrySet().size()
-                            ? DataResult.error(
-                                () -> "Duplicate case conditions: "
-                                    + multiset.entrySet()
-                                        .stream()
-                                        .filter(entry -> entry.getCount() > 1)
-                                        .map(entry -> entry.getElement().toString())
-                                        .collect(Collectors.joining(", "))
-                            )
-                            : DataResult.success(list);
-                    }
-                );
             MapCodec<SelectItemModel.UnbakedSwitch<P, T>> mapCodec2 = RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
-                        mapCodec.forGetter(SelectItemModel.UnbakedSwitch::property), codec2.fieldOf("cases").forGetter(SelectItemModel.UnbakedSwitch::cases)
+                        mapCodec.forGetter(SelectItemModel.UnbakedSwitch::property),
+                        createCasesFieldCodec(codec).forGetter(SelectItemModel.UnbakedSwitch::cases)
                     )
                     .apply(instance, SelectItemModel.UnbakedSwitch::new)
             );
             return new SelectItemModelProperty.Type<>(mapCodec2);
+        }
+
+        public static <T> MapCodec<List<SelectItemModel.SwitchCase<T>>> createCasesFieldCodec(Codec<T> codec) {
+            return SelectItemModel.SwitchCase.codec(codec).listOf().validate(SelectItemModelProperty.Type::validateCases).fieldOf("cases");
+        }
+
+        private static <T> DataResult<List<SelectItemModel.SwitchCase<T>>> validateCases(List<SelectItemModel.SwitchCase<T>> list) {
+            if (list.isEmpty()) {
+                return DataResult.error(() -> "Empty case list");
+            }
+
+            Multiset<T> multiset = HashMultiset.create();
+
+            for (SelectItemModel.SwitchCase<T> switchCase : list) {
+                multiset.addAll(switchCase.values());
+            }
+
+            return multiset.size() != multiset.entrySet().size()
+                ? DataResult.error(
+                    () -> "Duplicate case conditions: "
+                        + multiset.entrySet()
+                            .stream()
+                            .filter(entry -> entry.getCount() > 1)
+                            .map(entry -> entry.getElement().toString())
+                            .collect(Collectors.joining(", "))
+                )
+                : DataResult.success(list);
         }
     }
 }

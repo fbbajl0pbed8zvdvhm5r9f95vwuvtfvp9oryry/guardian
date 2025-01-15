@@ -80,11 +80,11 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
         if (this.hasChest()) {
             ListTag listTag = new ListTag();
 
-            for (int i = 1; i < this.inventory.getContainerSize(); i++) {
+            for (int i = 0; i < this.inventory.getContainerSize(); i++) {
                 ItemStack itemStack = this.inventory.getItem(i);
                 if (!itemStack.isEmpty()) {
                     CompoundTag compoundTag2 = new CompoundTag();
-                    compoundTag2.putByte("Slot", (byte)(i - 1));
+                    compoundTag2.putByte("Slot", (byte)i);
                     listTag.add(itemStack.save(this.registryAccess(), compoundTag2));
                 }
             }
@@ -104,13 +104,11 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
             for (int i = 0; i < listTag.size(); i++) {
                 CompoundTag compoundTag2 = listTag.getCompound(i);
                 int j = compoundTag2.getByte("Slot") & 255;
-                if (j < this.inventory.getContainerSize() - 1) {
-                    this.inventory.setItem(j + 1, ItemStack.parse(this.registryAccess(), compoundTag2).orElse(ItemStack.EMPTY));
+                if (j < this.inventory.getContainerSize()) {
+                    this.inventory.setItem(j, ItemStack.parse(this.registryAccess(), compoundTag2).orElse(ItemStack.EMPTY));
                 }
             }
         }
-
-        this.syncSaddleToClients();
     }
 
     @Override

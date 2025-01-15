@@ -223,7 +223,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     }
 
     @Override
-    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState, boolean bl) {
+    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState) {
         if (blockState.getValue(LecternBlock.HAS_BOOK) && this.level != null) {
             Direction direction = blockState.getValue(LecternBlock.FACING);
             ItemStack itemStack = this.getBook().copy();

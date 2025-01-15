@@ -29,7 +29,7 @@ public class TropicalFishRenderer extends MobRenderer<TropicalFish, TropicalFish
     }
 
     public ResourceLocation getTextureLocation(TropicalFishRenderState tropicalFishRenderState) {
-        return switch (tropicalFishRenderState.variant.base()) {
+        return switch (tropicalFishRenderState.pattern.base()) {
             case SMALL -> MODEL_A_TEXTURE;
             case LARGE -> MODEL_B_TEXTURE;
         };
@@ -41,13 +41,13 @@ public class TropicalFishRenderer extends MobRenderer<TropicalFish, TropicalFish
 
     public void extractRenderState(TropicalFish tropicalFish, TropicalFishRenderState tropicalFishRenderState, float f) {
         super.extractRenderState(tropicalFish, tropicalFishRenderState, f);
-        tropicalFishRenderState.variant = tropicalFish.getVariant();
+        tropicalFishRenderState.pattern = tropicalFish.getPattern();
         tropicalFishRenderState.baseColor = tropicalFish.getBaseColor().getTextureDiffuseColor();
         tropicalFishRenderState.patternColor = tropicalFish.getPatternColor().getTextureDiffuseColor();
     }
 
     public void render(TropicalFishRenderState tropicalFishRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
-        this.model = switch (tropicalFishRenderState.variant.base()) {
+        this.model = switch (tropicalFishRenderState.pattern.base()) {
             case SMALL -> this.modelA;
             case LARGE -> this.modelB;
         };

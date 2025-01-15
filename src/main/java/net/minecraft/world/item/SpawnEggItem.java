@@ -176,9 +176,9 @@ public class SpawnEggItem extends Item {
             return Optional.empty();
         }
 
-        mob2.moveTo(vec3.x(), vec3.y(), vec3.z(), 0.0F, 0.0F);
+        mob2.snapTo(vec3.x(), vec3.y(), vec3.z(), 0.0F, 0.0F);
         serverLevel.addFreshEntityWithPassengers(mob2);
-        mob2.setCustomName(itemStack.get(DataComponents.CUSTOM_NAME));
+        mob2.applyComponentsFromItemStack(itemStack);
         itemStack.consume(1, player);
         return Optional.of(mob2);
     }

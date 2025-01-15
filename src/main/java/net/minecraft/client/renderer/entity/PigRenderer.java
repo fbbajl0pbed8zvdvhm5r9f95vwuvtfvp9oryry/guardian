@@ -10,10 +10,12 @@ import net.minecraft.client.model.ColdPigModel;
 import net.minecraft.client.model.PigModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.layers.SaddleLayer;
+import net.minecraft.client.renderer.entity.layers.SimpleEquipmentLayer;
 import net.minecraft.client.renderer.entity.state.PigRenderState;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.animal.PigVariant;
 
@@ -25,11 +27,13 @@ public class PigRenderer extends MobRenderer<Pig, PigRenderState, PigModel> {
         super(context, new PigModel(context.bakeLayer(ModelLayers.PIG)), 0.7F);
         this.models = bakeModels(context);
         this.addLayer(
-            new SaddleLayer<>(
+            new SimpleEquipmentLayer<>(
                 this,
+                context.getEquipmentRenderer(),
+                EquipmentClientInfo.LayerType.PIG_SADDLE,
+                pigRenderState -> pigRenderState.saddle,
                 new PigModel(context.bakeLayer(ModelLayers.PIG_SADDLE)),
-                new PigModel(context.bakeLayer(ModelLayers.PIG_BABY_SADDLE)),
-                ResourceLocation.withDefaultNamespace("textures/entity/pig/pig_saddle.png")
+                new PigModel(context.bakeLayer(ModelLayers.PIG_BABY_SADDLE))
             )
         );
     }
@@ -64,7 +68,7 @@ public class PigRenderer extends MobRenderer<Pig, PigRenderState, PigModel> {
 
     public void extractRenderState(Pig pig, PigRenderState pigRenderState, float f) {
         super.extractRenderState(pig, pigRenderState, f);
-        pigRenderState.isSaddled = pig.isSaddled();
+        pigRenderState.saddle = pig.getItemBySlot(EquipmentSlot.SADDLE).copy();
         pigRenderState.variant = pig.getVariant().value();
     }
 }

@@ -23,6 +23,8 @@ import net.minecraft.client.gui.screens.inventory.JigsawBlockEditScreen;
 import net.minecraft.client.gui.screens.inventory.MinecartCommandBlockEditScreen;
 import net.minecraft.client.gui.screens.inventory.SignEditScreen;
 import net.minecraft.client.gui.screens.inventory.StructureBlockEditScreen;
+import net.minecraft.client.gui.screens.inventory.TestBlockEditScreen;
+import net.minecraft.client.gui.screens.inventory.TestInstanceBlockEditScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.resources.sounds.AmbientSoundHandler;
@@ -80,6 +82,8 @@ import net.minecraft.world.level.block.entity.HangingSignBlockEntity;
 import net.minecraft.world.level.block.entity.JigsawBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.StructureBlockEntity;
+import net.minecraft.world.level.block.entity.TestBlockEntity;
+import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
@@ -571,6 +575,16 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
+    public void openTestBlock(TestBlockEntity testBlockEntity) {
+        this.minecraft.setScreen(new TestBlockEditScreen(testBlockEntity));
+    }
+
+    @Override
+    public void openTestInstanceBlock(TestInstanceBlockEntity testInstanceBlockEntity) {
+        this.minecraft.setScreen(new TestInstanceBlockEditScreen(testInstanceBlockEntity));
+    }
+
+    @Override
     public void openJigsawBlock(JigsawBlockEntity jigsawBlockEntity) {
         this.minecraft.setScreen(new JigsawBlockEditScreen(jigsawBlockEntity));
     }
@@ -1054,7 +1068,7 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     private boolean hasEnoughImpulseToStartSprinting() {
         double d = 0.8;
-        return this.isUnderWater() ? this.input.hasForwardImpulse() : this.input.getMoveVector().y >= 0.8;
+        return this.input.hasForwardImpulse() && (this.isUnderWater() || this.input.getMoveVector().length() >= 0.8);
     }
 
     private boolean hasEnoughFoodToStartSprinting() {

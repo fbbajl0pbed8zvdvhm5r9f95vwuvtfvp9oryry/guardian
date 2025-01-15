@@ -37,8 +37,12 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ArgumentSignatures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestInstance;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.DisconnectionDetails;
@@ -72,6 +76,7 @@ import net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket;
 import net.minecraft.network.protocol.game.ClientboundStartConfigurationPacket;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.network.protocol.game.ClientboundTagQueryPacket;
+import net.minecraft.network.protocol.game.ClientboundTestInstanceBlockStatus;
 import net.minecraft.network.protocol.game.ServerGamePacketListener;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundBlockEntityTagQueryPacket;
@@ -120,9 +125,11 @@ import net.minecraft.network.protocol.game.ServerboundSetCommandMinecartPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.network.protocol.game.ServerboundSetJigsawBlockPacket;
 import net.minecraft.network.protocol.game.ServerboundSetStructureBlockPacket;
+import net.minecraft.network.protocol.game.ServerboundSetTestBlockPacket;
 import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
 import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.network.protocol.game.ServerboundTeleportToEntityPacket;
+import net.minecraft.network.protocol.game.ServerboundTestInstanceBlockActionPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
 import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket;
@@ -183,6 +190,8 @@ import net.minecraft.world.level.block.entity.CrafterBlockEntity;
 import net.minecraft.world.level.block.entity.JigsawBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.StructureBlockEntity;
+import net.minecraft.world.level.block.entity.TestBlockEntity;
+import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -268,7 +277,7 @@ public class ServerGamePacketListenerImpl
         this.player.yo = this.player.getY();
         this.player.zo = this.player.getZ();
         this.player.doTick();
-        this.player.absMoveTo(this.firstGoodX, this.firstGoodY, this.firstGoodZ, this.player.getYRot(), this.player.getXRot());
+        this.player.absSnapTo(this.firstGoodX, this.firstGoodY, this.firstGoodZ, this.player.getYRot(), this.player.getXRot());
         this.tickCount++;
         this.knownMovePacketCount = this.receivedMovePacketCount;
         if (this.clientIsFloating && !this.player.isSleeping() && !this.player.isPassenger() && !this.player.isDeadOrDying()) {
@@ -448,10 +457,10 @@ public class ServerGamePacketListenerImpl
                     LOGGER.warn("{} (vehicle of {}) moved wrongly! {}", entity.getName().getString(), this.player.getName().getString(), Math.sqrt(p));
                 }
 
-                entity.absMoveTo(g, h, i, j, k);
+                entity.absSnapTo(g, h, i, j, k);
                 boolean bl4 = serverLevel.noCollision(entity, entity.getBoundingBox().deflate(0.0625));
                 if (bl && (bl3 || !bl4)) {
-                    entity.absMoveTo(d, e, f, j, k);
+                    entity.absSnapTo(d, e, f, j, k);
                     this.send(ClientboundMoveVehiclePacket.fromEntity(entity));
                     return;
                 }
@@ -487,7 +496,7 @@ public class ServerGamePacketListenerImpl
             }
 
             this.player
-                .absMoveTo(
+                .absSnapTo(
                     this.awaitingPositionFromClient.x,
                     this.awaitingPositionFromClient.y,
                     this.awaitingPositionFromClient.z,
@@ -794,6 +803,65 @@ public class ServerGamePacketListenerImpl
     }
 
     @Override
+    public void handleSetTestBlock(ServerboundSetTestBlockPacket serverboundSetTestBlockPacket) {
+        PacketUtils.ensureRunningOnSameThread(serverboundSetTestBlockPacket, this, this.player.serverLevel());
+        if (this.player.canUseGameMasterBlocks()) {
+            BlockPos blockPos = serverboundSetTestBlockPacket.position();
+            BlockState blockState = this.player.level().getBlockState(blockPos);
+            if (this.player.level().getBlockEntity(blockPos) instanceof TestBlockEntity testBlockEntity) {
+                testBlockEntity.setMode(serverboundSetTestBlockPacket.mode());
+                testBlockEntity.setMessage(serverboundSetTestBlockPacket.message());
+                testBlockEntity.setChanged();
+                this.player.level().sendBlockUpdated(blockPos, blockState, testBlockEntity.getBlockState(), 3);
+            }
+        }
+    }
+
+    @Override
+    public void handleTestInstanceBlockAction(ServerboundTestInstanceBlockActionPacket serverboundTestInstanceBlockActionPacket) {
+        PacketUtils.ensureRunningOnSameThread(serverboundTestInstanceBlockActionPacket, this, this.player.serverLevel());
+        BlockPos blockPos = serverboundTestInstanceBlockActionPacket.pos();
+        if (this.player.canUseGameMasterBlocks() && this.player.level().getBlockEntity(blockPos) instanceof TestInstanceBlockEntity testInstanceBlockEntity) {
+            if (serverboundTestInstanceBlockActionPacket.action() != ServerboundTestInstanceBlockActionPacket.Action.QUERY
+                && serverboundTestInstanceBlockActionPacket.action() != ServerboundTestInstanceBlockActionPacket.Action.INIT) {
+                testInstanceBlockEntity.set(serverboundTestInstanceBlockActionPacket.data());
+                if (serverboundTestInstanceBlockActionPacket.action() == ServerboundTestInstanceBlockActionPacket.Action.RESET) {
+                    testInstanceBlockEntity.resetTest(this.player::sendSystemMessage);
+                } else if (serverboundTestInstanceBlockActionPacket.action() == ServerboundTestInstanceBlockActionPacket.Action.SAVE) {
+                    testInstanceBlockEntity.saveTest(this.player::sendSystemMessage);
+                } else if (serverboundTestInstanceBlockActionPacket.action() == ServerboundTestInstanceBlockActionPacket.Action.EXPORT) {
+                    testInstanceBlockEntity.exportTest(this.player::sendSystemMessage);
+                } else if (serverboundTestInstanceBlockActionPacket.action() == ServerboundTestInstanceBlockActionPacket.Action.RUN) {
+                    testInstanceBlockEntity.runTest(this.player::sendSystemMessage);
+                }
+
+                BlockState blockState = this.player.level().getBlockState(blockPos);
+                this.player.level().sendBlockUpdated(blockPos, Blocks.AIR.defaultBlockState(), blockState, 3);
+            } else {
+                Registry<GameTestInstance> registry = this.player.registryAccess().lookupOrThrow(Registries.TEST_INSTANCE);
+                Optional<Holder.Reference<GameTestInstance>> optional = serverboundTestInstanceBlockActionPacket.data().test().flatMap(registry::get);
+                Component component;
+                if (optional.isPresent()) {
+                    component = optional.get().value().describe();
+                } else {
+                    component = Component.translatable("test_instance.description.no_test").withStyle(ChatFormatting.RED);
+                }
+
+                Optional<Vec3i> optional2;
+                if (serverboundTestInstanceBlockActionPacket.action() == ServerboundTestInstanceBlockActionPacket.Action.QUERY) {
+                    optional2 = serverboundTestInstanceBlockActionPacket.data()
+                        .test()
+                        .flatMap(resourceKey -> TestInstanceBlockEntity.getStructureSize(this.player.serverLevel(), (ResourceKey<GameTestInstance>)resourceKey));
+                } else {
+                    optional2 = Optional.empty();
+                }
+
+                this.connection.send(new ClientboundTestInstanceBlockStatus(component, optional2));
+            }
+        }
+    }
+
+    @Override
     public void handleSetJigsawBlock(ServerboundSetJigsawBlockPacket serverboundSetJigsawBlockPacket) {
         PacketUtils.ensureRunningOnSameThread(serverboundSetJigsawBlockPacket, this, this.player.serverLevel());
         if (this.player.canUseGameMasterBlocks()) {
@@ -934,13 +1002,13 @@ public class ServerGamePacketListenerImpl
                     float f = Mth.wrapDegrees(serverboundMovePlayerPacket.getYRot(this.player.getYRot()));
                     float g = Mth.wrapDegrees(serverboundMovePlayerPacket.getXRot(this.player.getXRot()));
                     if (this.updateAwaitingTeleport()) {
-                        this.player.absRotateTo(f, g);
+                        this.player.absSnapRotationTo(f, g);
                     } else {
                         double d = clampHorizontal(serverboundMovePlayerPacket.getX(this.player.getX()));
                         double e = clampVertical(serverboundMovePlayerPacket.getY(this.player.getY()));
                         double h = clampHorizontal(serverboundMovePlayerPacket.getZ(this.player.getZ()));
                         if (this.player.isPassenger()) {
-                            this.player.absMoveTo(this.player.getX(), this.player.getY(), this.player.getZ(), f, g);
+                            this.player.absSnapTo(this.player.getX(), this.player.getY(), this.player.getZ(), f, g);
                             this.player.serverLevel().getChunkSource().move(this.player);
                         } else {
                             double i = this.player.getX();
@@ -1013,7 +1081,7 @@ public class ServerGamePacketListenerImpl
                                     || this.player.isSleeping()
                                     || (!bl4 || !serverLevel.noCollision(this.player, aABB))
                                         && !this.isPlayerCollidingWithAnythingNew(serverLevel, aABB, d, e, h)) {
-                                    this.player.absMoveTo(d, e, h, f, g);
+                                    this.player.absSnapTo(d, e, h, f, g);
                                     boolean bl5 = this.player.isAutoSpinAttack();
                                     this.clientIsFloating = s >= -0.03125
                                         && !bl3
@@ -1262,7 +1330,7 @@ public class ServerGamePacketListenerImpl
                 float f = Mth.wrapDegrees(serverboundUseItemPacket.getYRot());
                 float g = Mth.wrapDegrees(serverboundUseItemPacket.getXRot());
                 if (g != this.player.getXRot() || f != this.player.getYRot()) {
-                    this.player.absRotateTo(f, g);
+                    this.player.absSnapRotationTo(f, g);
                 }
 
                 if (this.player.gameMode.useItem(this.player, serverLevel, itemStack, interactionHand) instanceof InteractionResult.Success success

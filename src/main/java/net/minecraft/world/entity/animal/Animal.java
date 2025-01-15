@@ -223,7 +223,7 @@ public abstract class Animal extends AgeableMob {
         AgeableMob ageableMob = this.getBreedOffspring(serverLevel, animal);
         if (ageableMob != null) {
             ageableMob.setBaby(true);
-            ageableMob.moveTo(this.getX(), this.getY(), this.getZ(), 0.0F, 0.0F);
+            ageableMob.snapTo(this.getX(), this.getY(), this.getZ(), 0.0F, 0.0F);
             this.finalizeSpawnChildFromBreeding(serverLevel, animal, ageableMob);
             serverLevel.addFreshEntityWithPassengers(ageableMob);
         }

@@ -59,7 +59,7 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
     private static final float STALACTITE_DAMAGE_PER_FALL_DISTANCE_AND_SIZE = 1.0F;
     private static final int STALACTITE_MAX_DAMAGE = 40;
     private static final int MAX_STALACTITE_HEIGHT_FOR_DAMAGE_CALCULATION = 6;
-    private static final float STALAGMITE_FALL_DISTANCE_OFFSET = 2.0F;
+    private static final float STALAGMITE_FALL_DISTANCE_OFFSET = 2.5F;
     private static final int STALAGMITE_FALL_DAMAGE_MODIFIER = 2;
     private static final float AVERAGE_DAYS_PER_GROWTH = 5.0F;
     private static final float GROWTH_PROBABILITY_PER_RANDOM_TICK = 0.011377778F;
@@ -151,11 +151,11 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
     }
 
     @Override
-    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, float f) {
+    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, double d) {
         if (blockState.getValue(TIP_DIRECTION) == Direction.UP && blockState.getValue(THICKNESS) == DripstoneThickness.TIP) {
-            entity.causeFallDamage(f + 2.0F, 2.0F, level.damageSources().stalagmite());
+            entity.causeFallDamage(d + 2.5, 2.0F, level.damageSources().stalagmite());
         } else {
-            super.fallOn(level, blockState, blockPos, entity, f);
+            super.fallOn(level, blockState, blockPos, entity, d);
         }
     }
 

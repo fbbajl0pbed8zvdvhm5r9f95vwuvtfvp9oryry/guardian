@@ -6,6 +6,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.feature.TreeFeature;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -75,7 +76,7 @@ public class PlaceOnGroundDecorator extends TreeDecorator {
 
     private void placeBlockAt(TreeDecorator.Context context, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.above();
-        if ((TreeFeature.validTreePos(context.level(), blockPos2) || TreeFeature.isVine(context.level(), blockPos2))
+        if ((context.level().isStateAtPosition(blockPos, BlockBehaviour.BlockStateBase::isAir) || TreeFeature.isVine(context.level(), blockPos2))
             && TreeFeature.isGrassOrDirt(context.level(), blockPos2.below())
             && !context.level().isFluidAtPosition(blockPos2, fluidState -> fluidState.is(Fluids.WATER))) {
             context.setBlock(blockPos2, this.blockStateProvider.getState(context.random(), blockPos));

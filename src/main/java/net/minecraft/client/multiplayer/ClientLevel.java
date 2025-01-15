@@ -158,7 +158,7 @@ public class ClientLevel extends Level {
             this.setBlock(blockPos, blockState, 19);
             Player player = this.minecraft.player;
             if (this == player.level() && player.isColliding(blockPos, blockState)) {
-                player.absMoveTo(vec3.x, vec3.y, vec3.z);
+                player.absSnapTo(vec3.x, vec3.y, vec3.z);
             }
         }
     }

@@ -437,7 +437,7 @@ public abstract class PlayerList {
         }
 
         Vec3 vec3 = teleportTransition.position();
-        serverPlayer2.moveTo(vec3.x, vec3.y, vec3.z, teleportTransition.yRot(), teleportTransition.xRot());
+        serverPlayer2.snapTo(vec3.x, vec3.y, vec3.z, teleportTransition.yRot(), teleportTransition.xRot());
         if (teleportTransition.missingRespawnBlock()) {
             serverPlayer2.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.NO_RESPAWN_BLOCK_AVAILABLE, 0.0F));
         }

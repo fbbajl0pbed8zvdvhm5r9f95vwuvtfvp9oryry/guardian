@@ -78,9 +78,9 @@ public class Creeper extends Monster {
     }
 
     @Override
-    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
-        boolean bl = super.causeFallDamage(f, g, damageSource);
-        this.swell += (int)(f * 1.5F);
+    public boolean causeFallDamage(double d, float f, DamageSource damageSource) {
+        boolean bl = super.causeFallDamage(d, f, damageSource);
+        this.swell += (int)(d * 1.5);
         if (this.swell > this.maxSwell - 5) {
             this.swell = this.maxSwell - 5;
         }

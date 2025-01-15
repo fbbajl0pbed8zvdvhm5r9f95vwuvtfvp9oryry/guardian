@@ -78,22 +78,19 @@ public class PowderSnowBlock extends Block implements BucketPickup {
         }
 
         entity.setIsInPowderSnow(true);
-        if (level instanceof ServerLevel serverLevel) {
-            if (entity.isOnFire()
-                && (serverLevel.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) || entity instanceof Player)
-                && entity.mayInteract(serverLevel, blockPos)) {
-                level.destroyBlock(blockPos, false);
-            }
-
-            entity.setSharedFlagOnFire(false);
+        if (level instanceof ServerLevel serverLevel
+            && entity.isOnFire()
+            && (serverLevel.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) || entity instanceof Player)
+            && entity.mayInteract(serverLevel, blockPos)) {
+            level.destroyBlock(blockPos, false);
         }
     }
 
     @Override
-    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, float f) {
-        if (!(f < 4.0) && entity instanceof LivingEntity livingEntity) {
+    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, double d) {
+        if (!(d < 4.0) && entity instanceof LivingEntity livingEntity) {
             LivingEntity.Fallsounds fallsounds = livingEntity.getFallSounds();
-            SoundEvent soundEvent = f < 7.0 ? fallsounds.small() : fallsounds.big();
+            SoundEvent soundEvent = d < 7.0 ? fallsounds.small() : fallsounds.big();
             entity.playSound(soundEvent, 1.0F, 1.0F);
         }
     }
@@ -103,7 +100,7 @@ public class PowderSnowBlock extends Block implements BucketPickup {
         if (collisionContext instanceof EntityCollisionContext entityCollisionContext) {
             Entity entity = entityCollisionContext.getEntity();
             if (entity != null) {
-                if (entity.fallDistance > 2.5F) {
+                if (entity.fallDistance > 2.5) {
                     return FALLING_COLLISION_SHAPE;
                 }
 

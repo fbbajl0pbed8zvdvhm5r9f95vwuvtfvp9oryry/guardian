@@ -16,8 +16,6 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Saddleable;
 import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -124,28 +122,6 @@ public interface DispenseItemBehavior {
                     }
 
                     return itemStack;
-                }
-            }
-        );
-        DispenserBlock.registerBehavior(
-            Items.SADDLE,
-            new OptionalDispenseItemBehavior() {
-                @Override
-                public ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
-                    BlockPos blockPos = blockSource.pos().relative(blockSource.state().getValue(DispenserBlock.FACING));
-                    List<LivingEntity> list = blockSource.level()
-                        .getEntitiesOfClass(
-                            LivingEntity.class,
-                            new AABB(blockPos),
-                            livingEntity -> !(livingEntity instanceof Saddleable saddleable) ? false : !saddleable.isSaddled() && saddleable.isSaddleable()
-                        );
-                    if (!list.isEmpty()) {
-                        ((Saddleable)list.get(0)).equipSaddle(itemStack.split(1), SoundSource.BLOCKS);
-                        this.setSuccess(true);
-                        return itemStack;
-                    } else {
-                        return super.execute(blockSource, itemStack);
-                    }
                 }
             }
         );

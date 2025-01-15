@@ -31,7 +31,7 @@ public class V4292 extends NamespacedSchema {
                         DSL.string(),
                         Map.of(
                             "show_text",
-                            DSL.optionalFields("text", References.TEXT_COMPONENT.in(schema)),
+                            DSL.optionalFields("value", References.TEXT_COMPONENT.in(schema)),
                             "show_item",
                             References.ITEM_STACK.in(schema),
                             "show_entity",

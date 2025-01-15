@@ -57,12 +57,12 @@ public class CloneCommands {
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> beginEndDestinationAndModeSuffix(
-        CommandBuildContext commandBuildContext, CloneCommands.CommandFunction<CommandContext<CommandSourceStack>, ServerLevel> commandFunction
+        CommandBuildContext commandBuildContext, InCommandFunction<CommandContext<CommandSourceStack>, ServerLevel> inCommandFunction
     ) {
         return Commands.argument("begin", BlockPosArgument.blockPos())
             .then(
                 Commands.argument("end", BlockPosArgument.blockPos())
-                    .then(destinationAndStrictSuffix(commandBuildContext, commandFunction, commandContext -> commandContext.getSource().getLevel()))
+                    .then(destinationAndStrictSuffix(commandBuildContext, inCommandFunction, commandContext -> commandContext.getSource().getLevel()))
                     .then(
                         Commands.literal("to")
                             .then(
@@ -70,7 +70,7 @@ public class CloneCommands {
                                     .then(
                                         destinationAndStrictSuffix(
                                             commandBuildContext,
-                                            commandFunction,
+                                            inCommandFunction,
                                             commandContext -> DimensionArgument.getDimension(commandContext, "targetDimension")
                                         )
                                     )
@@ -88,54 +88,61 @@ public class CloneCommands {
 
     private static ArgumentBuilder<CommandSourceStack, ?> destinationAndStrictSuffix(
         CommandBuildContext commandBuildContext,
-        CloneCommands.CommandFunction<CommandContext<CommandSourceStack>, ServerLevel> commandFunction,
-        CloneCommands.CommandFunction<CommandContext<CommandSourceStack>, ServerLevel> commandFunction2
+        InCommandFunction<CommandContext<CommandSourceStack>, ServerLevel> inCommandFunction,
+        InCommandFunction<CommandContext<CommandSourceStack>, ServerLevel> inCommandFunction2
     ) {
-        CloneCommands.CommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> commandFunction3 = commandContext -> getLoadedDimensionAndPosition(
-            commandContext, commandFunction.apply(commandContext), "begin"
+        InCommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> inCommandFunction3 = commandContext -> getLoadedDimensionAndPosition(
+            commandContext, inCommandFunction.apply(commandContext), "begin"
         );
-        CloneCommands.CommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> commandFunction4 = commandContext -> getLoadedDimensionAndPosition(
-            commandContext, commandFunction.apply(commandContext), "end"
+        InCommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> inCommandFunction4 = commandContext -> getLoadedDimensionAndPosition(
+            commandContext, inCommandFunction.apply(commandContext), "end"
         );
-        CloneCommands.CommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> commandFunction5 = commandContext -> getLoadedDimensionAndPosition(
-            commandContext, commandFunction2.apply(commandContext), "destination"
+        InCommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> inCommandFunction5 = commandContext -> getLoadedDimensionAndPosition(
+            commandContext, inCommandFunction2.apply(commandContext), "destination"
         );
         return modeSuffix(
-                commandBuildContext, commandFunction3, commandFunction4, commandFunction5, false, Commands.argument("destination", BlockPosArgument.blockPos())
+                commandBuildContext,
+                inCommandFunction3,
+                inCommandFunction4,
+                inCommandFunction5,
+                false,
+                Commands.argument("destination", BlockPosArgument.blockPos())
             )
-            .then(modeSuffix(commandBuildContext, commandFunction3, commandFunction4, commandFunction5, true, Commands.literal("strict")));
+            .then(modeSuffix(commandBuildContext, inCommandFunction3, inCommandFunction4, inCommandFunction5, true, Commands.literal("strict")));
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> modeSuffix(
         CommandBuildContext commandBuildContext,
-        CloneCommands.CommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> commandFunction,
-        CloneCommands.CommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> commandFunction2,
-        CloneCommands.CommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> commandFunction3,
+        InCommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> inCommandFunction,
+        InCommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> inCommandFunction2,
+        InCommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> inCommandFunction3,
         boolean bl,
         ArgumentBuilder<CommandSourceStack, ?> argumentBuilder
     ) {
         return argumentBuilder.executes(
                 commandContext -> clone(
                     commandContext.getSource(),
-                    commandFunction.apply(commandContext),
-                    commandFunction2.apply(commandContext),
-                    commandFunction3.apply(commandContext),
+                    inCommandFunction.apply(commandContext),
+                    inCommandFunction2.apply(commandContext),
+                    inCommandFunction3.apply(commandContext),
                     blockInWorld -> true,
                     CloneCommands.Mode.NORMAL,
                     bl
                 )
             )
             .then(
-                wrapWithCloneMode(commandFunction, commandFunction2, commandFunction3, commandContext -> blockInWorld -> true, bl, Commands.literal("replace"))
+                wrapWithCloneMode(
+                    inCommandFunction, inCommandFunction2, inCommandFunction3, commandContext -> blockInWorld -> true, bl, Commands.literal("replace")
+                )
             )
-            .then(wrapWithCloneMode(commandFunction, commandFunction2, commandFunction3, commandContext -> FILTER_AIR, bl, Commands.literal("masked")))
+            .then(wrapWithCloneMode(inCommandFunction, inCommandFunction2, inCommandFunction3, commandContext -> FILTER_AIR, bl, Commands.literal("masked")))
             .then(
                 Commands.literal("filtered")
                     .then(
                         wrapWithCloneMode(
-                            commandFunction,
-                            commandFunction2,
-                            commandFunction3,
+                            inCommandFunction,
+                            inCommandFunction2,
+                            inCommandFunction3,
                             commandContext -> BlockPredicateArgument.getBlockPredicate(commandContext, "filter"),
                             bl,
                             Commands.argument("filter", BlockPredicateArgument.blockPredicate(commandBuildContext))
@@ -145,20 +152,20 @@ public class CloneCommands {
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> wrapWithCloneMode(
-        CloneCommands.CommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> commandFunction,
-        CloneCommands.CommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> commandFunction2,
-        CloneCommands.CommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> commandFunction3,
-        CloneCommands.CommandFunction<CommandContext<CommandSourceStack>, Predicate<BlockInWorld>> commandFunction4,
+        InCommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> inCommandFunction,
+        InCommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> inCommandFunction2,
+        InCommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> inCommandFunction3,
+        InCommandFunction<CommandContext<CommandSourceStack>, Predicate<BlockInWorld>> inCommandFunction4,
         boolean bl,
         ArgumentBuilder<CommandSourceStack, ?> argumentBuilder
     ) {
         return argumentBuilder.executes(
                 commandContext -> clone(
                     commandContext.getSource(),
-                    commandFunction.apply(commandContext),
-                    commandFunction2.apply(commandContext),
-                    commandFunction3.apply(commandContext),
-                    commandFunction4.apply(commandContext),
+                    inCommandFunction.apply(commandContext),
+                    inCommandFunction2.apply(commandContext),
+                    inCommandFunction3.apply(commandContext),
+                    inCommandFunction4.apply(commandContext),
                     CloneCommands.Mode.NORMAL,
                     bl
                 )
@@ -168,10 +175,10 @@ public class CloneCommands {
                     .executes(
                         commandContext -> clone(
                             commandContext.getSource(),
-                            commandFunction.apply(commandContext),
-                            commandFunction2.apply(commandContext),
-                            commandFunction3.apply(commandContext),
-                            commandFunction4.apply(commandContext),
+                            inCommandFunction.apply(commandContext),
+                            inCommandFunction2.apply(commandContext),
+                            inCommandFunction3.apply(commandContext),
+                            inCommandFunction4.apply(commandContext),
                             CloneCommands.Mode.FORCE,
                             bl
                         )
@@ -182,10 +189,10 @@ public class CloneCommands {
                     .executes(
                         commandContext -> clone(
                             commandContext.getSource(),
-                            commandFunction.apply(commandContext),
-                            commandFunction2.apply(commandContext),
-                            commandFunction3.apply(commandContext),
-                            commandFunction4.apply(commandContext),
+                            inCommandFunction.apply(commandContext),
+                            inCommandFunction2.apply(commandContext),
+                            inCommandFunction3.apply(commandContext),
+                            inCommandFunction4.apply(commandContext),
                             CloneCommands.Mode.MOVE,
                             bl
                         )
@@ -196,10 +203,10 @@ public class CloneCommands {
                     .executes(
                         commandContext -> clone(
                             commandContext.getSource(),
-                            commandFunction.apply(commandContext),
-                            commandFunction2.apply(commandContext),
-                            commandFunction3.apply(commandContext),
-                            commandFunction4.apply(commandContext),
+                            inCommandFunction.apply(commandContext),
+                            inCommandFunction2.apply(commandContext),
+                            inCommandFunction3.apply(commandContext),
+                            inCommandFunction4.apply(commandContext),
                             CloneCommands.Mode.NORMAL,
                             bl
                         )
@@ -339,11 +346,6 @@ public class CloneCommands {
     }
 
     record CloneBlockInfo(BlockPos pos, BlockState state, @Nullable CloneCommands.CloneBlockEntityInfo blockEntityInfo) {
-    }
-
-    @FunctionalInterface
-    interface CommandFunction<T, R> {
-        R apply(T object) throws CommandSyntaxException;
     }
 
     record DimensionAndPosition(ServerLevel dimension, BlockPos position) {

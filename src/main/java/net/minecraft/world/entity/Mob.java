@@ -1,11 +1,9 @@
 package net.minecraft.world.entity;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.collect.Iterables;
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -16,17 +14,17 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.NonNullList;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -36,6 +34,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.Container;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -84,6 +83,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.ticks.ContainerSingleItem;
 import org.slf4j.Logger;
 
 public abstract class Mob extends LivingEntity implements EquipmentUser, Leashable, Targeting {
@@ -116,9 +116,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     @Nullable
     private LivingEntity target;
     private final Sensing sensing;
-    private final NonNullList<ItemStack> handItems = NonNullList.withSize(2, ItemStack.EMPTY);
-    private final NonNullList<ItemStack> armorItems = NonNullList.withSize(4, ItemStack.EMPTY);
-    private ItemStack bodyArmorItem = ItemStack.EMPTY;
+    private EntityEquipment equipment = new EntityEquipment();
     private DropChances dropChances = DropChances.DEFAULT;
     private boolean canPickUpLoot;
     private boolean persistenceRequired;
@@ -284,9 +282,11 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
             int i = this.xpReward;
 
             for (EquipmentSlot equipmentSlot : EquipmentSlot.VALUES) {
-                ItemStack itemStack = this.getItemBySlot(equipmentSlot);
-                if (!itemStack.isEmpty() && this.dropChances.byEquipment(equipmentSlot) <= 1.0F) {
-                    i += 1 + this.random.nextInt(3);
+                if (equipmentSlot.canIncreaseExperience()) {
+                    ItemStack itemStack = this.getItemBySlot(equipmentSlot);
+                    if (!itemStack.isEmpty() && this.dropChances.byEquipment(equipmentSlot) <= 1.0F) {
+                        i += 1 + this.random.nextInt(3);
+                    }
                 }
             }
 
@@ -344,34 +344,13 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         super.addAdditionalSaveData(compoundTag);
         compoundTag.putBoolean("CanPickUpLoot", this.canPickUpLoot());
         compoundTag.putBoolean("PersistenceRequired", this.persistenceRequired);
-        ListTag listTag = new ListTag();
-
-        for (ItemStack itemStack : this.armorItems) {
-            if (!itemStack.isEmpty()) {
-                listTag.add(itemStack.save(this.registryAccess()));
-            } else {
-                listTag.add(new CompoundTag());
-            }
+        if (!this.equipment.isEmpty()) {
+            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+            compoundTag.put("equipment", EntityEquipment.CODEC.encodeStart(registryOps, this.equipment).getOrThrow());
         }
 
-        compoundTag.put("ArmorItems", listTag);
         if (!this.dropChances.equals(DropChances.DEFAULT)) {
             compoundTag.put("drop_chances", DropChances.CODEC.encodeStart(NbtOps.INSTANCE, this.dropChances).getOrThrow());
-        }
-
-        ListTag listTag2 = new ListTag();
-
-        for (ItemStack itemStack2 : this.handItems) {
-            if (!itemStack2.isEmpty()) {
-                listTag2.add(itemStack2.save(this.registryAccess()));
-            } else {
-                listTag2.add(new CompoundTag());
-            }
-        }
-
-        compoundTag.put("HandItems", listTag2);
-        if (!this.bodyArmorItem.isEmpty()) {
-            compoundTag.put("body_armor_item", this.bodyArmorItem.save(this.registryAccess()));
         }
 
         this.writeLeashData(compoundTag, this.leashData);
@@ -394,15 +373,14 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         super.readAdditionalSaveData(compoundTag);
         this.setCanPickUpLoot(compoundTag.getBoolean("CanPickUpLoot"));
         this.persistenceRequired = compoundTag.getBoolean("PersistenceRequired");
-        if (compoundTag.contains("ArmorItems", 9)) {
-            ListTag listTag = compoundTag.getList("ArmorItems", 10);
-
-            for (int i = 0; i < this.armorItems.size(); i++) {
-                CompoundTag compoundTag2 = listTag.getCompound(i);
-                this.armorItems.set(i, ItemStack.parseOptional(this.registryAccess(), compoundTag2));
-            }
+        if (compoundTag.contains("equipment")) {
+            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+            EntityEquipment.CODEC
+                .parse(registryOps, compoundTag.get("equipment"))
+                .resultOrPartial(string -> LOGGER.warn("Failed to parse equipment: {}", string))
+                .ifPresent(entityEquipment -> this.equipment = entityEquipment);
         } else {
-            Collections.fill(this.armorItems, ItemStack.EMPTY);
+            this.equipment = new EntityEquipment();
         }
 
         if (compoundTag.contains("drop_chances")) {
@@ -412,23 +390,6 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
                 .ifPresent(dropChances -> this.dropChances = dropChances);
         } else {
             this.dropChances = DropChances.DEFAULT;
-        }
-
-        if (compoundTag.contains("HandItems", 9)) {
-            ListTag listTag2 = compoundTag.getList("HandItems", 10);
-
-            for (int j = 0; j < this.handItems.size(); j++) {
-                CompoundTag compoundTag3 = listTag2.getCompound(j);
-                this.handItems.set(j, ItemStack.parseOptional(this.registryAccess(), compoundTag3));
-            }
-        } else {
-            Collections.fill(this.handItems, ItemStack.EMPTY);
-        }
-
-        if (compoundTag.contains("body_armor_item", 10)) {
-            this.bodyArmorItem = ItemStack.parse(this.registryAccess(), compoundTag.getCompound("body_armor_item")).orElse(ItemStack.EMPTY);
-        } else {
-            this.bodyArmorItem = ItemStack.EMPTY;
         }
 
         this.readLeashData(compoundTag);
@@ -529,6 +490,10 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
 
     public ItemStack equipItemIfPossible(ServerLevel serverLevel, ItemStack itemStack) {
         EquipmentSlot equipmentSlot = this.getEquipmentSlotForItem(itemStack);
+        if (!this.isEquippableInSlot(itemStack, equipmentSlot)) {
+            return ItemStack.EMPTY;
+        }
+
         ItemStack itemStack2 = this.getItemBySlot(equipmentSlot);
         boolean bl = this.canReplaceCurrentItem(itemStack, itemStack2, equipmentSlot);
         if (equipmentSlot.isArmor() && !bl) {
@@ -812,27 +777,16 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         return this.getComfortableFallDistance(i);
     }
 
-    @Override
-    public Iterable<ItemStack> getHandSlots() {
-        return this.handItems;
-    }
-
-    @Override
-    public Iterable<ItemStack> getArmorSlots() {
-        return this.armorItems;
-    }
-
     public ItemStack getBodyArmorItem() {
-        return this.bodyArmorItem;
+        return this.getItemBySlot(EquipmentSlot.BODY);
     }
 
-    @Override
-    public boolean canUseSlot(EquipmentSlot equipmentSlot) {
-        return equipmentSlot != EquipmentSlot.BODY;
+    public boolean isSaddled() {
+        return this.hasItemInSlot(EquipmentSlot.SADDLE);
     }
 
     public boolean isWearingBodyArmor() {
-        return !this.getItemBySlot(EquipmentSlot.BODY).isEmpty();
+        return this.hasItemInSlot(EquipmentSlot.BODY);
     }
 
     public void setBodyArmorItem(ItemStack itemStack) {
@@ -840,34 +794,42 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     }
 
     @Override
-    public Iterable<ItemStack> getArmorAndBodyArmorSlots() {
-        return this.bodyArmorItem.isEmpty() ? this.armorItems : Iterables.concat(this.armorItems, List.of(this.bodyArmorItem));
-    }
-
-    @Override
     public ItemStack getItemBySlot(EquipmentSlot equipmentSlot) {
-        return switch (equipmentSlot.getType()) {
-            case HAND -> (ItemStack)this.handItems.get(equipmentSlot.getIndex());
-            case HUMANOID_ARMOR -> (ItemStack)this.armorItems.get(equipmentSlot.getIndex());
-            case ANIMAL_ARMOR -> this.bodyArmorItem;
-        };
+        return this.equipment.get(equipmentSlot);
     }
 
     @Override
     public void setItemSlot(EquipmentSlot equipmentSlot, ItemStack itemStack) {
         this.verifyEquippedItem(itemStack);
-        switch (equipmentSlot.getType()) {
-            case HAND:
-                this.onEquipItem(equipmentSlot, this.handItems.set(equipmentSlot.getIndex(), itemStack), itemStack);
-                break;
-            case HUMANOID_ARMOR:
-                this.onEquipItem(equipmentSlot, this.armorItems.set(equipmentSlot.getIndex(), itemStack), itemStack);
-                break;
-            case ANIMAL_ARMOR:
-                ItemStack itemStack2 = this.bodyArmorItem;
-                this.bodyArmorItem = itemStack;
-                this.onEquipItem(equipmentSlot, itemStack2, itemStack);
-        }
+        ItemStack itemStack2 = this.equipment.set(equipmentSlot, itemStack);
+        this.onEquipItem(equipmentSlot, itemStack2, itemStack);
+    }
+
+    public Container createEquipmentSlotContainer(final EquipmentSlot equipmentSlot) {
+        return new ContainerSingleItem() {
+            @Override
+            public ItemStack getTheItem() {
+                return Mob.this.getItemBySlot(equipmentSlot);
+            }
+
+            @Override
+            public void setTheItem(ItemStack itemStack) {
+                Mob.this.setItemSlot(equipmentSlot, itemStack);
+                if (!itemStack.isEmpty()) {
+                    Mob.this.setGuaranteedDrop(equipmentSlot);
+                    Mob.this.setPersistenceRequired();
+                }
+            }
+
+            @Override
+            public void setChanged() {
+            }
+
+            @Override
+            public boolean stillValid(Player player) {
+                return player.getVehicle() == Mob.this || player.canInteractWithEntity(Mob.this, 4.0);
+            }
+        };
     }
 
     @Override
@@ -1408,11 +1370,13 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     @Override
     protected void removeAfterChangingDimensions() {
         super.removeAfterChangingDimensions();
-        this.getAllSlots().forEach(itemStack -> {
+
+        for (EquipmentSlot equipmentSlot : EquipmentSlot.VALUES) {
+            ItemStack itemStack = this.getItemBySlot(equipmentSlot);
             if (!itemStack.isEmpty()) {
                 itemStack.setCount(0);
             }
-        });
+        }
     }
 
     @Nullable

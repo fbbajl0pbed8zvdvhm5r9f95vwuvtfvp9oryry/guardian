@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
@@ -217,7 +218,7 @@ public abstract class BlockEntity {
         this.remove = false;
     }
 
-    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState, boolean bl) {
+    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState) {
         if (this instanceof Container container && this.level != null) {
             Containers.dropContents(this.level, blockPos, container);
         }
@@ -249,7 +250,7 @@ public abstract class BlockEntity {
         this.blockState = blockState;
     }
 
-    protected void applyImplicitComponents(BlockEntity.DataComponentInput dataComponentInput) {
+    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
     }
 
     public final void applyComponentsFromItemStack(ItemStack itemStack) {
@@ -261,10 +262,10 @@ public abstract class BlockEntity {
         set.add(DataComponents.BLOCK_ENTITY_DATA);
         set.add(DataComponents.BLOCK_STATE);
         final DataComponentMap dataComponentMap2 = PatchedDataComponentMap.fromPatch(dataComponentMap, dataComponentPatch);
-        this.applyImplicitComponents(new BlockEntity.DataComponentInput() {
+        this.applyImplicitComponents(new DataComponentGetter() {
             @Nullable
             @Override
-            public <T> T get(DataComponentType<T> dataComponentType) {
+            public <T> T get(DataComponentType<? extends T> dataComponentType) {
                 set.add(dataComponentType);
                 return dataComponentMap2.get(dataComponentType);
             }
@@ -316,13 +317,6 @@ public abstract class BlockEntity {
 
         private ComponentHelper() {
         }
-    }
-
-    protected interface DataComponentInput {
-        @Nullable
-        <T> T get(DataComponentType<T> dataComponentType);
-
-        <T> T getOrDefault(DataComponentType<? extends T> dataComponentType, T object);
     }
 }
 

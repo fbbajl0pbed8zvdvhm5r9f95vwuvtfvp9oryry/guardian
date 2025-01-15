@@ -218,6 +218,8 @@ public class BlockTypes {
         Registry.register(registry, "tall_grass", TallGrassBlock.CODEC);
         Registry.register(registry, "tall_seagrass", TallSeagrassBlock.CODEC);
         Registry.register(registry, "target", TargetBlock.CODEC);
+        Registry.register(registry, "test", TestBlock.CODEC);
+        Registry.register(registry, "test_instance", TestInstanceBlock.CODEC);
         Registry.register(registry, "tinted_glass", TintedGlassBlock.CODEC);
         Registry.register(registry, "tnt", TntBlock.CODEC);
         Registry.register(registry, "torchflower_crop", TorchflowerCropBlock.CODEC);

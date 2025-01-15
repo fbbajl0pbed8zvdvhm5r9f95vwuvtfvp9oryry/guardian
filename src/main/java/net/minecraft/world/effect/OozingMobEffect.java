@@ -48,7 +48,7 @@ class OozingMobEffect extends MobEffect {
         Slime slime = EntityType.SLIME.create(level, EntitySpawnReason.TRIGGERED);
         if (slime != null) {
             slime.setSize(2, true);
-            slime.moveTo(d, e, f, level.getRandom().nextFloat() * 360.0F, 0.0F);
+            slime.snapTo(d, e, f, level.getRandom().nextFloat() * 360.0F, 0.0F);
             level.addFreshEntity(slime);
         }
     }

@@ -18,6 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -101,6 +102,16 @@ public abstract class Fluid {
     }
 
     public abstract VoxelShape getShape(FluidState fluidState, BlockGetter blockGetter, BlockPos blockPos);
+
+    @Nullable
+    public AABB getAABB(FluidState fluidState, BlockGetter blockGetter, BlockPos blockPos) {
+        if (this.isEmpty()) {
+            return null;
+        }
+
+        float f = fluidState.getHeight(blockGetter, blockPos);
+        return new AABB(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1.0, blockPos.getY() + f, blockPos.getZ() + 1.0);
+    }
 
     public Optional<SoundEvent> getPickupSound() {
         return Optional.empty();

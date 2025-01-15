@@ -398,8 +398,8 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     }
 
     @Override
-    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState, boolean bl) {
-        super.preRemoveSideEffects(blockPos, blockState, bl);
+    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState) {
+        super.preRemoveSideEffects(blockPos, blockState);
         if (this.level instanceof ServerLevel serverLevel) {
             this.getRecipesToAwardAndPopExperience(serverLevel, Vec3.atCenterOf(blockPos));
         }

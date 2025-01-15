@@ -18,9 +18,7 @@ public class V3081 extends NamespacedSchema {
         schema.register(
             map,
             "minecraft:warden",
-            () -> DSL.optionalFields(
-                "listener", DSL.optionalFields("event", DSL.optionalFields("game_event", References.GAME_EVENT_NAME.in(schema))), V100.equipment(schema)
-            )
+            () -> DSL.optionalFields("listener", DSL.optionalFields("event", DSL.optionalFields("game_event", References.GAME_EVENT_NAME.in(schema))))
         );
         return map;
     }

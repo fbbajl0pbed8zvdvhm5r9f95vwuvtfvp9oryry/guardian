@@ -25,13 +25,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.InstrumentTags;
 import net.minecraft.tags.PaintingVariantTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.decoration.Painting;
 import net.minecraft.world.entity.decoration.PaintingVariant;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.item.component.OminousBottleAmplifier;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -40,6 +38,8 @@ import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.SuspiciousEffectHolder;
+import net.minecraft.world.level.block.TestBlock;
+import net.minecraft.world.level.block.state.properties.TestBlockMode;
 
 public class CreativeModeTabs {
     private static final ResourceLocation INVENTORY_BACKGROUND = CreativeModeTab.createTextureLocation("inventory");
@@ -1843,6 +1843,11 @@ public class CreativeModeTabs {
                             output.accept(Items.STRUCTURE_VOID);
                             output.accept(Items.BARRIER);
                             output.accept(Items.DEBUG_STICK);
+                            output.accept(Items.TEST_INSTANCE_BLOCK);
+
+                            for (TestBlockMode testBlockMode : TestBlockMode.values()) {
+                                output.accept(TestBlock.setModeOnStack(new ItemStack(Items.TEST_BLOCK), testBlockMode));
+                            }
 
                             for (int i = 15; i >= 0; i--) {
                                 output.accept(LightBlock.setLightOnStack(new ItemStack(Items.LIGHT), i));
@@ -1972,20 +1977,11 @@ public class CreativeModeTabs {
         CreativeModeTab.TabVisibility tabVisibility
     ) {
         RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
-        registryLookup.listElements()
-            .filter(predicate)
-            .sorted(PAINTING_COMPARATOR)
-            .forEach(
-                reference -> {
-                    CustomData customData = CustomData.EMPTY
-                        .update(registryOps, Painting.VARIANT_MAP_CODEC, reference)
-                        .getOrThrow()
-                        .update(compoundTag -> compoundTag.putString("id", "minecraft:painting"));
-                    ItemStack itemStack = new ItemStack(Items.PAINTING);
-                    itemStack.set(DataComponents.ENTITY_DATA, customData);
-                    output.accept(itemStack, tabVisibility);
-                }
-            );
+        registryLookup.listElements().filter(predicate).sorted(PAINTING_COMPARATOR).forEach(reference -> {
+            ItemStack itemStack = new ItemStack(Items.PAINTING);
+            itemStack.set(DataComponents.PAINTING_VARIANT, reference);
+            output.accept(itemStack, tabVisibility);
+        });
     }
 
     public static List<CreativeModeTab> tabs() {

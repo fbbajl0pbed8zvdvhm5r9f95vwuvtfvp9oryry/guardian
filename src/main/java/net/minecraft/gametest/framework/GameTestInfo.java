@@ -8,108 +8,99 @@ import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.Object2LongMap.Entry;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Vec3i;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.entity.StructureBlockEntity;
+import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 
 public class GameTestInfo {
-    private final TestFunction testFunction;
+    private final Holder.Reference<GameTestInstance> test;
     @Nullable
-    private BlockPos structureBlockPos;
-    @Nullable
-    private BlockPos northWestCorner;
+    private BlockPos testBlockPos;
     private final ServerLevel level;
     private final Collection<GameTestListener> listeners = Lists.newArrayList();
     private final int timeoutTicks;
     private final Collection<GameTestSequence> sequences = Lists.newCopyOnWriteArrayList();
     private final Object2LongMap<Runnable> runAtTickTimeMap = new Object2LongOpenHashMap<>();
-    private long startTick;
-    private int ticksToWaitForChunkLoading = 20;
     private boolean placedStructure;
     private boolean chunksLoaded;
-    private long tickCount;
+    private int tickCount;
     private boolean started;
     private final RetryOptions retryOptions;
     private final Stopwatch timer = Stopwatch.createUnstarted();
     private boolean done;
-    private final Rotation rotation;
+    private final Rotation extraRotation;
     @Nullable
     private Throwable error;
     @Nullable
-    private StructureBlockEntity structureBlockEntity;
+    private TestInstanceBlockEntity testInstanceBlockEntity;
 
-    public GameTestInfo(TestFunction testFunction, Rotation rotation, ServerLevel serverLevel, RetryOptions retryOptions) {
-        this.testFunction = testFunction;
+    public GameTestInfo(Holder.Reference<GameTestInstance> reference, Rotation rotation, ServerLevel serverLevel, RetryOptions retryOptions) {
+        this.test = reference;
         this.level = serverLevel;
         this.retryOptions = retryOptions;
-        this.timeoutTicks = testFunction.maxTicks();
-        this.rotation = testFunction.rotation().getRotated(rotation);
+        this.timeoutTicks = reference.value().maxTicks();
+        this.extraRotation = rotation;
     }
 
-    void setStructureBlockPos(BlockPos blockPos) {
-        this.structureBlockPos = blockPos;
+    public void setTestBlockPos(@Nullable BlockPos blockPos) {
+        this.testBlockPos = blockPos;
     }
 
     public GameTestInfo startExecution(int i) {
-        this.startTick = this.level.getGameTime() + this.testFunction.setupTicks() + i;
-        this.timer.start();
+        this.tickCount = -(this.test.value().setupTicks() + i + 1);
         return this;
     }
 
-    public GameTestInfo placeStructure() {
-        if (this.placedStructure) {
-            return this;
-        }
+    public void placeStructure() {
+        if (!this.placedStructure) {
+            TestInstanceBlockEntity testInstanceBlockEntity = this.getTestInstanceBlockEntity();
+            if (!testInstanceBlockEntity.placeStructure()) {
+                this.fail(new IllegalStateException("Failed to place test structure for " + testInstanceBlockEntity.getTestName()));
+            }
 
-        this.ticksToWaitForChunkLoading = 0;
-        this.placedStructure = true;
-        StructureBlockEntity structureBlockEntity = this.getStructureBlockEntity();
-        structureBlockEntity.placeStructure(this.level);
-        BoundingBox boundingBox = StructureUtils.getStructureBoundingBox(structureBlockEntity);
-        this.level.getBlockTicks().clearArea(boundingBox);
-        this.level.clearBlockEvents(boundingBox);
-        return this;
-    }
-
-    private boolean ensureStructureIsPlaced() {
-        if (this.placedStructure) {
-            return true;
-        } else if (this.ticksToWaitForChunkLoading > 0) {
-            this.ticksToWaitForChunkLoading--;
-            return false;
-        } else {
-            this.placeStructure().startExecution(0);
-            return true;
+            this.placedStructure = true;
+            testInstanceBlockEntity.encaseStructure();
+            BoundingBox boundingBox = testInstanceBlockEntity.getStructureBoundingBox();
+            this.level.getBlockTicks().clearArea(boundingBox);
+            this.level.clearBlockEvents(boundingBox);
+            this.listeners.forEach(gameTestListener -> gameTestListener.testStructureLoaded(this));
         }
     }
 
     public void tick(GameTestRunner gameTestRunner) {
         if (!this.isDone()) {
-            if (this.structureBlockEntity == null) {
+            if (!this.placedStructure) {
+                this.fail(new IllegalStateException("Ticking test before placing structure"));
+            }
+
+            if (this.testInstanceBlockEntity == null) {
                 this.fail(new IllegalStateException("Running test without structure block entity"));
             }
 
             if (this.chunksLoaded
-                || StructureUtils.getStructureBoundingBox(this.structureBlockEntity)
-                    .intersectingChunks()
-                    .allMatch(chunkPos -> this.level.isPositionEntityTicking(chunkPos.getWorldPosition()))) {
+                || this.testInstanceBlockEntity.getStructureBoundingBox().intersectingChunks().allMatch(this.level::areEntitiesActuallyTicking)) {
                 this.chunksLoaded = true;
-                if (this.ensureStructureIsPlaced()) {
-                    this.tickInternal();
-                    if (this.isDone()) {
-                        if (this.error != null) {
-                            this.listeners.forEach(gameTestListener -> gameTestListener.testFailed(this, gameTestRunner));
-                        } else {
-                            this.listeners.forEach(gameTestListener -> gameTestListener.testPassed(this, gameTestRunner));
-                        }
+                this.tickInternal();
+                if (this.isDone()) {
+                    if (this.error != null) {
+                        this.listeners.forEach(gameTestListener -> gameTestListener.testFailed(this, gameTestRunner));
+                    } else {
+                        this.listeners.forEach(gameTestListener -> gameTestListener.testPassed(this, gameTestRunner));
                     }
                 }
             }
@@ -117,8 +108,8 @@ public class GameTestInfo {
     }
 
     private void tickInternal() {
-        this.tickCount = this.level.getGameTime() - this.startTick;
-        if (this.tickCount >= 0L) {
+        this.tickCount++;
+        if (this.tickCount >= 0) {
             if (!this.started) {
                 this.startTest();
             }
@@ -140,7 +131,7 @@ public class GameTestInfo {
 
             if (this.tickCount > this.timeoutTicks) {
                 if (this.sequences.isEmpty()) {
-                    this.fail(new GameTestTimeoutException("Didn't succeed or fail within " + this.testFunction.maxTicks() + " ticks"));
+                    this.fail(new GameTestTimeoutException("Didn't succeed or fail within " + this.test.value().maxTicks() + " ticks"));
                 } else {
                     this.sequences.forEach(gameTestSequence -> gameTestSequence.tickAndFailIfNotComplete(this.tickCount));
                     if (this.error == null) {
@@ -156,9 +147,10 @@ public class GameTestInfo {
     private void startTest() {
         if (!this.started) {
             this.started = true;
+            this.getTestInstanceBlockEntity().setRunning();
 
             try {
-                this.testFunction.run(new GameTestHelper(this));
+                this.test.value().run(new GameTestHelper(this));
             } catch (Exception exception) {
                 this.fail(exception);
             }
@@ -169,37 +161,40 @@ public class GameTestInfo {
         this.runAtTickTimeMap.put(runnable, l);
     }
 
-    public String getTestName() {
-        return this.testFunction.testName();
+    public ResourceLocation id() {
+        return this.test.key().location();
     }
 
     @Nullable
-    public BlockPos getStructureBlockPos() {
-        return this.structureBlockPos;
+    public BlockPos getTestBlockPos() {
+        return this.testBlockPos;
     }
 
     public BlockPos getTestOrigin() {
-        return StructureUtils.getStructureOrigin(this.structureBlockEntity);
+        return this.testInstanceBlockEntity.getStartCorner();
     }
 
     public AABB getStructureBounds() {
-        StructureBlockEntity structureBlockEntity = this.getStructureBlockEntity();
-        return StructureUtils.getStructureBounds(structureBlockEntity);
+        TestInstanceBlockEntity testInstanceBlockEntity = this.getTestInstanceBlockEntity();
+        return testInstanceBlockEntity.getStructureBounds();
     }
 
-    public StructureBlockEntity getStructureBlockEntity() {
-        if (this.structureBlockEntity == null) {
-            if (this.structureBlockPos == null) {
-                throw new IllegalStateException("Could not find a structureBlockEntity for this GameTestInfo");
+    public TestInstanceBlockEntity getTestInstanceBlockEntity() {
+        if (this.testInstanceBlockEntity == null) {
+            if (this.testBlockPos == null) {
+                throw new IllegalStateException("This GameTestInfo has no position");
             }
 
-            this.structureBlockEntity = (StructureBlockEntity)this.level.getBlockEntity(this.structureBlockPos);
-            if (this.structureBlockEntity == null) {
-                throw new IllegalStateException("Could not find a structureBlockEntity at the given coordinate " + this.structureBlockPos);
+            if (this.level.getBlockEntity(this.testBlockPos) instanceof TestInstanceBlockEntity testInstanceBlockEntity) {
+                this.testInstanceBlockEntity = testInstanceBlockEntity;
+            }
+
+            if (this.testInstanceBlockEntity == null) {
+                throw new IllegalStateException("Could not find a test instance block entity at the given coordinate " + this.testBlockPos);
             }
         }
 
-        return this.structureBlockEntity;
+        return this.testInstanceBlockEntity;
     }
 
     public ServerLevel getLevel() {
@@ -256,7 +251,7 @@ public class GameTestInfo {
 
     @Override
     public String toString() {
-        return this.getTestName();
+        return this.id().toString();
     }
 
     public void addListener(GameTestListener gameTestListener) {
@@ -264,16 +259,23 @@ public class GameTestInfo {
     }
 
     public GameTestInfo prepareTestStructure() {
-        BlockPos blockPos = this.getOrCalculateNorthwestCorner();
-        this.structureBlockEntity = StructureUtils.prepareTestStructure(this, blockPos, this.getRotation(), this.level);
-        this.structureBlockPos = this.structureBlockEntity.getBlockPos();
-        StructureUtils.addCommandBlockAndButtonToStartTest(this.structureBlockPos, new BlockPos(1, 0, -1), this.getRotation(), this.level);
-        StructureUtils.encaseStructure(this.getStructureBounds(), this.level, !this.testFunction.skyAccess());
-        this.listeners.forEach(gameTestListener -> gameTestListener.testStructureLoaded(this));
+        this.testInstanceBlockEntity = this.createTestInstanceBlock(Objects.requireNonNull(this.testBlockPos), this.extraRotation, this.level);
+        this.placeStructure();
         return this;
     }
 
-    long getTick() {
+    private TestInstanceBlockEntity createTestInstanceBlock(BlockPos blockPos, Rotation rotation, ServerLevel serverLevel) {
+        serverLevel.setBlockAndUpdate(blockPos, Blocks.TEST_INSTANCE_BLOCK.defaultBlockState());
+        TestInstanceBlockEntity testInstanceBlockEntity = Objects.requireNonNull((TestInstanceBlockEntity)serverLevel.getBlockEntity(blockPos));
+        ResourceKey<GameTestInstance> resourceKey = this.getTestHolder().key();
+        Vec3i vec3i = TestInstanceBlockEntity.getStructureSize(serverLevel, resourceKey).orElse(new Vec3i(1, 1, 1));
+        testInstanceBlockEntity.set(
+            new TestInstanceBlockEntity.Data(Optional.of(resourceKey), vec3i, rotation, false, TestInstanceBlockEntity.Status.CLEARED, Optional.empty())
+        );
+        return testInstanceBlockEntity;
+    }
+
+    int getTick() {
         return this.tickCount;
     }
 
@@ -284,23 +286,27 @@ public class GameTestInfo {
     }
 
     public boolean isRequired() {
-        return this.testFunction.required();
+        return this.test.value().required();
     }
 
     public boolean isOptional() {
-        return !this.testFunction.required();
+        return !this.test.value().required();
     }
 
-    public String getStructureName() {
-        return this.testFunction.structureName();
+    public ResourceLocation getStructure() {
+        return this.test.value().structure();
     }
 
     public Rotation getRotation() {
-        return this.rotation;
+        return this.test.value().info().rotation().getRotated(this.extraRotation);
     }
 
-    public TestFunction getTestFunction() {
-        return this.testFunction;
+    public GameTestInstance getTest() {
+        return this.test.value();
+    }
+
+    public Holder.Reference<GameTestInstance> getTestHolder() {
+        return this.test;
     }
 
     public int getTimeoutTicks() {
@@ -308,15 +314,15 @@ public class GameTestInfo {
     }
 
     public boolean isFlaky() {
-        return this.testFunction.isFlaky();
+        return this.test.value().maxAttempts() > 1;
     }
 
     public int maxAttempts() {
-        return this.testFunction.maxAttempts();
+        return this.test.value().maxAttempts();
     }
 
     public int requiredSuccesses() {
-        return this.testFunction.requiredSuccesses();
+        return this.test.value().requiredSuccesses();
     }
 
     public RetryOptions retryOptions() {
@@ -328,29 +334,12 @@ public class GameTestInfo {
     }
 
     public GameTestInfo copyReset() {
-        GameTestInfo gameTestInfo = new GameTestInfo(this.testFunction, this.rotation, this.level, this.retryOptions());
-        if (this.northWestCorner != null) {
-            gameTestInfo.setNorthWestCorner(this.northWestCorner);
-        }
-
-        if (this.structureBlockPos != null) {
-            gameTestInfo.setStructureBlockPos(this.structureBlockPos);
+        GameTestInfo gameTestInfo = new GameTestInfo(this.test, this.extraRotation, this.level, this.retryOptions());
+        if (this.testBlockPos != null) {
+            gameTestInfo.setTestBlockPos(this.testBlockPos);
         }
 
         return gameTestInfo;
-    }
-
-    public BlockPos getOrCalculateNorthwestCorner() {
-        if (this.northWestCorner == null) {
-            BoundingBox boundingBox = StructureUtils.getStructureBoundingBox(this.getStructureBlockEntity());
-            this.northWestCorner = new BlockPos(boundingBox.minX(), boundingBox.minY(), boundingBox.minZ());
-        }
-
-        return this.northWestCorner;
-    }
-
-    public void setNorthWestCorner(BlockPos blockPos) {
-        this.northWestCorner = blockPos;
     }
 }
 

@@ -206,6 +206,7 @@ public class Commands {
         TeamMsgCommand.register(this.dispatcher);
         TeleportCommand.register(this.dispatcher);
         TellRawCommand.register(this.dispatcher, commandBuildContext);
+        TestCommand.register(this.dispatcher, commandBuildContext);
         TickCommand.register(this.dispatcher);
         TimeCommand.register(this.dispatcher);
         TitleCommand.register(this.dispatcher, commandBuildContext);
@@ -217,7 +218,6 @@ public class Commands {
         }
 
         if (SharedConstants.IS_RUNNING_IN_IDE) {
-            TestCommand.register(this.dispatcher);
             RaidCommand.register(this.dispatcher, commandBuildContext);
             DebugPathCommand.register(this.dispatcher);
             DebugMobSpawningCommand.register(this.dispatcher);

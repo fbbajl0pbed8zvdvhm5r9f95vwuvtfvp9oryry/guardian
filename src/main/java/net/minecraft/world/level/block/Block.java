@@ -419,8 +419,8 @@ public class Block extends BlockBehaviour implements ItemLike {
         return Component.translatable(this.getDescriptionId());
     }
 
-    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, float f) {
-        entity.causeFallDamage(f, 1.0F, entity.damageSources().fall());
+    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, double d) {
+        entity.causeFallDamage(d, 1.0F, entity.damageSources().fall());
     }
 
     public void updateEntityMovementAfterFallOn(BlockGetter blockGetter, Entity entity) {

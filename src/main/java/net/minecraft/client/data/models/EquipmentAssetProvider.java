@@ -67,6 +67,20 @@ public class EquipmentAssetProvider implements DataProvider {
                 )
                 .build()
         );
+        EquipmentClientInfo.Layer layer = new EquipmentClientInfo.Layer(ResourceLocation.withDefaultNamespace("saddle"));
+        biConsumer.accept(
+            EquipmentAssets.SADDLE,
+            EquipmentClientInfo.builder()
+                .addLayers(EquipmentClientInfo.LayerType.PIG_SADDLE, layer)
+                .addLayers(EquipmentClientInfo.LayerType.STRIDER_SADDLE, layer)
+                .addLayers(EquipmentClientInfo.LayerType.CAMEL_SADDLE, layer)
+                .addLayers(EquipmentClientInfo.LayerType.HORSE_SADDLE, layer)
+                .addLayers(EquipmentClientInfo.LayerType.DONKEY_SADDLE, layer)
+                .addLayers(EquipmentClientInfo.LayerType.MULE_SADDLE, layer)
+                .addLayers(EquipmentClientInfo.LayerType.SKELETON_HORSE_SADDLE, layer)
+                .addLayers(EquipmentClientInfo.LayerType.ZOMBIE_HORSE_SADDLE, layer)
+                .build()
+        );
 
         for (Entry<DyeColor, ResourceKey<EquipmentAsset>> entry : EquipmentAssets.CARPETS.entrySet()) {
             DyeColor dyeColor = entry.getKey();

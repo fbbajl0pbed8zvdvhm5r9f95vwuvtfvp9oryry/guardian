@@ -94,7 +94,7 @@ public class FlowerBedBlock extends BushBlock implements BonemealableBlock, Segm
     @Override
     public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
         int i = blockState.getValue(AMOUNT);
-        if (i < 1) {
+        if (i < 4) {
             serverLevel.setBlock(blockPos, blockState.setValue(AMOUNT, i + 1), 2);
         } else {
             popResource(serverLevel, blockPos, new ItemStack(this));

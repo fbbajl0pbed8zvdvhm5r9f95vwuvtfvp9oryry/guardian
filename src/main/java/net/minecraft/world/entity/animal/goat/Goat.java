@@ -137,8 +137,8 @@ public class Goat extends Animal {
     }
 
     @Override
-    protected int calculateFallDamage(float f, float g) {
-        return super.calculateFallDamage(f, g) - 10;
+    protected int calculateFallDamage(double d, float f) {
+        return super.calculateFallDamage(d, f) - 10;
     }
 
     @Override

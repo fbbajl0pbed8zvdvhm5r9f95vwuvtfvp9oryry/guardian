@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.util.Mth;
+import net.minecraft.util.datafix.ExtraDataFixUtils;
 import net.minecraft.util.datafix.LegacyComponentDataFixUtils;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
@@ -295,7 +296,7 @@ public class ItemStackComponentizationFix extends DataFix {
                 itemStackData.setComponent("minecraft:banner_patterns", dynamic.get("patterns"));
                 Optional<Number> optional3 = dynamic.get("Base").asNumber().result();
                 if (optional3.isPresent()) {
-                    itemStackData.setComponent("minecraft:base_color", dynamic.createString(BannerPatternFormatFix.fixColor(optional3.get().intValue())));
+                    itemStackData.setComponent("minecraft:base_color", dynamic.createString(ExtraDataFixUtils.dyeColorIdToName(optional3.get().intValue())));
                 }
 
                 yield dynamic.remove("patterns").remove("Base");

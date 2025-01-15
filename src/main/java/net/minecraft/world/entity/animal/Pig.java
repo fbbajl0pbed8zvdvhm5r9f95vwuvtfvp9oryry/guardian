@@ -6,6 +6,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -16,7 +19,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
@@ -33,9 +35,7 @@ import net.minecraft.world.entity.ItemSteerable;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.Saddleable;
 import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
@@ -51,6 +51,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
@@ -58,11 +59,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public class Pig extends Animal implements ItemSteerable, Saddleable, VariantHolder<Holder<PigVariant>> {
-    private static final EntityDataAccessor<Boolean> DATA_SADDLE_ID = SynchedEntityData.defineId(Pig.class, EntityDataSerializers.BOOLEAN);
+public class Pig extends Animal implements ItemSteerable {
     private static final EntityDataAccessor<Integer> DATA_BOOST_TIME = SynchedEntityData.defineId(Pig.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Holder<PigVariant>> DATA_VARIANT_ID = SynchedEntityData.defineId(Pig.class, EntityDataSerializers.PIG_VARIANT);
-    private final ItemBasedSteering steering = new ItemBasedSteering(this.entityData, DATA_BOOST_TIME, DATA_SADDLE_ID);
+    private final ItemBasedSteering steering = new ItemBasedSteering(this.entityData, DATA_BOOST_TIME);
 
     public Pig(EntityType<? extends Pig> entityType, Level level) {
         super(entityType, level);
@@ -105,7 +105,6 @@ public class Pig extends Animal implements ItemSteerable, Saddleable, VariantHol
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_SADDLE_ID, false);
         builder.define(DATA_BOOST_TIME, 0);
         Registry<PigVariant> registry = this.registryAccess().lookupOrThrow(Registries.PIG_VARIANT);
         builder.define(DATA_VARIANT_ID, registry.get(PigVariants.DEFAULT).or(registry::getAny).orElseThrow());
@@ -115,13 +114,11 @@ public class Pig extends Animal implements ItemSteerable, Saddleable, VariantHol
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
         this.getVariant().unwrapKey().ifPresent(resourceKey -> compoundTag.putString("variant", resourceKey.location().toString()));
-        this.steering.addAdditionalSaveData(compoundTag);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.steering.readAdditionalSaveData(compoundTag);
         Optional.ofNullable(ResourceLocation.tryParse(compoundTag.getString("variant")))
             .map(resourceLocation -> ResourceKey.create(Registries.PIG_VARIANT, resourceLocation))
             .flatMap(resourceKey -> this.registryAccess().lookupOrThrow(Registries.PIG_VARIANT).get((ResourceKey<PigVariant>)resourceKey))
@@ -161,7 +158,9 @@ public class Pig extends Animal implements ItemSteerable, Saddleable, VariantHol
             InteractionResult interactionResult = super.mobInteract(player, interactionHand);
             if (!interactionResult.consumesAction()) {
                 ItemStack itemStack = player.getItemInHand(interactionHand);
-                return itemStack.is(Items.SADDLE) ? itemStack.interactLivingEntity(player, this, interactionHand) : InteractionResult.PASS;
+                return this.isEquippableInSlot(itemStack, EquipmentSlot.SADDLE)
+                    ? itemStack.interactLivingEntity(player, this, interactionHand)
+                    : InteractionResult.PASS;
             } else {
                 return interactionResult;
             }
@@ -169,29 +168,18 @@ public class Pig extends Animal implements ItemSteerable, Saddleable, VariantHol
     }
 
     @Override
-    public boolean isSaddleable() {
-        return this.isAlive() && !this.isBaby();
+    public boolean canUseSlot(EquipmentSlot equipmentSlot) {
+        return equipmentSlot != EquipmentSlot.SADDLE ? super.canUseSlot(equipmentSlot) : this.isAlive() && !this.isBaby();
     }
 
     @Override
-    protected void dropEquipment(ServerLevel serverLevel) {
-        super.dropEquipment(serverLevel);
-        if (this.isSaddled()) {
-            this.spawnAtLocation(serverLevel, Items.SADDLE);
-        }
+    protected boolean canDispenserEquipIntoSlot(EquipmentSlot equipmentSlot) {
+        return equipmentSlot == EquipmentSlot.SADDLE || super.canDispenserEquipIntoSlot(equipmentSlot);
     }
 
     @Override
-    public boolean isSaddled() {
-        return this.steering.hasSaddle();
-    }
-
-    @Override
-    public void equipSaddle(ItemStack itemStack, @Nullable SoundSource soundSource) {
-        this.steering.setSaddle(true);
-        if (soundSource != null) {
-            this.level().playSound(null, this, SoundEvents.PIG_SADDLE, soundSource, 0.5F, 1.0F);
-        }
+    protected Holder<SoundEvent> getEquipSound(EquipmentSlot equipmentSlot, ItemStack itemStack, Equippable equippable) {
+        return equipmentSlot == EquipmentSlot.SADDLE ? SoundEvents.PIG_SADDLE : super.getEquipSound(equipmentSlot, itemStack, equippable);
     }
 
     @Override
@@ -285,12 +273,36 @@ public class Pig extends Animal implements ItemSteerable, Saddleable, VariantHol
         return new Vec3(0.0, 0.6F * this.getEyeHeight(), this.getBbWidth() * 0.4F);
     }
 
-    public void setVariant(Holder<PigVariant> holder) {
+    private void setVariant(Holder<PigVariant> holder) {
         this.entityData.set(DATA_VARIANT_ID, holder);
     }
 
     public Holder<PigVariant> getVariant() {
         return this.entityData.get(DATA_VARIANT_ID);
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+        return dataComponentType == DataComponents.PIG_VARIANT
+            ? castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant())
+            : super.get(dataComponentType);
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
+        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.PIG_VARIANT);
+        super.applyImplicitComponents(dataComponentGetter);
+    }
+
+    @Override
+    protected <T> boolean applyImplicitComponent(DataComponentType<T> dataComponentType, T object) {
+        if (dataComponentType == DataComponents.PIG_VARIANT) {
+            this.setVariant(castComponentValue(DataComponents.PIG_VARIANT, object));
+            return true;
+        } else {
+            return super.applyImplicitComponent(dataComponentType, object);
+        }
     }
 
     @Override

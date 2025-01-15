@@ -25,6 +25,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -146,7 +147,11 @@ public final class NbtUtils {
     }
 
     public static Tag writeBlockPos(BlockPos blockPos) {
-        return new IntArrayTag(new int[]{blockPos.getX(), blockPos.getY(), blockPos.getZ()});
+        return writeVec3i(blockPos);
+    }
+
+    public static Tag writeVec3i(Vec3i vec3i) {
+        return new IntArrayTag(new int[]{vec3i.getX(), vec3i.getY(), vec3i.getZ()});
     }
 
     public static BlockState readBlockState(HolderGetter<Block> holderGetter, CompoundTag compoundTag) {

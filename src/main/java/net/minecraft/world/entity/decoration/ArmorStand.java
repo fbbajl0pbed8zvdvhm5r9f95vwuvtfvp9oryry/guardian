@@ -1,18 +1,21 @@
 package net.minecraft.world.entity.decoration;
 
+import com.mojang.logging.LogUtils;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.NonNullList;
 import net.minecraft.core.Rotations;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -22,6 +25,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityEquipment;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
@@ -45,10 +49,12 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
 
 public class ArmorStand extends LivingEntity {
     public static final int WOBBLE_TIME = 5;
     private static final boolean ENABLE_ARMS = true;
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final Rotations DEFAULT_HEAD_POSE = new Rotations(0.0F, 0.0F, 0.0F);
     public static final Rotations DEFAULT_BODY_POSE = new Rotations(0.0F, 0.0F, 0.0F);
     public static final Rotations DEFAULT_LEFT_ARM_POSE = new Rotations(-10.0F, 0.0F, -10.0F);
@@ -75,8 +81,7 @@ public class ArmorStand extends LivingEntity {
     public static final EntityDataAccessor<Rotations> DATA_LEFT_LEG_POSE = SynchedEntityData.defineId(ArmorStand.class, EntityDataSerializers.ROTATIONS);
     public static final EntityDataAccessor<Rotations> DATA_RIGHT_LEG_POSE = SynchedEntityData.defineId(ArmorStand.class, EntityDataSerializers.ROTATIONS);
     private static final Predicate<Entity> RIDABLE_MINECARTS = entity -> entity instanceof AbstractMinecart abstractMinecart && abstractMinecart.isRideable();
-    private final NonNullList<ItemStack> handItems = NonNullList.withSize(2, ItemStack.EMPTY);
-    private final NonNullList<ItemStack> armorItems = NonNullList.withSize(4, ItemStack.EMPTY);
+    private EntityEquipment equipment = new EntityEquipment();
     private boolean invisible;
     public long lastHit;
     private int disabledSlots;
@@ -131,61 +136,30 @@ public class ArmorStand extends LivingEntity {
     }
 
     @Override
-    public Iterable<ItemStack> getHandSlots() {
-        return this.handItems;
-    }
-
-    @Override
-    public Iterable<ItemStack> getArmorSlots() {
-        return this.armorItems;
-    }
-
-    @Override
     public ItemStack getItemBySlot(EquipmentSlot equipmentSlot) {
-        switch (equipmentSlot.getType()) {
-            case HAND:
-                return this.handItems.get(equipmentSlot.getIndex());
-            case HUMANOID_ARMOR:
-                return this.armorItems.get(equipmentSlot.getIndex());
-            default:
-                return ItemStack.EMPTY;
-        }
+        return this.equipment.get(equipmentSlot);
     }
 
     @Override
     public boolean canUseSlot(EquipmentSlot equipmentSlot) {
-        return equipmentSlot != EquipmentSlot.BODY && !this.isDisabled(equipmentSlot);
+        return equipmentSlot != EquipmentSlot.BODY && equipmentSlot != EquipmentSlot.SADDLE && !this.isDisabled(equipmentSlot);
     }
 
     @Override
     public void setItemSlot(EquipmentSlot equipmentSlot, ItemStack itemStack) {
         this.verifyEquippedItem(itemStack);
-        switch (equipmentSlot.getType()) {
-            case HAND:
-                this.onEquipItem(equipmentSlot, this.handItems.set(equipmentSlot.getIndex(), itemStack), itemStack);
-                break;
-            case HUMANOID_ARMOR:
-                this.onEquipItem(equipmentSlot, this.armorItems.set(equipmentSlot.getIndex(), itemStack), itemStack);
-        }
+        ItemStack itemStack2 = this.equipment.set(equipmentSlot, itemStack);
+        this.onEquipItem(equipmentSlot, itemStack2, itemStack);
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        ListTag listTag = new ListTag();
-
-        for (ItemStack itemStack : this.armorItems) {
-            listTag.add(itemStack.saveOptional(this.registryAccess()));
+        if (!this.equipment.isEmpty()) {
+            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+            compoundTag.put("equipment", EntityEquipment.CODEC.encodeStart(registryOps, this.equipment).getOrThrow());
         }
 
-        compoundTag.put("ArmorItems", listTag);
-        ListTag listTag2 = new ListTag();
-
-        for (ItemStack itemStack2 : this.handItems) {
-            listTag2.add(itemStack2.saveOptional(this.registryAccess()));
-        }
-
-        compoundTag.put("HandItems", listTag2);
         compoundTag.putBoolean("Invisible", this.isInvisible());
         compoundTag.putBoolean("Small", this.isSmall());
         compoundTag.putBoolean("ShowArms", this.showArms());
@@ -201,22 +175,14 @@ public class ArmorStand extends LivingEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        if (compoundTag.contains("ArmorItems", 9)) {
-            ListTag listTag = compoundTag.getList("ArmorItems", 10);
-
-            for (int i = 0; i < this.armorItems.size(); i++) {
-                CompoundTag compoundTag2 = listTag.getCompound(i);
-                this.armorItems.set(i, ItemStack.parseOptional(this.registryAccess(), compoundTag2));
-            }
-        }
-
-        if (compoundTag.contains("HandItems", 9)) {
-            ListTag listTag2 = compoundTag.getList("HandItems", 10);
-
-            for (int j = 0; j < this.handItems.size(); j++) {
-                CompoundTag compoundTag3 = listTag2.getCompound(j);
-                this.handItems.set(j, ItemStack.parseOptional(this.registryAccess(), compoundTag3));
-            }
+        if (compoundTag.contains("equipment")) {
+            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+            EntityEquipment.CODEC
+                .parse(registryOps, compoundTag.get("equipment"))
+                .resultOrPartial(string -> LOGGER.warn("Failed to parse equipment: {}", string))
+                .ifPresent(entityEquipment -> this.equipment = entityEquipment);
+        } else {
+            this.equipment = new EntityEquipment();
         }
 
         this.setInvisible(compoundTag.getBoolean("Invisible"));
@@ -226,8 +192,8 @@ public class ArmorStand extends LivingEntity {
         this.setNoBasePlate(compoundTag.getBoolean("NoBasePlate"));
         this.setMarker(compoundTag.getBoolean("Marker"));
         this.noPhysics = !this.hasPhysics();
-        CompoundTag compoundTag4 = compoundTag.getCompound("Pose");
-        this.readPose(compoundTag4);
+        CompoundTag compoundTag2 = compoundTag.getCompound("Pose");
+        this.readPose(compoundTag2);
     }
 
     private void readPose(CompoundTag compoundTag) {
@@ -514,19 +480,10 @@ public class ArmorStand extends LivingEntity {
         this.playBrokenSound();
         this.dropAllDeathLoot(serverLevel, damageSource);
 
-        for (int i = 0; i < this.handItems.size(); i++) {
-            ItemStack itemStack = this.handItems.get(i);
+        for (EquipmentSlot equipmentSlot : EquipmentSlot.VALUES) {
+            ItemStack itemStack = this.equipment.set(equipmentSlot, ItemStack.EMPTY);
             if (!itemStack.isEmpty()) {
                 Block.popResource(this.level(), this.blockPosition().above(), itemStack);
-                this.handItems.set(i, ItemStack.EMPTY);
-            }
-        }
-
-        for (int j = 0; j < this.armorItems.size(); j++) {
-            ItemStack itemStack2 = this.armorItems.get(j);
-            if (!itemStack2.isEmpty()) {
-                Block.popResource(this.level(), this.blockPosition().above(), itemStack2);
-                this.armorItems.set(j, ItemStack.EMPTY);
             }
         }
     }

@@ -5,6 +5,8 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -36,7 +38,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
@@ -67,7 +68,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.AABB;
 
-public class Cat extends TamableAnimal implements VariantHolder<Holder<CatVariant>> {
+public class Cat extends TamableAnimal {
     public static final double TEMPT_SPEED_MOD = 0.6;
     public static final double WALK_SPEED_MOD = 0.8;
     public static final double SPRINT_SPEED_MOD = 1.33;
@@ -117,8 +118,40 @@ public class Cat extends TamableAnimal implements VariantHolder<Holder<CatVarian
         return this.entityData.get(DATA_VARIANT_ID);
     }
 
-    public void setVariant(Holder<CatVariant> holder) {
+    private void setVariant(Holder<CatVariant> holder) {
         this.entityData.set(DATA_VARIANT_ID, holder);
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+        if (dataComponentType == DataComponents.CAT_VARIANT) {
+            return castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant());
+        } else {
+            return dataComponentType == DataComponents.CAT_COLLAR
+                ? castComponentValue((DataComponentType<T>)dataComponentType, this.getCollarColor())
+                : super.get(dataComponentType);
+        }
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
+        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.CAT_VARIANT);
+        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.CAT_COLLAR);
+        super.applyImplicitComponents(dataComponentGetter);
+    }
+
+    @Override
+    protected <T> boolean applyImplicitComponent(DataComponentType<T> dataComponentType, T object) {
+        if (dataComponentType == DataComponents.CAT_VARIANT) {
+            this.setVariant(castComponentValue(DataComponents.CAT_VARIANT, object));
+            return true;
+        } else if (dataComponentType == DataComponents.CAT_COLLAR) {
+            this.setCollarColor(castComponentValue(DataComponents.CAT_COLLAR, object));
+            return true;
+        } else {
+            return super.applyImplicitComponent(dataComponentType, object);
+        }
     }
 
     public void setLying(boolean bl) {

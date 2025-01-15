@@ -152,7 +152,7 @@ public class Spider extends Monster {
         if (randomSource.nextInt(100) == 0) {
             Skeleton skeleton = EntityType.SKELETON.create(this.level(), EntitySpawnReason.JOCKEY);
             if (skeleton != null) {
-                skeleton.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
+                skeleton.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
                 skeleton.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, null);
                 skeleton.startRiding(this);
             }

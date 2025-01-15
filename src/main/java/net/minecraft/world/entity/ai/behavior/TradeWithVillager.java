@@ -46,12 +46,12 @@ public class TradeWithVillager extends Behavior<Villager> {
         if (!(villager.distanceToSqr(villager2) > 5.0)) {
             BehaviorUtils.lockGazeAndWalkToEachOther(villager, villager2, 0.5F, 2);
             villager.gossip(serverLevel, villager2, l);
-            if (villager.hasExcessFood() && (villager.getVillagerData().getProfession() == VillagerProfession.FARMER || villager2.wantsMoreFood())) {
+            boolean bl = villager.getVillagerData().profession().is(VillagerProfession.FARMER);
+            if (villager.hasExcessFood() && (bl || villager2.wantsMoreFood())) {
                 throwHalfStack(villager, Villager.FOOD_POINTS.keySet(), villager2);
             }
 
-            if (villager2.getVillagerData().getProfession() == VillagerProfession.FARMER
-                && villager.getInventory().countItem(Items.WHEAT) > Items.WHEAT.getDefaultMaxStackSize() / 2) {
+            if (bl && villager.getInventory().countItem(Items.WHEAT) > Items.WHEAT.getDefaultMaxStackSize() / 2) {
                 throwHalfStack(villager, ImmutableSet.of(Items.WHEAT), villager2);
             }
 
@@ -66,8 +66,8 @@ public class TradeWithVillager extends Behavior<Villager> {
     }
 
     private static Set<Item> figureOutWhatIAmWillingToTrade(Villager villager, Villager villager2) {
-        ImmutableSet<Item> immutableSet = villager2.getVillagerData().getProfession().requestedItems();
-        ImmutableSet<Item> immutableSet2 = villager.getVillagerData().getProfession().requestedItems();
+        ImmutableSet<Item> immutableSet = villager2.getVillagerData().profession().value().requestedItems();
+        ImmutableSet<Item> immutableSet2 = villager.getVillagerData().profession().value().requestedItems();
         return immutableSet.stream().filter(item -> !immutableSet2.contains(item)).collect(Collectors.toSet());
     }
 

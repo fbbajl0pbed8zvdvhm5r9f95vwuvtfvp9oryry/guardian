@@ -18,9 +18,7 @@ public class V3808_1 extends NamespacedSchema {
         schema.register(
             map,
             "minecraft:llama",
-            string -> DSL.optionalFields(
-                "Items", DSL.list(References.ITEM_STACK.in(schema)), "SaddleItem", References.ITEM_STACK.in(schema), V100.equipment(schema)
-            )
+            string -> DSL.optionalFields("Items", DSL.list(References.ITEM_STACK.in(schema)), "SaddleItem", References.ITEM_STACK.in(schema))
         );
         return map;
     }

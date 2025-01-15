@@ -19,6 +19,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateHolder;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -124,6 +125,11 @@ public final class FluidState extends StateHolder<Fluid, FluidState> {
 
     public VoxelShape getShape(BlockGetter blockGetter, BlockPos blockPos) {
         return this.getType().getShape(this, blockGetter, blockPos);
+    }
+
+    @Nullable
+    public AABB getAABB(BlockGetter blockGetter, BlockPos blockPos) {
+        return this.getType().getAABB(this, blockGetter, blockPos);
     }
 
     public Holder<Fluid> holder() {

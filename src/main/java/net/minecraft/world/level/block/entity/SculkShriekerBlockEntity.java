@@ -149,7 +149,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
     }
 
     @Override
-    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState, boolean bl) {
+    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState) {
         if (blockState.getValue(SculkShriekerBlock.SHRIEKING) && this.level instanceof ServerLevel serverLevel) {
             this.tryRespond(serverLevel);
         }

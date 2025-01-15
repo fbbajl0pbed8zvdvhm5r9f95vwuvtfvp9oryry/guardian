@@ -5,6 +5,8 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,6 +24,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class ExperienceOrb extends Entity {
+    protected static final EntityDataAccessor<Integer> DATA_VALUE = SynchedEntityData.defineId(ExperienceOrb.class, EntityDataSerializers.INT);
     private static final int LIFETIME = 6000;
     private static final int ENTITY_SCAN_PERIOD = 20;
     private static final int MAX_FOLLOW_DIST = 8;
@@ -29,7 +32,6 @@ public class ExperienceOrb extends Entity {
     private static final double ORB_MERGE_DISTANCE = 0.5;
     private int age;
     private int health = 5;
-    private int value;
     private int count = 1;
     @Nullable
     private Player followingPlayer;
@@ -45,7 +47,7 @@ public class ExperienceOrb extends Entity {
             );
         }
 
-        this.value = i;
+        this.setValue(i);
     }
 
     public ExperienceOrb(EntityType<? extends ExperienceOrb> entityType, Level level) {
@@ -59,6 +61,7 @@ public class ExperienceOrb extends Entity {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_VALUE, 0);
     }
 
     @Override
@@ -107,7 +110,6 @@ public class ExperienceOrb extends Entity {
             this.setDeltaMovement(this.getDeltaMovement().scale(f));
             if (this.verticalCollisionBelow && d < -this.getGravity()) {
                 this.setDeltaMovement(new Vec3(this.getDeltaMovement().x, -d * 0.4, this.getDeltaMovement().z));
-                this.hasImpulse = true;
             }
 
             this.age++;
@@ -178,11 +180,11 @@ public class ExperienceOrb extends Entity {
     }
 
     private boolean canMerge(ExperienceOrb experienceOrb) {
-        return experienceOrb != this && canMerge(experienceOrb, this.getId(), this.value);
+        return experienceOrb != this && canMerge(experienceOrb, this.getId(), this.getValue());
     }
 
     private static boolean canMerge(ExperienceOrb experienceOrb, int i, int j) {
-        return !experienceOrb.isRemoved() && (experienceOrb.getId() - i) % 40 == 0 && experienceOrb.value == j;
+        return !experienceOrb.isRemoved() && (experienceOrb.getId() - i) % 40 == 0 && experienceOrb.getValue() == j;
     }
 
     private void merge(ExperienceOrb experienceOrb) {
@@ -224,7 +226,7 @@ public class ExperienceOrb extends Entity {
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         compoundTag.putShort("Health", (short)this.health);
         compoundTag.putShort("Age", (short)this.age);
-        compoundTag.putShort("Value", (short)this.value);
+        compoundTag.putShort("Value", (short)this.getValue());
         compoundTag.putInt("Count", this.count);
     }
 
@@ -232,7 +234,7 @@ public class ExperienceOrb extends Entity {
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         this.health = compoundTag.getShort("Health");
         this.age = compoundTag.getShort("Age");
-        this.value = compoundTag.getShort("Value");
+        this.setValue(compoundTag.getShort("Value"));
         this.count = Math.max(compoundTag.getInt("Count"), 1);
     }
 
@@ -242,7 +244,7 @@ public class ExperienceOrb extends Entity {
             if (player.takeXpDelay == 0) {
                 player.takeXpDelay = 2;
                 player.take(this, 1);
-                int i = this.repairPlayerItems(serverPlayer, this.value);
+                int i = this.repairPlayerItems(serverPlayer, this.getValue());
                 if (i > 0) {
                     player.giveExperiencePoints(i);
                 }
@@ -278,30 +280,35 @@ public class ExperienceOrb extends Entity {
     }
 
     public int getValue() {
-        return this.value;
+        return this.entityData.get(DATA_VALUE);
+    }
+
+    private void setValue(int i) {
+        this.entityData.set(DATA_VALUE, i);
     }
 
     public int getIcon() {
-        if (this.value >= 2477) {
+        int i = this.getValue();
+        if (i >= 2477) {
             return 10;
-        } else if (this.value >= 1237) {
+        } else if (i >= 1237) {
             return 9;
-        } else if (this.value >= 617) {
+        } else if (i >= 617) {
             return 8;
-        } else if (this.value >= 307) {
+        } else if (i >= 307) {
             return 7;
-        } else if (this.value >= 149) {
+        } else if (i >= 149) {
             return 6;
-        } else if (this.value >= 73) {
+        } else if (i >= 73) {
             return 5;
-        } else if (this.value >= 37) {
+        } else if (i >= 37) {
             return 4;
-        } else if (this.value >= 17) {
+        } else if (i >= 17) {
             return 3;
-        } else if (this.value >= 7) {
+        } else if (i >= 7) {
             return 2;
         } else {
-            return this.value >= 3 ? 1 : 0;
+            return i >= 3 ? 1 : 0;
         }
     }
 

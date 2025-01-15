@@ -31,6 +31,8 @@ public class MinecartTNT extends AbstractMinecart {
     private static final String TAG_FUSE = "fuse";
     private static final float DEFAULT_EXPLOSION_POWER_BASE = 4.0F;
     private static final float DEFAULT_EXPLOSION_SPEED_FACTOR = 1.0F;
+    @Nullable
+    private DamageSource ignitionSource;
     private int fuse = -1;
     private float explosionPowerBase = 4.0F;
     private float explosionSpeedFactor = 1.0F;
@@ -51,7 +53,7 @@ public class MinecartTNT extends AbstractMinecart {
             this.fuse--;
             this.level().addParticle(ParticleTypes.SMOKE, this.getX(), this.getY() + 0.5, this.getZ(), 0.0, 0.0, 0.0);
         } else if (this.fuse == 0) {
-            this.explode(this.getDeltaMovement().horizontalDistanceSqr());
+            this.explode(this.ignitionSource, this.getDeltaMovement().horizontalDistanceSqr());
         }
 
         if (this.horizontalCollision) {
@@ -79,7 +81,7 @@ public class MinecartTNT extends AbstractMinecart {
             this.destroy(serverLevel, this.getDropItem());
         } else {
             if (this.fuse < 0) {
-                this.primeFuse();
+                this.primeFuse(damageSource);
                 this.fuse = this.random.nextInt(20) + this.random.nextInt(20);
             }
         }
@@ -118,34 +120,38 @@ public class MinecartTNT extends AbstractMinecart {
     }
 
     @Override
-    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
-        if (f >= 3.0F) {
-            float h = f / 10.0F;
-            this.explode(h * h);
+    public boolean causeFallDamage(double d, float f, DamageSource damageSource) {
+        if (d >= 3.0) {
+            double e = d / 10.0;
+            this.explode(e * e);
         }
 
-        return super.causeFallDamage(f, g, damageSource);
+        return super.causeFallDamage(d, f, damageSource);
     }
 
     @Override
     public void activateMinecart(int i, int j, int k, boolean bl) {
         if (bl && this.fuse < 0) {
-            this.primeFuse();
+            this.primeFuse(null);
         }
     }
 
     @Override
     public void handleEntityEvent(byte b) {
         if (b == 10) {
-            this.primeFuse();
+            this.primeFuse(null);
         } else {
             super.handleEntityEvent(b);
         }
     }
 
-    public void primeFuse() {
+    public void primeFuse(@Nullable DamageSource damageSource) {
         this.fuse = 80;
         if (!this.level().isClientSide) {
+            if (damageSource != null && this.ignitionSource == null) {
+                this.ignitionSource = this.damageSources().explosion(this, damageSource.getEntity());
+            }
+
             this.level().broadcastEntityEvent(this, (byte)10);
             if (!this.isSilent()) {
                 this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);

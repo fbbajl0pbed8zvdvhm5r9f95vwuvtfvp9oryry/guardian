@@ -32,7 +32,7 @@ public interface Bucketable {
 
     @Deprecated
     static void saveDefaultDataToBucketTag(Mob mob, ItemStack itemStack) {
-        itemStack.set(DataComponents.CUSTOM_NAME, mob.getCustomName());
+        itemStack.copyFrom(DataComponents.CUSTOM_NAME, mob);
         CustomData.update(DataComponents.BUCKET_ENTITY_DATA, itemStack, compoundTag -> {
             if (mob.isNoAi()) {
                 compoundTag.putBoolean("NoAI", mob.isNoAi());

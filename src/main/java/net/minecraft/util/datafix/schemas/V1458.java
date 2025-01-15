@@ -18,7 +18,10 @@ public class V1458 extends NamespacedSchema {
         schema.registerType(
             true,
             References.ENTITY,
-            () -> DSL.optionalFields("CustomName", References.TEXT_COMPONENT.in(schema), DSL.taggedChoiceLazy("id", namespacedString(), map))
+            () -> DSL.and(
+                References.ENTITY_EQUIPMENT.in(schema),
+                DSL.optionalFields("CustomName", References.TEXT_COMPONENT.in(schema), DSL.taggedChoiceLazy("id", namespacedString(), map))
+            )
         );
     }
 

@@ -513,7 +513,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     private void duplicateAllay() {
         Allay allay = EntityType.ALLAY.create(this.level(), EntitySpawnReason.BREEDING);
         if (allay != null) {
-            allay.moveTo(this.position());
+            allay.snapTo(this.position());
             allay.setPersistenceRequired();
             allay.resetDuplicationCooldown();
             this.resetDuplicationCooldown();

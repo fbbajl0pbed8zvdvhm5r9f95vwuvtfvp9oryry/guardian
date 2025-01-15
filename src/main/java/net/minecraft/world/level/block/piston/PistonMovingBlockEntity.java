@@ -287,7 +287,7 @@ public class PistonMovingBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState, boolean bl) {
+    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState) {
         this.finalTick();
     }
 

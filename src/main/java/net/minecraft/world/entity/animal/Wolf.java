@@ -7,6 +7,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -40,7 +42,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
@@ -85,7 +86,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 
-public class Wolf extends TamableAnimal implements NeutralMob, VariantHolder<Holder<WolfVariant>> {
+public class Wolf extends TamableAnimal implements NeutralMob {
     private static final EntityDataAccessor<Boolean> DATA_INTERESTED_ID = SynchedEntityData.defineId(Wolf.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_COLLAR_COLOR = SynchedEntityData.defineId(Wolf.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_REMAINING_ANGER_TIME = SynchedEntityData.defineId(Wolf.class, EntityDataSerializers.INT);
@@ -148,12 +149,44 @@ public class Wolf extends TamableAnimal implements NeutralMob, VariantHolder<Hol
         }
     }
 
-    public Holder<WolfVariant> getVariant() {
+    private Holder<WolfVariant> getVariant() {
         return this.entityData.get(DATA_VARIANT_ID);
     }
 
-    public void setVariant(Holder<WolfVariant> holder) {
+    private void setVariant(Holder<WolfVariant> holder) {
         this.entityData.set(DATA_VARIANT_ID, holder);
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+        if (dataComponentType == DataComponents.WOLF_VARIANT) {
+            return castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant());
+        } else {
+            return dataComponentType == DataComponents.WOLF_COLLAR
+                ? castComponentValue((DataComponentType<T>)dataComponentType, this.getCollarColor())
+                : super.get(dataComponentType);
+        }
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
+        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.WOLF_VARIANT);
+        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.WOLF_COLLAR);
+        super.applyImplicitComponents(dataComponentGetter);
+    }
+
+    @Override
+    protected <T> boolean applyImplicitComponent(DataComponentType<T> dataComponentType, T object) {
+        if (dataComponentType == DataComponents.WOLF_VARIANT) {
+            this.setVariant(castComponentValue(DataComponents.WOLF_VARIANT, object));
+            return true;
+        } else if (dataComponentType == DataComponents.WOLF_COLLAR) {
+            this.setCollarColor(castComponentValue(DataComponents.WOLF_COLLAR, object));
+            return true;
+        } else {
+            return super.applyImplicitComponent(dataComponentType, object);
+        }
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -347,11 +380,6 @@ public class Wolf extends TamableAnimal implements NeutralMob, VariantHolder<Hol
 
         this.setOrderedToSit(false);
         return super.hurtServer(serverLevel, damageSource, f);
-    }
-
-    @Override
-    public boolean canUseSlot(EquipmentSlot equipmentSlot) {
-        return true;
     }
 
     @Override

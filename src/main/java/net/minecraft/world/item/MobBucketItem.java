@@ -1,8 +1,6 @@
 package net.minecraft.world.item;
 
-import com.mojang.serialization.MapCodec;
 import java.util.List;
-import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -25,7 +23,6 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 
 public class MobBucketItem extends BucketItem {
-    private static final MapCodec<TropicalFish.Variant> VARIANT_FIELD_CODEC = TropicalFish.Variant.CODEC.fieldOf("BucketVariantTag");
     private final EntityType<? extends Mob> type;
     private final SoundEvent emptySound;
 
@@ -66,32 +63,28 @@ public class MobBucketItem extends BucketItem {
     @Override
     public void appendHoverText(ItemStack itemStack, Item.TooltipContext tooltipContext, List<Component> list, TooltipFlag tooltipFlag) {
         if (this.type == EntityType.TROPICAL_FISH) {
-            CustomData customData = itemStack.getOrDefault(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY);
-            if (customData.isEmpty()) {
+            TropicalFish.Pattern pattern = itemStack.get(DataComponents.TROPICAL_FISH_PATTERN);
+            if (pattern == null) {
                 return;
             }
 
-            Optional<TropicalFish.Variant> optional = customData.read(VARIANT_FIELD_CODEC).result();
-            if (optional.isPresent()) {
-                TropicalFish.Variant variant = optional.get();
-                ChatFormatting[] chatFormattings = new ChatFormatting[]{ChatFormatting.ITALIC, ChatFormatting.GRAY};
-                String string = "color.minecraft." + variant.baseColor();
-                String string2 = "color.minecraft." + variant.patternColor();
-                int i = TropicalFish.COMMON_VARIANTS.indexOf(variant);
-                if (i != -1) {
-                    list.add(Component.translatable(TropicalFish.getPredefinedName(i)).withStyle(chatFormattings));
-                    return;
-                }
-
-                list.add(variant.pattern().displayName().plainCopy().withStyle(chatFormattings));
-                MutableComponent mutableComponent = Component.translatable(string);
-                if (!string.equals(string2)) {
-                    mutableComponent.append(", ").append(Component.translatable(string2));
-                }
-
-                mutableComponent.withStyle(chatFormattings);
-                list.add(mutableComponent);
+            DyeColor dyeColor = itemStack.getOrDefault(DataComponents.TROPICAL_FISH_BASE_COLOR, TropicalFish.DEFAULT_VARIANT.baseColor());
+            DyeColor dyeColor2 = itemStack.getOrDefault(DataComponents.TROPICAL_FISH_PATTERN_COLOR, TropicalFish.DEFAULT_VARIANT.patternColor());
+            ChatFormatting[] chatFormattings = new ChatFormatting[]{ChatFormatting.ITALIC, ChatFormatting.GRAY};
+            int i = TropicalFish.COMMON_VARIANTS.indexOf(new TropicalFish.Variant(pattern, dyeColor, dyeColor2));
+            if (i != -1) {
+                list.add(Component.translatable(TropicalFish.getPredefinedName(i)).withStyle(chatFormattings));
+                return;
             }
+
+            list.add(pattern.displayName().plainCopy().withStyle(chatFormattings));
+            MutableComponent mutableComponent = Component.translatable("color.minecraft." + dyeColor.getName());
+            if (dyeColor != dyeColor2) {
+                mutableComponent.append(", ").append(Component.translatable("color.minecraft." + dyeColor2.getName()));
+            }
+
+            mutableComponent.withStyle(chatFormattings);
+            list.add(mutableComponent);
         }
     }
 }

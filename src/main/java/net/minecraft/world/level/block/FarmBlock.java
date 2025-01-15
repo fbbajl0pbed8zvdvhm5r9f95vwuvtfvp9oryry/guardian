@@ -107,16 +107,16 @@ public class FarmBlock extends Block {
     }
 
     @Override
-    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, float f) {
+    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, double d) {
         if (level instanceof ServerLevel serverLevel
-            && level.random.nextFloat() < f - 0.5F
+            && level.random.nextFloat() < d - 0.5
             && entity instanceof LivingEntity
             && (entity instanceof Player || serverLevel.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING))
             && entity.getBbWidth() * entity.getBbWidth() * entity.getBbHeight() > 0.512F) {
             turnToDirt(entity, blockState, level, blockPos);
         }
 
-        super.fallOn(level, blockState, blockPos, entity, f);
+        super.fallOn(level, blockState, blockPos, entity, d);
     }
 
     public static void turnToDirt(@Nullable Entity entity, BlockState blockState, Level level, BlockPos blockPos) {

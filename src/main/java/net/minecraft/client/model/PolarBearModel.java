@@ -15,13 +15,13 @@ import net.minecraft.client.renderer.entity.state.PolarBearRenderState;
 @Environment(EnvType.CLIENT)
 public class PolarBearModel extends QuadrupedModel<PolarBearRenderState> {
     private static final float BABY_HEAD_SCALE = 2.25F;
-    public static final MeshTransformer BABY_TRANSFORMER = new BabyModelTransform(true, 16.0F, 4.0F, 2.25F, 2.0F, 24.0F, Set.of("head"));
+    private static final MeshTransformer BABY_TRANSFORMER = new BabyModelTransform(true, 16.0F, 4.0F, 2.25F, 2.0F, 24.0F, Set.of("head"));
 
     public PolarBearModel(ModelPart modelPart) {
         super(modelPart);
     }
 
-    public static LayerDefinition createBodyLayer() {
+    public static LayerDefinition createBodyLayer(boolean bl) {
         MeshDefinition meshDefinition = new MeshDefinition();
         PartDefinition partDefinition = meshDefinition.getRoot();
         partDefinition.addOrReplaceChild(
@@ -54,7 +54,7 @@ public class PolarBearModel extends QuadrupedModel<PolarBearRenderState> {
         CubeListBuilder cubeListBuilder2 = CubeListBuilder.create().texOffs(50, 40).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 10.0F, 6.0F);
         partDefinition.addOrReplaceChild("right_front_leg", cubeListBuilder2, PartPose.offset(-3.5F, 14.0F, -8.0F));
         partDefinition.addOrReplaceChild("left_front_leg", cubeListBuilder2, PartPose.offset(3.5F, 14.0F, -8.0F));
-        return LayerDefinition.create(meshDefinition, 128, 64).apply(MeshTransformer.scaling(1.2F));
+        return LayerDefinition.create(meshDefinition, 128, 64).apply(bl ? BABY_TRANSFORMER : MeshTransformer.IDENTITY).apply(MeshTransformer.scaling(1.2F));
     }
 
     public void setupAnim(PolarBearRenderState polarBearRenderState) {

@@ -104,7 +104,7 @@ public class VillageSiege implements CustomSpawner {
                 return;
             }
 
-            zombie.moveTo(vec3.x, vec3.y, vec3.z, serverLevel.random.nextFloat() * 360.0F, 0.0F);
+            zombie.snapTo(vec3.x, vec3.y, vec3.z, serverLevel.random.nextFloat() * 360.0F, 0.0F);
             serverLevel.addFreshEntityWithPassengers(zombie);
         }
     }

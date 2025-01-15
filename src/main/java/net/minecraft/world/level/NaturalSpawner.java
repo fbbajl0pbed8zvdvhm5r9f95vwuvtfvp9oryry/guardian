@@ -198,7 +198,7 @@ public final class NaturalSpawner {
                                     return;
                                 }
 
-                                mob.moveTo(d, i, e, serverLevel.random.nextFloat() * 360.0F, 0.0F);
+                                mob.snapTo(d, i, e, serverLevel.random.nextFloat() * 360.0F, 0.0F);
                                 if (isValidPositionForMob(serverLevel, mob, f)) {
                                     spawnGroupData = mob.finalizeSpawn(
                                         serverLevel, serverLevel.getCurrentDifficultyAt(mob.blockPosition()), EntitySpawnReason.NATURAL, spawnGroupData
@@ -304,7 +304,7 @@ public final class NaturalSpawner {
         MobSpawnSettings.SpawnerData spawnerData,
         BlockPos blockPos
     ) {
-        return mobsAt(serverLevel, structureManager, chunkGenerator, mobCategory, blockPos, null).unwrap().contains(spawnerData);
+        return mobsAt(serverLevel, structureManager, chunkGenerator, mobCategory, blockPos, null).contains(spawnerData);
     }
 
     private static WeightedList<MobSpawnSettings.SpawnerData> mobsAt(
@@ -402,7 +402,7 @@ public final class NaturalSpawner {
                                     continue;
                                 }
 
-                                entity.moveTo(d, blockPos.getY(), e, randomSource.nextFloat() * 360.0F, 0.0F);
+                                entity.snapTo(d, blockPos.getY(), e, randomSource.nextFloat() * 360.0F, 0.0F);
                                 if (entity instanceof Mob mob
                                     && mob.checkSpawnRules(serverLevelAccessor, EntitySpawnReason.CHUNK_GENERATION)
                                     && mob.checkSpawnObstruction(serverLevelAccessor)) {

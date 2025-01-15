@@ -159,7 +159,7 @@ public enum TrialSpawnerState implements StringRepresentable {
             if (this.timeToSpawnItemSpawner(serverLevel, trialSpawnerData)) {
                 calculatePositionToSpawnSpawner(serverLevel, blockPos, trialSpawner, trialSpawnerData).ifPresent(vec3 -> {
                     OminousItemSpawner ominousItemSpawner = OminousItemSpawner.create(serverLevel, itemStack);
-                    ominousItemSpawner.moveTo(vec3);
+                    ominousItemSpawner.snapTo(vec3);
                     serverLevel.addFreshEntity(ominousItemSpawner);
                     float f = (serverLevel.getRandom().nextFloat() - serverLevel.getRandom().nextFloat()) * 0.2F + 1.0F;
                     serverLevel.playSound(null, BlockPos.containing(vec3), SoundEvents.TRIAL_SPAWNER_SPAWN_ITEM_BEGIN, SoundSource.BLOCKS, 1.0F, f);
