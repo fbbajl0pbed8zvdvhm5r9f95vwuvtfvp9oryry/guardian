@@ -137,6 +137,10 @@ public record EquipmentClientInfo(Map<EquipmentClientInfo.LayerType, List<Equipm
         public String getSerializedName() {
             return this.id;
         }
+
+        public String trimAssetPrefix() {
+            return "trims/entity/" + this.id;
+        }
     }
 }
 

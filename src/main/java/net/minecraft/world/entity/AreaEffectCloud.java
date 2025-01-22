@@ -7,6 +7,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -392,6 +395,38 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     @Override
     public final boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
         return false;
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+        if (dataComponentType == DataComponents.POTION_CONTENTS) {
+            return castComponentValue((DataComponentType<T>)dataComponentType, this.potionContents);
+        } else {
+            return dataComponentType == DataComponents.POTION_DURATION_SCALE
+                ? castComponentValue((DataComponentType<T>)dataComponentType, this.potionDurationScale)
+                : super.get(dataComponentType);
+        }
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
+        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.POTION_CONTENTS);
+        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.POTION_DURATION_SCALE);
+        super.applyImplicitComponents(dataComponentGetter);
+    }
+
+    @Override
+    protected <T> boolean applyImplicitComponent(DataComponentType<T> dataComponentType, T object) {
+        if (dataComponentType == DataComponents.POTION_CONTENTS) {
+            this.setPotionContents(castComponentValue(DataComponents.POTION_CONTENTS, object));
+            return true;
+        } else if (dataComponentType == DataComponents.POTION_DURATION_SCALE) {
+            this.setPotionDurationScale(castComponentValue(DataComponents.POTION_DURATION_SCALE, object));
+            return true;
+        } else {
+            return super.applyImplicitComponent(dataComponentType, object);
+        }
     }
 }
 

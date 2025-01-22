@@ -19,77 +19,57 @@ public class PatrolSpawner implements CustomSpawner {
     private int nextTick;
 
     @Override
-    public int tick(ServerLevel serverLevel, boolean bl, boolean bl2) {
-        if (!bl) {
-            return 0;
-        }
+    public void tick(ServerLevel serverLevel, boolean bl, boolean bl2) {
+        if (bl) {
+            if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DO_PATROL_SPAWNING)) {
+                RandomSource randomSource = serverLevel.random;
+                this.nextTick--;
+                if (this.nextTick <= 0) {
+                    this.nextTick = this.nextTick + 12000 + randomSource.nextInt(1200);
+                    long l = serverLevel.getDayTime() / 24000L;
+                    if (l >= 5L && serverLevel.isBrightOutside()) {
+                        if (randomSource.nextInt(5) == 0) {
+                            int i = serverLevel.players().size();
+                            if (i >= 1) {
+                                Player player = serverLevel.players().get(randomSource.nextInt(i));
+                                if (!player.isSpectator()) {
+                                    if (!serverLevel.isCloseToVillage(player.blockPosition(), 2)) {
+                                        int j = (24 + randomSource.nextInt(24)) * (randomSource.nextBoolean() ? -1 : 1);
+                                        int k = (24 + randomSource.nextInt(24)) * (randomSource.nextBoolean() ? -1 : 1);
+                                        BlockPos.MutableBlockPos mutableBlockPos = player.blockPosition().mutable().move(j, 0, k);
+                                        int m = 10;
+                                        if (serverLevel.hasChunksAt(
+                                            mutableBlockPos.getX() - 10, mutableBlockPos.getZ() - 10, mutableBlockPos.getX() + 10, mutableBlockPos.getZ() + 10
+                                        )) {
+                                            Holder<Biome> holder = serverLevel.getBiome(mutableBlockPos);
+                                            if (!holder.is(BiomeTags.WITHOUT_PATROL_SPAWNS)) {
+                                                int n = (int)Math.ceil(serverLevel.getCurrentDifficultyAt(mutableBlockPos).getEffectiveDifficulty()) + 1;
 
-        if (!serverLevel.getGameRules().getBoolean(GameRules.RULE_DO_PATROL_SPAWNING)) {
-            return 0;
-        }
+                                                for (int o = 0; o < n; o++) {
+                                                    mutableBlockPos.setY(
+                                                        serverLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mutableBlockPos).getY()
+                                                    );
+                                                    if (o == 0) {
+                                                        if (!this.spawnPatrolMember(serverLevel, mutableBlockPos, randomSource, true)) {
+                                                            break;
+                                                        }
+                                                    } else {
+                                                        this.spawnPatrolMember(serverLevel, mutableBlockPos, randomSource, false);
+                                                    }
 
-        RandomSource randomSource = serverLevel.random;
-        this.nextTick--;
-        if (this.nextTick > 0) {
-            return 0;
-        }
-
-        this.nextTick = this.nextTick + 12000 + randomSource.nextInt(1200);
-        long l = serverLevel.getDayTime() / 24000L;
-        if (l < 5L || !serverLevel.isBrightOutside()) {
-            return 0;
-        }
-
-        if (randomSource.nextInt(5) != 0) {
-            return 0;
-        }
-
-        int i = serverLevel.players().size();
-        if (i < 1) {
-            return 0;
-        }
-
-        Player player = serverLevel.players().get(randomSource.nextInt(i));
-        if (player.isSpectator()) {
-            return 0;
-        }
-
-        if (serverLevel.isCloseToVillage(player.blockPosition(), 2)) {
-            return 0;
-        }
-
-        int j = (24 + randomSource.nextInt(24)) * (randomSource.nextBoolean() ? -1 : 1);
-        int k = (24 + randomSource.nextInt(24)) * (randomSource.nextBoolean() ? -1 : 1);
-        BlockPos.MutableBlockPos mutableBlockPos = player.blockPosition().mutable().move(j, 0, k);
-        int m = 10;
-        if (!serverLevel.hasChunksAt(mutableBlockPos.getX() - 10, mutableBlockPos.getZ() - 10, mutableBlockPos.getX() + 10, mutableBlockPos.getZ() + 10)) {
-            return 0;
-        }
-
-        Holder<Biome> holder = serverLevel.getBiome(mutableBlockPos);
-        if (holder.is(BiomeTags.WITHOUT_PATROL_SPAWNS)) {
-            return 0;
-        }
-
-        int n = 0;
-        int o = (int)Math.ceil(serverLevel.getCurrentDifficultyAt(mutableBlockPos).getEffectiveDifficulty()) + 1;
-
-        for (int p = 0; p < o; p++) {
-            n++;
-            mutableBlockPos.setY(serverLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mutableBlockPos).getY());
-            if (p == 0) {
-                if (!this.spawnPatrolMember(serverLevel, mutableBlockPos, randomSource, true)) {
-                    break;
+                                                    mutableBlockPos.setX(mutableBlockPos.getX() + randomSource.nextInt(5) - randomSource.nextInt(5));
+                                                    mutableBlockPos.setZ(mutableBlockPos.getZ() + randomSource.nextInt(5) - randomSource.nextInt(5));
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
-            } else {
-                this.spawnPatrolMember(serverLevel, mutableBlockPos, randomSource, false);
             }
-
-            mutableBlockPos.setX(mutableBlockPos.getX() + randomSource.nextInt(5) - randomSource.nextInt(5));
-            mutableBlockPos.setZ(mutableBlockPos.getZ() + randomSource.nextInt(5) - randomSource.nextInt(5));
         }
-
-        return n;
     }
 
     private boolean spawnPatrolMember(ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource, boolean bl) {

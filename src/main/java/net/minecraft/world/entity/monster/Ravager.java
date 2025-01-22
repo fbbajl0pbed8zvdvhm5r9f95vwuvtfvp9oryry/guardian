@@ -203,7 +203,7 @@ public class Ravager extends Raider {
     }
 
     @Override
-    protected void blockedByShield(LivingEntity livingEntity) {
+    protected void blockedByItem(LivingEntity livingEntity) {
         if (this.roarTick == 0) {
             if (this.random.nextDouble() < 0.5) {
                 this.stunnedTick = 40;

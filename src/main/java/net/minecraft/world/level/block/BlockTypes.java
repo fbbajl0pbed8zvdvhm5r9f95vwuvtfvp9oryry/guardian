@@ -130,7 +130,6 @@ public class BlockTypes {
         Registry.register(registry, "lava_cauldron", LavaCauldronBlock.CODEC);
         Registry.register(registry, "layered_cauldron", LayeredCauldronBlock.CODEC);
         Registry.register(registry, "leaf_litter", LeafLitterBlock.CODEC);
-        Registry.register(registry, "leaves", LeavesBlock.CODEC);
         Registry.register(registry, "lectern", LecternBlock.CODEC);
         Registry.register(registry, "lever", LeverBlock.CODEC);
         Registry.register(registry, "light", LightBlock.CODEC);
@@ -221,6 +220,7 @@ public class BlockTypes {
         Registry.register(registry, "test", TestBlock.CODEC);
         Registry.register(registry, "test_instance", TestInstanceBlock.CODEC);
         Registry.register(registry, "tinted_glass", TintedGlassBlock.CODEC);
+        Registry.register(registry, "tinted_particle_leaves", TintedParticleLeavesBlock.CODEC);
         Registry.register(registry, "tnt", TntBlock.CODEC);
         Registry.register(registry, "torchflower_crop", TorchflowerCropBlock.CODEC);
         Registry.register(registry, "torch", TorchBlock.CODEC);
@@ -233,6 +233,7 @@ public class BlockTypes {
         Registry.register(registry, "turtle_egg", TurtleEggBlock.CODEC);
         Registry.register(registry, "twisting_vines_plant", TwistingVinesPlantBlock.CODEC);
         Registry.register(registry, "twisting_vines", TwistingVinesBlock.CODEC);
+        Registry.register(registry, "untinted_particle_leaves", UntintedParticleLeavesBlock.CODEC);
         Registry.register(registry, "vault", VaultBlock.CODEC);
         Registry.register(registry, "vine", VineBlock.CODEC);
         Registry.register(registry, "wall_banner", WallBannerBlock.CODEC);

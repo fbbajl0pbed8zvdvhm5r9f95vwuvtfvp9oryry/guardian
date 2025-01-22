@@ -5,8 +5,6 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -17,7 +15,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -69,6 +66,8 @@ import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.variant.SpawnContext;
+import net.minecraft.world.entity.variant.VariantUtils;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
@@ -80,7 +79,6 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
@@ -143,9 +141,9 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     public ResourceLocation getTexture() {
         WolfVariant wolfVariant = this.getVariant().value();
         if (this.isTame()) {
-            return wolfVariant.tameTexture();
+            return wolfVariant.assetInfo().tame().texturePath();
         } else {
-            return this.isAngry() ? wolfVariant.angryTexture() : wolfVariant.wildTexture();
+            return this.isAngry() ? wolfVariant.assetInfo().angry().texturePath() : wolfVariant.assetInfo().wild().texturePath();
         }
     }
 
@@ -196,9 +194,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        RegistryAccess registryAccess = this.registryAccess();
-        Registry<WolfVariant> registry = registryAccess.lookupOrThrow(Registries.WOLF_VARIANT);
-        builder.define(DATA_VARIANT_ID, registry.get(WolfVariants.DEFAULT).or(registry::getAny).orElseThrow());
+        builder.define(DATA_VARIANT_ID, VariantUtils.getDefaultOrAny(this.registryAccess(), WolfVariants.DEFAULT));
         builder.define(DATA_INTERESTED_ID, false);
         builder.define(DATA_COLLAR_COLOR, DyeColor.RED.getId());
         builder.define(DATA_REMAINING_ANGER_TIME, 0);
@@ -213,17 +209,14 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
         compoundTag.putByte("CollarColor", (byte)this.getCollarColor().getId());
-        this.getVariant().unwrapKey().ifPresent(resourceKey -> compoundTag.putString("variant", resourceKey.location().toString()));
+        VariantUtils.writeVariant(compoundTag, this.getVariant());
         this.addPersistentAngerSaveData(compoundTag);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        Optional.ofNullable(ResourceLocation.tryParse(compoundTag.getString("variant")))
-            .map(resourceLocation -> ResourceKey.create(Registries.WOLF_VARIANT, resourceLocation))
-            .flatMap(resourceKey -> this.registryAccess().lookupOrThrow(Registries.WOLF_VARIANT).get((ResourceKey<WolfVariant>)resourceKey))
-            .ifPresent(this::setVariant);
+        VariantUtils.readVariant(compoundTag, this.registryAccess(), Registries.WOLF_VARIANT).ifPresent(this::setVariant);
         if (compoundTag.contains("CollarColor", 99)) {
             this.setCollarColor(DyeColor.byId(compoundTag.getInt("CollarColor")));
         }
@@ -239,16 +232,18 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         EntitySpawnReason entitySpawnReason,
         @Nullable SpawnGroupData spawnGroupData
     ) {
-        Holder<Biome> holder = serverLevelAccessor.getBiome(this.blockPosition());
-        Holder<WolfVariant> holder2;
         if (spawnGroupData instanceof Wolf.WolfPackData wolfPackData) {
-            holder2 = wolfPackData.type;
+            this.setVariant(wolfPackData.type);
         } else {
-            holder2 = WolfVariants.getSpawnVariant(this.registryAccess(), holder);
-            spawnGroupData = new Wolf.WolfPackData(holder2);
+            Optional<? extends Holder<WolfVariant>> optional = WolfVariants.selectVariantToSpawn(
+                this.random, this.registryAccess(), SpawnContext.create(serverLevelAccessor, this.blockPosition())
+            );
+            if (optional.isPresent()) {
+                this.setVariant((Holder<WolfVariant>)optional.get());
+                spawnGroupData = new Wolf.WolfPackData((Holder<WolfVariant>)optional.get());
+            }
         }
 
-        this.setVariant(holder2);
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
     }
 

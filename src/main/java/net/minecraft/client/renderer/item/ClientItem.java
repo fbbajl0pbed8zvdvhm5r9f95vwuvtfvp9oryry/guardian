@@ -3,17 +3,27 @@ package net.minecraft.client.renderer.item;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.RegistryContextSwapper;
 
 @Environment(EnvType.CLIENT)
-public record ClientItem(ItemModel.Unbaked model, ClientItem.Properties properties) {
+public record ClientItem(ItemModel.Unbaked model, ClientItem.Properties properties, @Nullable RegistryContextSwapper registrySwapper) {
     public static final Codec<ClientItem> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 ItemModels.CODEC.fieldOf("model").forGetter(ClientItem::model), ClientItem.Properties.MAP_CODEC.forGetter(ClientItem::properties)
             )
             .apply(instance, ClientItem::new)
     );
+
+    public ClientItem(ItemModel.Unbaked unbaked, ClientItem.Properties properties) {
+        this(unbaked, properties, null);
+    }
+
+    public ClientItem withRegistrySwapper(RegistryContextSwapper registryContextSwapper) {
+        return new ClientItem(this.model, this.properties, registryContextSwapper);
+    }
 
     @Environment(EnvType.CLIENT)
     public record Properties(boolean handAnimationOnSwap) {

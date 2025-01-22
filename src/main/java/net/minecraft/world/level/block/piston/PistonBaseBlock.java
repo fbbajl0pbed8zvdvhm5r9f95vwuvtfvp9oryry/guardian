@@ -355,6 +355,10 @@ public class PistonBaseBlock extends DirectionalBlock {
         for (int l = list3.size() - 1; l >= 0; l--) {
             BlockState blockState9 = blockStates[i++];
             BlockPos blockPos8 = list3.get(l);
+            if (level instanceof ServerLevel serverLevel) {
+                blockState9.affectNeighborsAfterRemoval(serverLevel, blockPos8, false);
+            }
+
             blockState9.updateIndirectNeighbourShapes(level, blockPos8, 2);
             level.updateNeighborsAt(blockPos8, blockState9.getBlock(), orientation);
         }

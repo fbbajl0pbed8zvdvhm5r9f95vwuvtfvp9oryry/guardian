@@ -53,7 +53,7 @@ public class HangingSignSpecialRenderer implements NoDataSpecialModelRenderer {
         @Override
         public SpecialModelRenderer<?> bake(EntityModelSet entityModelSet) {
             Model model = HangingSignRenderer.createSignModel(entityModelSet, this.woodType, HangingSignRenderer.AttachmentType.CEILING_MIDDLE);
-            Material material = this.texture.<Material>map(Sheets::createHangingSignMaterial).orElseGet(() -> Sheets.getHangingSignMaterial(this.woodType));
+            Material material = this.texture.map(Sheets.HANGING_SIGN_MAPPER::apply).orElseGet(() -> Sheets.getHangingSignMaterial(this.woodType));
             return new HangingSignSpecialRenderer(model, material);
         }
     }

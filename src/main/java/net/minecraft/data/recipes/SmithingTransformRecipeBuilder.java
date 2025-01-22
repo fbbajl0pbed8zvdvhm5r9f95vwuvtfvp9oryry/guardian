@@ -56,7 +56,7 @@ public class SmithingTransformRecipeBuilder {
             .requirements(AdvancementRequirements.Strategy.OR);
         this.criteria.forEach(builder::addCriterion);
         SmithingTransformRecipe smithingTransformRecipe = new SmithingTransformRecipe(
-            Optional.of(this.template), Optional.of(this.base), Optional.of(this.addition), new TransmuteResult(this.result)
+            Optional.of(this.template), this.base, Optional.of(this.addition), new TransmuteResult(this.result)
         );
         recipeOutput.accept(
             resourceKey, smithingTransformRecipe, builder.build(resourceKey.location().withPrefix("recipes/" + this.category.getFolderName() + "/"))

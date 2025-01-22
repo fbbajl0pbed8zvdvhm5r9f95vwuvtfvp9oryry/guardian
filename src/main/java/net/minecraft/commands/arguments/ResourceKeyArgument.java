@@ -59,7 +59,7 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
         return new ResourceKeyArgument<>(resourceKey);
     }
 
-    private static <T> ResourceKey<T> getRegistryKey(
+    public static <T> ResourceKey<T> getRegistryKey(
         CommandContext<CommandSourceStack> commandContext,
         String string,
         ResourceKey<Registry<T>> resourceKey,

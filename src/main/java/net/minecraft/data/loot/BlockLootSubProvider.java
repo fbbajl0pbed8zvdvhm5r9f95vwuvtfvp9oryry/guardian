@@ -11,9 +11,7 @@ import java.util.function.Function;
 import java.util.stream.IntStream;
 import net.minecraft.advancements.critereon.BlockPredicate;
 import net.minecraft.advancements.critereon.EnchantmentPredicate;
-import net.minecraft.advancements.critereon.ItemEnchantmentsPredicate;
 import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.ItemSubPredicates;
 import net.minecraft.advancements.critereon.LocationPredicate;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
@@ -21,6 +19,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.component.predicates.DataComponentPredicates;
+import net.minecraft.core.component.predicates.EnchantmentsPredicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -86,8 +86,8 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
         return MatchTool.toolMatches(
             ItemPredicate.Builder.item()
                 .withSubPredicate(
-                    ItemSubPredicates.ENCHANTMENTS,
-                    ItemEnchantmentsPredicate.enchantments(
+                    DataComponentPredicates.ENCHANTMENTS,
+                    EnchantmentsPredicate.enchantments(
                         List.of(new EnchantmentPredicate(registryLookup.getOrThrow(Enchantments.SILK_TOUCH), MinMaxBounds.Ints.atLeast(1)))
                     )
                 )
@@ -327,7 +327,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                                     CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                                         .include(DataComponents.CUSTOM_NAME)
                                         .include(DataComponents.ITEM_NAME)
-                                        .include(DataComponents.HIDE_ADDITIONAL_TOOLTIP)
+                                        .include(DataComponents.TOOLTIP_DISPLAY)
                                         .include(DataComponents.BANNER_PATTERNS)
                                         .include(DataComponents.RARITY)
                                 )

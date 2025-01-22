@@ -8,7 +8,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.HolderGetter;
-import net.minecraft.core.component.DataComponentPredicate;
+import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -41,7 +41,7 @@ public record EntityPredicate(
     Optional<EntityPredicate> targetedEntity,
     Optional<String> team,
     Optional<SlotsPredicate> slots,
-    Optional<DataComponentPredicate> components
+    Optional<DataComponentExactPredicate> components
 ) {
     public static final Codec<EntityPredicate> CODEC = Codec.recursive(
         "EntityPredicate",
@@ -62,7 +62,7 @@ public record EntityPredicate(
                     codec.optionalFieldOf("targeted_entity").forGetter(EntityPredicate::targetedEntity),
                     Codec.STRING.optionalFieldOf("team").forGetter(EntityPredicate::team),
                     SlotsPredicate.CODEC.optionalFieldOf("slots").forGetter(EntityPredicate::slots),
-                    DataComponentPredicate.CODEC.optionalFieldOf("components").forGetter(EntityPredicate::components)
+                    DataComponentExactPredicate.CODEC.optionalFieldOf("components").forGetter(EntityPredicate::components)
                 )
                 .apply(instance, EntityPredicate::new)
         )
@@ -206,7 +206,7 @@ public record EntityPredicate(
         private Optional<EntityPredicate> targetedEntity = Optional.empty();
         private Optional<String> team = Optional.empty();
         private Optional<SlotsPredicate> slots = Optional.empty();
-        private Optional<DataComponentPredicate> components = Optional.empty();
+        private Optional<DataComponentExactPredicate> components = Optional.empty();
 
         public static EntityPredicate.Builder entity() {
             return new EntityPredicate.Builder();
@@ -312,8 +312,8 @@ public record EntityPredicate(
             return this;
         }
 
-        public EntityPredicate.Builder components(DataComponentPredicate dataComponentPredicate) {
-            this.components = Optional.of(dataComponentPredicate);
+        public EntityPredicate.Builder components(DataComponentExactPredicate dataComponentExactPredicate) {
+            this.components = Optional.of(dataComponentExactPredicate);
             return this;
         }
 

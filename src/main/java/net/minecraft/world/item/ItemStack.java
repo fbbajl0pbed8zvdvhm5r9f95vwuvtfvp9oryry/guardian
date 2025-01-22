@@ -48,7 +48,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
@@ -78,6 +77,7 @@ import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.DamageResistant;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.TooltipProvider;
 import net.minecraft.world.item.component.UseCooldown;
 import net.minecraft.world.item.component.UseRemainder;
@@ -93,7 +93,6 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
-import net.minecraft.world.level.saveddata.maps.MapId;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.slf4j.Logger;
 
@@ -103,6 +102,7 @@ public final class ItemStack implements DataComponentHolder {
         Component.translatable("item.op_warning.line2").withStyle(ChatFormatting.RED),
         Component.translatable("item.op_warning.line3").withStyle(ChatFormatting.RED)
     );
+    private static final Component UNBREAKABLE_TOOLTIP = Component.translatable("item.unbreakable").withStyle(ChatFormatting.BLUE);
     public static final MapCodec<ItemStack> MAP_CODEC = MapCodec.recursive(
         "ItemStack",
         codec -> RecordCodecBuilder.mapCodec(
@@ -820,86 +820,102 @@ public final class ItemStack implements DataComponentHolder {
         return mutableComponent;
     }
 
-    private <T extends TooltipProvider> void addToTooltip(
-        DataComponentType<T> dataComponentType, Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag
+    public <T extends TooltipProvider> void addToTooltip(
+        DataComponentType<T> dataComponentType,
+        Item.TooltipContext tooltipContext,
+        TooltipDisplay tooltipDisplay,
+        Consumer<Component> consumer,
+        TooltipFlag tooltipFlag
     ) {
         T tooltipProvider = (T)this.get(dataComponentType);
-        if (tooltipProvider != null) {
-            tooltipProvider.addToTooltip(tooltipContext, consumer, tooltipFlag);
+        if (tooltipProvider != null && tooltipDisplay.shows(dataComponentType)) {
+            tooltipProvider.addToTooltip(tooltipContext, consumer, tooltipFlag, this.components);
         }
     }
 
     public List<Component> getTooltipLines(Item.TooltipContext tooltipContext, @Nullable Player player, TooltipFlag tooltipFlag) {
-        boolean bl = this.getItem().shouldPrintOpWarning(this, player);
-        if (!tooltipFlag.isCreative() && this.has(DataComponents.HIDE_TOOLTIP)) {
+        TooltipDisplay tooltipDisplay = this.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
+        if (!tooltipFlag.isCreative() && tooltipDisplay.hideTooltip()) {
+            boolean bl = this.getItem().shouldPrintOpWarning(this, player);
             return bl ? OP_NBT_WARNING : List.of();
+        } else {
+            List<Component> list = Lists.newArrayList();
+            list.add(this.getStyledHoverName());
+            this.addDetailsToTooltip(tooltipContext, tooltipDisplay, player, tooltipFlag, list::add);
+            return list;
+        }
+    }
+
+    public void addDetailsToTooltip(
+        Item.TooltipContext tooltipContext, TooltipDisplay tooltipDisplay, @Nullable Player player, TooltipFlag tooltipFlag, Consumer<Component> consumer
+    ) {
+        this.getItem().appendHoverText(this, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.TROPICAL_FISH_PATTERN, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.INSTRUMENT, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.MAP_ID, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.BEES, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.CONTAINER_LOOT, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.CONTAINER, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.BANNER_PATTERNS, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.POT_DECORATIONS, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.WRITTEN_BOOK_CONTENT, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.CHARGED_PROJECTILES, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.FIREWORKS, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.FIREWORK_EXPLOSION, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.POTION_CONTENTS, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.JUKEBOX_PLAYABLE, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.TRIM, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.STORED_ENCHANTMENTS, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.ENCHANTMENTS, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.DYED_COLOR, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.LORE, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addAttributeTooltips(consumer, tooltipDisplay, player);
+        if (this.has(DataComponents.UNBREAKABLE) && tooltipDisplay.shows(DataComponents.UNBREAKABLE)) {
+            consumer.accept(UNBREAKABLE_TOOLTIP);
         }
 
-        List<Component> list = Lists.newArrayList();
-        list.add(this.getStyledHoverName());
-        if (!tooltipFlag.isAdvanced() && !this.has(DataComponents.CUSTOM_NAME)) {
-            MapId mapId = this.get(DataComponents.MAP_ID);
-            if (mapId != null) {
-                list.add(MapItem.getTooltipForId(mapId));
-            }
-        }
-
-        Consumer<Component> consumer = list::add;
-        if (!this.has(DataComponents.HIDE_ADDITIONAL_TOOLTIP)) {
-            this.getItem().appendHoverText(this, tooltipContext, list, tooltipFlag);
-        }
-
-        this.addToTooltip(DataComponents.WRITTEN_BOOK_CONTENT, tooltipContext, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.JUKEBOX_PLAYABLE, tooltipContext, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.TRIM, tooltipContext, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.STORED_ENCHANTMENTS, tooltipContext, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.ENCHANTMENTS, tooltipContext, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.DYED_COLOR, tooltipContext, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.LORE, tooltipContext, consumer, tooltipFlag);
-        this.addAttributeTooltips(consumer, player);
-        this.addToTooltip(DataComponents.UNBREAKABLE, tooltipContext, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.OMINOUS_BOTTLE_AMPLIFIER, tooltipContext, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.SUSPICIOUS_STEW_EFFECTS, tooltipContext, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.OMINOUS_BOTTLE_AMPLIFIER, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.SUSPICIOUS_STEW_EFFECTS, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.BLOCK_STATE, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.BLOCK_ENTITY_DATA, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
         AdventureModePredicate adventureModePredicate = this.get(DataComponents.CAN_BREAK);
-        if (adventureModePredicate != null && adventureModePredicate.showInTooltip()) {
+        if (adventureModePredicate != null && tooltipDisplay.shows(DataComponents.CAN_BREAK)) {
             consumer.accept(CommonComponents.EMPTY);
             consumer.accept(AdventureModePredicate.CAN_BREAK_HEADER);
             adventureModePredicate.addToTooltip(consumer);
         }
 
         AdventureModePredicate adventureModePredicate2 = this.get(DataComponents.CAN_PLACE_ON);
-        if (adventureModePredicate2 != null && adventureModePredicate2.showInTooltip()) {
+        if (adventureModePredicate2 != null && tooltipDisplay.shows(DataComponents.CAN_PLACE_ON)) {
             consumer.accept(CommonComponents.EMPTY);
             consumer.accept(AdventureModePredicate.CAN_PLACE_HEADER);
             adventureModePredicate2.addToTooltip(consumer);
         }
 
         if (tooltipFlag.isAdvanced()) {
-            if (this.isDamaged()) {
-                list.add(Component.translatable("item.durability", this.getMaxDamage() - this.getDamageValue(), this.getMaxDamage()));
+            if (this.isDamaged() && tooltipDisplay.shows(DataComponents.DAMAGE)) {
+                consumer.accept(Component.translatable("item.durability", this.getMaxDamage() - this.getDamageValue(), this.getMaxDamage()));
             }
 
-            list.add(Component.literal(BuiltInRegistries.ITEM.getKey(this.getItem()).toString()).withStyle(ChatFormatting.DARK_GRAY));
+            consumer.accept(Component.literal(BuiltInRegistries.ITEM.getKey(this.getItem()).toString()).withStyle(ChatFormatting.DARK_GRAY));
             int i = this.components.size();
             if (i > 0) {
-                list.add(Component.translatable("item.components", i).withStyle(ChatFormatting.DARK_GRAY));
+                consumer.accept(Component.translatable("item.components", i).withStyle(ChatFormatting.DARK_GRAY));
             }
         }
 
         if (player != null && !this.getItem().isEnabled(player.level().enabledFeatures())) {
-            list.add(DISABLED_ITEM_TOOLTIP);
+            consumer.accept(DISABLED_ITEM_TOOLTIP);
         }
 
+        boolean bl = this.getItem().shouldPrintOpWarning(this, player);
         if (bl) {
-            list.addAll(OP_NBT_WARNING);
+            OP_NBT_WARNING.forEach(consumer);
         }
-
-        return list;
     }
 
-    private void addAttributeTooltips(Consumer<Component> consumer, @Nullable Player player) {
-        ItemAttributeModifiers itemAttributeModifiers = this.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
-        if (itemAttributeModifiers.showInTooltip()) {
+    private void addAttributeTooltips(Consumer<Component> consumer, TooltipDisplay tooltipDisplay, @Nullable Player player) {
+        if (tooltipDisplay.shows(DataComponents.ATTRIBUTE_MODIFIERS)) {
             for (EquipmentSlotGroup equipmentSlotGroup : EquipmentSlotGroup.values()) {
                 MutableBoolean mutableBoolean = new MutableBoolean(true);
                 this.forEachModifier(equipmentSlotGroup, (holder, attributeModifier) -> {
@@ -1119,10 +1135,6 @@ public final class ItemStack implements DataComponentHolder {
 
     public void onDestroyed(ItemEntity itemEntity) {
         this.getItem().onDestroyed(itemEntity);
-    }
-
-    public SoundEvent getBreakingSound() {
-        return this.getItem().getBreakingSound();
     }
 
     public boolean canBeHurtBy(DamageSource damageSource) {

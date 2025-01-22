@@ -53,13 +53,13 @@ public class PigRenderer extends MobRenderer<Pig, PigRenderState, PigModel> {
 
     public void render(PigRenderState pigRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
         if (pigRenderState.variant != null) {
-            this.model = this.models.get(pigRenderState.variant.model()).getModel(pigRenderState.isBaby);
+            this.model = this.models.get(pigRenderState.variant.modelAndTexture().model()).getModel(pigRenderState.isBaby);
             super.render(pigRenderState, poseStack, multiBufferSource, i);
         }
     }
 
     public ResourceLocation getTextureLocation(PigRenderState pigRenderState) {
-        return pigRenderState.variant == null ? MissingTextureAtlasSprite.getLocation() : pigRenderState.variant.fullTexture();
+        return pigRenderState.variant == null ? MissingTextureAtlasSprite.getLocation() : pigRenderState.variant.modelAndTexture().asset().texturePath();
     }
 
     public PigRenderState createRenderState() {

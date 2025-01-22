@@ -430,7 +430,8 @@ public class ItemInHandRenderer {
                 int k = bl3 ? 1 : -1;
                 if (abstractClientPlayer.isUsingItem()
                     && abstractClientPlayer.getUseItemRemainingTicks() > 0
-                    && abstractClientPlayer.getUsedItemHand() == interactionHand) {
+                    && abstractClientPlayer.getUsedItemHand() == interactionHand
+                    && !bl2) {
                     this.applyItemArmTransform(poseStack, humanoidArm, i);
                     poseStack.translate(k * -0.4785682F, -0.094387F, 0.05731531F);
                     poseStack.mulPose(Axis.XP.rotationDegrees(-11.935F));

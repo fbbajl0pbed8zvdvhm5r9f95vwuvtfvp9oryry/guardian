@@ -1,12 +1,8 @@
 package net.minecraft.world.item;
 
-import java.util.List;
 import javax.annotation.Nullable;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -15,7 +11,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Bucketable;
-import net.minecraft.world.entity.animal.TropicalFish;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -57,34 +52,6 @@ public class MobBucketItem extends BucketItem {
         if (mob != null) {
             serverLevel.addFreshEntityWithPassengers(mob);
             mob.playAmbientSound();
-        }
-    }
-
-    @Override
-    public void appendHoverText(ItemStack itemStack, Item.TooltipContext tooltipContext, List<Component> list, TooltipFlag tooltipFlag) {
-        if (this.type == EntityType.TROPICAL_FISH) {
-            TropicalFish.Pattern pattern = itemStack.get(DataComponents.TROPICAL_FISH_PATTERN);
-            if (pattern == null) {
-                return;
-            }
-
-            DyeColor dyeColor = itemStack.getOrDefault(DataComponents.TROPICAL_FISH_BASE_COLOR, TropicalFish.DEFAULT_VARIANT.baseColor());
-            DyeColor dyeColor2 = itemStack.getOrDefault(DataComponents.TROPICAL_FISH_PATTERN_COLOR, TropicalFish.DEFAULT_VARIANT.patternColor());
-            ChatFormatting[] chatFormattings = new ChatFormatting[]{ChatFormatting.ITALIC, ChatFormatting.GRAY};
-            int i = TropicalFish.COMMON_VARIANTS.indexOf(new TropicalFish.Variant(pattern, dyeColor, dyeColor2));
-            if (i != -1) {
-                list.add(Component.translatable(TropicalFish.getPredefinedName(i)).withStyle(chatFormattings));
-                return;
-            }
-
-            list.add(pattern.displayName().plainCopy().withStyle(chatFormattings));
-            MutableComponent mutableComponent = Component.translatable("color.minecraft." + dyeColor.getName());
-            if (dyeColor != dyeColor2) {
-                mutableComponent.append(", ").append(Component.translatable("color.minecraft." + dyeColor2.getName()));
-            }
-
-            mutableComponent.withStyle(chatFormattings);
-            list.add(mutableComponent);
         }
     }
 }

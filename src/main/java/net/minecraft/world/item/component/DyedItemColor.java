@@ -1,35 +1,27 @@
 package net.minecraft.world.item.component;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
-public record DyedItemColor(int rgb, boolean showInTooltip) implements TooltipProvider {
-    private static final Codec<DyedItemColor> FULL_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                Codec.INT.fieldOf("rgb").forGetter(DyedItemColor::rgb),
-                Codec.BOOL.optionalFieldOf("show_in_tooltip", true).forGetter(DyedItemColor::showInTooltip)
-            )
-            .apply(instance, DyedItemColor::new)
-    );
-    public static final Codec<DyedItemColor> CODEC = Codec.withAlternative(FULL_CODEC, Codec.INT, integer -> new DyedItemColor(integer, true));
-    public static final StreamCodec<ByteBuf, DyedItemColor> STREAM_CODEC = StreamCodec.composite(
-        ByteBufCodecs.INT, DyedItemColor::rgb, ByteBufCodecs.BOOL, DyedItemColor::showInTooltip, DyedItemColor::new
-    );
+public record DyedItemColor(int rgb) implements TooltipProvider {
+    public static final Codec<DyedItemColor> CODEC = ExtraCodecs.RGB_COLOR_CODEC.xmap(DyedItemColor::new, DyedItemColor::rgb);
+    public static final StreamCodec<ByteBuf, DyedItemColor> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.INT, DyedItemColor::rgb, DyedItemColor::new);
     public static final int LEATHER_COLOR = -6265536;
 
     public static int getOrDefault(ItemStack itemStack, int i) {
@@ -81,24 +73,17 @@ public record DyedItemColor(int rgb, boolean showInTooltip) implements TooltipPr
         v = (int)(v * f / g);
         w = (int)(w * f / g);
         int x = ARGB.color(0, u, v, w);
-        boolean bl = dyedItemColor == null || dyedItemColor.showInTooltip();
-        itemStack2.set(DataComponents.DYED_COLOR, new DyedItemColor(x, bl));
+        itemStack2.set(DataComponents.DYED_COLOR, new DyedItemColor(x));
         return itemStack2;
     }
 
     @Override
-    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag) {
-        if (this.showInTooltip) {
-            if (tooltipFlag.isAdvanced()) {
-                consumer.accept(Component.translatable("item.color", String.format(Locale.ROOT, "#%06X", this.rgb)).withStyle(ChatFormatting.GRAY));
-            } else {
-                consumer.accept(Component.translatable("item.dyed").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
-            }
+    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
+        if (tooltipFlag.isAdvanced()) {
+            consumer.accept(Component.translatable("item.color", String.format(Locale.ROOT, "#%06X", this.rgb)).withStyle(ChatFormatting.GRAY));
+        } else {
+            consumer.accept(Component.translatable("item.dyed").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         }
-    }
-
-    public DyedItemColor withTooltip(boolean bl) {
-        return new DyedItemColor(this.rgb, bl);
     }
 }
 

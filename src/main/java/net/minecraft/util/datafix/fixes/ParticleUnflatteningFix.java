@@ -8,14 +8,13 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.DynamicOps;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.util.Mth;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
@@ -67,9 +66,9 @@ public class ParticleUnflatteningFix extends DataFix {
             dynamic2 = dynamic2.set("id", dynamic.createString(string));
         } else {
             dynamic2 = dynamic2.set("id", dynamic.createString(string.substring(0, i)));
-            CompoundTag compoundTag = parseTag(string.substring(i));
-            if (compoundTag != null) {
-                dynamic2 = dynamic2.set("tag", new Dynamic<>(NbtOps.INSTANCE, compoundTag).convert(dynamic.getOps()));
+            Dynamic<T> dynamic3 = parseTag(dynamic.getOps(), string.substring(i));
+            if (dynamic3 != null) {
+                dynamic2 = dynamic2.set("tag", dynamic3);
             }
         }
 
@@ -77,9 +76,9 @@ public class ParticleUnflatteningFix extends DataFix {
     }
 
     @Nullable
-    private static CompoundTag parseTag(String string) {
+    private static <T> Dynamic<T> parseTag(DynamicOps<T> dynamicOps, String string) {
         try {
-            return TagParser.parseTag(string);
+            return new Dynamic<>(dynamicOps, TagParser.parseFully(dynamicOps, string));
         } catch (Exception exception) {
             LOGGER.warn("Failed to parse tag: {}", string, exception);
             return null;

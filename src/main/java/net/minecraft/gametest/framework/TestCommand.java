@@ -9,6 +9,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic3CommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
@@ -68,6 +69,9 @@ public class TestCommand {
     private static final SimpleCommandExceptionType CLEAR_NO_TESTS = new SimpleCommandExceptionType(
         Component.translatable("commands.test.clear.error.no_tests")
     );
+    private static final SimpleCommandExceptionType RESET_NO_TESTS = new SimpleCommandExceptionType(
+        Component.translatable("commands.test.reset.error.no_tests")
+    );
     private static final SimpleCommandExceptionType TEST_INSTANCE_COULD_NOT_BE_FOUND = new SimpleCommandExceptionType(
         Component.translatable("commands.test.error.test_instance_not_found")
     );
@@ -80,15 +84,22 @@ public class TestCommand {
     private static final Dynamic3CommandExceptionType NO_TEST_CONTAINING = new Dynamic3CommandExceptionType(
         (object, object2, object3) -> Component.translatableEscape("commands.test.error.no_test_containing_pos", object, object2, object3)
     );
+    private static final DynamicCommandExceptionType TOO_LARGE = new DynamicCommandExceptionType(
+        object -> Component.translatableEscape("commands.test.error.too_large", object)
+    );
 
-    private static int reset(TestFinder testFinder) {
+    private static int reset(TestFinder testFinder) throws CommandSyntaxException {
         stopTests();
-        return toGameTestInfos(testFinder.source(), RetryOptions.noRetries(), testFinder)
-                .map(gameTestInfo -> resetGameTestInfo(testFinder.source(), gameTestInfo))
-                .toList()
-                .isEmpty()
-            ? 0
-            : 1;
+        int i = toGameTestInfos(testFinder.source(), RetryOptions.noRetries(), testFinder)
+            .map(gameTestInfo -> resetGameTestInfo(testFinder.source(), gameTestInfo))
+            .toList()
+            .size();
+        if (i == 0) {
+            throw CLEAR_NO_TESTS.create();
+        }
+
+        testFinder.source().sendSuccess(() -> Component.translatable("commands.test.reset.success", i), true);
+        return i;
     }
 
     private static int clear(TestFinder testFinder) throws CommandSyntaxException {
@@ -111,7 +122,7 @@ public class TestCommand {
         }
 
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.test.clear.success", i), true);
-        return 1;
+        return i;
     }
 
     private static int export(TestFinder testFinder) throws CommandSyntaxException {
@@ -389,7 +400,7 @@ public class TestCommand {
             .then(
                 Commands.literal("locate")
                     .then(
-                        Commands.argument("tests", ResourceArgument.resource(commandBuildContext, Registries.TEST_INSTANCE))
+                        Commands.argument("tests", ResourceSelectorArgument.resourceSelector(commandBuildContext, Registries.TEST_INSTANCE))
                             .executes(
                                 commandContext -> locate(
                                     TestFinder.builder()
@@ -536,7 +547,7 @@ public class TestCommand {
         }
     }
 
-    private static int createNewStructure(CommandSourceStack commandSourceStack, ResourceLocation resourceLocation, int i, int j, int k) {
+    private static int createNewStructure(CommandSourceStack commandSourceStack, ResourceLocation resourceLocation, int i, int j, int k) throws CommandSyntaxException {
         if (i <= 48 && j <= 48 && k <= 48) {
             ServerLevel serverLevel = commandSourceStack.getLevel();
             BlockPos blockPos = createTestPositionAround(commandSourceStack);
@@ -547,9 +558,10 @@ public class TestCommand {
             BlockPos blockPos3 = blockPos2.offset(i - 1, 0, k - 1);
             BlockPos.betweenClosedStream(blockPos2, blockPos3)
                 .forEach(blockPosx -> serverLevel.setBlockAndUpdate(blockPosx, Blocks.BEDROCK.defaultBlockState()));
-            return 0;
+            commandSourceStack.sendSuccess(() -> Component.translatable("commands.test.success", testInstanceBlockEntity.getTestName()), true);
+            return 1;
         } else {
-            throw new IllegalArgumentException("The structure must be less than 48 blocks big in each axis");
+            throw TOO_LARGE.create(48);
         }
     }
 
@@ -565,10 +577,11 @@ public class TestCommand {
         if (optional.isEmpty()) {
             throw NO_TEST_CONTAINING.create(blockPos.getX(), blockPos.getY(), blockPos.getZ());
         } else if (serverLevel.getBlockEntity(optional.get()) instanceof TestInstanceBlockEntity testInstanceBlockEntity) {
-            BlockPos blockPos2 = blockPos.subtract(optional.get());
-            String string2 = blockPos2.getX() + ", " + blockPos2.getY() + ", " + blockPos2.getZ();
+            BlockPos var12 = testInstanceBlockEntity.getStructurePos();
+            BlockPos blockPos3 = blockPos.subtract(var12);
+            String string2 = blockPos3.getX() + ", " + blockPos3.getY() + ", " + blockPos3.getZ();
             String string3 = testInstanceBlockEntity.getTestName().getString();
-            MutableComponent component = Component.translatable("commands.test.coordinates", blockPos2.getX(), blockPos2.getY(), blockPos2.getZ())
+            MutableComponent component = Component.translatable("commands.test.coordinates", blockPos3.getX(), blockPos3.getY(), blockPos3.getZ())
                 .setStyle(
                     Style.EMPTY
                         .withBold(true)

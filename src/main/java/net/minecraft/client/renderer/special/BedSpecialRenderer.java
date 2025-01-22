@@ -47,7 +47,7 @@ public class BedSpecialRenderer implements NoDataSpecialModelRenderer {
 
         @Override
         public SpecialModelRenderer<?> bake(EntityModelSet entityModelSet) {
-            return new BedSpecialRenderer(new BedRenderer(entityModelSet), Sheets.createBedMaterial(this.texture));
+            return new BedSpecialRenderer(new BedRenderer(entityModelSet), Sheets.BED_MAPPER.apply(this.texture));
         }
     }
 }

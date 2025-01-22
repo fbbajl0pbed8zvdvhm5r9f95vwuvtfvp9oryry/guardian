@@ -28,7 +28,6 @@ public class EntityProjectileOwnerFix extends DataFix {
         typed = this.updateEntity(typed, "minecraft:experience_bottle", this::updateOwnerThrowable);
         typed = this.updateEntity(typed, "minecraft:snowball", this::updateOwnerThrowable);
         typed = this.updateEntity(typed, "minecraft:potion", this::updateOwnerThrowable);
-        typed = this.updateEntity(typed, "minecraft:potion", this::updateItemPotion);
         typed = this.updateEntity(typed, "minecraft:llama_spit", this::updateOwnerLlamaSpit);
         typed = this.updateEntity(typed, "minecraft:arrow", this::updateOwnerArrow);
         typed = this.updateEntity(typed, "minecraft:spectral_arrow", this::updateOwnerArrow);
@@ -46,11 +45,6 @@ public class EntityProjectileOwnerFix extends DataFix {
         long l = optionalDynamic.get("OwnerUUIDMost").asLong(0L);
         long m = optionalDynamic.get("OwnerUUIDLeast").asLong(0L);
         return this.setUUID(dynamic, l, m).remove("Owner");
-    }
-
-    private Dynamic<?> updateItemPotion(Dynamic<?> dynamic) {
-        OptionalDynamic<?> optionalDynamic = dynamic.get("Potion");
-        return dynamic.set("Item", optionalDynamic.orElseEmptyMap()).remove("Potion");
     }
 
     private Dynamic<?> updateOwnerThrowable(Dynamic<?> dynamic) {

@@ -1,25 +1,39 @@
 package net.minecraft.nbt;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.collect.Lists;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
-import java.util.List;
+import it.unimi.dsi.fastutil.bytes.ByteArrayList;
+import it.unimi.dsi.fastutil.bytes.ByteList;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongList;
+import java.nio.ByteBuffer;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
+import java.util.stream.LongStream;
+import java.util.stream.Stream;
+import java.util.stream.Stream.Builder;
+import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 
-public class TagParser {
+public class TagParser<T> {
     public static final SimpleCommandExceptionType ERROR_TRAILING_DATA = new SimpleCommandExceptionType(Component.translatable("argument.nbt.trailing"));
     public static final SimpleCommandExceptionType ERROR_EXPECTED_KEY = new SimpleCommandExceptionType(Component.translatable("argument.nbt.expected.key"));
     public static final SimpleCommandExceptionType ERROR_EXPECTED_VALUE = new SimpleCommandExceptionType(Component.translatable("argument.nbt.expected.value"));
-    public static final Dynamic2CommandExceptionType ERROR_INSERT_MIXED_LIST = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatableEscape("argument.nbt.list.mixed", object, object2)
+    public static final SimpleCommandExceptionType ERROR_EXPECTED_COMPOUND = new SimpleCommandExceptionType(
+        Component.translatable("argument.nbt.expected.compound")
     );
     public static final Dynamic2CommandExceptionType ERROR_INSERT_MIXED_ARRAY = new Dynamic2CommandExceptionType(
         (object, object2) -> Component.translatableEscape("argument.nbt.array.mixed", object, object2)
@@ -40,112 +54,167 @@ public class TagParser {
     private static final Pattern LONG_PATTERN = Pattern.compile("[-+]?(?:0|[1-9][0-9]*)l", 2);
     private static final Pattern SHORT_PATTERN = Pattern.compile("[-+]?(?:0|[1-9][0-9]*)s", 2);
     private static final Pattern INT_PATTERN = Pattern.compile("[-+]?(?:0|[1-9][0-9]*)");
-    public static final Codec<CompoundTag> AS_CODEC = Codec.STRING.comapFlatMap(string -> {
-        try {
-            return DataResult.success(new TagParser(new StringReader(string)).readSingleStruct(), Lifecycle.stable());
-        } catch (CommandSyntaxException commandSyntaxException) {
-            return DataResult.error(commandSyntaxException::getMessage);
-        }
-    }, CompoundTag::toString);
-    public static final Codec<CompoundTag> LENIENT_CODEC = Codec.withAlternative(AS_CODEC, CompoundTag.CODEC);
+    public static final Codec<CompoundTag> FLATTENED_CODEC = Codec.STRING
+        .comapFlatMap(
+            string -> {
+                try {
+                    Tag tag = parseFully(NbtOps.INSTANCE, string);
+                    return tag instanceof CompoundTag compoundTag
+                        ? DataResult.success(compoundTag, Lifecycle.stable())
+                        : DataResult.error(() -> "Expected compound tag, got " + tag);
+                } catch (CommandSyntaxException commandSyntaxException) {
+                    return DataResult.error(commandSyntaxException::getMessage);
+                }
+            },
+            CompoundTag::toString
+        );
+    public static final Codec<CompoundTag> LENIENT_CODEC = Codec.withAlternative(FLATTENED_CODEC, CompoundTag.CODEC);
+    private final DynamicOps<T> ops;
     private final StringReader reader;
 
-    public static CompoundTag parseTag(String string) throws CommandSyntaxException {
-        return new TagParser(new StringReader(string)).readSingleStruct();
-    }
-
-    @VisibleForTesting
-    CompoundTag readSingleStruct() throws CommandSyntaxException {
-        CompoundTag compoundTag = this.readStruct();
-        this.reader.skipWhitespace();
-        if (this.reader.canRead()) {
-            throw ERROR_TRAILING_DATA.createWithContext(this.reader);
-        } else {
+    private static CompoundTag castToCompoundOrThrow(StringReader stringReader, Tag tag) throws CommandSyntaxException {
+        if (tag instanceof CompoundTag compoundTag) {
             return compoundTag;
+        } else {
+            throw ERROR_EXPECTED_COMPOUND.createWithContext(stringReader);
         }
     }
 
-    public TagParser(StringReader stringReader) {
+    public static CompoundTag parseCompoundFully(String string) throws CommandSyntaxException {
+        StringReader stringReader = new StringReader(string);
+        return castToCompoundOrThrow(stringReader, parseFully(NbtOps.INSTANCE, stringReader));
+    }
+
+    public static <T> T parseFully(DynamicOps<T> dynamicOps, String string) throws CommandSyntaxException {
+        return parseFully(dynamicOps, new StringReader(string));
+    }
+
+    public static <T> T parseFully(DynamicOps<T> dynamicOps, StringReader stringReader) throws CommandSyntaxException {
+        T object = new TagParser<>(dynamicOps, stringReader).readValue();
+        stringReader.skipWhitespace();
+        if (stringReader.canRead()) {
+            throw ERROR_TRAILING_DATA.createWithContext(stringReader);
+        } else {
+            return object;
+        }
+    }
+
+    public static <T> T parseAsArgument(DynamicOps<T> dynamicOps, StringReader stringReader) throws CommandSyntaxException {
+        return new TagParser<>(dynamicOps, stringReader).readValue();
+    }
+
+    public static CompoundTag parseCompoundAsArgument(StringReader stringReader) throws CommandSyntaxException {
+        Tag tag = parseAsArgument(NbtOps.INSTANCE, stringReader);
+        return castToCompoundOrThrow(stringReader, tag);
+    }
+
+    private TagParser(DynamicOps<T> dynamicOps, StringReader stringReader) {
+        this.ops = dynamicOps;
         this.reader = stringReader;
     }
 
-    protected String readKey() throws CommandSyntaxException {
-        this.reader.skipWhitespace();
-        if (!this.reader.canRead()) {
-            throw ERROR_EXPECTED_KEY.createWithContext(this.reader);
+    @VisibleForTesting
+    public static String readKey(StringReader stringReader) throws CommandSyntaxException {
+        stringReader.skipWhitespace();
+        if (!stringReader.canRead()) {
+            throw ERROR_EXPECTED_KEY.createWithContext(stringReader);
         } else {
-            return this.reader.readString();
+            return stringReader.readString();
         }
     }
 
-    protected Tag readTypedValue() throws CommandSyntaxException {
+    private T readScalar() throws CommandSyntaxException {
         this.reader.skipWhitespace();
         int i = this.reader.getCursor();
         if (StringReader.isQuotedStringStart(this.reader.peek())) {
-            return StringTag.valueOf(this.reader.readQuotedString());
+            return this.ops.createString(this.reader.readQuotedString());
         } else {
             String string = this.reader.readUnquotedString();
             if (string.isEmpty()) {
                 this.reader.setCursor(i);
                 throw ERROR_EXPECTED_VALUE.createWithContext(this.reader);
             } else {
-                return this.type(string);
+                return this.parseSingleWordValue(string);
             }
         }
     }
 
-    private Tag type(String string) {
-        if ("true".equalsIgnoreCase(string)) {
-            return ByteTag.ONE;
-        }
-
-        if ("false".equalsIgnoreCase(string)) {
-            return ByteTag.ZERO;
-        }
-
+    @Nullable
+    private static Number parseNumber(String string) {
         try {
             char c = Character.toLowerCase(string.charAt(string.length() - 1));
             switch (c) {
                 case 'b':
                     if (BYTE_PATTERN.matcher(string).matches()) {
-                        return ByteTag.valueOf(Byte.parseByte(string.substring(0, string.length() - 1)));
+                        return Byte.parseByte(string.substring(0, string.length() - 1));
                     }
                     break;
                 case 'd':
                     if (DOUBLE_PATTERN.matcher(string).matches()) {
-                        return DoubleTag.valueOf(Double.parseDouble(string.substring(0, string.length() - 1)));
+                        return Double.parseDouble(string.substring(0, string.length() - 1));
                     }
                     break;
                 case 'f':
                     if (FLOAT_PATTERN.matcher(string).matches()) {
-                        return FloatTag.valueOf(Float.parseFloat(string.substring(0, string.length() - 1)));
+                        return Float.parseFloat(string.substring(0, string.length() - 1));
                     }
                     break;
                 case 'l':
                     if (LONG_PATTERN.matcher(string).matches()) {
-                        return LongTag.valueOf(Long.parseLong(string.substring(0, string.length() - 1)));
+                        return Long.parseLong(string.substring(0, string.length() - 1));
                     }
                     break;
                 case 's':
                     if (SHORT_PATTERN.matcher(string).matches()) {
-                        return ShortTag.valueOf(Short.parseShort(string.substring(0, string.length() - 1)));
+                        return Short.parseShort(string.substring(0, string.length() - 1));
                     }
             }
 
             if (INT_PATTERN.matcher(string).matches()) {
-                return IntTag.valueOf(Integer.parseInt(string));
+                return Integer.parseInt(string);
             }
 
             if (DOUBLE_PATTERN_NOSUFFIX.matcher(string).matches()) {
-                return DoubleTag.valueOf(Double.parseDouble(string));
+                return Double.parseDouble(string);
             }
-        } catch (NumberFormatException var3) {
+        } catch (NumberFormatException var2) {
         }
 
-        return StringTag.valueOf(string);
+        return null;
     }
 
-    public Tag readValue() throws CommandSyntaxException {
+    private T parseSingleWordValue(String string) {
+        if ("true".equalsIgnoreCase(string)) {
+            return this.ops.createBoolean(true);
+        }
+
+        if ("false".equalsIgnoreCase(string)) {
+            return this.ops.createBoolean(false);
+        }
+
+        Number number = parseNumber(string);
+        if (number != null) {
+            return (T)(switch (number) {
+                case Float float_ -> (Object)this.ops.createFloat(float_);
+                case Double double_ -> (Object)this.ops.createDouble(double_);
+                case Byte byte_ -> (Object)this.ops.createByte(byte_);
+                case Short short_ -> (Object)this.ops.createShort(short_);
+                case Integer integer -> (Object)this.ops.createInt(integer);
+                case Long long_ -> (Object)this.ops.createLong(long_);
+                default -> throw new UnsupportedOperationException();
+            });
+        } else {
+            return this.ops.createString(string);
+        }
+    }
+
+    @Nullable
+    private Number readNumber() {
+        String string = this.reader.readUnquotedString();
+        return string.isEmpty() ? null : parseNumber(string);
+    }
+
+    private T readValue() throws CommandSyntaxException {
         this.reader.skipWhitespace();
         if (!this.reader.canRead()) {
             throw ERROR_EXPECTED_VALUE.createWithContext(this.reader);
@@ -154,32 +223,32 @@ public class TagParser {
             if (c == '{') {
                 return this.readStruct();
             } else {
-                return c == '[' ? this.readList() : this.readTypedValue();
+                return c == '[' ? this.readList() : this.readScalar();
             }
         }
     }
 
-    protected Tag readList() throws CommandSyntaxException {
+    private T readList() throws CommandSyntaxException {
         return this.reader.canRead(3) && !StringReader.isQuotedStringStart(this.reader.peek(1)) && this.reader.peek(2) == ';'
             ? this.readArrayTag()
             : this.readListTag();
     }
 
-    public CompoundTag readStruct() throws CommandSyntaxException {
+    private T readStruct() throws CommandSyntaxException {
         this.expect('{');
-        CompoundTag compoundTag = new CompoundTag();
+        Map<String, T> map = new HashMap<>();
         this.reader.skipWhitespace();
 
         while (this.reader.canRead() && this.reader.peek() != '}') {
             int i = this.reader.getCursor();
-            String string = this.readKey();
+            String string = readKey(this.reader);
             if (string.isEmpty()) {
                 this.reader.setCursor(i);
                 throw ERROR_EXPECTED_KEY.createWithContext(this.reader);
             }
 
             this.expect(':');
-            compoundTag.put(string, this.readValue());
+            map.put(string, this.readValue());
             if (!this.hasElementSeparator()) {
                 break;
             }
@@ -190,31 +259,20 @@ public class TagParser {
         }
 
         this.expect('}');
-        return compoundTag;
+        return this.ops.createMap(map.entrySet().stream().map(entry -> Pair.of(this.ops.createString(entry.getKey()), entry.getValue())));
     }
 
-    private Tag readListTag() throws CommandSyntaxException {
+    private T readListTag() throws CommandSyntaxException {
         this.expect('[');
         this.reader.skipWhitespace();
         if (!this.reader.canRead()) {
             throw ERROR_EXPECTED_VALUE.createWithContext(this.reader);
         }
 
-        ListTag listTag = new ListTag();
-        TagType<?> tagType = null;
+        Builder<T> builder = Stream.builder();
 
         while (this.reader.peek() != ']') {
-            int i = this.reader.getCursor();
-            Tag tag = this.readValue();
-            TagType<?> tagType2 = tag.getType();
-            if (tagType == null) {
-                tagType = tagType2;
-            } else if (tagType2 != tagType) {
-                this.reader.setCursor(i);
-                throw ERROR_INSERT_MIXED_LIST.createWithContext(this.reader, tagType2.getPrettyName(), tagType.getPrettyName());
-            }
-
-            listTag.add(tag);
+            builder.add(this.readValue());
             if (!this.hasElementSeparator()) {
                 break;
             }
@@ -225,10 +283,10 @@ public class TagParser {
         }
 
         this.expect(']');
-        return listTag;
+        return this.ops.createList(builder.build());
     }
 
-    private Tag readArrayTag() throws CommandSyntaxException {
+    private T readArrayTag() throws CommandSyntaxException {
         this.expect('[');
         int i = this.reader.getCursor();
         char c = this.reader.read();
@@ -239,41 +297,33 @@ public class TagParser {
         }
 
         if (c == 'B') {
-            return new ByteArrayTag(this.readArray(ByteArrayTag.TYPE, ByteTag.TYPE));
+            return this.ops.createByteList(this.readByteArray());
         }
 
         if (c == 'L') {
-            return new LongArrayTag(this.readArray(LongArrayTag.TYPE, LongTag.TYPE));
+            return this.ops.createLongList(this.readLongArray());
         }
 
         if (c == 'I') {
-            return new IntArrayTag(this.readArray(IntArrayTag.TYPE, IntTag.TYPE));
+            return this.ops.createIntList(this.readIntArray());
         }
 
         this.reader.setCursor(i);
         throw ERROR_INVALID_ARRAY.createWithContext(this.reader, String.valueOf(c));
     }
 
-    private <T extends Number> List<T> readArray(TagType<?> tagType, TagType<?> tagType2) throws CommandSyntaxException {
-        List<T> list = Lists.newArrayList();
+    private ByteBuffer readByteArray() throws CommandSyntaxException {
+        ByteList byteList = new ByteArrayList();
 
         while (this.reader.peek() != ']') {
             int i = this.reader.getCursor();
-            Tag tag = this.readValue();
-            TagType<?> tagType3 = tag.getType();
-            if (tagType3 != tagType2) {
+            Number number = this.readNumber();
+            if (!(number instanceof Byte byte_)) {
                 this.reader.setCursor(i);
-                throw ERROR_INSERT_MIXED_ARRAY.createWithContext(this.reader, tagType3.getPrettyName(), tagType.getPrettyName());
+                throw ERROR_INSERT_MIXED_ARRAY.createWithContext(this.reader, number, "byte array");
             }
 
-            if (tagType2 == ByteTag.TYPE) {
-                list.add((T)((NumericTag)tag).getAsByte());
-            } else if (tagType2 == LongTag.TYPE) {
-                list.add((T)((NumericTag)tag).getAsLong());
-            } else {
-                list.add((T)((NumericTag)tag).getAsInt());
-            }
-
+            byteList.add(byte_);
             if (!this.hasElementSeparator()) {
                 break;
             }
@@ -284,7 +334,57 @@ public class TagParser {
         }
 
         this.expect(']');
-        return list;
+        return ByteBuffer.wrap(byteList.toByteArray());
+    }
+
+    private IntStream readIntArray() throws CommandSyntaxException {
+        IntList intList = new IntArrayList();
+
+        while (this.reader.peek() != ']') {
+            int i = this.reader.getCursor();
+            Number number = this.readNumber();
+            if (!(number instanceof Integer integer)) {
+                this.reader.setCursor(i);
+                throw ERROR_INSERT_MIXED_ARRAY.createWithContext(this.reader, number, "int array");
+            }
+
+            intList.add(integer);
+            if (!this.hasElementSeparator()) {
+                break;
+            }
+
+            if (!this.reader.canRead()) {
+                throw ERROR_EXPECTED_VALUE.createWithContext(this.reader);
+            }
+        }
+
+        this.expect(']');
+        return intList.intStream();
+    }
+
+    private LongStream readLongArray() throws CommandSyntaxException {
+        LongList longList = new LongArrayList();
+
+        while (this.reader.peek() != ']') {
+            int i = this.reader.getCursor();
+            Number number = this.readNumber();
+            if (!(number instanceof Long long_)) {
+                this.reader.setCursor(i);
+                throw ERROR_INSERT_MIXED_ARRAY.createWithContext(this.reader, number, "long array");
+            }
+
+            longList.add(long_);
+            if (!this.hasElementSeparator()) {
+                break;
+            }
+
+            if (!this.reader.canRead()) {
+                throw ERROR_EXPECTED_VALUE.createWithContext(this.reader);
+            }
+        }
+
+        this.expect(']');
+        return longList.longStream();
     }
 
     private boolean hasElementSeparator() {

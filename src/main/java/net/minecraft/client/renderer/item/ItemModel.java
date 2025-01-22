@@ -11,6 +11,7 @@ import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RegistryContextSwapper;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +29,7 @@ public interface ItemModel {
     );
 
     @Environment(EnvType.CLIENT)
-    record BakingContext(ModelBaker blockModelBaker, EntityModelSet entityModelSet, ItemModel missingItemModel) {
+    record BakingContext(ModelBaker blockModelBaker, EntityModelSet entityModelSet, ItemModel missingItemModel, @Nullable RegistryContextSwapper contextSwapper) {
         public BakedModel bake(ResourceLocation resourceLocation) {
             return this.blockModelBaker().bake(resourceLocation, BlockModelRotation.X0_Y0);
         }

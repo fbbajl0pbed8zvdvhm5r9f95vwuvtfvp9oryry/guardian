@@ -334,7 +334,7 @@ public class EntitySelectorOptions {
             }, entitySelectorParser -> true, Component.translatable("argument.entity.options.tag.description"));
             register("nbt", entitySelectorParser -> {
                 boolean bl = entitySelectorParser.shouldInvertValue();
-                CompoundTag compoundTag = new TagParser(entitySelectorParser.getReader()).readStruct();
+                CompoundTag compoundTag = TagParser.parseCompoundAsArgument(entitySelectorParser.getReader());
                 entitySelectorParser.addPredicate(entity -> {
                     CompoundTag compoundTag2 = entity.saveWithoutId(new CompoundTag());
                     if (entity instanceof ServerPlayer serverPlayer) {

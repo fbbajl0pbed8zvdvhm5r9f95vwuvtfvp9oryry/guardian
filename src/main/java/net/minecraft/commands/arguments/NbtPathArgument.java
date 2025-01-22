@@ -89,7 +89,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
                 stringReader.skip();
                 int i = stringReader.peek();
                 if (i == 123) {
-                    CompoundTag compoundTag2 = new TagParser(stringReader).readStruct();
+                    CompoundTag compoundTag2 = TagParser.parseCompoundAsArgument(stringReader);
                     stringReader.expect(']');
                     yield new NbtPathArgument.MatchElementNode(compoundTag2);
                 } else if (i == 93) {
@@ -106,7 +106,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
                     throw ERROR_INVALID_NODE.createWithContext(stringReader);
                 }
 
-                CompoundTag compoundTag = new TagParser(stringReader).readStruct();
+                CompoundTag compoundTag = TagParser.parseCompoundAsArgument(stringReader);
                 yield new NbtPathArgument.MatchRootObjectNode(compoundTag);
             }
             default -> readObjectNode(stringReader, readUnquotedName(stringReader));
@@ -115,7 +115,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
 
     private static NbtPathArgument.Node readObjectNode(StringReader stringReader, String string) throws CommandSyntaxException {
         if (stringReader.canRead() && stringReader.peek() == '{') {
-            CompoundTag compoundTag = new TagParser(stringReader).readStruct();
+            CompoundTag compoundTag = TagParser.parseCompoundAsArgument(stringReader);
             return new NbtPathArgument.MatchObjectNode(string, compoundTag);
         } else {
             return new NbtPathArgument.CompoundChildNode(string);

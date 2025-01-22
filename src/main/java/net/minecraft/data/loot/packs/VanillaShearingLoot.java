@@ -3,7 +3,7 @@ package net.minecraft.data.loot.packs;
 import java.util.function.BiConsumer;
 import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponentPredicate;
+import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.data.loot.EntityLootSubProvider;
 import net.minecraft.data.loot.LootTableSubProvider;
@@ -57,7 +57,7 @@ public record VanillaShearingLoot(HolderLookup.Provider registries) implements L
                                         LootItemEntityPropertyCondition.hasProperties(
                                             LootContext.EntityTarget.THIS,
                                             EntityPredicate.Builder.entity()
-                                                .components(DataComponentPredicate.expect(DataComponents.MOOSHROOM_VARIANT, MushroomCow.Variant.RED))
+                                                .components(DataComponentExactPredicate.expect(DataComponents.MOOSHROOM_VARIANT, MushroomCow.Variant.RED))
                                         )
                                     ),
                                 NestedLootTable.lootTableReference(BuiltInLootTables.SHEAR_BROWN_MOOSHROOM)
@@ -65,7 +65,7 @@ public record VanillaShearingLoot(HolderLookup.Provider registries) implements L
                                         LootItemEntityPropertyCondition.hasProperties(
                                             LootContext.EntityTarget.THIS,
                                             EntityPredicate.Builder.entity()
-                                                .components(DataComponentPredicate.expect(DataComponents.MOOSHROOM_VARIANT, MushroomCow.Variant.BROWN))
+                                                .components(DataComponentExactPredicate.expect(DataComponents.MOOSHROOM_VARIANT, MushroomCow.Variant.BROWN))
                                         )
                                     )
                             )

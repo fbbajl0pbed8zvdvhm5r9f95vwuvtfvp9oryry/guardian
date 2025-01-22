@@ -9,12 +9,12 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BannerPatternTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BannerItem;
-import net.minecraft.world.item.BannerPatternItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
@@ -76,7 +76,7 @@ public class LoomMenu extends AbstractContainerMenu {
         this.patternSlot = this.addSlot(new Slot(this.inputContainer, 2, 23, 45) {
             @Override
             public boolean mayPlace(ItemStack itemStack) {
-                return itemStack.getItem() instanceof BannerPatternItem;
+                return itemStack.has(DataComponents.PROVIDES_BANNER_PATTERNS);
             }
         });
         this.resultSlot = this.addSlot(new Slot(this.outputContainer, 0, 143, 57) {
@@ -127,11 +127,10 @@ public class LoomMenu extends AbstractContainerMenu {
     private List<Holder<BannerPattern>> getSelectablePatterns(ItemStack itemStack) {
         if (itemStack.isEmpty()) {
             return this.patternGetter.get(BannerPatternTags.NO_ITEM_REQUIRED).map(ImmutableList::copyOf).orElse(ImmutableList.of());
-        } else {
-            return itemStack.getItem() instanceof BannerPatternItem bannerPatternItem
-                ? this.patternGetter.get(bannerPatternItem.getBannerPattern()).map(ImmutableList::copyOf).orElse(ImmutableList.of())
-                : List.of();
         }
+
+        TagKey<BannerPattern> tagKey = itemStack.get(DataComponents.PROVIDES_BANNER_PATTERNS);
+        return tagKey != null ? this.patternGetter.get(tagKey).map(ImmutableList::copyOf).orElse(ImmutableList.of()) : List.of();
     }
 
     private boolean isValidPatternIndex(int i) {
@@ -222,7 +221,7 @@ public class LoomMenu extends AbstractContainerMenu {
                     if (!this.moveItemStackTo(itemStack2, this.dyeSlot.index, this.dyeSlot.index + 1, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (itemStack2.getItem() instanceof BannerPatternItem) {
+                } else if (itemStack2.has(DataComponents.PROVIDES_BANNER_PATTERNS)) {
                     if (!this.moveItemStackTo(itemStack2, this.patternSlot.index, this.patternSlot.index + 1, false)) {
                         return ItemStack.EMPTY;
                     }

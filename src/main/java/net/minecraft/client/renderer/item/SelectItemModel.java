@@ -10,11 +10,13 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.multiplayer.CacheSlot;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties;
 import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperty;
 import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.RegistryContextSwapper;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -22,11 +24,11 @@ import net.minecraft.world.item.ItemStack;
 @Environment(EnvType.CLIENT)
 public class SelectItemModel<T> implements ItemModel {
     private final SelectItemModelProperty<T> property;
-    private final Object2ObjectMap<T, ItemModel> models;
+    private final SelectItemModel.ModelSelector<T> models;
 
-    public SelectItemModel(SelectItemModelProperty<T> selectItemModelProperty, Object2ObjectMap<T, ItemModel> object2ObjectMap) {
+    public SelectItemModel(SelectItemModelProperty<T> selectItemModelProperty, SelectItemModel.ModelSelector<T> modelSelector) {
         this.property = selectItemModelProperty;
-        this.models = object2ObjectMap;
+        this.models = modelSelector;
     }
 
     @Override
@@ -40,10 +42,17 @@ public class SelectItemModel<T> implements ItemModel {
         int i
     ) {
         T object = this.property.get(itemStack, clientLevel, livingEntity, i, itemDisplayContext);
-        ItemModel itemModel = this.models.get(object);
+        ItemModel itemModel = this.models.get(object, clientLevel);
         if (itemModel != null) {
             itemModel.update(itemStackRenderState, itemStack, itemModelResolver, itemDisplayContext, clientLevel, livingEntity, i);
         }
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    public interface ModelSelector<T> {
+        @Nullable
+        ItemModel get(@Nullable T object, @Nullable ClientLevel clientLevel);
     }
 
     @Environment(EnvType.CLIENT)
@@ -105,7 +114,35 @@ public class SelectItemModel<T> implements ItemModel {
             }
 
             object2ObjectMap.defaultReturnValue(itemModel);
-            return new SelectItemModel<>(this.property, object2ObjectMap);
+            return new SelectItemModel<>(this.property, this.createModelGetter(object2ObjectMap, bakingContext.contextSwapper()));
+        }
+
+        private SelectItemModel.ModelSelector<T> createModelGetter(
+            Object2ObjectMap<T, ItemModel> object2ObjectMap, @Nullable RegistryContextSwapper registryContextSwapper
+        ) {
+            if (registryContextSwapper == null) {
+                return (object, clientLevel) -> object2ObjectMap.get(object);
+            }
+
+            ItemModel itemModel = object2ObjectMap.defaultReturnValue();
+            CacheSlot<ClientLevel, Object2ObjectMap<T, ItemModel>> cacheSlot = new CacheSlot<>(
+                clientLevel -> {
+                    Object2ObjectMap<T, ItemModel> object2ObjectMap2 = new Object2ObjectOpenHashMap<>(object2ObjectMap.size());
+                    object2ObjectMap2.defaultReturnValue(itemModel);
+                    object2ObjectMap.forEach(
+                        (object, itemModelxx) -> registryContextSwapper.swapTo(this.property.valueCodec(), (T)object, clientLevel.registryAccess())
+                            .ifSuccess(objectx -> object2ObjectMap2.put((T)objectx, itemModelxx))
+                    );
+                    return object2ObjectMap2;
+                }
+            );
+            return (object, clientLevel) -> {
+                if (clientLevel == null) {
+                    return object2ObjectMap.get(object);
+                } else {
+                    return object == null ? itemModel : cacheSlot.compute(clientLevel).get(object);
+                }
+            };
         }
 
         public void resolveDependencies(ResolvableModel.Resolver resolver) {

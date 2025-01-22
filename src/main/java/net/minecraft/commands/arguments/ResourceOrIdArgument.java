@@ -8,6 +8,9 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JavaOps;
 import java.util.Collection;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -17,9 +20,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.RegistryOps;
@@ -76,27 +76,23 @@ public class ResourceOrIdArgument<T> implements ArgumentType<Holder<T>> {
 
     @Nullable
     public Holder<T> parse(StringReader stringReader) throws CommandSyntaxException {
-        Tag tag = parseInlineOrId(stringReader);
-        if (!this.hasRegistry) {
-            return null;
-        }
-
-        RegistryOps<Tag> registryOps = this.registryLookup.createSerializationContext(NbtOps.INSTANCE);
-        return this.codec.parse(registryOps, tag).getOrThrow(string -> ERROR_FAILED_TO_PARSE.createWithContext(stringReader, string));
+        RegistryOps<?> registryOps = this.registryLookup.createSerializationContext(JavaOps.INSTANCE);
+        Dynamic<?> dynamic = parseInlineOrId((DynamicOps<T>)registryOps, stringReader);
+        return !this.hasRegistry ? null : this.codec.parse(dynamic).getOrThrow(string -> ERROR_FAILED_TO_PARSE.createWithContext(stringReader, string));
     }
 
     @VisibleForTesting
-    static Tag parseInlineOrId(StringReader stringReader) throws CommandSyntaxException {
+    static <T> Dynamic<T> parseInlineOrId(DynamicOps<T> dynamicOps, StringReader stringReader) throws CommandSyntaxException {
         int i = stringReader.getCursor();
-        Tag tag = new TagParser(stringReader).readValue();
+        T object = TagParser.parseAsArgument(dynamicOps, stringReader);
         if (hasConsumedWholeArg(stringReader)) {
-            return tag;
+            return new Dynamic<>(dynamicOps, object);
         }
 
         stringReader.setCursor(i);
         ResourceLocation resourceLocation = ResourceLocation.read(stringReader);
         if (hasConsumedWholeArg(stringReader)) {
-            return StringTag.valueOf(resourceLocation.toString());
+            return new Dynamic<>(dynamicOps, dynamicOps.createString(resourceLocation.toString()));
         }
 
         stringReader.setCursor(i);

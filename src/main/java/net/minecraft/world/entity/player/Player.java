@@ -91,6 +91,7 @@ import net.minecraft.world.item.ItemCooldowns;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
@@ -356,9 +357,9 @@ public abstract class Player extends LivingEntity {
     }
 
     @Override
-    public void onAboveBubbleCol(boolean bl, BlockPos blockPos) {
+    public void onAboveBubbleColumn(boolean bl, BlockPos blockPos) {
         if (!this.getAbilities().flying) {
-            super.onAboveBubbleCol(bl, blockPos);
+            super.onAboveBubbleColumn(bl, blockPos);
         }
     }
 
@@ -890,11 +891,13 @@ public abstract class Player extends LivingEntity {
     }
 
     @Override
-    protected void blockUsingShield(LivingEntity livingEntity) {
-        super.blockUsingShield(livingEntity);
+    protected void blockUsingItem(ServerLevel serverLevel, LivingEntity livingEntity) {
+        super.blockUsingItem(serverLevel, livingEntity);
         ItemStack itemStack = this.getItemBlockingWith();
-        if (livingEntity.canDisableBlocking() && itemStack != null) {
-            this.disableShield(itemStack);
+        BlocksAttacks blocksAttacks = itemStack != null ? itemStack.get(DataComponents.BLOCKS_ATTACKS) : null;
+        float f = livingEntity.getSecondsToDisableBlocking();
+        if (f > 0.0F && blocksAttacks != null) {
+            blocksAttacks.disable(serverLevel, this, f, itemStack);
         }
     }
 
@@ -921,31 +924,6 @@ public abstract class Player extends LivingEntity {
     @Override
     protected void hurtHelmet(DamageSource damageSource, float f) {
         this.doHurtEquipment(damageSource, f, EquipmentSlot.HEAD);
-    }
-
-    @Override
-    protected void hurtCurrentlyUsedShield(float f) {
-        if (this.useItem.is(Items.SHIELD)) {
-            if (!this.level().isClientSide) {
-                this.awardStat(Stats.ITEM_USED.get(this.useItem.getItem()));
-            }
-
-            if (f >= 3.0F) {
-                int i = 1 + Mth.floor(f);
-                InteractionHand interactionHand = this.getUsedItemHand();
-                this.useItem.hurtAndBreak(i, this, getSlotForHand(interactionHand));
-                if (this.useItem.isEmpty()) {
-                    if (interactionHand == InteractionHand.MAIN_HAND) {
-                        this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-                    } else {
-                        this.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
-                    }
-
-                    this.useItem = ItemStack.EMPTY;
-                    this.playSound(SoundEvents.SHIELD_BREAK, 0.8F, 0.8F + this.level().random.nextFloat() * 0.4F);
-                }
-            }
-        }
     }
 
     @Override
@@ -1319,12 +1297,6 @@ public abstract class Player extends LivingEntity {
     @Override
     protected void doAutoAttackOnTouch(LivingEntity livingEntity) {
         this.attack(livingEntity);
-    }
-
-    public void disableShield(ItemStack itemStack) {
-        this.getCooldowns().addCooldown(itemStack, 100);
-        this.stopUsingItem();
-        this.level().broadcastEntityEvent(this, (byte)30);
     }
 
     public void crit(Entity entity) {

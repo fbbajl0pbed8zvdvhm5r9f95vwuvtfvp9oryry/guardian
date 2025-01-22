@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.item.properties.select;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -14,8 +15,9 @@ import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public record ContextEntityType() implements SelectItemModelProperty<ResourceKey<EntityType<?>>> {
+    public static final Codec<ResourceKey<EntityType<?>>> VALUE_CODEC = ResourceKey.codec(Registries.ENTITY_TYPE);
     public static final SelectItemModelProperty.Type<ContextEntityType, ResourceKey<EntityType<?>>> TYPE = SelectItemModelProperty.Type.create(
-        MapCodec.unit(new ContextEntityType()), ResourceKey.codec(Registries.ENTITY_TYPE)
+        MapCodec.unit(new ContextEntityType()), VALUE_CODEC
     );
 
     @Nullable
@@ -28,6 +30,11 @@ public record ContextEntityType() implements SelectItemModelProperty<ResourceKey
     @Override
     public SelectItemModelProperty.Type<ContextEntityType, ResourceKey<EntityType<?>>> type() {
         return TYPE;
+    }
+
+    @Override
+    public Codec<ResourceKey<EntityType<?>>> valueCodec() {
+        return VALUE_CODEC;
     }
 }
 

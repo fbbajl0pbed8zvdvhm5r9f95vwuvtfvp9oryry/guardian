@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.cauldron.CauldronInteraction;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -566,23 +567,23 @@ public class Blocks {
         "stripped_mangrove_wood", RotatedPillarBlock::new, logProperties(MapColor.COLOR_RED, MapColor.COLOR_RED, SoundType.WOOD)
     );
     public static final Block OAK_LEAVES = register(
-        "oak_leaves", properties -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, properties), leavesProperties(SoundType.GRASS)
+        "oak_leaves", properties -> new TintedParticleLeavesBlock(0.01F, properties), leavesProperties(SoundType.GRASS)
     );
     public static final Block SPRUCE_LEAVES = register(
-        "spruce_leaves", properties -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, properties), leavesProperties(SoundType.GRASS)
+        "spruce_leaves", properties -> new TintedParticleLeavesBlock(0.01F, properties), leavesProperties(SoundType.GRASS)
     );
     public static final Block BIRCH_LEAVES = register(
-        "birch_leaves", properties -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, properties), leavesProperties(SoundType.GRASS)
+        "birch_leaves", properties -> new TintedParticleLeavesBlock(0.01F, properties), leavesProperties(SoundType.GRASS)
     );
     public static final Block JUNGLE_LEAVES = register(
-        "jungle_leaves", properties -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, properties), leavesProperties(SoundType.GRASS)
+        "jungle_leaves", properties -> new TintedParticleLeavesBlock(0.01F, properties), leavesProperties(SoundType.GRASS)
     );
     public static final Block ACACIA_LEAVES = register(
-        "acacia_leaves", properties -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, properties), leavesProperties(SoundType.GRASS)
+        "acacia_leaves", properties -> new TintedParticleLeavesBlock(0.01F, properties), leavesProperties(SoundType.GRASS)
     );
     public static final Block CHERRY_LEAVES = register(
         "cherry_leaves",
-        properties -> new LeavesBlock(10, ParticleTypes.CHERRY_LEAVES, properties),
+        properties -> new UntintedParticleLeavesBlock(0.1F, ParticleTypes.CHERRY_LEAVES, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_PINK)
             .strength(0.2F)
@@ -597,11 +598,11 @@ public class Blocks {
             .isRedstoneConductor(Blocks::never)
     );
     public static final Block DARK_OAK_LEAVES = register(
-        "dark_oak_leaves", properties -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, properties), leavesProperties(SoundType.GRASS)
+        "dark_oak_leaves", properties -> new TintedParticleLeavesBlock(0.01F, properties), leavesProperties(SoundType.GRASS)
     );
     public static final Block PALE_OAK_LEAVES = register(
         "pale_oak_leaves",
-        properties -> new LeavesBlock(50, ParticleTypes.PALE_OAK_LEAVES, properties),
+        properties -> new UntintedParticleLeavesBlock(0.02F, ParticleTypes.PALE_OAK_LEAVES, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.METAL)
             .strength(0.2F)
@@ -616,13 +617,17 @@ public class Blocks {
             .isRedstoneConductor(Blocks::never)
     );
     public static final Block MANGROVE_LEAVES = register(
-        "mangrove_leaves", properties -> new MangroveLeavesBlock(100, ParticleTypes.TINTED_LEAVES, properties), leavesProperties(SoundType.GRASS)
+        "mangrove_leaves", properties -> new MangroveLeavesBlock(0.01F, properties), leavesProperties(SoundType.GRASS)
     );
     public static final Block AZALEA_LEAVES = register(
-        "azalea_leaves", properties -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, properties), leavesProperties(SoundType.AZALEA_LEAVES)
+        "azalea_leaves",
+        properties -> new UntintedParticleLeavesBlock(0.01F, ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, -9399763), properties),
+        leavesProperties(SoundType.AZALEA_LEAVES)
     );
     public static final Block FLOWERING_AZALEA_LEAVES = register(
-        "flowering_azalea_leaves", properties -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, properties), leavesProperties(SoundType.AZALEA_LEAVES)
+        "flowering_azalea_leaves",
+        properties -> new UntintedParticleLeavesBlock(0.01F, ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, -9399763), properties),
+        leavesProperties(SoundType.AZALEA_LEAVES)
     );
     public static final Block SPONGE = register(
         "sponge", SpongeBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.6F).sound(SoundType.SPONGE)

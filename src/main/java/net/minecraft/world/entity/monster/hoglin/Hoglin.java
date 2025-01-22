@@ -125,7 +125,7 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
     }
 
     @Override
-    protected void blockedByShield(LivingEntity livingEntity) {
+    protected void blockedByItem(LivingEntity livingEntity) {
         if (this.isAdult()) {
             HoglinBase.throwTarget(this, livingEntity);
         }

@@ -14,6 +14,7 @@ import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GpuWarnlistManager;
@@ -204,6 +205,16 @@ public class VideoSettingsScreen extends OptionsSubScreen {
             return false;
         } else {
             return super.mouseScrolled(d, e, f, g);
+        }
+    }
+
+    public void updateFullscreenButton(boolean bl) {
+        if (this.list != null) {
+            AbstractWidget abstractWidget = this.list.findOption(this.options.fullscreen());
+            if (abstractWidget != null) {
+                CycleButton<Boolean> cycleButton = (CycleButton<Boolean>)abstractWidget;
+                cycleButton.setValue(bl);
+            }
         }
     }
 }

@@ -201,7 +201,6 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     public double yOld;
     public double zOld;
     public boolean noPhysics;
-    private boolean wasOnFire;
     protected final RandomSource random = RandomSource.create();
     public int tickCount;
     private int remainingFireTicks = -this.getFireImmuneTicks();
@@ -634,7 +633,6 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         if (this.noPhysics) {
             this.setPos(this.getX() + vec3.x, this.getY() + vec3.y, this.getZ() + vec3.z);
         } else {
-            this.wasOnFire = this.isOnFire();
             if (moverType == MoverType.PISTON) {
                 vec3 = this.limitPistonMovement(vec3);
                 if (vec3.equals(Vec3.ZERO)) {
@@ -1085,7 +1083,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
                     BlockState blockState = this.level().getBlockState(blockPos);
                     if (!blockState.isAir() && longSet.add(blockPos.asLong())) {
-                        VoxelShape voxelShape = blockState.getEntityInsideCollisionShape(this.level(), blockPos);
+                        VoxelShape voxelShape = blockState.getEntityInsideCollisionShape(this.level(), blockPos, this);
                         boolean bl = voxelShape == Shapes.block()
                             || this.collidedWithShapeMovingFrom(vec3, vec32, voxelShape.move(new Vec3(blockPos)).toAabbs());
                         if (bl) {
@@ -2495,8 +2493,12 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         this.hurtServer(serverLevel, this.damageSources().lightningBolt(), 5.0F);
     }
 
-    public void onAboveBubbleCol(boolean bl, BlockPos blockPos) {
-        Vec3 vec3 = this.getDeltaMovement();
+    public void onAboveBubbleColumn(boolean bl, BlockPos blockPos) {
+        handleOnAboveBubbleColumn(this, bl, blockPos);
+    }
+
+    protected static void handleOnAboveBubbleColumn(Entity entity, boolean bl, BlockPos blockPos) {
+        Vec3 vec3 = entity.getDeltaMovement();
         double d;
         if (bl) {
             d = Math.max(-0.9, vec3.y - 0.03);
@@ -2504,18 +2506,18 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             d = Math.min(1.8, vec3.y + 0.1);
         }
 
-        this.setDeltaMovement(vec3.x, d, vec3.z);
-        this.sendBubbleColumnParticles(blockPos);
+        entity.setDeltaMovement(vec3.x, d, vec3.z);
+        sendBubbleColumnParticles(entity.level, blockPos);
     }
 
-    protected void sendBubbleColumnParticles(BlockPos blockPos) {
-        if (this.level instanceof ServerLevel serverLevel) {
+    protected static void sendBubbleColumnParticles(Level level, BlockPos blockPos) {
+        if (level instanceof ServerLevel serverLevel) {
             for (int i = 0; i < 2; i++) {
                 serverLevel.sendParticles(
                     ParticleTypes.SPLASH,
-                    blockPos.getX() + this.level.random.nextDouble(),
+                    blockPos.getX() + level.random.nextDouble(),
                     blockPos.getY() + 1,
-                    blockPos.getZ() + this.level.random.nextDouble(),
+                    blockPos.getZ() + level.random.nextDouble(),
                     1,
                     0.0,
                     0.0,
@@ -2524,9 +2526,9 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                 );
                 serverLevel.sendParticles(
                     ParticleTypes.BUBBLE,
-                    blockPos.getX() + this.level.random.nextDouble(),
+                    blockPos.getX() + level.random.nextDouble(),
                     blockPos.getY() + 1,
-                    blockPos.getZ() + this.level.random.nextDouble(),
+                    blockPos.getZ() + level.random.nextDouble(),
                     1,
                     0.0,
                     0.01,
@@ -2538,7 +2540,11 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     }
 
     public void onInsideBubbleColumn(boolean bl) {
-        Vec3 vec3 = this.getDeltaMovement();
+        handleOnInsideBubbleColumn(this, bl);
+    }
+
+    protected static void handleOnInsideBubbleColumn(Entity entity, boolean bl) {
+        Vec3 vec3 = entity.getDeltaMovement();
         double d;
         if (bl) {
             d = Math.max(-0.3, vec3.y - 0.03);
@@ -2546,8 +2552,8 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             d = Math.min(0.7, vec3.y + 0.06);
         }
 
-        this.setDeltaMovement(vec3.x, d, vec3.z);
-        this.resetFallDistance();
+        entity.setDeltaMovement(vec3.x, d, vec3.z);
+        entity.resetFallDistance();
     }
 
     public boolean killedEntity(ServerLevel serverLevel, LivingEntity livingEntity) {

@@ -1,6 +1,7 @@
 package net.minecraft.world.item;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
@@ -14,14 +15,15 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BannerPatternTags;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.tags.InstrumentTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.component.Bees;
 import net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.ChargedProjectiles;
 import net.minecraft.world.item.component.Consumables;
@@ -30,6 +32,7 @@ import net.minecraft.world.item.component.DamageResistant;
 import net.minecraft.world.item.component.DeathProtection;
 import net.minecraft.world.item.component.DebugStickState;
 import net.minecraft.world.item.component.Fireworks;
+import net.minecraft.world.item.component.InstrumentComponent;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.component.MapDecorations;
 import net.minecraft.world.item.component.MapItemColor;
@@ -42,6 +45,8 @@ import net.minecraft.world.item.equipment.ArmorMaterials;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.item.equipment.trim.TrimMaterials;
+import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
@@ -842,7 +847,9 @@ public class Items {
     public static final Item DEEPSLATE_BRICK_SLAB = registerBlock(Blocks.DEEPSLATE_BRICK_SLAB);
     public static final Item DEEPSLATE_TILE_SLAB = registerBlock(Blocks.DEEPSLATE_TILE_SLAB);
     public static final Item SCAFFOLDING = registerBlock(Blocks.SCAFFOLDING, ScaffoldingBlockItem::new);
-    public static final Item REDSTONE = registerItem("redstone", createBlockItemWithCustomItemName(Blocks.REDSTONE_WIRE));
+    public static final Item REDSTONE = registerItem(
+        "redstone", createBlockItemWithCustomItemName(Blocks.REDSTONE_WIRE), new Item.Properties().trimMaterial(TrimMaterials.REDSTONE)
+    );
     public static final Item REDSTONE_TORCH = registerBlock(
         Blocks.REDSTONE_TORCH, (block, properties) -> new StandingAndWallBlockItem(block, Blocks.REDSTONE_WALL_TORCH, Direction.DOWN, properties)
     );
@@ -1073,9 +1080,7 @@ public class Items {
     public static final Item TURTLE_HELMET = registerItem("turtle_helmet", new Item.Properties().humanoidArmor(ArmorMaterials.TURTLE_SCUTE, ArmorType.HELMET));
     public static final Item TURTLE_SCUTE = registerItem("turtle_scute");
     public static final Item ARMADILLO_SCUTE = registerItem("armadillo_scute");
-    public static final Item WOLF_ARMOR = registerItem(
-        "wolf_armor", properties -> new AnimalArmorItem(ArmorMaterials.ARMADILLO_SCUTE, AnimalArmorItem.BodyType.CANINE, properties)
-    );
+    public static final Item WOLF_ARMOR = registerItem("wolf_armor", new Item.Properties().wolfArmor(ArmorMaterials.ARMADILLO_SCUTE));
     public static final Item FLINT_AND_STEEL = registerItem("flint_and_steel", FlintAndSteelItem::new, new Item.Properties().durability(64));
     public static final Item BOWL = registerItem("bowl");
     public static final Item APPLE = registerItem("apple", new Item.Properties().food(Foods.APPLE));
@@ -1083,18 +1088,18 @@ public class Items {
     public static final Item ARROW = registerItem("arrow", ArrowItem::new);
     public static final Item COAL = registerItem("coal");
     public static final Item CHARCOAL = registerItem("charcoal");
-    public static final Item DIAMOND = registerItem("diamond");
-    public static final Item EMERALD = registerItem("emerald");
-    public static final Item LAPIS_LAZULI = registerItem("lapis_lazuli");
-    public static final Item QUARTZ = registerItem("quartz");
-    public static final Item AMETHYST_SHARD = registerItem("amethyst_shard");
+    public static final Item DIAMOND = registerItem("diamond", new Item.Properties().trimMaterial(TrimMaterials.DIAMOND));
+    public static final Item EMERALD = registerItem("emerald", new Item.Properties().trimMaterial(TrimMaterials.EMERALD));
+    public static final Item LAPIS_LAZULI = registerItem("lapis_lazuli", new Item.Properties().trimMaterial(TrimMaterials.LAPIS));
+    public static final Item QUARTZ = registerItem("quartz", new Item.Properties().trimMaterial(TrimMaterials.QUARTZ));
+    public static final Item AMETHYST_SHARD = registerItem("amethyst_shard", new Item.Properties().trimMaterial(TrimMaterials.AMETHYST));
     public static final Item RAW_IRON = registerItem("raw_iron");
-    public static final Item IRON_INGOT = registerItem("iron_ingot");
+    public static final Item IRON_INGOT = registerItem("iron_ingot", new Item.Properties().trimMaterial(TrimMaterials.IRON));
     public static final Item RAW_COPPER = registerItem("raw_copper");
-    public static final Item COPPER_INGOT = registerItem("copper_ingot");
+    public static final Item COPPER_INGOT = registerItem("copper_ingot", new Item.Properties().trimMaterial(TrimMaterials.COPPER));
     public static final Item RAW_GOLD = registerItem("raw_gold");
-    public static final Item GOLD_INGOT = registerItem("gold_ingot");
-    public static final Item NETHERITE_INGOT = registerItem("netherite_ingot", new Item.Properties().fireResistant());
+    public static final Item GOLD_INGOT = registerItem("gold_ingot", new Item.Properties().trimMaterial(TrimMaterials.GOLD));
+    public static final Item NETHERITE_INGOT = registerItem("netherite_ingot", new Item.Properties().fireResistant().trimMaterial(TrimMaterials.NETHERITE));
     public static final Item NETHERITE_SCRAP = registerItem("netherite_scrap", new Item.Properties().fireResistant());
     public static final Item WOODEN_SWORD = registerItem("wooden_sword", new Item.Properties().sword(ToolMaterial.WOOD, 3.0F, -2.4F));
     public static final Item WOODEN_SHOVEL = registerItem("wooden_shovel", properties -> new ShovelItem(ToolMaterial.WOOD, 1.5F, -3.0F, properties));
@@ -1628,7 +1633,7 @@ public class Items {
             .repairable(BREEZE_ROD)
             .attributes(MaceItem.createAttributes())
             .enchantable(15)
-            .component(DataComponents.WEAPON, new Weapon(1, false))
+            .component(DataComponents.WEAPON, new Weapon(1))
     );
     public static final Item ITEM_FRAME = registerItem("item_frame", properties -> new ItemFrameItem(EntityType.ITEM_FRAME, properties));
     public static final Item GLOW_ITEM_FRAME = registerItem("glow_item_frame", properties -> new ItemFrameItem(EntityType.GLOW_ITEM_FRAME, properties));
@@ -1687,7 +1692,7 @@ public class Items {
     public static final Item FIREWORK_ROCKET = registerItem(
         "firework_rocket", FireworkRocketItem::new, new Item.Properties().component(DataComponents.FIREWORKS, new Fireworks(1, List.of()))
     );
-    public static final Item FIREWORK_STAR = registerItem("firework_star", FireworkStarItem::new);
+    public static final Item FIREWORK_STAR = registerItem("firework_star");
     public static final Item ENCHANTED_BOOK = registerItem(
         "enchanted_book",
         new Item.Properties()
@@ -1697,7 +1702,7 @@ public class Items {
             .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
     );
     public static final Item NETHER_BRICK = registerItem("nether_brick");
-    public static final Item RESIN_BRICK = registerItem("resin_brick");
+    public static final Item RESIN_BRICK = registerItem("resin_brick", new Item.Properties().trimMaterial(TrimMaterials.RESIN));
     public static final Item PRISMARINE_SHARD = registerItem("prismarine_shard");
     public static final Item PRISMARINE_CRYSTALS = registerItem("prismarine_crystals");
     public static final Item RABBIT = registerItem("rabbit", new Item.Properties().food(Foods.RABBIT));
@@ -1706,26 +1711,10 @@ public class Items {
     public static final Item RABBIT_FOOT = registerItem("rabbit_foot");
     public static final Item RABBIT_HIDE = registerItem("rabbit_hide");
     public static final Item ARMOR_STAND = registerItem("armor_stand", ArmorStandItem::new, new Item.Properties().stacksTo(16));
-    public static final Item IRON_HORSE_ARMOR = registerItem(
-        "iron_horse_armor",
-        properties -> new AnimalArmorItem(ArmorMaterials.IRON, AnimalArmorItem.BodyType.EQUESTRIAN, SoundEvents.HORSE_ARMOR, false, properties),
-        new Item.Properties().stacksTo(1)
-    );
-    public static final Item GOLDEN_HORSE_ARMOR = registerItem(
-        "golden_horse_armor",
-        properties -> new AnimalArmorItem(ArmorMaterials.GOLD, AnimalArmorItem.BodyType.EQUESTRIAN, SoundEvents.HORSE_ARMOR, false, properties),
-        new Item.Properties().stacksTo(1)
-    );
-    public static final Item DIAMOND_HORSE_ARMOR = registerItem(
-        "diamond_horse_armor",
-        properties -> new AnimalArmorItem(ArmorMaterials.DIAMOND, AnimalArmorItem.BodyType.EQUESTRIAN, SoundEvents.HORSE_ARMOR, false, properties),
-        new Item.Properties().stacksTo(1)
-    );
-    public static final Item LEATHER_HORSE_ARMOR = registerItem(
-        "leather_horse_armor",
-        properties -> new AnimalArmorItem(ArmorMaterials.LEATHER, AnimalArmorItem.BodyType.EQUESTRIAN, SoundEvents.HORSE_ARMOR, false, properties),
-        new Item.Properties().stacksTo(1)
-    );
+    public static final Item IRON_HORSE_ARMOR = registerItem("iron_horse_armor", new Item.Properties().horseArmor(ArmorMaterials.IRON));
+    public static final Item GOLDEN_HORSE_ARMOR = registerItem("golden_horse_armor", new Item.Properties().horseArmor(ArmorMaterials.GOLD));
+    public static final Item DIAMOND_HORSE_ARMOR = registerItem("diamond_horse_armor", new Item.Properties().horseArmor(ArmorMaterials.DIAMOND));
+    public static final Item LEATHER_HORSE_ARMOR = registerItem("leather_horse_armor", new Item.Properties().horseArmor(ArmorMaterials.LEATHER));
     public static final Item LEAD = registerItem("lead", LeadItem::new);
     public static final Item NAME_TAG = registerItem("name_tag", NameTagItem::new);
     public static final Item COMMAND_BLOCK_MINECART = registerItem(
@@ -1853,6 +1842,18 @@ public class Items {
             .component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
             .repairable(ItemTags.WOODEN_TOOL_MATERIALS)
             .equippableUnswappable(EquipmentSlot.OFFHAND)
+            .component(
+                DataComponents.BLOCKS_ATTACKS,
+                new BlocksAttacks(
+                    0.25F,
+                    1.0F,
+                    List.of(BlocksAttacks.DamageReduction.BLOCK_ALL),
+                    new BlocksAttacks.ItemDamageFunction(3.0F, 1.0F, 1.0F),
+                    Optional.of(SoundEvents.SHIELD_BLOCK),
+                    Optional.of(SoundEvents.SHIELD_BREAK)
+                )
+            )
+            .component(DataComponents.BREAK_SOUND, SoundEvents.SHIELD_BREAK)
     );
     public static final Item TOTEM_OF_UNDYING = registerItem(
         "totem_of_undying",
@@ -1939,7 +1940,7 @@ public class Items {
             .attributes(TridentItem.createAttributes())
             .component(DataComponents.TOOL, TridentItem.createToolProperties())
             .enchantable(1)
-            .component(DataComponents.WEAPON, new Weapon(1, false))
+            .component(DataComponents.WEAPON, new Weapon(1))
     );
     public static final Item NAUTILUS_SHELL = registerItem("nautilus_shell", new Item.Properties().rarity(Rarity.UNCOMMON));
     public static final Item HEART_OF_THE_SEA = registerItem("heart_of_the_sea", new Item.Properties().rarity(Rarity.UNCOMMON));
@@ -1958,53 +1959,47 @@ public class Items {
     );
     public static final Item LOOM = registerBlock(Blocks.LOOM);
     public static final Item FLOWER_BANNER_PATTERN = registerItem(
-        "flower_banner_pattern", properties -> new BannerPatternItem(BannerPatternTags.PATTERN_ITEM_FLOWER, properties), new Item.Properties().stacksTo(1)
+        "flower_banner_pattern", new Item.Properties().stacksTo(1).component(DataComponents.PROVIDES_BANNER_PATTERNS, BannerPatternTags.PATTERN_ITEM_FLOWER)
     );
     public static final Item CREEPER_BANNER_PATTERN = registerItem(
         "creeper_banner_pattern",
-        properties -> new BannerPatternItem(BannerPatternTags.PATTERN_ITEM_CREEPER, properties),
-        new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)
+        new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).component(DataComponents.PROVIDES_BANNER_PATTERNS, BannerPatternTags.PATTERN_ITEM_CREEPER)
     );
     public static final Item SKULL_BANNER_PATTERN = registerItem(
         "skull_banner_pattern",
-        properties -> new BannerPatternItem(BannerPatternTags.PATTERN_ITEM_SKULL, properties),
-        new Item.Properties().stacksTo(1).rarity(Rarity.RARE)
+        new Item.Properties().stacksTo(1).rarity(Rarity.RARE).component(DataComponents.PROVIDES_BANNER_PATTERNS, BannerPatternTags.PATTERN_ITEM_SKULL)
     );
     public static final Item MOJANG_BANNER_PATTERN = registerItem(
         "mojang_banner_pattern",
-        properties -> new BannerPatternItem(BannerPatternTags.PATTERN_ITEM_MOJANG, properties),
-        new Item.Properties().stacksTo(1).rarity(Rarity.RARE)
+        new Item.Properties().stacksTo(1).rarity(Rarity.RARE).component(DataComponents.PROVIDES_BANNER_PATTERNS, BannerPatternTags.PATTERN_ITEM_MOJANG)
     );
     public static final Item GLOBE_BANNER_PATTERN = registerItem(
-        "globe_banner_pattern", properties -> new BannerPatternItem(BannerPatternTags.PATTERN_ITEM_GLOBE, properties), new Item.Properties().stacksTo(1)
+        "globe_banner_pattern", new Item.Properties().stacksTo(1).component(DataComponents.PROVIDES_BANNER_PATTERNS, BannerPatternTags.PATTERN_ITEM_GLOBE)
     );
     public static final Item PIGLIN_BANNER_PATTERN = registerItem(
         "piglin_banner_pattern",
-        properties -> new BannerPatternItem(BannerPatternTags.PATTERN_ITEM_PIGLIN, properties),
-        new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)
+        new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).component(DataComponents.PROVIDES_BANNER_PATTERNS, BannerPatternTags.PATTERN_ITEM_PIGLIN)
     );
     public static final Item FLOW_BANNER_PATTERN = registerItem(
         "flow_banner_pattern",
-        properties -> new BannerPatternItem(BannerPatternTags.PATTERN_ITEM_FLOW, properties),
-        new Item.Properties().stacksTo(1).rarity(Rarity.RARE)
+        new Item.Properties().stacksTo(1).rarity(Rarity.RARE).component(DataComponents.PROVIDES_BANNER_PATTERNS, BannerPatternTags.PATTERN_ITEM_FLOW)
     );
     public static final Item GUSTER_BANNER_PATTERN = registerItem(
         "guster_banner_pattern",
-        properties -> new BannerPatternItem(BannerPatternTags.PATTERN_ITEM_GUSTER, properties),
-        new Item.Properties().stacksTo(1).rarity(Rarity.RARE)
+        new Item.Properties().stacksTo(1).rarity(Rarity.RARE).component(DataComponents.PROVIDES_BANNER_PATTERNS, BannerPatternTags.PATTERN_ITEM_GUSTER)
     );
     public static final Item FIELD_MASONED_BANNER_PATTERN = registerItem(
         "field_masoned_banner_pattern",
-        properties -> new BannerPatternItem(BannerPatternTags.PATTERN_ITEM_FIELD_MASONED, properties),
-        new Item.Properties().stacksTo(1)
+        new Item.Properties().stacksTo(1).component(DataComponents.PROVIDES_BANNER_PATTERNS, BannerPatternTags.PATTERN_ITEM_FIELD_MASONED)
     );
     public static final Item BORDURE_INDENTED_BANNER_PATTERN = registerItem(
         "bordure_indented_banner_pattern",
-        properties -> new BannerPatternItem(BannerPatternTags.PATTERN_ITEM_BORDURE_INDENTED, properties),
-        new Item.Properties().stacksTo(1)
+        new Item.Properties().stacksTo(1).component(DataComponents.PROVIDES_BANNER_PATTERNS, BannerPatternTags.PATTERN_ITEM_BORDURE_INDENTED)
     );
     public static final Item GOAT_HORN = registerItem(
-        "goat_horn", properties -> new InstrumentItem(InstrumentTags.GOAT_HORNS, properties), new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1)
+        "goat_horn",
+        InstrumentItem::new,
+        new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1).component(DataComponents.INSTRUMENT, new InstrumentComponent(Instruments.PONDER_GOAT_HORN))
     );
     public static final Item COMPOSTER = registerBlock(Blocks.COMPOSTER);
     public static final Item BARREL = registerBlock(Blocks.BARREL, properties -> properties.component(DataComponents.CONTAINER, ItemContainerContents.EMPTY));
@@ -2034,8 +2029,18 @@ public class Items {
     );
     public static final Item SHROOMLIGHT = registerBlock(Blocks.SHROOMLIGHT);
     public static final Item HONEYCOMB = registerItem("honeycomb", HoneycombItem::new);
-    public static final Item BEE_NEST = registerBlock(Blocks.BEE_NEST, new Item.Properties().component(DataComponents.BEES, List.of()));
-    public static final Item BEEHIVE = registerBlock(Blocks.BEEHIVE, new Item.Properties().component(DataComponents.BEES, List.of()));
+    public static final Item BEE_NEST = registerBlock(
+        Blocks.BEE_NEST,
+        new Item.Properties()
+            .component(DataComponents.BEES, Bees.EMPTY)
+            .component(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(BeehiveBlock.HONEY_LEVEL, 0))
+    );
+    public static final Item BEEHIVE = registerBlock(
+        Blocks.BEEHIVE,
+        new Item.Properties()
+            .component(DataComponents.BEES, Bees.EMPTY)
+            .component(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(BeehiveBlock.HONEY_LEVEL, 0))
+    );
     public static final Item HONEY_BOTTLE = registerItem(
         "honey_bottle",
         new Item.Properties().craftRemainder(GLASS_BOTTLE).food(Foods.HONEY_BOTTLE, Consumables.HONEY_BOTTLE).usingConvertsTo(GLASS_BOTTLE).stacksTo(16)

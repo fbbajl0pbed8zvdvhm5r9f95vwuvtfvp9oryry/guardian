@@ -63,6 +63,11 @@ public class NetherPortalBlock extends Block implements Portal {
     }
 
     @Override
+    protected VoxelShape getEntityInsideCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Entity entity) {
+        return blockState.getShape(blockGetter, blockPos);
+    }
+
+    @Override
     protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
         if (serverLevel.dimensionType().natural()
             && serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)

@@ -31,7 +31,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableWitchTargetGoa
 import net.minecraft.world.entity.ai.goal.target.NearestHealableRaiderTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.entity.projectile.ThrownSplashPotion;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -244,7 +244,7 @@ public class Witch extends Raider implements RangedAttackMob {
 
             if (this.level() instanceof ServerLevel serverLevel) {
                 ItemStack itemStack = PotionContents.createItemStack(Items.SPLASH_POTION, holder);
-                Projectile.spawnProjectileUsingShoot(ThrownPotion::new, serverLevel, itemStack, this, d, e + h * 0.2, g, 0.75F, 8.0F);
+                Projectile.spawnProjectileUsingShoot(ThrownSplashPotion::new, serverLevel, itemStack, this, d, e + h * 0.2, g, 0.75F, 8.0F);
             }
 
             if (!this.isSilent()) {

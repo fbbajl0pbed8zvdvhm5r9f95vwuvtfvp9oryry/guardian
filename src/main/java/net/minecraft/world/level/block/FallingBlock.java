@@ -74,8 +74,6 @@ public abstract class FallingBlock extends Block implements Fallable {
         }
     }
 
-    public int getDustColor(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return -16777216;
-    }
+    public abstract int getDustColor(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos);
 }
 

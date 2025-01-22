@@ -698,6 +698,10 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         TooltipFlag.Default default_ = this.minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL;
         TooltipFlag tooltipFlag = bl ? default_.asCreative() : default_;
         List<Component> list = itemStack.getTooltipLines(Item.TooltipContext.of(this.minecraft.level), this.minecraft.player, tooltipFlag);
+        if (list.isEmpty()) {
+            return list;
+        }
+
         if (bl2 && bl) {
             return list;
         }

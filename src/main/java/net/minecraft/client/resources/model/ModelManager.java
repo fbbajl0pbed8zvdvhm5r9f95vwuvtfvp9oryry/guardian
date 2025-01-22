@@ -52,23 +52,23 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
     private static final FileToIdConverter MODEL_LISTER = FileToIdConverter.json("models");
     private static final Map<ResourceLocation, ResourceLocation> VANILLA_ATLASES = Map.of(
         Sheets.BANNER_SHEET,
-        ResourceLocation.withDefaultNamespace("banner_patterns"),
+        AtlasIds.BANNER_PATTERNS,
         Sheets.BED_SHEET,
-        ResourceLocation.withDefaultNamespace("beds"),
+        AtlasIds.BEDS,
         Sheets.CHEST_SHEET,
-        ResourceLocation.withDefaultNamespace("chests"),
+        AtlasIds.CHESTS,
         Sheets.SHIELD_SHEET,
-        ResourceLocation.withDefaultNamespace("shield_patterns"),
+        AtlasIds.SHIELD_PATTERNS,
         Sheets.SIGN_SHEET,
-        ResourceLocation.withDefaultNamespace("signs"),
+        AtlasIds.SIGNS,
         Sheets.SHULKER_SHEET,
-        ResourceLocation.withDefaultNamespace("shulker_boxes"),
+        AtlasIds.SHULKER_BOXES,
         Sheets.ARMOR_TRIMS_SHEET,
-        ResourceLocation.withDefaultNamespace("armor_trims"),
+        AtlasIds.ARMOR_TRIMS,
         Sheets.DECORATED_POT_SHEET,
-        ResourceLocation.withDefaultNamespace("decorated_pot"),
+        AtlasIds.DECORATED_POT,
         TextureAtlas.LOCATION_BLOCKS,
-        ResourceLocation.withDefaultNamespace("blocks")
+        AtlasIds.BLOCKS
     );
     private Map<ModelResourceLocation, BakedModel> bakedBlockStateModels = Map.of();
     private Map<ResourceLocation, ItemModel> bakedItemStackModels = Map.of();

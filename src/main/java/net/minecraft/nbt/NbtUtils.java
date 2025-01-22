@@ -441,7 +441,7 @@ public final class NbtUtils {
     }
 
     public static CompoundTag snbtToStructure(String string) throws CommandSyntaxException {
-        return unpackStructureTemplate(TagParser.parseTag(string));
+        return unpackStructureTemplate(TagParser.parseCompoundFully(string));
     }
 
     @VisibleForTesting

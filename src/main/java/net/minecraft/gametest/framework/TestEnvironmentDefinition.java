@@ -33,7 +33,7 @@ public interface TestEnvironmentDefinition {
         Registry.register(registry, "all_of", TestEnvironmentDefinition.AllOf.CODEC);
         Registry.register(registry, "game_rules", TestEnvironmentDefinition.SetGameRules.CODEC);
         Registry.register(registry, "time_of_day", TestEnvironmentDefinition.TimeOfDay.CODEC);
-        Registry.register(registry, "raining", TestEnvironmentDefinition.Weather.CODEC);
+        Registry.register(registry, "weather", TestEnvironmentDefinition.Weather.CODEC);
         return Registry.register(registry, "function", TestEnvironmentDefinition.Functions.CODEC);
     }
 

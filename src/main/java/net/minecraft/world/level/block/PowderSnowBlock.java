@@ -96,6 +96,12 @@ public class PowderSnowBlock extends Block implements BucketPickup {
     }
 
     @Override
+    protected VoxelShape getEntityInsideCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Entity entity) {
+        VoxelShape voxelShape = this.getCollisionShape(blockState, blockGetter, blockPos, CollisionContext.of(entity));
+        return voxelShape.isEmpty() ? Shapes.block() : voxelShape;
+    }
+
+    @Override
     protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
         if (collisionContext instanceof EntityCollisionContext entityCollisionContext) {
             Entity entity = entityCollisionContext.getEntity();

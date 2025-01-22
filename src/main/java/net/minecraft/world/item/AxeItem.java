@@ -6,10 +6,10 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -51,7 +51,7 @@ public class AxeItem extends Item {
         .build();
 
     public AxeItem(ToolMaterial toolMaterial, float f, float g, Item.Properties properties) {
-        super(properties.tool(toolMaterial, BlockTags.MINEABLE_WITH_AXE, f, g, true));
+        super(properties.axe(toolMaterial, f, g));
     }
 
     @Override
@@ -59,7 +59,7 @@ public class AxeItem extends Item {
         Level level = useOnContext.getLevel();
         BlockPos blockPos = useOnContext.getClickedPos();
         Player player = useOnContext.getPlayer();
-        if (playerHasShieldUseIntent(useOnContext)) {
+        if (playerHasBlockingItemUseIntent(useOnContext)) {
             return InteractionResult.PASS;
         }
 
@@ -82,9 +82,11 @@ public class AxeItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
-    private static boolean playerHasShieldUseIntent(UseOnContext useOnContext) {
+    private static boolean playerHasBlockingItemUseIntent(UseOnContext useOnContext) {
         Player player = useOnContext.getPlayer();
-        return useOnContext.getHand().equals(InteractionHand.MAIN_HAND) && player.getOffhandItem().is(Items.SHIELD) && !player.isSecondaryUseActive();
+        return useOnContext.getHand().equals(InteractionHand.MAIN_HAND)
+            && player.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS)
+            && !player.isSecondaryUseActive();
     }
 
     private Optional<BlockState> evaluateNewBlockState(Level level, BlockPos blockPos, @Nullable Player player, BlockState blockState) {

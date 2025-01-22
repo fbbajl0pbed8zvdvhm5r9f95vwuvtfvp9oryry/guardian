@@ -68,42 +68,30 @@ public class EntityRenderers {
     }
 
     static {
+        register(EntityType.ACACIA_BOAT, context -> new BoatRenderer(context, ModelLayers.ACACIA_BOAT));
+        register(EntityType.ACACIA_CHEST_BOAT, context -> new BoatRenderer(context, ModelLayers.ACACIA_CHEST_BOAT));
         register(EntityType.ALLAY, AllayRenderer::new);
         register(EntityType.AREA_EFFECT_CLOUD, NoopRenderer::new);
         register(EntityType.ARMADILLO, ArmadilloRenderer::new);
         register(EntityType.ARMOR_STAND, ArmorStandRenderer::new);
         register(EntityType.ARROW, TippableArrowRenderer::new);
         register(EntityType.AXOLOTL, AxolotlRenderer::new);
+        register(EntityType.BAMBOO_CHEST_RAFT, context -> new RaftRenderer(context, ModelLayers.BAMBOO_CHEST_RAFT));
+        register(EntityType.BAMBOO_RAFT, context -> new RaftRenderer(context, ModelLayers.BAMBOO_RAFT));
         register(EntityType.BAT, BatRenderer::new);
         register(EntityType.BEE, BeeRenderer::new);
+        register(EntityType.BIRCH_BOAT, context -> new BoatRenderer(context, ModelLayers.BIRCH_BOAT));
+        register(EntityType.BIRCH_CHEST_BOAT, context -> new BoatRenderer(context, ModelLayers.BIRCH_CHEST_BOAT));
         register(EntityType.BLAZE, BlazeRenderer::new);
         register(EntityType.BLOCK_DISPLAY, DisplayRenderer.BlockDisplayRenderer::new);
-        register(EntityType.OAK_BOAT, context -> new BoatRenderer(context, ModelLayers.OAK_BOAT));
-        register(EntityType.SPRUCE_BOAT, context -> new BoatRenderer(context, ModelLayers.SPRUCE_BOAT));
-        register(EntityType.BIRCH_BOAT, context -> new BoatRenderer(context, ModelLayers.BIRCH_BOAT));
-        register(EntityType.JUNGLE_BOAT, context -> new BoatRenderer(context, ModelLayers.JUNGLE_BOAT));
-        register(EntityType.ACACIA_BOAT, context -> new BoatRenderer(context, ModelLayers.ACACIA_BOAT));
-        register(EntityType.CHERRY_BOAT, context -> new BoatRenderer(context, ModelLayers.CHERRY_BOAT));
-        register(EntityType.DARK_OAK_BOAT, context -> new BoatRenderer(context, ModelLayers.DARK_OAK_BOAT));
-        register(EntityType.PALE_OAK_BOAT, context -> new BoatRenderer(context, ModelLayers.PALE_OAK_BOAT));
-        register(EntityType.MANGROVE_BOAT, context -> new BoatRenderer(context, ModelLayers.MANGROVE_BOAT));
-        register(EntityType.BAMBOO_RAFT, context -> new RaftRenderer(context, ModelLayers.BAMBOO_RAFT));
         register(EntityType.BOGGED, BoggedRenderer::new);
         register(EntityType.BREEZE, BreezeRenderer::new);
         register(EntityType.BREEZE_WIND_CHARGE, WindChargeRenderer::new);
-        register(EntityType.CAT, CatRenderer::new);
         register(EntityType.CAMEL, CamelRenderer::new);
+        register(EntityType.CAT, CatRenderer::new);
         register(EntityType.CAVE_SPIDER, CaveSpiderRenderer::new);
-        register(EntityType.OAK_CHEST_BOAT, context -> new BoatRenderer(context, ModelLayers.OAK_CHEST_BOAT));
-        register(EntityType.SPRUCE_CHEST_BOAT, context -> new BoatRenderer(context, ModelLayers.SPRUCE_CHEST_BOAT));
-        register(EntityType.BIRCH_CHEST_BOAT, context -> new BoatRenderer(context, ModelLayers.BIRCH_CHEST_BOAT));
-        register(EntityType.JUNGLE_CHEST_BOAT, context -> new BoatRenderer(context, ModelLayers.JUNGLE_CHEST_BOAT));
-        register(EntityType.ACACIA_CHEST_BOAT, context -> new BoatRenderer(context, ModelLayers.ACACIA_CHEST_BOAT));
+        register(EntityType.CHERRY_BOAT, context -> new BoatRenderer(context, ModelLayers.CHERRY_BOAT));
         register(EntityType.CHERRY_CHEST_BOAT, context -> new BoatRenderer(context, ModelLayers.CHERRY_CHEST_BOAT));
-        register(EntityType.DARK_OAK_CHEST_BOAT, context -> new BoatRenderer(context, ModelLayers.DARK_OAK_CHEST_BOAT));
-        register(EntityType.PALE_OAK_CHEST_BOAT, context -> new BoatRenderer(context, ModelLayers.PALE_OAK_CHEST_BOAT));
-        register(EntityType.MANGROVE_CHEST_BOAT, context -> new BoatRenderer(context, ModelLayers.MANGROVE_CHEST_BOAT));
-        register(EntityType.BAMBOO_CHEST_RAFT, context -> new RaftRenderer(context, ModelLayers.BAMBOO_CHEST_RAFT));
         register(EntityType.CHEST_MINECART, context -> new MinecartRenderer(context, ModelLayers.CHEST_MINECART));
         register(EntityType.CHICKEN, ChickenRenderer::new);
         register(EntityType.COD, CodRenderer::new);
@@ -111,6 +99,8 @@ public class EntityRenderers {
         register(EntityType.COW, CowRenderer::new);
         register(EntityType.CREAKING, CreakingRenderer::new);
         register(EntityType.CREEPER, CreeperRenderer::new);
+        register(EntityType.DARK_OAK_BOAT, context -> new BoatRenderer(context, ModelLayers.DARK_OAK_BOAT));
+        register(EntityType.DARK_OAK_CHEST_BOAT, context -> new BoatRenderer(context, ModelLayers.DARK_OAK_CHEST_BOAT));
         register(EntityType.DOLPHIN, DolphinRenderer::new);
         register(EntityType.DONKEY, context -> new DonkeyRenderer<>(context, DonkeyRenderer.Type.DONKEY));
         register(EntityType.DRAGON_FIREBALL, DragonFireballRenderer::new);
@@ -155,18 +145,27 @@ public class EntityRenderers {
         register(EntityType.ITEM, ItemEntityRenderer::new);
         register(EntityType.ITEM_DISPLAY, DisplayRenderer.ItemDisplayRenderer::new);
         register(EntityType.ITEM_FRAME, ItemFrameRenderer::new);
-        register(EntityType.OMINOUS_ITEM_SPAWNER, OminousItemSpawnerRenderer::new);
+        register(EntityType.JUNGLE_BOAT, context -> new BoatRenderer(context, ModelLayers.JUNGLE_BOAT));
+        register(EntityType.JUNGLE_CHEST_BOAT, context -> new BoatRenderer(context, ModelLayers.JUNGLE_CHEST_BOAT));
         register(EntityType.LEASH_KNOT, LeashKnotRenderer::new);
         register(EntityType.LIGHTNING_BOLT, LightningBoltRenderer::new);
+        register(EntityType.LINGERING_POTION, ThrownItemRenderer::new);
         register(EntityType.LLAMA, context -> new LlamaRenderer(context, ModelLayers.LLAMA, ModelLayers.LLAMA_BABY));
         register(EntityType.LLAMA_SPIT, LlamaSpitRenderer::new);
         register(EntityType.MAGMA_CUBE, MagmaCubeRenderer::new);
+        register(EntityType.MANGROVE_BOAT, context -> new BoatRenderer(context, ModelLayers.MANGROVE_BOAT));
+        register(EntityType.MANGROVE_CHEST_BOAT, context -> new BoatRenderer(context, ModelLayers.MANGROVE_CHEST_BOAT));
         register(EntityType.MARKER, NoopRenderer::new);
         register(EntityType.MINECART, context -> new MinecartRenderer(context, ModelLayers.MINECART));
         register(EntityType.MOOSHROOM, MushroomCowRenderer::new);
         register(EntityType.MULE, context -> new DonkeyRenderer<>(context, DonkeyRenderer.Type.MULE));
+        register(EntityType.OAK_BOAT, context -> new BoatRenderer(context, ModelLayers.OAK_BOAT));
+        register(EntityType.OAK_CHEST_BOAT, context -> new BoatRenderer(context, ModelLayers.OAK_CHEST_BOAT));
         register(EntityType.OCELOT, OcelotRenderer::new);
+        register(EntityType.OMINOUS_ITEM_SPAWNER, OminousItemSpawnerRenderer::new);
         register(EntityType.PAINTING, PaintingRenderer::new);
+        register(EntityType.PALE_OAK_BOAT, context -> new BoatRenderer(context, ModelLayers.PALE_OAK_BOAT));
+        register(EntityType.PALE_OAK_CHEST_BOAT, context -> new BoatRenderer(context, ModelLayers.PALE_OAK_CHEST_BOAT));
         register(EntityType.PANDA, PandaRenderer::new);
         register(EntityType.PARROT, ParrotRenderer::new);
         register(EntityType.PHANTOM, PhantomRenderer::new);
@@ -197,7 +196,6 @@ public class EntityRenderers {
         );
         register(EntityType.PILLAGER, PillagerRenderer::new);
         register(EntityType.POLAR_BEAR, PolarBearRenderer::new);
-        register(EntityType.POTION, ThrownItemRenderer::new);
         register(EntityType.PUFFERFISH, PufferfishRenderer::new);
         register(EntityType.RABBIT, RabbitRenderer::new);
         register(EntityType.RAVAGER, RavagerRenderer::new);
@@ -216,6 +214,9 @@ public class EntityRenderers {
         register(EntityType.SPAWNER_MINECART, context -> new MinecartRenderer(context, ModelLayers.SPAWNER_MINECART));
         register(EntityType.SPECTRAL_ARROW, SpectralArrowRenderer::new);
         register(EntityType.SPIDER, SpiderRenderer::new);
+        register(EntityType.SPLASH_POTION, ThrownItemRenderer::new);
+        register(EntityType.SPRUCE_BOAT, context -> new BoatRenderer(context, ModelLayers.SPRUCE_BOAT));
+        register(EntityType.SPRUCE_CHEST_BOAT, context -> new BoatRenderer(context, ModelLayers.SPRUCE_CHEST_BOAT));
         register(
             EntityType.SQUID,
             context -> new SquidRenderer<>(
@@ -235,8 +236,8 @@ public class EntityRenderers {
         register(EntityType.VEX, VexRenderer::new);
         register(EntityType.VILLAGER, VillagerRenderer::new);
         register(EntityType.VINDICATOR, VindicatorRenderer::new);
-        register(EntityType.WARDEN, WardenRenderer::new);
         register(EntityType.WANDERING_TRADER, WanderingTraderRenderer::new);
+        register(EntityType.WARDEN, WardenRenderer::new);
         register(EntityType.WIND_CHARGE, WindChargeRenderer::new);
         register(EntityType.WITCH, WitchRenderer::new);
         register(EntityType.WITHER, WitherBossRenderer::new);

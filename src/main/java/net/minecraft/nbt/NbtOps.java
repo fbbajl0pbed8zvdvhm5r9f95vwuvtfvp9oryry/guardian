@@ -28,7 +28,7 @@ public class NbtOps implements DynamicOps<Tag> {
     public static final NbtOps INSTANCE = new NbtOps();
     private static final String WRAPPER_MARKER = "";
 
-    protected NbtOps() {
+    private NbtOps() {
     }
 
     public Tag empty() {
@@ -306,28 +306,25 @@ public class NbtOps implements DynamicOps<Tag> {
                 return Optional.of(NbtOps.InitialListCollector.INSTANCE);
             }
 
-            if (collectionTag instanceof ListTag listTag) {
-                return switch (listTag.getElementType()) {
-                    case 0 -> Optional.of(NbtOps.InitialListCollector.INSTANCE);
-                    case 10 -> Optional.of(new NbtOps.HeterogenousListCollector(listTag));
-                    default -> Optional.of(new NbtOps.HomogenousListCollector(listTag));
-                };
-            }
-
-            if (collectionTag instanceof ByteArrayTag byteArrayTag) {
-                return Optional.of(new NbtOps.ByteListCollector(byteArrayTag.getAsByteArray()));
-            }
-
-            if (collectionTag instanceof IntArrayTag intArrayTag) {
-                return Optional.of(new NbtOps.IntListCollector(intArrayTag.getAsIntArray()));
-            }
-
-            if (collectionTag instanceof LongArrayTag longArrayTag) {
-                return Optional.of(new NbtOps.LongListCollector(longArrayTag.getAsLongArray()));
-            }
+            return switch (collectionTag) {
+                case ListTag listTag -> {
+                    switch (listTag.getElementType()) {
+                        case 0:
+                            yield Optional.of(NbtOps.InitialListCollector.INSTANCE);
+                        case 10:
+                            yield Optional.of(new NbtOps.HeterogenousListCollector(listTag));
+                        default:
+                            yield Optional.of(new NbtOps.HomogenousListCollector(listTag));
+                    }
+                }
+                case ByteArrayTag byteArrayTag -> Optional.of(new NbtOps.ByteListCollector(byteArrayTag.getAsByteArray()));
+                case IntArrayTag intArrayTag -> Optional.of(new NbtOps.IntListCollector(intArrayTag.getAsIntArray()));
+                case LongArrayTag longArrayTag -> Optional.of(new NbtOps.LongListCollector(longArrayTag.getAsLongArray()));
+                default -> Optional.empty();
+            };
+        } else {
+            return Optional.empty();
         }
-
-        return Optional.empty();
     }
 
     static class ByteListCollector implements NbtOps.ListCollector {
@@ -433,22 +430,16 @@ public class NbtOps implements DynamicOps<Tag> {
     }
 
     static class InitialListCollector implements NbtOps.ListCollector {
-        public static final NbtOps.InitialListCollector INSTANCE = new NbtOps.InitialListCollector();
+        public static final NbtOps.ListCollector INSTANCE = new NbtOps.InitialListCollector();
 
         private InitialListCollector() {
         }
 
         @Override
         public NbtOps.ListCollector accept(Tag tag) {
-            if (tag instanceof CompoundTag compoundTag) {
-                return new NbtOps.HeterogenousListCollector().accept(compoundTag);
-            } else if (tag instanceof ByteTag byteTag) {
-                return new NbtOps.ByteListCollector(byteTag.getAsByte());
-            } else if (tag instanceof IntTag intTag) {
-                return new NbtOps.IntListCollector(intTag.getAsInt());
-            } else {
-                return tag instanceof LongTag longTag ? new NbtOps.LongListCollector(longTag.getAsLong()) : new NbtOps.HomogenousListCollector(tag);
-            }
+            return tag instanceof CompoundTag compoundTag
+                ? new NbtOps.HeterogenousListCollector().accept(compoundTag)
+                : new NbtOps.HomogenousListCollector(tag);
         }
 
         @Override

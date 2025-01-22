@@ -624,14 +624,50 @@ public class LocalPlayer extends AbstractClientPlayer {
     @Override
     public void applyInput() {
         if (this.isControlledCamera()) {
-            this.xxa = this.input.getMoveVector().x;
-            this.zza = this.input.getMoveVector().y;
+            Vec2 vec2 = this.modifyInput(this.input.getMoveVector());
+            this.xxa = vec2.x;
+            this.zza = vec2.y;
             this.jumping = this.input.keyPresses.jump();
             this.yBobO = this.yBob;
             this.xBobO = this.xBob;
             this.xBob = this.xBob + (this.getXRot() - this.xBob) * 0.5F;
             this.yBob = this.yBob + (this.getYRot() - this.yBob) * 0.5F;
+        } else {
+            super.applyInput();
         }
+    }
+
+    private Vec2 modifyInput(Vec2 vec2) {
+        if (vec2.lengthSquared() == 0.0F) {
+            return vec2;
+        }
+
+        Vec2 vec22 = vec2.scale(0.98F);
+        if (this.isUsingItem() && !this.isPassenger()) {
+            vec22 = vec22.scale(0.2F);
+        }
+
+        if (this.isMovingSlowly()) {
+            float f = (float)this.getAttributeValue(Attributes.SNEAKING_SPEED);
+            vec22 = vec22.scale(f);
+        }
+
+        return modifyInputSpeedForSquareMovement(vec22);
+    }
+
+    private static Vec2 modifyInputSpeedForSquareMovement(Vec2 vec2) {
+        float f = vec2.length();
+        Vec2 vec22 = vec2.scale(1.0F / f);
+        float g = distanceToUnitSquare(vec22);
+        float h = Math.min(f * g, 1.0F);
+        return vec22.scale(h);
+    }
+
+    private static float distanceToUnitSquare(Vec2 vec2) {
+        float f = Math.abs(vec2.x);
+        float g = Math.abs(vec2.y);
+        float h = g > f ? f / g : g / f;
+        return Mth.sqrt(1.0F + Mth.square(h));
     }
 
     protected boolean isControlledCamera() {
@@ -683,13 +719,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
 
         if (this.isUsingItem() && !this.isPassenger()) {
-            this.input.scaleMoveDirection(0.2F);
             this.sprintTriggerTime = 0;
-        }
-
-        if (this.isMovingSlowly()) {
-            float f = (float)this.getAttributeValue(Attributes.SNEAKING_SPEED);
-            this.input.scaleMoveDirection(f);
         }
 
         boolean bl4 = false;
@@ -829,11 +859,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     private boolean shouldStopSprinting() {
-        return this.hasBlindness()
-            || this.isMovingSlowly()
-            || this.isFallFlying() && !this.isUnderWater()
-            || this.isPassenger() && !this.vehicleCanSprint(this.getVehicle())
-            || this.isUsingItem() && !this.isPassenger() && !this.isUnderWater();
+        return this.hasBlindness() || this.isFallFlying() && !this.isUnderWater() || this.isPassenger() && !this.vehicleCanSprint(this.getVehicle());
     }
 
     private boolean hasBlindness() {
@@ -1067,8 +1093,9 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     private boolean hasEnoughImpulseToStartSprinting() {
-        double d = 0.8;
-        return this.input.hasForwardImpulse() && (this.isUnderWater() || this.input.getMoveVector().length() >= 0.8);
+        return !this.isUnderWater() && !this.isPassenger()
+            ? this.input.hasForwardImpulse() && !this.isMovingSlowly() && !this.isUsingItem()
+            : this.input.hasForwardImpulse();
     }
 
     private boolean hasEnoughFoodToStartSprinting() {

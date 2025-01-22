@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.item.properties.select;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -11,8 +12,9 @@ import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public record DisplayContext() implements SelectItemModelProperty<ItemDisplayContext> {
+    public static final Codec<ItemDisplayContext> VALUE_CODEC = ItemDisplayContext.CODEC;
     public static final SelectItemModelProperty.Type<DisplayContext, ItemDisplayContext> TYPE = SelectItemModelProperty.Type.create(
-        MapCodec.unit(new DisplayContext()), ItemDisplayContext.CODEC
+        MapCodec.unit(new DisplayContext()), VALUE_CODEC
     );
 
     public ItemDisplayContext get(
@@ -24,6 +26,11 @@ public record DisplayContext() implements SelectItemModelProperty<ItemDisplayCon
     @Override
     public SelectItemModelProperty.Type<DisplayContext, ItemDisplayContext> type() {
         return TYPE;
+    }
+
+    @Override
+    public Codec<ItemDisplayContext> valueCodec() {
+        return VALUE_CODEC;
     }
 }
 

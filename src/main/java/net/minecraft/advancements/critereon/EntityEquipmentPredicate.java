@@ -5,7 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.HolderGetter;
-import net.minecraft.core.component.DataComponentPredicate;
+import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -43,7 +43,7 @@ public record EntityEquipmentPredicate(
                 ItemPredicate.Builder.item()
                     .of(holderGetter, Items.WHITE_BANNER)
                     .hasComponents(
-                        DataComponentPredicate.someOf(
+                        DataComponentExactPredicate.someOf(
                             Raid.getOminousBannerInstance(holderGetter2).getComponents(), DataComponents.BANNER_PATTERNS, DataComponents.ITEM_NAME
                         )
                     )

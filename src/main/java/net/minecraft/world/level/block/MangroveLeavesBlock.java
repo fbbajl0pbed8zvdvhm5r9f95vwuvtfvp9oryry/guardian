@@ -3,8 +3,6 @@ package net.minecraft.world.level.block;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
@@ -13,11 +11,10 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class MangroveLeavesBlock extends LeavesBlock implements BonemealableBlock {
+public class MangroveLeavesBlock extends TintedParticleLeavesBlock implements BonemealableBlock {
     public static final MapCodec<MangroveLeavesBlock> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                ExtraCodecs.POSITIVE_INT.fieldOf("leaf_particle_chance").forGetter(mangroveLeavesBlock -> mangroveLeavesBlock.leafParticleChance),
-                ParticleTypes.CODEC.fieldOf("leaf_particle").forGetter(mangroveLeavesBlock -> mangroveLeavesBlock.leafParticle),
+                ExtraCodecs.floatRange(0.0F, 1.0F).fieldOf("leaf_particle_chance").forGetter(mangroveLeavesBlock -> mangroveLeavesBlock.leafParticleChance),
                 propertiesCodec()
             )
             .apply(instance, MangroveLeavesBlock::new)
@@ -28,8 +25,8 @@ public class MangroveLeavesBlock extends LeavesBlock implements BonemealableBloc
         return CODEC;
     }
 
-    public MangroveLeavesBlock(int i, ParticleOptions particleOptions, BlockBehaviour.Properties properties) {
-        super(i, particleOptions, properties);
+    public MangroveLeavesBlock(float f, BlockBehaviour.Properties properties) {
+        super(f, properties);
     }
 
     @Override

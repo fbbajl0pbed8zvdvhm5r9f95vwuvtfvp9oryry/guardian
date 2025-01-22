@@ -99,9 +99,8 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.component.DeathProtection;
 import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -153,6 +152,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
     public static final double MIN_MOVEMENT_DISTANCE = 0.003;
     public static final double DEFAULT_BASE_GRAVITY = 0.08;
     public static final int DEATH_DURATION = 20;
+    protected static final float INPUT_FRICTION = 0.98F;
     private static final int TICKS_PER_ELYTRA_FREE_FALL_EVENT = 10;
     private static final int FREE_FALL_EVENTS_PER_ELYTRA_BREAK = 2;
     public static final float BASE_JUMP_POWER = 0.42F;
@@ -1136,12 +1136,18 @@ public abstract class LivingEntity extends Entity implements Attackable {
         float g = f;
         boolean bl = false;
         float h = 0.0F;
+        BlocksAttacks blocksAttacks = this.getUseItem().get(DataComponents.BLOCKS_ATTACKS);
         if (f > 0.0F && this.isDamageSourceBlocked(damageSource)) {
-            this.hurtCurrentlyUsedShield(f);
-            h = f;
-            f = 0.0F;
+            if (blocksAttacks != null) {
+                blocksAttacks.hurtBlockingItem(this.level(), this.getUseItem(), this, this.getUsedItemHand(), h);
+                h = blocksAttacks.resolveBlockedDamage(damageSource, f);
+            } else {
+                h = f;
+            }
+
+            f -= h;
             if (!damageSource.is(DamageTypeTags.IS_PROJECTILE) && damageSource.getDirectEntity() instanceof LivingEntity livingEntity) {
-                this.blockUsingShield(livingEntity);
+                this.blockUsingItem(serverLevel, livingEntity);
             }
 
             bl = true;
@@ -1180,8 +1186,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.resolveMobResponsibleForDamage(damageSource);
         this.resolvePlayerResponsibleForDamage(damageSource);
         if (bl2) {
-            if (bl) {
-                serverLevel.broadcastEntityEvent(this, (byte)29);
+            if (bl && blocksAttacks != null) {
+                blocksAttacks.onBlocked(serverLevel, this);
             } else {
                 serverLevel.broadcastDamageEvent(this, damageSource);
             }
@@ -1213,6 +1219,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
             if (!this.checkTotemDeathProtection(damageSource)) {
                 if (bl2) {
                     this.makeSound(this.getDeathSound());
+                    this.playSecondaryHurtSound(damageSource);
                 }
 
                 this.die(damageSource);
@@ -1278,11 +1285,11 @@ public abstract class LivingEntity extends Entity implements Attackable {
         return EntityReference.get(this.lastHurtByPlayer, this.level(), Player.class);
     }
 
-    protected void blockUsingShield(LivingEntity livingEntity) {
-        livingEntity.blockedByShield(this);
+    protected void blockUsingItem(ServerLevel serverLevel, LivingEntity livingEntity) {
+        livingEntity.blockedByItem(this);
     }
 
-    protected void blockedByShield(LivingEntity livingEntity) {
+    protected void blockedByItem(LivingEntity livingEntity) {
         livingEntity.knockback(0.5, livingEntity.getX() - this.getX(), livingEntity.getZ() - this.getZ());
     }
 
@@ -1345,8 +1352,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
             bl = true;
         }
 
-        ItemStack itemStack = this.getItemBlockingWith();
-        if (!damageSource.is(DamageTypeTags.BYPASSES_SHIELD) && itemStack != null && itemStack.getItem() instanceof ShieldItem && !bl) {
+        if (!damageSource.is(DamageTypeTags.BYPASSES_BLOCKING) && this.isBlocking() && !bl) {
             Vec3 vec3 = damageSource.getSourcePosition();
             if (vec3 != null) {
                 Vec3 vec32 = this.calculateViewVector(0.0F, this.getYHeadRot());
@@ -1361,13 +1367,14 @@ public abstract class LivingEntity extends Entity implements Attackable {
 
     private void breakItem(ItemStack itemStack) {
         if (!itemStack.isEmpty()) {
-            if (!this.isSilent()) {
+            Holder<SoundEvent> holder = itemStack.get(DataComponents.BREAK_SOUND);
+            if (holder != null && !this.isSilent()) {
                 this.level()
                     .playLocalSound(
                         this.getX(),
                         this.getY(),
                         this.getZ(),
-                        itemStack.getBreakingSound(),
+                        holder.value(),
                         this.getSoundSource(),
                         0.8F,
                         0.8F + this.level().random.nextFloat() * 0.4F,
@@ -1714,9 +1721,6 @@ public abstract class LivingEntity extends Entity implements Attackable {
     protected void hurtHelmet(DamageSource damageSource, float f) {
     }
 
-    protected void hurtCurrentlyUsedShield(float f) {
-    }
-
     protected void doHurtEquipment(DamageSource damageSource, float f, EquipmentSlot... equipmentSlots) {
         if (!(f <= 0.0F)) {
             int i = (int)Math.max(1.0F, f / 4.0F);
@@ -1899,65 +1903,6 @@ public abstract class LivingEntity extends Entity implements Attackable {
                     this.die(this.damageSources().generic());
                 }
                 break;
-            case 4:
-            case 5:
-            case 6:
-            case 7:
-            case 8:
-            case 9:
-            case 10:
-            case 11:
-            case 12:
-            case 13:
-            case 14:
-            case 15:
-            case 16:
-            case 17:
-            case 18:
-            case 19:
-            case 20:
-            case 21:
-            case 22:
-            case 23:
-            case 24:
-            case 25:
-            case 26:
-            case 27:
-            case 28:
-            case 31:
-            case 32:
-            case 33:
-            case 34:
-            case 35:
-            case 36:
-            case 37:
-            case 38:
-            case 39:
-            case 40:
-            case 41:
-            case 42:
-            case 43:
-            case 44:
-            case 45:
-            case 53:
-            case 56:
-            case 57:
-            case 58:
-            case 59:
-            case 61:
-            case 62:
-            case 63:
-            case 64:
-            case 66:
-            default:
-                super.handleEntityEvent(b);
-                break;
-            case 29:
-                this.playSound(SoundEvents.SHIELD_BLOCK, 1.0F, 0.8F + this.level().random.nextFloat() * 0.4F);
-                break;
-            case 30:
-                this.playSound(SoundEvents.SHIELD_BREAK, 0.8F, 0.8F + this.level().random.nextFloat() * 0.4F);
-                break;
             case 46:
                 int i = 128;
 
@@ -2007,6 +1952,9 @@ public abstract class LivingEntity extends Entity implements Attackable {
                 break;
             case 68:
                 this.breakItem(this.getItemBySlot(EquipmentSlot.SADDLE));
+                break;
+            default:
+                super.handleEntityEvent(b);
         }
     }
 
@@ -2769,17 +2717,15 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.setDeltaMovement(d, e, f);
         ProfilerFiller profilerFiller = Profiler.get();
         profilerFiller.push("ai");
+        this.applyInput();
         if (this.isImmobile()) {
             this.jumping = false;
             this.xxa = 0.0F;
             this.zza = 0.0F;
-        } else if (this.isEffectiveAi()) {
-            this.applyInput();
-            if (!this.level().isClientSide) {
-                profilerFiller.push("newAi");
-                this.serverAiStep();
-                profilerFiller.pop();
-            }
+        } else if (this.isEffectiveAi() && !this.level().isClientSide) {
+            profilerFiller.push("newAi");
+            this.serverAiStep();
+            profilerFiller.pop();
         }
 
         profilerFiller.pop();
@@ -2812,8 +2758,6 @@ public abstract class LivingEntity extends Entity implements Attackable {
 
         profilerFiller.pop();
         profilerFiller.push("travel");
-        this.xxa *= 0.98F;
-        this.zza *= 0.98F;
         if (this.isFallFlying()) {
             this.updateFallFlying();
         }
@@ -2873,6 +2817,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
     }
 
     protected void applyInput() {
+        this.xxa *= 0.98F;
+        this.zza *= 0.98F;
     }
 
     public boolean isSensitiveToWater() {
@@ -3281,16 +3227,19 @@ public abstract class LivingEntity extends Entity implements Attackable {
 
     @Nullable
     public ItemStack getItemBlockingWith() {
-        if (this.isUsingItem() && !this.useItem.isEmpty()) {
-            Item item = this.useItem.getItem();
-            if (item.getUseAnimation(this.useItem) != ItemUseAnimation.BLOCK) {
-                return null;
-            } else {
-                return item.getUseDuration(this.useItem, this) - this.useItemRemaining < 5 ? null : this.useItem;
-            }
-        } else {
+        if (!this.isUsingItem()) {
             return null;
         }
+
+        BlocksAttacks blocksAttacks = this.useItem.get(DataComponents.BLOCKS_ATTACKS);
+        if (blocksAttacks != null) {
+            int i = this.useItem.getItem().getUseDuration(this.useItem, this) - this.useItemRemaining;
+            if (i >= blocksAttacks.blockDelayTicks()) {
+                return this.useItem;
+            }
+        }
+
+        return null;
     }
 
     public boolean isSuppressingSlidingDownLadder() {
@@ -3627,9 +3576,9 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.setDeltaMovement(clientboundAddEntityPacket.getXa(), clientboundAddEntityPacket.getYa(), clientboundAddEntityPacket.getZa());
     }
 
-    public boolean canDisableBlocking() {
+    public float getSecondsToDisableBlocking() {
         Weapon weapon = this.getWeaponItem().get(DataComponents.WEAPON);
-        return weapon != null && weapon.canDisableBlocking();
+        return weapon != null ? weapon.disableBlockingForSeconds() : 0.0F;
     }
 
     @Override

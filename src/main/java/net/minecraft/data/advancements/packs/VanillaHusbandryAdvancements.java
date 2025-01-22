@@ -22,9 +22,7 @@ import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.FilledBucketTrigger;
 import net.minecraft.advancements.critereon.FishingRodHookedTrigger;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
-import net.minecraft.advancements.critereon.ItemEnchantmentsPredicate;
 import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.ItemSubPredicates;
 import net.minecraft.advancements.critereon.ItemUsedOnLocationTrigger;
 import net.minecraft.advancements.critereon.LocationPredicate;
 import net.minecraft.advancements.critereon.MinMaxBounds;
@@ -35,8 +33,10 @@ import net.minecraft.advancements.critereon.TameAnimalTrigger;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponentPredicate;
+import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.component.predicates.DataComponentPredicates;
+import net.minecraft.core.component.predicates.EnchantmentsPredicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.advancements.AdvancementSubProvider;
@@ -47,7 +47,9 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.CatVariant;
 import net.minecraft.world.entity.animal.WolfVariant;
+import net.minecraft.world.entity.animal.frog.FrogVariant;
 import net.minecraft.world.item.HoneycombItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -135,13 +137,15 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
         HolderGetter<EntityType<?>> holderGetter = provider.lookupOrThrow(Registries.ENTITY_TYPE);
         HolderGetter<Item> holderGetter2 = provider.lookupOrThrow(Registries.ITEM);
         HolderGetter<Block> holderGetter3 = provider.lookupOrThrow(Registries.BLOCK);
+        HolderLookup<FrogVariant> holderLookup = provider.lookupOrThrow(Registries.FROG_VARIANT);
+        HolderLookup<CatVariant> holderLookup2 = provider.lookupOrThrow(Registries.CAT_VARIANT);
         HolderLookup.RegistryLookup<Enchantment> registryLookup = provider.lookupOrThrow(Registries.ENCHANTMENT);
         AdvancementHolder advancementHolder = Advancement.Builder.advancement()
             .display(
                 Blocks.HAY_BLOCK,
                 Component.translatable("advancements.husbandry.root.title"),
                 Component.translatable("advancements.husbandry.root.description"),
-                ResourceLocation.withDefaultNamespace("textures/gui/advancements/backgrounds/husbandry.png"),
+                ResourceLocation.withDefaultNamespace("gui/advancements/backgrounds/husbandry"),
                 AdvancementType.TASK,
                 false,
                 false,
@@ -292,7 +296,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                 false
             )
             .save(consumer, "husbandry/kill_axolotl_target");
-        addCatVariants(Advancement.Builder.advancement())
+        addCatVariants(Advancement.Builder.advancement(), holderLookup2)
             .parent(advancementHolder4)
             .display(
                 Items.COD,
@@ -398,7 +402,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                 false
             )
             .save(consumer, "husbandry/tadpole_in_a_bucket");
-        AdvancementHolder advancementHolder11 = addLeashedFrogVariants(holderGetter, holderGetter2, Advancement.Builder.advancement())
+        AdvancementHolder advancementHolder11 = addLeashedFrogVariants(holderGetter, holderGetter2, holderLookup, Advancement.Builder.advancement())
             .parent(advancementHolder10)
             .display(
                 Items.LEAD,
@@ -435,8 +439,8 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                     Blocks.BEE_NEST,
                     ItemPredicate.Builder.item()
                         .withSubPredicate(
-                            ItemSubPredicates.ENCHANTMENTS,
-                            ItemEnchantmentsPredicate.enchantments(
+                            DataComponentPredicates.ENCHANTMENTS,
+                            EnchantmentsPredicate.enchantments(
                                 List.of(new EnchantmentPredicate(registryLookup.getOrThrow(Enchantments.SILK_TOUCH), MinMaxBounds.Ints.atLeast(1)))
                             )
                         ),
@@ -636,7 +640,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                                         .body(
                                             ItemPredicate.Builder.item()
                                                 .of(holderGetter2, Items.WOLF_ARMOR)
-                                                .hasComponents(DataComponentPredicate.expect(DataComponents.DAMAGE, 0))
+                                                .hasComponents(DataComponentExactPredicate.expect(DataComponents.DAMAGE, 0))
                                         )
                                 )
                         )
@@ -670,10 +674,9 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
     }
 
     private static Advancement.Builder addLeashedFrogVariants(
-        HolderGetter<EntityType<?>> holderGetter, HolderGetter<Item> holderGetter2, Advancement.Builder builder
+        HolderGetter<EntityType<?>> holderGetter, HolderGetter<Item> holderGetter2, HolderLookup<FrogVariant> holderLookup, Advancement.Builder builder
     ) {
-        BuiltInRegistries.FROG_VARIANT
-            .listElements()
+        holderLookup.listElements()
             .forEach(
                 reference -> builder.addCriterion(
                     reference.key().location().toString(),
@@ -683,7 +686,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                             EntityPredicate.wrap(
                                 EntityPredicate.Builder.entity()
                                     .of(holderGetter, EntityType.FROG)
-                                    .components(DataComponentPredicate.expect(DataComponents.FROG_VARIANT, reference))
+                                    .components(DataComponentExactPredicate.expect(DataComponents.FROG_VARIANT, reference))
                             )
                         )
                     )
@@ -746,15 +749,14 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
         return builder;
     }
 
-    private static Advancement.Builder addCatVariants(Advancement.Builder builder) {
-        BuiltInRegistries.CAT_VARIANT
-            .listElements()
+    private static Advancement.Builder addCatVariants(Advancement.Builder builder, HolderLookup<CatVariant> holderLookup) {
+        holderLookup.listElements()
             .sorted(Comparator.comparing(reference -> reference.key().location()))
             .forEach(
                 reference -> builder.addCriterion(
                     reference.key().location().toString(),
                     TameAnimalTrigger.TriggerInstance.tamedAnimal(
-                        EntityPredicate.Builder.entity().components(DataComponentPredicate.expect(DataComponents.CAT_VARIANT, reference))
+                        EntityPredicate.Builder.entity().components(DataComponentExactPredicate.expect(DataComponents.CAT_VARIANT, reference))
                     )
                 )
             );
@@ -771,7 +773,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                     builder.addCriterion(
                         resourceKey.location().toString(),
                         TameAnimalTrigger.TriggerInstance.tamedAnimal(
-                            EntityPredicate.Builder.entity().components(DataComponentPredicate.expect(DataComponents.WOLF_VARIANT, holder))
+                            EntityPredicate.Builder.entity().components(DataComponentExactPredicate.expect(DataComponents.WOLF_VARIANT, holder))
                         )
                     );
                 }

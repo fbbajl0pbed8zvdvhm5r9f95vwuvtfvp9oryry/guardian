@@ -10,6 +10,7 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.critereon.CriterionValidator;
+import net.minecraft.core.ClientAsset;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -148,7 +149,9 @@ public record Advancement(
             boolean bl2,
             boolean bl3
         ) {
-            return this.display(new DisplayInfo(itemStack, component, component2, Optional.ofNullable(resourceLocation), advancementType, bl, bl2, bl3));
+            return this.display(
+                new DisplayInfo(itemStack, component, component2, Optional.ofNullable(resourceLocation).map(ClientAsset::new), advancementType, bl, bl2, bl3)
+            );
         }
 
         public Advancement.Builder display(
@@ -162,7 +165,16 @@ public record Advancement(
             boolean bl3
         ) {
             return this.display(
-                new DisplayInfo(new ItemStack(itemLike.asItem()), component, component2, Optional.ofNullable(resourceLocation), advancementType, bl, bl2, bl3)
+                new DisplayInfo(
+                    new ItemStack(itemLike.asItem()),
+                    component,
+                    component2,
+                    Optional.ofNullable(resourceLocation).map(ClientAsset::new),
+                    advancementType,
+                    bl,
+                    bl2,
+                    bl3
+                )
             );
         }
 

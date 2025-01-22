@@ -15,26 +15,32 @@ import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Spawner;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.slf4j.Logger;
 
-public final class CustomData {
+public final class CustomData implements TooltipProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final CustomData EMPTY = new CustomData(new CompoundTag());
     private static final String TYPE_TAG = "id";
-    public static final Codec<CustomData> CODEC = Codec.withAlternative(CompoundTag.CODEC, TagParser.AS_CODEC)
+    public static final Codec<CustomData> CODEC = Codec.withAlternative(CompoundTag.CODEC, TagParser.FLATTENED_CODEC)
         .xmap(CustomData::new, customData -> customData.tag);
     public static final Codec<CustomData> CODEC_WITH_ID = CODEC.validate(
         customData -> customData.getUnsafe().contains("id", 8)
@@ -43,6 +49,8 @@ public final class CustomData {
     );
     @Deprecated
     public static final StreamCodec<ByteBuf, CustomData> STREAM_CODEC = ByteBufCodecs.COMPOUND_TAG.map(CustomData::new, customData -> customData.tag);
+    private static final ResourceLocation MOB_SPAWNER_ID = BlockEntityType.MOB_SPAWNER.builtInRegistryHolder().key().location();
+    private static final ResourceLocation TRIAL_SPAWNER_ID = BlockEntityType.TRIAL_SPAWNER.builtInRegistryHolder().key().location();
     private final CompoundTag tag;
 
     private CustomData(CompoundTag compoundTag) {
@@ -185,6 +193,14 @@ public final class CustomData {
     @Deprecated
     public CompoundTag getUnsafe() {
         return this.tag;
+    }
+
+    @Override
+    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
+        ResourceLocation resourceLocation = ResourceLocation.tryParse(this.tag.getString("id"));
+        if (MOB_SPAWNER_ID.equals(resourceLocation) || TRIAL_SPAWNER_ID.equals(resourceLocation)) {
+            Spawner.appendHoverText(this, consumer, "SpawnData");
+        }
     }
 }
 

@@ -6,11 +6,10 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.feature.TreeFeature;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.material.Fluids;
 
 public class PlaceOnGroundDecorator extends TreeDecorator {
     public static final MapCodec<PlaceOnGroundDecorator> CODEC = RecordCodecBuilder.mapCodec(
@@ -69,17 +68,16 @@ public class PlaceOnGroundDecorator extends TreeDecorator {
                     randomSource.nextIntBetweenInclusive(boundingBox.minY(), boundingBox.maxY()),
                     randomSource.nextIntBetweenInclusive(boundingBox.minZ(), boundingBox.maxZ())
                 );
-                this.placeBlockAt(context, mutableBlockPos);
+                this.attemptToPlaceBlockAbove(context, mutableBlockPos);
             }
         }
     }
 
-    private void placeBlockAt(TreeDecorator.Context context, BlockPos blockPos) {
+    private void attemptToPlaceBlockAbove(TreeDecorator.Context context, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.above();
-        if ((context.level().isStateAtPosition(blockPos, BlockBehaviour.BlockStateBase::isAir) || TreeFeature.isVine(context.level(), blockPos2))
-            && TreeFeature.isGrassOrDirt(context.level(), blockPos2.below())
-            && !context.level().isFluidAtPosition(blockPos2, fluidState -> fluidState.is(Fluids.WATER))) {
-            context.setBlock(blockPos2, this.blockStateProvider.getState(context.random(), blockPos));
+        if (context.level().isStateAtPosition(blockPos2, blockState -> blockState.isAir() || blockState.is(Blocks.VINE))
+            && TreeFeature.isGrassOrDirt(context.level(), blockPos)) {
+            context.setBlock(blockPos2, this.blockStateProvider.getState(context.random(), blockPos2));
         }
     }
 }

@@ -76,7 +76,7 @@ public class BlockStateData {
 
     public static Dynamic<?> parse(String string) {
         try {
-            return new Dynamic<>(NbtOps.INSTANCE, TagParser.parseTag(string.replace('\'', '"')));
+            return new Dynamic<>(NbtOps.INSTANCE, TagParser.parseFully(NbtOps.INSTANCE, string.replace('\'', '"')));
         } catch (Exception exception) {
             LOGGER.error("Parsing {}", string, exception);
             throw new RuntimeException(exception);

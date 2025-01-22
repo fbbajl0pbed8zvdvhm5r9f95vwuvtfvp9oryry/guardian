@@ -168,6 +168,7 @@ public abstract class AbstractArrow extends Projectile {
 
                 for (AABB aABB : voxelShape.toAabbs()) {
                     if (aABB.move(blockPos).contains(vec32)) {
+                        this.setDeltaMovement(Vec3.ZERO);
                         this.setInGround(true);
                         break;
                     }
@@ -322,6 +323,11 @@ public abstract class AbstractArrow extends Projectile {
     }
 
     @Override
+    public boolean isPushedByFluid() {
+        return !this.isInGround();
+    }
+
+    @Override
     public void move(MoverType moverType, Vec3 vec3) {
         super.move(moverType, vec3);
         if (moverType != MoverType.SELF && this.shouldFall()) {
@@ -352,20 +358,16 @@ public abstract class AbstractArrow extends Projectile {
     }
 
     @Override
-    public void onAboveBubbleCol(boolean bl, BlockPos blockPos) {
+    public void onAboveBubbleColumn(boolean bl, BlockPos blockPos) {
         if (!this.isInGround()) {
-            double d = bl ? -0.03 : 0.1;
-            this.setDeltaMovement(this.getDeltaMovement().add(0.0, d, 0.0));
-            this.sendBubbleColumnParticles(blockPos);
+            super.onAboveBubbleColumn(bl, blockPos);
         }
     }
 
     @Override
     public void onInsideBubbleColumn(boolean bl) {
         if (!this.isInGround()) {
-            double d = bl ? -0.03 : 0.06;
-            this.setDeltaMovement(this.getDeltaMovement().add(0.0, d, 0.0));
-            this.resetFallDistance();
+            super.onInsideBubbleColumn(bl);
         }
     }
 
@@ -437,8 +439,8 @@ public abstract class AbstractArrow extends Projectile {
                 }
 
                 this.doPostHurtEffects(livingEntity2);
-                if (livingEntity2 instanceof Player && entity2 instanceof ServerPlayer serverPlayer && !this.isSilent()) {
-                    serverPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.ARROW_HIT_PLAYER, 0.0F));
+                if (livingEntity2 instanceof Player && entity2 instanceof ServerPlayer serverPlayer && !this.isSilent() && livingEntity2 != serverPlayer) {
+                    serverPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.PLAY_ARROW_HIT_SOUND, 0.0F));
                 }
 
                 if (!entity.isAlive() && this.piercedAndKilledEntities != null) {

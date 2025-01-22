@@ -1,6 +1,5 @@
 package net.minecraft.world.item;
 
-import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -16,14 +15,6 @@ public class TippedArrowItem extends ArrowItem {
         ItemStack itemStack = super.getDefaultInstance();
         itemStack.set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.POISON));
         return itemStack;
-    }
-
-    @Override
-    public void appendHoverText(ItemStack itemStack, Item.TooltipContext tooltipContext, List<Component> list, TooltipFlag tooltipFlag) {
-        PotionContents potionContents = itemStack.get(DataComponents.POTION_CONTENTS);
-        if (potionContents != null) {
-            potionContents.addPotionTooltip(list::add, itemStack.getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0F), tooltipContext.tickRate());
-        }
     }
 
     @Override
