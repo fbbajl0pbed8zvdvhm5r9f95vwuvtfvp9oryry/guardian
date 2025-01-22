@@ -29,7 +29,7 @@ public class FrogRenderer extends MobRenderer<Frog, FrogRenderState, FrogModel> 
         frogRenderState.croakAnimationState.copyFrom(frog.croakAnimationState);
         frogRenderState.tongueAnimationState.copyFrom(frog.tongueAnimationState);
         frogRenderState.swimIdleAnimationState.copyFrom(frog.swimIdleAnimationState);
-        frogRenderState.texture = frog.getVariant().value().texture();
+        frogRenderState.texture = frog.getVariant().value().assetInfo().texturePath();
     }
 }
 

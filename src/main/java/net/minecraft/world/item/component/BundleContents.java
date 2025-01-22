@@ -68,7 +68,7 @@ public final class BundleContents implements TooltipComponent {
             return BUNDLE_IN_BUNDLE_WEIGHT.add(bundleContents.weight());
         }
 
-        List<BeehiveBlockEntity.Occupant> list = itemStack.getOrDefault(DataComponents.BEES, List.of());
+        List<BeehiveBlockEntity.Occupant> list = itemStack.getOrDefault(DataComponents.BEES, Bees.EMPTY).bees();
         return !list.isEmpty() ? Fraction.ONE : Fraction.getFraction(1, itemStack.getMaxStackSize());
     }
 

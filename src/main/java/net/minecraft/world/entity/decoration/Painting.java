@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.decoration;
 
-import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -14,7 +13,6 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -28,6 +26,7 @@ import net.minecraft.tags.PaintingVariantTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.variant.VariantUtils;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
@@ -39,7 +38,6 @@ public class Painting extends HangingEntity {
     private static final EntityDataAccessor<Holder<PaintingVariant>> DATA_PAINTING_VARIANT_ID = SynchedEntityData.defineId(
         Painting.class, EntityDataSerializers.PAINTING_VARIANT
     );
-    private static final Codec<Holder<PaintingVariant>> VARIANT_CODEC = PaintingVariant.CODEC.fieldOf("variant").codec();
     public static final float DEPTH = 0.0625F;
 
     public Painting(EntityType<? extends Painting> entityType, Level level) {
@@ -48,7 +46,7 @@ public class Painting extends HangingEntity {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(DATA_PAINTING_VARIANT_ID, this.registryAccess().lookupOrThrow(Registries.PAINTING_VARIANT).getAny().orElseThrow());
+        builder.define(DATA_PAINTING_VARIANT_ID, VariantUtils.getAny(this.registryAccess(), Registries.PAINTING_VARIANT));
     }
 
     @Override
@@ -135,18 +133,17 @@ public class Painting extends HangingEntity {
 
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
-        VARIANT_CODEC.encodeStart(this.registryAccess().createSerializationContext(NbtOps.INSTANCE), this.getVariant())
-            .ifSuccess(tag -> compoundTag.merge((CompoundTag)tag));
         compoundTag.putByte("facing", (byte)this.direction.get2DDataValue());
         super.addAdditionalSaveData(compoundTag);
+        VariantUtils.writeVariant(compoundTag, this.getVariant());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
-        VARIANT_CODEC.parse(this.registryAccess().createSerializationContext(NbtOps.INSTANCE), compoundTag).ifSuccess(this::setVariant);
         this.direction = Direction.from2DDataValue(compoundTag.getByte("facing"));
         super.readAdditionalSaveData(compoundTag);
         this.setDirection(this.direction);
+        VariantUtils.readVariant(compoundTag, this.registryAccess(), Registries.PAINTING_VARIANT).ifPresent(this::setVariant);
     }
 
     @Override

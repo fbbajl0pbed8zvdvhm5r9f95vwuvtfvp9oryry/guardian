@@ -17,10 +17,6 @@ public class ClientInput {
         return this.moveVector;
     }
 
-    public void scaleMoveDirection(float f) {
-        this.moveVector = this.moveVector.scale(f);
-    }
-
     public boolean hasForwardImpulse() {
         return this.moveVector.y > 1.0E-5F;
     }

@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -32,7 +31,7 @@ public class ShovelItem extends Item {
     );
 
     public ShovelItem(ToolMaterial toolMaterial, float f, float g, Item.Properties properties) {
-        super(properties.tool(toolMaterial, BlockTags.MINEABLE_WITH_SHOVEL, f, g, false));
+        super(properties.shovel(toolMaterial, f, g));
     }
 
     @Override

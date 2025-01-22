@@ -5,11 +5,12 @@ import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.brigadier.ImmutableStringReader;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.JavaOps;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.Util;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Unit;
 import net.minecraft.util.parsing.packrat.Atom;
@@ -36,7 +37,7 @@ public class ComponentPredicateParser {
         Atom<C> atom11 = Atom.of("component_type");
         Atom<P> atom12 = Atom.of("predicate_type");
         Atom<ResourceLocation> atom13 = Atom.of("id");
-        Atom<Tag> atom14 = Atom.of("tag");
+        Atom<Dynamic<?>> atom14 = Atom.of("tag");
         Dictionary<StringReader> dictionary = new Dictionary<>();
         dictionary.put(
             atom,
@@ -91,14 +92,14 @@ public class ComponentPredicateParser {
 
                 try {
                     if (object != null) {
-                        Tag tag = scope.getOrThrow(atom14);
-                        return Optional.of(context.createPredicateTest(parseState.input(), object, tag));
+                        Dynamic<?> dynamic = scope.getOrThrow(atom14);
+                        return Optional.of(context.createPredicateTest(parseState.input(), object, dynamic));
                     } else {
                         C object2 = scope.getOrThrow(atom11);
-                        Tag tag2 = scope.get(atom14);
+                        Dynamic<?> dynamic2 = scope.get(atom14);
                         return Optional.of(
-                            tag2 != null
-                                ? context.createComponentTest(parseState.input(), object2, tag2)
+                            dynamic2 != null
+                                ? context.createComponentTest(parseState.input(), object2, dynamic2)
                                 : context.createComponentTest(parseState.input(), object2)
                         );
                     }
@@ -110,7 +111,7 @@ public class ComponentPredicateParser {
         );
         dictionary.put(atom11, new ComponentPredicateParser.ComponentLookupRule<>(atom13, context));
         dictionary.put(atom12, new ComponentPredicateParser.PredicateLookupRule<>(atom13, context));
-        dictionary.put(atom14, TagParseRule.INSTANCE);
+        dictionary.put(atom14, new TagParseRule<>(JavaOps.INSTANCE));
         dictionary.put(atom13, ResourceLocationParseRule.INSTANCE);
         return new Grammar<>(dictionary, atom);
     }
@@ -144,7 +145,7 @@ public class ComponentPredicateParser {
 
         Stream<ResourceLocation> listComponentTypes();
 
-        T createComponentTest(ImmutableStringReader immutableStringReader, C object, Tag tag) throws CommandSyntaxException;
+        T createComponentTest(ImmutableStringReader immutableStringReader, C object, Dynamic<?> dynamic) throws CommandSyntaxException;
 
         T createComponentTest(ImmutableStringReader immutableStringReader, C object);
 
@@ -152,7 +153,7 @@ public class ComponentPredicateParser {
 
         Stream<ResourceLocation> listPredicateTypes();
 
-        T createPredicateTest(ImmutableStringReader immutableStringReader, P object, Tag tag) throws CommandSyntaxException;
+        T createPredicateTest(ImmutableStringReader immutableStringReader, P object, Dynamic<?> dynamic) throws CommandSyntaxException;
 
         T negate(T object);
 

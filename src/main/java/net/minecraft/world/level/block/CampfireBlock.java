@@ -200,11 +200,6 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
             }
         }
 
-        BlockEntity blockEntity = levelAccessor.getBlockEntity(blockPos);
-        if (blockEntity instanceof CampfireBlockEntity) {
-            ((CampfireBlockEntity)blockEntity).dowse();
-        }
-
         levelAccessor.gameEvent(entity, GameEvent.BLOCK_CHANGE, blockPos);
     }
 

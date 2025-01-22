@@ -1,7 +1,7 @@
 package net.minecraft.world.item;
 
-import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,6 +16,7 @@ import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.decoration.Painting;
 import net.minecraft.world.entity.decoration.PaintingVariant;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -79,16 +80,17 @@ public class HangingEntityItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack itemStack, Item.TooltipContext tooltipContext, List<Component> list, TooltipFlag tooltipFlag) {
-        super.appendHoverText(itemStack, tooltipContext, list, tooltipFlag);
-        if (this.type == EntityType.PAINTING) {
+    public void appendHoverText(
+        ItemStack itemStack, Item.TooltipContext tooltipContext, TooltipDisplay tooltipDisplay, Consumer<Component> consumer, TooltipFlag tooltipFlag
+    ) {
+        if (this.type == EntityType.PAINTING && tooltipDisplay.shows(DataComponents.PAINTING_VARIANT)) {
             Holder<PaintingVariant> holder = itemStack.get(DataComponents.PAINTING_VARIANT);
             if (holder != null) {
-                holder.value().title().ifPresent(list::add);
-                holder.value().author().ifPresent(list::add);
-                list.add(Component.translatable("painting.dimensions", holder.value().width(), holder.value().height()));
+                holder.value().title().ifPresent(consumer);
+                holder.value().author().ifPresent(consumer);
+                consumer.accept(Component.translatable("painting.dimensions", holder.value().width(), holder.value().height()));
             } else if (tooltipFlag.isCreative()) {
-                list.add(TOOLTIP_RANDOM_VARIANT);
+                consumer.accept(TOOLTIP_RANDOM_VARIANT);
             }
         }
     }

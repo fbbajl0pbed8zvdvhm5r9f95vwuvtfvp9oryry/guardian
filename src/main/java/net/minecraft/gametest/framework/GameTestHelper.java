@@ -171,7 +171,7 @@ public class GameTestHelper {
     public <E extends Entity> E findClosestEntity(EntityType<E> entityType, int i, int j, int k, double d) {
         List<E> list = this.findEntities(entityType, i, j, k, d);
         if (list.isEmpty()) {
-            throw this.assertionException("test.error.expected_entity_at_pos", entityType.getDescription(), i, j, k);
+            throw this.assertionException("test.error.expected_entity_around", entityType.getDescription(), i, j, k);
         }
 
         if (list.size() > 1) {

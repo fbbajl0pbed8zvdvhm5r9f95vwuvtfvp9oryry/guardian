@@ -14,7 +14,8 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.FrogVariant;
+import net.minecraft.world.entity.animal.frog.FrogVariant;
+import net.minecraft.world.entity.animal.frog.FrogVariants;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potions;
@@ -48,6 +49,7 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
     @Override
     public void generate() {
         HolderGetter<EntityType<?>> holderGetter = this.registries.lookupOrThrow(Registries.ENTITY_TYPE);
+        HolderGetter<FrogVariant> holderGetter2 = this.registries.lookupOrThrow(Registries.FROG_VARIANT);
         this.add(EntityType.ALLAY, LootTable.lootTable());
         this.add(EntityType.ARMADILLO, LootTable.lootTable());
         this.add(EntityType.ARMOR_STAND, LootTable.lootTable());
@@ -476,17 +478,17 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
                         .add(
                             LootItem.lootTableItem(Items.PEARLESCENT_FROGLIGHT)
                                 .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
-                                .when(this.killedByFrogVariant(holderGetter, FrogVariant.WARM))
+                                .when(this.killedByFrogVariant(holderGetter, holderGetter2, FrogVariants.WARM))
                         )
                         .add(
                             LootItem.lootTableItem(Items.VERDANT_FROGLIGHT)
                                 .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
-                                .when(this.killedByFrogVariant(holderGetter, FrogVariant.COLD))
+                                .when(this.killedByFrogVariant(holderGetter, holderGetter2, FrogVariants.COLD))
                         )
                         .add(
                             LootItem.lootTableItem(Items.OCHRE_FROGLIGHT)
                                 .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
-                                .when(this.killedByFrogVariant(holderGetter, FrogVariant.TEMPERATE))
+                                .when(this.killedByFrogVariant(holderGetter, holderGetter2, FrogVariants.TEMPERATE))
                         )
                 )
         );

@@ -33,7 +33,7 @@ public record ToolMaterial(
         return properties.durability(this.durability).repairable(this.repairItems).enchantable(this.enchantmentValue);
     }
 
-    public Item.Properties applyToolProperties(Item.Properties properties, TagKey<Block> tagKey, float f, float g, boolean bl) {
+    public Item.Properties applyToolProperties(Item.Properties properties, TagKey<Block> tagKey, float f, float g, float h) {
         HolderGetter<Block> holderGetter = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
         return this.applyCommonProperties(properties)
             .component(
@@ -49,7 +49,7 @@ public record ToolMaterial(
                 )
             )
             .attributes(this.createToolAttributes(f, g))
-            .component(DataComponents.WEAPON, new Weapon(2, bl));
+            .component(DataComponents.WEAPON, new Weapon(2, h));
     }
 
     private ItemAttributeModifiers createToolAttributes(float f, float g) {
@@ -84,7 +84,7 @@ public record ToolMaterial(
                 )
             )
             .attributes(this.createSwordAttributes(f, g))
-            .component(DataComponents.WEAPON, new Weapon(1, false));
+            .component(DataComponents.WEAPON, new Weapon(1));
     }
 
     private ItemAttributeModifiers createSwordAttributes(float f, float g) {

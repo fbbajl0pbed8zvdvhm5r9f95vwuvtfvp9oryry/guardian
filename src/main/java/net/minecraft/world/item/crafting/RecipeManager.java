@@ -42,7 +42,7 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
         RecipePropertySet.SMITHING_ADDITION,
         recipe -> recipe instanceof SmithingRecipe smithingRecipe ? smithingRecipe.additionIngredient() : Optional.empty(),
         RecipePropertySet.SMITHING_BASE,
-        recipe -> recipe instanceof SmithingRecipe smithingRecipe ? smithingRecipe.baseIngredient() : Optional.empty(),
+        recipe -> recipe instanceof SmithingRecipe smithingRecipe ? Optional.of(smithingRecipe.baseIngredient()) : Optional.empty(),
         RecipePropertySet.SMITHING_TEMPLATE,
         recipe -> recipe instanceof SmithingRecipe smithingRecipe ? smithingRecipe.templateIngredient() : Optional.empty(),
         RecipePropertySet.FURNACE_INPUT,

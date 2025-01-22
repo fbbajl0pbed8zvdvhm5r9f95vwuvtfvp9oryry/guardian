@@ -2,14 +2,10 @@ package net.minecraft.world.item.equipment;
 
 import java.util.Map;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderSet;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -26,28 +22,6 @@ public record ArmorMaterial(
     TagKey<Item> repairIngredient,
     ResourceKey<EquipmentAsset> assetId
 ) {
-    public Item.Properties animalProperties(Item.Properties properties, HolderSet<EntityType<?>> holderSet) {
-        return properties.durability(ArmorType.BODY.getDurability(this.durability))
-            .attributes(this.createAttributes(ArmorType.BODY))
-            .repairable(this.repairIngredient)
-            .component(
-                DataComponents.EQUIPPABLE,
-                Equippable.builder(EquipmentSlot.BODY).setEquipSound(this.equipSound).setAsset(this.assetId).setAllowedEntities(holderSet).build()
-            );
-    }
-
-    public Item.Properties animalProperties(Item.Properties properties, Holder<SoundEvent> holder, boolean bl, HolderSet<EntityType<?>> holderSet) {
-        if (bl) {
-            properties = properties.durability(ArmorType.BODY.getDurability(this.durability)).repairable(this.repairIngredient);
-        }
-
-        return properties.attributes(this.createAttributes(ArmorType.BODY))
-            .component(
-                DataComponents.EQUIPPABLE,
-                Equippable.builder(EquipmentSlot.BODY).setEquipSound(holder).setAsset(this.assetId).setAllowedEntities(holderSet).setDamageOnHurt(bl).build()
-            );
-    }
-
     public ItemAttributeModifiers createAttributes(ArmorType armorType) {
         int i = this.defense.getOrDefault(armorType, 0);
         ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder();

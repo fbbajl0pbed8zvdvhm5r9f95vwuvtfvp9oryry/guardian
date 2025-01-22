@@ -22,6 +22,8 @@ public interface SelectItemModelProperty<T> {
     @Nullable
     T get(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext);
 
+    Codec<T> valueCodec();
+
     SelectItemModelProperty.Type<? extends SelectItemModelProperty<T>, T> type();
 
     @Environment(EnvType.CLIENT)

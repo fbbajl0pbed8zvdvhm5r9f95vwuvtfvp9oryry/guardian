@@ -101,7 +101,7 @@ import net.minecraft.world.ticks.LevelTickAccess;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class ClientLevel extends Level {
+public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel> {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final double FLUID_PARTICLE_SPAWN_OFFSET = 0.05;
     private static final int NORMAL_LIGHT_UPDATES_PER_FRAME = 10;
@@ -893,6 +893,16 @@ public class ClientLevel extends Level {
     @Override
     public int getSeaLevel() {
         return this.seaLevel;
+    }
+
+    @Override
+    public int getClientLeafTintColor(BlockPos blockPos) {
+        return Minecraft.getInstance().getBlockColors().getColor(this.getBlockState(blockPos), this, blockPos, 0);
+    }
+
+    @Override
+    public void registerForCleaning(CacheSlot<ClientLevel, ?> cacheSlot) {
+        this.connection.registerForCleaning(cacheSlot);
     }
 
     @Environment(EnvType.CLIENT)

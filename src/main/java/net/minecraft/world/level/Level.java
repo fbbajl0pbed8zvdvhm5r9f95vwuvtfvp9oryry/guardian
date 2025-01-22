@@ -993,6 +993,10 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
 
     public abstract FuelValues fuelValues();
 
+    public int getClientLeafTintColor(BlockPos blockPos) {
+        return 0;
+    }
+
     public enum ExplosionInteraction implements StringRepresentable {
         NONE("none"),
         BLOCK("block"),

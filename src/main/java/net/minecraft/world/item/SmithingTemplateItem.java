@@ -1,11 +1,13 @@
 package net.minecraft.world.item;
 
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 public class SmithingTemplateItem extends Item {
     private static final ChatFormatting TITLE_FORMAT = ChatFormatting.GRAY;
@@ -150,14 +152,15 @@ public class SmithingTemplateItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack itemStack, Item.TooltipContext tooltipContext, List<Component> list, TooltipFlag tooltipFlag) {
-        super.appendHoverText(itemStack, tooltipContext, list, tooltipFlag);
-        list.add(SMITHING_TEMPLATE_SUFFIX);
-        list.add(CommonComponents.EMPTY);
-        list.add(APPLIES_TO_TITLE);
-        list.add(CommonComponents.space().append(this.appliesTo));
-        list.add(INGREDIENTS_TITLE);
-        list.add(CommonComponents.space().append(this.ingredients));
+    public void appendHoverText(
+        ItemStack itemStack, Item.TooltipContext tooltipContext, TooltipDisplay tooltipDisplay, Consumer<Component> consumer, TooltipFlag tooltipFlag
+    ) {
+        consumer.accept(SMITHING_TEMPLATE_SUFFIX);
+        consumer.accept(CommonComponents.EMPTY);
+        consumer.accept(APPLIES_TO_TITLE);
+        consumer.accept(CommonComponents.space().append(this.appliesTo));
+        consumer.accept(INGREDIENTS_TITLE);
+        consumer.accept(CommonComponents.space().append(this.ingredients));
     }
 
     public Component getBaseSlotDescription() {

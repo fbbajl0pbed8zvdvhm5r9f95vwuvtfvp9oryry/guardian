@@ -12,6 +12,7 @@ import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.CommonComponents;
@@ -30,13 +31,16 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.ConsumableListener;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.TooltipProvider;
 import net.minecraft.world.level.Level;
 
 public record PotionContents(Optional<Holder<Potion>> potion, Optional<Integer> customColor, List<MobEffectInstance> customEffects, Optional<String> customName)
-    implements ConsumableListener {
+    implements ConsumableListener,
+    TooltipProvider {
     public static final PotionContents EMPTY = new PotionContents(Optional.empty(), Optional.empty(), List.of(), Optional.empty());
     private static final Component NO_EFFECT = Component.translatable("effect.none").withStyle(ChatFormatting.GRAY);
     public static final int BASE_POTION_COLOR = -13083194;
@@ -147,10 +151,6 @@ public record PotionContents(Optional<Holder<Potion>> potion, Optional<Integer> 
         return Lists.transform(this.customEffects, MobEffectInstance::new);
     }
 
-    public void addPotionTooltip(Consumer<Component> consumer, float f, float g) {
-        addPotionTooltip(this.getAllEffects(), consumer, f, g);
-    }
-
     public void applyToLivingEntity(LivingEntity livingEntity, float f) {
         if (livingEntity.level() instanceof ServerLevel serverLevel) {
             Player player2 = livingEntity instanceof Player player ? player : null;
@@ -237,6 +237,13 @@ public record PotionContents(Optional<Holder<Potion>> potion, Optional<Integer> 
     @Override
     public void onConsume(Level level, LivingEntity livingEntity, ItemStack itemStack, Consumable consumable) {
         this.applyToLivingEntity(livingEntity, itemStack.getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0F));
+    }
+
+    @Override
+    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
+        addPotionTooltip(
+            this.getAllEffects(), consumer, dataComponentGetter.getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0F), tooltipContext.tickRate()
+        );
     }
 }
 

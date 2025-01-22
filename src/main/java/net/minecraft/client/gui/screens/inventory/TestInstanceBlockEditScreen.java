@@ -60,33 +60,9 @@ public class TestInstanceBlockEditScreen extends Screen {
     @Override
     protected void init() {
         int i = this.width / 2 - 158;
-        this.addRenderableWidget(Button.builder(Component.literal("Run Test"), button -> {
-            this.sendToServer(ServerboundTestInstanceBlockActionPacket.Action.RUN);
-            this.minecraft.setScreen(null);
-        }).bounds(this.widgetX(0, 3), 210, widgetSize(3), 20).build());
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onDone()).bounds(this.widgetX(1, 3), 210, widgetSize(3), 20).build());
-        this.addRenderableWidget(
-            Button.builder(CommonComponents.GUI_CANCEL, button -> this.onCancel()).bounds(this.widgetX(2, 3), 210, widgetSize(3), 20).build()
-        );
         boolean bl = SharedConstants.IS_RUNNING_IN_IDE;
         int j = bl ? 3 : 2;
         int k = widgetSize(j);
-        int l = 0;
-        this.addRenderableWidget(Button.builder(Component.translatable("Reset and Load"), button -> {
-            this.sendToServer(ServerboundTestInstanceBlockActionPacket.Action.RESET);
-            this.minecraft.setScreen(null);
-        }).bounds(this.widgetX(l++, j), 185, k, 20).build());
-        this.saveButton = this.addRenderableWidget(Button.builder(Component.translatable("Save Structure"), button -> {
-            this.sendToServer(ServerboundTestInstanceBlockActionPacket.Action.SAVE);
-            this.minecraft.setScreen(null);
-        }).bounds(this.widgetX(l++, j), 185, k, 20).build());
-        if (bl) {
-            this.exportButton = this.addRenderableWidget(Button.builder(Component.literal("Export Structure"), button -> {
-                this.sendToServer(ServerboundTestInstanceBlockActionPacket.Action.EXPORT);
-                this.minecraft.setScreen(null);
-            }).bounds(this.widgetX(l++, j), 185, k, 20).build());
-        }
-
         this.idEdit = new EditBox(this.font, i, 40, 316, 20, Component.translatable("test_instance_block.test_id"));
         this.idEdit.setMaxLength(128);
         Optional<ResourceKey<GameTestInstance>> optional = this.blockEntity.test();
@@ -99,7 +75,7 @@ public class TestInstanceBlockEditScreen extends Screen {
         this.infoWidget = new FittingMultiLineTextWidget(i, 70, 316, 8 * 9, Component.literal(""), this.font);
         this.addRenderableWidget(this.infoWidget);
         Vec3i vec3i = this.blockEntity.getSize();
-        l = 0;
+        int l = 0;
         this.sizeXEdit = new EditBox(this.font, this.widgetX(l++, 5), 160, widgetSize(5), 20, Component.translatable("structure_block.size.x"));
         this.sizeXEdit.setMaxLength(15);
         this.addRenderableWidget(this.sizeXEdit);
@@ -121,6 +97,30 @@ public class TestInstanceBlockEditScreen extends Screen {
             CycleButton.onOffBuilder(!this.blockEntity.ignoreEntities())
                 .displayOnlyValue()
                 .create(this.widgetX(l++, 5), 160, widgetSize(5), 20, INCLUDE_ENTITIES_LABEL)
+        );
+        l = 0;
+        this.addRenderableWidget(Button.builder(Component.translatable("test_instance.action.reset"), button -> {
+            this.sendToServer(ServerboundTestInstanceBlockActionPacket.Action.RESET);
+            this.minecraft.setScreen(null);
+        }).bounds(this.widgetX(l++, j), 185, k, 20).build());
+        this.saveButton = this.addRenderableWidget(Button.builder(Component.translatable("test_instance.action.save"), button -> {
+            this.sendToServer(ServerboundTestInstanceBlockActionPacket.Action.SAVE);
+            this.minecraft.setScreen(null);
+        }).bounds(this.widgetX(l++, j), 185, k, 20).build());
+        if (bl) {
+            this.exportButton = this.addRenderableWidget(Button.builder(Component.literal("Export Structure"), button -> {
+                this.sendToServer(ServerboundTestInstanceBlockActionPacket.Action.EXPORT);
+                this.minecraft.setScreen(null);
+            }).bounds(this.widgetX(l++, j), 185, k, 20).build());
+        }
+
+        this.addRenderableWidget(Button.builder(Component.translatable("test_instance.action.run"), button -> {
+            this.sendToServer(ServerboundTestInstanceBlockActionPacket.Action.RUN);
+            this.minecraft.setScreen(null);
+        }).bounds(this.widgetX(0, 3), 210, widgetSize(3), 20).build());
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onDone()).bounds(this.widgetX(1, 3), 210, widgetSize(3), 20).build());
+        this.addRenderableWidget(
+            Button.builder(CommonComponents.GUI_CANCEL, button -> this.onCancel()).bounds(this.widgetX(2, 3), 210, widgetSize(3), 20).build()
         );
         this.updateTestInfo(true);
     }
@@ -165,9 +165,10 @@ public class TestInstanceBlockEditScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
+        int k = this.width / 2 - 158;
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 10, 16777215);
-        guiGraphics.drawString(this.font, ID_LABEL, this.width / 2 - 153, 30, 12632256);
-        guiGraphics.drawString(this.font, SIZE_LABEL, this.width / 2 - 153, 150, 12632256);
+        guiGraphics.drawString(this.font, ID_LABEL, k, 30, 12632256);
+        guiGraphics.drawString(this.font, SIZE_LABEL, k, 150, 12632256);
         guiGraphics.drawString(this.font, ROTATION_LABEL, this.rotationButton.getX(), 150, 12632256);
         guiGraphics.drawString(this.font, INCLUDE_ENTITIES_LABEL, this.includeEntitiesButton.getX(), 150, 12632256);
     }
@@ -175,7 +176,7 @@ public class TestInstanceBlockEditScreen extends Screen {
     private void updateTestInfo(boolean bl) {
         boolean bl2 = this.sendToServer(bl ? ServerboundTestInstanceBlockActionPacket.Action.INIT : ServerboundTestInstanceBlockActionPacket.Action.QUERY);
         if (!bl2) {
-            this.infoWidget.setMessage(Component.literal("Invalid test ID").withStyle(ChatFormatting.RED));
+            this.infoWidget.setMessage(Component.translatable("test_instance.description.invalid_id").withStyle(ChatFormatting.RED));
         }
 
         this.updateSaveState();
@@ -222,6 +223,11 @@ public class TestInstanceBlockEditScreen extends Screen {
         } catch (NumberFormatException numberFormatException) {
             return 1;
         }
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.renderTransparentBackground(guiGraphics);
     }
 }
 

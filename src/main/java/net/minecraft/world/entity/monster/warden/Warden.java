@@ -171,8 +171,8 @@ public class Warden extends Monster implements VibrationSystem {
     }
 
     @Override
-    public boolean canDisableBlocking() {
-        return true;
+    public float getSecondsToDisableBlocking() {
+        return 5.0F;
     }
 
     @Override

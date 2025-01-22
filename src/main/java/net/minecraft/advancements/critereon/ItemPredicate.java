@@ -9,7 +9,8 @@ import java.util.function.Predicate;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryCodecs;
-import net.minecraft.core.component.DataComponentPredicate;
+import net.minecraft.core.component.DataComponentExactPredicate;
+import net.minecraft.core.component.predicates.DataComponentPredicate;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -17,14 +18,17 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
 public record ItemPredicate(
-    Optional<HolderSet<Item>> items, MinMaxBounds.Ints count, DataComponentPredicate components, Map<ItemSubPredicate.Type<?>, ItemSubPredicate> subPredicates
+    Optional<HolderSet<Item>> items,
+    MinMaxBounds.Ints count,
+    DataComponentExactPredicate components,
+    Map<DataComponentPredicate.Type<?>, DataComponentPredicate> subPredicates
 ) implements Predicate<ItemStack> {
     public static final Codec<ItemPredicate> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 RegistryCodecs.homogeneousList(Registries.ITEM).optionalFieldOf("items").forGetter(ItemPredicate::items),
                 MinMaxBounds.Ints.CODEC.optionalFieldOf("count", MinMaxBounds.Ints.ANY).forGetter(ItemPredicate::count),
-                DataComponentPredicate.CODEC.optionalFieldOf("components", DataComponentPredicate.EMPTY).forGetter(ItemPredicate::components),
-                ItemSubPredicate.CODEC.optionalFieldOf("predicates", Map.of()).forGetter(ItemPredicate::subPredicates)
+                DataComponentExactPredicate.CODEC.optionalFieldOf("components", DataComponentExactPredicate.EMPTY).forGetter(ItemPredicate::components),
+                DataComponentPredicate.CODEC.optionalFieldOf("predicates", Map.of()).forGetter(ItemPredicate::subPredicates)
             )
             .apply(instance, ItemPredicate::new)
     );
@@ -42,8 +46,8 @@ public record ItemPredicate(
             return false;
         }
 
-        for (ItemSubPredicate itemSubPredicate : this.subPredicates.values()) {
-            if (!itemSubPredicate.matches(itemStack)) {
+        for (DataComponentPredicate dataComponentPredicate : this.subPredicates.values()) {
+            if (!dataComponentPredicate.matches(itemStack)) {
                 return false;
             }
         }
@@ -54,8 +58,8 @@ public record ItemPredicate(
     public static class Builder {
         private Optional<HolderSet<Item>> items = Optional.empty();
         private MinMaxBounds.Ints count = MinMaxBounds.Ints.ANY;
-        private DataComponentPredicate components = DataComponentPredicate.EMPTY;
-        private final ImmutableMap.Builder<ItemSubPredicate.Type<?>, ItemSubPredicate> subPredicates = ImmutableMap.builder();
+        private DataComponentExactPredicate components = DataComponentExactPredicate.EMPTY;
+        private final ImmutableMap.Builder<DataComponentPredicate.Type<?>, DataComponentPredicate> subPredicates = ImmutableMap.builder();
 
         private Builder() {
         }
@@ -79,13 +83,13 @@ public record ItemPredicate(
             return this;
         }
 
-        public <T extends ItemSubPredicate> ItemPredicate.Builder withSubPredicate(ItemSubPredicate.Type<T> type, T itemSubPredicate) {
-            this.subPredicates.put(type, itemSubPredicate);
+        public <T extends DataComponentPredicate> ItemPredicate.Builder withSubPredicate(DataComponentPredicate.Type<T> type, T dataComponentPredicate) {
+            this.subPredicates.put(type, dataComponentPredicate);
             return this;
         }
 
-        public ItemPredicate.Builder hasComponents(DataComponentPredicate dataComponentPredicate) {
-            this.components = dataComponentPredicate;
+        public ItemPredicate.Builder hasComponents(DataComponentExactPredicate dataComponentExactPredicate) {
+            this.components = dataComponentExactPredicate;
             return this;
         }
 

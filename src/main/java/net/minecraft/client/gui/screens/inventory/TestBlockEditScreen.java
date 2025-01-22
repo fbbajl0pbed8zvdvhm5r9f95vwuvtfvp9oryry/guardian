@@ -37,8 +37,12 @@ public class TestBlockEditScreen extends Screen {
 
     @Override
     public void init() {
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onDone()).bounds(this.width / 2 - 4 - 150, 210, 150, 20).build());
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onCancel()).bounds(this.width / 2 + 4, 210, 150, 20).build());
+        this.messageEdit = new EditBox(this.font, this.width / 2 - 152, 80, 240, 20, Component.translatable("test_block.message"));
+        this.messageEdit.setMaxLength(128);
+        this.messageEdit.setValue(this.message);
+        this.addRenderableWidget(this.messageEdit);
+        this.setInitialFocus(this.messageEdit);
+        this.updateMode(this.mode);
         this.addRenderableWidget(
             CycleButton.builder(TestBlockMode::getDisplayName)
                 .withValues(MODES)
@@ -46,19 +50,18 @@ public class TestBlockEditScreen extends Screen {
                 .withInitialValue(this.mode)
                 .create(this.width / 2 - 4 - 150, 185, 50, 20, TITLE, (cycleButton, testBlockMode) -> this.updateMode(testBlockMode))
         );
-        this.messageEdit = new EditBox(this.font, this.width / 2 - 152, 80, 240, 20, Component.translatable("test_block.message"));
-        this.messageEdit.setMaxLength(128);
-        this.messageEdit.setValue(this.message);
-        this.addRenderableWidget(this.messageEdit);
-        this.setInitialFocus(this.messageEdit);
-        this.updateMode(this.mode);
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onDone()).bounds(this.width / 2 - 4 - 150, 210, 150, 20).build());
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onCancel()).bounds(this.width / 2 + 4, 210, 150, 20).build());
     }
 
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 10, 16777215);
-        guiGraphics.drawString(this.font, MESSAGE_LABEL, this.width / 2 - 153, 70, 10526880);
+        if (this.mode != TestBlockMode.START) {
+            guiGraphics.drawString(this.font, MESSAGE_LABEL, this.width / 2 - 153, 70, 10526880);
+        }
+
         guiGraphics.drawString(this.font, this.mode.getDetailedMessage(), this.width / 2 - 153, 174, 10526880);
     }
 
@@ -85,6 +88,11 @@ public class TestBlockEditScreen extends Screen {
     private void updateMode(TestBlockMode testBlockMode) {
         this.mode = testBlockMode;
         this.messageEdit.visible = testBlockMode != TestBlockMode.START;
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.renderTransparentBackground(guiGraphics);
     }
 }
 

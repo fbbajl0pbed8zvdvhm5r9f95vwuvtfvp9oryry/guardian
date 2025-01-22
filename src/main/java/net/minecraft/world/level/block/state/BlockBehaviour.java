@@ -327,6 +327,10 @@ public abstract class BlockBehaviour implements FeatureElement {
         return this.hasCollision ? blockState.getShape(blockGetter, blockPos) : Shapes.empty();
     }
 
+    protected VoxelShape getEntityInsideCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Entity entity) {
+        return Shapes.block();
+    }
+
     protected boolean isCollisionShapeFullBlock(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
         return Block.isShapeFullBlock(blockState.getCollisionShape(blockGetter, blockPos));
     }
@@ -362,10 +366,6 @@ public abstract class BlockBehaviour implements FeatureElement {
     }
 
     protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity) {
-    }
-
-    protected VoxelShape getEntityInsideCollisionShape(BlockState blockState, Level level, BlockPos blockPos) {
-        return Shapes.block();
     }
 
     protected int getDirectSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
@@ -676,6 +676,10 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this.getBlock().getCollisionShape(this.asState(), blockGetter, blockPos, collisionContext);
         }
 
+        public VoxelShape getEntityInsideCollisionShape(BlockGetter blockGetter, BlockPos blockPos, Entity entity) {
+            return this.getBlock().getEntityInsideCollisionShape(this.asState(), blockGetter, blockPos, entity);
+        }
+
         public VoxelShape getBlockSupportShape(BlockGetter blockGetter, BlockPos blockPos) {
             return this.getBlock().getBlockSupportShape(this.asState(), blockGetter, blockPos);
         }
@@ -757,10 +761,6 @@ public abstract class BlockBehaviour implements FeatureElement {
 
         public void entityInside(Level level, BlockPos blockPos, Entity entity) {
             this.getBlock().entityInside(this.asState(), level, blockPos, entity);
-        }
-
-        public VoxelShape getEntityInsideCollisionShape(Level level, BlockPos blockPos) {
-            return this.getBlock().getEntityInsideCollisionShape(this.asState(), level, blockPos);
         }
 
         public void spawnAfterBreak(ServerLevel serverLevel, BlockPos blockPos, ItemStack itemStack, boolean bl) {

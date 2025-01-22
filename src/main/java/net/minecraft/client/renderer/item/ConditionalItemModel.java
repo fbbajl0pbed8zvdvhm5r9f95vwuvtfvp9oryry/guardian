@@ -5,22 +5,25 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.multiplayer.CacheSlot;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
+import net.minecraft.client.renderer.item.properties.conditional.ItemModelPropertyTest;
 import net.minecraft.client.resources.model.ResolvableModel;
+import net.minecraft.util.RegistryContextSwapper;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class ConditionalItemModel implements ItemModel {
-    private final ConditionalItemModelProperty property;
+    private final ItemModelPropertyTest property;
     private final ItemModel onTrue;
     private final ItemModel onFalse;
 
-    public ConditionalItemModel(ConditionalItemModelProperty conditionalItemModelProperty, ItemModel itemModel, ItemModel itemModel2) {
-        this.property = conditionalItemModelProperty;
+    public ConditionalItemModel(ItemModelPropertyTest itemModelPropertyTest, ItemModel itemModel, ItemModel itemModel2) {
+        this.property = itemModelPropertyTest;
         this.onTrue = itemModel;
         this.onFalse = itemModel2;
     }
@@ -57,7 +60,33 @@ public class ConditionalItemModel implements ItemModel {
 
         @Override
         public ItemModel bake(ItemModel.BakingContext bakingContext) {
-            return new ConditionalItemModel(this.property, this.onTrue.bake(bakingContext), this.onFalse.bake(bakingContext));
+            return new ConditionalItemModel(
+                this.adaptProperty(this.property, bakingContext.contextSwapper()), this.onTrue.bake(bakingContext), this.onFalse.bake(bakingContext)
+            );
+        }
+
+        private ItemModelPropertyTest adaptProperty(
+            ConditionalItemModelProperty conditionalItemModelProperty, @Nullable RegistryContextSwapper registryContextSwapper
+        ) {
+            if (registryContextSwapper == null) {
+                return conditionalItemModelProperty;
+            }
+
+            CacheSlot<ClientLevel, ItemModelPropertyTest> cacheSlot = new CacheSlot<>(
+                clientLevel -> swapContext(conditionalItemModelProperty, registryContextSwapper, clientLevel)
+            );
+            return (itemStack, clientLevel, livingEntity, i, itemDisplayContext) -> {
+                ItemModelPropertyTest itemModelPropertyTest = clientLevel == null ? conditionalItemModelProperty : cacheSlot.compute(clientLevel);
+                return itemModelPropertyTest.get(itemStack, clientLevel, livingEntity, i, itemDisplayContext);
+            };
+        }
+
+        private static <T extends ConditionalItemModelProperty> T swapContext(
+            T conditionalItemModelProperty, RegistryContextSwapper registryContextSwapper, ClientLevel clientLevel
+        ) {
+            return (T)registryContextSwapper.swapTo(conditionalItemModelProperty.type().codec(), conditionalItemModelProperty, clientLevel.registryAccess())
+                .result()
+                .orElse(conditionalItemModelProperty);
         }
 
         @Override

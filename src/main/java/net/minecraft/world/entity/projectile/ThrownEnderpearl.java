@@ -233,5 +233,15 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
 
         super.onRemoval(removalReason);
     }
+
+    @Override
+    public void onAboveBubbleColumn(boolean bl, BlockPos blockPos) {
+        Entity.handleOnAboveBubbleColumn(this, bl, blockPos);
+    }
+
+    @Override
+    public void onInsideBubbleColumn(boolean bl) {
+        Entity.handleOnInsideBubbleColumn(this, bl);
+    }
 }
 

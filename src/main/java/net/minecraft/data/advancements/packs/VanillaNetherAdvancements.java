@@ -68,7 +68,7 @@ public class VanillaNetherAdvancements implements AdvancementSubProvider {
                 Blocks.RED_NETHER_BRICKS,
                 Component.translatable("advancements.nether.root.title"),
                 Component.translatable("advancements.nether.root.description"),
-                ResourceLocation.withDefaultNamespace("textures/gui/advancements/backgrounds/nether.png"),
+                ResourceLocation.withDefaultNamespace("gui/advancements/backgrounds/nether"),
                 AdvancementType.TASK,
                 false,
                 false,

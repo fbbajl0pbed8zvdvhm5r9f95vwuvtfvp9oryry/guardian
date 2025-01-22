@@ -185,6 +185,7 @@ public class EntityTypeTagsProvider extends IntrinsicHolderTagsProvider<EntityTy
                 EntityType.STRIDER,
                 EntityType.CAMEL
             );
+        this.tag(EntityTypeTags.CAN_WEAR_HORSE_ARMOR).add(EntityType.HORSE);
     }
 }
 

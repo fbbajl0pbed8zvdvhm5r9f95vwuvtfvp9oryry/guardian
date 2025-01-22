@@ -5,10 +5,10 @@ import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -30,16 +30,17 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.DependantName;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SlotAccess;
@@ -53,11 +54,14 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.component.DamageResistant;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.ProvidesTrimMaterial;
 import net.minecraft.world.item.component.Tool;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.UseCooldown;
 import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.item.context.UseOnContext;
@@ -66,6 +70,7 @@ import net.minecraft.world.item.enchantment.Repairable;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.item.equipment.trim.TrimMaterial;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
@@ -91,6 +96,7 @@ public class Item implements FeatureElement, ItemLike {
     public static final int DEFAULT_MAX_STACK_SIZE = 64;
     public static final int ABSOLUTE_MAX_STACK_SIZE = 99;
     public static final int MAX_BAR_WIDTH = 13;
+    protected static final int APPROXIMATELY_INFINITE_USE_DURATION = 72000;
     private final Holder.Reference<Item> builtInRegistryHolder = BuiltInRegistries.ITEM.createIntrusiveHolder(this);
     private final DataComponentMap components;
     @Nullable
@@ -170,10 +176,20 @@ public class Item implements FeatureElement, ItemLike {
         Consumable consumable = itemStack.get(DataComponents.CONSUMABLE);
         if (consumable != null) {
             return consumable.startConsuming(player, itemStack, interactionHand);
+        } else {
+            Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
+            if (equippable != null && equippable.swappable()) {
+                return equippable.swapWithEquipmentSlot(itemStack, player);
+            } else {
+                BlocksAttacks blocksAttacks = itemStack.get(DataComponents.BLOCKS_ATTACKS);
+                if (blocksAttacks != null) {
+                    player.startUsingItem(interactionHand);
+                    return InteractionResult.CONSUME;
+                } else {
+                    return InteractionResult.PASS;
+                }
+            }
         }
-
-        Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
-        return equippable != null && equippable.swappable() ? equippable.swapWithEquipmentSlot(itemStack, player) : InteractionResult.PASS;
     }
 
     public ItemStack finishUsingItem(ItemStack itemStack, Level level, LivingEntity livingEntity) {
@@ -261,19 +277,32 @@ public class Item implements FeatureElement, ItemLike {
 
     public ItemUseAnimation getUseAnimation(ItemStack itemStack) {
         Consumable consumable = itemStack.get(DataComponents.CONSUMABLE);
-        return consumable != null ? consumable.animation() : ItemUseAnimation.NONE;
+        if (consumable != null) {
+            return consumable.animation();
+        }
+
+        BlocksAttacks blocksAttacks = itemStack.get(DataComponents.BLOCKS_ATTACKS);
+        return blocksAttacks != null ? ItemUseAnimation.BLOCK : ItemUseAnimation.NONE;
     }
 
     public int getUseDuration(ItemStack itemStack, LivingEntity livingEntity) {
         Consumable consumable = itemStack.get(DataComponents.CONSUMABLE);
-        return consumable != null ? consumable.consumeTicks() : 0;
+        if (consumable != null) {
+            return consumable.consumeTicks();
+        }
+
+        BlocksAttacks blocksAttacks = itemStack.get(DataComponents.BLOCKS_ATTACKS);
+        return blocksAttacks != null ? 72000 : 0;
     }
 
     public boolean releaseUsing(ItemStack itemStack, Level level, LivingEntity livingEntity, int i) {
         return false;
     }
 
-    public void appendHoverText(ItemStack itemStack, Item.TooltipContext tooltipContext, List<Component> list, TooltipFlag tooltipFlag) {
+    @Deprecated
+    public void appendHoverText(
+        ItemStack itemStack, Item.TooltipContext tooltipContext, TooltipDisplay tooltipDisplay, Consumer<Component> consumer, TooltipFlag tooltipFlag
+    ) {
     }
 
     public Optional<TooltipComponent> getTooltipImage(ItemStack itemStack) {
@@ -309,10 +338,6 @@ public class Item implements FeatureElement, ItemLike {
 
     public ItemStack getDefaultInstance() {
         return new ItemStack(this);
-    }
-
-    public SoundEvent getBreakingSound() {
-        return SoundEvents.ITEM_BREAK;
     }
 
     public boolean canFitInsideContainerItems() {
@@ -381,7 +406,7 @@ public class Item implements FeatureElement, ItemLike {
         }
 
         public Item.Properties jukeboxPlayable(ResourceKey<JukeboxSong> resourceKey) {
-            return this.component(DataComponents.JUKEBOX_PLAYABLE, new JukeboxPlayable(new EitherHolder<>(resourceKey), true));
+            return this.component(DataComponents.JUKEBOX_PLAYABLE, new JukeboxPlayable(new EitherHolder<>(resourceKey)));
         }
 
         public Item.Properties enchantable(int i) {
@@ -405,12 +430,24 @@ public class Item implements FeatureElement, ItemLike {
             return this.component(DataComponents.EQUIPPABLE, Equippable.builder(equipmentSlot).setSwappable(false).build());
         }
 
-        public Item.Properties tool(ToolMaterial toolMaterial, TagKey<Block> tagKey, float f, float g, boolean bl) {
-            return toolMaterial.applyToolProperties(this, tagKey, f, g, bl);
+        public Item.Properties tool(ToolMaterial toolMaterial, TagKey<Block> tagKey, float f, float g, float h) {
+            return toolMaterial.applyToolProperties(this, tagKey, f, g, h);
         }
 
         public Item.Properties pickaxe(ToolMaterial toolMaterial, float f, float g) {
-            return this.tool(toolMaterial, BlockTags.MINEABLE_WITH_PICKAXE, f, g, false);
+            return this.tool(toolMaterial, BlockTags.MINEABLE_WITH_PICKAXE, f, g, 0.0F);
+        }
+
+        public Item.Properties axe(ToolMaterial toolMaterial, float f, float g) {
+            return this.tool(toolMaterial, BlockTags.MINEABLE_WITH_AXE, f, g, 5.0F);
+        }
+
+        public Item.Properties hoe(ToolMaterial toolMaterial, float f, float g) {
+            return this.tool(toolMaterial, BlockTags.MINEABLE_WITH_HOE, f, g, 0.0F);
+        }
+
+        public Item.Properties shovel(ToolMaterial toolMaterial, float f, float g) {
+            return this.tool(toolMaterial, BlockTags.MINEABLE_WITH_SHOVEL, f, g, 0.0F);
         }
 
         public Item.Properties sword(ToolMaterial toolMaterial, float f, float g) {
@@ -426,6 +463,41 @@ public class Item implements FeatureElement, ItemLike {
                     Equippable.builder(armorType.getSlot()).setEquipSound(armorMaterial.equipSound()).setAsset(armorMaterial.assetId()).build()
                 )
                 .repairable(armorMaterial.repairIngredient());
+        }
+
+        public Item.Properties wolfArmor(ArmorMaterial armorMaterial) {
+            return this.durability(ArmorType.BODY.getDurability(armorMaterial.durability()))
+                .attributes(armorMaterial.createAttributes(ArmorType.BODY))
+                .repairable(armorMaterial.repairIngredient())
+                .component(
+                    DataComponents.EQUIPPABLE,
+                    Equippable.builder(EquipmentSlot.BODY)
+                        .setEquipSound(armorMaterial.equipSound())
+                        .setAsset(armorMaterial.assetId())
+                        .setAllowedEntities(HolderSet.direct(EntityType.WOLF.builtInRegistryHolder()))
+                        .build()
+                )
+                .component(DataComponents.BREAK_SOUND, SoundEvents.WOLF_ARMOR_BREAK)
+                .stacksTo(1);
+        }
+
+        public Item.Properties horseArmor(ArmorMaterial armorMaterial) {
+            HolderGetter<EntityType<?>> holderGetter = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.ENTITY_TYPE);
+            return this.attributes(armorMaterial.createAttributes(ArmorType.BODY))
+                .component(
+                    DataComponents.EQUIPPABLE,
+                    Equippable.builder(EquipmentSlot.BODY)
+                        .setEquipSound(SoundEvents.HORSE_ARMOR)
+                        .setAsset(armorMaterial.assetId())
+                        .setAllowedEntities(holderGetter.getOrThrow(EntityTypeTags.CAN_WEAR_HORSE_ARMOR))
+                        .setDamageOnHurt(false)
+                        .build()
+                )
+                .stacksTo(1);
+        }
+
+        public Item.Properties trimMaterial(ResourceKey<TrimMaterial> resourceKey) {
+            return this.component(DataComponents.PROVIDES_TRIM_MATERIAL, new ProvidesTrimMaterial(resourceKey));
         }
 
         public Item.Properties requiredFeatures(FeatureFlag... featureFlags) {

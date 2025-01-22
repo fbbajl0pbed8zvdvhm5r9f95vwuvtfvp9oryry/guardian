@@ -208,7 +208,7 @@ public class Zoglin extends Monster implements HoglinBase {
     }
 
     @Override
-    protected void blockedByShield(LivingEntity livingEntity) {
+    protected void blockedByItem(LivingEntity livingEntity) {
         if (!this.isBaby()) {
             HoglinBase.throwTarget(this, livingEntity);
         }

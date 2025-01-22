@@ -9,6 +9,7 @@ import com.mojang.brigadier.ParseResults;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
+import java.lang.ref.WeakReference;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.BitSet;
@@ -71,7 +72,6 @@ import net.minecraft.core.RegistrySynchronization;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.TickablePacketListener;
 import net.minecraft.network.chat.Component;
@@ -373,6 +373,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     private volatile boolean closed;
     private final Scoreboard scoreboard = new Scoreboard();
     private final SessionSearchTrees searchTrees = new SessionSearchTrees();
+    private final List<WeakReference<CacheSlot<?, ?>>> cacheSlots = new ArrayList<>();
 
     public ClientPacketListener(Minecraft minecraft, Connection connection, CommonListenerCookie commonListenerCookie) {
         super(minecraft, connection, commonListenerCookie);
@@ -402,8 +403,20 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     }
 
     public void clearLevel() {
+        this.clearCacheSlots();
         this.level = null;
         this.levelLoadStatusManager = null;
+    }
+
+    private void clearCacheSlots() {
+        for (WeakReference<CacheSlot<?, ?>> weakReference : this.cacheSlots) {
+            CacheSlot<?, ?> cacheSlot = weakReference.get();
+            if (cacheSlot != null) {
+                cacheSlot.clear();
+            }
+        }
+
+        this.cacheSlots.clear();
     }
 
     public RecipeAccess recipes() {
@@ -1391,11 +1404,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         PacketUtils.ensureRunningOnSameThread(clientboundBlockEntityDataPacket, this, this.minecraft);
         BlockPos blockPos = clientboundBlockEntityDataPacket.getPos();
         this.minecraft.level.getBlockEntity(blockPos, clientboundBlockEntityDataPacket.getType()).ifPresent(blockEntity -> {
-            CompoundTag compoundTag = clientboundBlockEntityDataPacket.getTag();
-            if (!compoundTag.isEmpty()) {
-                blockEntity.loadWithComponents(compoundTag, this.registryAccess);
-            }
-
+            blockEntity.loadWithComponents(clientboundBlockEntityDataPacket.getTag(), this.registryAccess);
             if (blockEntity instanceof CommandBlockEntity && this.minecraft.screen instanceof CommandBlockEditScreen) {
                 ((CommandBlockEditScreen)this.minecraft.screen).updateGui();
             }
@@ -1494,7 +1503,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             } else if (f == 104.0F) {
                 this.minecraft.gui.getChat().addMessage(Component.translatable("demo.day.6", options.keyScreenshot.getTranslatedKeyMessage()));
             }
-        } else if (type == ClientboundGameEventPacket.ARROW_HIT_PLAYER) {
+        } else if (type == ClientboundGameEventPacket.PLAY_ARROW_HIT_SOUND) {
             this.level.playSound(player, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.ARROW_HIT_PLAYER, SoundSource.PLAYERS, 0.18F, 0.45F);
         } else if (type == ClientboundGameEventPacket.RAIN_LEVEL_CHANGE) {
             this.level.setRainLevel(f);
@@ -2697,6 +2706,10 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     public ServerLinks serverLinks() {
         return this.serverLinks;
+    }
+
+    public void registerForCleaning(CacheSlot<?, ?> cacheSlot) {
+        this.cacheSlots.add(new WeakReference<>(cacheSlot));
     }
 }
 

@@ -1,18 +1,14 @@
 package net.minecraft.world.item;
 
-import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -89,26 +85,7 @@ public class CrossbowItem extends ProjectileWeaponItem {
     @Override
     public boolean releaseUsing(ItemStack itemStack, Level level, LivingEntity livingEntity, int i) {
         int j = this.getUseDuration(itemStack, livingEntity) - i;
-        float f = getPowerForTime(j, itemStack, livingEntity);
-        if (f >= 1.0F && !isCharged(itemStack) && tryLoadProjectiles(livingEntity, itemStack)) {
-            CrossbowItem.ChargingSounds chargingSounds = this.getChargingSounds(itemStack);
-            chargingSounds.end()
-                .ifPresent(
-                    holder -> level.playSound(
-                        null,
-                        livingEntity.getX(),
-                        livingEntity.getY(),
-                        livingEntity.getZ(),
-                        holder.value(),
-                        livingEntity.getSoundSource(),
-                        1.0F,
-                        1.0F / (level.getRandom().nextFloat() * 0.5F + 1.0F) + 0.2F
-                    )
-                );
-            return true;
-        } else {
-            return false;
-        }
+        return getPowerForTime(j, itemStack, livingEntity) >= 1.0F && isCharged(itemStack);
     }
 
     private static boolean tryLoadProjectiles(LivingEntity livingEntity, ItemStack itemStack) {
@@ -234,12 +211,28 @@ public class CrossbowItem extends ProjectileWeaponItem {
                         )
                     );
             }
+
+            if (f >= 1.0F && !isCharged(itemStack) && tryLoadProjectiles(livingEntity, itemStack)) {
+                chargingSounds.end()
+                    .ifPresent(
+                        holder -> level.playSound(
+                            null,
+                            livingEntity.getX(),
+                            livingEntity.getY(),
+                            livingEntity.getZ(),
+                            holder.value(),
+                            livingEntity.getSoundSource(),
+                            1.0F,
+                            1.0F / (level.getRandom().nextFloat() * 0.5F + 1.0F) + 0.2F
+                        )
+                    );
+            }
         }
     }
 
     @Override
     public int getUseDuration(ItemStack itemStack, LivingEntity livingEntity) {
-        return getChargeDuration(itemStack, livingEntity) + 3;
+        return 72000;
     }
 
     public static int getChargeDuration(ItemStack itemStack, LivingEntity livingEntity) {
@@ -263,26 +256,6 @@ public class CrossbowItem extends ProjectileWeaponItem {
         }
 
         return f;
-    }
-
-    @Override
-    public void appendHoverText(ItemStack itemStack, Item.TooltipContext tooltipContext, List<Component> list, TooltipFlag tooltipFlag) {
-        ChargedProjectiles chargedProjectiles = itemStack.get(DataComponents.CHARGED_PROJECTILES);
-        if (chargedProjectiles != null && !chargedProjectiles.isEmpty()) {
-            ItemStack itemStack2 = chargedProjectiles.getItems().get(0);
-            list.add(Component.translatable("item.minecraft.crossbow.projectile").append(CommonComponents.SPACE).append(itemStack2.getDisplayName()));
-            if (tooltipFlag.isAdvanced() && itemStack2.is(Items.FIREWORK_ROCKET)) {
-                List<Component> list2 = Lists.newArrayList();
-                Items.FIREWORK_ROCKET.appendHoverText(itemStack2, tooltipContext, list2, tooltipFlag);
-                if (!list2.isEmpty()) {
-                    for (int i = 0; i < list2.size(); i++) {
-                        list2.set(i, Component.literal("  ").append(list2.get(i)).withStyle(ChatFormatting.GRAY));
-                    }
-
-                    list.addAll(list2);
-                }
-            }
-        }
     }
 
     @Override

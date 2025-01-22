@@ -151,7 +151,7 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
     }
 
     @Override
-    public void onAboveBubbleCol(boolean bl, BlockPos blockPos) {
+    public void onAboveBubbleColumn(boolean bl, BlockPos blockPos) {
         if (this.level() instanceof ServerLevel) {
             this.isAboveBubbleColumn = true;
             this.bubbleColumnDirectionIsDown = bl;

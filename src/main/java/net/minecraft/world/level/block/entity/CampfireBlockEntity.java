@@ -194,12 +194,6 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
         }
     }
 
-    public void dowse() {
-        if (this.level != null) {
-            this.markUpdated();
-        }
-    }
-
     @Override
     protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
         super.applyImplicitComponents(dataComponentGetter);

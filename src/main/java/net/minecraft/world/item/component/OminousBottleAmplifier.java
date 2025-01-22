@@ -3,6 +3,7 @@ package net.minecraft.world.item.component;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.function.Consumer;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -32,7 +33,7 @@ public record OminousBottleAmplifier(int value) implements ConsumableListener, T
     }
 
     @Override
-    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag) {
+    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
         List<MobEffectInstance> list = List.of(new MobEffectInstance(MobEffects.BAD_OMEN, 120000, this.value, false, false, true));
         PotionContents.addPotionTooltip(list, consumer, 1.0F, tooltipContext.tickRate());
     }

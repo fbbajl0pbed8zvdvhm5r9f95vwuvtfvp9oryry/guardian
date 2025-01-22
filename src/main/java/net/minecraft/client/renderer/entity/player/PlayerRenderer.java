@@ -100,6 +100,10 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
             return HumanoidModel.ArmPose.EMPTY;
         }
 
+        if (!player.swinging && itemStack.is(Items.CROSSBOW) && CrossbowItem.isCharged(itemStack)) {
+            return HumanoidModel.ArmPose.CROSSBOW_HOLD;
+        }
+
         if (player.getUsedItemHand() == interactionHand && player.getUseItemRemainingTicks() > 0) {
             ItemUseAnimation itemUseAnimation = itemStack.getUseAnimation();
             if (itemUseAnimation == ItemUseAnimation.BLOCK) {
@@ -129,8 +133,6 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
             if (itemUseAnimation == ItemUseAnimation.BRUSH) {
                 return HumanoidModel.ArmPose.BRUSH;
             }
-        } else if (!player.swinging && itemStack.is(Items.CROSSBOW) && CrossbowItem.isCharged(itemStack)) {
-            return HumanoidModel.ArmPose.CROSSBOW_HOLD;
         }
 
         return HumanoidModel.ArmPose.ITEM;

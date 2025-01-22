@@ -3,13 +3,20 @@ package net.minecraft.world.item.component;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import java.util.List;
+import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 
-public final class ChargedProjectiles {
+public final class ChargedProjectiles implements TooltipProvider {
     public static final ChargedProjectiles EMPTY = new ChargedProjectiles(List.of());
     public static final Codec<ChargedProjectiles> CODEC = ItemStack.CODEC
         .listOf()
@@ -62,6 +69,21 @@ public final class ChargedProjectiles {
     @Override
     public String toString() {
         return "ChargedProjectiles[items=" + this.items + "]";
+    }
+
+    @Override
+    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
+        for (ItemStack itemStack : this.items) {
+            consumer.accept(Component.translatable("item.minecraft.crossbow.projectile").append(CommonComponents.SPACE).append(itemStack.getDisplayName()));
+            TooltipDisplay tooltipDisplay = itemStack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
+            itemStack.addDetailsToTooltip(
+                tooltipContext,
+                tooltipDisplay,
+                null,
+                TooltipFlag.NORMAL,
+                component -> consumer.accept(Component.literal("  ").append(component).withStyle(ChatFormatting.GRAY))
+            );
+        }
     }
 }
 

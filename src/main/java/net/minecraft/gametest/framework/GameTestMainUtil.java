@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import joptsimple.OptionParser;
 import joptsimple.OptionSet;
 import joptsimple.OptionSpec;
@@ -74,9 +75,8 @@ public class GameTestMainUtil {
                 copyPacks(string, string2);
             }
 
-            LevelStorageSource.LevelStorageAccess levelStorageAccess = LevelStorageSource.createDefault(Paths.get("gametestserver"))
-                .createAccess("gametestworld");
-            PackRepository packRepository = ServerPacksSource.createVanillaTrustedRepository();
+            LevelStorageSource.LevelStorageAccess levelStorageAccess = LevelStorageSource.createDefault(Paths.get(string)).createAccess("gametestworld");
+            PackRepository packRepository = ServerPacksSource.createPackRepository(levelStorageAccess);
             MinecraftServer.spin(
                 thread -> GameTestServer.create(thread, levelStorageAccess, packRepository, optionalFromOption(optionSet, tests), optionSet.has(verify))
             );
@@ -104,16 +104,18 @@ public class GameTestMainUtil {
 
         Path path2 = Paths.get(string2);
         if (Files.exists(path2)) {
-            for (Path path3 : Files.list(path2).toList()) {
-                Path path4 = path.resolve(path3.getFileName());
-                if (Files.isDirectory(path3)) {
-                    if (Files.isRegularFile(path3.resolve("pack.mcmeta"))) {
-                        FileUtils.copyDirectory(path3.toFile(), path4.toFile());
-                        LOGGER.info("Included folder pack " + path3.getFileName());
+            try (Stream<Path> stream = Files.list(path2)) {
+                for (Path path3 : stream.toList()) {
+                    Path path4 = path.resolve(path3.getFileName());
+                    if (Files.isDirectory(path3)) {
+                        if (Files.isRegularFile(path3.resolve("pack.mcmeta"))) {
+                            FileUtils.copyDirectory(path3.toFile(), path4.toFile());
+                            LOGGER.info("Included folder pack {}", path3.getFileName());
+                        }
+                    } else if (path3.toString().endsWith(".zip")) {
+                        Files.copy(path3, path4);
+                        LOGGER.info("Included zip pack {}", path3.getFileName());
                     }
-                } else if (path3.endsWith(".zip")) {
-                    Files.copy(path3, path4);
-                    LOGGER.info("Included zip pack  " + path3.getFileName());
                 }
             }
         }

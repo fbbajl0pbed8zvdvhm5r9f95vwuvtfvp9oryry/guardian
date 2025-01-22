@@ -45,7 +45,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.entity.projectile.AbstractThrownPotion;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -360,16 +360,18 @@ public class EnderMan extends Monster implements NeutralMob {
             return false;
         }
 
-        boolean bl = damageSource.getDirectEntity() instanceof ThrownPotion;
-        if (!damageSource.is(DamageTypeTags.IS_PROJECTILE) && !bl) {
-            boolean bl3 = super.hurtServer(serverLevel, damageSource, f);
+        AbstractThrownPotion abstractThrownPotion2 = damageSource.getDirectEntity() instanceof AbstractThrownPotion abstractThrownPotion
+            ? abstractThrownPotion
+            : null;
+        if (!damageSource.is(DamageTypeTags.IS_PROJECTILE) && abstractThrownPotion2 == null) {
+            boolean bl2 = super.hurtServer(serverLevel, damageSource, f);
             if (!(damageSource.getEntity() instanceof LivingEntity) && this.random.nextInt(10) != 0) {
                 this.teleport();
             }
 
-            return bl3;
+            return bl2;
         } else {
-            boolean bl2 = bl && this.hurtWithCleanWater(serverLevel, damageSource, (ThrownPotion)damageSource.getDirectEntity(), f);
+            boolean bl = abstractThrownPotion2 != null && this.hurtWithCleanWater(serverLevel, damageSource, abstractThrownPotion2, f);
 
             for (int i = 0; i < 64; i++) {
                 if (this.teleport()) {
@@ -377,12 +379,12 @@ public class EnderMan extends Monster implements NeutralMob {
                 }
             }
 
-            return bl2;
+            return bl;
         }
     }
 
-    private boolean hurtWithCleanWater(ServerLevel serverLevel, DamageSource damageSource, ThrownPotion thrownPotion, float f) {
-        ItemStack itemStack = thrownPotion.getItem();
+    private boolean hurtWithCleanWater(ServerLevel serverLevel, DamageSource damageSource, AbstractThrownPotion abstractThrownPotion, float f) {
+        ItemStack itemStack = abstractThrownPotion.getItem();
         PotionContents potionContents = itemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
         return potionContents.is(Potions.WATER) ? super.hurtServer(serverLevel, damageSource, f) : false;
     }

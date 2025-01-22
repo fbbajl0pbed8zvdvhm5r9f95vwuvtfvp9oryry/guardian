@@ -22,54 +22,46 @@ public class PhantomSpawner implements CustomSpawner {
     private int nextTick;
 
     @Override
-    public int tick(ServerLevel serverLevel, boolean bl, boolean bl2) {
-        if (!bl) {
-            return 0;
-        }
+    public void tick(ServerLevel serverLevel, boolean bl, boolean bl2) {
+        if (bl) {
+            if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DOINSOMNIA)) {
+                RandomSource randomSource = serverLevel.random;
+                this.nextTick--;
+                if (this.nextTick <= 0) {
+                    this.nextTick = this.nextTick + (60 + randomSource.nextInt(60)) * 20;
+                    if (serverLevel.getSkyDarken() >= 5 || !serverLevel.dimensionType().hasSkyLight()) {
+                        for (ServerPlayer serverPlayer : serverLevel.players()) {
+                            if (!serverPlayer.isSpectator()) {
+                                BlockPos blockPos = serverPlayer.blockPosition();
+                                if (!serverLevel.dimensionType().hasSkyLight()
+                                    || blockPos.getY() >= serverLevel.getSeaLevel() && serverLevel.canSeeSky(blockPos)) {
+                                    DifficultyInstance difficultyInstance = serverLevel.getCurrentDifficultyAt(blockPos);
+                                    if (difficultyInstance.isHarderThan(randomSource.nextFloat() * 3.0F)) {
+                                        ServerStatsCounter serverStatsCounter = serverPlayer.getStats();
+                                        int i = Mth.clamp(serverStatsCounter.getValue(Stats.CUSTOM.get(Stats.TIME_SINCE_REST)), 1, Integer.MAX_VALUE);
+                                        int j = 24000;
+                                        if (randomSource.nextInt(i) >= 72000) {
+                                            BlockPos blockPos2 = blockPos.above(20 + randomSource.nextInt(15))
+                                                .east(-10 + randomSource.nextInt(21))
+                                                .south(-10 + randomSource.nextInt(21));
+                                            BlockState blockState = serverLevel.getBlockState(blockPos2);
+                                            FluidState fluidState = serverLevel.getFluidState(blockPos2);
+                                            if (NaturalSpawner.isValidEmptySpawnBlock(serverLevel, blockPos2, blockState, fluidState, EntityType.PHANTOM)) {
+                                                SpawnGroupData spawnGroupData = null;
+                                                int k = 1 + randomSource.nextInt(difficultyInstance.getDifficulty().getId() + 1);
 
-        if (!serverLevel.getGameRules().getBoolean(GameRules.RULE_DOINSOMNIA)) {
-            return 0;
-        }
-
-        RandomSource randomSource = serverLevel.random;
-        this.nextTick--;
-        if (this.nextTick > 0) {
-            return 0;
-        }
-
-        this.nextTick = this.nextTick + (60 + randomSource.nextInt(60)) * 20;
-        if (serverLevel.getSkyDarken() < 5 && serverLevel.dimensionType().hasSkyLight()) {
-            return 0;
-        }
-
-        int i = 0;
-
-        for (ServerPlayer serverPlayer : serverLevel.players()) {
-            if (!serverPlayer.isSpectator()) {
-                BlockPos blockPos = serverPlayer.blockPosition();
-                if (!serverLevel.dimensionType().hasSkyLight() || blockPos.getY() >= serverLevel.getSeaLevel() && serverLevel.canSeeSky(blockPos)) {
-                    DifficultyInstance difficultyInstance = serverLevel.getCurrentDifficultyAt(blockPos);
-                    if (difficultyInstance.isHarderThan(randomSource.nextFloat() * 3.0F)) {
-                        ServerStatsCounter serverStatsCounter = serverPlayer.getStats();
-                        int j = Mth.clamp(serverStatsCounter.getValue(Stats.CUSTOM.get(Stats.TIME_SINCE_REST)), 1, Integer.MAX_VALUE);
-                        int k = 24000;
-                        if (randomSource.nextInt(j) >= 72000) {
-                            BlockPos blockPos2 = blockPos.above(20 + randomSource.nextInt(15))
-                                .east(-10 + randomSource.nextInt(21))
-                                .south(-10 + randomSource.nextInt(21));
-                            BlockState blockState = serverLevel.getBlockState(blockPos2);
-                            FluidState fluidState = serverLevel.getFluidState(blockPos2);
-                            if (NaturalSpawner.isValidEmptySpawnBlock(serverLevel, blockPos2, blockState, fluidState, EntityType.PHANTOM)) {
-                                SpawnGroupData spawnGroupData = null;
-                                int l = 1 + randomSource.nextInt(difficultyInstance.getDifficulty().getId() + 1);
-
-                                for (int m = 0; m < l; m++) {
-                                    Phantom phantom = EntityType.PHANTOM.create(serverLevel, EntitySpawnReason.NATURAL);
-                                    if (phantom != null) {
-                                        phantom.snapTo(blockPos2, 0.0F, 0.0F);
-                                        spawnGroupData = phantom.finalizeSpawn(serverLevel, difficultyInstance, EntitySpawnReason.NATURAL, spawnGroupData);
-                                        serverLevel.addFreshEntityWithPassengers(phantom);
-                                        i++;
+                                                for (int l = 0; l < k; l++) {
+                                                    Phantom phantom = EntityType.PHANTOM.create(serverLevel, EntitySpawnReason.NATURAL);
+                                                    if (phantom != null) {
+                                                        phantom.snapTo(blockPos2, 0.0F, 0.0F);
+                                                        spawnGroupData = phantom.finalizeSpawn(
+                                                            serverLevel, difficultyInstance, EntitySpawnReason.NATURAL, spawnGroupData
+                                                        );
+                                                        serverLevel.addFreshEntityWithPassengers(phantom);
+                                                    }
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -78,8 +70,6 @@ public class PhantomSpawner implements CustomSpawner {
                 }
             }
         }
-
-        return i;
     }
 }
 

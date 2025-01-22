@@ -8,7 +8,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.serialization.DataResult;
-import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JavaOps;
 import it.unimi.dsi.fastutil.objects.ReferenceArraySet;
 import java.util.Locale;
 import java.util.Objects;
@@ -24,10 +24,9 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.PatchedDataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Unit;
@@ -61,11 +60,11 @@ public class ItemParser {
     public static final char SYNTAX_REMOVED_COMPONENT = '!';
     static final Function<SuggestionsBuilder, CompletableFuture<Suggestions>> SUGGEST_NOTHING = SuggestionsBuilder::buildFuture;
     final HolderLookup.RegistryLookup<Item> items;
-    final DynamicOps<Tag> registryOps;
+    final RegistryOps<Object> registryOps;
 
     public ItemParser(HolderLookup.Provider provider) {
         this.items = provider.lookupOrThrow(Registries.ITEM);
-        this.registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
+        this.registryOps = provider.createSerializationContext(JavaOps.INSTANCE);
     }
 
     public ItemParser.ItemResult parse(StringReader stringReader) throws CommandSyntaxException {
@@ -184,7 +183,7 @@ public class ItemParser {
                     this.reader.expect('=');
                     this.visitor.visitSuggestions(ItemParser.SUGGEST_NOTHING);
                     this.reader.skipWhitespace();
-                    this.readComponent(dataComponentType2);
+                    this.readComponent(ItemParser.this.registryOps, dataComponentType2);
                     this.reader.skipWhitespace();
                 }
 
@@ -221,10 +220,10 @@ public class ItemParser {
             throw ItemParser.ERROR_UNKNOWN_COMPONENT.createWithContext(stringReader, resourceLocation);
         }
 
-        private <T> void readComponent(DataComponentType<T> dataComponentType) throws CommandSyntaxException {
+        private <T, O> void readComponent(RegistryOps<O> registryOps, DataComponentType<T> dataComponentType) throws CommandSyntaxException {
             int i = this.reader.getCursor();
-            Tag tag = new TagParser(this.reader).readValue();
-            DataResult<T> dataResult = dataComponentType.codecOrThrow().parse(ItemParser.this.registryOps, tag);
+            O object = TagParser.parseAsArgument(registryOps, this.reader);
+            DataResult<T> dataResult = dataComponentType.codecOrThrow().parse(registryOps, object);
             this.visitor.visitComponent(dataComponentType, dataResult.getOrThrow(string -> {
                 this.reader.setCursor(i);
                 return ItemParser.ERROR_MALFORMED_COMPONENT.createWithContext(this.reader, dataComponentType.toString(), string);

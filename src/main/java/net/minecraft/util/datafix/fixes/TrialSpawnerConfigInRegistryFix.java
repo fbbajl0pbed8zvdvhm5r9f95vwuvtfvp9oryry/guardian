@@ -79,7 +79,7 @@ public class TrialSpawnerConfigInRegistryFix extends NamedEntityFix {
 
         private static CompoundTag parse(String string) {
             try {
-                return TagParser.parseTag(string);
+                return TagParser.parseCompoundFully(string);
             } catch (CommandSyntaxException commandSyntaxException) {
                 throw new IllegalArgumentException("Failed to parse Trial Spawner NBT config: " + string, commandSyntaxException);
             }

@@ -29,7 +29,7 @@ public class CatRenderer extends AgeableMobRenderer<Cat, CatRenderState, CatMode
 
     public void extractRenderState(Cat cat, CatRenderState catRenderState, float f) {
         super.extractRenderState(cat, catRenderState, f);
-        catRenderState.texture = cat.getVariant().value().texture();
+        catRenderState.texture = cat.getVariant().value().assetInfo().texturePath();
         catRenderState.isCrouching = cat.isCrouching();
         catRenderState.isSprinting = cat.isSprinting();
         catRenderState.isSitting = cat.isInSittingPose();

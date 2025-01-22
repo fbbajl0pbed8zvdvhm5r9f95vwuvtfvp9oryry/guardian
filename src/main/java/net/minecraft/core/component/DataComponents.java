@@ -12,13 +12,15 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.EncoderCache;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Unit;
 import net.minecraft.world.LockCode;
 import net.minecraft.world.entity.animal.CatVariant;
 import net.minecraft.world.entity.animal.Fox;
-import net.minecraft.world.entity.animal.FrogVariant;
 import net.minecraft.world.entity.animal.MushroomCow;
 import net.minecraft.world.entity.animal.Parrot;
 import net.minecraft.world.entity.animal.PigVariant;
@@ -27,6 +29,7 @@ import net.minecraft.world.entity.animal.Salmon;
 import net.minecraft.world.entity.animal.TropicalFish;
 import net.minecraft.world.entity.animal.WolfVariant;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
+import net.minecraft.world.entity.animal.frog.FrogVariant;
 import net.minecraft.world.entity.animal.horse.Llama;
 import net.minecraft.world.entity.animal.horse.Variant;
 import net.minecraft.world.entity.decoration.PaintingVariant;
@@ -34,11 +37,12 @@ import net.minecraft.world.entity.npc.VillagerType;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.AdventureModePredicate;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.Instrument;
 import net.minecraft.world.item.JukeboxPlayable;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.component.Bees;
 import net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.ChargedProjectiles;
 import net.minecraft.world.item.component.Consumable;
@@ -50,6 +54,7 @@ import net.minecraft.world.item.component.DebugStickState;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.item.component.Fireworks;
+import net.minecraft.world.item.component.InstrumentComponent;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.component.ItemLore;
@@ -58,11 +63,12 @@ import net.minecraft.world.item.component.MapDecorations;
 import net.minecraft.world.item.component.MapItemColor;
 import net.minecraft.world.item.component.MapPostProcessing;
 import net.minecraft.world.item.component.OminousBottleAmplifier;
+import net.minecraft.world.item.component.ProvidesTrimMaterial;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.item.component.SeededContainerLoot;
 import net.minecraft.world.item.component.SuspiciousStewEffects;
 import net.minecraft.world.item.component.Tool;
-import net.minecraft.world.item.component.Unbreakable;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.UseCooldown;
 import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.item.component.Weapon;
@@ -74,8 +80,8 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.enchantment.Repairable;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.item.equipment.trim.ArmorTrim;
+import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
-import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
 import net.minecraft.world.level.block.entity.PotDecorations;
 import net.minecraft.world.level.saveddata.maps.MapId;
 
@@ -91,8 +97,8 @@ public class DataComponents {
     public static final DataComponentType<Integer> DAMAGE = register(
         "damage", builder -> builder.persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT)
     );
-    public static final DataComponentType<Unbreakable> UNBREAKABLE = register(
-        "unbreakable", builder -> builder.persistent(Unbreakable.CODEC).networkSynchronized(Unbreakable.STREAM_CODEC)
+    public static final DataComponentType<Unit> UNBREAKABLE = register(
+        "unbreakable", builder -> builder.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC)
     );
     public static final DataComponentType<Component> CUSTOM_NAME = register(
         "custom_name", builder -> builder.persistent(ComponentSerialization.CODEC).networkSynchronized(ComponentSerialization.STREAM_CODEC).cacheEncoding()
@@ -125,11 +131,8 @@ public class DataComponents {
     public static final DataComponentType<CustomModelData> CUSTOM_MODEL_DATA = register(
         "custom_model_data", builder -> builder.persistent(CustomModelData.CODEC).networkSynchronized(CustomModelData.STREAM_CODEC)
     );
-    public static final DataComponentType<Unit> HIDE_ADDITIONAL_TOOLTIP = register(
-        "hide_additional_tooltip", builder -> builder.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC)
-    );
-    public static final DataComponentType<Unit> HIDE_TOOLTIP = register(
-        "hide_tooltip", builder -> builder.persistent(Codec.unit(Unit.INSTANCE)).networkSynchronized(Unit.STREAM_CODEC)
+    public static final DataComponentType<TooltipDisplay> TOOLTIP_DISPLAY = register(
+        "tooltip_display", builder -> builder.persistent(TooltipDisplay.CODEC).networkSynchronized(TooltipDisplay.STREAM_CODEC).cacheEncoding()
     );
     public static final DataComponentType<Integer> REPAIR_COST = register(
         "repair_cost", builder -> builder.persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT)
@@ -175,6 +178,9 @@ public class DataComponents {
     );
     public static final DataComponentType<DeathProtection> DEATH_PROTECTION = register(
         "death_protection", builder -> builder.persistent(DeathProtection.CODEC).networkSynchronized(DeathProtection.STREAM_CODEC).cacheEncoding()
+    );
+    public static final DataComponentType<BlocksAttacks> BLOCKS_ATTACKS = register(
+        "blocks_attacks", builder -> builder.persistent(BlocksAttacks.CODEC).networkSynchronized(BlocksAttacks.STREAM_CODEC).cacheEncoding()
     );
     public static final DataComponentType<ItemEnchantments> STORED_ENCHANTMENTS = register(
         "stored_enchantments", builder -> builder.persistent(ItemEnchantments.CODEC).networkSynchronized(ItemEnchantments.STREAM_CODEC).cacheEncoding()
@@ -229,14 +235,24 @@ public class DataComponents {
     public static final DataComponentType<CustomData> BLOCK_ENTITY_DATA = register(
         "block_entity_data", builder -> builder.persistent(CustomData.CODEC_WITH_ID).networkSynchronized(CustomData.STREAM_CODEC)
     );
-    public static final DataComponentType<Holder<Instrument>> INSTRUMENT = register(
-        "instrument", builder -> builder.persistent(Instrument.CODEC).networkSynchronized(Instrument.STREAM_CODEC).cacheEncoding()
+    public static final DataComponentType<InstrumentComponent> INSTRUMENT = register(
+        "instrument", builder -> builder.persistent(InstrumentComponent.CODEC).networkSynchronized(InstrumentComponent.STREAM_CODEC).cacheEncoding()
+    );
+    public static final DataComponentType<ProvidesTrimMaterial> PROVIDES_TRIM_MATERIAL = register(
+        "provides_trim_material",
+        builder -> builder.persistent(ProvidesTrimMaterial.CODEC).networkSynchronized(ProvidesTrimMaterial.STREAM_CODEC).cacheEncoding()
     );
     public static final DataComponentType<OminousBottleAmplifier> OMINOUS_BOTTLE_AMPLIFIER = register(
         "ominous_bottle_amplifier", builder -> builder.persistent(OminousBottleAmplifier.CODEC).networkSynchronized(OminousBottleAmplifier.STREAM_CODEC)
     );
     public static final DataComponentType<JukeboxPlayable> JUKEBOX_PLAYABLE = register(
         "jukebox_playable", builder -> builder.persistent(JukeboxPlayable.CODEC).networkSynchronized(JukeboxPlayable.STREAM_CODEC)
+    );
+    public static final DataComponentType<TagKey<BannerPattern>> PROVIDES_BANNER_PATTERNS = register(
+        "provides_banner_patterns",
+        builder -> builder.persistent(TagKey.codec(Registries.BANNER_PATTERN))
+            .networkSynchronized(TagKey.streamCodec(Registries.BANNER_PATTERN))
+            .cacheEncoding()
     );
     public static final DataComponentType<List<ResourceKey<Recipe<?>>>> RECIPES = register(
         "recipes", builder -> builder.persistent(ResourceKey.codec(Registries.RECIPE).listOf()).cacheEncoding()
@@ -271,15 +287,15 @@ public class DataComponents {
     public static final DataComponentType<BlockItemStateProperties> BLOCK_STATE = register(
         "block_state", builder -> builder.persistent(BlockItemStateProperties.CODEC).networkSynchronized(BlockItemStateProperties.STREAM_CODEC).cacheEncoding()
     );
-    public static final DataComponentType<List<BeehiveBlockEntity.Occupant>> BEES = register(
-        "bees",
-        builder -> builder.persistent(BeehiveBlockEntity.Occupant.LIST_CODEC)
-            .networkSynchronized(BeehiveBlockEntity.Occupant.STREAM_CODEC.apply(ByteBufCodecs.list()))
-            .cacheEncoding()
+    public static final DataComponentType<Bees> BEES = register(
+        "bees", builder -> builder.persistent(Bees.CODEC).networkSynchronized(Bees.STREAM_CODEC).cacheEncoding()
     );
     public static final DataComponentType<LockCode> LOCK = register("lock", builder -> builder.persistent(LockCode.CODEC));
     public static final DataComponentType<SeededContainerLoot> CONTAINER_LOOT = register(
         "container_loot", builder -> builder.persistent(SeededContainerLoot.CODEC)
+    );
+    public static final DataComponentType<Holder<SoundEvent>> BREAK_SOUND = register(
+        "break_sound", builder -> builder.persistent(SoundEvent.CODEC).networkSynchronized(SoundEvent.STREAM_CODEC).cacheEncoding()
     );
     public static final DataComponentType<Holder<VillagerType>> VILLAGER_VARIANT = register(
         "villager/variant", builder -> builder.persistent(VillagerType.CODEC).networkSynchronized(VillagerType.STREAM_CODEC)
@@ -351,6 +367,8 @@ public class DataComponents {
         .set(REPAIR_COST, 0)
         .set(ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
         .set(RARITY, Rarity.COMMON)
+        .set(BREAK_SOUND, SoundEvents.ITEM_BREAK)
+        .set(TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT)
         .build();
 
     public static DataComponentType<?> bootstrap(Registry<DataComponentType<?>> registry) {

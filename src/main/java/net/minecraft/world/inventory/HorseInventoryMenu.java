@@ -1,6 +1,7 @@
 package net.minecraft.world.inventory;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
@@ -19,16 +20,21 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
     private static final int SLOT_BODY_ARMOR = 1;
     private static final int SLOT_HORSE_INVENTORY_START = 2;
 
-    public HorseInventoryMenu(int i, Inventory inventory, Container container, AbstractHorse abstractHorse, int j) {
+    public HorseInventoryMenu(int i, Inventory inventory, Container container, final AbstractHorse abstractHorse, int j) {
         super(null, i);
         this.horseContainer = container;
         this.horse = abstractHorse;
         container.startOpen(inventory.player);
-        Container container2 = abstractHorse.createEquipmentSlotContainer(EquipmentSlot.BODY);
-        Container container3 = abstractHorse.createEquipmentSlotContainer(EquipmentSlot.SADDLE);
-        this.addSlot(new ArmorSlot(container3, abstractHorse, EquipmentSlot.SADDLE, 0, 8, 18, SADDLE_SLOT_SPRITE));
+        Container container2 = abstractHorse.createEquipmentSlotContainer(EquipmentSlot.SADDLE);
+        this.addSlot(new ArmorSlot(container2, abstractHorse, EquipmentSlot.SADDLE, 0, 8, 18, SADDLE_SLOT_SPRITE));
         ResourceLocation resourceLocation = abstractHorse instanceof Llama ? LLAMA_ARMOR_SLOT_SPRITE : ARMOR_SLOT_SPRITE;
-        this.addSlot(new ArmorSlot(container2, abstractHorse, EquipmentSlot.BODY, 0, 8, 36, resourceLocation));
+        Container container3 = abstractHorse.createEquipmentSlotContainer(EquipmentSlot.BODY);
+        this.addSlot(new ArmorSlot(container3, abstractHorse, EquipmentSlot.BODY, 0, 8, 36, resourceLocation) {
+            @Override
+            public boolean isActive() {
+                return abstractHorse.canUseSlot(EquipmentSlot.BODY) && abstractHorse.getType().is(EntityTypeTags.CAN_WEAR_HORSE_ARMOR);
+            }
+        });
         if (j > 0) {
             for (int k = 0; k < 3; k++) {
                 for (int l = 0; l < j; l++) {

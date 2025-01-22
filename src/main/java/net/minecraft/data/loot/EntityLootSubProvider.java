@@ -16,21 +16,21 @@ import net.minecraft.advancements.critereon.EnchantmentPredicate;
 import net.minecraft.advancements.critereon.EntityEquipmentPredicate;
 import net.minecraft.advancements.critereon.EntityFlagsPredicate;
 import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.ItemEnchantmentsPredicate;
 import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.ItemSubPredicates;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.advancements.critereon.SheepPredicate;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponentPredicate;
+import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.component.predicates.DataComponentPredicates;
+import net.minecraft.core.component.predicates.EnchantmentsPredicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.FrogVariant;
+import net.minecraft.world.entity.animal.frog.FrogVariant;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -64,8 +64,8 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
                             .mainhand(
                                 ItemPredicate.Builder.item()
                                     .withSubPredicate(
-                                        ItemSubPredicates.ENCHANTMENTS,
-                                        ItemEnchantmentsPredicate.enchantments(
+                                        DataComponentPredicates.ENCHANTMENTS,
+                                        EnchantmentsPredicate.enchantments(
                                             List.of(new EnchantmentPredicate(registryLookup.getOrThrow(EnchantmentTags.SMELTS_LOOT), MinMaxBounds.Ints.ANY))
                                         )
                                     )
@@ -95,7 +95,7 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
                         LootItemEntityPropertyCondition.hasProperties(
                             LootContext.EntityTarget.THIS,
                             EntityPredicate.Builder.entity()
-                                .components(DataComponentPredicate.expect(DataComponents.SHEEP_COLOR, entry.getKey()))
+                                .components(DataComponentExactPredicate.expect(DataComponents.SHEEP_COLOR, entry.getKey()))
                                 .subPredicate(SheepPredicate.hasWool())
                         )
                     )
@@ -166,13 +166,15 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
         );
     }
 
-    protected LootItemCondition.Builder killedByFrogVariant(HolderGetter<EntityType<?>> holderGetter, ResourceKey<FrogVariant> resourceKey) {
+    protected LootItemCondition.Builder killedByFrogVariant(
+        HolderGetter<EntityType<?>> holderGetter, HolderGetter<FrogVariant> holderGetter2, ResourceKey<FrogVariant> resourceKey
+    ) {
         return DamageSourceCondition.hasDamageSource(
             DamageSourcePredicate.Builder.damageType()
                 .source(
                     EntityPredicate.Builder.entity()
                         .of(holderGetter, EntityType.FROG)
-                        .components(DataComponentPredicate.expect(DataComponents.FROG_VARIANT, BuiltInRegistries.FROG_VARIANT.getOrThrow(resourceKey)))
+                        .components(DataComponentExactPredicate.expect(DataComponents.FROG_VARIANT, holderGetter2.getOrThrow(resourceKey)))
                 )
         );
     }

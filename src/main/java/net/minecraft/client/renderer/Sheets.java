@@ -47,7 +47,17 @@ public class Sheets {
     private static final RenderType SOLID_BLOCK_SHEET = RenderType.entitySolid(TextureAtlas.LOCATION_BLOCKS);
     private static final RenderType CUTOUT_BLOCK_SHEET = RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS);
     private static final RenderType TRANSLUCENT_ITEM_CULL_BLOCK_SHEET = RenderType.itemEntityTranslucentCull(TextureAtlas.LOCATION_BLOCKS);
-    public static final Material DEFAULT_SHULKER_TEXTURE_LOCATION = createShulkerMaterial(ResourceLocation.withDefaultNamespace("shulker"));
+    public static final MaterialMapper ITEMS_MAPPER = new MaterialMapper(TextureAtlas.LOCATION_BLOCKS, "item");
+    public static final MaterialMapper BLOCKS_MAPPER = new MaterialMapper(TextureAtlas.LOCATION_BLOCKS, "block");
+    public static final MaterialMapper BANNER_MAPPER = new MaterialMapper(BANNER_SHEET, "entity/banner");
+    public static final MaterialMapper SHIELD_MAPPER = new MaterialMapper(SHIELD_SHEET, "entity/shield");
+    public static final MaterialMapper CHEST_MAPPER = new MaterialMapper(CHEST_SHEET, "entity/chest");
+    public static final MaterialMapper DECORATED_POT_MAPPER = new MaterialMapper(DECORATED_POT_SHEET, "entity/decorated_pot");
+    public static final MaterialMapper BED_MAPPER = new MaterialMapper(BED_SHEET, "entity/bed");
+    public static final MaterialMapper SHULKER_MAPPER = new MaterialMapper(SHULKER_SHEET, "entity/shulker");
+    public static final MaterialMapper SIGN_MAPPER = new MaterialMapper(SIGN_SHEET, "entity/signs");
+    public static final MaterialMapper HANGING_SIGN_MAPPER = new MaterialMapper(SIGN_SHEET, "entity/signs/hanging");
+    public static final Material DEFAULT_SHULKER_TEXTURE_LOCATION = SHULKER_MAPPER.defaultNamespaceApply("shulker");
     public static final List<Material> SHULKER_TEXTURE_LOCATION = Arrays.stream(DyeColor.values())
         .sorted(Comparator.comparingInt(DyeColor::getId))
         .map(Sheets::createShulkerMaterial)
@@ -55,29 +65,29 @@ public class Sheets {
     public static final Map<WoodType, Material> SIGN_MATERIALS = WoodType.values().collect(Collectors.toMap(Function.identity(), Sheets::createSignMaterial));
     public static final Map<WoodType, Material> HANGING_SIGN_MATERIALS = WoodType.values()
         .collect(Collectors.toMap(Function.identity(), Sheets::createHangingSignMaterial));
-    public static final Material BANNER_BASE = new Material(BANNER_SHEET, ResourceLocation.withDefaultNamespace("entity/banner/base"));
-    public static final Material SHIELD_BASE = new Material(SHIELD_SHEET, ResourceLocation.withDefaultNamespace("entity/shield/base"));
+    public static final Material BANNER_BASE = BANNER_MAPPER.defaultNamespaceApply("base");
+    public static final Material SHIELD_BASE = SHIELD_MAPPER.defaultNamespaceApply("base");
     private static final Map<ResourceLocation, Material> BANNER_MATERIALS = new HashMap<>();
     private static final Map<ResourceLocation, Material> SHIELD_MATERIALS = new HashMap<>();
     public static final Map<ResourceKey<DecoratedPotPattern>, Material> DECORATED_POT_MATERIALS = BuiltInRegistries.DECORATED_POT_PATTERN
         .listElements()
-        .collect(Collectors.toMap(Holder.Reference::key, reference -> createDecoratedPotMaterial(reference.value().assetId())));
-    public static final Material DECORATED_POT_BASE = createDecoratedPotMaterial(ResourceLocation.withDefaultNamespace("decorated_pot_base"));
-    public static final Material DECORATED_POT_SIDE = createDecoratedPotMaterial(ResourceLocation.withDefaultNamespace("decorated_pot_side"));
+        .collect(Collectors.toMap(Holder.Reference::key, reference -> DECORATED_POT_MAPPER.apply(reference.value().assetId())));
+    public static final Material DECORATED_POT_BASE = DECORATED_POT_MAPPER.defaultNamespaceApply("decorated_pot_base");
+    public static final Material DECORATED_POT_SIDE = DECORATED_POT_MAPPER.defaultNamespaceApply("decorated_pot_side");
     private static final Material[] BED_TEXTURES = Arrays.stream(DyeColor.values())
         .sorted(Comparator.comparingInt(DyeColor::getId))
         .map(Sheets::createBedMaterial)
         .toArray(Material[]::new);
-    public static final Material CHEST_TRAP_LOCATION = chestMaterial("trapped");
-    public static final Material CHEST_TRAP_LOCATION_LEFT = chestMaterial("trapped_left");
-    public static final Material CHEST_TRAP_LOCATION_RIGHT = chestMaterial("trapped_right");
-    public static final Material CHEST_XMAS_LOCATION = chestMaterial("christmas");
-    public static final Material CHEST_XMAS_LOCATION_LEFT = chestMaterial("christmas_left");
-    public static final Material CHEST_XMAS_LOCATION_RIGHT = chestMaterial("christmas_right");
-    public static final Material CHEST_LOCATION = chestMaterial("normal");
-    public static final Material CHEST_LOCATION_LEFT = chestMaterial("normal_left");
-    public static final Material CHEST_LOCATION_RIGHT = chestMaterial("normal_right");
-    public static final Material ENDER_CHEST_LOCATION = chestMaterial("ender");
+    public static final Material CHEST_TRAP_LOCATION = CHEST_MAPPER.defaultNamespaceApply("trapped");
+    public static final Material CHEST_TRAP_LOCATION_LEFT = CHEST_MAPPER.defaultNamespaceApply("trapped_left");
+    public static final Material CHEST_TRAP_LOCATION_RIGHT = CHEST_MAPPER.defaultNamespaceApply("trapped_right");
+    public static final Material CHEST_XMAS_LOCATION = CHEST_MAPPER.defaultNamespaceApply("christmas");
+    public static final Material CHEST_XMAS_LOCATION_LEFT = CHEST_MAPPER.defaultNamespaceApply("christmas_left");
+    public static final Material CHEST_XMAS_LOCATION_RIGHT = CHEST_MAPPER.defaultNamespaceApply("christmas_right");
+    public static final Material CHEST_LOCATION = CHEST_MAPPER.defaultNamespaceApply("normal");
+    public static final Material CHEST_LOCATION_LEFT = CHEST_MAPPER.defaultNamespaceApply("normal_left");
+    public static final Material CHEST_LOCATION_RIGHT = CHEST_MAPPER.defaultNamespaceApply("normal_right");
+    public static final Material ENDER_CHEST_LOCATION = CHEST_MAPPER.defaultNamespaceApply("ender");
 
     public static RenderType bannerSheet() {
         return BANNER_SHEET_TYPE;
@@ -132,11 +142,7 @@ public class Sheets {
     }
 
     public static Material createBedMaterial(DyeColor dyeColor) {
-        return createBedMaterial(colorToResourceMaterial(dyeColor));
-    }
-
-    public static Material createBedMaterial(ResourceLocation resourceLocation) {
-        return new Material(BED_SHEET, resourceLocation.withPrefix("entity/bed/"));
+        return BED_MAPPER.apply(colorToResourceMaterial(dyeColor));
     }
 
     public static Material getShulkerBoxMaterial(DyeColor dyeColor) {
@@ -148,27 +154,15 @@ public class Sheets {
     }
 
     public static Material createShulkerMaterial(DyeColor dyeColor) {
-        return createShulkerMaterial(colorToShulkerMaterial(dyeColor));
-    }
-
-    public static Material createShulkerMaterial(ResourceLocation resourceLocation) {
-        return new Material(SHULKER_SHEET, resourceLocation.withPrefix("entity/shulker/"));
+        return SHULKER_MAPPER.apply(colorToShulkerMaterial(dyeColor));
     }
 
     private static Material createSignMaterial(WoodType woodType) {
-        return createSignMaterial(ResourceLocation.withDefaultNamespace(woodType.name()));
-    }
-
-    public static Material createSignMaterial(ResourceLocation resourceLocation) {
-        return new Material(SIGN_SHEET, resourceLocation.withPrefix("entity/signs/"));
+        return SIGN_MAPPER.defaultNamespaceApply(woodType.name());
     }
 
     private static Material createHangingSignMaterial(WoodType woodType) {
-        return createHangingSignMaterial(ResourceLocation.withDefaultNamespace(woodType.name()));
-    }
-
-    public static Material createHangingSignMaterial(ResourceLocation resourceLocation) {
-        return new Material(SIGN_SHEET, resourceLocation.withPrefix("entity/signs/hanging/"));
+        return HANGING_SIGN_MAPPER.defaultNamespaceApply(woodType.name());
     }
 
     public static Material getSignMaterial(WoodType woodType) {
@@ -180,29 +174,11 @@ public class Sheets {
     }
 
     public static Material getBannerMaterial(Holder<BannerPattern> holder) {
-        return BANNER_MATERIALS.computeIfAbsent(holder.value().assetId(), resourceLocation -> {
-            ResourceLocation resourceLocation2 = resourceLocation.withPrefix("entity/banner/");
-            return new Material(BANNER_SHEET, resourceLocation2);
-        });
+        return BANNER_MATERIALS.computeIfAbsent(holder.value().assetId(), BANNER_MAPPER::apply);
     }
 
     public static Material getShieldMaterial(Holder<BannerPattern> holder) {
-        return SHIELD_MATERIALS.computeIfAbsent(holder.value().assetId(), resourceLocation -> {
-            ResourceLocation resourceLocation2 = resourceLocation.withPrefix("entity/shield/");
-            return new Material(SHIELD_SHEET, resourceLocation2);
-        });
-    }
-
-    private static Material chestMaterial(String string) {
-        return new Material(CHEST_SHEET, ResourceLocation.withDefaultNamespace("entity/chest/" + string));
-    }
-
-    public static Material chestMaterial(ResourceLocation resourceLocation) {
-        return new Material(CHEST_SHEET, resourceLocation.withPrefix("entity/chest/"));
-    }
-
-    private static Material createDecoratedPotMaterial(ResourceLocation resourceLocation) {
-        return new Material(DECORATED_POT_SHEET, resourceLocation.withPrefix("entity/decorated_pot/"));
+        return SHIELD_MATERIALS.computeIfAbsent(holder.value().assetId(), SHIELD_MAPPER::apply);
     }
 
     @Nullable

@@ -80,7 +80,7 @@ public class ModelBakery {
         this.clientInfos.forEach((resourceLocation, clientItem) -> {
             ModelDebugName modelDebugName = () -> resourceLocation + "#inventory";
             ModelBakery.ModelBakerImpl modelBakerImpl = new ModelBakery.ModelBakerImpl(textureGetter, modelDebugName);
-            ItemModel.BakingContext bakingContext = new ItemModel.BakingContext(modelBakerImpl, this.entityModelSet, itemModel);
+            ItemModel.BakingContext bakingContext = new ItemModel.BakingContext(modelBakerImpl, this.entityModelSet, itemModel, clientItem.registrySwapper());
 
             try {
                 ItemModel itemModel2 = clientItem.model().bake(bakingContext);

@@ -85,5 +85,10 @@ public class DragonEggBlock extends FallingBlock {
     protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
         return false;
     }
+
+    @Override
+    public int getDustColor(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+        return -16777216;
+    }
 }
 

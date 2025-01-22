@@ -4,15 +4,12 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.LinkedHashMultiset;
 import com.google.common.collect.Multiset;
 import com.google.common.collect.Multisets;
-import java.util.List;
 import javax.annotation.Nullable;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
@@ -313,35 +310,6 @@ public class MapItem extends Item {
             level.setMapData(mapId, mapItemSavedData2);
             itemStack.set(DataComponents.MAP_ID, mapId);
         }
-    }
-
-    @Override
-    public void appendHoverText(ItemStack itemStack, Item.TooltipContext tooltipContext, List<Component> list, TooltipFlag tooltipFlag) {
-        MapId mapId = itemStack.get(DataComponents.MAP_ID);
-        MapItemSavedData mapItemSavedData = mapId != null ? tooltipContext.mapData(mapId) : null;
-        MapPostProcessing mapPostProcessing = itemStack.get(DataComponents.MAP_POST_PROCESSING);
-        if (mapItemSavedData != null && (mapItemSavedData.locked || mapPostProcessing == MapPostProcessing.LOCK)) {
-            list.add(Component.translatable("filled_map.locked", mapId.id()).withStyle(ChatFormatting.GRAY));
-        }
-
-        if (tooltipFlag.isAdvanced()) {
-            if (mapItemSavedData != null) {
-                if (mapPostProcessing == null) {
-                    list.add(getTooltipForId(mapId));
-                }
-
-                int i = mapPostProcessing == MapPostProcessing.SCALE ? 1 : 0;
-                int j = Math.min(mapItemSavedData.scale + i, 4);
-                list.add(Component.translatable("filled_map.scale", 1 << j).withStyle(ChatFormatting.GRAY));
-                list.add(Component.translatable("filled_map.level", j, 4).withStyle(ChatFormatting.GRAY));
-            } else {
-                list.add(Component.translatable("filled_map.unknown").withStyle(ChatFormatting.GRAY));
-            }
-        }
-    }
-
-    public static Component getTooltipForId(MapId mapId) {
-        return Component.translatable("filled_map.id", mapId.id()).withStyle(ChatFormatting.GRAY);
     }
 
     @Override

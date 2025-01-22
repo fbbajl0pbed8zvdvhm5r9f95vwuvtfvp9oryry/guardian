@@ -141,8 +141,8 @@ public class TripWireBlock extends Block {
     }
 
     @Override
-    protected VoxelShape getEntityInsideCollisionShape(BlockState blockState, Level level, BlockPos blockPos) {
-        return blockState.getShape(level, blockPos);
+    protected VoxelShape getEntityInsideCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Entity entity) {
+        return blockState.getShape(blockGetter, blockPos);
     }
 
     @Override

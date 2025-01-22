@@ -174,6 +174,20 @@ public abstract class Projectile extends Entity implements TraceableEntity {
         this.setDeltaMovement(this.getDeltaMovement().add(vec3.x, entity.onGround() ? 0.0 : vec3.y, vec3.z));
     }
 
+    @Override
+    public void onAboveBubbleColumn(boolean bl, BlockPos blockPos) {
+        double d = bl ? -0.03 : 0.1;
+        this.setDeltaMovement(this.getDeltaMovement().add(0.0, d, 0.0));
+        sendBubbleColumnParticles(this.level(), blockPos);
+    }
+
+    @Override
+    public void onInsideBubbleColumn(boolean bl) {
+        double d = bl ? -0.03 : 0.06;
+        this.setDeltaMovement(this.getDeltaMovement().add(0.0, d, 0.0));
+        this.resetFallDistance();
+    }
+
     public static <T extends Projectile> T spawnProjectileFromRotation(
         Projectile.ProjectileFactory<T> projectileFactory, ServerLevel serverLevel, ItemStack itemStack, LivingEntity livingEntity, float f, float g, float h
     ) {

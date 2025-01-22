@@ -16,18 +16,16 @@ import net.minecraft.world.item.crafting.display.SmithingRecipeDisplay;
 
 public class SmithingTransformRecipe implements SmithingRecipe {
     final Optional<Ingredient> template;
-    final Optional<Ingredient> base;
+    final Ingredient base;
     final Optional<Ingredient> addition;
     final TransmuteResult result;
     @Nullable
     private PlacementInfo placementInfo;
 
-    public SmithingTransformRecipe(
-        Optional<Ingredient> optional, Optional<Ingredient> optional2, Optional<Ingredient> optional3, TransmuteResult transmuteResult
-    ) {
+    public SmithingTransformRecipe(Optional<Ingredient> optional, Ingredient ingredient, Optional<Ingredient> optional2, TransmuteResult transmuteResult) {
         this.template = optional;
-        this.base = optional2;
-        this.addition = optional3;
+        this.base = ingredient;
+        this.addition = optional2;
         this.result = transmuteResult;
     }
 
@@ -41,7 +39,7 @@ public class SmithingTransformRecipe implements SmithingRecipe {
     }
 
     @Override
-    public Optional<Ingredient> baseIngredient() {
+    public Ingredient baseIngredient() {
         return this.base;
     }
 
@@ -58,7 +56,7 @@ public class SmithingTransformRecipe implements SmithingRecipe {
     @Override
     public PlacementInfo placementInfo() {
         if (this.placementInfo == null) {
-            this.placementInfo = PlacementInfo.createFromOptionals(List.of(this.template, this.base, this.addition));
+            this.placementInfo = PlacementInfo.createFromOptionals(List.of(this.template, Optional.of(this.base), this.addition));
         }
 
         return this.placementInfo;
@@ -69,7 +67,7 @@ public class SmithingTransformRecipe implements SmithingRecipe {
         return List.of(
             new SmithingRecipeDisplay(
                 Ingredient.optionalIngredientToDisplay(this.template),
-                Ingredient.optionalIngredientToDisplay(this.base),
+                this.base.display(),
                 Ingredient.optionalIngredientToDisplay(this.addition),
                 this.result.display(),
                 new SlotDisplay.ItemSlotDisplay(Items.SMITHING_TABLE)
@@ -81,7 +79,7 @@ public class SmithingTransformRecipe implements SmithingRecipe {
         private static final MapCodec<SmithingTransformRecipe> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     Ingredient.CODEC.optionalFieldOf("template").forGetter(smithingTransformRecipe -> smithingTransformRecipe.template),
-                    Ingredient.CODEC.optionalFieldOf("base").forGetter(smithingTransformRecipe -> smithingTransformRecipe.base),
+                    Ingredient.CODEC.fieldOf("base").forGetter(smithingTransformRecipe -> smithingTransformRecipe.base),
                     Ingredient.CODEC.optionalFieldOf("addition").forGetter(smithingTransformRecipe -> smithingTransformRecipe.addition),
                     TransmuteResult.CODEC.fieldOf("result").forGetter(smithingTransformRecipe -> smithingTransformRecipe.result)
                 )
@@ -90,7 +88,7 @@ public class SmithingTransformRecipe implements SmithingRecipe {
         public static final StreamCodec<RegistryFriendlyByteBuf, SmithingTransformRecipe> STREAM_CODEC = StreamCodec.composite(
             Ingredient.OPTIONAL_CONTENTS_STREAM_CODEC,
             smithingTransformRecipe -> smithingTransformRecipe.template,
-            Ingredient.OPTIONAL_CONTENTS_STREAM_CODEC,
+            Ingredient.CONTENTS_STREAM_CODEC,
             smithingTransformRecipe -> smithingTransformRecipe.base,
             Ingredient.OPTIONAL_CONTENTS_STREAM_CODEC,
             smithingTransformRecipe -> smithingTransformRecipe.addition,

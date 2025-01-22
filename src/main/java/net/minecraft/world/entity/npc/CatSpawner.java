@@ -21,72 +21,61 @@ public class CatSpawner implements CustomSpawner {
     private int nextTick;
 
     @Override
-    public int tick(ServerLevel serverLevel, boolean bl, boolean bl2) {
+    public void tick(ServerLevel serverLevel, boolean bl, boolean bl2) {
         if (bl2 && serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
             this.nextTick--;
-            if (this.nextTick > 0) {
-                return 0;
-            }
-
-            this.nextTick = 1200;
-            Player player = serverLevel.getRandomPlayer();
-            if (player == null) {
-                return 0;
-            }
-
-            RandomSource randomSource = serverLevel.random;
-            int i = (8 + randomSource.nextInt(24)) * (randomSource.nextBoolean() ? -1 : 1);
-            int j = (8 + randomSource.nextInt(24)) * (randomSource.nextBoolean() ? -1 : 1);
-            BlockPos blockPos = player.blockPosition().offset(i, 0, j);
-            int k = 10;
-            if (!serverLevel.hasChunksAt(blockPos.getX() - 10, blockPos.getZ() - 10, blockPos.getX() + 10, blockPos.getZ() + 10)) {
-                return 0;
-            }
-
-            if (SpawnPlacements.isSpawnPositionOk(EntityType.CAT, serverLevel, blockPos)) {
-                if (serverLevel.isCloseToVillage(blockPos, 2)) {
-                    return this.spawnInVillage(serverLevel, blockPos);
-                }
-
-                if (serverLevel.structureManager().getStructureWithPieceAt(blockPos, StructureTags.CATS_SPAWN_IN).isValid()) {
-                    return this.spawnInHut(serverLevel, blockPos);
+            if (this.nextTick <= 0) {
+                this.nextTick = 1200;
+                Player player = serverLevel.getRandomPlayer();
+                if (player != null) {
+                    RandomSource randomSource = serverLevel.random;
+                    int i = (8 + randomSource.nextInt(24)) * (randomSource.nextBoolean() ? -1 : 1);
+                    int j = (8 + randomSource.nextInt(24)) * (randomSource.nextBoolean() ? -1 : 1);
+                    BlockPos blockPos = player.blockPosition().offset(i, 0, j);
+                    int k = 10;
+                    if (serverLevel.hasChunksAt(blockPos.getX() - 10, blockPos.getZ() - 10, blockPos.getX() + 10, blockPos.getZ() + 10)) {
+                        if (SpawnPlacements.isSpawnPositionOk(EntityType.CAT, serverLevel, blockPos)) {
+                            if (serverLevel.isCloseToVillage(blockPos, 2)) {
+                                this.spawnInVillage(serverLevel, blockPos);
+                            } else if (serverLevel.structureManager().getStructureWithPieceAt(blockPos, StructureTags.CATS_SPAWN_IN).isValid()) {
+                                this.spawnInHut(serverLevel, blockPos);
+                            }
+                        }
+                    }
                 }
             }
-
-            return 0;
-        } else {
-            return 0;
         }
     }
 
-    private int spawnInVillage(ServerLevel serverLevel, BlockPos blockPos) {
+    private void spawnInVillage(ServerLevel serverLevel, BlockPos blockPos) {
         int i = 48;
         if (serverLevel.getPoiManager().getCountInRange(holder -> holder.is(PoiTypes.HOME), blockPos, 48, PoiManager.Occupancy.IS_OCCUPIED) > 4L) {
             List<Cat> list = serverLevel.getEntitiesOfClass(Cat.class, new AABB(blockPos).inflate(48.0, 8.0, 48.0));
             if (list.size() < 5) {
-                return this.spawnCat(blockPos, serverLevel);
+                this.spawnCat(blockPos, serverLevel, false);
             }
         }
-
-        return 0;
     }
 
-    private int spawnInHut(ServerLevel serverLevel, BlockPos blockPos) {
+    private void spawnInHut(ServerLevel serverLevel, BlockPos blockPos) {
         int i = 16;
         List<Cat> list = serverLevel.getEntitiesOfClass(Cat.class, new AABB(blockPos).inflate(16.0, 8.0, 16.0));
-        return list.size() < 1 ? this.spawnCat(blockPos, serverLevel) : 0;
+        if (list.isEmpty()) {
+            this.spawnCat(blockPos, serverLevel, true);
+        }
     }
 
-    private int spawnCat(BlockPos blockPos, ServerLevel serverLevel) {
+    private void spawnCat(BlockPos blockPos, ServerLevel serverLevel, boolean bl) {
         Cat cat = EntityType.CAT.create(serverLevel, EntitySpawnReason.NATURAL);
-        if (cat == null) {
-            return 0;
-        }
+        if (cat != null) {
+            cat.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(blockPos), EntitySpawnReason.NATURAL, null);
+            if (bl) {
+                cat.setPersistenceRequired();
+            }
 
-        cat.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(blockPos), EntitySpawnReason.NATURAL, null);
-        cat.snapTo(blockPos, 0.0F, 0.0F);
-        serverLevel.addFreshEntityWithPassengers(cat);
-        return 1;
+            cat.snapTo(blockPos, 0.0F, 0.0F);
+            serverLevel.addFreshEntityWithPassengers(cat);
+        }
     }
 }
 

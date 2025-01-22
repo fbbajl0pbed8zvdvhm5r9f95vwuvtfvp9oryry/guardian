@@ -398,7 +398,7 @@ public class Axolotl extends Animal implements Bucketable {
     @Override
     public void saveToBucketTag(ItemStack itemStack) {
         Bucketable.saveDefaultDataToBucketTag(this, itemStack);
-        itemStack.copyFrom(DataComponents.AXOLOTL_VARIANT, itemStack);
+        itemStack.copyFrom(DataComponents.AXOLOTL_VARIANT, this);
         CustomData.update(DataComponents.BUCKET_ENTITY_DATA, itemStack, compoundTag -> {
             compoundTag.putInt("Age", this.getAge());
             Brain<?> brain = this.getBrain();

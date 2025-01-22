@@ -56,5 +56,10 @@ public record ComponentContents<T>(DataComponentType<T> componentType) implement
     public SelectItemModelProperty.Type<ComponentContents<T>, T> type() {
         return castType();
     }
+
+    @Override
+    public Codec<T> valueCodec() {
+        return this.componentType.codecOrThrow();
+    }
 }
 

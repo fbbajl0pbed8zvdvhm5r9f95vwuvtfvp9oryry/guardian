@@ -6,6 +6,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Arrays;
 import java.util.Collection;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
 
@@ -24,7 +25,7 @@ public class NbtTagArgument implements ArgumentType<Tag> {
     }
 
     public Tag parse(StringReader stringReader) throws CommandSyntaxException {
-        return new TagParser(stringReader).readValue();
+        return TagParser.parseAsArgument(NbtOps.INSTANCE, stringReader);
     }
 
     @Override
