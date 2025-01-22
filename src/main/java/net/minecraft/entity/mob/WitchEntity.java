@@ -26,7 +26,7 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.entity.projectile.thrown.PotionEntity;
+import net.minecraft.entity.projectile.thrown.SplashPotionEntity;
 import net.minecraft.entity.raid.RaiderEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -244,7 +244,7 @@ public class WitchEntity extends RaiderEntity implements RangedAttackMob {
 
             if (this.getWorld() instanceof ServerWorld serverWorld) {
                 ItemStack itemStack = PotionContentsComponent.createStack(Items.SPLASH_POTION, registryEntry);
-                ProjectileEntity.spawnWithVelocity(PotionEntity::new, serverWorld, itemStack, this, d, e + g * 0.2, f, 0.75F, 8.0F);
+                ProjectileEntity.spawnWithVelocity(SplashPotionEntity::new, serverWorld, itemStack, this, d, e + g * 0.2, f, 0.75F, 8.0F);
             }
 
             if (!this.isSilent()) {

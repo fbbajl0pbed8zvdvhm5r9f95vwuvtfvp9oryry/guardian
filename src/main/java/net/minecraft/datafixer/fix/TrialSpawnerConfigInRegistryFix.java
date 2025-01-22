@@ -80,7 +80,7 @@ public class TrialSpawnerConfigInRegistryFix extends ChoiceFix {
 
         private static NbtCompound parse(String nbt) {
             try {
-                return StringNbtReader.parse(nbt);
+                return StringNbtReader.readCompound(nbt);
             } catch (CommandSyntaxException commandSyntaxException) {
                 throw new IllegalArgumentException("Failed to parse Trial Spawner NBT config: " + nbt, commandSyntaxException);
             }

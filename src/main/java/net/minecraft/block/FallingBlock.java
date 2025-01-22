@@ -75,8 +75,6 @@ public abstract class FallingBlock extends Block implements Falling {
         }
     }
 
-    public int getColor(BlockState state, BlockView world, BlockPos pos) {
-        return -16777216;
-    }
+    public abstract int getColor(BlockState state, BlockView world, BlockPos pos);
 }
 

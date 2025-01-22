@@ -16,6 +16,7 @@ import net.minecraft.block.FireBlock;
 import net.minecraft.component.ComponentMap;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.BeesComponent;
 import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -309,14 +310,14 @@ public class BeehiveBlockEntity extends BlockEntity {
     protected void readComponents(ComponentsAccess components) {
         super.readComponents(components);
         this.bees.clear();
-        List<BeehiveBlockEntity.BeeData> list = components.getOrDefault(DataComponentTypes.BEES, List.of());
+        List<BeehiveBlockEntity.BeeData> list = components.getOrDefault(DataComponentTypes.BEES, BeesComponent.DEFAULT).bees();
         list.forEach(this::addBee);
     }
 
     @Override
     protected void addComponents(ComponentMap.Builder builder) {
         super.addComponents(builder);
-        builder.add(DataComponentTypes.BEES, this.createBeesData());
+        builder.add(DataComponentTypes.BEES, new BeesComponent(this.createBeesData()));
     }
 
     @Override

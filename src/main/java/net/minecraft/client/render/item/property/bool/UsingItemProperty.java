@@ -14,10 +14,8 @@ public record UsingItemProperty() implements BooleanProperty {
     public static final MapCodec<UsingItemProperty> CODEC = MapCodec.unit(new UsingItemProperty());
 
     @Override
-    public boolean getValue(
-        ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed, ModelTransformationMode modelTransformationMode
-    ) {
-        return user == null ? false : user.isUsingItem() && user.getActiveItem() == stack;
+    public boolean test(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed, ModelTransformationMode transformationMode) {
+        return entity == null ? false : entity.isUsingItem() && entity.getActiveItem() == stack;
     }
 
     @Override

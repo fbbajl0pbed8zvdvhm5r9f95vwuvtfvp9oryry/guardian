@@ -93,6 +93,12 @@ public class PowderSnowBlock extends Block implements FluidDrainable {
     }
 
     @Override
+    protected VoxelShape getInsideCollisionShape(BlockState state, BlockView world, BlockPos pos, Entity entity) {
+        VoxelShape voxelShape = this.getCollisionShape(state, world, pos, ShapeContext.of(entity));
+        return voxelShape.isEmpty() ? VoxelShapes.fullCube() : voxelShape;
+    }
+
+    @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
         if (context instanceof EntityShapeContext entityShapeContext) {
             Entity entity = entityShapeContext.getEntity();

@@ -202,15 +202,14 @@ public abstract class Particle {
      * 
      * @param vertexConsumer the buffer to render to
      * @param camera the current active game {@link Camera}
-     * @param tickDelta frame tick delta amount
      */
-    public abstract void render(VertexConsumer vertexConsumer, Camera camera, float tickDelta);
+    public abstract void render(VertexConsumer vertexConsumer, Camera camera, float tickProgress);
 
     /**
      * Renders this particle to the given {@link VertexConsumer} buffer.
      * This is only used by particles using the {@link ParticleTextureSheet#CUSTOM} sheet.
      */
-    public void renderCustom(MatrixStack matrices, VertexConsumerProvider vertexConsumers, Camera camera, float tickDelta) {
+    public void renderCustom(MatrixStack matrices, VertexConsumerProvider vertexConsumers, Camera camera, float tickProgress) {
     }
 
     /**
@@ -374,12 +373,12 @@ public abstract class Particle {
             return this.startAlpha >= 1.0F && this.endAlpha >= 1.0F;
         }
 
-        public float getAlpha(int age, int maxAge, float tickDelta) {
+        public float getAlpha(int age, int maxAge, float tickProgress) {
             if (MathHelper.approximatelyEquals(this.startAlpha, this.endAlpha)) {
                 return this.startAlpha;
             }
 
-            float f = MathHelper.getLerpProgress((age + tickDelta) / maxAge, this.startAtNormalizedAge, this.endAtNormalizedAge);
+            float f = MathHelper.getLerpProgress((age + tickProgress) / maxAge, this.startAtNormalizedAge, this.endAtNormalizedAge);
             return MathHelper.clampedLerp(this.startAlpha, this.endAlpha, f);
         }
     }

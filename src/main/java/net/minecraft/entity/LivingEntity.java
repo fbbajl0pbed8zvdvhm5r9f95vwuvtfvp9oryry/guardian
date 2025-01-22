@@ -40,6 +40,7 @@ import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.AttributeModifierSlot;
+import net.minecraft.component.type.BlocksAttacksComponent;
 import net.minecraft.component.type.DeathProtectionComponent;
 import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.component.type.WeaponComponent;
@@ -77,8 +78,6 @@ import net.minecraft.inventory.StackReference;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.ShieldItem;
-import net.minecraft.item.consume.UseAction;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootContextTypes;
@@ -159,6 +158,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
     public static final double field_30075 = 0.003;
     public static final double GRAVITY = 0.08;
     public static final int DEATH_TICKS = 20;
+    protected static final float field_56256 = 0.98F;
     private static final int field_30080 = 10;
     private static final int field_30081 = 2;
     public static final float field_44874 = 0.42F;
@@ -360,8 +360,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
         return this.getType().isIn(EntityTypeTags.CAN_BREATHE_UNDER_WATER);
     }
 
-    public float getLeaningPitch(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.lastLeaningPitch, this.leaningPitch);
+    public float getLeaningPitch(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastLeaningPitch, this.leaningPitch);
     }
 
     public boolean hasLandedInFluid() {
@@ -985,9 +985,9 @@ public abstract class LivingEntity extends Entity implements Attackable {
         return this.activeStatusEffects.get(effect);
     }
 
-    public float getEffectFadeFactor(RegistryEntry<StatusEffect> effect, float tickDelta) {
+    public float getEffectFadeFactor(RegistryEntry<StatusEffect> effect, float tickProgress) {
         StatusEffectInstance statusEffectInstance = this.getStatusEffect(effect);
-        return statusEffectInstance != null ? statusEffectInstance.getFadeFactor(this, tickDelta) : 0.0F;
+        return statusEffectInstance != null ? statusEffectInstance.getFadeFactor(this, tickProgress) : 0.0F;
     }
 
     /**
@@ -1238,12 +1238,18 @@ public abstract class LivingEntity extends Entity implements Attackable {
         float f = amount;
         boolean bl = false;
         float g = 0.0F;
+        BlocksAttacksComponent blocksAttacksComponent = this.getActiveItem().get(DataComponentTypes.BLOCKS_ATTACKS);
         if (amount > 0.0F && this.blockedByShield(source)) {
-            this.damageShield(amount);
-            g = amount;
-            amount = 0.0F;
+            if (blocksAttacksComponent != null) {
+                blocksAttacksComponent.onShieldHit(this.getWorld(), this.getActiveItem(), this, this.getActiveHand(), g);
+                g = blocksAttacksComponent.getDamageReductionAmount(source, amount);
+            } else {
+                g = amount;
+            }
+
+            amount -= g;
             if (!source.isIn(DamageTypeTags.IS_PROJECTILE) && source.getSource() instanceof LivingEntity livingEntity) {
-                this.takeShieldHit(livingEntity);
+                this.takeShieldHit(world, livingEntity);
             }
 
             bl = true;
@@ -1282,8 +1288,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.becomeAngry(source);
         this.setAttackingPlayer(source);
         if (bl2) {
-            if (bl) {
-                world.sendEntityStatus(this, EntityStatuses.BLOCK_WITH_SHIELD);
+            if (bl && blocksAttacksComponent != null) {
+                blocksAttacksComponent.playBlockSound(world, this);
             } else {
                 world.sendEntityDamage(this, source);
             }
@@ -1315,6 +1321,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
             if (!this.tryUseDeathProtector(source)) {
                 if (bl2) {
                     this.playSound(this.getDeathSound());
+                    this.playThornsSound(source);
                 }
 
                 this.onDeath(source);
@@ -1380,7 +1387,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
         return LazyEntityReference.resolve(this.attackingPlayer, this.getWorld(), PlayerEntity.class);
     }
 
-    protected void takeShieldHit(LivingEntity attacker) {
+    protected void takeShieldHit(ServerWorld world, LivingEntity attacker) {
         attacker.knockback(this);
     }
 
@@ -1447,8 +1454,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
             bl = true;
         }
 
-        ItemStack itemStack = this.getBlockingItem();
-        if (!source.isIn(DamageTypeTags.BYPASSES_SHIELD) && itemStack != null && itemStack.getItem() instanceof ShieldItem && !bl) {
+        if (!source.isIn(DamageTypeTags.BYPASSES_BLOCKING) && this.isBlocking() && !bl) {
             Vec3d vec3d = source.getPosition();
             if (vec3d != null) {
                 Vec3d vec3d2 = this.getRotationVector(0.0F, this.getHeadYaw());
@@ -1463,13 +1469,14 @@ public abstract class LivingEntity extends Entity implements Attackable {
 
     private void playEquipmentBreakEffects(ItemStack stack) {
         if (!stack.isEmpty()) {
-            if (!this.isSilent()) {
+            RegistryEntry<SoundEvent> registryEntry = stack.get(DataComponentTypes.BREAK_SOUND);
+            if (registryEntry != null && !this.isSilent()) {
                 this.getWorld()
                     .playSoundClient(
                         this.getX(),
                         this.getY(),
                         this.getZ(),
-                        stack.getBreakSound(),
+                        registryEntry.value(),
                         this.getSoundCategory(),
                         0.8F,
                         0.8F + this.getWorld().random.nextFloat() * 0.4F,
@@ -1579,7 +1586,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
         return 0L;
     }
 
-    protected float getKnockbackAgainst(Entity target, DamageSource damageSource) {
+    protected float getAttackKnockbackAgainst(Entity target, DamageSource damageSource) {
         float f = (float)this.getAttributeValue(EntityAttributes.ATTACK_KNOCKBACK);
         return this.getWorld() instanceof ServerWorld serverWorld
             ? EnchantmentHelper.modifyKnockback(serverWorld, this.getWeaponStack(), target, damageSource, f)
@@ -1835,9 +1842,6 @@ public abstract class LivingEntity extends Entity implements Attackable {
     protected void damageHelmet(DamageSource source, float amount) {
     }
 
-    protected void damageShield(float amount) {
-    }
-
     protected void damageEquipment(DamageSource source, float amount, EquipmentSlot... slots) {
         if (!(amount <= 0.0F)) {
             int i = (int)Math.max(1.0F, amount / 4.0F);
@@ -2031,65 +2035,6 @@ public abstract class LivingEntity extends Entity implements Attackable {
                     this.onDeath(this.getDamageSources().generic());
                 }
                 break;
-            case 4:
-            case 5:
-            case 6:
-            case 7:
-            case 8:
-            case 9:
-            case 10:
-            case 11:
-            case 12:
-            case 13:
-            case 14:
-            case 15:
-            case 16:
-            case 17:
-            case 18:
-            case 19:
-            case 20:
-            case 21:
-            case 22:
-            case 23:
-            case 24:
-            case 25:
-            case 26:
-            case 27:
-            case 28:
-            case 31:
-            case 32:
-            case 33:
-            case 34:
-            case 35:
-            case 36:
-            case 37:
-            case 38:
-            case 39:
-            case 40:
-            case 41:
-            case 42:
-            case 43:
-            case 44:
-            case 45:
-            case 53:
-            case 56:
-            case 57:
-            case 58:
-            case 59:
-            case 61:
-            case 62:
-            case 63:
-            case 64:
-            case 66:
-            default:
-                super.handleStatus(status);
-                break;
-            case 29:
-                this.playSound(SoundEvents.ITEM_SHIELD_BLOCK, 1.0F, 0.8F + this.getWorld().random.nextFloat() * 0.4F);
-                break;
-            case 30:
-                this.playSound(SoundEvents.ITEM_SHIELD_BREAK, 0.8F, 0.8F + this.getWorld().random.nextFloat() * 0.4F);
-                break;
             case 46:
                 int i = 128;
 
@@ -2139,6 +2084,9 @@ public abstract class LivingEntity extends Entity implements Attackable {
                 break;
             case 68:
                 this.playEquipmentBreakEffects(this.getEquippedStack(EquipmentSlot.SADDLE));
+                break;
+            default:
+                super.handleStatus(status);
         }
     }
 
@@ -2941,17 +2889,15 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.setVelocity(d, e, f);
         Profiler profiler = Profilers.get();
         profiler.push("ai");
+        this.tickMovementInput();
         if (this.isImmobile()) {
             this.jumping = false;
             this.sidewaysSpeed = 0.0F;
             this.forwardSpeed = 0.0F;
-        } else if (this.canActVoluntarily()) {
-            this.tickMovementInput();
-            if (!this.getWorld().isClient) {
-                profiler.push("newAi");
-                this.tickNewAi();
-                profiler.pop();
-            }
+        } else if (this.canActVoluntarily() && !this.getWorld().isClient) {
+            profiler.push("newAi");
+            this.tickNewAi();
+            profiler.pop();
         }
 
         profiler.pop();
@@ -2984,8 +2930,6 @@ public abstract class LivingEntity extends Entity implements Attackable {
 
         profiler.pop();
         profiler.push("travel");
-        this.sidewaysSpeed *= 0.98F;
-        this.forwardSpeed *= 0.98F;
         if (this.isGliding()) {
             this.tickGliding();
         }
@@ -3045,6 +2989,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
     }
 
     protected void tickMovementInput() {
+        this.sidewaysSpeed *= 0.98F;
+        this.forwardSpeed *= 0.98F;
     }
 
     public boolean hurtByWater() {
@@ -3218,17 +3164,17 @@ public abstract class LivingEntity extends Entity implements Attackable {
     }
 
     @Override
-    public float getYaw(float tickDelta) {
-        return tickDelta == 1.0F ? this.headYaw : MathHelper.lerpAngleDegrees(tickDelta, this.lastHeadYaw, this.headYaw);
+    public float getYaw(float tickProgress) {
+        return tickProgress == 1.0F ? this.headYaw : MathHelper.lerpAngleDegrees(tickProgress, this.lastHeadYaw, this.headYaw);
     }
 
-    public float getHandSwingProgress(float tickDelta) {
+    public float getHandSwingProgress(float tickProgress) {
         float f = this.handSwingProgress - this.lastHandSwingProgress;
         if (f < 0.0F) {
             f++;
         }
 
-        return this.lastHandSwingProgress + f * tickDelta;
+        return this.lastHandSwingProgress + f * tickProgress;
     }
 
     @Override
@@ -3377,8 +3323,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
     }
 
     @Override
-    public float lerpYaw(float delta) {
-        return MathHelper.lerp(delta, this.lastBodyYaw, this.bodyYaw);
+    public float lerpYaw(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastBodyYaw, this.bodyYaw);
     }
 
     public void spawnItemParticles(ItemStack stack, int count) {
@@ -3462,16 +3408,19 @@ public abstract class LivingEntity extends Entity implements Attackable {
      */
     @Nullable
     public ItemStack getBlockingItem() {
-        if (this.isUsingItem() && !this.activeItemStack.isEmpty()) {
-            Item item = this.activeItemStack.getItem();
-            if (item.getUseAction(this.activeItemStack) != UseAction.BLOCK) {
-                return null;
-            } else {
-                return item.getMaxUseTime(this.activeItemStack, this) - this.itemUseTimeLeft < 5 ? null : this.activeItemStack;
-            }
-        } else {
+        if (!this.isUsingItem()) {
             return null;
         }
+
+        BlocksAttacksComponent blocksAttacksComponent = this.activeItemStack.get(DataComponentTypes.BLOCKS_ATTACKS);
+        if (blocksAttacksComponent != null) {
+            int i = this.activeItemStack.getItem().getMaxUseTime(this.activeItemStack, this) - this.itemUseTimeLeft;
+            if (i >= blocksAttacksComponent.getBlockDelayTicks()) {
+                return this.activeItemStack;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -3815,9 +3764,9 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.setVelocity(packet.getVelocityX(), packet.getVelocityY(), packet.getVelocityZ());
     }
 
-    public boolean disablesShield() {
+    public float getWeaponDisableBlockingForSeconds() {
         WeaponComponent weaponComponent = this.getWeaponStack().get(DataComponentTypes.WEAPON);
-        return weaponComponent != null && weaponComponent.canDisableBlocking();
+        return weaponComponent != null ? weaponComponent.disableBlockingForSeconds() : 0.0F;
     }
 
     @Override

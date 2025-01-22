@@ -96,8 +96,8 @@ public class PopupScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-        this.backgroundScreen.render(context, -1, -1, delta);
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        this.backgroundScreen.render(context, -1, -1, deltaTicks);
         context.draw();
         RenderSystem.clear(256);
         this.renderInGameBackground(context);

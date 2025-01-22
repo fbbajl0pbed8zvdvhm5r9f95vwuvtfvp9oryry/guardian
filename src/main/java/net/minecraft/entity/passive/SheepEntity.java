@@ -133,22 +133,22 @@ public class SheepEntity extends AnimalEntity implements Shearable {
         }
     }
 
-    public float getNeckAngle(float delta) {
+    public float getNeckAngle(float tickProgress) {
         if (this.eatGrassTimer <= 0) {
             return 0.0F;
         } else if (this.eatGrassTimer >= 4 && this.eatGrassTimer <= 36) {
             return 1.0F;
         } else {
-            return this.eatGrassTimer < 4 ? (this.eatGrassTimer - delta) / 4.0F : -(this.eatGrassTimer - 40 - delta) / 4.0F;
+            return this.eatGrassTimer < 4 ? (this.eatGrassTimer - tickProgress) / 4.0F : -(this.eatGrassTimer - 40 - tickProgress) / 4.0F;
         }
     }
 
-    public float getHeadAngle(float delta) {
+    public float getHeadAngle(float tickProgress) {
         if (this.eatGrassTimer > 4 && this.eatGrassTimer <= 36) {
-            float f = (this.eatGrassTimer - 4 - delta) / 32.0F;
+            float f = (this.eatGrassTimer - 4 - tickProgress) / 32.0F;
             return (float) (Math.PI / 5) + 0.21991149F * MathHelper.sin(f * 28.7F);
         } else {
-            return this.eatGrassTimer > 0 ? (float) (Math.PI / 5) : this.getLerpedPitch(delta) * (float) (Math.PI / 180.0);
+            return this.eatGrassTimer > 0 ? (float) (Math.PI / 5) : this.getLerpedPitch(tickProgress) * (float) (Math.PI / 180.0);
         }
     }
 

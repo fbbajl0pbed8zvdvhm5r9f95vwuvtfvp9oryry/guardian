@@ -21,52 +21,45 @@ public class PhantomSpawner implements SpecialSpawner {
     private int cooldown;
 
     @Override
-    public int spawn(ServerWorld world, boolean spawnMonsters, boolean spawnAnimals) {
-        if (!spawnMonsters) {
-            return 0;
-        }
+    public void spawn(ServerWorld world, boolean spawnMonsters, boolean spawnAnimals) {
+        if (spawnMonsters) {
+            if (world.getGameRules().getBoolean(GameRules.DO_INSOMNIA)) {
+                Random random = world.random;
+                this.cooldown--;
+                if (this.cooldown <= 0) {
+                    this.cooldown = this.cooldown + (60 + random.nextInt(60)) * 20;
+                    if (world.getAmbientDarkness() >= 5 || !world.getDimension().hasSkyLight()) {
+                        for (ServerPlayerEntity serverPlayerEntity : world.getPlayers()) {
+                            if (!serverPlayerEntity.isSpectator()) {
+                                BlockPos blockPos = serverPlayerEntity.getBlockPos();
+                                if (!world.getDimension().hasSkyLight() || blockPos.getY() >= world.getSeaLevel() && world.isSkyVisible(blockPos)) {
+                                    LocalDifficulty localDifficulty = world.getLocalDifficulty(blockPos);
+                                    if (localDifficulty.isHarderThan(random.nextFloat() * 3.0F)) {
+                                        ServerStatHandler serverStatHandler = serverPlayerEntity.getStatHandler();
+                                        int i = MathHelper.clamp(
+                                            serverStatHandler.getStat(Stats.CUSTOM.getOrCreateStat(Stats.TIME_SINCE_REST)), 1, Integer.MAX_VALUE
+                                        );
+                                        int j = 24000;
+                                        if (random.nextInt(i) >= 72000) {
+                                            BlockPos blockPos2 = blockPos.up(20 + random.nextInt(15))
+                                                .east(-10 + random.nextInt(21))
+                                                .south(-10 + random.nextInt(21));
+                                            BlockState blockState = world.getBlockState(blockPos2);
+                                            FluidState fluidState = world.getFluidState(blockPos2);
+                                            if (SpawnHelper.isClearForSpawn(world, blockPos2, blockState, fluidState, EntityType.PHANTOM)) {
+                                                EntityData entityData = null;
+                                                int k = 1 + random.nextInt(localDifficulty.getGlobalDifficulty().getId() + 1);
 
-        if (!world.getGameRules().getBoolean(GameRules.DO_INSOMNIA)) {
-            return 0;
-        }
-
-        Random random = world.random;
-        this.cooldown--;
-        if (this.cooldown > 0) {
-            return 0;
-        }
-
-        this.cooldown = this.cooldown + (60 + random.nextInt(60)) * 20;
-        if (world.getAmbientDarkness() < 5 && world.getDimension().hasSkyLight()) {
-            return 0;
-        }
-
-        int i = 0;
-
-        for (ServerPlayerEntity serverPlayerEntity : world.getPlayers()) {
-            if (!serverPlayerEntity.isSpectator()) {
-                BlockPos blockPos = serverPlayerEntity.getBlockPos();
-                if (!world.getDimension().hasSkyLight() || blockPos.getY() >= world.getSeaLevel() && world.isSkyVisible(blockPos)) {
-                    LocalDifficulty localDifficulty = world.getLocalDifficulty(blockPos);
-                    if (localDifficulty.isHarderThan(random.nextFloat() * 3.0F)) {
-                        ServerStatHandler serverStatHandler = serverPlayerEntity.getStatHandler();
-                        int j = MathHelper.clamp(serverStatHandler.getStat(Stats.CUSTOM.getOrCreateStat(Stats.TIME_SINCE_REST)), 1, Integer.MAX_VALUE);
-                        int k = 24000;
-                        if (random.nextInt(j) >= 72000) {
-                            BlockPos blockPos2 = blockPos.up(20 + random.nextInt(15)).east(-10 + random.nextInt(21)).south(-10 + random.nextInt(21));
-                            BlockState blockState = world.getBlockState(blockPos2);
-                            FluidState fluidState = world.getFluidState(blockPos2);
-                            if (SpawnHelper.isClearForSpawn(world, blockPos2, blockState, fluidState, EntityType.PHANTOM)) {
-                                EntityData entityData = null;
-                                int l = 1 + random.nextInt(localDifficulty.getGlobalDifficulty().getId() + 1);
-
-                                for (int m = 0; m < l; m++) {
-                                    PhantomEntity phantomEntity = EntityType.PHANTOM.create(world, SpawnReason.NATURAL);
-                                    if (phantomEntity != null) {
-                                        phantomEntity.refreshPositionAndAngles(blockPos2, 0.0F, 0.0F);
-                                        entityData = phantomEntity.initialize(world, localDifficulty, SpawnReason.NATURAL, entityData);
-                                        world.spawnEntityAndPassengers(phantomEntity);
-                                        i++;
+                                                for (int l = 0; l < k; l++) {
+                                                    PhantomEntity phantomEntity = EntityType.PHANTOM.create(world, SpawnReason.NATURAL);
+                                                    if (phantomEntity != null) {
+                                                        phantomEntity.refreshPositionAndAngles(blockPos2, 0.0F, 0.0F);
+                                                        entityData = phantomEntity.initialize(world, localDifficulty, SpawnReason.NATURAL, entityData);
+                                                        world.spawnEntityAndPassengers(phantomEntity);
+                                                    }
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -75,8 +68,6 @@ public class PhantomSpawner implements SpecialSpawner {
                 }
             }
         }
-
-        return i;
     }
 }
 

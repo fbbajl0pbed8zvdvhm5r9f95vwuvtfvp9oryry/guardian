@@ -11,13 +11,13 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.BannerItem;
-import net.minecraft.item.BannerPatternItem;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BannerPatternTags;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -77,7 +77,7 @@ public class LoomScreenHandler extends ScreenHandler {
         this.patternSlot = this.addSlot(new Slot(this.input, 2, 23, 45) {
             @Override
             public boolean canInsert(ItemStack stack) {
-                return stack.getItem() instanceof BannerPatternItem;
+                return stack.contains(DataComponentTypes.PROVIDES_BANNER_PATTERNS);
             }
         });
         this.outputSlot = this.addSlot(new Slot(this.output, 0, 143, 57) {
@@ -128,11 +128,10 @@ public class LoomScreenHandler extends ScreenHandler {
     private List<RegistryEntry<BannerPattern>> getPatternsFor(ItemStack stack) {
         if (stack.isEmpty()) {
             return this.bannerPatternLookup.getOptional(BannerPatternTags.NO_ITEM_REQUIRED).map(ImmutableList::copyOf).orElse(ImmutableList.of());
-        } else {
-            return stack.getItem() instanceof BannerPatternItem bannerPatternItem
-                ? this.bannerPatternLookup.getOptional(bannerPatternItem.getPattern()).map(ImmutableList::copyOf).orElse(ImmutableList.of())
-                : List.of();
         }
+
+        TagKey<BannerPattern> tagKey = stack.get(DataComponentTypes.PROVIDES_BANNER_PATTERNS);
+        return tagKey != null ? this.bannerPatternLookup.getOptional(tagKey).map(ImmutableList::copyOf).orElse(ImmutableList.of()) : List.of();
     }
 
     private boolean isPatternIndexValid(int index) {
@@ -223,7 +222,7 @@ public class LoomScreenHandler extends ScreenHandler {
                     if (!this.insertItem(itemStack2, this.dyeSlot.id, this.dyeSlot.id + 1, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (itemStack2.getItem() instanceof BannerPatternItem) {
+                } else if (itemStack2.contains(DataComponentTypes.PROVIDES_BANNER_PATTERNS)) {
                     if (!this.insertItem(itemStack2, this.patternSlot.id, this.patternSlot.id + 1, false)) {
                         return ItemStack.EMPTY;
                     }

@@ -129,8 +129,9 @@ import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.entity.projectile.thrown.EggEntity;
 import net.minecraft.entity.projectile.thrown.EnderPearlEntity;
 import net.minecraft.entity.projectile.thrown.ExperienceBottleEntity;
-import net.minecraft.entity.projectile.thrown.PotionEntity;
+import net.minecraft.entity.projectile.thrown.LingeringPotionEntity;
 import net.minecraft.entity.projectile.thrown.SnowballEntity;
+import net.minecraft.entity.projectile.thrown.SplashPotionEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.ChestBoatEntity;
 import net.minecraft.entity.vehicle.ChestMinecartEntity;
@@ -879,9 +880,17 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .dimensions(1.4F, 1.4F)
             .maxTrackingRange(10)
     );
-    public static final EntityType<PotionEntity> POTION = register(
-        "potion",
-        EntityType.Builder.<PotionEntity>create(PotionEntity::new, SpawnGroup.MISC)
+    public static final EntityType<SplashPotionEntity> SPLASH_POTION = register(
+        "splash_potion",
+        EntityType.Builder.<SplashPotionEntity>create(SplashPotionEntity::new, SpawnGroup.MISC)
+            .dropsNothing()
+            .dimensions(0.25F, 0.25F)
+            .maxTrackingRange(4)
+            .trackingTickInterval(10)
+    );
+    public static final EntityType<LingeringPotionEntity> LINGERING_POTION = register(
+        "lingering_potion",
+        EntityType.Builder.<LingeringPotionEntity>create(LingeringPotionEntity::new, SpawnGroup.MISC)
             .dropsNothing()
             .dimensions(0.25F, 0.25F)
             .maxTrackingRange(4)

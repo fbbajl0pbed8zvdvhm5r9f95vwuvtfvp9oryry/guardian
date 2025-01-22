@@ -20,6 +20,7 @@ import net.minecraft.text.HoverEvent;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
+import net.minecraft.util.AssetInfo;
 import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
@@ -146,7 +147,9 @@ public record Advancement(
             boolean announceToChat,
             boolean hidden
         ) {
-            return this.display(new AdvancementDisplay(icon, title, description, Optional.ofNullable(background), frame, showToast, announceToChat, hidden));
+            return this.display(
+                new AdvancementDisplay(icon, title, description, Optional.ofNullable(background).map(AssetInfo::new), frame, showToast, announceToChat, hidden)
+            );
         }
 
         public Advancement.Builder display(
@@ -161,7 +164,14 @@ public record Advancement(
         ) {
             return this.display(
                 new AdvancementDisplay(
-                    new ItemStack(icon.asItem()), title, description, Optional.ofNullable(background), frame, showToast, announceToChat, hidden
+                    new ItemStack(icon.asItem()),
+                    title,
+                    description,
+                    Optional.ofNullable(background).map(AssetInfo::new),
+                    frame,
+                    showToast,
+                    announceToChat,
+                    hidden
                 )
             );
         }

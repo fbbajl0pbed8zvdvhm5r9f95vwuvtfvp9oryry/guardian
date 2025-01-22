@@ -79,7 +79,7 @@ public class AnimatedResultButton extends ClickableWidget {
     }
 
     @Override
-    public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         Identifier identifier;
         if (this.resultCollection.hasCraftableRecipes()) {
             if (this.hasMultipleResults()) {
@@ -100,7 +100,7 @@ public class AnimatedResultButton extends ClickableWidget {
             context.getMatrices().translate(this.getX() + 8, this.getY() + 12, 0.0F);
             context.getMatrices().scale(f, f, 1.0F);
             context.getMatrices().translate(-(this.getX() + 8), -(this.getY() + 12), 0.0F);
-            this.bounce -= delta;
+            this.bounce -= deltaTicks;
         }
 
         context.drawGuiTexture(RenderLayer::getGuiTextured, identifier, this.getX(), this.getY(), this.width, this.height);

@@ -7,18 +7,19 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JavaOps;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.CommandSource;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringNbtReader;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleType;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.Text;
@@ -57,7 +58,7 @@ public class ParticleEffectArgumentType implements ArgumentType<ParticleEffect> 
 
     public static ParticleEffect readParameters(StringReader reader, RegistryWrapper.WrapperLookup registries) throws CommandSyntaxException {
         ParticleType<?> particleType = getType(reader, registries.getOrThrow(RegistryKeys.PARTICLE_TYPE));
-        return readParameters(reader, (ParticleType<ParticleEffect>)particleType, registries);
+        return readParameters(JavaOps.INSTANCE, reader, (ParticleType<ParticleEffect>)particleType, registries);
     }
 
     private static ParticleType<?> getType(StringReader reader, RegistryWrapper<ParticleType<?>> registryWrapper) throws CommandSyntaxException {
@@ -66,15 +67,18 @@ public class ParticleEffectArgumentType implements ArgumentType<ParticleEffect> 
         return registryWrapper.getOptional(registryKey).orElseThrow(() -> UNKNOWN_PARTICLE_EXCEPTION.createWithContext(reader, identifier)).value();
     }
 
-    private static <T extends ParticleEffect> T readParameters(StringReader reader, ParticleType<T> type, RegistryWrapper.WrapperLookup registries) throws CommandSyntaxException {
-        NbtCompound nbtCompound;
-        if (reader.canRead() && reader.peek() == '{') {
-            nbtCompound = new StringNbtReader(reader).parseCompound();
+    private static <T extends ParticleEffect, O> T readParameters(
+        DynamicOps<O> dynamicOps, StringReader stringReader, ParticleType<T> particleType, RegistryWrapper.WrapperLookup wrapperLookup
+    ) throws CommandSyntaxException {
+        RegistryOps<O> registryOps = wrapperLookup.getOps(dynamicOps);
+        O object;
+        if (stringReader.canRead() && stringReader.peek() == '{') {
+            object = StringNbtReader.readAsArgument(registryOps, stringReader);
         } else {
-            nbtCompound = new NbtCompound();
+            object = registryOps.emptyMap();
         }
 
-        return type.getCodec().codec().parse(registries.getOps(NbtOps.INSTANCE), nbtCompound).getOrThrow(INVALID_OPTIONS_EXCEPTION::create);
+        return particleType.getCodec().codec().parse(registryOps, object).getOrThrow(INVALID_OPTIONS_EXCEPTION::create);
     }
 
     @Override

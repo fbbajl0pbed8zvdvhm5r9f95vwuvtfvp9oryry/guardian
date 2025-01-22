@@ -132,12 +132,12 @@ public class IllusionerEntity extends SpellcastingIllagerEntity implements Range
         return SoundEvents.ENTITY_ILLUSIONER_AMBIENT;
     }
 
-    public Vec3d[] getMirrorCopyOffsets(float tickDelta) {
+    public Vec3d[] getMirrorCopyOffsets(float tickProgress) {
         if (this.mirrorSpellTimer <= 0) {
             return this.mirrorCopyOffsets[1];
         }
 
-        double d = (this.mirrorSpellTimer - tickDelta) / 3.0F;
+        double d = (this.mirrorSpellTimer - tickProgress) / 3.0F;
         d = Math.pow(d, 0.25);
         Vec3d[] vec3ds = new Vec3d[4];
 

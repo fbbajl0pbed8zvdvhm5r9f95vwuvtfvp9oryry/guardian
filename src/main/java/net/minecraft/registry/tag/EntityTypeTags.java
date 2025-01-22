@@ -41,6 +41,7 @@ public interface EntityTypeTags {
     TagKey<EntityType<?>> REDIRECTABLE_PROJECTILE = of("redirectable_projectile");
     TagKey<EntityType<?>> BOAT = of("boat");
     TagKey<EntityType<?>> CAN_EQUIP_SADDLE = of("can_equip_saddle");
+    TagKey<EntityType<?>> CAN_WEAR_HORSE_ARMOR = of("can_wear_horse_armor");
 
     private static TagKey<EntityType<?>> of(String id) {
         return TagKey.of(RegistryKeys.ENTITY_TYPE, Identifier.ofVanilla(id));

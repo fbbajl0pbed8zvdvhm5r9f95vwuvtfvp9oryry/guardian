@@ -318,7 +318,7 @@ public class EntitySelectorOptions {
             }, reader -> true, Text.translatable("argument.entity.options.tag.description"));
             putOption("nbt", reader -> {
                 boolean bl = reader.readNegationCharacter();
-                NbtCompound nbtCompound = new StringNbtReader(reader.getReader()).parseCompound();
+                NbtCompound nbtCompound = StringNbtReader.readCompoundAsArgument(reader.getReader());
                 reader.addPredicate(entity -> {
                     NbtCompound nbtCompound2 = entity.writeNbt(new NbtCompound());
                     if (entity instanceof ServerPlayerEntity serverPlayerEntity) {

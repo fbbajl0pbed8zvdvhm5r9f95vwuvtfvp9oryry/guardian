@@ -32,7 +32,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootWorldContext;
 import net.minecraft.registry.Registries;
@@ -747,15 +746,6 @@ public class Block extends AbstractBlock implements ItemConvertible {
     @Override
     public String toString() {
         return "Block{" + Registries.BLOCK.getEntry(this).getIdAsString() + "}";
-    }
-
-    /**
-     * Appends tooltips to a stack of this block's corresponding {@linkplain
-     * net.minecraft.item.BlockItem block item}. Used by shulker boxes.
-     * 
-     * @see Item#appendTooltip
-     */
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType options) {
     }
 
     @Override

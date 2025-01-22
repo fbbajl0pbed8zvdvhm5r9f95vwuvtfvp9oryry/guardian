@@ -24,7 +24,7 @@ public class StructureBlockBlockEntityRenderer<T extends BlockEntity & Structure
     }
 
     @Override
-    public void render(T entity, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
+    public void render(T entity, float tickProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
         if (MinecraftClient.getInstance().player.isCreativeLevelTwoOp() || MinecraftClient.getInstance().player.isSpectator()) {
             StructureBoxRendering.RenderMode renderMode = entity.getRenderMode();
             if (renderMode != StructureBoxRendering.RenderMode.NONE) {

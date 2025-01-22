@@ -139,8 +139,8 @@ public class GameMenuScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        super.render(context, mouseX, mouseY, deltaTicks);
         if (this.showMenu && this.client != null && this.client.getAbuseReportContext().hasDraft() && this.exitButton != null) {
             context.drawGuiTexture(
                 RenderLayer::getGuiTextured,
@@ -154,9 +154,9 @@ public class GameMenuScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (this.showMenu) {
-            super.renderBackground(context, mouseX, mouseY, delta);
+            super.renderBackground(context, mouseX, mouseY, deltaTicks);
         }
     }
 

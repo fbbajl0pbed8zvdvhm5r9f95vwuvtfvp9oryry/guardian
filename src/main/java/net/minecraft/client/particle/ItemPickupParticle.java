@@ -50,12 +50,12 @@ public class ItemPickupParticle extends Particle {
     }
 
     @Override
-    public void renderCustom(MatrixStack matrices, VertexConsumerProvider vertexConsumers, Camera camera, float tickDelta) {
-        float f = (this.ticksExisted + tickDelta) / 3.0F;
+    public void renderCustom(MatrixStack matrices, VertexConsumerProvider vertexConsumers, Camera camera, float tickProgress) {
+        float f = (this.ticksExisted + tickProgress) / 3.0F;
         f *= f;
-        double d = MathHelper.lerp(tickDelta, this.lastTargetX, this.targetX);
-        double e = MathHelper.lerp(tickDelta, this.lastTargetY, this.targetY);
-        double g = MathHelper.lerp(tickDelta, this.lastTargetZ, this.targetZ);
+        double d = MathHelper.lerp(tickProgress, this.lastTargetX, this.targetX);
+        double e = MathHelper.lerp(tickProgress, this.lastTargetY, this.targetY);
+        double g = MathHelper.lerp(tickProgress, this.lastTargetZ, this.targetZ);
         double h = MathHelper.lerp(f, this.itemEntity.getX(), d);
         double i = MathHelper.lerp(f, this.itemEntity.getY(), e);
         double j = MathHelper.lerp(f, this.itemEntity.getZ(), g);
@@ -66,15 +66,15 @@ public class ItemPickupParticle extends Particle {
                 h - vec3d.getX(),
                 i - vec3d.getY(),
                 j - vec3d.getZ(),
-                tickDelta,
+                tickProgress,
                 new MatrixStack(),
                 vertexConsumers,
-                this.dispatcher.getLight(this.itemEntity, tickDelta)
+                this.dispatcher.getLight(this.itemEntity, tickProgress)
             );
     }
 
     @Override
-    public void render(VertexConsumer vertexConsumer, Camera camera, float tickDelta) {
+    public void render(VertexConsumer vertexConsumer, Camera camera, float tickProgress) {
     }
 
     @Override

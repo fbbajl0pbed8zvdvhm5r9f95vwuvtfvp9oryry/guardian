@@ -71,13 +71,13 @@ public class BlockEntityRenderDispatcher implements SynchronousResourceReloader 
         this.crosshairTarget = crosshairTarget;
     }
 
-    public <E extends BlockEntity> void render(E blockEntity, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers) {
+    public <E extends BlockEntity> void render(E blockEntity, float tickProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers) {
         BlockEntityRenderer<E> blockEntityRenderer = this.get(blockEntity);
         if (blockEntityRenderer != null) {
             if (blockEntity.hasWorld() && blockEntity.getType().supports(blockEntity.getCachedState())) {
                 if (blockEntityRenderer.isInRenderDistance(blockEntity, this.camera.getPos())) {
                     try {
-                        render(blockEntityRenderer, blockEntity, tickDelta, matrices, vertexConsumers);
+                        render(blockEntityRenderer, blockEntity, tickProgress, matrices, vertexConsumers);
                     } catch (Throwable throwable) {
                         CrashReport crashReport = CrashReport.create(throwable, "Rendering Block Entity");
                         CrashReportSection crashReportSection = crashReport.addElement("Block Entity Details");
@@ -90,7 +90,7 @@ public class BlockEntityRenderDispatcher implements SynchronousResourceReloader 
     }
 
     private static <T extends BlockEntity> void render(
-        BlockEntityRenderer<T> renderer, T blockEntity, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers
+        BlockEntityRenderer<T> renderer, T blockEntity, float tickProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers
     ) {
         World world = blockEntity.getWorld();
         int i;
@@ -100,7 +100,7 @@ public class BlockEntityRenderDispatcher implements SynchronousResourceReloader 
             i = LightmapTextureManager.MAX_LIGHT_COORDINATE;
         }
 
-        renderer.render(blockEntity, tickDelta, matrices, vertexConsumers, i, OverlayTexture.DEFAULT_UV);
+        renderer.render(blockEntity, tickProgress, matrices, vertexConsumers, i, OverlayTexture.DEFAULT_UV);
     }
 
     public void setWorld(@Nullable World world) {

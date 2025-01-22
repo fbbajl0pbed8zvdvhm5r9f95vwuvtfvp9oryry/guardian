@@ -18,32 +18,17 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 
-public record AttributeModifiersComponent(List<AttributeModifiersComponent.Entry> modifiers, boolean showInTooltip) {
-    public static final AttributeModifiersComponent DEFAULT = new AttributeModifiersComponent(List.of(), true);
-    private static final Codec<AttributeModifiersComponent> BASE_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                AttributeModifiersComponent.Entry.CODEC.listOf().fieldOf("modifiers").forGetter(AttributeModifiersComponent::modifiers),
-                Codec.BOOL.optionalFieldOf("show_in_tooltip", true).forGetter(AttributeModifiersComponent::showInTooltip)
-            )
-            .apply(instance, AttributeModifiersComponent::new)
-    );
-    public static final Codec<AttributeModifiersComponent> CODEC = Codec.withAlternative(
-        BASE_CODEC, AttributeModifiersComponent.Entry.CODEC.listOf(), attributeModifiers -> new AttributeModifiersComponent(attributeModifiers, true)
-    );
+public record AttributeModifiersComponent(List<AttributeModifiersComponent.Entry> modifiers) {
+    public static final AttributeModifiersComponent DEFAULT = new AttributeModifiersComponent(List.of());
+    public static final Codec<AttributeModifiersComponent> CODEC = AttributeModifiersComponent.Entry.CODEC
+        .listOf()
+        .xmap(AttributeModifiersComponent::new, AttributeModifiersComponent::modifiers);
     public static final PacketCodec<RegistryByteBuf, AttributeModifiersComponent> PACKET_CODEC = PacketCodec.tuple(
-        AttributeModifiersComponent.Entry.PACKET_CODEC.collect(PacketCodecs.toList()),
-        AttributeModifiersComponent::modifiers,
-        PacketCodecs.BOOLEAN,
-        AttributeModifiersComponent::showInTooltip,
-        AttributeModifiersComponent::new
+        AttributeModifiersComponent.Entry.PACKET_CODEC.collect(PacketCodecs.toList()), AttributeModifiersComponent::modifiers, AttributeModifiersComponent::new
     );
     public static final DecimalFormat DECIMAL_FORMAT = Util.make(
         new DecimalFormat("#.##"), format -> format.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT))
     );
-
-    public AttributeModifiersComponent withShowInTooltip(boolean showInTooltip) {
-        return new AttributeModifiersComponent(this.modifiers, showInTooltip);
-    }
 
     public static AttributeModifiersComponent.Builder builder() {
         return new AttributeModifiersComponent.Builder();
@@ -59,7 +44,7 @@ public record AttributeModifiersComponent(List<AttributeModifiersComponent.Entry
         }
 
         builder.add(new AttributeModifiersComponent.Entry(attribute, modifier, slot));
-        return new AttributeModifiersComponent(builder.build(), this.showInTooltip);
+        return new AttributeModifiersComponent(builder.build());
     }
 
     public void applyModifiers(AttributeModifierSlot slot, BiConsumer<RegistryEntry<EntityAttribute>, EntityAttributeModifier> attributeConsumer) {
@@ -108,7 +93,7 @@ public record AttributeModifiersComponent(List<AttributeModifiersComponent.Entry
         }
 
         public AttributeModifiersComponent build() {
-            return new AttributeModifiersComponent(this.entries.build(), true);
+            return new AttributeModifiersComponent(this.entries.build());
         }
     }
 

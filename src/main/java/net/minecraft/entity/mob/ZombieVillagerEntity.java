@@ -10,6 +10,9 @@ import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.component.ComponentType;
+import net.minecraft.component.ComponentsAccess;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.EnchantmentEffectComponentTypes;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.EntityData;
@@ -33,6 +36,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
@@ -351,6 +355,29 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
 
     public void setExperience(int experience) {
         this.experience = experience;
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(ComponentType<? extends T> type) {
+        return type == DataComponentTypes.VILLAGER_VARIANT ? castComponentValue((ComponentType<T>)type, this.getVillagerData().type()) : super.get(type);
+    }
+
+    @Override
+    protected void copyComponentsFrom(ComponentsAccess from) {
+        this.copyComponentFrom(from, DataComponentTypes.VILLAGER_VARIANT);
+        super.copyComponentsFrom(from);
+    }
+
+    @Override
+    protected <T> boolean setApplicableComponent(ComponentType<T> type, T value) {
+        if (type == DataComponentTypes.VILLAGER_VARIANT) {
+            RegistryEntry<VillagerType> registryEntry = castComponentValue(DataComponentTypes.VILLAGER_VARIANT, value);
+            this.setVillagerData(this.getVillagerData().withType(registryEntry));
+            return true;
+        } else {
+            return super.setApplicableComponent(type, value);
+        }
     }
 }
 

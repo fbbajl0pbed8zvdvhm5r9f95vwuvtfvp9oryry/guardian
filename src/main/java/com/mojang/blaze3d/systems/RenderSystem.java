@@ -730,9 +730,9 @@ public class RenderSystem {
         };
     }
 
-    public static void setShaderGameTime(long time, float tickDelta) {
+    public static void setShaderGameTime(long time, float tickProgress) {
         assertOnRenderThread();
-        shaderGameTime = ((float)(time % 24000L) + tickDelta) / 24000.0F;
+        shaderGameTime = ((float)(time % 24000L) + tickProgress) / 24000.0F;
     }
 
     public static float getShaderGameTime() {

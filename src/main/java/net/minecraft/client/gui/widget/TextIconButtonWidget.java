@@ -114,8 +114,8 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
         }
 
         @Override
-        public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
-            super.renderWidget(context, mouseX, mouseY, delta);
+        public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+            super.renderWidget(context, mouseX, mouseY, deltaTicks);
             int i = this.getX() + this.getWidth() / 2 - this.textureWidth / 2;
             int j = this.getY() + this.getHeight() / 2 - this.textureHeight / 2;
             context.drawGuiTexture(RenderLayer::getGuiTextured, this.texture, i, j, this.textureWidth, this.textureHeight);
@@ -142,8 +142,8 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
         }
 
         @Override
-        public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
-            super.renderWidget(context, mouseX, mouseY, delta);
+        public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+            super.renderWidget(context, mouseX, mouseY, deltaTicks);
             int i = this.getX() + this.getWidth() - this.textureWidth - 2;
             int j = this.getY() + this.getHeight() / 2 - this.textureHeight / 2;
             context.drawGuiTexture(RenderLayer::getGuiTextured, this.texture, i, j, this.textureWidth, this.textureHeight);

@@ -1,5 +1,6 @@
 package net.minecraft.client.render.item.property.select;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -12,7 +13,8 @@ import net.minecraft.util.Arm;
 
 @Environment(EnvType.CLIENT)
 public record MainHandProperty() implements SelectProperty<Arm> {
-    public static final SelectProperty.Type<MainHandProperty, Arm> TYPE = SelectProperty.Type.create(MapCodec.unit(new MainHandProperty()), Arm.CODEC);
+    public static final Codec<Arm> VALUE_CODEC = Arm.CODEC;
+    public static final SelectProperty.Type<MainHandProperty, Arm> TYPE = SelectProperty.Type.create(MapCodec.unit(new MainHandProperty()), VALUE_CODEC);
 
     @Nullable
     public Arm getValue(
@@ -24,6 +26,11 @@ public record MainHandProperty() implements SelectProperty<Arm> {
     @Override
     public SelectProperty.Type<MainHandProperty, Arm> getType() {
         return TYPE;
+    }
+
+    @Override
+    public Codec<Arm> valueCodec() {
+        return VALUE_CODEC;
     }
 }
 

@@ -23,7 +23,7 @@ public record TestData<EnvironmentType>(
 ) {
     public static final MapCodec<TestData<RegistryEntry<TestEnvironmentDefinition>>> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                TestEnvironmentDefinition.ENTRY_CODEC.fieldOf("batch").forGetter(TestData::environment),
+                TestEnvironmentDefinition.ENTRY_CODEC.fieldOf("environment").forGetter(TestData::environment),
                 Identifier.CODEC.fieldOf("structure").forGetter(TestData::structure),
                 Codecs.POSITIVE_INT.fieldOf("max_ticks").forGetter(TestData::maxTicks),
                 Codecs.NON_NEGATIVE_INT.optionalFieldOf("setup_ticks", 0).forGetter(TestData::setupTicks),
@@ -32,7 +32,7 @@ public record TestData<EnvironmentType>(
                 Codec.BOOL.optionalFieldOf("manual_only", false).forGetter(TestData::manualOnly),
                 Codecs.POSITIVE_INT.optionalFieldOf("max_attempts", 1).forGetter(TestData::maxAttempts),
                 Codecs.POSITIVE_INT.optionalFieldOf("required_successes", 1).forGetter(TestData::requiredSuccesses),
-                Codec.BOOL.optionalFieldOf("sky_accesss", false).forGetter(TestData::skyAccess)
+                Codec.BOOL.optionalFieldOf("sky_access", false).forGetter(TestData::skyAccess)
             )
             .apply(instance, TestData::new)
     );

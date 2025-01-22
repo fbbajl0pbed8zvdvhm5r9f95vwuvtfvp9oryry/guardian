@@ -18,17 +18,17 @@ public class UndeadHorseEntityRenderer
     extends AbstractHorseEntityRenderer<AbstractHorseEntity, LivingHorseEntityRenderState, AbstractHorseEntityModel<LivingHorseEntityRenderState>> {
     private final Identifier texture;
 
-    public UndeadHorseEntityRenderer(EntityRendererFactory.Context ctx, UndeadHorseEntityRenderer.class_10651 enum_) {
-        super(ctx, new HorseEntityModel(ctx.getPart(enum_.field_56107)), new HorseEntityModel(ctx.getPart(enum_.field_56108)));
-        this.texture = enum_.field_56106;
+    public UndeadHorseEntityRenderer(EntityRendererFactory.Context ctx, UndeadHorseEntityRenderer.Type type) {
+        super(ctx, new HorseEntityModel(ctx.getPart(type.modelLayer)), new HorseEntityModel(ctx.getPart(type.babyModelLayer)));
+        this.texture = type.texture;
         this.addFeature(
             new SaddleFeatureRenderer<>(
                 this,
                 ctx.getEquipmentRenderer(),
-                enum_.field_56109,
+                type.saddleLayerType,
                 livingHorseEntityRenderState -> livingHorseEntityRenderState.saddleStack,
-                new HorseSaddleEntityModel(ctx.getPart(enum_.field_56110)),
-                new HorseSaddleEntityModel(ctx.getPart(enum_.field_56111))
+                new HorseSaddleEntityModel(ctx.getPart(type.saddleModelLayer)),
+                new HorseSaddleEntityModel(ctx.getPart(type.babySaddleModelLayer))
             )
         );
     }
@@ -42,7 +42,7 @@ public class UndeadHorseEntityRenderer
     }
 
     @Environment(EnvType.CLIENT)
-    public enum class_10651 {
+    public enum Type {
         SKELETON(
             Identifier.ofVanilla("textures/entity/horse/horse_skeleton.png"),
             EntityModelLayers.SKELETON_HORSE,
@@ -60,27 +60,27 @@ public class UndeadHorseEntityRenderer
             EntityModelLayers.ZOMBIE_HORSE_BABY_SADDLE
         );
 
-        final Identifier field_56106;
-        final EntityModelLayer field_56107;
-        final EntityModelLayer field_56108;
-        final EquipmentModel.LayerType field_56109;
-        final EntityModelLayer field_56110;
-        final EntityModelLayer field_56111;
+        final Identifier texture;
+        final EntityModelLayer modelLayer;
+        final EntityModelLayer babyModelLayer;
+        final EquipmentModel.LayerType saddleLayerType;
+        final EntityModelLayer saddleModelLayer;
+        final EntityModelLayer babySaddleModelLayer;
 
-        class_10651(
-            final Identifier identifier,
-            final EntityModelLayer entityModelLayer,
-            final EntityModelLayer entityModelLayer2,
-            final EquipmentModel.LayerType layerType,
-            final EntityModelLayer entityModelLayer3,
-            final EntityModelLayer entityModelLayer4
+        Type(
+            final Identifier texture,
+            final EntityModelLayer modelLayer,
+            final EntityModelLayer babyModelLayer,
+            final EquipmentModel.LayerType saddleLayerType,
+            final EntityModelLayer saddleModelLayer,
+            final EntityModelLayer babySaddleModelLayer
         ) {
-            this.field_56106 = identifier;
-            this.field_56107 = entityModelLayer;
-            this.field_56108 = entityModelLayer2;
-            this.field_56109 = layerType;
-            this.field_56110 = entityModelLayer3;
-            this.field_56111 = entityModelLayer4;
+            this.texture = texture;
+            this.modelLayer = modelLayer;
+            this.babyModelLayer = babyModelLayer;
+            this.saddleLayerType = saddleLayerType;
+            this.saddleModelLayer = saddleModelLayer;
+            this.babySaddleModelLayer = babySaddleModelLayer;
         }
     }
 }

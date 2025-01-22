@@ -142,13 +142,13 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
     }
 
     @Override
-    public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         List<LevelSummary> list = this.tryGet();
         if (list != this.levels) {
             this.show(list);
         }
 
-        super.renderWidget(context, mouseX, mouseY, delta);
+        super.renderWidget(context, mouseX, mouseY, deltaTicks);
     }
 
     private void show(@Nullable List<LevelSummary> levels) {
@@ -268,7 +268,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
 
         @Override
         public void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
         ) {
             int i = (this.client.currentScreen.width - this.client.textRenderer.getWidth(LOADING_LIST_TEXT)) / 2;
             int j = y + (entryHeight - 9) / 2;
@@ -351,7 +351,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
 
         @Override
         public void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
         ) {
             String string = this.level.getDisplayName();
             String string2 = this.level.getName();

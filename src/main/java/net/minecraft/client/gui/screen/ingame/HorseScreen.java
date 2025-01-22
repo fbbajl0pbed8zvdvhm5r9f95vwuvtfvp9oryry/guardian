@@ -7,6 +7,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.screen.HorseScreenHandler;
 import net.minecraft.util.Identifier;
 
@@ -27,7 +28,7 @@ public class HorseScreen extends HandledScreen<HorseScreenHandler> {
     }
 
     @Override
-    protected void drawBackground(DrawContext context, float delta, int mouseX, int mouseY) {
+    protected void drawBackground(DrawContext context, float deltaTicks, int mouseX, int mouseY) {
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
         context.drawTexture(RenderLayer::getGuiTextured, TEXTURE, i, j, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 256, 256);
@@ -39,7 +40,7 @@ public class HorseScreen extends HandledScreen<HorseScreenHandler> {
             this.drawSlot(context, i + 7, j + 35 - 18);
         }
 
-        if (this.entity.canUseSlot(EquipmentSlot.BODY)) {
+        if (this.entity.canUseSlot(EquipmentSlot.BODY) && this.entity.getType().isIn(EntityTypeTags.CAN_WEAR_HORSE_ARMOR)) {
             this.drawSlot(context, i + 7, j + 35);
         }
 
@@ -51,10 +52,10 @@ public class HorseScreen extends HandledScreen<HorseScreenHandler> {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         this.mouseX = mouseX;
         this.mouseY = mouseY;
-        super.render(context, mouseX, mouseY, delta);
+        super.render(context, mouseX, mouseY, deltaTicks);
         this.drawMouseoverTooltip(context, mouseX, mouseY);
     }
 }

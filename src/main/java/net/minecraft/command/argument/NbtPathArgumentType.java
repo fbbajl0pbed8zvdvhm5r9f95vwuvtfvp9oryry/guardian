@@ -91,7 +91,7 @@ public class NbtPathArgumentType implements ArgumentType<NbtPathArgumentType.Nbt
                 reader.skip();
                 int i = reader.peek();
                 if (i == 123) {
-                    NbtCompound nbtCompound2 = new StringNbtReader(reader).parseCompound();
+                    NbtCompound nbtCompound2 = StringNbtReader.readCompoundAsArgument(reader);
                     reader.expect(']');
                     yield new NbtPathArgumentType.FilteredListElementNode(nbtCompound2);
                 } else if (i == 93) {
@@ -108,7 +108,7 @@ public class NbtPathArgumentType implements ArgumentType<NbtPathArgumentType.Nbt
                     throw INVALID_PATH_NODE_EXCEPTION.createWithContext(reader);
                 }
 
-                NbtCompound nbtCompound = new StringNbtReader(reader).parseCompound();
+                NbtCompound nbtCompound = StringNbtReader.readCompoundAsArgument(reader);
                 yield new NbtPathArgumentType.FilteredRootNode(nbtCompound);
             }
             default -> readCompoundChildNode(reader, readName(reader));
@@ -117,7 +117,7 @@ public class NbtPathArgumentType implements ArgumentType<NbtPathArgumentType.Nbt
 
     private static NbtPathArgumentType.PathNode readCompoundChildNode(StringReader reader, String name) throws CommandSyntaxException {
         if (reader.canRead() && reader.peek() == '{') {
-            NbtCompound nbtCompound = new StringNbtReader(reader).parseCompound();
+            NbtCompound nbtCompound = StringNbtReader.readCompoundAsArgument(reader);
             return new NbtPathArgumentType.FilteredNamedNode(name, nbtCompound);
         } else {
             return new NbtPathArgumentType.NamedNode(name);

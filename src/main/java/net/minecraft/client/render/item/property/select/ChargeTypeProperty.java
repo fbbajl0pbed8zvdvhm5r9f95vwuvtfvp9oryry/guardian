@@ -1,5 +1,6 @@
 package net.minecraft.client.render.item.property.select;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -15,8 +16,9 @@ import net.minecraft.item.ModelTransformationMode;
 
 @Environment(EnvType.CLIENT)
 public record ChargeTypeProperty() implements SelectProperty<CrossbowItem.ChargeType> {
+    public static final Codec<CrossbowItem.ChargeType> VALUE_CODEC = CrossbowItem.ChargeType.CODEC;
     public static final SelectProperty.Type<ChargeTypeProperty, CrossbowItem.ChargeType> TYPE = SelectProperty.Type.create(
-        MapCodec.unit(new ChargeTypeProperty()), CrossbowItem.ChargeType.CODEC
+        MapCodec.unit(new ChargeTypeProperty()), VALUE_CODEC
     );
 
     public CrossbowItem.ChargeType getValue(
@@ -33,6 +35,11 @@ public record ChargeTypeProperty() implements SelectProperty<CrossbowItem.Charge
     @Override
     public SelectProperty.Type<ChargeTypeProperty, CrossbowItem.ChargeType> getType() {
         return TYPE;
+    }
+
+    @Override
+    public Codec<CrossbowItem.ChargeType> valueCodec() {
+        return VALUE_CODEC;
     }
 }
 

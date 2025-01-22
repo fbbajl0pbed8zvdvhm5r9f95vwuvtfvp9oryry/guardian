@@ -78,9 +78,9 @@ public class InventoryScreen extends RecipeBookScreen<PlayerScreenHandler> {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
-        this.statusEffectsDisplay.drawStatusEffects(context, mouseX, mouseY, delta);
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        super.render(context, mouseX, mouseY, deltaTicks);
+        this.statusEffectsDisplay.drawStatusEffects(context, mouseX, mouseY, deltaTicks);
         this.mouseX = mouseX;
         this.mouseY = mouseY;
     }
@@ -96,7 +96,7 @@ public class InventoryScreen extends RecipeBookScreen<PlayerScreenHandler> {
     }
 
     @Override
-    protected void drawBackground(DrawContext context, float delta, int mouseX, int mouseY) {
+    protected void drawBackground(DrawContext context, float deltaTicks, int mouseX, int mouseY) {
         int i = this.x;
         int j = this.y;
         context.drawTexture(RenderLayer::getGuiTextured, BACKGROUND_TEXTURE, i, j, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 256, 256);

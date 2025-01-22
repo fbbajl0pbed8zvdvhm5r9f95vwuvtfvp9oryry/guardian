@@ -9,6 +9,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic3CommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
@@ -77,7 +78,12 @@ public class TestCommand {
     private static final int field_33184 = 5;
     private static final int field_33185 = 5;
     private static final int field_33186 = 5;
-    private static final SimpleCommandExceptionType NO_TESTS_EXCEPTION = new SimpleCommandExceptionType(Text.translatable("commands.test.clear.error.no_tests"));
+    private static final SimpleCommandExceptionType NO_TESTS_TO_CLEAR_EXCEPTION = new SimpleCommandExceptionType(
+        Text.translatable("commands.test.clear.error.no_tests")
+    );
+    private static final SimpleCommandExceptionType NO_TESTS_TO_RESET_EXCEPTION = new SimpleCommandExceptionType(
+        Text.translatable("commands.test.reset.error.no_tests")
+    );
     private static final SimpleCommandExceptionType TEST_INSTANCE_NOT_FOUND_EXCEPTION = new SimpleCommandExceptionType(
         Text.translatable("commands.test.error.test_instance_not_found")
     );
@@ -90,12 +96,19 @@ public class TestCommand {
     private static final Dynamic3CommandExceptionType NO_TEST_CONTAINING_POS_EXCEPTION = new Dynamic3CommandExceptionType(
         (x, y, z) -> Text.stringifiedTranslatable("commands.test.error.no_test_containing_pos", x, y, z)
     );
+    private static final DynamicCommandExceptionType TOO_LARGE_EXCEPTION = new DynamicCommandExceptionType(
+        maxSize -> Text.stringifiedTranslatable("commands.test.error.too_large", maxSize)
+    );
 
-    private static int reset(TestFinder finder) {
+    private static int reset(TestFinder finder) throws CommandSyntaxException {
         stop();
-        return stream(finder.getCommandSource(), TestAttemptConfig.once(), finder).map(state -> reset(finder.getCommandSource(), state)).toList().isEmpty()
-            ? 0
-            : 1;
+        int i = stream(finder.getCommandSource(), TestAttemptConfig.once(), finder).map(state -> reset(finder.getCommandSource(), state)).toList().size();
+        if (i == 0) {
+            throw NO_TESTS_TO_CLEAR_EXCEPTION.create();
+        }
+
+        finder.getCommandSource().sendFeedback(() -> Text.translatable("commands.test.reset.success", i), true);
+        return i;
     }
 
     private static int clear(TestFinder finder) throws CommandSyntaxException {
@@ -114,11 +127,11 @@ public class TestCommand {
             }
         }).sum();
         if (i == 0) {
-            throw NO_TESTS_EXCEPTION.create();
+            throw NO_TESTS_TO_CLEAR_EXCEPTION.create();
         }
 
         serverCommandSource.sendFeedback(() -> Text.translatable("commands.test.clear.success", i), true);
-        return 1;
+        return i;
     }
 
     private static int export(TestFinder finder) throws CommandSyntaxException {
@@ -379,7 +392,7 @@ public class TestCommand {
             .then(
                 CommandManager.literal("locate")
                     .then(
-                        CommandManager.argument("tests", RegistryEntryReferenceArgumentType.registryEntry(registryAccess, RegistryKeys.TEST_INSTANCE))
+                        CommandManager.argument("tests", RegistrySelectorArgumentType.selector(registryAccess, RegistryKeys.TEST_INSTANCE))
                             .executes(
                                 context -> locate(
                                     TestFinder.builder()
@@ -518,7 +531,7 @@ public class TestCommand {
         }
     }
 
-    private static int executeCreate(ServerCommandSource source, Identifier id, int x, int y, int z) {
+    private static int executeCreate(ServerCommandSource source, Identifier id, int x, int y, int z) throws CommandSyntaxException {
         if (x <= 48 && y <= 48 && z <= 48) {
             ServerWorld serverWorld = source.getWorld();
             BlockPos blockPos = getStructurePos(source);
@@ -528,9 +541,10 @@ public class TestCommand {
             BlockPos blockPos2 = testInstanceBlockEntity.getStructurePos();
             BlockPos blockPos3 = blockPos2.add(x - 1, 0, z - 1);
             BlockPos.stream(blockPos2, blockPos3).forEach(pos -> serverWorld.setBlockState(pos, Blocks.BEDROCK.getDefaultState()));
-            return 0;
+            source.sendFeedback(() -> Text.translatable("commands.test.success", testInstanceBlockEntity.getTestName()), true);
+            return 1;
         } else {
-            throw new IllegalArgumentException("The structure must be less than 48 blocks big in each axis");
+            throw TOO_LARGE_EXCEPTION.create(48);
         }
     }
 
@@ -546,10 +560,11 @@ public class TestCommand {
         if (optional.isEmpty()) {
             throw NO_TEST_CONTAINING_POS_EXCEPTION.create(blockPos.getX(), blockPos.getY(), blockPos.getZ());
         } else if (serverWorld.getBlockEntity(optional.get()) instanceof TestInstanceBlockEntity testInstanceBlockEntity) {
-            BlockPos blockPos2 = blockPos.subtract(optional.get());
-            String string = blockPos2.getX() + ", " + blockPos2.getY() + ", " + blockPos2.getZ();
+            BlockPos blockPos2 = testInstanceBlockEntity.getStructurePos();
+            BlockPos blockPos3 = blockPos.subtract(blockPos2);
+            String string = blockPos3.getX() + ", " + blockPos3.getY() + ", " + blockPos3.getZ();
             String string2 = testInstanceBlockEntity.getTestName().getString();
-            Text text = Text.translatable("commands.test.coordinates", blockPos2.getX(), blockPos2.getY(), blockPos2.getZ())
+            Text text = Text.translatable("commands.test.coordinates", blockPos3.getX(), blockPos3.getY(), blockPos3.getZ())
                 .setStyle(
                     Style.EMPTY
                         .withBold(true)

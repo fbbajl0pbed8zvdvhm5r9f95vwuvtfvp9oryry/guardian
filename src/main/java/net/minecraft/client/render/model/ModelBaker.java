@@ -42,7 +42,7 @@ public class ModelBaker {
     public static final SpriteIdentifier SHIELD_BASE_NO_PATTERN = new SpriteIdentifier(
         TexturedRenderLayers.SHIELD_PATTERNS_ATLAS_TEXTURE, Identifier.ofVanilla("entity/shield_base_nopattern")
     );
-    public static final int field_32983 = 10;
+    public static final int MAX_BLOCK_DESTRUCTION_STAGE = 10;
     public static final List<Identifier> BLOCK_DESTRUCTION_STAGES = IntStream.range(0, 10)
         .mapToObj(stage -> Identifier.ofVanilla("block/destroy_stage_" + stage))
         .collect(Collectors.toList());
@@ -91,7 +91,7 @@ public class ModelBaker {
         this.itemAssets.forEach((id, item) -> {
             ModelNameSupplier modelNameSupplier = () -> id + "#inventory";
             ModelBaker.BakerImpl bakerImpl = new ModelBaker.BakerImpl(spriteGetter, modelNameSupplier);
-            ItemModel.BakeContext bakeContext = new ItemModel.BakeContext(bakerImpl, this.entityModels, itemModel);
+            ItemModel.BakeContext bakeContext = new ItemModel.BakeContext(bakerImpl, this.entityModels, itemModel, item.registrySwapper());
 
             try {
                 ItemModel itemModel2 = item.model().bake(bakeContext);

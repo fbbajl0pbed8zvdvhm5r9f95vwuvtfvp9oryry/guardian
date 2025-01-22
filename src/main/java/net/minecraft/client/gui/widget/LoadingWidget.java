@@ -24,7 +24,7 @@ public class LoadingWidget extends ClickableWidget {
     }
 
     @Override
-    protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+    protected void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         int i = this.getX() + this.getWidth() / 2;
         int j = this.getY() + this.getHeight() / 2;
         Text text = this.getMessage();

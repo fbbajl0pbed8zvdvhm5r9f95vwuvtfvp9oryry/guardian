@@ -131,6 +131,10 @@ public record EquipmentModel(Map<EquipmentModel.LayerType, List<EquipmentModel.L
         public String asString() {
             return this.name;
         }
+
+        public String getTrimsDirectory() {
+            return "trims/entity/" + this.name;
+        }
     }
 }
 

@@ -31,7 +31,7 @@ public class ItemSubPredicateTypes {
     public static final ItemSubPredicate.Type<JukeboxPlayablePredicate> JUKEBOX_PLAYABLE = register("jukebox_playable", JukeboxPlayablePredicate.CODEC);
 
     private static <T extends ItemSubPredicate> ItemSubPredicate.Type<T> register(String id, Codec<T> codec) {
-        return Registry.register(Registries.ITEM_SUB_PREDICATE_TYPE, id, new ItemSubPredicate.Type<>(codec));
+        return Registry.register(Registries.DATA_COMPONENT_PREDICATE_TYPE, id, new ItemSubPredicate.Type<>(codec));
     }
 
     public static ItemSubPredicate.Type<?> getDefault(Registry<ItemSubPredicate.Type<?>> registry) {

@@ -148,13 +148,13 @@ public class ExperimentsScreen extends Screen {
         }
 
         @Override
-        protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+        protected void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
             context.enableScissor(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height);
             context.getMatrices().push();
             context.getMatrices().translate(0.0, -this.getScrollY(), 0.0);
 
             for (ClickableWidget clickableWidget : this.children) {
-                clickableWidget.render(context, mouseX, mouseY, delta);
+                clickableWidget.render(context, mouseX, mouseY, deltaTicks);
             }
 
             context.getMatrices().pop();

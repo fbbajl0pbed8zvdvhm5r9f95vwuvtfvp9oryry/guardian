@@ -10,7 +10,6 @@ import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.component.type.AttributeModifiersComponent;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.item.ItemStack;
 import net.minecraft.predicate.NumberRange;
 import net.minecraft.predicate.collection.CollectionPredicate;
 import net.minecraft.registry.RegistryCodecs;
@@ -37,7 +36,7 @@ public record AttributeModifiersPredicate(
         return DataComponentTypes.ATTRIBUTE_MODIFIERS;
     }
 
-    public boolean test(ItemStack itemStack, AttributeModifiersComponent attributeModifiersComponent) {
+    public boolean test(AttributeModifiersComponent attributeModifiersComponent) {
         return !this.modifiers.isPresent() || this.modifiers.get().test(attributeModifiersComponent.modifiers());
     }
 

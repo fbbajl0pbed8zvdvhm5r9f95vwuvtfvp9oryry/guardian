@@ -37,8 +37,8 @@ public class ElderGuardianAppearanceParticle extends Particle {
     }
 
     @Override
-    public void renderCustom(MatrixStack matrices, VertexConsumerProvider vertexConsumers, Camera camera, float tickDelta) {
-        float f = (this.age + tickDelta) / this.maxAge;
+    public void renderCustom(MatrixStack matrices, VertexConsumerProvider vertexConsumers, Camera camera, float tickProgress) {
+        float f = (this.age + tickProgress) / this.maxAge;
         float g = 0.05F + 0.5F * MathHelper.sin(f * (float) Math.PI);
         int i = ColorHelper.fromFloats(g, 1.0F, 1.0F, 1.0F);
         matrices.push();
@@ -53,7 +53,7 @@ public class ElderGuardianAppearanceParticle extends Particle {
     }
 
     @Override
-    public void render(VertexConsumer vertexConsumer, Camera camera, float tickDelta) {
+    public void render(VertexConsumer vertexConsumer, Camera camera, float tickProgress) {
     }
 
     @Environment(EnvType.CLIENT)

@@ -805,7 +805,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
         return 5.0F;
     }
 
-    public Vec3d getRotationVectorFromPhase(float tickDelta) {
+    public Vec3d getRotationVectorFromPhase(float tickProgress) {
         Phase phase = this.phaseManager.getCurrent();
         PhaseType<? extends Phase> phaseType = phase.getType();
         Vec3d vec3d;
@@ -816,16 +816,16 @@ public class EnderDragonEntity extends MobEntity implements Monster {
             float h = this.getPitch();
             float i = 1.5F;
             this.setPitch(-g * 1.5F * 5.0F);
-            vec3d = this.getRotationVec(tickDelta);
+            vec3d = this.getRotationVec(tickProgress);
             this.setPitch(h);
         } else if (phase.isSittingOrHovering()) {
             float j = this.getPitch();
             float k = 1.5F;
             this.setPitch(-45.0F);
-            vec3d = this.getRotationVec(tickDelta);
+            vec3d = this.getRotationVec(tickProgress);
             this.setPitch(j);
         } else {
-            vec3d = this.getRotationVec(tickDelta);
+            vec3d = this.getRotationVec(tickProgress);
         }
 
         return vec3d;

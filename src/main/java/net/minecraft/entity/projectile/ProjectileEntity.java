@@ -214,6 +214,20 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
         this.setVelocity(this.getVelocity().add(vec3d.x, shooter.isOnGround() ? 0.0 : vec3d.y, vec3d.z));
     }
 
+    @Override
+    public void onBubbleColumnSurfaceCollision(boolean drag, BlockPos pos) {
+        double d = drag ? -0.03 : 0.1;
+        this.setVelocity(this.getVelocity().add(0.0, d, 0.0));
+        spawnBubbleColumnParticles(this.getWorld(), pos);
+    }
+
+    @Override
+    public void onBubbleColumnCollision(boolean drag) {
+        double d = drag ? -0.03 : 0.06;
+        this.setVelocity(this.getVelocity().add(0.0, d, 0.0));
+        this.onLanding();
+    }
+
     public static <T extends ProjectileEntity> T spawnWithVelocity(
         ProjectileEntity.ProjectileCreator<T> creator,
         ServerWorld world,

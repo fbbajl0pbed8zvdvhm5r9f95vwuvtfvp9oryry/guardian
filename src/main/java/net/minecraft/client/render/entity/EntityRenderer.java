@@ -41,8 +41,8 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         this.textRenderer = context.getTextRenderer();
     }
 
-    public final int getLight(T entity, float tickDelta) {
-        BlockPos blockPos = BlockPos.ofFloored(entity.getClientCameraPosVec(tickDelta));
+    public final int getLight(T entity, float tickProgress) {
+        BlockPos blockPos = BlockPos.ofFloored(entity.getClientCameraPosVec(tickProgress));
         return LightmapTextureManager.pack(this.getBlockLight(entity, blockPos), this.getSkyLight(entity, blockPos));
     }
 
@@ -265,18 +265,18 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
 
     public abstract S createRenderState();
 
-    public final S getAndUpdateRenderState(T entity, float tickDelta) {
+    public final S getAndUpdateRenderState(T entity, float tickProgress) {
         S entityRenderState = this.state;
-        this.updateRenderState(entity, entityRenderState, tickDelta);
+        this.updateRenderState(entity, entityRenderState, tickProgress);
         return entityRenderState;
     }
 
-    public void updateRenderState(T entity, S state, float tickDelta) {
-        state.x = MathHelper.lerp(tickDelta, entity.lastRenderX, entity.getX());
-        state.y = MathHelper.lerp(tickDelta, entity.lastRenderY, entity.getY());
-        state.z = MathHelper.lerp(tickDelta, entity.lastRenderZ, entity.getZ());
+    public void updateRenderState(T entity, S state, float tickProgress) {
+        state.x = MathHelper.lerp(tickProgress, entity.lastRenderX, entity.getX());
+        state.y = MathHelper.lerp(tickProgress, entity.lastRenderY, entity.getY());
+        state.z = MathHelper.lerp(tickProgress, entity.lastRenderZ, entity.getZ());
         state.invisible = entity.isInvisible();
-        state.age = entity.age + tickDelta;
+        state.age = entity.age + tickProgress;
         state.width = entity.getWidth();
         state.height = entity.getHeight();
         state.standingEyeHeight = entity.getStandingEyeHeight();
@@ -284,10 +284,10 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
             && entity.getVehicle() instanceof AbstractMinecartEntity abstractMinecartEntity
             && abstractMinecartEntity.getController() instanceof ExperimentalMinecartController experimentalMinecartController
             && experimentalMinecartController.hasCurrentLerpSteps()) {
-            double d = MathHelper.lerp(tickDelta, abstractMinecartEntity.lastRenderX, abstractMinecartEntity.getX());
-            double e = MathHelper.lerp(tickDelta, abstractMinecartEntity.lastRenderY, abstractMinecartEntity.getY());
-            double f = MathHelper.lerp(tickDelta, abstractMinecartEntity.lastRenderZ, abstractMinecartEntity.getZ());
-            state.positionOffset = experimentalMinecartController.getLerpedPosition(tickDelta).subtract(new Vec3d(d, e, f));
+            double d = MathHelper.lerp(tickProgress, abstractMinecartEntity.lastRenderX, abstractMinecartEntity.getX());
+            double e = MathHelper.lerp(tickProgress, abstractMinecartEntity.lastRenderY, abstractMinecartEntity.getY());
+            double f = MathHelper.lerp(tickProgress, abstractMinecartEntity.lastRenderZ, abstractMinecartEntity.getZ());
+            state.positionOffset = experimentalMinecartController.getLerpedPosition(tickProgress).subtract(new Vec3d(d, e, f));
         } else {
             state.positionOffset = null;
         }
@@ -296,7 +296,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         boolean bl = state.squaredDistanceToCamera < 4096.0 && this.hasLabel(entity, state.squaredDistanceToCamera);
         if (bl) {
             state.displayName = this.getDisplayName(entity);
-            state.nameLabelPos = entity.getAttachments().getPointNullable(EntityAttachmentType.NAME_TAG, 0, entity.getLerpedYaw(tickDelta));
+            state.nameLabelPos = entity.getAttachments().getPointNullable(EntityAttachmentType.NAME_TAG, 0, entity.getLerpedYaw(tickProgress));
         } else {
             state.displayName = null;
         }
@@ -304,18 +304,18 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         state.sneaking = entity.isSneaky();
         Entity entity2 = entity instanceof Leashable leashable ? leashable.getLeashHolder() : null;
         if (entity2 != null) {
-            float g = entity.lerpYaw(tickDelta) * (float) (Math.PI / 180.0);
-            Vec3d vec3d = entity.getLeashOffset(tickDelta).rotateY(-g);
-            BlockPos blockPos = BlockPos.ofFloored(entity.getCameraPosVec(tickDelta));
-            BlockPos blockPos2 = BlockPos.ofFloored(entity2.getCameraPosVec(tickDelta));
+            float g = entity.lerpYaw(tickProgress) * (float) (Math.PI / 180.0);
+            Vec3d vec3d = entity.getLeashOffset(tickProgress).rotateY(-g);
+            BlockPos blockPos = BlockPos.ofFloored(entity.getCameraPosVec(tickProgress));
+            BlockPos blockPos2 = BlockPos.ofFloored(entity2.getCameraPosVec(tickProgress));
             if (state.leashData == null) {
                 state.leashData = new EntityRenderState.LeashData();
             }
 
             EntityRenderState.LeashData leashData = state.leashData;
             leashData.offset = vec3d;
-            leashData.startPos = entity.getLerpedPos(tickDelta).add(vec3d);
-            leashData.endPos = entity2.getLeashPos(tickDelta);
+            leashData.startPos = entity.getLerpedPos(tickProgress).add(vec3d);
+            leashData.endPos = entity2.getLeashPos(tickProgress);
             leashData.leashedEntityBlockLight = this.getBlockLight(entity, blockPos);
             leashData.leashHolderBlockLight = this.dispatcher.getRenderer(entity2).getBlockLight(entity2, blockPos2);
             leashData.leashedEntitySkyLight = entity.getWorld().getLightLevel(LightType.SKY, blockPos);

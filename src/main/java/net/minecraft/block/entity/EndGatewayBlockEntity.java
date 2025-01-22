@@ -93,12 +93,12 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity {
         return this.teleportCooldown > 0;
     }
 
-    public float getRecentlyGeneratedBeamHeight(float tickDelta) {
-        return MathHelper.clamp(((float)this.age + tickDelta) / 200.0F, 0.0F, 1.0F);
+    public float getRecentlyGeneratedBeamHeight(float tickProgress) {
+        return MathHelper.clamp(((float)this.age + tickProgress) / 200.0F, 0.0F, 1.0F);
     }
 
-    public float getCooldownBeamHeight(float tickDelta) {
-        return 1.0F - MathHelper.clamp((this.teleportCooldown - tickDelta) / 40.0F, 0.0F, 1.0F);
+    public float getCooldownBeamHeight(float tickProgress) {
+        return 1.0F - MathHelper.clamp((this.teleportCooldown - tickProgress) / 40.0F, 0.0F, 1.0F);
     }
 
     public BlockEntityUpdateS2CPacket toUpdatePacket() {

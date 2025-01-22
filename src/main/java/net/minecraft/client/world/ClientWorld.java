@@ -101,7 +101,7 @@ import net.minecraft.world.tick.TickManager;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class ClientWorld extends World {
+public class ClientWorld extends World implements DataCache.CacheContext<ClientWorld> {
     private static final Logger LOGGER = LogUtils.getLogger();
     /**
      * A minor offset applied when spawning particles.
@@ -679,25 +679,25 @@ public class ClientWorld extends World {
         return this.getRegistryManager().getOrThrow(RegistryKeys.BIOME).getOrThrow(BiomeKeys.PLAINS);
     }
 
-    public float getSkyBrightness(float tickDelta) {
-        float f = this.getSkyAngle(tickDelta);
+    public float getSkyBrightness(float tickProgress) {
+        float f = this.getSkyAngle(tickProgress);
         float g = 1.0F - (MathHelper.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.2F);
         g = MathHelper.clamp(g, 0.0F, 1.0F);
         g = 1.0F - g;
-        g *= 1.0F - this.getRainGradient(tickDelta) * 5.0F / 16.0F;
-        g *= 1.0F - this.getThunderGradient(tickDelta) * 5.0F / 16.0F;
+        g *= 1.0F - this.getRainGradient(tickProgress) * 5.0F / 16.0F;
+        g *= 1.0F - this.getThunderGradient(tickProgress) * 5.0F / 16.0F;
         return g * 0.8F + 0.2F;
     }
 
-    public int getSkyColor(Vec3d cameraPos, float tickDelta) {
-        float f = this.getSkyAngle(tickDelta);
+    public int getSkyColor(Vec3d cameraPos, float tickProgress) {
+        float f = this.getSkyAngle(tickProgress);
         Vec3d vec3d = cameraPos.subtract(2.0, 2.0, 2.0).multiply(0.25);
         Vec3d vec3d2 = CubicSampler.sampleColor(vec3d, (x, y, z) -> Vec3d.unpackRgb(this.getBiomeAccess().getBiomeForNoiseGen(x, y, z).value().getSkyColor()));
         float g = MathHelper.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.5F;
         g = MathHelper.clamp(g, 0.0F, 1.0F);
         vec3d2 = vec3d2.multiply(g);
         int i = ColorHelper.getArgb(vec3d2);
-        float h = this.getRainGradient(tickDelta);
+        float h = this.getRainGradient(tickProgress);
         if (h > 0.0F) {
             float j = 0.6F;
             float k = h * 0.75F;
@@ -705,7 +705,7 @@ public class ClientWorld extends World {
             i = ColorHelper.lerp(k, i, l);
         }
 
-        float m = this.getThunderGradient(tickDelta);
+        float m = this.getThunderGradient(tickProgress);
         if (m > 0.0F) {
             float n = 0.2F;
             float o = m * 0.75F;
@@ -715,7 +715,7 @@ public class ClientWorld extends World {
 
         int q = this.getLightningTicksLeft();
         if (q > 0) {
-            float r = Math.min(q - tickDelta, 1.0F);
+            float r = Math.min(q - tickProgress, 1.0F);
             r *= 0.45F;
             i = ColorHelper.lerp(r, i, ColorHelper.getArgb(204, 204, 255));
         }
@@ -723,19 +723,19 @@ public class ClientWorld extends World {
         return i;
     }
 
-    public int getCloudsColor(float tickDelta) {
+    public int getCloudsColor(float tickProgress) {
         int i = Colors.WHITE;
-        float f = this.getRainGradient(tickDelta);
+        float f = this.getRainGradient(tickProgress);
         if (f > 0.0F) {
             int j = ColorHelper.scaleRgb(ColorHelper.grayscale(i), 0.6F);
             i = ColorHelper.lerp(f * 0.95F, i, j);
         }
 
-        float g = this.getSkyAngle(tickDelta);
+        float g = this.getSkyAngle(tickProgress);
         float h = MathHelper.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F;
         h = MathHelper.clamp(h, 0.0F, 1.0F);
         i = ColorHelper.mix(i, ColorHelper.fromFloats(1.0F, h * 0.9F + 0.1F, h * 0.9F + 0.1F, h * 0.85F + 0.15F));
-        float k = this.getThunderGradient(tickDelta);
+        float k = this.getThunderGradient(tickProgress);
         if (k > 0.0F) {
             int l = ColorHelper.scaleRgb(ColorHelper.grayscale(i), 0.2F);
             i = ColorHelper.lerp(k * 0.95F, i, l);
@@ -744,8 +744,8 @@ public class ClientWorld extends World {
         return i;
     }
 
-    public float getStarBrightness(float tickDelta) {
-        float f = this.getSkyAngle(tickDelta);
+    public float getStarBrightness(float tickProgress) {
+        float f = this.getSkyAngle(tickProgress);
         float g = 1.0F - (MathHelper.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.25F);
         g = MathHelper.clamp(g, 0.0F, 1.0F);
         return g * g * 0.5F;
@@ -898,6 +898,16 @@ public class ClientWorld extends World {
     @Override
     public int getSeaLevel() {
         return this.seaLevel;
+    }
+
+    @Override
+    public int getBlockColor(BlockPos pos) {
+        return MinecraftClient.getInstance().getBlockColors().getColor(this.getBlockState(pos), this, pos, 0);
+    }
+
+    @Override
+    public void registerForCleaning(DataCache<ClientWorld, ?> dataCache) {
+        this.networkHandler.registerForCleaning(dataCache);
     }
 
     @Environment(EnvType.CLIENT)

@@ -358,9 +358,9 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
         this.dataTracker.set(RIGHT_PADDLE_MOVING, right);
     }
 
-    public float lerpPaddlePhase(int paddle, float tickDelta) {
+    public float lerpPaddlePhase(int paddle, float tickProgress) {
         return this.isPaddleMoving(paddle)
-            ? MathHelper.clampedLerp(this.paddlePhases[paddle] - (float) (Math.PI / 8), this.paddlePhases[paddle], tickDelta)
+            ? MathHelper.clampedLerp(this.paddlePhases[paddle] - (float) (Math.PI / 8), this.paddlePhases[paddle], tickProgress)
             : 0.0F;
     }
 
@@ -749,8 +749,8 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
         return this.dataTracker.get(BUBBLE_WOBBLE_TICKS);
     }
 
-    public float lerpBubbleWobble(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.lastBubbleWobble, this.bubbleWobble);
+    public float lerpBubbleWobble(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastBubbleWobble, this.bubbleWobble);
     }
 
     @Override

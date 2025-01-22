@@ -1,6 +1,7 @@
 package net.minecraft.data.recipe;
 
 import com.google.common.collect.ImmutableList;
+import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -17,6 +18,8 @@ import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.Items;
+import net.minecraft.item.equipment.trim.ArmorTrimPattern;
+import net.minecraft.item.equipment.trim.ArmorTrimPatterns;
 import net.minecraft.predicate.NumberRange;
 import net.minecraft.recipe.ArmorDyeRecipe;
 import net.minecraft.recipe.BannerDuplicateRecipe;
@@ -2650,7 +2653,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
         this.offerStonecuttingRecipe(RecipeCategory.BUILDING_BLOCKS, Blocks.DEEPSLATE_TILE_SLAB, Blocks.DEEPSLATE_TILES, 2);
         this.offerStonecuttingRecipe(RecipeCategory.BUILDING_BLOCKS, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILES);
         this.offerStonecuttingRecipe(RecipeCategory.DECORATIONS, Blocks.DEEPSLATE_TILE_WALL, Blocks.DEEPSLATE_TILES);
-        streamSmithingTemplates().forEach(template -> this.offerSmithingTrimRecipe(template.template(), template.id()));
+        streamSmithingTemplates().forEach(template -> this.offerSmithingTrimRecipe(template.template(), template.patternId(), template.recipeId()));
         this.offerNetheriteUpgradeRecipe(Items.DIAMOND_CHESTPLATE, RecipeCategory.COMBAT, Items.NETHERITE_CHESTPLATE);
         this.offerNetheriteUpgradeRecipe(Items.DIAMOND_LEGGINGS, RecipeCategory.COMBAT, Items.NETHERITE_LEGGINGS);
         this.offerNetheriteUpgradeRecipe(Items.DIAMOND_HELMET, RecipeCategory.COMBAT, Items.NETHERITE_HELMET);
@@ -2834,30 +2837,31 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
 
     public static Stream<VanillaRecipeGenerator.SmithingTemplate> streamSmithingTemplates() {
         return Stream.of(
-                Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.EYE_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.FLOW_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.RAISER_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.RIB_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.VEX_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE
+                Pair.of(Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE, ArmorTrimPatterns.BOLT),
+                Pair.of(Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE, ArmorTrimPatterns.COAST),
+                Pair.of(Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE, ArmorTrimPatterns.DUNE),
+                Pair.of(Items.EYE_ARMOR_TRIM_SMITHING_TEMPLATE, ArmorTrimPatterns.EYE),
+                Pair.of(Items.FLOW_ARMOR_TRIM_SMITHING_TEMPLATE, ArmorTrimPatterns.FLOW),
+                Pair.of(Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE, ArmorTrimPatterns.HOST),
+                Pair.of(Items.RAISER_ARMOR_TRIM_SMITHING_TEMPLATE, ArmorTrimPatterns.RAISER),
+                Pair.of(Items.RIB_ARMOR_TRIM_SMITHING_TEMPLATE, ArmorTrimPatterns.RIB),
+                Pair.of(Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE, ArmorTrimPatterns.SENTRY),
+                Pair.of(Items.SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE, ArmorTrimPatterns.SHAPER),
+                Pair.of(Items.SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE, ArmorTrimPatterns.SILENCE),
+                Pair.of(Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE, ArmorTrimPatterns.SNOUT),
+                Pair.of(Items.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE, ArmorTrimPatterns.SPIRE),
+                Pair.of(Items.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE, ArmorTrimPatterns.TIDE),
+                Pair.of(Items.VEX_ARMOR_TRIM_SMITHING_TEMPLATE, ArmorTrimPatterns.VEX),
+                Pair.of(Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE, ArmorTrimPatterns.WARD),
+                Pair.of(Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE, ArmorTrimPatterns.WAYFINDER),
+                Pair.of(Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE, ArmorTrimPatterns.WILD)
             )
-            .map(
-                template -> new VanillaRecipeGenerator.SmithingTemplate(
-                    template, RegistryKey.of(RegistryKeys.RECIPE, Identifier.ofVanilla(getItemPath(template) + "_smithing_trim"))
-                )
-            );
+            .map(pair -> {
+                Item item = (Item)pair.getFirst();
+                RegistryKey<ArmorTrimPattern> registryKey = (RegistryKey<ArmorTrimPattern>)pair.getSecond();
+                RegistryKey<Recipe<?>> registryKey2 = RegistryKey.of(RegistryKeys.RECIPE, Identifier.ofVanilla(getItemPath(item) + "_smithing_trim"));
+                return new VanillaRecipeGenerator.SmithingTemplate(item, registryKey, registryKey2);
+            });
     }
 
     private void generateDyedShulkerBoxes() {
@@ -2901,7 +2905,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
         }
     }
 
-    public record SmithingTemplate(Item template, RegistryKey<Recipe<?>> id) {
+    public record SmithingTemplate(Item template, RegistryKey<ArmorTrimPattern> patternId, RegistryKey<Recipe<?>> recipeId) {
     }
 }
 

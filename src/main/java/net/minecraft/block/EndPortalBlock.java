@@ -47,7 +47,7 @@ public class EndPortalBlock extends BlockWithEntity implements Portal {
     }
 
     @Override
-    protected VoxelShape getInsideCollisionShape(BlockState state, World world, BlockPos pos) {
+    protected VoxelShape getInsideCollisionShape(BlockState state, BlockView world, BlockPos pos, Entity entity) {
         return state.getOutlineShape(world, pos);
     }
 

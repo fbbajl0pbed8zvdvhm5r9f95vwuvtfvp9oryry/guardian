@@ -14,8 +14,8 @@ public class ReversePortalParticle extends PortalParticle {
     }
 
     @Override
-    public float getSize(float tickDelta) {
-        float f = 1.0F - (this.age + tickDelta) / (this.maxAge * 1.5F);
+    public float getSize(float tickProgress) {
+        float f = 1.0F - (this.age + tickProgress) / (this.maxAge * 1.5F);
         return this.scale * f;
     }
 

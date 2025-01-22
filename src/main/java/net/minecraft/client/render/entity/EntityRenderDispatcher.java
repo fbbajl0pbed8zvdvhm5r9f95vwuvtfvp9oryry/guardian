@@ -85,8 +85,8 @@ public class EntityRenderDispatcher implements SynchronousResourceReloader {
     private boolean renderShadows = true;
     private boolean renderHitboxes;
 
-    public <E extends Entity> int getLight(E entity, float tickDelta) {
-        return this.getRenderer(entity).getLight(entity, tickDelta);
+    public <E extends Entity> int getLight(E entity, float tickProgress) {
+        return this.getRenderer(entity).getLight(entity, tickProgress);
     }
 
     public EntityRenderDispatcher(
@@ -151,10 +151,10 @@ public class EntityRenderDispatcher implements SynchronousResourceReloader {
     }
 
     public <E extends Entity> void render(
-        E entity, double x, double y, double z, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light
+        E entity, double x, double y, double z, float tickProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light
     ) {
         EntityRenderer<? super E, ?> entityRenderer = this.getRenderer(entity);
-        this.render(entity, x, y, z, tickDelta, matrices, vertexConsumers, light, entityRenderer);
+        this.render(entity, x, y, z, tickProgress, matrices, vertexConsumers, light, entityRenderer);
     }
 
     private <E extends Entity, S extends EntityRenderState> void render(
@@ -162,14 +162,14 @@ public class EntityRenderDispatcher implements SynchronousResourceReloader {
         double x,
         double y,
         double z,
-        float tickDelta,
+        float tickProgress,
         MatrixStack matrices,
         VertexConsumerProvider vertexConsumers,
         int light,
         EntityRenderer<? super E, S> renderer
     ) {
         try {
-            S entityRenderState = renderer.getAndUpdateRenderState(entity, tickDelta);
+            S entityRenderState = renderer.getAndUpdateRenderState(entity, tickProgress);
             Vec3d vec3d = renderer.getPositionOffset(entityRenderState);
             double d = x + vec3d.getX();
             double e = y + vec3d.getY();
@@ -191,7 +191,7 @@ public class EntityRenderDispatcher implements SynchronousResourceReloader {
                     double h = entityRenderState.squaredDistanceToCamera;
                     float i = (float)((1.0 - h / 256.0) * renderer.getShadowOpacity(entityRenderState));
                     if (i > 0.0F) {
-                        renderShadow(matrices, vertexConsumers, entityRenderState, i, tickDelta, this.world, Math.min(g, 32.0F));
+                        renderShadow(matrices, vertexConsumers, entityRenderState, i, tickProgress, this.world, Math.min(g, 32.0F));
                     }
                 }
             }
@@ -201,7 +201,7 @@ public class EntityRenderDispatcher implements SynchronousResourceReloader {
             }
 
             if (this.renderHitboxes && !entityRenderState.invisible && !MinecraftClient.getInstance().hasReducedDebugInfo()) {
-                renderHitbox(matrices, vertexConsumers.getBuffer(RenderLayer.getLines()), entity, tickDelta, 1.0F, 1.0F, 1.0F);
+                renderHitbox(matrices, vertexConsumers.getBuffer(RenderLayer.getLines()), entity, tickProgress, 1.0F, 1.0F, 1.0F);
             }
 
             matrices.pop();
@@ -212,7 +212,7 @@ public class EntityRenderDispatcher implements SynchronousResourceReloader {
             CrashReportSection crashReportSection2 = crashReport.addElement("Renderer details");
             crashReportSection2.add("Assigned renderer", renderer);
             crashReportSection2.add("Location", CrashReportSection.createPositionString(this.world, x, y, z));
-            crashReportSection2.add("Delta", tickDelta);
+            crashReportSection2.add("Delta", tickProgress);
             throw new CrashException(crashReport);
         }
     }
@@ -243,19 +243,19 @@ public class EntityRenderDispatcher implements SynchronousResourceReloader {
         return null;
     }
 
-    private static void renderHitbox(MatrixStack matrices, VertexConsumer vertices, Entity entity, float tickDelta, float red, float green, float blue) {
+    private static void renderHitbox(MatrixStack matrices, VertexConsumer vertices, Entity entity, float tickProgress, float red, float green, float blue) {
         Box box = entity.getBoundingBox().offset(-entity.getX(), -entity.getY(), -entity.getZ());
         VertexRendering.drawBox(matrices, vertices, box, red, green, blue, 1.0F);
         if (entity instanceof EnderDragonEntity) {
-            double d = -MathHelper.lerp(tickDelta, entity.lastRenderX, entity.getX());
-            double e = -MathHelper.lerp(tickDelta, entity.lastRenderY, entity.getY());
-            double f = -MathHelper.lerp(tickDelta, entity.lastRenderZ, entity.getZ());
+            double d = -MathHelper.lerp(tickProgress, entity.lastRenderX, entity.getX());
+            double e = -MathHelper.lerp(tickProgress, entity.lastRenderY, entity.getY());
+            double f = -MathHelper.lerp(tickProgress, entity.lastRenderZ, entity.getZ());
 
             for (EnderDragonPart enderDragonPart : ((EnderDragonEntity)entity).getBodyParts()) {
                 matrices.push();
-                double g = d + MathHelper.lerp(tickDelta, enderDragonPart.lastRenderX, enderDragonPart.getX());
-                double h = e + MathHelper.lerp(tickDelta, enderDragonPart.lastRenderY, enderDragonPart.getY());
-                double i = f + MathHelper.lerp(tickDelta, enderDragonPart.lastRenderZ, enderDragonPart.getZ());
+                double g = d + MathHelper.lerp(tickProgress, enderDragonPart.lastRenderX, enderDragonPart.getX());
+                double h = e + MathHelper.lerp(tickProgress, enderDragonPart.lastRenderY, enderDragonPart.getY());
+                double i = f + MathHelper.lerp(tickProgress, enderDragonPart.lastRenderZ, enderDragonPart.getZ());
                 matrices.translate(g, h, i);
                 VertexRendering.drawBox(
                     matrices,
@@ -297,7 +297,7 @@ public class EntityRenderDispatcher implements SynchronousResourceReloader {
         }
 
         VertexRendering.drawVector(
-            matrices, vertices, new Vector3f(0.0F, entity.getStandingEyeHeight(), 0.0F), entity.getRotationVec(tickDelta).multiply(2.0), -16776961
+            matrices, vertices, new Vector3f(0.0F, entity.getStandingEyeHeight(), 0.0F), entity.getRotationVec(tickProgress).multiply(2.0), -16776961
         );
     }
 
@@ -358,7 +358,7 @@ public class EntityRenderDispatcher implements SynchronousResourceReloader {
         VertexConsumerProvider vertexConsumers,
         EntityRenderState renderState,
         float opacity,
-        float tickDelta,
+        float tickProgress,
         WorldView world,
         float radius
     ) {

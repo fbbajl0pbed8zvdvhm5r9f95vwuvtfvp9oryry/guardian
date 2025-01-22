@@ -1,5 +1,6 @@
 package net.minecraft.client.render.item.property.select;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -16,8 +17,9 @@ import net.minecraft.registry.RegistryKeys;
 
 @Environment(EnvType.CLIENT)
 public record TrimMaterialProperty() implements SelectProperty<RegistryKey<ArmorTrimMaterial>> {
+    public static final Codec<RegistryKey<ArmorTrimMaterial>> VALUE_CODEC = RegistryKey.createCodec(RegistryKeys.TRIM_MATERIAL);
     public static final SelectProperty.Type<TrimMaterialProperty, RegistryKey<ArmorTrimMaterial>> TYPE = SelectProperty.Type.create(
-        MapCodec.unit(new TrimMaterialProperty()), RegistryKey.createCodec(RegistryKeys.TRIM_MATERIAL)
+        MapCodec.unit(new TrimMaterialProperty()), VALUE_CODEC
     );
 
     @Nullable
@@ -31,6 +33,11 @@ public record TrimMaterialProperty() implements SelectProperty<RegistryKey<Armor
     @Override
     public SelectProperty.Type<TrimMaterialProperty, RegistryKey<ArmorTrimMaterial>> getType() {
         return TYPE;
+    }
+
+    @Override
+    public Codec<RegistryKey<ArmorTrimMaterial>> valueCodec() {
+        return VALUE_CODEC;
     }
 }
 

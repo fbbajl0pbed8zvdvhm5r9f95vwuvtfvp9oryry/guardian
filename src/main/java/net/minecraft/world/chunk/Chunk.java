@@ -388,8 +388,8 @@ public abstract class Chunk implements BiomeAccess.Storage, LightSourceView, Str
         return this.inhabitedTime;
     }
 
-    public void increaseInhabitedTime(long delta) {
-        this.inhabitedTime += delta;
+    public void increaseInhabitedTime(long timeDelta) {
+        this.inhabitedTime += timeDelta;
     }
 
     public void setInhabitedTime(long inhabitedTime) {

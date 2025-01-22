@@ -1,5 +1,6 @@
 package net.minecraft.client.render.item.property.select;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -14,8 +15,9 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public record ContextDimensionProperty() implements SelectProperty<RegistryKey<World>> {
+    public static final Codec<RegistryKey<World>> VALUE_CODEC = RegistryKey.createCodec(RegistryKeys.WORLD);
     public static final SelectProperty.Type<ContextDimensionProperty, RegistryKey<World>> TYPE = SelectProperty.Type.create(
-        MapCodec.unit(new ContextDimensionProperty()), RegistryKey.createCodec(RegistryKeys.WORLD)
+        MapCodec.unit(new ContextDimensionProperty()), VALUE_CODEC
     );
 
     @Nullable
@@ -28,6 +30,11 @@ public record ContextDimensionProperty() implements SelectProperty<RegistryKey<W
     @Override
     public SelectProperty.Type<ContextDimensionProperty, RegistryKey<World>> getType() {
         return TYPE;
+    }
+
+    @Override
+    public Codec<RegistryKey<World>> valueCodec() {
+        return VALUE_CODEC;
     }
 }
 

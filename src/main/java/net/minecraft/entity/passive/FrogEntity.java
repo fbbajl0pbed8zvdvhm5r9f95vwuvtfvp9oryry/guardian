@@ -18,6 +18,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.Variants;
 import net.minecraft.entity.ai.brain.Brain;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.sensor.Sensor;
@@ -39,13 +40,13 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.SlimeEntity;
+import net.minecraft.entity.spawn.SpawnContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.registry.tag.ItemTags;
@@ -54,7 +55,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.Unit;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -66,7 +66,6 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.biome.Biome;
 
 public class FrogEntity extends AnimalEntity {
     protected static final ImmutableList<SensorType<? extends Sensor<? super FrogEntity>>> SENSORS = ImmutableList.of(
@@ -97,8 +96,7 @@ public class FrogEntity extends AnimalEntity {
     private static final TrackedData<RegistryEntry<FrogVariant>> VARIANT = DataTracker.registerData(FrogEntity.class, TrackedDataHandlerRegistry.FROG_VARIANT);
     private static final TrackedData<OptionalInt> TARGET = DataTracker.registerData(FrogEntity.class, TrackedDataHandlerRegistry.OPTIONAL_INT);
     private static final int field_37459 = 5;
-    public static final String VARIANT_KEY = "variant";
-    private static final RegistryKey<FrogVariant> DEFAULT_VARIANT_KEY = FrogVariant.TEMPERATE;
+    private static final RegistryKey<FrogVariant> DEFAULT_VARIANT_KEY = FrogVariants.TEMPERATE;
     public final AnimationState longJumpingAnimationState = new AnimationState();
     public final AnimationState croakingAnimationState = new AnimationState();
     public final AnimationState usingTongueAnimationState = new AnimationState();
@@ -130,7 +128,8 @@ public class FrogEntity extends AnimalEntity {
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
-        builder.add(VARIANT, Registries.FROG_VARIANT.getOrThrow(DEFAULT_VARIANT_KEY));
+        Registry<FrogVariant> registry = this.getRegistryManager().getOrThrow(RegistryKeys.FROG_VARIANT);
+        builder.add(VARIANT, Variants.getOrDefaultOrThrow(this.getRegistryManager(), DEFAULT_VARIANT_KEY));
         builder.add(TARGET, OptionalInt.empty());
     }
 
@@ -189,16 +188,13 @@ public class FrogEntity extends AnimalEntity {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        nbt.putString("variant", this.getVariant().getKey().orElse(DEFAULT_VARIANT_KEY).getValue().toString());
+        Variants.writeVariantToNbt(nbt, this.getVariant());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        Optional.ofNullable(Identifier.tryParse(nbt.getString("variant")))
-            .map(variant -> RegistryKey.of(RegistryKeys.FROG_VARIANT, variant))
-            .flatMap(Registries.FROG_VARIANT::getOptional)
-            .ifPresent(this::setVariant);
+        Variants.readVariantFromNbt(nbt, this.getRegistryManager(), RegistryKeys.FROG_VARIANT).ifPresent(this::setVariant);
     }
 
     @Override
@@ -293,15 +289,7 @@ public class FrogEntity extends AnimalEntity {
 
     @Override
     public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
-        RegistryEntry<Biome> registryEntry = world.getBiome(this.getBlockPos());
-        if (registryEntry.isIn(BiomeTags.SPAWNS_COLD_VARIANT_FROGS)) {
-            this.setVariant(Registries.FROG_VARIANT.getOrThrow(FrogVariant.COLD));
-        } else if (registryEntry.isIn(BiomeTags.SPAWNS_WARM_VARIANT_FROGS)) {
-            this.setVariant(Registries.FROG_VARIANT.getOrThrow(FrogVariant.WARM));
-        } else {
-            this.setVariant(Registries.FROG_VARIANT.getOrThrow(DEFAULT_VARIANT_KEY));
-        }
-
+        FrogVariants.select(this.random, this.getRegistryManager(), SpawnContext.of(world, this.getBlockPos())).ifPresent(this::setVariant);
         FrogBrain.coolDownLongJump(this, world.getRandom());
         return super.initialize(world, difficulty, spawnReason, entityData);
     }

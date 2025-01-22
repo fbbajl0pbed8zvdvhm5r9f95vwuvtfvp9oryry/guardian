@@ -36,6 +36,7 @@ import net.minecraft.client.render.model.json.JsonUnbakedModel;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.TextureManager;
+import net.minecraft.client.texture.atlas.Atlases;
 import net.minecraft.client.util.ModelIdentifier;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.fluid.FluidState;
@@ -56,23 +57,23 @@ public class BakedModelManager implements ResourceReloader, AutoCloseable {
     private static final ResourceFinder MODELS_FINDER = ResourceFinder.json("models");
     private static final Map<Identifier, Identifier> LAYERS_TO_LOADERS = Map.of(
         TexturedRenderLayers.BANNER_PATTERNS_ATLAS_TEXTURE,
-        Identifier.ofVanilla("banner_patterns"),
+        Atlases.BANNER_PATTERNS,
         TexturedRenderLayers.BEDS_ATLAS_TEXTURE,
-        Identifier.ofVanilla("beds"),
+        Atlases.BEDS,
         TexturedRenderLayers.CHEST_ATLAS_TEXTURE,
-        Identifier.ofVanilla("chests"),
+        Atlases.CHESTS,
         TexturedRenderLayers.SHIELD_PATTERNS_ATLAS_TEXTURE,
-        Identifier.ofVanilla("shield_patterns"),
+        Atlases.SHIELD_PATTERNS,
         TexturedRenderLayers.SIGNS_ATLAS_TEXTURE,
-        Identifier.ofVanilla("signs"),
+        Atlases.SIGNS,
         TexturedRenderLayers.SHULKER_BOXES_ATLAS_TEXTURE,
-        Identifier.ofVanilla("shulker_boxes"),
+        Atlases.SHULKER_BOXES,
         TexturedRenderLayers.ARMOR_TRIMS_ATLAS_TEXTURE,
-        Identifier.ofVanilla("armor_trims"),
+        Atlases.ARMOR_TRIMS,
         TexturedRenderLayers.DECORATED_POT_ATLAS_TEXTURE,
-        Identifier.ofVanilla("decorated_pot"),
+        Atlases.DECORATED_POT,
         SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE,
-        Identifier.ofVanilla("blocks")
+        Atlases.BLOCKS
     );
     private Map<ModelIdentifier, BakedModel> bakedBlockModels = Map.of();
     private Map<Identifier, ItemModel> bakedItemModels = Map.of();

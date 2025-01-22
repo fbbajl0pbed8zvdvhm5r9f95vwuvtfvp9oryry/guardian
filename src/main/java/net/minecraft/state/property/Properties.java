@@ -552,6 +552,6 @@ public class Properties {
     /**
      * A property that specifies the mode of a test block.
      */
-    public static final EnumProperty<TestBlockMode> TEST_BLOCK_MODE = EnumProperty.of("test_block_mode", TestBlockMode.class);
+    public static final EnumProperty<TestBlockMode> TEST_BLOCK_MODE = EnumProperty.of("mode", TestBlockMode.class);
 }
 

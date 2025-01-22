@@ -30,31 +30,31 @@ public abstract class BillboardParticle extends Particle {
     }
 
     @Override
-    public void render(VertexConsumer vertexConsumer, Camera camera, float tickDelta) {
+    public void render(VertexConsumer vertexConsumer, Camera camera, float tickProgress) {
         Quaternionf quaternionf = new Quaternionf();
-        this.getRotator().setRotation(quaternionf, camera, tickDelta);
+        this.getRotator().setRotation(quaternionf, camera, tickProgress);
         if (this.angle != 0.0F) {
-            quaternionf.rotateZ(MathHelper.lerp(tickDelta, this.lastAngle, this.angle));
+            quaternionf.rotateZ(MathHelper.lerp(tickProgress, this.lastAngle, this.angle));
         }
 
-        this.render(vertexConsumer, camera, quaternionf, tickDelta);
+        this.render(vertexConsumer, camera, quaternionf, tickProgress);
     }
 
-    protected void render(VertexConsumer vertexConsumer, Camera camera, Quaternionf quaternionf, float tickDelta) {
+    protected void render(VertexConsumer vertexConsumer, Camera camera, Quaternionf quaternionf, float tickProgress) {
         Vec3d vec3d = camera.getPos();
-        float f = (float)(MathHelper.lerp(tickDelta, this.lastX, this.x) - vec3d.getX());
-        float g = (float)(MathHelper.lerp(tickDelta, this.lastY, this.y) - vec3d.getY());
-        float h = (float)(MathHelper.lerp(tickDelta, this.lastZ, this.z) - vec3d.getZ());
-        this.render(vertexConsumer, quaternionf, f, g, h, tickDelta);
+        float f = (float)(MathHelper.lerp(tickProgress, this.lastX, this.x) - vec3d.getX());
+        float g = (float)(MathHelper.lerp(tickProgress, this.lastY, this.y) - vec3d.getY());
+        float h = (float)(MathHelper.lerp(tickProgress, this.lastZ, this.z) - vec3d.getZ());
+        this.render(vertexConsumer, quaternionf, f, g, h, tickProgress);
     }
 
-    protected void render(VertexConsumer vertexConsumer, Quaternionf quaternionf, float x, float y, float z, float tickDelta) {
-        float f = this.getSize(tickDelta);
+    protected void render(VertexConsumer vertexConsumer, Quaternionf quaternionf, float x, float y, float z, float tickProgress) {
+        float f = this.getSize(tickProgress);
         float g = this.getMinU();
         float h = this.getMaxU();
         float i = this.getMinV();
         float j = this.getMaxV();
-        int k = this.getBrightness(tickDelta);
+        int k = this.getBrightness(tickProgress);
         this.renderVertex(vertexConsumer, quaternionf, x, y, z, 1.0F, -1.0F, f, h, j, k);
         this.renderVertex(vertexConsumer, quaternionf, x, y, z, 1.0F, 1.0F, f, h, i, k);
         this.renderVertex(vertexConsumer, quaternionf, x, y, z, -1.0F, 1.0F, f, g, i, k);
@@ -71,7 +71,7 @@ public abstract class BillboardParticle extends Particle {
     /**
      * {@return the draw scale of this particle, which is used while rendering in {@link #buildGeometry}}
      */
-    public float getSize(float tickDelta) {
+    public float getSize(float tickProgress) {
         return this.scale;
     }
 
@@ -103,10 +103,12 @@ public abstract class BillboardParticle extends Particle {
 
     @Environment(EnvType.CLIENT)
     public interface Rotator {
-        BillboardParticle.Rotator ALL_AXIS = (quaternion, camera, tickDelta) -> quaternion.set(camera.getRotation());
-        BillboardParticle.Rotator Y_AND_W_ONLY = (quaternion, camera, tickDelta) -> quaternion.set(0.0F, camera.getRotation().y, 0.0F, camera.getRotation().w);
+        BillboardParticle.Rotator ALL_AXIS = (quaternion, camera, tickProgress) -> quaternion.set(camera.getRotation());
+        BillboardParticle.Rotator Y_AND_W_ONLY = (quaternion, camera, tickProgress) -> quaternion.set(
+            0.0F, camera.getRotation().y, 0.0F, camera.getRotation().w
+        );
 
-        void setRotation(Quaternionf quaternion, Camera camera, float tickDelta);
+        void setRotation(Quaternionf quaternion, Camera camera, float tickProgress);
     }
 }
 

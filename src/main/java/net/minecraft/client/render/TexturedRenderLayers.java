@@ -20,6 +20,7 @@ import net.minecraft.block.entity.TrappedChestBlockEntity;
 import net.minecraft.block.enums.ChestType;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.SpriteIdentifier;
+import net.minecraft.client.util.SpriteMapper;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -47,7 +48,17 @@ public class TexturedRenderLayers {
     private static final RenderLayer ENTITY_SOLID = RenderLayer.getEntitySolid(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
     private static final RenderLayer ENTITY_CUTOUT = RenderLayer.getEntityCutout(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
     private static final RenderLayer ITEM_ENTITY_TRANSLUCENT_CULL = RenderLayer.getItemEntityTranslucentCull(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
-    public static final SpriteIdentifier SHULKER_TEXTURE_ID = createShulkerBoxTextureId(Identifier.ofVanilla("shulker"));
+    public static final SpriteMapper ITEM_SPRITE_MAPPER = new SpriteMapper(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, "item");
+    public static final SpriteMapper BLOCK_SPRITE_MAPPER = new SpriteMapper(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, "block");
+    public static final SpriteMapper BANNER_PATTERN_SPRITE_MAPPER = new SpriteMapper(BANNER_PATTERNS_ATLAS_TEXTURE, "entity/banner");
+    public static final SpriteMapper SHIELD_PATTERN_SPRITE_MAPPER = new SpriteMapper(SHIELD_PATTERNS_ATLAS_TEXTURE, "entity/shield");
+    public static final SpriteMapper CHEST_SPRITE_MAPPER = new SpriteMapper(CHEST_ATLAS_TEXTURE, "entity/chest");
+    public static final SpriteMapper DECORATED_POT_SPRITE_MAPPER = new SpriteMapper(DECORATED_POT_ATLAS_TEXTURE, "entity/decorated_pot");
+    public static final SpriteMapper BED_SPRITE_MAPPER = new SpriteMapper(BEDS_ATLAS_TEXTURE, "entity/bed");
+    public static final SpriteMapper SHULKER_SPRITE_MAPPER = new SpriteMapper(SHULKER_BOXES_ATLAS_TEXTURE, "entity/shulker");
+    public static final SpriteMapper SIGN_SPRITE_MAPPER = new SpriteMapper(SIGNS_ATLAS_TEXTURE, "entity/signs");
+    public static final SpriteMapper HANGING_SIGN_SPRITE_MAPPER = new SpriteMapper(SIGNS_ATLAS_TEXTURE, "entity/signs/hanging");
+    public static final SpriteIdentifier SHULKER_TEXTURE_ID = SHULKER_SPRITE_MAPPER.mapVanilla("shulker");
     public static final List<SpriteIdentifier> COLORED_SHULKER_BOXES_TEXTURES = Arrays.stream(DyeColor.values())
         .sorted(Comparator.comparingInt(DyeColor::getId))
         .map(TexturedRenderLayers::createShulkerBoxTextureId)
@@ -56,29 +67,29 @@ public class TexturedRenderLayers {
         .collect(Collectors.toMap(Function.identity(), TexturedRenderLayers::createSignTextureId));
     public static final Map<WoodType, SpriteIdentifier> HANGING_SIGN_TYPE_TEXTURES = WoodType.stream()
         .collect(Collectors.toMap(Function.identity(), TexturedRenderLayers::createHangingSignTextureId));
-    public static final SpriteIdentifier BANNER_BASE = new SpriteIdentifier(BANNER_PATTERNS_ATLAS_TEXTURE, Identifier.ofVanilla("entity/banner/base"));
-    public static final SpriteIdentifier SHIELD_BASE = new SpriteIdentifier(SHIELD_PATTERNS_ATLAS_TEXTURE, Identifier.ofVanilla("entity/shield/base"));
+    public static final SpriteIdentifier BANNER_BASE = BANNER_PATTERN_SPRITE_MAPPER.mapVanilla("base");
+    public static final SpriteIdentifier SHIELD_BASE = SHIELD_PATTERN_SPRITE_MAPPER.mapVanilla("base");
     private static final Map<Identifier, SpriteIdentifier> BANNER_PATTERN_TEXTURES = new HashMap<>();
     private static final Map<Identifier, SpriteIdentifier> SHIELD_PATTERN_TEXTURES = new HashMap<>();
     public static final Map<RegistryKey<DecoratedPotPattern>, SpriteIdentifier> DECORATED_POT_PATTERN_TEXTURES = Registries.DECORATED_POT_PATTERN
         .streamEntries()
-        .collect(Collectors.toMap(RegistryEntry.Reference::registryKey, pattern -> createDecoratedPotPatternTextureId(pattern.value().assetId())));
-    public static final SpriteIdentifier DECORATED_POT_BASE = createDecoratedPotPatternTextureId(Identifier.ofVanilla("decorated_pot_base"));
-    public static final SpriteIdentifier DECORATED_POT_SIDE = createDecoratedPotPatternTextureId(Identifier.ofVanilla("decorated_pot_side"));
+        .collect(Collectors.toMap(RegistryEntry.Reference::registryKey, pattern -> DECORATED_POT_SPRITE_MAPPER.map(pattern.value().assetId())));
+    public static final SpriteIdentifier DECORATED_POT_BASE = DECORATED_POT_SPRITE_MAPPER.mapVanilla("decorated_pot_base");
+    public static final SpriteIdentifier DECORATED_POT_SIDE = DECORATED_POT_SPRITE_MAPPER.mapVanilla("decorated_pot_side");
     private static final SpriteIdentifier[] BED_TEXTURES = Arrays.stream(DyeColor.values())
         .sorted(Comparator.comparingInt(DyeColor::getId))
         .map(TexturedRenderLayers::createBedTextureId)
         .toArray(SpriteIdentifier[]::new);
-    public static final SpriteIdentifier TRAPPED = createChestTextureId("trapped");
-    public static final SpriteIdentifier TRAPPED_LEFT = createChestTextureId("trapped_left");
-    public static final SpriteIdentifier TRAPPED_RIGHT = createChestTextureId("trapped_right");
-    public static final SpriteIdentifier CHRISTMAS = createChestTextureId("christmas");
-    public static final SpriteIdentifier CHRISTMAS_LEFT = createChestTextureId("christmas_left");
-    public static final SpriteIdentifier CHRISTMAS_RIGHT = createChestTextureId("christmas_right");
-    public static final SpriteIdentifier NORMAL = createChestTextureId("normal");
-    public static final SpriteIdentifier NORMAL_LEFT = createChestTextureId("normal_left");
-    public static final SpriteIdentifier NORMAL_RIGHT = createChestTextureId("normal_right");
-    public static final SpriteIdentifier ENDER = createChestTextureId("ender");
+    public static final SpriteIdentifier TRAPPED_CHEST = CHEST_SPRITE_MAPPER.mapVanilla("trapped");
+    public static final SpriteIdentifier TRAPPED_CHEST_LEFT = CHEST_SPRITE_MAPPER.mapVanilla("trapped_left");
+    public static final SpriteIdentifier TRAPPED_CHEST_RIGHT = CHEST_SPRITE_MAPPER.mapVanilla("trapped_right");
+    public static final SpriteIdentifier CHRISTMAS_CHEST = CHEST_SPRITE_MAPPER.mapVanilla("christmas");
+    public static final SpriteIdentifier CHRISTMAS_CHEST_LEFT = CHEST_SPRITE_MAPPER.mapVanilla("christmas_left");
+    public static final SpriteIdentifier CHRISTMAS_CHEST_RIGHT = CHEST_SPRITE_MAPPER.mapVanilla("christmas_right");
+    public static final SpriteIdentifier CHEST = CHEST_SPRITE_MAPPER.mapVanilla("normal");
+    public static final SpriteIdentifier CHEST_LEFT = CHEST_SPRITE_MAPPER.mapVanilla("normal_left");
+    public static final SpriteIdentifier CHEST_RIGHT = CHEST_SPRITE_MAPPER.mapVanilla("normal_right");
+    public static final SpriteIdentifier ENDER_CHEST = CHEST_SPRITE_MAPPER.mapVanilla("ender");
 
     public static RenderLayer getBannerPatterns() {
         return BANNER_PATTERNS_RENDER_LAYER;
@@ -133,11 +144,7 @@ public class TexturedRenderLayers {
     }
 
     public static SpriteIdentifier createBedTextureId(DyeColor color) {
-        return createBedTextureId(createColorId(color));
-    }
-
-    public static SpriteIdentifier createBedTextureId(Identifier id) {
-        return new SpriteIdentifier(BEDS_ATLAS_TEXTURE, id.withPrefixedPath("entity/bed/"));
+        return BED_SPRITE_MAPPER.map(createColorId(color));
     }
 
     public static SpriteIdentifier getShulkerBoxTextureId(DyeColor color) {
@@ -149,27 +156,15 @@ public class TexturedRenderLayers {
     }
 
     public static SpriteIdentifier createShulkerBoxTextureId(DyeColor color) {
-        return createShulkerBoxTextureId(createShulkerId(color));
-    }
-
-    public static SpriteIdentifier createShulkerBoxTextureId(Identifier id) {
-        return new SpriteIdentifier(SHULKER_BOXES_ATLAS_TEXTURE, id.withPrefixedPath("entity/shulker/"));
+        return SHULKER_SPRITE_MAPPER.map(createShulkerId(color));
     }
 
     private static SpriteIdentifier createSignTextureId(WoodType type) {
-        return createSignTextureId(Identifier.ofVanilla(type.name()));
-    }
-
-    public static SpriteIdentifier createSignTextureId(Identifier id) {
-        return new SpriteIdentifier(SIGNS_ATLAS_TEXTURE, id.withPrefixedPath("entity/signs/"));
+        return SIGN_SPRITE_MAPPER.mapVanilla(type.name());
     }
 
     private static SpriteIdentifier createHangingSignTextureId(WoodType type) {
-        return createHangingSignTextureId(Identifier.ofVanilla(type.name()));
-    }
-
-    public static SpriteIdentifier createHangingSignTextureId(Identifier id) {
-        return new SpriteIdentifier(SIGNS_ATLAS_TEXTURE, id.withPrefixedPath("entity/signs/hanging/"));
+        return HANGING_SIGN_SPRITE_MAPPER.mapVanilla(type.name());
     }
 
     public static SpriteIdentifier getSignTextureId(WoodType signType) {
@@ -181,29 +176,11 @@ public class TexturedRenderLayers {
     }
 
     public static SpriteIdentifier getBannerPatternTextureId(RegistryEntry<BannerPattern> pattern) {
-        return BANNER_PATTERN_TEXTURES.computeIfAbsent(pattern.value().assetId(), id -> {
-            Identifier identifier = id.withPrefixedPath("entity/banner/");
-            return new SpriteIdentifier(BANNER_PATTERNS_ATLAS_TEXTURE, identifier);
-        });
+        return BANNER_PATTERN_TEXTURES.computeIfAbsent(pattern.value().assetId(), BANNER_PATTERN_SPRITE_MAPPER::map);
     }
 
     public static SpriteIdentifier getShieldPatternTextureId(RegistryEntry<BannerPattern> pattern) {
-        return SHIELD_PATTERN_TEXTURES.computeIfAbsent(pattern.value().assetId(), id -> {
-            Identifier identifier = id.withPrefixedPath("entity/shield/");
-            return new SpriteIdentifier(SHIELD_PATTERNS_ATLAS_TEXTURE, identifier);
-        });
-    }
-
-    private static SpriteIdentifier createChestTextureId(String variant) {
-        return new SpriteIdentifier(CHEST_ATLAS_TEXTURE, Identifier.ofVanilla("entity/chest/" + variant));
-    }
-
-    public static SpriteIdentifier createChestTextureId(Identifier id) {
-        return new SpriteIdentifier(CHEST_ATLAS_TEXTURE, id.withPrefixedPath("entity/chest/"));
-    }
-
-    private static SpriteIdentifier createDecoratedPotPatternTextureId(Identifier patternId) {
-        return new SpriteIdentifier(DECORATED_POT_ATLAS_TEXTURE, patternId.withPrefixedPath("entity/decorated_pot/"));
+        return SHIELD_PATTERN_TEXTURES.computeIfAbsent(pattern.value().assetId(), SHIELD_PATTERN_SPRITE_MAPPER::map);
     }
 
     @Nullable
@@ -213,13 +190,13 @@ public class TexturedRenderLayers {
 
     public static SpriteIdentifier getChestTextureId(BlockEntity blockEntity, ChestType type, boolean christmas) {
         if (blockEntity instanceof EnderChestBlockEntity) {
-            return ENDER;
+            return ENDER_CHEST;
         } else if (christmas) {
-            return getChestTextureId(type, CHRISTMAS, CHRISTMAS_LEFT, CHRISTMAS_RIGHT);
+            return getChestTextureId(type, CHRISTMAS_CHEST, CHRISTMAS_CHEST_LEFT, CHRISTMAS_CHEST_RIGHT);
         } else {
             return blockEntity instanceof TrappedChestBlockEntity
-                ? getChestTextureId(type, TRAPPED, TRAPPED_LEFT, TRAPPED_RIGHT)
-                : getChestTextureId(type, NORMAL, NORMAL_LEFT, NORMAL_RIGHT);
+                ? getChestTextureId(type, TRAPPED_CHEST, TRAPPED_CHEST_LEFT, TRAPPED_CHEST_RIGHT)
+                : getChestTextureId(type, CHEST, CHEST_LEFT, CHEST_RIGHT);
         }
     }
 

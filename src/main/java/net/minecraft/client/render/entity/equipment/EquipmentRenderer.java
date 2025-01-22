@@ -21,9 +21,7 @@ import net.minecraft.component.type.DyedColorComponent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.equipment.EquipmentAsset;
 import net.minecraft.item.equipment.trim.ArmorTrim;
-import net.minecraft.item.equipment.trim.ArmorTrimMaterial;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
@@ -108,15 +106,8 @@ public class EquipmentRenderer {
 
     @Environment(EnvType.CLIENT)
     record TrimSpriteKey(ArmorTrim trim, EquipmentModel.LayerType layerType, RegistryKey<EquipmentAsset> equipmentAssetId) {
-        private static String getAssetName(RegistryEntry<ArmorTrimMaterial> material, RegistryKey<EquipmentAsset> assetKey) {
-            String string = material.value().overrideArmorAssets().get(assetKey);
-            return string != null ? string : material.value().assetName();
-        }
-
         public Identifier getTexture() {
-            Identifier identifier = this.trim.pattern().value().assetId();
-            String string = getAssetName(this.trim.material(), this.equipmentAssetId);
-            return identifier.withPath(path -> "trims/entity/" + this.layerType.asString() + "/" + path + "_" + string);
+            return this.trim.getTextureId(this.layerType.getTrimsDirectory(), this.equipmentAssetId);
         }
     }
 }

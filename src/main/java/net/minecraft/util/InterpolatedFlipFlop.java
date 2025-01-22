@@ -17,7 +17,7 @@ public class InterpolatedFlipFlop {
     }
 
     public InterpolatedFlipFlop(int frames) {
-        this(frames, tickDelta -> tickDelta);
+        this(frames, tickProgress -> tickProgress);
     }
 
     public void tick(boolean active) {
@@ -31,13 +31,13 @@ public class InterpolatedFlipFlop {
         }
     }
 
-    public float getValue(float tickDelta) {
-        float f = MathHelper.lerp(tickDelta, (float)this.previous, (float)this.current) / this.frames;
+    public float getValue(float tickProgress) {
+        float f = MathHelper.lerp(tickProgress, (float)this.previous, (float)this.current) / this.frames;
         return this.smoothingFunction.apply(f);
     }
 
     public interface SmoothingFunction {
-        float apply(float tickDelta);
+        float apply(float tickProgress);
     }
 }
 

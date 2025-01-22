@@ -22,6 +22,8 @@ public interface SelectProperty<T> {
     @Nullable
     T getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed, ModelTransformationMode modelTransformationMode);
 
+    Codec<T> valueCodec();
+
     SelectProperty.Type<? extends SelectProperty<T>, T> getType();
 
     @Environment(EnvType.CLIENT)

@@ -26,19 +26,19 @@ public class ShriekParticle extends SpriteBillboardParticle {
     }
 
     @Override
-    public float getSize(float tickDelta) {
-        return this.scale * MathHelper.clamp((this.age + tickDelta) / this.maxAge * 0.75F, 0.0F, 1.0F);
+    public float getSize(float tickProgress) {
+        return this.scale * MathHelper.clamp((this.age + tickProgress) / this.maxAge * 0.75F, 0.0F, 1.0F);
     }
 
     @Override
-    public void render(VertexConsumer vertexConsumer, Camera camera, float tickDelta) {
+    public void render(VertexConsumer vertexConsumer, Camera camera, float tickProgress) {
         if (this.delay <= 0) {
-            this.alpha = 1.0F - MathHelper.clamp((this.age + tickDelta) / this.maxAge, 0.0F, 1.0F);
+            this.alpha = 1.0F - MathHelper.clamp((this.age + tickProgress) / this.maxAge, 0.0F, 1.0F);
             Quaternionf quaternionf = new Quaternionf();
             quaternionf.rotationX(-1.0472F);
-            this.render(vertexConsumer, camera, quaternionf, tickDelta);
+            this.render(vertexConsumer, camera, quaternionf, tickProgress);
             quaternionf.rotationYXZ((float) -Math.PI, 1.0472F, 0.0F);
-            this.render(vertexConsumer, camera, quaternionf, tickDelta);
+            this.render(vertexConsumer, camera, quaternionf, tickProgress);
         }
     }
 

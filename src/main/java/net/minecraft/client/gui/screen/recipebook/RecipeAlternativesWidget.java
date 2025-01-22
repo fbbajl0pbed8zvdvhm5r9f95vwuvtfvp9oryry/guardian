@@ -139,7 +139,7 @@ public class RecipeAlternativesWidget implements Drawable, Element {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (this.visible) {
             context.getMatrices().push();
             context.getMatrices().translate(0.0F, 0.0F, 1000.0F);
@@ -150,7 +150,7 @@ public class RecipeAlternativesWidget implements Drawable, Element {
             context.drawGuiTexture(RenderLayer::getGuiTextured, OVERLAY_RECIPE_TEXTURE, this.buttonX, this.buttonY, j * 25 + 8, k * 25 + 8);
 
             for (RecipeAlternativesWidget.AlternativeButtonWidget alternativeButtonWidget : this.alternativeButtons) {
-                alternativeButtonWidget.render(context, mouseX, mouseY, delta);
+                alternativeButtonWidget.render(context, mouseX, mouseY, deltaTicks);
             }
 
             context.getMatrices().pop();
@@ -205,7 +205,7 @@ public class RecipeAlternativesWidget implements Drawable, Element {
         }
 
         @Override
-        public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+        public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
             context.drawGuiTexture(RenderLayer::getGuiTextured, this.getOverlayTexture(this.craftable), this.getX(), this.getY(), this.width, this.height);
             float f = this.getX() + 2;
             float g = this.getY() + 2;

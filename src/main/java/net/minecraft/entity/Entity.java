@@ -335,7 +335,6 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
     public double lastRenderY;
     public double lastRenderZ;
     public boolean noClip;
-    private boolean onFire;
     protected final Random random = Random.create();
     public int age;
     private int fireTicks = -this.getBurningDuration();
@@ -934,7 +933,6 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         if (this.noClip) {
             this.setPosition(this.getX() + movement.x, this.getY() + movement.y, this.getZ() + movement.z);
         } else {
-            this.onFire = this.isOnFire();
             if (type == MovementType.PISTON) {
                 movement = this.adjustMovementForPiston(movement);
                 if (movement.equals(Vec3d.ZERO)) {
@@ -1426,7 +1424,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
 
                     BlockState blockState = this.getWorld().getBlockState(blockPos);
                     if (!blockState.isAir() && longSet.add(blockPos.asLong())) {
-                        VoxelShape voxelShape = blockState.getInsideCollisionShape(this.getWorld(), blockPos);
+                        VoxelShape voxelShape = blockState.getInsideCollisionShape(this.getWorld(), blockPos, this);
                         boolean bl = voxelShape == VoxelShapes.fullCube()
                             || this.collides(vec3d, vec3d2, voxelShape.offset(new Vec3d(blockPos)).getBoundingBoxes());
                         if (bl) {
@@ -2190,28 +2188,28 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         return false;
     }
 
-    public final Vec3d getRotationVec(float tickDelta) {
-        return this.getRotationVector(this.getPitch(tickDelta), this.getYaw(tickDelta));
+    public final Vec3d getRotationVec(float tickProgress) {
+        return this.getRotationVector(this.getPitch(tickProgress), this.getYaw(tickProgress));
     }
 
     public Direction getFacing() {
         return Direction.getFacing(this.getRotationVec(1.0F));
     }
 
-    public float getPitch(float tickDelta) {
-        return this.getLerpedPitch(tickDelta);
+    public float getPitch(float tickProgress) {
+        return this.getLerpedPitch(tickProgress);
     }
 
-    public float getYaw(float tickDelta) {
-        return this.getLerpedYaw(tickDelta);
+    public float getYaw(float tickProgress) {
+        return this.getLerpedYaw(tickProgress);
     }
 
-    public float getLerpedPitch(float tickDelta) {
-        return tickDelta == 1.0F ? this.getPitch() : MathHelper.lerp(tickDelta, this.lastPitch, this.getPitch());
+    public float getLerpedPitch(float tickProgress) {
+        return tickProgress == 1.0F ? this.getPitch() : MathHelper.lerp(tickProgress, this.lastPitch, this.getPitch());
     }
 
-    public float getLerpedYaw(float tickDelta) {
-        return tickDelta == 1.0F ? this.getYaw() : MathHelper.lerpAngleDegrees(tickDelta, this.lastYaw, this.getYaw());
+    public float getLerpedYaw(float tickProgress) {
+        return tickProgress == 1.0F ? this.getYaw() : MathHelper.lerpAngleDegrees(tickProgress, this.lastYaw, this.getYaw());
     }
 
     public final Vec3d getRotationVector(float pitch, float yaw) {
@@ -2224,8 +2222,8 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         return new Vec3d(i * j, -k, h * j);
     }
 
-    public final Vec3d getOppositeRotationVector(float tickDelta) {
-        return this.getOppositeRotationVector(this.getPitch(tickDelta), this.getYaw(tickDelta));
+    public final Vec3d getOppositeRotationVector(float tickProgress) {
+        return this.getOppositeRotationVector(this.getPitch(tickProgress), this.getYaw(tickProgress));
     }
 
     protected final Vec3d getOppositeRotationVector(float pitch, float yaw) {
@@ -2241,27 +2239,27 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         return new Vec3d(this.getX(), this.getEyeY(), this.getZ());
     }
 
-    public final Vec3d getCameraPosVec(float tickDelta) {
-        double d = MathHelper.lerp(tickDelta, this.lastX, this.getX());
-        double e = MathHelper.lerp(tickDelta, this.lastY, this.getY()) + this.getStandingEyeHeight();
-        double f = MathHelper.lerp(tickDelta, this.lastZ, this.getZ());
+    public final Vec3d getCameraPosVec(float tickProgress) {
+        double d = MathHelper.lerp(tickProgress, this.lastX, this.getX());
+        double e = MathHelper.lerp(tickProgress, this.lastY, this.getY()) + this.getStandingEyeHeight();
+        double f = MathHelper.lerp(tickProgress, this.lastZ, this.getZ());
         return new Vec3d(d, e, f);
     }
 
-    public Vec3d getClientCameraPosVec(float tickDelta) {
-        return this.getCameraPosVec(tickDelta);
+    public Vec3d getClientCameraPosVec(float tickProgress) {
+        return this.getCameraPosVec(tickProgress);
     }
 
-    public final Vec3d getLerpedPos(float delta) {
-        double d = MathHelper.lerp(delta, this.lastX, this.getX());
-        double e = MathHelper.lerp(delta, this.lastY, this.getY());
-        double f = MathHelper.lerp(delta, this.lastZ, this.getZ());
+    public final Vec3d getLerpedPos(float deltaTicks) {
+        double d = MathHelper.lerp(deltaTicks, this.lastX, this.getX());
+        double e = MathHelper.lerp(deltaTicks, this.lastY, this.getY());
+        double f = MathHelper.lerp(deltaTicks, this.lastZ, this.getZ());
         return new Vec3d(d, e, f);
     }
 
-    public HitResult raycast(double maxDistance, float tickDelta, boolean includeFluids) {
-        Vec3d vec3d = this.getCameraPosVec(tickDelta);
-        Vec3d vec3d2 = this.getRotationVec(tickDelta);
+    public HitResult raycast(double maxDistance, float tickProgress, boolean includeFluids) {
+        Vec3d vec3d = this.getCameraPosVec(tickProgress);
+        Vec3d vec3d2 = this.getRotationVec(tickProgress);
         Vec3d vec3d3 = vec3d.add(vec3d2.x * maxDistance, vec3d2.y * maxDistance, vec3d2.z * maxDistance);
         return this.getWorld()
             .raycast(
@@ -3643,7 +3641,11 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
      * @param drag whether the entity should be dragged downwards
      */
     public void onBubbleColumnSurfaceCollision(boolean drag, BlockPos pos) {
-        Vec3d vec3d = this.getVelocity();
+        applyBubbleColumnSurfaceEffects(this, drag, pos);
+    }
+
+    protected static void applyBubbleColumnSurfaceEffects(Entity entity, boolean drag, BlockPos pos) {
+        Vec3d vec3d = entity.getVelocity();
         double d;
         if (drag) {
             d = Math.max(-0.9, vec3d.y - 0.03);
@@ -3651,29 +3653,21 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
             d = Math.min(1.8, vec3d.y + 0.1);
         }
 
-        this.setVelocity(vec3d.x, d, vec3d.z);
-        this.spawnBubbleColumnParticles(pos);
+        entity.setVelocity(vec3d.x, d, vec3d.z);
+        spawnBubbleColumnParticles(entity.world, pos);
     }
 
-    protected void spawnBubbleColumnParticles(BlockPos pos) {
-        if (this.world instanceof ServerWorld serverWorld) {
+    protected static void spawnBubbleColumnParticles(World world, BlockPos pos) {
+        if (world instanceof ServerWorld serverWorld) {
             for (int i = 0; i < 2; i++) {
                 serverWorld.spawnParticles(
-                    ParticleTypes.SPLASH,
-                    pos.getX() + this.world.random.nextDouble(),
-                    pos.getY() + 1,
-                    pos.getZ() + this.world.random.nextDouble(),
-                    1,
-                    0.0,
-                    0.0,
-                    0.0,
-                    1.0
+                    ParticleTypes.SPLASH, pos.getX() + world.random.nextDouble(), pos.getY() + 1, pos.getZ() + world.random.nextDouble(), 1, 0.0, 0.0, 0.0, 1.0
                 );
                 serverWorld.spawnParticles(
                     ParticleTypes.BUBBLE,
-                    pos.getX() + this.world.random.nextDouble(),
+                    pos.getX() + world.random.nextDouble(),
                     pos.getY() + 1,
-                    pos.getZ() + this.world.random.nextDouble(),
+                    pos.getZ() + world.random.nextDouble(),
                     1,
                     0.0,
                     0.01,
@@ -3692,7 +3686,11 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
      * @param drag whether the entity should be dragged downwards
      */
     public void onBubbleColumnCollision(boolean drag) {
-        Vec3d vec3d = this.getVelocity();
+        applyBubbleColumnEffects(this, drag);
+    }
+
+    protected static void applyBubbleColumnEffects(Entity entity, boolean drag) {
+        Vec3d vec3d = entity.getVelocity();
         double d;
         if (drag) {
             d = Math.max(-0.3, vec3d.y - 0.03);
@@ -3700,8 +3698,8 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
             d = Math.min(0.7, vec3d.y + 0.06);
         }
 
-        this.setVelocity(vec3d.x, d, vec3d.z);
-        this.onLanding();
+        entity.setVelocity(vec3d.x, d, vec3d.z);
+        entity.onLanding();
     }
 
     /**
@@ -4534,7 +4532,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         return this.standingEyeHeight;
     }
 
-    public Vec3d getLeashOffset(float tickDelta) {
+    public Vec3d getLeashOffset(float tickProgress) {
         return this.getLeashOffset();
     }
 
@@ -4976,8 +4974,8 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         this.lastYaw = this.getYaw();
     }
 
-    public float lerpYaw(float delta) {
-        return MathHelper.lerp(delta, this.lastYaw, this.yaw);
+    public float lerpYaw(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastYaw, this.yaw);
     }
 
     public boolean updateMovementInFluid(TagKey<Fluid> tag, double speed) {
@@ -5295,8 +5293,8 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
      * @see #getLeashOffset
      * @see #getStandingEyeHeight
      */
-    public Vec3d getLeashPos(float delta) {
-        return this.getLerpedPos(delta).add(0.0, this.standingEyeHeight * 0.7, 0.0);
+    public Vec3d getLeashPos(float tickProgress) {
+        return this.getLerpedPos(tickProgress).add(0.0, this.standingEyeHeight * 0.7, 0.0);
     }
 
     /**

@@ -203,7 +203,7 @@ public class CamelEntity extends AbstractHorseEntity {
             this.sittingTransitionAnimationState.stop();
             this.sittingAnimationState.stop();
             this.dashingAnimationState.setRunning(this.isDashing(), this.age);
-            this.standingTransitionAnimationState.setRunning(this.isChangingPose() && this.getLastPoseTickDelta() >= 0L, this.age);
+            this.standingTransitionAnimationState.setRunning(this.isChangingPose() && this.getTimeSinceLastPoseTick() >= 0L, this.age);
         }
     }
 
@@ -480,7 +480,7 @@ public class CamelEntity extends AbstractHorseEntity {
         return this.isBaby() ? 0.45F : 1.0F;
     }
 
-    private double getPassengerAttachmentY(boolean primaryPassenger, float tickDelta, EntityDimensions dimensions, float scaleFactor) {
+    private double getPassengerAttachmentY(boolean primaryPassenger, float tickProgress, EntityDimensions dimensions, float scaleFactor) {
         double d = dimensions.height() - 0.375F * scaleFactor;
         float f = scaleFactor * 1.43F;
         float g = f - scaleFactor * 0.2F;
@@ -499,7 +499,7 @@ public class CamelEntity extends AbstractHorseEntity {
                 k = primaryPassenger ? 0.6F : 0.35F;
             }
 
-            float n = MathHelper.clamp((float)this.getLastPoseTickDelta() + tickDelta, 0.0F, i);
+            float n = MathHelper.clamp((float)this.getTimeSinceLastPoseTick() + tickProgress, 0.0F, i);
             boolean bl3 = n < j;
             float o = bl3 ? n / j : (n - j) / (i - j);
             float p = f - k * g;
@@ -514,10 +514,10 @@ public class CamelEntity extends AbstractHorseEntity {
     }
 
     @Override
-    public Vec3d getLeashOffset(float tickDelta) {
+    public Vec3d getLeashOffset(float tickProgress) {
         EntityDimensions entityDimensions = this.getDimensions(this.getPose());
         float f = this.getScaleFactor();
-        return new Vec3d(0.0, this.getPassengerAttachmentY(true, tickDelta, entityDimensions, f) - 0.2F * f, entityDimensions.width() * 0.56F);
+        return new Vec3d(0.0, this.getPassengerAttachmentY(true, tickProgress, entityDimensions, f) - 0.2F * f, entityDimensions.width() * 0.56F);
     }
 
     @Override
@@ -541,16 +541,16 @@ public class CamelEntity extends AbstractHorseEntity {
     }
 
     public boolean shouldUpdateSittingAnimations() {
-        return this.getLastPoseTickDelta() < 0L != this.isSitting();
+        return this.getTimeSinceLastPoseTick() < 0L != this.isSitting();
     }
 
     public boolean isChangingPose() {
-        long l = this.getLastPoseTickDelta();
+        long l = this.getTimeSinceLastPoseTick();
         return l < (this.isSitting() ? 40 : 52);
     }
 
     private boolean shouldPlaySittingTransitionAnimation() {
-        return this.isSitting() && this.getLastPoseTickDelta() < 40L && this.getLastPoseTickDelta() >= 0L;
+        return this.isSitting() && this.getTimeSinceLastPoseTick() < 40L && this.getTimeSinceLastPoseTick() >= 0L;
     }
 
     public void startSitting() {
@@ -586,7 +586,7 @@ public class CamelEntity extends AbstractHorseEntity {
         this.setLastPoseTick(Math.max(0L, time - 52L - 1L));
     }
 
-    public long getLastPoseTickDelta() {
+    public long getTimeSinceLastPoseTick() {
         return this.getWorld().getTime() - Math.abs(this.dataTracker.get(LAST_POSE_TICK));
     }
 

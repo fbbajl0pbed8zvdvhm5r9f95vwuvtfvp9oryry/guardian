@@ -106,9 +106,9 @@ public class ConnectionParticle extends SpriteBillboardParticle {
     }
 
     @Override
-    public void render(VertexConsumer vertexConsumer, Camera camera, float tickDelta) {
-        this.setAlpha(this.dynamicAlpha.getAlpha(this.age, this.maxAge, tickDelta));
-        super.render(vertexConsumer, camera, tickDelta);
+    public void render(VertexConsumer vertexConsumer, Camera camera, float tickProgress) {
+        this.setAlpha(this.dynamicAlpha.getAlpha(this.age, this.maxAge, tickProgress));
+        super.render(vertexConsumer, camera, tickProgress);
     }
 
     @Environment(EnvType.CLIENT)

@@ -206,7 +206,7 @@ public class StatsScreen extends Screen {
 
             @Override
             public void render(
-                DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+                DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
             ) {
                 context.drawTextWithShadow(StatsScreen.this.textRenderer, this.entityTypeName, x + 2, y + 1, Colors.WHITE);
                 context.drawTextWithShadow(
@@ -257,7 +257,7 @@ public class StatsScreen extends Screen {
 
             @Override
             public void render(
-                DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+                DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
             ) {
                 int i = y + entryHeight / 2 - 9 / 2;
                 int j = index % 2 == 0 ? Colors.WHITE : Colors.ALTERNATE_WHITE;
@@ -479,7 +479,7 @@ public class StatsScreen extends Screen {
 
             @Override
             public void render(
-                DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+                DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
             ) {
                 context.drawGuiTexture(RenderLayer::getGuiTextured, StatsScreen.SLOT_TEXTURE, x, y, 18, 18);
                 context.drawItemWithoutEntity(this.item.getDefaultStack(), x + 1, y + 1);

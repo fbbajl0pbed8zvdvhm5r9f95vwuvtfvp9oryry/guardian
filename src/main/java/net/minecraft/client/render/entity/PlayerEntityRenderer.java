@@ -97,6 +97,10 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
             return BipedEntityModel.ArmPose.EMPTY;
         }
 
+        if (!player.handSwinging && stack.isOf(Items.CROSSBOW) && CrossbowItem.isCharged(stack)) {
+            return BipedEntityModel.ArmPose.CROSSBOW_HOLD;
+        }
+
         if (player.getActiveHand() == hand && player.getItemUseTimeLeft() > 0) {
             UseAction useAction = stack.getUseAction();
             if (useAction == UseAction.BLOCK) {
@@ -126,8 +130,6 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
             if (useAction == UseAction.BRUSH) {
                 return BipedEntityModel.ArmPose.BRUSH;
             }
-        } else if (!player.handSwinging && stack.isOf(Items.CROSSBOW) && CrossbowItem.isCharged(stack)) {
-            return BipedEntityModel.ArmPose.CROSSBOW_HOLD;
         }
 
         return BipedEntityModel.ArmPose.ITEM;
@@ -207,10 +209,10 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
         }
     }
 
-    private static void updateGliding(AbstractClientPlayerEntity player, PlayerEntityRenderState state, float tickDelta) {
-        state.glidingTicks = player.getGlidingTicks() + tickDelta;
-        Vec3d vec3d = player.getRotationVec(tickDelta);
-        Vec3d vec3d2 = player.lerpVelocity(tickDelta);
+    private static void updateGliding(AbstractClientPlayerEntity player, PlayerEntityRenderState state, float tickProgress) {
+        state.glidingTicks = player.getGlidingTicks() + tickProgress;
+        Vec3d vec3d = player.getRotationVec(tickProgress);
+        Vec3d vec3d2 = player.lerpVelocity(tickProgress);
         double d = vec3d2.horizontalLengthSquared();
         double e = vec3d.horizontalLengthSquared();
         if (d > 0.0 && e > 0.0) {
@@ -224,11 +226,11 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
         }
     }
 
-    private static void updateCape(AbstractClientPlayerEntity player, PlayerEntityRenderState state, float tickDelta) {
-        double d = MathHelper.lerp(tickDelta, player.lastCapeX, player.capeX) - MathHelper.lerp(tickDelta, player.lastX, player.getX());
-        double e = MathHelper.lerp(tickDelta, player.lastCapeY, player.capeY) - MathHelper.lerp(tickDelta, player.lastY, player.getY());
-        double f = MathHelper.lerp(tickDelta, player.lastCapeZ, player.capeZ) - MathHelper.lerp(tickDelta, player.lastZ, player.getZ());
-        float g = MathHelper.lerpAngleDegrees(tickDelta, player.lastBodyYaw, player.bodyYaw);
+    private static void updateCape(AbstractClientPlayerEntity player, PlayerEntityRenderState state, float tickProgress) {
+        double d = MathHelper.lerp(tickProgress, player.lastCapeX, player.capeX) - MathHelper.lerp(tickProgress, player.lastX, player.getX());
+        double e = MathHelper.lerp(tickProgress, player.lastCapeY, player.capeY) - MathHelper.lerp(tickProgress, player.lastY, player.getY());
+        double f = MathHelper.lerp(tickProgress, player.lastCapeZ, player.capeZ) - MathHelper.lerp(tickProgress, player.lastZ, player.getZ());
+        float g = MathHelper.lerpAngleDegrees(tickProgress, player.lastBodyYaw, player.bodyYaw);
         double h = MathHelper.sin(g * (float) (Math.PI / 180.0));
         double i = -MathHelper.cos(g * (float) (Math.PI / 180.0));
         state.field_53536 = (float)e * 10.0F;
@@ -238,8 +240,8 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
         state.field_53537 = MathHelper.clamp(state.field_53537, 0.0F, 150.0F);
         state.field_53538 = (float)(d * i - f * h) * 100.0F;
         state.field_53538 = MathHelper.clamp(state.field_53538, -20.0F, 20.0F);
-        float j = MathHelper.lerp(tickDelta, player.lastStrideDistance, player.strideDistance);
-        float k = MathHelper.lerp(tickDelta, player.lastDistanceMoved, player.distanceMoved);
+        float j = MathHelper.lerp(tickProgress, player.lastStrideDistance, player.strideDistance);
+        float k = MathHelper.lerp(tickProgress, player.lastDistanceMoved, player.distanceMoved);
         state.field_53536 = state.field_53536 + MathHelper.sin(k * 6.0F) * 32.0F * j;
     }
 

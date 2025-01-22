@@ -29,7 +29,7 @@ public class CatEntityRenderer extends AgeableMobEntityRenderer<CatEntity, CatEn
 
     public void updateRenderState(CatEntity catEntity, CatEntityRenderState catEntityRenderState, float f) {
         super.updateRenderState(catEntity, catEntityRenderState, f);
-        catEntityRenderState.texture = catEntity.getVariant().value().texture();
+        catEntityRenderState.texture = catEntity.getVariant().value().assetInfo().texturePath();
         catEntityRenderState.inSneakingPose = catEntity.isInSneakingPose();
         catEntityRenderState.sprinting = catEntity.isSprinting();
         catEntityRenderState.inSittingPose = catEntity.isInSittingPose();

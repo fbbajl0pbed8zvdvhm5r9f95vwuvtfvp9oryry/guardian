@@ -8,7 +8,7 @@ import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
-import net.minecraft.util.Identifier;
+import net.minecraft.util.AssetInfo;
 
 public class AdvancementDisplay {
     public static final Codec<AdvancementDisplay> CODEC = RecordCodecBuilder.create(
@@ -16,7 +16,7 @@ public class AdvancementDisplay {
                 ItemStack.VALIDATED_CODEC.fieldOf("icon").forGetter(AdvancementDisplay::getIcon),
                 TextCodecs.CODEC.fieldOf("title").forGetter(AdvancementDisplay::getTitle),
                 TextCodecs.CODEC.fieldOf("description").forGetter(AdvancementDisplay::getDescription),
-                Identifier.CODEC.optionalFieldOf("background").forGetter(AdvancementDisplay::getBackground),
+                AssetInfo.CODEC.optionalFieldOf("background").forGetter(AdvancementDisplay::getBackground),
                 AdvancementFrame.CODEC.optionalFieldOf("frame", AdvancementFrame.TASK).forGetter(AdvancementDisplay::getFrame),
                 Codec.BOOL.optionalFieldOf("show_toast", true).forGetter(AdvancementDisplay::shouldShowToast),
                 Codec.BOOL.optionalFieldOf("announce_to_chat", true).forGetter(AdvancementDisplay::shouldAnnounceToChat),
@@ -30,7 +30,7 @@ public class AdvancementDisplay {
     private final Text title;
     private final Text description;
     private final ItemStack icon;
-    private final Optional<Identifier> background;
+    private final Optional<AssetInfo> background;
     private final AdvancementFrame frame;
     private final boolean showToast;
     private final boolean announceToChat;
@@ -42,7 +42,7 @@ public class AdvancementDisplay {
         ItemStack icon,
         Text title,
         Text description,
-        Optional<Identifier> background,
+        Optional<AssetInfo> background,
         AdvancementFrame frame,
         boolean showToast,
         boolean announceToChat,
@@ -75,7 +75,7 @@ public class AdvancementDisplay {
         return this.icon;
     }
 
-    public Optional<Identifier> getBackground() {
+    public Optional<AssetInfo> getBackground() {
         return this.background;
     }
 
@@ -122,7 +122,7 @@ public class AdvancementDisplay {
         }
 
         buf.writeInt(i);
-        this.background.ifPresent(buf::writeIdentifier);
+        this.background.map(AssetInfo::id).ifPresent(buf::writeIdentifier);
         buf.writeFloat(this.x);
         buf.writeFloat(this.y);
     }
@@ -133,7 +133,7 @@ public class AdvancementDisplay {
         ItemStack itemStack = ItemStack.PACKET_CODEC.decode(buf);
         AdvancementFrame advancementFrame = buf.readEnumConstant(AdvancementFrame.class);
         int i = buf.readInt();
-        Optional<Identifier> optional = (i & 1) != 0 ? Optional.of(buf.readIdentifier()) : Optional.empty();
+        Optional<AssetInfo> optional = (i & 1) != 0 ? Optional.of(new AssetInfo(buf.readIdentifier())) : Optional.empty();
         boolean bl = (i & 2) != 0;
         boolean bl2 = (i & 4) != 0;
         AdvancementDisplay advancementDisplay = new AdvancementDisplay(itemStack, text, text2, optional, advancementFrame, bl, false, bl2);

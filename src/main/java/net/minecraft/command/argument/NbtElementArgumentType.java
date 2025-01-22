@@ -7,6 +7,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Arrays;
 import java.util.Collection;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringNbtReader;
 
 public class NbtElementArgumentType implements ArgumentType<NbtElement> {
@@ -24,7 +25,7 @@ public class NbtElementArgumentType implements ArgumentType<NbtElement> {
     }
 
     public NbtElement parse(StringReader stringReader) throws CommandSyntaxException {
-        return new StringNbtReader(stringReader).parseElement();
+        return StringNbtReader.readAsArgument(NbtOps.INSTANCE, stringReader);
     }
 
     @Override

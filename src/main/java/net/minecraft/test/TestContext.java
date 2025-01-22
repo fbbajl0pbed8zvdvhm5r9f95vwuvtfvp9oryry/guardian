@@ -171,7 +171,7 @@ public class TestContext {
     public <E extends Entity> E expectEntity(EntityType<E> type, int x, int y, int z, double margin) {
         List<E> list = this.getEntitiesAround(type, x, y, z, margin);
         if (list.isEmpty()) {
-            throw this.createError("test.error.expected_entity_at_pos", type.getName(), x, y, z);
+            throw this.createError("test.error.expected_entity_around", type.getName(), x, y, z);
         }
 
         if (list.size() > 1) {

@@ -64,7 +64,7 @@ public class ShulkerBoxModelRenderer implements SimpleSpecialModelRenderer {
         @Override
         public SpecialModelRenderer<?> bake(LoadedEntityModels entityModels) {
             return new ShulkerBoxModelRenderer(
-                new ShulkerBoxBlockEntityRenderer(entityModels), this.openness, this.facing, TexturedRenderLayers.createShulkerBoxTextureId(this.texture)
+                new ShulkerBoxBlockEntityRenderer(entityModels), this.openness, this.facing, TexturedRenderLayers.SHULKER_SPRITE_MAPPER.map(this.texture)
             );
         }
     }

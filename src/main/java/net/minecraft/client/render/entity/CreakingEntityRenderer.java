@@ -18,7 +18,7 @@ public class CreakingEntityRenderer<T extends CreakingEntity> extends MobEntityR
     public CreakingEntityRenderer(EntityRendererFactory.Context context) {
         super(context, new CreakingEntityModel(context.getPart(EntityModelLayers.CREAKING)), 0.6F);
         this.addFeature(
-            new EmissiveFeatureRenderer<>(this, EYES_TEXTURE, (state, tickDelta) -> 1.0F, CreakingEntityModel::getEmissiveParts, RenderLayer::getEyes, true)
+            new EmissiveFeatureRenderer<>(this, EYES_TEXTURE, (state, tickProgress) -> 1.0F, CreakingEntityModel::getEmissiveParts, RenderLayer::getEyes, true)
         );
     }
 

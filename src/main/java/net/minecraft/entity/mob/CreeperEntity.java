@@ -190,8 +190,8 @@ public class CreeperEntity extends HostileEntity {
         return this.dataTracker.get(CHARGED);
     }
 
-    public float getClientFuseTime(float timeDelta) {
-        return MathHelper.lerp(timeDelta, (float)this.lastFuseTime, (float)this.currentFuseTime) / (this.fuseTime - 2);
+    public float getLerpedFuseTime(float tickProgress) {
+        return MathHelper.lerp(tickProgress, (float)this.lastFuseTime, (float)this.currentFuseTime) / (this.fuseTime - 2);
     }
 
     public int getFuseSpeed() {

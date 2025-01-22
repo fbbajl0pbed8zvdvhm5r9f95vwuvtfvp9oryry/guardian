@@ -153,13 +153,13 @@ public class EvokerFangsEntity extends Entity implements Ownable {
         }
     }
 
-    public float getAnimationProgress(float tickDelta) {
+    public float getAnimationProgress(float tickProgress) {
         if (!this.playingAnimation) {
             return 0.0F;
         }
 
         int i = this.ticksLeft - 2;
-        return i <= 0 ? 1.0F : 1.0F - (i - tickDelta) / 20.0F;
+        return i <= 0 ? 1.0F : 1.0F - (i - tickProgress) / 20.0F;
     }
 
     @Override

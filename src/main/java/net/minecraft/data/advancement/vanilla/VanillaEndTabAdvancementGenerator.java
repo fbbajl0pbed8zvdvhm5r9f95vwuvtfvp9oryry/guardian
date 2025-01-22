@@ -37,7 +37,7 @@ public class VanillaEndTabAdvancementGenerator implements AdvancementTabGenerato
                 Blocks.END_STONE,
                 Text.translatable("advancements.end.root.title"),
                 Text.translatable("advancements.end.root.description"),
-                Identifier.ofVanilla("textures/gui/advancements/backgrounds/end.png"),
+                Identifier.ofVanilla("gui/advancements/backgrounds/end"),
                 AdvancementFrame.TASK,
                 false,
                 false,

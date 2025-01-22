@@ -29,6 +29,8 @@ import net.minecraft.data.advancement.AdvancementTabGenerator;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.passive.CatVariant;
+import net.minecraft.entity.passive.FrogVariant;
 import net.minecraft.entity.passive.WolfVariant;
 import net.minecraft.item.HoneycombItem;
 import net.minecraft.item.Item;
@@ -135,13 +137,15 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
         RegistryEntryLookup<EntityType<?>> registryEntryLookup = registries.getOrThrow(RegistryKeys.ENTITY_TYPE);
         RegistryEntryLookup<Item> registryEntryLookup2 = registries.getOrThrow(RegistryKeys.ITEM);
         RegistryEntryLookup<Block> registryEntryLookup3 = registries.getOrThrow(RegistryKeys.BLOCK);
+        RegistryWrapper<FrogVariant> registryWrapper = registries.getOrThrow(RegistryKeys.FROG_VARIANT);
+        RegistryWrapper<CatVariant> registryWrapper2 = registries.getOrThrow(RegistryKeys.CAT_VARIANT);
         RegistryWrapper.Impl<Enchantment> impl = registries.getOrThrow(RegistryKeys.ENCHANTMENT);
         AdvancementEntry advancementEntry = Advancement.Builder.create()
             .display(
                 Blocks.HAY_BLOCK,
                 Text.translatable("advancements.husbandry.root.title"),
                 Text.translatable("advancements.husbandry.root.description"),
-                Identifier.ofVanilla("textures/gui/advancements/backgrounds/husbandry.png"),
+                Identifier.ofVanilla("gui/advancements/backgrounds/husbandry"),
                 AdvancementFrame.TASK,
                 false,
                 false,
@@ -292,7 +296,7 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
                 false
             )
             .build(exporter, "husbandry/kill_axolotl_target");
-        requireAllCatsTamed(Advancement.Builder.create())
+        requireAllCatsTamed(Advancement.Builder.create(), registryWrapper2)
             .parent(advancementEntry4)
             .display(
                 Items.COD,
@@ -399,7 +403,7 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
                 false
             )
             .build(exporter, "husbandry/tadpole_in_a_bucket");
-        AdvancementEntry advancementEntry11 = requireAllFrogsOnLeads(registryEntryLookup, registryEntryLookup2, Advancement.Builder.create())
+        AdvancementEntry advancementEntry11 = requireAllFrogsOnLeads(registryEntryLookup, registryEntryLookup2, registryWrapper, Advancement.Builder.create())
             .parent(advancementEntry10)
             .display(
                 Items.LEAD,
@@ -656,11 +660,11 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
     public static AdvancementEntry createBreedAllAnimalsAdvancement(
         AdvancementEntry parent,
         Consumer<AdvancementEntry> exporter,
-        RegistryEntryLookup<EntityType<?>> registryEntryLookup,
-        Stream<EntityType<?>> stream,
-        Stream<EntityType<?>> stream2
+        RegistryEntryLookup<EntityType<?>> entityTypeLookup,
+        Stream<EntityType<?>> breedableAnimals,
+        Stream<EntityType<?>> eggLayingAnimals
     ) {
-        return requireListedAnimalsBred(Advancement.Builder.create(), stream, registryEntryLookup, stream2)
+        return requireListedAnimalsBred(Advancement.Builder.create(), breedableAnimals, entityTypeLookup, eggLayingAnimals)
             .parent(parent)
             .display(
                 Items.GOLDEN_CARROT,
@@ -677,20 +681,22 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
     }
 
     private static Advancement.Builder requireAllFrogsOnLeads(
-        RegistryEntryLookup<EntityType<?>> registryEntryLookup, RegistryEntryLookup<Item> registryEntryLookup2, Advancement.Builder builder
+        RegistryEntryLookup<EntityType<?>> entityTypeLookup,
+        RegistryEntryLookup<Item> itemLookup,
+        RegistryWrapper<FrogVariant> frogVariantRegistry,
+        Advancement.Builder builder
     ) {
-        Registries.FROG_VARIANT
-            .streamEntries()
+        frogVariantRegistry.streamEntries()
             .forEach(
-                reference -> builder.criterion(
-                    reference.registryKey().getValue().toString(),
+                entry -> builder.criterion(
+                    entry.registryKey().getValue().toString(),
                     PlayerInteractedWithEntityCriterion.Conditions.create(
-                        ItemPredicate.Builder.create().items(registryEntryLookup2, Items.LEAD),
+                        ItemPredicate.Builder.create().items(itemLookup, Items.LEAD),
                         Optional.of(
                             EntityPredicate.contextPredicateFromEntityPredicate(
                                 EntityPredicate.Builder.create()
-                                    .type(registryEntryLookup, EntityType.FROG)
-                                    .components(ComponentPredicate.of(DataComponentTypes.FROG_VARIANT, reference))
+                                    .type(entityTypeLookup, EntityType.FROG)
+                                    .components(ComponentPredicate.of(DataComponentTypes.FROG_VARIANT, entry))
                             )
                         )
                     )
@@ -699,55 +705,55 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
         return builder;
     }
 
-    private static Advancement.Builder requireFoodItemsEaten(Advancement.Builder builder, RegistryEntryLookup<Item> registryEntryLookup) {
+    private static Advancement.Builder requireFoodItemsEaten(Advancement.Builder builder, RegistryEntryLookup<Item> itemLookup) {
         for (Item item : FOOD_ITEMS) {
-            builder.criterion(Registries.ITEM.getId(item).getPath(), ConsumeItemCriterion.Conditions.item(registryEntryLookup, item));
+            builder.criterion(Registries.ITEM.getId(item).getPath(), ConsumeItemCriterion.Conditions.item(itemLookup, item));
         }
 
         return builder;
     }
 
     private static Advancement.Builder requireListedAnimalsBred(
-        Advancement.Builder advancementBuilder,
+        Advancement.Builder builder,
         Stream<EntityType<?>> breedableAnimals,
-        RegistryEntryLookup<EntityType<?>> registryEntryLookup,
-        Stream<EntityType<?>> stream
+        RegistryEntryLookup<EntityType<?>> entityTypeLookup,
+        Stream<EntityType<?>> eggLayingAnimals
     ) {
         breedableAnimals.forEach(
-            entityType -> advancementBuilder.criterion(
+            entityType -> builder.criterion(
                 EntityType.getId((EntityType<?>)entityType).toString(),
-                BredAnimalsCriterion.Conditions.create(EntityPredicate.Builder.create().type(registryEntryLookup, (EntityType<?>)entityType))
+                BredAnimalsCriterion.Conditions.create(EntityPredicate.Builder.create().type(entityTypeLookup, (EntityType<?>)entityType))
             )
         );
-        stream.forEach(
-            entityType -> advancementBuilder.criterion(
+        eggLayingAnimals.forEach(
+            entityType -> builder.criterion(
                 EntityType.getId((EntityType<?>)entityType).toString(),
                 BredAnimalsCriterion.Conditions.create(
-                    Optional.of(EntityPredicate.Builder.create().type(registryEntryLookup, (EntityType<?>)entityType).build()),
-                    Optional.of(EntityPredicate.Builder.create().type(registryEntryLookup, (EntityType<?>)entityType).build()),
+                    Optional.of(EntityPredicate.Builder.create().type(entityTypeLookup, (EntityType<?>)entityType).build()),
+                    Optional.of(EntityPredicate.Builder.create().type(entityTypeLookup, (EntityType<?>)entityType).build()),
                     Optional.empty()
                 )
             )
         );
-        return advancementBuilder;
+        return builder;
     }
 
-    private static Advancement.Builder requireListedFishBucketsFilled(Advancement.Builder builder, RegistryEntryLookup<Item> registryEntryLookup) {
+    private static Advancement.Builder requireListedFishBucketsFilled(Advancement.Builder builder, RegistryEntryLookup<Item> itemLookup) {
         for (Item item : FISH_BUCKET_ITEMS) {
             builder.criterion(
-                Registries.ITEM.getId(item).getPath(), FilledBucketCriterion.Conditions.create(ItemPredicate.Builder.create().items(registryEntryLookup, item))
+                Registries.ITEM.getId(item).getPath(), FilledBucketCriterion.Conditions.create(ItemPredicate.Builder.create().items(itemLookup, item))
             );
         }
 
         return builder;
     }
 
-    private static Advancement.Builder requireListedFishCaught(Advancement.Builder builder, RegistryEntryLookup<Item> registryEntryLookup) {
+    private static Advancement.Builder requireListedFishCaught(Advancement.Builder builder, RegistryEntryLookup<Item> itemLookup) {
         for (Item item : FISH_ITEMS) {
             builder.criterion(
                 Registries.ITEM.getId(item).getPath(),
                 FishingRodHookedCriterion.Conditions.create(
-                    Optional.empty(), Optional.empty(), Optional.of(ItemPredicate.Builder.create().items(registryEntryLookup, item).build())
+                    Optional.empty(), Optional.empty(), Optional.of(ItemPredicate.Builder.create().items(itemLookup, item).build())
                 )
             );
         }
@@ -755,9 +761,8 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
         return builder;
     }
 
-    private static Advancement.Builder requireAllCatsTamed(Advancement.Builder builder) {
-        Registries.CAT_VARIANT
-            .streamEntries()
+    private static Advancement.Builder requireAllCatsTamed(Advancement.Builder builder, RegistryWrapper<CatVariant> catVariantRegistry) {
+        catVariantRegistry.streamEntries()
             .sorted(Comparator.comparing(entry -> entry.registryKey().getValue()))
             .forEach(
                 entry -> builder.criterion(

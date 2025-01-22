@@ -15,6 +15,7 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ModelTransformationMode;
+import net.minecraft.registry.ContextSwapper;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -30,7 +31,7 @@ public interface ItemModel {
     );
 
     @Environment(EnvType.CLIENT)
-    record BakeContext(Baker blockModelBaker, LoadedEntityModels entityModelSet, ItemModel missingItemModel) {
+    record BakeContext(Baker blockModelBaker, LoadedEntityModels entityModelSet, ItemModel missingItemModel, @Nullable ContextSwapper contextSwapper) {
         public BakedModel bake(Identifier id) {
             return this.blockModelBaker().bake(id, ModelRotation.X0_Y0);
         }

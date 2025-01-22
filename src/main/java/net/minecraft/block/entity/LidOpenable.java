@@ -5,6 +5,6 @@ package net.minecraft.block.entity;
  * such as chests or ender chests.
  */
 public interface LidOpenable {
-    float getAnimationProgress(float tickDelta);
+    float getAnimationProgress(float tickProgress);
 }
 

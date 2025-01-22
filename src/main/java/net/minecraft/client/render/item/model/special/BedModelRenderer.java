@@ -49,7 +49,7 @@ public class BedModelRenderer implements SimpleSpecialModelRenderer {
 
         @Override
         public SpecialModelRenderer<?> bake(LoadedEntityModels entityModels) {
-            return new BedModelRenderer(new BedBlockEntityRenderer(entityModels), TexturedRenderLayers.createBedTextureId(this.texture));
+            return new BedModelRenderer(new BedBlockEntityRenderer(entityModels), TexturedRenderLayers.BED_SPRITE_MAPPER.map(this.texture));
         }
     }
 }

@@ -212,8 +212,8 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        super.render(context, mouseX, mouseY, deltaTicks);
         this.currentLink = null;
         if (this.noTemplatesMessage != null) {
             this.renderMessages(context, mouseX, mouseY, this.noTemplatesMessage);
@@ -359,7 +359,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
 
         @Override
         public void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
         ) {
             context.drawTexture(
                 RenderLayer::getGuiTextured,
@@ -378,12 +378,12 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             int j = RealmsSelectWorldTemplateScreen.this.textRenderer.getWidth(this.mTemplate.version);
             if (this.infoButton != null) {
                 this.infoButton.setPosition(x + entryWidth - j - this.infoButton.getWidth() - 10, y);
-                this.infoButton.render(context, mouseX, mouseY, tickDelta);
+                this.infoButton.render(context, mouseX, mouseY, tickProgress);
             }
 
             if (this.trailerButton != null) {
                 this.trailerButton.setPosition(x + entryWidth - j - this.trailerButton.getWidth() * 2 - 15, y);
-                this.trailerButton.render(context, mouseX, mouseY, tickDelta);
+                this.trailerButton.render(context, mouseX, mouseY, tickProgress);
             }
 
             int k = x + 45 + 20;

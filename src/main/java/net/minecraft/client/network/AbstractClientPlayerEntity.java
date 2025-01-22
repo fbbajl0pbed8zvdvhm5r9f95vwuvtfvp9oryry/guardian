@@ -60,8 +60,8 @@ public abstract class AbstractClientPlayerEntity extends PlayerEntity {
         super.tick();
     }
 
-    public Vec3d lerpVelocity(float tickDelta) {
-        return this.lastVelocity.lerp(this.getVelocity(), tickDelta);
+    public Vec3d lerpVelocity(float tickProgress) {
+        return this.lastVelocity.lerp(this.getVelocity(), tickProgress);
     }
 
     public SkinTextures getSkinTextures() {

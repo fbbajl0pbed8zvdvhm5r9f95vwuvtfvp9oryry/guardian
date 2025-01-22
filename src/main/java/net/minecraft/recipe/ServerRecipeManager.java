@@ -47,7 +47,7 @@ public class ServerRecipeManager extends SinglePreparationResourceReloader<Prepa
         RecipePropertySet.SMITHING_ADDITION,
         recipe -> recipe instanceof SmithingRecipe smithingRecipe ? smithingRecipe.addition() : Optional.empty(),
         RecipePropertySet.SMITHING_BASE,
-        recipe -> recipe instanceof SmithingRecipe smithingRecipe ? smithingRecipe.base() : Optional.empty(),
+        recipe -> recipe instanceof SmithingRecipe smithingRecipe ? Optional.of(smithingRecipe.base()) : Optional.empty(),
         RecipePropertySet.SMITHING_TEMPLATE,
         recipe -> recipe instanceof SmithingRecipe smithingRecipe ? smithingRecipe.template() : Optional.empty(),
         RecipePropertySet.FURNACE_INPUT,

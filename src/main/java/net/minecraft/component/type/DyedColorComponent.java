@@ -1,11 +1,11 @@
 package net.minecraft.component.type;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
+import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
@@ -17,19 +17,13 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.ColorHelper;
 
-public record DyedColorComponent(int rgb, boolean showInTooltip) implements TooltipAppender {
-    private static final Codec<DyedColorComponent> BASE_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                Codec.INT.fieldOf("rgb").forGetter(DyedColorComponent::rgb),
-                Codec.BOOL.optionalFieldOf("show_in_tooltip", true).forGetter(DyedColorComponent::showInTooltip)
-            )
-            .apply(instance, DyedColorComponent::new)
-    );
-    public static final Codec<DyedColorComponent> CODEC = Codec.withAlternative(BASE_CODEC, Codec.INT, rgb -> new DyedColorComponent(rgb, true));
+public record DyedColorComponent(int rgb) implements TooltipAppender {
+    public static final Codec<DyedColorComponent> CODEC = Codecs.RGB.xmap(DyedColorComponent::new, DyedColorComponent::rgb);
     public static final PacketCodec<ByteBuf, DyedColorComponent> PACKET_CODEC = PacketCodec.tuple(
-        PacketCodecs.INTEGER, DyedColorComponent::rgb, PacketCodecs.BOOLEAN, DyedColorComponent::showInTooltip, DyedColorComponent::new
+        PacketCodecs.INTEGER, DyedColorComponent::rgb, DyedColorComponent::new
     );
     public static final int DEFAULT_COLOR = -6265536;
 
@@ -82,24 +76,17 @@ public record DyedColorComponent(int rgb, boolean showInTooltip) implements Tool
         v = (int)(v * f / g);
         w = (int)(w * f / g);
         int x = ColorHelper.getArgb(0, u, v, w);
-        boolean bl = dyedColorComponent == null || dyedColorComponent.showInTooltip();
-        itemStack.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(x, bl));
+        itemStack.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(x));
         return itemStack;
     }
 
     @Override
-    public void appendTooltip(Item.TooltipContext context, Consumer<Text> tooltip, TooltipType type) {
-        if (this.showInTooltip) {
-            if (type.isAdvanced()) {
-                tooltip.accept(Text.translatable("item.color", String.format(Locale.ROOT, "#%06X", this.rgb)).formatted(Formatting.GRAY));
-            } else {
-                tooltip.accept(Text.translatable("item.dyed").formatted(Formatting.GRAY, Formatting.ITALIC));
-            }
+    public void appendTooltip(Item.TooltipContext context, Consumer<Text> textConsumer, TooltipType type, ComponentsAccess components) {
+        if (type.isAdvanced()) {
+            textConsumer.accept(Text.translatable("item.color", String.format(Locale.ROOT, "#%06X", this.rgb)).formatted(Formatting.GRAY));
+        } else {
+            textConsumer.accept(Text.translatable("item.dyed").formatted(Formatting.GRAY, Formatting.ITALIC));
         }
-    }
-
-    public DyedColorComponent withShowInTooltip(boolean showInTooltip) {
-        return new DyedColorComponent(this.rgb, showInTooltip);
     }
 }
 

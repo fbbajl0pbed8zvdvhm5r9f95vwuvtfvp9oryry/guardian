@@ -9,6 +9,7 @@ import com.mojang.brigadier.ParseResults;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
+import java.lang.ref.WeakReference;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.BitSet;
@@ -64,6 +65,7 @@ import net.minecraft.client.sound.SnifferDigSoundInstance;
 import net.minecraft.client.toast.RecipeToast;
 import net.minecraft.client.toast.SystemToast;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.client.world.DataCache;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.SignedArgumentList;
@@ -100,7 +102,6 @@ import net.minecraft.item.ItemGroups;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.map.MapState;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkThreadUtils;
 import net.minecraft.network.encryption.ClientPlayerSession;
@@ -375,6 +376,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     private volatile boolean worldCleared;
     private final Scoreboard scoreboard = new Scoreboard();
     private final SearchManager searchManager = new SearchManager();
+    private final List<WeakReference<DataCache<?, ?>>> cachedData = new ArrayList<>();
 
     public ClientPlayNetworkHandler(MinecraftClient client, ClientConnection clientConnection, ClientConnectionState clientConnectionState) {
         super(client, clientConnection, clientConnectionState);
@@ -404,8 +406,20 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     }
 
     public void clearWorld() {
+        this.clearCachedData();
         this.world = null;
         this.worldLoadingState = null;
+    }
+
+    private void clearCachedData() {
+        for (WeakReference<DataCache<?, ?>> weakReference : this.cachedData) {
+            DataCache<?, ?> dataCache = weakReference.get();
+            if (dataCache != null) {
+                dataCache.clean();
+            }
+        }
+
+        this.cachedData.clear();
     }
 
     public RecipeManager getRecipeManager() {
@@ -1366,11 +1380,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
         BlockPos blockPos = packet.getPos();
         this.client.world.getBlockEntity(blockPos, packet.getBlockEntityType()).ifPresent(blockEntity -> {
-            NbtCompound nbtCompound = packet.getNbt();
-            if (!nbtCompound.isEmpty()) {
-                blockEntity.read(nbtCompound, this.combinedDynamicRegistries);
-            }
-
+            blockEntity.read(packet.getNbt(), this.combinedDynamicRegistries);
             if (blockEntity instanceof CommandBlockBlockEntity && this.client.currentScreen instanceof CommandBlockScreen) {
                 ((CommandBlockScreen)this.client.currentScreen).updateCommandBlock();
             }
@@ -2659,6 +2669,10 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     public ServerLinks getServerLinks() {
         return this.serverLinks;
+    }
+
+    public void registerForCleaning(DataCache<?, ?> dataCache) {
+        this.cachedData.add(new WeakReference<>(dataCache));
     }
 }
 

@@ -1,6 +1,5 @@
 package net.minecraft.entity.passive;
 
-import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.ComponentType;
@@ -17,6 +16,7 @@ import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SaddledComponent;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.Variants;
 import net.minecraft.entity.ai.goal.AnimalMateGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FollowParentGoal;
@@ -34,11 +34,10 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.ZombifiedPiglinEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.spawn.SpawnContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.ItemTags;
@@ -47,7 +46,6 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -56,7 +54,6 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
-import net.minecraft.world.biome.Biome;
 
 public class PigEntity extends AnimalEntity implements ItemSteerable {
     private static final TrackedData<Integer> BOOST_TIME = DataTracker.registerData(PigEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -105,23 +102,19 @@ public class PigEntity extends AnimalEntity implements ItemSteerable {
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
         builder.add(BOOST_TIME, 0);
-        Registry<PigVariant> registry = this.getRegistryManager().getOrThrow(RegistryKeys.PIG_VARIANT);
-        builder.add(VARIANT, registry.getOptional(PigVariants.DEFAULT).or(registry::getDefaultEntry).orElseThrow());
+        builder.add(VARIANT, Variants.getOrDefaultOrThrow(this.getRegistryManager(), PigVariants.DEFAULT));
     }
 
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        this.getVariant().getKey().ifPresent(variantKey -> nbt.putString("variant", variantKey.getValue().toString()));
+        Variants.writeVariantToNbt(nbt, this.getVariant());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        Optional.ofNullable(Identifier.tryParse(nbt.getString("variant")))
-            .map(variantId -> RegistryKey.of(RegistryKeys.PIG_VARIANT, variantId))
-            .flatMap(variantKey -> this.getRegistryManager().getOrThrow(RegistryKeys.PIG_VARIANT).getOptional((RegistryKey<PigVariant>)variantKey))
-            .ifPresent(this::setVariant);
+        Variants.readVariantFromNbt(nbt, this.getRegistryManager(), RegistryKeys.PIG_VARIANT).ifPresent(this::setVariant);
     }
 
     @Override
@@ -304,8 +297,7 @@ public class PigEntity extends AnimalEntity implements ItemSteerable {
 
     @Override
     public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
-        RegistryEntry<Biome> registryEntry = world.getBiome(this.getBlockPos());
-        PigVariants.fromBiome(this.random, this.getRegistryManager(), registryEntry).ifPresent(this::setVariant);
+        PigVariants.select(this.random, this.getRegistryManager(), SpawnContext.of(world, this.getBlockPos())).ifPresent(this::setVariant);
         return super.initialize(world, difficulty, spawnReason, entityData);
     }
 }

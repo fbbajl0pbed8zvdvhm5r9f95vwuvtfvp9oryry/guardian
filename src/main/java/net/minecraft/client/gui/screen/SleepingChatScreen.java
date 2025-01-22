@@ -27,11 +27,11 @@ public class SleepingChatScreen extends ChatScreen {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (!this.client.getChatRestriction().allowsChat(this.client.isInSingleplayer())) {
-            this.stopSleepingButton.render(context, mouseX, mouseY, delta);
+            this.stopSleepingButton.render(context, mouseX, mouseY, deltaTicks);
         } else {
-            super.render(context, mouseX, mouseY, delta);
+            super.render(context, mouseX, mouseY, deltaTicks);
         }
     }
 

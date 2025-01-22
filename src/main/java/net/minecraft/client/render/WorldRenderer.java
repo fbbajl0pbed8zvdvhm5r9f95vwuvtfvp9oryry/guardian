@@ -411,7 +411,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         Matrix4f positionMatrix,
         Matrix4f projectionMatrix
     ) {
-        float f = tickCounter.getTickDelta(false);
+        float f = tickCounter.getTickProgress(false);
         RenderSystem.setShaderGameTime(this.world.getTime(), f);
         this.blockEntityRenderDispatcher.configure(this.world, camera, this.client.crosshairTarget);
         this.entityRenderDispatcher.configure(this.world, camera, this.client.targetedEntity);
@@ -561,7 +561,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         Handle<Framebuffer> handle4 = this.framebufferSet.entityOutlineFramebuffer;
         renderPass.setRenderer(() -> {
             RenderSystem.setShaderFog(fog);
-            float f = renderTickCounter.getTickDelta(false);
+            float f = renderTickCounter.getTickProgress(false);
             Vec3d vec3d = camera.getPos();
             double d = vec3d.getX();
             double e = vec3d.getY();
@@ -647,7 +647,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         });
     }
 
-    private void renderParticles(FrameGraphBuilder frameGraphBuilder, Camera camera, float tickDelta, Fog fog) {
+    private void renderParticles(FrameGraphBuilder frameGraphBuilder, Camera camera, float tickProgress, Fog fog) {
         RenderPass renderPass = frameGraphBuilder.createPass("particles");
         if (this.framebufferSet.particlesFramebuffer != null) {
             this.framebufferSet.particlesFramebuffer = renderPass.transfer(this.framebufferSet.particlesFramebuffer);
@@ -664,7 +664,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 handle2.get().copyDepthFrom(handle.get());
             }
 
-            this.client.particleManager.renderParticles(camera, tickDelta, this.bufferBuilders.getEntityVertexConsumers());
+            this.client.particleManager.renderParticles(camera, tickProgress, this.bufferBuilders.getEntityVertexConsumers());
         });
     }
 
@@ -688,7 +688,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         renderPass.setRenderer(() -> this.cloudRenderer.renderClouds(color, renderMode, cloudHeight, positionMatrix, projectionMatrix, cameraPos, ticks));
     }
 
-    private void renderWeather(FrameGraphBuilder frameGraphBuilder, Vec3d pos, float tickDelta, Fog fog) {
+    private void renderWeather(FrameGraphBuilder frameGraphBuilder, Vec3d pos, float tickProgress, Fog fog) {
         int i = this.client.options.getClampedViewDistance() * 16;
         float f = this.client.gameRenderer.getFarPlaneDistance();
         RenderPass renderPass = frameGraphBuilder.createPass("weather");
@@ -701,7 +701,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         renderPass.setRenderer(() -> {
             RenderSystem.setShaderFog(fog);
             VertexConsumerProvider.Immediate immediate = this.bufferBuilders.getEntityVertexConsumers();
-            this.weatherRendering.renderPrecipitation(this.client.world, immediate, this.ticks, tickDelta, pos);
+            this.weatherRendering.renderPrecipitation(this.client.world, immediate, this.ticks, tickProgress, pos);
             this.worldBorderRendering.render(this.world.getWorldBorder(), pos, i, f);
             immediate.draw();
         });
@@ -785,13 +785,13 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 vertexConsumerProvider = immediate;
             }
 
-            float g = tickCounter.getTickDelta(!tickManager.shouldSkipTick(entity));
+            float g = tickCounter.getTickProgress(!tickManager.shouldSkipTick(entity));
             this.renderEntity(entity, d, e, f, g, matrices, vertexConsumerProvider);
         }
     }
 
     private void renderBlockEntities(
-        MatrixStack matrices, VertexConsumerProvider.Immediate immediate, VertexConsumerProvider.Immediate immediate2, Camera camera, float tickDelta
+        MatrixStack matrices, VertexConsumerProvider.Immediate immediate, VertexConsumerProvider.Immediate immediate2, Camera camera, float tickProgress
     ) {
         Vec3d vec3d = camera.getPos();
         double d = vec3d.getX();
@@ -821,7 +821,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         }
                     }
 
-                    this.blockEntityRenderDispatcher.render(blockEntity, tickDelta, matrices, vertexConsumerProvider);
+                    this.blockEntityRenderDispatcher.render(blockEntity, tickProgress, matrices, vertexConsumerProvider);
                     matrices.pop();
                 }
             }
@@ -832,7 +832,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 BlockPos blockPos2 = blockEntity2.getPos();
                 matrices.push();
                 matrices.translate(blockPos2.getX() - d, blockPos2.getY() - e, blockPos2.getZ() - f);
-                this.blockEntityRenderDispatcher.render(blockEntity2, tickDelta, matrices, immediate);
+                this.blockEntityRenderDispatcher.render(blockEntity2, tickProgress, matrices, immediate);
                 matrices.pop();
             }
         }
@@ -897,14 +897,21 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     }
 
     private void renderEntity(
-        Entity entity, double cameraX, double cameraY, double cameraZ, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers
+        Entity entity, double cameraX, double cameraY, double cameraZ, float tickProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers
     ) {
-        double d = MathHelper.lerp(tickDelta, entity.lastRenderX, entity.getX());
-        double e = MathHelper.lerp(tickDelta, entity.lastRenderY, entity.getY());
-        double f = MathHelper.lerp(tickDelta, entity.lastRenderZ, entity.getZ());
+        double d = MathHelper.lerp(tickProgress, entity.lastRenderX, entity.getX());
+        double e = MathHelper.lerp(tickProgress, entity.lastRenderY, entity.getY());
+        double f = MathHelper.lerp(tickProgress, entity.lastRenderZ, entity.getZ());
         this.entityRenderDispatcher
             .render(
-                entity, d - cameraX, e - cameraY, f - cameraZ, tickDelta, matrices, vertexConsumers, this.entityRenderDispatcher.getLight(entity, tickDelta)
+                entity,
+                d - cameraX,
+                e - cameraY,
+                f - cameraZ,
+                tickProgress,
+                matrices,
+                vertexConsumers,
+                this.entityRenderDispatcher.getLight(entity, tickProgress)
             );
     }
 
@@ -1021,7 +1028,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
     }
 
-    private void renderSky(FrameGraphBuilder frameGraphBuilder, Camera camera, float tickDelta, Fog fog) {
+    private void renderSky(FrameGraphBuilder frameGraphBuilder, Camera camera, float tickProgress, Fog fog) {
         CameraSubmersionType cameraSubmersionType = camera.getSubmersionType();
         if (cameraSubmersionType != CameraSubmersionType.POWDER_SNOW
             && cameraSubmersionType != CameraSubmersionType.LAVA
@@ -1037,13 +1044,13 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         this.skyRendering.renderEndSky();
                     } else {
                         MatrixStack matrixStack = new MatrixStack();
-                        float g = this.world.getSkyAngleRadians(tickDelta);
-                        float h = this.world.getSkyAngle(tickDelta);
-                        float i = 1.0F - this.world.getRainGradient(tickDelta);
-                        float j = this.world.getStarBrightness(tickDelta) * i;
+                        float g = this.world.getSkyAngleRadians(tickProgress);
+                        float h = this.world.getSkyAngle(tickProgress);
+                        float i = 1.0F - this.world.getRainGradient(tickProgress);
+                        float j = this.world.getStarBrightness(tickProgress) * i;
                         int k = dimensionEffects.getSkyColor(h);
                         int l = this.world.getMoonPhase();
-                        int m = this.world.getSkyColor(this.client.gameRenderer.getCamera().getPos(), tickDelta);
+                        int m = this.world.getSkyColor(this.client.gameRenderer.getCamera().getPos(), tickProgress);
                         float n = ColorHelper.getRedFloat(m);
                         float o = ColorHelper.getGreenFloat(m);
                         float p = ColorHelper.getBlueFloat(m);
@@ -1055,7 +1062,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
 
                         this.skyRendering.renderCelestialBodies(matrixStack, immediate, h, l, i, j, fog);
                         immediate.draw();
-                        if (this.isSkyDark(tickDelta)) {
+                        if (this.isSkyDark(tickProgress)) {
                             this.skyRendering.renderSkyDark(matrixStack);
                         }
                     }
@@ -1064,8 +1071,8 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
     }
 
-    private boolean isSkyDark(float tickDelta) {
-        return this.client.player.getCameraPosVec(tickDelta).y - this.world.getLevelProperties().getSkyDarknessHeight(this.world) < 0.0;
+    private boolean isSkyDark(float tickProgress) {
+        return this.client.player.getCameraPosVec(tickProgress).y - this.world.getLevelProperties().getSkyDarknessHeight(this.world) < 0.0;
     }
 
     private boolean hasBlindnessOrDarkness(Camera camera) {

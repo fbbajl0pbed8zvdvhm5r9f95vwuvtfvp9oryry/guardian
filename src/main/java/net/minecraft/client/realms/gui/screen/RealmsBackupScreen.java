@@ -76,8 +76,8 @@ public class RealmsBackupScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        super.render(context, mouseX, mouseY, deltaTicks);
         if (this.noBackups && this.selectionList != null) {
             context.drawTextWithShadow(
                 this.textRenderer,
@@ -282,7 +282,7 @@ public class RealmsBackupScreen extends RealmsScreen {
 
         @Override
         public void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
         ) {
             int i = y + entryHeight / 2;
             int j = i - 9 - 2;
@@ -302,14 +302,14 @@ public class RealmsBackupScreen extends RealmsScreen {
                 m += this.restoreButton.getWidth() + 8;
                 this.restoreButton.setX(x + entryWidth - m);
                 this.restoreButton.setY(n);
-                this.restoreButton.render(context, mouseX, mouseY, tickDelta);
+                this.restoreButton.render(context, mouseX, mouseY, tickProgress);
             }
 
             if (this.changesButton != null) {
                 m += this.changesButton.getWidth() + 8;
                 this.changesButton.setX(x + entryWidth - m);
                 this.changesButton.setY(n);
-                this.changesButton.render(context, mouseX, mouseY, tickDelta);
+                this.changesButton.render(context, mouseX, mouseY, tickProgress);
             }
         }
 

@@ -140,7 +140,7 @@ public class TripwireBlock extends Block {
     }
 
     @Override
-    protected VoxelShape getInsideCollisionShape(BlockState state, World world, BlockPos pos) {
+    protected VoxelShape getInsideCollisionShape(BlockState state, BlockView world, BlockPos pos, Entity entity) {
         return state.getOutlineShape(world, pos);
     }
 

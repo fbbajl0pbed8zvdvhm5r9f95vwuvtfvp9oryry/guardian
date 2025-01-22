@@ -56,7 +56,7 @@ public class HangingSignModelRenderer implements SimpleSpecialModelRenderer {
         public SpecialModelRenderer<?> bake(LoadedEntityModels entityModels) {
             Model model = HangingSignBlockEntityRenderer.createModel(entityModels, this.woodType, HangingSignBlockEntityRenderer.AttachmentType.CEILING_MIDDLE);
             SpriteIdentifier spriteIdentifier = this.texture
-                .<SpriteIdentifier>map(TexturedRenderLayers::createHangingSignTextureId)
+                .map(TexturedRenderLayers.HANGING_SIGN_SPRITE_MAPPER::map)
                 .orElseGet(() -> TexturedRenderLayers.getHangingSignTextureId(this.woodType));
             return new HangingSignModelRenderer(model, spriteIdentifier);
         }

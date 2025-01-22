@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import net.minecraft.component.ComponentsAccess;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -42,7 +43,7 @@ public record SuspiciousStewEffectsComponent(List<SuspiciousStewEffectsComponent
     }
 
     @Override
-    public void appendTooltip(Item.TooltipContext context, Consumer<Text> tooltip, TooltipType type) {
+    public void appendTooltip(Item.TooltipContext context, Consumer<Text> textConsumer, TooltipType type, ComponentsAccess components) {
         if (type.isCreative()) {
             List<StatusEffectInstance> list = new ArrayList<>();
 
@@ -50,7 +51,7 @@ public record SuspiciousStewEffectsComponent(List<SuspiciousStewEffectsComponent
                 list.add(stewEffect.createStatusEffectInstance());
             }
 
-            PotionContentsComponent.buildTooltip(list, tooltip, 1.0F, context.getUpdateTickRate());
+            PotionContentsComponent.buildTooltip(list, textConsumer, 1.0F, context.getUpdateTickRate());
         }
     }
 

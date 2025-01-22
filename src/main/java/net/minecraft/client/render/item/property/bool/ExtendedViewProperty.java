@@ -15,10 +15,8 @@ public record ExtendedViewProperty() implements BooleanProperty {
     public static final MapCodec<ExtendedViewProperty> CODEC = MapCodec.unit(new ExtendedViewProperty());
 
     @Override
-    public boolean getValue(
-        ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed, ModelTransformationMode modelTransformationMode
-    ) {
-        return modelTransformationMode == ModelTransformationMode.GUI && Screen.hasShiftDown();
+    public boolean test(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed, ModelTransformationMode transformationMode) {
+        return transformationMode == ModelTransformationMode.GUI && Screen.hasShiftDown();
     }
 
     @Override

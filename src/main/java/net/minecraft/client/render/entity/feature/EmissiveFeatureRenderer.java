@@ -69,7 +69,7 @@ public class EmissiveFeatureRenderer<S extends LivingEntityRenderState, M extend
 
     @Environment(EnvType.CLIENT)
     public interface AnimationAlphaAdjuster<S extends LivingEntityRenderState> {
-        float apply(S state, float tickDelta);
+        float apply(S state, float tickProgress);
     }
 
     @Environment(EnvType.CLIENT)

@@ -21,9 +21,7 @@ public record CustomModelDataFlagProperty(int index) implements BooleanProperty 
     );
 
     @Override
-    public boolean getValue(
-        ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed, ModelTransformationMode modelTransformationMode
-    ) {
+    public boolean test(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed, ModelTransformationMode transformationMode) {
         CustomModelDataComponent customModelDataComponent = stack.get(DataComponentTypes.CUSTOM_MODEL_DATA);
         return customModelDataComponent != null ? customModelDataComponent.getFlag(this.index) == Boolean.TRUE : false;
     }

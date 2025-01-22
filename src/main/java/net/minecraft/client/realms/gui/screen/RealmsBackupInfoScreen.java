@@ -118,7 +118,7 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
 
         @Override
         public void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
         ) {
             context.drawTextWithShadow(RealmsBackupInfoScreen.this.textRenderer, this.getTextFromKey(this.key), x, y, Colors.LIGHT_GRAY);
             context.drawTextWithShadow(

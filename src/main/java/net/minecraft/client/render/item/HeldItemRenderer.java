@@ -156,8 +156,8 @@ public class HeldItemRenderer {
         }
     }
 
-    private float getMapAngle(float tickDelta) {
-        float f = 1.0F - tickDelta / 45.0F + 0.1F;
+    private float getMapAngle(float tickProgress) {
+        float f = 1.0F - tickProgress / 45.0F + 0.1F;
         f = MathHelper.clamp(f, 0.0F, 1.0F);
         return -MathHelper.cos(f * (float) Math.PI) * 0.5F + 0.5F;
     }
@@ -287,8 +287,8 @@ public class HeldItemRenderer {
         }
     }
 
-    private void applyEatOrDrinkTransformation(MatrixStack matrices, float tickDelta, Arm arm, ItemStack stack, PlayerEntity player) {
-        float f = player.getItemUseTimeLeft() - tickDelta + 1.0F;
+    private void applyEatOrDrinkTransformation(MatrixStack matrices, float tickProgress, Arm arm, ItemStack stack, PlayerEntity player) {
+        float f = player.getItemUseTimeLeft() - tickProgress + 1.0F;
         float g = f / stack.getMaxUseTime(player);
         if (g < 0.8F) {
             float h = MathHelper.abs(MathHelper.cos(f / 4.0F * (float) Math.PI) * 0.1F);
@@ -303,10 +303,10 @@ public class HeldItemRenderer {
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(j * i * 30.0F));
     }
 
-    private void applyBrushTransformation(MatrixStack matrices, float tickDelta, Arm arm, ItemStack stack, PlayerEntity player, float equipProgress) {
+    private void applyBrushTransformation(MatrixStack matrices, float tickProgress, Arm arm, ItemStack stack, PlayerEntity player, float equipProgress) {
         this.applyEquipOffset(matrices, arm, equipProgress);
         float f = player.getItemUseTimeLeft() % 10;
-        float g = f - tickDelta + 1.0F;
+        float g = f - tickProgress + 1.0F;
         float h = 1.0F - g / 10.0F;
         float i = -90.0F;
         float j = 60.0F;
@@ -344,25 +344,25 @@ public class HeldItemRenderer {
         matrices.translate(i * 0.56F, -0.52F + equipProgress * -0.6F, -0.72F);
     }
 
-    public void renderItem(float tickDelta, MatrixStack matrices, VertexConsumerProvider.Immediate vertexConsumers, ClientPlayerEntity player, int light) {
-        float f = player.getHandSwingProgress(tickDelta);
+    public void renderItem(float tickProgress, MatrixStack matrices, VertexConsumerProvider.Immediate vertexConsumers, ClientPlayerEntity player, int light) {
+        float f = player.getHandSwingProgress(tickProgress);
         Hand hand = MoreObjects.firstNonNull(player.preferredHand, Hand.MAIN_HAND);
-        float g = player.getLerpedPitch(tickDelta);
+        float g = player.getLerpedPitch(tickProgress);
         HeldItemRenderer.HandRenderType handRenderType = getHandRenderType(player);
-        float h = MathHelper.lerp(tickDelta, player.lastRenderPitch, player.renderPitch);
-        float i = MathHelper.lerp(tickDelta, player.lastRenderYaw, player.renderYaw);
-        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((player.getPitch(tickDelta) - h) * 0.1F));
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((player.getYaw(tickDelta) - i) * 0.1F));
+        float h = MathHelper.lerp(tickProgress, player.lastRenderPitch, player.renderPitch);
+        float i = MathHelper.lerp(tickProgress, player.lastRenderYaw, player.renderYaw);
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((player.getPitch(tickProgress) - h) * 0.1F));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((player.getYaw(tickProgress) - i) * 0.1F));
         if (handRenderType.renderMainHand) {
             float j = hand == Hand.MAIN_HAND ? f : 0.0F;
-            float k = 1.0F - MathHelper.lerp(tickDelta, this.lastEquipProgressMainHand, this.equipProgressMainHand);
-            this.renderFirstPersonItem(player, tickDelta, g, Hand.MAIN_HAND, j, this.mainHand, k, matrices, vertexConsumers, light);
+            float k = 1.0F - MathHelper.lerp(tickProgress, this.lastEquipProgressMainHand, this.equipProgressMainHand);
+            this.renderFirstPersonItem(player, tickProgress, g, Hand.MAIN_HAND, j, this.mainHand, k, matrices, vertexConsumers, light);
         }
 
         if (handRenderType.renderOffHand) {
             float l = hand == Hand.OFF_HAND ? f : 0.0F;
-            float m = 1.0F - MathHelper.lerp(tickDelta, this.lastEquipProgressOffHand, this.equipProgressOffHand);
-            this.renderFirstPersonItem(player, tickDelta, g, Hand.OFF_HAND, l, this.offHand, m, matrices, vertexConsumers, light);
+            float m = 1.0F - MathHelper.lerp(tickProgress, this.lastEquipProgressOffHand, this.equipProgressOffHand);
+            this.renderFirstPersonItem(player, tickProgress, g, Hand.OFF_HAND, l, this.offHand, m, matrices, vertexConsumers, light);
         }
 
         vertexConsumers.draw();
@@ -401,7 +401,7 @@ public class HeldItemRenderer {
 
     private void renderFirstPersonItem(
         AbstractClientPlayerEntity player,
-        float tickDelta,
+        float tickProgress,
         float pitch,
         Hand hand,
         float swingProgress,
@@ -429,13 +429,13 @@ public class HeldItemRenderer {
                 boolean bl2 = CrossbowItem.isCharged(item);
                 boolean bl3 = arm == Arm.RIGHT;
                 int i = bl3 ? 1 : -1;
-                if (player.isUsingItem() && player.getItemUseTimeLeft() > 0 && player.getActiveHand() == hand) {
+                if (player.isUsingItem() && player.getItemUseTimeLeft() > 0 && player.getActiveHand() == hand && !bl2) {
                     this.applyEquipOffset(matrices, arm, equipProgress);
                     matrices.translate(i * -0.4785682F, -0.094387F, 0.05731531F);
                     matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-11.935F));
                     matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(i * 65.3F));
                     matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(i * -9.785F));
-                    float f = item.getMaxUseTime(player) - (player.getItemUseTimeLeft() - tickDelta + 1.0F);
+                    float f = item.getMaxUseTime(player) - (player.getItemUseTimeLeft() - tickProgress + 1.0F);
                     float g = f / CrossbowItem.getPullTime(item, player);
                     if (g > 1.0F) {
                         g = 1.0F;
@@ -478,7 +478,7 @@ public class HeldItemRenderer {
                             break;
                         case EAT:
                         case DRINK:
-                            this.applyEatOrDrinkTransformation(matrices, tickDelta, arm, item, player);
+                            this.applyEatOrDrinkTransformation(matrices, tickProgress, arm, item, player);
                             this.applyEquipOffset(matrices, arm, equipProgress);
                             break;
                         case BLOCK:
@@ -496,7 +496,7 @@ public class HeldItemRenderer {
                             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-13.935F));
                             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(l * 35.3F));
                             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(l * -9.785F));
-                            float m = item.getMaxUseTime(player) - (player.getItemUseTimeLeft() - tickDelta + 1.0F);
+                            float m = item.getMaxUseTime(player) - (player.getItemUseTimeLeft() - tickProgress + 1.0F);
                             float n = m / 20.0F;
                             n = (n * n + n * 2.0F) / 3.0F;
                             if (n > 1.0F) {
@@ -520,7 +520,7 @@ public class HeldItemRenderer {
                             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-55.0F));
                             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(l * 35.3F));
                             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(l * -9.785F));
-                            float r = item.getMaxUseTime(player) - (player.getItemUseTimeLeft() - tickDelta + 1.0F);
+                            float r = item.getMaxUseTime(player) - (player.getItemUseTimeLeft() - tickProgress + 1.0F);
                             float s = r / 10.0F;
                             if (s > 1.0F) {
                                 s = 1.0F;
@@ -538,7 +538,7 @@ public class HeldItemRenderer {
                             matrices.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees(l * 45.0F));
                             break;
                         case BRUSH:
-                            this.applyBrushTransformation(matrices, tickDelta, arm, item, player, equipProgress);
+                            this.applyBrushTransformation(matrices, tickProgress, arm, item, player, equipProgress);
                             break;
                         case BUNDLE:
                             this.swingArm(swingProgress, equipProgress, matrices, l, arm);

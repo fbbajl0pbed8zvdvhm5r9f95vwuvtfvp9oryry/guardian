@@ -36,8 +36,8 @@ public class BreezeWindFeatureRenderer extends FeatureRenderer<BreezeEntityRende
         BreezeEntityRenderer.updatePartVisibility(this.model, this.model.getWindBody()).render(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV);
     }
 
-    private float getXOffset(float tickDelta) {
-        return tickDelta * 0.02F;
+    private float getXOffset(float tickProgress) {
+        return tickProgress * 0.02F;
     }
 }
 

@@ -106,15 +106,15 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
         return -camera.getPitch();
     }
 
-    private static <T extends DisplayEntity> float lerpYaw(T entity, float delta) {
-        return entity.getLerpedYaw(delta);
+    private static <T extends DisplayEntity> float lerpYaw(T entity, float deltaTicks) {
+        return entity.getLerpedYaw(deltaTicks);
     }
 
-    private static <T extends DisplayEntity> float lerpPitch(T entity, float delta) {
-        return entity.getLerpedPitch(delta);
+    private static <T extends DisplayEntity> float lerpPitch(T entity, float deltaTicks) {
+        return entity.getLerpedPitch(deltaTicks);
     }
 
-    protected abstract void render(ST state, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, float tickDelta);
+    protected abstract void render(ST state, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, float tickProgress);
 
     public void updateRenderState(T displayEntity, ST displayEntityRenderState, float f) {
         super.updateRenderState(displayEntity, displayEntityRenderState, f);

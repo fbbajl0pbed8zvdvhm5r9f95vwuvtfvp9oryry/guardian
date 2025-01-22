@@ -89,11 +89,11 @@ public class EnchantmentScreen extends HandledScreen<EnchantmentScreenHandler> {
     }
 
     @Override
-    protected void drawBackground(DrawContext context, float delta, int mouseX, int mouseY) {
+    protected void drawBackground(DrawContext context, float deltaTicks, int mouseX, int mouseY) {
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
         context.drawTexture(RenderLayer::getGuiTextured, TEXTURE, i, j, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 256, 256);
-        this.drawBook(context, i, j, delta);
+        this.drawBook(context, i, j, deltaTicks);
         EnchantingPhrases.getInstance().setSeed(this.handler.getSeed());
         int k = this.handler.getLapisCount();
 
@@ -133,9 +133,9 @@ public class EnchantmentScreen extends HandledScreen<EnchantmentScreenHandler> {
         }
     }
 
-    private void drawBook(DrawContext context, int x, int y, float delta) {
-        float f = MathHelper.lerp(delta, this.pageTurningSpeed, this.nextPageTurningSpeed);
-        float g = MathHelper.lerp(delta, this.pageAngle, this.nextPageAngle);
+    private void drawBook(DrawContext context, int x, int y, float deltaTicks) {
+        float f = MathHelper.lerp(deltaTicks, this.pageTurningSpeed, this.nextPageTurningSpeed);
+        float g = MathHelper.lerp(deltaTicks, this.pageAngle, this.nextPageAngle);
         context.draw();
         DiffuseLighting.method_34742();
         context.getMatrices().push();
@@ -160,8 +160,8 @@ public class EnchantmentScreen extends HandledScreen<EnchantmentScreenHandler> {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        float f = this.client.getRenderTickCounter().getTickDelta(false);
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        float f = this.client.getRenderTickCounter().getTickProgress(false);
         super.render(context, mouseX, mouseY, f);
         this.drawMouseoverTooltip(context, mouseX, mouseY);
         boolean bl = this.client.player.isInCreativeMode();

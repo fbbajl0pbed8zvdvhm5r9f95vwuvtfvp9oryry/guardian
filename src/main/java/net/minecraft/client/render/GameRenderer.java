@@ -248,14 +248,14 @@ public class GameRenderer implements AutoCloseable {
         this.client.worldRenderer.onResized(width, height);
     }
 
-    public void updateCrosshairTarget(float tickDelta) {
+    public void updateCrosshairTarget(float tickProgress) {
         Entity entity = this.client.getCameraEntity();
         if (entity != null) {
             if (this.client.world != null && this.client.player != null) {
                 Profilers.get().push("pick");
                 double d = this.client.player.getBlockInteractionRange();
                 double e = this.client.player.getEntityInteractionRange();
-                HitResult hitResult = this.findCrosshairTarget(entity, d, e, tickDelta);
+                HitResult hitResult = this.findCrosshairTarget(entity, d, e, tickProgress);
                 this.client.crosshairTarget = hitResult;
                 this.client.targetedEntity = hitResult instanceof EntityHitResult entityHitResult ? entityHitResult.getEntity() : null;
                 Profilers.get().pop();
@@ -263,18 +263,18 @@ public class GameRenderer implements AutoCloseable {
         }
     }
 
-    private HitResult findCrosshairTarget(Entity camera, double blockInteractionRange, double entityInteractionRange, float tickDelta) {
+    private HitResult findCrosshairTarget(Entity camera, double blockInteractionRange, double entityInteractionRange, float tickProgress) {
         double d = Math.max(blockInteractionRange, entityInteractionRange);
         double e = MathHelper.square(d);
-        Vec3d vec3d = camera.getCameraPosVec(tickDelta);
-        HitResult hitResult = camera.raycast(d, tickDelta, false);
+        Vec3d vec3d = camera.getCameraPosVec(tickProgress);
+        HitResult hitResult = camera.raycast(d, tickProgress, false);
         double f = hitResult.getPos().squaredDistanceTo(vec3d);
         if (hitResult.getType() != HitResult.Type.MISS) {
             e = f;
             d = Math.sqrt(e);
         }
 
-        Vec3d vec3d2 = camera.getRotationVec(tickDelta);
+        Vec3d vec3d2 = camera.getRotationVec(tickProgress);
         Vec3d vec3d3 = vec3d.add(vec3d2.x * d, vec3d2.y * d, vec3d2.z * d);
         float g = 1.0F;
         Box box = camera.getBoundingBox().stretch(vec3d2.multiply(d)).expand(1.0, 1.0, 1.0);
@@ -311,7 +311,7 @@ public class GameRenderer implements AutoCloseable {
         this.fovMultiplier = MathHelper.clamp(this.fovMultiplier, 0.1F, 1.5F);
     }
 
-    private float getFov(Camera camera, float tickDelta, boolean changingFov) {
+    private float getFov(Camera camera, float tickProgress, boolean changingFov) {
         if (this.renderingPanorama) {
             return 90.0F;
         }
@@ -319,11 +319,11 @@ public class GameRenderer implements AutoCloseable {
         float f = 70.0F;
         if (changingFov) {
             f = this.client.options.getFov().getValue().intValue();
-            f *= MathHelper.lerp(tickDelta, this.lastFovMultiplier, this.fovMultiplier);
+            f *= MathHelper.lerp(tickProgress, this.lastFovMultiplier, this.fovMultiplier);
         }
 
         if (camera.getFocusedEntity() instanceof LivingEntity livingEntity && livingEntity.isDead()) {
-            float g = Math.min(livingEntity.deathTime + tickDelta, 20.0F);
+            float g = Math.min(livingEntity.deathTime + tickProgress, 20.0F);
             f /= (1.0F - 500.0F / (g + 500.0F)) * 2.0F + 1.0F;
         }
 
@@ -336,11 +336,11 @@ public class GameRenderer implements AutoCloseable {
         return f;
     }
 
-    private void tiltViewWhenHurt(MatrixStack matrices, float tickDelta) {
+    private void tiltViewWhenHurt(MatrixStack matrices, float tickProgress) {
         if (this.client.getCameraEntity() instanceof LivingEntity livingEntity) {
-            float f = livingEntity.hurtTime - tickDelta;
+            float f = livingEntity.hurtTime - tickProgress;
             if (livingEntity.isDead()) {
-                float g = Math.min(livingEntity.deathTime + tickDelta, 20.0F);
+                float g = Math.min(livingEntity.deathTime + tickProgress, 20.0F);
                 matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(40.0F - 8000.0F / (g + 200.0F)));
             }
 
@@ -358,11 +358,11 @@ public class GameRenderer implements AutoCloseable {
         }
     }
 
-    private void bobView(MatrixStack matrices, float tickDelta) {
+    private void bobView(MatrixStack matrices, float tickProgress) {
         if (this.client.getCameraEntity() instanceof AbstractClientPlayerEntity abstractClientPlayerEntity) {
             float f = abstractClientPlayerEntity.distanceMoved - abstractClientPlayerEntity.lastDistanceMoved;
-            float g = -(abstractClientPlayerEntity.distanceMoved + f * tickDelta);
-            float h = MathHelper.lerp(tickDelta, abstractClientPlayerEntity.lastStrideDistance, abstractClientPlayerEntity.strideDistance);
+            float g = -(abstractClientPlayerEntity.distanceMoved + f * tickProgress);
+            float h = MathHelper.lerp(tickProgress, abstractClientPlayerEntity.lastStrideDistance, abstractClientPlayerEntity.strideDistance);
             matrices.translate(MathHelper.sin(g * (float) Math.PI) * h * 0.5F, -Math.abs(MathHelper.cos(g * (float) Math.PI) * h), 0.0F);
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(g * (float) Math.PI) * h * 3.0F));
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(Math.abs(MathHelper.cos(g * (float) Math.PI - 0.2F) * h) * 5.0F));
@@ -379,18 +379,18 @@ public class GameRenderer implements AutoCloseable {
         this.zoom = 1.0F;
     }
 
-    private void renderHand(Camera camera, float tickDelta, Matrix4f matrix4f) {
+    private void renderHand(Camera camera, float tickProgress, Matrix4f matrix4f) {
         if (!this.renderingPanorama) {
-            Matrix4f matrix4f2 = this.getBasicProjectionMatrix(this.getFov(camera, tickDelta, false));
+            Matrix4f matrix4f2 = this.getBasicProjectionMatrix(this.getFov(camera, tickProgress, false));
             RenderSystem.setProjectionMatrix(matrix4f2, ProjectionType.PERSPECTIVE);
             MatrixStack matrixStack = new MatrixStack();
             matrixStack.push();
             matrixStack.multiplyPositionMatrix(matrix4f.invert(new Matrix4f()));
             Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
             matrix4fStack.pushMatrix().mul(matrix4f);
-            this.tiltViewWhenHurt(matrixStack, tickDelta);
+            this.tiltViewWhenHurt(matrixStack, tickProgress);
             if (this.client.options.getBobView().getValue()) {
-                this.bobView(matrixStack, tickDelta);
+                this.bobView(matrixStack, tickProgress);
             }
 
             boolean bl = this.client.getCameraEntity() instanceof LivingEntity && ((LivingEntity)this.client.getCameraEntity()).isSleeping();
@@ -401,11 +401,11 @@ public class GameRenderer implements AutoCloseable {
                 this.lightmapTextureManager.enable();
                 this.firstPersonRenderer
                     .renderItem(
-                        tickDelta,
+                        tickProgress,
                         matrixStack,
                         this.buffers.getEntityVertexConsumers(),
                         this.client.player,
-                        this.client.getEntityRenderDispatcher().getLight(this.client.player, tickDelta)
+                        this.client.getEntityRenderDispatcher().getLight(this.client.player, tickProgress)
                     );
                 this.lightmapTextureManager.disable();
             }
@@ -439,11 +439,11 @@ public class GameRenderer implements AutoCloseable {
         return this.viewDistance * 4.0F;
     }
 
-    public static float getNightVisionStrength(LivingEntity entity, float tickDelta) {
+    public static float getNightVisionStrength(LivingEntity entity, float tickProgress) {
         StatusEffectInstance statusEffectInstance = entity.getStatusEffect(StatusEffects.NIGHT_VISION);
         return !statusEffectInstance.isDurationBelow(200)
             ? 1.0F
-            : 0.7F + MathHelper.sin((statusEffectInstance.getDuration() - tickDelta) * (float) Math.PI * 0.2F) * 0.3F;
+            : 0.7F + MathHelper.sin((statusEffectInstance.getDuration() - tickProgress) * (float) Math.PI * 0.2F) * 0.3F;
     }
 
     public void render(RenderTickCounter tickCounter, boolean tick) {
@@ -503,7 +503,7 @@ public class GameRenderer implements AutoCloseable {
             if (bl && tick && this.client.world != null) {
                 profiler.swap("gui");
                 if (!this.client.options.hudHidden) {
-                    this.renderFloatingItem(drawContext, tickCounter.getTickDelta(false));
+                    this.renderFloatingItem(drawContext, tickCounter.getTickProgress(false));
                 }
 
                 this.client.inGameHud.render(drawContext, tickCounter);
@@ -514,7 +514,7 @@ public class GameRenderer implements AutoCloseable {
 
             if (this.client.getOverlay() != null) {
                 try {
-                    this.client.getOverlay().render(drawContext, i, j, tickCounter.getLastFrameDuration());
+                    this.client.getOverlay().render(drawContext, i, j, tickCounter.getDynamicDeltaTicks());
                 } catch (Throwable throwable) {
                     CrashReport crashReport = CrashReport.create(throwable, "Rendering overlay");
                     CrashReportSection crashReportSection = crashReport.addElement("Overlay render details");
@@ -523,7 +523,7 @@ public class GameRenderer implements AutoCloseable {
                 }
             } else if (bl && this.client.currentScreen != null) {
                 try {
-                    this.client.currentScreen.renderWithTooltip(drawContext, i, j, tickCounter.getLastFrameDuration());
+                    this.client.currentScreen.renderWithTooltip(drawContext, i, j, tickCounter.getDynamicDeltaTicks());
                 } catch (Throwable throwable2) {
                     CrashReport crashReport2 = CrashReport.create(throwable2, "Rendering screen");
                     CrashReportSection crashReportSection2 = crashReport2.addElement("Screen render details");
@@ -649,7 +649,7 @@ public class GameRenderer implements AutoCloseable {
     }
 
     public void renderWorld(RenderTickCounter renderTickCounter) {
-        float f = renderTickCounter.getTickDelta(true);
+        float f = renderTickCounter.getTickProgress(true);
         ClientPlayerEntity clientPlayerEntity = this.client.player;
         this.lightmapTextureManager.update(f);
         if (this.client.getCameraEntity() == null) {
@@ -669,9 +669,9 @@ public class GameRenderer implements AutoCloseable {
         float h = this.getFov(camera, f, true);
         Matrix4f matrix4f = this.getBasicProjectionMatrix(h);
         MatrixStack matrixStack = new MatrixStack();
-        this.tiltViewWhenHurt(matrixStack, camera.getLastTickDelta());
+        this.tiltViewWhenHurt(matrixStack, camera.getLastTickProgress());
         if (this.client.options.getBobView().getValue()) {
-            this.bobView(matrixStack, camera.getLastTickDelta());
+            this.bobView(matrixStack, camera.getLastTickProgress());
         }
 
         matrix4f.mul(matrixStack.peek().getPositionMatrix());
@@ -720,10 +720,10 @@ public class GameRenderer implements AutoCloseable {
         this.floatingItemHeight = this.random.nextFloat() * 2.0F - 1.0F;
     }
 
-    private void renderFloatingItem(DrawContext context, float tickDelta) {
+    private void renderFloatingItem(DrawContext context, float tickProgress) {
         if (this.floatingItem != null && this.floatingItemTimeLeft > 0) {
             int i = 40 - this.floatingItemTimeLeft;
-            float f = (i + tickDelta) / 40.0F;
+            float f = (i + tickProgress) / 40.0F;
             float g = f * f;
             float h = f * g;
             float j = 10.25F * h * g - 24.95F * g * g + 25.5F * h - 13.8F * g + 4.0F * f;
@@ -764,8 +764,8 @@ public class GameRenderer implements AutoCloseable {
         return this.client;
     }
 
-    public float getSkyDarkness(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.lastSkyDarkness, this.skyDarkness);
+    public float getSkyDarkness(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastSkyDarkness, this.skyDarkness);
     }
 
     public float getViewDistance() {

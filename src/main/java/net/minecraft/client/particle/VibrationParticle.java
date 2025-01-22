@@ -37,15 +37,15 @@ public class VibrationParticle extends SpriteBillboardParticle {
     }
 
     @Override
-    public void render(VertexConsumer vertexConsumer, Camera camera, float tickDelta) {
-        float f = MathHelper.sin((this.age + tickDelta - (float) (Math.PI * 2)) * 0.05F) * 2.0F;
-        float g = MathHelper.lerp(tickDelta, this.field_28248, this.field_28250);
-        float h = MathHelper.lerp(tickDelta, this.field_40508, this.field_40507) + (float) (Math.PI / 2);
+    public void render(VertexConsumer vertexConsumer, Camera camera, float tickProgress) {
+        float f = MathHelper.sin((this.age + tickProgress - (float) (Math.PI * 2)) * 0.05F) * 2.0F;
+        float g = MathHelper.lerp(tickProgress, this.field_28248, this.field_28250);
+        float h = MathHelper.lerp(tickProgress, this.field_40508, this.field_40507) + (float) (Math.PI / 2);
         Quaternionf quaternionf = new Quaternionf();
         quaternionf.rotationY(g).rotateX(-h).rotateY(f);
-        this.render(vertexConsumer, camera, quaternionf, tickDelta);
+        this.render(vertexConsumer, camera, quaternionf, tickProgress);
         quaternionf.rotationY((float) -Math.PI + g).rotateX(h).rotateY(f);
-        this.render(vertexConsumer, camera, quaternionf, tickDelta);
+        this.render(vertexConsumer, camera, quaternionf, tickProgress);
     }
 
     @Override

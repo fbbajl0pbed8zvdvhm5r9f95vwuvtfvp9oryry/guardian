@@ -22,28 +22,17 @@ import net.minecraft.util.math.MathHelper;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class UnstitchAtlasSource implements AtlasSource {
+public record UnstitchAtlasSource(Identifier resource, List<UnstitchAtlasSource.Region> regions, double divisorX, double divisorY) implements AtlasSource {
     static final Logger LOGGER = LogUtils.getLogger();
     public static final MapCodec<UnstitchAtlasSource> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                Identifier.CODEC.fieldOf("resource").forGetter(source -> source.resource),
-                Codecs.nonEmptyList(UnstitchAtlasSource.Region.CODEC.listOf()).fieldOf("regions").forGetter(source -> source.regions),
-                Codec.DOUBLE.optionalFieldOf("divisor_x", 1.0).forGetter(source -> source.divisorX),
-                Codec.DOUBLE.optionalFieldOf("divisor_y", 1.0).forGetter(source -> source.divisorY)
+                Identifier.CODEC.fieldOf("resource").forGetter(UnstitchAtlasSource::resource),
+                Codecs.nonEmptyList(UnstitchAtlasSource.Region.CODEC.listOf()).fieldOf("regions").forGetter(UnstitchAtlasSource::regions),
+                Codec.DOUBLE.optionalFieldOf("divisor_x", 1.0).forGetter(UnstitchAtlasSource::divisorX),
+                Codec.DOUBLE.optionalFieldOf("divisor_y", 1.0).forGetter(UnstitchAtlasSource::divisorY)
             )
             .apply(instance, UnstitchAtlasSource::new)
     );
-    private final Identifier resource;
-    private final List<UnstitchAtlasSource.Region> regions;
-    private final double divisorX;
-    private final double divisorY;
-
-    public UnstitchAtlasSource(Identifier resource, List<UnstitchAtlasSource.Region> regions, double divisorX, double divisorY) {
-        this.resource = resource;
-        this.regions = regions;
-        this.divisorX = divisorX;
-        this.divisorY = divisorY;
-    }
 
     @Override
     public void load(ResourceManager resourceManager, AtlasSource.SpriteRegions regions) {
@@ -61,12 +50,12 @@ public class UnstitchAtlasSource implements AtlasSource {
     }
 
     @Override
-    public AtlasSourceType getType() {
-        return AtlasSourceManager.UNSTITCH;
+    public MapCodec<UnstitchAtlasSource> getCodec() {
+        return CODEC;
     }
 
     @Environment(EnvType.CLIENT)
-    record Region(Identifier sprite, double x, double y, double width, double height) {
+    public record Region(Identifier sprite, double x, double y, double width, double height) {
         public static final Codec<UnstitchAtlasSource.Region> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Identifier.CODEC.fieldOf("sprite").forGetter(UnstitchAtlasSource.Region::sprite),

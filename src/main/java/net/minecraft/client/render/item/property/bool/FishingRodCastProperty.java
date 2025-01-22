@@ -17,12 +17,10 @@ public record FishingRodCastProperty() implements BooleanProperty {
     public static final MapCodec<FishingRodCastProperty> CODEC = MapCodec.unit(new FishingRodCastProperty());
 
     @Override
-    public boolean getValue(
-        ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed, ModelTransformationMode modelTransformationMode
-    ) {
-        if (user instanceof PlayerEntity playerEntity && playerEntity.fishHook != null) {
+    public boolean test(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed, ModelTransformationMode transformationMode) {
+        if (entity instanceof PlayerEntity playerEntity && playerEntity.fishHook != null) {
             Arm arm = FishingBobberEntityRenderer.getArmHoldingRod(playerEntity);
-            return user.getStackInArm(arm) == stack;
+            return entity.getStackInArm(arm) == stack;
         } else {
             return false;
         }

@@ -1,17 +1,31 @@
 package net.minecraft.nbt;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.collect.Lists;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
-import java.util.List;
+import it.unimi.dsi.fastutil.bytes.ByteArrayList;
+import it.unimi.dsi.fastutil.bytes.ByteList;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongList;
+import java.nio.ByteBuffer;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
+import java.util.stream.LongStream;
+import java.util.stream.Stream;
+import java.util.stream.Stream.Builder;
+import javax.annotation.Nullable;
 import net.minecraft.text.Text;
 
 /**
@@ -20,15 +34,13 @@ import net.minecraft.text.Text;
  * @apiNote Methods in this class throw {@code CommandSyntaxException} to indicate
  * syntax errors within the NBT representation.
  */
-public class StringNbtReader {
+public class StringNbtReader<T> {
     public static final SimpleCommandExceptionType TRAILING = new SimpleCommandExceptionType(Text.translatable("argument.nbt.trailing"));
     public static final SimpleCommandExceptionType EXPECTED_KEY = new SimpleCommandExceptionType(Text.translatable("argument.nbt.expected.key"));
     public static final SimpleCommandExceptionType EXPECTED_VALUE = new SimpleCommandExceptionType(Text.translatable("argument.nbt.expected.value"));
-    public static final Dynamic2CommandExceptionType LIST_MIXED = new Dynamic2CommandExceptionType(
-        (receivedType, expectedType) -> Text.stringifiedTranslatable("argument.nbt.list.mixed", receivedType, expectedType)
-    );
+    public static final SimpleCommandExceptionType EXPECTED_COMPOUND = new SimpleCommandExceptionType(Text.translatable("argument.nbt.expected.compound"));
     public static final Dynamic2CommandExceptionType ARRAY_MIXED = new Dynamic2CommandExceptionType(
-        (receivedType, expectedType) -> Text.stringifiedTranslatable("argument.nbt.array.mixed", receivedType, expectedType)
+        (value, arrayType) -> Text.stringifiedTranslatable("argument.nbt.array.mixed", value, arrayType)
     );
     public static final DynamicCommandExceptionType ARRAY_INVALID = new DynamicCommandExceptionType(
         type -> Text.stringifiedTranslatable("argument.nbt.array.invalid", type)
@@ -46,115 +58,164 @@ public class StringNbtReader {
     private static final Pattern LONG_PATTERN = Pattern.compile("[-+]?(?:0|[1-9][0-9]*)l", 2);
     private static final Pattern SHORT_PATTERN = Pattern.compile("[-+]?(?:0|[1-9][0-9]*)s", 2);
     private static final Pattern INT_PATTERN = Pattern.compile("[-+]?(?:0|[1-9][0-9]*)");
-    public static final Codec<NbtCompound> STRINGIFIED_CODEC = Codec.STRING.comapFlatMap(nbt -> {
-        try {
-            return DataResult.success(new StringNbtReader(new StringReader(nbt)).readCompound(), Lifecycle.stable());
-        } catch (CommandSyntaxException commandSyntaxException) {
-            return DataResult.error(commandSyntaxException::getMessage);
-        }
-    }, NbtCompound::toString);
+    public static final Codec<NbtCompound> STRINGIFIED_CODEC = Codec.STRING
+        .comapFlatMap(
+            snbt -> {
+                try {
+                    NbtElement nbtElement = read(NbtOps.INSTANCE, snbt);
+                    return nbtElement instanceof NbtCompound nbtCompound
+                        ? DataResult.success(nbtCompound, Lifecycle.stable())
+                        : DataResult.error(() -> "Expected compound tag, got " + nbtElement);
+                } catch (CommandSyntaxException commandSyntaxException) {
+                    return DataResult.error(commandSyntaxException::getMessage);
+                }
+            },
+            NbtCompound::toString
+        );
     public static final Codec<NbtCompound> NBT_COMPOUND_CODEC = Codec.withAlternative(STRINGIFIED_CODEC, NbtCompound.CODEC);
+    private final DynamicOps<T> ops;
     private final StringReader reader;
 
-    /**
-     * {@return the NBT compound parsed from the {@code string}}
-     * 
-     * @throws CommandSyntaxException if the reader detects a syntax error (including
-     * {@linkplain #TRAILING trailing strings})
-     */
-    public static NbtCompound parse(String string) throws CommandSyntaxException {
-        return new StringNbtReader(new StringReader(string)).readCompound();
-    }
-
-    @VisibleForTesting
-    NbtCompound readCompound() throws CommandSyntaxException {
-        NbtCompound nbtCompound = this.parseCompound();
-        this.reader.skipWhitespace();
-        if (this.reader.canRead()) {
-            throw TRAILING.createWithContext(this.reader);
-        } else {
+    private static NbtCompound expectCompound(StringReader reader, NbtElement nbtElement) throws CommandSyntaxException {
+        if (nbtElement instanceof NbtCompound nbtCompound) {
             return nbtCompound;
+        } else {
+            throw EXPECTED_COMPOUND.createWithContext(reader);
         }
     }
 
-    public StringNbtReader(StringReader reader) {
+    public static NbtCompound readCompound(String snbt) throws CommandSyntaxException {
+        StringReader stringReader = new StringReader(snbt);
+        return expectCompound(stringReader, read(NbtOps.INSTANCE, stringReader));
+    }
+
+    public static <T> T read(DynamicOps<T> ops, String snbt) throws CommandSyntaxException {
+        return read(ops, new StringReader(snbt));
+    }
+
+    public static <T> T read(DynamicOps<T> ops, StringReader reader) throws CommandSyntaxException {
+        T object = new StringNbtReader<>(ops, reader).parseElement();
+        reader.skipWhitespace();
+        if (reader.canRead()) {
+            throw TRAILING.createWithContext(reader);
+        } else {
+            return object;
+        }
+    }
+
+    public static <T> T readAsArgument(DynamicOps<T> ops, StringReader reader) throws CommandSyntaxException {
+        return new StringNbtReader<>(ops, reader).parseElement();
+    }
+
+    public static NbtCompound readCompoundAsArgument(StringReader reader) throws CommandSyntaxException {
+        NbtElement nbtElement = readAsArgument(NbtOps.INSTANCE, reader);
+        return expectCompound(reader, nbtElement);
+    }
+
+    private StringNbtReader(DynamicOps<T> ops, StringReader reader) {
+        this.ops = ops;
         this.reader = reader;
     }
 
-    protected String readString() throws CommandSyntaxException {
-        this.reader.skipWhitespace();
-        if (!this.reader.canRead()) {
-            throw EXPECTED_KEY.createWithContext(this.reader);
+    @VisibleForTesting
+    public static String readString(StringReader reader) throws CommandSyntaxException {
+        reader.skipWhitespace();
+        if (!reader.canRead()) {
+            throw EXPECTED_KEY.createWithContext(reader);
         } else {
-            return this.reader.readString();
+            return reader.readString();
         }
     }
 
-    protected NbtElement parseElementPrimitive() throws CommandSyntaxException {
+    private T parsePrimitive() throws CommandSyntaxException {
         this.reader.skipWhitespace();
         int i = this.reader.getCursor();
         if (StringReader.isQuotedStringStart(this.reader.peek())) {
-            return NbtString.of(this.reader.readQuotedString());
+            return this.ops.createString(this.reader.readQuotedString());
         } else {
             String string = this.reader.readUnquotedString();
             if (string.isEmpty()) {
                 this.reader.setCursor(i);
                 throw EXPECTED_VALUE.createWithContext(this.reader);
             } else {
-                return this.parsePrimitive(string);
+                return this.parseUnquoted(string);
             }
         }
     }
 
-    private NbtElement parsePrimitive(String input) {
-        if ("true".equalsIgnoreCase(input)) {
-            return NbtByte.ONE;
-        }
-
-        if ("false".equalsIgnoreCase(input)) {
-            return NbtByte.ZERO;
-        }
-
+    @Nullable
+    private static Number parseNumber(String string) {
         try {
-            char c = Character.toLowerCase(input.charAt(input.length() - 1));
+            char c = Character.toLowerCase(string.charAt(string.length() - 1));
             switch (c) {
                 case 'b':
-                    if (BYTE_PATTERN.matcher(input).matches()) {
-                        return NbtByte.of(Byte.parseByte(input.substring(0, input.length() - 1)));
+                    if (BYTE_PATTERN.matcher(string).matches()) {
+                        return Byte.parseByte(string.substring(0, string.length() - 1));
                     }
                     break;
                 case 'd':
-                    if (DOUBLE_PATTERN.matcher(input).matches()) {
-                        return NbtDouble.of(Double.parseDouble(input.substring(0, input.length() - 1)));
+                    if (DOUBLE_PATTERN.matcher(string).matches()) {
+                        return Double.parseDouble(string.substring(0, string.length() - 1));
                     }
                     break;
                 case 'f':
-                    if (FLOAT_PATTERN.matcher(input).matches()) {
-                        return NbtFloat.of(Float.parseFloat(input.substring(0, input.length() - 1)));
+                    if (FLOAT_PATTERN.matcher(string).matches()) {
+                        return Float.parseFloat(string.substring(0, string.length() - 1));
                     }
                     break;
                 case 'l':
-                    if (LONG_PATTERN.matcher(input).matches()) {
-                        return NbtLong.of(Long.parseLong(input.substring(0, input.length() - 1)));
+                    if (LONG_PATTERN.matcher(string).matches()) {
+                        return Long.parseLong(string.substring(0, string.length() - 1));
                     }
                     break;
                 case 's':
-                    if (SHORT_PATTERN.matcher(input).matches()) {
-                        return NbtShort.of(Short.parseShort(input.substring(0, input.length() - 1)));
+                    if (SHORT_PATTERN.matcher(string).matches()) {
+                        return Short.parseShort(string.substring(0, string.length() - 1));
                     }
             }
 
-            if (INT_PATTERN.matcher(input).matches()) {
-                return NbtInt.of(Integer.parseInt(input));
+            if (INT_PATTERN.matcher(string).matches()) {
+                return Integer.parseInt(string);
             }
 
-            if (DOUBLE_PATTERN_IMPLICIT.matcher(input).matches()) {
-                return NbtDouble.of(Double.parseDouble(input));
+            if (DOUBLE_PATTERN_IMPLICIT.matcher(string).matches()) {
+                return Double.parseDouble(string);
             }
-        } catch (NumberFormatException var3) {
+        } catch (NumberFormatException var2) {
         }
 
-        return NbtString.of(input);
+        return null;
+    }
+
+    private T parseUnquoted(String string) {
+        if ("true".equalsIgnoreCase(string)) {
+            return this.ops.createBoolean(true);
+        }
+
+        if ("false".equalsIgnoreCase(string)) {
+            return this.ops.createBoolean(false);
+        }
+
+        Number number = parseNumber(string);
+        if (number != null) {
+            return (T)(switch (number) {
+                case Float float_ -> (Object)this.ops.createFloat(float_);
+                case Double double_ -> (Object)this.ops.createDouble(double_);
+                case Byte byte_ -> (Object)this.ops.createByte(byte_);
+                case Short short_ -> (Object)this.ops.createShort(short_);
+                case Integer integer -> (Object)this.ops.createInt(integer);
+                case Long long_ -> (Object)this.ops.createLong(long_);
+                default -> throw new UnsupportedOperationException();
+            });
+        } else {
+            return this.ops.createString(string);
+        }
+    }
+
+    @Nullable
+    private Number readNumber() {
+        String string = this.reader.readUnquotedString();
+        return string.isEmpty() ? null : parseNumber(string);
     }
 
     /**
@@ -162,7 +223,7 @@ public class StringNbtReader {
      * 
      * @throws CommandSyntaxException if the reader detects a syntax error
      */
-    public NbtElement parseElement() throws CommandSyntaxException {
+    private T parseElement() throws CommandSyntaxException {
         this.reader.skipWhitespace();
         if (!this.reader.canRead()) {
             throw EXPECTED_VALUE.createWithContext(this.reader);
@@ -171,12 +232,12 @@ public class StringNbtReader {
             if (c == '{') {
                 return this.parseCompound();
             } else {
-                return c == '[' ? this.parseArray() : this.parseElementPrimitive();
+                return c == '[' ? this.parseArray() : this.parsePrimitive();
             }
         }
     }
 
-    protected NbtElement parseArray() throws CommandSyntaxException {
+    private T parseArray() throws CommandSyntaxException {
         return this.reader.canRead(3) && !StringReader.isQuotedStringStart(this.reader.peek(1)) && this.reader.peek(2) == ';'
             ? this.parseElementPrimitiveArray()
             : this.parseList();
@@ -187,21 +248,21 @@ public class StringNbtReader {
      * 
      * @throws CommandSyntaxException if the reader detects a syntax error
      */
-    public NbtCompound parseCompound() throws CommandSyntaxException {
+    private T parseCompound() throws CommandSyntaxException {
         this.expect('{');
-        NbtCompound nbtCompound = new NbtCompound();
+        Map<String, T> map = new HashMap<>();
         this.reader.skipWhitespace();
 
         while (this.reader.canRead() && this.reader.peek() != '}') {
             int i = this.reader.getCursor();
-            String string = this.readString();
+            String string = readString(this.reader);
             if (string.isEmpty()) {
                 this.reader.setCursor(i);
                 throw EXPECTED_KEY.createWithContext(this.reader);
             }
 
             this.expect(':');
-            nbtCompound.put(string, this.parseElement());
+            map.put(string, this.parseElement());
             if (!this.readComma()) {
                 break;
             }
@@ -212,31 +273,20 @@ public class StringNbtReader {
         }
 
         this.expect('}');
-        return nbtCompound;
+        return this.ops.createMap(map.entrySet().stream().map(entry -> Pair.of(this.ops.createString(entry.getKey()), entry.getValue())));
     }
 
-    private NbtElement parseList() throws CommandSyntaxException {
+    private T parseList() throws CommandSyntaxException {
         this.expect('[');
         this.reader.skipWhitespace();
         if (!this.reader.canRead()) {
             throw EXPECTED_VALUE.createWithContext(this.reader);
         }
 
-        NbtList nbtList = new NbtList();
-        NbtType<?> nbtType = null;
+        Builder<T> builder = Stream.builder();
 
         while (this.reader.peek() != ']') {
-            int i = this.reader.getCursor();
-            NbtElement nbtElement = this.parseElement();
-            NbtType<?> nbtType2 = nbtElement.getNbtType();
-            if (nbtType == null) {
-                nbtType = nbtType2;
-            } else if (nbtType2 != nbtType) {
-                this.reader.setCursor(i);
-                throw LIST_MIXED.createWithContext(this.reader, nbtType2.getCommandFeedbackName(), nbtType.getCommandFeedbackName());
-            }
-
-            nbtList.add(nbtElement);
+            builder.add(this.parseElement());
             if (!this.readComma()) {
                 break;
             }
@@ -247,10 +297,10 @@ public class StringNbtReader {
         }
 
         this.expect(']');
-        return nbtList;
+        return this.ops.createList(builder.build());
     }
 
-    private NbtElement parseElementPrimitiveArray() throws CommandSyntaxException {
+    private T parseElementPrimitiveArray() throws CommandSyntaxException {
         this.expect('[');
         int i = this.reader.getCursor();
         char c = this.reader.read();
@@ -261,41 +311,33 @@ public class StringNbtReader {
         }
 
         if (c == 'B') {
-            return new NbtByteArray(this.readArray(NbtByteArray.TYPE, NbtByte.TYPE));
+            return this.ops.createByteList(this.parseByteArray());
         }
 
         if (c == 'L') {
-            return new NbtLongArray(this.readArray(NbtLongArray.TYPE, NbtLong.TYPE));
+            return this.ops.createLongList(this.parseLongArray());
         }
 
         if (c == 'I') {
-            return new NbtIntArray(this.readArray(NbtIntArray.TYPE, NbtInt.TYPE));
+            return this.ops.createIntList(this.parseIntArray());
         }
 
         this.reader.setCursor(i);
         throw ARRAY_INVALID.createWithContext(this.reader, String.valueOf(c));
     }
 
-    private <T extends Number> List<T> readArray(NbtType<?> arrayTypeReader, NbtType<?> typeReader) throws CommandSyntaxException {
-        List<T> list = Lists.newArrayList();
+    private ByteBuffer parseByteArray() throws CommandSyntaxException {
+        ByteList byteList = new ByteArrayList();
 
         while (this.reader.peek() != ']') {
             int i = this.reader.getCursor();
-            NbtElement nbtElement = this.parseElement();
-            NbtType<?> nbtType = nbtElement.getNbtType();
-            if (nbtType != typeReader) {
+            Number number = this.readNumber();
+            if (!(number instanceof Byte byte_)) {
                 this.reader.setCursor(i);
-                throw ARRAY_MIXED.createWithContext(this.reader, nbtType.getCommandFeedbackName(), arrayTypeReader.getCommandFeedbackName());
+                throw ARRAY_MIXED.createWithContext(this.reader, number, "byte array");
             }
 
-            if (typeReader == NbtByte.TYPE) {
-                list.add((T)((AbstractNbtNumber)nbtElement).byteValue());
-            } else if (typeReader == NbtLong.TYPE) {
-                list.add((T)((AbstractNbtNumber)nbtElement).longValue());
-            } else {
-                list.add((T)((AbstractNbtNumber)nbtElement).intValue());
-            }
-
+            byteList.add(byte_);
             if (!this.readComma()) {
                 break;
             }
@@ -306,7 +348,57 @@ public class StringNbtReader {
         }
 
         this.expect(']');
-        return list;
+        return ByteBuffer.wrap(byteList.toByteArray());
+    }
+
+    private IntStream parseIntArray() throws CommandSyntaxException {
+        IntList intList = new IntArrayList();
+
+        while (this.reader.peek() != ']') {
+            int i = this.reader.getCursor();
+            Number number = this.readNumber();
+            if (!(number instanceof Integer integer)) {
+                this.reader.setCursor(i);
+                throw ARRAY_MIXED.createWithContext(this.reader, number, "int array");
+            }
+
+            intList.add(integer);
+            if (!this.readComma()) {
+                break;
+            }
+
+            if (!this.reader.canRead()) {
+                throw EXPECTED_VALUE.createWithContext(this.reader);
+            }
+        }
+
+        this.expect(']');
+        return intList.intStream();
+    }
+
+    private LongStream parseLongArray() throws CommandSyntaxException {
+        LongList longList = new LongArrayList();
+
+        while (this.reader.peek() != ']') {
+            int i = this.reader.getCursor();
+            Number number = this.readNumber();
+            if (!(number instanceof Long long_)) {
+                this.reader.setCursor(i);
+                throw ARRAY_MIXED.createWithContext(this.reader, number, "long array");
+            }
+
+            longList.add(long_);
+            if (!this.readComma()) {
+                break;
+            }
+
+            if (!this.reader.canRead()) {
+                throw EXPECTED_VALUE.createWithContext(this.reader);
+            }
+        }
+
+        this.expect(']');
+        return longList.longStream();
     }
 
     private boolean readComma() {

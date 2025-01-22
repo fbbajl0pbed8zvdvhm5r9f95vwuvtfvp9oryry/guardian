@@ -613,12 +613,12 @@ public class FoxEntity extends AnimalEntity {
         return this.getFoxFlag(ROLLING_HEAD_FLAG);
     }
 
-    public float getHeadRoll(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.lastHeadRollProgress, this.headRollProgress) * 0.11F * (float) Math.PI;
+    public float getHeadRoll(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastHeadRollProgress, this.headRollProgress) * 0.11F * (float) Math.PI;
     }
 
-    public float getBodyRotationHeightOffset(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.lastExtraRollingHeight, this.extraRollingHeight);
+    public float getBodyRotationHeightOffset(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastExtraRollingHeight, this.extraRollingHeight);
     }
 
     @Override

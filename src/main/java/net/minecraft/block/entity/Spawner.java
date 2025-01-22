@@ -1,11 +1,9 @@
 package net.minecraft.block.entity;
 
-import java.util.List;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
-import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.EntityType;
-import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.registry.Registries;
@@ -18,20 +16,20 @@ import net.minecraft.util.math.random.Random;
 public interface Spawner {
     void setEntityType(EntityType<?> type, Random random);
 
-    static void appendSpawnDataToTooltip(ItemStack stack, List<Text> tooltip, String spawnDataKey) {
-        Text text = getSpawnedEntityText(stack, spawnDataKey);
+    static void appendSpawnDataToTooltip(NbtComponent nbtComponent, Consumer<Text> textConsumer, String spawnDataKey) {
+        Text text = getSpawnedEntityText(nbtComponent, spawnDataKey);
         if (text != null) {
-            tooltip.add(text);
+            textConsumer.accept(text);
         } else {
-            tooltip.add(ScreenTexts.EMPTY);
-            tooltip.add(Text.translatable("block.minecraft.spawner.desc1").formatted(Formatting.GRAY));
-            tooltip.add(ScreenTexts.space().append(Text.translatable("block.minecraft.spawner.desc2").formatted(Formatting.BLUE)));
+            textConsumer.accept(ScreenTexts.EMPTY);
+            textConsumer.accept(Text.translatable("block.minecraft.spawner.desc1").formatted(Formatting.GRAY));
+            textConsumer.accept(ScreenTexts.space().append(Text.translatable("block.minecraft.spawner.desc2").formatted(Formatting.BLUE)));
         }
     }
 
     @Nullable
-    static Text getSpawnedEntityText(ItemStack stack, String spawnDataKey) {
-        NbtCompound nbtCompound = stack.getOrDefault(DataComponentTypes.BLOCK_ENTITY_DATA, NbtComponent.DEFAULT).getNbt();
+    static Text getSpawnedEntityText(NbtComponent nbtComponent, String spawnDataKey) {
+        NbtCompound nbtCompound = nbtComponent.getNbt();
         Identifier identifier = getSpawnedEntityId(nbtCompound, spawnDataKey);
         return identifier != null
             ? Registries.ENTITY_TYPE

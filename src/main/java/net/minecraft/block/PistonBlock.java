@@ -344,6 +344,10 @@ public class PistonBlock extends FacingBlock {
         for (int l = list3.size() - 1; l >= 0; l--) {
             BlockState blockState9 = blockStates[i++];
             BlockPos blockPos7 = list3.get(l);
+            if (world instanceof ServerWorld serverWorld) {
+                blockState9.onStateReplaced(serverWorld, blockPos7, false);
+            }
+
             blockState9.prepare(world, blockPos7, 2);
             world.updateNeighborsAlways(blockPos7, blockState9.getBlock(), wireOrientation);
         }

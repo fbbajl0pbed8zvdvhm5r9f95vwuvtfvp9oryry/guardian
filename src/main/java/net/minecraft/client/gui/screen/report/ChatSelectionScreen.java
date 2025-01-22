@@ -97,8 +97,8 @@ public class ChatSelectionScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        super.render(context, mouseX, mouseY, deltaTicks);
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 10, Colors.WHITE);
         AbuseReportLimits abuseReportLimits = this.reporter.getSender().getLimits();
         int i = this.report.getSelectedMessages().size();
@@ -301,7 +301,7 @@ public class ChatSelectionScreen extends Screen {
 
             @Override
             public void render(
-                DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+                DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
             ) {
                 if (this.isSelected() && this.fromReportedPlayer) {
                     this.drawCheckmark(context, y, x, entryHeight);
@@ -411,7 +411,7 @@ public class ChatSelectionScreen extends Screen {
 
             @Override
             public void render(
-                DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+                DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
             ) {
                 int i = x - 12 + 4;
                 int j = y + (entryHeight - 12) / 2;
@@ -434,7 +434,7 @@ public class ChatSelectionScreen extends Screen {
         public static class SeparatorEntry extends ChatSelectionScreen.SelectionListWidget.Entry {
             @Override
             public void render(
-                DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+                DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
             ) {
             }
         }
@@ -449,7 +449,7 @@ public class ChatSelectionScreen extends Screen {
 
             @Override
             public void render(
-                DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+                DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
             ) {
                 int i = y + entryHeight / 2;
                 int j = x + entryWidth - 8;

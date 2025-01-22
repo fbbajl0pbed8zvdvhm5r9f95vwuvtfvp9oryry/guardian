@@ -60,33 +60,9 @@ public class TestInstanceBlockScreen extends Screen {
     @Override
     protected void init() {
         int i = this.width / 2 - 158;
-        this.addDrawableChild(ButtonWidget.builder(Text.literal("Run Test"), button -> {
-            this.executeAction(TestInstanceBlockActionC2SPacket.Action.RUN);
-            this.client.setScreen(null);
-        }).dimensions(this.getX(0, 3), 210, getRoundedWidth(3), 20).build());
-        this.addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, button -> this.onDone()).dimensions(this.getX(1, 3), 210, getRoundedWidth(3), 20).build());
-        this.addDrawableChild(
-            ButtonWidget.builder(ScreenTexts.CANCEL, button -> this.onCancel()).dimensions(this.getX(2, 3), 210, getRoundedWidth(3), 20).build()
-        );
         boolean bl = SharedConstants.isDevelopment;
         int j = bl ? 3 : 2;
         int k = getRoundedWidth(j);
-        int l = 0;
-        this.addDrawableChild(ButtonWidget.builder(Text.translatable("Reset and Load"), button -> {
-            this.executeAction(TestInstanceBlockActionC2SPacket.Action.RESET);
-            this.client.setScreen(null);
-        }).dimensions(this.getX(l++, j), 185, k, 20).build());
-        this.saveButton = this.addDrawableChild(ButtonWidget.builder(Text.translatable("Save Structure"), button -> {
-            this.executeAction(TestInstanceBlockActionC2SPacket.Action.SAVE);
-            this.client.setScreen(null);
-        }).dimensions(this.getX(l++, j), 185, k, 20).build());
-        if (bl) {
-            this.exportButton = this.addDrawableChild(ButtonWidget.builder(Text.literal("Export Structure"), button -> {
-                this.executeAction(TestInstanceBlockActionC2SPacket.Action.EXPORT);
-                this.client.setScreen(null);
-            }).dimensions(this.getX(l++, j), 185, k, 20).build());
-        }
-
         this.testIdTextField = new TextFieldWidget(this.textRenderer, i, 40, 316, 20, Text.translatable("test_instance_block.test_id"));
         this.testIdTextField.setMaxLength(128);
         Optional<RegistryKey<TestInstance>> optional = this.testInstanceBlockEntity.getTestKey();
@@ -99,7 +75,7 @@ public class TestInstanceBlockScreen extends Screen {
         this.statusWidget = new ScrollableTextWidget(i, 70, 316, 8 * 9, Text.literal(""), this.textRenderer);
         this.addDrawableChild(this.statusWidget);
         Vec3i vec3i = this.testInstanceBlockEntity.getSize();
-        l = 0;
+        int l = 0;
         this.sizeXField = new TextFieldWidget(this.textRenderer, this.getX(l++, 5), 160, getRoundedWidth(5), 20, Text.translatable("structure_block.size.x"));
         this.sizeXField.setMaxLength(15);
         this.addDrawableChild(this.sizeXField);
@@ -121,6 +97,30 @@ public class TestInstanceBlockScreen extends Screen {
             CyclingButtonWidget.onOffBuilder(!this.testInstanceBlockEntity.shouldIgnoreEntities())
                 .omitKeyText()
                 .build(this.getX(l++, 5), 160, getRoundedWidth(5), 20, ENTITIES_TEXT)
+        );
+        l = 0;
+        this.addDrawableChild(ButtonWidget.builder(Text.translatable("test_instance.action.reset"), buttonWidget -> {
+            this.executeAction(TestInstanceBlockActionC2SPacket.Action.RESET);
+            this.client.setScreen(null);
+        }).dimensions(this.getX(l++, j), 185, k, 20).build());
+        this.saveButton = this.addDrawableChild(ButtonWidget.builder(Text.translatable("test_instance.action.save"), buttonWidget -> {
+            this.executeAction(TestInstanceBlockActionC2SPacket.Action.SAVE);
+            this.client.setScreen(null);
+        }).dimensions(this.getX(l++, j), 185, k, 20).build());
+        if (bl) {
+            this.exportButton = this.addDrawableChild(ButtonWidget.builder(Text.literal("Export Structure"), buttonWidget -> {
+                this.executeAction(TestInstanceBlockActionC2SPacket.Action.EXPORT);
+                this.client.setScreen(null);
+            }).dimensions(this.getX(l++, j), 185, k, 20).build());
+        }
+
+        this.addDrawableChild(ButtonWidget.builder(Text.translatable("test_instance.action.run"), buttonWidget -> {
+            this.executeAction(TestInstanceBlockActionC2SPacket.Action.RUN);
+            this.client.setScreen(null);
+        }).dimensions(this.getX(0, 3), 210, getRoundedWidth(3), 20).build());
+        this.addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, button -> this.onDone()).dimensions(this.getX(1, 3), 210, getRoundedWidth(3), 20).build());
+        this.addDrawableChild(
+            ButtonWidget.builder(ScreenTexts.CANCEL, button -> this.onCancel()).dimensions(this.getX(2, 3), 210, getRoundedWidth(3), 20).build()
         );
         this.refresh(true);
     }
@@ -163,11 +163,12 @@ public class TestInstanceBlockScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        super.render(context, mouseX, mouseY, deltaTicks);
+        int i = this.width / 2 - 158;
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 10, 16777215);
-        context.drawTextWithShadow(this.textRenderer, TEST_ID_TEXT, this.width / 2 - 153, 30, 12632256);
-        context.drawTextWithShadow(this.textRenderer, SIZE_TEXT, this.width / 2 - 153, 150, 12632256);
+        context.drawTextWithShadow(this.textRenderer, TEST_ID_TEXT, i, 30, 12632256);
+        context.drawTextWithShadow(this.textRenderer, SIZE_TEXT, i, 150, 12632256);
         context.drawTextWithShadow(this.textRenderer, ROTATION_TEXT, this.rotationButton.getX(), 150, 12632256);
         context.drawTextWithShadow(this.textRenderer, ENTITIES_TEXT, this.entitiesButton.getX(), 150, 12632256);
     }
@@ -175,7 +176,7 @@ public class TestInstanceBlockScreen extends Screen {
     private void refresh(boolean initial) {
         boolean bl = this.executeAction(initial ? TestInstanceBlockActionC2SPacket.Action.INIT : TestInstanceBlockActionC2SPacket.Action.QUERY);
         if (!bl) {
-            this.statusWidget.setMessage(Text.literal("Invalid test ID").formatted(Formatting.RED));
+            this.statusWidget.setMessage(Text.translatable("test_instance.description.invalid_id").formatted(Formatting.RED));
         }
 
         this.refresh();
@@ -222,6 +223,11 @@ public class TestInstanceBlockScreen extends Screen {
         } catch (NumberFormatException numberFormatException) {
             return 1;
         }
+    }
+
+    @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        this.renderInGameBackground(context);
     }
 }
 

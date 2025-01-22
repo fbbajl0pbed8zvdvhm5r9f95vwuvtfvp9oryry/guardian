@@ -56,7 +56,7 @@ public class SignModelRenderer implements SimpleSpecialModelRenderer {
         public SpecialModelRenderer<?> bake(LoadedEntityModels entityModels) {
             Model model = SignBlockEntityRenderer.createSignModel(entityModels, this.woodType, true);
             SpriteIdentifier spriteIdentifier = this.texture
-                .<SpriteIdentifier>map(TexturedRenderLayers::createSignTextureId)
+                .map(TexturedRenderLayers.SIGN_SPRITE_MAPPER::map)
                 .orElseGet(() -> TexturedRenderLayers.getSignTextureId(this.woodType));
             return new SignModelRenderer(model, spriteIdentifier);
         }

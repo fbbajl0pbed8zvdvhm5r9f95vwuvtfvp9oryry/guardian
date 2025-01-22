@@ -400,14 +400,14 @@ public abstract class DisplayEntity extends Entity {
         this.dataTracker.set(GLOW_COLOR_OVERRIDE, glowColorOverride);
     }
 
-    public float getLerpProgress(float delta) {
+    public float getLerpProgress(float tickProgress) {
         int i = this.interpolationDuration;
         if (i <= 0) {
             return 1.0F;
         }
 
         float f = (float)(this.age - this.interpolationStart);
-        float g = f + delta;
+        float g = f + tickProgress;
         float h = MathHelper.clamp(MathHelper.getLerpProgress(g, 0.0F, i), 0.0F, 1.0F);
         this.lerpProgress = h;
         return h;

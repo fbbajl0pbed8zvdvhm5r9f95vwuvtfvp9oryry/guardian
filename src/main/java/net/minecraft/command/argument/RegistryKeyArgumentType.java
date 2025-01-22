@@ -59,7 +59,7 @@ public class RegistryKeyArgumentType<T> implements ArgumentType<RegistryKey<T>> 
         return new RegistryKeyArgumentType<>(registryRef);
     }
 
-    private static <T> RegistryKey<T> getKey(
+    public static <T> RegistryKey<T> getKey(
         CommandContext<ServerCommandSource> context, String name, RegistryKey<Registry<T>> registryRef, DynamicCommandExceptionType invalidException
     ) throws CommandSyntaxException {
         RegistryKey<?> registryKey = context.getArgument(name, RegistryKey.class);

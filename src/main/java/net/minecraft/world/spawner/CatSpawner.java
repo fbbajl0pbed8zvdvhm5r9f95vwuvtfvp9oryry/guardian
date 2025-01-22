@@ -26,41 +26,29 @@ public class CatSpawner implements SpecialSpawner {
     private int cooldown;
 
     @Override
-    public int spawn(ServerWorld world, boolean spawnMonsters, boolean spawnAnimals) {
+    public void spawn(ServerWorld world, boolean spawnMonsters, boolean spawnAnimals) {
         if (spawnAnimals && world.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
             this.cooldown--;
-            if (this.cooldown > 0) {
-                return 0;
-            }
-
-            this.cooldown = 1200;
-            PlayerEntity playerEntity = world.getRandomAlivePlayer();
-            if (playerEntity == null) {
-                return 0;
-            }
-
-            Random random = world.random;
-            int i = (8 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
-            int j = (8 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
-            BlockPos blockPos = playerEntity.getBlockPos().add(i, 0, j);
-            int k = 10;
-            if (!world.isRegionLoaded(blockPos.getX() - 10, blockPos.getZ() - 10, blockPos.getX() + 10, blockPos.getZ() + 10)) {
-                return 0;
-            }
-
-            if (SpawnRestriction.isSpawnPosAllowed(EntityType.CAT, world, blockPos)) {
-                if (world.isNearOccupiedPointOfInterest(blockPos, 2)) {
-                    return this.spawnInHouse(world, blockPos);
-                }
-
-                if (world.getStructureAccessor().getStructureContaining(blockPos, StructureTags.CATS_SPAWN_IN).hasChildren()) {
-                    return this.spawnInSwampHut(world, blockPos);
+            if (this.cooldown <= 0) {
+                this.cooldown = 1200;
+                PlayerEntity playerEntity = world.getRandomAlivePlayer();
+                if (playerEntity != null) {
+                    Random random = world.random;
+                    int i = (8 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
+                    int j = (8 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
+                    BlockPos blockPos = playerEntity.getBlockPos().add(i, 0, j);
+                    int k = 10;
+                    if (world.isRegionLoaded(blockPos.getX() - 10, blockPos.getZ() - 10, blockPos.getX() + 10, blockPos.getZ() + 10)) {
+                        if (SpawnRestriction.isSpawnPosAllowed(EntityType.CAT, world, blockPos)) {
+                            if (world.isNearOccupiedPointOfInterest(blockPos, 2)) {
+                                this.spawnInHouse(world, blockPos);
+                            } else if (world.getStructureAccessor().getStructureContaining(blockPos, StructureTags.CATS_SPAWN_IN).hasChildren()) {
+                                this.spawnInSwampHut(world, blockPos);
+                            }
+                        }
+                    }
                 }
             }
-
-            return 0;
-        } else {
-            return 0;
         }
     }
 
@@ -71,18 +59,16 @@ public class CatSpawner implements SpecialSpawner {
      * 
      * @implNote Cats spawn when there are more than 5 occupied beds and less than 5 existing cats.
      */
-    private int spawnInHouse(ServerWorld world, BlockPos pos) {
+    private void spawnInHouse(ServerWorld world, BlockPos pos) {
         int i = 48;
         if (world.getPointOfInterestStorage()
                 .count(entry -> entry.matchesKey(PointOfInterestTypes.HOME), pos, 48, PointOfInterestStorage.OccupationStatus.IS_OCCUPIED)
             > 4L) {
             List<CatEntity> list = world.getNonSpectatingEntities(CatEntity.class, new Box(pos).expand(48.0, 8.0, 48.0));
             if (list.size() < 5) {
-                return this.spawn(pos, world);
+                this.spawn(pos, world, false);
             }
         }
-
-        return 0;
     }
 
     /**
@@ -90,10 +76,12 @@ public class CatSpawner implements SpecialSpawner {
      * 
      * @return the number of cats spawned
      */
-    private int spawnInSwampHut(ServerWorld world, BlockPos pos) {
+    private void spawnInSwampHut(ServerWorld world, BlockPos pos) {
         int i = 16;
         List<CatEntity> list = world.getNonSpectatingEntities(CatEntity.class, new Box(pos).expand(16.0, 8.0, 16.0));
-        return list.size() < 1 ? this.spawn(pos, world) : 0;
+        if (list.isEmpty()) {
+            this.spawn(pos, world, true);
+        }
     }
 
     /**
@@ -101,16 +89,17 @@ public class CatSpawner implements SpecialSpawner {
      * 
      * @return the number of cats spawned
      */
-    private int spawn(BlockPos pos, ServerWorld world) {
+    private void spawn(BlockPos pos, ServerWorld world, boolean persistent) {
         CatEntity catEntity = EntityType.CAT.create(world, SpawnReason.NATURAL);
-        if (catEntity == null) {
-            return 0;
-        }
+        if (catEntity != null) {
+            catEntity.initialize(world, world.getLocalDifficulty(pos), SpawnReason.NATURAL, null);
+            if (persistent) {
+                catEntity.setPersistent();
+            }
 
-        catEntity.initialize(world, world.getLocalDifficulty(pos), SpawnReason.NATURAL, null);
-        catEntity.refreshPositionAndAngles(pos, 0.0F, 0.0F);
-        world.spawnEntityAndPassengers(catEntity);
-        return 1;
+            catEntity.refreshPositionAndAngles(pos, 0.0F, 0.0F);
+            world.spawnEntityAndPassengers(catEntity);
+        }
     }
 }
 

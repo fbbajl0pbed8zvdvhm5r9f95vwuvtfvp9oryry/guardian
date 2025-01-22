@@ -865,7 +865,7 @@ public class DrawContext {
         ClientPlayerEntity clientPlayerEntity = this.client.player;
         float f = clientPlayerEntity == null
             ? 0.0F
-            : clientPlayerEntity.getItemCooldownManager().getCooldownProgress(stack, this.client.getRenderTickCounter().getTickDelta(true));
+            : clientPlayerEntity.getItemCooldownManager().getCooldownProgress(stack, this.client.getRenderTickCounter().getTickProgress(true));
         if (f > 0.0F) {
             int i = y + MathHelper.floor(16.0F * (1.0F - f));
             int j = i + MathHelper.ceil(16.0F * f);

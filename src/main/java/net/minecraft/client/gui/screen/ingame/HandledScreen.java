@@ -103,10 +103,10 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         int i = this.x;
         int j = this.y;
-        super.render(context, mouseX, mouseY, delta);
+        super.render(context, mouseX, mouseY, deltaTicks);
         context.getMatrices().push();
         context.getMatrices().translate(i, j, 0.0F);
         Slot slot = this.focusedSlot;
@@ -162,9 +162,9 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
     }
 
     @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         this.renderInGameBackground(context);
-        this.drawBackground(context, delta, mouseX, mouseY);
+        this.drawBackground(context, deltaTicks, mouseX, mouseY);
     }
 
     @Override
@@ -225,7 +225,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
         context.drawText(this.textRenderer, this.playerInventoryTitle, this.playerInventoryTitleX, this.playerInventoryTitleY, 4210752, false);
     }
 
-    protected abstract void drawBackground(DrawContext context, float delta, int mouseX, int mouseY);
+    protected abstract void drawBackground(DrawContext context, float deltaTicks, int mouseX, int mouseY);
 
     protected void drawSlot(DrawContext context, Slot slot) {
         int i = slot.x;

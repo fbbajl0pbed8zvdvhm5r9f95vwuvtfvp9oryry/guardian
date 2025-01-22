@@ -301,10 +301,10 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (this.isOpen()) {
             if (!Screen.hasControlDown()) {
-                this.displayTime += delta;
+                this.displayTime += deltaTicks;
             }
 
             context.getMatrices().push();
@@ -312,14 +312,14 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
             int i = this.getLeft();
             int j = this.getTop();
             context.drawTexture(RenderLayer::getGuiTextured, TEXTURE, i, j, 1.0F, 1.0F, 147, 166, 256, 256);
-            this.searchField.render(context, mouseX, mouseY, delta);
+            this.searchField.render(context, mouseX, mouseY, deltaTicks);
 
             for (RecipeGroupButtonWidget recipeGroupButtonWidget : this.tabButtons) {
-                recipeGroupButtonWidget.render(context, mouseX, mouseY, delta);
+                recipeGroupButtonWidget.render(context, mouseX, mouseY, deltaTicks);
             }
 
-            this.toggleCraftableButton.render(context, mouseX, mouseY, delta);
-            this.recipesArea.draw(context, i, j, mouseX, mouseY, delta);
+            this.toggleCraftableButton.render(context, mouseX, mouseY, deltaTicks);
+            this.recipesArea.draw(context, i, j, mouseX, mouseY, deltaTicks);
             context.getMatrices().pop();
         }
     }

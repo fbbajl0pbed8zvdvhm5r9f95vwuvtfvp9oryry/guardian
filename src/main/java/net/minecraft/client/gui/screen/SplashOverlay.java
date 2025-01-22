@@ -62,7 +62,7 @@ public class SplashOverlay extends Overlay {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         int i = context.getScaledWindowWidth();
         int j = context.getScaledWindowHeight();
         long l = Util.getMeasuringTimeMs();
@@ -75,7 +75,7 @@ public class SplashOverlay extends Overlay {
         float h;
         if (f >= 1.0F) {
             if (this.client.currentScreen != null) {
-                this.client.currentScreen.render(context, 0, 0, delta);
+                this.client.currentScreen.render(context, 0, 0, deltaTicks);
             }
 
             int k = MathHelper.ceil((1.0F - MathHelper.clamp(f - 1.0F, 0.0F, 1.0F)) * 255.0F);
@@ -83,7 +83,7 @@ public class SplashOverlay extends Overlay {
             h = 1.0F - MathHelper.clamp(f - 1.0F, 0.0F, 1.0F);
         } else if (this.reloading) {
             if (this.client.currentScreen != null && g < 1.0F) {
-                this.client.currentScreen.render(context, mouseX, mouseY, delta);
+                this.client.currentScreen.render(context, mouseX, mouseY, deltaTicks);
             }
 
             int m = MathHelper.ceil(MathHelper.clamp(g, 0.15, 1.0) * 255.0);

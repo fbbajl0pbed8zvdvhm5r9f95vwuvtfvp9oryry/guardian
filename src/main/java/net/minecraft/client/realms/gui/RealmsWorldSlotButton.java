@@ -80,7 +80,7 @@ public class RealmsWorldSlotButton extends ButtonWidget {
     }
 
     @Override
-    public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (this.state != null) {
             int i = this.getX();
             int j = this.getY();

@@ -17,13 +17,13 @@ public interface SmithingRecipe extends Recipe<SmithingRecipeInput> {
 
     default boolean matches(SmithingRecipeInput smithingRecipeInput, World world) {
         return Ingredient.matches(this.template(), smithingRecipeInput.template())
-            && Ingredient.matches(this.base(), smithingRecipeInput.base())
+            && this.base().test(smithingRecipeInput.base())
             && Ingredient.matches(this.addition(), smithingRecipeInput.addition());
     }
 
     Optional<Ingredient> template();
 
-    Optional<Ingredient> base();
+    Ingredient base();
 
     Optional<Ingredient> addition();
 

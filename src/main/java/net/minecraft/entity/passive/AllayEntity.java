@@ -433,8 +433,8 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
             || !this.getWorld().getBlockState(this.jukeboxPos).isOf(Blocks.JUKEBOX);
     }
 
-    public float getItemHoldAnimationTicks(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.lastItemHoldAnimationTicks, this.itemHoldAnimationTicks) / 5.0F;
+    public float getItemHoldAnimationTicks(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastItemHoldAnimationTicks, this.itemHoldAnimationTicks) / 5.0F;
     }
 
     public boolean isSpinning() {
@@ -442,8 +442,8 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
         return f < 15.0F;
     }
 
-    public float getSpinningAnimationTicks(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.lastSpinningAnimationTicks, this.spinningAnimationTicks) / 15.0F;
+    public float getSpinningAnimationTicks(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastSpinningAnimationTicks, this.spinningAnimationTicks) / 15.0F;
     }
 
     @Override

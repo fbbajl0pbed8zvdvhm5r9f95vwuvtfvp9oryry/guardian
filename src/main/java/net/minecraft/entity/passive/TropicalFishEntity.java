@@ -3,6 +3,7 @@ package net.minecraft.entity.passive;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
@@ -17,8 +18,11 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.WaterCreatureEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.tooltip.TooltipAppender;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -26,8 +30,10 @@ import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.DyeColor;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.Util;
 import net.minecraft.util.function.ValueLists;
@@ -40,32 +46,32 @@ import net.minecraft.world.WorldAccess;
 
 public class TropicalFishEntity extends SchoolingFishEntity {
     public static final TropicalFishEntity.Variant DEFAULT_VARIANT = new TropicalFishEntity.Variant(
-        TropicalFishEntity.Variety.KOB, DyeColor.WHITE, DyeColor.WHITE
+        TropicalFishEntity.Pattern.KOB, DyeColor.WHITE, DyeColor.WHITE
     );
     private static final TrackedData<Integer> VARIANT = DataTracker.registerData(TropicalFishEntity.class, TrackedDataHandlerRegistry.INTEGER);
     public static final List<TropicalFishEntity.Variant> COMMON_VARIANTS = List.of(
-        new TropicalFishEntity.Variant(TropicalFishEntity.Variety.STRIPEY, DyeColor.ORANGE, DyeColor.GRAY),
-        new TropicalFishEntity.Variant(TropicalFishEntity.Variety.FLOPPER, DyeColor.GRAY, DyeColor.GRAY),
-        new TropicalFishEntity.Variant(TropicalFishEntity.Variety.FLOPPER, DyeColor.GRAY, DyeColor.BLUE),
-        new TropicalFishEntity.Variant(TropicalFishEntity.Variety.CLAYFISH, DyeColor.WHITE, DyeColor.GRAY),
-        new TropicalFishEntity.Variant(TropicalFishEntity.Variety.SUNSTREAK, DyeColor.BLUE, DyeColor.GRAY),
-        new TropicalFishEntity.Variant(TropicalFishEntity.Variety.KOB, DyeColor.ORANGE, DyeColor.WHITE),
-        new TropicalFishEntity.Variant(TropicalFishEntity.Variety.SPOTTY, DyeColor.PINK, DyeColor.LIGHT_BLUE),
-        new TropicalFishEntity.Variant(TropicalFishEntity.Variety.BLOCKFISH, DyeColor.PURPLE, DyeColor.YELLOW),
-        new TropicalFishEntity.Variant(TropicalFishEntity.Variety.CLAYFISH, DyeColor.WHITE, DyeColor.RED),
-        new TropicalFishEntity.Variant(TropicalFishEntity.Variety.SPOTTY, DyeColor.WHITE, DyeColor.YELLOW),
-        new TropicalFishEntity.Variant(TropicalFishEntity.Variety.GLITTER, DyeColor.WHITE, DyeColor.GRAY),
-        new TropicalFishEntity.Variant(TropicalFishEntity.Variety.CLAYFISH, DyeColor.WHITE, DyeColor.ORANGE),
-        new TropicalFishEntity.Variant(TropicalFishEntity.Variety.DASHER, DyeColor.CYAN, DyeColor.PINK),
-        new TropicalFishEntity.Variant(TropicalFishEntity.Variety.BRINELY, DyeColor.LIME, DyeColor.LIGHT_BLUE),
-        new TropicalFishEntity.Variant(TropicalFishEntity.Variety.BETTY, DyeColor.RED, DyeColor.WHITE),
-        new TropicalFishEntity.Variant(TropicalFishEntity.Variety.SNOOPER, DyeColor.GRAY, DyeColor.RED),
-        new TropicalFishEntity.Variant(TropicalFishEntity.Variety.BLOCKFISH, DyeColor.RED, DyeColor.WHITE),
-        new TropicalFishEntity.Variant(TropicalFishEntity.Variety.FLOPPER, DyeColor.WHITE, DyeColor.YELLOW),
-        new TropicalFishEntity.Variant(TropicalFishEntity.Variety.KOB, DyeColor.RED, DyeColor.WHITE),
-        new TropicalFishEntity.Variant(TropicalFishEntity.Variety.SUNSTREAK, DyeColor.GRAY, DyeColor.WHITE),
-        new TropicalFishEntity.Variant(TropicalFishEntity.Variety.DASHER, DyeColor.CYAN, DyeColor.YELLOW),
-        new TropicalFishEntity.Variant(TropicalFishEntity.Variety.FLOPPER, DyeColor.YELLOW, DyeColor.YELLOW)
+        new TropicalFishEntity.Variant(TropicalFishEntity.Pattern.STRIPEY, DyeColor.ORANGE, DyeColor.GRAY),
+        new TropicalFishEntity.Variant(TropicalFishEntity.Pattern.FLOPPER, DyeColor.GRAY, DyeColor.GRAY),
+        new TropicalFishEntity.Variant(TropicalFishEntity.Pattern.FLOPPER, DyeColor.GRAY, DyeColor.BLUE),
+        new TropicalFishEntity.Variant(TropicalFishEntity.Pattern.CLAYFISH, DyeColor.WHITE, DyeColor.GRAY),
+        new TropicalFishEntity.Variant(TropicalFishEntity.Pattern.SUNSTREAK, DyeColor.BLUE, DyeColor.GRAY),
+        new TropicalFishEntity.Variant(TropicalFishEntity.Pattern.KOB, DyeColor.ORANGE, DyeColor.WHITE),
+        new TropicalFishEntity.Variant(TropicalFishEntity.Pattern.SPOTTY, DyeColor.PINK, DyeColor.LIGHT_BLUE),
+        new TropicalFishEntity.Variant(TropicalFishEntity.Pattern.BLOCKFISH, DyeColor.PURPLE, DyeColor.YELLOW),
+        new TropicalFishEntity.Variant(TropicalFishEntity.Pattern.CLAYFISH, DyeColor.WHITE, DyeColor.RED),
+        new TropicalFishEntity.Variant(TropicalFishEntity.Pattern.SPOTTY, DyeColor.WHITE, DyeColor.YELLOW),
+        new TropicalFishEntity.Variant(TropicalFishEntity.Pattern.GLITTER, DyeColor.WHITE, DyeColor.GRAY),
+        new TropicalFishEntity.Variant(TropicalFishEntity.Pattern.CLAYFISH, DyeColor.WHITE, DyeColor.ORANGE),
+        new TropicalFishEntity.Variant(TropicalFishEntity.Pattern.DASHER, DyeColor.CYAN, DyeColor.PINK),
+        new TropicalFishEntity.Variant(TropicalFishEntity.Pattern.BRINELY, DyeColor.LIME, DyeColor.LIGHT_BLUE),
+        new TropicalFishEntity.Variant(TropicalFishEntity.Pattern.BETTY, DyeColor.RED, DyeColor.WHITE),
+        new TropicalFishEntity.Variant(TropicalFishEntity.Pattern.SNOOPER, DyeColor.GRAY, DyeColor.RED),
+        new TropicalFishEntity.Variant(TropicalFishEntity.Pattern.BLOCKFISH, DyeColor.RED, DyeColor.WHITE),
+        new TropicalFishEntity.Variant(TropicalFishEntity.Pattern.FLOPPER, DyeColor.WHITE, DyeColor.YELLOW),
+        new TropicalFishEntity.Variant(TropicalFishEntity.Pattern.KOB, DyeColor.RED, DyeColor.WHITE),
+        new TropicalFishEntity.Variant(TropicalFishEntity.Pattern.SUNSTREAK, DyeColor.GRAY, DyeColor.WHITE),
+        new TropicalFishEntity.Variant(TropicalFishEntity.Pattern.DASHER, DyeColor.CYAN, DyeColor.YELLOW),
+        new TropicalFishEntity.Variant(TropicalFishEntity.Pattern.FLOPPER, DyeColor.YELLOW, DyeColor.YELLOW)
     );
     private boolean commonSpawn = true;
 
@@ -77,8 +83,8 @@ public class TropicalFishEntity extends SchoolingFishEntity {
         return "entity.minecraft.tropical_fish.predefined." + variant;
     }
 
-    static int getVariantId(TropicalFishEntity.Variety variety, DyeColor baseColor, DyeColor patternColor) {
-        return variety.getId() & 65535 | (baseColor.getId() & 0xFF) << 16 | (patternColor.getId() & 0xFF) << 24;
+    static int getVariantId(TropicalFishEntity.Pattern variety, DyeColor baseColor, DyeColor patternColor) {
+        return variety.getIndex() & 65535 | (baseColor.getId() & 0xFF) << 16 | (patternColor.getId() & 0xFF) << 24;
     }
 
     public static DyeColor getBaseColor(int variant) {
@@ -89,8 +95,8 @@ public class TropicalFishEntity extends SchoolingFishEntity {
         return DyeColor.byId(variant >> 24 & 0xFF);
     }
 
-    public static TropicalFishEntity.Variety getVariety(int variant) {
-        return TropicalFishEntity.Variety.fromId(variant & 65535);
+    public static TropicalFishEntity.Pattern getVariety(int variant) {
+        return TropicalFishEntity.Pattern.byIndex(variant & 65535);
     }
 
     @Override
@@ -132,11 +138,11 @@ public class TropicalFishEntity extends SchoolingFishEntity {
         return getPatternColor(this.getTropicalFishVariant());
     }
 
-    public TropicalFishEntity.Variety getVariety() {
+    public TropicalFishEntity.Pattern getVariety() {
         return getVariety(this.getTropicalFishVariant());
     }
 
-    private void setVariety(TropicalFishEntity.Variety variety) {
+    private void setVariety(TropicalFishEntity.Pattern variety) {
         int i = this.getTropicalFishVariant();
         DyeColor dyeColor = getBaseColor(i);
         DyeColor dyeColor2 = getPatternColor(i);
@@ -145,16 +151,16 @@ public class TropicalFishEntity extends SchoolingFishEntity {
 
     private void setBaseColor(DyeColor baseColor) {
         int i = this.getTropicalFishVariant();
-        TropicalFishEntity.Variety variety = getVariety(i);
+        TropicalFishEntity.Pattern pattern = getVariety(i);
         DyeColor dyeColor = getPatternColor(i);
-        this.setTropicalFishVariant(getVariantId(variety, baseColor, dyeColor));
+        this.setTropicalFishVariant(getVariantId(pattern, baseColor, dyeColor));
     }
 
     private void setPatternColor(DyeColor patternColor) {
         int i = this.getTropicalFishVariant();
-        TropicalFishEntity.Variety variety = getVariety(i);
+        TropicalFishEntity.Pattern pattern = getVariety(i);
         DyeColor dyeColor = getBaseColor(i);
-        this.setTropicalFishVariant(getVariantId(variety, dyeColor, patternColor));
+        this.setTropicalFishVariant(getVariantId(pattern, dyeColor, patternColor));
     }
 
     @Nullable
@@ -241,12 +247,12 @@ public class TropicalFishEntity extends SchoolingFishEntity {
             entityData = new TropicalFishEntity.TropicalFishData(this, variant);
         } else {
             this.commonSpawn = false;
-            TropicalFishEntity.Variety[] varietys = TropicalFishEntity.Variety.values();
+            TropicalFishEntity.Pattern[] patterns = TropicalFishEntity.Pattern.values();
             DyeColor[] dyeColors = DyeColor.values();
-            TropicalFishEntity.Variety variety = Util.getRandom(varietys, random);
+            TropicalFishEntity.Pattern pattern = Util.getRandom(patterns, random);
             DyeColor dyeColor = Util.getRandom(dyeColors, random);
             DyeColor dyeColor2 = Util.getRandom(dyeColors, random);
-            variant = new TropicalFishEntity.Variant(variety, dyeColor, dyeColor2);
+            variant = new TropicalFishEntity.Variant(pattern, dyeColor, dyeColor2);
         }
 
         this.setTropicalFishVariant(variant.getId());
@@ -259,39 +265,7 @@ public class TropicalFishEntity extends SchoolingFishEntity {
             && (world.getBiome(pos).isIn(BiomeTags.ALLOWS_TROPICAL_FISH_SPAWNS_AT_ANY_HEIGHT) || WaterCreatureEntity.canSpawn(type, world, reason, pos, random));
     }
 
-    public enum Size {
-        SMALL(0),
-        LARGE(1);
-
-        final int id;
-
-        Size(final int id) {
-            this.id = id;
-        }
-    }
-
-    static class TropicalFishData extends SchoolingFishEntity.FishData {
-        final TropicalFishEntity.Variant variant;
-
-        TropicalFishData(TropicalFishEntity leader, TropicalFishEntity.Variant variant) {
-            super(leader);
-            this.variant = variant;
-        }
-    }
-
-    public record Variant(TropicalFishEntity.Variety variety, DyeColor baseColor, DyeColor patternColor) {
-        public static final Codec<TropicalFishEntity.Variant> CODEC = Codec.INT.xmap(TropicalFishEntity.Variant::new, TropicalFishEntity.Variant::getId);
-
-        public Variant(int id) {
-            this(TropicalFishEntity.getVariety(id), TropicalFishEntity.getBaseColor(id), TropicalFishEntity.getPatternColor(id));
-        }
-
-        public int getId() {
-            return TropicalFishEntity.getVariantId(this.variety, this.baseColor, this.patternColor);
-        }
-    }
-
-    public enum Variety implements StringIdentifiable {
+    public enum Pattern implements StringIdentifiable, TooltipAppender {
         KOB("kob", TropicalFishEntity.Size.SMALL, 0),
         SUNSTREAK("sunstreak", TropicalFishEntity.Size.SMALL, 1),
         SNOOPER("snooper", TropicalFishEntity.Size.SMALL, 2),
@@ -305,42 +279,96 @@ public class TropicalFishEntity extends SchoolingFishEntity {
         BETTY("betty", TropicalFishEntity.Size.LARGE, 4),
         CLAYFISH("clayfish", TropicalFishEntity.Size.LARGE, 5);
 
-        public static final Codec<TropicalFishEntity.Variety> CODEC = StringIdentifiable.createCodec(TropicalFishEntity.Variety::values);
-        private static final IntFunction<TropicalFishEntity.Variety> BY_ID = ValueLists.createIndexToValueFunction(
-            TropicalFishEntity.Variety::getId, values(), KOB
+        public static final Codec<TropicalFishEntity.Pattern> CODEC = StringIdentifiable.createCodec(TropicalFishEntity.Pattern::values);
+        private static final IntFunction<TropicalFishEntity.Pattern> INDEX_MAPPER = ValueLists.createIndexToValueFunction(
+            TropicalFishEntity.Pattern::getIndex, values(), KOB
         );
-        public static final PacketCodec<ByteBuf, TropicalFishEntity.Variety> PACKET_CODEC = PacketCodecs.indexed(BY_ID, TropicalFishEntity.Variety::getId);
-        private final String name;
+        public static final PacketCodec<ByteBuf, TropicalFishEntity.Pattern> PACKET_CODEC = PacketCodecs.indexed(
+            INDEX_MAPPER, TropicalFishEntity.Pattern::getIndex
+        );
+        private final String id;
         private final Text text;
         private final TropicalFishEntity.Size size;
-        private final int id;
+        private final int index;
 
-        Variety(final String name, final TropicalFishEntity.Size size, final int id) {
-            this.name = name;
+        Pattern(final String id, final TropicalFishEntity.Size size, final int index) {
+            this.id = id;
             this.size = size;
-            this.id = size.id | id << 8;
-            this.text = Text.translatable("entity.minecraft.tropical_fish.type." + this.name);
+            this.index = size.index | index << 8;
+            this.text = Text.translatable("entity.minecraft.tropical_fish.type." + this.id);
         }
 
-        public static TropicalFishEntity.Variety fromId(int id) {
-            return BY_ID.apply(id);
+        public static TropicalFishEntity.Pattern byIndex(int index) {
+            return INDEX_MAPPER.apply(index);
         }
 
         public TropicalFishEntity.Size getSize() {
             return this.size;
         }
 
-        public int getId() {
-            return this.id;
+        public int getIndex() {
+            return this.index;
         }
 
         @Override
         public String asString() {
-            return this.name;
+            return this.id;
         }
 
         public Text getText() {
             return this.text;
+        }
+
+        @Override
+        public void appendTooltip(Item.TooltipContext context, Consumer<Text> textConsumer, TooltipType type, ComponentsAccess components) {
+            DyeColor dyeColor = components.getOrDefault(DataComponentTypes.TROPICAL_FISH_BASE_COLOR, TropicalFishEntity.DEFAULT_VARIANT.baseColor());
+            DyeColor dyeColor2 = components.getOrDefault(DataComponentTypes.TROPICAL_FISH_PATTERN_COLOR, TropicalFishEntity.DEFAULT_VARIANT.patternColor());
+            Formatting[] formattings = new Formatting[]{Formatting.ITALIC, Formatting.GRAY};
+            int i = TropicalFishEntity.COMMON_VARIANTS.indexOf(new TropicalFishEntity.Variant(this, dyeColor, dyeColor2));
+            if (i != -1) {
+                textConsumer.accept(Text.translatable(TropicalFishEntity.getToolTipForVariant(i)).formatted(formattings));
+            } else {
+                textConsumer.accept(this.text.copyContentOnly().formatted(formattings));
+                MutableText mutableText = Text.translatable("color.minecraft." + dyeColor.getName());
+                if (dyeColor != dyeColor2) {
+                    mutableText.append(", ").append(Text.translatable("color.minecraft." + dyeColor2.getName()));
+                }
+
+                mutableText.formatted(formattings);
+                textConsumer.accept(mutableText);
+            }
+        }
+    }
+
+    public enum Size {
+        SMALL(0),
+        LARGE(1);
+
+        final int index;
+
+        Size(final int index) {
+            this.index = index;
+        }
+    }
+
+    static class TropicalFishData extends SchoolingFishEntity.FishData {
+        final TropicalFishEntity.Variant variant;
+
+        TropicalFishData(TropicalFishEntity leader, TropicalFishEntity.Variant variant) {
+            super(leader);
+            this.variant = variant;
+        }
+    }
+
+    public record Variant(TropicalFishEntity.Pattern pattern, DyeColor baseColor, DyeColor patternColor) {
+        public static final Codec<TropicalFishEntity.Variant> CODEC = Codec.INT.xmap(TropicalFishEntity.Variant::new, TropicalFishEntity.Variant::getId);
+
+        public Variant(int id) {
+            this(TropicalFishEntity.getVariety(id), TropicalFishEntity.getBaseColor(id), TropicalFishEntity.getPatternColor(id));
+        }
+
+        public int getId() {
+            return TropicalFishEntity.getVariantId(this.pattern, this.baseColor, this.patternColor);
         }
     }
 }

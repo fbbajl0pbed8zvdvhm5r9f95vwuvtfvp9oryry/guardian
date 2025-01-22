@@ -1,8 +1,9 @@
 package net.minecraft.item;
 
-import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.TooltipDisplayComponent;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.AbstractDecorationEntity;
 import net.minecraft.entity.decoration.GlowItemFrameEntity;
@@ -79,16 +80,17 @@ public class DecorationItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType type) {
-        super.appendTooltip(stack, context, tooltip, type);
-        if (this.entityType == EntityType.PAINTING) {
+    public void appendTooltip(
+        ItemStack stack, Item.TooltipContext context, TooltipDisplayComponent displayComponent, Consumer<Text> textConsumer, TooltipType type
+    ) {
+        if (this.entityType == EntityType.PAINTING && displayComponent.shouldDisplay(DataComponentTypes.PAINTING_VARIANT)) {
             RegistryEntry<PaintingVariant> registryEntry = stack.get(DataComponentTypes.PAINTING_VARIANT);
             if (registryEntry != null) {
-                registryEntry.value().title().ifPresent(tooltip::add);
-                registryEntry.value().author().ifPresent(tooltip::add);
-                tooltip.add(Text.translatable("painting.dimensions", registryEntry.value().width(), registryEntry.value().height()));
+                registryEntry.value().title().ifPresent(textConsumer);
+                registryEntry.value().author().ifPresent(textConsumer);
+                textConsumer.accept(Text.translatable("painting.dimensions", registryEntry.value().width(), registryEntry.value().height()));
             } else if (type.isCreative()) {
-                tooltip.add(RANDOM_TEXT);
+                textConsumer.accept(RANDOM_TEXT);
             }
         }
     }

@@ -32,7 +32,7 @@ public interface TestEnvironmentDefinition {
         Registry.register(registry, "all_of", TestEnvironmentDefinition.AllOf.CODEC);
         Registry.register(registry, "game_rules", TestEnvironmentDefinition.GameRules.CODEC);
         Registry.register(registry, "time_of_day", TestEnvironmentDefinition.TimeOfDay.CODEC);
-        Registry.register(registry, "raining", TestEnvironmentDefinition.Raining.CODEC);
+        Registry.register(registry, "weather", TestEnvironmentDefinition.Weather.CODEC);
         return Registry.register(registry, "function", TestEnvironmentDefinition.Function.CODEC);
     }
 
@@ -183,10 +183,27 @@ public interface TestEnvironmentDefinition {
         }
     }
 
-    record Raining(TestEnvironmentDefinition.Raining.Weather weather) implements TestEnvironmentDefinition {
-        public static final MapCodec<TestEnvironmentDefinition.Raining> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(TestEnvironmentDefinition.Raining.Weather.CODEC.fieldOf("weather").forGetter(TestEnvironmentDefinition.Raining::weather))
-                .apply(instance, TestEnvironmentDefinition.Raining::new)
+    record TimeOfDay(int time) implements TestEnvironmentDefinition {
+        public static final MapCodec<TestEnvironmentDefinition.TimeOfDay> CODEC = RecordCodecBuilder.mapCodec(
+            instance -> instance.group(Codecs.NON_NEGATIVE_INT.fieldOf("time").forGetter(TestEnvironmentDefinition.TimeOfDay::time))
+                .apply(instance, TestEnvironmentDefinition.TimeOfDay::new)
+        );
+
+        @Override
+        public void setup(ServerWorld world) {
+            world.setTimeOfDay(this.time);
+        }
+
+        @Override
+        public MapCodec<TestEnvironmentDefinition.TimeOfDay> getCodec() {
+            return CODEC;
+        }
+    }
+
+    record Weather(TestEnvironmentDefinition.Weather.State weather) implements TestEnvironmentDefinition {
+        public static final MapCodec<TestEnvironmentDefinition.Weather> CODEC = RecordCodecBuilder.mapCodec(
+            instance -> instance.group(TestEnvironmentDefinition.Weather.State.CODEC.fieldOf("weather").forGetter(TestEnvironmentDefinition.Weather::weather))
+                .apply(instance, TestEnvironmentDefinition.Weather::new)
         );
 
         @Override
@@ -200,17 +217,17 @@ public interface TestEnvironmentDefinition {
         }
 
         @Override
-        public MapCodec<TestEnvironmentDefinition.Raining> getCodec() {
+        public MapCodec<TestEnvironmentDefinition.Weather> getCodec() {
             return CODEC;
         }
 
-        public enum Weather implements StringIdentifiable {
+        public enum State implements StringIdentifiable {
             CLEAR("clear", 100000, 0, false, false),
             RAIN("rain", 0, 100000, true, false),
             THUNDER("thunder", 0, 100000, true, true);
 
-            public static final Codec<TestEnvironmentDefinition.Raining.Weather> CODEC = StringIdentifiable.createCodec(
-                TestEnvironmentDefinition.Raining.Weather::values
+            public static final Codec<TestEnvironmentDefinition.Weather.State> CODEC = StringIdentifiable.createCodec(
+                TestEnvironmentDefinition.Weather.State::values
             );
             private final String name;
             private final int clearDuration;
@@ -218,7 +235,7 @@ public interface TestEnvironmentDefinition {
             private final boolean raining;
             private final boolean thundering;
 
-            Weather(final String name, final int clearDuration, final int rainDuration, final boolean raining, final boolean thundering) {
+            State(final String name, final int clearDuration, final int rainDuration, final boolean raining, final boolean thundering) {
                 this.name = name;
                 this.clearDuration = clearDuration;
                 this.rainDuration = rainDuration;
@@ -234,23 +251,6 @@ public interface TestEnvironmentDefinition {
             public String asString() {
                 return this.name;
             }
-        }
-    }
-
-    record TimeOfDay(int time) implements TestEnvironmentDefinition {
-        public static final MapCodec<TestEnvironmentDefinition.TimeOfDay> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(Codecs.NON_NEGATIVE_INT.fieldOf("time").forGetter(TestEnvironmentDefinition.TimeOfDay::time))
-                .apply(instance, TestEnvironmentDefinition.TimeOfDay::new)
-        );
-
-        @Override
-        public void setup(ServerWorld world) {
-            world.setTimeOfDay(this.time);
-        }
-
-        @Override
-        public MapCodec<TestEnvironmentDefinition.TimeOfDay> getCodec() {
-            return CODEC;
         }
     }
 }

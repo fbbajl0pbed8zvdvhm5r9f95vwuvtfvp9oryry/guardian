@@ -215,23 +215,23 @@ public class SocialInteractionsScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.renderBackground(context, mouseX, mouseY, delta);
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        super.renderBackground(context, mouseX, mouseY, deltaTicks);
         int i = this.getSearchBoxX() + 3;
         context.drawGuiTexture(RenderLayer::getGuiTextured, BACKGROUND_TEXTURE, i, 64, 236, this.getScreenHeight() + 16);
         context.drawGuiTexture(RenderLayer::getGuiTextured, SEARCH_ICON_TEXTURE, i + 10, 76, 12, 12);
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        super.render(context, mouseX, mouseY, deltaTicks);
         this.updateServerLabel(this.client);
         if (this.serverLabel != null) {
             context.drawTextWithShadow(this.client.textRenderer, this.serverLabel, this.getSearchBoxX() + 8, 35, Colors.WHITE);
         }
 
         if (!this.playerList.isEmpty()) {
-            this.playerList.render(context, mouseX, mouseY, delta);
+            this.playerList.render(context, mouseX, mouseY, deltaTicks);
         } else if (!this.searchBox.getText().isEmpty()) {
             context.drawCenteredTextWithShadow(this.client.textRenderer, EMPTY_SEARCH_TEXT, this.width / 2, (72 + this.getPlayerListBottom()) / 2, Colors.WHITE);
         } else if (this.currentTab == SocialInteractionsScreen.Tab.HIDDEN) {

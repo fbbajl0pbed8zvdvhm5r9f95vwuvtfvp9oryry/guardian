@@ -15,9 +15,7 @@ public record BundleHasSelectedItemProperty() implements BooleanProperty {
     public static final MapCodec<BundleHasSelectedItemProperty> CODEC = MapCodec.unit(new BundleHasSelectedItemProperty());
 
     @Override
-    public boolean getValue(
-        ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed, ModelTransformationMode modelTransformationMode
-    ) {
+    public boolean test(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed, ModelTransformationMode transformationMode) {
         return BundleItem.hasSelectedStack(stack);
     }
 

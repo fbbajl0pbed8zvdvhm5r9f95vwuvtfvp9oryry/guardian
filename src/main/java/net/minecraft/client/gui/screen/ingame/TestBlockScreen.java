@@ -37,8 +37,12 @@ public class TestBlockScreen extends Screen {
 
     @Override
     public void init() {
-        this.addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, button -> this.onDone()).dimensions(this.width / 2 - 4 - 150, 210, 150, 20).build());
-        this.addDrawableChild(ButtonWidget.builder(ScreenTexts.CANCEL, button -> this.onCancel()).dimensions(this.width / 2 + 4, 210, 150, 20).build());
+        this.textField = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 80, 240, 20, Text.translatable("test_block.message"));
+        this.textField.setMaxLength(128);
+        this.textField.setText(this.message);
+        this.addDrawableChild(this.textField);
+        this.setInitialFocus(this.textField);
+        this.setMode(this.mode);
         this.addDrawableChild(
             CyclingButtonWidget.builder(TestBlockMode::getName)
                 .values(MODES)
@@ -46,19 +50,18 @@ public class TestBlockScreen extends Screen {
                 .initially(this.mode)
                 .build(this.width / 2 - 4 - 150, 185, 50, 20, TITLE_TEXT, (cyclingButtonWidget, testBlockMode) -> this.setMode(testBlockMode))
         );
-        this.textField = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 80, 240, 20, Text.translatable("test_block.message"));
-        this.textField.setMaxLength(128);
-        this.textField.setText(this.message);
-        this.addDrawableChild(this.textField);
-        this.setInitialFocus(this.textField);
-        this.setMode(this.mode);
+        this.addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, button -> this.onDone()).dimensions(this.width / 2 - 4 - 150, 210, 150, 20).build());
+        this.addDrawableChild(ButtonWidget.builder(ScreenTexts.CANCEL, button -> this.onCancel()).dimensions(this.width / 2 + 4, 210, 150, 20).build());
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        super.render(context, mouseX, mouseY, deltaTicks);
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 10, 16777215);
-        context.drawTextWithShadow(this.textRenderer, MESSAGE_TEXT, this.width / 2 - 153, 70, 10526880);
+        if (this.mode != TestBlockMode.START) {
+            context.drawTextWithShadow(this.textRenderer, MESSAGE_TEXT, this.width / 2 - 153, 70, 10526880);
+        }
+
         context.drawTextWithShadow(this.textRenderer, this.mode.getInfo(), this.width / 2 - 153, 174, 10526880);
     }
 
@@ -85,6 +88,11 @@ public class TestBlockScreen extends Screen {
     private void setMode(TestBlockMode mode) {
         this.mode = mode;
         this.textField.visible = mode != TestBlockMode.START;
+    }
+
+    @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        this.renderInGameBackground(context);
     }
 }
 

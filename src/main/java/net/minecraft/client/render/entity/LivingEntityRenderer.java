@@ -327,9 +327,9 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         livingEntityRenderState.hasOutline = minecraftClient.hasOutline(livingEntity);
     }
 
-    private static float clampBodyYaw(LivingEntity entity, float degrees, float tickDelta) {
+    private static float clampBodyYaw(LivingEntity entity, float degrees, float tickProgress) {
         if (entity.getVehicle() instanceof LivingEntity livingEntity) {
-            float f = MathHelper.lerpAngleDegrees(tickDelta, livingEntity.lastBodyYaw, livingEntity.bodyYaw);
+            float f = MathHelper.lerpAngleDegrees(tickProgress, livingEntity.lastBodyYaw, livingEntity.bodyYaw);
             float g = 85.0F;
             float h = MathHelper.clamp(MathHelper.wrapDegrees(degrees - f), -85.0F, 85.0F);
             f = degrees - h;
@@ -339,7 +339,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
 
             return f;
         } else {
-            return MathHelper.lerpAngleDegrees(tickDelta, entity.lastBodyYaw, entity.bodyYaw);
+            return MathHelper.lerpAngleDegrees(tickProgress, entity.lastBodyYaw, entity.bodyYaw);
         }
     }
 }

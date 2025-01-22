@@ -853,16 +853,16 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
         }
     }
 
-    public float getEatingGrassAnimationProgress(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.lastEatingGrassAnimationProgress, this.eatingGrassAnimationProgress);
+    public float getEatingGrassAnimationProgress(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastEatingGrassAnimationProgress, this.eatingGrassAnimationProgress);
     }
 
-    public float getAngryAnimationProgress(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.lastAngryAnimationProgress, this.angryAnimationProgress);
+    public float getAngryAnimationProgress(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastAngryAnimationProgress, this.angryAnimationProgress);
     }
 
-    public float getEatingAnimationProgress(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.lastEatingAnimationProgress, this.eatingAnimationProgress);
+    public float getEatingAnimationProgress(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastEatingAnimationProgress, this.eatingAnimationProgress);
     }
 
     @Override

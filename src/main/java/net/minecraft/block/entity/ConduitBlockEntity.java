@@ -282,8 +282,8 @@ public class ConduitBlockEntity extends BlockEntity {
         this.eyeOpen = eyeOpen;
     }
 
-    public float getRotation(float tickDelta) {
-        return (this.ticksActive + tickDelta) * -0.0375F;
+    public float getRotation(float tickProgress) {
+        return (this.ticksActive + tickProgress) * -0.0375F;
     }
 }
 

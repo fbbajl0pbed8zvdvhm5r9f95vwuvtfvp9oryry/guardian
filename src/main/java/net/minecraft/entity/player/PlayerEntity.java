@@ -26,6 +26,7 @@ import net.minecraft.block.entity.TestInstanceBlockEntity;
 import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.EnchantmentEffectComponentTypes;
+import net.minecraft.component.type.BlocksAttacksComponent;
 import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
@@ -923,11 +924,13 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    protected void takeShieldHit(LivingEntity attacker) {
-        super.takeShieldHit(attacker);
+    protected void takeShieldHit(ServerWorld world, LivingEntity attacker) {
+        super.takeShieldHit(world, attacker);
         ItemStack itemStack = this.getBlockingItem();
-        if (attacker.disablesShield() && itemStack != null) {
-            this.disableShield(itemStack);
+        BlocksAttacksComponent blocksAttacksComponent = itemStack != null ? itemStack.get(DataComponentTypes.BLOCKS_ATTACKS) : null;
+        float f = attacker.getWeaponDisableBlockingForSeconds();
+        if (f > 0.0F && blocksAttacksComponent != null) {
+            blocksAttacksComponent.applyShieldCooldown(world, this, f, itemStack);
         }
     }
 
@@ -954,31 +957,6 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     protected void damageHelmet(DamageSource source, float amount) {
         this.damageEquipment(source, amount, EquipmentSlot.HEAD);
-    }
-
-    @Override
-    protected void damageShield(float amount) {
-        if (this.activeItemStack.isOf(Items.SHIELD)) {
-            if (!this.getWorld().isClient) {
-                this.incrementStat(Stats.USED.getOrCreateStat(this.activeItemStack.getItem()));
-            }
-
-            if (amount >= 3.0F) {
-                int i = 1 + MathHelper.floor(amount);
-                Hand hand = this.getActiveHand();
-                this.activeItemStack.damage(i, this, getSlotForHand(hand));
-                if (this.activeItemStack.isEmpty()) {
-                    if (hand == Hand.MAIN_HAND) {
-                        this.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-                    } else {
-                        this.equipStack(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
-                    }
-
-                    this.activeItemStack = ItemStack.EMPTY;
-                    this.playSound(SoundEvents.ITEM_SHIELD_BREAK, 0.8F, 0.8F + this.getWorld().random.nextFloat() * 0.4F);
-                }
-            }
-        }
     }
 
     @Override
@@ -1258,7 +1236,7 @@ public abstract class PlayerEntity extends LivingEntity {
                         Vec3d vec3d = target.getVelocity();
                         boolean bl6 = target.sidedDamage(damageSource, i);
                         if (bl6) {
-                            float k = this.getKnockbackAgainst(target, damageSource) + (bl2 ? 1.0F : 0.0F);
+                            float k = this.getAttackKnockbackAgainst(target, damageSource) + (bl2 ? 1.0F : 0.0F);
                             if (k > 0.0F) {
                                 if (target instanceof LivingEntity livingEntity2) {
                                     livingEntity2.takeKnockback(
@@ -1421,12 +1399,6 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     protected void attackLivingEntity(LivingEntity target) {
         this.attack(target);
-    }
-
-    public void disableShield(ItemStack shield) {
-        this.getItemCooldownManager().set(shield, 100);
-        this.clearActiveItem();
-        this.getWorld().sendEntityStatus(this, EntityStatuses.BREAK_SHIELD);
     }
 
     public void addCritParticles(Entity target) {
@@ -2173,12 +2145,12 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public Vec3d getLeashPos(float delta) {
+    public Vec3d getLeashPos(float tickProgress) {
         double d = 0.22 * (this.getMainArm() == Arm.RIGHT ? -1.0 : 1.0);
-        float f = MathHelper.lerp(delta * 0.5F, this.getPitch(), this.lastPitch) * (float) (Math.PI / 180.0);
-        float g = MathHelper.lerp(delta, this.lastBodyYaw, this.bodyYaw) * (float) (Math.PI / 180.0);
+        float f = MathHelper.lerp(tickProgress * 0.5F, this.getPitch(), this.lastPitch) * (float) (Math.PI / 180.0);
+        float g = MathHelper.lerp(tickProgress, this.lastBodyYaw, this.bodyYaw) * (float) (Math.PI / 180.0);
         if (this.isGliding() || this.isUsingRiptide()) {
-            Vec3d vec3d = this.getRotationVec(delta);
+            Vec3d vec3d = this.getRotationVec(tickProgress);
             Vec3d vec3d2 = this.getVelocity();
             double e = vec3d2.horizontalLengthSquared();
             double h = vec3d.horizontalLengthSquared();
@@ -2191,15 +2163,15 @@ public abstract class PlayerEntity extends LivingEntity {
                 k = 0.0F;
             }
 
-            return this.getLerpedPos(delta).add(new Vec3d(d, -0.11, 0.85).rotateZ(-k).rotateX(-f).rotateY(-g));
+            return this.getLerpedPos(tickProgress).add(new Vec3d(d, -0.11, 0.85).rotateZ(-k).rotateX(-f).rotateY(-g));
         } else {
             if (this.isInSwimmingPose()) {
-                return this.getLerpedPos(delta).add(new Vec3d(d, 0.2, -0.15).rotateX(-f).rotateY(-g));
+                return this.getLerpedPos(tickProgress).add(new Vec3d(d, 0.2, -0.15).rotateX(-f).rotateY(-g));
             }
 
             double m = this.getBoundingBox().getLengthY() - 1.0;
             double n = this.isInSneakingPose() ? -0.2 : 0.07;
-            return this.getLerpedPos(delta).add(new Vec3d(d, m, n).rotateY(-g));
+            return this.getLerpedPos(tickProgress).add(new Vec3d(d, m, n).rotateY(-g));
         }
     }
 

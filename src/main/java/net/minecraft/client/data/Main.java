@@ -45,6 +45,7 @@ public class Main {
         DataGenerator.Pack pack = dataGenerator.createVanillaPack(includeClient);
         pack.addProvider(ModelProvider::new);
         pack.addProvider(EquipmentAssetProvider::new);
+        pack.addProvider(AtlasDefinitionProvider::new);
     }
 }
 

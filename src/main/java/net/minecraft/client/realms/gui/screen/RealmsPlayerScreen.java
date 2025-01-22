@@ -259,7 +259,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
 
         @Override
         public void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
         ) {
             int i;
             if (!this.playerInfo.isAccepted()) {
@@ -277,12 +277,12 @@ public class RealmsPlayerScreen extends RealmsScreen {
             int n = y + entryHeight / 2 - 10;
             int o = x + entryWidth - this.uninviteButton.getWidth();
             this.uninviteButton.setPosition(o, n);
-            this.uninviteButton.render(context, mouseX, mouseY, tickDelta);
+            this.uninviteButton.render(context, mouseX, mouseY, tickProgress);
             int p = o - this.getOpButton().getWidth() - 8;
             this.opButton.setPosition(p, n);
-            this.opButton.render(context, mouseX, mouseY, tickDelta);
+            this.opButton.render(context, mouseX, mouseY, tickProgress);
             this.deopButton.setPosition(p, n);
-            this.deopButton.render(context, mouseX, mouseY, tickDelta);
+            this.deopButton.render(context, mouseX, mouseY, tickProgress);
         }
     }
 }

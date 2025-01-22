@@ -1395,7 +1395,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         f += itemStack.getItem().getBonusAttackDamage(target, f, damageSource);
         boolean bl = target.damage(world, damageSource, f);
         if (bl) {
-            float g = this.getKnockbackAgainst(target, damageSource);
+            float g = this.getAttackKnockbackAgainst(target, damageSource);
             if (g > 0.0F && target instanceof LivingEntity livingEntity) {
                 livingEntity.takeKnockback(
                     g * 0.5F, MathHelper.sin(this.getYaw() * (float) (Math.PI / 180.0)), -MathHelper.cos(this.getYaw() * (float) (Math.PI / 180.0))

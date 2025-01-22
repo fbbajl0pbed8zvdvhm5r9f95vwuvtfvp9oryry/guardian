@@ -36,8 +36,8 @@ import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.passive.CatVariant;
-import net.minecraft.entity.passive.FrogVariant;
+import net.minecraft.entity.spawn.SpawnCondition;
+import net.minecraft.entity.spawn.SpawnConditions;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.Item;
@@ -236,8 +236,6 @@ public class Registries {
     public static final Registry<MapCodec<? extends StructurePoolAliasBinding>> POOL_ALIAS_BINDING = create(
         RegistryKeys.POOL_ALIAS_BINDING, StructurePoolAliasBindings::registerAndGetDefault
     );
-    public static final Registry<CatVariant> CAT_VARIANT = create(RegistryKeys.CAT_VARIANT, CatVariant::registerAndGetDefault);
-    public static final Registry<FrogVariant> FROG_VARIANT = create(RegistryKeys.FROG_VARIANT, FrogVariant::registerAndGetDefault);
     public static final Registry<DecoratedPotPattern> DECORATED_POT_PATTERN = create(
         RegistryKeys.DECORATED_POT_PATTERN, DecoratedPotPatterns::registerAndGetDefault
     );
@@ -248,8 +246,8 @@ public class Registries {
     public static final Registry<MapCodec<? extends EntitySubPredicate>> ENTITY_SUB_PREDICATE_TYPE = create(
         RegistryKeys.ENTITY_SUB_PREDICATE_TYPE, EntitySubPredicateTypes::getDefault
     );
-    public static final Registry<ItemSubPredicate.Type<?>> ITEM_SUB_PREDICATE_TYPE = create(
-        RegistryKeys.ITEM_SUB_PREDICATE_TYPE, ItemSubPredicateTypes::getDefault
+    public static final Registry<ItemSubPredicate.Type<?>> DATA_COMPONENT_PREDICATE_TYPE = create(
+        RegistryKeys.DATA_COMPONENT_PREDICATE_TYPE, ItemSubPredicateTypes::getDefault
     );
     public static final Registry<MapDecorationType> MAP_DECORATION_TYPE = create(RegistryKeys.MAP_DECORATION_TYPE, MapDecorationTypes::getDefault);
     public static final Registry<ComponentType<?>> ENCHANTMENT_EFFECT_COMPONENT_TYPE = create(
@@ -286,6 +284,9 @@ public class Registries {
     );
     public static final Registry<MapCodec<? extends TestInstance>> TEST_INSTANCE_TYPE = create(
         RegistryKeys.TEST_INSTANCE_TYPE, TestInstance::registerAndGetDefault
+    );
+    public static final Registry<MapCodec<? extends SpawnCondition>> SPAWN_CONDITION_TYPE = create(
+        RegistryKeys.SPAWN_CONDITION_TYPE, SpawnConditions::registerAndGetDefault
     );
     public static final Registry<Consumer<TestContext>> TEST_FUNCTION = create(RegistryKeys.TEST_FUNCTION, BuiltinTestFunctions::registerAndGetDefault);
     public static final Registry<? extends Registry<?>> REGISTRIES = ROOT;

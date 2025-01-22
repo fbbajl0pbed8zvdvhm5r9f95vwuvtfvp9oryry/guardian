@@ -29,16 +29,16 @@ public class LimbAnimator {
         return this.speed;
     }
 
-    public float getSpeed(float tickDelta) {
-        return Math.min(MathHelper.lerp(tickDelta, this.lastSpeed, this.speed), 1.0F);
+    public float getSpeed(float tickProgress) {
+        return Math.min(MathHelper.lerp(tickProgress, this.lastSpeed, this.speed), 1.0F);
     }
 
     public float getPos() {
         return this.pos * this.scale;
     }
 
-    public float getPos(float tickDelta) {
-        return (this.pos - this.speed * (1.0F - tickDelta)) * this.scale;
+    public float getPos(float tickProgress) {
+        return (this.pos - this.speed * (1.0F - tickProgress)) * this.scale;
     }
 
     public boolean isLimbMoving() {

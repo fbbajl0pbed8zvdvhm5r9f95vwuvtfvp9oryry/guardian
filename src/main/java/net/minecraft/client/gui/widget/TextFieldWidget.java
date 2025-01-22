@@ -374,7 +374,7 @@ public class TextFieldWidget extends ClickableWidget {
     }
 
     @Override
-    public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (this.isVisible()) {
             if (this.drawsBackground()) {
                 Identifier identifier = TEXTURES.get(this.isNarratable(), this.isFocused());

@@ -16,11 +16,11 @@ public class EnderDragonEntityRenderState extends EntityRenderState {
     public boolean inLandingOrTakeoffPhase;
     public boolean sittingOrHovering;
     public double squaredDistanceFromOrigin;
-    public float tickDelta;
+    public float tickProgress;
     public final EnderDragonFrameTracker frameTracker = new EnderDragonFrameTracker();
 
     public EnderDragonFrameTracker.Frame getLerpedFrame(int age) {
-        return this.frameTracker.getLerpedFrame(age, this.tickDelta);
+        return this.frameTracker.getLerpedFrame(age, this.tickProgress);
     }
 
     public float getNeckPartPitchOffset(int id, EnderDragonFrameTracker.Frame bodyFrame, EnderDragonFrameTracker.Frame neckFrame) {

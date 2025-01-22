@@ -250,7 +250,7 @@ public class StructureBlockScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         this.renderInGameBackground(context);
     }
 
@@ -438,20 +438,20 @@ public class StructureBlockScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        super.render(context, mouseX, mouseY, deltaTicks);
         StructureBlockMode structureBlockMode = this.structureBlock.getMode();
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 10, 16777215);
         if (structureBlockMode != StructureBlockMode.DATA) {
             context.drawTextWithShadow(this.textRenderer, STRUCTURE_NAME_TEXT, this.width / 2 - 153, 30, 10526880);
-            this.inputName.render(context, mouseX, mouseY, delta);
+            this.inputName.render(context, mouseX, mouseY, deltaTicks);
         }
 
         if (structureBlockMode == StructureBlockMode.LOAD || structureBlockMode == StructureBlockMode.SAVE) {
             context.drawTextWithShadow(this.textRenderer, POSITION_TEXT, this.width / 2 - 153, 70, 10526880);
-            this.inputPosX.render(context, mouseX, mouseY, delta);
-            this.inputPosY.render(context, mouseX, mouseY, delta);
-            this.inputPosZ.render(context, mouseX, mouseY, delta);
+            this.inputPosX.render(context, mouseX, mouseY, deltaTicks);
+            this.inputPosY.render(context, mouseX, mouseY, deltaTicks);
+            this.inputPosZ.render(context, mouseX, mouseY, deltaTicks);
             context.drawTextWithShadow(
                 this.textRenderer, INCLUDE_ENTITIES_TEXT, this.width / 2 + 154 - this.textRenderer.getWidth(INCLUDE_ENTITIES_TEXT), 150, 10526880
             );
@@ -459,17 +459,17 @@ public class StructureBlockScreen extends Screen {
 
         if (structureBlockMode == StructureBlockMode.SAVE) {
             context.drawTextWithShadow(this.textRenderer, SIZE_TEXT, this.width / 2 - 153, 110, 10526880);
-            this.inputSizeX.render(context, mouseX, mouseY, delta);
-            this.inputSizeY.render(context, mouseX, mouseY, delta);
-            this.inputSizeZ.render(context, mouseX, mouseY, delta);
+            this.inputSizeX.render(context, mouseX, mouseY, deltaTicks);
+            this.inputSizeY.render(context, mouseX, mouseY, deltaTicks);
+            this.inputSizeZ.render(context, mouseX, mouseY, deltaTicks);
             context.drawTextWithShadow(this.textRenderer, DETECT_SIZE_TEXT, this.width / 2 + 154 - this.textRenderer.getWidth(DETECT_SIZE_TEXT), 110, 10526880);
             context.drawTextWithShadow(this.textRenderer, SHOW_AIR_TEXT, this.width / 2 + 154 - this.textRenderer.getWidth(SHOW_AIR_TEXT), 70, 10526880);
         }
 
         if (structureBlockMode == StructureBlockMode.LOAD) {
             context.drawTextWithShadow(this.textRenderer, INTEGRITY_TEXT, this.width / 2 - 153, 110, 10526880);
-            this.inputIntegrity.render(context, mouseX, mouseY, delta);
-            this.inputSeed.render(context, mouseX, mouseY, delta);
+            this.inputIntegrity.render(context, mouseX, mouseY, deltaTicks);
+            this.inputSeed.render(context, mouseX, mouseY, deltaTicks);
             context.drawTextWithShadow(this.textRenderer, STRICT_TEXT, this.width / 2 + 154 - this.textRenderer.getWidth(STRICT_TEXT), 110, 10526880);
             context.drawTextWithShadow(
                 this.textRenderer, SHOW_BOUNDING_BOX_TEXT, this.width / 2 + 154 - this.textRenderer.getWidth(SHOW_BOUNDING_BOX_TEXT), 70, 10526880
@@ -478,7 +478,7 @@ public class StructureBlockScreen extends Screen {
 
         if (structureBlockMode == StructureBlockMode.DATA) {
             context.drawTextWithShadow(this.textRenderer, CUSTOM_DATA_TEXT, this.width / 2 - 153, 110, 10526880);
-            this.inputMetadata.render(context, mouseX, mouseY, delta);
+            this.inputMetadata.render(context, mouseX, mouseY, deltaTicks);
         }
 
         context.drawTextWithShadow(this.textRenderer, structureBlockMode.asText(), this.width / 2 - 153, 174, 10526880);

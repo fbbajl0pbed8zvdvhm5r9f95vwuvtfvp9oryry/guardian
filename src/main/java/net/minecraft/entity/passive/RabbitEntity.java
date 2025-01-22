@@ -149,8 +149,8 @@ public class RabbitEntity extends AnimalEntity {
         }
     }
 
-    public float getJumpProgress(float delta) {
-        return this.jumpDuration == 0 ? 0.0F : (this.jumpTicks + delta) / this.jumpDuration;
+    public float getJumpProgress(float tickProgress) {
+        return this.jumpDuration == 0 ? 0.0F : (this.jumpTicks + tickProgress) / this.jumpDuration;
     }
 
     public void setSpeed(double speed) {

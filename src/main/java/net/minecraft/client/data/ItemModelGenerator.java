@@ -3,7 +3,6 @@ package net.minecraft.client.data;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.function.BiConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -38,6 +37,7 @@ import net.minecraft.item.Items;
 import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.item.equipment.EquipmentAsset;
 import net.minecraft.item.equipment.EquipmentAssetKeys;
+import net.minecraft.item.equipment.trim.ArmorTrimAssets;
 import net.minecraft.item.equipment.trim.ArmorTrimMaterial;
 import net.minecraft.item.equipment.trim.ArmorTrimMaterials;
 import net.minecraft.registry.RegistryKey;
@@ -47,25 +47,29 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class ItemModelGenerator {
     private static final TintSource UNTINTED = ItemModels.constantTintSource(-1);
-    private static final String HELMET = "helmet";
-    private static final String CHESTPLATE = "chestplate";
-    private static final String LEGGINGS = "leggings";
-    private static final String BOOTS = "boots";
-    private static final List<ItemModelGenerator.TrimMaterial> TRIM_MATERIALS = List.of(
-        new ItemModelGenerator.TrimMaterial("quartz", ArmorTrimMaterials.QUARTZ, Map.of()),
-        new ItemModelGenerator.TrimMaterial("iron", ArmorTrimMaterials.IRON, Map.of(EquipmentAssetKeys.IRON, "iron_darker")),
-        new ItemModelGenerator.TrimMaterial("netherite", ArmorTrimMaterials.NETHERITE, Map.of(EquipmentAssetKeys.NETHERITE, "netherite_darker")),
-        new ItemModelGenerator.TrimMaterial("redstone", ArmorTrimMaterials.REDSTONE, Map.of()),
-        new ItemModelGenerator.TrimMaterial("copper", ArmorTrimMaterials.COPPER, Map.of()),
-        new ItemModelGenerator.TrimMaterial("gold", ArmorTrimMaterials.GOLD, Map.of(EquipmentAssetKeys.GOLD, "gold_darker")),
-        new ItemModelGenerator.TrimMaterial("emerald", ArmorTrimMaterials.EMERALD, Map.of()),
-        new ItemModelGenerator.TrimMaterial("diamond", ArmorTrimMaterials.DIAMOND, Map.of(EquipmentAssetKeys.DIAMOND, "diamond_darker")),
-        new ItemModelGenerator.TrimMaterial("lapis", ArmorTrimMaterials.LAPIS, Map.of()),
-        new ItemModelGenerator.TrimMaterial("amethyst", ArmorTrimMaterials.AMETHYST, Map.of()),
-        new ItemModelGenerator.TrimMaterial("resin", ArmorTrimMaterials.RESIN, Map.of())
+    public static final Identifier HELMET_TRIM_ID_PREFIX = getTrimAssetIdPrefix("helmet");
+    public static final Identifier CHESTPLATE_TRIM_ID_PREFIX = getTrimAssetIdPrefix("chestplate");
+    public static final Identifier LEGGINGS_TRIM_ID_PREFIX = getTrimAssetIdPrefix("leggings");
+    public static final Identifier BOOTS_TRIM_ID_PREFIX = getTrimAssetIdPrefix("boots");
+    public static final List<ItemModelGenerator.TrimMaterial> TRIM_MATERIALS = List.of(
+        new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.QUARTZ, ArmorTrimMaterials.QUARTZ),
+        new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.IRON, ArmorTrimMaterials.IRON),
+        new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.NETHERITE, ArmorTrimMaterials.NETHERITE),
+        new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.REDSTONE, ArmorTrimMaterials.REDSTONE),
+        new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.COPPER, ArmorTrimMaterials.COPPER),
+        new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.GOLD, ArmorTrimMaterials.GOLD),
+        new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.EMERALD, ArmorTrimMaterials.EMERALD),
+        new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.DIAMOND, ArmorTrimMaterials.DIAMOND),
+        new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.LAPIS, ArmorTrimMaterials.LAPIS),
+        new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.AMETHYST, ArmorTrimMaterials.AMETHYST),
+        new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.RESIN, ArmorTrimMaterials.RESIN)
     );
     private final ItemModelOutput output;
     private final BiConsumer<Identifier, ModelSupplier> modelCollector;
+
+    public static Identifier getTrimAssetIdPrefix(String prefix) {
+        return Identifier.ofVanilla("trims/items/" + prefix + "_trim");
+    }
 
     public ItemModelGenerator(ItemModelOutput output, BiConsumer<Identifier, ModelSupplier> modelCollector) {
         this.output = output;
@@ -176,15 +180,15 @@ public class ItemModelGenerator {
         Models.GENERATED_THREE_LAYERS.upload(id, TextureMap.layered(layer0, layer1, layer2), this.modelCollector);
     }
 
-    private void registerArmor(Item item, RegistryKey<EquipmentAsset> equipmentKey, String type, boolean dyeable) {
+    private void registerArmor(Item item, RegistryKey<EquipmentAsset> equipmentKey, Identifier trimIdPrefix, boolean dyeable) {
         Identifier identifier = ModelIds.getItemModelId(item);
         Identifier identifier2 = TextureMap.getId(item);
         Identifier identifier3 = TextureMap.getSubId(item, "_overlay");
         List<SelectItemModel.SwitchCase<RegistryKey<ArmorTrimMaterial>>> list = new ArrayList<>(TRIM_MATERIALS.size());
 
         for (ItemModelGenerator.TrimMaterial trimMaterial : TRIM_MATERIALS) {
-            Identifier identifier4 = identifier.withSuffixedPath("_" + trimMaterial.name() + "_trim");
-            Identifier identifier5 = Identifier.ofVanilla("trims/items/" + type + "_trim_" + trimMaterial.texture(equipmentKey));
+            Identifier identifier4 = identifier.withSuffixedPath("_" + trimMaterial.assets().base().suffix() + "_trim");
+            Identifier identifier5 = trimIdPrefix.withSuffixedPath("_" + trimMaterial.assets().getAssetId(equipmentKey).suffix());
             ItemModel.Unbaked unbaked;
             if (dyeable) {
                 this.uploadArmor(identifier4, identifier2, identifier3, identifier5);
@@ -255,17 +259,17 @@ public class ItemModelGenerator {
         this.output
             .accept(
                 item,
-                ItemModels.condition(
-                    ItemModels.usingItemProperty(),
-                    ItemModels.rangeDispatch(
-                        new CrossbowPullProperty(), unbaked2, ItemModels.rangeDispatchEntry(unbaked3, 0.58F), ItemModels.rangeDispatchEntry(unbaked4, 1.0F)
+                ItemModels.select(
+                    new ChargeTypeProperty(),
+                    ItemModels.condition(
+                        ItemModels.usingItemProperty(),
+                        ItemModels.rangeDispatch(
+                            new CrossbowPullProperty(), unbaked2, ItemModels.rangeDispatchEntry(unbaked3, 0.58F), ItemModels.rangeDispatchEntry(unbaked4, 1.0F)
+                        ),
+                        unbaked
                     ),
-                    ItemModels.select(
-                        new ChargeTypeProperty(),
-                        unbaked,
-                        ItemModels.switchCase(CrossbowItem.ChargeType.ARROW, unbaked5),
-                        ItemModels.switchCase(CrossbowItem.ChargeType.ROCKET, unbaked6)
-                    )
+                    ItemModels.switchCase(CrossbowItem.ChargeType.ARROW, unbaked5),
+                    ItemModels.switchCase(CrossbowItem.ChargeType.ROCKET, unbaked6)
                 )
             );
     }
@@ -643,31 +647,31 @@ public class ItemModelGenerator {
         this.register(Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE, Models.GENERATED);
         this.registerWithTextureSource(Items.DEBUG_STICK, Items.STICK, Models.HANDHELD);
         this.registerWithTextureSource(Items.ENCHANTED_GOLDEN_APPLE, Items.GOLDEN_APPLE, Models.GENERATED);
-        this.registerArmor(Items.TURTLE_HELMET, EquipmentAssetKeys.TURTLE_SCUTE, "helmet", false);
-        this.registerArmor(Items.LEATHER_HELMET, EquipmentAssetKeys.LEATHER, "helmet", true);
-        this.registerArmor(Items.LEATHER_CHESTPLATE, EquipmentAssetKeys.LEATHER, "chestplate", true);
-        this.registerArmor(Items.LEATHER_LEGGINGS, EquipmentAssetKeys.LEATHER, "leggings", true);
-        this.registerArmor(Items.LEATHER_BOOTS, EquipmentAssetKeys.LEATHER, "boots", true);
-        this.registerArmor(Items.CHAINMAIL_HELMET, EquipmentAssetKeys.CHAINMAIL, "helmet", false);
-        this.registerArmor(Items.CHAINMAIL_CHESTPLATE, EquipmentAssetKeys.CHAINMAIL, "chestplate", false);
-        this.registerArmor(Items.CHAINMAIL_LEGGINGS, EquipmentAssetKeys.CHAINMAIL, "leggings", false);
-        this.registerArmor(Items.CHAINMAIL_BOOTS, EquipmentAssetKeys.CHAINMAIL, "boots", false);
-        this.registerArmor(Items.IRON_HELMET, EquipmentAssetKeys.IRON, "helmet", false);
-        this.registerArmor(Items.IRON_CHESTPLATE, EquipmentAssetKeys.IRON, "chestplate", false);
-        this.registerArmor(Items.IRON_LEGGINGS, EquipmentAssetKeys.IRON, "leggings", false);
-        this.registerArmor(Items.IRON_BOOTS, EquipmentAssetKeys.IRON, "boots", false);
-        this.registerArmor(Items.DIAMOND_HELMET, EquipmentAssetKeys.DIAMOND, "helmet", false);
-        this.registerArmor(Items.DIAMOND_CHESTPLATE, EquipmentAssetKeys.DIAMOND, "chestplate", false);
-        this.registerArmor(Items.DIAMOND_LEGGINGS, EquipmentAssetKeys.DIAMOND, "leggings", false);
-        this.registerArmor(Items.DIAMOND_BOOTS, EquipmentAssetKeys.DIAMOND, "boots", false);
-        this.registerArmor(Items.GOLDEN_HELMET, EquipmentAssetKeys.GOLD, "helmet", false);
-        this.registerArmor(Items.GOLDEN_CHESTPLATE, EquipmentAssetKeys.GOLD, "chestplate", false);
-        this.registerArmor(Items.GOLDEN_LEGGINGS, EquipmentAssetKeys.GOLD, "leggings", false);
-        this.registerArmor(Items.GOLDEN_BOOTS, EquipmentAssetKeys.GOLD, "boots", false);
-        this.registerArmor(Items.NETHERITE_HELMET, EquipmentAssetKeys.NETHERITE, "helmet", false);
-        this.registerArmor(Items.NETHERITE_CHESTPLATE, EquipmentAssetKeys.NETHERITE, "chestplate", false);
-        this.registerArmor(Items.NETHERITE_LEGGINGS, EquipmentAssetKeys.NETHERITE, "leggings", false);
-        this.registerArmor(Items.NETHERITE_BOOTS, EquipmentAssetKeys.NETHERITE, "boots", false);
+        this.registerArmor(Items.TURTLE_HELMET, EquipmentAssetKeys.TURTLE_SCUTE, HELMET_TRIM_ID_PREFIX, false);
+        this.registerArmor(Items.LEATHER_HELMET, EquipmentAssetKeys.LEATHER, HELMET_TRIM_ID_PREFIX, true);
+        this.registerArmor(Items.LEATHER_CHESTPLATE, EquipmentAssetKeys.LEATHER, CHESTPLATE_TRIM_ID_PREFIX, true);
+        this.registerArmor(Items.LEATHER_LEGGINGS, EquipmentAssetKeys.LEATHER, LEGGINGS_TRIM_ID_PREFIX, true);
+        this.registerArmor(Items.LEATHER_BOOTS, EquipmentAssetKeys.LEATHER, BOOTS_TRIM_ID_PREFIX, true);
+        this.registerArmor(Items.CHAINMAIL_HELMET, EquipmentAssetKeys.CHAINMAIL, HELMET_TRIM_ID_PREFIX, false);
+        this.registerArmor(Items.CHAINMAIL_CHESTPLATE, EquipmentAssetKeys.CHAINMAIL, CHESTPLATE_TRIM_ID_PREFIX, false);
+        this.registerArmor(Items.CHAINMAIL_LEGGINGS, EquipmentAssetKeys.CHAINMAIL, LEGGINGS_TRIM_ID_PREFIX, false);
+        this.registerArmor(Items.CHAINMAIL_BOOTS, EquipmentAssetKeys.CHAINMAIL, BOOTS_TRIM_ID_PREFIX, false);
+        this.registerArmor(Items.IRON_HELMET, EquipmentAssetKeys.IRON, HELMET_TRIM_ID_PREFIX, false);
+        this.registerArmor(Items.IRON_CHESTPLATE, EquipmentAssetKeys.IRON, CHESTPLATE_TRIM_ID_PREFIX, false);
+        this.registerArmor(Items.IRON_LEGGINGS, EquipmentAssetKeys.IRON, LEGGINGS_TRIM_ID_PREFIX, false);
+        this.registerArmor(Items.IRON_BOOTS, EquipmentAssetKeys.IRON, BOOTS_TRIM_ID_PREFIX, false);
+        this.registerArmor(Items.DIAMOND_HELMET, EquipmentAssetKeys.DIAMOND, HELMET_TRIM_ID_PREFIX, false);
+        this.registerArmor(Items.DIAMOND_CHESTPLATE, EquipmentAssetKeys.DIAMOND, CHESTPLATE_TRIM_ID_PREFIX, false);
+        this.registerArmor(Items.DIAMOND_LEGGINGS, EquipmentAssetKeys.DIAMOND, LEGGINGS_TRIM_ID_PREFIX, false);
+        this.registerArmor(Items.DIAMOND_BOOTS, EquipmentAssetKeys.DIAMOND, BOOTS_TRIM_ID_PREFIX, false);
+        this.registerArmor(Items.GOLDEN_HELMET, EquipmentAssetKeys.GOLD, HELMET_TRIM_ID_PREFIX, false);
+        this.registerArmor(Items.GOLDEN_CHESTPLATE, EquipmentAssetKeys.GOLD, CHESTPLATE_TRIM_ID_PREFIX, false);
+        this.registerArmor(Items.GOLDEN_LEGGINGS, EquipmentAssetKeys.GOLD, LEGGINGS_TRIM_ID_PREFIX, false);
+        this.registerArmor(Items.GOLDEN_BOOTS, EquipmentAssetKeys.GOLD, BOOTS_TRIM_ID_PREFIX, false);
+        this.registerArmor(Items.NETHERITE_HELMET, EquipmentAssetKeys.NETHERITE, HELMET_TRIM_ID_PREFIX, false);
+        this.registerArmor(Items.NETHERITE_CHESTPLATE, EquipmentAssetKeys.NETHERITE, CHESTPLATE_TRIM_ID_PREFIX, false);
+        this.registerArmor(Items.NETHERITE_LEGGINGS, EquipmentAssetKeys.NETHERITE, LEGGINGS_TRIM_ID_PREFIX, false);
+        this.registerArmor(Items.NETHERITE_BOOTS, EquipmentAssetKeys.NETHERITE, BOOTS_TRIM_ID_PREFIX, false);
         this.registerDyeable(Items.LEATHER_HORSE_ARMOR, -6265536);
         this.register(Items.ANGLER_POTTERY_SHERD, Models.GENERATED);
         this.register(Items.ARCHER_POTTERY_SHERD, Models.GENERATED);
@@ -825,10 +829,7 @@ public class ItemModelGenerator {
     }
 
     @Environment(EnvType.CLIENT)
-    record TrimMaterial(String name, RegistryKey<ArmorTrimMaterial> materialKey, Map<RegistryKey<EquipmentAsset>, String> overrideArmorMaterials) {
-        public String texture(RegistryKey<EquipmentAsset> equipmentKey) {
-            return this.overrideArmorMaterials.getOrDefault(equipmentKey, this.name);
-        }
+    public record TrimMaterial(ArmorTrimAssets assets, RegistryKey<ArmorTrimMaterial> materialKey) {
     }
 }
 

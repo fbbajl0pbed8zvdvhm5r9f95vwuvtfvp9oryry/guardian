@@ -156,7 +156,9 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
     }
 
     @Override
-    public void render(DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+    public void render(
+        DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
+    ) {
         int i = x + 4;
         int j = y + (entryHeight - 24) / 2;
         int k = i + 24 + 4;
@@ -181,13 +183,13 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
             float f = this.timeCounter;
             this.hideButton.setX(x + (entryWidth - this.hideButton.getWidth() - 4) - 20 - 4);
             this.hideButton.setY(y + (entryHeight - this.hideButton.getHeight()) / 2);
-            this.hideButton.render(context, mouseX, mouseY, tickDelta);
+            this.hideButton.render(context, mouseX, mouseY, tickProgress);
             this.showButton.setX(x + (entryWidth - this.showButton.getWidth() - 4) - 20 - 4);
             this.showButton.setY(y + (entryHeight - this.showButton.getHeight()) / 2);
-            this.showButton.render(context, mouseX, mouseY, tickDelta);
+            this.showButton.render(context, mouseX, mouseY, tickProgress);
             this.reportButton.setX(x + (entryWidth - this.showButton.getWidth() - 4));
             this.reportButton.setY(y + (entryHeight - this.showButton.getHeight()) / 2);
-            this.reportButton.render(context, mouseX, mouseY, tickDelta);
+            this.reportButton.render(context, mouseX, mouseY, tickProgress);
             if (f == this.timeCounter) {
                 this.timeCounter = 0.0F;
             }

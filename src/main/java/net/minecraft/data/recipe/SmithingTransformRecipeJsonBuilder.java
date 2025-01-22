@@ -55,7 +55,7 @@ public class SmithingTransformRecipeJsonBuilder {
             .criteriaMerger(AdvancementRequirements.CriterionMerger.OR);
         this.criteria.forEach(builder::criterion);
         SmithingTransformRecipe smithingTransformRecipe = new SmithingTransformRecipe(
-            Optional.of(this.template), Optional.of(this.base), Optional.of(this.addition), new TransmuteRecipeResult(this.result)
+            Optional.of(this.template), this.base, Optional.of(this.addition), new TransmuteRecipeResult(this.result)
         );
         exporter.accept(recipeKey, smithingTransformRecipe, builder.build(recipeKey.getValue().withPrefixedPath("recipes/" + this.category.getName() + "/")));
     }

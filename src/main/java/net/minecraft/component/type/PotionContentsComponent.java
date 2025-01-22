@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.Consumer;
+import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
@@ -19,6 +20,8 @@ import net.minecraft.entity.effect.StatusEffectUtil;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipAppender;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -35,7 +38,7 @@ import net.minecraft.world.World;
 
 public record PotionContentsComponent(
     Optional<RegistryEntry<Potion>> potion, Optional<Integer> customColor, List<StatusEffectInstance> customEffects, Optional<String> customName
-) implements Consumable {
+) implements Consumable, TooltipAppender {
     public static final PotionContentsComponent DEFAULT = new PotionContentsComponent(Optional.empty(), Optional.empty(), List.of(), Optional.empty());
     private static final Text NONE_TEXT = Text.translatable("effect.none").formatted(Formatting.GRAY);
     public static final int EFFECTLESS_COLOR = -13083194;
@@ -146,10 +149,6 @@ public record PotionContentsComponent(
         return Lists.transform(this.customEffects, StatusEffectInstance::new);
     }
 
-    public void buildTooltip(Consumer<Text> textConsumer, float durationMultiplier, float tickRate) {
-        buildTooltip(this.getEffects(), textConsumer, durationMultiplier, tickRate);
-    }
-
     public void apply(LivingEntity user, float durationMultiplier) {
         if (user.getWorld() instanceof ServerWorld serverWorld) {
             PlayerEntity playerEntity2 = user instanceof PlayerEntity playerEntity ? playerEntity : null;
@@ -233,6 +232,11 @@ public record PotionContentsComponent(
     @Override
     public void onConsume(World world, LivingEntity user, ItemStack stack, ConsumableComponent consumable) {
         this.apply(user, stack.getOrDefault(DataComponentTypes.POTION_DURATION_SCALE, 1.0F));
+    }
+
+    @Override
+    public void appendTooltip(Item.TooltipContext context, Consumer<Text> textConsumer, TooltipType type, ComponentsAccess components) {
+        buildTooltip(this.getEffects(), textConsumer, components.getOrDefault(DataComponentTypes.POTION_DURATION_SCALE, 1.0F), context.getUpdateTickRate());
     }
 }
 

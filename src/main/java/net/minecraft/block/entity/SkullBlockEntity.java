@@ -161,8 +161,8 @@ public class SkullBlockEntity extends BlockEntity {
         }
     }
 
-    public float getPoweredTicks(float tickDelta) {
-        return this.powered ? this.poweredTicks + tickDelta : this.poweredTicks;
+    public float getPoweredTicks(float tickProgress) {
+        return this.powered ? this.poweredTicks + tickProgress : this.poweredTicks;
     }
 
     @Nullable

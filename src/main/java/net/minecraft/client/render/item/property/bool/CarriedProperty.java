@@ -15,10 +15,8 @@ public record CarriedProperty() implements BooleanProperty {
     public static final MapCodec<CarriedProperty> CODEC = MapCodec.unit(new CarriedProperty());
 
     @Override
-    public boolean getValue(
-        ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed, ModelTransformationMode modelTransformationMode
-    ) {
-        return user instanceof ClientPlayerEntity clientPlayerEntity && clientPlayerEntity.currentScreenHandler.getCursorStack() == stack;
+    public boolean test(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed, ModelTransformationMode transformationMode) {
+        return entity instanceof ClientPlayerEntity clientPlayerEntity && clientPlayerEntity.currentScreenHandler.getCursorStack() == stack;
     }
 
     @Override

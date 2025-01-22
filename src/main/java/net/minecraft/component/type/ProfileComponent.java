@@ -49,8 +49,8 @@ public record ProfileComponent(Optional<String> name, Optional<UUID> id, Propert
         if (this.isCompleted()) {
             return CompletableFuture.completedFuture(this);
         } else {
-            return this.id.isPresent() ? SkullBlockEntity.fetchProfileByUuid(this.id.get()).thenApply(optional -> {
-                GameProfile gameProfile = optional.orElseGet(() -> new GameProfile(this.id.get(), this.name.orElse("")));
+            return this.id.isPresent() ? SkullBlockEntity.fetchProfileByUuid(this.id.get()).thenApply(profile -> {
+                GameProfile gameProfile = profile.orElseGet(() -> new GameProfile(this.id.get(), this.name.orElse("")));
                 return new ProfileComponent(gameProfile);
             }) : SkullBlockEntity.fetchProfileByName(this.name.orElseThrow()).thenApply(profile -> {
                 GameProfile gameProfile = profile.orElseGet(() -> new GameProfile(Util.NIL_UUID, this.name.get()));

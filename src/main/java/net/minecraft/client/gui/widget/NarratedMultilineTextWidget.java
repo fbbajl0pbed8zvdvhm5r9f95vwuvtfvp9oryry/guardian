@@ -43,7 +43,7 @@ public class NarratedMultilineTextWidget extends MultilineTextWidget {
     }
 
     @Override
-    public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (this.isFocused() || this.alwaysShowBorders) {
             int i = this.getX() - this.margin;
             int j = this.getY() - this.margin;
@@ -54,7 +54,7 @@ public class NarratedMultilineTextWidget extends MultilineTextWidget {
             context.drawBorder(i, j, k, l, m);
         }
 
-        super.renderWidget(context, mouseX, mouseY, delta);
+        super.renderWidget(context, mouseX, mouseY, deltaTicks);
     }
 
     @Override

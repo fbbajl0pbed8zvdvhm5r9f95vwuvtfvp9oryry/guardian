@@ -358,16 +358,16 @@ public class EndermanEntity extends HostileEntity implements Angerable {
             return false;
         }
 
-        boolean bl = source.getSource() instanceof PotionEntity;
-        if (!source.isIn(DamageTypeTags.IS_PROJECTILE) && !bl) {
-            boolean bl3 = super.damage(world, source, amount);
+        PotionEntity potionEntity2 = source.getSource() instanceof PotionEntity potionEntity ? potionEntity : null;
+        if (!source.isIn(DamageTypeTags.IS_PROJECTILE) && potionEntity2 == null) {
+            boolean bl2 = super.damage(world, source, amount);
             if (!(source.getAttacker() instanceof LivingEntity) && this.random.nextInt(10) != 0) {
                 this.teleportRandomly();
             }
 
-            return bl3;
+            return bl2;
         } else {
-            boolean bl2 = bl && this.damageFromPotion(world, source, (PotionEntity)source.getSource(), amount);
+            boolean bl = potionEntity2 != null && this.damageFromPotion(world, source, potionEntity2, amount);
 
             for (int i = 0; i < 64; i++) {
                 if (this.teleportRandomly()) {
@@ -375,7 +375,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
                 }
             }
 
-            return bl2;
+            return bl;
         }
     }
 

@@ -7,21 +7,24 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.item.ItemRenderState;
+import net.minecraft.client.render.item.property.PropertyTester;
 import net.minecraft.client.render.item.property.bool.BooleanProperties;
 import net.minecraft.client.render.item.property.bool.BooleanProperty;
 import net.minecraft.client.render.model.ResolvableModel;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.client.world.DataCache;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ModelTransformationMode;
+import net.minecraft.registry.ContextSwapper;
 
 @Environment(EnvType.CLIENT)
 public class ConditionItemModel implements ItemModel {
-    private final BooleanProperty property;
+    private final PropertyTester property;
     private final ItemModel onTrue;
     private final ItemModel onFalse;
 
-    public ConditionItemModel(BooleanProperty property, ItemModel onTrue, ItemModel onFalse) {
+    public ConditionItemModel(PropertyTester property, ItemModel onTrue, ItemModel onFalse) {
         this.property = property;
         this.onTrue = onTrue;
         this.onFalse = onFalse;
@@ -37,7 +40,7 @@ public class ConditionItemModel implements ItemModel {
         @Nullable LivingEntity user,
         int seed
     ) {
-        (this.property.getValue(stack, world, user, seed, transformationMode) ? this.onTrue : this.onFalse)
+        (this.property.test(stack, world, user, seed, transformationMode) ? this.onTrue : this.onFalse)
             .update(state, stack, resolver, transformationMode, world, user, seed);
     }
 
@@ -59,7 +62,25 @@ public class ConditionItemModel implements ItemModel {
 
         @Override
         public ItemModel bake(ItemModel.BakeContext context) {
-            return new ConditionItemModel(this.property, this.onTrue.bake(context), this.onFalse.bake(context));
+            return new ConditionItemModel(
+                this.makeWorldIndependentProperty(this.property, context.contextSwapper()), this.onTrue.bake(context), this.onFalse.bake(context)
+            );
+        }
+
+        private PropertyTester makeWorldIndependentProperty(BooleanProperty property, @Nullable ContextSwapper contextSwapper) {
+            if (contextSwapper == null) {
+                return property;
+            }
+
+            DataCache<ClientWorld, PropertyTester> dataCache = new DataCache<>(world -> swapContext(property, contextSwapper, world));
+            return (stack, world, entity, seed, transformationMode) -> {
+                PropertyTester propertyTester = world == null ? property : dataCache.compute(world);
+                return propertyTester.test(stack, world, entity, seed, transformationMode);
+            };
+        }
+
+        private static <T extends BooleanProperty> T swapContext(T value, ContextSwapper contextSwapper, ClientWorld world) {
+            return (T)contextSwapper.swapContext(value.getCodec().codec(), value, world.getRegistryManager()).result().orElse(value);
         }
 
         @Override

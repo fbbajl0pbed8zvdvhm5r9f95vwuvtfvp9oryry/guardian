@@ -13,6 +13,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemKeys;
+import net.minecraft.particle.EntityEffectParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -612,23 +613,23 @@ public class Blocks {
         "stripped_mangrove_wood", PillarBlock::new, createLogSettings(MapColor.RED, MapColor.RED, BlockSoundGroup.WOOD)
     );
     public static final Block OAK_LEAVES = register(
-        "oak_leaves", settings -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, settings), createLeavesSettings(BlockSoundGroup.GRASS)
+        "oak_leaves", settings -> new TintedParticleLeavesBlock(0.01F, settings), createLeavesSettings(BlockSoundGroup.GRASS)
     );
     public static final Block SPRUCE_LEAVES = register(
-        "spruce_leaves", settings -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, settings), createLeavesSettings(BlockSoundGroup.GRASS)
+        "spruce_leaves", settings -> new TintedParticleLeavesBlock(0.01F, settings), createLeavesSettings(BlockSoundGroup.GRASS)
     );
     public static final Block BIRCH_LEAVES = register(
-        "birch_leaves", settings -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, settings), createLeavesSettings(BlockSoundGroup.GRASS)
+        "birch_leaves", settings -> new TintedParticleLeavesBlock(0.01F, settings), createLeavesSettings(BlockSoundGroup.GRASS)
     );
     public static final Block JUNGLE_LEAVES = register(
-        "jungle_leaves", settings -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, settings), createLeavesSettings(BlockSoundGroup.GRASS)
+        "jungle_leaves", settings -> new TintedParticleLeavesBlock(0.01F, settings), createLeavesSettings(BlockSoundGroup.GRASS)
     );
     public static final Block ACACIA_LEAVES = register(
-        "acacia_leaves", settings -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, settings), createLeavesSettings(BlockSoundGroup.GRASS)
+        "acacia_leaves", settings -> new TintedParticleLeavesBlock(0.01F, settings), createLeavesSettings(BlockSoundGroup.GRASS)
     );
     public static final Block CHERRY_LEAVES = register(
         "cherry_leaves",
-        settings -> new LeavesBlock(10, ParticleTypes.CHERRY_LEAVES, settings),
+        settings -> new UntintedParticleLeavesBlock(0.1F, ParticleTypes.CHERRY_LEAVES, settings),
         AbstractBlock.Settings.create()
             .mapColor(MapColor.PINK)
             .strength(0.2F)
@@ -643,11 +644,11 @@ public class Blocks {
             .solidBlock(Blocks::never)
     );
     public static final Block DARK_OAK_LEAVES = register(
-        "dark_oak_leaves", settings -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, settings), createLeavesSettings(BlockSoundGroup.GRASS)
+        "dark_oak_leaves", settings -> new TintedParticleLeavesBlock(0.01F, settings), createLeavesSettings(BlockSoundGroup.GRASS)
     );
     public static final Block PALE_OAK_LEAVES = register(
         "pale_oak_leaves",
-        settings -> new LeavesBlock(50, ParticleTypes.PALE_OAK_LEAVES, settings),
+        settings -> new UntintedParticleLeavesBlock(0.02F, ParticleTypes.PALE_OAK_LEAVES, settings),
         AbstractBlock.Settings.create()
             .mapColor(MapColor.IRON_GRAY)
             .strength(0.2F)
@@ -662,13 +663,17 @@ public class Blocks {
             .solidBlock(Blocks::never)
     );
     public static final Block MANGROVE_LEAVES = register(
-        "mangrove_leaves", settings -> new MangroveLeavesBlock(100, ParticleTypes.TINTED_LEAVES, settings), createLeavesSettings(BlockSoundGroup.GRASS)
+        "mangrove_leaves", settings -> new MangroveLeavesBlock(0.01F, settings), createLeavesSettings(BlockSoundGroup.GRASS)
     );
     public static final Block AZALEA_LEAVES = register(
-        "azalea_leaves", settings -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, settings), createLeavesSettings(BlockSoundGroup.AZALEA_LEAVES)
+        "azalea_leaves",
+        settings -> new UntintedParticleLeavesBlock(0.01F, EntityEffectParticleEffect.create(ParticleTypes.TINTED_LEAVES, -9399763), settings),
+        createLeavesSettings(BlockSoundGroup.AZALEA_LEAVES)
     );
     public static final Block FLOWERING_AZALEA_LEAVES = register(
-        "flowering_azalea_leaves", settings -> new LeavesBlock(100, ParticleTypes.TINTED_LEAVES, settings), createLeavesSettings(BlockSoundGroup.AZALEA_LEAVES)
+        "flowering_azalea_leaves",
+        settings -> new UntintedParticleLeavesBlock(0.01F, EntityEffectParticleEffect.create(ParticleTypes.TINTED_LEAVES, -9399763), settings),
+        createLeavesSettings(BlockSoundGroup.AZALEA_LEAVES)
     );
     public static final Block SPONGE = register(
         "sponge", SpongeBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.YELLOW).strength(0.6F).sounds(BlockSoundGroup.SPONGE)

@@ -7,7 +7,6 @@ import net.minecraft.block.jukebox.JukeboxSong;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.JukeboxPlayableComponent;
-import net.minecraft.item.ItemStack;
 import net.minecraft.registry.RegistryCodecs;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -25,7 +24,7 @@ public record JukeboxPlayablePredicate(Optional<RegistryEntryList<JukeboxSong>> 
         return DataComponentTypes.JUKEBOX_PLAYABLE;
     }
 
-    public boolean test(ItemStack itemStack, JukeboxPlayableComponent jukeboxPlayableComponent) {
+    public boolean test(JukeboxPlayableComponent jukeboxPlayableComponent) {
         if (!this.song.isPresent()) {
             return true;
         }

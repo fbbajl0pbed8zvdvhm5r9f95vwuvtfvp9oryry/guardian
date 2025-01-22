@@ -114,8 +114,8 @@ public class AnvilScreen extends ForgingScreen<AnvilScreenHandler> {
     }
 
     @Override
-    protected void drawBackground(DrawContext context, float delta, int mouseX, int mouseY) {
-        super.drawBackground(context, delta, mouseX, mouseY);
+    protected void drawBackground(DrawContext context, float deltaTicks, int mouseX, int mouseY) {
+        super.drawBackground(context, deltaTicks, mouseX, mouseY);
         context.drawGuiTexture(
             RenderLayer::getGuiTextured,
             this.handler.getSlot(0).hasStack() ? TEXT_FIELD_TEXTURE : TEXT_FIELD_DISABLED_TEXTURE,
@@ -127,8 +127,8 @@ public class AnvilScreen extends ForgingScreen<AnvilScreenHandler> {
     }
 
     @Override
-    public void renderForeground(DrawContext context, int mouseX, int mouseY, float delta) {
-        this.nameField.render(context, mouseX, mouseY, delta);
+    public void renderForeground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        this.nameField.render(context, mouseX, mouseY, deltaTicks);
     }
 
     @Override

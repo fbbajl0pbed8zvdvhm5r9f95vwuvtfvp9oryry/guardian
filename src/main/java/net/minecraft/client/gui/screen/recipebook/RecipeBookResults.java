@@ -106,7 +106,7 @@ public class RecipeBookResults {
         this.prevPageButton.visible = this.pageCount > 1 && this.currentPage > 0;
     }
 
-    public void draw(DrawContext context, int x, int y, int mouseX, int mouseY, float delta) {
+    public void draw(DrawContext context, int x, int y, int mouseX, int mouseY, float deltaTicks) {
         if (this.pageCount > 1) {
             Text text = Text.translatable("gui.recipebook.page", this.currentPage + 1, this.pageCount);
             int i = this.client.textRenderer.getWidth(text);
@@ -116,15 +116,15 @@ public class RecipeBookResults {
         this.hoveredResultButton = null;
 
         for (AnimatedResultButton animatedResultButton : this.resultButtons) {
-            animatedResultButton.render(context, mouseX, mouseY, delta);
+            animatedResultButton.render(context, mouseX, mouseY, deltaTicks);
             if (animatedResultButton.visible && animatedResultButton.isSelected()) {
                 this.hoveredResultButton = animatedResultButton;
             }
         }
 
-        this.prevPageButton.render(context, mouseX, mouseY, delta);
-        this.nextPageButton.render(context, mouseX, mouseY, delta);
-        this.alternatesWidget.render(context, mouseX, mouseY, delta);
+        this.prevPageButton.render(context, mouseX, mouseY, deltaTicks);
+        this.nextPageButton.render(context, mouseX, mouseY, deltaTicks);
+        this.alternatesWidget.render(context, mouseX, mouseY, deltaTicks);
     }
 
     public void drawTooltip(DrawContext context, int x, int y) {

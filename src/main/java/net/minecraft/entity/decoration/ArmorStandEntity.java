@@ -765,7 +765,7 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     @Override
-    public Vec3d getClientCameraPosVec(float tickDelta) {
+    public Vec3d getClientCameraPosVec(float tickProgress) {
         if (this.isMarker()) {
             Box box = this.getDimensions(false).getBoxAt(this.getPos());
             BlockPos blockPos = this.getBlockPos();
@@ -785,7 +785,7 @@ public class ArmorStandEntity extends LivingEntity {
 
             return Vec3d.ofCenter(blockPos);
         } else {
-            return super.getClientCameraPosVec(tickDelta);
+            return super.getClientCameraPosVec(tickProgress);
         }
     }
 

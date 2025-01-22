@@ -24,9 +24,7 @@ public record HasComponentProperty(ComponentType<?> componentType, boolean ignor
     );
 
     @Override
-    public boolean getValue(
-        ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed, ModelTransformationMode modelTransformationMode
-    ) {
+    public boolean test(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed, ModelTransformationMode transformationMode) {
         return this.ignoreDefault ? stack.hasChangedComponent(this.componentType) : stack.contains(this.componentType);
     }
 

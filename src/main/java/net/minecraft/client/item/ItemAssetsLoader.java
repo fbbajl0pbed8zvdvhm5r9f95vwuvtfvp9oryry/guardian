@@ -1,7 +1,9 @@
 package net.minecraft.client.item;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import java.io.Reader;
 import java.util.ArrayList;
@@ -13,6 +15,9 @@ import java.util.concurrent.Executor;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.network.ClientDynamicRegistryType;
+import net.minecraft.registry.ContextSwappableRegistryLookup;
+import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceFinder;
 import net.minecraft.resource.ResourceManager;
@@ -26,29 +31,37 @@ public class ItemAssetsLoader {
     private static final ResourceFinder FINDER = ResourceFinder.json("items");
 
     public static CompletableFuture<ItemAssetsLoader.Result> load(ResourceManager resourceManager, Executor executor) {
+        DynamicRegistryManager.Immutable immutable = ClientDynamicRegistryType.createCombinedDynamicRegistries().getCombinedRegistryManager();
         return CompletableFuture.<Map<Identifier, Resource>>supplyAsync(() -> FINDER.findResources(resourceManager), executor)
             .thenCompose(
-                resources -> {
-                    List<CompletableFuture<ItemAssetsLoader.Definition>> list = new ArrayList<>(resources.size());
-                    resources.forEach(
-                        (id, resource) -> list.add(
+                itemAssets -> {
+                    List<CompletableFuture<ItemAssetsLoader.Definition>> list = new ArrayList<>(itemAssets.size());
+                    itemAssets.forEach(
+                        (itemId, itemResource) -> list.add(
                             CompletableFuture.supplyAsync(
                                 () -> {
-                                    Identifier identifier2 = FINDER.toResourceId(id);
+                                    Identifier identifier2 = FINDER.toResourceId(itemId);
 
-                                    try (Reader reader = resource.getReader()) {
+                                    try (Reader reader = itemResource.getReader()) {
+                                        ContextSwappableRegistryLookup contextSwappableRegistryLookup = new ContextSwappableRegistryLookup(immutable);
+                                        DynamicOps<JsonElement> dynamicOps = contextSwappableRegistryLookup.createRegistryOps(JsonOps.INSTANCE);
                                         ItemAsset itemAsset = ItemAsset.CODEC
-                                            .parse(JsonOps.INSTANCE, JsonParser.parseReader(reader))
+                                            .parse(dynamicOps, JsonParser.parseReader(reader))
                                             .ifError(
                                                 error -> LOGGER.error(
-                                                    "Couldn't parse item model '{}' from pack '{}': {}", identifier2, resource.getPackId(), error.message()
+                                                    "Couldn't parse item model '{}' from pack '{}': {}", identifier2, itemResource.getPackId(), error.message()
                                                 )
                                             )
                                             .result()
+                                            .map(
+                                                itemAssetx -> contextSwappableRegistryLookup.hasEntries()
+                                                    ? itemAssetx.withContextSwapper(contextSwappableRegistryLookup.createContextSwapper())
+                                                    : itemAssetx
+                                            )
                                             .orElse(null);
                                         return new ItemAssetsLoader.Definition(identifier2, itemAsset);
                                     } catch (Exception exception) {
-                                        LOGGER.error("Failed to open item model {} from pack '{}'", id, resource.getPackId(), exception);
+                                        LOGGER.error("Failed to open item model {} from pack '{}'", itemId, itemResource.getPackId(), exception);
                                         return new ItemAssetsLoader.Definition(identifier2, null);
                                     }
                                 },

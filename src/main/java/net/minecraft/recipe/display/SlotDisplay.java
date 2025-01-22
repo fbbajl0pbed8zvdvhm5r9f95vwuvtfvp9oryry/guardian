@@ -8,6 +8,7 @@ import java.util.stream.Stream;
 import net.minecraft.item.FuelRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.equipment.trim.ArmorTrimPattern;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -167,12 +168,12 @@ public interface SlotDisplay {
     record Serializer<T extends SlotDisplay>(MapCodec<T> codec, PacketCodec<RegistryByteBuf, T> streamCodec) {
     }
 
-    record SmithingTrimSlotDisplay(SlotDisplay base, SlotDisplay material, SlotDisplay pattern) implements SlotDisplay {
+    record SmithingTrimSlotDisplay(SlotDisplay base, SlotDisplay material, RegistryEntry<ArmorTrimPattern> pattern) implements SlotDisplay {
         public static final MapCodec<SlotDisplay.SmithingTrimSlotDisplay> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     SlotDisplay.CODEC.fieldOf("base").forGetter(SlotDisplay.SmithingTrimSlotDisplay::base),
                     SlotDisplay.CODEC.fieldOf("material").forGetter(SlotDisplay.SmithingTrimSlotDisplay::material),
-                    SlotDisplay.CODEC.fieldOf("pattern").forGetter(SlotDisplay.SmithingTrimSlotDisplay::pattern)
+                    ArmorTrimPattern.ENTRY_CODEC.fieldOf("pattern").forGetter(SlotDisplay.SmithingTrimSlotDisplay::pattern)
                 )
                 .apply(instance, SlotDisplay.SmithingTrimSlotDisplay::new)
         );
@@ -181,7 +182,7 @@ public interface SlotDisplay {
             SlotDisplay.SmithingTrimSlotDisplay::base,
             SlotDisplay.PACKET_CODEC,
             SlotDisplay.SmithingTrimSlotDisplay::material,
-            SlotDisplay.PACKET_CODEC,
+            ArmorTrimPattern.ENTRY_PACKET_CODEC,
             SlotDisplay.SmithingTrimSlotDisplay::pattern,
             SlotDisplay.SmithingTrimSlotDisplay::new
         );
@@ -208,16 +209,10 @@ public interface SlotDisplay {
                         return Stream.empty();
                     }
 
-                    List<ItemStack> list3 = this.pattern.getStacks(parameters);
-                    if (list3.isEmpty()) {
-                        return Stream.empty();
-                    }
-
                     return Stream.<ItemStack>generate(() -> {
                         ItemStack itemStack = Util.getRandom(list, random);
                         ItemStack itemStack2 = Util.getRandom(list2, random);
-                        ItemStack itemStack3 = Util.getRandom(list3, random);
-                        return SmithingTrimRecipe.craft(wrapperLookup, itemStack, itemStack2, itemStack3);
+                        return SmithingTrimRecipe.craft(wrapperLookup, itemStack, itemStack2, this.pattern);
                     }).limit(256L).filter(stack -> !stack.isEmpty()).limit(16L).map(fromStack::toDisplayed);
                 }
             }

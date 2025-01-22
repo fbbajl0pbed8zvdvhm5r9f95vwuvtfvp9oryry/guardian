@@ -6,7 +6,6 @@ import java.util.function.Function;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ItemEnchantmentsComponent;
-import net.minecraft.item.ItemStack;
 
 public abstract class EnchantmentsPredicate implements ComponentSubPredicate<ItemEnchantmentsComponent> {
     private final List<EnchantmentPredicate> enchantments;
@@ -23,7 +22,7 @@ public abstract class EnchantmentsPredicate implements ComponentSubPredicate<Ite
         return this.enchantments;
     }
 
-    public boolean test(ItemStack itemStack, ItemEnchantmentsComponent itemEnchantmentsComponent) {
+    public boolean test(ItemEnchantmentsComponent itemEnchantmentsComponent) {
         for (EnchantmentPredicate enchantmentPredicate : this.enchantments) {
             if (!enchantmentPredicate.test(itemEnchantmentsComponent)) {
                 return false;

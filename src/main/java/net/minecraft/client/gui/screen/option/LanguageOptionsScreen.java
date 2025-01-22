@@ -110,7 +110,7 @@ public class LanguageOptionsScreen extends GameOptionsScreen {
 
             @Override
             public void render(
-                DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+                DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
             ) {
                 context.drawCenteredTextWithShadow(
                     LanguageOptionsScreen.this.textRenderer,

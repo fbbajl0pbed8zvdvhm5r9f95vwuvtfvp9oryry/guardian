@@ -237,5 +237,15 @@ public class EnderPearlEntity extends ThrownItemEntity {
 
         super.onRemove(reason);
     }
+
+    @Override
+    public void onBubbleColumnSurfaceCollision(boolean drag, BlockPos pos) {
+        Entity.applyBubbleColumnSurfaceEffects(this, drag, pos);
+    }
+
+    @Override
+    public void onBubbleColumnCollision(boolean drag) {
+        Entity.applyBubbleColumnEffects(this, drag);
+    }
 }
 

@@ -4,7 +4,6 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.LinkedHashMultiset;
 import com.google.common.collect.Multiset;
 import com.google.common.collect.Multisets;
-import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -16,15 +15,12 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.item.map.MapState;
-import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Direction;
@@ -315,35 +311,6 @@ public class FilledMapItem extends Item {
             world.putMapState(mapIdComponent, mapState2);
             stack.set(DataComponentTypes.MAP_ID, mapIdComponent);
         }
-    }
-
-    @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType type) {
-        MapIdComponent mapIdComponent = stack.get(DataComponentTypes.MAP_ID);
-        MapState mapState = mapIdComponent != null ? context.getMapState(mapIdComponent) : null;
-        MapPostProcessingComponent mapPostProcessingComponent = stack.get(DataComponentTypes.MAP_POST_PROCESSING);
-        if (mapState != null && (mapState.locked || mapPostProcessingComponent == MapPostProcessingComponent.LOCK)) {
-            tooltip.add(Text.translatable("filled_map.locked", mapIdComponent.id()).formatted(Formatting.GRAY));
-        }
-
-        if (type.isAdvanced()) {
-            if (mapState != null) {
-                if (mapPostProcessingComponent == null) {
-                    tooltip.add(getIdText(mapIdComponent));
-                }
-
-                int i = mapPostProcessingComponent == MapPostProcessingComponent.SCALE ? 1 : 0;
-                int j = Math.min(mapState.scale + i, 4);
-                tooltip.add(Text.translatable("filled_map.scale", 1 << j).formatted(Formatting.GRAY));
-                tooltip.add(Text.translatable("filled_map.level", j, 4).formatted(Formatting.GRAY));
-            } else {
-                tooltip.add(Text.translatable("filled_map.unknown").formatted(Formatting.GRAY));
-            }
-        }
-    }
-
-    public static Text getIdText(MapIdComponent id) {
-        return Text.translatable("filled_map.id", id.id()).formatted(Formatting.GRAY);
     }
 
     @Override

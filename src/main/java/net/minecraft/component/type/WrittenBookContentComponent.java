@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
+import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -156,12 +157,12 @@ public record WrittenBookContentComponent(RawFilteredPair<String> title, String 
     }
 
     @Override
-    public void appendTooltip(Item.TooltipContext context, Consumer<Text> tooltip, TooltipType type) {
+    public void appendTooltip(Item.TooltipContext context, Consumer<Text> textConsumer, TooltipType type, ComponentsAccess components) {
         if (!StringHelper.isBlank(this.author)) {
-            tooltip.accept(Text.translatable("book.byAuthor", this.author).formatted(Formatting.GRAY));
+            textConsumer.accept(Text.translatable("book.byAuthor", this.author).formatted(Formatting.GRAY));
         }
 
-        tooltip.accept(Text.translatable("book.generation." + this.generation).formatted(Formatting.GRAY));
+        textConsumer.accept(Text.translatable("book.generation." + this.generation).formatted(Formatting.GRAY));
     }
 }
 

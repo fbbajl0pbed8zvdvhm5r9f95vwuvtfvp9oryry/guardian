@@ -34,8 +34,8 @@ public class LavaEmberParticle extends SpriteBillboardParticle {
     }
 
     @Override
-    public float getSize(float tickDelta) {
-        float f = (this.age + tickDelta) / this.maxAge;
+    public float getSize(float tickProgress) {
+        float f = (this.age + tickProgress) / this.maxAge;
         return this.scale * (1.0F - f * f);
     }
 

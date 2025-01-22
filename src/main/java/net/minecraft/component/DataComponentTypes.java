@@ -3,11 +3,13 @@ package net.minecraft.component;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.function.UnaryOperator;
-import net.minecraft.block.entity.BeehiveBlockEntity;
+import net.minecraft.block.entity.BannerPattern;
 import net.minecraft.block.entity.Sherds;
 import net.minecraft.component.type.AttributeModifiersComponent;
 import net.minecraft.component.type.BannerPatternsComponent;
+import net.minecraft.component.type.BeesComponent;
 import net.minecraft.component.type.BlockStateComponent;
+import net.minecraft.component.type.BlocksAttacksComponent;
 import net.minecraft.component.type.BundleContentsComponent;
 import net.minecraft.component.type.ChargedProjectilesComponent;
 import net.minecraft.component.type.ConsumableComponent;
@@ -23,6 +25,7 @@ import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.component.type.FireworkExplosionComponent;
 import net.minecraft.component.type.FireworksComponent;
 import net.minecraft.component.type.FoodComponent;
+import net.minecraft.component.type.InstrumentComponent;
 import net.minecraft.component.type.ItemEnchantmentsComponent;
 import net.minecraft.component.type.JukeboxPlayableComponent;
 import net.minecraft.component.type.LodestoneTrackerComponent;
@@ -35,10 +38,11 @@ import net.minecraft.component.type.NbtComponent;
 import net.minecraft.component.type.OminousBottleAmplifierComponent;
 import net.minecraft.component.type.PotionContentsComponent;
 import net.minecraft.component.type.ProfileComponent;
+import net.minecraft.component.type.ProvidesTrimMaterialComponent;
 import net.minecraft.component.type.RepairableComponent;
 import net.minecraft.component.type.SuspiciousStewEffectsComponent;
 import net.minecraft.component.type.ToolComponent;
-import net.minecraft.component.type.UnbreakableComponent;
+import net.minecraft.component.type.TooltipDisplayComponent;
 import net.minecraft.component.type.UseCooldownComponent;
 import net.minecraft.component.type.UseRemainderComponent;
 import net.minecraft.component.type.WeaponComponent;
@@ -60,7 +64,6 @@ import net.minecraft.entity.passive.TropicalFishEntity;
 import net.minecraft.entity.passive.WolfVariant;
 import net.minecraft.inventory.ContainerLock;
 import net.minecraft.item.BlockPredicatesChecker;
-import net.minecraft.item.Instrument;
 import net.minecraft.item.equipment.trim.ArmorTrim;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.recipe.Recipe;
@@ -69,6 +72,9 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.TagKey;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 import net.minecraft.util.DyeColor;
@@ -89,9 +95,7 @@ public class DataComponentTypes {
         "max_damage", builder -> builder.codec(Codecs.POSITIVE_INT).packetCodec(PacketCodecs.VAR_INT)
     );
     public static final ComponentType<Integer> DAMAGE = register("damage", builder -> builder.codec(Codecs.NON_NEGATIVE_INT).packetCodec(PacketCodecs.VAR_INT));
-    public static final ComponentType<UnbreakableComponent> UNBREAKABLE = register(
-        "unbreakable", builder -> builder.codec(UnbreakableComponent.CODEC).packetCodec(UnbreakableComponent.PACKET_CODEC)
-    );
+    public static final ComponentType<Unit> UNBREAKABLE = register("unbreakable", builder -> builder.codec(Unit.CODEC).packetCodec(Unit.PACKET_CODEC));
     public static final ComponentType<Text> CUSTOM_NAME = register(
         "custom_name", builder -> builder.codec(TextCodecs.CODEC).packetCodec(TextCodecs.REGISTRY_PACKET_CODEC).cache()
     );
@@ -120,11 +124,8 @@ public class DataComponentTypes {
     public static final ComponentType<CustomModelDataComponent> CUSTOM_MODEL_DATA = register(
         "custom_model_data", builder -> builder.codec(CustomModelDataComponent.CODEC).packetCodec(CustomModelDataComponent.PACKET_CODEC)
     );
-    public static final ComponentType<Unit> HIDE_ADDITIONAL_TOOLTIP = register(
-        "hide_additional_tooltip", builder -> builder.codec(Unit.CODEC).packetCodec(Unit.PACKET_CODEC)
-    );
-    public static final ComponentType<Unit> HIDE_TOOLTIP = register(
-        "hide_tooltip", builder -> builder.codec(Codec.unit(Unit.INSTANCE)).packetCodec(Unit.PACKET_CODEC)
+    public static final ComponentType<TooltipDisplayComponent> TOOLTIP_DISPLAY = register(
+        "tooltip_display", builder -> builder.codec(TooltipDisplayComponent.CODEC).packetCodec(TooltipDisplayComponent.PACKET_CODEC).cache()
     );
     public static final ComponentType<Integer> REPAIR_COST = register(
         "repair_cost", builder -> builder.codec(Codecs.NON_NEGATIVE_INT).packetCodec(PacketCodecs.VAR_INT)
@@ -170,6 +171,9 @@ public class DataComponentTypes {
     );
     public static final ComponentType<DeathProtectionComponent> DEATH_PROTECTION = register(
         "death_protection", builder -> builder.codec(DeathProtectionComponent.CODEC).packetCodec(DeathProtectionComponent.PACKET_CODEC).cache()
+    );
+    public static final ComponentType<BlocksAttacksComponent> BLOCKS_ATTACKS = register(
+        "blocks_attacks", builder -> builder.codec(BlocksAttacksComponent.CODEC).packetCodec(BlocksAttacksComponent.PACKET_CODEC).cache()
     );
     public static final ComponentType<ItemEnchantmentsComponent> STORED_ENCHANTMENTS = register(
         "stored_enchantments", builder -> builder.codec(ItemEnchantmentsComponent.CODEC).packetCodec(ItemEnchantmentsComponent.PACKET_CODEC).cache()
@@ -224,14 +228,21 @@ public class DataComponentTypes {
     public static final ComponentType<NbtComponent> BLOCK_ENTITY_DATA = register(
         "block_entity_data", builder -> builder.codec(NbtComponent.CODEC_WITH_ID).packetCodec(NbtComponent.PACKET_CODEC)
     );
-    public static final ComponentType<RegistryEntry<Instrument>> INSTRUMENT = register(
-        "instrument", builder -> builder.codec(Instrument.ENTRY_CODEC).packetCodec(Instrument.ENTRY_PACKET_CODEC).cache()
+    public static final ComponentType<InstrumentComponent> INSTRUMENT = register(
+        "instrument", builder -> builder.codec(InstrumentComponent.CODEC).packetCodec(InstrumentComponent.PACKET_CODEC).cache()
+    );
+    public static final ComponentType<ProvidesTrimMaterialComponent> PROVIDES_TRIM_MATERIAL = register(
+        "provides_trim_material", builder -> builder.codec(ProvidesTrimMaterialComponent.CODEC).packetCodec(ProvidesTrimMaterialComponent.PACKET_CODEC).cache()
     );
     public static final ComponentType<OminousBottleAmplifierComponent> OMINOUS_BOTTLE_AMPLIFIER = register(
         "ominous_bottle_amplifier", builder -> builder.codec(OminousBottleAmplifierComponent.CODEC).packetCodec(OminousBottleAmplifierComponent.PACKET_CODEC)
     );
     public static final ComponentType<JukeboxPlayableComponent> JUKEBOX_PLAYABLE = register(
         "jukebox_playable", builder -> builder.codec(JukeboxPlayableComponent.CODEC).packetCodec(JukeboxPlayableComponent.PACKET_CODEC)
+    );
+    public static final ComponentType<TagKey<BannerPattern>> PROVIDES_BANNER_PATTERNS = register(
+        "provides_banner_patterns",
+        builder -> builder.codec(TagKey.unprefixedCodec(RegistryKeys.BANNER_PATTERN)).packetCodec(TagKey.packetCodec(RegistryKeys.BANNER_PATTERN)).cache()
     );
     public static final ComponentType<List<RegistryKey<Recipe<?>>>> RECIPES = register(
         "recipes", builder -> builder.codec(RegistryKey.createCodec(RegistryKeys.RECIPE).listOf()).cache()
@@ -264,15 +275,15 @@ public class DataComponentTypes {
     public static final ComponentType<BlockStateComponent> BLOCK_STATE = register(
         "block_state", builder -> builder.codec(BlockStateComponent.CODEC).packetCodec(BlockStateComponent.PACKET_CODEC).cache()
     );
-    public static final ComponentType<List<BeehiveBlockEntity.BeeData>> BEES = register(
-        "bees",
-        builder -> builder.codec(BeehiveBlockEntity.BeeData.LIST_CODEC)
-            .packetCodec(BeehiveBlockEntity.BeeData.PACKET_CODEC.collect(PacketCodecs.toList()))
-            .cache()
+    public static final ComponentType<BeesComponent> BEES = register(
+        "bees", builder -> builder.codec(BeesComponent.CODEC).packetCodec(BeesComponent.PACKET_CODEC).cache()
     );
     public static final ComponentType<ContainerLock> LOCK = register("lock", builder -> builder.codec(ContainerLock.CODEC));
     public static final ComponentType<ContainerLootComponent> CONTAINER_LOOT = register(
         "container_loot", builder -> builder.codec(ContainerLootComponent.CODEC)
+    );
+    public static final ComponentType<RegistryEntry<SoundEvent>> BREAK_SOUND = register(
+        "break_sound", builder -> builder.codec(SoundEvent.ENTRY_CODEC).packetCodec(SoundEvent.ENTRY_PACKET_CODEC).cache()
     );
     public static final ComponentType<RegistryEntry<VillagerType>> VILLAGER_VARIANT = register(
         "villager/variant", builder -> builder.codec(VillagerType.CODEC).packetCodec(VillagerType.PACKET_CODEC)
@@ -292,8 +303,8 @@ public class DataComponentTypes {
     public static final ComponentType<ParrotEntity.Variant> PARROT_VARIANT = register(
         "parrot/variant", builder -> builder.codec(ParrotEntity.Variant.CODEC).packetCodec(ParrotEntity.Variant.PACKET_CODEC)
     );
-    public static final ComponentType<TropicalFishEntity.Variety> TROPICAL_FISH_PATTERN = register(
-        "tropical_fish/pattern", builder -> builder.codec(TropicalFishEntity.Variety.CODEC).packetCodec(TropicalFishEntity.Variety.PACKET_CODEC)
+    public static final ComponentType<TropicalFishEntity.Pattern> TROPICAL_FISH_PATTERN = register(
+        "tropical_fish/pattern", builder -> builder.codec(TropicalFishEntity.Pattern.CODEC).packetCodec(TropicalFishEntity.Pattern.PACKET_CODEC)
     );
     public static final ComponentType<DyeColor> TROPICAL_FISH_BASE_COLOR = register(
         "tropical_fish/base_color", builder -> builder.codec(DyeColor.CODEC).packetCodec(DyeColor.PACKET_CODEC)
@@ -311,7 +322,7 @@ public class DataComponentTypes {
         "pig/variant", builder -> builder.codec(PigVariant.ENTRY_CODEC).packetCodec(PigVariant.ENTRY_PACKET_CODEC)
     );
     public static final ComponentType<RegistryEntry<FrogVariant>> FROG_VARIANT = register(
-        "frog/variant", builder -> builder.codec(FrogVariant.CODEC).packetCodec(FrogVariant.PACKET_CODEC)
+        "frog/variant", builder -> builder.codec(FrogVariant.ENTRY_CODEC).packetCodec(FrogVariant.PACKET_CODEC)
     );
     public static final ComponentType<HorseColor> HORSE_VARIANT = register(
         "horse/variant", builder -> builder.codec(HorseColor.CODEC).packetCodec(HorseColor.PACKET_CODEC)
@@ -326,7 +337,7 @@ public class DataComponentTypes {
         "axolotl/variant", builder -> builder.codec(AxolotlEntity.Variant.CODEC).packetCodec(AxolotlEntity.Variant.PACKET_CODEC)
     );
     public static final ComponentType<RegistryEntry<CatVariant>> CAT_VARIANT = register(
-        "cat/variant", builder -> builder.codec(CatVariant.CODEC).packetCodec(CatVariant.PACKET_CODEC)
+        "cat/variant", builder -> builder.codec(CatVariant.ENTRY_CODEC).packetCodec(CatVariant.PACKET_CODEC)
     );
     public static final ComponentType<DyeColor> CAT_COLLAR = register("cat/collar", builder -> builder.codec(DyeColor.CODEC).packetCodec(DyeColor.PACKET_CODEC));
     public static final ComponentType<DyeColor> SHEEP_COLOR = register(
@@ -342,6 +353,8 @@ public class DataComponentTypes {
         .add(REPAIR_COST, 0)
         .add(ATTRIBUTE_MODIFIERS, AttributeModifiersComponent.DEFAULT)
         .add(RARITY, Rarity.COMMON)
+        .add(BREAK_SOUND, SoundEvents.ENTITY_ITEM_BREAK)
+        .add(TOOLTIP_DISPLAY, TooltipDisplayComponent.DEFAULT)
         .build();
 
     public static ComponentType<?> getDefault(Registry<ComponentType<?>> registry) {

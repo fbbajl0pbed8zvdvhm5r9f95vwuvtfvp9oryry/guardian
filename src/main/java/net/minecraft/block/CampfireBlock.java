@@ -188,11 +188,6 @@ public class CampfireBlock extends BlockWithEntity implements Waterloggable {
             }
         }
 
-        BlockEntity blockEntity = world.getBlockEntity(pos);
-        if (blockEntity instanceof CampfireBlockEntity) {
-            ((CampfireBlockEntity)blockEntity).spawnItemsBeingCooked();
-        }
-
         world.emitGameEvent(entity, GameEvent.BLOCK_CHANGE, pos);
     }
 

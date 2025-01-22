@@ -16,6 +16,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.data.DataWriter;
 import net.minecraft.data.dev.NbtProvider;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
@@ -279,8 +280,12 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeamEmitter,
                 messageConsumer.accept(
                     Text.translatable("test_instance_block.error.no_test", blockPos.getX(), blockPos.getY(), blockPos.getZ()).formatted(Formatting.RED)
                 );
+            } else if (!this.placeStructure()) {
+                messageConsumer.accept(
+                    Text.translatable("test_instance_block.error.no_test_structure", blockPos.getX(), blockPos.getY(), blockPos.getZ())
+                        .formatted(Formatting.RED)
+                );
             } else {
-                this.placeStructure();
                 TestRunContext.clearDebugMarkers(serverWorld);
                 TestManager.INSTANCE.clear();
                 RuntimeTestInstances.clear();
@@ -317,7 +322,7 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeamEmitter,
     }
 
     private void discardEntities() {
-        this.world.getOtherEntities(null, this.getBox()).forEach(Entity::discard);
+        this.world.getOtherEntities(null, this.getBox()).stream().filter(entity -> !(entity instanceof PlayerEntity)).forEach(Entity::discard);
     }
 
     private void setChunksForced() {

@@ -420,7 +420,7 @@ public class AxolotlEntity extends AnimalEntity implements Bucketable {
     @Override
     public void copyDataToStack(ItemStack stack) {
         Bucketable.copyDataToStack(this, stack);
-        stack.copy(DataComponentTypes.AXOLOTL_VARIANT, stack);
+        stack.copy(DataComponentTypes.AXOLOTL_VARIANT, this);
         NbtComponent.set(DataComponentTypes.BUCKET_ENTITY_DATA, stack, nbt -> {
             nbt.putInt("Age", this.getBreedingAge());
             Brain<?> brain = this.getBrain();

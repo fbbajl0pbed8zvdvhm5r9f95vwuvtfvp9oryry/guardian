@@ -16,10 +16,10 @@ import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.registry.Registries;
 
 @Environment(EnvType.CLIENT)
-public record ComponentProperty<T>(ComponentType<T> componentType) implements SelectProperty<T> {
-    private static final SelectProperty.Type<? extends ComponentProperty<?>, ?> TYPE = createType();
+public record ComponentSelectProperty<T>(ComponentType<T> componentType) implements SelectProperty<T> {
+    private static final SelectProperty.Type<? extends ComponentSelectProperty<?>, ?> TYPE = createType();
 
-    private static <T> SelectProperty.Type<ComponentProperty<T>, T> createType() {
+    private static <T> SelectProperty.Type<ComponentSelectProperty<T>, T> createType() {
         Codec<? extends ComponentType<?>> codec = Registries.DATA_COMPONENT_TYPE
             .getCodec()
             .validate(
@@ -28,13 +28,13 @@ public record ComponentProperty<T>(ComponentType<T> componentType) implements Se
                     : DataResult.success(componentType)
             );
         Codec<ComponentType<T>> codec2 = (Codec<ComponentType<T>>)codec;
-        MapCodec<SelectItemModel.UnbakedSwitch<ComponentProperty<T>, T>> mapCodec = codec2.dispatchMap(
+        MapCodec<SelectItemModel.UnbakedSwitch<ComponentSelectProperty<T>, T>> mapCodec = codec2.dispatchMap(
             "component",
             unbakedSwitch -> unbakedSwitch.property().componentType,
             componentType -> SelectProperty.Type.createCaseListCodec(componentType.getCodecOrThrow())
                 .xmap(
                     cases -> new SelectItemModel.UnbakedSwitch<>(
-                        new ComponentProperty<>((ComponentType<T>)componentType), (List<SelectItemModel.SwitchCase<T>>)cases
+                        new ComponentSelectProperty<>((ComponentType<T>)componentType), (List<SelectItemModel.SwitchCase<T>>)cases
                     ),
                     SelectItemModel.UnbakedSwitch::cases
                 )
@@ -42,8 +42,8 @@ public record ComponentProperty<T>(ComponentType<T> componentType) implements Se
         return new SelectProperty.Type<>(mapCodec);
     }
 
-    public static <T> SelectProperty.Type<ComponentProperty<T>, T> getTypeInstance() {
-        return (SelectProperty.Type<ComponentProperty<T>, T>)TYPE;
+    public static <T> SelectProperty.Type<ComponentSelectProperty<T>, T> getTypeInstance() {
+        return (SelectProperty.Type<ComponentSelectProperty<T>, T>)TYPE;
     }
 
     @Nullable
@@ -53,8 +53,13 @@ public record ComponentProperty<T>(ComponentType<T> componentType) implements Se
     }
 
     @Override
-    public SelectProperty.Type<ComponentProperty<T>, T> getType() {
+    public SelectProperty.Type<ComponentSelectProperty<T>, T> getType() {
         return getTypeInstance();
+    }
+
+    @Override
+    public Codec<T> valueCodec() {
+        return this.componentType.getCodecOrThrow();
     }
 }
 

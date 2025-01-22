@@ -10,34 +10,27 @@ import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class DirectoryAtlasSource implements AtlasSource {
+public record DirectoryAtlasSource(String sourcePath, String idPrefix) implements AtlasSource {
     public static final MapCodec<DirectoryAtlasSource> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                Codec.STRING.fieldOf("source").forGetter(directoryAtlasSource -> directoryAtlasSource.source),
-                Codec.STRING.fieldOf("prefix").forGetter(directoryAtlasSource -> directoryAtlasSource.prefix)
+                Codec.STRING.fieldOf("source").forGetter(DirectoryAtlasSource::sourcePath),
+                Codec.STRING.fieldOf("prefix").forGetter(DirectoryAtlasSource::idPrefix)
             )
             .apply(instance, DirectoryAtlasSource::new)
     );
-    private final String source;
-    private final String prefix;
-
-    public DirectoryAtlasSource(String source, String prefix) {
-        this.source = source;
-        this.prefix = prefix;
-    }
 
     @Override
     public void load(ResourceManager resourceManager, AtlasSource.SpriteRegions regions) {
-        ResourceFinder resourceFinder = new ResourceFinder("textures/" + this.source, ".png");
-        resourceFinder.findResources(resourceManager).forEach((identifier, resource) -> {
-            Identifier identifier2 = resourceFinder.toResourceId(identifier).withPrefixedPath(this.prefix);
-            regions.add(identifier2, resource);
+        ResourceFinder resourceFinder = new ResourceFinder("textures/" + this.sourcePath, ".png");
+        resourceFinder.findResources(resourceManager).forEach((id, resource) -> {
+            Identifier identifier = resourceFinder.toResourceId(id).withPrefixedPath(this.idPrefix);
+            regions.add(identifier, resource);
         });
     }
 
     @Override
-    public AtlasSourceType getType() {
-        return AtlasSourceManager.DIRECTORY;
+    public MapCodec<DirectoryAtlasSource> getCodec() {
+        return CODEC;
     }
 }
 

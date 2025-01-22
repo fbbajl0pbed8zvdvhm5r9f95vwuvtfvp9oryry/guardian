@@ -36,8 +36,8 @@ public class BellBlockModel extends Model {
         return TexturedModelData.of(modelData, 32, 32);
     }
 
-    public void update(BellBlockEntity blockEntity, float tickDelta) {
-        float f = blockEntity.ringTicks + tickDelta;
+    public void update(BellBlockEntity blockEntity, float tickProgress) {
+        float f = blockEntity.ringTicks + tickProgress;
         float g = 0.0F;
         float h = 0.0F;
         if (blockEntity.ringing) {

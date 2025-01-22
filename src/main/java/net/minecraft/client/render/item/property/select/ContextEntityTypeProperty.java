@@ -1,5 +1,6 @@
 package net.minecraft.client.render.item.property.select;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -14,8 +15,9 @@ import net.minecraft.registry.RegistryKeys;
 
 @Environment(EnvType.CLIENT)
 public record ContextEntityTypeProperty() implements SelectProperty<RegistryKey<EntityType<?>>> {
+    public static final Codec<RegistryKey<EntityType<?>>> VALUE_CODEC = RegistryKey.createCodec(RegistryKeys.ENTITY_TYPE);
     public static final SelectProperty.Type<ContextEntityTypeProperty, RegistryKey<EntityType<?>>> TYPE = SelectProperty.Type.create(
-        MapCodec.unit(new ContextEntityTypeProperty()), RegistryKey.createCodec(RegistryKeys.ENTITY_TYPE)
+        MapCodec.unit(new ContextEntityTypeProperty()), VALUE_CODEC
     );
 
     @Nullable
@@ -28,6 +30,11 @@ public record ContextEntityTypeProperty() implements SelectProperty<RegistryKey<
     @Override
     public SelectProperty.Type<ContextEntityTypeProperty, RegistryKey<EntityType<?>>> getType() {
         return TYPE;
+    }
+
+    @Override
+    public Codec<RegistryKey<EntityType<?>>> valueCodec() {
+        return VALUE_CODEC;
     }
 }
 

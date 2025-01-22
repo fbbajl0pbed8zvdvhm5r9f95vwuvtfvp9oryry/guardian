@@ -41,7 +41,7 @@ public class RecipeGroupButtonWidget extends ToggleButtonWidget {
     }
 
     @Override
-    public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (this.textures != null) {
             if (this.bounce > 0.0F) {
                 float f = 1.0F + 0.1F * (float)Math.sin(this.bounce / 15.0F * (float) Math.PI);
@@ -61,7 +61,7 @@ public class RecipeGroupButtonWidget extends ToggleButtonWidget {
             this.renderIcons(context);
             if (this.bounce > 0.0F) {
                 context.getMatrices().pop();
-                this.bounce -= delta;
+                this.bounce -= deltaTicks;
             }
         }
     }

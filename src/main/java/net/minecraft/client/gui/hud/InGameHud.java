@@ -226,7 +226,7 @@ public class InGameHud {
         }
 
         ClientPlayerEntity clientPlayerEntity = this.client.player;
-        float f = tickCounter.getLastFrameDuration();
+        float f = tickCounter.getDynamicDeltaTicks();
         this.spyglassScale = MathHelper.lerp(0.5F * f, this.spyglassScale, 1.125F);
         if (this.client.options.getPerspective().isFirstPerson()) {
             if (clientPlayerEntity.isUsingSpyglass()) {
@@ -250,7 +250,7 @@ public class InGameHud {
             this.renderOverlay(context, POWDER_SNOW_OUTLINE, clientPlayerEntity.getFreezingScale());
         }
 
-        float g = tickCounter.getTickDelta(false);
+        float g = tickCounter.getTickProgress(false);
         float h = MathHelper.lerp(g, clientPlayerEntity.lastNauseaIntensity, clientPlayerEntity.nauseaIntensity);
         float i = clientPlayerEntity.getEffectFadeFactor(StatusEffects.NAUSEA, g);
         if (h > 0.0F) {
@@ -283,7 +283,7 @@ public class InGameHud {
         TextRenderer textRenderer = this.getTextRenderer();
         if (this.overlayMessage != null && this.overlayRemaining > 0) {
             Profilers.get().push("overlayMessage");
-            float f = this.overlayRemaining - tickCounter.getTickDelta(false);
+            float f = this.overlayRemaining - tickCounter.getTickProgress(false);
             int i = (int)(f * 255.0F / 20.0F);
             if (i > 255) {
                 i = 255;
@@ -312,7 +312,7 @@ public class InGameHud {
         if (this.title != null && this.titleRemainTicks > 0) {
             TextRenderer textRenderer = this.getTextRenderer();
             Profilers.get().push("titleAndSubtitle");
-            float f = this.titleRemainTicks - tickCounter.getTickDelta(false);
+            float f = this.titleRemainTicks - tickCounter.getTickProgress(false);
             int i = 255;
             if (this.titleRemainTicks > this.titleFadeOutTicks + this.titleStayTicks) {
                 float g = this.titleFadeInTicks + this.titleStayTicks + this.titleFadeOutTicks - f;
@@ -1155,7 +1155,7 @@ public class InGameHud {
 
     private void renderHotbarItem(DrawContext context, int x, int y, RenderTickCounter tickCounter, PlayerEntity player, ItemStack stack, int seed) {
         if (!stack.isEmpty()) {
-            float f = stack.getBobbingAnimationTime() - tickCounter.getTickDelta(false);
+            float f = stack.getBobbingAnimationTime() - tickCounter.getTickProgress(false);
             if (f > 0.0F) {
                 float g = 1.0F + f / 5.0F;
                 context.getMatrices().push();
@@ -1322,7 +1322,9 @@ public class InGameHud {
         if (this.client.options.getShowAutosaveIndicator().getValue() && (this.autosaveIndicatorAlpha > 0.0F || this.lastAutosaveIndicatorAlpha > 0.0F)) {
             int i = MathHelper.floor(
                 255.0F
-                    * MathHelper.clamp(MathHelper.lerp(tickCounter.getLastDuration(), this.lastAutosaveIndicatorAlpha, this.autosaveIndicatorAlpha), 0.0F, 1.0F)
+                    * MathHelper.clamp(
+                        MathHelper.lerp(tickCounter.getFixedDeltaTicks(), this.lastAutosaveIndicatorAlpha, this.autosaveIndicatorAlpha), 0.0F, 1.0F
+                    )
             );
             if (i > 8) {
                 TextRenderer textRenderer = this.getTextRenderer();

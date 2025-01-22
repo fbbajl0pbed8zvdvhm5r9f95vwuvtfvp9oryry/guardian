@@ -11,7 +11,6 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
@@ -43,7 +42,7 @@ public class HoeItem extends Item {
     );
 
     public HoeItem(ToolMaterial material, float attackDamage, float attackSpeed, Item.Settings settings) {
-        super(settings.tool(material, BlockTags.HOE_MINEABLE, attackDamage, attackSpeed, false));
+        super(settings.hoe(material, attackDamage, attackSpeed));
     }
 
     @Override

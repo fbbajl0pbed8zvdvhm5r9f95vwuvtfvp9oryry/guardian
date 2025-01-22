@@ -49,7 +49,7 @@ public abstract class BipedEntityRenderer<T extends MobEntity, S extends BipedEn
         bipedEntityRenderState.rightArmPose = this.getArmPose(mobEntity, Arm.RIGHT);
     }
 
-    public static void updateBipedRenderState(LivingEntity entity, BipedEntityRenderState state, float tickDelta, ItemModelManager itemModelResolver) {
+    public static void updateBipedRenderState(LivingEntity entity, BipedEntityRenderState state, float tickProgress, ItemModelManager itemModelResolver) {
         ArmedEntityRenderState.updateRenderState(entity, state, itemModelResolver);
         state.isInSneakingPose = entity.isInSneakingPose();
         state.isGliding = entity.isGliding();
@@ -66,16 +66,16 @@ public abstract class BipedEntityRenderer<T extends MobEntity, S extends BipedEn
             state.limbAmplitudeInverse = 1.0F;
         }
 
-        state.handSwingProgress = entity.getHandSwingProgress(tickDelta);
-        state.leaningPitch = entity.getLeaningPitch(tickDelta);
+        state.handSwingProgress = entity.getHandSwingProgress(tickProgress);
+        state.leaningPitch = entity.getLeaningPitch(tickProgress);
         state.preferredArm = getPreferredArm(entity);
         state.activeHand = entity.getActiveHand();
         state.crossbowPullTime = CrossbowItem.getPullTime(entity.getActiveItem(), entity);
         state.itemUseTime = entity.getItemUseTime();
         state.isUsingItem = entity.isUsingItem();
-        state.leftWingPitch = entity.elytraFlightController.leftWingPitch(tickDelta);
-        state.leftWingYaw = entity.elytraFlightController.leftWingYaw(tickDelta);
-        state.leftWingRoll = entity.elytraFlightController.leftWingRoll(tickDelta);
+        state.leftWingPitch = entity.elytraFlightController.leftWingPitch(tickProgress);
+        state.leftWingYaw = entity.elytraFlightController.leftWingYaw(tickProgress);
+        state.leftWingRoll = entity.elytraFlightController.leftWingRoll(tickProgress);
         state.equippedHeadStack = getEquippedStack(entity, EquipmentSlot.HEAD);
         state.equippedChestStack = getEquippedStack(entity, EquipmentSlot.CHEST);
         state.equippedLegsStack = getEquippedStack(entity, EquipmentSlot.LEGS);

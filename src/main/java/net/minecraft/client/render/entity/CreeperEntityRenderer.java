@@ -46,7 +46,7 @@ public class CreeperEntityRenderer extends MobEntityRenderer<CreeperEntity, Cree
 
     public void updateRenderState(CreeperEntity creeperEntity, CreeperEntityRenderState creeperEntityRenderState, float f) {
         super.updateRenderState(creeperEntity, creeperEntityRenderState, f);
-        creeperEntityRenderState.fuseTime = creeperEntity.getClientFuseTime(f);
+        creeperEntityRenderState.fuseTime = creeperEntity.getLerpedFuseTime(f);
         creeperEntityRenderState.charged = creeperEntity.isCharged();
     }
 }

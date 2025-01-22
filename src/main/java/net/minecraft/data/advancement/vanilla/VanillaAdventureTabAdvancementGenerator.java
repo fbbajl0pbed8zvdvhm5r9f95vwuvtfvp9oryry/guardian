@@ -161,7 +161,7 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                 Items.MAP,
                 Text.translatable("advancements.adventure.root.title"),
                 Text.translatable("advancements.adventure.root.description"),
-                Identifier.ofVanilla("textures/gui/advancements/backgrounds/adventure.png"),
+                Identifier.ofVanilla("gui/advancements/backgrounds/adventure"),
                 AdvancementFrame.TASK,
                 false,
                 false,
@@ -1029,14 +1029,18 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
         );
         VanillaRecipeGenerator.streamSmithingTemplates()
             .filter(template -> set.contains(template.template()))
-            .forEach(templatex -> builder.criterion("armor_trimmed_" + templatex.id().getValue(), RecipeCraftedCriterion.Conditions.create(templatex.id())));
+            .forEach(
+                templatex -> builder.criterion(
+                    "armor_trimmed_" + templatex.recipeId().getValue(), RecipeCraftedCriterion.Conditions.create(templatex.recipeId())
+                )
+            );
         return builder;
     }
 
     private static Advancement.Builder requireTrimmedArmor(Advancement.Builder builder) {
         builder.criteriaMerger(AdvancementRequirements.CriterionMerger.OR);
         VanillaRecipeGenerator.streamSmithingTemplates()
-            .map(VanillaRecipeGenerator.SmithingTemplate::id)
+            .map(VanillaRecipeGenerator.SmithingTemplate::recipeId)
             .forEach(
                 template -> builder.criterion(
                     "armor_trimmed_" + template.getValue(), RecipeCraftedCriterion.Conditions.create((RegistryKey<Recipe<?>>)template)

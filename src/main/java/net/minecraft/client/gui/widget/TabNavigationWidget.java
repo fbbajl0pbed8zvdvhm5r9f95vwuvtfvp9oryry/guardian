@@ -134,7 +134,7 @@ public class TabNavigationWidget extends AbstractParentElement implements Drawab
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         context.drawTexture(
             RenderLayer::getGuiTextured,
             Screen.HEADER_SEPARATOR_TEXTURE,
@@ -162,7 +162,7 @@ public class TabNavigationWidget extends AbstractParentElement implements Drawab
         );
 
         for (TabButtonWidget tabButtonWidget : this.tabButtons) {
-            tabButtonWidget.render(context, mouseX, mouseY, delta);
+            tabButtonWidget.render(context, mouseX, mouseY, deltaTicks);
         }
     }
 

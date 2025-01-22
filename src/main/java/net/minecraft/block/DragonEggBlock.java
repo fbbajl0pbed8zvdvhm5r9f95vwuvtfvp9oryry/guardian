@@ -82,5 +82,10 @@ public class DragonEggBlock extends FallingBlock {
     protected boolean canPathfindThrough(BlockState state, NavigationType type) {
         return false;
     }
+
+    @Override
+    public int getColor(BlockState state, BlockView world, BlockPos pos) {
+        return -16777216;
+    }
 }
 

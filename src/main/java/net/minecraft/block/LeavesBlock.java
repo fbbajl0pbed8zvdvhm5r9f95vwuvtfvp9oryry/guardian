@@ -1,12 +1,10 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.OptionalInt;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.particle.ParticleUtil;
 import net.minecraft.registry.tag.BlockTags;
@@ -15,7 +13,6 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
-import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
@@ -27,32 +24,20 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
 
-public class LeavesBlock extends Block implements Waterloggable {
-    public static final MapCodec<LeavesBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                Codecs.POSITIVE_INT.fieldOf("leaf_particle_chance").forGetter(block -> block.leafParticleChance),
-                ParticleTypes.TYPE_CODEC.fieldOf("leaf_particle").forGetter(block -> block.leafParticle),
-                createSettingsCodec()
-            )
-            .apply(instance, LeavesBlock::new)
-    );
+public abstract class LeavesBlock extends Block implements Waterloggable {
     public static final int MAX_DISTANCE = 7;
     public static final IntProperty DISTANCE = Properties.DISTANCE_1_7;
     public static final BooleanProperty PERSISTENT = Properties.PERSISTENT;
     public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
-    protected final ParticleEffect leafParticle;
-    protected final int leafParticleChance;
+    protected final float leafParticleChance;
     private static final int field_31112 = 1;
 
     @Override
-    public MapCodec<? extends LeavesBlock> getCodec() {
-        return CODEC;
-    }
+    public abstract MapCodec<? extends LeavesBlock> getCodec();
 
-    public LeavesBlock(int leafParticleChance, ParticleEffect leafParticle, AbstractBlock.Settings settings) {
+    public LeavesBlock(float leafParticleChance, AbstractBlock.Settings settings) {
         super(settings);
         this.leafParticleChance = leafParticleChance;
-        this.leafParticle = leafParticle;
         this.setDefaultState(this.stateManager.getDefaultState().with(DISTANCE, 7).with(PERSISTENT, false).with(WATERLOGGED, false));
     }
 
@@ -163,12 +148,14 @@ public class LeavesBlock extends Block implements Waterloggable {
     }
 
     private void spawnLeafParticle(World world, BlockPos pos, Random random, BlockState state, BlockPos posBelow) {
-        if (random.nextInt(this.leafParticleChance) == 0) {
+        if (!(random.nextFloat() >= this.leafParticleChance)) {
             if (!isFaceFullSquare(state.getCollisionShape(world, posBelow), Direction.UP)) {
-                ParticleUtil.spawnParticle(world, pos, random, this.leafParticle);
+                this.spawnLeafParticle(world, pos, random);
             }
         }
     }
+
+    protected abstract void spawnLeafParticle(World world, BlockPos pos, Random random);
 
     @Override
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {

@@ -170,8 +170,8 @@ public class WardenEntity extends HostileEntity implements Vibrations {
     }
 
     @Override
-    public boolean disablesShield() {
-        return true;
+    public float getWeaponDisableBlockingForSeconds() {
+        return 5.0F;
     }
 
     @Override
@@ -328,12 +328,12 @@ public class WardenEntity extends HostileEntity implements Vibrations {
         return 40 - MathHelper.floor(MathHelper.clamp(f, 0.0F, 1.0F) * 30.0F);
     }
 
-    public float getTendrilAlpha(float tickDelta) {
-        return MathHelper.lerp(tickDelta, (float)this.lastTendrilAlpha, (float)this.tendrilAlpha) / 10.0F;
+    public float getTendrilAlpha(float tickProgress) {
+        return MathHelper.lerp(tickProgress, (float)this.lastTendrilAlpha, (float)this.tendrilAlpha) / 10.0F;
     }
 
-    public float getHeartAlpha(float tickDelta) {
-        return MathHelper.lerp(tickDelta, (float)this.lastHeartbeatCooldown, (float)this.heartbeatCooldown) / 10.0F;
+    public float getHeartAlpha(float tickProgress) {
+        return MathHelper.lerp(tickProgress, (float)this.lastHeartbeatCooldown, (float)this.heartbeatCooldown) / 10.0F;
     }
 
     private void addDigParticles(AnimationState animationState) {

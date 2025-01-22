@@ -25,77 +25,53 @@ public class PatrolSpawner implements SpecialSpawner {
     private int cooldown;
 
     @Override
-    public int spawn(ServerWorld world, boolean spawnMonsters, boolean spawnAnimals) {
-        if (!spawnMonsters) {
-            return 0;
-        }
+    public void spawn(ServerWorld world, boolean spawnMonsters, boolean spawnAnimals) {
+        if (spawnMonsters) {
+            if (world.getGameRules().getBoolean(GameRules.DO_PATROL_SPAWNING)) {
+                Random random = world.random;
+                this.cooldown--;
+                if (this.cooldown <= 0) {
+                    this.cooldown = this.cooldown + 12000 + random.nextInt(1200);
+                    long l = world.getTimeOfDay() / 24000L;
+                    if (l >= 5L && world.isDay()) {
+                        if (random.nextInt(5) == 0) {
+                            int i = world.getPlayers().size();
+                            if (i >= 1) {
+                                PlayerEntity playerEntity = world.getPlayers().get(random.nextInt(i));
+                                if (!playerEntity.isSpectator()) {
+                                    if (!world.isNearOccupiedPointOfInterest(playerEntity.getBlockPos(), 2)) {
+                                        int j = (24 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
+                                        int k = (24 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
+                                        BlockPos.Mutable mutable = playerEntity.getBlockPos().mutableCopy().move(j, 0, k);
+                                        int m = 10;
+                                        if (world.isRegionLoaded(mutable.getX() - 10, mutable.getZ() - 10, mutable.getX() + 10, mutable.getZ() + 10)) {
+                                            RegistryEntry<Biome> registryEntry = world.getBiome(mutable);
+                                            if (!registryEntry.isIn(BiomeTags.WITHOUT_PATROL_SPAWNS)) {
+                                                int n = (int)Math.ceil(world.getLocalDifficulty(mutable).getLocalDifficulty()) + 1;
 
-        if (!world.getGameRules().getBoolean(GameRules.DO_PATROL_SPAWNING)) {
-            return 0;
-        }
+                                                for (int o = 0; o < n; o++) {
+                                                    mutable.setY(world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, mutable).getY());
+                                                    if (o == 0) {
+                                                        if (!this.spawnPillager(world, mutable, random, true)) {
+                                                            break;
+                                                        }
+                                                    } else {
+                                                        this.spawnPillager(world, mutable, random, false);
+                                                    }
 
-        Random random = world.random;
-        this.cooldown--;
-        if (this.cooldown > 0) {
-            return 0;
-        }
-
-        this.cooldown = this.cooldown + 12000 + random.nextInt(1200);
-        long l = world.getTimeOfDay() / 24000L;
-        if (l < 5L || !world.isDay()) {
-            return 0;
-        }
-
-        if (random.nextInt(5) != 0) {
-            return 0;
-        }
-
-        int i = world.getPlayers().size();
-        if (i < 1) {
-            return 0;
-        }
-
-        PlayerEntity playerEntity = world.getPlayers().get(random.nextInt(i));
-        if (playerEntity.isSpectator()) {
-            return 0;
-        }
-
-        if (world.isNearOccupiedPointOfInterest(playerEntity.getBlockPos(), 2)) {
-            return 0;
-        }
-
-        int j = (24 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
-        int k = (24 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
-        BlockPos.Mutable mutable = playerEntity.getBlockPos().mutableCopy().move(j, 0, k);
-        int m = 10;
-        if (!world.isRegionLoaded(mutable.getX() - 10, mutable.getZ() - 10, mutable.getX() + 10, mutable.getZ() + 10)) {
-            return 0;
-        }
-
-        RegistryEntry<Biome> registryEntry = world.getBiome(mutable);
-        if (registryEntry.isIn(BiomeTags.WITHOUT_PATROL_SPAWNS)) {
-            return 0;
-        }
-
-        int n = 0;
-        int o = (int)Math.ceil(world.getLocalDifficulty(mutable).getLocalDifficulty()) + 1;
-
-        for (int p = 0; p < o; p++) {
-            n++;
-            mutable.setY(world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, mutable).getY());
-            if (p == 0) {
-                if (!this.spawnPillager(world, mutable, random, true)) {
-                    break;
+                                                    mutable.setX(mutable.getX() + random.nextInt(5) - random.nextInt(5));
+                                                    mutable.setZ(mutable.getZ() + random.nextInt(5) - random.nextInt(5));
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
-            } else {
-                this.spawnPillager(world, mutable, random, false);
             }
-
-            mutable.setX(mutable.getX() + random.nextInt(5) - random.nextInt(5));
-            mutable.setZ(mutable.getZ() + random.nextInt(5) - random.nextInt(5));
         }
-
-        return n;
     }
 
     /**

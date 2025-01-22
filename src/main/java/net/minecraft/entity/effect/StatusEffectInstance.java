@@ -134,8 +134,8 @@ public class StatusEffectInstance implements Comparable<StatusEffectInstance> {
      * 
      * @see StatusEffect#fadeTicks(int)
      */
-    public float getFadeFactor(LivingEntity entity, float tickDelta) {
-        return this.fading.calculate(entity, tickDelta);
+    public float getFadeFactor(LivingEntity entity, float tickProgress) {
+        return this.fading.calculate(entity, tickProgress);
     }
 
     public ParticleEffect createParticle() {
@@ -448,12 +448,12 @@ public class StatusEffectInstance implements Comparable<StatusEffectInstance> {
             return !effect.isDurationBelow(effect.getEffectType().value().getFadeOutThresholdTicks());
         }
 
-        public float calculate(LivingEntity entity, float tickDelta) {
+        public float calculate(LivingEntity entity, float tickProgress) {
             if (entity.isRemoved()) {
                 this.lastFactor = this.factor;
             }
 
-            return MathHelper.lerp(tickDelta, this.lastFactor, this.factor);
+            return MathHelper.lerp(tickProgress, this.lastFactor, this.factor);
         }
     }
 

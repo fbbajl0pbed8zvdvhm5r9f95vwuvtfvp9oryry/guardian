@@ -567,7 +567,7 @@ public final class NbtHelper {
      * @see #toNbtProviderString
      */
     public static NbtCompound fromNbtProviderString(String string) throws CommandSyntaxException {
-        return fromNbtProviderFormat(StringNbtReader.parse(string));
+        return fromNbtProviderFormat(StringNbtReader.readCompound(string));
     }
 
     @VisibleForTesting

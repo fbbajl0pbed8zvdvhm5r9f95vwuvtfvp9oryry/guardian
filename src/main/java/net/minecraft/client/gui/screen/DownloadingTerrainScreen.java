@@ -41,13 +41,13 @@ public class DownloadingTerrainScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        super.render(context, mouseX, mouseY, deltaTicks);
         context.drawCenteredTextWithShadow(this.textRenderer, TEXT, this.width / 2, this.height / 2 - 50, Colors.WHITE);
     }
 
     @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         switch (this.worldEntryReason) {
             case NETHER_PORTAL:
                 context.drawSpriteStretched(
@@ -63,7 +63,7 @@ public class DownloadingTerrainScreen extends Screen {
                 context.fillWithLayer(RenderLayer.getEndPortal(), 0, 0, this.width, this.height, 0);
                 break;
             case OTHER:
-                this.renderPanoramaBackground(context, delta);
+                this.renderPanoramaBackground(context, deltaTicks);
                 this.applyBlur();
                 this.renderDarkening(context);
         }

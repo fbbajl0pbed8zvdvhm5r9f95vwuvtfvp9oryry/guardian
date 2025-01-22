@@ -34,7 +34,7 @@ public record ToolMaterial(
     }
 
     public Item.Settings applyToolSettings(
-        Item.Settings settings, TagKey<Block> effectiveBlocks, float attackDamage, float attackSpeed, boolean canDisableBlocking
+        Item.Settings settings, TagKey<Block> effectiveBlocks, float attackDamage, float attackSpeed, float disableBlockingForSeconds
     ) {
         RegistryEntryLookup<Block> registryEntryLookup = Registries.createEntryLookup(Registries.BLOCK);
         return this.applyBaseSettings(settings)
@@ -51,7 +51,7 @@ public record ToolMaterial(
                 )
             )
             .attributeModifiers(this.createToolAttributeModifiers(attackDamage, attackSpeed))
-            .component(DataComponentTypes.WEAPON, new WeaponComponent(2, canDisableBlocking));
+            .component(DataComponentTypes.WEAPON, new WeaponComponent(2, disableBlockingForSeconds));
     }
 
     private AttributeModifiersComponent createToolAttributeModifiers(float attackDamage, float attackSpeed) {
@@ -88,7 +88,7 @@ public record ToolMaterial(
                 )
             )
             .attributeModifiers(this.createSwordAttributeModifiers(attackDamage, attackSpeed))
-            .component(DataComponentTypes.WEAPON, new WeaponComponent(1, false));
+            .component(DataComponentTypes.WEAPON, new WeaponComponent(1));
     }
 
     private AttributeModifiersComponent createSwordAttributeModifiers(float attackDamage, float attackSpeed) {

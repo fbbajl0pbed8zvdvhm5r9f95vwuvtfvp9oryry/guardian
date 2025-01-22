@@ -35,10 +35,12 @@ public class EnderDragonFrameTracker {
         return this.frames[this.currentIndex - age & 63];
     }
 
-    public EnderDragonFrameTracker.Frame getLerpedFrame(int age, float tickDelta) {
+    public EnderDragonFrameTracker.Frame getLerpedFrame(int age, float tickProgress) {
         EnderDragonFrameTracker.Frame frame = this.getFrame(age);
         EnderDragonFrameTracker.Frame frame2 = this.getFrame(age + 1);
-        return new EnderDragonFrameTracker.Frame(MathHelper.lerp(tickDelta, frame2.y, frame.y), MathHelper.lerpAngleDegrees(tickDelta, frame2.yRot, frame.yRot));
+        return new EnderDragonFrameTracker.Frame(
+            MathHelper.lerp(tickProgress, frame2.y, frame.y), MathHelper.lerpAngleDegrees(tickProgress, frame2.yRot, frame.yRot)
+        );
     }
 
     public record Frame(double y, float yRot) {

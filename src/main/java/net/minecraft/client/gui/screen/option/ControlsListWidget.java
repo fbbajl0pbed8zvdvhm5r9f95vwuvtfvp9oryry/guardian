@@ -81,7 +81,7 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
 
         @Override
         public void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
         ) {
             context.drawTextWithShadow(
                 ControlsListWidget.this.client.textRenderer,
@@ -161,15 +161,15 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
 
         @Override
         public void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
         ) {
             int i = ControlsListWidget.this.getScrollbarX() - this.resetButton.getWidth() - 10;
             int j = y - 2;
             this.resetButton.setPosition(i, j);
-            this.resetButton.render(context, mouseX, mouseY, tickDelta);
+            this.resetButton.render(context, mouseX, mouseY, tickProgress);
             int k = i - 5 - this.editButton.getWidth();
             this.editButton.setPosition(k, j);
-            this.editButton.render(context, mouseX, mouseY, tickDelta);
+            this.editButton.render(context, mouseX, mouseY, tickProgress);
             context.drawTextWithShadow(ControlsListWidget.this.client.textRenderer, this.bindingName, x, y + entryHeight / 2 - 9 / 2, Colors.WHITE);
             if (this.duplicate) {
                 int l = 3;

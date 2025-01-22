@@ -105,8 +105,8 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         return this.getTitle();
     }
 
-    public final void renderWithTooltip(DrawContext context, int mouseX, int mouseY, float delta) {
-        this.render(context, mouseX, mouseY, delta);
+    public final void renderWithTooltip(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        this.render(context, mouseX, mouseY, deltaTicks);
         if (this.tooltip != null) {
             context.drawTooltip(this.textRenderer, this.tooltip.tooltip(), this.tooltip.positioner(), mouseX, mouseY);
             this.tooltip = null;
@@ -114,11 +114,11 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        this.renderBackground(context, mouseX, mouseY, delta);
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        this.renderBackground(context, mouseX, mouseY, deltaTicks);
 
         for (Drawable drawable : this.drawables) {
-            drawable.render(context, mouseX, mouseY, delta);
+            drawable.render(context, mouseX, mouseY, deltaTicks);
         }
     }
 
@@ -375,9 +375,9 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
      * renders the translucent background gradient}.
      * Otherwise {@linkplain #renderBackgroundTexture renders the background texture}.
      */
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (this.client.world == null) {
-            this.renderPanoramaBackground(context, delta);
+            this.renderPanoramaBackground(context, deltaTicks);
         }
 
         this.applyBlur();
@@ -389,8 +389,8 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         this.client.getFramebuffer().beginWrite(false);
     }
 
-    protected void renderPanoramaBackground(DrawContext context, float delta) {
-        ROTATING_PANORAMA_RENDERER.render(context, this.width, this.height, 1.0F, delta);
+    protected void renderPanoramaBackground(DrawContext context, float deltaTicks) {
+        ROTATING_PANORAMA_RENDERER.render(context, this.width, this.height, 1.0F, deltaTicks);
     }
 
     protected void renderDarkening(DrawContext context) {

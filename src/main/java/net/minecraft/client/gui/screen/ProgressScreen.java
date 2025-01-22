@@ -61,13 +61,13 @@ public class ProgressScreen extends Screen implements ProgressListener {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (this.done) {
             if (this.closeAfterFinished) {
                 this.client.setScreen(null);
             }
         } else {
-            super.render(context, mouseX, mouseY, delta);
+            super.render(context, mouseX, mouseY, deltaTicks);
             if (this.title != null) {
                 context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 70, 16777215);
             }

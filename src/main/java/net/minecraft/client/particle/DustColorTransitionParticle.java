@@ -34,8 +34,8 @@ public class DustColorTransitionParticle extends AbstractDustParticle<DustColorT
         return new Vector3f(this.darken(color.x(), multiplier), this.darken(color.y(), multiplier), this.darken(color.z(), multiplier));
     }
 
-    private void updateColor(float tickDelta) {
-        float f = (this.age + tickDelta) / (this.maxAge + 1.0F);
+    private void updateColor(float tickProgress) {
+        float f = (this.age + tickProgress) / (this.maxAge + 1.0F);
         Vector3f vector3f = new Vector3f(this.startColor).lerp(this.endColor, f);
         this.red = vector3f.x();
         this.green = vector3f.y();
@@ -43,9 +43,9 @@ public class DustColorTransitionParticle extends AbstractDustParticle<DustColorT
     }
 
     @Override
-    public void render(VertexConsumer vertexConsumer, Camera camera, float tickDelta) {
-        this.updateColor(tickDelta);
-        super.render(vertexConsumer, camera, tickDelta);
+    public void render(VertexConsumer vertexConsumer, Camera camera, float tickProgress) {
+        this.updateColor(tickProgress);
+        super.render(vertexConsumer, camera, tickProgress);
     }
 
     @Environment(EnvType.CLIENT)

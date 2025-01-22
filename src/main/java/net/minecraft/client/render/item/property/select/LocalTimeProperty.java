@@ -25,7 +25,8 @@ import net.minecraft.util.Util;
 public class LocalTimeProperty implements SelectProperty<String> {
     public static final String DEFAULT_FORMATTED_TIME = "";
     private static final long MILLIS_PER_SECOND = TimeUnit.SECONDS.toMillis(1L);
-    private static final Codec<TimeZone> TIME_ZONE_CODEC = Codec.STRING.comapFlatMap(timeZone -> {
+    public static final Codec<String> VALUE_CODEC = Codec.STRING;
+    private static final Codec<TimeZone> TIME_ZONE_CODEC = VALUE_CODEC.comapFlatMap(timeZone -> {
         TimeZone timeZone2 = TimeZone.getTimeZone(timeZone);
         return timeZone2.equals(TimeZone.UNKNOWN_ZONE) ? DataResult.error(() -> "Unknown timezone: " + timeZone) : DataResult.success(timeZone2);
     }, TimeZone::getID);
@@ -38,7 +39,7 @@ public class LocalTimeProperty implements SelectProperty<String> {
             .apply(instance, LocalTimeProperty.Data::new)
     );
     public static final SelectProperty.Type<LocalTimeProperty, String> TYPE = SelectProperty.Type.create(
-        DATA_CODEC.flatXmap(LocalTimeProperty::validate, property -> DataResult.success(property.data)), Codec.STRING
+        DATA_CODEC.flatXmap(LocalTimeProperty::validate, property -> DataResult.success(property.data)), VALUE_CODEC
     );
     private final LocalTimeProperty.Data data;
     private final DateFormat dateFormat;
@@ -90,6 +91,11 @@ public class LocalTimeProperty implements SelectProperty<String> {
     @Override
     public SelectProperty.Type<LocalTimeProperty, String> getType() {
         return TYPE;
+    }
+
+    @Override
+    public Codec<String> valueCodec() {
+        return VALUE_CODEC;
     }
 
     @Environment(EnvType.CLIENT)

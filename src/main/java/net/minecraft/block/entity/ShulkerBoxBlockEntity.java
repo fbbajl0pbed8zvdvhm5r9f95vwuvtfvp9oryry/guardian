@@ -245,8 +245,8 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
         return true;
     }
 
-    public float getAnimationProgress(float delta) {
-        return MathHelper.lerp(delta, this.lastAnimationProgress, this.animationProgress);
+    public float getAnimationProgress(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastAnimationProgress, this.animationProgress);
     }
 
     @Nullable

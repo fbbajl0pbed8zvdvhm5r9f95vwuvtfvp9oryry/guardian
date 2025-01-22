@@ -22,7 +22,7 @@ public record ContainerPredicate(Optional<CollectionPredicate<ItemStack, ItemPre
         return DataComponentTypes.CONTAINER;
     }
 
-    public boolean test(ItemStack itemStack, ContainerComponent containerComponent) {
+    public boolean test(ContainerComponent containerComponent) {
         return !this.items.isPresent() || this.items.get().test(containerComponent.iterateNonEmpty());
     }
 }

@@ -285,16 +285,16 @@ public class GuardianEntity extends HostileEntity {
         return SoundEvents.ENTITY_GUARDIAN_FLOP;
     }
 
-    public float getTailAngle(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.lastTailAngle, this.tailAngle);
+    public float getTailAngle(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastTailAngle, this.tailAngle);
     }
 
-    public float getSpikesExtension(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.lastSpikesExtension, this.spikesExtension);
+    public float getSpikesExtension(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastSpikesExtension, this.spikesExtension);
     }
 
-    public float getBeamProgress(float tickDelta) {
-        return (this.beamTicks + tickDelta) / this.getWarmupTime();
+    public float getBeamProgress(float tickProgress) {
+        return (this.beamTicks + tickProgress) / this.getWarmupTime();
     }
 
     public float getBeamTicks() {

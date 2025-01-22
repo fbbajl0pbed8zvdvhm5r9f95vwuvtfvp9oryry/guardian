@@ -2,12 +2,9 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.BlockState;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.particle.EntityEffectParticleEffect;
 import net.minecraft.particle.SimpleParticleType;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ColorHelper;
 
 @Environment(EnvType.CLIENT)
 public class LeavesParticle extends SpriteBillboardParticle {
@@ -136,7 +133,7 @@ public class LeavesParticle extends SpriteBillboardParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class TintedLeavesFactory implements ParticleFactory<SimpleParticleType> {
+    public static class TintedLeavesFactory implements ParticleFactory<EntityEffectParticleEffect> {
         private final SpriteProvider spriteProvider;
 
         public TintedLeavesFactory(SpriteProvider spriteProvider) {
@@ -144,13 +141,10 @@ public class LeavesParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            EntityEffectParticleEffect entityEffectParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
         ) {
             Particle particle = new LeavesParticle(clientWorld, d, e, f, this.spriteProvider, 0.07F, 10.0F, true, false, 2.0F, 0.021F);
-            BlockPos blockPos = BlockPos.ofFloored(d, e, f).up();
-            BlockState blockState = clientWorld.getBlockState(blockPos);
-            int j = MinecraftClient.getInstance().getBlockColors().getColor(blockState, clientWorld, blockPos, 0);
-            particle.setColor(ColorHelper.getRedFloat(j), ColorHelper.getGreenFloat(j), ColorHelper.getBlueFloat(j));
+            particle.setColor(entityEffectParticleEffect.getRed(), entityEffectParticleEffect.getGreen(), entityEffectParticleEffect.getBlue());
             return particle;
         }
     }

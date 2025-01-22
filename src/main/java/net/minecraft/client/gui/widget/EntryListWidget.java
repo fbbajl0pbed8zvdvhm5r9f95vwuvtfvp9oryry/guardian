@@ -159,7 +159,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     }
 
     @Override
-    public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         this.hoveredEntry = this.isMouseOver(mouseX, mouseY) ? this.getEntryAtPosition(mouseX, mouseY) : null;
         this.drawMenuListBackground(context);
         this.enableScissor(context);
@@ -169,7 +169,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
             this.renderHeader(context, i, j);
         }
 
-        this.renderList(context, mouseX, mouseY, delta);
+        this.renderList(context, mouseX, mouseY, deltaTicks);
         context.disableScissor();
         this.drawHeaderAndFooterSeparators(context);
         this.drawScrollbar(context);
@@ -293,7 +293,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         return null;
     }
 
-    protected void renderList(DrawContext context, int mouseX, int mouseY, float delta) {
+    protected void renderList(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         int i = this.getRowLeft();
         int j = this.getRowWidth();
         int k = this.itemHeight - 4;
@@ -303,7 +303,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
             int n = this.getRowTop(m);
             int o = this.getRowBottom(m);
             if (o >= this.getY() && n <= this.getBottom()) {
-                this.renderEntry(context, mouseX, mouseY, delta, m, i, n, j, k);
+                this.renderEntry(context, mouseX, mouseY, deltaTicks, m, i, n, j, k);
             }
         }
     }
@@ -445,11 +445,11 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
          * @param hovered whether the mouse is hovering over the entry
          */
         public abstract void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
         );
 
         public void drawBorder(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
         ) {
         }
 

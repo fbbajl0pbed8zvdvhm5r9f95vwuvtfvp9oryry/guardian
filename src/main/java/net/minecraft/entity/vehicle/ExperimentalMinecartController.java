@@ -33,7 +33,7 @@ public class ExperimentalMinecartController extends MinecartController {
     @Nullable
     private ExperimentalMinecartController.InterpolatedStep lastReturnedInterpolatedStep;
     private int lastQueriedTicksToNextRefresh;
-    private float lastQueriedTickDelta;
+    private float lastQueriedTickProgress;
     private int ticksToNextRefresh = 0;
     public final List<ExperimentalMinecartController.Step> stagingLerpSteps = new LinkedList<>();
     public final List<ExperimentalMinecartController.Step> currentLerpSteps = new LinkedList<>();
@@ -96,34 +96,34 @@ public class ExperimentalMinecartController extends MinecartController {
         return !this.currentLerpSteps.isEmpty();
     }
 
-    public float getLerpedPitch(float tickDelta) {
-        ExperimentalMinecartController.InterpolatedStep interpolatedStep = this.getLerpedStep(tickDelta);
+    public float getLerpedPitch(float tickProgress) {
+        ExperimentalMinecartController.InterpolatedStep interpolatedStep = this.getLerpedStep(tickProgress);
         return MathHelper.lerpAngleDegrees(interpolatedStep.partialTicksInStep, interpolatedStep.previousStep.xRot, interpolatedStep.currentStep.xRot);
     }
 
-    public float getLerpedYaw(float tickDelta) {
-        ExperimentalMinecartController.InterpolatedStep interpolatedStep = this.getLerpedStep(tickDelta);
+    public float getLerpedYaw(float tickProgress) {
+        ExperimentalMinecartController.InterpolatedStep interpolatedStep = this.getLerpedStep(tickProgress);
         return MathHelper.lerpAngleDegrees(interpolatedStep.partialTicksInStep, interpolatedStep.previousStep.yRot, interpolatedStep.currentStep.yRot);
     }
 
-    public Vec3d getLerpedPosition(float tickDelta) {
-        ExperimentalMinecartController.InterpolatedStep interpolatedStep = this.getLerpedStep(tickDelta);
+    public Vec3d getLerpedPosition(float tickProgress) {
+        ExperimentalMinecartController.InterpolatedStep interpolatedStep = this.getLerpedStep(tickProgress);
         return MathHelper.lerp(interpolatedStep.partialTicksInStep, interpolatedStep.previousStep.position, interpolatedStep.currentStep.position);
     }
 
-    public Vec3d getLerpedVelocity(float tickDelta) {
-        ExperimentalMinecartController.InterpolatedStep interpolatedStep = this.getLerpedStep(tickDelta);
+    public Vec3d getLerpedVelocity(float tickProgress) {
+        ExperimentalMinecartController.InterpolatedStep interpolatedStep = this.getLerpedStep(tickProgress);
         return MathHelper.lerp(interpolatedStep.partialTicksInStep, interpolatedStep.previousStep.movement, interpolatedStep.currentStep.movement);
     }
 
-    private ExperimentalMinecartController.InterpolatedStep getLerpedStep(float tickDelta) {
-        if (tickDelta == this.lastQueriedTickDelta
+    private ExperimentalMinecartController.InterpolatedStep getLerpedStep(float tickProgress) {
+        if (tickProgress == this.lastQueriedTickProgress
             && this.ticksToNextRefresh == this.lastQueriedTicksToNextRefresh
             && this.lastReturnedInterpolatedStep != null) {
             return this.lastReturnedInterpolatedStep;
         }
 
-        float f = (3 - this.ticksToNextRefresh + tickDelta) / 3.0F;
+        float f = (3 - this.ticksToNextRefresh + tickProgress) / 3.0F;
         float g = 0.0F;
         float h = 1.0F;
         boolean bl = false;
@@ -150,7 +150,7 @@ public class ExperimentalMinecartController extends MinecartController {
         ExperimentalMinecartController.Step step2 = i > 0 ? this.currentLerpSteps.get(i - 1) : this.initialStep;
         this.lastReturnedInterpolatedStep = new ExperimentalMinecartController.InterpolatedStep(h, step, step2);
         this.lastQueriedTicksToNextRefresh = this.ticksToNextRefresh;
-        this.lastQueriedTickDelta = tickDelta;
+        this.lastQueriedTickProgress = tickProgress;
         return this.lastReturnedInterpolatedStep;
     }
 

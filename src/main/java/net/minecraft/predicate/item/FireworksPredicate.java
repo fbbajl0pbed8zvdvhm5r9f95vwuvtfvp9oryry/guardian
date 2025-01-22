@@ -7,7 +7,6 @@ import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.FireworkExplosionComponent;
 import net.minecraft.component.type.FireworksComponent;
-import net.minecraft.item.ItemStack;
 import net.minecraft.predicate.NumberRange;
 import net.minecraft.predicate.collection.CollectionPredicate;
 
@@ -29,7 +28,7 @@ public record FireworksPredicate(
         return DataComponentTypes.FIREWORKS;
     }
 
-    public boolean test(ItemStack itemStack, FireworksComponent fireworksComponent) {
+    public boolean test(FireworksComponent fireworksComponent) {
         return this.explosions.isPresent() && !this.explosions.get().test(fireworksComponent.explosions())
             ? false
             : this.flightDuration.test(fireworksComponent.flightDuration());

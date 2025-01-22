@@ -140,8 +140,8 @@ public class LeashKnotEntity extends BlockAttachedEntity {
     }
 
     @Override
-    public Vec3d getLeashPos(float delta) {
-        return this.getLerpedPos(delta).add(0.0, 0.2, 0.0);
+    public Vec3d getLeashPos(float tickProgress) {
+        return this.getLerpedPos(tickProgress).add(0.0, 0.2, 0.0);
     }
 
     @Override

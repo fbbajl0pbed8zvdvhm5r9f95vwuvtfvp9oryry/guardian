@@ -8,6 +8,7 @@ import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.ArrayList;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
+import net.minecraft.component.ComponentsAccess;
 import net.minecraft.item.Item;
 import net.minecraft.item.tooltip.TooltipAppender;
 import net.minecraft.item.tooltip.TooltipType;
@@ -56,9 +57,9 @@ public record FireworkExplosionComponent(FireworkExplosionComponent.Type shape, 
     private static final Text CUSTOM_COLOR_TEXT = Text.translatable("item.minecraft.firework_star.custom_color");
 
     @Override
-    public void appendTooltip(Item.TooltipContext context, Consumer<Text> tooltip, TooltipType type) {
-        this.appendShapeTooltip(tooltip);
-        this.appendOptionalTooltip(tooltip);
+    public void appendTooltip(Item.TooltipContext context, Consumer<Text> textConsumer, TooltipType type, ComponentsAccess components) {
+        this.appendShapeTooltip(textConsumer);
+        this.appendOptionalTooltip(textConsumer);
     }
 
     public void appendShapeTooltip(Consumer<Text> textConsumer) {

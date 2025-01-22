@@ -24,6 +24,6 @@ public interface SpecialSpawner {
      * @param spawnMonsters whether monsters should be spawned
      * @param spawnAnimals whether animals should be spawned
      */
-    int spawn(ServerWorld world, boolean spawnMonsters, boolean spawnAnimals);
+    void spawn(ServerWorld world, boolean spawnMonsters, boolean spawnAnimals);
 }
 

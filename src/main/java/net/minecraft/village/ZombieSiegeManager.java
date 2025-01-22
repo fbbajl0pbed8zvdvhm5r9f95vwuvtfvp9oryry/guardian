@@ -27,43 +27,37 @@ public class ZombieSiegeManager implements SpecialSpawner {
     private int startZ;
 
     @Override
-    public int spawn(ServerWorld world, boolean spawnMonsters, boolean spawnAnimals) {
+    public void spawn(ServerWorld world, boolean spawnMonsters, boolean spawnAnimals) {
         if (!world.isDay() && spawnMonsters) {
             float f = world.getSkyAngle(0.0F);
             if (f == 0.5) {
                 this.state = world.random.nextInt(10) == 0 ? ZombieSiegeManager.State.SIEGE_TONIGHT : ZombieSiegeManager.State.SIEGE_DONE;
             }
 
-            if (this.state == ZombieSiegeManager.State.SIEGE_DONE) {
-                return 0;
-            }
+            if (this.state != ZombieSiegeManager.State.SIEGE_DONE) {
+                if (!this.spawned) {
+                    if (!this.spawn(world)) {
+                        return;
+                    }
 
-            if (!this.spawned) {
-                if (!this.spawn(world)) {
-                    return 0;
+                    this.spawned = true;
                 }
 
-                this.spawned = true;
+                if (this.countdown > 0) {
+                    this.countdown--;
+                } else {
+                    this.countdown = 2;
+                    if (this.remaining > 0) {
+                        this.trySpawnZombie(world);
+                        this.remaining--;
+                    } else {
+                        this.state = ZombieSiegeManager.State.SIEGE_DONE;
+                    }
+                }
             }
-
-            if (this.countdown > 0) {
-                this.countdown--;
-                return 0;
-            }
-
-            this.countdown = 2;
-            if (this.remaining > 0) {
-                this.trySpawnZombie(world);
-                this.remaining--;
-            } else {
-                this.state = ZombieSiegeManager.State.SIEGE_DONE;
-            }
-
-            return 1;
         } else {
             this.state = ZombieSiegeManager.State.SIEGE_DONE;
             this.spawned = false;
-            return 0;
         }
     }
 

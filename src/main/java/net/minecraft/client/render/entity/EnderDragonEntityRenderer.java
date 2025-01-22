@@ -137,7 +137,9 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
         matrices.pop();
     }
 
-    public static void renderCrystalBeam(float dx, float dy, float dz, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
+    public static void renderCrystalBeam(
+        float dx, float dy, float dz, float tickProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light
+    ) {
         float f = MathHelper.sqrt(dx * dx + dz * dz);
         float g = MathHelper.sqrt(dx * dx + dy * dy + dz * dz);
         matrices.push();
@@ -145,8 +147,8 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
         matrices.multiply(RotationAxis.POSITIVE_Y.rotation((float)(-Math.atan2(dz, dx)) - (float) (Math.PI / 2)));
         matrices.multiply(RotationAxis.POSITIVE_X.rotation((float)(-Math.atan2(f, dy)) - (float) (Math.PI / 2)));
         VertexConsumer vertexConsumer = vertexConsumers.getBuffer(CRYSTAL_BEAM_LAYER);
-        float h = 0.0F - tickDelta * 0.01F;
-        float i = g / 32.0F - tickDelta * 0.01F;
+        float h = 0.0F - tickProgress * 0.01F;
+        float i = g / 32.0F - tickProgress * 0.01F;
         int j = 8;
         float k = 0.0F;
         float l = 0.75F;
@@ -212,7 +214,7 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
         BlockPos blockPos = enderDragonEntity.getWorld()
             .getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, EndPortalFeature.offsetOrigin(enderDragonEntity.getFightOrigin()));
         enderDragonEntityRenderState.squaredDistanceFromOrigin = blockPos.getSquaredDistance(enderDragonEntity.getPos());
-        enderDragonEntityRenderState.tickDelta = enderDragonEntity.isDead() ? 0.0F : f;
+        enderDragonEntityRenderState.tickProgress = enderDragonEntity.isDead() ? 0.0F : f;
         enderDragonEntityRenderState.frameTracker.copyFrom(enderDragonEntity.frameTracker);
     }
 

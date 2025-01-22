@@ -58,7 +58,9 @@ public class ParticleTypes {
     public static final SimpleParticleType INFESTED = register("infested", false);
     public static final SimpleParticleType CHERRY_LEAVES = register("cherry_leaves", false);
     public static final SimpleParticleType PALE_OAK_LEAVES = register("pale_oak_leaves", false);
-    public static final SimpleParticleType TINTED_LEAVES = register("tinted_leaves", false);
+    public static final ParticleType<EntityEffectParticleEffect> TINTED_LEAVES = register(
+        "tinted_leaves", false, EntityEffectParticleEffect::createCodec, EntityEffectParticleEffect::createPacketCodec
+    );
     public static final SimpleParticleType SCULK_SOUL = register("sculk_soul", false);
     public static final ParticleType<SculkChargeParticleEffect> SCULK_CHARGE = register(
         "sculk_charge", true, type -> SculkChargeParticleEffect.CODEC, type -> SculkChargeParticleEffect.PACKET_CODEC

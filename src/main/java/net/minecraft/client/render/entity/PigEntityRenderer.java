@@ -54,13 +54,13 @@ public class PigEntityRenderer extends MobEntityRenderer<PigEntity, PigEntityRen
 
     public void render(PigEntityRenderState pigEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
         if (pigEntityRenderState.variant != null) {
-            this.model = this.modelPairs.get(pigEntityRenderState.variant.getModel()).get(pigEntityRenderState.baby);
+            this.model = this.modelPairs.get(pigEntityRenderState.variant.modelAndTexture().model()).get(pigEntityRenderState.baby);
             super.render(pigEntityRenderState, matrixStack, vertexConsumerProvider, i);
         }
     }
 
     public Identifier getTexture(PigEntityRenderState pigEntityRenderState) {
-        return pigEntityRenderState.variant == null ? MissingSprite.getMissingSpriteId() : pigEntityRenderState.variant.getTextureId();
+        return pigEntityRenderState.variant == null ? MissingSprite.getMissingSpriteId() : pigEntityRenderState.variant.modelAndTexture().asset().texturePath();
     }
 
     public PigEntityRenderState createRenderState() {

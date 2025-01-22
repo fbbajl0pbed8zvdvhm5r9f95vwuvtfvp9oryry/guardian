@@ -15,6 +15,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
+import net.minecraft.util.AssetInfo;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
@@ -92,7 +93,7 @@ public class AdvancementTab {
         context.enableScissor(x, y, x + 234, y + 113);
         context.getMatrices().push();
         context.getMatrices().translate(x, y, 0.0F);
-        Identifier identifier = this.display.getBackground().orElse(TextureManager.MISSING_IDENTIFIER);
+        Identifier identifier = this.display.getBackground().map(AssetInfo::texturePath).orElse(TextureManager.MISSING_IDENTIFIER);
         int i = MathHelper.floor(this.originX);
         int j = MathHelper.floor(this.originY);
         int k = i % 16;

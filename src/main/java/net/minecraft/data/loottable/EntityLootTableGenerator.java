@@ -146,7 +146,7 @@ public abstract class EntityLootTableGenerator implements LootTableGenerator {
                                     String.format(
                                         Locale.ROOT,
                                         "Weird loottables '%s' for '%s', not a LivingEntity so should not have loot",
-                                        map2.keySet().stream().map(registryKey -> registryKey.getValue().toString()).collect(Collectors.joining(",")),
+                                        map2.keySet().stream().map(key -> key.getValue().toString()).collect(Collectors.joining(",")),
                                         entityType.registryKey().getValue()
                                     )
                                 );
@@ -160,19 +160,21 @@ public abstract class EntityLootTableGenerator implements LootTableGenerator {
         }
     }
 
-    protected LootCondition.Builder killedByFrog(RegistryEntryLookup<EntityType<?>> registryLookup) {
+    protected LootCondition.Builder killedByFrog(RegistryEntryLookup<EntityType<?>> entityTypeLookup) {
         return DamageSourcePropertiesLootCondition.builder(
-            DamageSourcePredicate.Builder.create().sourceEntity(EntityPredicate.Builder.create().type(registryLookup, EntityType.FROG))
+            DamageSourcePredicate.Builder.create().sourceEntity(EntityPredicate.Builder.create().type(entityTypeLookup, EntityType.FROG))
         );
     }
 
-    protected LootCondition.Builder killedByFrog(RegistryEntryLookup<EntityType<?>> registryLookup, RegistryKey<FrogVariant> frogVariant) {
+    protected LootCondition.Builder killedByFrog(
+        RegistryEntryLookup<EntityType<?>> entityTypeLookup, RegistryEntryLookup<FrogVariant> frogVariantLookup, RegistryKey<FrogVariant> frogVariant
+    ) {
         return DamageSourcePropertiesLootCondition.builder(
             DamageSourcePredicate.Builder.create()
                 .sourceEntity(
                     EntityPredicate.Builder.create()
-                        .type(registryLookup, EntityType.FROG)
-                        .components(ComponentPredicate.of(DataComponentTypes.FROG_VARIANT, Registries.FROG_VARIANT.getOrThrow(frogVariant)))
+                        .type(entityTypeLookup, EntityType.FROG)
+                        .components(ComponentPredicate.of(DataComponentTypes.FROG_VARIANT, frogVariantLookup.getOrThrow(frogVariant)))
                 )
         );
     }

@@ -31,7 +31,7 @@ public abstract class PressableWidget extends ClickableWidget {
     public abstract void onPress();
 
     @Override
-    protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+    protected void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         context.drawGuiTexture(
             RenderLayer::getGuiTextured,

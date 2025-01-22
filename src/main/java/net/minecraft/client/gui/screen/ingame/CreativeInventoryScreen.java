@@ -677,9 +677,9 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
-        this.statusEffectsDisplay.drawStatusEffects(context, mouseX, mouseY, delta);
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        super.render(context, mouseX, mouseY, deltaTicks);
+        this.statusEffectsDisplay.drawStatusEffects(context, mouseX, mouseY, deltaTicks);
 
         for (ItemGroup itemGroup : ItemGroups.getGroupsToDisplay()) {
             if (this.renderTabTooltipIfHovered(context, itemGroup, mouseX, mouseY)) {
@@ -709,6 +709,10 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
         TooltipType.Default default_ = this.client.options.advancedItemTooltips ? TooltipType.Default.ADVANCED : TooltipType.Default.BASIC;
         TooltipType tooltipType = bl ? default_.withCreative() : default_;
         List<Text> list = stack.getTooltip(Item.TooltipContext.create(this.client.world), this.client.player, tooltipType);
+        if (list.isEmpty()) {
+            return list;
+        }
+
         if (bl2 && bl) {
             return list;
         }
@@ -734,7 +738,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
     }
 
     @Override
-    protected void drawBackground(DrawContext context, float delta, int mouseX, int mouseY) {
+    protected void drawBackground(DrawContext context, float deltaTicks, int mouseX, int mouseY) {
         for (ItemGroup itemGroup : ItemGroups.getGroupsToDisplay()) {
             if (itemGroup != selectedTab) {
                 this.renderTabIcon(context, itemGroup);
@@ -744,7 +748,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
         context.drawTexture(
             RenderLayer::getGuiTextured, selectedTab.getTexture(), this.x, this.y, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 256, 256
         );
-        this.searchBox.render(context, mouseX, mouseY, delta);
+        this.searchBox.render(context, mouseX, mouseY, deltaTicks);
         int i = this.x + 175;
         int j = this.y + 18;
         int k = j + 112;

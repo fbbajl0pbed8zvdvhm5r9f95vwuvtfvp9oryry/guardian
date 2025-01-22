@@ -50,7 +50,7 @@ public class NbtOps implements DynamicOps<NbtElement> {
     public static final NbtOps INSTANCE = new NbtOps();
     private static final String MARKER_KEY = "";
 
-    protected NbtOps() {
+    private NbtOps() {
     }
 
     public NbtElement empty() {
@@ -334,47 +334,36 @@ public class NbtOps implements DynamicOps<NbtElement> {
                 return Optional.of(NbtOps.BasicMerger.EMPTY);
             }
 
-            if (abstractNbtList instanceof NbtList nbtList) {
-                return switch (nbtList.getHeldType()) {
-                    case 0 -> Optional.of(NbtOps.BasicMerger.EMPTY);
-                    case 10 -> Optional.of(new NbtOps.CompoundListMerger(nbtList));
-                    default -> Optional.of(new NbtOps.ListMerger(nbtList));
-                };
-            }
-
-            if (abstractNbtList instanceof NbtByteArray nbtByteArray) {
-                return Optional.of(new NbtOps.ByteArrayMerger(nbtByteArray.getByteArray()));
-            }
-
-            if (abstractNbtList instanceof NbtIntArray nbtIntArray) {
-                return Optional.of(new NbtOps.IntArrayMerger(nbtIntArray.getIntArray()));
-            }
-
-            if (abstractNbtList instanceof NbtLongArray nbtLongArray) {
-                return Optional.of(new NbtOps.LongArrayMerger(nbtLongArray.getLongArray()));
-            }
+            return switch (abstractNbtList) {
+                case NbtList nbtList -> {
+                    switch (nbtList.getHeldType()) {
+                        case 0:
+                            yield Optional.of(NbtOps.BasicMerger.EMPTY);
+                        case 10:
+                            yield Optional.of(new NbtOps.CompoundListMerger(nbtList));
+                        default:
+                            yield Optional.of(new NbtOps.ListMerger(nbtList));
+                    }
+                }
+                case NbtByteArray nbtByteArray -> Optional.of(new NbtOps.ByteArrayMerger(nbtByteArray.getByteArray()));
+                case NbtIntArray nbtIntArray -> Optional.of(new NbtOps.IntArrayMerger(nbtIntArray.getIntArray()));
+                case NbtLongArray nbtLongArray -> Optional.of(new NbtOps.LongArrayMerger(nbtLongArray.getLongArray()));
+                default -> Optional.empty();
+            };
+        } else {
+            return Optional.empty();
         }
-
-        return Optional.empty();
     }
 
     static class BasicMerger implements NbtOps.Merger {
-        public static final NbtOps.BasicMerger EMPTY = new NbtOps.BasicMerger();
+        public static final NbtOps.Merger EMPTY = new NbtOps.BasicMerger();
 
         private BasicMerger() {
         }
 
         @Override
         public NbtOps.Merger merge(NbtElement nbt) {
-            if (nbt instanceof NbtCompound nbtCompound) {
-                return new NbtOps.CompoundListMerger().merge(nbtCompound);
-            } else if (nbt instanceof NbtByte nbtByte) {
-                return new NbtOps.ByteArrayMerger(nbtByte.byteValue());
-            } else if (nbt instanceof NbtInt nbtInt) {
-                return new NbtOps.IntArrayMerger(nbtInt.intValue());
-            } else {
-                return nbt instanceof NbtLong nbtLong ? new NbtOps.LongArrayMerger(nbtLong.longValue()) : new NbtOps.ListMerger(nbt);
-            }
+            return nbt instanceof NbtCompound nbtCompound ? new NbtOps.CompoundListMerger().merge(nbtCompound) : new NbtOps.ListMerger(nbt);
         }
 
         @Override

@@ -10,9 +10,9 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.Oxidizable;
 import net.minecraft.block.PillarBlock;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -51,7 +51,7 @@ public class AxeItem extends Item {
         .build();
 
     public AxeItem(ToolMaterial material, float attackDamage, float attackSpeed, Item.Settings settings) {
-        super(settings.tool(material, BlockTags.AXE_MINEABLE, attackDamage, attackSpeed, true));
+        super(settings.axe(material, attackDamage, attackSpeed));
     }
 
     @Override
@@ -84,7 +84,9 @@ public class AxeItem extends Item {
 
     private static boolean shouldCancelStripAttempt(ItemUsageContext context) {
         PlayerEntity playerEntity = context.getPlayer();
-        return context.getHand().equals(Hand.MAIN_HAND) && playerEntity.getOffHandStack().isOf(Items.SHIELD) && !playerEntity.shouldCancelInteraction();
+        return context.getHand().equals(Hand.MAIN_HAND)
+            && playerEntity.getOffHandStack().contains(DataComponentTypes.BLOCKS_ATTACKS)
+            && !playerEntity.shouldCancelInteraction();
     }
 
     private Optional<BlockState> tryStrip(World world, BlockPos pos, @Nullable PlayerEntity player, BlockState state) {

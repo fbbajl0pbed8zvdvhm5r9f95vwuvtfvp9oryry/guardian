@@ -15,10 +15,8 @@ public record SelectedProperty() implements BooleanProperty {
     public static final MapCodec<SelectedProperty> CODEC = MapCodec.unit(new SelectedProperty());
 
     @Override
-    public boolean getValue(
-        ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed, ModelTransformationMode modelTransformationMode
-    ) {
-        return user instanceof ClientPlayerEntity clientPlayerEntity && clientPlayerEntity.getInventory().getMainHandStack() == stack;
+    public boolean test(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed, ModelTransformationMode transformationMode) {
+        return entity instanceof ClientPlayerEntity clientPlayerEntity && clientPlayerEntity.getInventory().getMainHandStack() == stack;
     }
 
     @Override

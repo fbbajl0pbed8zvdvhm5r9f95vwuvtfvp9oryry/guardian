@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
 import net.minecraft.client.resource.metadata.GuiResourceMetadata;
+import net.minecraft.client.texture.atlas.Atlases;
 import net.minecraft.resource.metadata.ResourceMetadataSerializer;
 import net.minecraft.util.Identifier;
 
@@ -13,7 +14,7 @@ public class GuiAtlasManager extends SpriteAtlasHolder {
     private static final Set<ResourceMetadataSerializer<?>> METADATA_SERIALIZERS = Set.of(AnimationResourceMetadata.SERIALIZER, GuiResourceMetadata.SERIALIZER);
 
     public GuiAtlasManager(TextureManager manager) {
-        super(manager, Identifier.ofVanilla("textures/atlas/gui.png"), Identifier.ofVanilla("gui"), METADATA_SERIALIZERS);
+        super(manager, Identifier.ofVanilla("textures/atlas/gui.png"), Atlases.GUI, METADATA_SERIALIZERS);
     }
 
     @Override

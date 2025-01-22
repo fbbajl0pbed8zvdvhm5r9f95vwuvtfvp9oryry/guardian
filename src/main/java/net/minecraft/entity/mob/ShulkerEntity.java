@@ -492,8 +492,8 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         this.dataTracker.set(PEEK_AMOUNT, (byte)peekAmount);
     }
 
-    public float getOpenProgress(float delta) {
-        return MathHelper.lerp(delta, this.lastOpenProgress, this.openProgress);
+    public float getOpenProgress(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastOpenProgress, this.openProgress);
     }
 
     @Override
@@ -518,9 +518,9 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     }
 
     @Nullable
-    public Vec3d getRenderPositionOffset(float tickDelta) {
+    public Vec3d getRenderPositionOffset(float tickProgress) {
         if (this.lastAttachedBlock != null && this.teleportLerpTimer > 0) {
-            double d = (this.teleportLerpTimer - tickDelta) / 6.0;
+            double d = (this.teleportLerpTimer - tickProgress) / 6.0;
             d *= d;
             d *= this.getScale();
             BlockPos blockPos = this.getBlockPos();

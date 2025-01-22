@@ -13,9 +13,15 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.block.entity.Spawner;
 import net.minecraft.component.ComponentType;
+import net.minecraft.component.ComponentsAccess;
 import net.minecraft.entity.Entity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipAppender;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
@@ -27,10 +33,11 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
 
-public final class NbtComponent {
+public final class NbtComponent implements TooltipAppender {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final NbtComponent DEFAULT = new NbtComponent(new NbtCompound());
     private static final String ID_KEY = "id";
@@ -43,6 +50,8 @@ public final class NbtComponent {
     );
     @Deprecated
     public static final PacketCodec<ByteBuf, NbtComponent> PACKET_CODEC = PacketCodecs.NBT_COMPOUND.xmap(NbtComponent::new, component -> component.nbt);
+    private static final Identifier MOB_SPAWNER_ID = BlockEntityType.MOB_SPAWNER.getRegistryEntry().registryKey().getValue();
+    private static final Identifier TRIAL_SPAWNER_ID = BlockEntityType.TRIAL_SPAWNER.getRegistryEntry().registryKey().getValue();
     private final NbtCompound nbt;
 
     private NbtComponent(NbtCompound nbt) {
@@ -185,6 +194,14 @@ public final class NbtComponent {
     @Deprecated
     public NbtCompound getNbt() {
         return this.nbt;
+    }
+
+    @Override
+    public void appendTooltip(Item.TooltipContext context, Consumer<Text> textConsumer, TooltipType type, ComponentsAccess components) {
+        Identifier identifier = Identifier.tryParse(this.nbt.getString("id"));
+        if (MOB_SPAWNER_ID.equals(identifier) || TRIAL_SPAWNER_ID.equals(identifier)) {
+            Spawner.appendSpawnDataToTooltip(this, textConsumer, "SpawnData");
+        }
     }
 }
 

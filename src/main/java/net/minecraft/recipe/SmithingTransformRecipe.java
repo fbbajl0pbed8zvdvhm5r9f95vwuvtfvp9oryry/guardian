@@ -17,13 +17,13 @@ import net.minecraft.registry.RegistryWrapper;
 
 public class SmithingTransformRecipe implements SmithingRecipe {
     final Optional<Ingredient> template;
-    final Optional<Ingredient> base;
+    final Ingredient base;
     final Optional<Ingredient> addition;
     final TransmuteRecipeResult result;
     @Nullable
     private IngredientPlacement ingredientPlacement;
 
-    public SmithingTransformRecipe(Optional<Ingredient> template, Optional<Ingredient> base, Optional<Ingredient> addition, TransmuteRecipeResult result) {
+    public SmithingTransformRecipe(Optional<Ingredient> template, Ingredient base, Optional<Ingredient> addition, TransmuteRecipeResult result) {
         this.template = template;
         this.base = base;
         this.addition = addition;
@@ -40,7 +40,7 @@ public class SmithingTransformRecipe implements SmithingRecipe {
     }
 
     @Override
-    public Optional<Ingredient> base() {
+    public Ingredient base() {
         return this.base;
     }
 
@@ -57,7 +57,7 @@ public class SmithingTransformRecipe implements SmithingRecipe {
     @Override
     public IngredientPlacement getIngredientPlacement() {
         if (this.ingredientPlacement == null) {
-            this.ingredientPlacement = IngredientPlacement.forMultipleSlots(List.of(this.template, this.base, this.addition));
+            this.ingredientPlacement = IngredientPlacement.forMultipleSlots(List.of(this.template, Optional.of(this.base), this.addition));
         }
 
         return this.ingredientPlacement;
@@ -68,7 +68,7 @@ public class SmithingTransformRecipe implements SmithingRecipe {
         return List.of(
             new SmithingRecipeDisplay(
                 Ingredient.toDisplay(this.template),
-                Ingredient.toDisplay(this.base),
+                this.base.toDisplay(),
                 Ingredient.toDisplay(this.addition),
                 this.result.createSlotDisplay(),
                 new SlotDisplay.ItemSlotDisplay(Items.SMITHING_TABLE)
@@ -80,7 +80,7 @@ public class SmithingTransformRecipe implements SmithingRecipe {
         private static final MapCodec<SmithingTransformRecipe> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     Ingredient.CODEC.optionalFieldOf("template").forGetter(recipe -> recipe.template),
-                    Ingredient.CODEC.optionalFieldOf("base").forGetter(recipe -> recipe.base),
+                    Ingredient.CODEC.fieldOf("base").forGetter(recipe -> recipe.base),
                     Ingredient.CODEC.optionalFieldOf("addition").forGetter(recipe -> recipe.addition),
                     TransmuteRecipeResult.CODEC.fieldOf("result").forGetter(recipe -> recipe.result)
                 )
@@ -89,7 +89,7 @@ public class SmithingTransformRecipe implements SmithingRecipe {
         public static final PacketCodec<RegistryByteBuf, SmithingTransformRecipe> PACKET_CODEC = PacketCodec.tuple(
             Ingredient.OPTIONAL_PACKET_CODEC,
             recipe -> recipe.template,
-            Ingredient.OPTIONAL_PACKET_CODEC,
+            Ingredient.PACKET_CODEC,
             recipe -> recipe.base,
             Ingredient.OPTIONAL_PACKET_CODEC,
             recipe -> recipe.addition,

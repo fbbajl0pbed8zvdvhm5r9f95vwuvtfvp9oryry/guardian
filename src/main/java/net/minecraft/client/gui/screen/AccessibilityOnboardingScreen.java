@@ -111,14 +111,14 @@ public class AccessibilityOnboardingScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        super.render(context, mouseX, mouseY, deltaTicks);
         this.tickNarratorPrompt();
         this.logoDrawer.draw(context, this.width, 1.0F);
     }
 
     @Override
-    protected void renderPanoramaBackground(DrawContext context, float delta) {
+    protected void renderPanoramaBackground(DrawContext context, float deltaTicks) {
         ROTATING_PANORAMA_RENDERER.render(context, this.width, this.height, 1.0F, 0.0F);
     }
 

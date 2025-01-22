@@ -197,6 +197,7 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
                 EntityType.STRIDER,
                 EntityType.CAMEL
             );
+        this.getOrCreateTagBuilder(EntityTypeTags.CAN_WEAR_HORSE_ARMOR).add(EntityType.HORSE);
     }
 }
 

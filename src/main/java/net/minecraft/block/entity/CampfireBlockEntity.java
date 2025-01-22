@@ -196,12 +196,6 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
         }
     }
 
-    public void spawnItemsBeingCooked() {
-        if (this.world != null) {
-            this.updateListeners();
-        }
-    }
-
     @Override
     protected void readComponents(ComponentsAccess components) {
         super.readComponents(components);

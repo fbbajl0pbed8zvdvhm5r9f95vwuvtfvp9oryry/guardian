@@ -112,11 +112,11 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     private final Cooldown itemDropCooldown = new Cooldown(20, 1280);
     private final List<ClientPlayerTickable> tickables = Lists.newArrayList();
     private int clientPermissionLevel = 0;
-    private double lastX;
-    private double lastBaseY;
-    private double lastZ;
-    private float lastYaw;
-    private float lastPitch;
+    private double lastXClient;
+    private double lastYClient;
+    private double lastZClient;
+    private float lastYawClient;
+    private float lastPitchClient;
     private boolean lastOnGround;
     private boolean lastHorizontalCollision;
     private boolean inSneakingPose;
@@ -193,13 +193,13 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
-    public float getPitch(float tickDelta) {
+    public float getPitch(float tickProgress) {
         return this.getPitch();
     }
 
     @Override
-    public float getYaw(float tickDelta) {
-        return this.hasVehicle() ? super.getYaw(tickDelta) : this.getYaw();
+    public float getYaw(float tickProgress) {
+        return this.hasVehicle() ? super.getYaw(tickProgress) : this.getYaw();
     }
 
     @Override
@@ -249,11 +249,11 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     private void sendMovementPackets() {
         this.sendSprintingPacket();
         if (this.isCamera()) {
-            double d = this.getX() - this.lastX;
-            double e = this.getY() - this.lastBaseY;
-            double f = this.getZ() - this.lastZ;
-            double g = this.getYaw() - this.lastYaw;
-            double h = this.getPitch() - this.lastPitch;
+            double d = this.getX() - this.lastXClient;
+            double e = this.getY() - this.lastYClient;
+            double f = this.getZ() - this.lastZClient;
+            double g = this.getYaw() - this.lastYawClient;
+            double h = this.getPitch() - this.lastPitchClient;
             this.ticksSinceLastPositionPacketSent++;
             boolean bl = MathHelper.squaredMagnitude(d, e, f) > MathHelper.square(2.0E-4) || this.ticksSinceLastPositionPacketSent >= 20;
             boolean bl2 = g != 0.0 || h != 0.0;
@@ -275,15 +275,15 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             }
 
             if (bl) {
-                this.lastX = this.getX();
-                this.lastBaseY = this.getY();
-                this.lastZ = this.getZ();
+                this.lastXClient = this.getX();
+                this.lastYClient = this.getY();
+                this.lastZClient = this.getZ();
                 this.ticksSinceLastPositionPacketSent = 0;
             }
 
             if (bl2) {
-                this.lastYaw = this.getYaw();
-                this.lastPitch = this.getPitch();
+                this.lastYawClient = this.getYaw();
+                this.lastPitchClient = this.getPitch();
             }
 
             this.lastOnGround = this.isOnGround();
@@ -627,14 +627,50 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     @Override
     public void tickMovementInput() {
         if (this.isCamera()) {
-            this.sidewaysSpeed = this.input.getMovementInput().x;
-            this.forwardSpeed = this.input.getMovementInput().y;
+            Vec2f vec2f = this.applyMovementSpeedFactors(this.input.getMovementInput());
+            this.sidewaysSpeed = vec2f.x;
+            this.forwardSpeed = vec2f.y;
             this.jumping = this.input.playerInput.jump();
             this.lastRenderYaw = this.renderYaw;
             this.lastRenderPitch = this.renderPitch;
             this.renderPitch = this.renderPitch + (this.getPitch() - this.renderPitch) * 0.5F;
             this.renderYaw = this.renderYaw + (this.getYaw() - this.renderYaw) * 0.5F;
+        } else {
+            super.tickMovementInput();
         }
+    }
+
+    private Vec2f applyMovementSpeedFactors(Vec2f input) {
+        if (input.lengthSquared() == 0.0F) {
+            return input;
+        }
+
+        Vec2f vec2f = input.multiply(0.98F);
+        if (this.isUsingItem() && !this.hasVehicle()) {
+            vec2f = vec2f.multiply(0.2F);
+        }
+
+        if (this.shouldSlowDown()) {
+            float f = (float)this.getAttributeValue(EntityAttributes.SNEAKING_SPEED);
+            vec2f = vec2f.multiply(f);
+        }
+
+        return applyDirectionalMovementSpeedFactors(vec2f);
+    }
+
+    private static Vec2f applyDirectionalMovementSpeedFactors(Vec2f vec) {
+        float f = vec.length();
+        Vec2f vec2f = vec.multiply(1.0F / f);
+        float g = getDirectionalMovementSpeedMultiplier(vec2f);
+        float h = Math.min(f * g, 1.0F);
+        return vec2f.multiply(h);
+    }
+
+    private static float getDirectionalMovementSpeedMultiplier(Vec2f vec) {
+        float f = Math.abs(vec.x);
+        float g = Math.abs(vec.y);
+        float h = g > f ? f / g : g / f;
+        return MathHelper.sqrt(1.0F + MathHelper.square(h));
     }
 
     protected boolean isCamera() {
@@ -686,13 +722,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         }
 
         if (this.isUsingItem() && !this.hasVehicle()) {
-            this.input.multiplyMovement(0.2F);
             this.ticksLeftToDoubleTapSprint = 0;
-        }
-
-        if (this.shouldSlowDown()) {
-            float f = (float)this.getAttributeValue(EntityAttributes.SNEAKING_SPEED);
-            this.input.multiplyMovement(f);
         }
 
         boolean bl4 = false;
@@ -832,11 +862,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     private boolean shouldStopSprinting() {
-        return this.isBlind()
-            || this.shouldSlowDown()
-            || this.isGliding() && !this.isSubmergedInWater()
-            || this.hasVehicle() && !this.canVehicleSprint(this.getVehicle())
-            || this.isUsingItem() && !this.hasVehicle() && !this.isSubmergedInWater();
+        return this.isBlind() || this.isGliding() && !this.isSubmergedInWater() || this.hasVehicle() && !this.canVehicleSprint(this.getVehicle());
     }
 
     private boolean isBlind() {
@@ -1073,8 +1099,9 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     private boolean isWalking() {
-        double d = 0.8;
-        return this.input.hasForwardMovement() && (this.isSubmergedInWater() || this.input.getMovementInput().length() >= 0.8);
+        return !this.isSubmergedInWater() && !this.hasVehicle()
+            ? this.input.hasForwardMovement() && !this.shouldSlowDown() && !this.isUsingItem()
+            : this.input.hasForwardMovement();
     }
 
     private boolean canSprint() {
@@ -1135,15 +1162,15 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
-    public Vec3d getLeashPos(float delta) {
+    public Vec3d getLeashPos(float tickProgress) {
         if (this.client.options.getPerspective().isFirstPerson()) {
-            float f = MathHelper.lerp(delta * 0.5F, this.getYaw(), this.lastYaw) * (float) (Math.PI / 180.0);
-            float g = MathHelper.lerp(delta * 0.5F, this.getPitch(), this.lastPitch) * (float) (Math.PI / 180.0);
+            float f = MathHelper.lerp(tickProgress * 0.5F, this.getYaw(), this.lastYaw) * (float) (Math.PI / 180.0);
+            float g = MathHelper.lerp(tickProgress * 0.5F, this.getPitch(), this.lastPitch) * (float) (Math.PI / 180.0);
             double d = this.getMainArm() == Arm.RIGHT ? -1.0 : 1.0;
             Vec3d vec3d = new Vec3d(0.39 * d, -0.6, 0.3);
-            return vec3d.rotateX(-g).rotateY(-f).add(this.getCameraPosVec(delta));
+            return vec3d.rotateX(-g).rotateY(-f).add(this.getCameraPosVec(tickProgress));
         } else {
-            return super.getLeashPos(delta);
+            return super.getLeashPos(tickProgress);
         }
     }
 

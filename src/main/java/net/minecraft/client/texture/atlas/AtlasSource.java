@@ -1,5 +1,6 @@
 package net.minecraft.client.texture.atlas;
 
+import com.mojang.serialization.MapCodec;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
@@ -17,7 +18,7 @@ public interface AtlasSource {
 
     void load(ResourceManager resourceManager, AtlasSource.SpriteRegions regions);
 
-    AtlasSourceType getType();
+    MapCodec<? extends AtlasSource> getCodec();
 
     @Environment(EnvType.CLIENT)
     interface SpriteRegion extends Function<SpriteOpener, SpriteContents> {

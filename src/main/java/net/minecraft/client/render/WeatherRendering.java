@@ -60,13 +60,13 @@ public class WeatherRendering {
         }
     }
 
-    public void renderPrecipitation(World world, VertexConsumerProvider vertexConsumers, int ticks, float delta, Vec3d pos) {
-        float f = world.getRainGradient(delta);
+    public void renderPrecipitation(World world, VertexConsumerProvider vertexConsumers, int ticks, float tickProgress, Vec3d pos) {
+        float f = world.getRainGradient(tickProgress);
         if (!(f <= 0.0F)) {
             int i = MinecraftClient.isFancyGraphicsOrBetter() ? 10 : 5;
             List<WeatherRendering.Piece> list = new ArrayList<>();
             List<WeatherRendering.Piece> list2 = new ArrayList<>();
-            this.buildPrecipitationPieces(world, ticks, delta, pos, i, list, list2);
+            this.buildPrecipitationPieces(world, ticks, tickProgress, pos, i, list, list2);
             if (!list.isEmpty() || !list2.isEmpty()) {
                 this.renderPrecipitation(vertexConsumers, pos, i, f, list, list2);
             }
@@ -74,7 +74,7 @@ public class WeatherRendering {
     }
 
     private void buildPrecipitationPieces(
-        World world, int ticks, float delta, Vec3d pos, int range, List<WeatherRendering.Piece> rainOut, List<WeatherRendering.Piece> snowOut
+        World world, int ticks, float tickProgress, Vec3d pos, int range, List<WeatherRendering.Piece> rainOut, List<WeatherRendering.Piece> snowOut
     ) {
         int i = MathHelper.floor(pos.x);
         int j = MathHelper.floor(pos.y);
@@ -95,9 +95,9 @@ public class WeatherRendering {
                         int r = Math.max(j, n);
                         int s = WorldRenderer.getLightmapCoordinates(world, mutable.set(m, r, l));
                         if (precipitation == Biome.Precipitation.RAIN) {
-                            rainOut.add(this.createRainPiece(random, ticks, m, o, p, l, s, delta));
+                            rainOut.add(this.createRainPiece(random, ticks, m, o, p, l, s, tickProgress));
                         } else if (precipitation == Biome.Precipitation.SNOW) {
-                            snowOut.add(this.createSnowPiece(random, ticks, m, o, p, l, s, delta));
+                            snowOut.add(this.createSnowPiece(random, ticks, m, o, p, l, s, tickProgress));
                         }
                     }
                 }
@@ -124,20 +124,20 @@ public class WeatherRendering {
         }
     }
 
-    private WeatherRendering.Piece createRainPiece(Random random, int ticks, int x, int yMin, int yMax, int z, int light, float tickDelta) {
+    private WeatherRendering.Piece createRainPiece(Random random, int ticks, int x, int yMin, int yMax, int z, int light, float tickProgress) {
         int i = ticks & 131071;
         int j = x * x * 3121 + x * 45238971 + z * z * 418711 + z * 13761 & 0xFF;
         float f = 3.0F + random.nextFloat();
-        float g = -(i + j + tickDelta) / 32.0F * f;
+        float g = -(i + j + tickProgress) / 32.0F * f;
         float h = g % 32.0F;
         return new WeatherRendering.Piece(x, z, yMin, yMax, 0.0F, h, light);
     }
 
-    private WeatherRendering.Piece createSnowPiece(Random random, int ticks, int x, int yMin, int yMax, int z, int light, float tickDelta) {
-        float f = ticks + tickDelta;
+    private WeatherRendering.Piece createSnowPiece(Random random, int ticks, int x, int yMin, int yMax, int z, int light, float tickProgress) {
+        float f = ticks + tickProgress;
         float g = (float)(random.nextDouble() + f * 0.01F * (float)random.nextGaussian());
         float h = (float)(random.nextDouble() + f * (float)random.nextGaussian() * 0.001F);
-        float i = -((ticks & 511) + tickDelta) / 512.0F;
+        float i = -((ticks & 511) + tickProgress) / 512.0F;
         int j = LightmapTextureManager.pack(
             (LightmapTextureManager.getBlockLightCoordinates(light) * 3 + 15) / 4, (LightmapTextureManager.getSkyLightCoordinates(light) * 3 + 15) / 4
         );

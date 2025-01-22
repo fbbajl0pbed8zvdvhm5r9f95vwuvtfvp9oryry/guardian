@@ -36,8 +36,8 @@ import net.minecraft.component.type.ContainerComponent;
 import net.minecraft.component.type.DamageResistantComponent;
 import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.component.type.ItemEnchantmentsComponent;
-import net.minecraft.component.type.MapIdComponent;
 import net.minecraft.component.type.RepairableComponent;
+import net.minecraft.component.type.TooltipDisplayComponent;
 import net.minecraft.component.type.UseCooldownComponent;
 import net.minecraft.component.type.UseRemainderComponent;
 import net.minecraft.component.type.WeaponComponent;
@@ -76,7 +76,6 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvent;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.MutableText;
@@ -147,6 +146,7 @@ public final class ItemStack implements ComponentHolder {
         Text.translatable("item.op_warning.line2").formatted(Formatting.RED),
         Text.translatable("item.op_warning.line3").formatted(Formatting.RED)
     );
+    private static final Text UNBREAKABLE_TEXT = Text.translatable("item.unbreakable").formatted(Formatting.BLUE);
     public static final MapCodec<ItemStack> MAP_CODEC = MapCodec.recursive(
         "ItemStack",
         codec -> RecordCodecBuilder.mapCodec(
@@ -1126,86 +1126,98 @@ public final class ItemStack implements ComponentHolder {
         return mutableText;
     }
 
-    private <T extends TooltipAppender> void appendTooltip(
-        ComponentType<T> componentType, Item.TooltipContext context, Consumer<Text> textConsumer, TooltipType type
+    public <T extends TooltipAppender> void appendComponentTooltip(
+        ComponentType<T> componentType, Item.TooltipContext context, TooltipDisplayComponent displayComponent, Consumer<Text> textConsumer, TooltipType type
     ) {
         T tooltipAppender = (T)this.get(componentType);
-        if (tooltipAppender != null) {
-            tooltipAppender.appendTooltip(context, textConsumer, type);
+        if (tooltipAppender != null && displayComponent.shouldDisplay(componentType)) {
+            tooltipAppender.appendTooltip(context, textConsumer, type, this.components);
         }
     }
 
     public List<Text> getTooltip(Item.TooltipContext context, @Nullable PlayerEntity player, TooltipType type) {
-        boolean bl = this.getItem().shouldShowOperatorBlockWarnings(this, player);
-        if (!type.isCreative() && this.contains(DataComponentTypes.HIDE_TOOLTIP)) {
+        TooltipDisplayComponent tooltipDisplayComponent = this.getOrDefault(DataComponentTypes.TOOLTIP_DISPLAY, TooltipDisplayComponent.DEFAULT);
+        if (!type.isCreative() && tooltipDisplayComponent.hideTooltip()) {
+            boolean bl = this.getItem().shouldShowOperatorBlockWarnings(this, player);
             return bl ? OPERATOR_WARNINGS : List.of();
+        } else {
+            List<Text> list = Lists.newArrayList();
+            list.add(this.getFormattedName());
+            this.appendTooltip(context, tooltipDisplayComponent, player, type, list::add);
+            return list;
+        }
+    }
+
+    public void appendTooltip(
+        Item.TooltipContext context, TooltipDisplayComponent displayComponent, @Nullable PlayerEntity player, TooltipType type, Consumer<Text> textConsumer
+    ) {
+        this.getItem().appendTooltip(this, context, displayComponent, textConsumer, type);
+        this.appendComponentTooltip(DataComponentTypes.TROPICAL_FISH_PATTERN, context, displayComponent, textConsumer, type);
+        this.appendComponentTooltip(DataComponentTypes.INSTRUMENT, context, displayComponent, textConsumer, type);
+        this.appendComponentTooltip(DataComponentTypes.MAP_ID, context, displayComponent, textConsumer, type);
+        this.appendComponentTooltip(DataComponentTypes.BEES, context, displayComponent, textConsumer, type);
+        this.appendComponentTooltip(DataComponentTypes.CONTAINER_LOOT, context, displayComponent, textConsumer, type);
+        this.appendComponentTooltip(DataComponentTypes.CONTAINER, context, displayComponent, textConsumer, type);
+        this.appendComponentTooltip(DataComponentTypes.BANNER_PATTERNS, context, displayComponent, textConsumer, type);
+        this.appendComponentTooltip(DataComponentTypes.POT_DECORATIONS, context, displayComponent, textConsumer, type);
+        this.appendComponentTooltip(DataComponentTypes.WRITTEN_BOOK_CONTENT, context, displayComponent, textConsumer, type);
+        this.appendComponentTooltip(DataComponentTypes.CHARGED_PROJECTILES, context, displayComponent, textConsumer, type);
+        this.appendComponentTooltip(DataComponentTypes.FIREWORKS, context, displayComponent, textConsumer, type);
+        this.appendComponentTooltip(DataComponentTypes.FIREWORK_EXPLOSION, context, displayComponent, textConsumer, type);
+        this.appendComponentTooltip(DataComponentTypes.POTION_CONTENTS, context, displayComponent, textConsumer, type);
+        this.appendComponentTooltip(DataComponentTypes.JUKEBOX_PLAYABLE, context, displayComponent, textConsumer, type);
+        this.appendComponentTooltip(DataComponentTypes.TRIM, context, displayComponent, textConsumer, type);
+        this.appendComponentTooltip(DataComponentTypes.STORED_ENCHANTMENTS, context, displayComponent, textConsumer, type);
+        this.appendComponentTooltip(DataComponentTypes.ENCHANTMENTS, context, displayComponent, textConsumer, type);
+        this.appendComponentTooltip(DataComponentTypes.DYED_COLOR, context, displayComponent, textConsumer, type);
+        this.appendComponentTooltip(DataComponentTypes.LORE, context, displayComponent, textConsumer, type);
+        this.appendAttributeModifiersTooltip(textConsumer, displayComponent, player);
+        if (this.contains(DataComponentTypes.UNBREAKABLE) && displayComponent.shouldDisplay(DataComponentTypes.UNBREAKABLE)) {
+            textConsumer.accept(UNBREAKABLE_TEXT);
         }
 
-        List<Text> list = Lists.newArrayList();
-        list.add(this.getFormattedName());
-        if (!type.isAdvanced() && !this.contains(DataComponentTypes.CUSTOM_NAME)) {
-            MapIdComponent mapIdComponent = this.get(DataComponentTypes.MAP_ID);
-            if (mapIdComponent != null) {
-                list.add(FilledMapItem.getIdText(mapIdComponent));
-            }
-        }
-
-        Consumer<Text> consumer = list::add;
-        if (!this.contains(DataComponentTypes.HIDE_ADDITIONAL_TOOLTIP)) {
-            this.getItem().appendTooltip(this, context, list, type);
-        }
-
-        this.appendTooltip(DataComponentTypes.WRITTEN_BOOK_CONTENT, context, consumer, type);
-        this.appendTooltip(DataComponentTypes.JUKEBOX_PLAYABLE, context, consumer, type);
-        this.appendTooltip(DataComponentTypes.TRIM, context, consumer, type);
-        this.appendTooltip(DataComponentTypes.STORED_ENCHANTMENTS, context, consumer, type);
-        this.appendTooltip(DataComponentTypes.ENCHANTMENTS, context, consumer, type);
-        this.appendTooltip(DataComponentTypes.DYED_COLOR, context, consumer, type);
-        this.appendTooltip(DataComponentTypes.LORE, context, consumer, type);
-        this.appendAttributeModifiersTooltip(consumer, player);
-        this.appendTooltip(DataComponentTypes.UNBREAKABLE, context, consumer, type);
-        this.appendTooltip(DataComponentTypes.OMINOUS_BOTTLE_AMPLIFIER, context, consumer, type);
-        this.appendTooltip(DataComponentTypes.SUSPICIOUS_STEW_EFFECTS, context, consumer, type);
+        this.appendComponentTooltip(DataComponentTypes.OMINOUS_BOTTLE_AMPLIFIER, context, displayComponent, textConsumer, type);
+        this.appendComponentTooltip(DataComponentTypes.SUSPICIOUS_STEW_EFFECTS, context, displayComponent, textConsumer, type);
+        this.appendComponentTooltip(DataComponentTypes.BLOCK_STATE, context, displayComponent, textConsumer, type);
+        this.appendComponentTooltip(DataComponentTypes.BLOCK_ENTITY_DATA, context, displayComponent, textConsumer, type);
         BlockPredicatesChecker blockPredicatesChecker = this.get(DataComponentTypes.CAN_BREAK);
-        if (blockPredicatesChecker != null && blockPredicatesChecker.showInTooltip()) {
-            consumer.accept(ScreenTexts.EMPTY);
-            consumer.accept(BlockPredicatesChecker.CAN_BREAK_TEXT);
-            blockPredicatesChecker.addTooltips(consumer);
+        if (blockPredicatesChecker != null && displayComponent.shouldDisplay(DataComponentTypes.CAN_BREAK)) {
+            textConsumer.accept(ScreenTexts.EMPTY);
+            textConsumer.accept(BlockPredicatesChecker.CAN_BREAK_TEXT);
+            blockPredicatesChecker.addTooltips(textConsumer);
         }
 
         BlockPredicatesChecker blockPredicatesChecker2 = this.get(DataComponentTypes.CAN_PLACE_ON);
-        if (blockPredicatesChecker2 != null && blockPredicatesChecker2.showInTooltip()) {
-            consumer.accept(ScreenTexts.EMPTY);
-            consumer.accept(BlockPredicatesChecker.CAN_PLACE_TEXT);
-            blockPredicatesChecker2.addTooltips(consumer);
+        if (blockPredicatesChecker2 != null && displayComponent.shouldDisplay(DataComponentTypes.CAN_PLACE_ON)) {
+            textConsumer.accept(ScreenTexts.EMPTY);
+            textConsumer.accept(BlockPredicatesChecker.CAN_PLACE_TEXT);
+            blockPredicatesChecker2.addTooltips(textConsumer);
         }
 
         if (type.isAdvanced()) {
-            if (this.isDamaged()) {
-                list.add(Text.translatable("item.durability", this.getMaxDamage() - this.getDamage(), this.getMaxDamage()));
+            if (this.isDamaged() && displayComponent.shouldDisplay(DataComponentTypes.DAMAGE)) {
+                textConsumer.accept(Text.translatable("item.durability", this.getMaxDamage() - this.getDamage(), this.getMaxDamage()));
             }
 
-            list.add(Text.literal(Registries.ITEM.getId(this.getItem()).toString()).formatted(Formatting.DARK_GRAY));
+            textConsumer.accept(Text.literal(Registries.ITEM.getId(this.getItem()).toString()).formatted(Formatting.DARK_GRAY));
             int i = this.components.size();
             if (i > 0) {
-                list.add(Text.translatable("item.components", i).formatted(Formatting.DARK_GRAY));
+                textConsumer.accept(Text.translatable("item.components", i).formatted(Formatting.DARK_GRAY));
             }
         }
 
         if (player != null && !this.getItem().isEnabled(player.getWorld().getEnabledFeatures())) {
-            list.add(DISABLED_TEXT);
+            textConsumer.accept(DISABLED_TEXT);
         }
 
+        boolean bl = this.getItem().shouldShowOperatorBlockWarnings(this, player);
         if (bl) {
-            list.addAll(OPERATOR_WARNINGS);
+            OPERATOR_WARNINGS.forEach(textConsumer);
         }
-
-        return list;
     }
 
-    private void appendAttributeModifiersTooltip(Consumer<Text> textConsumer, @Nullable PlayerEntity player) {
-        AttributeModifiersComponent attributeModifiersComponent = this.getOrDefault(DataComponentTypes.ATTRIBUTE_MODIFIERS, AttributeModifiersComponent.DEFAULT);
-        if (attributeModifiersComponent.showInTooltip()) {
+    private void appendAttributeModifiersTooltip(Consumer<Text> textConsumer, TooltipDisplayComponent displayComponent, @Nullable PlayerEntity player) {
+        if (displayComponent.shouldDisplay(DataComponentTypes.ATTRIBUTE_MODIFIERS)) {
             for (AttributeModifierSlot attributeModifierSlot : AttributeModifierSlot.values()) {
                 MutableBoolean mutableBoolean = new MutableBoolean(true);
                 this.applyAttributeModifier(attributeModifierSlot, (attribute, modifier) -> {
@@ -1512,10 +1524,6 @@ public final class ItemStack implements ComponentHolder {
 
     public void onItemEntityDestroyed(ItemEntity entity) {
         this.getItem().onItemEntityDestroyed(entity);
-    }
-
-    public SoundEvent getBreakSound() {
-        return this.getItem().getBreakSound();
     }
 
     public boolean takesDamageFrom(DamageSource source) {

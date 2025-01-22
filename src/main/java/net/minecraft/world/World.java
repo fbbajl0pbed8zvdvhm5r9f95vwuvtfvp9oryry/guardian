@@ -101,9 +101,9 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
     private int ambientDarkness;
     protected int lcgBlockSeed = Random.create().nextInt();
     protected final int lcgBlockSeedIncrement = 1013904223;
-    protected float rainGradientPrev;
+    protected float lastRainGradient;
     protected float rainGradient;
-    protected float thunderGradientPrev;
+    protected float lastThunderGradient;
     protected float thunderGradient;
     public final Random random = Random.create();
     @Deprecated
@@ -540,8 +540,8 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
     ) {
     }
 
-    public float getSkyAngleRadians(float tickDelta) {
-        float f = this.getSkyAngle(tickDelta);
+    public float getSkyAngleRadians(float tickProgress) {
+        float f = this.getSkyAngle(tickProgress);
         return f * (float) (Math.PI * 2);
     }
 
@@ -982,23 +982,23 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
 
     public abstract TickManager getTickManager();
 
-    public float getThunderGradient(float delta) {
-        return MathHelper.lerp(delta, this.thunderGradientPrev, this.thunderGradient) * this.getRainGradient(delta);
+    public float getThunderGradient(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastThunderGradient, this.thunderGradient) * this.getRainGradient(tickProgress);
     }
 
     public void setThunderGradient(float thunderGradient) {
         float f = MathHelper.clamp(thunderGradient, 0.0F, 1.0F);
-        this.thunderGradientPrev = f;
+        this.lastThunderGradient = f;
         this.thunderGradient = f;
     }
 
-    public float getRainGradient(float delta) {
-        return MathHelper.lerp(delta, this.rainGradientPrev, this.rainGradient);
+    public float getRainGradient(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastRainGradient, this.rainGradient);
     }
 
     public void setRainGradient(float rainGradient) {
         float f = MathHelper.clamp(rainGradient, 0.0F, 1.0F);
-        this.rainGradientPrev = f;
+        this.lastRainGradient = f;
         this.rainGradient = f;
     }
 
@@ -1202,6 +1202,10 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
     public abstract BrewingRecipeRegistry getBrewingRecipeRegistry();
 
     public abstract FuelRegistry getFuelRegistry();
+
+    public int getBlockColor(BlockPos pos) {
+        return 0;
+    }
 
     public enum ExplosionSourceType implements StringIdentifiable {
         NONE("none"),

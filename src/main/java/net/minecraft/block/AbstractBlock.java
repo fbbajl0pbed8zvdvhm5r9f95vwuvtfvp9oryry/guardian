@@ -882,6 +882,10 @@ public abstract class AbstractBlock implements ToggleableFeature {
         return this.collidable ? state.getOutlineShape(world, pos) : VoxelShapes.empty();
     }
 
+    protected VoxelShape getInsideCollisionShape(BlockState state, BlockView world, BlockPos pos, Entity entity) {
+        return VoxelShapes.fullCube();
+    }
+
     /**
      * @see AbstractBlockState#isFullCube
      */
@@ -1038,10 +1042,6 @@ public abstract class AbstractBlock implements ToggleableFeature {
      * @see #onProjectileHit
      */
     protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
-    }
-
-    protected VoxelShape getInsideCollisionShape(BlockState state, World world, BlockPos pos) {
-        return VoxelShapes.fullCube();
     }
 
     /**
@@ -1404,6 +1404,10 @@ public abstract class AbstractBlock implements ToggleableFeature {
             return this.getBlock().getCollisionShape(this.asBlockState(), world, pos, context);
         }
 
+        public VoxelShape getInsideCollisionShape(BlockView blockView, BlockPos pos, Entity entity) {
+            return this.getBlock().getInsideCollisionShape(this.asBlockState(), blockView, pos, entity);
+        }
+
         public VoxelShape getSidesShape(BlockView world, BlockPos pos) {
             return this.getBlock().getSidesShape(this.asBlockState(), world, pos);
         }
@@ -1485,10 +1489,6 @@ public abstract class AbstractBlock implements ToggleableFeature {
 
         public void onEntityCollision(World world, BlockPos pos, Entity entity) {
             this.getBlock().onEntityCollision(this.asBlockState(), world, pos, entity);
-        }
-
-        public VoxelShape getInsideCollisionShape(World world, BlockPos pos) {
-            return this.getBlock().getInsideCollisionShape(this.asBlockState(), world, pos);
         }
 
         public void onStacksDropped(ServerWorld world, BlockPos pos, ItemStack tool, boolean dropExperience) {

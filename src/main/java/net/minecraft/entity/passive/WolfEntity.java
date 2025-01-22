@@ -16,6 +16,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.Variants;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.AnimalMateGoal;
@@ -47,6 +48,7 @@ import net.minecraft.entity.mob.Angerable;
 import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.mob.GhastEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.spawn.SpawnContext;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -55,9 +57,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.particle.ItemStackParticleEffect;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.DynamicRegistryManager;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
@@ -80,7 +79,6 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.biome.Biome;
 import net.minecraft.world.event.GameEvent;
 
 public class WolfEntity extends TameableEntity implements Angerable {
@@ -140,9 +138,9 @@ public class WolfEntity extends TameableEntity implements Angerable {
     public Identifier getTextureId() {
         WolfVariant wolfVariant = this.getVariant().value();
         if (this.isTamed()) {
-            return wolfVariant.getTameTextureId();
+            return wolfVariant.assetInfo().tame().texturePath();
         } else {
-            return this.hasAngerTime() ? wolfVariant.getAngryTextureId() : wolfVariant.getWildTextureId();
+            return this.hasAngerTime() ? wolfVariant.assetInfo().angry().texturePath() : wolfVariant.assetInfo().wild().texturePath();
         }
     }
 
@@ -194,9 +192,7 @@ public class WolfEntity extends TameableEntity implements Angerable {
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
-        DynamicRegistryManager dynamicRegistryManager = this.getRegistryManager();
-        Registry<WolfVariant> registry = dynamicRegistryManager.getOrThrow(RegistryKeys.WOLF_VARIANT);
-        builder.add(VARIANT, registry.getOptional(WolfVariants.DEFAULT).or(registry::getDefaultEntry).orElseThrow());
+        builder.add(VARIANT, Variants.getOrDefaultOrThrow(this.getRegistryManager(), WolfVariants.DEFAULT));
         builder.add(BEGGING, false);
         builder.add(COLLAR_COLOR, DyeColor.RED.getId());
         builder.add(ANGER_TIME, 0);
@@ -211,17 +207,14 @@ public class WolfEntity extends TameableEntity implements Angerable {
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         nbt.putByte("CollarColor", (byte)this.getCollarColor().getId());
-        this.getVariant().getKey().ifPresent(key -> nbt.putString("variant", key.getValue().toString()));
+        Variants.writeVariantToNbt(nbt, this.getVariant());
         this.writeAngerToNbt(nbt);
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        Optional.ofNullable(Identifier.tryParse(nbt.getString("variant")))
-            .map(variantId -> RegistryKey.of(RegistryKeys.WOLF_VARIANT, variantId))
-            .flatMap(variantKey -> this.getRegistryManager().getOrThrow(RegistryKeys.WOLF_VARIANT).getOptional((RegistryKey<WolfVariant>)variantKey))
-            .ifPresent(this::setVariant);
+        Variants.readVariantFromNbt(nbt, this.getRegistryManager(), RegistryKeys.WOLF_VARIANT).ifPresent(this::setVariant);
         if (nbt.contains("CollarColor", NbtElement.NUMBER_TYPE)) {
             this.setCollarColor(DyeColor.byId(nbt.getInt("CollarColor")));
         }
@@ -232,16 +225,18 @@ public class WolfEntity extends TameableEntity implements Angerable {
     @Nullable
     @Override
     public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
-        RegistryEntry<Biome> registryEntry = world.getBiome(this.getBlockPos());
-        RegistryEntry<WolfVariant> registryEntry2;
         if (entityData instanceof WolfEntity.WolfData wolfData) {
-            registryEntry2 = wolfData.variant;
+            this.setVariant(wolfData.variant);
         } else {
-            registryEntry2 = WolfVariants.fromBiome(this.getRegistryManager(), registryEntry);
-            entityData = new WolfEntity.WolfData(registryEntry2);
+            Optional<? extends RegistryEntry<WolfVariant>> optional = WolfVariants.select(
+                this.random, this.getRegistryManager(), SpawnContext.of(world, this.getBlockPos())
+            );
+            if (optional.isPresent()) {
+                this.setVariant((RegistryEntry<WolfVariant>)optional.get());
+                entityData = new WolfEntity.WolfData((RegistryEntry<WolfVariant>)optional.get());
+            }
         }
 
-        this.setVariant(registryEntry2);
         return super.initialize(world, difficulty, spawnReason, entityData);
     }
 
@@ -356,18 +351,18 @@ public class WolfEntity extends TameableEntity implements Angerable {
      * @return Brightness as a float value between 0.75 and 1.0.
      * @see net.minecraft.client.render.entity.model.TintableAnimalModel#setColorMultiplier(float, float, float)
      * 
-     * @param tickDelta progress for linearly interpolating between the previous and current game state
+     * @param tickProgress progress for linearly interpolating between the previous and current game state
      */
-    public float getFurWetBrightnessMultiplier(float tickDelta) {
-        return !this.furWet ? 1.0F : Math.min(0.75F + MathHelper.lerp(tickDelta, this.lastShakeProgress, this.shakeProgress) / 2.0F * 0.25F, 1.0F);
+    public float getFurWetBrightnessMultiplier(float tickProgress) {
+        return !this.furWet ? 1.0F : Math.min(0.75F + MathHelper.lerp(tickProgress, this.lastShakeProgress, this.shakeProgress) / 2.0F * 0.25F, 1.0F);
     }
 
-    public float getShakeProgress(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.lastShakeProgress, this.shakeProgress);
+    public float getShakeProgress(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastShakeProgress, this.shakeProgress);
     }
 
-    public float getBegAnimationProgress(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.lastBegAnimationProgress, this.begAnimationProgress) * 0.15F * (float) Math.PI;
+    public float getBegAnimationProgress(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastBegAnimationProgress, this.begAnimationProgress) * 0.15F * (float) Math.PI;
     }
 
     @Override

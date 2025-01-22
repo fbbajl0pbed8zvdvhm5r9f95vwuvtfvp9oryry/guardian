@@ -8,6 +8,7 @@ import net.minecraft.client.render.item.property.bool.BooleanProperties;
 import net.minecraft.client.render.item.property.numeric.NumericProperties;
 import net.minecraft.client.render.item.property.select.SelectProperties;
 import net.minecraft.client.render.item.tint.TintSourceTypes;
+import net.minecraft.client.texture.atlas.AtlasSourceManager;
 
 @Environment(EnvType.CLIENT)
 public class ClientBootstrap {
@@ -22,6 +23,7 @@ public class ClientBootstrap {
             SelectProperties.bootstrap();
             BooleanProperties.bootstrap();
             NumericProperties.bootstrap();
+            AtlasSourceManager.bootstrap();
         }
     }
 }

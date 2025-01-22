@@ -29,7 +29,7 @@ public class FrogEntityRenderer extends MobEntityRenderer<FrogEntity, FrogEntity
         frogEntityRenderState.croakingAnimationState.copyFrom(frogEntity.croakingAnimationState);
         frogEntityRenderState.usingTongueAnimationState.copyFrom(frogEntity.usingTongueAnimationState);
         frogEntityRenderState.idlingInWaterAnimationState.copyFrom(frogEntity.idlingInWaterAnimationState);
-        frogEntityRenderState.texture = frogEntity.getVariant().value().texture();
+        frogEntityRenderState.texture = frogEntity.getVariant().value().assetInfo().texturePath();
     }
 }
 

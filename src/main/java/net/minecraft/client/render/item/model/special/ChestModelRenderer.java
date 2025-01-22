@@ -64,7 +64,7 @@ public class ChestModelRenderer implements SimpleSpecialModelRenderer {
         @Override
         public SpecialModelRenderer<?> bake(LoadedEntityModels entityModels) {
             ChestBlockModel chestBlockModel = new ChestBlockModel(entityModels.getModelPart(EntityModelLayers.CHEST));
-            SpriteIdentifier spriteIdentifier = TexturedRenderLayers.createChestTextureId(this.texture);
+            SpriteIdentifier spriteIdentifier = TexturedRenderLayers.CHEST_SPRITE_MAPPER.map(this.texture);
             return new ChestModelRenderer(chestBlockModel, spriteIdentifier, this.openness);
         }
     }

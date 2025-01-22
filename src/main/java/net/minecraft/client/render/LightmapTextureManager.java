@@ -75,12 +75,12 @@ public class LightmapTextureManager implements AutoCloseable {
         RenderSystem.setShaderTexture(2, this.lightmapFramebuffer.getColorAttachment());
     }
 
-    private float getDarkness(LivingEntity entity, float factor, float delta) {
+    private float getDarkness(LivingEntity entity, float factor, float tickProgress) {
         float f = 0.45F * factor;
-        return Math.max(0.0F, MathHelper.cos((entity.age - delta) * (float) Math.PI * 0.025F) * f);
+        return Math.max(0.0F, MathHelper.cos((entity.age - tickProgress) * (float) Math.PI * 0.025F) * f);
     }
 
-    public void update(float delta) {
+    public void update(float tickProgress) {
         if (this.dirty) {
             this.dirty = false;
             Profiler profiler = Profilers.get();
@@ -96,12 +96,12 @@ public class LightmapTextureManager implements AutoCloseable {
                 }
 
                 float i = this.client.options.getDarknessEffectScale().getValue().floatValue();
-                float j = this.client.player.getEffectFadeFactor(StatusEffects.DARKNESS, delta) * i;
-                float k = this.getDarkness(this.client.player, j, delta) * i;
+                float j = this.client.player.getEffectFadeFactor(StatusEffects.DARKNESS, tickProgress) * i;
+                float k = this.getDarkness(this.client.player, j, tickProgress) * i;
                 float l = this.client.player.getUnderwaterVisibility();
                 float m;
                 if (this.client.player.hasStatusEffect(StatusEffects.NIGHT_VISION)) {
-                    m = GameRenderer.getNightVisionStrength(this.client.player, delta);
+                    m = GameRenderer.getNightVisionStrength(this.client.player, tickProgress);
                 } else if (l > 0.0F && this.client.player.hasStatusEffect(StatusEffects.CONDUIT_POWER)) {
                     m = l;
                 } else {
@@ -121,7 +121,7 @@ public class LightmapTextureManager implements AutoCloseable {
                 shaderProgram.getUniformOrDefault("SkyLightColor").set(vector3f);
                 shaderProgram.getUniformOrDefault("NightVisionFactor").set(m);
                 shaderProgram.getUniformOrDefault("DarknessScale").set(k);
-                shaderProgram.getUniformOrDefault("DarkenWorldFactor").set(this.renderer.getSkyDarkness(delta));
+                shaderProgram.getUniformOrDefault("DarkenWorldFactor").set(this.renderer.getSkyDarkness(tickProgress));
                 shaderProgram.getUniformOrDefault("BrightnessFactor").set(Math.max(0.0F, r - j));
                 this.lightmapFramebuffer.beginWrite(true);
                 BufferBuilder bufferBuilder = RenderSystem.renderThreadTesselator().begin(VertexFormat.DrawMode.QUADS, VertexFormats.BLIT_SCREEN);

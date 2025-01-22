@@ -68,7 +68,7 @@ public final class BundleContentsComponent implements TooltipData {
             return NESTED_BUNDLE_OCCUPANCY.add(bundleContentsComponent.getOccupancy());
         }
 
-        List<BeehiveBlockEntity.BeeData> list = stack.getOrDefault(DataComponentTypes.BEES, List.of());
+        List<BeehiveBlockEntity.BeeData> list = stack.getOrDefault(DataComponentTypes.BEES, BeesComponent.DEFAULT).bees();
         return !list.isEmpty() ? Fraction.ONE : Fraction.getFraction(1, stack.getMaxCount());
     }
 

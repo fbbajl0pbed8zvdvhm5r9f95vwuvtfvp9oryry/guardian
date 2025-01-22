@@ -141,14 +141,14 @@ public class OptionListWidget extends ElementListWidget<OptionListWidget.WidgetE
 
         @Override
         public void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
         ) {
             int i = 0;
             int j = this.screen.width / 2 - 155;
 
             for (ClickableWidget clickableWidget : this.widgets) {
                 clickableWidget.setPosition(j + i, y);
-                clickableWidget.render(context, mouseX, mouseY, tickDelta);
+                clickableWidget.render(context, mouseX, mouseY, tickProgress);
                 i += 160;
             }
         }

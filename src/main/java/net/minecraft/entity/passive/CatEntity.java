@@ -1,6 +1,5 @@
 package net.minecraft.entity.passive;
 
-import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.BedBlock;
@@ -16,6 +15,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.Variants;
 import net.minecraft.entity.ai.goal.AnimalMateGoal;
 import net.minecraft.entity.ai.goal.AttackGoal;
 import net.minecraft.entity.ai.goal.CatSitOnBlockGoal;
@@ -36,6 +36,7 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.spawn.SpawnContext;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -43,22 +44,17 @@ import net.minecraft.loot.LootTables;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.predicate.entity.EntityPredicates;
-import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
-import net.minecraft.registry.tag.CatVariantTags;
 import net.minecraft.registry.tag.ItemTags;
-import net.minecraft.registry.tag.StructureTags;
-import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -78,7 +74,7 @@ public class CatEntity extends TameableEntity {
     private static final TrackedData<Boolean> IN_SLEEPING_POSE = DataTracker.registerData(CatEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Boolean> HEAD_DOWN = DataTracker.registerData(CatEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Integer> COLLAR_COLOR = DataTracker.registerData(CatEntity.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final RegistryKey<CatVariant> DEFAULT_VARIANT = CatVariant.BLACK;
+    private static final RegistryKey<CatVariant> DEFAULT_VARIANT = CatVariants.BLACK;
     @Nullable
     private CatEntity.CatFleeGoal<PlayerEntity> fleeGoal;
     @Nullable
@@ -189,7 +185,7 @@ public class CatEntity extends TameableEntity {
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
-        builder.add(CAT_VARIANT, Registries.CAT_VARIANT.getOrThrow(DEFAULT_VARIANT));
+        builder.add(CAT_VARIANT, Variants.getOrDefaultOrThrow(this.getRegistryManager(), DEFAULT_VARIANT));
         builder.add(IN_SLEEPING_POSE, false);
         builder.add(HEAD_DOWN, false);
         builder.add(COLLAR_COLOR, DyeColor.RED.getId());
@@ -198,17 +194,14 @@ public class CatEntity extends TameableEntity {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        nbt.putString("variant", this.getVariant().getKey().orElse(DEFAULT_VARIANT).getValue().toString());
+        Variants.writeVariantToNbt(nbt, this.getVariant());
         nbt.putByte("CollarColor", (byte)this.getCollarColor().getId());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        Optional.ofNullable(Identifier.tryParse(nbt.getString("variant")))
-            .map(id -> RegistryKey.of(RegistryKeys.CAT_VARIANT, id))
-            .flatMap(Registries.CAT_VARIANT::getOptional)
-            .ifPresent(this::setVariant);
+        Variants.readVariantFromNbt(nbt, this.getRegistryManager(), RegistryKeys.CAT_VARIANT).ifPresent(this::setVariant);
         if (nbt.contains("CollarColor", NbtElement.NUMBER_TYPE)) {
             this.setCollarColor(DyeColor.byId(nbt.getInt("CollarColor")));
         }
@@ -334,16 +327,16 @@ public class CatEntity extends TameableEntity {
         }
     }
 
-    public float getSleepAnimationProgress(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.lastSleepAnimation, this.sleepAnimation);
+    public float getSleepAnimationProgress(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastSleepAnimation, this.sleepAnimation);
     }
 
-    public float getTailCurlAnimationProgress(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.lastTailCurlAnimation, this.tailCurlAnimation);
+    public float getTailCurlAnimationProgress(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastTailCurlAnimation, this.tailCurlAnimation);
     }
 
-    public float getHeadDownAnimationProgress(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.lastHeadDownAnimation, this.headDownAnimation);
+    public float getHeadDownAnimationProgress(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastHeadDownAnimation, this.headDownAnimation);
     }
 
     @Nullable
@@ -381,15 +374,7 @@ public class CatEntity extends TameableEntity {
     @Override
     public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         entityData = super.initialize(world, difficulty, spawnReason, entityData);
-        boolean bl = world.getMoonSize() > 0.9F;
-        TagKey<CatVariant> tagKey = bl ? CatVariantTags.FULL_MOON_SPAWNS : CatVariantTags.DEFAULT_SPAWNS;
-        Registries.CAT_VARIANT.getRandomEntry(tagKey, world.getRandom()).ifPresent(this::setVariant);
-        ServerWorld serverWorld = world.toServerWorld();
-        if (serverWorld.getStructureAccessor().getStructureContaining(this.getBlockPos(), StructureTags.CATS_SPAWN_AS_BLACK).hasChildren()) {
-            this.setVariant(Registries.CAT_VARIANT.getOrThrow(CatVariant.ALL_BLACK));
-            this.setPersistent();
-        }
-
+        CatVariants.select(this.random, this.getRegistryManager(), SpawnContext.of(world, this.getBlockPos())).ifPresent(this::setVariant);
         return entityData;
     }
 

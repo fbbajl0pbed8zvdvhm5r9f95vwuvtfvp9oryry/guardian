@@ -8,6 +8,9 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JavaOps;
 import java.util.Collection;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -16,9 +19,6 @@ import net.minecraft.loot.LootTable;
 import net.minecraft.loot.condition.LootCondition;
 import net.minecraft.loot.function.LootFunction;
 import net.minecraft.loot.function.LootFunctionTypes;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.NbtString;
 import net.minecraft.nbt.StringNbtReader;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
@@ -76,31 +76,29 @@ public class RegistryEntryArgumentType<T> implements ArgumentType<RegistryEntry<
 
     @Nullable
     public RegistryEntry<T> parse(StringReader stringReader) throws CommandSyntaxException {
-        NbtElement nbtElement = parseAsNbt(stringReader);
-        if (!this.canLookupRegistry) {
-            return null;
-        }
-
-        RegistryOps<NbtElement> registryOps = this.registries.getOps(NbtOps.INSTANCE);
-        return this.entryCodec.parse(registryOps, nbtElement).getOrThrow(argument -> FAILED_TO_PARSE_EXCEPTION.createWithContext(stringReader, argument));
+        RegistryOps<?> registryOps = this.registries.getOps(JavaOps.INSTANCE);
+        Dynamic<?> dynamic = parseAsNbt((DynamicOps<T>)registryOps, stringReader);
+        return !this.canLookupRegistry
+            ? null
+            : this.entryCodec.parse(dynamic).getOrThrow(argument -> FAILED_TO_PARSE_EXCEPTION.createWithContext(stringReader, argument));
     }
 
     @VisibleForTesting
-    static NbtElement parseAsNbt(StringReader stringReader) throws CommandSyntaxException {
-        int i = stringReader.getCursor();
-        NbtElement nbtElement = new StringNbtReader(stringReader).parseElement();
-        if (hasFinishedReading(stringReader)) {
-            return nbtElement;
+    static <T> Dynamic<T> parseAsNbt(DynamicOps<T> ops, StringReader reader) throws CommandSyntaxException {
+        int i = reader.getCursor();
+        T object = StringNbtReader.readAsArgument(ops, reader);
+        if (hasFinishedReading(reader)) {
+            return new Dynamic<>(ops, object);
         }
 
-        stringReader.setCursor(i);
-        Identifier identifier = Identifier.fromCommandInput(stringReader);
-        if (hasFinishedReading(stringReader)) {
-            return NbtString.of(identifier.toString());
+        reader.setCursor(i);
+        Identifier identifier = Identifier.fromCommandInput(reader);
+        if (hasFinishedReading(reader)) {
+            return new Dynamic<>(ops, ops.createString(identifier.toString()));
         }
 
-        stringReader.setCursor(i);
-        throw INVALID_EXCEPTION.createWithContext(stringReader);
+        reader.setCursor(i);
+        throw INVALID_EXCEPTION.createWithContext(reader);
     }
 
     private static boolean hasFinishedReading(StringReader stringReader) {

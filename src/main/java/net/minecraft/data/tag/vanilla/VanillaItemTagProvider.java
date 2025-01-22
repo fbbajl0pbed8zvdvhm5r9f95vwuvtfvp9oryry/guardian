@@ -3,12 +3,15 @@ package net.minecraft.data.tag.vanilla;
 import java.util.Comparator;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.block.Block;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.data.DataOutput;
 import net.minecraft.data.tag.ItemTagProvider;
 import net.minecraft.data.tag.TagProvider;
 import net.minecraft.item.Items;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.ItemTags;
 
@@ -371,10 +374,15 @@ public class VanillaItemTagProvider extends ItemTagProvider {
             .addTag(ItemTags.LEG_ARMOR)
             .addTag(ItemTags.CHEST_ARMOR)
             .addTag(ItemTags.HEAD_ARMOR);
-        registries.getOrThrow(RegistryKeys.TRIM_MATERIAL)
-            .streamEntries()
-            .sorted(Comparator.comparing(reference -> reference.registryKey().getValue()))
-            .forEach(reference -> this.getOrCreateTagBuilder(ItemTags.TRIM_MATERIALS).add(reference.value().ingredient().value()));
+        this.getOrCreateTagBuilder(ItemTags.TRIM_MATERIALS)
+            .add(
+                registries.getOrThrow(RegistryKeys.ITEM)
+                    .streamEntries()
+                    .filter(reference -> reference.value().getComponents().contains(DataComponentTypes.PROVIDES_TRIM_MATERIAL))
+                    .map(RegistryEntry.Reference::registryKey)
+                    .sorted(Comparator.comparing(RegistryKey::getValue))
+                    .toList()
+            );
         this.getOrCreateTagBuilder(ItemTags.BOOKSHELF_BOOKS)
             .add(Items.BOOK, Items.WRITTEN_BOOK, Items.ENCHANTED_BOOK, Items.WRITABLE_BOOK, Items.KNOWLEDGE_BOOK);
         this.getOrCreateTagBuilder(ItemTags.NOTEBLOCK_TOP_INSTRUMENTS)

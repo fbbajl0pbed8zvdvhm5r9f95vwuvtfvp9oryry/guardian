@@ -5,7 +5,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
-import net.minecraft.item.ItemStack;
 import net.minecraft.item.equipment.trim.ArmorTrim;
 import net.minecraft.item.equipment.trim.ArmorTrimMaterial;
 import net.minecraft.item.equipment.trim.ArmorTrimPattern;
@@ -28,7 +27,7 @@ public record TrimPredicate(Optional<RegistryEntryList<ArmorTrimMaterial>> mater
         return DataComponentTypes.TRIM;
     }
 
-    public boolean test(ItemStack itemStack, ArmorTrim armorTrim) {
+    public boolean test(ArmorTrim armorTrim) {
         return this.material.isPresent() && !this.material.get().contains(armorTrim.material())
             ? false
             : !this.pattern.isPresent() || this.pattern.get().contains(armorTrim.pattern());

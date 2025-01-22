@@ -16,12 +16,10 @@ public record ViewEntityProperty() implements BooleanProperty {
     public static final MapCodec<ViewEntityProperty> CODEC = MapCodec.unit(new ViewEntityProperty());
 
     @Override
-    public boolean getValue(
-        ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed, ModelTransformationMode modelTransformationMode
-    ) {
+    public boolean test(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed, ModelTransformationMode transformationMode) {
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
-        Entity entity = minecraftClient.getCameraEntity();
-        return entity != null ? user == entity : user == minecraftClient.player;
+        Entity entity2 = minecraftClient.getCameraEntity();
+        return entity2 != null ? entity == entity2 : entity == minecraftClient.player;
     }
 
     @Override

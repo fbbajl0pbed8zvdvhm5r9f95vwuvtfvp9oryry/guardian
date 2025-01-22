@@ -72,14 +72,14 @@ public class GameModeSelectionScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (!this.checkForClose()) {
             context.getMatrices().push();
             int i = this.width / 2 - 62;
             int j = this.height / 2 - 31 - 27;
             context.drawTexture(RenderLayer::getGuiTextured, TEXTURE, i, j, 0.0F, 0.0F, 125, 75, 128, 128);
             context.getMatrices().pop();
-            super.render(context, mouseX, mouseY, delta);
+            super.render(context, mouseX, mouseY, deltaTicks);
             context.drawCenteredTextWithShadow(this.textRenderer, this.gameMode.getText(), this.width / 2, this.height / 2 - 31 - 20, Colors.WHITE);
             context.drawCenteredTextWithShadow(this.textRenderer, SELECT_NEXT_TEXT, this.width / 2, this.height / 2 + 5, 16777215);
             if (!this.mouseUsedForSelection) {
@@ -91,7 +91,7 @@ public class GameModeSelectionScreen extends Screen {
             boolean bl = this.lastMouseX == mouseX && this.lastMouseY == mouseY;
 
             for (GameModeSelectionScreen.ButtonWidget buttonWidget : this.gameModeButtons) {
-                buttonWidget.render(context, mouseX, mouseY, delta);
+                buttonWidget.render(context, mouseX, mouseY, deltaTicks);
                 buttonWidget.setSelected(this.gameMode == buttonWidget.gameMode);
                 if (!bl && buttonWidget.isSelected()) {
                     this.gameMode = buttonWidget.gameMode;
@@ -101,7 +101,7 @@ public class GameModeSelectionScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
     }
 
     private void apply() {
@@ -157,7 +157,7 @@ public class GameModeSelectionScreen extends Screen {
         }
 
         @Override
-        public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+        public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
             this.drawBackground(context);
             this.gameMode.renderIcon(context, this.getX() + 5, this.getY() + 5);
             if (this.selected) {

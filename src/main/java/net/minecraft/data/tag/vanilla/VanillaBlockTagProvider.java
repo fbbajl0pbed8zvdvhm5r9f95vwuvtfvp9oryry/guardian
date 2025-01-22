@@ -706,7 +706,9 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.END_STONE,
                 Blocks.IRON_BARS,
                 Blocks.RESPAWN_ANCHOR,
-                Blocks.REINFORCED_DEEPSLATE
+                Blocks.REINFORCED_DEEPSLATE,
+                Blocks.TEST_BLOCK,
+                Blocks.TEST_INSTANCE_BLOCK
             );
         this.getOrCreateTagBuilder(BlockTags.DRAGON_TRANSPARENT).add(Blocks.LIGHT).addTag(BlockTags.FIRE);
         this.getOrCreateTagBuilder(BlockTags.WITHER_IMMUNE)
@@ -723,7 +725,9 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.JIGSAW,
                 Blocks.MOVING_PISTON,
                 Blocks.LIGHT,
-                Blocks.REINFORCED_DEEPSLATE
+                Blocks.REINFORCED_DEEPSLATE,
+                Blocks.TEST_BLOCK,
+                Blocks.TEST_INSTANCE_BLOCK
             );
         this.getOrCreateTagBuilder(BlockTags.WITHER_SUMMON_BASE_BLOCKS).add(Blocks.SOUL_SAND, Blocks.SOUL_SOIL);
         this.getOrCreateTagBuilder(BlockTags.FLOWERS).addTag(BlockTags.SMALL_FLOWERS).add(blocks2);

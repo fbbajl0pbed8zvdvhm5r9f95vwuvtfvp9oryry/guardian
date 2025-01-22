@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.function.Consumer;
+import net.minecraft.component.ComponentsAccess;
 import net.minecraft.item.Item;
 import net.minecraft.item.tooltip.TooltipAppender;
 import net.minecraft.item.tooltip.TooltipType;
@@ -39,9 +40,9 @@ public record FireworksComponent(int flightDuration, List<FireworkExplosionCompo
     }
 
     @Override
-    public void appendTooltip(Item.TooltipContext context, Consumer<Text> tooltip, TooltipType type) {
+    public void appendTooltip(Item.TooltipContext context, Consumer<Text> textConsumer, TooltipType type, ComponentsAccess components) {
         if (this.flightDuration > 0) {
-            tooltip.accept(
+            textConsumer.accept(
                 Text.translatable("item.minecraft.firework_rocket.flight")
                     .append(ScreenTexts.SPACE)
                     .append(String.valueOf(this.flightDuration))
@@ -50,8 +51,8 @@ public record FireworksComponent(int flightDuration, List<FireworkExplosionCompo
         }
 
         for (FireworkExplosionComponent fireworkExplosionComponent : this.explosions) {
-            fireworkExplosionComponent.appendShapeTooltip(tooltip);
-            fireworkExplosionComponent.appendOptionalTooltip(text -> tooltip.accept(Text.literal("  ").append(text)));
+            fireworkExplosionComponent.appendShapeTooltip(textConsumer);
+            fireworkExplosionComponent.appendOptionalTooltip(text -> textConsumer.accept(Text.literal("  ").append(text)));
         }
     }
 }

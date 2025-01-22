@@ -47,32 +47,23 @@ public class WanderingTraderManager implements SpecialSpawner {
     }
 
     @Override
-    public int spawn(ServerWorld world, boolean spawnMonsters, boolean spawnAnimals) {
-        if (!world.getGameRules().getBoolean(GameRules.DO_TRADER_SPAWNING)) {
-            return 0;
-        } else if (--this.spawnTimer > 0) {
-            return 0;
-        } else {
-            this.spawnTimer = 1200;
-            this.spawnDelay -= 1200;
-            this.properties.setWanderingTraderSpawnDelay(this.spawnDelay);
-            if (this.spawnDelay > 0) {
-                return 0;
-            } else {
-                this.spawnDelay = 24000;
-                if (!world.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
-                    return 0;
-                } else {
-                    int i = this.spawnChance;
-                    this.spawnChance = MathHelper.clamp(this.spawnChance + 25, 25, 75);
-                    this.properties.setWanderingTraderSpawnChance(this.spawnChance);
-                    if (this.random.nextInt(100) > i) {
-                        return 0;
-                    } else if (this.trySpawn(world)) {
-                        this.spawnChance = 25;
-                        return 1;
-                    } else {
-                        return 0;
+    public void spawn(ServerWorld world, boolean spawnMonsters, boolean spawnAnimals) {
+        if (world.getGameRules().getBoolean(GameRules.DO_TRADER_SPAWNING)) {
+            if (--this.spawnTimer <= 0) {
+                this.spawnTimer = 1200;
+                this.spawnDelay -= 1200;
+                this.properties.setWanderingTraderSpawnDelay(this.spawnDelay);
+                if (this.spawnDelay <= 0) {
+                    this.spawnDelay = 24000;
+                    if (world.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
+                        int i = this.spawnChance;
+                        this.spawnChance = MathHelper.clamp(this.spawnChance + 25, 25, 75);
+                        this.properties.setWanderingTraderSpawnChance(this.spawnChance);
+                        if (this.random.nextInt(100) <= i) {
+                            if (this.trySpawn(world)) {
+                                this.spawnChance = 25;
+                            }
+                        }
                     }
                 }
             }

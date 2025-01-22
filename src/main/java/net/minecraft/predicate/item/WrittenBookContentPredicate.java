@@ -7,7 +7,6 @@ import java.util.function.Predicate;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.WrittenBookContentComponent;
-import net.minecraft.item.ItemStack;
 import net.minecraft.predicate.NumberRange;
 import net.minecraft.predicate.collection.CollectionPredicate;
 import net.minecraft.text.RawFilteredPair;
@@ -41,7 +40,7 @@ public record WrittenBookContentPredicate(
         return DataComponentTypes.WRITTEN_BOOK_CONTENT;
     }
 
-    public boolean test(ItemStack itemStack, WrittenBookContentComponent writtenBookContentComponent) {
+    public boolean test(WrittenBookContentComponent writtenBookContentComponent) {
         if (this.author.isPresent() && !this.author.get().equals(writtenBookContentComponent.author())) {
             return false;
         } else if (this.title.isPresent() && !this.title.get().equals(writtenBookContentComponent.title().raw())) {

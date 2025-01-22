@@ -16,6 +16,7 @@ import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.GameModeSelectionScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.option.KeybindsScreen;
+import net.minecraft.client.gui.screen.option.VideoOptionsScreen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -390,7 +391,13 @@ public class Keyboard {
              {
                 if (this.client.options.fullscreenKey.matchesKey(key, scancode)) {
                     this.client.getWindow().toggleFullscreen();
-                    this.client.options.getFullscreen().setValue(this.client.getWindow().isFullscreen());
+                    boolean bl2 = this.client.getWindow().isFullscreen();
+                    this.client.options.getFullscreen().setValue(bl2);
+                    this.client.options.write();
+                    if (this.client.currentScreen instanceof VideoOptionsScreen videoOptionsScreen) {
+                        videoOptionsScreen.updateFullscreenButtonValue(bl2);
+                    }
+
                     return;
                 }
 
@@ -408,21 +415,21 @@ public class Keyboard {
             }
 
             if (action != 0) {
-                boolean bl2 = screen == null || !(screen.getFocused() instanceof TextFieldWidget) || !((TextFieldWidget)screen.getFocused()).isActive();
-                if (bl2) {
+                boolean bl3 = screen == null || !(screen.getFocused() instanceof TextFieldWidget) || !((TextFieldWidget)screen.getFocused()).isActive();
+                if (bl3) {
                     if (Screen.hasControlDown()
                         && key == GLFW.GLFW_KEY_B
                         && this.client.getNarratorManager().isActive()
                         && this.client.options.getNarratorHotkey().getValue()) {
-                        boolean bl3 = this.client.options.getNarrator().getValue() == NarratorMode.OFF;
+                        boolean bl4 = this.client.options.getNarrator().getValue() == NarratorMode.OFF;
                         this.client.options.getNarrator().setValue(NarratorMode.byId(this.client.options.getNarrator().getValue().getId() + 1));
                         this.client.options.write();
                         if (screen != null) {
-                            screen.refreshNarrator(bl3);
+                            screen.refreshNarrator(bl4);
                         }
                     }
 
-                    ClientPlayerEntity var16 = this.client.player;
+                    ClientPlayerEntity var17 = this.client.player;
                 }
             }
 
@@ -450,11 +457,11 @@ public class Keyboard {
             }
 
             InputUtil.Key key2 = InputUtil.fromKeyCode(key, scancode);
-            boolean bl4 = this.client.currentScreen == null;
-            boolean bl5 = bl4 || this.client.currentScreen instanceof GameMenuScreen gameMenuScreen && !gameMenuScreen.shouldShowMenu();
+            boolean bl5 = this.client.currentScreen == null;
+            boolean bl6 = bl5 || this.client.currentScreen instanceof GameMenuScreen gameMenuScreen && !gameMenuScreen.shouldShowMenu();
             if (action == 0) {
                 KeyBinding.setKeyPressed(key2, false);
-                if (bl5 && key == GLFW.GLFW_KEY_F3) {
+                if (bl6 && key == GLFW.GLFW_KEY_F3) {
                     if (this.switchF3State) {
                         this.switchF3State = false;
                     } else {
@@ -462,19 +469,19 @@ public class Keyboard {
                     }
                 }
             } else {
-                boolean bl6 = false;
-                if (bl5) {
+                boolean bl7 = false;
+                if (bl6) {
                     if (key == GLFW.GLFW_KEY_F4 && this.client.gameRenderer != null) {
                         this.client.gameRenderer.togglePostProcessorEnabled();
                     }
 
                     if (key == GLFW.GLFW_KEY_ESCAPE) {
                         this.client.openGameMenu(bl);
-                        bl6 |= bl;
+                        bl7 |= bl;
                     }
 
-                    bl6 |= bl && this.processF3(key);
-                    this.switchF3State |= bl6;
+                    bl7 |= bl && this.processF3(key);
+                    this.switchF3State |= bl7;
                     if (key == GLFW.GLFW_KEY_F1) {
                         this.client.options.hudHidden = !this.client.options.hudHidden;
                     }
@@ -484,8 +491,8 @@ public class Keyboard {
                     }
                 }
 
-                if (bl4) {
-                    if (bl6) {
+                if (bl5) {
+                    if (bl7) {
                         KeyBinding.setKeyPressed(key2, false);
                     } else {
                         KeyBinding.setKeyPressed(key2, true);

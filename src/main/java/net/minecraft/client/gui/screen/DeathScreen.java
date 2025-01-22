@@ -95,8 +95,8 @@ public class DeathScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        super.render(context, mouseX, mouseY, deltaTicks);
         context.getMatrices().push();
         context.getMatrices().scale(2.0F, 2.0F, 2.0F);
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2 / 2, 30, 16777215);
@@ -124,7 +124,7 @@ public class DeathScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         fillBackgroundGradient(context, this.width, this.height);
     }
 
@@ -184,7 +184,7 @@ public class DeathScreen extends Screen {
         }
 
         @Override
-        public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+        public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
             DeathScreen.fillBackgroundGradient(context, this.width, this.height);
         }
     }

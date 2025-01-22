@@ -46,14 +46,14 @@ public class TropicalFishColorFeatureRenderer extends FeatureRenderer<TropicalFi
         float f,
         float g
     ) {
-        TropicalFishEntity.Variety variety = tropicalFishEntityRenderState.variety;
+        TropicalFishEntity.Pattern pattern = tropicalFishEntityRenderState.variety;
 
-        EntityModel<TropicalFishEntityRenderState> entityModel = switch (variety.getSize()) {
+        EntityModel<TropicalFishEntityRenderState> entityModel = switch (pattern.getSize()) {
             case SMALL -> this.smallModel;
             case LARGE -> this.largeModel;
         };
 
-        Identifier identifier = switch (variety) {
+        Identifier identifier = switch (pattern) {
             case KOB -> KOB_TEXTURE;
             case SUNSTREAK -> SUNSTREAK_TEXTURE;
             case SNOOPER -> SNOOPER_TEXTURE;

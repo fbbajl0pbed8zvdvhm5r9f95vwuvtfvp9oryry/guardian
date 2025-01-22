@@ -79,7 +79,7 @@ public class BlockStateFlattening {
 
     public static Dynamic<?> parseState(String stateStr) {
         try {
-            return new Dynamic<>(NbtOps.INSTANCE, StringNbtReader.parse(stateStr.replace('\'', '"')));
+            return new Dynamic<>(NbtOps.INSTANCE, StringNbtReader.read(NbtOps.INSTANCE, stateStr.replace('\'', '"')));
         } catch (Exception exception) {
             LOGGER.error("Parsing {}", stateStr, exception);
             throw new RuntimeException(exception);

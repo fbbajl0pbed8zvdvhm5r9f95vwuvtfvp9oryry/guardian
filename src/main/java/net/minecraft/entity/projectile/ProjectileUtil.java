@@ -125,7 +125,7 @@ public final class ProjectileUtil {
         return entity2 == null ? null : new EntityHitResult(entity2, optional.get());
     }
 
-    public static void setRotationFromVelocity(Entity entity, float delta) {
+    public static void setRotationFromVelocity(Entity entity, float tickProgress) {
         Vec3d vec3d = entity.getVelocity();
         if (vec3d.lengthSquared() != 0.0) {
             double d = vec3d.horizontalLength();
@@ -148,8 +148,8 @@ public final class ProjectileUtil {
                 entity.lastYaw += 360.0F;
             }
 
-            entity.setPitch(MathHelper.lerp(delta, entity.lastPitch, entity.getPitch()));
-            entity.setYaw(MathHelper.lerp(delta, entity.lastYaw, entity.getYaw()));
+            entity.setPitch(MathHelper.lerp(tickProgress, entity.lastPitch, entity.getPitch()));
+            entity.setYaw(MathHelper.lerp(tickProgress, entity.lastYaw, entity.getYaw()));
         }
     }
 

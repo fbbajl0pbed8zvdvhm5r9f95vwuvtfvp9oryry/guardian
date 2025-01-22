@@ -8,6 +8,9 @@ import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.block.piston.PistonBehavior;
+import net.minecraft.component.ComponentType;
+import net.minecraft.component.ComponentsAccess;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.PotionContentsComponent;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
@@ -390,6 +393,36 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
     @Override
     public final boolean damage(ServerWorld world, DamageSource source, float amount) {
         return false;
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(ComponentType<? extends T> type) {
+        if (type == DataComponentTypes.POTION_CONTENTS) {
+            return castComponentValue((ComponentType<T>)type, this.potionContentsComponent);
+        } else {
+            return type == DataComponentTypes.POTION_DURATION_SCALE ? castComponentValue((ComponentType<T>)type, this.potionDurationScale) : super.get(type);
+        }
+    }
+
+    @Override
+    protected void copyComponentsFrom(ComponentsAccess from) {
+        this.copyComponentFrom(from, DataComponentTypes.POTION_CONTENTS);
+        this.copyComponentFrom(from, DataComponentTypes.POTION_DURATION_SCALE);
+        super.copyComponentsFrom(from);
+    }
+
+    @Override
+    protected <T> boolean setApplicableComponent(ComponentType<T> type, T value) {
+        if (type == DataComponentTypes.POTION_CONTENTS) {
+            this.setPotionContents(castComponentValue(DataComponentTypes.POTION_CONTENTS, value));
+            return true;
+        } else if (type == DataComponentTypes.POTION_DURATION_SCALE) {
+            this.setPotionDurationScale(castComponentValue(DataComponentTypes.POTION_DURATION_SCALE, value));
+            return true;
+        } else {
+            return super.setApplicableComponent(type, value);
+        }
     }
 }
 

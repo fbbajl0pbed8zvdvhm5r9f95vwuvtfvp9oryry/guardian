@@ -1,6 +1,5 @@
 package net.minecraft.entity.decoration.painting;
 
-import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -10,6 +9,7 @@ import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.Variants;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
@@ -18,7 +18,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
@@ -40,7 +39,6 @@ public class PaintingEntity extends AbstractDecorationEntity {
     private static final TrackedData<RegistryEntry<PaintingVariant>> VARIANT = DataTracker.registerData(
         PaintingEntity.class, TrackedDataHandlerRegistry.PAINTING_VARIANT
     );
-    private static final Codec<RegistryEntry<PaintingVariant>> VARIANT_ENTRY_CODEC = PaintingVariant.ENTRY_CODEC.fieldOf("variant").codec();
     public static final float field_51595 = 0.0625F;
 
     public PaintingEntity(EntityType<? extends PaintingEntity> entityType, World world) {
@@ -49,7 +47,7 @@ public class PaintingEntity extends AbstractDecorationEntity {
 
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
-        builder.add(VARIANT, this.getRegistryManager().getOrThrow(RegistryKeys.PAINTING_VARIANT).getDefaultEntry().orElseThrow());
+        builder.add(VARIANT, Variants.getDefaultOrThrow(this.getRegistryManager(), RegistryKeys.PAINTING_VARIANT));
     }
 
     @Override
@@ -134,18 +132,17 @@ public class PaintingEntity extends AbstractDecorationEntity {
 
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
-        VARIANT_ENTRY_CODEC.encodeStart(this.getRegistryManager().getOps(NbtOps.INSTANCE), this.getVariant())
-            .ifSuccess(nbtElement -> nbt.copyFrom((NbtCompound)nbtElement));
         nbt.putByte("facing", (byte)this.facing.getHorizontalQuarterTurns());
         super.writeCustomDataToNbt(nbt);
+        Variants.writeVariantToNbt(nbt, this.getVariant());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
-        VARIANT_ENTRY_CODEC.parse(this.getRegistryManager().getOps(NbtOps.INSTANCE), nbt).ifSuccess(this::setVariant);
         this.facing = Direction.fromHorizontalQuarterTurns(nbt.getByte("facing"));
         super.readCustomDataFromNbt(nbt);
         this.setFacing(this.facing);
+        Variants.readVariantFromNbt(nbt, this.getRegistryManager(), RegistryKeys.PAINTING_VARIANT).ifPresent(this::setVariant);
     }
 
     @Override

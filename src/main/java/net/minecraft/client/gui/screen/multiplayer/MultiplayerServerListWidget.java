@@ -160,7 +160,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
 
         @Override
         public void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
         ) {
             context.drawTextWithShadow(this.client.textRenderer, TITLE_TEXT, x + 32 + 3, y + 1, Colors.WHITE);
             context.drawTextWithShadow(this.client.textRenderer, this.server.getMotd(), x + 32 + 3, y + 12, Colors.GRAY);
@@ -202,7 +202,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
 
         @Override
         public void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
         ) {
             int i = y + entryHeight / 2 - 9 / 2;
             context.drawTextWithShadow(
@@ -255,7 +255,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
 
         @Override
         public void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
         ) {
             if (this.server.getStatus() == ServerInfo.Status.INITIAL) {
                 this.server.setStatus(ServerInfo.Status.PINGING);

@@ -126,12 +126,12 @@ public abstract class AbstractMinecartEntityRenderer<T extends AbstractMinecartE
     }
 
     private static <T extends AbstractMinecartEntity, S extends MinecartEntityRenderState> void updateFromExperimentalController(
-        T minecart, ExperimentalMinecartController controller, S state, float tickDelta
+        T minecart, ExperimentalMinecartController controller, S state, float tickProgress
     ) {
         if (controller.hasCurrentLerpSteps()) {
-            state.lerpedPos = controller.getLerpedPosition(tickDelta);
-            state.lerpedPitch = controller.getLerpedPitch(tickDelta);
-            state.lerpedYaw = controller.getLerpedYaw(tickDelta);
+            state.lerpedPos = controller.getLerpedPosition(tickProgress);
+            state.lerpedPitch = controller.getLerpedPitch(tickProgress);
+            state.lerpedYaw = controller.getLerpedYaw(tickProgress);
         } else {
             state.lerpedPos = null;
             state.lerpedPitch = minecart.getPitch();
@@ -140,11 +140,11 @@ public abstract class AbstractMinecartEntityRenderer<T extends AbstractMinecartE
     }
 
     private static <T extends AbstractMinecartEntity, S extends MinecartEntityRenderState> void updateFromDefaultController(
-        T minecart, DefaultMinecartController controller, S state, float tickDelta
+        T minecart, DefaultMinecartController controller, S state, float tickProgress
     ) {
         float f = 0.3F;
-        state.lerpedPitch = minecart.getLerpedPitch(tickDelta);
-        state.lerpedYaw = minecart.getLerpedYaw(tickDelta);
+        state.lerpedPitch = minecart.getLerpedPitch(tickProgress);
+        state.lerpedYaw = minecart.getLerpedYaw(tickProgress);
         double d = state.x;
         double e = state.y;
         double g = state.z;

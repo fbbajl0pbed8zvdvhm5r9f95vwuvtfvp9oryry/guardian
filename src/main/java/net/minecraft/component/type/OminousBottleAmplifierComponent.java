@@ -3,6 +3,7 @@ package net.minecraft.component.type;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.function.Consumer;
+import net.minecraft.component.ComponentsAccess;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -33,9 +34,9 @@ public record OminousBottleAmplifierComponent(int value) implements Consumable, 
     }
 
     @Override
-    public void appendTooltip(Item.TooltipContext context, Consumer<Text> tooltip, TooltipType type) {
+    public void appendTooltip(Item.TooltipContext context, Consumer<Text> textConsumer, TooltipType type, ComponentsAccess components) {
         List<StatusEffectInstance> list = List.of(new StatusEffectInstance(StatusEffects.BAD_OMEN, 120000, this.value, false, false, true));
-        PotionContentsComponent.buildTooltip(list, tooltip, 1.0F, context.getUpdateTickRate());
+        PotionContentsComponent.buildTooltip(list, textConsumer, 1.0F, context.getUpdateTickRate());
     }
 }
 

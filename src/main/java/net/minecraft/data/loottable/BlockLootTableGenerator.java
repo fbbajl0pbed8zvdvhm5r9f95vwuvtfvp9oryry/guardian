@@ -330,7 +330,7 @@ public abstract class BlockLootTableGenerator implements LootTableGenerator {
                                     CopyComponentsLootFunction.builder(CopyComponentsLootFunction.Source.BLOCK_ENTITY)
                                         .include(DataComponentTypes.CUSTOM_NAME)
                                         .include(DataComponentTypes.ITEM_NAME)
-                                        .include(DataComponentTypes.HIDE_ADDITIONAL_TOOLTIP)
+                                        .include(DataComponentTypes.TOOLTIP_DISPLAY)
                                         .include(DataComponentTypes.BANNER_PATTERNS)
                                         .include(DataComponentTypes.RARITY)
                                 )

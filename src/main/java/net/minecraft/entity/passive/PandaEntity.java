@@ -471,16 +471,16 @@ public class PandaEntity extends AnimalEntity {
         }
     }
 
-    public float getSittingAnimationProgress(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.lastSittingAnimationProgress, this.sittingAnimationProgress);
+    public float getSittingAnimationProgress(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastSittingAnimationProgress, this.sittingAnimationProgress);
     }
 
-    public float getLieOnBackAnimationProgress(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.lastLieOnBackAnimationProgress, this.lieOnBackAnimationProgress);
+    public float getLieOnBackAnimationProgress(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastLieOnBackAnimationProgress, this.lieOnBackAnimationProgress);
     }
 
-    public float getRollOverAnimationProgress(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.lastRollOverAnimationProgress, this.rollOverAnimationProgress);
+    public float getRollOverAnimationProgress(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastRollOverAnimationProgress, this.rollOverAnimationProgress);
     }
 
     private void updatePlaying() {

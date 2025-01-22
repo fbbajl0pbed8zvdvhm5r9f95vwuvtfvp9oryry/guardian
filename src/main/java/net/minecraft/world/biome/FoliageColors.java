@@ -5,7 +5,6 @@ public class FoliageColors {
     public static final int BIRCH = -8345771;
     public static final int DEFAULT = -12012264;
     public static final int MANGROVE = -7158200;
-    public static final int AZALEA = -9399763;
     private static int[] colorMap = new int[65536];
 
     public static void setColorMap(int[] pixels) {

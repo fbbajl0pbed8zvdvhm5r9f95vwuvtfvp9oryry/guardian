@@ -1,16 +1,16 @@
 package net.minecraft.component.type;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
 import java.util.Collections;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.component.ComponentsAccess;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.item.Item;
 import net.minecraft.item.tooltip.TooltipAppender;
@@ -29,35 +29,22 @@ import net.minecraft.registry.tag.TagKey;
 import net.minecraft.text.Text;
 
 public class ItemEnchantmentsComponent implements TooltipAppender {
-    public static final ItemEnchantmentsComponent DEFAULT = new ItemEnchantmentsComponent(new Object2IntOpenHashMap<>(), true);
+    public static final ItemEnchantmentsComponent DEFAULT = new ItemEnchantmentsComponent(new Object2IntOpenHashMap<>());
     private static final Codec<Integer> ENCHANTMENT_LEVEL_CODEC = Codec.intRange(1, 255);
-    private static final Codec<Object2IntOpenHashMap<RegistryEntry<Enchantment>>> INLINE_CODEC = Codec.unboundedMap(
-            Enchantment.ENTRY_CODEC, ENCHANTMENT_LEVEL_CODEC
-        )
-        .xmap(Object2IntOpenHashMap::new, Function.identity());
-    private static final Codec<ItemEnchantmentsComponent> BASE_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                INLINE_CODEC.fieldOf("levels").forGetter(component -> component.enchantments),
-                Codec.BOOL.optionalFieldOf("show_in_tooltip", true).forGetter(component -> component.showInTooltip)
-            )
-            .apply(instance, ItemEnchantmentsComponent::new)
-    );
-    public static final Codec<ItemEnchantmentsComponent> CODEC = Codec.withAlternative(
-        BASE_CODEC, INLINE_CODEC, map -> new ItemEnchantmentsComponent(map, true)
-    );
+    public static final Codec<ItemEnchantmentsComponent> CODEC = Codec.unboundedMap(Enchantment.ENTRY_CODEC, ENCHANTMENT_LEVEL_CODEC)
+        .xmap(
+            map -> new ItemEnchantmentsComponent(new Object2IntOpenHashMap<>((Map<? extends RegistryEntry<Enchantment>, ? extends Integer>)map)),
+            itemEnchantmentsComponent -> itemEnchantmentsComponent.enchantments
+        );
     public static final PacketCodec<RegistryByteBuf, ItemEnchantmentsComponent> PACKET_CODEC = PacketCodec.tuple(
         PacketCodecs.map(Object2IntOpenHashMap::new, Enchantment.ENTRY_PACKET_CODEC, PacketCodecs.VAR_INT),
         component -> component.enchantments,
-        PacketCodecs.BOOLEAN,
-        component -> component.showInTooltip,
         ItemEnchantmentsComponent::new
     );
     final Object2IntOpenHashMap<RegistryEntry<Enchantment>> enchantments;
-    final boolean showInTooltip;
 
-    ItemEnchantmentsComponent(Object2IntOpenHashMap<RegistryEntry<Enchantment>> enchantments, boolean showInTooltip) {
+    ItemEnchantmentsComponent(Object2IntOpenHashMap<RegistryEntry<Enchantment>> enchantments) {
         this.enchantments = enchantments;
-        this.showInTooltip = showInTooltip;
 
         for (Entry<RegistryEntry<Enchantment>> entry : enchantments.object2IntEntrySet()) {
             int i = entry.getIntValue();
@@ -72,23 +59,21 @@ public class ItemEnchantmentsComponent implements TooltipAppender {
     }
 
     @Override
-    public void appendTooltip(Item.TooltipContext context, Consumer<Text> tooltip, TooltipType type) {
-        if (this.showInTooltip) {
-            RegistryWrapper.WrapperLookup wrapperLookup = context.getRegistryLookup();
-            RegistryEntryList<Enchantment> registryEntryList = getTooltipOrderList(wrapperLookup, RegistryKeys.ENCHANTMENT, EnchantmentTags.TOOLTIP_ORDER);
+    public void appendTooltip(Item.TooltipContext context, Consumer<Text> textConsumer, TooltipType type, ComponentsAccess components) {
+        RegistryWrapper.WrapperLookup wrapperLookup = context.getRegistryLookup();
+        RegistryEntryList<Enchantment> registryEntryList = getTooltipOrderList(wrapperLookup, RegistryKeys.ENCHANTMENT, EnchantmentTags.TOOLTIP_ORDER);
 
-            for (RegistryEntry<Enchantment> registryEntry : registryEntryList) {
-                int i = this.enchantments.getInt(registryEntry);
-                if (i > 0) {
-                    tooltip.accept(Enchantment.getName(registryEntry, i));
-                }
+        for (RegistryEntry<Enchantment> registryEntry : registryEntryList) {
+            int i = this.enchantments.getInt(registryEntry);
+            if (i > 0) {
+                textConsumer.accept(Enchantment.getName(registryEntry, i));
             }
+        }
 
-            for (Entry<RegistryEntry<Enchantment>> entry : this.enchantments.object2IntEntrySet()) {
-                RegistryEntry<Enchantment> registryEntry2 = entry.getKey();
-                if (!registryEntryList.contains(registryEntry2)) {
-                    tooltip.accept(Enchantment.getName(entry.getKey(), entry.getIntValue()));
-                }
+        for (Entry<RegistryEntry<Enchantment>> entry : this.enchantments.object2IntEntrySet()) {
+            RegistryEntry<Enchantment> registryEntry2 = entry.getKey();
+            if (!registryEntryList.contains(registryEntry2)) {
+                textConsumer.accept(Enchantment.getName(entry.getKey(), entry.getIntValue()));
             }
         }
     }
@@ -104,10 +89,6 @@ public class ItemEnchantmentsComponent implements TooltipAppender {
         }
 
         return RegistryEntryList.of();
-    }
-
-    public ItemEnchantmentsComponent withShowInTooltip(boolean showInTooltip) {
-        return new ItemEnchantmentsComponent(this.enchantments, showInTooltip);
     }
 
     public Set<RegistryEntry<Enchantment>> getEnchantments() {
@@ -131,30 +112,25 @@ public class ItemEnchantmentsComponent implements TooltipAppender {
         if (this == o) {
             return true;
         } else {
-            return !(o instanceof ItemEnchantmentsComponent itemEnchantmentsComponent)
-                ? false
-                : this.showInTooltip == itemEnchantmentsComponent.showInTooltip && this.enchantments.equals(itemEnchantmentsComponent.enchantments);
+            return o instanceof ItemEnchantmentsComponent itemEnchantmentsComponent ? this.enchantments.equals(itemEnchantmentsComponent.enchantments) : false;
         }
     }
 
     @Override
     public int hashCode() {
-        int i = this.enchantments.hashCode();
-        return 31 * i + (this.showInTooltip ? 1 : 0);
+        return this.enchantments.hashCode();
     }
 
     @Override
     public String toString() {
-        return "ItemEnchantments{enchantments=" + this.enchantments + ", showInTooltip=" + this.showInTooltip + "}";
+        return "ItemEnchantments{enchantments=" + this.enchantments + "}";
     }
 
     public static class Builder {
         private final Object2IntOpenHashMap<RegistryEntry<Enchantment>> enchantments = new Object2IntOpenHashMap<>();
-        private final boolean showInTooltip;
 
         public Builder(ItemEnchantmentsComponent enchantmentsComponent) {
             this.enchantments.putAll(enchantmentsComponent.enchantments);
-            this.showInTooltip = enchantmentsComponent.showInTooltip;
         }
 
         public void set(RegistryEntry<Enchantment> enchantment, int level) {
@@ -184,7 +160,7 @@ public class ItemEnchantmentsComponent implements TooltipAppender {
         }
 
         public ItemEnchantmentsComponent build() {
-            return new ItemEnchantmentsComponent(this.enchantments, this.showInTooltip);
+            return new ItemEnchantmentsComponent(this.enchantments);
         }
     }
 }

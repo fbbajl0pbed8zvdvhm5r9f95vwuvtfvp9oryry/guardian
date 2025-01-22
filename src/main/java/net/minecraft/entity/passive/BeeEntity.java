@@ -368,8 +368,8 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
         this.cannotEnterHiveTicks = cannotEnterHiveTicks;
     }
 
-    public float getBodyPitch(float tickDelta) {
-        return MathHelper.lerp(tickDelta, this.lastPitch, this.currentPitch);
+    public float getBodyPitch(float tickProgress) {
+        return MathHelper.lerp(tickProgress, this.lastPitch, this.currentPitch);
     }
 
     private void updateBodyPitch() {

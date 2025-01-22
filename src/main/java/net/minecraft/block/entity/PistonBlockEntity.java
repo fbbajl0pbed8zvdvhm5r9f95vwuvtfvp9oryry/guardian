@@ -77,24 +77,24 @@ public class PistonBlockEntity extends BlockEntity {
         return this.source;
     }
 
-    public float getProgress(float tickDelta) {
-        if (tickDelta > 1.0F) {
-            tickDelta = 1.0F;
+    public float getProgress(float tickProgress) {
+        if (tickProgress > 1.0F) {
+            tickProgress = 1.0F;
         }
 
-        return MathHelper.lerp(tickDelta, this.lastProgress, this.progress);
+        return MathHelper.lerp(tickProgress, this.lastProgress, this.progress);
     }
 
-    public float getRenderOffsetX(float tickDelta) {
-        return this.facing.getOffsetX() * this.getAmountExtended(this.getProgress(tickDelta));
+    public float getRenderOffsetX(float tickProgress) {
+        return this.facing.getOffsetX() * this.getAmountExtended(this.getProgress(tickProgress));
     }
 
-    public float getRenderOffsetY(float tickDelta) {
-        return this.facing.getOffsetY() * this.getAmountExtended(this.getProgress(tickDelta));
+    public float getRenderOffsetY(float tickProgress) {
+        return this.facing.getOffsetY() * this.getAmountExtended(this.getProgress(tickProgress));
     }
 
-    public float getRenderOffsetZ(float tickDelta) {
-        return this.facing.getOffsetZ() * this.getAmountExtended(this.getProgress(tickDelta));
+    public float getRenderOffsetZ(float tickProgress) {
+        return this.facing.getOffsetZ() * this.getAmountExtended(this.getProgress(tickProgress));
     }
 
     private float getAmountExtended(float progress) {

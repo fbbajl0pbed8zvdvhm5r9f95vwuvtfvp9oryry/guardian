@@ -1,6 +1,5 @@
 package net.minecraft.item;
 
-import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
@@ -9,16 +8,10 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.passive.TropicalFishEntity;
 import net.minecraft.fluid.Fluid;
-import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.Text;
-import net.minecraft.util.DyeColor;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -58,34 +51,6 @@ public class EntityBucketItem extends BucketItem {
         if (mobEntity != null) {
             world.spawnEntityAndPassengers(mobEntity);
             mobEntity.playAmbientSound();
-        }
-    }
-
-    @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType type) {
-        if (this.entityType == EntityType.TROPICAL_FISH) {
-            TropicalFishEntity.Variety variety = stack.get(DataComponentTypes.TROPICAL_FISH_PATTERN);
-            if (variety == null) {
-                return;
-            }
-
-            DyeColor dyeColor = stack.getOrDefault(DataComponentTypes.TROPICAL_FISH_BASE_COLOR, TropicalFishEntity.DEFAULT_VARIANT.baseColor());
-            DyeColor dyeColor2 = stack.getOrDefault(DataComponentTypes.TROPICAL_FISH_PATTERN_COLOR, TropicalFishEntity.DEFAULT_VARIANT.patternColor());
-            Formatting[] formattings = new Formatting[]{Formatting.ITALIC, Formatting.GRAY};
-            int i = TropicalFishEntity.COMMON_VARIANTS.indexOf(new TropicalFishEntity.Variant(variety, dyeColor, dyeColor2));
-            if (i != -1) {
-                tooltip.add(Text.translatable(TropicalFishEntity.getToolTipForVariant(i)).formatted(formattings));
-                return;
-            }
-
-            tooltip.add(variety.getText().copyContentOnly().formatted(formattings));
-            MutableText mutableText = Text.translatable("color.minecraft." + dyeColor.getName());
-            if (dyeColor != dyeColor2) {
-                mutableText.append(", ").append(Text.translatable("color.minecraft." + dyeColor2.getName()));
-            }
-
-            mutableText.formatted(formattings);
-            tooltip.add(mutableText);
         }
     }
 }

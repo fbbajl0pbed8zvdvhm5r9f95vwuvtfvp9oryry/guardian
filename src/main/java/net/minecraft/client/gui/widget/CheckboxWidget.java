@@ -80,7 +80,7 @@ public class CheckboxWidget extends PressableWidget {
     }
 
     @Override
-    public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         TextRenderer textRenderer = minecraftClient.textRenderer;
         Identifier identifier;
@@ -95,7 +95,7 @@ public class CheckboxWidget extends PressableWidget {
         int j = this.getX() + i + 4;
         int k = this.getY() + i / 2 - this.textWidget.getHeight() / 2;
         this.textWidget.setPosition(j, k);
-        this.textWidget.renderWidget(context, mouseX, mouseY, delta);
+        this.textWidget.renderWidget(context, mouseX, mouseY, deltaTicks);
     }
 
     @Environment(EnvType.CLIENT)

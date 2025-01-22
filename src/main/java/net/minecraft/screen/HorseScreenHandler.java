@@ -7,6 +7,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.screen.slot.ArmorSlot;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.util.Identifier;
@@ -21,16 +22,21 @@ public class HorseScreenHandler extends ScreenHandler {
     private static final int field_48835 = 1;
     private static final int field_48836 = 2;
 
-    public HorseScreenHandler(int syncId, PlayerInventory playerInventory, Inventory inventory, AbstractHorseEntity entity, int slotColumnCount) {
+    public HorseScreenHandler(int syncId, PlayerInventory playerInventory, Inventory inventory, final AbstractHorseEntity entity, int slotColumnCount) {
         super(null, syncId);
         this.inventory = inventory;
         this.entity = entity;
         inventory.onOpen(playerInventory.player);
-        Inventory inventory2 = entity.createEquipmentInventory(EquipmentSlot.BODY);
-        Inventory inventory3 = entity.createEquipmentInventory(EquipmentSlot.SADDLE);
-        this.addSlot(new ArmorSlot(inventory3, entity, EquipmentSlot.SADDLE, 0, 8, 18, EMPTY_SADDLE_SLOT_TEXTURE));
+        Inventory inventory2 = entity.createEquipmentInventory(EquipmentSlot.SADDLE);
+        this.addSlot(new ArmorSlot(inventory2, entity, EquipmentSlot.SADDLE, 0, 8, 18, EMPTY_SADDLE_SLOT_TEXTURE));
         Identifier identifier = entity instanceof LlamaEntity ? EMPTY_LLAMA_ARMOR_SLOT_TEXTURE : EMPTY_HORSE_ARMOR_SLOT_TEXTURE;
-        this.addSlot(new ArmorSlot(inventory2, entity, EquipmentSlot.BODY, 0, 8, 36, identifier));
+        Inventory inventory3 = entity.createEquipmentInventory(EquipmentSlot.BODY);
+        this.addSlot(new ArmorSlot(inventory3, entity, EquipmentSlot.BODY, 0, 8, 36, identifier) {
+            @Override
+            public boolean isEnabled() {
+                return entity.canUseSlot(EquipmentSlot.BODY) && entity.getType().isIn(EntityTypeTags.CAN_WEAR_HORSE_ARMOR);
+            }
+        });
         if (slotColumnCount > 0) {
             for (int i = 0; i < 3; i++) {
                 for (int j = 0; j < slotColumnCount; j++) {

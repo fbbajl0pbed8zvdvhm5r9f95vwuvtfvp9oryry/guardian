@@ -5,10 +5,11 @@ import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.brigadier.ImmutableStringReader;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.JavaOps;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Unit;
 import net.minecraft.util.Util;
@@ -28,7 +29,7 @@ public class PackratParsing {
         Symbol<C> symbol11 = Symbol.of("component_type");
         Symbol<P> symbol12 = Symbol.of("predicate_type");
         Symbol<Identifier> symbol13 = Symbol.of("id");
-        Symbol<NbtElement> symbol14 = Symbol.of("tag");
+        Symbol<Dynamic<?>> symbol14 = Symbol.of("tag");
         ParsingRules<StringReader> parsingRules = new ParsingRules<>();
         parsingRules.set(
             symbol,
@@ -85,14 +86,14 @@ public class PackratParsing {
 
                 try {
                     if (object != null) {
-                        NbtElement nbtElement = results.getOrThrow(symbol14);
-                        return Optional.of(callbacks.subPredicatePredicate(state.getReader(), object, nbtElement));
+                        Dynamic<?> dynamic = results.getOrThrow(symbol14);
+                        return Optional.of(callbacks.subPredicatePredicate(state.getReader(), object, dynamic));
                     } else {
                         C object2 = results.getOrThrow(symbol11);
-                        NbtElement nbtElement2 = results.get(symbol14);
+                        Dynamic<?> dynamic2 = results.get(symbol14);
                         return Optional.of(
-                            nbtElement2 != null
-                                ? callbacks.componentMatchPredicate(state.getReader(), object2, nbtElement2)
+                            dynamic2 != null
+                                ? callbacks.componentMatchPredicate(state.getReader(), object2, dynamic2)
                                 : callbacks.componentPresencePredicate(state.getReader(), object2)
                         );
                     }
@@ -104,7 +105,7 @@ public class PackratParsing {
         );
         parsingRules.set(symbol11, new PackratParsing.ComponentParsingRule<>(symbol13, callbacks));
         parsingRules.set(symbol12, new PackratParsing.SubPredicateParsingRule<>(symbol13, callbacks));
-        parsingRules.set(symbol14, NbtParsingRule.INSTANCE);
+        parsingRules.set(symbol14, new NbtParsingRule<>(JavaOps.INSTANCE));
         parsingRules.set(symbol13, AnyIdParsingRule.INSTANCE);
         return new ArgumentParser<>(parsingRules, symbol);
     }
@@ -122,7 +123,7 @@ public class PackratParsing {
 
         Stream<Identifier> streamComponentIds();
 
-        T componentMatchPredicate(ImmutableStringReader reader, C check, NbtElement nbt) throws CommandSyntaxException;
+        T componentMatchPredicate(ImmutableStringReader reader, C check, Dynamic<?> dynamic) throws CommandSyntaxException;
 
         T componentPresencePredicate(ImmutableStringReader reader, C check);
 
@@ -130,7 +131,7 @@ public class PackratParsing {
 
         Stream<Identifier> streamSubPredicateIds();
 
-        T subPredicatePredicate(ImmutableStringReader reader, P check, NbtElement nbt) throws CommandSyntaxException;
+        T subPredicatePredicate(ImmutableStringReader reader, P check, Dynamic<?> dynamic) throws CommandSyntaxException;
 
         T negate(T predicate);
 

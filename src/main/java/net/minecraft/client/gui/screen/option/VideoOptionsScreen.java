@@ -9,6 +9,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.DialogScreen;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.CyclingButtonWidget;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.option.GraphicsMode;
@@ -207,6 +208,16 @@ public class VideoOptionsScreen extends GameOptionsScreen {
             return false;
         } else {
             return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+        }
+    }
+
+    public void updateFullscreenButtonValue(boolean fullscreen) {
+        if (this.body != null) {
+            ClickableWidget clickableWidget = this.body.getWidgetFor(this.gameOptions.getFullscreen());
+            if (clickableWidget != null) {
+                CyclingButtonWidget<Boolean> cyclingButtonWidget = (CyclingButtonWidget<Boolean>)clickableWidget;
+                cyclingButtonWidget.setValue(fullscreen);
+            }
         }
     }
 }

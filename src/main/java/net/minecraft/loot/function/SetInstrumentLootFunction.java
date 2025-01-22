@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.InstrumentComponent;
 import net.minecraft.item.Instrument;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.condition.LootCondition;
@@ -37,7 +38,7 @@ public class SetInstrumentLootFunction extends ConditionalLootFunction {
         Registry<Instrument> registry = context.getWorld().getRegistryManager().getOrThrow(RegistryKeys.INSTRUMENT);
         Optional<RegistryEntry<Instrument>> optional = registry.getRandomEntry(this.options, context.getRandom());
         if (optional.isPresent()) {
-            stack.set(DataComponentTypes.INSTRUMENT, optional.get());
+            stack.set(DataComponentTypes.INSTRUMENT, new InstrumentComponent(optional.get()));
         }
 
         return stack;

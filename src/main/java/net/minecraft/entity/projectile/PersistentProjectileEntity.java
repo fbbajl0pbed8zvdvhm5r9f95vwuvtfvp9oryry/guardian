@@ -170,6 +170,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
 
                 for (Box box : voxelShape.getBoundingBoxes()) {
                     if (box.offset(blockPos).contains(vec3d2)) {
+                        this.setVelocity(Vec3d.ZERO);
                         this.setInGround(true);
                         break;
                     }
@@ -326,6 +327,11 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     }
 
     @Override
+    public boolean isPushedByFluids() {
+        return !this.isInGround();
+    }
+
+    @Override
     public void move(MovementType type, Vec3d movement) {
         super.move(type, movement);
         if (type != MovementType.SELF && this.shouldFall()) {
@@ -358,18 +364,14 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     @Override
     public void onBubbleColumnSurfaceCollision(boolean drag, BlockPos pos) {
         if (!this.isInGround()) {
-            double d = drag ? -0.03 : 0.1;
-            this.setVelocity(this.getVelocity().add(0.0, d, 0.0));
-            this.spawnBubbleColumnParticles(pos);
+            super.onBubbleColumnSurfaceCollision(drag, pos);
         }
     }
 
     @Override
     public void onBubbleColumnCollision(boolean drag) {
         if (!this.isInGround()) {
-            double d = drag ? -0.03 : 0.06;
-            this.setVelocity(this.getVelocity().add(0.0, d, 0.0));
-            this.onLanding();
+            super.onBubbleColumnCollision(drag);
         }
     }
 
@@ -441,7 +443,10 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
                 }
 
                 this.onHit(livingEntity2);
-                if (livingEntity2 instanceof PlayerEntity && entity2 instanceof ServerPlayerEntity serverPlayerEntity && !this.isSilent()) {
+                if (livingEntity2 instanceof PlayerEntity
+                    && entity2 instanceof ServerPlayerEntity serverPlayerEntity
+                    && !this.isSilent()
+                    && livingEntity2 != serverPlayerEntity) {
                     serverPlayerEntity.networkHandler
                         .sendPacket(new GameStateChangeS2CPacket(GameStateChangeS2CPacket.PROJECTILE_HIT_PLAYER, GameStateChangeS2CPacket.DEMO_OPEN_SCREEN));
                 }

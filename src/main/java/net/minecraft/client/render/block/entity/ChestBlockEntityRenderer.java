@@ -43,7 +43,7 @@ public class ChestBlockEntityRenderer<T extends BlockEntity & LidOpenable> imple
     }
 
     @Override
-    public void render(T entity, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
+    public void render(T entity, float tickProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
         World world = entity.getWorld();
         boolean bl = world != null;
         BlockState blockState = bl ? entity.getCachedState() : Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, Direction.SOUTH);
@@ -62,7 +62,7 @@ public class ChestBlockEntityRenderer<T extends BlockEntity & LidOpenable> imple
                 propertySource = DoubleBlockProperties.PropertyRetriever::getFallback;
             }
 
-            float g = propertySource.apply(ChestBlock.getAnimationProgressRetriever(entity)).get(tickDelta);
+            float g = propertySource.apply(ChestBlock.getAnimationProgressRetriever(entity)).get(tickProgress);
             g = 1.0F - g;
             g = 1.0F - g * g * g;
             int i = propertySource.apply(new LightmapCoordinatesRetriever<>()).applyAsInt(light);

@@ -1,17 +1,17 @@
 package net.minecraft.predicate.item;
 
 import net.minecraft.component.ComponentType;
-import net.minecraft.item.ItemStack;
+import net.minecraft.component.ComponentsAccess;
 
 public interface ComponentSubPredicate<T> extends ItemSubPredicate {
     @Override
-    default boolean test(ItemStack stack) {
-        T object = stack.get(this.getComponentType());
-        return object != null && this.test(stack, object);
+    default boolean test(ComponentsAccess components) {
+        T object = components.get(this.getComponentType());
+        return object != null && this.test(object);
     }
 
     ComponentType<T> getComponentType();
 
-    boolean test(ItemStack stack, T component);
+    boolean test(T component);
 }
 

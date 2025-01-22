@@ -17,10 +17,6 @@ public class Input {
         return this.movementVector;
     }
 
-    public void multiplyMovement(float factor) {
-        this.movementVector = this.movementVector.multiply(factor);
-    }
-
     public boolean hasForwardMovement() {
         return this.movementVector.y > 1.0E-5F;
     }

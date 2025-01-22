@@ -5,7 +5,6 @@ import java.util.Optional;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.PotionContentsComponent;
-import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.registry.RegistryCodecs;
 import net.minecraft.registry.RegistryKeys;
@@ -21,7 +20,7 @@ public record PotionContentsPredicate(RegistryEntryList<Potion> potions) impleme
         return DataComponentTypes.POTION_CONTENTS;
     }
 
-    public boolean test(ItemStack itemStack, PotionContentsComponent potionContentsComponent) {
+    public boolean test(PotionContentsComponent potionContentsComponent) {
         Optional<RegistryEntry<Potion>> optional = potionContentsComponent.potion();
         return !optional.isEmpty() && this.potions.contains(optional.get());
     }

@@ -1,18 +1,12 @@
 package net.minecraft.client.render.item.property.bool;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
+import net.minecraft.client.render.item.property.PropertyTester;
 
 @Environment(EnvType.CLIENT)
-public interface BooleanProperty {
-    boolean getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed, ModelTransformationMode modelTransformationMode);
-
+public interface BooleanProperty extends PropertyTester {
     MapCodec<? extends BooleanProperty> getCodec();
 }
 

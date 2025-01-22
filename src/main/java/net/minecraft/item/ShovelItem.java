@@ -9,7 +9,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.CampfireBlock;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
@@ -32,7 +31,7 @@ public class ShovelItem extends Item {
     );
 
     public ShovelItem(ToolMaterial material, float attackDamage, float attackSpeed, Item.Settings settings) {
-        super(settings.tool(material, BlockTags.SHOVEL_MINEABLE, attackDamage, attackSpeed, false));
+        super(settings.shovel(material, attackDamage, attackSpeed));
     }
 
     @Override

@@ -24,7 +24,7 @@ public record BundleContentsPredicate(Optional<CollectionPredicate<ItemStack, It
         return DataComponentTypes.BUNDLE_CONTENTS;
     }
 
-    public boolean test(ItemStack itemStack, BundleContentsComponent bundleContentsComponent) {
+    public boolean test(BundleContentsComponent bundleContentsComponent) {
         return !this.items.isPresent() || this.items.get().test(bundleContentsComponent.iterate());
     }
 }

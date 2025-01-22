@@ -101,8 +101,8 @@ public class BuyRealmsScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        super.render(context, mouseX, mouseY, deltaTicks);
         if (this.trialButton != null) {
             drawTrialAvailableTexture(context, this.trialButton);
         }
@@ -119,8 +119,8 @@ public class BuyRealmsScreen extends RealmsScreen {
     }
 
     @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-        this.parent.render(context, -1, -1, delta);
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        this.parent.render(context, -1, -1, deltaTicks);
         context.draw();
         RenderSystem.clear(256);
         this.clearTooltip();

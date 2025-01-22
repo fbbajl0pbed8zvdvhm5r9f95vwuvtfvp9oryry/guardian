@@ -7,9 +7,12 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.netty.buffer.ByteBuf;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.text.Text;
 
 public interface NumberRange<T extends Number> {
@@ -42,6 +45,30 @@ public interface NumberRange<T extends Number> {
                 Optional<T> optional = range.getConstantValue();
                 return optional.isPresent() ? Either.right(optional.get()) : Either.left((R)range);
             });
+    }
+
+    static <B extends ByteBuf, T extends Number, R extends NumberRange<T>> PacketCodec<B, R> createPacketCodec(
+        final PacketCodec<B, T> valuePacketCodec, final NumberRange.Factory<T, R> rangeFactory
+    ) {
+        return new PacketCodec<B, R>() {
+            private static final int field_56292 = 1;
+            public static final int field_56289 = 2;
+
+            public R decode(B byteBuf) {
+                byte b = byteBuf.readByte();
+                Optional<T> optional = (b & 1) != 0 ? Optional.of(valuePacketCodec.decode(byteBuf)) : Optional.empty();
+                Optional<T> optional2 = (b & 2) != 0 ? Optional.of(valuePacketCodec.decode(byteBuf)) : Optional.empty();
+                return rangeFactory.create(optional, optional2);
+            }
+
+            public void encode(B byteBuf, R numberRange) {
+                Optional<T> optional = numberRange.min();
+                Optional<T> optional2 = numberRange.max();
+                byteBuf.writeByte((optional.isPresent() ? 1 : 0) | (optional2.isPresent() ? 2 : 0));
+                optional.ifPresent(number -> valuePacketCodec.encode(byteBuf, (T)number));
+                optional2.ifPresent(number -> valuePacketCodec.encode(byteBuf, (T)number));
+            }
+        };
     }
 
     static <T extends Number, R extends NumberRange<T>> R parse(
@@ -120,6 +147,9 @@ public interface NumberRange<T extends Number> {
     record DoubleRange(Optional<Double> min, Optional<Double> max, Optional<Double> squaredMin, Optional<Double> squaredMax) implements NumberRange<Double> {
         public static final NumberRange.DoubleRange ANY = new NumberRange.DoubleRange(Optional.empty(), Optional.empty());
         public static final Codec<NumberRange.DoubleRange> CODEC = NumberRange.createCodec(Codec.DOUBLE, NumberRange.DoubleRange::new);
+        public static final PacketCodec<ByteBuf, NumberRange.DoubleRange> PACKET_CODEC = NumberRange.createPacketCodec(
+            PacketCodecs.DOUBLE, NumberRange.DoubleRange::new
+        );
 
         private DoubleRange(Optional<Double> min, Optional<Double> max) {
             this(min, max, square(min), square(max));
@@ -180,6 +210,9 @@ public interface NumberRange<T extends Number> {
     record IntRange(Optional<Integer> min, Optional<Integer> max, Optional<Long> minSquared, Optional<Long> maxSquared) implements NumberRange<Integer> {
         public static final NumberRange.IntRange ANY = new NumberRange.IntRange(Optional.empty(), Optional.empty());
         public static final Codec<NumberRange.IntRange> CODEC = NumberRange.createCodec(Codec.INT, NumberRange.IntRange::new);
+        public static final PacketCodec<ByteBuf, NumberRange.IntRange> PACKET_CODEC = NumberRange.createPacketCodec(
+            PacketCodecs.INTEGER, NumberRange.IntRange::new
+        );
 
         private IntRange(Optional<Integer> min, Optional<Integer> max) {
             this(min, max, min.map(i -> i.longValue() * i.longValue()), square(max));

@@ -271,7 +271,7 @@ public class TitleScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (this.backgroundFadeStart == 0L && this.doBackgroundFade) {
             this.backgroundFadeStart = Util.getMeasuringTimeMs();
         }
@@ -291,10 +291,10 @@ public class TitleScreen extends Screen {
             this.setWidgetAlpha(f);
         }
 
-        this.renderPanoramaBackground(context, delta);
+        this.renderPanoramaBackground(context, deltaTicks);
         int i = MathHelper.ceil(f * 255.0F) << 24;
         if ((i & -67108864) != 0) {
-            super.render(context, mouseX, mouseY, delta);
+            super.render(context, mouseX, mouseY, deltaTicks);
             this.logoDrawer.draw(context, this.width, f);
             if (this.splashText != null && !this.client.options.getHideSplashTexts().getValue()) {
                 this.splashText.render(context, this.width, this.textRenderer, i);
@@ -313,7 +313,7 @@ public class TitleScreen extends Screen {
 
             context.drawTextWithShadow(this.textRenderer, string, 2, this.height - 10, 16777215 | i);
             if (this.isRealmsNotificationsGuiDisplayed() && f >= 1.0F) {
-                this.realmsNotificationGui.render(context, mouseX, mouseY, delta);
+                this.realmsNotificationGui.render(context, mouseX, mouseY, deltaTicks);
             }
         }
     }
@@ -327,12 +327,12 @@ public class TitleScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
     }
 
     @Override
-    protected void renderPanoramaBackground(DrawContext context, float delta) {
-        ROTATING_PANORAMA_RENDERER.render(context, this.width, this.height, this.backgroundAlpha, delta);
+    protected void renderPanoramaBackground(DrawContext context, float deltaTicks) {
+        ROTATING_PANORAMA_RENDERER.render(context, this.width, this.height, this.backgroundAlpha, deltaTicks);
     }
 
     @Override

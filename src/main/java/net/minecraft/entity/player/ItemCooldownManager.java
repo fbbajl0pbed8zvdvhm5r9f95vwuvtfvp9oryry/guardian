@@ -18,12 +18,12 @@ public class ItemCooldownManager {
         return this.getCooldownProgress(stack, 0.0F) > 0.0F;
     }
 
-    public float getCooldownProgress(ItemStack stack, float tickDelta) {
+    public float getCooldownProgress(ItemStack stack, float tickProgress) {
         Identifier identifier = this.getGroup(stack);
         ItemCooldownManager.Entry entry = this.entries.get(identifier);
         if (entry != null) {
             float f = entry.endTick - entry.startTick;
-            float g = entry.endTick - (this.tick + tickDelta);
+            float g = entry.endTick - (this.tick + tickProgress);
             return MathHelper.clamp(g / f, 0.0F, 1.0F);
         } else {
             return 0.0F;

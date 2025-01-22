@@ -14,9 +14,7 @@ public record DamagedProperty() implements BooleanProperty {
     public static final MapCodec<DamagedProperty> CODEC = MapCodec.unit(new DamagedProperty());
 
     @Override
-    public boolean getValue(
-        ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed, ModelTransformationMode modelTransformationMode
-    ) {
+    public boolean test(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed, ModelTransformationMode transformationMode) {
         return stack.isDamaged();
     }
 

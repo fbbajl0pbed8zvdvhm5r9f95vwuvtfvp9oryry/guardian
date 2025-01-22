@@ -8,7 +8,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.serialization.DataResult;
-import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JavaOps;
 import it.unimi.dsi.fastutil.objects.ReferenceArraySet;
 import java.util.Locale;
 import java.util.Objects;
@@ -22,12 +22,11 @@ import net.minecraft.component.ComponentType;
 import net.minecraft.component.MergedComponentMap;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringNbtReader;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.text.Text;
@@ -61,11 +60,11 @@ public class ItemStringReader {
     public static final char EXCLAMATION_MARK = '!';
     static final Function<SuggestionsBuilder, CompletableFuture<Suggestions>> SUGGEST_DEFAULT = SuggestionsBuilder::buildFuture;
     final RegistryWrapper.Impl<Item> itemRegistry;
-    final DynamicOps<NbtElement> nbtOps;
+    final RegistryOps<Object> ops;
 
     public ItemStringReader(RegistryWrapper.WrapperLookup registries) {
         this.itemRegistry = registries.getOrThrow(RegistryKeys.ITEM);
-        this.nbtOps = registries.getOps(NbtOps.INSTANCE);
+        this.ops = registries.getOps(JavaOps.INSTANCE);
     }
 
     public ItemStringReader.ItemResult consume(StringReader reader) throws CommandSyntaxException {
@@ -198,7 +197,7 @@ public class ItemStringReader {
                     this.reader.expect('=');
                     this.callbacks.setSuggestor(ItemStringReader.SUGGEST_DEFAULT);
                     this.reader.skipWhitespace();
-                    this.readComponentValue(componentType2);
+                    this.readComponentValue(ItemStringReader.this.ops, componentType2);
                     this.reader.skipWhitespace();
                 }
 
@@ -235,10 +234,10 @@ public class ItemStringReader {
             throw ItemStringReader.UNKNOWN_COMPONENT_EXCEPTION.createWithContext(reader, identifier);
         }
 
-        private <T> void readComponentValue(ComponentType<T> type) throws CommandSyntaxException {
+        private <T, O> void readComponentValue(RegistryOps<O> ops, ComponentType<T> type) throws CommandSyntaxException {
             int i = this.reader.getCursor();
-            NbtElement nbtElement = new StringNbtReader(this.reader).parseElement();
-            DataResult<T> dataResult = type.getCodecOrThrow().parse(ItemStringReader.this.nbtOps, nbtElement);
+            O object = StringNbtReader.readAsArgument(ops, this.reader);
+            DataResult<T> dataResult = type.getCodecOrThrow().parse(ops, object);
             this.callbacks.onComponentAdded(type, dataResult.getOrThrow(error -> {
                 this.reader.setCursor(i);
                 return ItemStringReader.MALFORMED_COMPONENT_EXCEPTION.createWithContext(this.reader, type.toString(), error);

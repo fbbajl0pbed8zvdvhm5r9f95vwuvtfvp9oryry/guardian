@@ -2,8 +2,6 @@ package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.particle.ParticleEffect;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.BlockPos;
@@ -11,11 +9,12 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
-public class MangroveLeavesBlock extends LeavesBlock implements Fertilizable {
+public class MangroveLeavesBlock extends TintedParticleLeavesBlock implements Fertilizable {
     public static final MapCodec<MangroveLeavesBlock> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                Codecs.POSITIVE_INT.fieldOf("leaf_particle_chance").forGetter(block -> block.leafParticleChance),
-                ParticleTypes.TYPE_CODEC.fieldOf("leaf_particle").forGetter(block -> block.leafParticle),
+                Codecs.rangedInclusiveFloat(0.0F, 1.0F)
+                    .fieldOf("leaf_particle_chance")
+                    .forGetter(mangroveLeavesBlock -> mangroveLeavesBlock.leafParticleChance),
                 createSettingsCodec()
             )
             .apply(instance, MangroveLeavesBlock::new)
@@ -26,8 +25,8 @@ public class MangroveLeavesBlock extends LeavesBlock implements Fertilizable {
         return CODEC;
     }
 
-    public MangroveLeavesBlock(int i, ParticleEffect particleEffect, AbstractBlock.Settings settings) {
-        super(i, particleEffect, settings);
+    public MangroveLeavesBlock(float f, AbstractBlock.Settings settings) {
+        super(f, settings);
     }
 
     @Override

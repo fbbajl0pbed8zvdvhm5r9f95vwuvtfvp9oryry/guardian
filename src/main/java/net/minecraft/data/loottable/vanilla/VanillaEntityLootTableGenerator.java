@@ -5,6 +5,7 @@ import net.minecraft.data.loottable.EntityLootTableGenerator;
 import net.minecraft.data.loottable.LootTableData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.FrogVariant;
+import net.minecraft.entity.passive.FrogVariants;
 import net.minecraft.item.Items;
 import net.minecraft.loot.LootPool;
 import net.minecraft.loot.LootTable;
@@ -49,6 +50,7 @@ public class VanillaEntityLootTableGenerator extends EntityLootTableGenerator {
     @Override
     public void generate() {
         RegistryEntryLookup<EntityType<?>> registryEntryLookup = this.registries.getOrThrow(RegistryKeys.ENTITY_TYPE);
+        RegistryEntryLookup<FrogVariant> registryEntryLookup2 = this.registries.getOrThrow(RegistryKeys.FROG_VARIANT);
         this.register(EntityType.ALLAY, LootTable.builder());
         this.register(EntityType.ARMADILLO, LootTable.builder());
         this.register(EntityType.ARMOR_STAND, LootTable.builder());
@@ -480,17 +482,17 @@ public class VanillaEntityLootTableGenerator extends EntityLootTableGenerator {
                         .with(
                             ItemEntry.builder(Items.PEARLESCENT_FROGLIGHT)
                                 .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
-                                .conditionally(this.killedByFrog(registryEntryLookup, FrogVariant.WARM))
+                                .conditionally(this.killedByFrog(registryEntryLookup, registryEntryLookup2, FrogVariants.WARM))
                         )
                         .with(
                             ItemEntry.builder(Items.VERDANT_FROGLIGHT)
                                 .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
-                                .conditionally(this.killedByFrog(registryEntryLookup, FrogVariant.COLD))
+                                .conditionally(this.killedByFrog(registryEntryLookup, registryEntryLookup2, FrogVariants.COLD))
                         )
                         .with(
                             ItemEntry.builder(Items.OCHRE_FROGLIGHT)
                                 .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
-                                .conditionally(this.killedByFrog(registryEntryLookup, FrogVariant.TEMPERATE))
+                                .conditionally(this.killedByFrog(registryEntryLookup, registryEntryLookup2, FrogVariants.TEMPERATE))
                         )
                 )
         );
