@@ -20,6 +20,7 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Unit;
 import net.minecraft.world.LockCode;
 import net.minecraft.world.entity.animal.CatVariant;
+import net.minecraft.world.entity.animal.CowVariant;
 import net.minecraft.world.entity.animal.Fox;
 import net.minecraft.world.entity.animal.MushroomCow;
 import net.minecraft.world.entity.animal.Parrot;
@@ -250,7 +251,7 @@ public class DataComponents {
     );
     public static final DataComponentType<TagKey<BannerPattern>> PROVIDES_BANNER_PATTERNS = register(
         "provides_banner_patterns",
-        builder -> builder.persistent(TagKey.codec(Registries.BANNER_PATTERN))
+        builder -> builder.persistent(TagKey.hashedCodec(Registries.BANNER_PATTERN))
             .networkSynchronized(TagKey.streamCodec(Registries.BANNER_PATTERN))
             .cacheEncoding()
     );
@@ -332,6 +333,9 @@ public class DataComponents {
     );
     public static final DataComponentType<Holder<PigVariant>> PIG_VARIANT = register(
         "pig/variant", builder -> builder.persistent(PigVariant.CODEC).networkSynchronized(PigVariant.STREAM_CODEC)
+    );
+    public static final DataComponentType<Holder<CowVariant>> COW_VARIANT = register(
+        "cow/variant", builder -> builder.persistent(CowVariant.CODEC).networkSynchronized(CowVariant.STREAM_CODEC)
     );
     public static final DataComponentType<Holder<FrogVariant>> FROG_VARIANT = register(
         "frog/variant", builder -> builder.persistent(FrogVariant.CODEC).networkSynchronized(FrogVariant.STREAM_CODEC)

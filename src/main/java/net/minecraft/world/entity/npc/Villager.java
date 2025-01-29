@@ -495,21 +495,19 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(
-            DATA_VILLAGER_DATA,
-            new VillagerData(
-                BuiltInRegistries.VILLAGER_TYPE.getOrThrow(VillagerType.PLAINS), BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NONE), 1
-            )
+        builder.define(DATA_VILLAGER_DATA, createDefaultVillagerData());
+    }
+
+    public static VillagerData createDefaultVillagerData() {
+        return new VillagerData(
+            BuiltInRegistries.VILLAGER_TYPE.getOrThrow(VillagerType.PLAINS), BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NONE), 1
         );
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        VillagerData.CODEC
-            .encodeStart(NbtOps.INSTANCE, this.getVillagerData())
-            .resultOrPartial(LOGGER::error)
-            .ifPresent(tag -> compoundTag.put("VillagerData", tag));
+        compoundTag.store("VillagerData", VillagerData.CODEC, this.getVillagerData());
         compoundTag.putByte("FoodLevel", (byte)this.foodLevel);
         compoundTag.put("Gossips", this.gossips.store(NbtOps.INSTANCE));
         compoundTag.putInt("Xp", this.villagerXp);
@@ -524,13 +522,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        if (compoundTag.contains("VillagerData", 10)) {
-            VillagerData.CODEC
-                .parse(NbtOps.INSTANCE, compoundTag.get("VillagerData"))
-                .resultOrPartial(LOGGER::error)
-                .ifPresent(villagerData -> this.entityData.set(DATA_VILLAGER_DATA, villagerData));
-        }
-
+        this.entityData.set(DATA_VILLAGER_DATA, compoundTag.read("VillagerData", VillagerData.CODEC).orElseGet(Villager::createDefaultVillagerData));
         if (compoundTag.contains("FoodLevel", 1)) {
             this.foodLevel = compoundTag.getByte("FoodLevel");
         }

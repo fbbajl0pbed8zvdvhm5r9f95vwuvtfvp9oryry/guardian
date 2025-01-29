@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.common.collect.ImmutableList.Builder;
-import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.floats.FloatArraySet;
 import it.unimi.dsi.fastutil.floats.FloatArrays;
 import it.unimi.dsi.fastutil.floats.FloatSet;
@@ -139,10 +138,8 @@ import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Team;
 import org.jetbrains.annotations.Contract;
-import org.slf4j.Logger;
 
 public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess, ScoreHolder, DataComponentGetter {
-    private static final Logger LOGGER = LogUtils.getLogger();
     public static final String ID_TAG = "id";
     public static final String PASSENGERS_TAG = "Passengers";
     private static final AtomicInteger ENTITY_COUNTER = new AtomicInteger();
@@ -1291,13 +1288,16 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             return false;
         }
 
+        this.propagateFallToPassengers(d, f, damageSource);
+        return false;
+    }
+
+    protected void propagateFallToPassengers(double d, float f, DamageSource damageSource) {
         if (this.isVehicle()) {
             for (Entity entity : this.getPassengers()) {
                 entity.causeFallDamage(d, f, damageSource);
             }
         }
-
-        return false;
     }
 
     public boolean isInWater() {
@@ -1783,7 +1783,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             Component component = this.getCustomName();
             if (component != null) {
                 RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-                compoundTag.put("CustomName", ComponentSerialization.CODEC.encodeStart(registryOps, component).getOrThrow());
+                compoundTag.store("CustomName", ComponentSerialization.CODEC, registryOps, component);
             }
 
             if (this.isCustomNameVisible()) {
@@ -1888,17 +1888,8 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             if (Double.isFinite(this.getYRot()) && Double.isFinite(this.getXRot())) {
                 this.reapplyPosition();
                 this.setRot(this.getYRot(), this.getXRot());
-                Tag tag = compoundTag.get("CustomName");
-                if (tag != null) {
-                    RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-                    ComponentSerialization.CODEC
-                        .parse(registryOps, tag)
-                        .ifSuccess(this::setCustomName)
-                        .ifError(error -> LOGGER.warn("Failed to parse entity custom name {}: {}", tag, error));
-                } else {
-                    this.entityData.set(DATA_CUSTOM_NAME, Optional.empty());
-                }
-
+                RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+                this.setCustomName(compoundTag.read("CustomName", ComponentSerialization.CODEC, registryOps).orElse(null));
                 this.setCustomNameVisible(compoundTag.getBoolean("CustomNameVisible"));
                 this.setSilent(compoundTag.getBoolean("Silent"));
                 this.setNoGravity(compoundTag.getBoolean("NoGravity"));

@@ -259,15 +259,12 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         compoundTag.putByte("Difficulty", (byte)this.settings.difficulty().getId());
         compoundTag.putBoolean("DifficultyLocked", this.difficultyLocked);
         compoundTag.put("GameRules", this.settings.gameRules().createTag());
-        compoundTag.put("DragonFight", EndDragonFight.Data.CODEC.encodeStart(NbtOps.INSTANCE, this.endDragonFightData).getOrThrow());
+        compoundTag.store("DragonFight", EndDragonFight.Data.CODEC, this.endDragonFightData);
         if (compoundTag2 != null) {
             compoundTag.put("Player", compoundTag2);
         }
 
-        WorldDataConfiguration.CODEC
-            .encodeStart(NbtOps.INSTANCE, this.settings.getDataConfiguration())
-            .ifSuccess(tag -> compoundTag.merge((CompoundTag)tag))
-            .ifError(error -> LOGGER.warn("Failed to encode configuration {}", error.message()));
+        compoundTag.store(WorldDataConfiguration.MAP_CODEC, this.settings.getDataConfiguration());
         if (this.customBossEvents != null) {
             compoundTag.put("CustomBossEvents", this.customBossEvents);
         }

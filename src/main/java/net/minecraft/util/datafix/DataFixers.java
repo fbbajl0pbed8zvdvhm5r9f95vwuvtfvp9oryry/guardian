@@ -211,6 +211,7 @@ import net.minecraft.util.datafix.fixes.PoiTypeRemoveFix;
 import net.minecraft.util.datafix.fixes.PoiTypeRenameFix;
 import net.minecraft.util.datafix.fixes.PrimedTntBlockStateFixer;
 import net.minecraft.util.datafix.fixes.ProjectileStoredWeaponFix;
+import net.minecraft.util.datafix.fixes.RaidRenamesDataFix;
 import net.minecraft.util.datafix.fixes.RandomSequenceSettingsFix;
 import net.minecraft.util.datafix.fixes.RecipesFix;
 import net.minecraft.util.datafix.fixes.RecipesRenameningFix;
@@ -1551,6 +1552,8 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new ThrownPotionSplitFix(schema258));
         Schema schema259 = dataFixerBuilder.addSchema(4307, V4307::new);
         dataFixerBuilder.addFixer(new TooltipDisplayComponentFix(schema259));
+        Schema schema260 = dataFixerBuilder.addSchema(4309, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new RaidRenamesDataFix(schema260));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(Map<String, String> map) {

@@ -11,7 +11,6 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -48,7 +47,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
-public class MushroomCow extends Cow implements Shearable {
+public class MushroomCow extends AbstractCow implements Shearable {
     private static final EntityDataAccessor<Integer> DATA_TYPE = SynchedEntityData.defineId(MushroomCow.class, EntityDataSerializers.INT);
     private static final int MUTATE_CHANCE = 1024;
     private static final String TAG_STEW_EFFECTS = "stew_effects";
@@ -190,7 +189,7 @@ public class MushroomCow extends Cow implements Shearable {
         super.addAdditionalSaveData(compoundTag);
         compoundTag.putString("Type", this.getVariant().getSerializedName());
         if (this.stewEffects != null) {
-            SuspiciousStewEffects.CODEC.encodeStart(NbtOps.INSTANCE, this.stewEffects).ifSuccess(tag -> compoundTag.put("stew_effects", tag));
+            compoundTag.store("stew_effects", SuspiciousStewEffects.CODEC, this.stewEffects);
         }
     }
 
@@ -198,11 +197,7 @@ public class MushroomCow extends Cow implements Shearable {
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
         this.setVariant(MushroomCow.Variant.byName(compoundTag.getString("Type")));
-        if (compoundTag.contains("stew_effects", 9)) {
-            SuspiciousStewEffects.CODEC
-                .parse(NbtOps.INSTANCE, compoundTag.get("stew_effects"))
-                .ifSuccess(suspiciousStewEffects -> this.stewEffects = suspiciousStewEffects);
-        }
+        this.stewEffects = compoundTag.read("stew_effects", SuspiciousStewEffects.CODEC).orElse(SuspiciousStewEffects.EMPTY);
     }
 
     private Optional<SuspiciousStewEffects> getEffectsFromItemStack(ItemStack itemStack) {

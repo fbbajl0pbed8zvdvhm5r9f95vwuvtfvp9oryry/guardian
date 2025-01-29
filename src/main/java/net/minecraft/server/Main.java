@@ -238,12 +238,12 @@ public class Main {
             }
 
             RegistryAccess.Frozen frozen = worldStem.registries().compositeAccess();
+            WorldData worldData = worldStem.worldData();
             boolean bl2 = optionSet.has(optionSpec7);
             if (optionSet.has(optionSpec5) || bl2) {
-                forceUpgrade(levelStorageAccess, DataFixers.getDataFixer(), optionSet.has(optionSpec6), () -> true, frozen, bl2);
+                forceUpgrade(levelStorageAccess, worldData, DataFixers.getDataFixer(), optionSet.has(optionSpec6), () -> true, frozen, bl2);
             }
 
-            WorldData worldData = worldStem.worldData();
             levelStorageAccess.saveDataTag(frozen, worldData);
             final DedicatedServer dedicatedServer = MinecraftServer.spin(
                 threadx -> {
@@ -310,6 +310,7 @@ public class Main {
 
     private static void forceUpgrade(
         LevelStorageSource.LevelStorageAccess levelStorageAccess,
+        WorldData worldData,
         DataFixer dataFixer,
         boolean bl,
         BooleanSupplier booleanSupplier,
@@ -318,7 +319,7 @@ public class Main {
     ) {
         LOGGER.info("Forcing world upgrade!");
 
-        try (WorldUpgrader worldUpgrader = new WorldUpgrader(levelStorageAccess, dataFixer, registryAccess, bl, bl2)) {
+        try (WorldUpgrader worldUpgrader = new WorldUpgrader(levelStorageAccess, dataFixer, worldData, registryAccess, bl, bl2)) {
             Component component = null;
 
             while (!worldUpgrader.isFinished()) {
@@ -339,7 +340,7 @@ public class Main {
                 } else {
                     try {
                         Thread.sleep(1000L);
-                    } catch (InterruptedException var12) {
+                    } catch (InterruptedException var13) {
                     }
                 }
             }

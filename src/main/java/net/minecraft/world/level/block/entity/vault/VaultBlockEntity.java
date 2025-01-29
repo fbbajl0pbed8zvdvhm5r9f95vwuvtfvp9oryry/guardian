@@ -1,8 +1,6 @@
 package net.minecraft.world.level.block.entity.vault;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.mojang.logging.LogUtils;
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.DynamicOps;
 import java.util.List;
 import java.util.Set;
@@ -20,6 +18,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -40,10 +39,8 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
-import org.slf4j.Logger;
 
 public class VaultBlockEntity extends BlockEntity {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private final VaultServerData serverData = new VaultServerData();
     private final VaultSharedData sharedData = new VaultSharedData();
     private final VaultClientData clientData = new VaultClientData();
@@ -61,36 +58,28 @@ public class VaultBlockEntity extends BlockEntity {
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        return Util.make(new CompoundTag(), compoundTag -> compoundTag.put("shared_data", encode(VaultSharedData.CODEC, this.sharedData, provider)));
+        return Util.make(
+            new CompoundTag(),
+            compoundTag -> compoundTag.store("shared_data", VaultSharedData.CODEC, provider.createSerializationContext(NbtOps.INSTANCE), this.sharedData)
+        );
     }
 
     @Override
     protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.saveAdditional(compoundTag, provider);
-        compoundTag.put("config", encode(VaultConfig.CODEC, this.config, provider));
-        compoundTag.put("shared_data", encode(VaultSharedData.CODEC, this.sharedData, provider));
-        compoundTag.put("server_data", encode(VaultServerData.CODEC, this.serverData, provider));
-    }
-
-    private static <T> Tag encode(Codec<T> codec, T object, HolderLookup.Provider provider) {
-        return codec.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), object).getOrThrow();
+        RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
+        compoundTag.store("config", VaultConfig.CODEC, registryOps, this.config);
+        compoundTag.store("shared_data", VaultSharedData.CODEC, registryOps, this.sharedData);
+        compoundTag.store("server_data", VaultServerData.CODEC, registryOps, this.serverData);
     }
 
     @Override
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
         DynamicOps<Tag> dynamicOps = provider.createSerializationContext(NbtOps.INSTANCE);
-        if (compoundTag.contains("server_data")) {
-            VaultServerData.CODEC.parse(dynamicOps, compoundTag.get("server_data")).resultOrPartial(LOGGER::error).ifPresent(this.serverData::set);
-        }
-
-        if (compoundTag.contains("config")) {
-            VaultConfig.CODEC.parse(dynamicOps, compoundTag.get("config")).resultOrPartial(LOGGER::error).ifPresent(vaultConfig -> this.config = vaultConfig);
-        }
-
-        if (compoundTag.contains("shared_data")) {
-            VaultSharedData.CODEC.parse(dynamicOps, compoundTag.get("shared_data")).resultOrPartial(LOGGER::error).ifPresent(this.sharedData::set);
-        }
+        compoundTag.read("server_data", VaultServerData.CODEC, dynamicOps).ifPresent(this.serverData::set);
+        this.config = compoundTag.read("config", VaultConfig.CODEC, dynamicOps).orElse(VaultConfig.DEFAULT);
+        compoundTag.read("shared_data", VaultSharedData.CODEC, dynamicOps).ifPresent(this.sharedData::set);
     }
 
     @Nullable

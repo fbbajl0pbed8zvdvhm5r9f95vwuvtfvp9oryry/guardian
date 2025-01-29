@@ -82,14 +82,14 @@ public abstract class Raider extends PatrollingMonster {
 
     @Override
     public void aiStep() {
-        if (this.level() instanceof ServerLevel && this.isAlive()) {
+        if (this.level() instanceof ServerLevel serverLevel && this.isAlive()) {
             Raid raid = this.getCurrentRaid();
             if (this.canJoinRaid()) {
                 if (raid == null) {
                     if (this.level().getGameTime() % 20L == 0L) {
-                        Raid raid2 = ((ServerLevel)this.level()).getRaidAt(this.blockPosition());
-                        if (raid2 != null && Raids.canJoinRaid(this, raid2)) {
-                            raid2.joinRaid(raid2.getGroupsSpawned(), this, null, true);
+                        Raid raid2 = serverLevel.getRaidAt(this.blockPosition());
+                        if (raid2 != null && Raids.canJoinRaid(this)) {
+                            raid2.joinRaid(serverLevel, raid2.getGroupsSpawned(), this, null, true);
                         }
                     }
                 } else {
@@ -111,7 +111,7 @@ public abstract class Raider extends PatrollingMonster {
 
     @Override
     public void die(DamageSource damageSource) {
-        if (this.level() instanceof ServerLevel) {
+        if (this.level() instanceof ServerLevel serverLevel) {
             Entity entity = damageSource.getEntity();
             Raid raid = this.getCurrentRaid();
             if (raid != null) {
@@ -123,7 +123,7 @@ public abstract class Raider extends PatrollingMonster {
                     raid.addHeroOfTheVillage(entity);
                 }
 
-                raid.removeFromRaid(this, false);
+                raid.removeFromRaid(serverLevel, this, false);
             }
         }
 
@@ -183,8 +183,8 @@ public abstract class Raider extends PatrollingMonster {
         super.addAdditionalSaveData(compoundTag);
         compoundTag.putInt("Wave", this.wave);
         compoundTag.putBoolean("CanJoinRaid", this.canJoinRaid);
-        if (this.raid != null) {
-            compoundTag.putInt("RaidId", this.raid.getId());
+        if (this.raid != null && this.level() instanceof ServerLevel serverLevel) {
+            serverLevel.getRaids().getId(this.raid).ifPresent(i -> compoundTag.putInt("RaidId", i));
         }
     }
 
@@ -193,13 +193,10 @@ public abstract class Raider extends PatrollingMonster {
         super.readAdditionalSaveData(compoundTag);
         this.wave = compoundTag.getInt("Wave");
         this.canJoinRaid = compoundTag.getBoolean("CanJoinRaid");
-        if (compoundTag.contains("RaidId", 3)) {
-            if (this.level() instanceof ServerLevel) {
-                this.raid = ((ServerLevel)this.level()).getRaids().get(compoundTag.getInt("RaidId"));
-            }
-
+        if (compoundTag.contains("RaidId", 3) && this.level() instanceof ServerLevel serverLevel) {
+            this.raid = serverLevel.getRaids().get(compoundTag.getInt("RaidId"));
             if (this.raid != null) {
-                this.raid.addWaveMob(this.wave, this, false);
+                this.raid.addWaveMob(serverLevel, this.wave, this, false);
                 if (this.isPatrolLeader()) {
                     this.raid.setLeader(this.wave, this);
                 }

@@ -4,7 +4,6 @@ import com.google.common.net.InetAddresses;
 import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.Dynamic;
 import java.net.InetSocketAddress;
 import java.util.Collection;
 import java.util.HashSet;
@@ -35,8 +34,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.CommonComponents;
@@ -242,7 +239,7 @@ public class ServerPlayer extends Player {
     private boolean textFilteringEnabled;
     private boolean allowsListing;
     private boolean spawnExtraParticlesOnFall;
-    private WardenSpawnTracker wardenSpawnTracker = new WardenSpawnTracker(0, 0, 0);
+    private WardenSpawnTracker wardenSpawnTracker = new WardenSpawnTracker();
     @Nullable
     private BlockPos raidOmenPosition;
     private Vec3 lastKnownClientMovement = Vec3.ZERO;
@@ -410,13 +407,7 @@ public class ServerPlayer extends Player {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        if (compoundTag.contains("warden_spawn_tracker", 10)) {
-            WardenSpawnTracker.CODEC
-                .parse(new Dynamic<>(NbtOps.INSTANCE, compoundTag.get("warden_spawn_tracker")))
-                .resultOrPartial(LOGGER::error)
-                .ifPresent(wardenSpawnTracker -> this.wardenSpawnTracker = wardenSpawnTracker);
-        }
-
+        this.wardenSpawnTracker = compoundTag.read("warden_spawn_tracker", WardenSpawnTracker.CODEC).orElseGet(WardenSpawnTracker::new);
         if (compoundTag.contains("enteredNetherPosition", 10)) {
             CompoundTag compoundTag2 = compoundTag.getCompound("enteredNetherPosition");
             this.enteredNetherPosition = new Vec3(compoundTag2.getDouble("x"), compoundTag2.getDouble("y"), compoundTag2.getDouble("z"));
@@ -435,28 +426,17 @@ public class ServerPlayer extends Player {
             this.respawnPosition = new BlockPos(compoundTag.getInt("SpawnX"), compoundTag.getInt("SpawnY"), compoundTag.getInt("SpawnZ"));
             this.respawnForced = compoundTag.getBoolean("SpawnForced");
             this.respawnAngle = compoundTag.getFloat("SpawnAngle");
-            if (compoundTag.contains("SpawnDimension")) {
-                this.respawnDimension = Level.RESOURCE_KEY_CODEC
-                    .parse(NbtOps.INSTANCE, compoundTag.get("SpawnDimension"))
-                    .resultOrPartial(LOGGER::error)
-                    .orElse(Level.OVERWORLD);
-            }
+            this.respawnDimension = compoundTag.read("SpawnDimension", Level.RESOURCE_KEY_CODEC).orElse(Level.OVERWORLD);
         }
 
         this.spawnExtraParticlesOnFall = compoundTag.getBoolean("spawn_extra_particles_on_fall");
-        Tag tag = compoundTag.get("raid_omen_position");
-        if (tag != null) {
-            BlockPos.CODEC.parse(NbtOps.INSTANCE, tag).resultOrPartial(LOGGER::error).ifPresent(blockPos -> this.raidOmenPosition = blockPos);
-        }
+        this.raidOmenPosition = compoundTag.read("raid_omen_position", BlockPos.CODEC).orElse(null);
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        WardenSpawnTracker.CODEC
-            .encodeStart(NbtOps.INSTANCE, this.wardenSpawnTracker)
-            .resultOrPartial(LOGGER::error)
-            .ifPresent(tag -> compoundTag.put("warden_spawn_tracker", tag));
+        compoundTag.store("warden_spawn_tracker", WardenSpawnTracker.CODEC, this.wardenSpawnTracker);
         this.storeGameTypes(compoundTag);
         compoundTag.putBoolean("seenCredits", this.seenCredits);
         if (this.enteredNetherPosition != null) {
@@ -476,18 +456,12 @@ public class ServerPlayer extends Player {
             compoundTag.putInt("SpawnZ", this.respawnPosition.getZ());
             compoundTag.putBoolean("SpawnForced", this.respawnForced);
             compoundTag.putFloat("SpawnAngle", this.respawnAngle);
-            ResourceLocation.CODEC
-                .encodeStart(NbtOps.INSTANCE, this.respawnDimension.location())
-                .resultOrPartial(LOGGER::error)
-                .ifPresent(tag -> compoundTag.put("SpawnDimension", tag));
+            compoundTag.store("SpawnDimension", Level.RESOURCE_KEY_CODEC, this.respawnDimension);
         }
 
         compoundTag.putBoolean("spawn_extra_particles_on_fall", this.spawnExtraParticlesOnFall);
         if (this.raidOmenPosition != null) {
-            BlockPos.CODEC
-                .encodeStart(NbtOps.INSTANCE, this.raidOmenPosition)
-                .resultOrPartial(LOGGER::error)
-                .ifPresent(tag -> compoundTag.put("raid_omen_position", tag));
+            compoundTag.store("raid_omen_position", BlockPos.CODEC, this.raidOmenPosition);
         }
 
         this.saveEnderPearls(compoundTag);
@@ -555,10 +529,7 @@ public class ServerPlayer extends Player {
                 } else {
                     CompoundTag compoundTag2 = new CompoundTag();
                     thrownEnderpearl.save(compoundTag2);
-                    ResourceLocation.CODEC
-                        .encodeStart(NbtOps.INSTANCE, thrownEnderpearl.level().dimension().location())
-                        .resultOrPartial(LOGGER::error)
-                        .ifPresent(tag -> compoundTag2.put("ender_pearl_dimension", tag));
+                    compoundTag2.store("ender_pearl_dimension", Level.RESOURCE_KEY_CODEC, thrownEnderpearl.level().dimension());
                     listTag.add(compoundTag2);
                 }
             }
@@ -572,9 +543,7 @@ public class ServerPlayer extends Player {
             listTag.forEach(
                 tag -> {
                     if (tag instanceof CompoundTag compoundTag && compoundTag.contains("ender_pearl_dimension")) {
-                        Optional<ResourceKey<Level>> optionalx = Level.RESOURCE_KEY_CODEC
-                            .parse(NbtOps.INSTANCE, compoundTag.get("ender_pearl_dimension"))
-                            .resultOrPartial(LOGGER::error);
+                        Optional<ResourceKey<Level>> optionalx = compoundTag.read("ender_pearl_dimension", Level.RESOURCE_KEY_CODEC);
                         if (optionalx.isEmpty()) {
                             LOGGER.warn("No dimension defined for ender pearl, skipping");
                             return;

@@ -160,7 +160,7 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
                 }
             }
         } else {
-            this.setPosRaw(d, e, f);
+            this.setPos(d, e, f);
         }
     }
 

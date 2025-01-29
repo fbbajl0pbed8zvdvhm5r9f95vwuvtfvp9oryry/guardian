@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.decoration;
 
-import com.mojang.logging.LogUtils;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -49,12 +48,10 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.slf4j.Logger;
 
 public class ArmorStand extends LivingEntity {
     public static final int WOBBLE_TIME = 5;
     private static final boolean ENABLE_ARMS = true;
-    private static final Logger LOGGER = LogUtils.getLogger();
     public static final Rotations DEFAULT_HEAD_POSE = new Rotations(0.0F, 0.0F, 0.0F);
     public static final Rotations DEFAULT_BODY_POSE = new Rotations(0.0F, 0.0F, 0.0F);
     public static final Rotations DEFAULT_LEFT_ARM_POSE = new Rotations(-10.0F, 0.0F, -10.0F);
@@ -157,7 +154,7 @@ public class ArmorStand extends LivingEntity {
         super.addAdditionalSaveData(compoundTag);
         if (!this.equipment.isEmpty()) {
             RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-            compoundTag.put("equipment", EntityEquipment.CODEC.encodeStart(registryOps, this.equipment).getOrThrow());
+            compoundTag.store("equipment", EntityEquipment.CODEC, registryOps, this.equipment);
         }
 
         compoundTag.putBoolean("Invisible", this.isInvisible());
@@ -175,16 +172,8 @@ public class ArmorStand extends LivingEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        if (compoundTag.contains("equipment")) {
-            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-            EntityEquipment.CODEC
-                .parse(registryOps, compoundTag.get("equipment"))
-                .resultOrPartial(string -> LOGGER.warn("Failed to parse equipment: {}", string))
-                .ifPresent(entityEquipment -> this.equipment = entityEquipment);
-        } else {
-            this.equipment = new EntityEquipment();
-        }
-
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        this.equipment = compoundTag.read("equipment", EntityEquipment.CODEC, registryOps).orElseGet(EntityEquipment::new);
         this.setInvisible(compoundTag.getBoolean("Invisible"));
         this.setSmall(compoundTag.getBoolean("Small"));
         this.setShowArms(compoundTag.getBoolean("ShowArms"));

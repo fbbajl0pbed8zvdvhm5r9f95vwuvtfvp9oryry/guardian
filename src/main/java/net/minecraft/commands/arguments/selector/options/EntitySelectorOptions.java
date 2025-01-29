@@ -37,7 +37,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -261,10 +260,6 @@ public class EntitySelectorOptions {
                 boolean bl = entitySelectorParser.shouldInvertValue();
                 String string = entitySelectorParser.getReader().readUnquotedString();
                 entitySelectorParser.addPredicate(entity -> {
-                    if (!(entity instanceof LivingEntity)) {
-                        return false;
-                    }
-
                     Team team = entity.getTeam();
                     String string2 = team == null ? "" : team.getName();
                     return string2.equals(string) != bl;

@@ -52,7 +52,8 @@ public class BlockColors {
             Blocks.GRASS_BLOCK,
             Blocks.FERN,
             Blocks.SHORT_GRASS,
-            Blocks.POTTED_FERN
+            Blocks.POTTED_FERN,
+            Blocks.BUSH
         );
         blockColors.register(
             (blockState, blockAndTintGetter, blockPos, i) -> {

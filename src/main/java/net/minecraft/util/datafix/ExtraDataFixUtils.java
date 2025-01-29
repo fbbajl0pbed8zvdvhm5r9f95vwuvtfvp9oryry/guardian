@@ -26,8 +26,24 @@ public class ExtraDataFixUtils {
         Optional<Number> optional2 = dynamic.get("Y").asNumber().result();
         Optional<Number> optional3 = dynamic.get("Z").asNumber().result();
         return !optional.isEmpty() && !optional2.isEmpty() && !optional3.isEmpty()
-            ? dynamic.createIntList(IntStream.of(optional.get().intValue(), optional2.get().intValue(), optional3.get().intValue()))
+            ? createBlockPos(dynamic, optional.get().intValue(), optional2.get().intValue(), optional3.get().intValue())
             : dynamic;
+    }
+
+    public static Dynamic<?> fixInlineBlockPos(Dynamic<?> dynamic, String string, String string2, String string3, String string4) {
+        Optional<Number> optional = dynamic.get(string).asNumber().result();
+        Optional<Number> optional2 = dynamic.get(string2).asNumber().result();
+        Optional<Number> optional3 = dynamic.get(string3).asNumber().result();
+        return !optional.isEmpty() && !optional2.isEmpty() && !optional3.isEmpty()
+            ? dynamic.remove(string)
+                .remove(string2)
+                .remove(string3)
+                .set(string4, createBlockPos(dynamic, optional.get().intValue(), optional2.get().intValue(), optional3.get().intValue()))
+            : dynamic;
+    }
+
+    private static Dynamic<?> createBlockPos(Dynamic<?> dynamic, int i, int j, int k) {
+        return dynamic.createIntList(IntStream.of(i, j, k));
     }
 
     public static <T, R> Typed<R> cast(Type<R> type, Typed<T> typed) {

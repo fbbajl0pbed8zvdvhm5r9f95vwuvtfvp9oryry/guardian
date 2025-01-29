@@ -2,7 +2,6 @@ package net.minecraft.world.level.saveddata.maps;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -22,7 +21,6 @@ public record MapBanner(BlockPos pos, DyeColor color, Optional<Component> name) 
             )
             .apply(instance, MapBanner::new)
     );
-    public static final Codec<List<MapBanner>> LIST_CODEC = CODEC.listOf();
 
     @Nullable
     public static MapBanner fromWorld(BlockGetter blockGetter, BlockPos blockPos) {

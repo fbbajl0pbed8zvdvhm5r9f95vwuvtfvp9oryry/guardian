@@ -76,16 +76,19 @@ public class RamTarget extends Behavior<Goat> {
         if (!list.isEmpty()) {
             LivingEntity livingEntity = list.get(0);
             DamageSource damageSource = serverLevel.damageSources().noAggroMobAttack(goat);
-            if (livingEntity.hurtServer(serverLevel, damageSource, (float)goat.getAttributeValue(Attributes.ATTACK_DAMAGE))) {
+            float f = (float)goat.getAttributeValue(Attributes.ATTACK_DAMAGE);
+            if (livingEntity.hurtServer(serverLevel, damageSource, f)) {
                 EnchantmentHelper.doPostAttackEffects(serverLevel, livingEntity, damageSource);
             }
 
             int i = goat.hasEffect(MobEffects.SPEED) ? goat.getEffect(MobEffects.SPEED).getAmplifier() + 1 : 0;
             int j = goat.hasEffect(MobEffects.SLOWNESS) ? goat.getEffect(MobEffects.SLOWNESS).getAmplifier() + 1 : 0;
-            float f = 0.25F * (i - j);
-            float g = Mth.clamp(goat.getSpeed() * 1.65F, 0.2F, 3.0F) + f;
-            float h = livingEntity.isDamageSourceBlocked(serverLevel.damageSources().mobAttack(goat)) ? 0.5F : 1.0F;
-            livingEntity.knockback(h * g * this.getKnockbackForce.applyAsDouble(goat), this.ramDirection.x(), this.ramDirection.z());
+            float g = 0.25F * (i - j);
+            float h = Mth.clamp(goat.getSpeed() * 1.65F, 0.2F, 3.0F) + g;
+            DamageSource damageSource2 = serverLevel.damageSources().mobAttack(goat);
+            float k = livingEntity.applyItemBlocking(serverLevel, damageSource2, f);
+            float m = k > 0.0F ? 0.5F : 1.0F;
+            livingEntity.knockback(m * h * this.getKnockbackForce.applyAsDouble(goat), this.ramDirection.x(), this.ramDirection.z());
             this.finishRam(serverLevel, goat);
             serverLevel.playSound(null, goat, this.getImpactSound.apply(goat), SoundSource.NEUTRAL, 1.0F, 1.0F);
         } else if (this.hasRammedHornBreakingBlock(serverLevel, goat)) {

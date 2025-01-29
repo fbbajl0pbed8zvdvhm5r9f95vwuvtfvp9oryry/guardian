@@ -42,8 +42,10 @@ import net.minecraft.world.level.chunk.storage.RegionFile;
 import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import net.minecraft.world.level.chunk.storage.SimpleRegionStorage;
 import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelStorageSource;
+import net.minecraft.world.level.storage.WorldData;
 import org.slf4j.Logger;
 
 public class WorldUpgrader implements AutoCloseable {
@@ -75,13 +77,23 @@ public class WorldUpgrader implements AutoCloseable {
     static final Pattern REGEX = Pattern.compile("^r\\.(-?[0-9]+)\\.(-?[0-9]+)\\.mca$");
     final DimensionDataStorage overworldDataStorage;
 
-    public WorldUpgrader(LevelStorageSource.LevelStorageAccess levelStorageAccess, DataFixer dataFixer, RegistryAccess registryAccess, boolean bl, boolean bl2) {
+    public WorldUpgrader(
+        LevelStorageSource.LevelStorageAccess levelStorageAccess,
+        DataFixer dataFixer,
+        WorldData worldData,
+        RegistryAccess registryAccess,
+        boolean bl,
+        boolean bl2
+    ) {
         this.dimensions = registryAccess.lookupOrThrow(Registries.LEVEL_STEM);
         this.levels = this.dimensions.registryKeySet().stream().map(Registries::levelStemToLevel).collect(Collectors.toUnmodifiableSet());
         this.eraseCache = bl;
         this.dataFixer = dataFixer;
         this.levelStorage = levelStorageAccess;
-        this.overworldDataStorage = new DimensionDataStorage(this.levelStorage.getDimensionPath(Level.OVERWORLD).resolve("data"), dataFixer, registryAccess);
+        SavedData.Context context = new SavedData.Context(null, worldData.worldGenOptions().seed());
+        this.overworldDataStorage = new DimensionDataStorage(
+            context, this.levelStorage.getDimensionPath(Level.OVERWORLD).resolve("data"), dataFixer, registryAccess
+        );
         this.recreateRegionFiles = bl2;
         this.thread = THREAD_FACTORY.newThread(this::work);
         this.thread.setUncaughtExceptionHandler((thread, throwable) -> {

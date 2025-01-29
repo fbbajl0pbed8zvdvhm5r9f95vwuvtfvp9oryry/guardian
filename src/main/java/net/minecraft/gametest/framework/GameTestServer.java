@@ -214,19 +214,30 @@ public class GameTestServer extends MinecraftServer {
             LOGGER.info("========= {} GAME TESTS COMPLETE IN {} ======================", this.testTracker.getTotalCount(), this.stopwatch.stop());
             if (this.testTracker.hasFailedRequired()) {
                 LOGGER.info("{} required tests failed :(", this.testTracker.getFailedRequiredCount());
-                this.testTracker.getFailedRequired().forEach(gameTestInfo -> LOGGER.info("   - {}", gameTestInfo.id()));
+                this.testTracker.getFailedRequired().forEach(GameTestServer::logFailedTest);
             } else {
                 LOGGER.info("All {} required tests passed :)", this.testTracker.getTotalCount());
             }
 
             if (this.testTracker.hasFailedOptional()) {
                 LOGGER.info("{} optional tests failed", this.testTracker.getFailedOptionalCount());
-                this.testTracker
-                    .getFailedOptional()
-                    .forEach(gameTestInfo -> LOGGER.info("   - {} with rotation: {}", gameTestInfo.id(), gameTestInfo.getRotation()));
+                this.testTracker.getFailedOptional().forEach(GameTestServer::logFailedTest);
             }
 
             LOGGER.info("====================================================");
+        }
+    }
+
+    private static void logFailedTest(GameTestInfo gameTestInfo) {
+        if (gameTestInfo.getRotation() != Rotation.NONE) {
+            LOGGER.info(
+                "   - {} with rotation {}: {}",
+                gameTestInfo.id(),
+                gameTestInfo.getRotation().getSerializedName(),
+                gameTestInfo.getError().getDescription().getString()
+            );
+        } else {
+            LOGGER.info("   - {}: {}", gameTestInfo.id(), gameTestInfo.getError().getDescription().getString());
         }
     }
 

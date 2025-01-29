@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.animal.allay;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import java.util.Objects;
 import java.util.Optional;
@@ -72,10 +71,8 @@ import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 import net.minecraft.world.phys.Vec3;
-import org.slf4j.Logger;
 
 public class Allay extends PathfinderMob implements InventoryCarrier, VibrationSystem {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Vec3i ITEM_PICKUP_REACH = new Vec3i(1, 1, 1);
     private static final int LIFTING_ITEM_ANIMATION_DURATION = 5;
     private static final float DANCING_LOOP_DURATION = 55.0F;
@@ -471,10 +468,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         super.addAdditionalSaveData(compoundTag);
         this.writeInventoryToTag(compoundTag, this.registryAccess());
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        VibrationSystem.Data.CODEC
-            .encodeStart(registryOps, this.vibrationData)
-            .resultOrPartial(string -> LOGGER.error("Failed to encode vibration listener for Allay: '{}'", string))
-            .ifPresent(tag -> compoundTag.put("listener", tag));
+        compoundTag.store("listener", VibrationSystem.Data.CODEC, registryOps, this.vibrationData);
         compoundTag.putLong("DuplicationCooldown", this.duplicationCooldown);
         compoundTag.putBoolean("CanDuplicate", this.canDuplicate());
     }
@@ -484,13 +478,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         super.readAdditionalSaveData(compoundTag);
         this.readInventoryFromTag(compoundTag, this.registryAccess());
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        if (compoundTag.contains("listener", 10)) {
-            VibrationSystem.Data.CODEC
-                .parse(registryOps, compoundTag.getCompound("listener"))
-                .resultOrPartial(string -> LOGGER.error("Failed to parse vibration listener for Allay: '{}'", string))
-                .ifPresent(data -> this.vibrationData = data);
-        }
-
+        this.vibrationData = compoundTag.read("listener", VibrationSystem.Data.CODEC, registryOps).orElseGet(VibrationSystem.Data::new);
         this.duplicationCooldown = compoundTag.getInt("DuplicationCooldown");
         this.entityData.set(DATA_CAN_DUPLICATE, compoundTag.getBoolean("CanDuplicate"));
     }

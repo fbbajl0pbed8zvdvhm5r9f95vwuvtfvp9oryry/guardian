@@ -5,7 +5,6 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.yggdrasil.ProfileResult;
-import com.mojang.logging.LogUtils;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
@@ -31,13 +30,11 @@ import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import org.slf4j.Logger;
 
 public class SkullBlockEntity extends BlockEntity {
     private static final String TAG_PROFILE = "profile";
     private static final String TAG_NOTE_BLOCK_SOUND = "note_block_sound";
     private static final String TAG_CUSTOM_NAME = "custom_name";
-    private static final Logger LOGGER = LogUtils.getLogger();
     @Nullable
     private static Executor mainThreadExecutor;
     @Nullable
@@ -118,7 +115,7 @@ public class SkullBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.saveAdditional(compoundTag, provider);
         if (this.owner != null) {
-            compoundTag.put("profile", ResolvableProfile.CODEC.encodeStart(NbtOps.INSTANCE, this.owner).getOrThrow());
+            compoundTag.store("profile", ResolvableProfile.CODEC, this.owner);
         }
 
         if (this.noteBlockSound != null) {
@@ -126,22 +123,14 @@ public class SkullBlockEntity extends BlockEntity {
         }
 
         if (this.customName != null) {
-            compoundTag.put(
-                "custom_name", ComponentSerialization.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), this.customName).getOrThrow()
-            );
+            compoundTag.store("custom_name", ComponentSerialization.CODEC, provider.createSerializationContext(NbtOps.INSTANCE), this.customName);
         }
     }
 
     @Override
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
-        if (compoundTag.contains("profile")) {
-            ResolvableProfile.CODEC
-                .parse(NbtOps.INSTANCE, compoundTag.get("profile"))
-                .resultOrPartial(string -> LOGGER.error("Failed to load profile from player head: {}", string))
-                .ifPresent(this::setOwner);
-        }
-
+        this.setOwner(compoundTag.read("profile", ResolvableProfile.CODEC).orElse(null));
         if (compoundTag.contains("note_block_sound", 8)) {
             this.noteBlockSound = ResourceLocation.tryParse(compoundTag.getString("note_block_sound"));
         }

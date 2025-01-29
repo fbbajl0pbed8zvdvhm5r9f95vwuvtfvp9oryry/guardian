@@ -121,23 +121,8 @@ public record SerializableChunkData(
             ? new UpgradeData(compoundTag.getCompound("UpgradeData"), levelHeightAccessor)
             : UpgradeData.EMPTY;
         boolean bl = compoundTag.getBoolean("isLightOn");
-        BlendingData.Packed packed;
-        if (compoundTag.contains("blending_data", 10)) {
-            packed = BlendingData.Packed.CODEC.parse(NbtOps.INSTANCE, compoundTag.getCompound("blending_data")).resultOrPartial(LOGGER::error).orElse(null);
-        } else {
-            packed = null;
-        }
-
-        BelowZeroRetrogen belowZeroRetrogen;
-        if (compoundTag.contains("below_zero_retrogen", 10)) {
-            belowZeroRetrogen = BelowZeroRetrogen.CODEC
-                .parse(NbtOps.INSTANCE, compoundTag.getCompound("below_zero_retrogen"))
-                .resultOrPartial(LOGGER::error)
-                .orElse(null);
-        } else {
-            belowZeroRetrogen = null;
-        }
-
+        BlendingData.Packed packed = compoundTag.read("blending_data", BlendingData.Packed.CODEC).orElse(null);
+        BelowZeroRetrogen belowZeroRetrogen = compoundTag.read("below_zero_retrogen", BelowZeroRetrogen.CODEC).orElse(null);
         long[] ls;
         if (compoundTag.contains("carving_mask", 12)) {
             ls = compoundTag.getLongArray("carving_mask");
@@ -464,17 +449,11 @@ public record SerializableChunkData(
         compoundTag.putLong("InhabitedTime", this.inhabitedTime);
         compoundTag.putString("Status", BuiltInRegistries.CHUNK_STATUS.getKey(this.chunkStatus).toString());
         if (this.blendingData != null) {
-            BlendingData.Packed.CODEC
-                .encodeStart(NbtOps.INSTANCE, this.blendingData)
-                .resultOrPartial(LOGGER::error)
-                .ifPresent(tag -> compoundTag.put("blending_data", tag));
+            compoundTag.store("blending_data", BlendingData.Packed.CODEC, this.blendingData);
         }
 
         if (this.belowZeroRetrogen != null) {
-            BelowZeroRetrogen.CODEC
-                .encodeStart(NbtOps.INSTANCE, this.belowZeroRetrogen)
-                .resultOrPartial(LOGGER::error)
-                .ifPresent(tag -> compoundTag.put("below_zero_retrogen", tag));
+            compoundTag.store("below_zero_retrogen", BelowZeroRetrogen.CODEC, this.belowZeroRetrogen);
         }
 
         if (!this.upgradeData.isEmpty()) {
@@ -488,8 +467,8 @@ public record SerializableChunkData(
             CompoundTag compoundTag2 = new CompoundTag();
             LevelChunkSection levelChunkSection = sectionData.chunkSection;
             if (levelChunkSection != null) {
-                compoundTag2.put("block_states", BLOCK_STATE_CODEC.encodeStart(NbtOps.INSTANCE, levelChunkSection.getStates()).getOrThrow());
-                compoundTag2.put("biomes", codec.encodeStart(NbtOps.INSTANCE, levelChunkSection.getBiomes()).getOrThrow());
+                compoundTag2.store("block_states", BLOCK_STATE_CODEC, levelChunkSection.getStates());
+                compoundTag2.store("biomes", codec, levelChunkSection.getBiomes());
             }
 
             if (sectionData.blockLight != null) {

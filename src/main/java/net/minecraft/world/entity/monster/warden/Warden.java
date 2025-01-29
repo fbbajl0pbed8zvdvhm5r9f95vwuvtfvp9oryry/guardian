@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.monster.warden;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import java.util.Collections;
 import java.util.Optional;
@@ -74,10 +73,8 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Contract;
-import org.slf4j.Logger;
 
 public class Warden extends Monster implements VibrationSystem {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int VIBRATION_COOLDOWN_TICKS = 40;
     private static final int TIME_TO_USE_MELEE_UNTIL_SONIC_BOOM = 200;
     private static final int MAX_HEALTH = 500;
@@ -416,34 +413,18 @@ public class Warden extends Monster implements VibrationSystem {
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        AngerManagement.codec(this::canTargetEntity)
-            .encodeStart(registryOps, this.angerManagement)
-            .resultOrPartial(string -> LOGGER.error("Failed to encode anger state for Warden: '{}'", string))
-            .ifPresent(tag -> compoundTag.put("anger", tag));
-        VibrationSystem.Data.CODEC
-            .encodeStart(registryOps, this.vibrationData)
-            .resultOrPartial(string -> LOGGER.error("Failed to encode vibration listener for Warden: '{}'", string))
-            .ifPresent(tag -> compoundTag.put("listener", tag));
+        compoundTag.store("anger", AngerManagement.codec(this::canTargetEntity), registryOps, this.angerManagement);
+        compoundTag.store("listener", VibrationSystem.Data.CODEC, registryOps, this.vibrationData);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        if (compoundTag.contains("anger")) {
-            AngerManagement.codec(this::canTargetEntity)
-                .parse(registryOps, compoundTag.get("anger"))
-                .resultOrPartial(string -> LOGGER.error("Failed to parse anger state for Warden: '{}'", string))
-                .ifPresent(angerManagement -> this.angerManagement = angerManagement);
-            this.syncClientAngerLevel();
-        }
-
-        if (compoundTag.contains("listener", 10)) {
-            VibrationSystem.Data.CODEC
-                .parse(registryOps, compoundTag.getCompound("listener"))
-                .resultOrPartial(string -> LOGGER.error("Failed to parse vibration listener for Warden: '{}'", string))
-                .ifPresent(data -> this.vibrationData = data);
-        }
+        this.angerManagement = compoundTag.read("anger", AngerManagement.codec(this::canTargetEntity), registryOps)
+            .orElseGet(() -> new AngerManagement(this::canTargetEntity, Collections.emptyList()));
+        this.syncClientAngerLevel();
+        this.vibrationData = compoundTag.read("listener", VibrationSystem.Data.CODEC, registryOps).orElseGet(VibrationSystem.Data::new);
     }
 
     private void playListeningSound() {

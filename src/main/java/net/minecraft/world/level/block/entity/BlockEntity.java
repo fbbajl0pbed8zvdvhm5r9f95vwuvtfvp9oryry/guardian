@@ -1,7 +1,7 @@
 package net.minecraft.world.level.block.entity;
 
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import java.util.HashSet;
 import java.util.Set;
 import javax.annotation.Nullable;
@@ -79,10 +79,8 @@ public abstract class BlockEntity {
 
     public final void loadWithComponents(CompoundTag compoundTag, HolderLookup.Provider provider) {
         this.loadAdditional(compoundTag, provider);
-        BlockEntity.ComponentHelper.COMPONENTS_CODEC
-            .parse(provider.createSerializationContext(NbtOps.INSTANCE), compoundTag)
-            .resultOrPartial(string -> LOGGER.warn("Failed to load components: {}", string))
-            .ifPresent(dataComponentMap -> this.components = dataComponentMap);
+        this.components = compoundTag.read(BlockEntity.ComponentHelper.COMPONENTS_CODEC, provider.createSerializationContext(NbtOps.INSTANCE))
+            .orElse(DataComponentMap.EMPTY);
     }
 
     public final void loadCustomOnly(CompoundTag compoundTag, HolderLookup.Provider provider) {
@@ -107,10 +105,7 @@ public abstract class BlockEntity {
     public final CompoundTag saveWithoutMetadata(HolderLookup.Provider provider) {
         CompoundTag compoundTag = new CompoundTag();
         this.saveAdditional(compoundTag, provider);
-        BlockEntity.ComponentHelper.COMPONENTS_CODEC
-            .encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), this.components)
-            .resultOrPartial(string -> LOGGER.warn("Failed to save components: {}", string))
-            .ifPresent(tag -> compoundTag.merge((CompoundTag)tag));
+        compoundTag.store(BlockEntity.ComponentHelper.COMPONENTS_CODEC, provider.createSerializationContext(NbtOps.INSTANCE), this.components);
         return compoundTag;
     }
 
@@ -313,7 +308,7 @@ public abstract class BlockEntity {
     }
 
     static class ComponentHelper {
-        public static final Codec<DataComponentMap> COMPONENTS_CODEC = DataComponentMap.CODEC.optionalFieldOf("components", DataComponentMap.EMPTY).codec();
+        public static final MapCodec<DataComponentMap> COMPONENTS_CODEC = DataComponentMap.CODEC.optionalFieldOf("components", DataComponentMap.EMPTY);
 
         private ComponentHelper() {
         }

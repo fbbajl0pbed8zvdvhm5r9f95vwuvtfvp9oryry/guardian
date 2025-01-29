@@ -258,7 +258,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         this.updateSkyBrightness();
         this.prepareWeather();
         this.getWorldBorder().setAbsoluteMaxSize(minecraftServer.getAbsoluteMaxWorldSize());
-        this.raids = this.getDataStorage().computeIfAbsent(Raids.factory(this), Raids.getFileId(this.dimensionTypeRegistration()));
+        this.raids = this.getDataStorage().computeIfAbsent(Raids.getType(this.dimensionTypeRegistration()));
         if (!minecraftServer.isSingleplayer()) {
             serverLevelData.setGameType(minecraftServer.getDefaultGameType());
         }
@@ -285,9 +285,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
 
         this.sleepStatus = new SleepStatus();
         this.gameEventDispatcher = new GameEventDispatcher(this);
-        this.randomSequences = Objects.requireNonNullElseGet(
-            randomSequences, () -> this.getDataStorage().computeIfAbsent(RandomSequences.factory(m), "random_sequences")
-        );
+        this.randomSequences = Objects.requireNonNullElseGet(randomSequences, () -> this.getDataStorage().computeIfAbsent(RandomSequences.TYPE));
     }
 
     @Deprecated
@@ -356,7 +354,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
 
         profilerFiller.popPush("raid");
         if (bl) {
-            this.raids.tick();
+            this.raids.tick(this);
         }
 
         profilerFiller.popPush("chunkSource");
@@ -1300,17 +1298,17 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     @Nullable
     @Override
     public MapItemSavedData getMapData(MapId mapId) {
-        return this.getServer().overworld().getDataStorage().get(MapItemSavedData.factory(), mapId.key());
+        return this.getServer().overworld().getDataStorage().get(MapItemSavedData.type(mapId));
     }
 
     @Override
     public void setMapData(MapId mapId, MapItemSavedData mapItemSavedData) {
-        this.getServer().overworld().getDataStorage().set(mapId.key(), mapItemSavedData);
+        this.getServer().overworld().getDataStorage().set(MapItemSavedData.type(mapId), mapItemSavedData);
     }
 
     @Override
     public MapId getFreeMapId() {
-        return this.getServer().overworld().getDataStorage().computeIfAbsent(MapIndex.factory(), "idcounts").getFreeAuxValueForMap();
+        return this.getServer().overworld().getDataStorage().computeIfAbsent(MapIndex.TYPE).getNextMapId();
     }
 
     public void setDefaultSpawnPos(BlockPos blockPos, float f) {

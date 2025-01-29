@@ -388,11 +388,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
 
         if (d >= 6.0) {
             this.hurt(damageSource, i);
-            if (this.isVehicle()) {
-                for (Entity entity : this.getIndirectPassengers()) {
-                    entity.hurt(damageSource, i);
-                }
-            }
+            this.propagateFallToPassengers(d, f, damageSource);
         }
 
         this.playBlockFallSound();

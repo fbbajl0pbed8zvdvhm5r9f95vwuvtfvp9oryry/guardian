@@ -5,13 +5,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -50,21 +47,8 @@ public record PotDecorations(Optional<Item> back, Optional<Item> left, Optional<
         return item == Items.BRICK ? Optional.empty() : Optional.of(item);
     }
 
-    public CompoundTag save(CompoundTag compoundTag) {
-        if (this.equals(EMPTY)) {
-            return compoundTag;
-        }
-
-        compoundTag.put("sherds", CODEC.encodeStart(NbtOps.INSTANCE, this).getOrThrow());
-        return compoundTag;
-    }
-
     public List<Item> ordered() {
         return Stream.of(this.back, this.left, this.right, this.front).map(optional -> optional.orElse(Items.BRICK)).toList();
-    }
-
-    public static PotDecorations load(@Nullable CompoundTag compoundTag) {
-        return compoundTag != null && compoundTag.contains("sherds") ? CODEC.parse(NbtOps.INSTANCE, compoundTag.get("sherds")).result().orElse(EMPTY) : EMPTY;
     }
 
     @Override

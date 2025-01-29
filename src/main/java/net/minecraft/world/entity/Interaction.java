@@ -1,15 +1,12 @@
 package net.minecraft.world.entity;
 
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -23,10 +20,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.slf4j.Logger;
 
 public class Interaction extends Entity implements Attackable, Targeting {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final EntityDataAccessor<Float> DATA_WIDTH_ID = SynchedEntityData.defineId(Interaction.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_HEIGHT_ID = SynchedEntityData.defineId(Interaction.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> DATA_RESPONSE_ID = SynchedEntityData.defineId(Interaction.class, EntityDataSerializers.BOOLEAN);
@@ -62,24 +57,8 @@ public class Interaction extends Entity implements Attackable, Targeting {
             this.setHeight(compoundTag.getFloat("height"));
         }
 
-        if (compoundTag.contains("attack")) {
-            Interaction.PlayerAction.CODEC
-                .decode(NbtOps.INSTANCE, compoundTag.get("attack"))
-                .resultOrPartial(Util.prefix("Interaction entity", LOGGER::error))
-                .ifPresent(pair -> this.attack = pair.getFirst());
-        } else {
-            this.attack = null;
-        }
-
-        if (compoundTag.contains("interaction")) {
-            Interaction.PlayerAction.CODEC
-                .decode(NbtOps.INSTANCE, compoundTag.get("interaction"))
-                .resultOrPartial(Util.prefix("Interaction entity", LOGGER::error))
-                .ifPresent(pair -> this.interaction = pair.getFirst());
-        } else {
-            this.interaction = null;
-        }
-
+        this.attack = compoundTag.read("attack", Interaction.PlayerAction.CODEC).orElse(null);
+        this.interaction = compoundTag.read("interaction", Interaction.PlayerAction.CODEC).orElse(null);
         this.setResponse(compoundTag.getBoolean("response"));
         this.setBoundingBox(this.makeBoundingBox());
     }
@@ -89,11 +68,11 @@ public class Interaction extends Entity implements Attackable, Targeting {
         compoundTag.putFloat("width", this.getWidth());
         compoundTag.putFloat("height", this.getHeight());
         if (this.attack != null) {
-            Interaction.PlayerAction.CODEC.encodeStart(NbtOps.INSTANCE, this.attack).ifSuccess(tag -> compoundTag.put("attack", tag));
+            compoundTag.store("attack", Interaction.PlayerAction.CODEC, this.attack);
         }
 
         if (this.interaction != null) {
-            Interaction.PlayerAction.CODEC.encodeStart(NbtOps.INSTANCE, this.interaction).ifSuccess(tag -> compoundTag.put("interaction", tag));
+            compoundTag.store("interaction", Interaction.PlayerAction.CODEC, this.interaction);
         }
 
         compoundTag.putBoolean("response", this.getResponse());

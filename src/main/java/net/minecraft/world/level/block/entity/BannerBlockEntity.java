@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block.entity;
 
-import com.mojang.logging.LogUtils;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -20,10 +19,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.AbstractBannerBlock;
 import net.minecraft.world.level.block.BannerBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import org.slf4j.Logger;
 
 public class BannerBlockEntity extends BlockEntity implements Nameable {
-    private static final Logger LOGGER = LogUtils.getLogger();
     public static final int MAX_PATTERNS = 6;
     private static final String TAG_PATTERNS = "patterns";
     @Nullable
@@ -56,11 +53,11 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         super.saveAdditional(compoundTag, provider);
         RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
         if (!this.patterns.equals(BannerPatternLayers.EMPTY)) {
-            compoundTag.put("patterns", BannerPatternLayers.CODEC.encodeStart(registryOps, this.patterns).getOrThrow());
+            compoundTag.store("patterns", BannerPatternLayers.CODEC, registryOps, this.patterns);
         }
 
         if (this.name != null) {
-            compoundTag.put("CustomName", ComponentSerialization.CODEC.encodeStart(registryOps, this.name).getOrThrow());
+            compoundTag.store("CustomName", ComponentSerialization.CODEC, registryOps, this.name);
         }
     }
 
@@ -71,12 +68,8 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
             this.name = parseCustomNameSafe(compoundTag.get("CustomName"), provider);
         }
 
-        if (compoundTag.contains("patterns")) {
-            BannerPatternLayers.CODEC
-                .parse(provider.createSerializationContext(NbtOps.INSTANCE), compoundTag.get("patterns"))
-                .resultOrPartial(string -> LOGGER.error("Failed to parse banner patterns: '{}'", string))
-                .ifPresent(bannerPatternLayers -> this.patterns = bannerPatternLayers);
-        }
+        RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
+        this.patterns = compoundTag.read("patterns", BannerPatternLayers.CODEC, registryOps).orElse(BannerPatternLayers.EMPTY);
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {

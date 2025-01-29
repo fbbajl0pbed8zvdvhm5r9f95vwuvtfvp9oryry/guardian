@@ -502,6 +502,8 @@ public class FireBlock extends BaseFireBlock {
         fireBlock.setFlammable(Blocks.SMALL_DRIPLEAF, 60, 100);
         fireBlock.setFlammable(Blocks.HANGING_ROOTS, 30, 60);
         fireBlock.setFlammable(Blocks.GLOW_LICHEN, 15, 100);
+        fireBlock.setFlammable(Blocks.FIREFLY_BUSH, 60, 100);
+        fireBlock.setFlammable(Blocks.BUSH, 60, 100);
     }
 }
 

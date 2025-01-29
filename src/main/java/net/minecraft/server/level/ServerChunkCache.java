@@ -50,6 +50,7 @@ import net.minecraft.world.level.chunk.storage.ChunkScanAccess;
 import net.minecraft.world.level.entity.ChunkStatusUpdateListener;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import org.slf4j.Logger;
@@ -102,8 +103,8 @@ public class ServerChunkCache extends ChunkSource {
             LOGGER.error("Failed to create dimension data storage directory", iOException);
         }
 
-        this.dataStorage = new DimensionDataStorage(path, dataFixer, serverLevel.registryAccess());
-        this.ticketStorage = this.dataStorage.computeIfAbsent(TicketStorage.factory(), "chunks");
+        this.dataStorage = new DimensionDataStorage(new SavedData.Context(serverLevel), path, dataFixer, serverLevel.registryAccess());
+        this.ticketStorage = this.dataStorage.computeIfAbsent(TicketStorage.TYPE);
         this.chunkMap = new ChunkMap(
             serverLevel,
             levelStorageAccess,

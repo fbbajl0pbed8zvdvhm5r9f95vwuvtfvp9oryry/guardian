@@ -6,7 +6,6 @@ import com.google.common.collect.Lists;
 import com.google.common.math.IntMath;
 import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Either;
-import com.mojang.logging.LogUtils;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -23,7 +22,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -116,10 +114,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.Team;
-import org.slf4j.Logger;
 
 public abstract class Player extends LivingEntity {
-    private static final Logger LOGGER = LogUtils.getLogger();
     public static final HumanoidArm DEFAULT_MAIN_HAND = HumanoidArm.RIGHT;
     public static final int DEFAULT_MODEL_CUSTOMIZATION = 0;
     public static final int MAX_HEALTH = 20;
@@ -793,17 +789,8 @@ public abstract class Player extends LivingEntity {
             this.setShoulderEntityRight(compoundTag.getCompound("ShoulderEntityRight"));
         }
 
-        if (compoundTag.contains("LastDeathLocation", 10)) {
-            this.setLastDeathLocation(GlobalPos.CODEC.parse(NbtOps.INSTANCE, compoundTag.get("LastDeathLocation")).resultOrPartial(LOGGER::error));
-        }
-
-        if (compoundTag.contains("current_explosion_impact_pos", 9)) {
-            Vec3.CODEC
-                .parse(NbtOps.INSTANCE, compoundTag.get("current_explosion_impact_pos"))
-                .resultOrPartial(LOGGER::error)
-                .ifPresent(vec3 -> this.currentImpulseImpactPos = vec3);
-        }
-
+        this.setLastDeathLocation(compoundTag.read("LastDeathLocation", GlobalPos.CODEC));
+        this.currentImpulseImpactPos = compoundTag.read("current_explosion_impact_pos", Vec3.CODEC).orElse(null);
         this.ignoreFallDamageFromCurrentImpulse = compoundTag.getBoolean("ignore_fall_damage_from_current_explosion");
         this.currentImpulseContextResetGraceTime = compoundTag.getInt("current_impulse_context_reset_grace_time");
     }
@@ -831,11 +818,9 @@ public abstract class Player extends LivingEntity {
             compoundTag.put("ShoulderEntityRight", this.getShoulderEntityRight());
         }
 
-        this.getLastDeathLocation()
-            .flatMap(globalPos -> GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, globalPos).resultOrPartial(LOGGER::error))
-            .ifPresent(tag -> compoundTag.put("LastDeathLocation", tag));
+        this.lastDeathLocation.ifPresent(globalPos -> compoundTag.store("LastDeathLocation", GlobalPos.CODEC, globalPos));
         if (this.currentImpulseImpactPos != null) {
-            compoundTag.put("current_explosion_impact_pos", Vec3.CODEC.encodeStart(NbtOps.INSTANCE, this.currentImpulseImpactPos).getOrThrow());
+            compoundTag.store("current_explosion_impact_pos", Vec3.CODEC, this.currentImpulseImpactPos);
         }
 
         compoundTag.putBoolean("ignore_fall_damage_from_current_explosion", this.ignoreFallDamageFromCurrentImpulse);
@@ -1521,6 +1506,7 @@ public abstract class Player extends LivingEntity {
             this.resetCurrentImpulseContext();
             return true;
         } else {
+            this.propagateFallToPassengers(d, f, damageSource);
             return false;
         }
     }

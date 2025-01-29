@@ -51,6 +51,11 @@ public record TransmuteResult(Holder<Item> item, int count, DataComponentPatch c
         return itemStack2;
     }
 
+    public boolean isResultUnchanged(ItemStack itemStack) {
+        ItemStack itemStack2 = this.apply(itemStack);
+        return ItemStack.matches(itemStack, itemStack2);
+    }
+
     public SlotDisplay display() {
         return new SlotDisplay.ItemStackSlotDisplay(new ItemStack(this.item, this.count, this.components));
     }

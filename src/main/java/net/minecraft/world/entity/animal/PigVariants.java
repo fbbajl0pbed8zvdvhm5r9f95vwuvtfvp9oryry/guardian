@@ -29,7 +29,7 @@ public class PigVariants {
     }
 
     public static void bootstrap(BootstrapContext<PigVariant> bootstrapContext) {
-        register(bootstrapContext, TEMPERATE, PigVariant.ModelType.NORMAL, "pig", SpawnPrioritySelectors.fallback(0));
+        register(bootstrapContext, TEMPERATE, PigVariant.ModelType.NORMAL, "temperate_pig", SpawnPrioritySelectors.fallback(0));
         register(bootstrapContext, WARM, PigVariant.ModelType.NORMAL, "warm_pig", BiomeTags.SPAWNS_WARM_VARIANT_FARM_ANIMALS);
         register(bootstrapContext, COLD, PigVariant.ModelType.COLD, "cold_pig", BiomeTags.SPAWNS_COLD_VARIANT_FARM_ANIMALS);
     }

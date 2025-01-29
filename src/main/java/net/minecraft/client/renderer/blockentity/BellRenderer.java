@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.BellBlockEntity;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class BellRenderer implements BlockEntityRenderer<BellBlockEntity> {
@@ -24,7 +25,7 @@ public class BellRenderer implements BlockEntityRenderer<BellBlockEntity> {
         this.model = new BellModel(context.bakeLayer(ModelLayers.BELL));
     }
 
-    public void render(BellBlockEntity bellBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
+    public void render(BellBlockEntity bellBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {
         VertexConsumer vertexConsumer = BELL_RESOURCE_LOCATION.buffer(multiBufferSource, RenderType::entitySolid);
         this.model.setupAnim(bellBlockEntity, f);
         this.model.renderToBuffer(poseStack, vertexConsumer, i, j);

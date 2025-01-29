@@ -12,6 +12,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class CampfireRenderer implements BlockEntityRenderer<CampfireBlockEntity> {
@@ -22,7 +23,7 @@ public class CampfireRenderer implements BlockEntityRenderer<CampfireBlockEntity
         this.itemRenderer = context.getItemRenderer();
     }
 
-    public void render(CampfireBlockEntity campfireBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
+    public void render(CampfireBlockEntity campfireBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {
         Direction direction = campfireBlockEntity.getBlockState().getValue(CampfireBlock.FACING);
         NonNullList<ItemStack> nonNullList = campfireBlockEntity.getItems();
         int k = (int)campfireBlockEntity.getBlockPos().asLong();

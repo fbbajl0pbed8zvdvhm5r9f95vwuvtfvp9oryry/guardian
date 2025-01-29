@@ -13,6 +13,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BrushableBlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class BrushableBlockRenderer implements BlockEntityRenderer<BrushableBlockEntity> {
@@ -22,7 +23,7 @@ public class BrushableBlockRenderer implements BlockEntityRenderer<BrushableBloc
         this.itemRenderer = context.getItemRenderer();
     }
 
-    public void render(BrushableBlockEntity brushableBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
+    public void render(BrushableBlockEntity brushableBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {
         if (brushableBlockEntity.getLevel() != null) {
             int k = brushableBlockEntity.getBlockState().getValue(BlockStateProperties.DUSTED);
             if (k > 0) {

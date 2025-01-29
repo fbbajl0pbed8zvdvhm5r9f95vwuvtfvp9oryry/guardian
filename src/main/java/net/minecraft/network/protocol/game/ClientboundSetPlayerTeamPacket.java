@@ -13,6 +13,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Team;
 
 public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketListener> {
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundSetPlayerTeamPacket> STREAM_CODEC = Packet.codec(
@@ -140,16 +141,16 @@ public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketLi
         private final Component displayName;
         private final Component playerPrefix;
         private final Component playerSuffix;
-        private final String nametagVisibility;
-        private final String collisionRule;
+        private final Team.Visibility nametagVisibility;
+        private final Team.CollisionRule collisionRule;
         private final ChatFormatting color;
         private final int options;
 
         public Parameters(PlayerTeam playerTeam) {
             this.displayName = playerTeam.getDisplayName();
             this.options = playerTeam.packOptions();
-            this.nametagVisibility = playerTeam.getNameTagVisibility().name;
-            this.collisionRule = playerTeam.getCollisionRule().name;
+            this.nametagVisibility = playerTeam.getNameTagVisibility();
+            this.collisionRule = playerTeam.getCollisionRule();
             this.color = playerTeam.getColor();
             this.playerPrefix = playerTeam.getPlayerPrefix();
             this.playerSuffix = playerTeam.getPlayerSuffix();
@@ -158,8 +159,8 @@ public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketLi
         public Parameters(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
             this.displayName = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(registryFriendlyByteBuf);
             this.options = registryFriendlyByteBuf.readByte();
-            this.nametagVisibility = registryFriendlyByteBuf.readUtf(40);
-            this.collisionRule = registryFriendlyByteBuf.readUtf(40);
+            this.nametagVisibility = Team.Visibility.STREAM_CODEC.decode(registryFriendlyByteBuf);
+            this.collisionRule = Team.CollisionRule.STREAM_CODEC.decode(registryFriendlyByteBuf);
             this.color = registryFriendlyByteBuf.readEnum(ChatFormatting.class);
             this.playerPrefix = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(registryFriendlyByteBuf);
             this.playerSuffix = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(registryFriendlyByteBuf);
@@ -177,11 +178,11 @@ public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketLi
             return this.color;
         }
 
-        public String getNametagVisibility() {
+        public Team.Visibility getNametagVisibility() {
             return this.nametagVisibility;
         }
 
-        public String getCollisionRule() {
+        public Team.CollisionRule getCollisionRule() {
             return this.collisionRule;
         }
 
@@ -196,8 +197,8 @@ public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketLi
         public void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
             ComponentSerialization.TRUSTED_STREAM_CODEC.encode(registryFriendlyByteBuf, this.displayName);
             registryFriendlyByteBuf.writeByte(this.options);
-            registryFriendlyByteBuf.writeUtf(this.nametagVisibility);
-            registryFriendlyByteBuf.writeUtf(this.collisionRule);
+            Team.Visibility.STREAM_CODEC.encode(registryFriendlyByteBuf, this.nametagVisibility);
+            Team.CollisionRule.STREAM_CODEC.encode(registryFriendlyByteBuf, this.collisionRule);
             registryFriendlyByteBuf.writeEnum(this.color);
             ComponentSerialization.TRUSTED_STREAM_CODEC.encode(registryFriendlyByteBuf, this.playerPrefix);
             ComponentSerialization.TRUSTED_STREAM_CODEC.encode(registryFriendlyByteBuf, this.playerSuffix);

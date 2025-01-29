@@ -148,6 +148,7 @@ public class ParticleTypes {
     public static final ParticleType<BlockParticleOption> BLOCK_CRUMBLE = register(
         "block_crumble", false, BlockParticleOption::codec, BlockParticleOption::streamCodec
     );
+    public static final SimpleParticleType FIREFLY = register("firefly", false);
     public static final Codec<ParticleOptions> CODEC = BuiltInRegistries.PARTICLE_TYPE
         .byNameCodec()
         .dispatch("type", ParticleOptions::getType, ParticleType::codec);

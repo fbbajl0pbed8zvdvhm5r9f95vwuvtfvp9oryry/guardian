@@ -91,8 +91,8 @@ public class SignBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.saveAdditional(compoundTag, provider);
         DynamicOps<Tag> dynamicOps = provider.createSerializationContext(NbtOps.INSTANCE);
-        SignText.DIRECT_CODEC.encodeStart(dynamicOps, this.frontText).resultOrPartial(LOGGER::error).ifPresent(tag -> compoundTag.put("front_text", tag));
-        SignText.DIRECT_CODEC.encodeStart(dynamicOps, this.backText).resultOrPartial(LOGGER::error).ifPresent(tag -> compoundTag.put("back_text", tag));
+        compoundTag.store("front_text", SignText.DIRECT_CODEC, dynamicOps, this.frontText);
+        compoundTag.store("back_text", SignText.DIRECT_CODEC, dynamicOps, this.backText);
         compoundTag.putBoolean("is_waxed", this.isWaxed);
     }
 
@@ -100,20 +100,8 @@ public class SignBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
         DynamicOps<Tag> dynamicOps = provider.createSerializationContext(NbtOps.INSTANCE);
-        if (compoundTag.contains("front_text")) {
-            SignText.DIRECT_CODEC
-                .parse(dynamicOps, compoundTag.getCompound("front_text"))
-                .resultOrPartial(LOGGER::error)
-                .ifPresent(signText -> this.frontText = this.loadLines(signText));
-        }
-
-        if (compoundTag.contains("back_text")) {
-            SignText.DIRECT_CODEC
-                .parse(dynamicOps, compoundTag.getCompound("back_text"))
-                .resultOrPartial(LOGGER::error)
-                .ifPresent(signText -> this.backText = this.loadLines(signText));
-        }
-
+        this.frontText = compoundTag.read("front_text", SignText.DIRECT_CODEC, dynamicOps).map(this::loadLines).orElseGet(SignText::new);
+        this.backText = compoundTag.read("back_text", SignText.DIRECT_CODEC, dynamicOps).map(this::loadLines).orElseGet(SignText::new);
         this.isWaxed = compoundTag.getBoolean("is_waxed");
     }
 

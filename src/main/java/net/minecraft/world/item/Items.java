@@ -261,9 +261,11 @@ public class Items {
     public static final Item COBWEB = registerBlock(Blocks.COBWEB);
     public static final Item SHORT_GRASS = registerBlock(Blocks.SHORT_GRASS);
     public static final Item FERN = registerBlock(Blocks.FERN);
+    public static final Item BUSH = registerBlock(Blocks.BUSH);
     public static final Item AZALEA = registerBlock(Blocks.AZALEA);
     public static final Item FLOWERING_AZALEA = registerBlock(Blocks.FLOWERING_AZALEA);
     public static final Item DEAD_BUSH = registerBlock(Blocks.DEAD_BUSH);
+    public static final Item FIREFLY_BUSH = registerBlock(Blocks.FIREFLY_BUSH);
     public static final Item SEAGRASS = registerBlock(Blocks.SEAGRASS);
     public static final Item SEA_PICKLE = registerBlock(Blocks.SEA_PICKLE);
     public static final Item WHITE_WOOL = registerBlock(Blocks.WHITE_WOOL);
@@ -1847,8 +1849,9 @@ public class Items {
                 new BlocksAttacks(
                     0.25F,
                     1.0F,
-                    List.of(BlocksAttacks.DamageReduction.BLOCK_ALL),
+                    List.of(new BlocksAttacks.DamageReduction(90.0F, Optional.empty(), 0.0F, 1.0F)),
                     new BlocksAttacks.ItemDamageFunction(3.0F, 1.0F, 1.0F),
+                    Optional.of(DamageTypeTags.BYPASSES_SHIELD),
                     Optional.of(SoundEvents.SHIELD_BLOCK),
                     Optional.of(SoundEvents.SHIELD_BREAK)
                 )

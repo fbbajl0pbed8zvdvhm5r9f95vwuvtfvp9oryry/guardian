@@ -19,26 +19,31 @@ import net.minecraft.world.phys.Vec3;
 @Environment(EnvType.CLIENT)
 public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements BlockEntityRenderer<T> {
     public static final ResourceLocation BEAM_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/beacon_beam.png");
-    public static final int MAX_RENDER_Y = 1024;
+    public static final int MAX_RENDER_Y = 2048;
+    private static final float BEAM_SCALE_THRESHOLD = 96.0F;
+    public static final float SOLID_BEAM_RADIUS = 0.2F;
+    public static final float BEAM_GLOW_RADIUS = 0.25F;
 
     public BeaconRenderer(BlockEntityRendererProvider.Context context) {
     }
 
     @Override
-    public void render(T blockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
+    public void render(T blockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {
         long l = blockEntity.getLevel().getGameTime();
+        float g = (float)vec3.subtract(blockEntity.getBlockPos().getCenter()).horizontalDistance();
+        float h = Math.max(1.0F, g / 96.0F);
         List<BeaconBeamOwner.Section> list = blockEntity.getBeamSections();
         int k = 0;
 
         for (int m = 0; m < list.size(); m++) {
             BeaconBeamOwner.Section section = list.get(m);
-            renderBeaconBeam(poseStack, multiBufferSource, f, l, k, m == list.size() - 1 ? 1024 : section.getHeight(), section.getColor());
+            renderBeaconBeam(poseStack, multiBufferSource, f, h, l, k, m == list.size() - 1 ? 2048 : section.getHeight(), section.getColor());
             k += section.getHeight();
         }
     }
 
-    private static void renderBeaconBeam(PoseStack poseStack, MultiBufferSource multiBufferSource, float f, long l, int i, int j, int k) {
-        renderBeaconBeam(poseStack, multiBufferSource, BEAM_LOCATION, f, 1.0F, l, i, j, k, 0.2F, 0.25F);
+    private static void renderBeaconBeam(PoseStack poseStack, MultiBufferSource multiBufferSource, float f, float g, long l, int i, int j, int k) {
+        renderBeaconBeam(poseStack, multiBufferSource, BEAM_LOCATION, f, 1.0F, l, i, j, k, 0.2F * g, 0.25F * g);
     }
 
     public static void renderBeaconBeam(
@@ -179,7 +184,7 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements 
 
     @Override
     public int getViewDistance() {
-        return 256;
+        return Integer.MAX_VALUE;
     }
 
     @Override

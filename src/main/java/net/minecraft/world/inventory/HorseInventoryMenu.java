@@ -26,13 +26,19 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
         this.horse = abstractHorse;
         container.startOpen(inventory.player);
         Container container2 = abstractHorse.createEquipmentSlotContainer(EquipmentSlot.SADDLE);
-        this.addSlot(new ArmorSlot(container2, abstractHorse, EquipmentSlot.SADDLE, 0, 8, 18, SADDLE_SLOT_SPRITE));
-        ResourceLocation resourceLocation = abstractHorse instanceof Llama ? LLAMA_ARMOR_SLOT_SPRITE : ARMOR_SLOT_SPRITE;
+        this.addSlot(new ArmorSlot(container2, abstractHorse, EquipmentSlot.SADDLE, 0, 8, 18, SADDLE_SLOT_SPRITE) {
+            @Override
+            public boolean isActive() {
+                return abstractHorse.canUseSlot(EquipmentSlot.SADDLE) && abstractHorse.getType().is(EntityTypeTags.CAN_EQUIP_SADDLE);
+            }
+        });
+        final boolean bl = abstractHorse instanceof Llama;
+        ResourceLocation resourceLocation = bl ? LLAMA_ARMOR_SLOT_SPRITE : ARMOR_SLOT_SPRITE;
         Container container3 = abstractHorse.createEquipmentSlotContainer(EquipmentSlot.BODY);
         this.addSlot(new ArmorSlot(container3, abstractHorse, EquipmentSlot.BODY, 0, 8, 36, resourceLocation) {
             @Override
             public boolean isActive() {
-                return abstractHorse.canUseSlot(EquipmentSlot.BODY) && abstractHorse.getType().is(EntityTypeTags.CAN_WEAR_HORSE_ARMOR);
+                return abstractHorse.canUseSlot(EquipmentSlot.BODY) && (abstractHorse.getType().is(EntityTypeTags.CAN_WEAR_HORSE_ARMOR) || bl);
             }
         });
         if (j > 0) {

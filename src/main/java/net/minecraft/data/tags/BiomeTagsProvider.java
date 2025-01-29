@@ -225,7 +225,7 @@ public class BiomeTagsProvider extends TagsProvider<Biome> {
         this.tag(BiomeTags.SPAWNS_WARM_VARIANT_FARM_ANIMALS)
             .add(Biomes.SAVANNA)
             .add(Biomes.SAVANNA_PLATEAU)
-            .add(Biomes.WINDSWEPT_HILLS)
+            .add(Biomes.WINDSWEPT_SAVANNA)
             .add(Biomes.JUNGLE)
             .add(Biomes.SPARSE_JUNGLE)
             .add(Biomes.BAMBOO_JUNGLE)

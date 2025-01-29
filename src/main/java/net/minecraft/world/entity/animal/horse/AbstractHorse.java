@@ -283,12 +283,7 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
         }
 
         this.hurt(damageSource, i);
-        if (this.isVehicle()) {
-            for (Entity entity : this.getIndirectPassengers()) {
-                entity.hurt(damageSource, i);
-            }
-        }
-
+        this.propagateFallToPassengers(d, f, damageSource);
         this.playBlockFallSound();
         return true;
     }

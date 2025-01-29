@@ -113,7 +113,7 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addDefaultFlowers(builder2);
         BiomeDefaultFeatures.addGiantTaigaVegetation(builder2);
         BiomeDefaultFeatures.addDefaultMushrooms(builder2);
-        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2);
+        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2, true);
         BiomeDefaultFeatures.addCommonBerryBushes(builder2);
         Music music = Musics.createGameMusic(SoundEvents.MUSIC_BIOME_OLD_GROWTH_TAIGA);
         return biome(true, bl ? 0.25F : 0.3F, 0.8F, builder, builder2, music);
@@ -175,7 +175,7 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addWarmFlowers(builder2);
         BiomeDefaultFeatures.addJungleGrass(builder2);
         BiomeDefaultFeatures.addDefaultMushrooms(builder2);
-        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2);
+        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2, true);
         BiomeDefaultFeatures.addJungleVines(builder2);
         if (bl2) {
             BiomeDefaultFeatures.addSparseJungleMelons(builder2);
@@ -201,10 +201,11 @@ public class OverworldBiomes {
             BiomeDefaultFeatures.addMountainTrees(builder2);
         }
 
+        BiomeDefaultFeatures.addBushes(builder2);
         BiomeDefaultFeatures.addDefaultFlowers(builder2);
         BiomeDefaultFeatures.addDefaultGrass(builder2);
         BiomeDefaultFeatures.addDefaultMushrooms(builder2);
-        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2);
+        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2, true);
         BiomeDefaultFeatures.addExtraEmeralds(builder2);
         BiomeDefaultFeatures.addInfestedStone(builder2);
         return biome(true, 0.2F, 0.3F, builder, builder2, NORMAL_MUSIC);
@@ -245,6 +246,8 @@ public class OverworldBiomes {
             BiomeDefaultFeatures.addPlainGrass(builder2);
             if (bl) {
                 builder2.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.PATCH_SUNFLOWER);
+            } else {
+                BiomeDefaultFeatures.addBushes(builder2);
             }
         }
 
@@ -259,13 +262,7 @@ public class OverworldBiomes {
         }
 
         BiomeDefaultFeatures.addDefaultMushrooms(builder2);
-        if (bl) {
-            builder2.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.PATCH_SUGAR_CANE);
-            builder2.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.PATCH_PUMPKIN);
-        } else {
-            BiomeDefaultFeatures.addDefaultExtraVegetation(builder2);
-        }
-
+        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2, true);
         float f = bl2 ? 0.0F : 0.8F;
         return biome(true, f, bl2 ? 0.5F : 0.4F, builder, builder2, NORMAL_MUSIC);
     }
@@ -278,7 +275,7 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addDefaultOres(builder2);
         BiomeDefaultFeatures.addDefaultSoftDisks(builder2);
         BiomeDefaultFeatures.addMushroomFieldVegetation(builder2);
-        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2);
+        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2, true);
         return biome(true, 0.9F, 1.0F, builder, builder2, NORMAL_MUSIC);
     }
 
@@ -302,7 +299,7 @@ public class OverworldBiomes {
         }
 
         BiomeDefaultFeatures.addDefaultMushrooms(builder);
-        BiomeDefaultFeatures.addDefaultExtraVegetation(builder);
+        BiomeDefaultFeatures.addDefaultExtraVegetation(builder, true);
         MobSpawnSettings.Builder builder2 = new MobSpawnSettings.Builder();
         BiomeDefaultFeatures.farmAnimals(builder2);
         builder2.addSpawn(MobCategory.CREATURE, 1, new MobSpawnSettings.SpawnerData(EntityType.HORSE, 2, 6))
@@ -376,7 +373,7 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addDefaultFlowers(builder);
         BiomeDefaultFeatures.addDefaultGrass(builder);
         BiomeDefaultFeatures.addDefaultMushrooms(builder);
-        BiomeDefaultFeatures.addDefaultExtraVegetation(builder);
+        BiomeDefaultFeatures.addDefaultExtraVegetation(builder, true);
         return builder;
     }
 
@@ -446,7 +443,7 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addDefaultFlowers(builder2);
         BiomeDefaultFeatures.addDefaultGrass(builder2);
         BiomeDefaultFeatures.addDefaultMushrooms(builder2);
-        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2);
+        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2, true);
         return new Biome.BiomeBuilder()
             .hasPrecipitation(true)
             .temperature(f)
@@ -498,12 +495,13 @@ public class OverworldBiomes {
                 BiomeDefaultFeatures.addOtherBirchTrees(builder);
             }
 
+            BiomeDefaultFeatures.addBushes(builder);
             BiomeDefaultFeatures.addDefaultFlowers(builder);
             BiomeDefaultFeatures.addForestGrass(builder);
         }
 
         BiomeDefaultFeatures.addDefaultMushrooms(builder);
-        BiomeDefaultFeatures.addDefaultExtraVegetation(builder);
+        BiomeDefaultFeatures.addDefaultExtraVegetation(builder, true);
         MobSpawnSettings.Builder builder2 = new MobSpawnSettings.Builder();
         BiomeDefaultFeatures.farmAnimals(builder2);
         BiomeDefaultFeatures.commonSpawns(builder2);
@@ -533,7 +531,7 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addTaigaTrees(builder2);
         BiomeDefaultFeatures.addDefaultFlowers(builder2);
         BiomeDefaultFeatures.addTaigaGrass(builder2);
-        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2);
+        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2, true);
         if (bl) {
             BiomeDefaultFeatures.addRareBerryBushes(builder2);
         } else {
@@ -576,7 +574,7 @@ public class OverworldBiomes {
             BiomeDefaultFeatures.addLeafLitterPatch(builder2);
         }
 
-        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2);
+        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2, true);
         return new Biome.BiomeBuilder()
             .hasPrecipitation(true)
             .temperature(0.7F)
@@ -693,10 +691,11 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addDefaultOres(builder2);
         BiomeDefaultFeatures.addDefaultSoftDisks(builder2);
         BiomeDefaultFeatures.addWaterTrees(builder2);
+        BiomeDefaultFeatures.addBushes(builder2);
         BiomeDefaultFeatures.addDefaultFlowers(builder2);
         BiomeDefaultFeatures.addDefaultGrass(builder2);
         BiomeDefaultFeatures.addDefaultMushrooms(builder2);
-        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2);
+        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2, true);
         if (!bl) {
             builder2.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, AquaticPlacements.SEAGRASS_RIVER);
         }
@@ -720,7 +719,7 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addDefaultFlowers(builder2);
         BiomeDefaultFeatures.addDefaultGrass(builder2);
         BiomeDefaultFeatures.addDefaultMushrooms(builder2);
-        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2);
+        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2, true);
         float f;
         if (bl) {
             f = 0.05F;
@@ -817,7 +816,7 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addFrozenSprings(builder);
         BiomeDefaultFeatures.addDefaultOres(builder);
         BiomeDefaultFeatures.addDefaultSoftDisks(builder);
-        BiomeDefaultFeatures.addDefaultExtraVegetation(builder);
+        BiomeDefaultFeatures.addDefaultExtraVegetation(builder, false);
         BiomeDefaultFeatures.addExtraEmeralds(builder);
         BiomeDefaultFeatures.addInfestedStone(builder);
         Music music = Musics.createGameMusic(SoundEvents.MUSIC_BIOME_SNOWY_SLOPES);
@@ -836,7 +835,7 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addDefaultOres(builder);
         BiomeDefaultFeatures.addDefaultSoftDisks(builder);
         BiomeDefaultFeatures.addGroveTrees(builder);
-        BiomeDefaultFeatures.addDefaultExtraVegetation(builder);
+        BiomeDefaultFeatures.addDefaultExtraVegetation(builder, false);
         BiomeDefaultFeatures.addExtraEmeralds(builder);
         BiomeDefaultFeatures.addInfestedStone(builder);
         Music music = Musics.createGameMusic(SoundEvents.MUSIC_BIOME_GROVE);
@@ -869,7 +868,7 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addDefaultSoftDisks(builder2);
         BiomeDefaultFeatures.addPlainVegetation(builder2);
         BiomeDefaultFeatures.addDefaultMushrooms(builder2);
-        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2);
+        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2, false);
         BiomeDefaultFeatures.addDripstone(builder2);
         Music music = Musics.createGameMusic(SoundEvents.MUSIC_BIOME_DRIPSTONE_CAVES);
         return biome(true, 0.8F, 0.4F, builder, builder2, music);
@@ -890,7 +889,7 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addDefaultSoftDisks(builder2);
         BiomeDefaultFeatures.addPlainVegetation(builder2);
         BiomeDefaultFeatures.addDefaultMushrooms(builder2);
-        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2);
+        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2, false);
         BiomeDefaultFeatures.addSculk(builder2);
         Music music = Musics.createGameMusic(SoundEvents.MUSIC_BIOME_DEEP_DARK);
         return biome(true, 0.8F, 0.4F, builder, builder2, music);

@@ -41,7 +41,10 @@ public class DecoratedPotBlockEntity extends BlockEntity implements Randomizable
     @Override
     protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.saveAdditional(compoundTag, provider);
-        this.decorations.save(compoundTag);
+        if (!this.decorations.equals(PotDecorations.EMPTY)) {
+            compoundTag.store("sherds", PotDecorations.CODEC, this.decorations);
+        }
+
         if (!this.trySaveLootTable(compoundTag) && !this.item.isEmpty()) {
             compoundTag.put("item", this.item.save(provider));
         }
@@ -50,7 +53,7 @@ public class DecoratedPotBlockEntity extends BlockEntity implements Randomizable
     @Override
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
-        this.decorations = PotDecorations.load(compoundTag);
+        this.decorations = compoundTag.read("sherds", PotDecorations.CODEC).orElse(PotDecorations.EMPTY);
         if (!this.tryLoadLootTable(compoundTag)) {
             if (compoundTag.contains("item", 10)) {
                 this.item = ItemStack.parse(provider, compoundTag.getCompound("item")).orElse(ItemStack.EMPTY);

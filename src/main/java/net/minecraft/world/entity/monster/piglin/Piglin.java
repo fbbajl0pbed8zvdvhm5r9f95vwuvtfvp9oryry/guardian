@@ -336,6 +336,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         return this.random.nextFloat() < 0.5 ? new ItemStack(Items.CROSSBOW) : new ItemStack(Items.GOLDEN_SWORD);
     }
 
+    @Nullable
     @Override
     public TagKey<Item> getPreferredWeaponType() {
         return this.isBaby() ? null : ItemTags.PIGLIN_PREFERRED_WEAPONS;
@@ -455,9 +456,10 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
 
     private Entity getTopPassenger(Entity entity, int i) {
         List<Entity> list = entity.getPassengers();
-        return i != 1 && !list.isEmpty() ? this.getTopPassenger(list.get(0), i - 1) : entity;
+        return i != 1 && !list.isEmpty() ? this.getTopPassenger(list.getFirst(), i - 1) : entity;
     }
 
+    @Nullable
     @Override
     protected SoundEvent getAmbientSound() {
         return this.level().isClientSide ? null : PiglinAi.getSoundForCurrentActivity(this).orElse(null);

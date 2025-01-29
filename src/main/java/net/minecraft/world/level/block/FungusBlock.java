@@ -20,7 +20,7 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class FungusBlock extends BushBlock implements BonemealableBlock {
+public class FungusBlock extends VegetationBlock implements BonemealableBlock {
     public static final MapCodec<FungusBlock> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 ResourceKey.codec(Registries.CONFIGURED_FEATURE).fieldOf("feature").forGetter(fungusBlock -> fungusBlock.feature),

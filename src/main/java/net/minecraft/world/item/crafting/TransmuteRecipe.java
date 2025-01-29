@@ -46,7 +46,11 @@ public class TransmuteRecipe implements CraftingRecipe {
         for (int i = 0; i < craftingInput.size(); i++) {
             ItemStack itemStack = craftingInput.getItem(i);
             if (!itemStack.isEmpty()) {
-                if (!bl && this.input.test(itemStack) && itemStack.getItem() != this.result.item().value()) {
+                if (!bl && this.input.test(itemStack)) {
+                    if (this.result.isResultUnchanged(itemStack)) {
+                        return false;
+                    }
+
                     bl = true;
                 } else {
                     if (bl2 || !this.material.test(itemStack)) {
@@ -62,16 +66,14 @@ public class TransmuteRecipe implements CraftingRecipe {
     }
 
     public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
-        ItemStack itemStack = ItemStack.EMPTY;
-
         for (int i = 0; i < craftingInput.size(); i++) {
-            ItemStack itemStack2 = craftingInput.getItem(i);
-            if (!itemStack2.isEmpty() && this.input.test(itemStack2) && itemStack2.getItem() != this.result.item().value()) {
-                itemStack = itemStack2;
+            ItemStack itemStack = craftingInput.getItem(i);
+            if (!itemStack.isEmpty() && this.input.test(itemStack)) {
+                return this.result.apply(itemStack);
             }
         }
 
-        return this.result.apply(itemStack);
+        return ItemStack.EMPTY;
     }
 
     @Override

@@ -1,11 +1,16 @@
 package net.minecraft.world.scores;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Objects;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.numbers.NumberFormat;
+import net.minecraft.network.chat.numbers.NumberFormatTypes;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
 public class Objective {
@@ -36,6 +41,10 @@ public class Objective {
         this.renderType = renderType;
         this.displayAutoUpdate = bl;
         this.numberFormat = numberFormat;
+    }
+
+    public Objective.Packed pack() {
+        return new Objective.Packed(this.name, this.criteria, this.displayName, this.renderType, this.displayAutoUpdate, Optional.ofNullable(this.numberFormat));
     }
 
     public Scoreboard getScoreboard() {
@@ -100,6 +109,29 @@ public class Objective {
     public void setNumberFormat(@Nullable NumberFormat numberFormat) {
         this.numberFormat = numberFormat;
         this.scoreboard.onObjectiveChanged(this);
+    }
+
+    public record Packed(
+        String name,
+        ObjectiveCriteria criteria,
+        Component displayName,
+        ObjectiveCriteria.RenderType renderType,
+        boolean displayAutoUpdate,
+        Optional<NumberFormat> numberFormat
+    ) {
+        public static final Codec<Objective.Packed> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    Codec.STRING.fieldOf("Name").forGetter(Objective.Packed::name),
+                    ObjectiveCriteria.CODEC.optionalFieldOf("CriteriaName", ObjectiveCriteria.DUMMY).forGetter(Objective.Packed::criteria),
+                    ComponentSerialization.CODEC.fieldOf("DisplayName").forGetter(Objective.Packed::displayName),
+                    ObjectiveCriteria.RenderType.CODEC
+                        .optionalFieldOf("RenderType", ObjectiveCriteria.RenderType.INTEGER)
+                        .forGetter(Objective.Packed::renderType),
+                    Codec.BOOL.optionalFieldOf("display_auto_update", false).forGetter(Objective.Packed::displayAutoUpdate),
+                    NumberFormatTypes.CODEC.optionalFieldOf("format").forGetter(Objective.Packed::numberFormat)
+                )
+                .apply(instance, Objective.Packed::new)
+        );
     }
 }
 

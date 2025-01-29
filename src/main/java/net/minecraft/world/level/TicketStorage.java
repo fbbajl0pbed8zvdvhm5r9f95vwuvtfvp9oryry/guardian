@@ -2,6 +2,8 @@ package net.minecraft.world.level;
 
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -12,11 +14,9 @@ import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ChunkLevel;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.FullChunkStatus;
@@ -24,14 +24,18 @@ import net.minecraft.server.level.Ticket;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import org.slf4j.Logger;
 
 public class TicketStorage extends SavedData {
     private static final int INITIAL_TICKET_LIST_CAPACITY = 4;
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final String FILE_ID = "chunks";
-    private static final String TAG_TICKETS = "tickets";
-    private static final String TAG_CHUNK_POS = "chunk_pos";
+    private static final Codec<Pair<ChunkPos, Ticket>> TICKET_ENTRY = Codec.mapPair(ChunkPos.CODEC.fieldOf("chunk_pos"), Ticket.CODEC).codec();
+    public static final Codec<TicketStorage> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(TICKET_ENTRY.listOf().optionalFieldOf("tickets", List.of()).forGetter(TicketStorage::packTickets))
+            .apply(instance, TicketStorage::fromPacked)
+    );
+    public static final SavedDataType<TicketStorage> TYPE = new SavedDataType<>("chunks", TicketStorage::new, CODEC, DataFixTypes.SAVED_DATA_FORCED_CHUNKS);
     private final Long2ObjectOpenHashMap<List<Ticket>> tickets;
     private final Long2ObjectOpenHashMap<List<Ticket>> deactivatedTickets;
     private LongSet chunksWithForcedTickets = new LongOpenHashSet();
@@ -39,10 +43,6 @@ public class TicketStorage extends SavedData {
     private TicketStorage.ChunkUpdated loadingChunkUpdatedListener;
     @Nullable
     private TicketStorage.ChunkUpdated simulationChunkUpdatedListener;
-
-    public static SavedData.Factory<TicketStorage> factory() {
-        return new SavedData.Factory<>(TicketStorage::new, TicketStorage::load, DataFixTypes.SAVED_DATA_FORCED_CHUNKS);
-    }
 
     private TicketStorage(Long2ObjectOpenHashMap<List<Ticket>> long2ObjectOpenHashMap, Long2ObjectOpenHashMap<List<Ticket>> long2ObjectOpenHashMap2) {
         this.tickets = long2ObjectOpenHashMap;
@@ -54,41 +54,39 @@ public class TicketStorage extends SavedData {
         this(new Long2ObjectOpenHashMap<>(4), new Long2ObjectOpenHashMap<>());
     }
 
-    public static TicketStorage load(CompoundTag compoundTag, HolderLookup.Provider provider) {
+    private static TicketStorage fromPacked(List<Pair<ChunkPos, Ticket>> list) {
         Long2ObjectOpenHashMap<List<Ticket>> long2ObjectOpenHashMap = new Long2ObjectOpenHashMap<>();
-        ListTag listTag = compoundTag.getList("tickets", 10);
 
-        for (int i = 0; i < listTag.size(); i++) {
-            CompoundTag compoundTag2 = listTag.getCompound(i);
-            Ticket ticket = Ticket.load(compoundTag2);
-            if (ticket == null) {
-                LOGGER.warn("Failed to load invalid saved ticket: {} ", compoundTag2);
-            } else {
-                ChunkPos chunkPos = new ChunkPos(compoundTag2.getLong("chunk_pos"));
-                List<Ticket> list = long2ObjectOpenHashMap.computeIfAbsent(chunkPos.toLong(), l -> new ObjectArrayList<>(4));
-                list.add(ticket);
-            }
+        for (Pair<ChunkPos, Ticket> pair : list) {
+            ChunkPos chunkPos = pair.getFirst();
+            List<Ticket> list2 = long2ObjectOpenHashMap.computeIfAbsent(chunkPos.toLong(), l -> new ObjectArrayList<>(4));
+            list2.add(pair.getSecond());
         }
 
         return new TicketStorage(new Long2ObjectOpenHashMap<>(4), long2ObjectOpenHashMap);
     }
 
-    @Override
-    public CompoundTag save(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        ListTag listTag = new ListTag();
-        this.tickets.forEach((long_, list) -> saveTicketsForChunk(listTag, long_, (List<Ticket>)list));
-        this.deactivatedTickets.forEach((long_, list) -> saveTicketsForChunk(listTag, long_, (List<Ticket>)list));
-        compoundTag.put("tickets", listTag);
-        return compoundTag;
+    private List<Pair<ChunkPos, Ticket>> packTickets() {
+        List<Pair<ChunkPos, Ticket>> list = new ArrayList<>();
+        this.forEachTicket((chunkPos, ticket) -> {
+            if (ticket.getType().persist()) {
+                list.add(new Pair<>(chunkPos, ticket));
+            }
+        });
+        return list;
     }
 
-    private static void saveTicketsForChunk(ListTag listTag, long l, List<Ticket> list) {
-        for (Ticket ticket : list) {
-            if (ticket.getType().persist()) {
-                CompoundTag compoundTag = new CompoundTag();
-                compoundTag.putLong("chunk_pos", l);
-                ticket.save(compoundTag);
-                listTag.add(compoundTag);
+    private void forEachTicket(BiConsumer<ChunkPos, Ticket> biConsumer) {
+        forEachTicket(biConsumer, this.tickets);
+        forEachTicket(biConsumer, this.deactivatedTickets);
+    }
+
+    private static void forEachTicket(BiConsumer<ChunkPos, Ticket> biConsumer, Long2ObjectOpenHashMap<List<Ticket>> long2ObjectOpenHashMap) {
+        for (Entry<List<Ticket>> entry : Long2ObjectMaps.fastIterable(long2ObjectOpenHashMap)) {
+            ChunkPos chunkPos = new ChunkPos(entry.getLongKey());
+
+            for (Ticket ticket : entry.getValue()) {
+                biConsumer.accept(chunkPos, ticket);
             }
         }
     }

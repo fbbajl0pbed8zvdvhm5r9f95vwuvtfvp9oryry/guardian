@@ -31,6 +31,10 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, Signal
 
     int getHeight(Heightmap.Types types, int i, int j);
 
+    default int getHeight(Heightmap.Types types, BlockPos blockPos) {
+        return this.getHeight(types, blockPos.getX(), blockPos.getZ());
+    }
+
     int getSkyDarken();
 
     BiomeManager getBiomeManager();

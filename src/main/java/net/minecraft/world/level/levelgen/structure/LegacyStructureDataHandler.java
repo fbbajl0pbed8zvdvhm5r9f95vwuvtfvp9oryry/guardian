@@ -200,7 +200,7 @@ public class LegacyStructureDataHandler {
 
                 String string6 = string + "_index";
                 StructureFeatureIndexSavedData structureFeatureIndexSavedData = dimensionDataStorage.computeIfAbsent(
-                    StructureFeatureIndexSavedData.factory(), string6
+                    StructureFeatureIndexSavedData.type(string6)
                 );
                 if (structureFeatureIndexSavedData.getAll().isEmpty()) {
                     StructureFeatureIndexSavedData structureFeatureIndexSavedData2 = new StructureFeatureIndexSavedData();

@@ -16,6 +16,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -45,7 +46,7 @@ public class GameTestInfo {
     private boolean done;
     private final Rotation extraRotation;
     @Nullable
-    private Throwable error;
+    private GameTestException error;
     @Nullable
     private TestInstanceBlockEntity testInstanceBlockEntity;
 
@@ -70,7 +71,7 @@ public class GameTestInfo {
         if (!this.placedStructure) {
             TestInstanceBlockEntity testInstanceBlockEntity = this.getTestInstanceBlockEntity();
             if (!testInstanceBlockEntity.placeStructure()) {
-                this.fail(new IllegalStateException("Failed to place test structure for " + testInstanceBlockEntity.getTestName()));
+                this.fail(Component.translatable("test.error.structure.failure", testInstanceBlockEntity.getTestName().getString()));
             }
 
             this.placedStructure = true;
@@ -85,11 +86,15 @@ public class GameTestInfo {
     public void tick(GameTestRunner gameTestRunner) {
         if (!this.isDone()) {
             if (!this.placedStructure) {
-                this.fail(new IllegalStateException("Ticking test before placing structure"));
+                this.fail(Component.translatable("test.error.ticking_without_structure"));
             }
 
             if (this.testInstanceBlockEntity == null) {
-                this.fail(new IllegalStateException("Running test without structure block entity"));
+                this.fail(Component.translatable("test.error.missing_block_entity"));
+            }
+
+            if (this.error != null) {
+                this.finish();
             }
 
             if (this.chunksLoaded
@@ -121,8 +126,10 @@ public class GameTestInfo {
                 if (entry.getLongValue() <= this.tickCount) {
                     try {
                         entry.getKey().run();
+                    } catch (GameTestException gameTestException) {
+                        this.fail(gameTestException);
                     } catch (Exception exception) {
-                        this.fail(exception);
+                        this.fail(new UnknownGameTestException(exception));
                     }
 
                     objectIterator.remove();
@@ -131,11 +138,13 @@ public class GameTestInfo {
 
             if (this.tickCount > this.timeoutTicks) {
                 if (this.sequences.isEmpty()) {
-                    this.fail(new GameTestTimeoutException("Didn't succeed or fail within " + this.test.value().maxTicks() + " ticks"));
+                    this.fail(new GameTestTimeoutException(Component.translatable("test.error.timeout.no_result", this.test.value().maxTicks())));
                 } else {
                     this.sequences.forEach(gameTestSequence -> gameTestSequence.tickAndFailIfNotComplete(this.tickCount));
                     if (this.error == null) {
-                        this.fail(new GameTestTimeoutException("No sequences finished"));
+                        this.fail(
+                            new GameTestTimeoutException(Component.translatable("test.error.timeout.no_sequences_finished", this.test.value().maxTicks()))
+                        );
                     }
                 }
             } else {
@@ -151,8 +160,10 @@ public class GameTestInfo {
 
             try {
                 this.test.value().run(new GameTestHelper(this));
+            } catch (GameTestException gameTestException) {
+                this.fail(gameTestException);
             } catch (Exception exception) {
-                this.fail(exception);
+                this.fail(new UnknownGameTestException(exception));
             }
         }
     }
@@ -239,13 +250,16 @@ public class GameTestInfo {
         }
     }
 
-    public void fail(Throwable throwable) {
-        this.error = throwable;
-        this.finish();
+    public void fail(Component component) {
+        this.fail(new GameTestAssertException(component, this.tickCount));
+    }
+
+    public void fail(GameTestException gameTestException) {
+        this.error = gameTestException;
     }
 
     @Nullable
-    public Throwable getError() {
+    public GameTestException getError() {
         return this.error;
     }
 

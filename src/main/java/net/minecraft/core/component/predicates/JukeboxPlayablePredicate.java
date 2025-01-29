@@ -34,7 +34,7 @@ public record JukeboxPlayablePredicate(Optional<HolderSet<JukeboxSong>> song) im
 
         for (Holder<JukeboxSong> holder : this.song.get()) {
             Optional<ResourceKey<JukeboxSong>> optional = holder.unwrapKey();
-            if (!optional.isEmpty() && optional.get() == jukeboxPlayable.song().key()) {
+            if (!optional.isEmpty() && optional.equals(jukeboxPlayable.song().key())) {
                 bl = true;
                 break;
             }

@@ -2,7 +2,6 @@ package net.minecraft.world.entity;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Maps;
-import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
 import java.util.HashSet;
 import java.util.List;
@@ -84,10 +83,8 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.ticks.ContainerSingleItem;
-import org.slf4j.Logger;
 
 public abstract class Mob extends LivingEntity implements EquipmentUser, Leashable, Targeting {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final EntityDataAccessor<Byte> DATA_MOB_FLAGS_ID = SynchedEntityData.defineId(Mob.class, EntityDataSerializers.BYTE);
     private static final int MOB_FLAG_NO_AI = 1;
     private static final int MOB_FLAG_LEFTHANDED = 2;
@@ -344,13 +341,13 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         super.addAdditionalSaveData(compoundTag);
         compoundTag.putBoolean("CanPickUpLoot", this.canPickUpLoot());
         compoundTag.putBoolean("PersistenceRequired", this.persistenceRequired);
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         if (!this.equipment.isEmpty()) {
-            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-            compoundTag.put("equipment", EntityEquipment.CODEC.encodeStart(registryOps, this.equipment).getOrThrow());
+            compoundTag.store("equipment", EntityEquipment.CODEC, registryOps, this.equipment);
         }
 
         if (!this.dropChances.equals(DropChances.DEFAULT)) {
-            compoundTag.put("drop_chances", DropChances.CODEC.encodeStart(NbtOps.INSTANCE, this.dropChances).getOrThrow());
+            compoundTag.store("drop_chances", DropChances.CODEC, registryOps, this.dropChances);
         }
 
         this.writeLeashData(compoundTag, this.leashData);
@@ -373,25 +370,9 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         super.readAdditionalSaveData(compoundTag);
         this.setCanPickUpLoot(compoundTag.getBoolean("CanPickUpLoot"));
         this.persistenceRequired = compoundTag.getBoolean("PersistenceRequired");
-        if (compoundTag.contains("equipment")) {
-            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-            EntityEquipment.CODEC
-                .parse(registryOps, compoundTag.get("equipment"))
-                .resultOrPartial(string -> LOGGER.warn("Failed to parse equipment: {}", string))
-                .ifPresent(entityEquipment -> this.equipment = entityEquipment);
-        } else {
-            this.equipment = new EntityEquipment();
-        }
-
-        if (compoundTag.contains("drop_chances")) {
-            DropChances.CODEC
-                .parse(NbtOps.INSTANCE, compoundTag.get("drop_chances"))
-                .resultOrPartial(string -> LOGGER.warn("Failed to parse mob drop chances: {}", string))
-                .ifPresent(dropChances -> this.dropChances = dropChances);
-        } else {
-            this.dropChances = DropChances.DEFAULT;
-        }
-
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        this.equipment = compoundTag.read("equipment", EntityEquipment.CODEC, registryOps).orElseGet(EntityEquipment::new);
+        this.dropChances = compoundTag.read("drop_chances", DropChances.CODEC, registryOps).orElse(DropChances.DEFAULT);
         this.readLeashData(compoundTag);
         this.setLeftHanded(compoundTag.getBoolean("LeftHanded"));
         if (compoundTag.contains("DeathLootTable", 8)) {
