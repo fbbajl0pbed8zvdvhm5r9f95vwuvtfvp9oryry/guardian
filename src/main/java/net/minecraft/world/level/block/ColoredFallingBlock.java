@@ -15,10 +15,10 @@ public class ColoredFallingBlock extends FallingBlock {
             )
             .apply(instance, ColoredFallingBlock::new)
     );
-    private final ColorRGBA dustColor;
+    protected final ColorRGBA dustColor;
 
     @Override
-    public MapCodec<ColoredFallingBlock> codec() {
+    public MapCodec<? extends ColoredFallingBlock> codec() {
         return CODEC;
     }
 

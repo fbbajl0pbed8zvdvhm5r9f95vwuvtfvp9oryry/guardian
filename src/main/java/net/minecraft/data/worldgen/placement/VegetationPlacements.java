@@ -58,6 +58,7 @@ public class VegetationPlacements {
     public static final ResourceKey<PlacedFeature> PATCH_TALL_GRASS_2 = PlacementUtils.createKey("patch_tall_grass_2");
     public static final ResourceKey<PlacedFeature> PATCH_TALL_GRASS = PlacementUtils.createKey("patch_tall_grass");
     public static final ResourceKey<PlacedFeature> PATCH_LARGE_FERN = PlacementUtils.createKey("patch_large_fern");
+    public static final ResourceKey<PlacedFeature> PATCH_BUSH = PlacementUtils.createKey("patch_bush");
     public static final ResourceKey<PlacedFeature> PATCH_LEAF_LITTER = PlacementUtils.createKey("patch_leaf_litter");
     public static final ResourceKey<PlacedFeature> PATCH_CACTUS_DESERT = PlacementUtils.createKey("patch_cactus_desert");
     public static final ResourceKey<PlacedFeature> PATCH_CACTUS_DECORATED = PlacementUtils.createKey("patch_cactus_decorated");
@@ -65,6 +66,9 @@ public class VegetationPlacements {
     public static final ResourceKey<PlacedFeature> PATCH_SUGAR_CANE_DESERT = PlacementUtils.createKey("patch_sugar_cane_desert");
     public static final ResourceKey<PlacedFeature> PATCH_SUGAR_CANE_BADLANDS = PlacementUtils.createKey("patch_sugar_cane_badlands");
     public static final ResourceKey<PlacedFeature> PATCH_SUGAR_CANE = PlacementUtils.createKey("patch_sugar_cane");
+    public static final ResourceKey<PlacedFeature> PATCH_FIREFLY_BUSH_SWAMP = PlacementUtils.createKey("patch_firefly_bush_swamp");
+    public static final ResourceKey<PlacedFeature> PATCH_FIREFLY_BUSH_NEAR_WATER = PlacementUtils.createKey("patch_firefly_bush_near_water");
+    public static final ResourceKey<PlacedFeature> PATCH_FIREFLY_BUSH_NEAR_WATER_SWAMP = PlacementUtils.createKey("patch_firefly_bush_near_water_swamp");
     public static final ResourceKey<PlacedFeature> BROWN_MUSHROOM_NETHER = PlacementUtils.createKey("brown_mushroom_nether");
     public static final ResourceKey<PlacedFeature> RED_MUSHROOM_NETHER = PlacementUtils.createKey("red_mushroom_nether");
     public static final ResourceKey<PlacedFeature> BROWN_MUSHROOM_NORMAL = PlacementUtils.createKey("brown_mushroom_normal");
@@ -170,52 +174,56 @@ public class VegetationPlacements {
         Holder<ConfiguredFeature<?, ?>> holder10 = holderGetter.getOrThrow(VegetationFeatures.PATCH_GRASS_JUNGLE);
         Holder<ConfiguredFeature<?, ?>> holder11 = holderGetter.getOrThrow(VegetationFeatures.SINGLE_PIECE_OF_GRASS);
         Holder<ConfiguredFeature<?, ?>> holder12 = holderGetter.getOrThrow(VegetationFeatures.PATCH_DEAD_BUSH);
-        Holder<ConfiguredFeature<?, ?>> holder13 = holderGetter.getOrThrow(VegetationFeatures.PATCH_MELON);
-        Holder<ConfiguredFeature<?, ?>> holder14 = holderGetter.getOrThrow(VegetationFeatures.PATCH_BERRY_BUSH);
-        Holder<ConfiguredFeature<?, ?>> holder15 = holderGetter.getOrThrow(VegetationFeatures.PATCH_WATERLILY);
-        Holder<ConfiguredFeature<?, ?>> holder16 = holderGetter.getOrThrow(VegetationFeatures.PATCH_TALL_GRASS);
-        Holder<ConfiguredFeature<?, ?>> holder17 = holderGetter.getOrThrow(VegetationFeatures.PATCH_LARGE_FERN);
-        Holder<ConfiguredFeature<?, ?>> holder18 = holderGetter.getOrThrow(VegetationFeatures.PATCH_CACTUS);
-        Holder<ConfiguredFeature<?, ?>> holder19 = holderGetter.getOrThrow(VegetationFeatures.PATCH_SUGAR_CANE);
-        Holder<ConfiguredFeature<?, ?>> holder20 = holderGetter.getOrThrow(VegetationFeatures.PATCH_BROWN_MUSHROOM);
-        Holder<ConfiguredFeature<?, ?>> holder21 = holderGetter.getOrThrow(VegetationFeatures.PATCH_RED_MUSHROOM);
-        Holder<ConfiguredFeature<?, ?>> holder22 = holderGetter.getOrThrow(VegetationFeatures.FLOWER_DEFAULT);
-        Holder<ConfiguredFeature<?, ?>> holder23 = holderGetter.getOrThrow(VegetationFeatures.FLOWER_FLOWER_FOREST);
-        Holder<ConfiguredFeature<?, ?>> holder24 = holderGetter.getOrThrow(VegetationFeatures.FLOWER_SWAMP);
-        Holder<ConfiguredFeature<?, ?>> holder25 = holderGetter.getOrThrow(VegetationFeatures.FLOWER_PLAIN);
-        Holder<ConfiguredFeature<?, ?>> holder26 = holderGetter.getOrThrow(VegetationFeatures.FLOWER_MEADOW);
-        Holder<ConfiguredFeature<?, ?>> holder27 = holderGetter.getOrThrow(VegetationFeatures.FLOWER_CHERRY);
-        Holder<ConfiguredFeature<?, ?>> holder28 = holderGetter.getOrThrow(VegetationFeatures.FLOWER_PALE_GARDEN);
-        Holder<ConfiguredFeature<?, ?>> holder29 = holderGetter.getOrThrow(VegetationFeatures.WILDFLOWERS_BIRCH_FOREST);
-        Holder<ConfiguredFeature<?, ?>> holder30 = holderGetter.getOrThrow(VegetationFeatures.WILDFLOWERS_MEADOW);
-        Holder<ConfiguredFeature<?, ?>> holder31 = holderGetter.getOrThrow(VegetationFeatures.TREES_PLAINS);
-        Holder<ConfiguredFeature<?, ?>> holder32 = holderGetter.getOrThrow(VegetationFeatures.DARK_FOREST_VEGETATION);
-        Holder<ConfiguredFeature<?, ?>> holder33 = holderGetter.getOrThrow(VegetationFeatures.PALE_GARDEN_VEGETATION);
-        Holder<ConfiguredFeature<?, ?>> holder34 = holderGetter.getOrThrow(VegetationFeatures.FOREST_FLOWERS);
-        Holder<ConfiguredFeature<?, ?>> holder35 = holderGetter.getOrThrow(VegetationFeatures.PALE_FOREST_FLOWERS);
-        Holder<ConfiguredFeature<?, ?>> holder36 = holderGetter.getOrThrow(VegetationFeatures.PALE_MOSS_PATCH);
-        Holder<ConfiguredFeature<?, ?>> holder37 = holderGetter.getOrThrow(VegetationFeatures.TREES_FLOWER_FOREST);
-        Holder<ConfiguredFeature<?, ?>> holder38 = holderGetter.getOrThrow(VegetationFeatures.MEADOW_TREES);
-        Holder<ConfiguredFeature<?, ?>> holder39 = holderGetter.getOrThrow(VegetationFeatures.TREES_TAIGA);
-        Holder<ConfiguredFeature<?, ?>> holder40 = holderGetter.getOrThrow(VegetationFeatures.TREES_GROVE);
-        Holder<ConfiguredFeature<?, ?>> holder41 = holderGetter.getOrThrow(TreeFeatures.OAK);
-        Holder<ConfiguredFeature<?, ?>> holder42 = holderGetter.getOrThrow(TreeFeatures.SPRUCE);
-        Holder<ConfiguredFeature<?, ?>> holder43 = holderGetter.getOrThrow(TreeFeatures.CHERRY_BEES_005);
-        Holder<ConfiguredFeature<?, ?>> holder44 = holderGetter.getOrThrow(TreeFeatures.SWAMP_OAK);
-        Holder<ConfiguredFeature<?, ?>> holder45 = holderGetter.getOrThrow(VegetationFeatures.TREES_SAVANNA);
-        Holder<ConfiguredFeature<?, ?>> holder46 = holderGetter.getOrThrow(VegetationFeatures.BIRCH_TALL);
-        Holder<ConfiguredFeature<?, ?>> holder47 = holderGetter.getOrThrow(TreeFeatures.BIRCH_BEES_0002);
-        Holder<ConfiguredFeature<?, ?>> holder48 = holderGetter.getOrThrow(VegetationFeatures.TREES_WINDSWEPT_HILLS);
-        Holder<ConfiguredFeature<?, ?>> holder49 = holderGetter.getOrThrow(VegetationFeatures.TREES_WATER);
-        Holder<ConfiguredFeature<?, ?>> holder50 = holderGetter.getOrThrow(VegetationFeatures.TREES_BIRCH_AND_OAK_LEAF_LITTER);
-        Holder<ConfiguredFeature<?, ?>> holder51 = holderGetter.getOrThrow(VegetationFeatures.TREES_SPARSE_JUNGLE);
-        Holder<ConfiguredFeature<?, ?>> holder52 = holderGetter.getOrThrow(VegetationFeatures.TREES_OLD_GROWTH_SPRUCE_TAIGA);
-        Holder<ConfiguredFeature<?, ?>> holder53 = holderGetter.getOrThrow(VegetationFeatures.TREES_OLD_GROWTH_PINE_TAIGA);
-        Holder<ConfiguredFeature<?, ?>> holder54 = holderGetter.getOrThrow(VegetationFeatures.TREES_JUNGLE);
-        Holder<ConfiguredFeature<?, ?>> holder55 = holderGetter.getOrThrow(VegetationFeatures.BAMBOO_VEGETATION);
-        Holder<ConfiguredFeature<?, ?>> holder56 = holderGetter.getOrThrow(VegetationFeatures.MUSHROOM_ISLAND_VEGETATION);
-        Holder<ConfiguredFeature<?, ?>> holder57 = holderGetter.getOrThrow(VegetationFeatures.MANGROVE_VEGETATION);
-        Holder<ConfiguredFeature<?, ?>> holder58 = holderGetter.getOrThrow(TreeFeatures.OAK_LEAF_LITTER);
+        Holder<ConfiguredFeature<?, ?>> holder13 = holderGetter.getOrThrow(VegetationFeatures.PATCH_FIREFLY_BUSH);
+        Holder<ConfiguredFeature<?, ?>> holder14 = holderGetter.getOrThrow(VegetationFeatures.PATCH_FIREFLY_BUSH_SPARSE);
+        Holder<ConfiguredFeature<?, ?>> holder15 = holderGetter.getOrThrow(VegetationFeatures.PATCH_FIREFLY_BUSH_NEAR_WATER);
+        Holder<ConfiguredFeature<?, ?>> holder16 = holderGetter.getOrThrow(VegetationFeatures.PATCH_MELON);
+        Holder<ConfiguredFeature<?, ?>> holder17 = holderGetter.getOrThrow(VegetationFeatures.PATCH_BERRY_BUSH);
+        Holder<ConfiguredFeature<?, ?>> holder18 = holderGetter.getOrThrow(VegetationFeatures.PATCH_WATERLILY);
+        Holder<ConfiguredFeature<?, ?>> holder19 = holderGetter.getOrThrow(VegetationFeatures.PATCH_TALL_GRASS);
+        Holder<ConfiguredFeature<?, ?>> holder20 = holderGetter.getOrThrow(VegetationFeatures.PATCH_LARGE_FERN);
+        Holder<ConfiguredFeature<?, ?>> holder21 = holderGetter.getOrThrow(VegetationFeatures.PATCH_BUSH);
+        Holder<ConfiguredFeature<?, ?>> holder22 = holderGetter.getOrThrow(VegetationFeatures.PATCH_CACTUS);
+        Holder<ConfiguredFeature<?, ?>> holder23 = holderGetter.getOrThrow(VegetationFeatures.PATCH_SUGAR_CANE);
+        Holder<ConfiguredFeature<?, ?>> holder24 = holderGetter.getOrThrow(VegetationFeatures.PATCH_BROWN_MUSHROOM);
+        Holder<ConfiguredFeature<?, ?>> holder25 = holderGetter.getOrThrow(VegetationFeatures.PATCH_RED_MUSHROOM);
+        Holder<ConfiguredFeature<?, ?>> holder26 = holderGetter.getOrThrow(VegetationFeatures.FLOWER_DEFAULT);
+        Holder<ConfiguredFeature<?, ?>> holder27 = holderGetter.getOrThrow(VegetationFeatures.FLOWER_FLOWER_FOREST);
+        Holder<ConfiguredFeature<?, ?>> holder28 = holderGetter.getOrThrow(VegetationFeatures.FLOWER_SWAMP);
+        Holder<ConfiguredFeature<?, ?>> holder29 = holderGetter.getOrThrow(VegetationFeatures.FLOWER_PLAIN);
+        Holder<ConfiguredFeature<?, ?>> holder30 = holderGetter.getOrThrow(VegetationFeatures.FLOWER_MEADOW);
+        Holder<ConfiguredFeature<?, ?>> holder31 = holderGetter.getOrThrow(VegetationFeatures.FLOWER_CHERRY);
+        Holder<ConfiguredFeature<?, ?>> holder32 = holderGetter.getOrThrow(VegetationFeatures.FLOWER_PALE_GARDEN);
+        Holder<ConfiguredFeature<?, ?>> holder33 = holderGetter.getOrThrow(VegetationFeatures.WILDFLOWERS_BIRCH_FOREST);
+        Holder<ConfiguredFeature<?, ?>> holder34 = holderGetter.getOrThrow(VegetationFeatures.WILDFLOWERS_MEADOW);
+        Holder<ConfiguredFeature<?, ?>> holder35 = holderGetter.getOrThrow(VegetationFeatures.TREES_PLAINS);
+        Holder<ConfiguredFeature<?, ?>> holder36 = holderGetter.getOrThrow(VegetationFeatures.DARK_FOREST_VEGETATION);
+        Holder<ConfiguredFeature<?, ?>> holder37 = holderGetter.getOrThrow(VegetationFeatures.PALE_GARDEN_VEGETATION);
+        Holder<ConfiguredFeature<?, ?>> holder38 = holderGetter.getOrThrow(VegetationFeatures.FOREST_FLOWERS);
+        Holder<ConfiguredFeature<?, ?>> holder39 = holderGetter.getOrThrow(VegetationFeatures.PALE_FOREST_FLOWERS);
+        Holder<ConfiguredFeature<?, ?>> holder40 = holderGetter.getOrThrow(VegetationFeatures.PALE_MOSS_PATCH);
+        Holder<ConfiguredFeature<?, ?>> holder41 = holderGetter.getOrThrow(VegetationFeatures.TREES_FLOWER_FOREST);
+        Holder<ConfiguredFeature<?, ?>> holder42 = holderGetter.getOrThrow(VegetationFeatures.MEADOW_TREES);
+        Holder<ConfiguredFeature<?, ?>> holder43 = holderGetter.getOrThrow(VegetationFeatures.TREES_TAIGA);
+        Holder<ConfiguredFeature<?, ?>> holder44 = holderGetter.getOrThrow(VegetationFeatures.TREES_GROVE);
+        Holder<ConfiguredFeature<?, ?>> holder45 = holderGetter.getOrThrow(TreeFeatures.OAK);
+        Holder<ConfiguredFeature<?, ?>> holder46 = holderGetter.getOrThrow(TreeFeatures.SPRUCE);
+        Holder<ConfiguredFeature<?, ?>> holder47 = holderGetter.getOrThrow(TreeFeatures.CHERRY_BEES_005);
+        Holder<ConfiguredFeature<?, ?>> holder48 = holderGetter.getOrThrow(TreeFeatures.SWAMP_OAK);
+        Holder<ConfiguredFeature<?, ?>> holder49 = holderGetter.getOrThrow(VegetationFeatures.TREES_SAVANNA);
+        Holder<ConfiguredFeature<?, ?>> holder50 = holderGetter.getOrThrow(VegetationFeatures.BIRCH_TALL);
+        Holder<ConfiguredFeature<?, ?>> holder51 = holderGetter.getOrThrow(TreeFeatures.BIRCH_BEES_0002);
+        Holder<ConfiguredFeature<?, ?>> holder52 = holderGetter.getOrThrow(VegetationFeatures.TREES_WINDSWEPT_HILLS);
+        Holder<ConfiguredFeature<?, ?>> holder53 = holderGetter.getOrThrow(VegetationFeatures.TREES_WATER);
+        Holder<ConfiguredFeature<?, ?>> holder54 = holderGetter.getOrThrow(VegetationFeatures.TREES_BIRCH_AND_OAK_LEAF_LITTER);
+        Holder<ConfiguredFeature<?, ?>> holder55 = holderGetter.getOrThrow(VegetationFeatures.TREES_SPARSE_JUNGLE);
+        Holder<ConfiguredFeature<?, ?>> holder56 = holderGetter.getOrThrow(VegetationFeatures.TREES_OLD_GROWTH_SPRUCE_TAIGA);
+        Holder<ConfiguredFeature<?, ?>> holder57 = holderGetter.getOrThrow(VegetationFeatures.TREES_OLD_GROWTH_PINE_TAIGA);
+        Holder<ConfiguredFeature<?, ?>> holder58 = holderGetter.getOrThrow(VegetationFeatures.TREES_JUNGLE);
+        Holder<ConfiguredFeature<?, ?>> holder59 = holderGetter.getOrThrow(VegetationFeatures.BAMBOO_VEGETATION);
+        Holder<ConfiguredFeature<?, ?>> holder60 = holderGetter.getOrThrow(VegetationFeatures.MUSHROOM_ISLAND_VEGETATION);
+        Holder<ConfiguredFeature<?, ?>> holder61 = holderGetter.getOrThrow(VegetationFeatures.MANGROVE_VEGETATION);
+        Holder<ConfiguredFeature<?, ?>> holder62 = holderGetter.getOrThrow(TreeFeatures.OAK_LEAF_LITTER);
         PlacementUtils.register(
             bootstrapContext,
             BAMBOO_LIGHT,
@@ -300,7 +308,7 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             PATCH_MELON,
-            holder13,
+            holder16,
             RarityFilter.onAverageOnceEvery(6),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP,
@@ -309,7 +317,7 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             PATCH_MELON_SPARSE,
-            holder13,
+            holder16,
             RarityFilter.onAverageOnceEvery(64),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP,
@@ -318,7 +326,7 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             PATCH_BERRY_COMMON,
-            holder14,
+            holder17,
             RarityFilter.onAverageOnceEvery(32),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
@@ -327,17 +335,17 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             PATCH_BERRY_RARE,
-            holder14,
+            holder17,
             RarityFilter.onAverageOnceEvery(384),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
             BiomeFilter.biome()
         );
-        PlacementUtils.register(bootstrapContext, PATCH_WATERLILY, holder15, worldSurfaceSquaredWithCount(4));
+        PlacementUtils.register(bootstrapContext, PATCH_WATERLILY, holder18, worldSurfaceSquaredWithCount(4));
         PlacementUtils.register(
             bootstrapContext,
             PATCH_TALL_GRASS_2,
-            holder16,
+            holder19,
             NoiseThresholdCountPlacement.of(-0.8, 0, 7),
             RarityFilter.onAverageOnceEvery(32),
             InSquarePlacement.spread(),
@@ -347,7 +355,7 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             PATCH_TALL_GRASS,
-            holder16,
+            holder19,
             RarityFilter.onAverageOnceEvery(5),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP,
@@ -356,7 +364,7 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             PATCH_LARGE_FERN,
-            holder17,
+            holder20,
             RarityFilter.onAverageOnceEvery(5),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP,
@@ -364,8 +372,17 @@ public class VegetationPlacements {
         );
         PlacementUtils.register(
             bootstrapContext,
+            PATCH_BUSH,
+            holder21,
+            RarityFilter.onAverageOnceEvery(4),
+            InSquarePlacement.spread(),
+            PlacementUtils.HEIGHTMAP,
+            BiomeFilter.biome()
+        );
+        PlacementUtils.register(
+            bootstrapContext,
             PATCH_CACTUS_DESERT,
-            holder18,
+            holder22,
             RarityFilter.onAverageOnceEvery(6),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP,
@@ -374,7 +391,7 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             PATCH_CACTUS_DECORATED,
-            holder18,
+            holder22,
             RarityFilter.onAverageOnceEvery(13),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP,
@@ -383,17 +400,17 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             PATCH_SUGAR_CANE_SWAMP,
-            holder19,
+            holder23,
             RarityFilter.onAverageOnceEvery(3),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome()
         );
-        PlacementUtils.register(bootstrapContext, PATCH_SUGAR_CANE_DESERT, holder19, InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome());
+        PlacementUtils.register(bootstrapContext, PATCH_SUGAR_CANE_DESERT, holder23, InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome());
         PlacementUtils.register(
             bootstrapContext,
             PATCH_SUGAR_CANE_BADLANDS,
-            holder19,
+            holder23,
             RarityFilter.onAverageOnceEvery(5),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP,
@@ -402,7 +419,7 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             PATCH_SUGAR_CANE,
-            holder19,
+            holder23,
             RarityFilter.onAverageOnceEvery(6),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP,
@@ -410,8 +427,30 @@ public class VegetationPlacements {
         );
         PlacementUtils.register(
             bootstrapContext,
+            PATCH_FIREFLY_BUSH_NEAR_WATER,
+            holder15,
+            RarityFilter.onAverageOnceEvery(6),
+            InSquarePlacement.spread(),
+            PlacementUtils.HEIGHTMAP,
+            BiomeFilter.biome()
+        );
+        PlacementUtils.register(
+            bootstrapContext,
+            PATCH_FIREFLY_BUSH_NEAR_WATER_SWAMP,
+            holder13,
+            CountPlacement.of(4),
+            InSquarePlacement.spread(),
+            PlacementUtils.HEIGHTMAP,
+            BiomeFilter.biome(),
+            VegetationFeatures.nearWaterPredicate(Blocks.FIREFLY_BUSH)
+        );
+        PlacementUtils.register(
+            bootstrapContext, PATCH_FIREFLY_BUSH_SWAMP, holder14, InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP_WORLD_SURFACE, BiomeFilter.biome()
+        );
+        PlacementUtils.register(
+            bootstrapContext,
             BROWN_MUSHROOM_NETHER,
-            holder20,
+            holder24,
             RarityFilter.onAverageOnceEvery(2),
             InSquarePlacement.spread(),
             PlacementUtils.FULL_RANGE,
@@ -420,24 +459,24 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             RED_MUSHROOM_NETHER,
-            holder21,
+            holder25,
             RarityFilter.onAverageOnceEvery(2),
             InSquarePlacement.spread(),
             PlacementUtils.FULL_RANGE,
             BiomeFilter.biome()
         );
-        PlacementUtils.register(bootstrapContext, BROWN_MUSHROOM_NORMAL, holder20, getMushroomPlacement(256, null));
-        PlacementUtils.register(bootstrapContext, RED_MUSHROOM_NORMAL, holder21, getMushroomPlacement(512, null));
-        PlacementUtils.register(bootstrapContext, BROWN_MUSHROOM_TAIGA, holder20, getMushroomPlacement(4, null));
-        PlacementUtils.register(bootstrapContext, RED_MUSHROOM_TAIGA, holder21, getMushroomPlacement(256, null));
-        PlacementUtils.register(bootstrapContext, BROWN_MUSHROOM_OLD_GROWTH, holder20, getMushroomPlacement(4, CountPlacement.of(3)));
-        PlacementUtils.register(bootstrapContext, RED_MUSHROOM_OLD_GROWTH, holder21, getMushroomPlacement(171, null));
-        PlacementUtils.register(bootstrapContext, BROWN_MUSHROOM_SWAMP, holder20, getMushroomPlacement(0, CountPlacement.of(2)));
-        PlacementUtils.register(bootstrapContext, RED_MUSHROOM_SWAMP, holder21, getMushroomPlacement(64, null));
+        PlacementUtils.register(bootstrapContext, BROWN_MUSHROOM_NORMAL, holder24, getMushroomPlacement(256, null));
+        PlacementUtils.register(bootstrapContext, RED_MUSHROOM_NORMAL, holder25, getMushroomPlacement(512, null));
+        PlacementUtils.register(bootstrapContext, BROWN_MUSHROOM_TAIGA, holder24, getMushroomPlacement(4, null));
+        PlacementUtils.register(bootstrapContext, RED_MUSHROOM_TAIGA, holder25, getMushroomPlacement(256, null));
+        PlacementUtils.register(bootstrapContext, BROWN_MUSHROOM_OLD_GROWTH, holder24, getMushroomPlacement(4, CountPlacement.of(3)));
+        PlacementUtils.register(bootstrapContext, RED_MUSHROOM_OLD_GROWTH, holder25, getMushroomPlacement(171, null));
+        PlacementUtils.register(bootstrapContext, BROWN_MUSHROOM_SWAMP, holder24, getMushroomPlacement(0, CountPlacement.of(2)));
+        PlacementUtils.register(bootstrapContext, RED_MUSHROOM_SWAMP, holder25, getMushroomPlacement(64, null));
         PlacementUtils.register(
             bootstrapContext,
             FLOWER_WARM,
-            holder22,
+            holder26,
             RarityFilter.onAverageOnceEvery(16),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP,
@@ -446,7 +485,7 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             FLOWER_DEFAULT,
-            holder22,
+            holder26,
             RarityFilter.onAverageOnceEvery(32),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP,
@@ -455,7 +494,7 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             FLOWER_FLOWER_FOREST,
-            holder23,
+            holder27,
             CountPlacement.of(3),
             RarityFilter.onAverageOnceEvery(2),
             InSquarePlacement.spread(),
@@ -465,7 +504,7 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             FLOWER_SWAMP,
-            holder24,
+            holder28,
             RarityFilter.onAverageOnceEvery(32),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP,
@@ -474,7 +513,7 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             FLOWER_PLAINS,
-            holder25,
+            holder29,
             NoiseThresholdCountPlacement.of(-0.8, 15, 4),
             RarityFilter.onAverageOnceEvery(32),
             InSquarePlacement.spread(),
@@ -484,17 +523,17 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             FLOWER_CHERRY,
-            holder27,
+            holder31,
             NoiseThresholdCountPlacement.of(-0.8, 5, 10),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome()
         );
-        PlacementUtils.register(bootstrapContext, FLOWER_MEADOW, holder26, InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome());
+        PlacementUtils.register(bootstrapContext, FLOWER_MEADOW, holder30, InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome());
         PlacementUtils.register(
             bootstrapContext,
             FLOWER_PALE_GARDEN,
-            holder28,
+            holder32,
             RarityFilter.onAverageOnceEvery(32),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP,
@@ -503,7 +542,7 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             WILDFLOWERS_BIRCH_FOREST,
-            holder29,
+            holder33,
             CountPlacement.of(3),
             RarityFilter.onAverageOnceEvery(2),
             InSquarePlacement.spread(),
@@ -513,7 +552,7 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             WILDFLOWERS_MEADOW,
-            holder30,
+            holder34,
             NoiseThresholdCountPlacement.of(-0.8, 5, 10),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP,
@@ -523,7 +562,7 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             TREES_PLAINS,
-            holder31,
+            holder35,
             PlacementUtils.countExtra(0, 0.05F, 1),
             InSquarePlacement.spread(),
             placementModifier,
@@ -534,7 +573,7 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             DARK_FOREST_VEGETATION,
-            holder32,
+            holder36,
             CountPlacement.of(16),
             InSquarePlacement.spread(),
             placementModifier,
@@ -544,7 +583,7 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             PALE_GARDEN_VEGETATION,
-            holder33,
+            holder37,
             CountPlacement.of(16),
             InSquarePlacement.spread(),
             placementModifier,
@@ -554,7 +593,7 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             FLOWER_FOREST_FLOWERS,
-            holder34,
+            holder38,
             RarityFilter.onAverageOnceEvery(7),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP,
@@ -564,7 +603,7 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             FOREST_FLOWERS,
-            holder34,
+            holder38,
             RarityFilter.onAverageOnceEvery(7),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP,
@@ -574,7 +613,7 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             PALE_GARDEN_FLOWERS,
-            holder35,
+            holder39,
             RarityFilter.onAverageOnceEvery(8),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP_NO_LEAVES,
@@ -583,23 +622,23 @@ public class VegetationPlacements {
         PlacementUtils.register(
             bootstrapContext,
             PALE_MOSS_PATCH,
-            holder36,
+            holder40,
             CountPlacement.of(1),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP_NO_LEAVES,
             BiomeFilter.biome()
         );
-        PlacementUtils.register(bootstrapContext, TREES_FLOWER_FOREST, holder37, treePlacement(PlacementUtils.countExtra(6, 0.1F, 1)));
-        PlacementUtils.register(bootstrapContext, TREES_MEADOW, holder38, treePlacement(RarityFilter.onAverageOnceEvery(100)));
-        PlacementUtils.register(bootstrapContext, TREES_CHERRY, holder43, treePlacement(PlacementUtils.countExtra(10, 0.1F, 1), Blocks.CHERRY_SAPLING));
-        PlacementUtils.register(bootstrapContext, TREES_TAIGA, holder39, treePlacement(PlacementUtils.countExtra(10, 0.1F, 1)));
-        PlacementUtils.register(bootstrapContext, TREES_GROVE, holder40, treePlacement(PlacementUtils.countExtra(10, 0.1F, 1)));
-        PlacementUtils.register(bootstrapContext, TREES_BADLANDS, holder58, treePlacement(PlacementUtils.countExtra(5, 0.1F, 1), Blocks.OAK_SAPLING));
-        PlacementUtils.register(bootstrapContext, TREES_SNOWY, holder42, treePlacement(PlacementUtils.countExtra(0, 0.1F, 1), Blocks.SPRUCE_SAPLING));
+        PlacementUtils.register(bootstrapContext, TREES_FLOWER_FOREST, holder41, treePlacement(PlacementUtils.countExtra(6, 0.1F, 1)));
+        PlacementUtils.register(bootstrapContext, TREES_MEADOW, holder42, treePlacement(RarityFilter.onAverageOnceEvery(100)));
+        PlacementUtils.register(bootstrapContext, TREES_CHERRY, holder47, treePlacement(PlacementUtils.countExtra(10, 0.1F, 1), Blocks.CHERRY_SAPLING));
+        PlacementUtils.register(bootstrapContext, TREES_TAIGA, holder43, treePlacement(PlacementUtils.countExtra(10, 0.1F, 1)));
+        PlacementUtils.register(bootstrapContext, TREES_GROVE, holder44, treePlacement(PlacementUtils.countExtra(10, 0.1F, 1)));
+        PlacementUtils.register(bootstrapContext, TREES_BADLANDS, holder62, treePlacement(PlacementUtils.countExtra(5, 0.1F, 1), Blocks.OAK_SAPLING));
+        PlacementUtils.register(bootstrapContext, TREES_SNOWY, holder46, treePlacement(PlacementUtils.countExtra(0, 0.1F, 1), Blocks.SPRUCE_SAPLING));
         PlacementUtils.register(
             bootstrapContext,
             TREES_SWAMP,
-            holder44,
+            holder48,
             PlacementUtils.countExtra(2, 0.1F, 1),
             InSquarePlacement.spread(),
             SurfaceWaterDepthFilter.forMaxDepth(2),
@@ -607,26 +646,26 @@ public class VegetationPlacements {
             BiomeFilter.biome(),
             BlockPredicateFilter.forPredicate(BlockPredicate.wouldSurvive(Blocks.OAK_SAPLING.defaultBlockState(), BlockPos.ZERO))
         );
-        PlacementUtils.register(bootstrapContext, TREES_WINDSWEPT_SAVANNA, holder45, treePlacement(PlacementUtils.countExtra(2, 0.1F, 1)));
-        PlacementUtils.register(bootstrapContext, TREES_SAVANNA, holder45, treePlacement(PlacementUtils.countExtra(1, 0.1F, 1)));
-        PlacementUtils.register(bootstrapContext, BIRCH_TALL, holder46, treePlacement(PlacementUtils.countExtra(10, 0.1F, 1)));
-        PlacementUtils.register(bootstrapContext, TREES_BIRCH, holder47, treePlacement(PlacementUtils.countExtra(10, 0.1F, 1), Blocks.BIRCH_SAPLING));
-        PlacementUtils.register(bootstrapContext, TREES_WINDSWEPT_FOREST, holder48, treePlacement(PlacementUtils.countExtra(3, 0.1F, 1)));
-        PlacementUtils.register(bootstrapContext, TREES_WINDSWEPT_HILLS, holder48, treePlacement(PlacementUtils.countExtra(0, 0.1F, 1)));
-        PlacementUtils.register(bootstrapContext, TREES_WATER, holder49, treePlacement(PlacementUtils.countExtra(0, 0.1F, 1)));
-        PlacementUtils.register(bootstrapContext, TREES_BIRCH_AND_OAK_LEAF_LITTER, holder50, treePlacement(PlacementUtils.countExtra(10, 0.1F, 1)));
-        PlacementUtils.register(bootstrapContext, TREES_SPARSE_JUNGLE, holder51, treePlacement(PlacementUtils.countExtra(2, 0.1F, 1)));
-        PlacementUtils.register(bootstrapContext, TREES_OLD_GROWTH_SPRUCE_TAIGA, holder52, treePlacement(PlacementUtils.countExtra(10, 0.1F, 1)));
-        PlacementUtils.register(bootstrapContext, TREES_OLD_GROWTH_PINE_TAIGA, holder53, treePlacement(PlacementUtils.countExtra(10, 0.1F, 1)));
-        PlacementUtils.register(bootstrapContext, TREES_JUNGLE, holder54, treePlacement(PlacementUtils.countExtra(50, 0.1F, 1)));
-        PlacementUtils.register(bootstrapContext, BAMBOO_VEGETATION, holder55, treePlacement(PlacementUtils.countExtra(30, 0.1F, 1)));
+        PlacementUtils.register(bootstrapContext, TREES_WINDSWEPT_SAVANNA, holder49, treePlacement(PlacementUtils.countExtra(2, 0.1F, 1)));
+        PlacementUtils.register(bootstrapContext, TREES_SAVANNA, holder49, treePlacement(PlacementUtils.countExtra(1, 0.1F, 1)));
+        PlacementUtils.register(bootstrapContext, BIRCH_TALL, holder50, treePlacement(PlacementUtils.countExtra(10, 0.1F, 1)));
+        PlacementUtils.register(bootstrapContext, TREES_BIRCH, holder51, treePlacement(PlacementUtils.countExtra(10, 0.1F, 1), Blocks.BIRCH_SAPLING));
+        PlacementUtils.register(bootstrapContext, TREES_WINDSWEPT_FOREST, holder52, treePlacement(PlacementUtils.countExtra(3, 0.1F, 1)));
+        PlacementUtils.register(bootstrapContext, TREES_WINDSWEPT_HILLS, holder52, treePlacement(PlacementUtils.countExtra(0, 0.1F, 1)));
+        PlacementUtils.register(bootstrapContext, TREES_WATER, holder53, treePlacement(PlacementUtils.countExtra(0, 0.1F, 1)));
+        PlacementUtils.register(bootstrapContext, TREES_BIRCH_AND_OAK_LEAF_LITTER, holder54, treePlacement(PlacementUtils.countExtra(10, 0.1F, 1)));
+        PlacementUtils.register(bootstrapContext, TREES_SPARSE_JUNGLE, holder55, treePlacement(PlacementUtils.countExtra(2, 0.1F, 1)));
+        PlacementUtils.register(bootstrapContext, TREES_OLD_GROWTH_SPRUCE_TAIGA, holder56, treePlacement(PlacementUtils.countExtra(10, 0.1F, 1)));
+        PlacementUtils.register(bootstrapContext, TREES_OLD_GROWTH_PINE_TAIGA, holder57, treePlacement(PlacementUtils.countExtra(10, 0.1F, 1)));
+        PlacementUtils.register(bootstrapContext, TREES_JUNGLE, holder58, treePlacement(PlacementUtils.countExtra(50, 0.1F, 1)));
+        PlacementUtils.register(bootstrapContext, BAMBOO_VEGETATION, holder59, treePlacement(PlacementUtils.countExtra(30, 0.1F, 1)));
         PlacementUtils.register(
-            bootstrapContext, MUSHROOM_ISLAND_VEGETATION, holder56, InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()
+            bootstrapContext, MUSHROOM_ISLAND_VEGETATION, holder60, InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP, BiomeFilter.biome()
         );
         PlacementUtils.register(
             bootstrapContext,
             TREES_MANGROVE,
-            holder57,
+            holder61,
             CountPlacement.of(25),
             InSquarePlacement.spread(),
             SurfaceWaterDepthFilter.forMaxDepth(5),

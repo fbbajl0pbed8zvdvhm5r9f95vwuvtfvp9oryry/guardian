@@ -26,18 +26,24 @@ public class BlockBasedTestInstance extends GameTestInstance {
 
     @Override
     public void run(GameTestHelper gameTestHelper) {
-        BlockPos blockPos = this.findTestBlock(gameTestHelper, TestBlockMode.START);
+        BlockPos blockPos = this.findStartBlock(gameTestHelper);
         TestBlockEntity testBlockEntity = gameTestHelper.getBlockEntity(blockPos, TestBlockEntity.class);
         testBlockEntity.trigger();
         gameTestHelper.onEachTick(
             () -> {
-                BlockPos blockPosx = this.findTestBlock(gameTestHelper, TestBlockMode.ACCEPT);
-                TestBlockEntity testBlockEntityx = gameTestHelper.getBlockEntity(blockPosx, TestBlockEntity.class);
-                if (testBlockEntityx.hasTriggered()) {
+                List<BlockPos> list = this.findTestBlocks(gameTestHelper, TestBlockMode.ACCEPT);
+                if (list.isEmpty()) {
+                    gameTestHelper.fail(Component.translatable("test_block.error.missing", TestBlockMode.ACCEPT.getDisplayName()));
+                }
+
+                boolean bl = list.stream()
+                    .map(blockPosx -> gameTestHelper.getBlockEntity(blockPosx, TestBlockEntity.class))
+                    .anyMatch(TestBlockEntity::hasTriggered);
+                if (bl) {
                     gameTestHelper.succeed();
                 } else {
                     this.forAllTriggeredTestBlocks(
-                        gameTestHelper, TestBlockMode.FAIL, testBlockEntityxx -> gameTestHelper.fail(Component.literal(testBlockEntityxx.getMessage()))
+                        gameTestHelper, TestBlockMode.FAIL, testBlockEntityx -> gameTestHelper.fail(Component.literal(testBlockEntityx.getMessage()))
                     );
                     this.forAllTriggeredTestBlocks(gameTestHelper, TestBlockMode.LOG, TestBlockEntity::trigger);
                 }
@@ -55,14 +61,14 @@ public class BlockBasedTestInstance extends GameTestInstance {
         }
     }
 
-    private BlockPos findTestBlock(GameTestHelper gameTestHelper, TestBlockMode testBlockMode) {
-        List<BlockPos> list = this.findTestBlocks(gameTestHelper, testBlockMode);
+    private BlockPos findStartBlock(GameTestHelper gameTestHelper) {
+        List<BlockPos> list = this.findTestBlocks(gameTestHelper, TestBlockMode.START);
         if (list.isEmpty()) {
-            gameTestHelper.fail(Component.translatable("test_block.error.missing", testBlockMode.getDisplayName()));
+            gameTestHelper.fail(Component.translatable("test_block.error.missing", TestBlockMode.START.getDisplayName()));
         }
 
         if (list.size() != 1) {
-            gameTestHelper.fail(Component.translatable("test_block.error.too_many", testBlockMode.getDisplayName()));
+            gameTestHelper.fail(Component.translatable("test_block.error.too_many", TestBlockMode.START.getDisplayName()));
         }
 
         return list.getFirst();

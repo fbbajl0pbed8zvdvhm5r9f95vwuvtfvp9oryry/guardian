@@ -518,6 +518,13 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     @Override
+    public void playPlayerSound(SoundEvent soundEvent, SoundSource soundSource, float f, float g) {
+        if (this.minecraft.player != null) {
+            this.minecraft.getSoundManager().play(new EntityBoundSoundInstance(soundEvent, soundSource, f, g, this.minecraft.player, this.random.nextLong()));
+        }
+    }
+
+    @Override
     public void playLocalSound(double d, double e, double f, SoundEvent soundEvent, SoundSource soundSource, float g, float h, boolean bl) {
         this.playSound(d, e, f, soundEvent, soundSource, g, h, bl, this.random.nextLong());
     }

@@ -16,7 +16,7 @@ public interface GameTestInstances {
         bootstrapContext.register(
             ALWAYS_PASS,
             new FunctionGameTestInstance(
-                holderGetter.getOrThrow(BuiltinTestFunctions.ALWAYS_PASS),
+                BuiltinTestFunctions.ALWAYS_PASS,
                 new TestData<>(holderGetter2.getOrThrow(GameTestEnvironments.DEFAULT_KEY), ResourceLocation.withDefaultNamespace("empty"), 1, 1, false)
             )
         );

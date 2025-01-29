@@ -1,7 +1,6 @@
 package net.minecraft.world.entity;
 
 import com.google.common.collect.Maps;
-import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -28,10 +27,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.PushReaction;
-import org.slf4j.Logger;
 
 public class AreaEffectCloud extends Entity implements TraceableEntity {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int TIME_BETWEEN_APPLICATIONS = 5;
     private static final EntityDataAccessor<Float> DATA_RADIUS = SynchedEntityData.defineId(AreaEffectCloud.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> DATA_WAITING = SynchedEntityData.defineId(AreaEffectCloud.class, EntityDataSerializers.BOOLEAN);
@@ -41,6 +38,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     private static final float DEFAULT_RADIUS = 3.0F;
     public static final float DEFAULT_WIDTH = 6.0F;
     public static final float HEIGHT = 0.5F;
+    private static final ColorParticleOption DEFAULT_PARTICLE = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, -1);
     private PotionContents potionContents = PotionContents.EMPTY;
     private float potionDurationScale = 1.0F;
     private final Map<Entity, Integer> victims = Maps.newHashMap();
@@ -69,7 +67,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_RADIUS, 3.0F);
         builder.define(DATA_WAITING, false);
-        builder.define(DATA_PARTICLE, ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, -1));
+        builder.define(DATA_PARTICLE, DEFAULT_PARTICLE);
     }
 
     public void setRadius(float f) {
@@ -330,20 +328,8 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
         }
 
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        if (compoundTag.contains("Particle", 10)) {
-            ParticleTypes.CODEC
-                .parse(registryOps, compoundTag.get("Particle"))
-                .resultOrPartial(string -> LOGGER.warn("Failed to parse area effect cloud particle options: '{}'", string))
-                .ifPresent(this::setParticle);
-        }
-
-        if (compoundTag.contains("potion_contents")) {
-            PotionContents.CODEC
-                .parse(registryOps, compoundTag.get("potion_contents"))
-                .resultOrPartial(string -> LOGGER.warn("Failed to parse area effect cloud potions: '{}'", string))
-                .ifPresent(this::setPotionContents);
-        }
-
+        this.setParticle(compoundTag.read("Particle", ParticleTypes.CODEC, registryOps).orElse(DEFAULT_PARTICLE));
+        this.setPotionContents(compoundTag.read("potion_contents", PotionContents.CODEC, registryOps).orElse(PotionContents.EMPTY));
         this.potionDurationScale = compoundTag.getFloatOrDefault("potion_duration_scale", 1.0F);
     }
 
@@ -358,14 +344,13 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
         compoundTag.putFloat("RadiusPerTick", this.radiusPerTick);
         compoundTag.putFloat("Radius", this.getRadius());
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        compoundTag.put("Particle", ParticleTypes.CODEC.encodeStart(registryOps, this.getParticle()).getOrThrow());
+        compoundTag.store("Particle", ParticleTypes.CODEC, registryOps, this.getParticle());
         if (this.ownerUUID != null) {
             compoundTag.putUUID("Owner", this.ownerUUID);
         }
 
         if (!this.potionContents.equals(PotionContents.EMPTY)) {
-            Tag tag = PotionContents.CODEC.encodeStart(registryOps, this.potionContents).getOrThrow();
-            compoundTag.put("potion_contents", tag);
+            compoundTag.store("potion_contents", PotionContents.CODEC, registryOps, this.potionContents);
         }
 
         if (this.potionDurationScale != 1.0F) {

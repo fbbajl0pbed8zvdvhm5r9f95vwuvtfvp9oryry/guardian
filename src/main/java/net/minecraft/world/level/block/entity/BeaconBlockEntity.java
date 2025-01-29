@@ -309,9 +309,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
         storeEffect(compoundTag, "secondary_effect", this.secondaryPower);
         compoundTag.putInt("Levels", this.levels);
         if (this.name != null) {
-            compoundTag.put(
-                "CustomName", ComponentSerialization.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), this.name).getOrThrow()
-            );
+            compoundTag.store("CustomName", ComponentSerialization.CODEC, provider.createSerializationContext(NbtOps.INSTANCE), this.name);
         }
 
         this.lockKey.addToTag(compoundTag, provider);

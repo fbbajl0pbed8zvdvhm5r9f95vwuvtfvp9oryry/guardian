@@ -11,9 +11,6 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -329,15 +326,6 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
         i = 31 * i + (this.ambient ? 1 : 0);
         i = 31 * i + (this.visible ? 1 : 0);
         return 31 * i + (this.showIcon ? 1 : 0);
-    }
-
-    public Tag save() {
-        return CODEC.encodeStart(NbtOps.INSTANCE, this).getOrThrow();
-    }
-
-    @Nullable
-    public static MobEffectInstance load(CompoundTag compoundTag) {
-        return CODEC.parse(NbtOps.INSTANCE, compoundTag).resultOrPartial(LOGGER::error).orElse(null);
     }
 
     public int compareTo(MobEffectInstance mobEffectInstance) {

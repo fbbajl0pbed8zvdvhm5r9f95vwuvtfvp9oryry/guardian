@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class FlowerBlock extends BushBlock implements SuspiciousEffectHolder {
+public class FlowerBlock extends VegetationBlock implements SuspiciousEffectHolder {
     protected static final MapCodec<SuspiciousStewEffects> EFFECTS_FIELD = SuspiciousStewEffects.CODEC.fieldOf("suspicious_stew_effects");
     public static final MapCodec<FlowerBlock> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(EFFECTS_FIELD.forGetter(FlowerBlock::getSuspiciousEffects), propertiesCodec()).apply(instance, FlowerBlock::new)

@@ -11,6 +11,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity> {
@@ -20,7 +21,7 @@ public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity> 
         this.entityRenderer = context.getEntityRenderer();
     }
 
-    public void render(SpawnerBlockEntity spawnerBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
+    public void render(SpawnerBlockEntity spawnerBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {
         Level level = spawnerBlockEntity.getLevel();
         if (level != null) {
             BaseSpawner baseSpawner = spawnerBlockEntity.getSpawner();

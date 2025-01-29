@@ -2,6 +2,7 @@ package net.minecraft.world.level.block.entity.trialspawner;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Optional;
@@ -63,8 +64,8 @@ public final class TrialSpawner {
     private boolean overridePeacefulAndMobSpawnRule;
     private boolean isOminous;
 
-    public Codec<TrialSpawner> codec() {
-        return RecordCodecBuilder.create(
+    public MapCodec<TrialSpawner> codec() {
+        return RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     TrialSpawnerConfig.CODEC
                         .optionalFieldOf("normal_config", Holder.direct(TrialSpawnerConfig.DEFAULT))

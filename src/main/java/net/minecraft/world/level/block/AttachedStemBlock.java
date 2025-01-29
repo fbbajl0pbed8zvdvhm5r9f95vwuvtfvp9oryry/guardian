@@ -23,7 +23,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class AttachedStemBlock extends BushBlock {
+public class AttachedStemBlock extends VegetationBlock {
     public static final MapCodec<AttachedStemBlock> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 ResourceKey.codec(Registries.BLOCK).fieldOf("fruit").forGetter(attachedStemBlock -> attachedStemBlock.fruit),

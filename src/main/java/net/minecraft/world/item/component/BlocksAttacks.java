@@ -15,6 +15,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.stats.Stats;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -30,6 +31,7 @@ public record BlocksAttacks(
     float disableCooldownScale,
     List<BlocksAttacks.DamageReduction> damageReductions,
     BlocksAttacks.ItemDamageFunction itemDamage,
+    Optional<TagKey<DamageType>> bypassedBy,
     Optional<Holder<SoundEvent>> blockSound,
     Optional<Holder<SoundEvent>> disableSound
 ) {
@@ -39,11 +41,12 @@ public record BlocksAttacks(
                 ExtraCodecs.NON_NEGATIVE_FLOAT.optionalFieldOf("disable_cooldown_scale", 1.0F).forGetter(BlocksAttacks::disableCooldownScale),
                 BlocksAttacks.DamageReduction.CODEC
                     .listOf()
-                    .optionalFieldOf("damage_reductions", List.of(BlocksAttacks.DamageReduction.BLOCK_ALL))
+                    .optionalFieldOf("damage_reductions", List.of(new BlocksAttacks.DamageReduction(90.0F, Optional.empty(), 0.0F, 1.0F)))
                     .forGetter(BlocksAttacks::damageReductions),
                 BlocksAttacks.ItemDamageFunction.CODEC
                     .optionalFieldOf("item_damage", BlocksAttacks.ItemDamageFunction.DEFAULT)
                     .forGetter(BlocksAttacks::itemDamage),
+                TagKey.hashedCodec(Registries.DAMAGE_TYPE).optionalFieldOf("bypassed_by").forGetter(BlocksAttacks::bypassedBy),
                 SoundEvent.CODEC.optionalFieldOf("block_sound").forGetter(BlocksAttacks::blockSound),
                 SoundEvent.CODEC.optionalFieldOf("disabled_sound").forGetter(BlocksAttacks::disableSound)
             )
@@ -58,6 +61,8 @@ public record BlocksAttacks(
         BlocksAttacks::damageReductions,
         BlocksAttacks.ItemDamageFunction.STREAM_CODEC,
         BlocksAttacks::itemDamage,
+        TagKey.streamCodec(Registries.DAMAGE_TYPE).apply(ByteBufCodecs::optional),
+        BlocksAttacks::bypassedBy,
         SoundEvent.STREAM_CODEC.apply(ByteBufCodecs::optional),
         BlocksAttacks::blockSound,
         SoundEvent.STREAM_CODEC.apply(ByteBufCodecs::optional),
@@ -127,19 +132,22 @@ public record BlocksAttacks(
         return Math.round(this.blockDelaySeconds * 20.0F);
     }
 
-    public float resolveBlockedDamage(DamageSource damageSource, float f) {
+    public float resolveBlockedDamage(DamageSource damageSource, float f, double d) {
         float g = 0.0F;
 
         for (BlocksAttacks.DamageReduction damageReduction : this.damageReductions) {
-            g += damageReduction.resolve(damageSource, f);
+            g += damageReduction.resolve(damageSource, f, d);
         }
 
         return Mth.clamp(g, 0.0F, f);
     }
 
-    public record DamageReduction(Optional<HolderSet<DamageType>> type, float base, float factor) {
+    public record DamageReduction(float horizontalBlockingAngle, Optional<HolderSet<DamageType>> type, float base, float factor) {
         public static final Codec<BlocksAttacks.DamageReduction> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
+                    ExtraCodecs.POSITIVE_FLOAT
+                        .optionalFieldOf("horizontal_blocking_angle", 90.0F)
+                        .forGetter(BlocksAttacks.DamageReduction::horizontalBlockingAngle),
                     RegistryCodecs.homogeneousList(Registries.DAMAGE_TYPE).optionalFieldOf("type").forGetter(BlocksAttacks.DamageReduction::type),
                     Codec.FLOAT.fieldOf("base").forGetter(BlocksAttacks.DamageReduction::base),
                     Codec.FLOAT.fieldOf("factor").forGetter(BlocksAttacks.DamageReduction::factor)
@@ -147,6 +155,8 @@ public record BlocksAttacks(
                 .apply(instance, BlocksAttacks.DamageReduction::new)
         );
         public static final StreamCodec<RegistryFriendlyByteBuf, BlocksAttacks.DamageReduction> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.FLOAT,
+            BlocksAttacks.DamageReduction::horizontalBlockingAngle,
             ByteBufCodecs.holderSet(Registries.DAMAGE_TYPE).apply(ByteBufCodecs::optional),
             BlocksAttacks.DamageReduction::type,
             ByteBufCodecs.FLOAT,
@@ -155,10 +165,13 @@ public record BlocksAttacks(
             BlocksAttacks.DamageReduction::factor,
             BlocksAttacks.DamageReduction::new
         );
-        public static final BlocksAttacks.DamageReduction BLOCK_ALL = new BlocksAttacks.DamageReduction(Optional.empty(), 0.0F, 1.0F);
 
-        public float resolve(DamageSource damageSource, float f) {
-            return this.type.isPresent() && !this.type.get().contains(damageSource.typeHolder()) ? 0.0F : Mth.clamp(this.base + this.factor * f, 0.0F, f);
+        public float resolve(DamageSource damageSource, float f, double d) {
+            if (d > (float) (Math.PI / 180.0) * this.horizontalBlockingAngle) {
+                return 0.0F;
+            } else {
+                return this.type.isPresent() && !this.type.get().contains(damageSource.typeHolder()) ? 0.0F : Mth.clamp(this.base + this.factor * f, 0.0F, f);
+            }
         }
     }
 

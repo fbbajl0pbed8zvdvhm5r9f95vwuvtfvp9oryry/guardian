@@ -321,7 +321,6 @@ import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.ScoreAccess;
 import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Scoreboard;
-import net.minecraft.world.scores.Team;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 import org.slf4j.Logger;
 
@@ -2256,16 +2255,8 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             playerTeam.setDisplayName(parameters.getDisplayName());
             playerTeam.setColor(parameters.getColor());
             playerTeam.unpackOptions(parameters.getOptions());
-            Team.Visibility visibility = Team.Visibility.byName(parameters.getNametagVisibility());
-            if (visibility != null) {
-                playerTeam.setNameTagVisibility(visibility);
-            }
-
-            Team.CollisionRule collisionRule = Team.CollisionRule.byName(parameters.getCollisionRule());
-            if (collisionRule != null) {
-                playerTeam.setCollisionRule(collisionRule);
-            }
-
+            playerTeam.setNameTagVisibility(parameters.getNametagVisibility());
+            playerTeam.setCollisionRule(parameters.getCollisionRule());
             playerTeam.setPlayerPrefix(parameters.getPlayerPrefix());
             playerTeam.setPlayerSuffix(parameters.getPlayerSuffix());
         });

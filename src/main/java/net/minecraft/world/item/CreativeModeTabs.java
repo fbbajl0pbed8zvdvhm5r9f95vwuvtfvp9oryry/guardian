@@ -838,6 +838,7 @@ public class CreativeModeTabs {
                     output.accept(Items.WARPED_FUNGUS);
                     output.accept(Items.SHORT_GRASS);
                     output.accept(Items.FERN);
+                    output.accept(Items.BUSH);
                     output.accept(Items.DEAD_BUSH);
                     output.accept(Items.DANDELION);
                     output.accept(Items.POPPY);
@@ -859,6 +860,7 @@ public class CreativeModeTabs {
                     output.accept(Items.WILDFLOWERS);
                     output.accept(Items.LEAF_LITTER);
                     output.accept(Items.SPORE_BLOSSOM);
+                    output.accept(Items.FIREFLY_BUSH);
                     output.accept(Items.BAMBOO);
                     output.accept(Items.SUGAR_CANE);
                     output.accept(Items.CACTUS);

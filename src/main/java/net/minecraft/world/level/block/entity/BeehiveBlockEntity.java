@@ -1,7 +1,6 @@
 package net.minecraft.world.level.block.entity;
 
 import com.google.common.collect.Lists;
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
@@ -17,7 +16,6 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -40,10 +38,8 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
-import org.slf4j.Logger;
 
 public class BeehiveBlockEntity extends BlockEntity {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final String TAG_FLOWER_POS = "flower_pos";
     private static final String BEES = "bees";
     static final List<String> IGNORED_BEE_TAGS = Arrays.asList(
@@ -291,20 +287,14 @@ public class BeehiveBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
         this.stored.clear();
-        if (compoundTag.contains("bees")) {
-            BeehiveBlockEntity.Occupant.LIST_CODEC
-                .parse(NbtOps.INSTANCE, compoundTag.get("bees"))
-                .resultOrPartial(string -> LOGGER.error("Failed to parse bees: '{}'", string))
-                .ifPresent(list -> list.forEach(this::storeBee));
-        }
-
+        compoundTag.read("bees", BeehiveBlockEntity.Occupant.LIST_CODEC).orElse(List.of()).forEach(this::storeBee);
         this.savedFlowerPos = NbtUtils.readBlockPos(compoundTag, "flower_pos").orElse(null);
     }
 
     @Override
     protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.saveAdditional(compoundTag, provider);
-        compoundTag.put("bees", BeehiveBlockEntity.Occupant.LIST_CODEC.encodeStart(NbtOps.INSTANCE, this.getBees()).getOrThrow());
+        compoundTag.store("bees", BeehiveBlockEntity.Occupant.LIST_CODEC, this.getBees());
         if (this.hasSavedFlowerPos()) {
             compoundTag.put("flower_pos", NbtUtils.writeBlockPos(this.savedFlowerPos));
         }

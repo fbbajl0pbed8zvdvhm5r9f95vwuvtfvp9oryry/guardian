@@ -140,7 +140,7 @@ public class CustomBossEvent extends ServerBossEvent {
 
     public CompoundTag save(HolderLookup.Provider provider) {
         CompoundTag compoundTag = new CompoundTag();
-        compoundTag.put("Name", ComponentSerialization.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), this.name).getOrThrow());
+        compoundTag.store("Name", ComponentSerialization.CODEC, provider.createSerializationContext(NbtOps.INSTANCE), this.name);
         compoundTag.putBoolean("Visible", this.isVisible());
         compoundTag.putInt("Value", this.value);
         compoundTag.putInt("Max", this.max);
@@ -161,7 +161,7 @@ public class CustomBossEvent extends ServerBossEvent {
 
     public static CustomBossEvent load(CompoundTag compoundTag, ResourceLocation resourceLocation, HolderLookup.Provider provider) {
         RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
-        Component component = ComponentSerialization.CODEC.parse(registryOps, compoundTag.get("Name")).getOrThrow();
+        Component component = compoundTag.read("Name", ComponentSerialization.CODEC, registryOps).orElseThrow();
         CustomBossEvent customBossEvent = new CustomBossEvent(resourceLocation, component);
         customBossEvent.setVisible(compoundTag.getBoolean("Visible"));
         customBossEvent.setValue(compoundTag.getInt("Value"));

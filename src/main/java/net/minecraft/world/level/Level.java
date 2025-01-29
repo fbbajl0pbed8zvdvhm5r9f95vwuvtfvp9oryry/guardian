@@ -420,6 +420,9 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
     public void playLocalSound(double d, double e, double f, SoundEvent soundEvent, SoundSource soundSource, float g, float h, boolean bl) {
     }
 
+    public void playPlayerSound(SoundEvent soundEvent, SoundSource soundSource, float f, float g) {
+    }
+
     @Override
     public void addParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
     }

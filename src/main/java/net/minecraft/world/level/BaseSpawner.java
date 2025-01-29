@@ -1,6 +1,5 @@
 package net.minecraft.world.level;
 
-import com.mojang.logging.LogUtils;
 import java.util.Optional;
 import java.util.function.Function;
 import javax.annotation.Nullable;
@@ -9,7 +8,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.WeightedList;
@@ -23,11 +21,9 @@ import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
-import org.slf4j.Logger;
 
 public abstract class BaseSpawner {
     public static final String SPAWN_DATA_TAG = "SpawnData";
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int EVENT_SPAWN = 1;
     private int spawnDelay = 20;
     private WeightedList<SpawnData> spawnPotentials = WeightedList.of();
@@ -193,26 +189,9 @@ public abstract class BaseSpawner {
 
     public void load(@Nullable Level level, BlockPos blockPos, CompoundTag compoundTag) {
         this.spawnDelay = compoundTag.getShort("Delay");
-        boolean bl = compoundTag.contains("SpawnData", 10);
-        if (bl) {
-            SpawnData spawnData = SpawnData.CODEC
-                .parse(NbtOps.INSTANCE, compoundTag.getCompound("SpawnData"))
-                .resultOrPartial(string -> LOGGER.warn("Invalid SpawnData: {}", string))
-                .orElseGet(SpawnData::new);
-            this.setNextSpawnData(level, blockPos, spawnData);
-        }
-
-        boolean bl2 = compoundTag.contains("SpawnPotentials", 9);
-        if (bl2) {
-            ListTag listTag = compoundTag.getList("SpawnPotentials", 10);
-            this.spawnPotentials = SpawnData.LIST_CODEC
-                .parse(NbtOps.INSTANCE, listTag)
-                .resultOrPartial(string -> LOGGER.warn("Invalid SpawnPotentials list: {}", string))
-                .orElseGet(WeightedList::of);
-        } else {
-            this.spawnPotentials = WeightedList.of(this.nextSpawnData != null ? this.nextSpawnData : new SpawnData());
-        }
-
+        compoundTag.read("SpawnData", SpawnData.CODEC).ifPresent(spawnData -> this.setNextSpawnData(level, blockPos, spawnData));
+        this.spawnPotentials = compoundTag.read("SpawnPotentials", SpawnData.LIST_CODEC)
+            .orElseGet(() -> WeightedList.of(this.nextSpawnData != null ? this.nextSpawnData : new SpawnData()));
         if (compoundTag.contains("MinSpawnDelay", 99)) {
             this.minSpawnDelay = compoundTag.getShort("MinSpawnDelay");
             this.maxSpawnDelay = compoundTag.getShort("MaxSpawnDelay");
@@ -240,15 +219,10 @@ public abstract class BaseSpawner {
         compoundTag.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
         compoundTag.putShort("SpawnRange", (short)this.spawnRange);
         if (this.nextSpawnData != null) {
-            compoundTag.put(
-                "SpawnData",
-                SpawnData.CODEC
-                    .encodeStart(NbtOps.INSTANCE, this.nextSpawnData)
-                    .getOrThrow(string -> new IllegalStateException("Invalid SpawnData: " + string))
-            );
+            compoundTag.store("SpawnData", SpawnData.CODEC, this.nextSpawnData);
         }
 
-        compoundTag.put("SpawnPotentials", SpawnData.LIST_CODEC.encodeStart(NbtOps.INSTANCE, this.spawnPotentials).getOrThrow());
+        compoundTag.store("SpawnPotentials", SpawnData.LIST_CODEC, this.spawnPotentials);
         return compoundTag;
     }
 

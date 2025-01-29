@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block.entity;
 
-import com.mojang.logging.LogUtils;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -18,10 +17,8 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
-import org.slf4j.Logger;
 
 public class SculkSensorBlockEntity extends BlockEntity implements GameEventListener.Provider<VibrationSystem.Listener>, VibrationSystem {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private VibrationSystem.Data vibrationData;
     private final VibrationSystem.Listener vibrationListener;
     private final VibrationSystem.User vibrationUser = this.createVibrationUser();
@@ -46,12 +43,7 @@ public class SculkSensorBlockEntity extends BlockEntity implements GameEventList
         super.loadAdditional(compoundTag, provider);
         this.lastVibrationFrequency = compoundTag.getInt("last_vibration_frequency");
         RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
-        if (compoundTag.contains("listener", 10)) {
-            VibrationSystem.Data.CODEC
-                .parse(registryOps, compoundTag.getCompound("listener"))
-                .resultOrPartial(string -> LOGGER.error("Failed to parse vibration listener for Sculk Sensor: '{}'", string))
-                .ifPresent(data -> this.vibrationData = data);
-        }
+        this.vibrationData = compoundTag.read("listener", VibrationSystem.Data.CODEC, registryOps).orElseGet(VibrationSystem.Data::new);
     }
 
     @Override
@@ -59,10 +51,7 @@ public class SculkSensorBlockEntity extends BlockEntity implements GameEventList
         super.saveAdditional(compoundTag, provider);
         compoundTag.putInt("last_vibration_frequency", this.lastVibrationFrequency);
         RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
-        VibrationSystem.Data.CODEC
-            .encodeStart(registryOps, this.vibrationData)
-            .resultOrPartial(string -> LOGGER.error("Failed to encode vibration listener for Sculk Sensor: '{}'", string))
-            .ifPresent(tag -> compoundTag.put("listener", tag));
+        compoundTag.store("listener", VibrationSystem.Data.CODEC, registryOps, this.vibrationData);
     }
 
     @Override

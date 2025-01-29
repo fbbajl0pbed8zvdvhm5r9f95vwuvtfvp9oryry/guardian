@@ -1,44 +1,24 @@
 package net.minecraft.server.level;
 
-import javax.annotation.Nullable;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ExtraCodecs;
 
 public class Ticket {
+    public static final MapCodec<Ticket> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(
+                BuiltInRegistries.TICKET_TYPE.byNameCodec().fieldOf("type").forGetter(Ticket::getType),
+                ExtraCodecs.NON_NEGATIVE_INT.fieldOf("level").forGetter(Ticket::getTicketLevel),
+                Codec.LONG.optionalFieldOf("ticks_left", 0L).forGetter(ticket -> ticket.ticksLeft)
+            )
+            .apply(instance, Ticket::new)
+    );
     private final TicketType type;
     private final int ticketLevel;
     private long ticksLeft;
-
-    @Nullable
-    public static Ticket load(CompoundTag compoundTag) {
-        TicketType ticketType = BuiltInRegistries.TICKET_TYPE.getValue(ResourceLocation.tryParse(compoundTag.getString("type")));
-        if (ticketType == null) {
-            return null;
-        } else {
-            int i = compoundTag.getInt("level");
-            if (ticketType.hasTimeout()) {
-                long l = compoundTag.getLong("ticks_left");
-                return new Ticket(ticketType, i, l);
-            } else {
-                return new Ticket(ticketType, i, 0L);
-            }
-        }
-    }
-
-    public void save(CompoundTag compoundTag) {
-        ResourceLocation resourceLocation = BuiltInRegistries.TICKET_TYPE.getKey(this.type);
-        if (resourceLocation == null) {
-            throw new IllegalStateException("Unrecognised ticket type: " + this.type);
-        }
-
-        compoundTag.putString("type", resourceLocation.toString());
-        compoundTag.putInt("level", this.ticketLevel);
-        if (this.type.hasTimeout()) {
-            compoundTag.putLong("ticks_left", this.ticksLeft);
-        }
-    }
 
     public Ticket(TicketType ticketType, int i) {
         this(ticketType, i, ticketType.timeout());

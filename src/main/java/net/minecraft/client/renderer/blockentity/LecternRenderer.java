@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity> {
@@ -21,7 +22,7 @@ public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity> 
         this.bookModel = new BookModel(context.bakeLayer(ModelLayers.BOOK));
     }
 
-    public void render(LecternBlockEntity lecternBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
+    public void render(LecternBlockEntity lecternBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {
         BlockState blockState = lecternBlockEntity.getBlockState();
         if (blockState.getValue(LecternBlock.HAS_BOOK)) {
             poseStack.pushPose();

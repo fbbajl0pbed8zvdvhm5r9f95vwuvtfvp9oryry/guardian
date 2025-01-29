@@ -60,7 +60,7 @@ public class GameTestSequence {
         this.events.add(GameTestEvent.create(this.parent::succeed));
     }
 
-    public void thenFail(Supplier<Exception> supplier) {
+    public void thenFail(Supplier<GameTestException> supplier) {
         this.events.add(GameTestEvent.create(() -> this.parent.fail(supplier.get())));
     }
 

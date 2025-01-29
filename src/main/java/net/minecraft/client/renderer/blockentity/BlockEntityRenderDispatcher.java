@@ -26,6 +26,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class BlockEntityRenderDispatcher implements ResourceManagerReloadListener {
@@ -76,7 +77,7 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
             if (blockEntity.hasLevel() && blockEntity.getType().isValid(blockEntity.getBlockState())) {
                 if (blockEntityRenderer.shouldRender(blockEntity, this.camera.getPosition())) {
                     try {
-                        setupAndRender(blockEntityRenderer, blockEntity, f, poseStack, multiBufferSource);
+                        setupAndRender(blockEntityRenderer, blockEntity, f, poseStack, multiBufferSource, this.camera.getPosition());
                     } catch (Throwable throwable) {
                         CrashReport crashReport = CrashReport.forThrowable(throwable, "Rendering Block Entity");
                         CrashReportCategory crashReportCategory = crashReport.addCategory("Block Entity Details");
@@ -89,7 +90,7 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
     }
 
     private static <T extends BlockEntity> void setupAndRender(
-        BlockEntityRenderer<T> blockEntityRenderer, T blockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource
+        BlockEntityRenderer<T> blockEntityRenderer, T blockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, Vec3 vec3
     ) {
         Level level = blockEntity.getLevel();
         int i;
@@ -99,7 +100,7 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
             i = 15728880;
         }
 
-        blockEntityRenderer.render(blockEntity, f, poseStack, multiBufferSource, i, OverlayTexture.NO_OVERLAY);
+        blockEntityRenderer.render(blockEntity, f, poseStack, multiBufferSource, i, OverlayTexture.NO_OVERLAY, vec3);
     }
 
     public void setLevel(@Nullable Level level) {

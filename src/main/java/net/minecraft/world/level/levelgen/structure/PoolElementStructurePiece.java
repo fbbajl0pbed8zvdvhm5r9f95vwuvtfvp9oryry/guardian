@@ -1,7 +1,6 @@
 package net.minecraft.world.level.levelgen.structure;
 
 import com.google.common.collect.Lists;
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import java.util.List;
@@ -24,10 +23,8 @@ import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
-import org.slf4j.Logger;
 
 public class PoolElementStructurePiece extends StructurePiece {
-    private static final Logger LOGGER = LogUtils.getLogger();
     protected final StructurePoolElement element;
     protected BlockPos position;
     private final int groundLevelDelta;
@@ -60,18 +57,14 @@ public class PoolElementStructurePiece extends StructurePiece {
         this.position = new BlockPos(compoundTag.getInt("PosX"), compoundTag.getInt("PosY"), compoundTag.getInt("PosZ"));
         this.groundLevelDelta = compoundTag.getInt("ground_level_delta");
         DynamicOps<Tag> dynamicOps = structurePieceSerializationContext.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        this.element = StructurePoolElement.CODEC
-            .parse(dynamicOps, compoundTag.getCompound("pool_element"))
-            .getPartialOrThrow(string -> new IllegalStateException("Invalid pool element found: " + string));
+        this.element = compoundTag.read("pool_element", StructurePoolElement.CODEC, dynamicOps)
+            .orElseThrow(() -> new IllegalStateException("Invalid pool element found"));
         this.rotation = Rotation.valueOf(compoundTag.getString("rotation"));
         this.boundingBox = this.element.getBoundingBox(this.structureTemplateManager, this.position, this.rotation);
         ListTag listTag = compoundTag.getList("junctions", 10);
         this.junctions.clear();
         listTag.forEach(tag -> this.junctions.add(JigsawJunction.deserialize(new Dynamic<>(dynamicOps, tag))));
-        this.liquidSettings = LiquidSettings.CODEC
-            .parse(NbtOps.INSTANCE, compoundTag.get("liquid_settings"))
-            .result()
-            .orElse(JigsawStructure.DEFAULT_LIQUID_SETTINGS);
+        this.liquidSettings = compoundTag.read("liquid_settings", LiquidSettings.CODEC).orElse(JigsawStructure.DEFAULT_LIQUID_SETTINGS);
     }
 
     @Override
@@ -81,7 +74,7 @@ public class PoolElementStructurePiece extends StructurePiece {
         compoundTag.putInt("PosZ", this.position.getZ());
         compoundTag.putInt("ground_level_delta", this.groundLevelDelta);
         DynamicOps<Tag> dynamicOps = structurePieceSerializationContext.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        StructurePoolElement.CODEC.encodeStart(dynamicOps, this.element).resultOrPartial(LOGGER::error).ifPresent(tag -> compoundTag.put("pool_element", tag));
+        compoundTag.store("pool_element", StructurePoolElement.CODEC, dynamicOps, this.element);
         compoundTag.putString("rotation", this.rotation.name());
         ListTag listTag = new ListTag();
 
@@ -91,7 +84,7 @@ public class PoolElementStructurePiece extends StructurePiece {
 
         compoundTag.put("junctions", listTag);
         if (this.liquidSettings != JigsawStructure.DEFAULT_LIQUID_SETTINGS) {
-            compoundTag.put("liquid_settings", LiquidSettings.CODEC.encodeStart(NbtOps.INSTANCE, this.liquidSettings).getOrThrow());
+            compoundTag.store("liquid_settings", LiquidSettings.CODEC, dynamicOps, this.liquidSettings);
         }
     }
 

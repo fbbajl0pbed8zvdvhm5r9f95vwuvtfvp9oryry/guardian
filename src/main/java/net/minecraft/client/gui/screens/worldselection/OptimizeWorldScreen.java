@@ -23,7 +23,6 @@ import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.worldupdate.WorldUpgrader;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.WorldData;
 import org.slf4j.Logger;
@@ -53,7 +52,7 @@ public class OptimizeWorldScreen extends Screen {
                 WorldData worldData = worldStem.worldData();
                 RegistryAccess.Frozen frozen = worldStem.registries().compositeAccess();
                 levelStorageAccess.saveDataTag(frozen, worldData);
-                var10 = new OptimizeWorldScreen(booleanConsumer, dataFixer, levelStorageAccess, worldData.getLevelSettings(), bl, frozen);
+                var10 = new OptimizeWorldScreen(booleanConsumer, dataFixer, levelStorageAccess, worldData, bl, frozen);
             }
 
             return var10;
@@ -67,13 +66,13 @@ public class OptimizeWorldScreen extends Screen {
         BooleanConsumer booleanConsumer,
         DataFixer dataFixer,
         LevelStorageSource.LevelStorageAccess levelStorageAccess,
-        LevelSettings levelSettings,
+        WorldData worldData,
         boolean bl,
         RegistryAccess registryAccess
     ) {
-        super(Component.translatable("optimizeWorld.title", levelSettings.levelName()));
+        super(Component.translatable("optimizeWorld.title", worldData.getLevelSettings().levelName()));
         this.callback = booleanConsumer;
-        this.upgrader = new WorldUpgrader(levelStorageAccess, dataFixer, registryAccess, bl, false);
+        this.upgrader = new WorldUpgrader(levelStorageAccess, dataFixer, worldData, registryAccess, bl, false);
     }
 
     @Override

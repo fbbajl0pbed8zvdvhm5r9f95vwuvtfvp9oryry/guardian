@@ -327,7 +327,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     private void readScoreboard(DimensionDataStorage dimensionDataStorage) {
-        dimensionDataStorage.computeIfAbsent(this.getScoreboard().dataFactory(), "scoreboard");
+        dimensionDataStorage.computeIfAbsent(ServerScoreboard.TYPE);
     }
 
     protected abstract boolean initServer() throws IOException;
@@ -513,7 +513,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.waitUntilNextTick();
 
         for (ServerLevel serverLevel2 : this.levels.values()) {
-            TicketStorage ticketStorage = serverLevel2.getDataStorage().get(TicketStorage.factory(), "chunks");
+            TicketStorage ticketStorage = serverLevel2.getDataStorage().get(TicketStorage.TYPE);
             if (ticketStorage != null) {
                 ticketStorage.activateAllDeactivatedTickets();
             }

@@ -1,9 +1,12 @@
 package net.minecraft.nbt;
 
 import com.google.common.collect.Maps;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.MapCodec;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
@@ -11,6 +14,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
@@ -19,8 +23,10 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.Util;
+import org.slf4j.Logger;
 
 public class CompoundTag implements Tag {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final Codec<CompoundTag> CODEC = Codec.PASSTHROUGH
         .comapFlatMap(
             dynamic -> {
@@ -579,6 +585,42 @@ public class CompoundTag implements Tag {
         }
 
         return streamTagVisitor.visitContainerEnd();
+    }
+
+    public <T> void store(String string, Codec<T> codec, T object) {
+        this.store(string, codec, NbtOps.INSTANCE, object);
+    }
+
+    public <T> void store(String string, Codec<T> codec, DynamicOps<Tag> dynamicOps, T object) {
+        this.put(string, codec.encodeStart(dynamicOps, object).getOrThrow());
+    }
+
+    public <T> void store(MapCodec<T> mapCodec, T object) {
+        this.store(mapCodec, NbtOps.INSTANCE, object);
+    }
+
+    public <T> void store(MapCodec<T> mapCodec, DynamicOps<Tag> dynamicOps, T object) {
+        this.merge((CompoundTag)mapCodec.encoder().encodeStart(dynamicOps, object).getOrThrow());
+    }
+
+    public <T> Optional<T> read(String string, Codec<T> codec) {
+        return this.read(string, codec, NbtOps.INSTANCE);
+    }
+
+    public <T> Optional<T> read(String string, Codec<T> codec, DynamicOps<Tag> dynamicOps) {
+        Tag tag = this.get(string);
+        return tag == null
+            ? Optional.empty()
+            : codec.parse(dynamicOps, tag).resultOrPartial(string2 -> LOGGER.error("Failed to read field ({}={}): {}", string, tag, string2));
+    }
+
+    public <T> Optional<T> read(MapCodec<T> mapCodec) {
+        return this.read(mapCodec, NbtOps.INSTANCE);
+    }
+
+    public <T> Optional<T> read(MapCodec<T> mapCodec, DynamicOps<Tag> dynamicOps) {
+        return mapCodec.decode(dynamicOps, dynamicOps.getMap(this).getOrThrow())
+            .resultOrPartial(string -> LOGGER.error("Failed to read value ({}): {}", this, string));
     }
 }
 

@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public interface BlockEntityRenderer<T extends BlockEntity> {
-    void render(T blockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j);
+    void render(T blockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3);
 
     default boolean shouldRenderOffScreen(T blockEntity) {
         return false;

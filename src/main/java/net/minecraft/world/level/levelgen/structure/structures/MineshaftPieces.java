@@ -1,13 +1,11 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.google.common.collect.Lists;
-import com.mojang.logging.LogUtils;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
@@ -37,10 +35,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootTable;
-import org.slf4j.Logger;
 
 public class MineshaftPieces {
-    static final Logger LOGGER = LogUtils.getLogger();
     private static final int DEFAULT_SHAFT_WIDTH = 3;
     private static final int DEFAULT_SHAFT_HEIGHT = 3;
     private static final int DEFAULT_SHAFT_LENGTH = 5;
@@ -1112,11 +1108,7 @@ public class MineshaftPieces {
 
         public MineShaftRoom(CompoundTag compoundTag) {
             super(StructurePieceType.MINE_SHAFT_ROOM, compoundTag);
-            BoundingBox.CODEC
-                .listOf()
-                .parse(NbtOps.INSTANCE, compoundTag.getList("Entrances", 11))
-                .resultOrPartial(MineshaftPieces.LOGGER::error)
-                .ifPresent(this.childEntranceBoxes::addAll);
+            this.childEntranceBoxes.addAll(compoundTag.read("Entrances", BoundingBox.CODEC.listOf()).orElse(List.of()));
         }
 
         @Override
@@ -1340,11 +1332,7 @@ public class MineshaftPieces {
         @Override
         protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
             super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
-            BoundingBox.CODEC
-                .listOf()
-                .encodeStart(NbtOps.INSTANCE, this.childEntranceBoxes)
-                .resultOrPartial(MineshaftPieces.LOGGER::error)
-                .ifPresent(tag -> compoundTag.put("Entrances", tag));
+            compoundTag.store("Entrances", BoundingBox.CODEC.listOf(), this.childEntranceBoxes);
         }
     }
 

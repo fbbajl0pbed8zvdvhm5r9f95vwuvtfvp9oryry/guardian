@@ -1,7 +1,6 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.google.common.collect.Lists;
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -46,10 +45,8 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.RuleProcessor
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
-import org.slf4j.Logger;
 
 public class RuinedPortalPiece extends TemplateStructurePiece {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final float PROBABILITY_OF_GOLD_GONE = 0.3F;
     private static final float PROBABILITY_OF_MAGMA_INSTEAD_OF_NETHERRACK = 0.07F;
     private static final float PROBABILITY_OF_MAGMA_INSTEAD_OF_LAVA = 0.2F;
@@ -88,7 +85,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
             resourceLocation -> makeSettings(structureTemplateManager, compoundTag, resourceLocation)
         );
         this.verticalPlacement = RuinedPortalPiece.VerticalPlacement.byName(compoundTag.getString("VerticalPlacement"));
-        this.properties = RuinedPortalPiece.Properties.CODEC.parse(new Dynamic<>(NbtOps.INSTANCE, compoundTag.get("Properties"))).getPartialOrThrow();
+        this.properties = compoundTag.read("Properties", RuinedPortalPiece.Properties.CODEC).orElseThrow();
     }
 
     @Override
@@ -97,10 +94,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         compoundTag.putString("Rotation", this.placeSettings.getRotation().name());
         compoundTag.putString("Mirror", this.placeSettings.getMirror().name());
         compoundTag.putString("VerticalPlacement", this.verticalPlacement.getName());
-        RuinedPortalPiece.Properties.CODEC
-            .encodeStart(NbtOps.INSTANCE, this.properties)
-            .resultOrPartial(LOGGER::error)
-            .ifPresent(tag -> compoundTag.put("Properties", tag));
+        compoundTag.store("Properties", RuinedPortalPiece.Properties.CODEC, this.properties);
     }
 
     private static StructurePlaceSettings makeSettings(

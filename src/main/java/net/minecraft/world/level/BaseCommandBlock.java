@@ -54,12 +54,12 @@ public abstract class BaseCommandBlock implements CommandSource {
         compoundTag.putInt("SuccessCount", this.successCount);
         RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
         if (this.customName != null) {
-            compoundTag.put("CustomName", ComponentSerialization.CODEC.encodeStart(registryOps, this.customName).getOrThrow());
+            compoundTag.store("CustomName", ComponentSerialization.CODEC, registryOps, this.customName);
         }
 
         compoundTag.putBoolean("TrackOutput", this.trackOutput);
         if (this.lastOutput != null && this.trackOutput) {
-            compoundTag.put("LastOutput", ComponentSerialization.CODEC.encodeStart(registryOps, this.lastOutput).getOrThrow());
+            compoundTag.store("LastOutput", ComponentSerialization.CODEC, registryOps, this.lastOutput);
         }
 
         compoundTag.putBoolean("UpdateLastExecution", this.updateLastExecution);

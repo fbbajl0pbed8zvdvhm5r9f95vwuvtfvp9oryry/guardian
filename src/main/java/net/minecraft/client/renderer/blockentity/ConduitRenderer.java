@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.ConduitBlockEntity;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -76,7 +77,7 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity> 
         return LayerDefinition.create(meshDefinition, 32, 16);
     }
 
-    public void render(ConduitBlockEntity conduitBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
+    public void render(ConduitBlockEntity conduitBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {
         float g = conduitBlockEntity.tickCount + f;
         if (!conduitBlockEntity.isActive()) {
             float h = conduitBlockEntity.getActiveRotation(0.0F);

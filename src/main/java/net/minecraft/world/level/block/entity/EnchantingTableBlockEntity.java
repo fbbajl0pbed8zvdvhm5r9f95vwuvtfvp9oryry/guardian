@@ -40,9 +40,7 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Nameable 
     protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.saveAdditional(compoundTag, provider);
         if (this.hasCustomName()) {
-            compoundTag.put(
-                "CustomName", ComponentSerialization.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), this.name).getOrThrow()
-            );
+            compoundTag.store("CustomName", ComponentSerialization.CODEC, provider.createSerializationContext(NbtOps.INSTANCE), this.name);
         }
     }
 

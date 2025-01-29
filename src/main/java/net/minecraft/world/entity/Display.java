@@ -76,6 +76,7 @@ public abstract class Display extends Entity {
         DATA_SHADOW_RADIUS_ID.id(),
         DATA_SHADOW_STRENGTH_ID.id()
     );
+    private static final int INITIAL_POS_ROT_INTERPOLATION_DURATION = 0;
     private static final float INITIAL_SHADOW_RADIUS = 0.0F;
     private static final float INITIAL_SHADOW_STRENGTH = 1.0F;
     private static final int NO_GLOW_COLOR_OVERRIDE = -1;
@@ -101,11 +102,10 @@ public abstract class Display extends Entity {
     private boolean updateInterpolationDuration;
     @Nullable
     private Display.RenderState renderState;
-    private final InterpolationHandler interpolation;
+    private final InterpolationHandler interpolation = new InterpolationHandler(this, 0);
 
     public Display(EntityType<?> entityType, Level level) {
         super(entityType, level);
-        this.interpolation = new InterpolationHandler(this, this.interpolationDuration);
         this.noPhysics = true;
         this.cullingBoundingBox = this.getBoundingBox();
     }
@@ -119,6 +119,10 @@ public abstract class Display extends Entity {
 
         if (DATA_TRANSFORMATION_INTERPOLATION_START_DELTA_TICKS_ID.equals(entityDataAccessor)) {
             this.updateStartTick = true;
+        }
+
+        if (DATA_POS_ROT_INTERPOLATION_DURATION_ID.equals(entityDataAccessor)) {
+            this.interpolation.setInterpolationLength(this.getPosRotInterpolationDuration());
         }
 
         if (DATA_TRANSFORMATION_INTERPOLATION_DURATION_ID.equals(entityDataAccessor)) {
@@ -160,7 +164,6 @@ public abstract class Display extends Entity {
             if (this.updateInterpolationDuration) {
                 this.updateInterpolationDuration = false;
                 this.interpolationDuration = this.getTransformationInterpolationDuration();
-                this.interpolation.setInterpolationLength(this.interpolationDuration);
             }
 
             if (this.updateRenderState) {
@@ -207,13 +210,7 @@ public abstract class Display extends Entity {
 
     @Override
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        if (compoundTag.contains("transformation")) {
-            Transformation.EXTENDED_CODEC
-                .decode(NbtOps.INSTANCE, compoundTag.get("transformation"))
-                .resultOrPartial(Util.prefix("Display entity", LOGGER::error))
-                .ifPresent(pair -> this.setTransformation(pair.getFirst()));
-        }
-
+        this.setTransformation(compoundTag.read("transformation", Transformation.EXTENDED_CODEC).orElse(Transformation.identity()));
         if (compoundTag.contains("interpolation_duration", 99)) {
             int i = compoundTag.getInt("interpolation_duration");
             this.setTransformationInterpolationDuration(i);
@@ -229,13 +226,7 @@ public abstract class Display extends Entity {
             this.setPosRotInterpolationDuration(Mth.clamp(k, 0, 59));
         }
 
-        if (compoundTag.contains("billboard", 8)) {
-            Display.BillboardConstraints.CODEC
-                .decode(NbtOps.INSTANCE, compoundTag.get("billboard"))
-                .resultOrPartial(Util.prefix("Display entity", LOGGER::error))
-                .ifPresent(pair -> this.setBillboardConstraints(pair.getFirst()));
-        }
-
+        this.setBillboardConstraints(compoundTag.read("billboard", Display.BillboardConstraints.CODEC).orElse(Display.BillboardConstraints.FIXED));
         if (compoundTag.contains("view_range", 99)) {
             this.setViewRange(compoundTag.getFloat("view_range"));
         }
@@ -260,14 +251,7 @@ public abstract class Display extends Entity {
             this.setGlowColorOverride(compoundTag.getInt("glow_color_override"));
         }
 
-        if (compoundTag.contains("brightness", 10)) {
-            Brightness.CODEC
-                .decode(NbtOps.INSTANCE, compoundTag.get("brightness"))
-                .resultOrPartial(Util.prefix("Display entity", LOGGER::error))
-                .ifPresent(pair -> this.setBrightnessOverride(pair.getFirst()));
-        } else {
-            this.setBrightnessOverride(null);
-        }
+        this.setBrightnessOverride(compoundTag.read("brightness", Brightness.CODEC).orElse(null));
     }
 
     private void setTransformation(Transformation transformation) {
@@ -279,10 +263,8 @@ public abstract class Display extends Entity {
 
     @Override
     protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        Transformation.EXTENDED_CODEC
-            .encodeStart(NbtOps.INSTANCE, createTransformation(this.entityData))
-            .ifSuccess(tag -> compoundTag.put("transformation", tag));
-        Display.BillboardConstraints.CODEC.encodeStart(NbtOps.INSTANCE, this.getBillboardConstraints()).ifSuccess(tag -> compoundTag.put("billboard", tag));
+        compoundTag.store("transformation", Transformation.EXTENDED_CODEC, createTransformation(this.entityData));
+        compoundTag.store("billboard", Display.BillboardConstraints.CODEC, this.getBillboardConstraints());
         compoundTag.putInt("interpolation_duration", this.getTransformationInterpolationDuration());
         compoundTag.putInt("teleport_duration", this.getPosRotInterpolationDuration());
         compoundTag.putFloat("view_range", this.getViewRange());
@@ -293,7 +275,7 @@ public abstract class Display extends Entity {
         compoundTag.putInt("glow_color_override", this.getGlowColorOverride());
         Brightness brightness = this.getBrightnessOverride();
         if (brightness != null) {
-            Brightness.CODEC.encodeStart(NbtOps.INSTANCE, brightness).ifSuccess(tag -> compoundTag.put("brightness", tag));
+            compoundTag.store("brightness", Brightness.CODEC, brightness);
         }
     }
 
@@ -657,12 +639,7 @@ public abstract class Display extends Entity {
                 this.setItemStack(ItemStack.EMPTY);
             }
 
-            if (compoundTag.contains("item_display", 8)) {
-                ItemDisplayContext.CODEC
-                    .decode(NbtOps.INSTANCE, compoundTag.get("item_display"))
-                    .resultOrPartial(Util.prefix("Display entity", Display.LOGGER::error))
-                    .ifPresent(pair -> this.setItemTransform(pair.getFirst()));
-            }
+            this.setItemTransform(compoundTag.read("item_display", ItemDisplayContext.CODEC).orElse(ItemDisplayContext.NONE));
         }
 
         @Override
@@ -672,7 +649,7 @@ public abstract class Display extends Entity {
                 compoundTag.put("item", this.getItemStack().save(this.registryAccess()));
             }
 
-            ItemDisplayContext.CODEC.encodeStart(NbtOps.INSTANCE, this.getItemTransform()).ifSuccess(tag -> compoundTag.put("item_display", tag));
+            compoundTag.store("item_display", ItemDisplayContext.CODEC, this.getItemTransform());
         }
 
         @Override
@@ -875,7 +852,7 @@ public abstract class Display extends Entity {
         protected void addAdditionalSaveData(CompoundTag compoundTag) {
             super.addAdditionalSaveData(compoundTag);
             RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-            compoundTag.put("text", ComponentSerialization.CODEC.encodeStart(registryOps, this.getText()).getOrThrow());
+            compoundTag.store("text", ComponentSerialization.CODEC, registryOps, this.getText());
             compoundTag.putInt("line_width", this.getLineWidth());
             compoundTag.putInt("background", this.getBackgroundColor());
             compoundTag.putByte("text_opacity", this.getTextOpacity());
@@ -883,7 +860,7 @@ public abstract class Display extends Entity {
             storeFlag(b, compoundTag, "shadow", (byte)1);
             storeFlag(b, compoundTag, "see_through", (byte)2);
             storeFlag(b, compoundTag, "default_background", (byte)4);
-            Display.TextDisplay.Align.CODEC.encodeStart(NbtOps.INSTANCE, getAlign(b)).ifSuccess(tag -> compoundTag.put("alignment", tag));
+            compoundTag.store("alignment", Display.TextDisplay.Align.CODEC, getAlign(b));
         }
 
         @Override

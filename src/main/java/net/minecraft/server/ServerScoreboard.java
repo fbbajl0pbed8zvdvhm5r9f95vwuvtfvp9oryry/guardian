@@ -6,8 +6,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nullable;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundResetScorePacket;
 import net.minecraft.network.protocol.game.ClientboundSetDisplayObjectivePacket;
@@ -16,7 +14,7 @@ import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
 import net.minecraft.network.protocol.game.ClientboundSetScorePacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.datafix.DataFixTypes;
-import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerScoreEntry;
@@ -27,6 +25,12 @@ import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.ScoreboardSaveData;
 
 public class ServerScoreboard extends Scoreboard {
+    public static final SavedDataType<ScoreboardSaveData> TYPE = new SavedDataType<>(
+        "scoreboard", context -> context.levelOrThrow().getScoreboard().createData(), context -> {
+            ServerScoreboard serverScoreboard = context.levelOrThrow().getScoreboard();
+            return ScoreboardSaveData.Packed.CODEC.xmap(serverScoreboard::createData, ScoreboardSaveData::pack);
+        }, DataFixTypes.SAVED_DATA_SCOREBOARD
+    );
     private final MinecraftServer server;
     private final Set<Objective> trackedObjectives = Sets.newHashSet();
     private final List<Runnable> dirtyListeners = Lists.newArrayList();
@@ -254,18 +258,16 @@ public class ServerScoreboard extends Scoreboard {
         return i;
     }
 
-    public SavedData.Factory<ScoreboardSaveData> dataFactory() {
-        return new SavedData.Factory<>(this::createData, this::createData, DataFixTypes.SAVED_DATA_SCOREBOARD);
-    }
-
     private ScoreboardSaveData createData() {
         ScoreboardSaveData scoreboardSaveData = new ScoreboardSaveData(this);
         this.addDirtyListener(scoreboardSaveData::setDirty);
         return scoreboardSaveData;
     }
 
-    private ScoreboardSaveData createData(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        return this.createData().load(compoundTag, provider);
+    private ScoreboardSaveData createData(ScoreboardSaveData.Packed packed) {
+        ScoreboardSaveData scoreboardSaveData = this.createData();
+        scoreboardSaveData.loadFrom(packed);
+        return scoreboardSaveData;
     }
 
     public enum Method {

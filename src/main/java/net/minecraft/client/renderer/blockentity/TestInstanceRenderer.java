@@ -17,9 +17,11 @@ public class TestInstanceRenderer implements BlockEntityRenderer<TestInstanceBlo
         this.box = new BlockEntityWithBoundingBoxRenderer<>(context);
     }
 
-    public void render(TestInstanceBlockEntity testInstanceBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
-        this.beacon.render(testInstanceBlockEntity, f, poseStack, multiBufferSource, i, j);
-        this.box.render(testInstanceBlockEntity, f, poseStack, multiBufferSource, i, j);
+    public void render(
+        TestInstanceBlockEntity testInstanceBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3
+    ) {
+        this.beacon.render(testInstanceBlockEntity, f, poseStack, multiBufferSource, i, j, vec3);
+        this.box.render(testInstanceBlockEntity, f, poseStack, multiBufferSource, i, j, vec3);
     }
 
     public boolean shouldRenderOffScreen(TestInstanceBlockEntity testInstanceBlockEntity) {

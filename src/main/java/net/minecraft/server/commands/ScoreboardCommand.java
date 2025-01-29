@@ -93,7 +93,7 @@ public class ScoreboardCommand {
                                                                 commandContext.getSource(),
                                                                 StringArgumentType.getString(commandContext, "objective"),
                                                                 ObjectiveCriteriaArgument.getCriteria(commandContext, "criteria"),
-                                                                ComponentArgument.getComponent(commandContext, "displayName")
+                                                                ComponentArgument.getResolvedComponent(commandContext, "displayName")
                                                             )
                                                         )
                                                 )
@@ -112,7 +112,7 @@ public class ScoreboardCommand {
                                                             commandContext -> setDisplayName(
                                                                 commandContext.getSource(),
                                                                 ObjectiveArgument.getObjective(commandContext, "objective"),
-                                                                ComponentArgument.getComponent(commandContext, "displayName")
+                                                                ComponentArgument.getResolvedComponent(commandContext, "displayName")
                                                             )
                                                         )
                                                 )
@@ -332,7 +332,7 @@ public class ScoreboardCommand {
                                                                         commandContext.getSource(),
                                                                         ScoreHolderArgument.getNamesWithDefaultWildcard(commandContext, "targets"),
                                                                         ObjectiveArgument.getObjective(commandContext, "objective"),
-                                                                        ComponentArgument.getComponent(commandContext, "name")
+                                                                        ComponentArgument.getResolvedComponent(commandContext, "name")
                                                                     )
                                                                 )
                                                         )
@@ -409,7 +409,7 @@ public class ScoreboardCommand {
         return argumentBuilder.then(Commands.literal("blank").executes(commandContext -> numberFormatCommandExecutor.run(commandContext, BlankFormat.INSTANCE)))
             .then(
                 Commands.literal("fixed").then(Commands.argument("contents", ComponentArgument.textComponent(commandBuildContext)).executes(commandContext -> {
-                    Component component = ComponentArgument.getComponent(commandContext, "contents");
+                    Component component = ComponentArgument.getResolvedComponent(commandContext, "contents");
                     return numberFormatCommandExecutor.run(commandContext, new FixedFormat(component));
                 }))
             )

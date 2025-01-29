@@ -70,6 +70,10 @@ public abstract class AbstractPiglin extends Monster {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
+        if (!compoundTag.contains("CanPickUpLoot")) {
+            this.setCanPickUpLoot(true);
+        }
+
         this.setImmuneToZombification(compoundTag.getBoolean("IsImmuneToZombification"));
         this.timeInOverworld = compoundTag.getInt("TimeInOverworld");
     }

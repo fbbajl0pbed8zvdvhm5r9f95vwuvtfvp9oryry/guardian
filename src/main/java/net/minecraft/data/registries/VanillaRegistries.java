@@ -27,6 +27,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.animal.CatVariants;
+import net.minecraft.world.entity.animal.CowVariants;
 import net.minecraft.world.entity.animal.PigVariants;
 import net.minecraft.world.entity.animal.WolfVariants;
 import net.minecraft.world.entity.animal.frog.FrogVariants;
@@ -78,6 +79,7 @@ public class VanillaRegistries {
         .add(Registries.JUKEBOX_SONG, JukeboxSongs::bootstrap)
         .add(Registries.INSTRUMENT, Instruments::bootstrap)
         .add(Registries.PIG_VARIANT, PigVariants::bootstrap)
+        .add(Registries.COW_VARIANT, CowVariants::bootstrap)
         .add(Registries.TEST_ENVIRONMENT, GameTestEnvironments::bootstrap)
         .add(Registries.TEST_INSTANCE, GameTestInstances::bootstrap)
         .add(Registries.FROG_VARIANT, FrogVariants::bootstrap)

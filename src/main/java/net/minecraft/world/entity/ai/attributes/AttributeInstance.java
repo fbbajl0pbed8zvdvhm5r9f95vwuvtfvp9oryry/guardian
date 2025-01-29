@@ -6,13 +6,13 @@ import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
@@ -193,13 +193,7 @@ public class AttributeInstance {
         compoundTag.putString("id", resourceKey.location().toString());
         compoundTag.putDouble("base", this.baseValue);
         if (!this.permanentModifiers.isEmpty()) {
-            ListTag listTag = new ListTag();
-
-            for (AttributeModifier attributeModifier : this.permanentModifiers.values()) {
-                listTag.add(attributeModifier.save());
-            }
-
-            compoundTag.put("modifiers", listTag);
+            compoundTag.store("modifiers", AttributeModifier.CODEC.listOf(), List.copyOf(this.permanentModifiers.values()));
         }
 
         return compoundTag;
@@ -207,17 +201,11 @@ public class AttributeInstance {
 
     public void load(CompoundTag compoundTag) {
         this.baseValue = compoundTag.getDouble("base");
-        if (compoundTag.contains("modifiers", 9)) {
-            ListTag listTag = compoundTag.getList("modifiers", 10);
 
-            for (int i = 0; i < listTag.size(); i++) {
-                AttributeModifier attributeModifier = AttributeModifier.load(listTag.getCompound(i));
-                if (attributeModifier != null) {
-                    this.modifierById.put(attributeModifier.id(), attributeModifier);
-                    this.getModifiers(attributeModifier.operation()).put(attributeModifier.id(), attributeModifier);
-                    this.permanentModifiers.put(attributeModifier.id(), attributeModifier);
-                }
-            }
+        for (AttributeModifier attributeModifier : compoundTag.read("modifiers", AttributeModifier.CODEC.listOf()).orElse(List.of())) {
+            this.modifierById.put(attributeModifier.id(), attributeModifier);
+            this.getModifiers(attributeModifier.operation()).put(attributeModifier.id(), attributeModifier);
+            this.permanentModifiers.put(attributeModifier.id(), attributeModifier);
         }
 
         this.setDirty();

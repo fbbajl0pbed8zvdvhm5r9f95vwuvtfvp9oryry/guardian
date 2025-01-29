@@ -705,7 +705,7 @@ public class LocalPlayer extends AbstractClientPlayer {
 
         boolean bl = this.input.keyPresses.jump();
         boolean bl2 = this.input.keyPresses.shift();
-        boolean bl3 = this.hasEnoughImpulseToStartSprinting();
+        boolean bl3 = this.input.hasForwardImpulse();
         Abilities abilities = this.getAbilities();
         this.crouching = !abilities.flying
             && !this.isSwimming()
@@ -714,14 +714,6 @@ public class LocalPlayer extends AbstractClientPlayer {
             && (this.isShiftKeyDown() || !this.isSleeping() && !this.canPlayerFitWithinBlocksAndEntitiesWhen(Pose.STANDING));
         this.input.tick();
         this.minecraft.getTutorial().onInput(this.input);
-        if (this.shouldStopSprinting()) {
-            this.setSprinting(false);
-        }
-
-        if (this.isUsingItem() && !this.isPassenger()) {
-            this.sprintTriggerTime = 0;
-        }
-
         boolean bl4 = false;
         if (this.autoJumpTime > 0) {
             this.autoJumpTime--;
@@ -736,43 +728,40 @@ public class LocalPlayer extends AbstractClientPlayer {
             this.moveTowardsClosestSpace(this.getX() + this.getBbWidth() * 0.35, this.getZ() + this.getBbWidth() * 0.35);
         }
 
-        if (bl2) {
+        if (bl2 || this.isUsingItem() && !this.isPassenger()) {
             this.sprintTriggerTime = 0;
         }
 
-        boolean bl5 = this.canStartSprinting();
-        boolean bl6 = this.isPassenger() ? this.getVehicle().onGround() : this.onGround();
-        boolean bl7 = !bl2 && !bl3;
-        if ((bl6 || this.isUnderWater()) && bl7 && bl5) {
-            if (this.sprintTriggerTime <= 0 && !this.minecraft.options.keySprint.isDown()) {
-                this.sprintTriggerTime = 7;
-            } else {
+        if (this.canStartSprinting()) {
+            if (!bl3) {
+                if (this.sprintTriggerTime > 0) {
+                    this.setSprinting(true);
+                } else {
+                    this.sprintTriggerTime = 7;
+                }
+            }
+
+            if (this.input.keyPresses.sprint()) {
                 this.setSprinting(true);
             }
         }
 
-        if ((!this.isInWater() || this.isUnderWater()) && bl5 && this.minecraft.options.keySprint.isDown()) {
-            this.setSprinting(true);
-        }
-
         if (this.isSprinting()) {
-            boolean bl8 = !this.input.hasForwardImpulse() || !this.hasEnoughFoodToStartSprinting();
-            boolean bl9 = bl8 || this.horizontalCollision && !this.minorHorizontalCollision || this.isInWater() && !this.isUnderWater();
             if (this.isSwimming()) {
-                if (!this.onGround() && !this.input.keyPresses.shift() && bl8 || !this.isInWater()) {
+                if (this.shouldStopSwimSprinting()) {
                     this.setSprinting(false);
                 }
-            } else if (bl9) {
+            } else if (this.shouldStopRunSprinting()) {
                 this.setSprinting(false);
             }
         }
 
-        boolean bl10 = false;
+        boolean bl5 = false;
         if (abilities.mayfly) {
             if (this.minecraft.gameMode.isAlwaysFlying()) {
                 if (!abilities.flying) {
                     abilities.flying = true;
-                    bl10 = true;
+                    bl5 = true;
                     this.onUpdateAbilities();
                 }
             } else if (!bl && this.input.keyPresses.jump() && !bl4) {
@@ -784,14 +773,14 @@ public class LocalPlayer extends AbstractClientPlayer {
                         this.jumpFromGround();
                     }
 
-                    bl10 = true;
+                    bl5 = true;
                     this.onUpdateAbilities();
                     this.jumpTriggerTime = 0;
                 }
             }
         }
 
-        if (this.input.keyPresses.jump() && !bl10 && !bl && !this.onClimbable() && this.tryToStartFallFlying()) {
+        if (this.input.keyPresses.jump() && !bl5 && !bl && !this.onClimbable() && this.tryToStartFallFlying()) {
             this.connection.send(new ServerboundPlayerCommandPacket(this, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING));
         }
 
@@ -858,8 +847,21 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
     }
 
-    private boolean shouldStopSprinting() {
-        return this.hasBlindness() || this.isFallFlying() && !this.isUnderWater() || this.isPassenger() && !this.vehicleCanSprint(this.getVehicle());
+    private boolean shouldStopRunSprinting() {
+        return this.hasBlindness()
+            || this.isPassenger() && !this.vehicleCanSprint(this.getVehicle())
+            || !this.input.hasForwardImpulse()
+            || !this.hasEnoughFoodToSprint()
+            || this.horizontalCollision && !this.minorHorizontalCollision
+            || this.isInWater() && !this.isUnderWater();
+    }
+
+    private boolean shouldStopSwimSprinting() {
+        return this.hasBlindness()
+            || this.isPassenger() && !this.vehicleCanSprint(this.getVehicle())
+            || !this.isInWater()
+            || !this.input.hasForwardImpulse() && !this.onGround() && !this.input.keyPresses.shift()
+            || !this.hasEnoughFoodToSprint();
     }
 
     private boolean hasBlindness() {
@@ -1079,26 +1081,21 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     private boolean canStartSprinting() {
         return !this.isSprinting()
-            && this.hasEnoughImpulseToStartSprinting()
-            && this.hasEnoughFoodToStartSprinting()
+            && this.input.hasForwardImpulse()
+            && this.hasEnoughFoodToSprint()
             && !this.isUsingItem()
             && !this.hasBlindness()
             && (!this.isPassenger() || this.vehicleCanSprint(this.getVehicle()))
             && (!this.isFallFlying() || this.isUnderWater())
-            && (!this.isMovingSlowly() || this.isUnderWater());
+            && (!this.isMovingSlowly() || this.isUnderWater())
+            && (!this.isInWater() || this.isUnderWater());
     }
 
     private boolean vehicleCanSprint(Entity entity) {
         return entity.canSprint() && entity.isLocalInstanceAuthoritative();
     }
 
-    private boolean hasEnoughImpulseToStartSprinting() {
-        return !this.isUnderWater() && !this.isPassenger()
-            ? this.input.hasForwardImpulse() && !this.isMovingSlowly() && !this.isUsingItem()
-            : this.input.hasForwardImpulse();
-    }
-
-    private boolean hasEnoughFoodToStartSprinting() {
+    private boolean hasEnoughFoodToSprint() {
         return this.isPassenger() || this.getFoodData().getFoodLevel() > 6.0F || this.getAbilities().mayfly;
     }
 

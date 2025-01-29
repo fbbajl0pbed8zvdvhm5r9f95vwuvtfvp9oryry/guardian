@@ -1,22 +1,28 @@
 package net.minecraft.world.level.levelgen.structure;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.longs.LongCollection;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 
 public class StructureFeatureIndexSavedData extends SavedData {
-    private static final String TAG_REMAINING_INDEXES = "Remaining";
-    private static final String TAG_All_INDEXES = "All";
     private final LongSet all;
     private final LongSet remaining;
+    private static final Codec<LongSet> LONG_SET = Codec.LONG_STREAM.xmap(LongOpenHashSet::toSet, LongCollection::longStream);
+    public static final Codec<StructureFeatureIndexSavedData> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+                LONG_SET.fieldOf("All").forGetter(structureFeatureIndexSavedData -> structureFeatureIndexSavedData.all),
+                LONG_SET.fieldOf("Remaining").forGetter(structureFeatureIndexSavedData -> structureFeatureIndexSavedData.remaining)
+            )
+            .apply(instance, StructureFeatureIndexSavedData::new)
+    );
 
-    public static SavedData.Factory<StructureFeatureIndexSavedData> factory() {
-        return new SavedData.Factory<>(
-            StructureFeatureIndexSavedData::new, StructureFeatureIndexSavedData::load, DataFixTypes.SAVED_DATA_STRUCTURE_FEATURE_INDICES
-        );
+    public static SavedDataType<StructureFeatureIndexSavedData> type(String string) {
+        return new SavedDataType<>(string, StructureFeatureIndexSavedData::new, CODEC, DataFixTypes.SAVED_DATA_STRUCTURE_FEATURE_INDICES);
     }
 
     private StructureFeatureIndexSavedData(LongSet longSet, LongSet longSet2) {
@@ -26,19 +32,6 @@ public class StructureFeatureIndexSavedData extends SavedData {
 
     public StructureFeatureIndexSavedData() {
         this(new LongOpenHashSet(), new LongOpenHashSet());
-    }
-
-    public static StructureFeatureIndexSavedData load(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        return new StructureFeatureIndexSavedData(
-            new LongOpenHashSet(compoundTag.getLongArray("All")), new LongOpenHashSet(compoundTag.getLongArray("Remaining"))
-        );
-    }
-
-    @Override
-    public CompoundTag save(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        compoundTag.putLongArray("All", this.all.toLongArray());
-        compoundTag.putLongArray("Remaining", this.remaining.toLongArray());
-        return compoundTag;
     }
 
     public void addIndex(long l) {
