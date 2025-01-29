@@ -38,6 +38,10 @@ public interface WorldView extends BlockRenderView, CollisionView, RedstoneView,
      */
     int getTopY(Heightmap.Type heightmap, int x, int z);
 
+    default int getTopY(Heightmap.Type heightmap, BlockPos pos) {
+        return this.getTopY(heightmap, pos.getX(), pos.getZ());
+    }
+
     int getAmbientDarkness();
 
     BiomeAccess getBiomeAccess();

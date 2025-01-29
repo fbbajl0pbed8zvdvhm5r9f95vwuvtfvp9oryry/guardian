@@ -2,6 +2,8 @@ package net.minecraft.server.world;
 
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -12,23 +14,26 @@ import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.datafixer.DataFixTypes;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.PersistentState;
+import net.minecraft.world.PersistentStateType;
 import org.slf4j.Logger;
 
 public class ChunkTicketManager extends PersistentState {
     private static final int DEFAULT_TICKETS_MAP_SIZE = 4;
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final String CHUNKS_NBT_KEY = "chunks";
-    private static final String TICKETS_NBT_KEY = "tickets";
-    private static final String CHUNK_POS_NBT_KEY = "chunk_pos";
+    private static final Codec<Pair<ChunkPos, ChunkTicket>> TICKET_POS_CODEC = Codec.mapPair(ChunkPos.CODEC.fieldOf("chunk_pos"), ChunkTicket.CODEC).codec();
+    public static final Codec<ChunkTicketManager> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(TICKET_POS_CODEC.listOf().optionalFieldOf("tickets", List.of()).forGetter(ChunkTicketManager::getTickets))
+            .apply(instance, ChunkTicketManager::create)
+    );
+    public static final PersistentStateType<ChunkTicketManager> STATE_TYPE = new PersistentStateType<>(
+        "chunks", ChunkTicketManager::new, CODEC, DataFixTypes.SAVED_DATA_FORCED_CHUNKS
+    );
     private final Long2ObjectOpenHashMap<List<ChunkTicket>> tickets;
     private final Long2ObjectOpenHashMap<List<ChunkTicket>> savedTickets;
     private LongSet forcedChunks = new LongOpenHashSet();
@@ -36,10 +41,6 @@ public class ChunkTicketManager extends PersistentState {
     private ChunkTicketManager.LevelUpdater loadingLevelUpdater;
     @Nullable
     private ChunkTicketManager.LevelUpdater simulationLevelUpdater;
-
-    public static PersistentState.Type<ChunkTicketManager> getType() {
-        return new PersistentState.Type<>(ChunkTicketManager::new, ChunkTicketManager::fromNbt, DataFixTypes.SAVED_DATA_FORCED_CHUNKS);
-    }
 
     private ChunkTicketManager(Long2ObjectOpenHashMap<List<ChunkTicket>> tickets, Long2ObjectOpenHashMap<List<ChunkTicket>> savedTickets) {
         this.tickets = tickets;
@@ -51,41 +52,39 @@ public class ChunkTicketManager extends PersistentState {
         this(new Long2ObjectOpenHashMap<>(4), new Long2ObjectOpenHashMap<>());
     }
 
-    public static ChunkTicketManager fromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+    private static ChunkTicketManager create(List<Pair<ChunkPos, ChunkTicket>> tickets) {
         Long2ObjectOpenHashMap<List<ChunkTicket>> long2ObjectOpenHashMap = new Long2ObjectOpenHashMap<>();
-        NbtList nbtList = nbt.getList("tickets", NbtElement.COMPOUND_TYPE);
 
-        for (int i = 0; i < nbtList.size(); i++) {
-            NbtCompound nbtCompound = nbtList.getCompound(i);
-            ChunkTicket chunkTicket = ChunkTicket.fromNbt(nbtCompound);
-            if (chunkTicket == null) {
-                LOGGER.warn("Failed to load invalid saved ticket: {} ", nbtCompound);
-            } else {
-                ChunkPos chunkPos = new ChunkPos(nbtCompound.getLong("chunk_pos"));
-                List<ChunkTicket> list = long2ObjectOpenHashMap.computeIfAbsent(chunkPos.toLong(), l -> new ObjectArrayList<>(4));
-                list.add(chunkTicket);
-            }
+        for (Pair<ChunkPos, ChunkTicket> pair : tickets) {
+            ChunkPos chunkPos = pair.getFirst();
+            List<ChunkTicket> list = long2ObjectOpenHashMap.computeIfAbsent(chunkPos.toLong(), l -> new ObjectArrayList<>(4));
+            list.add(pair.getSecond());
         }
 
         return new ChunkTicketManager(new Long2ObjectOpenHashMap<>(4), long2ObjectOpenHashMap);
     }
 
-    @Override
-    public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        NbtList nbtList = new NbtList();
-        this.tickets.forEach((pos, tickets) -> writeNbt(nbtList, pos, (List<ChunkTicket>)tickets));
-        this.savedTickets.forEach((pos, tickets) -> writeNbt(nbtList, pos, (List<ChunkTicket>)tickets));
-        nbt.put("tickets", nbtList);
-        return nbt;
+    private List<Pair<ChunkPos, ChunkTicket>> getTickets() {
+        List<Pair<ChunkPos, ChunkTicket>> list = new ArrayList<>();
+        this.forEachTicket((pos, ticket) -> {
+            if (ticket.getType().persist()) {
+                list.add(new Pair<>(pos, ticket));
+            }
+        });
+        return list;
     }
 
-    private static void writeNbt(NbtList list, long pos, List<ChunkTicket> tickets) {
-        for (ChunkTicket chunkTicket : tickets) {
-            if (chunkTicket.getType().persist()) {
-                NbtCompound nbtCompound = new NbtCompound();
-                nbtCompound.putLong("chunk_pos", pos);
-                chunkTicket.writeNbt(nbtCompound);
-                list.add(nbtCompound);
+    private void forEachTicket(BiConsumer<ChunkPos, ChunkTicket> ticketConsumer) {
+        forEachTicket(ticketConsumer, this.tickets);
+        forEachTicket(ticketConsumer, this.savedTickets);
+    }
+
+    private static void forEachTicket(BiConsumer<ChunkPos, ChunkTicket> ticketConsumer, Long2ObjectOpenHashMap<List<ChunkTicket>> tickets) {
+        for (Entry<List<ChunkTicket>> entry : Long2ObjectMaps.fastIterable(tickets)) {
+            ChunkPos chunkPos = new ChunkPos(entry.getLongKey());
+
+            for (ChunkTicket chunkTicket : entry.getValue()) {
+                ticketConsumer.accept(chunkPos, chunkTicket);
             }
         }
     }

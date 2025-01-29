@@ -60,7 +60,7 @@ public class TimedTaskRunner {
         this.tasks.add(TimedTask.create(this.test::completeIfSuccessful));
     }
 
-    public void fail(Supplier<Exception> exceptionSupplier) {
+    public void fail(Supplier<TestException> exceptionSupplier) {
         this.tasks.add(TimedTask.create(() -> this.test.fail(exceptionSupplier.get())));
     }
 

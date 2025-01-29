@@ -69,6 +69,10 @@ public abstract class AbstractPiglinEntity extends HostileEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
+        if (!nbt.contains("CanPickUpLoot")) {
+            this.setCanPickUpLoot(true);
+        }
+
         this.setImmuneToZombification(nbt.getBoolean("IsImmuneToZombification"));
         this.timeInOverworld = nbt.getInt("TimeInOverworld");
     }

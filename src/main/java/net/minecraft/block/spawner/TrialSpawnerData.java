@@ -29,7 +29,6 @@ import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.loot.context.LootWorldContext;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -271,13 +270,7 @@ public class TrialSpawnerData {
             nbtCompound.putLong("next_mob_spawns_at", this.nextMobSpawnsAt);
         }
 
-        this.spawnData
-            .ifPresent(
-                spawnData -> nbtCompound.put(
-                    "spawn_data",
-                    MobSpawnerEntry.CODEC.encodeStart(NbtOps.INSTANCE, spawnData).result().orElseThrow(() -> new IllegalStateException("Invalid SpawnData"))
-                )
-            );
+        this.spawnData.ifPresent(spawnData -> nbtCompound.put("spawn_data", MobSpawnerEntry.CODEC, spawnData));
         return nbtCompound;
     }
 

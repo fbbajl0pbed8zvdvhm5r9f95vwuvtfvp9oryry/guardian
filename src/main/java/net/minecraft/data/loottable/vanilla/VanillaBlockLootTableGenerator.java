@@ -702,6 +702,8 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
         this.addDrop(Blocks.WAXED_WEATHERED_COPPER_BULB);
         this.addDrop(Blocks.WAXED_OXIDIZED_COPPER_BULB);
         this.addDrop(Blocks.HEAVY_CORE);
+        this.addDrop(Blocks.FIREFLY_BUSH);
+        this.addDrop(Blocks.BUSH);
         this.addDrop(Blocks.FARMLAND, Blocks.DIRT);
         this.addDrop(Blocks.TRIPWIRE, Items.STRING);
         this.addDrop(Blocks.DIRT_PATH, Blocks.DIRT);

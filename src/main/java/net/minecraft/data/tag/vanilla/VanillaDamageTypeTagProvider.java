@@ -39,7 +39,7 @@ public class VanillaDamageTypeTagProvider extends TagProvider<DamageType> {
                 DamageTypes.SONIC_BOOM,
                 DamageTypes.OUTSIDE_BORDER
             );
-        this.getOrCreateTagBuilder(DamageTypeTags.BYPASSES_BLOCKING)
+        this.getOrCreateTagBuilder(DamageTypeTags.BYPASSES_SHIELD)
             .addTag(DamageTypeTags.BYPASSES_ARMOR)
             .add(DamageTypes.FALLING_ANVIL, DamageTypes.FALLING_STALACTITE);
         this.getOrCreateTagBuilder(DamageTypeTags.BYPASSES_INVULNERABILITY).add(DamageTypes.OUT_OF_WORLD, DamageTypes.GENERIC_KILL);

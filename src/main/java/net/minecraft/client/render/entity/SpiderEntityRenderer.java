@@ -24,7 +24,7 @@ public class SpiderEntityRenderer<T extends SpiderEntity> extends MobEntityRende
     }
 
     @Override
-    protected float method_3919() {
+    protected float getLyingPositionRotationDegrees() {
         return 180.0F;
     }
 

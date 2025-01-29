@@ -9,6 +9,7 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -20,7 +21,13 @@ public class TrialSpawnerBlockEntityRenderer implements BlockEntityRenderer<Tria
     }
 
     public void render(
-        TrialSpawnerBlockEntity trialSpawnerBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j
+        TrialSpawnerBlockEntity trialSpawnerBlockEntity,
+        float f,
+        MatrixStack matrixStack,
+        VertexConsumerProvider vertexConsumerProvider,
+        int i,
+        int j,
+        Vec3d vec3d
     ) {
         World world = trialSpawnerBlockEntity.getWorld();
         if (world != null) {

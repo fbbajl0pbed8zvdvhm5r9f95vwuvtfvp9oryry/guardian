@@ -4800,6 +4800,8 @@ public class BlockStateModelGenerator {
         this.registerFlowerbed(Blocks.PINK_PETALS);
         this.registerFlowerbed(Blocks.WILDFLOWERS);
         this.registerLeafLitter(Blocks.LEAF_LITTER);
+        this.registerTintableCrossBlockState(Blocks.FIREFLY_BUSH, BlockStateModelGenerator.CrossType.EMISSIVE_NOT_TINTED);
+        this.registerItemModel(Items.FIREFLY_BUSH);
         this.registerBuiltinWithParticle(Blocks.BARRIER, Items.BARRIER);
         this.registerItemModel(Items.BARRIER);
         this.registerLightBlock();
@@ -5183,6 +5185,8 @@ public class BlockStateModelGenerator {
         this.registerMushroomBlock(Blocks.MUSHROOM_STEM);
         this.registerTintableCrossBlockState(Blocks.SHORT_GRASS, BlockStateModelGenerator.CrossType.TINTED);
         this.registerGrassTinted(Blocks.SHORT_GRASS);
+        this.registerTintableCrossBlockState(Blocks.BUSH, BlockStateModelGenerator.CrossType.TINTED);
+        this.registerGrassTinted(Blocks.BUSH);
         this.registerTintableCrossBlockState(Blocks.SUGAR_CANE, BlockStateModelGenerator.CrossType.TINTED);
         this.registerItemModel(Items.SUGAR_CANE);
         this.registerPlantPart(Blocks.KELP, Blocks.KELP_PLANT, BlockStateModelGenerator.CrossType.NOT_TINTED);

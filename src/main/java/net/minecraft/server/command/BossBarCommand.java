@@ -73,7 +73,7 @@ public class BossBarCommand {
                                             context -> addBossBar(
                                                 context.getSource(),
                                                 IdentifierArgumentType.getIdentifier(context, "id"),
-                                                TextArgumentType.getTextArgument(context, "name")
+                                                TextArgumentType.parseTextArgument(context, "name")
                                             )
                                         )
                                 )
@@ -99,7 +99,7 @@ public class BossBarCommand {
                                             CommandManager.argument("name", TextArgumentType.text(registryAccess))
                                                 .executes(
                                                     context -> setName(
-                                                        context.getSource(), getBossBar(context), TextArgumentType.getTextArgument(context, "name")
+                                                        context.getSource(), getBossBar(context), TextArgumentType.parseTextArgument(context, "name")
                                                     )
                                                 )
                                         )

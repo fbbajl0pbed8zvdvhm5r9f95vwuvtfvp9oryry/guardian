@@ -2,6 +2,7 @@ package net.minecraft.block.spawner;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Optional;
@@ -66,8 +67,8 @@ public final class TrialSpawnerLogic {
     private boolean forceActivate;
     private boolean ominous;
 
-    public Codec<TrialSpawnerLogic> codec() {
-        return RecordCodecBuilder.create(
+    public MapCodec<TrialSpawnerLogic> codec() {
+        return RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     TrialSpawnerConfig.ENTRY_CODEC
                         .optionalFieldOf("normal_config", RegistryEntry.of(TrialSpawnerConfig.DEFAULT))

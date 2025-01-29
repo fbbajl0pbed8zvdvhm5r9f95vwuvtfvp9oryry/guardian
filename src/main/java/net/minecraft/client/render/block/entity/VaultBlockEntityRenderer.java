@@ -13,6 +13,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 
@@ -26,7 +27,9 @@ public class VaultBlockEntityRenderer implements BlockEntityRenderer<VaultBlockE
         this.itemModelManager = context.getItemModelManager();
     }
 
-    public void render(VaultBlockEntity vaultBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j) {
+    public void render(
+        VaultBlockEntity vaultBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j, Vec3d vec3d
+    ) {
         if (VaultBlockEntity.Client.hasDisplayItem(vaultBlockEntity.getSharedData())) {
             World world = vaultBlockEntity.getWorld();
             if (world != null) {

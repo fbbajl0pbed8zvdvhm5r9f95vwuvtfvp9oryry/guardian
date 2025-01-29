@@ -85,14 +85,14 @@ public abstract class RaiderEntity extends PatrolEntity {
 
     @Override
     public void tickMovement() {
-        if (this.getWorld() instanceof ServerWorld && this.isAlive()) {
+        if (this.getWorld() instanceof ServerWorld serverWorld && this.isAlive()) {
             Raid raid = this.getRaid();
             if (this.canJoinRaid()) {
                 if (raid == null) {
                     if (this.getWorld().getTime() % 20L == 0L) {
-                        Raid raid2 = ((ServerWorld)this.getWorld()).getRaidAt(this.getBlockPos());
-                        if (raid2 != null && RaidManager.isValidRaiderFor(this, raid2)) {
-                            raid2.addRaider(raid2.getGroupsSpawned(), this, null, true);
+                        Raid raid2 = serverWorld.getRaidAt(this.getBlockPos());
+                        if (raid2 != null && RaidManager.isValidRaiderFor(this)) {
+                            raid2.addRaider(serverWorld, raid2.getGroupsSpawned(), this, null, true);
                         }
                     }
                 } else {
@@ -114,7 +114,7 @@ public abstract class RaiderEntity extends PatrolEntity {
 
     @Override
     public void onDeath(DamageSource damageSource) {
-        if (this.getWorld() instanceof ServerWorld) {
+        if (this.getWorld() instanceof ServerWorld serverWorld) {
             Entity entity = damageSource.getAttacker();
             Raid raid = this.getRaid();
             if (raid != null) {
@@ -126,7 +126,7 @@ public abstract class RaiderEntity extends PatrolEntity {
                     raid.addHero(entity);
                 }
 
-                raid.removeFromWave(this, false);
+                raid.removeFromWave(serverWorld, this, false);
             }
         }
 
@@ -184,8 +184,8 @@ public abstract class RaiderEntity extends PatrolEntity {
         super.writeCustomDataToNbt(nbt);
         nbt.putInt("Wave", this.wave);
         nbt.putBoolean("CanJoinRaid", this.ableToJoinRaid);
-        if (this.raid != null) {
-            nbt.putInt("RaidId", this.raid.getRaidId());
+        if (this.raid != null && this.getWorld() instanceof ServerWorld serverWorld) {
+            serverWorld.getRaidManager().getRaidId(this.raid).ifPresent(i -> nbt.putInt("RaidId", i));
         }
     }
 
@@ -194,13 +194,10 @@ public abstract class RaiderEntity extends PatrolEntity {
         super.readCustomDataFromNbt(nbt);
         this.wave = nbt.getInt("Wave");
         this.ableToJoinRaid = nbt.getBoolean("CanJoinRaid");
-        if (nbt.contains("RaidId", NbtElement.INT_TYPE)) {
-            if (this.getWorld() instanceof ServerWorld) {
-                this.raid = ((ServerWorld)this.getWorld()).getRaidManager().getRaid(nbt.getInt("RaidId"));
-            }
-
+        if (nbt.contains("RaidId", NbtElement.INT_TYPE) && this.getWorld() instanceof ServerWorld serverWorld) {
+            this.raid = serverWorld.getRaidManager().getRaid(nbt.getInt("RaidId"));
             if (this.raid != null) {
-                this.raid.addToWave(this.wave, this, false);
+                this.raid.addToWave(serverWorld, this.wave, this, false);
                 if (this.isPatrolLeader()) {
                     this.raid.setWaveCaptain(this.wave, this);
                 }

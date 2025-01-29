@@ -196,17 +196,25 @@ public class TestServer extends MinecraftServer {
             LOGGER.info("========= {} GAME TESTS COMPLETE IN {} ======================", this.testSet.getTestCount(), this.stopwatch.stop());
             if (this.testSet.failed()) {
                 LOGGER.info("{} required tests failed :(", this.testSet.getFailedRequiredTestCount());
-                this.testSet.getRequiredTests().forEach(test -> LOGGER.info("   - {}", test.getId()));
+                this.testSet.getRequiredTests().forEach(TestServer::logFailure);
             } else {
                 LOGGER.info("All {} required tests passed :)", this.testSet.getTestCount());
             }
 
             if (this.testSet.hasFailedOptionalTests()) {
                 LOGGER.info("{} optional tests failed", this.testSet.getFailedOptionalTestCount());
-                this.testSet.getOptionalTests().forEach(test -> LOGGER.info("   - {} with rotation: {}", test.getId(), test.getRotation()));
+                this.testSet.getOptionalTests().forEach(TestServer::logFailure);
             }
 
             LOGGER.info("====================================================");
+        }
+    }
+
+    private static void logFailure(GameTestState state) {
+        if (state.getRotation() != BlockRotation.NONE) {
+            LOGGER.info("   - {} with rotation {}: {}", state.getId(), state.getRotation().asString(), state.getThrowable().getText().getString());
+        } else {
+            LOGGER.info("   - {}: {}", state.getId(), state.getThrowable().getText().getString());
         }
     }
 

@@ -1,6 +1,5 @@
 package net.minecraft.entity.decoration;
 
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.UUID;
@@ -21,20 +20,16 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Util;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
-import org.slf4j.Logger;
 
 public class InteractionEntity extends Entity implements Attackable, Targeter {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final TrackedData<Float> WIDTH = DataTracker.registerData(InteractionEntity.class, TrackedDataHandlerRegistry.FLOAT);
     private static final TrackedData<Float> HEIGHT = DataTracker.registerData(InteractionEntity.class, TrackedDataHandlerRegistry.FLOAT);
     private static final TrackedData<Boolean> RESPONSE = DataTracker.registerData(InteractionEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -70,24 +65,8 @@ public class InteractionEntity extends Entity implements Attackable, Targeter {
             this.setInteractionHeight(nbt.getFloat("height"));
         }
 
-        if (nbt.contains("attack")) {
-            InteractionEntity.Interaction.CODEC
-                .decode(NbtOps.INSTANCE, nbt.get("attack"))
-                .resultOrPartial(Util.addPrefix("Interaction entity", LOGGER::error))
-                .ifPresent(pair -> this.attack = pair.getFirst());
-        } else {
-            this.attack = null;
-        }
-
-        if (nbt.contains("interaction")) {
-            InteractionEntity.Interaction.CODEC
-                .decode(NbtOps.INSTANCE, nbt.get("interaction"))
-                .resultOrPartial(Util.addPrefix("Interaction entity", LOGGER::error))
-                .ifPresent(pair -> this.interaction = pair.getFirst());
-        } else {
-            this.interaction = null;
-        }
-
+        this.attack = nbt.get("attack", InteractionEntity.Interaction.CODEC).orElse(null);
+        this.interaction = nbt.get("interaction", InteractionEntity.Interaction.CODEC).orElse(null);
         this.setResponse(nbt.getBoolean("response"));
         this.setBoundingBox(this.calculateBoundingBox());
     }
@@ -97,11 +76,11 @@ public class InteractionEntity extends Entity implements Attackable, Targeter {
         nbt.putFloat("width", this.getInteractionWidth());
         nbt.putFloat("height", this.getInteractionHeight());
         if (this.attack != null) {
-            InteractionEntity.Interaction.CODEC.encodeStart(NbtOps.INSTANCE, this.attack).ifSuccess(nbtElement -> nbt.put("attack", nbtElement));
+            nbt.put("attack", InteractionEntity.Interaction.CODEC, this.attack);
         }
 
         if (this.interaction != null) {
-            InteractionEntity.Interaction.CODEC.encodeStart(NbtOps.INSTANCE, this.interaction).ifSuccess(nbtElement -> nbt.put("interaction", nbtElement));
+            nbt.put("interaction", InteractionEntity.Interaction.CODEC, this.interaction);
         }
 
         nbt.putBoolean("response", this.shouldRespond());

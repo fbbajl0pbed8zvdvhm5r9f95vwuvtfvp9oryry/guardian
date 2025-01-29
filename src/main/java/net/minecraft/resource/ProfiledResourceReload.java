@@ -29,18 +29,18 @@ public class ProfiledResourceReload extends SimpleResourceReload<ProfiledResourc
             applyExecutor,
             manager,
             reloaders,
-            (synchronizer, resourceManager, resourceReloader, executor2, executor3) -> {
+            (synchronizer, resourceManager, reloader, prepareExecutorx, applyExecutorx) -> {
                 AtomicLong atomicLong = new AtomicLong();
                 AtomicLong atomicLong2 = new AtomicLong();
-                CompletableFuture<Void> completableFuture = resourceReloader.reload(
+                CompletableFuture<Void> completableFuture = reloader.reload(
                     synchronizer,
                     resourceManager,
-                    method_64141(executor2, atomicLong, resourceReloader.getName()),
-                    method_64141(executor3, atomicLong2, resourceReloader.getName())
+                    getProfiledExecutor(prepareExecutorx, atomicLong, reloader.getName()),
+                    getProfiledExecutor(applyExecutorx, atomicLong2, reloader.getName())
                 );
                 return completableFuture.thenApplyAsync(void_ -> {
-                    LOGGER.debug("Finished reloading {}", resourceReloader.getName());
-                    return new ProfiledResourceReload.Summary(resourceReloader.getName(), atomicLong, atomicLong2);
+                    LOGGER.debug("Finished reloading {}", reloader.getName());
+                    return new ProfiledResourceReload.Summary(reloader.getName(), atomicLong, atomicLong2);
                 }, applyExecutor);
             },
             initialStage
@@ -49,13 +49,13 @@ public class ProfiledResourceReload extends SimpleResourceReload<ProfiledResourc
         this.applyStageFuture = this.applyStageFuture.thenApplyAsync(this::finish, applyExecutor);
     }
 
-    private static Executor method_64141(Executor executor, AtomicLong atomicLong, String string) {
+    private static Executor getProfiledExecutor(Executor executor, AtomicLong output, String location) {
         return runnable -> executor.execute(() -> {
             Profiler profiler = Profilers.get();
-            profiler.push(string);
+            profiler.push(location);
             long l = Util.getMeasuringTimeNano();
             runnable.run();
-            atomicLong.addAndGet(Util.getMeasuringTimeNano() - l);
+            output.addAndGet(Util.getMeasuringTimeNano() - l);
             profiler.pop();
         });
     }

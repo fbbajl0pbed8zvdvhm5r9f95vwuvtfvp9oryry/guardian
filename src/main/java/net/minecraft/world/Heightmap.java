@@ -106,7 +106,7 @@ public class Heightmap {
         return this.get(toIndex(x, z));
     }
 
-    public int method_35334(int x, int z) {
+    public int getOneLower(int x, int z) {
         return this.get(toIndex(x, z)) - 1;
     }
 

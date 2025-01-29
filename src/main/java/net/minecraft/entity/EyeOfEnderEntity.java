@@ -166,7 +166,7 @@ public class EyeOfEnderEntity extends Entity implements FlyingItemEntity {
                 }
             }
         } else {
-            this.setPos(d, e, f);
+            this.setPosition(d, e, f);
         }
     }
 

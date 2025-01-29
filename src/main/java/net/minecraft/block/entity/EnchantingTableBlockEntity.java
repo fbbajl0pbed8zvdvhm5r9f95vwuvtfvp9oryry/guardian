@@ -40,7 +40,7 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Nameable 
     protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
         if (this.hasCustomName()) {
-            nbt.put("CustomName", TextCodecs.CODEC.encodeStart(registries.getOps(NbtOps.INSTANCE), this.customName).getOrThrow());
+            nbt.put("CustomName", TextCodecs.CODEC, registries.getOps(NbtOps.INSTANCE), this.customName);
         }
     }
 

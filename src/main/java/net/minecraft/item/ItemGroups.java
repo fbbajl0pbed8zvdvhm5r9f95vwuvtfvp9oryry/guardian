@@ -838,6 +838,7 @@ public class ItemGroups {
                     entries.add(Items.WARPED_FUNGUS);
                     entries.add(Items.SHORT_GRASS);
                     entries.add(Items.FERN);
+                    entries.add(Items.BUSH);
                     entries.add(Items.DEAD_BUSH);
                     entries.add(Items.DANDELION);
                     entries.add(Items.POPPY);
@@ -859,6 +860,7 @@ public class ItemGroups {
                     entries.add(Items.WILDFLOWERS);
                     entries.add(Items.LEAF_LITTER);
                     entries.add(Items.SPORE_BLOSSOM);
+                    entries.add(Items.FIREFLY_BUSH);
                     entries.add(Items.BAMBOO);
                     entries.add(Items.SUGAR_CANE);
                     entries.add(Items.CACTUS);

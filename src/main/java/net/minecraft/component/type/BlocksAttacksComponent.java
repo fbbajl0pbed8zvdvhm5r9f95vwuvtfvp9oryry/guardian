@@ -17,6 +17,7 @@ import net.minecraft.registry.RegistryCodecs;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.stat.Stats;
@@ -30,6 +31,7 @@ public record BlocksAttacksComponent(
     float disableCooldownScale,
     List<BlocksAttacksComponent.DamageReduction> damageReductions,
     BlocksAttacksComponent.ItemDamage itemDamage,
+    Optional<TagKey<DamageType>> bypassedBy,
     Optional<RegistryEntry<SoundEvent>> blockSound,
     Optional<RegistryEntry<SoundEvent>> disableSound
 ) {
@@ -39,11 +41,12 @@ public record BlocksAttacksComponent(
                 Codecs.NON_NEGATIVE_FLOAT.optionalFieldOf("disable_cooldown_scale", 1.0F).forGetter(BlocksAttacksComponent::disableCooldownScale),
                 BlocksAttacksComponent.DamageReduction.CODEC
                     .listOf()
-                    .optionalFieldOf("damage_reductions", List.of(BlocksAttacksComponent.DamageReduction.DEFAULT))
+                    .optionalFieldOf("damage_reductions", List.of(new BlocksAttacksComponent.DamageReduction(90.0F, Optional.empty(), 0.0F, 1.0F)))
                     .forGetter(BlocksAttacksComponent::damageReductions),
                 BlocksAttacksComponent.ItemDamage.CODEC
                     .optionalFieldOf("item_damage", BlocksAttacksComponent.ItemDamage.DEFAULT)
                     .forGetter(BlocksAttacksComponent::itemDamage),
+                TagKey.codec(RegistryKeys.DAMAGE_TYPE).optionalFieldOf("bypassed_by").forGetter(BlocksAttacksComponent::bypassedBy),
                 SoundEvent.ENTRY_CODEC.optionalFieldOf("block_sound").forGetter(BlocksAttacksComponent::blockSound),
                 SoundEvent.ENTRY_CODEC.optionalFieldOf("disabled_sound").forGetter(BlocksAttacksComponent::disableSound)
             )
@@ -58,6 +61,8 @@ public record BlocksAttacksComponent(
         BlocksAttacksComponent::damageReductions,
         BlocksAttacksComponent.ItemDamage.PACKET_CODEC,
         BlocksAttacksComponent::itemDamage,
+        TagKey.packetCodec(RegistryKeys.DAMAGE_TYPE).collect(PacketCodecs::optional),
+        BlocksAttacksComponent::bypassedBy,
         SoundEvent.ENTRY_PACKET_CODEC.collect(PacketCodecs::optional),
         BlocksAttacksComponent::blockSound,
         SoundEvent.ENTRY_PACKET_CODEC.collect(PacketCodecs::optional),
@@ -127,19 +132,22 @@ public record BlocksAttacksComponent(
         return Math.round(this.blockDelaySeconds * 20.0F);
     }
 
-    public float getDamageReductionAmount(DamageSource source, float damage) {
+    public float getDamageReductionAmount(DamageSource source, float damage, double angle) {
         float f = 0.0F;
 
         for (BlocksAttacksComponent.DamageReduction damageReduction : this.damageReductions) {
-            f += damageReduction.getReductionAmount(source, damage);
+            f += damageReduction.getReductionAmount(source, damage, angle);
         }
 
         return MathHelper.clamp(f, 0.0F, damage);
     }
 
-    public record DamageReduction(Optional<RegistryEntryList<DamageType>> type, float base, float factor) {
+    public record DamageReduction(float horizontalBlockingAngle, Optional<RegistryEntryList<DamageType>> type, float base, float factor) {
         public static final Codec<BlocksAttacksComponent.DamageReduction> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
+                    Codecs.POSITIVE_FLOAT
+                        .optionalFieldOf("horizontal_blocking_angle", 90.0F)
+                        .forGetter(BlocksAttacksComponent.DamageReduction::horizontalBlockingAngle),
                     RegistryCodecs.entryList(RegistryKeys.DAMAGE_TYPE).optionalFieldOf("type").forGetter(BlocksAttacksComponent.DamageReduction::type),
                     Codec.FLOAT.fieldOf("base").forGetter(BlocksAttacksComponent.DamageReduction::base),
                     Codec.FLOAT.fieldOf("factor").forGetter(BlocksAttacksComponent.DamageReduction::factor)
@@ -147,6 +155,8 @@ public record BlocksAttacksComponent(
                 .apply(instance, BlocksAttacksComponent.DamageReduction::new)
         );
         public static final PacketCodec<RegistryByteBuf, BlocksAttacksComponent.DamageReduction> PACKET_CODEC = PacketCodec.tuple(
+            PacketCodecs.FLOAT,
+            BlocksAttacksComponent.DamageReduction::horizontalBlockingAngle,
             PacketCodecs.registryEntryList(RegistryKeys.DAMAGE_TYPE).collect(PacketCodecs::optional),
             BlocksAttacksComponent.DamageReduction::type,
             PacketCodecs.FLOAT,
@@ -155,12 +165,15 @@ public record BlocksAttacksComponent(
             BlocksAttacksComponent.DamageReduction::factor,
             BlocksAttacksComponent.DamageReduction::new
         );
-        public static final BlocksAttacksComponent.DamageReduction DEFAULT = new BlocksAttacksComponent.DamageReduction(Optional.empty(), 0.0F, 1.0F);
 
-        public float getReductionAmount(DamageSource source, float damage) {
-            return this.type.isPresent() && !this.type.get().contains(source.getTypeRegistryEntry())
-                ? 0.0F
-                : MathHelper.clamp(this.base + this.factor * damage, 0.0F, damage);
+        public float getReductionAmount(DamageSource source, float damage, double angle) {
+            if (angle > (float) (Math.PI / 180.0) * this.horizontalBlockingAngle) {
+                return 0.0F;
+            } else {
+                return this.type.isPresent() && !this.type.get().contains(source.getTypeRegistryEntry())
+                    ? 0.0F
+                    : MathHelper.clamp(this.base + this.factor * damage, 0.0F, damage);
+            }
         }
     }
 

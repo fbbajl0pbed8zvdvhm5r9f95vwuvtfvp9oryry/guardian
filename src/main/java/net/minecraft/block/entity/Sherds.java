@@ -5,15 +5,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.tooltip.TooltipAppender;
 import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -47,21 +44,8 @@ public record Sherds(Optional<Item> back, Optional<Item> left, Optional<Item> ri
         return item == Items.BRICK ? Optional.empty() : Optional.of(item);
     }
 
-    public NbtCompound toNbt(NbtCompound nbt) {
-        if (this.equals(DEFAULT)) {
-            return nbt;
-        }
-
-        nbt.put("sherds", CODEC.encodeStart(NbtOps.INSTANCE, this).getOrThrow());
-        return nbt;
-    }
-
     public List<Item> toList() {
         return Stream.of(this.back, this.left, this.right, this.front).map(item -> item.orElse(Items.BRICK)).toList();
-    }
-
-    public static Sherds fromNbt(@Nullable NbtCompound nbt) {
-        return nbt != null && nbt.contains("sherds") ? CODEC.parse(NbtOps.INSTANCE, nbt.get("sherds")).result().orElse(DEFAULT) : DEFAULT;
     }
 
     @Override

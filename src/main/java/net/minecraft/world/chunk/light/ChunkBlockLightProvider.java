@@ -42,31 +42,32 @@ public final class ChunkBlockLightProvider extends ChunkLightProvider<BlockLight
     }
 
     @Override
-    protected void method_51531(long blockPos, long l, int lightLevel) {
+    protected void method_51531(long blockPos, long packed, int lightLevel) {
         BlockState blockState = null;
 
         for (Direction direction : DIRECTIONS) {
-            if (ChunkLightProvider.class_8531.isDirectionBitSet(l, direction)) {
-                long m = BlockPos.offset(blockPos, direction);
-                if (this.lightStorage.hasSection(ChunkSectionPos.fromBlockPos(m))) {
-                    int i = this.lightStorage.get(m);
+            if (ChunkLightProvider.class_8531.isDirectionBitSet(packed, direction)) {
+                long l = BlockPos.offset(blockPos, direction);
+                if (this.lightStorage.hasSection(ChunkSectionPos.fromBlockPos(l))) {
+                    int i = this.lightStorage.get(l);
                     int j = lightLevel - 1;
                     if (j > i) {
-                        this.mutablePos.set(m);
+                        this.mutablePos.set(l);
                         BlockState blockState2 = this.getStateForLighting(this.mutablePos);
                         int k = lightLevel - this.getOpacity(blockState2);
                         if (k > i) {
                             if (blockState == null) {
-                                blockState = ChunkLightProvider.class_8531.isTrivial(l)
+                                blockState = ChunkLightProvider.class_8531.isTrivial(packed)
                                     ? Blocks.AIR.getDefaultState()
                                     : this.getStateForLighting(this.mutablePos.set(blockPos));
                             }
 
                             if (!this.shapesCoverFullCube(blockState, blockState2, direction)) {
-                                this.lightStorage.set(m, k);
+                                this.lightStorage.set(l, k);
                                 if (k > 1) {
                                     this.method_51566(
-                                        m, ChunkLightProvider.class_8531.method_51574(k, isTrivialForLighting(blockState2), direction.getOpposite())
+                                        l,
+                                        ChunkLightProvider.class_8531.packWithOneDirectionCleared(k, isTrivialForLighting(blockState2), direction.getOpposite())
                                     );
                                 }
                             }
@@ -78,28 +79,28 @@ public final class ChunkBlockLightProvider extends ChunkLightProvider<BlockLight
     }
 
     @Override
-    protected void method_51530(long blockPos, long l) {
-        int i = ChunkLightProvider.class_8531.getLightLevel(l);
+    protected void method_51530(long blockPos, long packed) {
+        int i = ChunkLightProvider.class_8531.getLightLevel(packed);
 
         for (Direction direction : DIRECTIONS) {
-            if (ChunkLightProvider.class_8531.isDirectionBitSet(l, direction)) {
-                long m = BlockPos.offset(blockPos, direction);
-                if (this.lightStorage.hasSection(ChunkSectionPos.fromBlockPos(m))) {
-                    int j = this.lightStorage.get(m);
+            if (ChunkLightProvider.class_8531.isDirectionBitSet(packed, direction)) {
+                long l = BlockPos.offset(blockPos, direction);
+                if (this.lightStorage.hasSection(ChunkSectionPos.fromBlockPos(l))) {
+                    int j = this.lightStorage.get(l);
                     if (j != 0) {
                         if (j <= i - 1) {
-                            BlockState blockState = this.getStateForLighting(this.mutablePos.set(m));
-                            int k = this.getLightSourceLuminance(m, blockState);
-                            this.lightStorage.set(m, 0);
+                            BlockState blockState = this.getStateForLighting(this.mutablePos.set(l));
+                            int k = this.getLightSourceLuminance(l, blockState);
+                            this.lightStorage.set(l, 0);
                             if (k < j) {
-                                this.method_51565(m, ChunkLightProvider.class_8531.packWithOneDirectionCleared(j, direction.getOpposite()));
+                                this.method_51565(l, ChunkLightProvider.class_8531.packWithOneDirectionCleared(j, direction.getOpposite()));
                             }
 
                             if (k > 0) {
-                                this.method_51566(m, ChunkLightProvider.class_8531.method_51573(k, isTrivialForLighting(blockState)));
+                                this.method_51566(l, ChunkLightProvider.class_8531.method_51573(k, isTrivialForLighting(blockState)));
                             }
                         } else {
-                            this.method_51566(m, ChunkLightProvider.class_8531.method_51579(j, false, direction.getOpposite()));
+                            this.method_51566(l, ChunkLightProvider.class_8531.method_51579(j, false, direction.getOpposite()));
                         }
                     }
                 }

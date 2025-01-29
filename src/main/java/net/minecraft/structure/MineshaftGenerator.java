@@ -1,7 +1,6 @@
 package net.minecraft.structure;
 
 import com.google.common.collect.Lists;
-import com.mojang.logging.LogUtils;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
@@ -19,8 +18,6 @@ import net.minecraft.entity.vehicle.ChestMinecartEntity;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.LootTables;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.util.math.BlockBox;
@@ -35,10 +32,8 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.structure.MineshaftStructure;
-import org.slf4j.Logger;
 
 public class MineshaftGenerator {
-    static final Logger LOGGER = LogUtils.getLogger();
     private static final int field_31551 = 3;
     private static final int field_31552 = 3;
     private static final int field_31553 = 5;
@@ -969,11 +964,7 @@ public class MineshaftGenerator {
 
         public MineshaftRoom(NbtCompound nbt) {
             super(StructurePieceType.MINESHAFT_ROOM, nbt);
-            BlockBox.CODEC
-                .listOf()
-                .parse(NbtOps.INSTANCE, nbt.getList("Entrances", NbtElement.INT_ARRAY_TYPE))
-                .resultOrPartial(MineshaftGenerator.LOGGER::error)
-                .ifPresent(this.entrances::addAll);
+            this.entrances.addAll(nbt.get("Entrances", BlockBox.CODEC.listOf()).orElse(List.of()));
         }
 
         @Override
@@ -1197,11 +1188,7 @@ public class MineshaftGenerator {
         @Override
         protected void writeNbt(StructureContext context, NbtCompound nbt) {
             super.writeNbt(context, nbt);
-            BlockBox.CODEC
-                .listOf()
-                .encodeStart(NbtOps.INSTANCE, this.entrances)
-                .resultOrPartial(MineshaftGenerator.LOGGER::error)
-                .ifPresent(nbtElement -> nbt.put("Entrances", nbtElement));
+            nbt.put("Entrances", BlockBox.CODEC.listOf(), this.entrances);
         }
     }
 

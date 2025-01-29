@@ -15,9 +15,9 @@ public class InvalidHierarchicalFileException extends IOException {
     private final List<InvalidHierarchicalFileException.File> invalidFiles = Lists.newArrayList();
     private final String message;
 
-    public InvalidHierarchicalFileException(String mesage) {
+    public InvalidHierarchicalFileException(String message) {
         this.invalidFiles.add(new InvalidHierarchicalFileException.File());
-        this.message = mesage;
+        this.message = message;
     }
 
     public InvalidHierarchicalFileException(String message, Throwable cause) {

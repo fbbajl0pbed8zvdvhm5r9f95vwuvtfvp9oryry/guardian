@@ -91,7 +91,7 @@ public class ScoreboardCommand {
                                                                 context.getSource(),
                                                                 StringArgumentType.getString(context, "objective"),
                                                                 ScoreboardCriterionArgumentType.getCriterion(context, "criteria"),
-                                                                TextArgumentType.getTextArgument(context, "displayName")
+                                                                TextArgumentType.parseTextArgument(context, "displayName")
                                                             )
                                                         )
                                                 )
@@ -110,7 +110,7 @@ public class ScoreboardCommand {
                                                             context -> executeModifyObjective(
                                                                 context.getSource(),
                                                                 ScoreboardObjectiveArgumentType.getObjective(context, "objective"),
-                                                                TextArgumentType.getTextArgument(context, "displayName")
+                                                                TextArgumentType.parseTextArgument(context, "displayName")
                                                             )
                                                         )
                                                 )
@@ -322,7 +322,7 @@ public class ScoreboardCommand {
                                                                         commandContext.getSource(),
                                                                         ScoreHolderArgumentType.getScoreboardScoreHolders(commandContext, "targets"),
                                                                         ScoreboardObjectiveArgumentType.getObjective(commandContext, "objective"),
-                                                                        TextArgumentType.getTextArgument(commandContext, "name")
+                                                                        TextArgumentType.parseTextArgument(commandContext, "name")
                                                                     )
                                                                 )
                                                         )
@@ -398,7 +398,7 @@ public class ScoreboardCommand {
     ) {
         return argumentBuilder.then(CommandManager.literal("blank").executes(context -> executor.run(context, BlankNumberFormat.INSTANCE)))
             .then(CommandManager.literal("fixed").then(CommandManager.argument("contents", TextArgumentType.text(registryAccess)).executes(context -> {
-                Text text = TextArgumentType.getTextArgument(context, "contents");
+                Text text = TextArgumentType.parseTextArgument(context, "contents");
                 return executor.run(context, new FixedNumberFormat(text));
             })))
             .then(CommandManager.literal("styled").then(CommandManager.argument("style", StyleArgumentType.style(registryAccess)).executes(context -> {

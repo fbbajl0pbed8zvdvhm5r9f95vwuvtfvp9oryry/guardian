@@ -610,7 +610,7 @@ public class ClientConnection extends SimpleChannelInboundHandler<Packet<?>> {
     }
 
     @Nullable
-    public DisconnectionInfo method_60926() {
+    public DisconnectionInfo getDisconnectionInfo() {
         return this.disconnectionInfo;
     }
 
@@ -667,7 +667,7 @@ public class ClientConnection extends SimpleChannelInboundHandler<Packet<?>> {
                 PacketListener packetListener2 = packetListener != null ? packetListener : this.prePlayStateListener;
                 if (packetListener2 != null) {
                     DisconnectionInfo disconnectionInfo = Objects.requireNonNullElseGet(
-                        this.method_60926(), () -> new DisconnectionInfo(Text.translatable("multiplayer.disconnect.generic"))
+                        this.getDisconnectionInfo(), () -> new DisconnectionInfo(Text.translatable("multiplayer.disconnect.generic"))
                     );
                     packetListener2.onDisconnected(disconnectionInfo);
                 }

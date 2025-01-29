@@ -240,12 +240,12 @@ public class Main {
             }
 
             DynamicRegistryManager.Immutable immutable = saveLoader.combinedDynamicRegistries().getCombinedRegistryManager();
+            SaveProperties saveProperties = saveLoader.saveProperties();
             boolean bl2 = optionSet.has(optionSpec7);
             if (optionSet.has(optionSpec5) || bl2) {
-                forceUpgradeWorld(session, Schemas.getFixer(), optionSet.has(optionSpec6), () -> true, immutable, bl2);
+                forceUpgradeWorld(session, saveProperties, Schemas.getFixer(), optionSet.has(optionSpec6), () -> true, immutable, bl2);
             }
 
-            SaveProperties saveProperties = saveLoader.saveProperties();
             session.backupLevelDataFile(immutable, saveProperties);
             final MinecraftDedicatedServer minecraftDedicatedServer = MinecraftServer.startServer(
                 threadx -> {
@@ -312,15 +312,16 @@ public class Main {
 
     private static void forceUpgradeWorld(
         LevelStorage.Session session,
+        SaveProperties saveProperties,
         DataFixer dataFixer,
         boolean eraseCache,
         BooleanSupplier continueCheck,
-        DynamicRegistryManager dynamicRegistryManager,
+        DynamicRegistryManager registries,
         boolean recreateRegionFiles
     ) {
         LOGGER.info("Forcing world upgrade!");
 
-        try (WorldUpdater worldUpdater = new WorldUpdater(session, dataFixer, dynamicRegistryManager, eraseCache, recreateRegionFiles)) {
+        try (WorldUpdater worldUpdater = new WorldUpdater(session, dataFixer, saveProperties, registries, eraseCache, recreateRegionFiles)) {
             Text text = null;
 
             while (!worldUpdater.isDone()) {
@@ -341,7 +342,7 @@ public class Main {
                 } else {
                     try {
                         Thread.sleep(1000L);
-                    } catch (InterruptedException var12) {
+                    } catch (InterruptedException var13) {
                     }
                 }
             }

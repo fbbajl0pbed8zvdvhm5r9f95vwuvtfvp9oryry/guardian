@@ -111,6 +111,8 @@ public class ComposterBlock extends Block implements InventoryProvider {
         registerCompostableItem(0.3F, Items.MANGROVE_ROOTS);
         registerCompostableItem(0.3F, Items.TORCHFLOWER_SEEDS);
         registerCompostableItem(0.3F, Items.PITCHER_POD);
+        registerCompostableItem(0.3F, Items.FIREFLY_BUSH);
+        registerCompostableItem(0.3F, Items.BUSH);
         registerCompostableItem(0.5F, Items.DRIED_KELP_BLOCK);
         registerCompostableItem(0.5F, Items.TALL_GRASS);
         registerCompostableItem(0.5F, Items.FLOWERING_AZALEA_LEAVES);

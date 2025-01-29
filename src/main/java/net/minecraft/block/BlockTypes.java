@@ -36,6 +36,7 @@ public class BlockTypes {
         Registry.register(registry, "brushable", BrushableBlock.CODEC);
         Registry.register(registry, "bubble_column", BubbleColumnBlock.CODEC);
         Registry.register(registry, "budding_amethyst", BuddingAmethystBlock.CODEC);
+        Registry.register(registry, "bush", BushBlock.CODEC);
         Registry.register(registry, "button", ButtonBlock.CODEC);
         Registry.register(registry, "cactus", CactusBlock.CODEC);
         Registry.register(registry, "cake", CakeBlock.CODEC);
@@ -94,6 +95,7 @@ public class BlockTypes {
         Registry.register(registry, "fence", FenceBlock.CODEC);
         Registry.register(registry, "fence_gate", FenceGateBlock.CODEC);
         Registry.register(registry, "fire", FireBlock.CODEC);
+        Registry.register(registry, "firefly_bush", FireflyBushBlock.CODEC);
         Registry.register(registry, "fletching_table", FletchingTableBlock.CODEC);
         Registry.register(registry, "flower", FlowerBlock.CODEC);
         Registry.register(registry, "flower_pot", FlowerPotBlock.CODEC);
@@ -176,6 +178,7 @@ public class BlockTypes {
         Registry.register(registry, "roots", RootsBlock.CODEC);
         Registry.register(registry, "rotated_pillar", PillarBlock.CODEC);
         Registry.register(registry, "sapling", SaplingBlock.CODEC);
+        Registry.register(registry, "sand", SandBlock.CODEC);
         Registry.register(registry, "scaffolding", ScaffoldingBlock.CODEC);
         Registry.register(registry, "sculk_catalyst", SculkCatalystBlock.CODEC);
         Registry.register(registry, "sculk", SculkBlock.CODEC);
@@ -214,6 +217,7 @@ public class BlockTypes {
         Registry.register(registry, "tall_grass", ShortPlantBlock.CODEC);
         Registry.register(registry, "tall_seagrass", TallSeagrassBlock.CODEC);
         Registry.register(registry, "target", TargetBlock.CODEC);
+        Registry.register(registry, "terracotta", TerracottaBlock.CODEC);
         Registry.register(registry, "test", TestBlock.CODEC);
         Registry.register(registry, "test_instance", TestInstanceBlock.CODEC);
         Registry.register(registry, "tinted_glass", TintedGlassBlock.CODEC);

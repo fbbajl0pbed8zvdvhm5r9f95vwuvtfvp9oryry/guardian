@@ -3,6 +3,7 @@ package net.minecraft.world;
 import com.google.common.collect.Iterables;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import java.io.DataInputStream;
 import java.io.IOException;
@@ -17,14 +18,16 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtSizeTracker;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.FixedBufferInputStream;
 import net.minecraft.util.Util;
@@ -33,13 +36,15 @@ import org.slf4j.Logger;
 
 public class PersistentStateManager implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final Map<String, Optional<PersistentState>> loadedStates = new HashMap<>();
+    private final PersistentState.Context context;
+    private final Map<PersistentStateType<?>, Optional<PersistentState>> loadedStates = new HashMap<>();
     private final DataFixer dataFixer;
     private final RegistryWrapper.WrapperLookup registries;
     private final Path directory;
     private CompletableFuture<?> savingFuture = CompletableFuture.completedFuture(null);
 
-    public PersistentStateManager(Path directory, DataFixer dataFixer, RegistryWrapper.WrapperLookup registries) {
+    public PersistentStateManager(PersistentState.Context context, Path directory, DataFixer dataFixer, RegistryWrapper.WrapperLookup registries) {
+        this.context = context;
         this.dataFixer = dataFixer;
         this.directory = directory;
         this.registries = registries;
@@ -49,47 +54,50 @@ public class PersistentStateManager implements AutoCloseable {
         return this.directory.resolve(id + ".dat");
     }
 
-    public <T extends PersistentState> T getOrCreate(PersistentState.Type<T> type, String id) {
-        T persistentState = this.get(type, id);
+    public <T extends PersistentState> T getOrCreate(PersistentStateType<T> type) {
+        T persistentState = this.get(type);
         if (persistentState != null) {
             return persistentState;
         }
 
-        T persistentState2 = (T)type.constructor().get();
-        this.set(id, persistentState2);
+        T persistentState2 = (T)type.constructor().apply(this.context);
+        this.set(type, persistentState2);
         return persistentState2;
     }
 
     @Nullable
-    public <T extends PersistentState> T get(PersistentState.Type<T> type, String id) {
-        Optional<PersistentState> optional = this.loadedStates.get(id);
+    public <T extends PersistentState> T get(PersistentStateType<T> type) {
+        Optional<PersistentState> optional = this.loadedStates.get(type);
         if (optional == null) {
-            optional = Optional.ofNullable(this.readFromFile(type.deserializer(), type.type(), id));
-            this.loadedStates.put(id, optional);
+            optional = Optional.ofNullable(this.readFromFile(type));
+            this.loadedStates.put(type, optional);
         }
 
         return (T)optional.orElse(null);
     }
 
     @Nullable
-    private <T extends PersistentState> T readFromFile(
-        BiFunction<NbtCompound, RegistryWrapper.WrapperLookup, T> readFunction, DataFixTypes dataFixTypes, String id
-    ) {
+    private <T extends PersistentState> T readFromFile(PersistentStateType<T> type) {
         try {
-            Path path = this.getFile(id);
+            Path path = this.getFile(type.id());
             if (Files.exists(path)) {
-                NbtCompound nbtCompound = this.readNbt(id, dataFixTypes, SharedConstants.getGameVersion().getSaveVersion().getId());
-                return readFunction.apply(nbtCompound.getCompound("data"), this.registries);
+                NbtCompound nbtCompound = this.readNbt(type.id(), type.dataFixType(), SharedConstants.getGameVersion().getSaveVersion().getId());
+                RegistryOps<NbtElement> registryOps = this.registries.getOps(NbtOps.INSTANCE);
+                return type.codec()
+                    .apply(this.context)
+                    .parse(registryOps, nbtCompound.getCompound("data"))
+                    .resultOrPartial(string -> LOGGER.error("Failed to parse saved data for '{}': {}", type, string))
+                    .orElse(null);
             }
         } catch (Exception exception) {
-            LOGGER.error("Error loading saved data: {}", id, exception);
+            LOGGER.error("Error loading saved data: {}", type, exception);
         }
 
         return null;
     }
 
-    public void set(String id, PersistentState state) {
-        this.loadedStates.put(id, Optional.of(state));
+    public <T extends PersistentState> void set(PersistentStateType<T> type, T state) {
+        this.loadedStates.put(type, Optional.of(state));
         state.markDirty();
     }
 
@@ -131,7 +139,7 @@ public class PersistentStateManager implements AutoCloseable {
     }
 
     public CompletableFuture<?> startSaving() {
-        Map<Path, NbtCompound> map = this.collectStatesToSave();
+        Map<PersistentStateType<?>, NbtCompound> map = this.collectStatesToSave();
         if (map.isEmpty()) {
             return CompletableFuture.completedFuture(null);
         }
@@ -143,10 +151,10 @@ public class PersistentStateManager implements AutoCloseable {
                 List<CompletableFuture<?>> list = new ArrayList<>(i);
                 int k = MathHelper.ceilDiv(j, i);
 
-                for (List<Entry<Path, NbtCompound>> list2 : Iterables.partition(map.entrySet(), k)) {
+                for (List<Entry<PersistentStateType<?>, NbtCompound>> list2 : Iterables.partition(map.entrySet(), k)) {
                     list.add(CompletableFuture.runAsync(() -> {
-                        for (Entry<Path, NbtCompound> entry : list2) {
-                            save(entry.getKey(), entry.getValue());
+                        for (Entry<PersistentStateType<?>, NbtCompound> entry : list2) {
+                            this.save(entry.getKey(), entry.getValue());
                         }
                     }, Util.getIoWorkerExecutor()));
                 }
@@ -156,10 +164,10 @@ public class PersistentStateManager implements AutoCloseable {
         } else {
             this.savingFuture = this.savingFuture
                 .thenCompose(
-                    v -> CompletableFuture.allOf(
+                    object -> CompletableFuture.allOf(
                         map.entrySet()
                             .stream()
-                            .map(entry -> CompletableFuture.runAsync(() -> save(entry.getKey(), entry.getValue()), Util.getIoWorkerExecutor()))
+                            .map(entry -> CompletableFuture.runAsync(() -> this.save(entry.getKey(), entry.getValue()), Util.getIoWorkerExecutor()))
                             .toArray(CompletableFuture[]::new)
                     )
                 );
@@ -168,14 +176,27 @@ public class PersistentStateManager implements AutoCloseable {
         return this.savingFuture;
     }
 
-    private Map<Path, NbtCompound> collectStatesToSave() {
-        Map<Path, NbtCompound> map = new Object2ObjectArrayMap<>();
-        this.loadedStates
-            .forEach((id, state) -> state.filter(PersistentState::isDirty).ifPresent(state2 -> map.put(this.getFile(id), state2.toNbt(this.registries))));
+    private Map<PersistentStateType<?>, NbtCompound> collectStatesToSave() {
+        Map<PersistentStateType<?>, NbtCompound> map = new Object2ObjectArrayMap<>();
+        RegistryOps<NbtElement> registryOps = this.registries.getOps(NbtOps.INSTANCE);
+        this.loadedStates.forEach((type, optionalState) -> optionalState.filter(PersistentState::isDirty).ifPresent(state -> {
+            map.put(type, this.encode(type, state, registryOps));
+            state.setDirty(false);
+        }));
         return map;
     }
 
-    private static void save(Path path, NbtCompound nbt) {
+    private <T extends PersistentState> NbtCompound encode(PersistentStateType<T> type, PersistentState state, RegistryOps<NbtElement> ops) {
+        Codec<T> codec = type.codec().apply(this.context);
+        NbtCompound nbtCompound = new NbtCompound();
+        nbtCompound.put("data", codec.encodeStart(ops, (T)state).getOrThrow());
+        NbtHelper.putDataVersion(nbtCompound);
+        return nbtCompound;
+    }
+
+    private void save(PersistentStateType<?> type, NbtCompound nbt) {
+        Path path = this.getFile(type.id());
+
         try {
             NbtIo.writeCompressed(nbt, path);
         } catch (IOException iOException) {

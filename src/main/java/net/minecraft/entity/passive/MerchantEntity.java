@@ -1,7 +1,6 @@
 package net.minecraft.entity.passive;
 
 import com.google.common.collect.Lists;
-import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
@@ -26,7 +25,6 @@ import net.minecraft.particle.ParticleEffect;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.village.Merchant;
@@ -37,11 +35,9 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.World;
-import org.slf4j.Logger;
 
 public abstract class MerchantEntity extends PassiveEntity implements InventoryOwner, Npc, Merchant {
     private static final TrackedData<Integer> HEAD_ROLLING_TIME_LEFT = DataTracker.registerData(MerchantEntity.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final Logger LOGGER = LogUtils.getLogger();
     public static final int field_30599 = 300;
     private static final int INVENTORY_SIZE = 8;
     @Nullable
@@ -165,7 +161,7 @@ public abstract class MerchantEntity extends PassiveEntity implements InventoryO
         if (!this.getWorld().isClient) {
             TradeOfferList tradeOfferList = this.getOffers();
             if (!tradeOfferList.isEmpty()) {
-                nbt.put("Offers", TradeOfferList.CODEC.encodeStart(this.getRegistryManager().getOps(NbtOps.INSTANCE), tradeOfferList).getOrThrow());
+                nbt.put("Offers", TradeOfferList.CODEC, this.getRegistryManager().getOps(NbtOps.INSTANCE), tradeOfferList);
             }
         }
 
@@ -175,13 +171,7 @@ public abstract class MerchantEntity extends PassiveEntity implements InventoryO
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        if (nbt.contains("Offers")) {
-            TradeOfferList.CODEC
-                .parse(this.getRegistryManager().getOps(NbtOps.INSTANCE), nbt.get("Offers"))
-                .resultOrPartial(Util.addPrefix("Failed to load offers: ", LOGGER::warn))
-                .ifPresent(offers -> this.offers = offers);
-        }
-
+        this.offers = nbt.get("Offers", TradeOfferList.CODEC, this.getRegistryManager().getOps(NbtOps.INSTANCE)).orElse(null);
         this.readInventory(nbt, this.getRegistryManager());
     }
 

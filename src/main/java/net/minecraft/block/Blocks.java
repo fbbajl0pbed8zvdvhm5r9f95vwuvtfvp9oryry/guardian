@@ -334,7 +334,7 @@ public class Blocks {
     );
     public static final Block SAND = register(
         "sand",
-        settings -> new ColoredFallingBlock(new ColorCode(14406560), settings),
+        settings -> new SandBlock(new ColorCode(14406560), settings),
         AbstractBlock.Settings.create().mapColor(MapColor.PALE_YELLOW).instrument(NoteBlockInstrument.SNARE).strength(0.5F).sounds(BlockSoundGroup.SAND)
     );
     public static final Block SUSPICIOUS_SAND = register(
@@ -349,7 +349,7 @@ public class Blocks {
     );
     public static final Block RED_SAND = register(
         "red_sand",
-        settings -> new ColoredFallingBlock(new ColorCode(11098145), settings),
+        settings -> new SandBlock(new ColorCode(11098145), settings),
         AbstractBlock.Settings.create().mapColor(MapColor.ORANGE).instrument(NoteBlockInstrument.SNARE).strength(0.5F).sounds(BlockSoundGroup.SAND)
     );
     public static final Block GRAVEL = register(
@@ -794,6 +794,17 @@ public class Blocks {
         AbstractBlock.Settings.create()
             .mapColor(MapColor.OAK_TAN)
             .replaceable()
+            .noCollision()
+            .breakInstantly()
+            .sounds(BlockSoundGroup.GRASS)
+            .burnable()
+            .pistonBehavior(PistonBehavior.DESTROY)
+    );
+    public static final Block BUSH = register(
+        "bush",
+        BushBlock::new,
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.DARK_GREEN)
             .noCollision()
             .breakInstantly()
             .sounds(BlockSoundGroup.GRASS)
@@ -2858,66 +2869,82 @@ public class Blocks {
     );
     public static final Block WHITE_TERRACOTTA = register(
         "white_terracotta",
+        TerracottaBlock::new,
         AbstractBlock.Settings.create().mapColor(MapColor.TERRACOTTA_WHITE).instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(1.25F, 4.2F)
     );
     public static final Block ORANGE_TERRACOTTA = register(
         "orange_terracotta",
+        TerracottaBlock::new,
         AbstractBlock.Settings.create().mapColor(MapColor.TERRACOTTA_ORANGE).instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(1.25F, 4.2F)
     );
     public static final Block MAGENTA_TERRACOTTA = register(
         "magenta_terracotta",
+        TerracottaBlock::new,
         AbstractBlock.Settings.create().mapColor(MapColor.TERRACOTTA_MAGENTA).instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(1.25F, 4.2F)
     );
     public static final Block LIGHT_BLUE_TERRACOTTA = register(
         "light_blue_terracotta",
+        TerracottaBlock::new,
         AbstractBlock.Settings.create().mapColor(MapColor.TERRACOTTA_LIGHT_BLUE).instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(1.25F, 4.2F)
     );
     public static final Block YELLOW_TERRACOTTA = register(
         "yellow_terracotta",
+        TerracottaBlock::new,
         AbstractBlock.Settings.create().mapColor(MapColor.TERRACOTTA_YELLOW).instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(1.25F, 4.2F)
     );
     public static final Block LIME_TERRACOTTA = register(
         "lime_terracotta",
+        TerracottaBlock::new,
         AbstractBlock.Settings.create().mapColor(MapColor.TERRACOTTA_LIME).instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(1.25F, 4.2F)
     );
     public static final Block PINK_TERRACOTTA = register(
         "pink_terracotta",
+        TerracottaBlock::new,
         AbstractBlock.Settings.create().mapColor(MapColor.TERRACOTTA_PINK).instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(1.25F, 4.2F)
     );
     public static final Block GRAY_TERRACOTTA = register(
         "gray_terracotta",
+        TerracottaBlock::new,
         AbstractBlock.Settings.create().mapColor(MapColor.TERRACOTTA_GRAY).instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(1.25F, 4.2F)
     );
     public static final Block LIGHT_GRAY_TERRACOTTA = register(
         "light_gray_terracotta",
+        TerracottaBlock::new,
         AbstractBlock.Settings.create().mapColor(MapColor.TERRACOTTA_LIGHT_GRAY).instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(1.25F, 4.2F)
     );
     public static final Block CYAN_TERRACOTTA = register(
         "cyan_terracotta",
+        TerracottaBlock::new,
         AbstractBlock.Settings.create().mapColor(MapColor.TERRACOTTA_CYAN).instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(1.25F, 4.2F)
     );
     public static final Block PURPLE_TERRACOTTA = register(
         "purple_terracotta",
+        TerracottaBlock::new,
         AbstractBlock.Settings.create().mapColor(MapColor.TERRACOTTA_PURPLE).instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(1.25F, 4.2F)
     );
     public static final Block BLUE_TERRACOTTA = register(
         "blue_terracotta",
+        TerracottaBlock::new,
         AbstractBlock.Settings.create().mapColor(MapColor.TERRACOTTA_BLUE).instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(1.25F, 4.2F)
     );
     public static final Block BROWN_TERRACOTTA = register(
         "brown_terracotta",
+        TerracottaBlock::new,
         AbstractBlock.Settings.create().mapColor(MapColor.TERRACOTTA_BROWN).instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(1.25F, 4.2F)
     );
     public static final Block GREEN_TERRACOTTA = register(
         "green_terracotta",
+        TerracottaBlock::new,
         AbstractBlock.Settings.create().mapColor(MapColor.TERRACOTTA_GREEN).instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(1.25F, 4.2F)
     );
     public static final Block RED_TERRACOTTA = register(
         "red_terracotta",
+        TerracottaBlock::new,
         AbstractBlock.Settings.create().mapColor(MapColor.TERRACOTTA_RED).instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(1.25F, 4.2F)
     );
     public static final Block BLACK_TERRACOTTA = register(
         "black_terracotta",
+        TerracottaBlock::new,
         AbstractBlock.Settings.create().mapColor(MapColor.TERRACOTTA_BLACK).instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(1.25F, 4.2F)
     );
     public static final Block WHITE_STAINED_GLASS_PANE = register(
@@ -3165,7 +3192,9 @@ public class Blocks {
         AbstractBlock.Settings.create().mapColor(MapColor.BLACK).strength(0.1F).sounds(BlockSoundGroup.WOOL).burnable()
     );
     public static final Block TERRACOTTA = register(
-        "terracotta", AbstractBlock.Settings.create().mapColor(MapColor.ORANGE).instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(1.25F, 4.2F)
+        "terracotta",
+        TerracottaBlock::new,
+        AbstractBlock.Settings.create().mapColor(MapColor.ORANGE).instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(1.25F, 4.2F)
     );
     public static final Block COAL_BLOCK = register(
         "coal_block", AbstractBlock.Settings.create().mapColor(MapColor.BLACK).instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(5.0F, 6.0F)
@@ -6599,6 +6628,18 @@ public class Blocks {
     );
     public static final Block POTTED_CLOSED_EYEBLOSSOM = register(
         "potted_closed_eyeblossom", settings -> new FlowerPotBlock(CLOSED_EYEBLOSSOM, settings), createFlowerPotSettings().ticksRandomly()
+    );
+    public static final Block FIREFLY_BUSH = register(
+        "firefly_bush",
+        FireflyBushBlock::new,
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.DARK_GREEN)
+            .burnable()
+            .luminance(state -> 2)
+            .noCollision()
+            .breakInstantly()
+            .sounds(BlockSoundGroup.SWEET_BERRY_BUSH)
+            .pistonBehavior(PistonBehavior.DESTROY)
     );
 
     private static ToIntFunction<BlockState> createLightLevelFromLitBlockState(int litLevel) {

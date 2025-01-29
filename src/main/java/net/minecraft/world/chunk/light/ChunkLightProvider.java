@@ -220,9 +220,9 @@ public abstract class ChunkLightProvider<M extends ChunkToNibbleArrayMap<M>, S e
 
     protected abstract void method_51529(long blockPos);
 
-    protected abstract void method_51531(long blockPos, long l, int lightLevel);
+    protected abstract void method_51531(long blockPos, long packed, int lightLevel);
 
-    protected abstract void method_51530(long blockPos, long l);
+    protected abstract void method_51530(long blockPos, long packed);
 
     /**
      * Methods for manipulating a set of bitflags with yet unknown functionality.
@@ -261,7 +261,7 @@ public abstract class ChunkLightProvider<M extends ChunkToNibbleArrayMap<M>, S e
             return withLightLevel(l, lightLevel);
         }
 
-        public static long method_51574(int lightLevel, boolean trivial, Direction direction) {
+        public static long packWithOneDirectionCleared(int lightLevel, boolean trivial, Direction direction) {
             long l = clearDirectionBit(1008L, direction);
             if (trivial) {
                 l |= 1024L;

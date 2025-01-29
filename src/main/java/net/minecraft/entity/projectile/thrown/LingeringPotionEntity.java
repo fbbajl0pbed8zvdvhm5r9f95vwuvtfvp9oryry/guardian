@@ -5,7 +5,9 @@ import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
 
@@ -20,6 +22,11 @@ public class LingeringPotionEntity extends PotionEntity {
 
     public LingeringPotionEntity(World world, double x, double y, double z, ItemStack stack) {
         super(EntityType.LINGERING_POTION, world, x, y, z, stack);
+    }
+
+    @Override
+    protected Item getDefaultItem() {
+        return Items.LINGERING_POTION;
     }
 
     @Override

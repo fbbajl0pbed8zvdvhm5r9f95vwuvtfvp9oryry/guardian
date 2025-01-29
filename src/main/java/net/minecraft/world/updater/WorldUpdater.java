@@ -34,7 +34,9 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateManager;
+import net.minecraft.world.SaveProperties;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.DimensionOptions;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
@@ -77,15 +79,21 @@ public class WorldUpdater implements AutoCloseable {
     final PersistentStateManager persistentStateManager;
 
     public WorldUpdater(
-        LevelStorage.Session session, DataFixer dataFixer, DynamicRegistryManager dynamicRegistryManager, boolean eraseCache, boolean recreateRegionFiles
+        LevelStorage.Session session,
+        DataFixer dataFixer,
+        SaveProperties saveProperties,
+        DynamicRegistryManager registries,
+        boolean eraseCache,
+        boolean recreateRegionFiles
     ) {
-        this.dimensionOptionsRegistry = dynamicRegistryManager.getOrThrow(RegistryKeys.DIMENSION);
+        this.dimensionOptionsRegistry = registries.getOrThrow(RegistryKeys.DIMENSION);
         this.worldKeys = this.dimensionOptionsRegistry.getKeys().stream().map(RegistryKeys::toWorldKey).collect(Collectors.toUnmodifiableSet());
         this.eraseCache = eraseCache;
         this.dataFixer = dataFixer;
         this.session = session;
+        PersistentState.Context context = new PersistentState.Context(null, saveProperties.getGeneratorOptions().getSeed());
         this.persistentStateManager = new PersistentStateManager(
-            this.session.getWorldDirectory(World.OVERWORLD).resolve("data"), dataFixer, dynamicRegistryManager
+            context, this.session.getWorldDirectory(World.OVERWORLD).resolve("data"), dataFixer, registries
         );
         this.recreateRegionFiles = recreateRegionFiles;
         this.updateThread = UPDATE_THREAD_FACTORY.newThread(this::updateWorld);

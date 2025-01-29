@@ -1,9 +1,6 @@
 package net.minecraft.entity.mob;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.mojang.logging.LogUtils;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.Dynamic;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
@@ -28,6 +25,7 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.StackReference;
 import net.minecraft.item.ItemStack;
@@ -43,21 +41,17 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.village.TradeOfferList;
 import net.minecraft.village.VillagerData;
 import net.minecraft.village.VillagerDataContainer;
-import net.minecraft.village.VillagerProfession;
 import net.minecraft.village.VillagerType;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
-import org.slf4j.Logger;
 
 public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataContainer {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final TrackedData<Boolean> CONVERTING = DataTracker.registerData(ZombieVillagerEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<VillagerData> VILLAGER_DATA = DataTracker.registerData(
         ZombieVillagerEntity.class, TrackedDataHandlerRegistry.VILLAGER_DATA
@@ -84,21 +78,15 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
         builder.add(CONVERTING, false);
-        builder.add(
-            VILLAGER_DATA,
-            new VillagerData(Registries.VILLAGER_TYPE.getOrThrow(VillagerType.PLAINS), Registries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NONE), 1)
-        );
+        builder.add(VILLAGER_DATA, VillagerEntity.createVillagerData());
     }
 
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        VillagerData.CODEC
-            .encodeStart(NbtOps.INSTANCE, this.getVillagerData())
-            .resultOrPartial(LOGGER::error)
-            .ifPresent(villagerData -> nbt.put("VillagerData", villagerData));
+        nbt.put("VillagerData", VillagerData.CODEC, this.getVillagerData());
         if (this.offerData != null) {
-            nbt.put("Offers", TradeOfferList.CODEC.encodeStart(this.getRegistryManager().getOps(NbtOps.INSTANCE), this.offerData).getOrThrow());
+            nbt.put("Offers", TradeOfferList.CODEC, this.getRegistryManager().getOps(NbtOps.INSTANCE), this.offerData);
         }
 
         if (this.gossipData != null) {
@@ -116,18 +104,8 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        if (nbt.contains("VillagerData", NbtElement.COMPOUND_TYPE)) {
-            DataResult<VillagerData> dataResult = VillagerData.CODEC.parse(new Dynamic<>(NbtOps.INSTANCE, nbt.get("VillagerData")));
-            dataResult.resultOrPartial(LOGGER::error).ifPresent(this::setVillagerData);
-        }
-
-        if (nbt.contains("Offers")) {
-            TradeOfferList.CODEC
-                .parse(this.getRegistryManager().getOps(NbtOps.INSTANCE), nbt.get("Offers"))
-                .resultOrPartial(Util.addPrefix("Failed to load offers: ", LOGGER::warn))
-                .ifPresent(offerData -> this.offerData = offerData);
-        }
-
+        this.dataTracker.set(VILLAGER_DATA, nbt.get("VillagerData", VillagerData.CODEC).orElseGet(VillagerEntity::createVillagerData));
+        this.offerData = nbt.get("Offers", TradeOfferList.CODEC, this.getRegistryManager().getOps(NbtOps.INSTANCE)).orElse(null);
         if (nbt.contains("Gossips", NbtElement.LIST_TYPE)) {
             this.gossipData = nbt.getList("Gossips", NbtElement.COMPOUND_TYPE);
         }

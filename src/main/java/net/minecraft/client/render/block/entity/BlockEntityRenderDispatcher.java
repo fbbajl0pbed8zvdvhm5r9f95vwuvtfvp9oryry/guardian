@@ -11,7 +11,6 @@ import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
@@ -26,6 +25,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -77,7 +77,7 @@ public class BlockEntityRenderDispatcher implements SynchronousResourceReloader 
             if (blockEntity.hasWorld() && blockEntity.getType().supports(blockEntity.getCachedState())) {
                 if (blockEntityRenderer.isInRenderDistance(blockEntity, this.camera.getPos())) {
                     try {
-                        render(blockEntityRenderer, blockEntity, tickProgress, matrices, vertexConsumers);
+                        render(blockEntityRenderer, blockEntity, tickProgress, matrices, vertexConsumers, this.camera.getPos());
                     } catch (Throwable throwable) {
                         CrashReport crashReport = CrashReport.create(throwable, "Rendering Block Entity");
                         CrashReportSection crashReportSection = crashReport.addElement("Block Entity Details");
@@ -90,17 +90,17 @@ public class BlockEntityRenderDispatcher implements SynchronousResourceReloader 
     }
 
     private static <T extends BlockEntity> void render(
-        BlockEntityRenderer<T> renderer, T blockEntity, float tickProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers
+        BlockEntityRenderer<T> renderer, T blockEntity, float tickProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, Vec3d cameraPos
     ) {
         World world = blockEntity.getWorld();
         int i;
         if (world != null) {
             i = WorldRenderer.getLightmapCoordinates(world, blockEntity.getPos());
         } else {
-            i = LightmapTextureManager.MAX_LIGHT_COORDINATE;
+            i = 15728880;
         }
 
-        renderer.render(blockEntity, tickProgress, matrices, vertexConsumers, i, OverlayTexture.DEFAULT_UV);
+        renderer.render(blockEntity, tickProgress, matrices, vertexConsumers, i, OverlayTexture.DEFAULT_UV, cameraPos);
     }
 
     public void setWorld(@Nullable World world) {

@@ -2,6 +2,8 @@ package net.minecraft.scoreboard;
 
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -23,6 +25,11 @@ public class ScoreboardCriterion {
      * Updated automatically in the constructor.
      */
     private static final Map<String, ScoreboardCriterion> CRITERIA = Maps.newHashMap();
+    public static final Codec<ScoreboardCriterion> CODEC = Codec.STRING
+        .comapFlatMap(
+            name -> getOrCreateStatCriterion(name).map(DataResult::success).orElse(DataResult.error(() -> "No scoreboard criteria with name: " + name)),
+            ScoreboardCriterion::getName
+        );
     public static final ScoreboardCriterion DUMMY = create("dummy");
     public static final ScoreboardCriterion TRIGGER = create("trigger");
     public static final ScoreboardCriterion DEATH_COUNT = create("deathCount");

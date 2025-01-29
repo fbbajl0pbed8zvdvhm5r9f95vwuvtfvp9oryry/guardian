@@ -1,7 +1,6 @@
 package net.minecraft.entity;
 
 import com.google.common.collect.Maps;
-import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -28,19 +27,18 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-import org.slf4j.Logger;
 
 public class AreaEffectCloudEntity extends Entity implements Ownable {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int field_29972 = 5;
     private static final TrackedData<Float> RADIUS = DataTracker.registerData(AreaEffectCloudEntity.class, TrackedDataHandlerRegistry.FLOAT);
     private static final TrackedData<Boolean> WAITING = DataTracker.registerData(AreaEffectCloudEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<ParticleEffect> PARTICLE_ID = DataTracker.registerData(AreaEffectCloudEntity.class, TrackedDataHandlerRegistry.PARTICLE);
+    private static final TrackedData<ParticleEffect> PARTICLE = DataTracker.registerData(AreaEffectCloudEntity.class, TrackedDataHandlerRegistry.PARTICLE);
     private static final float MAX_RADIUS = 32.0F;
     private static final float field_40730 = 0.5F;
     private static final float field_40731 = 3.0F;
     public static final float field_40732 = 6.0F;
     public static final float field_40733 = 0.5F;
+    private static final EntityEffectParticleEffect DEFAULT_PARTICLE_EFFECT = EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, -1);
     private PotionContentsComponent potionContentsComponent = PotionContentsComponent.DEFAULT;
     private float potionDurationScale = 1.0F;
     private final Map<Entity, Integer> affectedEntities = Maps.newHashMap();
@@ -69,7 +67,7 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
     protected void initDataTracker(DataTracker.Builder builder) {
         builder.add(RADIUS, 3.0F);
         builder.add(WAITING, false);
-        builder.add(PARTICLE_ID, EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, -1));
+        builder.add(PARTICLE, DEFAULT_PARTICLE_EFFECT);
     }
 
     public void setRadius(float radius) {
@@ -101,10 +99,10 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
     }
 
     private void updateColor() {
-        ParticleEffect particleEffect = this.dataTracker.get(PARTICLE_ID);
+        ParticleEffect particleEffect = this.dataTracker.get(PARTICLE);
         if (particleEffect instanceof EntityEffectParticleEffect entityEffectParticleEffect) {
             int i = this.potionContentsComponent.equals(PotionContentsComponent.DEFAULT) ? 0 : this.potionContentsComponent.getColor();
-            this.dataTracker.set(PARTICLE_ID, EntityEffectParticleEffect.create(entityEffectParticleEffect.getType(), ColorHelper.fullAlpha(i)));
+            this.dataTracker.set(PARTICLE, EntityEffectParticleEffect.create(entityEffectParticleEffect.getType(), ColorHelper.fullAlpha(i)));
         }
     }
 
@@ -113,11 +111,11 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
     }
 
     public ParticleEffect getParticleType() {
-        return this.getDataTracker().get(PARTICLE_ID);
+        return this.getDataTracker().get(PARTICLE);
     }
 
     public void setParticleType(ParticleEffect particle) {
-        this.getDataTracker().set(PARTICLE_ID, particle);
+        this.getDataTracker().set(PARTICLE, particle);
     }
 
     protected void setWaiting(boolean waiting) {
@@ -328,20 +326,8 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
         }
 
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        if (nbt.contains("Particle", NbtElement.COMPOUND_TYPE)) {
-            ParticleTypes.TYPE_CODEC
-                .parse(registryOps, nbt.get("Particle"))
-                .resultOrPartial(string -> LOGGER.warn("Failed to parse area effect cloud particle options: '{}'", string))
-                .ifPresent(this::setParticleType);
-        }
-
-        if (nbt.contains("potion_contents")) {
-            PotionContentsComponent.CODEC
-                .parse(registryOps, nbt.get("potion_contents"))
-                .resultOrPartial(string -> LOGGER.warn("Failed to parse area effect cloud potions: '{}'", string))
-                .ifPresent(this::setPotionContents);
-        }
-
+        this.setParticleType(nbt.get("Particle", ParticleTypes.TYPE_CODEC, registryOps).orElse(DEFAULT_PARTICLE_EFFECT));
+        this.setPotionContents(nbt.get("potion_contents", PotionContentsComponent.CODEC, registryOps).orElse(PotionContentsComponent.DEFAULT));
         this.potionDurationScale = nbt.getFloat("potion_duration_scale", 1.0F);
     }
 
@@ -356,14 +342,13 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
         nbt.putFloat("RadiusPerTick", this.radiusGrowth);
         nbt.putFloat("Radius", this.getRadius());
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        nbt.put("Particle", ParticleTypes.TYPE_CODEC.encodeStart(registryOps, this.getParticleType()).getOrThrow());
+        nbt.put("Particle", ParticleTypes.TYPE_CODEC, registryOps, this.getParticleType());
         if (this.ownerUuid != null) {
             nbt.putUuid("Owner", this.ownerUuid);
         }
 
         if (!this.potionContentsComponent.equals(PotionContentsComponent.DEFAULT)) {
-            NbtElement nbtElement = PotionContentsComponent.CODEC.encodeStart(registryOps, this.potionContentsComponent).getOrThrow();
-            nbt.put("potion_contents", nbtElement);
+            nbt.put("potion_contents", PotionContentsComponent.CODEC, registryOps, this.potionContentsComponent);
         }
 
         if (this.potionDurationScale != 1.0F) {

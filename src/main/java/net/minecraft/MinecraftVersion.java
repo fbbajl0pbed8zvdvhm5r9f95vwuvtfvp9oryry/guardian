@@ -27,12 +27,12 @@ public class MinecraftVersion implements GameVersion {
 
     private MinecraftVersion() {
         this.id = UUID.randomUUID().toString().replaceAll("-", "");
-        this.name = "25w04a";
+        this.name = "25w05a";
         this.stable = false;
-        this.saveVersion = new SaveVersion(4308, "main");
+        this.saveVersion = new SaveVersion(4310, "main");
         this.protocolVersion = SharedConstants.getProtocolVersion();
-        this.resourcePackVersion = 49;
-        this.dataPackVersion = 64;
+        this.resourcePackVersion = 50;
+        this.dataPackVersion = 65;
         this.buildTime = new Date();
     }
 

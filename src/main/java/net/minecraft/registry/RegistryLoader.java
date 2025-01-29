@@ -29,6 +29,7 @@ import net.minecraft.enchantment.provider.EnchantmentProvider;
 import net.minecraft.entity.damage.DamageType;
 import net.minecraft.entity.decoration.painting.PaintingVariant;
 import net.minecraft.entity.passive.CatVariant;
+import net.minecraft.entity.passive.CowVariant;
 import net.minecraft.entity.passive.FrogVariant;
 import net.minecraft.entity.passive.PigVariant;
 import net.minecraft.entity.passive.WolfVariant;
@@ -101,6 +102,7 @@ public class RegistryLoader {
         new RegistryLoader.Entry<>(RegistryKeys.PIG_VARIANT, PigVariant.CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.FROG_VARIANT, FrogVariant.CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.CAT_VARIANT, CatVariant.CODEC, true),
+        new RegistryLoader.Entry<>(RegistryKeys.COW_VARIANT, CowVariant.CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.PAINTING_VARIANT, PaintingVariant.CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.DAMAGE_TYPE, DamageType.CODEC),
         new RegistryLoader.Entry<>(RegistryKeys.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST, MultiNoiseBiomeSourceParameterList.CODEC),
@@ -122,6 +124,7 @@ public class RegistryLoader {
         new RegistryLoader.Entry<>(RegistryKeys.PIG_VARIANT, PigVariant.NETWORK_CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.FROG_VARIANT, FrogVariant.NETWORK_CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.CAT_VARIANT, CatVariant.NETWORK_CODEC, true),
+        new RegistryLoader.Entry<>(RegistryKeys.COW_VARIANT, CowVariant.NETWORK_CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.PAINTING_VARIANT, PaintingVariant.CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.DIMENSION_TYPE, DimensionType.CODEC),
         new RegistryLoader.Entry<>(RegistryKeys.DAMAGE_TYPE, DamageType.CODEC),

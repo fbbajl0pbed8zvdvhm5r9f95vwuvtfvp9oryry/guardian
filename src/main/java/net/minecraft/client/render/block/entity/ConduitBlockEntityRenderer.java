@@ -20,6 +20,7 @@ import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.SpriteMapper;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -74,7 +75,9 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
         return TexturedModelData.of(modelData, 32, 16);
     }
 
-    public void render(ConduitBlockEntity conduitBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j) {
+    public void render(
+        ConduitBlockEntity conduitBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j, Vec3d vec3d
+    ) {
         float g = conduitBlockEntity.ticks + f;
         if (!conduitBlockEntity.isActive()) {
             float h = conduitBlockEntity.getRotation(0.0F);

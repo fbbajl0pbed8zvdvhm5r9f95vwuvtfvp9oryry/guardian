@@ -41,13 +41,18 @@ public record TransmuteRecipeResult(RegistryEntry<Item> itemEntry, int count, Co
     }
 
     private static DataResult<TransmuteRecipeResult> validate(TransmuteRecipeResult result) {
-        return ItemStack.validate(new ItemStack(result.itemEntry, result.count, result.components)).map(itemStack -> result);
+        return ItemStack.validate(new ItemStack(result.itemEntry, result.count, result.components)).map(stack -> result);
     }
 
     public ItemStack apply(ItemStack stack) {
         ItemStack itemStack = stack.copyComponentsToNewStack(this.itemEntry.value(), this.count);
         itemStack.applyUnvalidatedChanges(this.components);
         return itemStack;
+    }
+
+    public boolean isEqualToResult(ItemStack stack) {
+        ItemStack itemStack = this.apply(stack);
+        return ItemStack.areEqual(stack, itemStack);
     }
 
     public SlotDisplay createSlotDisplay() {

@@ -26,16 +26,32 @@ public class FixUtil {
         Optional<Number> optional2 = dynamic.get("Y").asNumber().result();
         Optional<Number> optional3 = dynamic.get("Z").asNumber().result();
         return !optional.isEmpty() && !optional2.isEmpty() && !optional3.isEmpty()
-            ? dynamic.createIntList(IntStream.of(optional.get().intValue(), optional2.get().intValue(), optional3.get().intValue()))
+            ? createBlockPos(dynamic, optional.get().intValue(), optional2.get().intValue(), optional3.get().intValue())
             : dynamic;
+    }
+
+    public static Dynamic<?> consolidateBlockPos(Dynamic<?> dynamic, String xKey, String yKey, String zKey, String newPosKey) {
+        Optional<Number> optional = dynamic.get(xKey).asNumber().result();
+        Optional<Number> optional2 = dynamic.get(yKey).asNumber().result();
+        Optional<Number> optional3 = dynamic.get(zKey).asNumber().result();
+        return !optional.isEmpty() && !optional2.isEmpty() && !optional3.isEmpty()
+            ? dynamic.remove(xKey)
+                .remove(yKey)
+                .remove(zKey)
+                .set(newPosKey, createBlockPos(dynamic, optional.get().intValue(), optional2.get().intValue(), optional3.get().intValue()))
+            : dynamic;
+    }
+
+    private static Dynamic<?> createBlockPos(Dynamic<?> dynamic, int x, int y, int z) {
+        return dynamic.createIntList(IntStream.of(x, y, z));
     }
 
     public static <T, R> Typed<R> withType(Type<R> type, Typed<T> typed) {
         return new Typed<>(type, typed.getOps(), (R)typed.getValue());
     }
 
-    public static <T> Typed<T> withType(Type<T> type, Object object, DynamicOps<?> dynamicOps) {
-        return new Typed<>(type, dynamicOps, (T)object);
+    public static <T> Typed<T> withType(Type<T> type, Object value, DynamicOps<?> ops) {
+        return new Typed<>(type, ops, (T)value);
     }
 
     public static Type<?> withTypeChanged(Type<?> type, Type<?> oldType, Type<?> newType) {
@@ -43,7 +59,7 @@ public class FixUtil {
     }
 
     private static <A, B> TypeRewriteRule typeChangingRule(Type<A> oldType, Type<B> newType) {
-        RewriteResult<A, B> rewriteResult = RewriteResult.create(View.create("Patcher", oldType, newType, dynamicOps -> object -> {
+        RewriteResult<A, B> rewriteResult = RewriteResult.create(View.create("Patcher", oldType, newType, ops -> object -> {
             throw new UnsupportedOperationException();
         }), new BitSet());
         return TypeRewriteRule.everywhere(TypeRewriteRule.ifSame(oldType, rewriteResult), PointFreeRule.nop(), true, true);

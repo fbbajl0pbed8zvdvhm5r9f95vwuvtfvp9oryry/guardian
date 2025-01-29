@@ -4,7 +4,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 
 public record ChunkTicketType(long expiryTicks, boolean persist, ChunkTicketType.Use use) {
-    public static final int NO_EXPIRATION = 0;
+    public static final long NO_EXPIRATION = 0L;
     public static final ChunkTicketType START = register("start", 0L, false, ChunkTicketType.Use.LOADING_AND_SIMULATION);
     /**
      * Used by the ender dragon to load the central end island during the boss battle.

@@ -330,6 +330,7 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
         return this.random.nextFloat() < 0.5 ? new ItemStack(Items.CROSSBOW) : new ItemStack(Items.GOLDEN_SWORD);
     }
 
+    @Nullable
     @Override
     public TagKey<Item> getPreferredWeapons() {
         return this.isBaby() ? null : ItemTags.PIGLIN_PREFERRED_WEAPONS;
@@ -459,9 +460,10 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
      */
     private Entity getTopMostPassenger(Entity entity, int maxLevel) {
         List<Entity> list = entity.getPassengerList();
-        return maxLevel != 1 && !list.isEmpty() ? this.getTopMostPassenger(list.get(0), maxLevel - 1) : entity;
+        return maxLevel != 1 && !list.isEmpty() ? this.getTopMostPassenger(list.getFirst(), maxLevel - 1) : entity;
     }
 
+    @Nullable
     @Override
     protected SoundEvent getAmbientSound() {
         return this.getWorld().isClient ? null : PiglinBrain.getCurrentActivitySound(this).orElse(null);

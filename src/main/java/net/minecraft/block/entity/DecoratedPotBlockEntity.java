@@ -42,7 +42,10 @@ public class DecoratedPotBlockEntity extends BlockEntity implements LootableInve
     @Override
     protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
-        this.sherds.toNbt(nbt);
+        if (!this.sherds.equals(Sherds.DEFAULT)) {
+            nbt.put("sherds", Sherds.CODEC, this.sherds);
+        }
+
         if (!this.writeLootTable(nbt) && !this.stack.isEmpty()) {
             nbt.put("item", this.stack.toNbt(registries));
         }
@@ -51,7 +54,7 @@ public class DecoratedPotBlockEntity extends BlockEntity implements LootableInve
     @Override
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
-        this.sherds = Sherds.fromNbt(nbt);
+        this.sherds = nbt.get("sherds", Sherds.CODEC).orElse(Sherds.DEFAULT);
         if (!this.readLootTable(nbt)) {
             if (nbt.contains("item", NbtElement.COMPOUND_TYPE)) {
                 this.stack = ItemStack.fromNbt(registries, nbt.getCompound("item")).orElse(ItemStack.EMPTY);

@@ -20,28 +20,33 @@ import net.minecraft.util.math.Vec3d;
 @Environment(EnvType.CLIENT)
 public class BeaconBlockEntityRenderer<T extends BlockEntity & BeamEmitter> implements BlockEntityRenderer<T> {
     public static final Identifier BEAM_TEXTURE = Identifier.ofVanilla("textures/entity/beacon_beam.png");
-    public static final int MAX_BEAM_HEIGHT = 1024;
+    public static final int MAX_BEAM_HEIGHT = 2048;
+    private static final float field_56505 = 96.0F;
+    public static final float field_56503 = 0.2F;
+    public static final float field_56504 = 0.25F;
 
     public BeaconBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
     }
 
     @Override
-    public void render(T entity, float tickProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
+    public void render(T entity, float tickProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, Vec3d cameraPos) {
         long l = entity.getWorld().getTime();
+        float f = (float)cameraPos.subtract(entity.getPos().toCenterPos()).horizontalLength();
+        float g = Math.max(1.0F, f / 96.0F);
         List<BeamEmitter.BeamSegment> list = entity.getBeamSegments();
         int i = 0;
 
         for (int j = 0; j < list.size(); j++) {
             BeamEmitter.BeamSegment beamSegment = list.get(j);
-            renderBeam(matrices, vertexConsumers, tickProgress, l, i, j == list.size() - 1 ? 1024 : beamSegment.getHeight(), beamSegment.getColor());
+            renderBeam(matrices, vertexConsumers, tickProgress, g, l, i, j == list.size() - 1 ? 2048 : beamSegment.getHeight(), beamSegment.getColor());
             i += beamSegment.getHeight();
         }
     }
 
     private static void renderBeam(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, float tickProgress, long worldTime, int yOffset, int maxY, int color
+        MatrixStack matrices, VertexConsumerProvider vertexConsumers, float tickProgress, float scale, long worldTime, int yOffset, int maxY, int color
     ) {
-        renderBeam(matrices, vertexConsumers, BEAM_TEXTURE, tickProgress, 1.0F, worldTime, yOffset, maxY, color, 0.2F, 0.25F);
+        renderBeam(matrices, vertexConsumers, BEAM_TEXTURE, tickProgress, 1.0F, worldTime, yOffset, maxY, color, 0.2F * scale, 0.25F * scale);
     }
 
     public static void renderBeam(
@@ -194,7 +199,7 @@ public class BeaconBlockEntityRenderer<T extends BlockEntity & BeamEmitter> impl
 
     @Override
     public int getRenderDistance() {
-        return 256;
+        return Integer.MAX_VALUE;
     }
 
     @Override

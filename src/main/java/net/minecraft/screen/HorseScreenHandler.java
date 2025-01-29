@@ -28,13 +28,19 @@ public class HorseScreenHandler extends ScreenHandler {
         this.entity = entity;
         inventory.onOpen(playerInventory.player);
         Inventory inventory2 = entity.createEquipmentInventory(EquipmentSlot.SADDLE);
-        this.addSlot(new ArmorSlot(inventory2, entity, EquipmentSlot.SADDLE, 0, 8, 18, EMPTY_SADDLE_SLOT_TEXTURE));
-        Identifier identifier = entity instanceof LlamaEntity ? EMPTY_LLAMA_ARMOR_SLOT_TEXTURE : EMPTY_HORSE_ARMOR_SLOT_TEXTURE;
+        this.addSlot(new ArmorSlot(inventory2, entity, EquipmentSlot.SADDLE, 0, 8, 18, EMPTY_SADDLE_SLOT_TEXTURE) {
+            @Override
+            public boolean isEnabled() {
+                return entity.canUseSlot(EquipmentSlot.SADDLE) && entity.getType().isIn(EntityTypeTags.CAN_EQUIP_SADDLE);
+            }
+        });
+        final boolean bl = entity instanceof LlamaEntity;
+        Identifier identifier = bl ? EMPTY_LLAMA_ARMOR_SLOT_TEXTURE : EMPTY_HORSE_ARMOR_SLOT_TEXTURE;
         Inventory inventory3 = entity.createEquipmentInventory(EquipmentSlot.BODY);
         this.addSlot(new ArmorSlot(inventory3, entity, EquipmentSlot.BODY, 0, 8, 36, identifier) {
             @Override
             public boolean isEnabled() {
-                return entity.canUseSlot(EquipmentSlot.BODY) && entity.getType().isIn(EntityTypeTags.CAN_WEAR_HORSE_ARMOR);
+                return entity.canUseSlot(EquipmentSlot.BODY) && (entity.getType().isIn(EntityTypeTags.CAN_WEAR_HORSE_ARMOR) || bl);
             }
         });
         if (slotColumnCount > 0) {

@@ -29,7 +29,7 @@ public class PigVariants {
     }
 
     public static void bootstrap(Registerable<PigVariant> registry) {
-        register(registry, TEMPERATE, PigVariant.Model.NORMAL, "pig", SpawnConditionSelectors.createFallback(0));
+        register(registry, TEMPERATE, PigVariant.Model.NORMAL, "temperate_pig", SpawnConditionSelectors.createFallback(0));
         register(registry, WARM, PigVariant.Model.NORMAL, "warm_pig", BiomeTags.SPAWNS_WARM_VARIANT_FARM_ANIMALS);
         register(registry, COLD, PigVariant.Model.COLD, "cold_pig", BiomeTags.SPAWNS_COLD_VARIANT_FARM_ANIMALS);
     }

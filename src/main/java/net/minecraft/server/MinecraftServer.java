@@ -348,7 +348,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     }
 
     private void initScoreboard(PersistentStateManager persistentStateManager) {
-        persistentStateManager.getOrCreate(this.getScoreboard().getPersistentStateType(), "scoreboard");
+        persistentStateManager.getOrCreate(ServerScoreboard.STATE_TYPE);
     }
 
     /**
@@ -549,7 +549,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         this.runTasksTillTickEnd();
 
         for (ServerWorld serverWorld2 : this.worlds.values()) {
-            ChunkTicketManager chunkTicketManager = serverWorld2.getPersistentStateManager().get(ChunkTicketManager.getType(), "chunks");
+            ChunkTicketManager chunkTicketManager = serverWorld2.getPersistentStateManager().get(ChunkTicketManager.STATE_TYPE);
             if (chunkTicketManager != null) {
                 chunkTicketManager.promoteToRealTickets();
             }

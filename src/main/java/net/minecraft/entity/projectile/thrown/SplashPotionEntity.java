@@ -9,7 +9,9 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Box;
@@ -26,6 +28,11 @@ public class SplashPotionEntity extends PotionEntity {
 
     public SplashPotionEntity(World world, double x, double y, double z, ItemStack stack) {
         super(EntityType.SPLASH_POTION, world, x, y, z, stack);
+    }
+
+    @Override
+    protected Item getDefaultItem() {
+        return Items.SPLASH_POTION;
     }
 
     @Override

@@ -54,7 +54,11 @@ public class VegetationConfiguredFeatures {
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_WATERLILY = ConfiguredFeatures.of("patch_waterlily");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_TALL_GRASS = ConfiguredFeatures.of("patch_tall_grass");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_LARGE_FERN = ConfiguredFeatures.of("patch_large_fern");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_BUSH = ConfiguredFeatures.of("patch_bush");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_LEAF_LITTER = ConfiguredFeatures.of("patch_leaf_litter");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_FIREFLY_BUSH = ConfiguredFeatures.of("patch_firefly_bush");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_FIREFLY_BUSH_SPARSE = ConfiguredFeatures.of("patch_firefly_bush_sparse");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_FIREFLY_BUSH_NEAR_WATER = ConfiguredFeatures.of("patch_firefly_bush_near_water");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_CACTUS = ConfiguredFeatures.of("patch_cactus");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_SUGAR_CANE = ConfiguredFeatures.of("patch_sugar_cane");
     public static final RegistryKey<ConfiguredFeature<?, ?>> FLOWER_DEFAULT = ConfiguredFeatures.of("flower_default");
@@ -262,6 +266,14 @@ public class VegetationConfiguredFeatures {
         );
         ConfiguredFeatures.register(
             featureRegisterable,
+            PATCH_BUSH,
+            Feature.RANDOM_PATCH,
+            new RandomPatchFeatureConfig(
+                24, 5, 3, PlacedFeatures.createEntry(Feature.SIMPLE_BLOCK, new SimpleBlockFeatureConfig(BlockStateProvider.of(Blocks.BUSH)))
+            )
+        );
+        ConfiguredFeatures.register(
+            featureRegisterable,
             PATCH_CACTUS,
             Feature.RANDOM_PATCH,
             ConfiguredFeatures.createRandomPatchFeatureConfig(
@@ -286,18 +298,38 @@ public class VegetationConfiguredFeatures {
                 PlacedFeatures.createEntry(
                     Feature.BLOCK_COLUMN,
                     BlockColumnFeatureConfig.create(BiasedToBottomIntProvider.create(2, 4), BlockStateProvider.of(Blocks.SUGAR_CANE)),
-                    BlockFilterPlacementModifier.of(
-                        BlockPredicate.allOf(
-                            BlockPredicate.IS_AIR,
-                            BlockPredicate.wouldSurvive(Blocks.SUGAR_CANE.getDefaultState(), BlockPos.ORIGIN),
-                            BlockPredicate.anyOf(
-                                BlockPredicate.matchingFluids(new BlockPos(1, -1, 0), Fluids.WATER, Fluids.FLOWING_WATER),
-                                BlockPredicate.matchingFluids(new BlockPos(-1, -1, 0), Fluids.WATER, Fluids.FLOWING_WATER),
-                                BlockPredicate.matchingFluids(new BlockPos(0, -1, 1), Fluids.WATER, Fluids.FLOWING_WATER),
-                                BlockPredicate.matchingFluids(new BlockPos(0, -1, -1), Fluids.WATER, Fluids.FLOWING_WATER)
-                            )
-                        )
-                    )
+                    wouldSurviveNearWaterModifier(Blocks.SUGAR_CANE)
+                )
+            )
+        );
+        ConfiguredFeatures.register(
+            featureRegisterable,
+            PATCH_FIREFLY_BUSH_SPARSE,
+            Feature.RANDOM_PATCH,
+            new RandomPatchFeatureConfig(
+                4, 7, 3, PlacedFeatures.createEntry(Feature.SIMPLE_BLOCK, new SimpleBlockFeatureConfig(BlockStateProvider.of(Blocks.FIREFLY_BUSH)))
+            )
+        );
+        ConfiguredFeatures.register(
+            featureRegisterable,
+            PATCH_FIREFLY_BUSH,
+            Feature.RANDOM_PATCH,
+            new RandomPatchFeatureConfig(
+                20, 4, 3, PlacedFeatures.createEntry(Feature.SIMPLE_BLOCK, new SimpleBlockFeatureConfig(BlockStateProvider.of(Blocks.FIREFLY_BUSH)))
+            )
+        );
+        ConfiguredFeatures.register(
+            featureRegisterable,
+            PATCH_FIREFLY_BUSH_NEAR_WATER,
+            Feature.RANDOM_PATCH,
+            new RandomPatchFeatureConfig(
+                20,
+                4,
+                0,
+                PlacedFeatures.createEntry(
+                    Feature.SIMPLE_BLOCK,
+                    new SimpleBlockFeatureConfig(BlockStateProvider.of(Blocks.FIREFLY_BUSH)),
+                    wouldSurviveNearWaterModifier(Blocks.SUGAR_CANE)
                 )
             )
         );
@@ -716,6 +748,21 @@ public class VegetationConfiguredFeatures {
         }
 
         return builder;
+    }
+
+    public static BlockFilterPlacementModifier wouldSurviveNearWaterModifier(Block block) {
+        return BlockFilterPlacementModifier.of(
+            BlockPredicate.allOf(
+                BlockPredicate.IS_AIR,
+                BlockPredicate.wouldSurvive(block.getDefaultState(), BlockPos.ORIGIN),
+                BlockPredicate.anyOf(
+                    BlockPredicate.matchingFluids(new BlockPos(1, -1, 0), Fluids.WATER, Fluids.FLOWING_WATER),
+                    BlockPredicate.matchingFluids(new BlockPos(-1, -1, 0), Fluids.WATER, Fluids.FLOWING_WATER),
+                    BlockPredicate.matchingFluids(new BlockPos(0, -1, 1), Fluids.WATER, Fluids.FLOWING_WATER),
+                    BlockPredicate.matchingFluids(new BlockPos(0, -1, -1), Fluids.WATER, Fluids.FLOWING_WATER)
+                )
+            )
+        );
     }
 }
 

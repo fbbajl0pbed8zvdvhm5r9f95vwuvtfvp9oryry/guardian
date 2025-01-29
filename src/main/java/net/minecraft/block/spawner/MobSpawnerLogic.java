@@ -1,6 +1,5 @@
 package net.minecraft.block.spawner;
 
-import com.mojang.logging.LogUtils;
 import java.util.Optional;
 import java.util.function.Function;
 import javax.annotation.Nullable;
@@ -12,7 +11,6 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.registry.Registries;
@@ -26,11 +24,9 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 import net.minecraft.world.event.GameEvent;
-import org.slf4j.Logger;
 
 public abstract class MobSpawnerLogic {
     public static final String SPAWN_DATA_KEY = "SpawnData";
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int field_30951 = 1;
     private int spawnDelay = 20;
     private Pool<MobSpawnerEntry> spawnPotentials = Pool.empty();
@@ -186,26 +182,9 @@ public abstract class MobSpawnerLogic {
 
     public void readNbt(@Nullable World world, BlockPos pos, NbtCompound nbt) {
         this.spawnDelay = nbt.getShort("Delay");
-        boolean bl = nbt.contains("SpawnData", NbtElement.COMPOUND_TYPE);
-        if (bl) {
-            MobSpawnerEntry mobSpawnerEntry = MobSpawnerEntry.CODEC
-                .parse(NbtOps.INSTANCE, nbt.getCompound("SpawnData"))
-                .resultOrPartial(error -> LOGGER.warn("Invalid SpawnData: {}", error))
-                .orElseGet(MobSpawnerEntry::new);
-            this.setSpawnEntry(world, pos, mobSpawnerEntry);
-        }
-
-        boolean bl2 = nbt.contains("SpawnPotentials", NbtElement.LIST_TYPE);
-        if (bl2) {
-            NbtList nbtList = nbt.getList("SpawnPotentials", NbtElement.COMPOUND_TYPE);
-            this.spawnPotentials = MobSpawnerEntry.DATA_POOL_CODEC
-                .parse(NbtOps.INSTANCE, nbtList)
-                .resultOrPartial(error -> LOGGER.warn("Invalid SpawnPotentials list: {}", error))
-                .orElseGet(Pool::empty);
-        } else {
-            this.spawnPotentials = Pool.of(this.spawnEntry != null ? this.spawnEntry : new MobSpawnerEntry());
-        }
-
+        nbt.get("SpawnData", MobSpawnerEntry.CODEC).ifPresent(mobSpawnerEntry -> this.setSpawnEntry(world, pos, mobSpawnerEntry));
+        this.spawnPotentials = nbt.get("SpawnPotentials", MobSpawnerEntry.DATA_POOL_CODEC)
+            .orElseGet(() -> Pool.of(this.spawnEntry != null ? this.spawnEntry : new MobSpawnerEntry()));
         if (nbt.contains("MinSpawnDelay", NbtElement.NUMBER_TYPE)) {
             this.minSpawnDelay = nbt.getShort("MinSpawnDelay");
             this.maxSpawnDelay = nbt.getShort("MaxSpawnDelay");
@@ -233,15 +212,10 @@ public abstract class MobSpawnerLogic {
         nbt.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
         nbt.putShort("SpawnRange", (short)this.spawnRange);
         if (this.spawnEntry != null) {
-            nbt.put(
-                "SpawnData",
-                MobSpawnerEntry.CODEC
-                    .encodeStart(NbtOps.INSTANCE, this.spawnEntry)
-                    .getOrThrow(string -> new IllegalStateException("Invalid SpawnData: " + string))
-            );
+            nbt.put("SpawnData", MobSpawnerEntry.CODEC, this.spawnEntry);
         }
 
-        nbt.put("SpawnPotentials", MobSpawnerEntry.DATA_POOL_CODEC.encodeStart(NbtOps.INSTANCE, this.spawnPotentials).getOrThrow());
+        nbt.put("SpawnPotentials", MobSpawnerEntry.DATA_POOL_CODEC, this.spawnPotentials);
         return nbt;
     }
 

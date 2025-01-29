@@ -18,7 +18,6 @@ import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.advancement.PlayerAdvancementTracker;
 import net.minecraft.advancement.criterion.CriterionProgress;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.condition.LootCondition;
 import net.minecraft.loot.context.LootContext;
@@ -256,10 +255,6 @@ public class EntitySelectorOptions {
                 boolean bl = reader.readNegationCharacter();
                 String string = reader.getReader().readUnquotedString();
                 reader.addPredicate(entity -> {
-                    if (!(entity instanceof LivingEntity)) {
-                        return false;
-                    }
-
                     AbstractTeam abstractTeam = entity.getScoreboardTeam();
                     String string2 = abstractTeam == null ? "" : abstractTeam.getName();
                     return string2.equals(string) != bl;

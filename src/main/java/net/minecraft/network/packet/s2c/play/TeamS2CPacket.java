@@ -11,6 +11,7 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.PlayPackets;
+import net.minecraft.scoreboard.AbstractTeam;
 import net.minecraft.scoreboard.Team;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
@@ -168,16 +169,16 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketListener> {
         private final Text displayName;
         private final Text prefix;
         private final Text suffix;
-        private final String nameTagVisibilityRule;
-        private final String collisionRule;
+        private final AbstractTeam.VisibilityRule nameTagVisibilityRule;
+        private final AbstractTeam.CollisionRule collisionRule;
         private final Formatting color;
         private final int friendlyFlags;
 
         public SerializableTeam(Team team) {
             this.displayName = team.getDisplayName();
             this.friendlyFlags = team.getFriendlyFlagsBitwise();
-            this.nameTagVisibilityRule = team.getNameTagVisibilityRule().name;
-            this.collisionRule = team.getCollisionRule().name;
+            this.nameTagVisibilityRule = team.getNameTagVisibilityRule();
+            this.collisionRule = team.getCollisionRule();
             this.color = team.getColor();
             this.prefix = team.getPrefix();
             this.suffix = team.getSuffix();
@@ -186,8 +187,8 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketListener> {
         public SerializableTeam(RegistryByteBuf buf) {
             this.displayName = TextCodecs.UNLIMITED_REGISTRY_PACKET_CODEC.decode(buf);
             this.friendlyFlags = buf.readByte();
-            this.nameTagVisibilityRule = buf.readString(40);
-            this.collisionRule = buf.readString(40);
+            this.nameTagVisibilityRule = AbstractTeam.VisibilityRule.PACKET_CODEC.decode(buf);
+            this.collisionRule = AbstractTeam.CollisionRule.PACKET_CODEC.decode(buf);
             this.color = buf.readEnumConstant(Formatting.class);
             this.prefix = TextCodecs.UNLIMITED_REGISTRY_PACKET_CODEC.decode(buf);
             this.suffix = TextCodecs.UNLIMITED_REGISTRY_PACKET_CODEC.decode(buf);
@@ -205,11 +206,11 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketListener> {
             return this.color;
         }
 
-        public String getNameTagVisibilityRule() {
+        public AbstractTeam.VisibilityRule getNameTagVisibilityRule() {
             return this.nameTagVisibilityRule;
         }
 
-        public String getCollisionRule() {
+        public AbstractTeam.CollisionRule getCollisionRule() {
             return this.collisionRule;
         }
 
@@ -224,8 +225,8 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketListener> {
         public void write(RegistryByteBuf buf) {
             TextCodecs.UNLIMITED_REGISTRY_PACKET_CODEC.encode(buf, this.displayName);
             buf.writeByte(this.friendlyFlags);
-            buf.writeString(this.nameTagVisibilityRule);
-            buf.writeString(this.collisionRule);
+            AbstractTeam.VisibilityRule.PACKET_CODEC.encode(buf, this.nameTagVisibilityRule);
+            AbstractTeam.CollisionRule.PACKET_CODEC.encode(buf, this.collisionRule);
             buf.writeEnumConstant(this.color);
             TextCodecs.UNLIMITED_REGISTRY_PACKET_CODEC.encode(buf, this.prefix);
             TextCodecs.UNLIMITED_REGISTRY_PACKET_CODEC.encode(buf, this.suffix);

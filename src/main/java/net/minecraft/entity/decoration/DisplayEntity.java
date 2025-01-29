@@ -66,6 +66,7 @@ public abstract class DisplayEntity extends Entity {
     private static final IntSet RENDERING_DATA_IDS = IntSet.of(
         TRANSLATION.id(), SCALE.id(), LEFT_ROTATION.id(), RIGHT_ROTATION.id(), BILLBOARD.id(), BRIGHTNESS.id(), SHADOW_RADIUS.id(), SHADOW_STRENGTH.id()
     );
+    private static final int field_56423 = 0;
     private static final float field_42376 = 0.0F;
     private static final float field_42377 = 1.0F;
     private static final int field_42378 = -1;
@@ -91,11 +92,10 @@ public abstract class DisplayEntity extends Entity {
     private boolean interpolationDurationSet;
     @Nullable
     private DisplayEntity.RenderState renderProperties;
-    private final PositionInterpolator interpolator;
+    private final PositionInterpolator interpolator = new PositionInterpolator(this, 0);
 
     public DisplayEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
-        this.interpolator = new PositionInterpolator(this, this.interpolationDuration);
         this.noClip = true;
         this.visibilityBoundingBox = this.getBoundingBox();
     }
@@ -109,6 +109,10 @@ public abstract class DisplayEntity extends Entity {
 
         if (START_INTERPOLATION.equals(data)) {
             this.startInterpolationSet = true;
+        }
+
+        if (TELEPORT_DURATION.equals(data)) {
+            this.interpolator.setLerpDuration(this.getTeleportDuration());
         }
 
         if (INTERPOLATION_DURATION.equals(data)) {
@@ -150,7 +154,6 @@ public abstract class DisplayEntity extends Entity {
             if (this.interpolationDurationSet) {
                 this.interpolationDurationSet = false;
                 this.interpolationDuration = this.getInterpolationDuration();
-                this.interpolator.setLerpDuration(this.interpolationDuration);
             }
 
             if (this.renderingDataSet) {
@@ -197,13 +200,7 @@ public abstract class DisplayEntity extends Entity {
 
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
-        if (nbt.contains("transformation")) {
-            AffineTransformation.ANY_CODEC
-                .decode(NbtOps.INSTANCE, nbt.get("transformation"))
-                .resultOrPartial(Util.addPrefix("Display entity", LOGGER::error))
-                .ifPresent(pair -> this.setTransformation(pair.getFirst()));
-        }
-
+        this.setTransformation(nbt.get("transformation", AffineTransformation.ANY_CODEC).orElse(AffineTransformation.identity()));
         if (nbt.contains("interpolation_duration", NbtElement.NUMBER_TYPE)) {
             int i = nbt.getInt("interpolation_duration");
             this.setInterpolationDuration(i);
@@ -219,13 +216,7 @@ public abstract class DisplayEntity extends Entity {
             this.setTeleportDuration(MathHelper.clamp(k, 0, 59));
         }
 
-        if (nbt.contains("billboard", NbtElement.STRING_TYPE)) {
-            DisplayEntity.BillboardMode.CODEC
-                .decode(NbtOps.INSTANCE, nbt.get("billboard"))
-                .resultOrPartial(Util.addPrefix("Display entity", LOGGER::error))
-                .ifPresent(pair -> this.setBillboardMode(pair.getFirst()));
-        }
-
+        this.setBillboardMode(nbt.get("billboard", DisplayEntity.BillboardMode.CODEC).orElse(DisplayEntity.BillboardMode.FIXED));
         if (nbt.contains("view_range", NbtElement.NUMBER_TYPE)) {
             this.setViewRange(nbt.getFloat("view_range"));
         }
@@ -250,14 +241,7 @@ public abstract class DisplayEntity extends Entity {
             this.setGlowColorOverride(nbt.getInt("glow_color_override"));
         }
 
-        if (nbt.contains("brightness", NbtElement.COMPOUND_TYPE)) {
-            Brightness.CODEC
-                .decode(NbtOps.INSTANCE, nbt.get("brightness"))
-                .resultOrPartial(Util.addPrefix("Display entity", LOGGER::error))
-                .ifPresent(pair -> this.setBrightness(pair.getFirst()));
-        } else {
-            this.setBrightness(null);
-        }
+        this.setBrightness(nbt.get("brightness", Brightness.CODEC).orElse(null));
     }
 
     private void setTransformation(AffineTransformation transformation) {
@@ -269,10 +253,8 @@ public abstract class DisplayEntity extends Entity {
 
     @Override
     protected void writeCustomDataToNbt(NbtCompound nbt) {
-        AffineTransformation.ANY_CODEC
-            .encodeStart(NbtOps.INSTANCE, getTransformation(this.dataTracker))
-            .ifSuccess(transformations -> nbt.put("transformation", transformations));
-        DisplayEntity.BillboardMode.CODEC.encodeStart(NbtOps.INSTANCE, this.getBillboardMode()).ifSuccess(billboard -> nbt.put("billboard", billboard));
+        nbt.put("transformation", AffineTransformation.ANY_CODEC, getTransformation(this.dataTracker));
+        nbt.put("billboard", DisplayEntity.BillboardMode.CODEC, this.getBillboardMode());
         nbt.putInt("interpolation_duration", this.getInterpolationDuration());
         nbt.putInt("teleport_duration", this.getTeleportDuration());
         nbt.putFloat("view_range", this.getViewRange());
@@ -283,7 +265,7 @@ public abstract class DisplayEntity extends Entity {
         nbt.putInt("glow_color_override", this.getGlowColorOverride());
         Brightness brightness = this.getBrightnessUnpacked();
         if (brightness != null) {
-            Brightness.CODEC.encodeStart(NbtOps.INSTANCE, brightness).ifSuccess(brightnessx -> nbt.put("brightness", brightnessx));
+            nbt.put("brightness", Brightness.CODEC, brightness);
         }
     }
 
@@ -668,12 +650,7 @@ public abstract class DisplayEntity extends Entity {
                 this.setItemStack(ItemStack.EMPTY);
             }
 
-            if (nbt.contains("item_display", NbtElement.STRING_TYPE)) {
-                ModelTransformationMode.CODEC
-                    .decode(NbtOps.INSTANCE, nbt.get("item_display"))
-                    .resultOrPartial(Util.addPrefix("Display entity", DisplayEntity.LOGGER::error))
-                    .ifPresent(mode -> this.setTransformationMode(mode.getFirst()));
-            }
+            this.setTransformationMode(nbt.get("item_display", ModelTransformationMode.CODEC).orElse(ModelTransformationMode.NONE));
         }
 
         @Override
@@ -683,7 +660,7 @@ public abstract class DisplayEntity extends Entity {
                 nbt.put("item", this.getItemStack().toNbt(this.getRegistryManager()));
             }
 
-            ModelTransformationMode.CODEC.encodeStart(NbtOps.INSTANCE, this.getTransformationMode()).ifSuccess(nbtx -> nbt.put("item_display", nbtx));
+            nbt.put("item_display", ModelTransformationMode.CODEC, this.getTransformationMode());
         }
 
         @Override
@@ -874,7 +851,7 @@ public abstract class DisplayEntity extends Entity {
         protected void writeCustomDataToNbt(NbtCompound nbt) {
             super.writeCustomDataToNbt(nbt);
             RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-            nbt.put("text", TextCodecs.CODEC.encodeStart(registryOps, this.getText()).getOrThrow());
+            nbt.put("text", TextCodecs.CODEC, registryOps, this.getText());
             nbt.putInt("line_width", this.getLineWidth());
             nbt.putInt("background", this.getBackground());
             nbt.putByte("text_opacity", this.getTextOpacity());
@@ -882,9 +859,7 @@ public abstract class DisplayEntity extends Entity {
             writeFlag(b, nbt, "shadow", SHADOW_FLAG);
             writeFlag(b, nbt, "see_through", SEE_THROUGH_FLAG);
             writeFlag(b, nbt, "default_background", DEFAULT_BACKGROUND_FLAG);
-            DisplayEntity.TextDisplayEntity.TextAlignment.CODEC
-                .encodeStart(NbtOps.INSTANCE, getAlignment(b))
-                .ifSuccess(nbtElement -> nbt.put("alignment", nbtElement));
+            nbt.put("alignment", DisplayEntity.TextDisplayEntity.TextAlignment.CODEC, getAlignment(b));
         }
 
         @Override

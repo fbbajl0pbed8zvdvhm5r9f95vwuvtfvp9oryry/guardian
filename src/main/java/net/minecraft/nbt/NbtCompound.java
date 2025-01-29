@@ -1,9 +1,12 @@
 package net.minecraft.nbt;
 
 import com.google.common.collect.Maps;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.MapCodec;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
@@ -11,6 +14,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
@@ -21,6 +25,7 @@ import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
+import org.slf4j.Logger;
 
 /**
  * Represents an NBT compound object. This mutable object holds unordered key-value pairs
@@ -39,6 +44,7 @@ import net.minecraft.util.crash.CrashReportSection;
  * value for that type instead of throwing or returning {@code null}.
  */
 public class NbtCompound implements NbtElement {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final Codec<NbtCompound> CODEC = Codec.PASSTHROUGH
         .comapFlatMap(
             dynamic -> {
@@ -871,6 +877,41 @@ public class NbtCompound implements NbtElement {
         }
 
         return visitor.endNested();
+    }
+
+    public <T> void put(String key, Codec<T> codec, T value) {
+        this.put(key, codec, NbtOps.INSTANCE, value);
+    }
+
+    public <T> void put(String key, Codec<T> codec, DynamicOps<NbtElement> ops, T value) {
+        this.put(key, codec.encodeStart(ops, value).getOrThrow());
+    }
+
+    public <T> void copyFromCodec(MapCodec<T> codec, T value) {
+        this.copyFromCodec(codec, NbtOps.INSTANCE, value);
+    }
+
+    public <T> void copyFromCodec(MapCodec<T> codec, DynamicOps<NbtElement> ops, T value) {
+        this.copyFrom((NbtCompound)codec.encoder().encodeStart(ops, value).getOrThrow());
+    }
+
+    public <T> Optional<T> get(String key, Codec<T> codec) {
+        return this.get(key, codec, NbtOps.INSTANCE);
+    }
+
+    public <T> Optional<T> get(String key, Codec<T> codec, DynamicOps<NbtElement> ops) {
+        NbtElement nbtElement = this.get(key);
+        return nbtElement == null
+            ? Optional.empty()
+            : codec.parse(ops, nbtElement).resultOrPartial(string2 -> LOGGER.error("Failed to read field ({}={}): {}", key, nbtElement, string2));
+    }
+
+    public <T> Optional<T> decode(MapCodec<T> codec) {
+        return this.decode(codec, NbtOps.INSTANCE);
+    }
+
+    public <T> Optional<T> decode(MapCodec<T> codec, DynamicOps<NbtElement> ops) {
+        return codec.decode(ops, ops.getMap(this).getOrThrow()).resultOrPartial(string -> LOGGER.error("Failed to read value ({}): {}", this, string));
     }
 }
 

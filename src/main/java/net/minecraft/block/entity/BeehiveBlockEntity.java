@@ -1,7 +1,6 @@
 package net.minecraft.block.entity;
 
 import com.google.common.collect.Lists;
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
@@ -25,7 +24,6 @@ import net.minecraft.entity.passive.BeeEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
@@ -40,10 +38,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
-import org.slf4j.Logger;
 
 public class BeehiveBlockEntity extends BlockEntity {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final String FLOWER_POS_KEY = "flower_pos";
     private static final String BEES_KEY = "bees";
     static final List<String> IRRELEVANT_BEE_NBT_KEYS = Arrays.asList(
@@ -287,20 +283,14 @@ public class BeehiveBlockEntity extends BlockEntity {
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
         this.bees.clear();
-        if (nbt.contains("bees")) {
-            BeehiveBlockEntity.BeeData.LIST_CODEC
-                .parse(NbtOps.INSTANCE, nbt.get("bees"))
-                .resultOrPartial(string -> LOGGER.error("Failed to parse bees: '{}'", string))
-                .ifPresent(list -> list.forEach(this::addBee));
-        }
-
+        nbt.get("bees", BeehiveBlockEntity.BeeData.LIST_CODEC).orElse(List.of()).forEach(this::addBee);
         this.flowerPos = NbtHelper.toBlockPos(nbt, "flower_pos").orElse(null);
     }
 
     @Override
     protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
-        nbt.put("bees", BeehiveBlockEntity.BeeData.LIST_CODEC.encodeStart(NbtOps.INSTANCE, this.createBeesData()).getOrThrow());
+        nbt.put("bees", BeehiveBlockEntity.BeeData.LIST_CODEC, this.createBeesData());
         if (this.hasFlowerPos()) {
             nbt.put("flower_pos", NbtHelper.fromBlockPos(this.flowerPos));
         }

@@ -13,9 +13,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.passive.AxolotlEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.potion.Potions;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
@@ -43,11 +41,6 @@ public abstract class PotionEntity extends ThrownItemEntity {
 
     public PotionEntity(EntityType<? extends PotionEntity> type, World world, double x, double y, double z, ItemStack stack) {
         super(type, x, y, z, world, stack);
-    }
-
-    @Override
-    protected Item getDefaultItem() {
-        return Items.SPLASH_POTION;
     }
 
     @Override

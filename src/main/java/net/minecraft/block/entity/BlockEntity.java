@@ -1,7 +1,7 @@
 package net.minecraft.block.entity;
 
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import java.util.HashSet;
 import java.util.Set;
 import javax.annotation.Nullable;
@@ -150,10 +150,7 @@ public abstract class BlockEntity {
 
     public final void read(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         this.readNbt(nbt, registries);
-        BlockEntity.Components.CODEC
-            .parse(registries.getOps(NbtOps.INSTANCE), nbt)
-            .resultOrPartial(error -> LOGGER.warn("Failed to load components: {}", error))
-            .ifPresent(components -> this.components = components);
+        this.components = nbt.decode(BlockEntity.Components.CODEC, registries.getOps(NbtOps.INSTANCE)).orElse(ComponentMap.EMPTY);
     }
 
     public final void readComponentlessNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
@@ -217,10 +214,7 @@ public abstract class BlockEntity {
     public final NbtCompound createNbt(RegistryWrapper.WrapperLookup registries) {
         NbtCompound nbtCompound = new NbtCompound();
         this.writeNbt(nbtCompound, registries);
-        BlockEntity.Components.CODEC
-            .encodeStart(registries.getOps(NbtOps.INSTANCE), this.components)
-            .resultOrPartial(snbt -> LOGGER.warn("Failed to save components: {}", snbt))
-            .ifPresent(nbt -> nbtCompound.copyFrom((NbtCompound)nbt));
+        nbtCompound.copyFromCodec(BlockEntity.Components.CODEC, registries.getOps(NbtOps.INSTANCE), this.components);
         return nbtCompound;
     }
 
@@ -502,7 +496,7 @@ public abstract class BlockEntity {
     }
 
     static class Components {
-        public static final Codec<ComponentMap> CODEC = ComponentMap.CODEC.optionalFieldOf("components", ComponentMap.EMPTY).codec();
+        public static final MapCodec<ComponentMap> CODEC = ComponentMap.CODEC.optionalFieldOf("components", ComponentMap.EMPTY);
 
         private Components() {
         }

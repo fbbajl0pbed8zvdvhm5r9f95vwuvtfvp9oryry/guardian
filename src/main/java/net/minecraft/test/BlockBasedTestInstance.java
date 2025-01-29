@@ -26,18 +26,22 @@ public class BlockBasedTestInstance extends TestInstance {
 
     @Override
     public void start(TestContext context) {
-        BlockPos blockPos = this.findTestBlock(context, TestBlockMode.START);
+        BlockPos blockPos = this.findStartBlockPos(context);
         TestBlockEntity testBlockEntity = context.getBlockEntity(blockPos, TestBlockEntity.class);
         testBlockEntity.trigger();
         context.forEachRemainingTick(
             () -> {
-                BlockPos blockPosx = this.findTestBlock(context, TestBlockMode.ACCEPT);
-                TestBlockEntity testBlockEntityx = context.getBlockEntity(blockPosx, TestBlockEntity.class);
-                if (testBlockEntityx.hasTriggered()) {
+                List<BlockPos> list = this.findTestBlocks(context, TestBlockMode.ACCEPT);
+                if (list.isEmpty()) {
+                    context.throwGameTestException(Text.translatable("test_block.error.missing", TestBlockMode.ACCEPT.getName()));
+                }
+
+                boolean bl = list.stream().map(pos -> context.getBlockEntity(pos, TestBlockEntity.class)).anyMatch(TestBlockEntity::hasTriggered);
+                if (bl) {
                     context.complete();
                 } else {
                     this.handleTrigger(
-                        context, TestBlockMode.FAIL, testBlockEntityxx -> context.throwGameTestException(Text.literal(testBlockEntityxx.getMessage()))
+                        context, TestBlockMode.FAIL, testBlockEntityx -> context.throwGameTestException(Text.literal(testBlockEntityx.getMessage()))
                     );
                     this.handleTrigger(context, TestBlockMode.LOG, TestBlockEntity::trigger);
                 }
@@ -55,14 +59,14 @@ public class BlockBasedTestInstance extends TestInstance {
         }
     }
 
-    private BlockPos findTestBlock(TestContext context, TestBlockMode mode) {
-        List<BlockPos> list = this.findTestBlocks(context, mode);
+    private BlockPos findStartBlockPos(TestContext context) {
+        List<BlockPos> list = this.findTestBlocks(context, TestBlockMode.START);
         if (list.isEmpty()) {
-            context.throwGameTestException(Text.translatable("test_block.error.missing", mode.getName()));
+            context.throwGameTestException(Text.translatable("test_block.error.missing", TestBlockMode.START.getName()));
         }
 
         if (list.size() != 1) {
-            context.throwGameTestException(Text.translatable("test_block.error.too_many", mode.getName()));
+            context.throwGameTestException(Text.translatable("test_block.error.too_many", TestBlockMode.START.getName()));
         }
 
         return list.getFirst();

@@ -195,6 +195,7 @@ import net.minecraft.datafixer.fix.PointOfInterestReorganizationFix;
 import net.minecraft.datafixer.fix.PrimedTntBlockStateFix;
 import net.minecraft.datafixer.fix.ProjectileItemTypeFix;
 import net.minecraft.datafixer.fix.ProtoChunkTickListFix;
+import net.minecraft.datafixer.fix.RaidRenamesDataFix;
 import net.minecraft.datafixer.fix.RandomSequenceSettingsFix;
 import net.minecraft.datafixer.fix.RedstoneConnectionsFix;
 import net.minecraft.datafixer.fix.RemoveEmptyItemInSuspiciousBlockFix;
@@ -1543,6 +1544,8 @@ public class Schemas {
         builder.addFixer(new ThrownPotionSplitFix(schema258));
         Schema schema259 = builder.addSchema(4307, Schema4307::new);
         builder.addFixer(new TooltipDisplayComponentFix(schema259));
+        Schema schema260 = builder.addSchema(4309, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(new RaidRenamesDataFix(schema260));
     }
 
     private static UnaryOperator<String> replacingRaw(Map<String, String> replacements) {

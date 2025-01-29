@@ -47,7 +47,9 @@ public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRend
 
     protected abstract void applyTransforms(MatrixStack matrices, float blockRotationDegrees, BlockState state);
 
-    public void render(SignBlockEntity signBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j) {
+    public void render(
+        SignBlockEntity signBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j, Vec3d vec3d
+    ) {
         BlockState blockState = signBlockEntity.getCachedState();
         AbstractSignBlock abstractSignBlock = (AbstractSignBlock)blockState.getBlock();
         Model model = this.getModel(blockState, abstractSignBlock.getWoodType());

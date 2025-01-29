@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.common.collect.ImmutableList.Builder;
-import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.floats.FloatArraySet;
 import it.unimi.dsi.fastutil.floats.FloatArrays;
 import it.unimi.dsi.fastutil.floats.FloatSet;
@@ -141,7 +140,6 @@ import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.event.listener.EntityGameEventHandler;
 import net.minecraft.world.explosion.Explosion;
 import org.jetbrains.annotations.Contract;
-import org.slf4j.Logger;
 
 /**
  * An object that exists in a world and has {@code double}-precision position.
@@ -229,7 +227,6 @@ import org.slf4j.Logger;
  * To kill entities and drop loot, call {@link #kill} or {@link damage} (with large enough damage amount).
  */
 public abstract class Entity implements DataTracked, Nameable, EntityLike, ScoreHolder, ComponentsAccess {
-    private static final Logger LOGGER = LogUtils.getLogger();
     public static final String ID_KEY = "id";
     public static final String PASSENGERS_KEY = "Passengers";
     /**
@@ -1734,13 +1731,16 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
             return false;
         }
 
+        this.handleFallDamageForPassengers(fallDistance, damagePerDistance, damageSource);
+        return false;
+    }
+
+    protected void handleFallDamageForPassengers(double fallDistance, float damagePerDistance, DamageSource damageSource) {
         if (this.hasPassengers()) {
             for (Entity entity : this.getPassengerList()) {
                 entity.handleFallDamage(fallDistance, damagePerDistance, damageSource);
             }
         }
-
-        return false;
     }
 
     /**
@@ -2352,7 +2352,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
             Text text = this.getCustomName();
             if (text != null) {
                 RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-                nbt.put("CustomName", TextCodecs.CODEC.encodeStart(registryOps, text).getOrThrow());
+                nbt.put("CustomName", TextCodecs.CODEC, registryOps, text);
             }
 
             if (this.isCustomNameVisible()) {
@@ -2457,17 +2457,8 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
             if (Double.isFinite(this.getYaw()) && Double.isFinite(this.getPitch())) {
                 this.refreshPosition();
                 this.setRotation(this.getYaw(), this.getPitch());
-                NbtElement nbtElement = nbt.get("CustomName");
-                if (nbtElement != null) {
-                    RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-                    TextCodecs.CODEC
-                        .parse(registryOps, nbtElement)
-                        .ifSuccess(this::setCustomName)
-                        .ifError(error -> LOGGER.warn("Failed to parse entity custom name {}: {}", nbtElement, error));
-                } else {
-                    this.dataTracker.set(CUSTOM_NAME, Optional.empty());
-                }
-
+                RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+                this.setCustomName(nbt.get("CustomName", TextCodecs.CODEC, registryOps).orElse(null));
                 this.setCustomNameVisible(nbt.getBoolean("CustomNameVisible"));
                 this.setSilent(nbt.getBoolean("Silent"));
                 this.setNoGravity(nbt.getBoolean("NoGravity"));

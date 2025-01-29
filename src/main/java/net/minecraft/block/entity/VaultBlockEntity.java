@@ -1,8 +1,6 @@
 package net.minecraft.block.entity;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.mojang.logging.LogUtils;
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.DynamicOps;
 import java.util.List;
 import java.util.Set;
@@ -31,6 +29,7 @@ import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -44,10 +43,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
-import org.slf4j.Logger;
 
 public class VaultBlockEntity extends BlockEntity {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private final VaultServerData serverData = new VaultServerData();
     private final VaultSharedData sharedData = new VaultSharedData();
     private final VaultClientData clientData = new VaultClientData();
@@ -65,36 +62,25 @@ public class VaultBlockEntity extends BlockEntity {
 
     @Override
     public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registries) {
-        return Util.make(new NbtCompound(), nbt -> nbt.put("shared_data", encodeValue(VaultSharedData.codec, this.sharedData, registries)));
+        return Util.make(new NbtCompound(), nbt -> nbt.put("shared_data", VaultSharedData.codec, registries.getOps(NbtOps.INSTANCE), this.sharedData));
     }
 
     @Override
     protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
-        nbt.put("config", encodeValue(VaultConfig.codec, this.config, registries));
-        nbt.put("shared_data", encodeValue(VaultSharedData.codec, this.sharedData, registries));
-        nbt.put("server_data", encodeValue(VaultServerData.codec, this.serverData, registries));
-    }
-
-    private static <T> NbtElement encodeValue(Codec<T> codec, T value, RegistryWrapper.WrapperLookup registries) {
-        return codec.encodeStart(registries.getOps(NbtOps.INSTANCE), value).getOrThrow();
+        RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
+        nbt.put("config", VaultConfig.codec, registryOps, this.config);
+        nbt.put("shared_data", VaultSharedData.codec, registryOps, this.sharedData);
+        nbt.put("server_data", VaultServerData.codec, registryOps, this.serverData);
     }
 
     @Override
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
         DynamicOps<NbtElement> dynamicOps = registries.getOps(NbtOps.INSTANCE);
-        if (nbt.contains("server_data")) {
-            VaultServerData.codec.parse(dynamicOps, nbt.get("server_data")).resultOrPartial(LOGGER::error).ifPresent(this.serverData::copyFrom);
-        }
-
-        if (nbt.contains("config")) {
-            VaultConfig.codec.parse(dynamicOps, nbt.get("config")).resultOrPartial(LOGGER::error).ifPresent(config -> this.config = config);
-        }
-
-        if (nbt.contains("shared_data")) {
-            VaultSharedData.codec.parse(dynamicOps, nbt.get("shared_data")).resultOrPartial(LOGGER::error).ifPresent(this.sharedData::copyFrom);
-        }
+        nbt.get("server_data", VaultServerData.codec, dynamicOps).ifPresent(this.serverData::copyFrom);
+        this.config = nbt.get("config", VaultConfig.codec, dynamicOps).orElse(VaultConfig.DEFAULT);
+        nbt.get("shared_data", VaultSharedData.codec, dynamicOps).ifPresent(this.sharedData::copyFrom);
     }
 
     @Nullable

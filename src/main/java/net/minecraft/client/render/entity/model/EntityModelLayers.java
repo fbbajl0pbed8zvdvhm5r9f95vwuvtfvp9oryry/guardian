@@ -67,6 +67,8 @@ public class EntityModelLayers {
     public static final EntityModelLayer CHICKEN = registerMain("chicken");
     public static final EntityModelLayer CHICKEN_BABY = registerMain("chicken_baby");
     public static final EntityModelLayer COD = registerMain("cod");
+    public static final EntityModelLayer COLD_COW = registerMain("cold_cow");
+    public static final EntityModelLayer COLD_COW_BABY = registerMain("cold_cow_baby");
     public static final EntityModelLayer COLD_PIG = registerMain("cold_pig");
     public static final EntityModelLayer COLD_PIG_BABY = registerMain("cold_pig_baby");
     public static final EntityModelLayer COMMAND_BLOCK_MINECART = registerMain("command_block_minecart");
@@ -257,6 +259,8 @@ public class EntityModelLayers {
     public static final EntityModelLayer VINDICATOR = registerMain("vindicator");
     public static final EntityModelLayer WANDERING_TRADER = registerMain("wandering_trader");
     public static final EntityModelLayer WARDEN = registerMain("warden");
+    public static final EntityModelLayer WARM_COW = registerMain("warm_cow");
+    public static final EntityModelLayer WARM_COW_BABY = registerMain("warm_cow_baby");
     public static final EntityModelLayer WIND_CHARGE = registerMain("wind_charge");
     public static final EntityModelLayer WITCH = registerMain("witch");
     public static final EntityModelLayer WITHER = registerMain("wither");

@@ -12,9 +12,6 @@ import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -354,15 +351,6 @@ public class StatusEffectInstance implements Comparable<StatusEffectInstance> {
         i = 31 * i + (this.ambient ? 1 : 0);
         i = 31 * i + (this.showParticles ? 1 : 0);
         return 31 * i + (this.showIcon ? 1 : 0);
-    }
-
-    public NbtElement writeNbt() {
-        return CODEC.encodeStart(NbtOps.INSTANCE, this).getOrThrow();
-    }
-
-    @Nullable
-    public static StatusEffectInstance fromNbt(NbtCompound nbt) {
-        return CODEC.parse(NbtOps.INSTANCE, nbt).resultOrPartial(LOGGER::error).orElse(null);
     }
 
     public int compareTo(StatusEffectInstance statusEffectInstance) {

@@ -16,7 +16,7 @@ public interface TestInstances {
         registry.register(
             ALWAYS_PASS,
             new FunctionTestInstance(
-                registryEntryLookup.getOrThrow(BuiltinTestFunctions.ALWAYS_PASS),
+                BuiltinTestFunctions.ALWAYS_PASS,
                 new TestData<>(registryEntryLookup2.getOrThrow(TestEnvironments.DEFAULT), Identifier.ofVanilla("empty"), 1, 1, false)
             )
         );

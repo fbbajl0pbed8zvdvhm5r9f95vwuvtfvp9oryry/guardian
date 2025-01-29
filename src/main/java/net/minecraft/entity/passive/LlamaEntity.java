@@ -379,11 +379,7 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
 
         if (fallDistance >= 6.0) {
             this.serverDamage(damageSource, i);
-            if (this.hasPassengers()) {
-                for (Entity entity : this.getPassengersDeep()) {
-                    entity.serverDamage(damageSource, i);
-                }
-            }
+            this.handleFallDamageForPassengers(fallDistance, damagePerDistance, damageSource);
         }
 
         this.playBlockFallSound();

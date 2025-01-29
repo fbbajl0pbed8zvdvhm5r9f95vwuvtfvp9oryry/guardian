@@ -204,6 +204,7 @@ public class ParticleManager implements ResourceReloader {
         this.registerFactory(ParticleTypes.TRIAL_OMEN, SpellParticle.DefaultFactory::new);
         this.registerFactory(ParticleTypes.OMINOUS_SPAWNING, OminousSpawningParticle.Factory::new);
         this.registerFactory(ParticleTypes.BLOCK_CRUMBLE, new BlockDustParticle.CrumbleFactory());
+        this.registerFactory(ParticleTypes.FIREFLY, FireflyParticle.Factory::new);
     }
 
     private <T extends ParticleEffect> void registerFactory(ParticleType<T> type, ParticleFactory<T> factory) {

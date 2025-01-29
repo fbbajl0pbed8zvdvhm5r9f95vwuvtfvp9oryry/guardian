@@ -1,6 +1,5 @@
 package net.minecraft.block.entity;
 
-import com.mojang.logging.LogUtils;
 import javax.annotation.Nullable;
 import net.minecraft.block.AbstractBannerBlock;
 import net.minecraft.block.BannerBlock;
@@ -21,10 +20,8 @@ import net.minecraft.text.TextCodecs;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Nameable;
 import net.minecraft.util.math.BlockPos;
-import org.slf4j.Logger;
 
 public class BannerBlockEntity extends BlockEntity implements Nameable {
-    private static final Logger LOGGER = LogUtils.getLogger();
     public static final int MAX_PATTERN_COUNT = 6;
     private static final String PATTERNS_KEY = "patterns";
     @Nullable
@@ -57,11 +54,11 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         super.writeNbt(nbt, registries);
         RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
         if (!this.patterns.equals(BannerPatternsComponent.DEFAULT)) {
-            nbt.put("patterns", BannerPatternsComponent.CODEC.encodeStart(registryOps, this.patterns).getOrThrow());
+            nbt.put("patterns", BannerPatternsComponent.CODEC, registryOps, this.patterns);
         }
 
         if (this.customName != null) {
-            nbt.put("CustomName", TextCodecs.CODEC.encodeStart(registryOps, this.customName).getOrThrow());
+            nbt.put("CustomName", TextCodecs.CODEC, registryOps, this.customName);
         }
     }
 
@@ -72,12 +69,8 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
             this.customName = tryParseCustomName(nbt.get("CustomName"), registries);
         }
 
-        if (nbt.contains("patterns")) {
-            BannerPatternsComponent.CODEC
-                .parse(registries.getOps(NbtOps.INSTANCE), nbt.get("patterns"))
-                .resultOrPartial(patterns -> LOGGER.error("Failed to parse banner patterns: '{}'", patterns))
-                .ifPresent(patterns -> this.patterns = patterns);
-        }
+        RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
+        this.patterns = nbt.get("patterns", BannerPatternsComponent.CODEC, registryOps).orElse(BannerPatternsComponent.DEFAULT);
     }
 
     public BlockEntityUpdateS2CPacket toUpdatePacket() {

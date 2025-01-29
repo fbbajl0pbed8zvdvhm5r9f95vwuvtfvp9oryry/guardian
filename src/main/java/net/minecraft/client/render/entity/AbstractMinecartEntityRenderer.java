@@ -151,8 +151,8 @@ public abstract class AbstractMinecartEntityRenderer<T extends AbstractMinecartE
         Vec3d vec3d = controller.snapPositionToRail(d, e, g);
         if (vec3d != null) {
             state.presentPos = vec3d;
-            Vec3d vec3d2 = controller.method_61619(d, e, g, 0.3F);
-            Vec3d vec3d3 = controller.method_61619(d, e, g, -0.3F);
+            Vec3d vec3d2 = controller.simulateMovement(d, e, g, 0.3F);
+            Vec3d vec3d3 = controller.simulateMovement(d, e, g, -0.3F);
             state.futurePos = Objects.requireNonNullElse(vec3d2, vec3d);
             state.pastPos = Objects.requireNonNullElse(vec3d3, vec3d);
         } else {

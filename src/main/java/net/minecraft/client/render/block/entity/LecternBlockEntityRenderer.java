@@ -12,6 +12,7 @@ import net.minecraft.client.render.entity.model.BookModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.RotationAxis;
+import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class LecternBlockEntityRenderer implements BlockEntityRenderer<LecternBlockEntity> {
@@ -21,7 +22,9 @@ public class LecternBlockEntityRenderer implements BlockEntityRenderer<LecternBl
         this.book = new BookModel(ctx.getLayerModelPart(EntityModelLayers.BOOK));
     }
 
-    public void render(LecternBlockEntity lecternBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j) {
+    public void render(
+        LecternBlockEntity lecternBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j, Vec3d vec3d
+    ) {
         BlockState blockState = lecternBlockEntity.getCachedState();
         if (blockState.get(LecternBlock.HAS_BOOK)) {
             matrixStack.push();

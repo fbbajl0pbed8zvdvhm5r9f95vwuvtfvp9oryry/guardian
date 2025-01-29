@@ -273,7 +273,7 @@ public class DefaultMinecartController extends MinecartController {
     }
 
     @Nullable
-    public Vec3d method_61619(double x, double y, double z, double d) {
+    public Vec3d simulateMovement(double x, double y, double z, double movement) {
         int i = MathHelper.floor(x);
         int j = MathHelper.floor(y);
         int k = MathHelper.floor(z);
@@ -292,13 +292,13 @@ public class DefaultMinecartController extends MinecartController {
             Pair<Vec3i, Vec3i> pair = AbstractMinecartEntity.getAdjacentRailPositionsByShape(railShape);
             Vec3i vec3i = pair.getFirst();
             Vec3i vec3i2 = pair.getSecond();
-            double e = vec3i2.getX() - vec3i.getX();
-            double f = vec3i2.getZ() - vec3i.getZ();
-            double g = Math.sqrt(e * e + f * f);
-            e /= g;
-            f /= g;
-            x += e * d;
-            z += f * d;
+            double d = vec3i2.getX() - vec3i.getX();
+            double e = vec3i2.getZ() - vec3i.getZ();
+            double f = Math.sqrt(d * d + e * e);
+            d /= f;
+            e /= f;
+            x += d * movement;
+            z += e * movement;
             if (vec3i.getY() != 0 && MathHelper.floor(x) - i == vec3i.getX() && MathHelper.floor(z) - k == vec3i.getZ()) {
                 y += vec3i.getY();
             } else if (vec3i2.getY() != 0 && MathHelper.floor(x) - i == vec3i2.getX() && MathHelper.floor(z) - k == vec3i2.getZ()) {

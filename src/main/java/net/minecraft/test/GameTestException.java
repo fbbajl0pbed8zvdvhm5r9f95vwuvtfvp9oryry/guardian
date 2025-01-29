@@ -2,7 +2,7 @@ package net.minecraft.test;
 
 import net.minecraft.text.Text;
 
-public class GameTestException extends RuntimeException {
+public class GameTestException extends TestException {
     protected final Text message;
     protected final int tick;
 
@@ -12,6 +12,7 @@ public class GameTestException extends RuntimeException {
         this.tick = tick;
     }
 
+    @Override
     public Text getText() {
         return Text.translatable("test.error.tick", this.message, this.tick);
     }

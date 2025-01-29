@@ -290,7 +290,6 @@ import net.minecraft.registry.SerializableRegistries;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagPacketSerializer;
 import net.minecraft.resource.featuretoggle.FeatureSet;
-import net.minecraft.scoreboard.AbstractTeam;
 import net.minecraft.scoreboard.ScoreAccess;
 import net.minecraft.scoreboard.ScoreHolder;
 import net.minecraft.scoreboard.Scoreboard;
@@ -2225,16 +2224,8 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             team.setDisplayName(teamx.getDisplayName());
             team.setColor(teamx.getColor());
             team.setFriendlyFlagsBitwise(teamx.getFriendlyFlagsBitwise());
-            AbstractTeam.VisibilityRule visibilityRule = AbstractTeam.VisibilityRule.getRule(teamx.getNameTagVisibilityRule());
-            if (visibilityRule != null) {
-                team.setNameTagVisibilityRule(visibilityRule);
-            }
-
-            AbstractTeam.CollisionRule collisionRule = AbstractTeam.CollisionRule.getRule(teamx.getCollisionRule());
-            if (collisionRule != null) {
-                team.setCollisionRule(collisionRule);
-            }
-
+            team.setNameTagVisibilityRule(teamx.getNameTagVisibilityRule());
+            team.setCollisionRule(teamx.getCollisionRule());
             team.setPrefix(teamx.getPrefix());
             team.setSuffix(teamx.getSuffix());
         });

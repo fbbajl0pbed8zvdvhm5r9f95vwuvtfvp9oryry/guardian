@@ -1,25 +1,17 @@
 package net.minecraft.entity.attribute;
 
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.function.ValueLists;
-import org.slf4j.Logger;
 
 public record EntityAttributeModifier(Identifier id, double value, EntityAttributeModifier.Operation operation) {
-    private static final Logger LOGGER = LogUtils.getLogger();
     public static final MapCodec<EntityAttributeModifier> MAP_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 Identifier.CODEC.fieldOf("id").forGetter(EntityAttributeModifier::id),
@@ -38,22 +30,6 @@ public record EntityAttributeModifier(Identifier id, double value, EntityAttribu
         EntityAttributeModifier::operation,
         EntityAttributeModifier::new
     );
-
-    public NbtCompound toNbt() {
-        DataResult<NbtElement> dataResult = CODEC.encode(this, NbtOps.INSTANCE, new NbtCompound());
-        return (NbtCompound)dataResult.getOrThrow();
-    }
-
-    @Nullable
-    public static EntityAttributeModifier fromNbt(NbtCompound nbt) {
-        DataResult<EntityAttributeModifier> dataResult = CODEC.parse(NbtOps.INSTANCE, nbt);
-        if (dataResult.isSuccess()) {
-            return dataResult.getOrThrow();
-        }
-
-        LOGGER.warn("Unable to create attribute: {}", dataResult.error().get().message());
-        return null;
-    }
 
     public boolean idMatches(Identifier id) {
         return id.equals(this.id);

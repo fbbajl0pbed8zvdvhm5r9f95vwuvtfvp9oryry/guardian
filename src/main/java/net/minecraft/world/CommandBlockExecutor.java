@@ -60,12 +60,12 @@ public abstract class CommandBlockExecutor implements CommandOutput {
         nbt.putInt("SuccessCount", this.successCount);
         RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
         if (this.customName != null) {
-            nbt.put("CustomName", TextCodecs.CODEC.encodeStart(registryOps, this.customName).getOrThrow());
+            nbt.put("CustomName", TextCodecs.CODEC, registryOps, this.customName);
         }
 
         nbt.putBoolean("TrackOutput", this.trackOutput);
         if (this.lastOutput != null && this.trackOutput) {
-            nbt.put("LastOutput", TextCodecs.CODEC.encodeStart(registryOps, this.lastOutput).getOrThrow());
+            nbt.put("LastOutput", TextCodecs.CODEC, registryOps, this.lastOutput);
         }
 
         nbt.putBoolean("UpdateLastExecution", this.updateLastExecution);

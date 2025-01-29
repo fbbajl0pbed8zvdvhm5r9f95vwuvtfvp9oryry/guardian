@@ -482,6 +482,8 @@ public class FireBlock extends AbstractFireBlock {
         fireBlock.registerFlammableBlock(Blocks.SMALL_DRIPLEAF, 60, 100);
         fireBlock.registerFlammableBlock(Blocks.HANGING_ROOTS, 30, 60);
         fireBlock.registerFlammableBlock(Blocks.GLOW_LICHEN, 15, 100);
+        fireBlock.registerFlammableBlock(Blocks.FIREFLY_BUSH, 60, 100);
+        fireBlock.registerFlammableBlock(Blocks.BUSH, 60, 100);
     }
 }
 

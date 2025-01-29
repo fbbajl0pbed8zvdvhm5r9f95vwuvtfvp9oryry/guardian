@@ -1,6 +1,5 @@
 package net.minecraft.block.entity;
 
-import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.OptionalInt;
@@ -41,10 +40,8 @@ import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.event.PositionSource;
 import net.minecraft.world.event.Vibrations;
 import net.minecraft.world.event.listener.GameEventListener;
-import org.slf4j.Logger;
 
 public class SculkShriekerBlockEntity extends BlockEntity implements GameEventListener.Holder<Vibrations.VibrationListener>, Vibrations {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int field_38750 = 10;
     private static final int WARDEN_SPAWN_TRIES = 20;
     private static final int WARDEN_SPAWN_HORIZONTAL_RANGE = 5;
@@ -84,12 +81,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
         }
 
         RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
-        if (nbt.contains("listener", NbtElement.COMPOUND_TYPE)) {
-            Vibrations.ListenerData.CODEC
-                .parse(registryOps, nbt.getCompound("listener"))
-                .resultOrPartial(string -> LOGGER.error("Failed to parse vibration listener for Sculk Shrieker: '{}'", string))
-                .ifPresent(vibrationListener -> this.vibrationListenerData = vibrationListener);
-        }
+        this.vibrationListenerData = nbt.get("listener", Vibrations.ListenerData.CODEC, registryOps).orElseGet(Vibrations.ListenerData::new);
     }
 
     @Override
@@ -97,10 +89,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
         super.writeNbt(nbt, registries);
         nbt.putInt("warning_level", this.warningLevel);
         RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
-        Vibrations.ListenerData.CODEC
-            .encodeStart(registryOps, this.vibrationListenerData)
-            .resultOrPartial(string -> LOGGER.error("Failed to encode vibration listener for Sculk Shrieker: '{}'", string))
-            .ifPresent(nbtElement -> nbt.put("listener", nbtElement));
+        nbt.put("listener", Vibrations.ListenerData.CODEC, registryOps, this.vibrationListenerData);
     }
 
     @Nullable

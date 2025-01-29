@@ -77,7 +77,7 @@ public class TeamCommand {
                                             context -> executeAdd(
                                                 context.getSource(),
                                                 StringArgumentType.getString(context, "team"),
-                                                TextArgumentType.getTextArgument(context, "displayName")
+                                                TextArgumentType.parseTextArgument(context, "displayName")
                                             )
                                         )
                                 )
@@ -141,7 +141,7 @@ public class TeamCommand {
                                                     context -> executeModifyDisplayName(
                                                         context.getSource(),
                                                         TeamArgumentType.getTeam(context, "team"),
-                                                        TextArgumentType.getTextArgument(context, "displayName")
+                                                        TextArgumentType.parseTextArgument(context, "displayName")
                                                     )
                                                 )
                                         )
@@ -310,7 +310,7 @@ public class TeamCommand {
                                                     context -> executeModifyPrefix(
                                                         context.getSource(),
                                                         TeamArgumentType.getTeam(context, "team"),
-                                                        TextArgumentType.getTextArgument(context, "prefix")
+                                                        TextArgumentType.parseTextArgument(context, "prefix")
                                                     )
                                                 )
                                         )
@@ -323,7 +323,7 @@ public class TeamCommand {
                                                     context -> executeModifySuffix(
                                                         context.getSource(),
                                                         TeamArgumentType.getTeam(context, "team"),
-                                                        TextArgumentType.getTextArgument(context, "suffix")
+                                                        TextArgumentType.parseTextArgument(context, "suffix")
                                                     )
                                                 )
                                         )

@@ -198,7 +198,7 @@ public class FeatureUpdater {
                 }
 
                 String string6 = string + "_index";
-                ChunkUpdateState chunkUpdateState = persistentStateManager.getOrCreate(ChunkUpdateState.getPersistentStateType(), string6);
+                ChunkUpdateState chunkUpdateState = persistentStateManager.getOrCreate(ChunkUpdateState.createStateType(string6));
                 if (chunkUpdateState.getAll().isEmpty()) {
                     ChunkUpdateState chunkUpdateState2 = new ChunkUpdateState();
                     this.updateStates.put(string, chunkUpdateState2);

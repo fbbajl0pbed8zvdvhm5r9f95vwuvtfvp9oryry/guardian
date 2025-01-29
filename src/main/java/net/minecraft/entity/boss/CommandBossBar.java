@@ -138,7 +138,7 @@ public class CommandBossBar extends ServerBossBar {
 
     public NbtCompound toNbt(RegistryWrapper.WrapperLookup registries) {
         NbtCompound nbtCompound = new NbtCompound();
-        nbtCompound.put("Name", TextCodecs.CODEC.encodeStart(registries.getOps(NbtOps.INSTANCE), this.name).getOrThrow());
+        nbtCompound.put("Name", TextCodecs.CODEC, registries.getOps(NbtOps.INSTANCE), this.name);
         nbtCompound.putBoolean("Visible", this.isVisible());
         nbtCompound.putInt("Value", this.value);
         nbtCompound.putInt("Max", this.maxValue);
@@ -159,7 +159,7 @@ public class CommandBossBar extends ServerBossBar {
 
     public static CommandBossBar fromNbt(NbtCompound nbt, Identifier id, RegistryWrapper.WrapperLookup registries) {
         RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
-        Text text = TextCodecs.CODEC.parse(registryOps, nbt.get("Name")).getOrThrow();
+        Text text = nbt.get("Name", TextCodecs.CODEC, registryOps).orElseThrow();
         CommandBossBar commandBossBar = new CommandBossBar(id, text);
         commandBossBar.setVisible(nbt.getBoolean("Visible"));
         commandBossBar.setValue(nbt.getInt("Value"));

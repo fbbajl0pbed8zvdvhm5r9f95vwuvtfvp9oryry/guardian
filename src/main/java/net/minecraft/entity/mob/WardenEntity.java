@@ -1,7 +1,6 @@
 package net.minecraft.entity.mob;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import java.util.Collections;
 import java.util.Optional;
@@ -75,10 +74,8 @@ import net.minecraft.world.event.Vibrations;
 import net.minecraft.world.event.listener.EntityGameEventHandler;
 import net.minecraft.world.explosion.Explosion;
 import org.jetbrains.annotations.Contract;
-import org.slf4j.Logger;
 
 public class WardenEntity extends HostileEntity implements Vibrations {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int field_38142 = 40;
     private static final int field_38860 = 200;
     private static final int MAX_HEALTH = 500;
@@ -422,34 +419,18 @@ public class WardenEntity extends HostileEntity implements Vibrations {
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        WardenAngerManager.createCodec(this::isValidTarget)
-            .encodeStart(registryOps, this.angerManager)
-            .resultOrPartial(string -> LOGGER.error("Failed to encode anger state for Warden: '{}'", string))
-            .ifPresent(angerNbt -> nbt.put("anger", angerNbt));
-        Vibrations.ListenerData.CODEC
-            .encodeStart(registryOps, this.vibrationListenerData)
-            .resultOrPartial(string -> LOGGER.error("Failed to encode vibration listener for Warden: '{}'", string))
-            .ifPresent(listenerData -> nbt.put("listener", listenerData));
+        nbt.put("anger", WardenAngerManager.createCodec(this::isValidTarget), registryOps, this.angerManager);
+        nbt.put("listener", Vibrations.ListenerData.CODEC, registryOps, this.vibrationListenerData);
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        if (nbt.contains("anger")) {
-            WardenAngerManager.createCodec(this::isValidTarget)
-                .parse(registryOps, nbt.get("anger"))
-                .resultOrPartial(string -> LOGGER.error("Failed to parse anger state for Warden: '{}'", string))
-                .ifPresent(angerManager -> this.angerManager = angerManager);
-            this.updateAnger();
-        }
-
-        if (nbt.contains("listener", NbtElement.COMPOUND_TYPE)) {
-            Vibrations.ListenerData.CODEC
-                .parse(registryOps, nbt.getCompound("listener"))
-                .resultOrPartial(string -> LOGGER.error("Failed to parse vibration listener for Warden: '{}'", string))
-                .ifPresent(listenerData -> this.vibrationListenerData = listenerData);
-        }
+        this.angerManager = nbt.get("anger", WardenAngerManager.createCodec(this::isValidTarget), registryOps)
+            .orElseGet(() -> new WardenAngerManager(this::isValidTarget, Collections.emptyList()));
+        this.updateAnger();
+        this.vibrationListenerData = nbt.get("listener", Vibrations.ListenerData.CODEC, registryOps).orElseGet(Vibrations.ListenerData::new);
     }
 
     private void playListeningSound() {

@@ -6,6 +6,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.passive.AbstractHorseEntity;
+import net.minecraft.entity.passive.LlamaEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.screen.HorseScreenHandler;
@@ -36,11 +37,12 @@ public class HorseScreen extends HandledScreen<HorseScreenHandler> {
             context.drawGuiTexture(RenderLayer::getGuiTextured, CHEST_SLOTS_TEXTURE, 90, 54, 0, 0, i + 79, j + 17, this.slotColumnCount * 18, 54);
         }
 
-        if (this.entity.canUseSlot(EquipmentSlot.SADDLE)) {
+        if (this.entity.canUseSlot(EquipmentSlot.SADDLE) && this.entity.getType().isIn(EntityTypeTags.CAN_EQUIP_SADDLE)) {
             this.drawSlot(context, i + 7, j + 35 - 18);
         }
 
-        if (this.entity.canUseSlot(EquipmentSlot.BODY) && this.entity.getType().isIn(EntityTypeTags.CAN_WEAR_HORSE_ARMOR)) {
+        boolean bl = this.entity instanceof LlamaEntity;
+        if (this.entity.canUseSlot(EquipmentSlot.BODY) && (this.entity.getType().isIn(EntityTypeTags.CAN_WEAR_HORSE_ARMOR) || bl)) {
             this.drawSlot(context, i + 7, j + 35);
         }
 

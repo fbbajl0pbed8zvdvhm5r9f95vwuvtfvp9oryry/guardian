@@ -12,6 +12,7 @@ import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class BellBlockEntityRenderer implements BlockEntityRenderer<BellBlockEntity> {
@@ -24,7 +25,9 @@ public class BellBlockEntityRenderer implements BlockEntityRenderer<BellBlockEnt
         this.bellBody = new BellBlockModel(context.getLayerModelPart(EntityModelLayers.BELL));
     }
 
-    public void render(BellBlockEntity bellBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j) {
+    public void render(
+        BellBlockEntity bellBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j, Vec3d vec3d
+    ) {
         VertexConsumer vertexConsumer = BELL_BODY_TEXTURE.getVertexConsumer(vertexConsumerProvider, RenderLayer::getEntitySolid);
         this.bellBody.update(bellBlockEntity, f);
         this.bellBody.render(matrixStack, vertexConsumer, i, j);

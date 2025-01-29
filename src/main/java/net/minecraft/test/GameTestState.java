@@ -20,6 +20,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
@@ -45,7 +46,7 @@ public class GameTestState {
     private boolean completed;
     private final BlockRotation rotation;
     @Nullable
-    private Throwable throwable;
+    private TestException exception;
     @Nullable
     private TestInstanceBlockEntity blockEntity;
 
@@ -70,7 +71,7 @@ public class GameTestState {
         if (!this.initialized) {
             TestInstanceBlockEntity testInstanceBlockEntity = this.getTestInstanceBlockEntity();
             if (!testInstanceBlockEntity.placeStructure()) {
-                this.fail(new IllegalStateException("Failed to place test structure for " + testInstanceBlockEntity.getTestName()));
+                this.fail(Text.translatable("test.error.structure.failure", testInstanceBlockEntity.getTestName().getString()));
             }
 
             this.initialized = true;
@@ -85,18 +86,22 @@ public class GameTestState {
     public void tick(TestRunContext context) {
         if (!this.isCompleted()) {
             if (!this.initialized) {
-                this.fail(new IllegalStateException("Ticking test before placing structure"));
+                this.fail(Text.translatable("test.error.ticking_without_structure"));
             }
 
             if (this.blockEntity == null) {
-                this.fail(new IllegalStateException("Running test without structure block entity"));
+                this.fail(Text.translatable("test.error.missing_block_entity"));
+            }
+
+            if (this.exception != null) {
+                this.complete();
             }
 
             if (this.tickedOnce || this.blockEntity.getBlockBox().streamChunkPos().allMatch(this.world::shouldTickTest)) {
                 this.tickedOnce = true;
                 this.tickTests();
                 if (this.isCompleted()) {
-                    if (this.throwable != null) {
+                    if (this.exception != null) {
                         this.listeners.forEach(listener -> listener.onFailed(this, context));
                     } else {
                         this.listeners.forEach(listener -> listener.onPassed(this, context));
@@ -120,8 +125,10 @@ public class GameTestState {
                 if (entry.getLongValue() <= this.tick) {
                     try {
                         entry.getKey().run();
+                    } catch (TestException testException) {
+                        this.fail(testException);
                     } catch (Exception exception) {
-                        this.fail(exception);
+                        this.fail(new UnknownTestException(exception));
                     }
 
                     objectIterator.remove();
@@ -130,11 +137,15 @@ public class GameTestState {
 
             if (this.tick > this.tickLimit) {
                 if (this.timedTaskRunners.isEmpty()) {
-                    this.fail(new TickLimitExceededException("Didn't succeed or fail within " + this.instanceEntry.value().getMaxTicks() + " ticks"));
+                    this.fail(new TickLimitExceededException(Text.translatable("test.error.timeout.no_result", this.instanceEntry.value().getMaxTicks())));
                 } else {
                     this.timedTaskRunners.forEach(runner -> runner.runReported(this.tick));
-                    if (this.throwable == null) {
-                        this.fail(new TickLimitExceededException("No sequences finished"));
+                    if (this.exception == null) {
+                        this.fail(
+                            new TickLimitExceededException(
+                                Text.translatable("test.error.timeout.no_sequences_finished", this.instanceEntry.value().getMaxTicks())
+                            )
+                        );
                     }
                 }
             } else {
@@ -150,8 +161,10 @@ public class GameTestState {
 
             try {
                 this.instanceEntry.value().start(new TestContext(this));
+            } catch (TestException testException) {
+                this.fail(testException);
             } catch (Exception exception) {
-                this.fail(exception);
+                this.fail(new UnknownTestException(exception));
             }
         }
     }
@@ -201,11 +214,11 @@ public class GameTestState {
     }
 
     public boolean isPassed() {
-        return this.completed && this.throwable == null;
+        return this.completed && this.exception == null;
     }
 
     public boolean isFailed() {
-        return this.throwable != null;
+        return this.exception != null;
     }
 
     public boolean isStarted() {
@@ -230,7 +243,7 @@ public class GameTestState {
     }
 
     public void completeIfSuccessful() {
-        if (this.throwable == null) {
+        if (this.exception == null) {
             this.complete();
             Box box = this.getBoundingBox();
             List<Entity> list = this.getWorld().getEntitiesByClass(Entity.class, box.expand(1.0), entity -> !(entity instanceof PlayerEntity));
@@ -238,14 +251,17 @@ public class GameTestState {
         }
     }
 
-    public void fail(Throwable throwable) {
-        this.throwable = throwable;
-        this.complete();
+    public void fail(Text message) {
+        this.fail(new GameTestException(message, this.tick));
+    }
+
+    public void fail(TestException exception) {
+        this.exception = exception;
     }
 
     @Nullable
-    public Throwable getThrowable() {
-        return this.throwable;
+    public TestException getThrowable() {
+        return this.exception;
     }
 
     @Override

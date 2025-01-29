@@ -512,6 +512,13 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     }
 
     @Override
+    public void playSoundClient(SoundEvent sound, SoundCategory category, float volume, float pitch) {
+        if (this.client.player != null) {
+            this.client.getSoundManager().play(new EntityTrackingSoundInstance(sound, category, volume, pitch, this.client.player, this.random.nextLong()));
+        }
+    }
+
+    @Override
     public void playSoundClient(double x, double y, double z, SoundEvent sound, SoundCategory category, float volume, float pitch, boolean useDistance) {
         this.playSound(x, y, z, sound, category, volume, pitch, useDistance, this.random.nextLong());
     }

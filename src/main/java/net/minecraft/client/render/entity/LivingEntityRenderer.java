@@ -189,7 +189,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
                 f = 1.0F;
             }
 
-            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(f * this.method_3919()));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(f * this.getLyingPositionRotationDegrees()));
         } else if (state.usingRiptide) {
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-90.0F - state.pitch));
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(state.age * -75.0F));
@@ -197,7 +197,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
             Direction direction = state.sleepingDirection;
             float g = direction != null ? getYaw(direction) : bodyYaw;
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(g));
-            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(this.method_3919()));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(this.getLyingPositionRotationDegrees()));
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(270.0F));
         } else if (state.flipUpsideDown) {
             matrices.translate(0.0F, (state.height + 0.1F) / baseHeight, 0.0F);
@@ -205,7 +205,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         }
     }
 
-    protected float method_3919() {
+    protected float getLyingPositionRotationDegrees() {
         return 90.0F;
     }
 

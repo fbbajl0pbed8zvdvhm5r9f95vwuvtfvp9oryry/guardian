@@ -4,7 +4,6 @@ import com.google.common.net.InetAddresses;
 import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.Dynamic;
 import java.net.InetSocketAddress;
 import java.util.Collection;
 import java.util.HashSet;
@@ -68,7 +67,6 @@ import net.minecraft.item.map.MapState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.PacketCallbacks;
 import net.minecraft.network.encryption.PublicPlayerSession;
 import net.minecraft.network.message.ChatVisibility;
@@ -252,7 +250,7 @@ public class ServerPlayerEntity extends PlayerEntity {
     private boolean filterText;
     private boolean allowServerListing;
     private boolean spawnExtraParticlesOnFall;
-    private SculkShriekerWarningManager sculkShriekerWarningManager = new SculkShriekerWarningManager(0, 0, 0);
+    private SculkShriekerWarningManager sculkShriekerWarningManager = new SculkShriekerWarningManager();
     @Nullable
     private BlockPos startRaidPos;
     private Vec3d movement = Vec3d.ZERO;
@@ -414,13 +412,7 @@ public class ServerPlayerEntity extends PlayerEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        if (nbt.contains("warden_spawn_tracker", NbtElement.COMPOUND_TYPE)) {
-            SculkShriekerWarningManager.CODEC
-                .parse(new Dynamic<>(NbtOps.INSTANCE, nbt.get("warden_spawn_tracker")))
-                .resultOrPartial(LOGGER::error)
-                .ifPresent(sculkShriekerWarningManager -> this.sculkShriekerWarningManager = sculkShriekerWarningManager);
-        }
-
+        this.sculkShriekerWarningManager = nbt.get("warden_spawn_tracker", SculkShriekerWarningManager.CODEC).orElseGet(SculkShriekerWarningManager::new);
         if (nbt.contains("enteredNetherPosition", NbtElement.COMPOUND_TYPE)) {
             NbtCompound nbtCompound = nbt.getCompound("enteredNetherPosition");
             this.enteredNetherPos = new Vec3d(nbtCompound.getDouble("x"), nbtCompound.getDouble("y"), nbtCompound.getDouble("z"));
@@ -439,25 +431,17 @@ public class ServerPlayerEntity extends PlayerEntity {
             this.spawnPointPosition = new BlockPos(nbt.getInt("SpawnX"), nbt.getInt("SpawnY"), nbt.getInt("SpawnZ"));
             this.spawnForced = nbt.getBoolean("SpawnForced");
             this.spawnAngle = nbt.getFloat("SpawnAngle");
-            if (nbt.contains("SpawnDimension")) {
-                this.spawnPointDimension = World.CODEC.parse(NbtOps.INSTANCE, nbt.get("SpawnDimension")).resultOrPartial(LOGGER::error).orElse(World.OVERWORLD);
-            }
+            this.spawnPointDimension = nbt.get("SpawnDimension", World.CODEC).orElse(World.OVERWORLD);
         }
 
         this.spawnExtraParticlesOnFall = nbt.getBoolean("spawn_extra_particles_on_fall");
-        NbtElement nbtElement = nbt.get("raid_omen_position");
-        if (nbtElement != null) {
-            BlockPos.CODEC.parse(NbtOps.INSTANCE, nbtElement).resultOrPartial(LOGGER::error).ifPresent(startRaidPos -> this.startRaidPos = startRaidPos);
-        }
+        this.startRaidPos = nbt.get("raid_omen_position", BlockPos.CODEC).orElse(null);
     }
 
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        SculkShriekerWarningManager.CODEC
-            .encodeStart(NbtOps.INSTANCE, this.sculkShriekerWarningManager)
-            .resultOrPartial(LOGGER::error)
-            .ifPresent(encoded -> nbt.put("warden_spawn_tracker", encoded));
+        nbt.put("warden_spawn_tracker", SculkShriekerWarningManager.CODEC, this.sculkShriekerWarningManager);
         this.writeGameModeNbt(nbt);
         nbt.putBoolean("seenCredits", this.seenCredits);
         if (this.enteredNetherPos != null) {
@@ -477,18 +461,12 @@ public class ServerPlayerEntity extends PlayerEntity {
             nbt.putInt("SpawnZ", this.spawnPointPosition.getZ());
             nbt.putBoolean("SpawnForced", this.spawnForced);
             nbt.putFloat("SpawnAngle", this.spawnAngle);
-            Identifier.CODEC
-                .encodeStart(NbtOps.INSTANCE, this.spawnPointDimension.getValue())
-                .resultOrPartial(LOGGER::error)
-                .ifPresent(encoded -> nbt.put("SpawnDimension", encoded));
+            nbt.put("SpawnDimension", World.CODEC, this.spawnPointDimension);
         }
 
         nbt.putBoolean("spawn_extra_particles_on_fall", this.spawnExtraParticlesOnFall);
         if (this.startRaidPos != null) {
-            BlockPos.CODEC
-                .encodeStart(NbtOps.INSTANCE, this.startRaidPos)
-                .resultOrPartial(LOGGER::error)
-                .ifPresent(encoded -> nbt.put("raid_omen_position", encoded));
+            nbt.put("raid_omen_position", BlockPos.CODEC, this.startRaidPos);
         }
 
         this.writeEnderPearls(nbt);
@@ -556,10 +534,7 @@ public class ServerPlayerEntity extends PlayerEntity {
                 } else {
                     NbtCompound nbtCompound = new NbtCompound();
                     enderPearlEntity.saveNbt(nbtCompound);
-                    Identifier.CODEC
-                        .encodeStart(NbtOps.INSTANCE, enderPearlEntity.getWorld().getRegistryKey().getValue())
-                        .resultOrPartial(LOGGER::error)
-                        .ifPresent(dimension -> nbtCompound.put("ender_pearl_dimension", dimension));
+                    nbtCompound.put("ender_pearl_dimension", World.CODEC, enderPearlEntity.getWorld().getRegistryKey());
                     nbtList.add(nbtCompound);
                 }
             }
@@ -573,9 +548,7 @@ public class ServerPlayerEntity extends PlayerEntity {
             nbtList.forEach(
                 enderPearlNbt -> {
                     if (enderPearlNbt instanceof NbtCompound nbtCompound && nbtCompound.contains("ender_pearl_dimension")) {
-                        Optional<RegistryKey<World>> optional = World.CODEC
-                            .parse(NbtOps.INSTANCE, nbtCompound.get("ender_pearl_dimension"))
-                            .resultOrPartial(LOGGER::error);
+                        Optional<RegistryKey<World>> optional = nbtCompound.get("ender_pearl_dimension", World.CODEC);
                         if (optional.isEmpty()) {
                             LOGGER.warn("No dimension defined for ender pearl, skipping");
                             return;

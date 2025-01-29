@@ -152,6 +152,7 @@ public class ParticleTypes {
     public static final ParticleType<BlockStateParticleEffect> BLOCK_CRUMBLE = register(
         "block_crumble", false, BlockStateParticleEffect::createCodec, BlockStateParticleEffect::createPacketCodec
     );
+    public static final SimpleParticleType FIREFLY = register("firefly", false);
     public static final Codec<ParticleEffect> TYPE_CODEC = Registries.PARTICLE_TYPE
         .getCodec()
         .dispatch("type", ParticleEffect::getType, ParticleType::getCodec);

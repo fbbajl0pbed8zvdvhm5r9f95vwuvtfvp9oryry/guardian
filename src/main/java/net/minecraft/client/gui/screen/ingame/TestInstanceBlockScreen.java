@@ -22,6 +22,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
 
 @Environment(EnvType.CLIENT)
@@ -219,7 +220,7 @@ public class TestInstanceBlockScreen extends Screen {
 
     private static int parse(String value) {
         try {
-            return Math.max(Integer.parseInt(value), 1);
+            return MathHelper.clamp(Integer.parseInt(value), 1, 48);
         } catch (NumberFormatException numberFormatException) {
             return 1;
         }

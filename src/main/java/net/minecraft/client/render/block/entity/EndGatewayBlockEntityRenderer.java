@@ -9,6 +9,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class EndGatewayBlockEntityRenderer extends EndPortalBlockEntityRenderer<EndGatewayBlockEntity> {
@@ -19,7 +20,7 @@ public class EndGatewayBlockEntityRenderer extends EndPortalBlockEntityRenderer<
     }
 
     public void render(
-        EndGatewayBlockEntity endGatewayBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j
+        EndGatewayBlockEntity endGatewayBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j, Vec3d vec3d
     ) {
         if (endGatewayBlockEntity.isRecentlyGenerated() || endGatewayBlockEntity.needsCooldownBeforeTeleporting()) {
             float g = endGatewayBlockEntity.isRecentlyGenerated()
@@ -33,7 +34,7 @@ public class EndGatewayBlockEntityRenderer extends EndPortalBlockEntityRenderer<
             BeaconBlockEntityRenderer.renderBeam(matrixStack, vertexConsumerProvider, BEAM_TEXTURE, f, g, m, -k, k * 2, l, 0.15F, 0.175F);
         }
 
-        super.render(endGatewayBlockEntity, f, matrixStack, vertexConsumerProvider, i, j);
+        super.render(endGatewayBlockEntity, f, matrixStack, vertexConsumerProvider, i, j, vec3d);
     }
 
     @Override

@@ -10,13 +10,13 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.entry.RegistryEntry;
 
-public record RegistryPair<T>(Optional<RegistryEntry<T>> entry, RegistryKey<T> key) {
+public record RegistryPair<T>(Either<RegistryEntry<T>, RegistryKey<T>> contents) {
     public RegistryPair(RegistryEntry<T> entry) {
-        this(Optional.of(entry), entry.getKey().orElseThrow());
+        this(Either.left(entry));
     }
 
     public RegistryPair(RegistryKey<T> key) {
-        this(Optional.empty(), key);
+        this(Either.right(key));
     }
 
     public static <T> Codec<RegistryPair<T>> createCodec(RegistryKey<Registry<T>> registryRef, Codec<RegistryEntry<T>> entryCodec) {
@@ -25,31 +25,25 @@ public record RegistryPair<T>(Optional<RegistryEntry<T>> entry, RegistryKey<T> k
                 RegistryKey.createCodec(registryRef)
                     .comapFlatMap(registryKey -> DataResult.error(() -> "Cannot parse as key without registry"), Function.identity())
             )
-            .xmap(RegistryPair::create, RegistryPair::asEither);
+            .xmap(RegistryPair::new, RegistryPair::contents);
     }
 
     public static <T> PacketCodec<RegistryByteBuf, RegistryPair<T>> createPacketCodec(
         RegistryKey<Registry<T>> registryRef, PacketCodec<RegistryByteBuf, RegistryEntry<T>> entryPacketCodec
     ) {
-        return PacketCodec.tuple(
-            PacketCodecs.either(entryPacketCodec, RegistryKey.createPacketCodec(registryRef)), RegistryPair::asEither, RegistryPair::create
-        );
-    }
-
-    public Either<RegistryEntry<T>, RegistryKey<T>> asEither() {
-        return this.entry.map(Either::left).orElseGet(() -> Either.right(this.key));
-    }
-
-    public static <T> RegistryPair<T> create(Either<RegistryEntry<T>, RegistryKey<T>> entryOrKey) {
-        return entryOrKey.map(RegistryPair::new, RegistryPair::new);
+        return PacketCodec.tuple(PacketCodecs.either(entryPacketCodec, RegistryKey.createPacketCodec(registryRef)), RegistryPair::contents, RegistryPair::new);
     }
 
     public Optional<T> getValue(Registry<T> registry) {
-        return this.entry.map(RegistryEntry::value).or(() -> registry.getOptionalValue(this.key));
+        return this.contents.map(entry -> Optional.of(entry.value()), registry::getOptionalValue);
     }
 
     public Optional<RegistryEntry<T>> getEntry(RegistryWrapper.WrapperLookup registries) {
-        return this.entry.or(() -> registries.getOrThrow(this.key.getRegistryRef()).getOptional(this.key));
+        return this.contents.map(Optional::of, key -> registries.getOptionalEntry((RegistryKey<T>)key).map(entry -> (RegistryEntry<T>)entry));
+    }
+
+    public Optional<RegistryKey<T>> getKey() {
+        return this.contents.map(RegistryEntry::getKey, Optional::of);
     }
 }
 

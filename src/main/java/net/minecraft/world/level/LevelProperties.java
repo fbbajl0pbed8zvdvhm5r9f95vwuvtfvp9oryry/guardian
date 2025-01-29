@@ -253,15 +253,12 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
         levelNbt.putByte("Difficulty", (byte)this.levelInfo.getDifficulty().getId());
         levelNbt.putBoolean("DifficultyLocked", this.difficultyLocked);
         levelNbt.put("GameRules", this.levelInfo.getGameRules().toNbt());
-        levelNbt.put("DragonFight", EnderDragonFight.Data.CODEC.encodeStart(NbtOps.INSTANCE, this.dragonFight).getOrThrow());
+        levelNbt.put("DragonFight", EnderDragonFight.Data.CODEC, this.dragonFight);
         if (playerNbt != null) {
             levelNbt.put("Player", playerNbt);
         }
 
-        DataConfiguration.CODEC
-            .encodeStart(NbtOps.INSTANCE, this.levelInfo.getDataConfiguration())
-            .ifSuccess(dataConfiguration -> levelNbt.copyFrom((NbtCompound)dataConfiguration))
-            .ifError(error -> LOGGER.warn("Failed to encode configuration {}", error.message()));
+        levelNbt.copyFromCodec(DataConfiguration.MAP_CODEC, this.levelInfo.getDataConfiguration());
         if (this.customBossEvents != null) {
             levelNbt.put("CustomBossEvents", this.customBossEvents);
         }

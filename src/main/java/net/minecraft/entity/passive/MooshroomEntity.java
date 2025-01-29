@@ -27,8 +27,6 @@ import net.minecraft.item.ItemUsage;
 import net.minecraft.item.Items;
 import net.minecraft.loot.LootTables;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.particle.ParticleTypes;
@@ -48,7 +46,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
 
-public class MooshroomEntity extends CowEntity implements Shearable {
+public class MooshroomEntity extends AbstractCowEntity implements Shearable {
     private static final TrackedData<Integer> VARIANT = DataTracker.registerData(MooshroomEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final int MUTATION_CHANCE = 1024;
     private static final String STEW_EFFECTS_NBT_KEY = "stew_effects";
@@ -188,7 +186,7 @@ public class MooshroomEntity extends CowEntity implements Shearable {
         super.writeCustomDataToNbt(nbt);
         nbt.putString("Type", this.getVariant().asString());
         if (this.stewEffects != null) {
-            SuspiciousStewEffectsComponent.CODEC.encodeStart(NbtOps.INSTANCE, this.stewEffects).ifSuccess(stewEffects -> nbt.put("stew_effects", stewEffects));
+            nbt.put("stew_effects", SuspiciousStewEffectsComponent.CODEC, this.stewEffects);
         }
     }
 
@@ -196,9 +194,7 @@ public class MooshroomEntity extends CowEntity implements Shearable {
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         this.setVariant(MooshroomEntity.Variant.fromName(nbt.getString("Type")));
-        if (nbt.contains("stew_effects", NbtElement.LIST_TYPE)) {
-            SuspiciousStewEffectsComponent.CODEC.parse(NbtOps.INSTANCE, nbt.get("stew_effects")).ifSuccess(stewEffects -> this.stewEffects = stewEffects);
-        }
+        this.stewEffects = nbt.get("stew_effects", SuspiciousStewEffectsComponent.CODEC).orElse(SuspiciousStewEffectsComponent.DEFAULT);
     }
 
     private Optional<SuspiciousStewEffectsComponent> getStewEffectFrom(ItemStack flower) {

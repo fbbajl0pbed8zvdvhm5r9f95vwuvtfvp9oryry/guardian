@@ -414,6 +414,7 @@ public class SoundEvents {
     public static final RegistryEntry<SoundEvent> ITEM_CROSSBOW_QUICK_CHARGE_2 = registerReference("item.crossbow.quick_charge_2");
     public static final RegistryEntry<SoundEvent> ITEM_CROSSBOW_QUICK_CHARGE_3 = registerReference("item.crossbow.quick_charge_3");
     public static final SoundEvent ITEM_CROSSBOW_SHOOT = register("item.crossbow.shoot");
+    public static final SoundEvent BLOCK_DEADBUSH_IDLE = register("block.deadbush.idle");
     public static final SoundEvent BLOCK_DECORATED_POT_BREAK = register("block.decorated_pot.break");
     public static final SoundEvent BLOCK_DECORATED_POT_FALL = register("block.decorated_pot.fall");
     public static final SoundEvent BLOCK_DECORATED_POT_HIT = register("block.decorated_pot.hit");
@@ -1230,6 +1231,8 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_SAND_HIT = register("block.sand.hit");
     public static final SoundEvent BLOCK_SAND_PLACE = register("block.sand.place");
     public static final SoundEvent BLOCK_SAND_STEP = register("block.sand.step");
+    public static final SoundEvent BLOCK_SAND_IDLE = register("block.sand.idle");
+    public static final SoundEvent BLOCK_SAND_WIND = register("block.sand.wind");
     public static final SoundEvent BLOCK_SCAFFOLDING_BREAK = register("block.scaffolding.break");
     public static final SoundEvent BLOCK_SCAFFOLDING_FALL = register("block.scaffolding.fall");
     public static final SoundEvent BLOCK_SCAFFOLDING_HIT = register("block.scaffolding.hit");

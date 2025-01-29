@@ -24,7 +24,6 @@ import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.SaveProperties;
 import net.minecraft.world.World;
-import net.minecraft.world.level.LevelInfo;
 import net.minecraft.world.level.storage.LevelStorage;
 import net.minecraft.world.updater.WorldUpdater;
 import org.slf4j.Logger;
@@ -53,7 +52,7 @@ public class OptimizeWorldScreen extends Screen {
                 SaveProperties saveProperties = saveLoader.saveProperties();
                 DynamicRegistryManager.Immutable immutable = saveLoader.combinedDynamicRegistries().getCombinedRegistryManager();
                 storageSession.backupLevelDataFile(immutable, saveProperties);
-                return new OptimizeWorldScreen(callback, dataFixer, storageSession, saveProperties.getLevelInfo(), eraseCache, immutable);
+                return new OptimizeWorldScreen(callback, dataFixer, storageSession, saveProperties, eraseCache, immutable);
             }
         } catch (Exception exception) {
             LOGGER.warn("Failed to load datapacks, can't optimize world", exception);
@@ -65,13 +64,13 @@ public class OptimizeWorldScreen extends Screen {
         BooleanConsumer callback,
         DataFixer dataFixer,
         LevelStorage.Session storageSession,
-        LevelInfo levelInfo,
+        SaveProperties saveProperties,
         boolean eraseCache,
-        DynamicRegistryManager registryManager
+        DynamicRegistryManager registries
     ) {
-        super(Text.translatable("optimizeWorld.title", levelInfo.getLevelName()));
+        super(Text.translatable("optimizeWorld.title", saveProperties.getLevelInfo().getLevelName()));
         this.callback = callback;
-        this.updater = new WorldUpdater(storageSession, dataFixer, registryManager, eraseCache, false);
+        this.updater = new WorldUpdater(storageSession, dataFixer, saveProperties, registries, eraseCache, false);
     }
 
     @Override

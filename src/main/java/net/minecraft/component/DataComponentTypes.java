@@ -51,6 +51,7 @@ import net.minecraft.component.type.WrittenBookContentComponent;
 import net.minecraft.entity.decoration.painting.PaintingVariant;
 import net.minecraft.entity.passive.AxolotlEntity;
 import net.minecraft.entity.passive.CatVariant;
+import net.minecraft.entity.passive.CowVariant;
 import net.minecraft.entity.passive.FoxEntity;
 import net.minecraft.entity.passive.FrogVariant;
 import net.minecraft.entity.passive.HorseColor;
@@ -242,7 +243,7 @@ public class DataComponentTypes {
     );
     public static final ComponentType<TagKey<BannerPattern>> PROVIDES_BANNER_PATTERNS = register(
         "provides_banner_patterns",
-        builder -> builder.codec(TagKey.unprefixedCodec(RegistryKeys.BANNER_PATTERN)).packetCodec(TagKey.packetCodec(RegistryKeys.BANNER_PATTERN)).cache()
+        builder -> builder.codec(TagKey.codec(RegistryKeys.BANNER_PATTERN)).packetCodec(TagKey.packetCodec(RegistryKeys.BANNER_PATTERN)).cache()
     );
     public static final ComponentType<List<RegistryKey<Recipe<?>>>> RECIPES = register(
         "recipes", builder -> builder.codec(RegistryKey.createCodec(RegistryKeys.RECIPE).listOf()).cache()
@@ -320,6 +321,9 @@ public class DataComponentTypes {
     );
     public static final ComponentType<RegistryEntry<PigVariant>> PIG_VARIANT = register(
         "pig/variant", builder -> builder.codec(PigVariant.ENTRY_CODEC).packetCodec(PigVariant.ENTRY_PACKET_CODEC)
+    );
+    public static final ComponentType<RegistryEntry<CowVariant>> COW_VARIANT = register(
+        "cow/variant", builder -> builder.codec(CowVariant.ENTRY_CODEC).packetCodec(CowVariant.ENTRY_PACKET_CODEC)
     );
     public static final ComponentType<RegistryEntry<FrogVariant>> FROG_VARIANT = register(
         "frog/variant", builder -> builder.codec(FrogVariant.ENTRY_CODEC).packetCodec(FrogVariant.PACKET_CODEC)

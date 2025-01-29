@@ -11,10 +11,10 @@ public class ColoredFallingBlock extends FallingBlock {
         instance -> instance.group(ColorCode.CODEC.fieldOf("falling_dust_color").forGetter(block -> block.color), createSettingsCodec())
             .apply(instance, ColoredFallingBlock::new)
     );
-    private final ColorCode color;
+    protected final ColorCode color;
 
     @Override
-    public MapCodec<ColoredFallingBlock> getCodec() {
+    public MapCodec<? extends ColoredFallingBlock> getCodec() {
         return CODEC;
     }
 

@@ -270,8 +270,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         this.calculateAmbientDarkness();
         this.initWeatherGradients();
         this.getWorldBorder().setMaxRadius(server.getMaxWorldBorderRadius());
-        this.raidManager = this.getPersistentStateManager()
-            .getOrCreate(RaidManager.getPersistentStateType(this), RaidManager.nameFor(this.getDimensionEntry()));
+        this.raidManager = this.getPersistentStateManager().getOrCreate(RaidManager.getPersistentStateType(this.getDimensionEntry()));
         if (!server.isSingleplayer()) {
             properties.setGameMode(server.getDefaultGameMode());
         }
@@ -299,7 +298,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         this.sleepManager = new SleepManager();
         this.gameEventDispatchManager = new GameEventDispatchManager(this);
         this.randomSequences = Objects.requireNonNullElseGet(
-            randomSequencesState, () -> this.getPersistentStateManager().getOrCreate(RandomSequencesState.getPersistentStateType(l), "random_sequences")
+            randomSequencesState, () -> this.getPersistentStateManager().getOrCreate(RandomSequencesState.STATE_TYPE)
         );
     }
 
@@ -386,7 +385,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
 
         profiler.swap("raid");
         if (bl) {
-            this.raidManager.tick();
+            this.raidManager.tick(this);
         }
 
         profiler.swap("chunkSource");
@@ -1475,21 +1474,17 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     @Nullable
     @Override
     public MapState getMapState(MapIdComponent id) {
-        return this.getServer().getOverworld().getPersistentStateManager().get(MapState.getPersistentStateType(), id.asString());
+        return this.getServer().getOverworld().getPersistentStateManager().get(MapState.createStateType(id));
     }
 
     @Override
     public void putMapState(MapIdComponent id, MapState state) {
-        this.getServer().getOverworld().getPersistentStateManager().set(id.asString(), state);
+        this.getServer().getOverworld().getPersistentStateManager().set(MapState.createStateType(id), state);
     }
 
     @Override
     public MapIdComponent increaseAndGetMapId() {
-        return this.getServer()
-            .getOverworld()
-            .getPersistentStateManager()
-            .getOrCreate(IdCountsState.getPersistentStateType(), "idcounts")
-            .increaseAndGetMapId();
+        return this.getServer().getOverworld().getPersistentStateManager().getOrCreate(IdCountsState.STATE_TYPE).createNextMapId();
     }
 
     /**

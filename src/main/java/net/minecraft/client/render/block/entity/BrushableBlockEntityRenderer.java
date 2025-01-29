@@ -13,6 +13,7 @@ import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
+import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class BrushableBlockEntityRenderer implements BlockEntityRenderer<BrushableBlockEntity> {
@@ -22,7 +23,9 @@ public class BrushableBlockEntityRenderer implements BlockEntityRenderer<Brushab
         this.itemRenderer = context.getItemRenderer();
     }
 
-    public void render(BrushableBlockEntity brushableBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j) {
+    public void render(
+        BrushableBlockEntity brushableBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j, Vec3d vec3d
+    ) {
         if (brushableBlockEntity.getWorld() != null) {
             int k = brushableBlockEntity.getCachedState().get(Properties.DUSTED);
             if (k > 0) {

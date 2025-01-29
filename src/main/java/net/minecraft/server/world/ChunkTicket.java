@@ -1,47 +1,27 @@
 package net.minecraft.server.world;
 
-import javax.annotation.Nullable;
-import net.minecraft.nbt.NbtCompound;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.registry.Registries;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
+import net.minecraft.util.dynamic.Codecs;
 
 /**
  * Represents a chunk ticket, which specifies the reason a chunk has been loaded.
  */
 public class ChunkTicket {
+    public static final MapCodec<ChunkTicket> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(
+                Registries.TICKET_TYPE.getCodec().fieldOf("type").forGetter(ChunkTicket::getType),
+                Codecs.NON_NEGATIVE_INT.fieldOf("level").forGetter(ChunkTicket::getLevel),
+                Codec.LONG.optionalFieldOf("ticks_left", 0L).forGetter(ticket -> ticket.ticksLeft)
+            )
+            .apply(instance, ChunkTicket::new)
+    );
     private final ChunkTicketType type;
     private final int level;
     private long ticksLeft;
-
-    @Nullable
-    public static ChunkTicket fromNbt(NbtCompound nbt) {
-        ChunkTicketType chunkTicketType = Registries.TICKET_TYPE.get(Identifier.tryParse(nbt.getString("type")));
-        if (chunkTicketType == null) {
-            return null;
-        } else {
-            int i = nbt.getInt("level");
-            if (chunkTicketType.canExpire()) {
-                long l = nbt.getLong("ticks_left");
-                return new ChunkTicket(chunkTicketType, i, l);
-            } else {
-                return new ChunkTicket(chunkTicketType, i, 0L);
-            }
-        }
-    }
-
-    public void writeNbt(NbtCompound nbt) {
-        Identifier identifier = Registries.TICKET_TYPE.getId(this.type);
-        if (identifier == null) {
-            throw new IllegalStateException("Unrecognised ticket type: " + this.type);
-        }
-
-        nbt.putString("type", identifier.toString());
-        nbt.putInt("level", this.level);
-        if (this.type.canExpire()) {
-            nbt.putLong("ticks_left", this.ticksLeft);
-        }
-    }
 
     public ChunkTicket(ChunkTicketType type, int level) {
         this(type, level, type.expiryTicks());

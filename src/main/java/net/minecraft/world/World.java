@@ -505,6 +505,9 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
     public void playSoundClient(double x, double y, double z, SoundEvent sound, SoundCategory category, float volume, float pitch, boolean useDistance) {
     }
 
+    public void playSoundClient(SoundEvent sound, SoundCategory category, float volume, float pitch) {
+    }
+
     @Override
     public void addParticleClient(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
     }

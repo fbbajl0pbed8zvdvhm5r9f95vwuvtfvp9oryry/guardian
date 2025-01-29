@@ -1,7 +1,6 @@
 package net.minecraft.structure;
 
 import com.google.common.collect.Lists;
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -40,10 +39,8 @@ import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
-import org.slf4j.Logger;
 
 public class RuinedPortalStructurePiece extends SimpleStructurePiece {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final float field_31620 = 0.3F;
     private static final float field_31621 = 0.07F;
     private static final float field_31622 = 0.2F;
@@ -77,7 +74,7 @@ public class RuinedPortalStructurePiece extends SimpleStructurePiece {
     public RuinedPortalStructurePiece(StructureTemplateManager manager, NbtCompound nbt) {
         super(StructurePieceType.RUINED_PORTAL, nbt, manager, id -> createPlacementData(manager, nbt, id));
         this.verticalPlacement = RuinedPortalStructurePiece.VerticalPlacement.getFromId(nbt.getString("VerticalPlacement"));
-        this.properties = RuinedPortalStructurePiece.Properties.CODEC.parse(new Dynamic<>(NbtOps.INSTANCE, nbt.get("Properties"))).getPartialOrThrow();
+        this.properties = nbt.get("Properties", RuinedPortalStructurePiece.Properties.CODEC).orElseThrow();
     }
 
     @Override
@@ -86,10 +83,7 @@ public class RuinedPortalStructurePiece extends SimpleStructurePiece {
         nbt.putString("Rotation", this.placementData.getRotation().name());
         nbt.putString("Mirror", this.placementData.getMirror().name());
         nbt.putString("VerticalPlacement", this.verticalPlacement.getId());
-        RuinedPortalStructurePiece.Properties.CODEC
-            .encodeStart(NbtOps.INSTANCE, this.properties)
-            .resultOrPartial(LOGGER::error)
-            .ifPresent(nbtElement -> nbt.put("Properties", nbtElement));
+        nbt.put("Properties", RuinedPortalStructurePiece.Properties.CODEC, this.properties);
     }
 
     private static StructurePlacementData createPlacementData(StructureTemplateManager manager, NbtCompound nbt, Identifier id) {

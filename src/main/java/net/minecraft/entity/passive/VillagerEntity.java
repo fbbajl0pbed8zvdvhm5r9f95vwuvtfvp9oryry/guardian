@@ -186,17 +186,17 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
         this(entityType, world, VillagerType.PLAINS);
     }
 
-    public VillagerEntity(EntityType<? extends VillagerEntity> entityType, World world, RegistryKey<VillagerType> registryKey) {
-        this(entityType, world, world.getRegistryManager().getEntryOrThrow(registryKey));
+    public VillagerEntity(EntityType<? extends VillagerEntity> entityType, World world, RegistryKey<VillagerType> type) {
+        this(entityType, world, world.getRegistryManager().getEntryOrThrow(type));
     }
 
-    public VillagerEntity(EntityType<? extends VillagerEntity> entityType, World world, RegistryEntry<VillagerType> registryEntry) {
+    public VillagerEntity(EntityType<? extends VillagerEntity> entityType, World world, RegistryEntry<VillagerType> type) {
         super(entityType, world);
         ((MobNavigation)this.getNavigation()).setCanPathThroughDoors(true);
         this.getNavigation().setCanSwim(true);
         this.getNavigation().setMaxFollowRange(48.0F);
         this.setCanPickUpLoot(true);
-        this.setVillagerData(this.getVillagerData().withType(registryEntry).withProfession(world.getRegistryManager(), VillagerProfession.NONE));
+        this.setVillagerData(this.getVillagerData().withType(type).withProfession(world.getRegistryManager(), VillagerProfession.NONE));
     }
 
     @Override
@@ -512,19 +512,17 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
-        builder.add(
-            VILLAGER_DATA,
-            new VillagerData(Registries.VILLAGER_TYPE.getOrThrow(VillagerType.PLAINS), Registries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NONE), 1)
-        );
+        builder.add(VILLAGER_DATA, createVillagerData());
+    }
+
+    public static VillagerData createVillagerData() {
+        return new VillagerData(Registries.VILLAGER_TYPE.getOrThrow(VillagerType.PLAINS), Registries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NONE), 1);
     }
 
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        VillagerData.CODEC
-            .encodeStart(NbtOps.INSTANCE, this.getVillagerData())
-            .resultOrPartial(LOGGER::error)
-            .ifPresent(nbtElement -> nbt.put("VillagerData", nbtElement));
+        nbt.put("VillagerData", VillagerData.CODEC, this.getVillagerData());
         nbt.putByte("FoodLevel", (byte)this.foodLevel);
         nbt.put("Gossips", this.gossip.serialize(NbtOps.INSTANCE));
         nbt.putInt("Xp", this.experience);
@@ -539,13 +537,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        if (nbt.contains("VillagerData", NbtElement.COMPOUND_TYPE)) {
-            VillagerData.CODEC
-                .parse(NbtOps.INSTANCE, nbt.get("VillagerData"))
-                .resultOrPartial(LOGGER::error)
-                .ifPresent(villagerData -> this.dataTracker.set(VILLAGER_DATA, villagerData));
-        }
-
+        this.dataTracker.set(VILLAGER_DATA, nbt.get("VillagerData", VillagerData.CODEC).orElseGet(VillagerEntity::createVillagerData));
         if (nbt.contains("FoodLevel", NbtElement.BYTE_TYPE)) {
             this.foodLevel = nbt.getByte("FoodLevel");
         }

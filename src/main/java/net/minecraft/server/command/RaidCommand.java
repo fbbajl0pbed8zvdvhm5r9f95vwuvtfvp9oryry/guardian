@@ -41,7 +41,7 @@ public class RaidCommand {
                     CommandManager.literal("sound")
                         .then(
                             CommandManager.argument("type", TextArgumentType.text(registryAccess))
-                                .executes(context -> executeSound(context.getSource(), TextArgumentType.getTextArgument(context, "type")))
+                                .executes(context -> executeSound(context.getSource(), TextArgumentType.parseTextArgument(context, "type")))
                         )
                 )
                 .then(CommandManager.literal("spawnleader").executes(context -> executeSpawnLeader(context.getSource())))

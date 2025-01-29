@@ -1,6 +1,5 @@
 package net.minecraft.entity.decoration;
 
-import com.mojang.logging.LogUtils;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
@@ -50,12 +49,10 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.explosion.Explosion;
-import org.slf4j.Logger;
 
 public class ArmorStandEntity extends LivingEntity {
     public static final int field_30443 = 5;
     private static final boolean field_30445 = true;
-    private static final Logger LOGGER = LogUtils.getLogger();
     public static final EulerAngle DEFAULT_HEAD_ROTATION = new EulerAngle(0.0F, 0.0F, 0.0F);
     public static final EulerAngle DEFAULT_BODY_ROTATION = new EulerAngle(0.0F, 0.0F, 0.0F);
     public static final EulerAngle DEFAULT_LEFT_ARM_ROTATION = new EulerAngle(-10.0F, 0.0F, -10.0F);
@@ -167,7 +164,7 @@ public class ArmorStandEntity extends LivingEntity {
         super.writeCustomDataToNbt(nbt);
         if (!this.equipment.isEmpty()) {
             RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-            nbt.put("equipment", EntityEquipment.CODEC.encodeStart(registryOps, this.equipment).getOrThrow());
+            nbt.put("equipment", EntityEquipment.CODEC, registryOps, this.equipment);
         }
 
         nbt.putBoolean("Invisible", this.isInvisible());
@@ -185,16 +182,8 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        if (nbt.contains("equipment")) {
-            RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-            EntityEquipment.CODEC
-                .parse(registryOps, nbt.get("equipment"))
-                .resultOrPartial(string -> LOGGER.warn("Failed to parse equipment: {}", string))
-                .ifPresent(equipment -> this.equipment = equipment);
-        } else {
-            this.equipment = new EntityEquipment();
-        }
-
+        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+        this.equipment = nbt.get("equipment", EntityEquipment.CODEC, registryOps).orElseGet(EntityEquipment::new);
         this.setInvisible(nbt.getBoolean("Invisible"));
         this.setSmall(nbt.getBoolean("Small"));
         this.setShowArms(nbt.getBoolean("ShowArms"));

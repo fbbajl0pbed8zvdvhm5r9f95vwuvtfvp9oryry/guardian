@@ -28,15 +28,14 @@ public class MoveToRaidCenterGoal<T extends RaiderEntity> extends Goal {
             && !this.actor.hasControllingPassenger()
             && this.actor.hasActiveRaid()
             && !this.actor.getRaid().isFinished()
-            && !((ServerWorld)this.actor.getWorld()).isNearOccupiedPointOfInterest(this.actor.getBlockPos());
+            && !castToServerWorld(this.actor.getWorld()).isNearOccupiedPointOfInterest(this.actor.getBlockPos());
     }
 
     @Override
     public boolean shouldContinue() {
         return this.actor.hasActiveRaid()
             && !this.actor.getRaid().isFinished()
-            && this.actor.getWorld() instanceof ServerWorld
-            && !((ServerWorld)this.actor.getWorld()).isNearOccupiedPointOfInterest(this.actor.getBlockPos());
+            && !castToServerWorld(this.actor.getWorld()).isNearOccupiedPointOfInterest(this.actor.getBlockPos());
     }
 
     @Override
@@ -59,18 +58,17 @@ public class MoveToRaidCenterGoal<T extends RaiderEntity> extends Goal {
 
     private void includeFreeRaiders(Raid raid) {
         if (raid.isActive()) {
+            ServerWorld serverWorld = castToServerWorld(this.actor.getWorld());
             Set<RaiderEntity> set = Sets.newHashSet();
-            List<RaiderEntity> list = this.actor
-                .getWorld()
-                .getEntitiesByClass(
-                    RaiderEntity.class,
-                    this.actor.getBoundingBox().expand(16.0),
-                    raider -> !raider.hasActiveRaid() && RaidManager.isValidRaiderFor(raider, raid)
-                );
+            List<RaiderEntity> list = serverWorld.getEntitiesByClass(
+                RaiderEntity.class,
+                this.actor.getBoundingBox().expand(16.0),
+                raiderEntityx -> !raiderEntityx.hasActiveRaid() && RaidManager.isValidRaiderFor(raiderEntityx)
+            );
             set.addAll(list);
 
             for (RaiderEntity raiderEntity : set) {
-                raid.addRaider(raid.getGroupsSpawned(), raiderEntity, null, true);
+                raid.addRaider(serverWorld, raid.getGroupsSpawned(), raiderEntity, null, true);
             }
         }
     }

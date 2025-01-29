@@ -36,6 +36,7 @@ import net.minecraft.util.profiler.Profilers;
 import net.minecraft.util.thread.ThreadExecutor;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.LightType;
+import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateManager;
 import net.minecraft.world.SpawnDensityCapper;
 import net.minecraft.world.SpawnHelper;
@@ -103,8 +104,8 @@ public class ServerChunkManager extends ChunkManager {
             LOGGER.error("Failed to create dimension data storage directory", iOException);
         }
 
-        this.persistentStateManager = new PersistentStateManager(path, dataFixer, world.getRegistryManager());
-        this.ticketManager = this.persistentStateManager.getOrCreate(ChunkTicketManager.getType(), "chunks");
+        this.persistentStateManager = new PersistentStateManager(new PersistentState.Context(world), path, dataFixer, world.getRegistryManager());
+        this.ticketManager = this.persistentStateManager.getOrCreate(ChunkTicketManager.STATE_TYPE);
         this.chunkLoadingManager = new ServerChunkLoadingManager(
             world,
             session,

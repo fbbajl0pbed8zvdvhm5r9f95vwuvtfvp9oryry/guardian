@@ -18,10 +18,16 @@ public class TestInstanceBlockEntityRenderer implements BlockEntityRenderer<Test
     }
 
     public void render(
-        TestInstanceBlockEntity testInstanceBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j
+        TestInstanceBlockEntity testInstanceBlockEntity,
+        float f,
+        MatrixStack matrixStack,
+        VertexConsumerProvider vertexConsumerProvider,
+        int i,
+        int j,
+        Vec3d vec3d
     ) {
-        this.beaconBlockEntityRenderer.render(testInstanceBlockEntity, f, matrixStack, vertexConsumerProvider, i, j);
-        this.structureBlockBlockEntityRenderer.render(testInstanceBlockEntity, f, matrixStack, vertexConsumerProvider, i, j);
+        this.beaconBlockEntityRenderer.render(testInstanceBlockEntity, f, matrixStack, vertexConsumerProvider, i, j, vec3d);
+        this.structureBlockBlockEntityRenderer.render(testInstanceBlockEntity, f, matrixStack, vertexConsumerProvider, i, j, vec3d);
     }
 
     public boolean rendersOutsideBoundingBox(TestInstanceBlockEntity testInstanceBlockEntity) {

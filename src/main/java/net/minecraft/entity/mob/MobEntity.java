@@ -2,7 +2,6 @@ package net.minecraft.entity.mob;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Maps;
-import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
 import java.util.HashSet;
 import java.util.List;
@@ -97,10 +96,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
-import org.slf4j.Logger;
 
 public abstract class MobEntity extends LivingEntity implements EquipmentHolder, Leashable, Targeter {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final TrackedData<Byte> MOB_FLAGS = DataTracker.registerData(MobEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final int AI_DISABLED_FLAG = 1;
     private static final int LEFT_HANDED_FLAG = 2;
@@ -392,13 +389,13 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         super.writeCustomDataToNbt(nbt);
         nbt.putBoolean("CanPickUpLoot", this.canPickUpLoot());
         nbt.putBoolean("PersistenceRequired", this.persistent);
+        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
         if (!this.equipment.isEmpty()) {
-            RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-            nbt.put("equipment", EntityEquipment.CODEC.encodeStart(registryOps, this.equipment).getOrThrow());
+            nbt.put("equipment", EntityEquipment.CODEC, registryOps, this.equipment);
         }
 
         if (!this.equipmentDropChances.equals(EquipmentDropChances.DEFAULT)) {
-            nbt.put("drop_chances", EquipmentDropChances.CODEC.encodeStart(NbtOps.INSTANCE, this.equipmentDropChances).getOrThrow());
+            nbt.put("drop_chances", EquipmentDropChances.CODEC, registryOps, this.equipmentDropChances);
         }
 
         this.writeLeashDataToNbt(nbt, this.leashData);
@@ -421,25 +418,9 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         super.readCustomDataFromNbt(nbt);
         this.setCanPickUpLoot(nbt.getBoolean("CanPickUpLoot"));
         this.persistent = nbt.getBoolean("PersistenceRequired");
-        if (nbt.contains("equipment")) {
-            RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-            EntityEquipment.CODEC
-                .parse(registryOps, nbt.get("equipment"))
-                .resultOrPartial(string -> LOGGER.warn("Failed to parse equipment: {}", string))
-                .ifPresent(entityEquipment -> this.equipment = entityEquipment);
-        } else {
-            this.equipment = new EntityEquipment();
-        }
-
-        if (nbt.contains("drop_chances")) {
-            EquipmentDropChances.CODEC
-                .parse(NbtOps.INSTANCE, nbt.get("drop_chances"))
-                .resultOrPartial(string -> LOGGER.warn("Failed to parse mob drop chances: {}", string))
-                .ifPresent(equipmentDropChances -> this.equipmentDropChances = equipmentDropChances);
-        } else {
-            this.equipmentDropChances = EquipmentDropChances.DEFAULT;
-        }
-
+        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+        this.equipment = nbt.get("equipment", EntityEquipment.CODEC, registryOps).orElseGet(EntityEquipment::new);
+        this.equipmentDropChances = nbt.get("drop_chances", EquipmentDropChances.CODEC, registryOps).orElse(EquipmentDropChances.DEFAULT);
         this.readLeashDataFromNbt(nbt);
         this.setLeftHanded(nbt.getBoolean("LeftHanded"));
         if (nbt.contains("DeathLootTable", NbtElement.STRING_TYPE)) {

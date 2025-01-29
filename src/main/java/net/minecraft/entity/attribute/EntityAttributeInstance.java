@@ -6,13 +6,12 @@ import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
@@ -217,13 +216,7 @@ public class EntityAttributeInstance {
         nbtCompound.putString("id", registryKey.getValue().toString());
         nbtCompound.putDouble("base", this.baseValue);
         if (!this.persistentModifiers.isEmpty()) {
-            NbtList nbtList = new NbtList();
-
-            for (EntityAttributeModifier entityAttributeModifier : this.persistentModifiers.values()) {
-                nbtList.add(entityAttributeModifier.toNbt());
-            }
-
-            nbtCompound.put("modifiers", nbtList);
+            nbtCompound.put("modifiers", EntityAttributeModifier.CODEC.listOf(), List.copyOf(this.persistentModifiers.values()));
         }
 
         return nbtCompound;
@@ -231,17 +224,11 @@ public class EntityAttributeInstance {
 
     public void readNbt(NbtCompound nbt) {
         this.baseValue = nbt.getDouble("base");
-        if (nbt.contains("modifiers", NbtElement.LIST_TYPE)) {
-            NbtList nbtList = nbt.getList("modifiers", NbtElement.COMPOUND_TYPE);
 
-            for (int i = 0; i < nbtList.size(); i++) {
-                EntityAttributeModifier entityAttributeModifier = EntityAttributeModifier.fromNbt(nbtList.getCompound(i));
-                if (entityAttributeModifier != null) {
-                    this.idToModifiers.put(entityAttributeModifier.id(), entityAttributeModifier);
-                    this.getModifiers(entityAttributeModifier.operation()).put(entityAttributeModifier.id(), entityAttributeModifier);
-                    this.persistentModifiers.put(entityAttributeModifier.id(), entityAttributeModifier);
-                }
-            }
+        for (EntityAttributeModifier entityAttributeModifier : nbt.get("modifiers", EntityAttributeModifier.CODEC.listOf()).orElse(List.of())) {
+            this.idToModifiers.put(entityAttributeModifier.id(), entityAttributeModifier);
+            this.getModifiers(entityAttributeModifier.operation()).put(entityAttributeModifier.id(), entityAttributeModifier);
+            this.persistentModifiers.put(entityAttributeModifier.id(), entityAttributeModifier);
         }
 
         this.onUpdate();

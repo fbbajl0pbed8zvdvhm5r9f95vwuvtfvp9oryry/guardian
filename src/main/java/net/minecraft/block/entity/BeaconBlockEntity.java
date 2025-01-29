@@ -312,7 +312,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
         writeStatusEffect(nbt, "secondary_effect", this.secondary);
         nbt.putInt("Levels", this.level);
         if (this.customName != null) {
-            nbt.put("CustomName", TextCodecs.CODEC.encodeStart(registries.getOps(NbtOps.INSTANCE), this.customName).getOrThrow());
+            nbt.put("CustomName", TextCodecs.CODEC, registries.getOps(NbtOps.INSTANCE), this.customName);
         }
 
         this.lock.writeNbt(nbt, registries);

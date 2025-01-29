@@ -1,7 +1,6 @@
 package net.minecraft.entity.passive;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import java.util.Objects;
 import java.util.Optional;
@@ -73,10 +72,8 @@ import net.minecraft.world.event.PositionSource;
 import net.minecraft.world.event.Vibrations;
 import net.minecraft.world.event.listener.EntityGameEventHandler;
 import net.minecraft.world.event.listener.GameEventListener;
-import org.slf4j.Logger;
 
 public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibrations {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Vec3i ITEM_PICKUP_RANGE_EXPANDER = new Vec3i(1, 1, 1);
     private static final int field_39461 = 5;
     private static final float field_39462 = 55.0F;
@@ -472,10 +469,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
         super.writeCustomDataToNbt(nbt);
         this.writeInventory(nbt, this.getRegistryManager());
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        Vibrations.ListenerData.CODEC
-            .encodeStart(registryOps, this.vibrationListenerData)
-            .resultOrPartial(string -> LOGGER.error("Failed to encode vibration listener for Allay: '{}'", string))
-            .ifPresent(encodedVibrationListenerData -> nbt.put("listener", encodedVibrationListenerData));
+        nbt.put("listener", Vibrations.ListenerData.CODEC, registryOps, this.vibrationListenerData);
         nbt.putLong("DuplicationCooldown", this.duplicationCooldown);
         nbt.putBoolean("CanDuplicate", this.canDuplicate());
     }
@@ -485,13 +479,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
         super.readCustomDataFromNbt(nbt);
         this.readInventory(nbt, this.getRegistryManager());
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        if (nbt.contains("listener", NbtElement.COMPOUND_TYPE)) {
-            Vibrations.ListenerData.CODEC
-                .parse(registryOps, nbt.getCompound("listener"))
-                .resultOrPartial(string -> LOGGER.error("Failed to parse vibration listener for Allay: '{}'", string))
-                .ifPresent(vibrationListenerData -> this.vibrationListenerData = vibrationListenerData);
-        }
-
+        this.vibrationListenerData = nbt.get("listener", Vibrations.ListenerData.CODEC, registryOps).orElseGet(Vibrations.ListenerData::new);
         this.duplicationCooldown = nbt.getInt("DuplicationCooldown");
         this.dataTracker.set(CAN_DUPLICATE, nbt.getBoolean("CanDuplicate"));
     }

@@ -1,7 +1,6 @@
 package net.minecraft.structure;
 
 import com.google.common.collect.Lists;
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import java.util.List;
@@ -20,10 +19,8 @@ import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.structure.JigsawStructure;
-import org.slf4j.Logger;
 
 public class PoolStructurePiece extends StructurePiece {
-    private static final Logger LOGGER = LogUtils.getLogger();
     protected final StructurePoolElement poolElement;
     protected BlockPos pos;
     private final int groundLevelDelta;
@@ -56,18 +53,14 @@ public class PoolStructurePiece extends StructurePiece {
         this.pos = new BlockPos(nbt.getInt("PosX"), nbt.getInt("PosY"), nbt.getInt("PosZ"));
         this.groundLevelDelta = nbt.getInt("ground_level_delta");
         DynamicOps<NbtElement> dynamicOps = context.registryManager().getOps(NbtOps.INSTANCE);
-        this.poolElement = StructurePoolElement.CODEC
-            .parse(dynamicOps, nbt.getCompound("pool_element"))
-            .getPartialOrThrow(error -> new IllegalStateException("Invalid pool element found: " + error));
+        this.poolElement = nbt.get("pool_element", StructurePoolElement.CODEC, dynamicOps)
+            .orElseThrow(() -> new IllegalStateException("Invalid pool element found"));
         this.rotation = BlockRotation.valueOf(nbt.getString("rotation"));
         this.boundingBox = this.poolElement.getBoundingBox(this.structureTemplateManager, this.pos, this.rotation);
         NbtList nbtList = nbt.getList("junctions", NbtElement.COMPOUND_TYPE);
         this.junctions.clear();
         nbtList.forEach(junctionTag -> this.junctions.add(JigsawJunction.deserialize(new Dynamic<>(dynamicOps, junctionTag))));
-        this.liquidSettings = StructureLiquidSettings.codec
-            .parse(NbtOps.INSTANCE, nbt.get("liquid_settings"))
-            .result()
-            .orElse(JigsawStructure.DEFAULT_LIQUID_SETTINGS);
+        this.liquidSettings = nbt.get("liquid_settings", StructureLiquidSettings.codec).orElse(JigsawStructure.DEFAULT_LIQUID_SETTINGS);
     }
 
     @Override
@@ -77,10 +70,7 @@ public class PoolStructurePiece extends StructurePiece {
         nbt.putInt("PosZ", this.pos.getZ());
         nbt.putInt("ground_level_delta", this.groundLevelDelta);
         DynamicOps<NbtElement> dynamicOps = context.registryManager().getOps(NbtOps.INSTANCE);
-        StructurePoolElement.CODEC
-            .encodeStart(dynamicOps, this.poolElement)
-            .resultOrPartial(LOGGER::error)
-            .ifPresent(poolElement -> nbt.put("pool_element", poolElement));
+        nbt.put("pool_element", StructurePoolElement.CODEC, dynamicOps, this.poolElement);
         nbt.putString("rotation", this.rotation.name());
         NbtList nbtList = new NbtList();
 
@@ -90,7 +80,7 @@ public class PoolStructurePiece extends StructurePiece {
 
         nbt.put("junctions", nbtList);
         if (this.liquidSettings != JigsawStructure.DEFAULT_LIQUID_SETTINGS) {
-            nbt.put("liquid_settings", StructureLiquidSettings.codec.encodeStart(NbtOps.INSTANCE, this.liquidSettings).getOrThrow());
+            nbt.put("liquid_settings", StructureLiquidSettings.codec, dynamicOps, this.liquidSettings);
         }
     }
 

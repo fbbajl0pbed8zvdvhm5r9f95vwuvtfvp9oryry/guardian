@@ -92,8 +92,8 @@ public class SignBlockEntity extends BlockEntity {
     protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
         DynamicOps<NbtElement> dynamicOps = registries.getOps(NbtOps.INSTANCE);
-        SignText.CODEC.encodeStart(dynamicOps, this.frontText).resultOrPartial(LOGGER::error).ifPresent(frontText -> nbt.put("front_text", frontText));
-        SignText.CODEC.encodeStart(dynamicOps, this.backText).resultOrPartial(LOGGER::error).ifPresent(backText -> nbt.put("back_text", backText));
+        nbt.put("front_text", SignText.CODEC, dynamicOps, this.frontText);
+        nbt.put("back_text", SignText.CODEC, dynamicOps, this.backText);
         nbt.putBoolean("is_waxed", this.waxed);
     }
 
@@ -101,20 +101,8 @@ public class SignBlockEntity extends BlockEntity {
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
         DynamicOps<NbtElement> dynamicOps = registries.getOps(NbtOps.INSTANCE);
-        if (nbt.contains("front_text")) {
-            SignText.CODEC
-                .parse(dynamicOps, nbt.getCompound("front_text"))
-                .resultOrPartial(LOGGER::error)
-                .ifPresent(signText -> this.frontText = this.parseLines(signText));
-        }
-
-        if (nbt.contains("back_text")) {
-            SignText.CODEC
-                .parse(dynamicOps, nbt.getCompound("back_text"))
-                .resultOrPartial(LOGGER::error)
-                .ifPresent(signText -> this.backText = this.parseLines(signText));
-        }
-
+        this.frontText = nbt.get("front_text", SignText.CODEC, dynamicOps).map(this::parseLines).orElseGet(SignText::new);
+        this.backText = nbt.get("back_text", SignText.CODEC, dynamicOps).map(this::parseLines).orElseGet(SignText::new);
         this.waxed = nbt.getBoolean("is_waxed");
     }
 

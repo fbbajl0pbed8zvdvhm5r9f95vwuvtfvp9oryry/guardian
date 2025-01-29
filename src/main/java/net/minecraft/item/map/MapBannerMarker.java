@@ -2,7 +2,6 @@ package net.minecraft.item.map;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BannerBlockEntity;
@@ -27,7 +26,6 @@ public record MapBannerMarker(BlockPos pos, DyeColor color, Optional<Text> name)
             )
             .apply(instance, MapBannerMarker::new)
     );
-    public static final Codec<List<MapBannerMarker>> LIST_CODEC = CODEC.listOf();
 
     @Nullable
     public static MapBannerMarker fromWorldBlock(BlockView blockView, BlockPos blockPos) {

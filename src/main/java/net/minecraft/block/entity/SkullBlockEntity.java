@@ -5,7 +5,6 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.yggdrasil.ProfileResult;
-import com.mojang.logging.LogUtils;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
@@ -32,13 +31,11 @@ import net.minecraft.util.StringHelper;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import org.slf4j.Logger;
 
 public class SkullBlockEntity extends BlockEntity {
     private static final String PROFILE_NBT_KEY = "profile";
     private static final String NOTE_BLOCK_SOUND_NBT_KEY = "note_block_sound";
     private static final String CUSTOM_NAME_NBT_KEY = "custom_name";
-    private static final Logger LOGGER = LogUtils.getLogger();
     @Nullable
     private static Executor currentExecutor;
     @Nullable
@@ -119,7 +116,7 @@ public class SkullBlockEntity extends BlockEntity {
     protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
         if (this.owner != null) {
-            nbt.put("profile", ProfileComponent.CODEC.encodeStart(NbtOps.INSTANCE, this.owner).getOrThrow());
+            nbt.put("profile", ProfileComponent.CODEC, this.owner);
         }
 
         if (this.noteBlockSound != null) {
@@ -127,20 +124,14 @@ public class SkullBlockEntity extends BlockEntity {
         }
 
         if (this.customName != null) {
-            nbt.put("custom_name", TextCodecs.CODEC.encodeStart(registries.getOps(NbtOps.INSTANCE), this.customName).getOrThrow());
+            nbt.put("custom_name", TextCodecs.CODEC, registries.getOps(NbtOps.INSTANCE), this.customName);
         }
     }
 
     @Override
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
-        if (nbt.contains("profile")) {
-            ProfileComponent.CODEC
-                .parse(NbtOps.INSTANCE, nbt.get("profile"))
-                .resultOrPartial(string -> LOGGER.error("Failed to load profile from player head: {}", string))
-                .ifPresent(this::setOwner);
-        }
-
+        this.setOwner(nbt.get("profile", ProfileComponent.CODEC).orElse(null));
         if (nbt.contains("note_block_sound", NbtElement.STRING_TYPE)) {
             this.noteBlockSound = Identifier.tryParse(nbt.getString("note_block_sound"));
         }

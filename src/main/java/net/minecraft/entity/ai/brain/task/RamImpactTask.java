@@ -80,16 +80,19 @@ public class RamImpactTask extends MultiTickTask<GoatEntity> {
         if (!list.isEmpty()) {
             LivingEntity livingEntity = list.get(0);
             DamageSource damageSource = serverWorld.getDamageSources().mobAttackNoAggro(goatEntity);
-            if (livingEntity.damage(serverWorld, damageSource, (float)goatEntity.getAttributeValue(EntityAttributes.ATTACK_DAMAGE))) {
+            float f = (float)goatEntity.getAttributeValue(EntityAttributes.ATTACK_DAMAGE);
+            if (livingEntity.damage(serverWorld, damageSource, f)) {
                 EnchantmentHelper.onTargetDamaged(serverWorld, livingEntity, damageSource);
             }
 
             int i = goatEntity.hasStatusEffect(StatusEffects.SPEED) ? goatEntity.getStatusEffect(StatusEffects.SPEED).getAmplifier() + 1 : 0;
             int j = goatEntity.hasStatusEffect(StatusEffects.SLOWNESS) ? goatEntity.getStatusEffect(StatusEffects.SLOWNESS).getAmplifier() + 1 : 0;
-            float f = 0.25F * (i - j);
-            float g = MathHelper.clamp(goatEntity.getMovementSpeed() * 1.65F, 0.2F, 3.0F) + f;
-            float h = livingEntity.blockedByShield(serverWorld.getDamageSources().mobAttack(goatEntity)) ? 0.5F : 1.0F;
-            livingEntity.takeKnockback(h * g * this.strengthMultiplierFactory.applyAsDouble(goatEntity), this.direction.getX(), this.direction.getZ());
+            float g = 0.25F * (i - j);
+            float h = MathHelper.clamp(goatEntity.getMovementSpeed() * 1.65F, 0.2F, 3.0F) + g;
+            DamageSource damageSource2 = serverWorld.getDamageSources().mobAttack(goatEntity);
+            float k = livingEntity.getDamageBlockedAmount(serverWorld, damageSource2, f);
+            float m = k > 0.0F ? 0.5F : 1.0F;
+            livingEntity.takeKnockback(m * h * this.strengthMultiplierFactory.applyAsDouble(goatEntity), this.direction.getX(), this.direction.getZ());
             this.finishRam(serverWorld, goatEntity);
             serverWorld.playSoundFromEntity(null, goatEntity, this.impactSoundFactory.apply(goatEntity), SoundCategory.NEUTRAL, 1.0F, 1.0F);
         } else if (this.shouldSnapHorn(serverWorld, goatEntity)) {

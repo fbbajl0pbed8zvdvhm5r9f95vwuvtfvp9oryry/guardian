@@ -250,7 +250,7 @@ public class VanillaBiomeTagProvider extends TagProvider<Biome> {
         this.getOrCreateTagBuilder(BiomeTags.SPAWNS_WARM_VARIANT_FARM_ANIMALS)
             .add(BiomeKeys.SAVANNA)
             .add(BiomeKeys.SAVANNA_PLATEAU)
-            .add(BiomeKeys.WINDSWEPT_HILLS)
+            .add(BiomeKeys.WINDSWEPT_SAVANNA)
             .add(BiomeKeys.JUNGLE)
             .add(BiomeKeys.SPARSE_JUNGLE)
             .add(BiomeKeys.BAMBOO_JUNGLE)

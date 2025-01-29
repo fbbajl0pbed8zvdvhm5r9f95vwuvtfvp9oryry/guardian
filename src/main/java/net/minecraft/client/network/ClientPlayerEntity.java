@@ -708,7 +708,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
         boolean bl = this.input.playerInput.jump();
         boolean bl2 = this.input.playerInput.sneak();
-        boolean bl3 = this.isWalking();
+        boolean bl3 = this.input.hasForwardMovement();
         PlayerAbilities playerAbilities = this.getAbilities();
         this.inSneakingPose = !playerAbilities.flying
             && !this.isSwimming()
@@ -717,14 +717,6 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             && (this.isSneaking() || !this.isSleeping() && !this.canChangeIntoPose(EntityPose.STANDING));
         this.input.tick();
         this.client.getTutorialManager().onMovement(this.input);
-        if (this.shouldStopSprinting()) {
-            this.setSprinting(false);
-        }
-
-        if (this.isUsingItem() && !this.hasVehicle()) {
-            this.ticksLeftToDoubleTapSprint = 0;
-        }
-
         boolean bl4 = false;
         if (this.ticksToNextAutoJump > 0) {
             this.ticksToNextAutoJump--;
@@ -739,43 +731,40 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             this.pushOutOfBlocks(this.getX() + this.getWidth() * 0.35, this.getZ() + this.getWidth() * 0.35);
         }
 
-        if (bl2) {
+        if (bl2 || this.isUsingItem() && !this.hasVehicle()) {
             this.ticksLeftToDoubleTapSprint = 0;
         }
 
-        boolean bl5 = this.canStartSprinting();
-        boolean bl6 = this.hasVehicle() ? this.getVehicle().isOnGround() : this.isOnGround();
-        boolean bl7 = !bl2 && !bl3;
-        if ((bl6 || this.isSubmergedInWater()) && bl7 && bl5) {
-            if (this.ticksLeftToDoubleTapSprint <= 0 && !this.client.options.sprintKey.isPressed()) {
-                this.ticksLeftToDoubleTapSprint = 7;
-            } else {
+        if (this.canStartSprinting()) {
+            if (!bl3) {
+                if (this.ticksLeftToDoubleTapSprint > 0) {
+                    this.setSprinting(true);
+                } else {
+                    this.ticksLeftToDoubleTapSprint = 7;
+                }
+            }
+
+            if (this.input.playerInput.sprint()) {
                 this.setSprinting(true);
             }
         }
 
-        if ((!this.isTouchingWater() || this.isSubmergedInWater()) && bl5 && this.client.options.sprintKey.isPressed()) {
-            this.setSprinting(true);
-        }
-
         if (this.isSprinting()) {
-            boolean bl8 = !this.input.hasForwardMovement() || !this.canSprint();
-            boolean bl9 = bl8 || this.horizontalCollision && !this.collidedSoftly || this.isTouchingWater() && !this.isSubmergedInWater();
             if (this.isSwimming()) {
-                if (!this.isOnGround() && !this.input.playerInput.sneak() && bl8 || !this.isTouchingWater()) {
+                if (this.shouldStopSwimSprinting()) {
                     this.setSprinting(false);
                 }
-            } else if (bl9) {
+            } else if (this.shouldStopSprinting()) {
                 this.setSprinting(false);
             }
         }
 
-        boolean bl10 = false;
+        boolean bl5 = false;
         if (playerAbilities.allowFlying) {
             if (this.client.interactionManager.isFlyingLocked()) {
                 if (!playerAbilities.flying) {
                     playerAbilities.flying = true;
-                    bl10 = true;
+                    bl5 = true;
                     this.sendAbilitiesUpdate();
                 }
             } else if (!bl && this.input.playerInput.jump() && !bl4) {
@@ -787,14 +776,14 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
                         this.jump();
                     }
 
-                    bl10 = true;
+                    bl5 = true;
                     this.sendAbilitiesUpdate();
                     this.abilityResyncCountdown = 0;
                 }
             }
         }
 
-        if (this.input.playerInput.jump() && !bl10 && !bl && !this.isClimbing() && this.checkGliding()) {
+        if (this.input.playerInput.jump() && !bl5 && !bl && !this.isClimbing() && this.checkGliding()) {
             this.networkHandler.sendPacket(new ClientCommandC2SPacket(this, ClientCommandC2SPacket.Mode.START_FALL_FLYING));
         }
 
@@ -862,7 +851,20 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     private boolean shouldStopSprinting() {
-        return this.isBlind() || this.isGliding() && !this.isSubmergedInWater() || this.hasVehicle() && !this.canVehicleSprint(this.getVehicle());
+        return this.isBlind()
+            || this.hasVehicle() && !this.canVehicleSprint(this.getVehicle())
+            || !this.input.hasForwardMovement()
+            || !this.canSprint()
+            || this.horizontalCollision && !this.collidedSoftly
+            || this.isTouchingWater() && !this.isSubmergedInWater();
+    }
+
+    private boolean shouldStopSwimSprinting() {
+        return this.isBlind()
+            || this.hasVehicle() && !this.canVehicleSprint(this.getVehicle())
+            || !this.isTouchingWater()
+            || !this.input.hasForwardMovement() && !this.isOnGround() && !this.input.playerInput.sneak()
+            || !this.canSprint();
     }
 
     private boolean isBlind() {
@@ -1085,23 +1087,18 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
     private boolean canStartSprinting() {
         return !this.isSprinting()
-            && this.isWalking()
+            && this.input.hasForwardMovement()
             && this.canSprint()
             && !this.isUsingItem()
             && !this.isBlind()
             && (!this.hasVehicle() || this.canVehicleSprint(this.getVehicle()))
             && (!this.isGliding() || this.isSubmergedInWater())
-            && (!this.shouldSlowDown() || this.isSubmergedInWater());
+            && (!this.shouldSlowDown() || this.isSubmergedInWater())
+            && (!this.isTouchingWater() || this.isSubmergedInWater());
     }
 
     private boolean canVehicleSprint(Entity vehicle) {
         return vehicle.canSprintAsVehicle() && vehicle.isLogicalSideForUpdatingMovement();
-    }
-
-    private boolean isWalking() {
-        return !this.isSubmergedInWater() && !this.hasVehicle()
-            ? this.input.hasForwardMovement() && !this.shouldSlowDown() && !this.isUsingItem()
-            : this.input.hasForwardMovement();
     }
 
     private boolean canSprint() {

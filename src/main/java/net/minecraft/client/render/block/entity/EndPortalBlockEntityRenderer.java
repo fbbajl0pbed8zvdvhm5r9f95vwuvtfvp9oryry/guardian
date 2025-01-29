@@ -9,6 +9,7 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
@@ -19,7 +20,7 @@ public class EndPortalBlockEntityRenderer<T extends EndPortalBlockEntity> implem
     public EndPortalBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
     }
 
-    public void render(T endPortalBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j) {
+    public void render(T endPortalBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j, Vec3d vec3d) {
         Matrix4f matrix4f = matrixStack.peek().getPositionMatrix();
         this.renderSides(endPortalBlockEntity, matrix4f, vertexConsumerProvider.getBuffer(this.getLayer()));
     }

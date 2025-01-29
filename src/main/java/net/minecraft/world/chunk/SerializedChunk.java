@@ -110,23 +110,8 @@ public record SerializedChunk(
             ? new UpgradeData(nbt.getCompound("UpgradeData"), world)
             : UpgradeData.NO_UPGRADE_DATA;
         boolean bl = nbt.getBoolean("isLightOn");
-        BlendingData.Serialized serialized;
-        if (nbt.contains("blending_data", NbtElement.COMPOUND_TYPE)) {
-            serialized = BlendingData.Serialized.CODEC.parse(NbtOps.INSTANCE, nbt.getCompound("blending_data")).resultOrPartial(LOGGER::error).orElse(null);
-        } else {
-            serialized = null;
-        }
-
-        BelowZeroRetrogen belowZeroRetrogen;
-        if (nbt.contains("below_zero_retrogen", NbtElement.COMPOUND_TYPE)) {
-            belowZeroRetrogen = BelowZeroRetrogen.CODEC
-                .parse(NbtOps.INSTANCE, nbt.getCompound("below_zero_retrogen"))
-                .resultOrPartial(LOGGER::error)
-                .orElse(null);
-        } else {
-            belowZeroRetrogen = null;
-        }
-
+        BlendingData.Serialized serialized = nbt.get("blending_data", BlendingData.Serialized.CODEC).orElse(null);
+        BelowZeroRetrogen belowZeroRetrogen = nbt.get("below_zero_retrogen", BelowZeroRetrogen.CODEC).orElse(null);
         long[] ls;
         if (nbt.contains("carving_mask", NbtElement.LONG_ARRAY_TYPE)) {
             ls = nbt.getLongArray("carving_mask");
@@ -456,17 +441,11 @@ public record SerializedChunk(
         nbtCompound.putLong("InhabitedTime", this.inhabitedTime);
         nbtCompound.putString("Status", Registries.CHUNK_STATUS.getId(this.chunkStatus).toString());
         if (this.blendingData != null) {
-            BlendingData.Serialized.CODEC
-                .encodeStart(NbtOps.INSTANCE, this.blendingData)
-                .resultOrPartial(LOGGER::error)
-                .ifPresent(blendingData -> nbtCompound.put("blending_data", blendingData));
+            nbtCompound.put("blending_data", BlendingData.Serialized.CODEC, this.blendingData);
         }
 
         if (this.belowZeroRetrogen != null) {
-            BelowZeroRetrogen.CODEC
-                .encodeStart(NbtOps.INSTANCE, this.belowZeroRetrogen)
-                .resultOrPartial(LOGGER::error)
-                .ifPresent(belowZeroRetrogen -> nbtCompound.put("below_zero_retrogen", belowZeroRetrogen));
+            nbtCompound.put("below_zero_retrogen", BelowZeroRetrogen.CODEC, this.belowZeroRetrogen);
         }
 
         if (!this.upgradeData.isDone()) {
@@ -480,8 +459,8 @@ public record SerializedChunk(
             NbtCompound nbtCompound2 = new NbtCompound();
             ChunkSection chunkSection = sectionData.chunkSection;
             if (chunkSection != null) {
-                nbtCompound2.put("block_states", CODEC.encodeStart(NbtOps.INSTANCE, chunkSection.getBlockStateContainer()).getOrThrow());
-                nbtCompound2.put("biomes", codec.encodeStart(NbtOps.INSTANCE, chunkSection.getBiomeContainer()).getOrThrow());
+                nbtCompound2.put("block_states", CODEC, chunkSection.getBlockStateContainer());
+                nbtCompound2.put("biomes", codec, chunkSection.getBiomeContainer());
             }
 
             if (sectionData.blockLight != null) {

@@ -33,7 +33,7 @@ public record JukeboxPlayablePredicate(Optional<RegistryEntryList<JukeboxSong>> 
 
         for (RegistryEntry<JukeboxSong> registryEntry : this.song.get()) {
             Optional<RegistryKey<JukeboxSong>> optional = registryEntry.getKey();
-            if (!optional.isEmpty() && optional.get() == jukeboxPlayableComponent.song().key()) {
+            if (!optional.isEmpty() && optional.equals(jukeboxPlayableComponent.song().getKey())) {
                 bl = true;
                 break;
             }

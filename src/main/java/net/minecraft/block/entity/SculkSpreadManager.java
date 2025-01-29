@@ -3,9 +3,7 @@ package net.minecraft.block.entity;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -25,8 +23,6 @@ import net.minecraft.block.MultifaceBlock;
 import net.minecraft.block.SculkSpreadable;
 import net.minecraft.block.SculkVeinBlock;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
@@ -39,7 +35,6 @@ import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldEvents;
-import org.slf4j.Logger;
 
 public class SculkSpreadManager {
     public static final int field_37609 = 24;
@@ -55,7 +50,6 @@ public class SculkSpreadManager {
     private final int spreadChance;
     private final int decayChance;
     private List<SculkSpreadManager.Cursor> cursors = new ArrayList<>();
-    private static final Logger LOGGER = LogUtils.getLogger();
 
     public SculkSpreadManager(boolean worldGen, TagKey<Block> replaceableTag, int extraBlockChance, int maxDistance, int spreadChance, int decayChance) {
         this.worldGen = worldGen;
@@ -108,27 +102,12 @@ public class SculkSpreadManager {
     }
 
     public void readNbt(NbtCompound nbt) {
-        if (nbt.contains("cursors", NbtElement.LIST_TYPE)) {
-            this.cursors.clear();
-            List<SculkSpreadManager.Cursor> list = SculkSpreadManager.Cursor.CODEC
-                .listOf()
-                .parse(new Dynamic<>(NbtOps.INSTANCE, nbt.getList("cursors", NbtElement.COMPOUND_TYPE)))
-                .resultOrPartial(LOGGER::error)
-                .orElseGet(ArrayList::new);
-            int i = Math.min(list.size(), 32);
-
-            for (int j = 0; j < i; j++) {
-                this.addCursor(list.get(j));
-            }
-        }
+        this.cursors.clear();
+        nbt.get("cursors", SculkSpreadManager.Cursor.CODEC.sizeLimitedListOf(32)).orElse(List.of()).forEach(this::addCursor);
     }
 
     public void writeNbt(NbtCompound nbt) {
-        SculkSpreadManager.Cursor.CODEC
-            .listOf()
-            .encodeStart(NbtOps.INSTANCE, this.cursors)
-            .resultOrPartial(LOGGER::error)
-            .ifPresent(cursorsNbt -> nbt.put("cursors", cursorsNbt));
+        nbt.put("cursors", SculkSpreadManager.Cursor.CODEC.listOf(), this.cursors);
     }
 
     public void spread(BlockPos pos, int charge) {
