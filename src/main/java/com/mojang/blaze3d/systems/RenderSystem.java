@@ -23,11 +23,15 @@ import net.minecraft.client.gl.GlUsage;
 import net.minecraft.client.gl.GpuBuffer;
 import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.gl.ShaderProgramKey;
+import net.minecraft.client.gl.VertexBuffer;
+import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Fog;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormat;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.texture.AbstractTexture;
 import net.minecraft.client.texture.TextureManager;
+import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.client.util.tracy.TracyFrameCapturer;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.TimeSupplier;
@@ -84,12 +88,15 @@ public class RenderSystem {
     private static Fog shaderFog = Fog.DUMMY;
     private static final Vector3f[] shaderLightDirections = new Vector3f[2];
     private static float shaderGameTime;
+    private static Vector3f modelOffset = new Vector3f();
     private static float shaderLineWidth = 1.0F;
     private static String apiDescription = "Unknown";
     @Nullable
     private static ShaderProgram shader;
     private static final AtomicLong pollEventsWaitStart = new AtomicLong();
     private static final AtomicBoolean pollingEvents = new AtomicBoolean(false);
+    @Nullable
+    private static VertexBuffer QUAD_VERTICES;
 
     public static void initRenderThread() {
         if (renderThread != null) {
@@ -444,11 +451,6 @@ public class RenderSystem {
         GLX._setGlfwErrorCallback(callback);
     }
 
-    public static void renderCrosshair(int size) {
-        assertOnRenderThread();
-        GLX._renderCrosshair(size, true, true, true);
-    }
-
     public static String getCapsString() {
         assertOnRenderThread();
         return "Using framebuffer using OpenGL 3.2";
@@ -743,6 +745,39 @@ public class RenderSystem {
     public static ProjectionType getProjectionType() {
         assertOnRenderThread();
         return projectionType;
+    }
+
+    public static VertexBuffer getQuadVertices() {
+        if (QUAD_VERTICES == null) {
+            try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.POSITION.getVertexSizeByte() * 4)) {
+                BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
+                bufferBuilder.vertex(0.0F, 0.0F, 0.0F);
+                bufferBuilder.vertex(1.0F, 0.0F, 0.0F);
+                bufferBuilder.vertex(1.0F, 1.0F, 0.0F);
+                bufferBuilder.vertex(0.0F, 1.0F, 0.0F);
+                QUAD_VERTICES = new VertexBuffer(GlUsage.STATIC_WRITE);
+                QUAD_VERTICES.bind();
+                QUAD_VERTICES.upload(bufferBuilder.end());
+                VertexBuffer.unbind();
+            }
+        }
+
+        return QUAD_VERTICES;
+    }
+
+    public static void setModelOffset(float f, float g, float h) {
+        assertOnRenderThread();
+        modelOffset.set(f, g, h);
+    }
+
+    public static void resetModelOffset() {
+        assertOnRenderThread();
+        modelOffset.set(0.0F, 0.0F, 0.0F);
+    }
+
+    public static Vector3f getModelOffset() {
+        assertOnRenderThread();
+        return modelOffset;
     }
 
     /**

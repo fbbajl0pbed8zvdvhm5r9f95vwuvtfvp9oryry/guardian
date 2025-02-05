@@ -308,7 +308,7 @@ public class Raid {
                     } else {
                         boolean bl2 = this.preCalculatedRaidersSpawnLocation.isPresent();
                         boolean bl3 = !bl2 && this.preRaidTicks % 5 == 0;
-                        if (bl2 && !world.shouldTickEntity(this.preCalculatedRaidersSpawnLocation.get())) {
+                        if (bl2 && !world.shouldTickEntityAt(this.preCalculatedRaidersSpawnLocation.get())) {
                             bl3 = true;
                         }
 
@@ -647,7 +647,7 @@ public class Raid {
                 if (!world.isNearOccupiedPointOfInterest(mutable) || i <= 7) {
                     int n = 10;
                     if (world.isRegionLoaded(mutable.getX() - 10, mutable.getZ() - 10, mutable.getX() + 10, mutable.getZ() + 10)
-                        && world.shouldTickEntity(mutable)
+                        && world.shouldTickEntityAt(mutable)
                         && (
                             RAVAGER_SPAWN_LOCATION.isSpawnPositionOk(world, mutable, EntityType.RAVAGER)
                                 || world.getBlockState(mutable.down()).isOf(Blocks.SNOW) && world.getBlockState(mutable).isAir()

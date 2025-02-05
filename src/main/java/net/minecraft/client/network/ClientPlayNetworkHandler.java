@@ -652,7 +652,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     public void onUpdateSelectedSlot(UpdateSelectedSlotS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
         if (PlayerInventory.isValidHotbarIndex(packet.slot())) {
-            this.client.player.getInventory().selectedSlot = packet.slot();
+            this.client.player.getInventory().setSelectedSlot(packet.slot());
         }
     }
 

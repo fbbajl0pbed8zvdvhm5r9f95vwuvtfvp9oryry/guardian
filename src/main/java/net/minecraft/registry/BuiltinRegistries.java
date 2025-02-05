@@ -9,6 +9,7 @@ import net.minecraft.enchantment.provider.EnchantmentProviders;
 import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.decoration.painting.PaintingVariants;
 import net.minecraft.entity.passive.CatVariants;
+import net.minecraft.entity.passive.ChickenVariants;
 import net.minecraft.entity.passive.CowVariants;
 import net.minecraft.entity.passive.FrogVariants;
 import net.minecraft.entity.passive.PigVariants;
@@ -73,6 +74,7 @@ public class BuiltinRegistries {
         .addRegistry(RegistryKeys.INSTRUMENT, Instruments::bootstrap)
         .addRegistry(RegistryKeys.PIG_VARIANT, PigVariants::bootstrap)
         .addRegistry(RegistryKeys.COW_VARIANT, CowVariants::bootstrap)
+        .addRegistry(RegistryKeys.CHICKEN_VARIANT, ChickenVariants::bootstrap)
         .addRegistry(RegistryKeys.TEST_ENVIRONMENT, TestEnvironments::bootstrap)
         .addRegistry(RegistryKeys.TEST_INSTANCE, TestInstances::bootstrap)
         .addRegistry(RegistryKeys.FROG_VARIANT, FrogVariants::bootstrap)

@@ -205,6 +205,7 @@ public abstract class RenderPhase {
     protected static final RenderPhase.ShaderProgram TRIPWIRE_PROGRAM = new RenderPhase.ShaderProgram(ShaderProgramKeys.RENDERTYPE_TRIPWIRE);
     protected static final RenderPhase.ShaderProgram END_PORTAL_PROGRAM = new RenderPhase.ShaderProgram(ShaderProgramKeys.RENDERTYPE_END_PORTAL);
     protected static final RenderPhase.ShaderProgram END_GATEWAY_PROGRAM = new RenderPhase.ShaderProgram(ShaderProgramKeys.RENDERTYPE_END_GATEWAY);
+    protected static final RenderPhase.ShaderProgram WORLD_BORDER_PROGRAM = new RenderPhase.ShaderProgram(ShaderProgramKeys.RENDERTYPE_WORLD_BORDER);
     protected static final RenderPhase.ShaderProgram CLOUDS_PROGRAM = new RenderPhase.ShaderProgram(ShaderProgramKeys.RENDERTYPE_CLOUDS);
     protected static final RenderPhase.ShaderProgram LINES_PROGRAM = new RenderPhase.ShaderProgram(ShaderProgramKeys.RENDERTYPE_LINES);
     protected static final RenderPhase.ShaderProgram GUI_PROGRAM = new RenderPhase.ShaderProgram(ShaderProgramKeys.RENDERTYPE_GUI);

@@ -2,12 +2,14 @@ package net.minecraft.server.world;
 
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.Long2ByteMap;
+import it.unimi.dsi.fastutil.longs.Long2ByteMaps;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2IntMap;
 import it.unimi.dsi.fastutil.longs.Long2IntMaps;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongConsumer;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -20,9 +22,11 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import javax.annotation.Nullable;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.TriState;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.thread.TaskExecutor;
+import net.minecraft.world.SpawnHelper;
 import net.minecraft.world.chunk.WorldChunk;
 import org.slf4j.Logger;
 
@@ -166,9 +170,24 @@ public abstract class ChunkLevelManager {
         return this.distanceFromNearestPlayerTracker.distanceFromNearestPlayer.size();
     }
 
-    public boolean shouldTick(long chunkPos) {
+    public TriState shouldTick(long chunkPos) {
         this.distanceFromNearestPlayerTracker.updateLevels();
-        return this.distanceFromNearestPlayerTracker.distanceFromNearestPlayer.containsKey(chunkPos);
+        int i = this.distanceFromNearestPlayerTracker.getLevel(chunkPos);
+        if (i <= SpawnHelper.field_56560) {
+            return TriState.TRUE;
+        } else {
+            return i > 8 ? TriState.FALSE : TriState.DEFAULT;
+        }
+    }
+
+    public void forEachBlockTickingChunk(LongConsumer chunkPosConsumer) {
+        for (Entry entry : Long2ByteMaps.fastIterable(this.simulationDistanceLevelPropagator.levels)) {
+            byte b = entry.getByteValue();
+            long l = entry.getLongKey();
+            if (ChunkLevels.shouldTickBlocks(b)) {
+                chunkPosConsumer.accept(l);
+            }
+        }
     }
 
     public LongIterator iterateChunkPosToTick() {

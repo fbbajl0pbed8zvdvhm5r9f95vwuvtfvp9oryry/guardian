@@ -224,7 +224,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, NamedS
     }
 
     @Override
-    public void onStateReplaced(BlockPos pos, BlockState oldState) {
+    public void onBlockReplaced(BlockPos pos, BlockState oldState) {
         if (oldState.get(LecternBlock.HAS_BOOK) && this.world != null) {
             Direction direction = oldState.get(LecternBlock.FACING);
             ItemStack itemStack = this.getBook().copy();

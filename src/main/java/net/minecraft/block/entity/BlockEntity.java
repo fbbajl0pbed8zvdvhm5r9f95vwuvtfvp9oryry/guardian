@@ -395,7 +395,7 @@ public abstract class BlockEntity {
         this.removed = false;
     }
 
-    public void onStateReplaced(BlockPos pos, BlockState oldState) {
+    public void onBlockReplaced(BlockPos pos, BlockState oldState) {
         if (this instanceof Inventory inventory && this.world != null) {
             ItemScatterer.spawn(this.world, pos, inventory);
         }

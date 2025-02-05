@@ -55,7 +55,8 @@ public class ChickenEntityModel extends EntityModel<ChickenEntityRenderState> {
      * The key of the wattle model part, whose value is {@value}.
      */
     public static final String RED_THING = "red_thing";
-    public static final ModelTransformer BABY_TRANSFORMER = new BabyModelTransformer(Set.of("head", "beak", "red_thing"));
+    public static final float field_56579 = 16.0F;
+    public static final ModelTransformer BABY_TRANSFORMER = new BabyModelTransformer(false, 5.0F, 2.0F, 2.0F, 1.99F, 24.0F, Set.of("head", "beak", "red_thing"));
     private final ModelPart head;
     private final ModelPart rightLeg;
     private final ModelPart leftLeg;
@@ -72,9 +73,13 @@ public class ChickenEntityModel extends EntityModel<ChickenEntityRenderState> {
     }
 
     public static TexturedModelData getTexturedModelData() {
+        ModelData modelData = getModelData();
+        return TexturedModelData.of(modelData, 64, 32);
+    }
+
+    protected static ModelData getModelData() {
         ModelData modelData = new ModelData();
         ModelPartData modelPartData = modelData.getRoot();
-        int i = 16;
         ModelPartData modelPartData2 = modelPartData.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create().uv(0, 0).cuboid(-2.0F, -6.0F, -2.0F, 4.0F, 6.0F, 3.0F),
@@ -102,7 +107,7 @@ public class ChickenEntityModel extends EntityModel<ChickenEntityRenderState> {
             ModelPartBuilder.create().uv(24, 13).cuboid(-1.0F, 0.0F, -3.0F, 1.0F, 4.0F, 6.0F),
             ModelTransform.pivot(4.0F, 13.0F, 0.0F)
         );
-        return TexturedModelData.of(modelData, 64, 32);
+        return modelData;
     }
 
     public void setAngles(ChickenEntityRenderState chickenEntityRenderState) {

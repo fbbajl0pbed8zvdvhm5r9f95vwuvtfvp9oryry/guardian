@@ -121,7 +121,9 @@ public class SetBlockCommand {
 
         if (bl
             && !block.setBlockState(
-                serverWorld, pos, Block.NOTIFY_LISTENERS | (strict ? Block.FORCE_STATE | Block.SKIP_DROPS | Block.SKIP_CALLBACKS : Block.SKIP_CALLBACKS)
+                serverWorld,
+                pos,
+                Block.NOTIFY_LISTENERS | (strict ? Block.FORCE_STATE_AND_SKIP_CALLBACKS_AND_DROPS : Block.SKIP_BLOCK_ENTITY_REPLACED_CALLBACK)
             )) {
             throw FAILED_EXCEPTION.create();
         }

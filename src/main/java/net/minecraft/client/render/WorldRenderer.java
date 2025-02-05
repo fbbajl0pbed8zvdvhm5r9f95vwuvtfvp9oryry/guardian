@@ -341,6 +341,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             this.cameraChunkY = j;
             this.cameraChunkZ = k;
             this.chunks.updateCameraPosition(ChunkSectionPos.from(vec3d));
+            this.worldBorderRendering.markBuffersDirty();
         }
 
         this.chunkBuilder.setCameraPosition(vec3d);
@@ -435,7 +436,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
 
         profiler.swap("fog");
-        float h = gameRenderer.getViewDistance();
+        float h = gameRenderer.getViewDistanceBlocks();
         boolean bl2 = this.client.world.getDimensionEffects().useThickFog(MathHelper.floor(d), MathHelper.floor(e))
             || this.client.inGameHud.getBossBarHud().shouldThickenFog();
         Vector4f vector4f = BackgroundRenderer.getFogColor(
@@ -688,7 +689,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         renderPass.setRenderer(() -> this.cloudRenderer.renderClouds(color, renderMode, cloudHeight, positionMatrix, projectionMatrix, cameraPos, ticks));
     }
 
-    private void renderWeather(FrameGraphBuilder frameGraphBuilder, Vec3d pos, float tickProgress, Fog fog) {
+    private void renderWeather(FrameGraphBuilder frameGraphBuilder, Vec3d cameraPos, float tickProgress, Fog fog) {
         int i = this.client.options.getClampedViewDistance() * 16;
         float f = this.client.gameRenderer.getFarPlaneDistance();
         RenderPass renderPass = frameGraphBuilder.createPass("weather");
@@ -701,8 +702,8 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         renderPass.setRenderer(() -> {
             RenderSystem.setShaderFog(fog);
             VertexConsumerProvider.Immediate immediate = this.bufferBuilders.getEntityVertexConsumers();
-            this.weatherRendering.renderPrecipitation(this.client.world, immediate, this.ticks, tickProgress, pos);
-            this.worldBorderRendering.render(this.world.getWorldBorder(), pos, i, f);
+            this.weatherRendering.renderPrecipitation(this.client.world, immediate, this.ticks, tickProgress, cameraPos);
+            this.worldBorderRendering.render(this.world.getWorldBorder(), cameraPos, i, f);
             immediate.draw();
         });
     }

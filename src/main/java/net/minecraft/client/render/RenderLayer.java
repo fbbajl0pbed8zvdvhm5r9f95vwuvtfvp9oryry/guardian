@@ -1,6 +1,7 @@
 package net.minecraft.client.render;
 
 import com.google.common.collect.ImmutableList;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -8,6 +9,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gl.VertexBuffer;
 import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.client.gui.screen.SplashOverlay;
 import net.minecraft.client.render.block.entity.EndPortalBlockEntityRenderer;
@@ -787,8 +789,24 @@ public abstract class RenderLayer extends RenderPhase {
             .cull(ENABLE_CULLING)
             .build(false)
     );
-    private static final RenderLayer WORLD_BORDER_COLOR_MASK = createWorldBorder(false);
-    private static final RenderLayer WORLD_BORDER_ALL_MASK = createWorldBorder(true);
+    private static final RenderLayer WORLD_BORDER = of(
+        "world_border",
+        VertexFormats.POSITION_TEXTURE,
+        VertexFormat.DrawMode.QUADS,
+        1536,
+        false,
+        false,
+        RenderLayer.MultiPhaseParameters.builder()
+            .program(WORLD_BORDER_PROGRAM)
+            .texture(new RenderPhase.Texture(WorldBorderRendering.FORCEFIELD, TriState.FALSE, false))
+            .transparency(OVERLAY_TRANSPARENCY)
+            .lightmap(ENABLE_LIGHTMAP)
+            .target(WEATHER_TARGET)
+            .writeMaskState(ALL_MASK)
+            .layering(WORLD_BORDER_LAYERING)
+            .cull(DISABLE_CULLING)
+            .build(false)
+    );
     private static final Function<Identifier, RenderLayer> OPAQUE_PARTICLE = Util.memoize(
         texture -> of(
             "opaque_particle",
@@ -1417,29 +1435,8 @@ public abstract class RenderLayer extends RenderPhase {
         return DEBUG_SECTION_QUADS;
     }
 
-    private static RenderLayer createWorldBorder(boolean allMask) {
-        return of(
-            "world_border",
-            VertexFormats.POSITION_TEXTURE,
-            VertexFormat.DrawMode.QUADS,
-            1536,
-            false,
-            false,
-            RenderLayer.MultiPhaseParameters.builder()
-                .program(POSITION_TEXTURE_PROGRAM)
-                .texture(new RenderPhase.Texture(WorldBorderRendering.FORCEFIELD, TriState.FALSE, false))
-                .transparency(OVERLAY_TRANSPARENCY)
-                .lightmap(ENABLE_LIGHTMAP)
-                .target(WEATHER_TARGET)
-                .writeMaskState(allMask ? ALL_MASK : COLOR_MASK)
-                .layering(WORLD_BORDER_LAYERING)
-                .cull(DISABLE_CULLING)
-                .build(false)
-        );
-    }
-
-    public static RenderLayer getWorldBorder(boolean allMask) {
-        return allMask ? WORLD_BORDER_ALL_MASK : WORLD_BORDER_COLOR_MASK;
+    public static RenderLayer getWorldBorder() {
+        return WORLD_BORDER;
     }
 
     public static RenderLayer getOpaqueParticle(Identifier texture) {
@@ -1586,7 +1583,10 @@ public abstract class RenderLayer extends RenderPhase {
 
     public void draw(BuiltBuffer buffer) {
         this.startDrawing();
-        BufferRenderer.drawWithGlobalProgram(buffer);
+        VertexBuffer vertexBuffer = buffer.getDrawParameters().format().getBuffer();
+        vertexBuffer.bind();
+        vertexBuffer.upload(buffer);
+        vertexBuffer.draw(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
         this.endDrawing();
     }
 

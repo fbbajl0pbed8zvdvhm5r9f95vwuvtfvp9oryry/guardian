@@ -1,6 +1,7 @@
 package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.structure.StructurePlacementData;
@@ -63,10 +64,14 @@ public class FossilFeature extends Feature<FossilFeatureConfig> {
 
         structurePlacementData.clearProcessors();
         fossilFeatureConfig.fossilProcessors.value().getList().forEach(structurePlacementData::addProcessor);
-        structureTemplate.place(structureWorldAccess, blockPos3, blockPos3, structurePlacementData, random, 260);
+        structureTemplate.place(
+            structureWorldAccess, blockPos3, blockPos3, structurePlacementData, random, Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK
+        );
         structurePlacementData.clearProcessors();
         fossilFeatureConfig.overlayProcessors.value().getList().forEach(structurePlacementData::addProcessor);
-        structureTemplate2.place(structureWorldAccess, blockPos3, blockPos3, structurePlacementData, random, 260);
+        structureTemplate2.place(
+            structureWorldAccess, blockPos3, blockPos3, structurePlacementData, random, Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK
+        );
         return true;
     }
 

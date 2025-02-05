@@ -51,6 +51,7 @@ import net.minecraft.component.type.WrittenBookContentComponent;
 import net.minecraft.entity.decoration.painting.PaintingVariant;
 import net.minecraft.entity.passive.AxolotlEntity;
 import net.minecraft.entity.passive.CatVariant;
+import net.minecraft.entity.passive.ChickenVariant;
 import net.minecraft.entity.passive.CowVariant;
 import net.minecraft.entity.passive.FoxEntity;
 import net.minecraft.entity.passive.FrogVariant;
@@ -72,6 +73,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.LazyRegistryEntryReference;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.sound.SoundEvent;
@@ -324,6 +326,11 @@ public class DataComponentTypes {
     );
     public static final ComponentType<RegistryEntry<CowVariant>> COW_VARIANT = register(
         "cow/variant", builder -> builder.codec(CowVariant.ENTRY_CODEC).packetCodec(CowVariant.ENTRY_PACKET_CODEC)
+    );
+    public static final ComponentType<LazyRegistryEntryReference<ChickenVariant>> CHICKEN_VARIANT = register(
+        "chicken/variant",
+        builder -> builder.codec(LazyRegistryEntryReference.createCodec(RegistryKeys.CHICKEN_VARIANT, ChickenVariant.ENTRY_CODEC))
+            .packetCodec(LazyRegistryEntryReference.createPacketCodec(RegistryKeys.CHICKEN_VARIANT, ChickenVariant.ENTRY_PACKET_CODEC))
     );
     public static final ComponentType<RegistryEntry<FrogVariant>> FROG_VARIANT = register(
         "frog/variant", builder -> builder.codec(FrogVariant.ENTRY_CODEC).packetCodec(FrogVariant.PACKET_CODEC)

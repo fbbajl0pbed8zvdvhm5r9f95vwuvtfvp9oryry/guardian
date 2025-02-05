@@ -56,8 +56,8 @@ import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeyedValue;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.RegistryPair;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.entry.LazyRegistryEntryReference;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.BlockTags;
@@ -70,6 +70,7 @@ import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.resource.featuretoggle.ToggleableFeature;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.screen.slot.Slot;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
@@ -471,16 +472,15 @@ public class Item implements ToggleableFeature, ItemConvertible {
     }
 
     /**
-     * Called on both the client and the server every tick if the item is in the player's inventory.
+     * Called on both the client and the server every tick if the item is in a player or other entity's inventory.
      * 
      * <p>This method is called on both the logical client and logical server, so take caution
      * when overriding this method. The logical side can be checked using {@link
      * World#isClient}.
      * 
-     * @param entity the entity holding the item; usually a player
-     * @param selected whether the item is in the selected hotbar slot
+     * @param entity the entity holding the item
      */
-    public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
+    public void inventoryTick(ItemStack stack, ServerWorld world, Entity entity, @Nullable EquipmentSlot slot) {
     }
 
     /**
@@ -718,7 +718,7 @@ public class Item implements ToggleableFeature, ItemConvertible {
         }
 
         public Item.Settings jukeboxPlayable(RegistryKey<JukeboxSong> songKey) {
-            return this.component(DataComponentTypes.JUKEBOX_PLAYABLE, new JukeboxPlayableComponent(new RegistryPair<>(songKey)));
+            return this.component(DataComponentTypes.JUKEBOX_PLAYABLE, new JukeboxPlayableComponent(new LazyRegistryEntryReference<>(songKey)));
         }
 
         public Item.Settings enchantable(int enchantability) {

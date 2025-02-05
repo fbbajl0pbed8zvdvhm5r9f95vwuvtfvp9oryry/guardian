@@ -266,6 +266,10 @@ public class ShaderProgram implements AutoCloseable {
             this.gameTime.set(RenderSystem.getShaderGameTime());
         }
 
+        if (this.modelOffset != null) {
+            this.modelOffset.set(RenderSystem.getModelOffset());
+        }
+
         if (this.screenSize != null) {
             this.screenSize.set((float)window.getFramebufferWidth(), (float)window.getFramebufferHeight());
         }

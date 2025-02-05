@@ -59,7 +59,7 @@ public class GroupEntry extends CombinedEntry {
         }
 
         @Override
-        public GroupEntry.Builder sequenceEntry(LootPoolEntry.Builder<?> entry) {
+        public GroupEntry.Builder groupEntry(LootPoolEntry.Builder<?> entry) {
             this.entries.add(entry.build());
             return this;
         }

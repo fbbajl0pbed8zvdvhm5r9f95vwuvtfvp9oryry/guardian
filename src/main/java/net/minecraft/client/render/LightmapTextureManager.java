@@ -8,6 +8,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.client.gl.SimpleFramebuffer;
+import net.minecraft.client.gl.VertexBuffer;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffects;
@@ -124,12 +125,10 @@ public class LightmapTextureManager implements AutoCloseable {
                 shaderProgram.getUniformOrDefault("DarkenWorldFactor").set(this.renderer.getSkyDarkness(tickProgress));
                 shaderProgram.getUniformOrDefault("BrightnessFactor").set(Math.max(0.0F, r - j));
                 this.lightmapFramebuffer.beginWrite(true);
-                BufferBuilder bufferBuilder = RenderSystem.renderThreadTesselator().begin(VertexFormat.DrawMode.QUADS, VertexFormats.BLIT_SCREEN);
-                bufferBuilder.vertex(0.0F, 0.0F, 0.0F);
-                bufferBuilder.vertex(1.0F, 0.0F, 0.0F);
-                bufferBuilder.vertex(1.0F, 1.0F, 0.0F);
-                bufferBuilder.vertex(0.0F, 1.0F, 0.0F);
-                BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
+                VertexBuffer vertexBuffer = RenderSystem.getQuadVertices();
+                vertexBuffer.bind();
+                vertexBuffer.draw(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
+                VertexBuffer.unbind();
                 this.lightmapFramebuffer.endWrite();
                 profiler.pop();
             }

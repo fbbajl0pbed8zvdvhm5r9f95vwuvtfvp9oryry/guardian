@@ -41,6 +41,9 @@ public class GameRules {
     public static final GameRules.Key<GameRules.BooleanRule> DO_FIRE_TICK = register(
         "doFireTick", GameRules.Category.UPDATES, GameRules.BooleanRule.create(true)
     );
+    public static final GameRules.Key<GameRules.BooleanRule> ALLOW_FIRE_TICKS_AWAY_FROM_PLAYER = register(
+        "allowFireTicksAwayFromPlayer", GameRules.Category.UPDATES, GameRules.BooleanRule.create(false)
+    );
     /**
      * A {@linkplain Rule game rule} which regulates whether mobs can modify the world.
      * 

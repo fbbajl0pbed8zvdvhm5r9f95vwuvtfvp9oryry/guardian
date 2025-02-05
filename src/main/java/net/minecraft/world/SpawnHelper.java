@@ -56,6 +56,7 @@ public final class SpawnHelper {
     private static final int MIN_SPAWN_DISTANCE = 24;
     public static final int field_30972 = 8;
     public static final int field_30973 = 128;
+    public static final int field_56560 = MathHelper.floor(8.0F / MathHelper.SQUARE_ROOT_OF_TWO);
     static final int CHUNK_AREA = (int)Math.pow(17.0, 2.0);
     private static final SpawnGroup[] SPAWNABLE_GROUPS = Stream.of(SpawnGroup.values())
         .filter(spawnGroup -> spawnGroup != SpawnGroup.MISC)
@@ -213,11 +214,14 @@ public final class SpawnHelper {
     private static boolean isAcceptableSpawnPosition(ServerWorld world, Chunk chunk, BlockPos.Mutable pos, double squaredDistance) {
         if (squaredDistance <= 576.0) {
             return false;
-        } else {
-            return world.getSpawnPos().isWithinDistance(new Vec3d(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5), 24.0)
-                ? false
-                : Objects.equals(new ChunkPos(pos), chunk.getPos()) || world.shouldTick(pos);
         }
+
+        if (world.getSpawnPos().isWithinDistance(new Vec3d(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5), 24.0)) {
+            return false;
+        }
+
+        ChunkPos chunkPos = new ChunkPos(pos);
+        return Objects.equals(chunkPos, chunk.getPos()) || world.canSpawnEntitiesAt(chunkPos);
     }
 
     private static boolean canSpawn(

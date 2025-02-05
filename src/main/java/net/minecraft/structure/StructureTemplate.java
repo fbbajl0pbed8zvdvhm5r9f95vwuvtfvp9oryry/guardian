@@ -295,7 +295,9 @@ public class StructureTemplate {
                     BlockState blockState = structureBlockInfo.state.mirror(placementData.getMirror()).rotate(placementData.getRotation());
                     if (structureBlockInfo.nbt != null) {
                         world.setBlockState(
-                            blockPos, Blocks.BARRIER.getDefaultState(), Block.NO_REDRAW | Block.FORCE_STATE | Block.SKIP_DROPS | Block.SKIP_CALLBACKS
+                            blockPos,
+                            Blocks.BARRIER.getDefaultState(),
+                            Block.FORCE_STATE_AND_SKIP_CALLBACKS_AND_DROPS | Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK
                         );
                     }
 

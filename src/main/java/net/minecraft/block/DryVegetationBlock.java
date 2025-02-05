@@ -10,18 +10,18 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
-public class DeadBushBlock extends PlantBlock {
-    public static final MapCodec<DeadBushBlock> CODEC = createCodec(DeadBushBlock::new);
+public class DryVegetationBlock extends PlantBlock {
+    public static final MapCodec<DryVegetationBlock> CODEC = createCodec(DryVegetationBlock::new);
     private static final VoxelShape SHAPE = Block.createColumnShape(12.0, 0.0, 13.0);
     private static final int IDLE_SOUND_CHANCE = 150;
     private static final int IDLE_SOUND_BADLANDS_CHANCE_PENALTY = 5;
 
     @Override
-    public MapCodec<DeadBushBlock> getCodec() {
+    public MapCodec<? extends DryVegetationBlock> getCodec() {
         return CODEC;
     }
 
-    protected DeadBushBlock(AbstractBlock.Settings settings) {
+    protected DryVegetationBlock(AbstractBlock.Settings settings) {
         super(settings);
     }
 
@@ -32,7 +32,7 @@ public class DeadBushBlock extends PlantBlock {
 
     @Override
     protected boolean canPlantOnTop(BlockState floor, BlockView world, BlockPos pos) {
-        return floor.isIn(BlockTags.DEAD_BUSH_MAY_PLACE_ON);
+        return floor.isIn(BlockTags.DRY_VEGETATION_MAY_PLACE_ON);
     }
 
     @Override

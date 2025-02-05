@@ -24,7 +24,9 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.VerticalSurfaceType;
 import net.minecraft.util.math.intprovider.BiasedToBottomIntProvider;
 import net.minecraft.util.math.intprovider.ConstantIntProvider;
+import net.minecraft.util.math.intprovider.IntProvider;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
+import net.minecraft.util.math.intprovider.WeightedListIntProvider;
 import net.minecraft.util.math.noise.DoublePerlinNoiseSampler;
 import net.minecraft.world.gen.ProbabilityConfig;
 import net.minecraft.world.gen.blockpredicate.BlockPredicate;
@@ -50,6 +52,7 @@ public class VegetationConfiguredFeatures {
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_GRASS_JUNGLE = ConfiguredFeatures.of("patch_grass_jungle");
     public static final RegistryKey<ConfiguredFeature<?, ?>> SINGLE_PIECE_OF_GRASS = ConfiguredFeatures.of("single_piece_of_grass");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_DEAD_BUSH = ConfiguredFeatures.of("patch_dead_bush");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_DRY_GRASS = ConfiguredFeatures.of("patch_dry_grass");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_MELON = ConfiguredFeatures.of("patch_melon");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_WATERLILY = ConfiguredFeatures.of("patch_waterlily");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_TALL_GRASS = ConfiguredFeatures.of("patch_tall_grass");
@@ -229,6 +232,17 @@ public class VegetationConfiguredFeatures {
         );
         ConfiguredFeatures.register(
             featureRegisterable,
+            PATCH_DRY_GRASS,
+            Feature.RANDOM_PATCH,
+            createRandomPatchFeatureConfig(
+                new WeightedBlockStateProvider(
+                    Pool.<BlockState>builder().add(Blocks.SHORT_DRY_GRASS.getDefaultState(), 1).add(Blocks.TALL_DRY_GRASS.getDefaultState(), 1)
+                ),
+                64
+            )
+        );
+        ConfiguredFeatures.register(
+            featureRegisterable,
             PATCH_MELON,
             Feature.RANDOM_PATCH,
             new RandomPatchFeatureConfig(
@@ -280,7 +294,20 @@ public class VegetationConfiguredFeatures {
                 10,
                 PlacedFeatures.createEntry(
                     Feature.BLOCK_COLUMN,
-                    BlockColumnFeatureConfig.create(BiasedToBottomIntProvider.create(1, 3), BlockStateProvider.of(Blocks.CACTUS)),
+                    new BlockColumnFeatureConfig(
+                        List.of(
+                            BlockColumnFeatureConfig.createLayer(BiasedToBottomIntProvider.create(1, 3), BlockStateProvider.of(Blocks.CACTUS)),
+                            BlockColumnFeatureConfig.createLayer(
+                                new WeightedListIntProvider(
+                                    Pool.<IntProvider>builder().add(ConstantIntProvider.create(0), 3).add(ConstantIntProvider.create(1), 1).build()
+                                ),
+                                BlockStateProvider.of(Blocks.CACTUS_FLOWER)
+                            )
+                        ),
+                        Direction.UP,
+                        BlockPredicate.IS_AIR,
+                        false
+                    ),
                     BlockFilterPlacementModifier.of(
                         BlockPredicate.bothOf(BlockPredicate.IS_AIR, BlockPredicate.wouldSurvive(Blocks.CACTUS.getDefaultState(), BlockPos.ORIGIN))
                     )

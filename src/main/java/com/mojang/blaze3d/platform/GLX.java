@@ -12,14 +12,7 @@ import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.GlDebug;
-import net.minecraft.client.gl.ShaderProgramKeys;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
-import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormat;
-import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.Window;
-import net.minecraft.util.Colors;
 import net.minecraft.util.annotation.DeobfuscateClass;
 import org.lwjgl.Version;
 import org.lwjgl.glfw.GLFW;
@@ -111,55 +104,6 @@ public class GLX {
 
     public static String _getCpuInfo() {
         return cpuInfo == null ? "<unknown>" : cpuInfo;
-    }
-
-    public static void _renderCrosshair(int size, boolean drawX, boolean drawY, boolean drawZ) {
-        if (drawX || drawY || drawZ) {
-            RenderSystem.assertOnRenderThread();
-            GlStateManager._depthMask(false);
-            GlStateManager._disableCull();
-            RenderSystem.setShader(ShaderProgramKeys.RENDERTYPE_LINES);
-            Tessellator tessellator = RenderSystem.renderThreadTesselator();
-            BufferBuilder bufferBuilder = tessellator.begin(VertexFormat.DrawMode.LINES, VertexFormats.LINES);
-            RenderSystem.lineWidth(4.0F);
-            if (drawX) {
-                bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.BLACK).normal(1.0F, 0.0F, 0.0F);
-                bufferBuilder.vertex(size, 0.0F, 0.0F).color(Colors.BLACK).normal(1.0F, 0.0F, 0.0F);
-            }
-
-            if (drawY) {
-                bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.BLACK).normal(0.0F, 1.0F, 0.0F);
-                bufferBuilder.vertex(0.0F, size, 0.0F).color(Colors.BLACK).normal(0.0F, 1.0F, 0.0F);
-            }
-
-            if (drawZ) {
-                bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.BLACK).normal(0.0F, 0.0F, 1.0F);
-                bufferBuilder.vertex(0.0F, 0.0F, size).color(Colors.BLACK).normal(0.0F, 0.0F, 1.0F);
-            }
-
-            BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
-            RenderSystem.lineWidth(2.0F);
-            bufferBuilder = tessellator.begin(VertexFormat.DrawMode.LINES, VertexFormats.LINES);
-            if (drawX) {
-                bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.RED).normal(1.0F, 0.0F, 0.0F);
-                bufferBuilder.vertex(size, 0.0F, 0.0F).color(Colors.RED).normal(1.0F, 0.0F, 0.0F);
-            }
-
-            if (drawY) {
-                bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.GREEN).normal(0.0F, 1.0F, 0.0F);
-                bufferBuilder.vertex(0.0F, size, 0.0F).color(Colors.GREEN).normal(0.0F, 1.0F, 0.0F);
-            }
-
-            if (drawZ) {
-                bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(-8421377).normal(0.0F, 0.0F, 1.0F);
-                bufferBuilder.vertex(0.0F, 0.0F, size).color(-8421377).normal(0.0F, 0.0F, 1.0F);
-            }
-
-            BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
-            RenderSystem.lineWidth(1.0F);
-            GlStateManager._enableCull();
-            GlStateManager._depthMask(true);
-        }
     }
 
     public static <T> T make(Supplier<T> factory) {

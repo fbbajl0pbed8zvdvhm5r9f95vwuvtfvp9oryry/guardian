@@ -790,7 +790,7 @@ public class Blocks {
     );
     public static final Block DEAD_BUSH = register(
         "dead_bush",
-        DeadBushBlock::new,
+        DryVegetationBlock::new,
         AbstractBlock.Settings.create()
             .mapColor(MapColor.OAK_TAN)
             .replaceable()
@@ -805,6 +805,30 @@ public class Blocks {
         BushBlock::new,
         AbstractBlock.Settings.create()
             .mapColor(MapColor.DARK_GREEN)
+            .noCollision()
+            .breakInstantly()
+            .sounds(BlockSoundGroup.GRASS)
+            .burnable()
+            .pistonBehavior(PistonBehavior.DESTROY)
+    );
+    public static final Block SHORT_DRY_GRASS = register(
+        "short_dry_grass",
+        ShortDryGrassBlock::new,
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.YELLOW)
+            .replaceable()
+            .noCollision()
+            .breakInstantly()
+            .sounds(BlockSoundGroup.GRASS)
+            .burnable()
+            .pistonBehavior(PistonBehavior.DESTROY)
+    );
+    public static final Block TALL_DRY_GRASS = register(
+        "tall_dry_grass",
+        TallDryGrassBlock::new,
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.YELLOW)
+            .replaceable()
             .noCollision()
             .breakInstantly()
             .sounds(BlockSoundGroup.GRASS)
@@ -1902,6 +1926,17 @@ public class Blocks {
             .ticksRandomly()
             .strength(0.4F)
             .sounds(BlockSoundGroup.WOOL)
+            .pistonBehavior(PistonBehavior.DESTROY)
+    );
+    public static final Block CACTUS_FLOWER = register(
+        "cactus_flower",
+        CactusFlowerBlock::new,
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.PINK)
+            .noCollision()
+            .breakInstantly()
+            .burnable()
+            .sounds(BlockSoundGroup.CACTUS_FLOWER)
             .pistonBehavior(PistonBehavior.DESTROY)
     );
     public static final Block CLAY = register(
@@ -6361,7 +6396,7 @@ public class Blocks {
     public static final Block LEAF_LITTER = register(
         "leaf_litter",
         LeafLitterBlock::new,
-        AbstractBlock.Settings.create().mapColor(MapColor.DARK_GREEN).noCollision().sounds(BlockSoundGroup.LEAF_LITTER).pistonBehavior(PistonBehavior.DESTROY)
+        AbstractBlock.Settings.create().mapColor(MapColor.BROWN).noCollision().sounds(BlockSoundGroup.LEAF_LITTER).pistonBehavior(PistonBehavior.DESTROY)
     );
     public static final Block MOSS_BLOCK = register(
         "moss_block",

@@ -510,11 +510,11 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .input('A', Items.MILK_BUCKET)
             .input('B', Items.SUGAR)
             .input('C', Items.WHEAT)
-            .input('E', Items.EGG)
+            .input('E', ItemTags.EGGS)
             .pattern("AAA")
             .pattern("BEB")
             .pattern("CCC")
-            .criterion("has_egg", this.conditionsFromItem(Items.EGG))
+            .criterion("has_egg", this.conditionsFromTag(ItemTags.EGGS))
             .offerTo(this.exporter);
         this.createShaped(RecipeCategory.DECORATIONS, Blocks.CAMPFIRE)
             .input('L', ItemTags.LOGS)
@@ -1420,6 +1420,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
         this.offerCompactingRecipe(RecipeCategory.BUILDING_BLOCKS, Blocks.PACKED_ICE, Blocks.ICE);
         this.offerShapelessRecipe(Items.PINK_DYE, Blocks.PEONY, "pink_dye", 2);
         this.offerSingleOutputShapelessRecipe(Items.PINK_DYE, Blocks.PINK_TULIP, "pink_dye");
+        this.offerSingleOutputShapelessRecipe(Items.PINK_DYE, Blocks.CACTUS_FLOWER, "pink_dye");
         this.createShapeless(RecipeCategory.MISC, Items.PINK_DYE, 2)
             .input(Items.RED_DYE)
             .input(Items.WHITE_DYE)
@@ -1443,7 +1444,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
         this.createShapeless(RecipeCategory.FOOD, Items.PUMPKIN_PIE)
             .input(Blocks.PUMPKIN)
             .input(Items.SUGAR)
-            .input(Items.EGG)
+            .input(ItemTags.EGGS)
             .criterion("has_carved_pumpkin", this.conditionsFromItem(Blocks.CARVED_PUMPKIN))
             .criterion("has_pumpkin", this.conditionsFromItem(Blocks.PUMPKIN))
             .offerTo(this.exporter);

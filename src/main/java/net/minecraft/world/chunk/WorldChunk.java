@@ -300,7 +300,7 @@ public class WorldChunk extends Chunk {
             if (!this.world.isClient && bl5) {
                 BlockEntity blockEntity = this.world.getBlockEntity(pos);
                 if (blockEntity != null) {
-                    blockEntity.onStateReplaced(pos, blockState);
+                    blockEntity.onBlockReplaced(pos, blockState);
                 }
             }
 
@@ -315,7 +315,7 @@ public class WorldChunk extends Chunk {
             return null;
         }
 
-        if (!this.world.isClient && bl5) {
+        if (!this.world.isClient && (flags & 512) == 0) {
             state.onBlockAdded(this.world, pos, blockState, bl4);
         }
 
@@ -570,7 +570,7 @@ public class WorldChunk extends Chunk {
                     if (!(blockState.getBlock() instanceof FluidBlock)) {
                         BlockState blockState2 = Block.postProcessState(blockState, world, blockPos);
                         if (blockState2 != blockState) {
-                            world.setBlockState(blockPos, blockState2, Block.NO_REDRAW | Block.FORCE_STATE | Block.SKIP_CALLBACKS);
+                            world.setBlockState(blockPos, blockState2, Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK | Block.FORCE_STATE);
                         }
                     }
                 }

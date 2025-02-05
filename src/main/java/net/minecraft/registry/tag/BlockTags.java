@@ -112,6 +112,7 @@ public final class BlockTags {
     public static final TagKey<Block> FENCE_GATES = of("fence_gates");
     public static final TagKey<Block> UNSTABLE_BOTTOM_CENTER = of("unstable_bottom_center");
     public static final TagKey<Block> MUSHROOM_GROW_BLOCK = of("mushroom_grow_block");
+    public static final TagKey<Block> EDIBLE_FOR_SHEEP = of("edible_for_sheep");
     public static final TagKey<Block> INFINIBURN_OVERWORLD = of("infiniburn_overworld");
     public static final TagKey<Block> INFINIBURN_NETHER = of("infiniburn_nether");
     public static final TagKey<Block> INFINIBURN_END = of("infiniburn_end");
@@ -176,7 +177,7 @@ public final class BlockTags {
     public static final TagKey<Block> CONVERTABLE_TO_MUD = of("convertable_to_mud");
     public static final TagKey<Block> MANGROVE_LOGS_CAN_GROW_THROUGH = of("mangrove_logs_can_grow_through");
     public static final TagKey<Block> MANGROVE_ROOTS_CAN_GROW_THROUGH = of("mangrove_roots_can_grow_through");
-    public static final TagKey<Block> DEAD_BUSH_MAY_PLACE_ON = of("dead_bush_may_place_on");
+    public static final TagKey<Block> DRY_VEGETATION_MAY_PLACE_ON = of("dry_vegetation_may_place_on");
     public static final TagKey<Block> SNAPS_GOAT_HORN = of("snaps_goat_horn");
     public static final TagKey<Block> REPLACEABLE_BY_TREES = of("replaceable_by_trees");
     public static final TagKey<Block> REPLACEABLE_BY_MUSHROOMS = of("replaceable_by_mushrooms");

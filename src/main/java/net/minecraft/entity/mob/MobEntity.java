@@ -20,7 +20,6 @@ import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.provider.EnchantmentProviders;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
-import net.minecraft.entity.EntityEquipment;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentDropChances;
@@ -158,7 +157,6 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     @Nullable
     private LivingEntity target;
     private final MobVisibilityCache visibilityCache;
-    private EntityEquipment equipment = new EntityEquipment();
     private EquipmentDropChances equipmentDropChances = EquipmentDropChances.DEFAULT;
     private boolean canPickUpLoot;
     private boolean persistent;
@@ -390,10 +388,6 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         nbt.putBoolean("CanPickUpLoot", this.canPickUpLoot());
         nbt.putBoolean("PersistenceRequired", this.persistent);
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        if (!this.equipment.isEmpty()) {
-            nbt.put("equipment", EntityEquipment.CODEC, registryOps, this.equipment);
-        }
-
         if (!this.equipmentDropChances.equals(EquipmentDropChances.DEFAULT)) {
             nbt.put("drop_chances", EquipmentDropChances.CODEC, registryOps, this.equipmentDropChances);
         }
@@ -419,7 +413,6 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         this.setCanPickUpLoot(nbt.getBoolean("CanPickUpLoot"));
         this.persistent = nbt.getBoolean("PersistenceRequired");
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        this.equipment = nbt.get("equipment", EntityEquipment.CODEC, registryOps).orElseGet(EntityEquipment::new);
         this.equipmentDropChances = nbt.get("drop_chances", EquipmentDropChances.CODEC, registryOps).orElse(EquipmentDropChances.DEFAULT);
         this.readLeashDataFromNbt(nbt);
         this.setLeftHanded(nbt.getBoolean("LeftHanded"));
@@ -853,18 +846,6 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
 
     public void equipBodyArmor(ItemStack stack) {
         this.equipLootStack(EquipmentSlot.BODY, stack);
-    }
-
-    @Override
-    public ItemStack getEquippedStack(EquipmentSlot slot) {
-        return this.equipment.get(slot);
-    }
-
-    @Override
-    public void equipStack(EquipmentSlot slot, ItemStack stack) {
-        this.processEquippedStack(stack);
-        ItemStack itemStack = this.equipment.put(slot, stack);
-        this.onEquipStack(slot, itemStack, stack);
     }
 
     public Inventory createEquipmentInventory(final EquipmentSlot slot) {

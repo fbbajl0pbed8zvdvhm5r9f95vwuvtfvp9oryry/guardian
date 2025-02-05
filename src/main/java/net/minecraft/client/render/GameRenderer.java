@@ -90,7 +90,7 @@ public class GameRenderer implements AutoCloseable {
     private final MinecraftClient client;
     private final ResourceManager resourceManager;
     private final Random random = Random.create();
-    private float viewDistance;
+    private float viewDistanceBlocks;
     public final HeldItemRenderer firstPersonRenderer;
     private final BufferBuilderStorage buffers;
     private float nauseaEffectTime;
@@ -192,7 +192,13 @@ public class GameRenderer implements AutoCloseable {
         try {
             this.client
                 .getShaderLoader()
-                .preload(factory, ShaderProgramKeys.RENDERTYPE_GUI, ShaderProgramKeys.RENDERTYPE_GUI_OVERLAY, ShaderProgramKeys.POSITION_TEX_COLOR);
+                .preload(
+                    factory,
+                    ShaderProgramKeys.RENDERTYPE_GUI,
+                    ShaderProgramKeys.RENDERTYPE_GUI_OVERLAY,
+                    ShaderProgramKeys.POSITION_TEX_COLOR,
+                    ShaderProgramKeys.POSITION_COLOR
+                );
         } catch (IOException | ShaderLoader.LoadException exception) {
             throw new RuntimeException("Could not preload shaders for loading UI", exception);
         }
@@ -379,15 +385,15 @@ public class GameRenderer implements AutoCloseable {
         this.zoom = 1.0F;
     }
 
-    private void renderHand(Camera camera, float tickProgress, Matrix4f matrix4f) {
+    private void renderHand(Camera camera, float tickProgress, Matrix4f positionMatrix) {
         if (!this.renderingPanorama) {
-            Matrix4f matrix4f2 = this.getBasicProjectionMatrix(this.getFov(camera, tickProgress, false));
-            RenderSystem.setProjectionMatrix(matrix4f2, ProjectionType.PERSPECTIVE);
+            Matrix4f matrix4f = this.getBasicProjectionMatrix(this.getFov(camera, tickProgress, false));
+            RenderSystem.setProjectionMatrix(matrix4f, ProjectionType.PERSPECTIVE);
             MatrixStack matrixStack = new MatrixStack();
             matrixStack.push();
-            matrixStack.multiplyPositionMatrix(matrix4f.invert(new Matrix4f()));
+            matrixStack.multiplyPositionMatrix(positionMatrix.invert(new Matrix4f()));
             Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
-            matrix4fStack.pushMatrix().mul(matrix4f);
+            matrix4fStack.pushMatrix().mul(positionMatrix);
             this.tiltViewWhenHurt(matrixStack, tickProgress);
             if (this.client.options.getBobView().getValue()) {
                 this.bobView(matrixStack, tickProgress);
@@ -436,7 +442,7 @@ public class GameRenderer implements AutoCloseable {
     }
 
     public float getFarPlaneDistance() {
-        return this.viewDistance * 4.0F;
+        return this.viewDistanceBlocks * 4.0F;
     }
 
     public static float getNightVisionStrength(LivingEntity entity, float tickProgress) {
@@ -665,7 +671,7 @@ public class GameRenderer implements AutoCloseable {
         Entity entity = this.client.getCameraEntity() == null ? clientPlayerEntity : this.client.getCameraEntity();
         float g = this.client.world.getTickManager().shouldSkipTick(entity) ? 1.0F : f;
         camera.update(this.client.world, entity, !this.client.options.getPerspective().isFirstPerson(), this.client.options.getPerspective().isFrontView(), g);
-        this.viewDistance = this.client.options.getClampedViewDistance() * 16;
+        this.viewDistanceBlocks = this.client.options.getClampedViewDistance() * 16;
         float h = this.getFov(camera, f, true);
         Matrix4f matrix4f = this.getBasicProjectionMatrix(h);
         MatrixStack matrixStack = new MatrixStack();
@@ -768,8 +774,8 @@ public class GameRenderer implements AutoCloseable {
         return MathHelper.lerp(tickProgress, this.lastSkyDarkness, this.skyDarkness);
     }
 
-    public float getViewDistance() {
-        return this.viewDistance;
+    public float getViewDistanceBlocks() {
+        return this.viewDistanceBlocks;
     }
 
     public Camera getCamera() {

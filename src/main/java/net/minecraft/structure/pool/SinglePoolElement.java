@@ -12,6 +12,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.enums.StructureBlockMode;
 import net.minecraft.nbt.NbtCompound;
@@ -149,7 +150,7 @@ public class SinglePoolElement extends StructurePoolElement {
     ) {
         StructureTemplate structureTemplate = this.getStructure(structureTemplateManager);
         StructurePlacementData structurePlacementData = this.createPlacementData(rotation, box, liquidSettings, keepJigsaws);
-        if (!structureTemplate.place(world, pos, pivot, structurePlacementData, random, 18)) {
+        if (!structureTemplate.place(world, pos, pivot, structurePlacementData, random, Block.NOTIFY_LISTENERS | Block.FORCE_STATE)) {
             return false;
         }
 

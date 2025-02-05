@@ -97,7 +97,7 @@ public class GameTestState {
                 this.complete();
             }
 
-            if (this.tickedOnce || this.blockEntity.getBlockBox().streamChunkPos().allMatch(this.world::shouldTickTest)) {
+            if (this.tickedOnce || this.blockEntity.getBlockBox().streamChunkPos().allMatch(this.world::shouldTickTestAt)) {
                 this.tickedOnce = true;
                 this.tickTests();
                 if (this.isCompleted()) {

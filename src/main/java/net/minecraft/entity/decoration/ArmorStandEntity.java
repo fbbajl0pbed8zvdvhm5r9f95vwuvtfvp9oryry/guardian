@@ -8,7 +8,6 @@ import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityDimensions;
-import net.minecraft.entity.EntityEquipment;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
@@ -29,10 +28,8 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
@@ -88,7 +85,6 @@ public class ArmorStandEntity extends LivingEntity {
     );
     private static final Predicate<Entity> RIDEABLE_MINECART_PREDICATE = entity -> entity instanceof AbstractMinecartEntity abstractMinecartEntity
         && abstractMinecartEntity.isRideable();
-    private EntityEquipment equipment = new EntityEquipment();
     private boolean invisible;
     public long lastHitTime;
     private int disabledSlots;
@@ -143,30 +139,13 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     @Override
-    public ItemStack getEquippedStack(EquipmentSlot slot) {
-        return this.equipment.get(slot);
-    }
-
-    @Override
     public boolean canUseSlot(EquipmentSlot slot) {
         return slot != EquipmentSlot.BODY && slot != EquipmentSlot.SADDLE && !this.isSlotDisabled(slot);
     }
 
     @Override
-    public void equipStack(EquipmentSlot slot, ItemStack stack) {
-        this.processEquippedStack(stack);
-        ItemStack itemStack = this.equipment.put(slot, stack);
-        this.onEquipStack(slot, itemStack, stack);
-    }
-
-    @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        if (!this.equipment.isEmpty()) {
-            RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-            nbt.put("equipment", EntityEquipment.CODEC, registryOps, this.equipment);
-        }
-
         nbt.putBoolean("Invisible", this.isInvisible());
         nbt.putBoolean("Small", this.isSmall());
         nbt.putBoolean("ShowArms", this.shouldShowArms());
@@ -182,8 +161,6 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        this.equipment = nbt.get("equipment", EntityEquipment.CODEC, registryOps).orElseGet(EntityEquipment::new);
         this.setInvisible(nbt.getBoolean("Invisible"));
         this.setSmall(nbt.getBoolean("Small"));
         this.setShowArms(nbt.getBoolean("ShowArms"));

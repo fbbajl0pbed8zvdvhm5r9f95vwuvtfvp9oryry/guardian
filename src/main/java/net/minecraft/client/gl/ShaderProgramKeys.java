@@ -95,6 +95,7 @@ public class ShaderProgramKeys {
     public static final ShaderProgramKey RENDERTYPE_TRIPWIRE = register("rendertype_tripwire", VertexFormats.POSITION_COLOR_TEXTURE_LIGHT_NORMAL);
     public static final ShaderProgramKey RENDERTYPE_END_PORTAL = register("rendertype_end_portal", VertexFormats.POSITION);
     public static final ShaderProgramKey RENDERTYPE_END_GATEWAY = register("rendertype_end_gateway", VertexFormats.POSITION);
+    public static final ShaderProgramKey RENDERTYPE_WORLD_BORDER = register("rendertype_world_border", VertexFormats.POSITION_TEXTURE);
     public static final ShaderProgramKey RENDERTYPE_CLOUDS = register("rendertype_clouds", VertexFormats.POSITION_COLOR);
     public static final ShaderProgramKey RENDERTYPE_LINES = register("rendertype_lines", VertexFormats.LINES);
     public static final ShaderProgramKey RENDERTYPE_CRUMBLING = register("rendertype_crumbling", VertexFormats.POSITION_COLOR_TEXTURE_LIGHT_NORMAL);

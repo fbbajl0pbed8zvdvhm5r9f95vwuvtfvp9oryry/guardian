@@ -24,6 +24,10 @@ public class CactusBlock extends Block {
     public static final int MAX_AGE = 15;
     private static final VoxelShape OUTLINE_SHAPE = Block.createColumnShape(14.0, 0.0, 16.0);
     private static final VoxelShape COLLISION_SHAPE = Block.createColumnShape(14.0, 0.0, 15.0);
+    private static final int TALL_THRESHOLD = 3;
+    private static final int FLOWER_GROWTH_AGE = 8;
+    private static final double FLOWER_CHANCE_WHEN_SHORT = 0.1;
+    private static final double FLOWER_CHANCE_WHEN_TALL = 0.25;
 
     @Override
     public MapCodec<CactusBlock> getCodec() {
@@ -47,21 +51,28 @@ public class CactusBlock extends Block {
         BlockPos blockPos = pos.up();
         if (world.isAir(blockPos)) {
             int i = 1;
+            int j = state.get(AGE);
 
             while (world.getBlockState(pos.down(i)).isOf(this)) {
-                i++;
+                if (++i == 3 && j == 15) {
+                    return;
+                }
             }
 
-            if (i < 3) {
-                int j = state.get(AGE);
-                if (j == 15) {
-                    world.setBlockState(blockPos, this.getDefaultState());
-                    BlockState blockState = state.with(AGE, 0);
-                    world.setBlockState(pos, blockState, Block.NO_REDRAW | Block.SKIP_CALLBACKS);
-                    world.updateNeighbor(blockState, blockPos, this, null, false);
-                } else {
-                    world.setBlockState(pos, state.with(AGE, j + 1), Block.NO_REDRAW | Block.SKIP_CALLBACKS);
+            if (j == 8 && this.canPlaceAt(this.getDefaultState(), world, pos.up())) {
+                double d = i >= 3 ? 0.25 : 0.1;
+                if (random.nextDouble() <= d) {
+                    world.setBlockState(blockPos, Blocks.CACTUS_FLOWER.getDefaultState());
                 }
+            } else if (j == 15 && i < 3) {
+                world.setBlockState(blockPos, this.getDefaultState());
+                BlockState blockState = state.with(AGE, 0);
+                world.setBlockState(pos, blockState, Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK);
+                world.updateNeighbor(blockState, blockPos, this, null, false);
+            }
+
+            if (j < 15) {
+                world.setBlockState(pos, state.with(AGE, j + 1), Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK);
             }
         }
     }

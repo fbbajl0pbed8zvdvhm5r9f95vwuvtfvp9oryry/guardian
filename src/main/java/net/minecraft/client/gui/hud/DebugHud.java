@@ -4,6 +4,8 @@ import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.blaze3d.platform.GlDebugInfo;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.DataFixUtils;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
@@ -28,6 +30,9 @@ import net.minecraft.block.BlockState;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gl.GlUsage;
+import net.minecraft.client.gl.ShaderProgramKeys;
+import net.minecraft.client.gl.VertexBuffer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.debug.PacketSizeChart;
 import net.minecraft.client.gui.hud.debug.PieChart;
@@ -35,6 +40,10 @@ import net.minecraft.client.gui.hud.debug.PingChart;
 import net.minecraft.client.gui.hud.debug.RenderingChart;
 import net.minecraft.client.gui.hud.debug.TickChart;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.VertexFormat;
+import net.minecraft.client.render.VertexFormats;
+import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.fluid.FluidState;
@@ -46,6 +55,7 @@ import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.server.world.ServerChunkManager;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.property.Property;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
@@ -78,6 +88,7 @@ import net.minecraft.world.tick.TickManager;
 
 @Environment(EnvType.CLIENT)
 public class DebugHud {
+    private static final int field_56577 = 10;
     private static final int TEXT_COLOR = 14737632;
     private static final int field_32188 = 2;
     private static final int field_32189 = 2;
@@ -101,6 +112,7 @@ public class DebugHud {
     private final MinecraftClient client;
     private final DebugHud.AllocationRateCalculator allocationRateCalculator;
     private final TextRenderer textRenderer;
+    private final VertexBuffer debugCrosshairBuffer;
     private HitResult blockHit;
     private HitResult fluidHit;
     @Nullable
@@ -133,6 +145,20 @@ public class DebugHud {
         this.pingChart = new PingChart(this.textRenderer, this.pingLog);
         this.packetSizeChart = new PacketSizeChart(this.textRenderer, this.packetSizeLog);
         this.pieChart = new PieChart(this.textRenderer);
+
+        try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.LINES.getVertexSizeByte() * 12)) {
+            BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.LINES, VertexFormats.LINES);
+            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.RED).normal(1.0F, 0.0F, 0.0F);
+            bufferBuilder.vertex(10.0F, 0.0F, 0.0F).color(Colors.RED).normal(1.0F, 0.0F, 0.0F);
+            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.GREEN).normal(0.0F, 1.0F, 0.0F);
+            bufferBuilder.vertex(0.0F, 10.0F, 0.0F).color(Colors.GREEN).normal(0.0F, 1.0F, 0.0F);
+            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(-8421377).normal(0.0F, 0.0F, 1.0F);
+            bufferBuilder.vertex(0.0F, 0.0F, 10.0F).color(-8421377).normal(0.0F, 0.0F, 1.0F);
+            this.debugCrosshairBuffer = new VertexBuffer(GlUsage.STATIC_WRITE);
+            this.debugCrosshairBuffer.bind();
+            this.debugCrosshairBuffer.upload(bufferBuilder.end());
+            VertexBuffer.unbind();
+        }
     }
 
     public void resetChunk() {
@@ -668,6 +694,23 @@ public class DebugHud {
         this.tickNanosLog.clear();
         this.pingLog.clear();
         this.packetSizeLog.clear();
+    }
+
+    public void renderDebugCrosshair() {
+        GlStateManager._depthMask(false);
+        GlStateManager._disableCull();
+        RenderSystem.setShader(ShaderProgramKeys.RENDERTYPE_LINES);
+        this.debugCrosshairBuffer.bind();
+        RenderSystem.lineWidth(4.0F);
+        RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 1.0F);
+        this.debugCrosshairBuffer.draw(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
+        RenderSystem.lineWidth(2.0F);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        this.debugCrosshairBuffer.draw(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
+        VertexBuffer.unbind();
+        RenderSystem.lineWidth(1.0F);
+        GlStateManager._enableCull();
+        GlStateManager._depthMask(true);
     }
 
     @Environment(EnvType.CLIENT)

@@ -1,13 +1,19 @@
 package net.minecraft.entity.passive;
 
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
+import net.minecraft.component.ComponentType;
+import net.minecraft.component.ComponentsAccess;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.Variants;
 import net.minecraft.entity.ai.goal.AnimalMateGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FollowParentGoal;
@@ -20,10 +26,17 @@ import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.spawn.SpawnContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.LootTables;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.LazyRegistryEntryReference;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
@@ -31,11 +44,16 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.LocalDifficulty;
+import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 
 public class ChickenEntity extends AnimalEntity {
     private static final EntityDimensions BABY_BASE_DIMENSIONS = EntityType.CHICKEN.getDimensions().scaled(0.5F).withEyeHeight(0.2975F);
+    private static final TrackedData<RegistryEntry<ChickenVariant>> VARIANT = DataTracker.registerData(
+        ChickenEntity.class, TrackedDataHandlerRegistry.CHICKEN_VARIANT
+    );
     public float flapProgress;
     public float maxWingDeviation;
     public float lastMaxWingDeviation;
@@ -131,7 +149,18 @@ public class ChickenEntity extends AnimalEntity {
 
     @Nullable
     public ChickenEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
-        return EntityType.CHICKEN.create(serverWorld, SpawnReason.BREEDING);
+        ChickenEntity chickenEntity = EntityType.CHICKEN.create(serverWorld, SpawnReason.BREEDING);
+        if (chickenEntity != null && passiveEntity instanceof ChickenEntity chickenEntity2) {
+            chickenEntity.setVariant(this.random.nextBoolean() ? this.getVariant() : chickenEntity2.getVariant());
+        }
+
+        return chickenEntity;
+    }
+
+    @Override
+    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+        ChickenVariants.select(this.random, this.getRegistryManager(), SpawnContext.of(world, this.getBlockPos())).ifPresent(this::setVariant);
+        return super.initialize(world, difficulty, spawnReason, entityData);
     }
 
     @Override
@@ -145,12 +174,20 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(VARIANT, Variants.getOrDefaultOrThrow(this.getRegistryManager(), ChickenVariants.TEMPERATE));
+    }
+
+    @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         this.hasJockey = nbt.getBoolean("IsChickenJockey");
         if (nbt.contains("EggLayTime")) {
             this.eggLayTime = nbt.getInt("EggLayTime");
         }
+
+        Variants.readVariantFromNbt(nbt, this.getRegistryManager(), RegistryKeys.CHICKEN_VARIANT).ifPresent(this::setVariant);
     }
 
     @Override
@@ -158,6 +195,45 @@ public class ChickenEntity extends AnimalEntity {
         super.writeCustomDataToNbt(nbt);
         nbt.putBoolean("IsChickenJockey", this.hasJockey);
         nbt.putInt("EggLayTime", this.eggLayTime);
+        Variants.writeVariantToNbt(nbt, this.getVariant());
+    }
+
+    public void setVariant(RegistryEntry<ChickenVariant> variant) {
+        this.dataTracker.set(VARIANT, variant);
+    }
+
+    public RegistryEntry<ChickenVariant> getVariant() {
+        return this.dataTracker.get(VARIANT);
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(ComponentType<? extends T> type) {
+        return type == DataComponentTypes.CHICKEN_VARIANT
+            ? castComponentValue((ComponentType<T>)type, new LazyRegistryEntryReference<>(this.getVariant()))
+            : super.get(type);
+    }
+
+    @Override
+    protected void copyComponentsFrom(ComponentsAccess from) {
+        this.copyComponentFrom(from, DataComponentTypes.CHICKEN_VARIANT);
+        super.copyComponentsFrom(from);
+    }
+
+    @Override
+    protected <T> boolean setApplicableComponent(ComponentType<T> type, T value) {
+        if (type == DataComponentTypes.CHICKEN_VARIANT) {
+            Optional<RegistryEntry<ChickenVariant>> optional = castComponentValue(DataComponentTypes.CHICKEN_VARIANT, value)
+                .resolveEntry(this.getRegistryManager());
+            if (optional.isPresent()) {
+                this.setVariant(optional.get());
+                return true;
+            } else {
+                return false;
+            }
+        } else {
+            return super.setApplicableComponent(type, value);
+        }
     }
 
     @Override

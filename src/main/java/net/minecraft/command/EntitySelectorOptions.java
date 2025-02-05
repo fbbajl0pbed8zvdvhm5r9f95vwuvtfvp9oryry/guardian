@@ -317,7 +317,7 @@ public class EntitySelectorOptions {
                 reader.addPredicate(entity -> {
                     NbtCompound nbtCompound2 = entity.writeNbt(new NbtCompound());
                     if (entity instanceof ServerPlayerEntity serverPlayerEntity) {
-                        ItemStack itemStack = serverPlayerEntity.getInventory().getMainHandStack();
+                        ItemStack itemStack = serverPlayerEntity.getInventory().getSelectedStack();
                         if (!itemStack.isEmpty()) {
                             nbtCompound2.put("SelectedItem", itemStack.toNbt(serverPlayerEntity.getRegistryManager()));
                         }

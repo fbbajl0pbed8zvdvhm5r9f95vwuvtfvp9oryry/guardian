@@ -40,6 +40,7 @@ import net.minecraft.component.type.WeaponComponent;
 import net.minecraft.component.type.WritableBookContentComponent;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.passive.ChickenVariants;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.equipment.ArmorMaterials;
 import net.minecraft.item.equipment.EquipmentAssetKeys;
@@ -49,6 +50,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.LazyRegistryEntryReference;
 import net.minecraft.registry.tag.BannerPatternTags;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.registry.tag.ItemTags;
@@ -269,6 +271,8 @@ public class Items {
     public static final Item FLOWERING_AZALEA = register(Blocks.FLOWERING_AZALEA);
     public static final Item DEAD_BUSH = register(Blocks.DEAD_BUSH);
     public static final Item FIREFLY_BUSH = register(Blocks.FIREFLY_BUSH);
+    public static final Item SHORT_DRY_GRASS = register(Blocks.SHORT_DRY_GRASS);
+    public static final Item TALL_DRY_GRASS = register(Blocks.TALL_DRY_GRASS);
     public static final Item SEAGRASS = register(Blocks.SEAGRASS);
     public static final Item SEA_PICKLE = register(Blocks.SEA_PICKLE);
     public static final Item WHITE_WOOL = register(Blocks.WHITE_WOOL);
@@ -394,6 +398,7 @@ public class Items {
     public static final Item ICE = register(Blocks.ICE);
     public static final Item SNOW_BLOCK = register(Blocks.SNOW_BLOCK);
     public static final Item CACTUS = register(Blocks.CACTUS);
+    public static final Item CACTUS_FLOWER = register(Blocks.CACTUS_FLOWER);
     public static final Item CLAY = register(Blocks.CLAY);
     public static final Item JUKEBOX = register(Blocks.JUKEBOX);
     public static final Item OAK_FENCE = register(Blocks.OAK_FENCE);
@@ -1329,7 +1334,21 @@ public class Items {
     public static final Item PAPER = register("paper");
     public static final Item BOOK = register("book", new Item.Settings().enchantable(1));
     public static final Item SLIME_BALL = register("slime_ball");
-    public static final Item EGG = register("egg", EggItem::new, new Item.Settings().maxCount(16));
+    public static final Item EGG = register(
+        "egg",
+        EggItem::new,
+        new Item.Settings().maxCount(16).component(DataComponentTypes.CHICKEN_VARIANT, new LazyRegistryEntryReference<>(ChickenVariants.TEMPERATE))
+    );
+    public static final Item BLUE_EGG = register(
+        "blue_egg",
+        EggItem::new,
+        new Item.Settings().maxCount(16).component(DataComponentTypes.CHICKEN_VARIANT, new LazyRegistryEntryReference<>(ChickenVariants.COLD))
+    );
+    public static final Item BROWN_EGG = register(
+        "brown_egg",
+        EggItem::new,
+        new Item.Settings().maxCount(16).component(DataComponentTypes.CHICKEN_VARIANT, new LazyRegistryEntryReference<>(ChickenVariants.WARM))
+    );
     public static final Item COMPASS = register("compass", CompassItem::new);
     public static final Item RECOVERY_COMPASS = register("recovery_compass", new Item.Settings().rarity(Rarity.UNCOMMON));
     public static final Item BUNDLE = register(

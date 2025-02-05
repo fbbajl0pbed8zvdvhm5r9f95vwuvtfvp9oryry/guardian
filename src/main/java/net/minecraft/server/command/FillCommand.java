@@ -207,7 +207,7 @@ public class FillCommand {
                 } else if (!blockStateArgument.setBlockState(
                     serverWorld,
                     blockPos,
-                    Block.NOTIFY_LISTENERS | (strict ? Block.FORCE_STATE | Block.SKIP_DROPS | Block.SKIP_CALLBACKS : Block.SKIP_CALLBACKS)
+                    Block.NOTIFY_LISTENERS | (strict ? Block.FORCE_STATE_AND_SKIP_CALLBACKS_AND_DROPS : Block.SKIP_BLOCK_ENTITY_REPLACED_CALLBACK)
                 )) {
                     if (bl) {
                         k++;

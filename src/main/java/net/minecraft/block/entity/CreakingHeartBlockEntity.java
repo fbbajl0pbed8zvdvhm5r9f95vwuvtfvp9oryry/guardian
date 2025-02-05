@@ -306,7 +306,7 @@ public class CreakingHeartBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void onStateReplaced(BlockPos pos, BlockState oldState) {
+    public void onBlockReplaced(BlockPos pos, BlockState oldState) {
         this.killPuppet(null);
     }
 

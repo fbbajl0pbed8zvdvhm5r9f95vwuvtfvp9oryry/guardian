@@ -73,7 +73,7 @@ public class DataCommandStorage {
         private final Map<String, NbtCompound> map;
 
         private PersistentState(Map<String, NbtCompound> map) {
-            this.map = map;
+            this.map = new HashMap<>(map);
         }
 
         private PersistentState() {

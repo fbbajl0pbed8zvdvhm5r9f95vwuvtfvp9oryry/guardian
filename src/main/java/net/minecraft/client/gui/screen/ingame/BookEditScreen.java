@@ -193,7 +193,7 @@ public class BookEditScreen extends Screen {
         if (this.dirty) {
             this.removeEmptyPages();
             this.writeNbtData();
-            int i = this.hand == Hand.MAIN_HAND ? this.player.getInventory().selectedSlot : 40;
+            int i = this.hand == Hand.MAIN_HAND ? this.player.getInventory().getSelectedSlot() : 40;
             this.client.getNetworkHandler().sendPacket(new BookUpdateC2SPacket(i, this.pages, signBook ? Optional.of(this.title.trim()) : Optional.empty()));
         }
     }

@@ -223,8 +223,8 @@ public abstract class AbstractSkeletonEntity extends HostileEntity implements Ra
     }
 
     @Override
-    public void equipStack(EquipmentSlot slot, ItemStack stack) {
-        super.equipStack(slot, stack);
+    public void onEquipStack(EquipmentSlot slot, ItemStack oldStack, ItemStack newStack) {
+        super.onEquipStack(slot, oldStack, newStack);
         if (!this.getWorld().isClient) {
             this.updateAttackType();
         }

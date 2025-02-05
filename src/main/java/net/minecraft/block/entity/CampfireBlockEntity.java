@@ -190,7 +190,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
     }
 
     @Override
-    public void onStateReplaced(BlockPos pos, BlockState oldState) {
+    public void onBlockReplaced(BlockPos pos, BlockState oldState) {
         if (this.world != null) {
             ItemScatterer.spawn(this.world, pos, this.getItemsBeingCooked());
         }

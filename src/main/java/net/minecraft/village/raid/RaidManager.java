@@ -32,10 +32,10 @@ public class RaidManager extends PersistentState {
     private static final String RAIDS = "raids";
     public static final Codec<RaidManager> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                RaidManager.RaidWithid.CODEC
+                RaidManager.RaidWithId.CODEC
                     .listOf()
                     .optionalFieldOf("raids", List.of())
-                    .forGetter(raidManager -> raidManager.raids.int2ObjectEntrySet().stream().map(RaidManager.RaidWithid::fromMapEntry).toList()),
+                    .forGetter(raidManager -> raidManager.raids.int2ObjectEntrySet().stream().map(RaidManager.RaidWithId::fromMapEntry).toList()),
                 Codec.INT.fieldOf("next_id").forGetter(raidManager -> raidManager.nextAvailableId),
                 Codec.INT.fieldOf("tick").forGetter(raidManager -> raidManager.currentTime)
             )
@@ -57,9 +57,9 @@ public class RaidManager extends PersistentState {
         this.markDirty();
     }
 
-    private RaidManager(List<RaidManager.RaidWithid> raids, int nextAvailableId, int currentTime) {
-        for (RaidManager.RaidWithid raidWithid : raids) {
-            this.raids.put(raidWithid.id, raidWithid.raid);
+    private RaidManager(List<RaidManager.RaidWithId> raids, int nextAvailableId, int currentTime) {
+        for (RaidManager.RaidWithId raidWithId : raids) {
+            this.raids.put(raidWithId.id, raidWithId.raid);
         }
 
         this.nextAvailableId = nextAvailableId;
@@ -188,14 +188,14 @@ public class RaidManager extends PersistentState {
         return raid;
     }
 
-    record RaidWithid(int id, Raid raid) {
-        public static final Codec<RaidManager.RaidWithid> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(Codec.INT.fieldOf("id").forGetter(RaidManager.RaidWithid::id), Raid.CODEC.forGetter(RaidManager.RaidWithid::raid))
-                .apply(instance, RaidManager.RaidWithid::new)
+    record RaidWithId(int id, Raid raid) {
+        public static final Codec<RaidManager.RaidWithId> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(Codec.INT.fieldOf("id").forGetter(RaidManager.RaidWithId::id), Raid.CODEC.forGetter(RaidManager.RaidWithId::raid))
+                .apply(instance, RaidManager.RaidWithId::new)
         );
 
-        public static RaidManager.RaidWithid fromMapEntry(Entry<Raid> entry) {
-            return new RaidManager.RaidWithid(entry.getIntKey(), entry.getValue());
+        public static RaidManager.RaidWithId fromMapEntry(Entry<Raid> entry) {
+            return new RaidManager.RaidWithId(entry.getIntKey(), entry.getValue());
         }
     }
 }

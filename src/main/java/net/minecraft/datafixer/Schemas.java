@@ -187,6 +187,7 @@ import net.minecraft.datafixer.fix.OptionsMenuBlurrinessFix;
 import net.minecraft.datafixer.fix.OptionsProgrammerArtFix;
 import net.minecraft.datafixer.fix.ParticleUnflatteningFix;
 import net.minecraft.datafixer.fix.PersistentStateUuidFix;
+import net.minecraft.datafixer.fix.PlayerEquipmentFix;
 import net.minecraft.datafixer.fix.PlayerHeadBlockProfileFix;
 import net.minecraft.datafixer.fix.PlayerUuidFix;
 import net.minecraft.datafixer.fix.PointOfInterestRemoveFix;
@@ -355,6 +356,7 @@ import net.minecraft.datafixer.schema.Schema4301;
 import net.minecraft.datafixer.schema.Schema4302;
 import net.minecraft.datafixer.schema.Schema4306;
 import net.minecraft.datafixer.schema.Schema4307;
+import net.minecraft.datafixer.schema.Schema4312;
 import net.minecraft.datafixer.schema.Schema501;
 import net.minecraft.datafixer.schema.Schema700;
 import net.minecraft.datafixer.schema.Schema701;
@@ -1546,6 +1548,14 @@ public class Schemas {
         builder.addFixer(new TooltipDisplayComponentFix(schema259));
         Schema schema260 = builder.addSchema(4309, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(new RaidRenamesDataFix(schema260));
+        Schema schema261 = builder.addSchema(4311, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(
+            new AdvancementRenameFix(
+                schema261, false, "Use lodestone category change", replacing("minecraft:nether/use_lodestone", "minecraft:adventure/use_lodestone")
+            )
+        );
+        Schema schema262 = builder.addSchema(4312, Schema4312::new);
+        builder.addFixer(new PlayerEquipmentFix(schema262));
     }
 
     private static UnaryOperator<String> replacingRaw(Map<String, String> replacements) {

@@ -318,7 +318,9 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeamEmitter,
         BlockPos blockPos = this.getStartPos();
         this.setChunksForced();
         this.discardEntities();
-        template.place(world, blockPos, blockPos, structurePlacementData, world.getRandom(), 306);
+        template.place(
+            world, blockPos, blockPos, structurePlacementData, world.getRandom(), Block.FORCE_STATE_AND_SKIP_CALLBACKS_AND_DROPS | Block.NOTIFY_LISTENERS
+        );
     }
 
     private void discardEntities() {

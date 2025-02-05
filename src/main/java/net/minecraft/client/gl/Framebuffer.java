@@ -7,10 +7,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
-import net.minecraft.client.render.VertexFormat;
-import net.minecraft.client.render.VertexFormats;
 import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
@@ -212,12 +208,10 @@ public abstract class Framebuffer {
         GlStateManager._viewport(0, 0, width, height);
         ShaderProgram shaderProgram = Objects.requireNonNull(RenderSystem.setShader(ShaderProgramKeys.BLIT_SCREEN), "Blit shader not loaded");
         shaderProgram.addSamplerTexture("InSampler", this.colorAttachment);
-        BufferBuilder bufferBuilder = RenderSystem.renderThreadTesselator().begin(VertexFormat.DrawMode.QUADS, VertexFormats.BLIT_SCREEN);
-        bufferBuilder.vertex(0.0F, 0.0F, 0.0F);
-        bufferBuilder.vertex(1.0F, 0.0F, 0.0F);
-        bufferBuilder.vertex(1.0F, 1.0F, 0.0F);
-        bufferBuilder.vertex(0.0F, 1.0F, 0.0F);
-        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
+        VertexBuffer vertexBuffer = RenderSystem.getQuadVertices();
+        vertexBuffer.bind();
+        vertexBuffer.draw(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
+        VertexBuffer.unbind();
         GlStateManager._depthMask(true);
         GlStateManager._colorMask(true, true, true, true);
     }

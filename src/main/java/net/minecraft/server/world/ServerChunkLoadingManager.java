@@ -64,6 +64,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.structure.StructureTemplateManager;
 import net.minecraft.util.CsvWriter;
+import net.minecraft.util.TriState;
 import net.minecraft.util.Util;
 import net.minecraft.util.collection.BoundedRegionArray;
 import net.minecraft.util.crash.CrashException;
@@ -233,14 +234,6 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
 
     protected NoiseConfig getNoiseConfig() {
         return this.noiseConfig;
-    }
-
-    private static double getSquaredDistance(ChunkPos pos, Entity entity) {
-        double d = ChunkSectionPos.getOffsetPos(pos.x, 8);
-        double e = ChunkSectionPos.getOffsetPos(pos.z, 8);
-        double f = d - entity.getX();
-        double g = e - entity.getZ();
-        return f * f + g * g;
     }
 
     boolean isTracked(ServerPlayerEntity player, int chunkX, int chunkZ) {
@@ -954,20 +947,35 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
         return this.updateChunkNbt(this.world.getRegistryKey(), this.persistentStateManagerFactory, nbt, this.getChunkGenerator().getCodecKey());
     }
 
-    void forEachTickedChunk(Consumer<ChunkHolder> callback) {
+    void collectSpawningChunks(List<WorldChunk> chunks) {
         LongIterator longIterator = this.levelManager.iterateChunkPosToTick();
 
         while (longIterator.hasNext()) {
-            long l = longIterator.nextLong();
-            ChunkHolder chunkHolder = this.chunkHolders.get(l);
-            if (chunkHolder != null && this.isAnyPlayerTicking(chunkHolder.getPos())) {
-                callback.accept(chunkHolder);
+            ChunkHolder chunkHolder = this.chunkHolders.get(longIterator.nextLong());
+            if (chunkHolder != null) {
+                WorldChunk worldChunk = chunkHolder.getWorldChunk();
+                if (worldChunk != null && this.isAnyPlayerTicking(chunkHolder.getPos())) {
+                    chunks.add(worldChunk);
+                }
             }
         }
     }
 
+    void forEachBlockTickingChunk(Consumer<WorldChunk> chunkConsumer) {
+        this.levelManager.forEachBlockTickingChunk(chunkPos -> {
+            ChunkHolder chunkHolder = this.chunkHolders.get(chunkPos);
+            if (chunkHolder != null) {
+                WorldChunk worldChunk = chunkHolder.getWorldChunk();
+                if (worldChunk != null) {
+                    chunkConsumer.accept(worldChunk);
+                }
+            }
+        });
+    }
+
     boolean shouldTick(ChunkPos pos) {
-        return !this.levelManager.shouldTick(pos.toLong()) ? false : this.isAnyPlayerTicking(pos);
+        TriState triState = this.levelManager.shouldTick(pos.toLong());
+        return triState == TriState.DEFAULT ? this.isAnyPlayerTicking(pos) : triState.asBoolean(true);
     }
 
     private boolean isAnyPlayerTicking(ChunkPos pos) {
@@ -982,7 +990,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
 
     public List<ServerPlayerEntity> getPlayersWatchingChunk(ChunkPos pos) {
         long l = pos.toLong();
-        if (!this.levelManager.shouldTick(l)) {
+        if (!this.levelManager.shouldTick(l).asBoolean(true)) {
             return List.of();
         }
 
@@ -1010,8 +1018,16 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
             return false;
         }
 
-        double d = getSquaredDistance(pos, player);
+        double d = getSquaredDistance(pos, player.getPos());
         return d < 16384.0;
+    }
+
+    private static double getSquaredDistance(ChunkPos pos, Vec3d vec3d) {
+        double d = ChunkSectionPos.getOffsetPos(pos.x, 8);
+        double e = ChunkSectionPos.getOffsetPos(pos.z, 8);
+        double f = d - vec3d.x;
+        double g = e - vec3d.z;
+        return f * f + g * g;
     }
 
     private boolean doesNotGenerateChunks(ServerPlayerEntity player) {

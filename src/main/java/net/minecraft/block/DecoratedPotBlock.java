@@ -189,7 +189,7 @@ public class DecoratedPotBlock extends BlockWithEntity implements Waterloggable 
         if (itemStack.isIn(ItemTags.BREAKS_DECORATED_POTS)
             && !EnchantmentHelper.hasAnyEnchantmentsIn(itemStack, EnchantmentTags.PREVENTS_DECORATED_POT_SHATTERING)) {
             blockState = state.with(CRACKED, true);
-            world.setBlockState(pos, blockState, Block.NO_REDRAW | Block.SKIP_CALLBACKS);
+            world.setBlockState(pos, blockState, Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK);
         }
 
         return super.onBreak(world, pos, blockState, player);
@@ -209,7 +209,7 @@ public class DecoratedPotBlock extends BlockWithEntity implements Waterloggable 
     protected void onProjectileHit(World world, BlockState state, BlockHitResult hit, ProjectileEntity projectile) {
         BlockPos blockPos = hit.getBlockPos();
         if (world instanceof ServerWorld serverWorld && projectile.canModifyAt(serverWorld, blockPos) && projectile.canBreakBlocks(serverWorld)) {
-            world.setBlockState(blockPos, state.with(CRACKED, true), Block.NO_REDRAW | Block.SKIP_CALLBACKS);
+            world.setBlockState(blockPos, state.with(CRACKED, true), Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK);
             world.breakBlock(blockPos, true, projectile);
         }
     }

@@ -703,6 +703,7 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
         this.addDrop(Blocks.WAXED_OXIDIZED_COPPER_BULB);
         this.addDrop(Blocks.HEAVY_CORE);
         this.addDrop(Blocks.FIREFLY_BUSH);
+        this.addDrop(Blocks.CACTUS_FLOWER);
         this.addDrop(Blocks.BUSH);
         this.addDrop(Blocks.FARMLAND, Blocks.DIRT);
         this.addDrop(Blocks.TRIPWIRE, Items.STRING);
@@ -1196,6 +1197,8 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
                 )
             )
         );
+        this.addDrop(Blocks.SHORT_DRY_GRASS, itemConvertible -> this.dropsWithSilkTouchOrShears(itemConvertible));
+        this.addDrop(Blocks.TALL_DRY_GRASS, itemConvertible -> this.dropsWithSilkTouchOrShears(itemConvertible));
         this.addDrop(Blocks.NETHER_SPROUTS, block -> this.dropsWithShears(block));
         this.addDrop(Blocks.SEAGRASS, block -> this.dropsWithShears(block));
         this.addDrop(Blocks.VINE, block -> this.dropsWithShears(block));

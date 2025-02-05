@@ -1,11 +1,17 @@
 package net.minecraft.data.loottable.vanilla;
 
 import java.util.function.BiConsumer;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.data.loottable.LootTableGenerator;
+import net.minecraft.entity.passive.ChickenVariant;
+import net.minecraft.entity.passive.ChickenVariants;
 import net.minecraft.item.Items;
 import net.minecraft.loot.LootPool;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.LootTables;
+import net.minecraft.loot.condition.EntityPropertiesLootCondition;
+import net.minecraft.loot.context.LootContext;
+import net.minecraft.loot.entry.AlternativeEntry;
 import net.minecraft.loot.entry.EmptyEntry;
 import net.minecraft.loot.entry.ItemEntry;
 import net.minecraft.loot.function.SetCountLootFunction;
@@ -13,12 +19,18 @@ import net.minecraft.loot.function.SetPotionLootFunction;
 import net.minecraft.loot.provider.number.ConstantLootNumberProvider;
 import net.minecraft.loot.provider.number.UniformLootNumberProvider;
 import net.minecraft.potion.Potions;
+import net.minecraft.predicate.ComponentPredicate;
+import net.minecraft.predicate.entity.EntityPredicate;
+import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.entry.LazyRegistryEntryReference;
 
 public record VanillaGiftLootTableGenerator(RegistryWrapper.WrapperLookup registries) implements LootTableGenerator {
     @Override
     public void accept(BiConsumer<RegistryKey<LootTable>, LootTable.Builder> lootTableBiConsumer) {
+        RegistryEntryLookup<ChickenVariant> registryEntryLookup = this.registries.getOrThrow(RegistryKeys.CHICKEN_VARIANT);
         lootTableBiConsumer.accept(
             LootTables.CAT_MORNING_GIFT_GAMEPLAY,
             LootTable.builder()
@@ -255,7 +267,54 @@ public record VanillaGiftLootTableGenerator(RegistryWrapper.WrapperLookup regist
         );
         lootTableBiConsumer.accept(
             LootTables.CHICKEN_LAY_GAMEPLAY,
-            LootTable.builder().pool(LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F)).with(ItemEntry.builder(Items.EGG)))
+            LootTable.builder()
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(
+                            AlternativeEntry.builder(
+                                ItemEntry.builder(Items.EGG)
+                                    .conditionally(
+                                        EntityPropertiesLootCondition.builder(
+                                            LootContext.EntityTarget.THIS,
+                                            EntityPredicate.Builder.create()
+                                                .components(
+                                                    ComponentPredicate.of(
+                                                        DataComponentTypes.CHICKEN_VARIANT,
+                                                        new LazyRegistryEntryReference<>(registryEntryLookup.getOrThrow(ChickenVariants.TEMPERATE))
+                                                    )
+                                                )
+                                        )
+                                    ),
+                                ItemEntry.builder(Items.BROWN_EGG)
+                                    .conditionally(
+                                        EntityPropertiesLootCondition.builder(
+                                            LootContext.EntityTarget.THIS,
+                                            EntityPredicate.Builder.create()
+                                                .components(
+                                                    ComponentPredicate.of(
+                                                        DataComponentTypes.CHICKEN_VARIANT,
+                                                        new LazyRegistryEntryReference<>(registryEntryLookup.getOrThrow(ChickenVariants.WARM))
+                                                    )
+                                                )
+                                        )
+                                    ),
+                                ItemEntry.builder(Items.BLUE_EGG)
+                                    .conditionally(
+                                        EntityPropertiesLootCondition.builder(
+                                            LootContext.EntityTarget.THIS,
+                                            EntityPredicate.Builder.create()
+                                                .components(
+                                                    ComponentPredicate.of(
+                                                        DataComponentTypes.CHICKEN_VARIANT,
+                                                        new LazyRegistryEntryReference<>(registryEntryLookup.getOrThrow(ChickenVariants.COLD))
+                                                    )
+                                                )
+                                        )
+                                    )
+                            )
+                        )
+                )
         );
         lootTableBiConsumer.accept(
             LootTables.ARMADILLO_SHED_GAMEPLAY,

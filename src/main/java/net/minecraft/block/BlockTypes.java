@@ -39,6 +39,7 @@ public class BlockTypes {
         Registry.register(registry, "bush", BushBlock.CODEC);
         Registry.register(registry, "button", ButtonBlock.CODEC);
         Registry.register(registry, "cactus", CactusBlock.CODEC);
+        Registry.register(registry, "cactus_flower", CactusFlowerBlock.CODEC);
         Registry.register(registry, "cake", CakeBlock.CODEC);
         Registry.register(registry, "calibrated_sculk_sensor", CalibratedSculkSensorBlock.CODEC);
         Registry.register(registry, "campfire", CampfireBlock.CODEC);
@@ -73,7 +74,7 @@ public class BlockTypes {
         Registry.register(registry, "crop", CropBlock.CODEC);
         Registry.register(registry, "crying_obsidian", CryingObsidianBlock.CODEC);
         Registry.register(registry, "daylight_detector", DaylightDetectorBlock.CODEC);
-        Registry.register(registry, "dead_bush", DeadBushBlock.CODEC);
+        Registry.register(registry, "dry_vegetation", DryVegetationBlock.CODEC);
         Registry.register(registry, "decorated_pot", DecoratedPotBlock.CODEC);
         Registry.register(registry, "detector_rail", DetectorRailBlock.CODEC);
         Registry.register(registry, "dirt_path", DirtPathBlock.CODEC);
@@ -187,6 +188,7 @@ public class BlockTypes {
         Registry.register(registry, "sculk_vein", SculkVeinBlock.CODEC);
         Registry.register(registry, "seagrass", SeagrassBlock.CODEC);
         Registry.register(registry, "sea_pickle", SeaPickleBlock.CODEC);
+        Registry.register(registry, "short_dry_grass", ShortDryGrassBlock.CODEC);
         Registry.register(registry, "shulker_box", ShulkerBoxBlock.CODEC);
         Registry.register(registry, "skull", SkullBlock.CODEC);
         Registry.register(registry, "slab", SlabBlock.CODEC);
@@ -213,6 +215,7 @@ public class BlockTypes {
         Registry.register(registry, "structure_void", StructureVoidBlock.CODEC);
         Registry.register(registry, "sugar_cane", SugarCaneBlock.CODEC);
         Registry.register(registry, "sweet_berry_bush", SweetBerryBushBlock.CODEC);
+        Registry.register(registry, "tall_dry_grass", TallDryGrassBlock.CODEC);
         Registry.register(registry, "tall_flower", TallFlowerBlock.CODEC);
         Registry.register(registry, "tall_grass", ShortPlantBlock.CODEC);
         Registry.register(registry, "tall_seagrass", TallSeagrassBlock.CODEC);

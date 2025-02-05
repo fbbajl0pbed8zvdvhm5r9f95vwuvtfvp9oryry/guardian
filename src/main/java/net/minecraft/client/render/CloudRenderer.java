@@ -9,7 +9,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.GlUsage;
-import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.gl.VertexBuffer;
 import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.client.texture.NativeImage;
@@ -168,13 +167,10 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
 
     private void renderClouds(RenderLayer layer, Matrix4f positionMatrix, Matrix4f projectionMatrix, float x, float y, float z) {
         layer.startDrawing();
-        ShaderProgram shaderProgram = RenderSystem.getShader();
-        if (shaderProgram != null && shaderProgram.modelOffset != null) {
-            shaderProgram.modelOffset.set(-x, y, -z);
-        }
-
-        this.buffer.draw(positionMatrix, projectionMatrix, shaderProgram);
+        RenderSystem.setModelOffset(-x, y, -z);
+        this.buffer.draw(positionMatrix, projectionMatrix, RenderSystem.getShader());
         layer.endDrawing();
+        RenderSystem.resetModelOffset();
     }
 
     @Nullable

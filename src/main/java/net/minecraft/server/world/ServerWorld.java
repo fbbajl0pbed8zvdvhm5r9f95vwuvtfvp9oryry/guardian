@@ -492,6 +492,51 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
 
     public void tickChunk(WorldChunk chunk, int randomTickSpeed) {
         ChunkPos chunkPos = chunk.getPos();
+        int i = chunkPos.getStartX();
+        int j = chunkPos.getStartZ();
+        Profiler profiler = Profilers.get();
+        profiler.push("iceandsnow");
+
+        for (int k = 0; k < randomTickSpeed; k++) {
+            if (this.random.nextInt(48) == 0) {
+                this.tickIceAndSnow(this.getRandomPosInChunk(i, 0, j, 15));
+            }
+        }
+
+        profiler.swap("tickBlocks");
+        if (randomTickSpeed > 0) {
+            ChunkSection[] chunkSections = chunk.getSectionArray();
+
+            for (int l = 0; l < chunkSections.length; l++) {
+                ChunkSection chunkSection = chunkSections[l];
+                if (chunkSection.hasRandomTicks()) {
+                    int m = chunk.sectionIndexToCoord(l);
+                    int n = ChunkSectionPos.getBlockCoord(m);
+
+                    for (int o = 0; o < randomTickSpeed; o++) {
+                        BlockPos blockPos = this.getRandomPosInChunk(i, n, j, 15);
+                        profiler.push("randomTick");
+                        BlockState blockState = chunkSection.getBlockState(blockPos.getX() - i, blockPos.getY() - n, blockPos.getZ() - j);
+                        if (blockState.hasRandomTicks()) {
+                            blockState.randomTick(this, blockPos, this.random);
+                        }
+
+                        FluidState fluidState = blockState.getFluidState();
+                        if (fluidState.hasRandomTicks()) {
+                            fluidState.onRandomTick(this, blockPos, this.random);
+                        }
+
+                        profiler.pop();
+                    }
+                }
+            }
+        }
+
+        profiler.pop();
+    }
+
+    public void tickThunder(WorldChunk chunk) {
+        ChunkPos chunkPos = chunk.getPos();
         boolean bl = this.isRaining();
         int i = chunkPos.getStartX();
         int j = chunkPos.getStartZ();
@@ -519,43 +564,6 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
                     lightningEntity.refreshPositionAfterTeleport(Vec3d.ofBottomCenter(blockPos));
                     lightningEntity.setCosmetic(bl2);
                     this.spawnEntity(lightningEntity);
-                }
-            }
-        }
-
-        profiler.swap("iceandsnow");
-
-        for (int k = 0; k < randomTickSpeed; k++) {
-            if (this.random.nextInt(48) == 0) {
-                this.tickIceAndSnow(this.getRandomPosInChunk(i, 0, j, 15));
-            }
-        }
-
-        profiler.swap("tickBlocks");
-        if (randomTickSpeed > 0) {
-            ChunkSection[] chunkSections = chunk.getSectionArray();
-
-            for (int l = 0; l < chunkSections.length; l++) {
-                ChunkSection chunkSection = chunkSections[l];
-                if (chunkSection.hasRandomTicks()) {
-                    int m = chunk.sectionIndexToCoord(l);
-                    int n = ChunkSectionPos.getBlockCoord(m);
-
-                    for (int o = 0; o < randomTickSpeed; o++) {
-                        BlockPos blockPos2 = this.getRandomPosInChunk(i, n, j, 15);
-                        profiler.push("randomTick");
-                        BlockState blockState = chunkSection.getBlockState(blockPos2.getX() - i, blockPos2.getY() - n, blockPos2.getZ() - j);
-                        if (blockState.hasRandomTicks()) {
-                            blockState.randomTick(this, blockPos2, this.random);
-                        }
-
-                        FluidState fluidState = blockState.getFluidState();
-                        if (fluidState.hasRandomTicks()) {
-                            fluidState.onRandomTick(this, blockPos2, this.random);
-                        }
-
-                        profiler.pop();
-                    }
                 }
             }
         }
@@ -1824,20 +1832,24 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     /**
      * {@return whether to tick entities at {@code pos}}
      */
-    public boolean shouldTickEntity(BlockPos pos) {
+    public boolean shouldTickEntityAt(BlockPos pos) {
         return this.entityManager.shouldTick(pos) && this.chunkManager.chunkLoadingManager.getLevelManager().shouldTickEntities(ChunkPos.toLong(pos));
     }
 
-    public boolean shouldTickTest(ChunkPos pos) {
+    public boolean shouldTickTestAt(ChunkPos pos) {
         return this.entityManager.shouldTickTest(pos);
     }
 
-    public boolean shouldTick(BlockPos pos) {
-        return this.entityManager.shouldTick(pos);
+    public boolean shouldTickBlockAt(BlockPos pos) {
+        return this.shouldTickChunkAt(new ChunkPos(pos));
     }
 
-    public boolean shouldTick(ChunkPos pos) {
-        return this.entityManager.shouldTick(pos);
+    public boolean shouldTickChunkAt(ChunkPos pos) {
+        return this.chunkManager.chunkLoadingManager.shouldTick(pos);
+    }
+
+    public boolean canSpawnEntitiesAt(ChunkPos pos) {
+        return this.entityManager.shouldTick(pos) && this.getWorldBorder().contains(pos);
     }
 
     @Override

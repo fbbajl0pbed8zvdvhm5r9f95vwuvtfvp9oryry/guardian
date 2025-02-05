@@ -136,15 +136,20 @@ public class Block extends AbstractBlock implements ItemConvertible {
      */
     public static final int SKIP_REDSTONE_WIRE_STATE_REPLACEMENT = 128;
     /**
-     * Skips {@link AbstractBlock#onBlockAdded} and {@link BlockEntity#onStateReplaced}.
+     * Skips {@link BlockEntity#onBlockReplaced}.
      * Used when placing structures.
      */
-    public static final int SKIP_CALLBACKS = 256;
+    public static final int SKIP_BLOCK_ENTITY_REPLACED_CALLBACK = 256;
+    /**
+     * Skips {@link AbstractBlock#onBlockAdded}.
+     * Used when placing structures.
+     */
+    public static final int SKIP_BLOCK_ADDED_CALLBACK = 512;
     /**
      * @see #NO_REDRAW
-     * @see #SKIP_CALLBACKS
+     * @see #SKIP_BLOCK_ENTITY_REPLACED_CALLBACK
      */
-    public static final int SKIP_REDRAW_AND_CALLBACKS = 260;
+    public static final int SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK = 260;
     /**
      * The default setBlockState behavior. Same as {@code NOTIFY_NEIGHBORS | NOTIFY_LISTENERS}.
      */
@@ -153,7 +158,14 @@ public class Block extends AbstractBlock implements ItemConvertible {
      * Notifies neighbors and listeners, and forces a redraw on clients. Same as {@code NOTIFY_ALL | REDRAW_ON_MAIN_THREAD}
      */
     public static final int NOTIFY_ALL_AND_REDRAW = 11;
-    public static final int field_55740 = 304;
+    /**
+     * Used for 'strict' block placement by commands and structures.
+     * @see #SKIP_BLOCK_ADDED_CALLBACK
+     * @see #SKIP_BLOCK_ENTITY_REPLACED_CALLBACK
+     * @see #SKIP_DROPS
+     * @see #FORCE_STATE
+     */
+    public static final int FORCE_STATE_AND_SKIP_CALLBACKS_AND_DROPS = 816;
     public static final float field_31023 = -1.0F;
     public static final float field_31024 = 0.0F;
     public static final int field_31025 = 512;

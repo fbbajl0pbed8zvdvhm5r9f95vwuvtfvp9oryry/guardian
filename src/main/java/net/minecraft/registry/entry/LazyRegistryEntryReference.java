@@ -1,4 +1,4 @@
-package net.minecraft.registry;
+package net.minecraft.registry.entry;
 
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
@@ -8,37 +8,43 @@ import java.util.function.Function;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryWrapper;
 
-public record RegistryPair<T>(Either<RegistryEntry<T>, RegistryKey<T>> contents) {
-    public RegistryPair(RegistryEntry<T> entry) {
+public record LazyRegistryEntryReference<T>(Either<RegistryEntry<T>, RegistryKey<T>> contents) {
+    public LazyRegistryEntryReference(RegistryEntry<T> entry) {
         this(Either.left(entry));
     }
 
-    public RegistryPair(RegistryKey<T> key) {
+    public LazyRegistryEntryReference(RegistryKey<T> key) {
         this(Either.right(key));
     }
 
-    public static <T> Codec<RegistryPair<T>> createCodec(RegistryKey<Registry<T>> registryRef, Codec<RegistryEntry<T>> entryCodec) {
+    public static <T> Codec<LazyRegistryEntryReference<T>> createCodec(RegistryKey<Registry<T>> registryRef, Codec<RegistryEntry<T>> entryCodec) {
         return Codec.either(
                 entryCodec,
                 RegistryKey.createCodec(registryRef)
                     .comapFlatMap(registryKey -> DataResult.error(() -> "Cannot parse as key without registry"), Function.identity())
             )
-            .xmap(RegistryPair::new, RegistryPair::contents);
+            .xmap(LazyRegistryEntryReference::new, LazyRegistryEntryReference::contents);
     }
 
-    public static <T> PacketCodec<RegistryByteBuf, RegistryPair<T>> createPacketCodec(
+    public static <T> PacketCodec<RegistryByteBuf, LazyRegistryEntryReference<T>> createPacketCodec(
         RegistryKey<Registry<T>> registryRef, PacketCodec<RegistryByteBuf, RegistryEntry<T>> entryPacketCodec
     ) {
-        return PacketCodec.tuple(PacketCodecs.either(entryPacketCodec, RegistryKey.createPacketCodec(registryRef)), RegistryPair::contents, RegistryPair::new);
+        return PacketCodec.tuple(
+            PacketCodecs.either(entryPacketCodec, RegistryKey.createPacketCodec(registryRef)),
+            LazyRegistryEntryReference::contents,
+            LazyRegistryEntryReference::new
+        );
     }
 
-    public Optional<T> getValue(Registry<T> registry) {
+    public Optional<T> resolveValue(Registry<T> registry) {
         return this.contents.map(entry -> Optional.of(entry.value()), registry::getOptionalValue);
     }
 
-    public Optional<RegistryEntry<T>> getEntry(RegistryWrapper.WrapperLookup registries) {
+    public Optional<RegistryEntry<T>> resolveEntry(RegistryWrapper.WrapperLookup registries) {
         return this.contents.map(Optional::of, key -> registries.getOptionalEntry((RegistryKey<T>)key).map(entry -> (RegistryEntry<T>)entry));
     }
 

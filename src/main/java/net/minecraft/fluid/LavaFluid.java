@@ -77,35 +77,37 @@ public abstract class LavaFluid extends FlowableFluid {
     @Override
     public void onRandomTick(ServerWorld world, BlockPos pos, FluidState state, Random random) {
         if (world.getGameRules().getBoolean(GameRules.DO_FIRE_TICK)) {
-            int i = random.nextInt(3);
-            if (i > 0) {
-                BlockPos blockPos = pos;
+            if (world.getGameRules().getBoolean(GameRules.ALLOW_FIRE_TICKS_AWAY_FROM_PLAYER) || world.shouldTickBlockAt(pos)) {
+                int i = random.nextInt(3);
+                if (i > 0) {
+                    BlockPos blockPos = pos;
 
-                for (int j = 0; j < i; j++) {
-                    blockPos = blockPos.add(random.nextInt(3) - 1, 1, random.nextInt(3) - 1);
-                    if (!world.isPosLoaded(blockPos)) {
-                        return;
-                    }
-
-                    BlockState blockState = world.getBlockState(blockPos);
-                    if (blockState.isAir()) {
-                        if (this.canLightFire(world, blockPos)) {
-                            world.setBlockState(blockPos, AbstractFireBlock.getState(world, blockPos));
+                    for (int j = 0; j < i; j++) {
+                        blockPos = blockPos.add(random.nextInt(3) - 1, 1, random.nextInt(3) - 1);
+                        if (!world.isPosLoaded(blockPos)) {
                             return;
                         }
-                    } else if (blockState.blocksMovement()) {
-                        return;
-                    }
-                }
-            } else {
-                for (int k = 0; k < 3; k++) {
-                    BlockPos blockPos2 = pos.add(random.nextInt(3) - 1, 0, random.nextInt(3) - 1);
-                    if (!world.isPosLoaded(blockPos2)) {
-                        return;
-                    }
 
-                    if (world.isAir(blockPos2.up()) && this.hasBurnableBlock(world, blockPos2)) {
-                        world.setBlockState(blockPos2.up(), AbstractFireBlock.getState(world, blockPos2));
+                        BlockState blockState = world.getBlockState(blockPos);
+                        if (blockState.isAir()) {
+                            if (this.canLightFire(world, blockPos)) {
+                                world.setBlockState(blockPos, AbstractFireBlock.getState(world, blockPos));
+                                return;
+                            }
+                        } else if (blockState.blocksMovement()) {
+                            return;
+                        }
+                    }
+                } else {
+                    for (int k = 0; k < 3; k++) {
+                        BlockPos blockPos2 = pos.add(random.nextInt(3) - 1, 0, random.nextInt(3) - 1);
+                        if (!world.isPosLoaded(blockPos2)) {
+                            return;
+                        }
+
+                        if (world.isAir(blockPos2.up()) && this.hasBurnableBlock(world, blockPos2)) {
+                            world.setBlockState(blockPos2.up(), AbstractFireBlock.getState(world, blockPos2));
+                        }
                     }
                 }
             }

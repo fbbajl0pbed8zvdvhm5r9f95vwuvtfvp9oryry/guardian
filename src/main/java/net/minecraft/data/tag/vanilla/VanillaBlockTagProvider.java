@@ -46,7 +46,8 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             Blocks.PINK_PETALS,
             Blocks.WILDFLOWERS,
             Blocks.CHORUS_FLOWER,
-            Blocks.SPORE_BLOSSOM
+            Blocks.SPORE_BLOSSOM,
+            Blocks.CACTUS_FLOWER
         };
         this.getOrCreateTagBuilder(BlockTags.WOOL)
             .add(
@@ -838,6 +839,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             );
         this.getOrCreateTagBuilder(BlockTags.UNSTABLE_BOTTOM_CENTER).addTag(BlockTags.FENCE_GATES);
         this.getOrCreateTagBuilder(BlockTags.MUSHROOM_GROW_BLOCK).add(Blocks.MYCELIUM).add(Blocks.PODZOL).add(Blocks.CRIMSON_NYLIUM).add(Blocks.WARPED_NYLIUM);
+        this.getOrCreateTagBuilder(BlockTags.EDIBLE_FOR_SHEEP).add(Blocks.SHORT_GRASS).add(Blocks.SHORT_DRY_GRASS).add(Blocks.TALL_DRY_GRASS);
         this.getOrCreateTagBuilder(BlockTags.INFINIBURN_OVERWORLD).add(Blocks.NETHERRACK, Blocks.MAGMA_BLOCK);
         this.getOrCreateTagBuilder(BlockTags.INFINIBURN_NETHER).addTag(BlockTags.INFINIBURN_OVERWORLD);
         this.getOrCreateTagBuilder(BlockTags.INFINIBURN_END).addTag(BlockTags.INFINIBURN_OVERWORLD).add(Blocks.BEDROCK);
@@ -1801,7 +1803,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             );
         this.getOrCreateTagBuilder(BlockTags.MANGROVE_ROOTS_CAN_GROW_THROUGH)
             .add(Blocks.MUD, Blocks.MUDDY_MANGROVE_ROOTS, Blocks.MANGROVE_ROOTS, Blocks.MOSS_CARPET, Blocks.VINE, Blocks.MANGROVE_PROPAGULE, Blocks.SNOW);
-        this.getOrCreateTagBuilder(BlockTags.DEAD_BUSH_MAY_PLACE_ON).addTag(BlockTags.SAND).addTag(BlockTags.TERRACOTTA).addTag(BlockTags.DIRT);
+        this.getOrCreateTagBuilder(BlockTags.DRY_VEGETATION_MAY_PLACE_ON).addTag(BlockTags.SAND).addTag(BlockTags.TERRACOTTA).addTag(BlockTags.DIRT);
         this.getOrCreateTagBuilder(BlockTags.SNOW_LAYER_CANNOT_SURVIVE_ON).add(Blocks.ICE).add(Blocks.PACKED_ICE).add(Blocks.BARRIER);
         this.getOrCreateTagBuilder(BlockTags.SNOW_LAYER_CAN_SURVIVE_ON).add(Blocks.HONEY_BLOCK).add(Blocks.SOUL_SAND).add(Blocks.MUD);
         this.getOrCreateTagBuilder(BlockTags.REPLACEABLE_BY_TREES)
@@ -1823,8 +1825,8 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.HANGING_ROOTS,
                 Blocks.PITCHER_PLANT
             )
-            .add(Blocks.WATER, Blocks.SEAGRASS, Blocks.TALL_SEAGRASS)
-            .add(Blocks.WARPED_ROOTS, Blocks.NETHER_SPROUTS, Blocks.CRIMSON_ROOTS, Blocks.LEAF_LITTER);
+            .add(Blocks.WATER, Blocks.SEAGRASS, Blocks.TALL_SEAGRASS, Blocks.BUSH, Blocks.FIREFLY_BUSH)
+            .add(Blocks.WARPED_ROOTS, Blocks.NETHER_SPROUTS, Blocks.CRIMSON_ROOTS, Blocks.LEAF_LITTER, Blocks.SHORT_DRY_GRASS, Blocks.TALL_DRY_GRASS);
         this.getOrCreateTagBuilder(BlockTags.REPLACEABLE_BY_MUSHROOMS)
             .addTag(BlockTags.LEAVES)
             .addTag(BlockTags.SMALL_FLOWERS)
@@ -1846,7 +1848,16 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             )
             .add(Blocks.WATER, Blocks.SEAGRASS, Blocks.TALL_SEAGRASS)
             .add(Blocks.BROWN_MUSHROOM, Blocks.RED_MUSHROOM, Blocks.BROWN_MUSHROOM_BLOCK, Blocks.RED_MUSHROOM_BLOCK)
-            .add(Blocks.WARPED_ROOTS, Blocks.NETHER_SPROUTS, Blocks.CRIMSON_ROOTS, Blocks.LEAF_LITTER);
+            .add(
+                Blocks.WARPED_ROOTS,
+                Blocks.NETHER_SPROUTS,
+                Blocks.CRIMSON_ROOTS,
+                Blocks.LEAF_LITTER,
+                Blocks.SHORT_DRY_GRASS,
+                Blocks.TALL_DRY_GRASS,
+                Blocks.BUSH,
+                Blocks.FIREFLY_BUSH
+            );
         this.getOrCreateTagBuilder(BlockTags.COMPLETES_FIND_TREE_TUTORIAL).addTag(BlockTags.LOGS).addTag(BlockTags.LEAVES).addTag(BlockTags.WART_BLOCKS);
         this.getOrCreateTagBuilder(BlockTags.SNAPS_GOAT_HORN)
             .addTag(BlockTags.OVERWORLD_NATURAL_LOGS)

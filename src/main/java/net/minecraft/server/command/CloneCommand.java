@@ -268,10 +268,10 @@ public class CloneCommand {
                 }
             }
 
-            int n = Block.NOTIFY_LISTENERS | (strict ? Block.FORCE_STATE | Block.SKIP_DROPS | Block.SKIP_CALLBACKS : 0);
+            int n = Block.NOTIFY_LISTENERS | (strict ? Block.FORCE_STATE_AND_SKIP_CALLBACKS_AND_DROPS : 0);
             if (mode == CloneCommand.Mode.MOVE) {
                 for (BlockPos blockPos8 : deque) {
-                    serverWorld.setBlockState(blockPos8, Blocks.BARRIER.getDefaultState(), n | Block.FORCE_STATE | Block.SKIP_DROPS | Block.SKIP_CALLBACKS);
+                    serverWorld.setBlockState(blockPos8, Blocks.BARRIER.getDefaultState(), n | Block.FORCE_STATE_AND_SKIP_CALLBACKS_AND_DROPS);
                 }
 
                 int o = strict ? n : Block.NOTIFY_ALL;
@@ -288,7 +288,7 @@ public class CloneCommand {
             List<CloneCommand.BlockInfo> list5 = Lists.reverse(list4);
 
             for (CloneCommand.BlockInfo blockInfo : list5) {
-                serverWorld2.setBlockState(blockInfo.pos, Blocks.BARRIER.getDefaultState(), n | Block.FORCE_STATE | Block.SKIP_DROPS | Block.SKIP_CALLBACKS);
+                serverWorld2.setBlockState(blockInfo.pos, Blocks.BARRIER.getDefaultState(), n | Block.FORCE_STATE_AND_SKIP_CALLBACKS_AND_DROPS);
             }
 
             int p = 0;

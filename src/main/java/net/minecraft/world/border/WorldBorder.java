@@ -2,6 +2,8 @@ package net.minecraft.world.border;
 
 import com.google.common.collect.Lists;
 import com.mojang.serialization.DynamicLike;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
@@ -10,6 +12,7 @@ import net.minecraft.util.function.BooleanBiFunction;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
@@ -97,6 +100,16 @@ public class WorldBorder {
         double h = Math.min(f, g);
         h = Math.min(h, d);
         return Math.min(h, e);
+    }
+
+    public List<WorldBorder.DistanceFromCamera> calculateDistancesFromCamera(double x, double z) {
+        WorldBorder.DistanceFromCamera[] distanceFromCameras = new WorldBorder.DistanceFromCamera[]{
+            new WorldBorder.DistanceFromCamera(Direction.NORTH, z - this.getBoundNorth()),
+            new WorldBorder.DistanceFromCamera(Direction.SOUTH, this.getBoundSouth() - z),
+            new WorldBorder.DistanceFromCamera(Direction.WEST, x - this.getBoundWest()),
+            new WorldBorder.DistanceFromCamera(Direction.EAST, this.getBoundEast() - x)
+        };
+        return Arrays.stream(distanceFromCameras).sorted(Comparator.comparingDouble(distanceFromCamera -> distanceFromCamera.distance)).toList();
     }
 
     public boolean canCollide(Entity entity, Box box) {
@@ -346,6 +359,9 @@ public class WorldBorder {
         WorldBorder.Area getAreaInstance();
 
         VoxelShape asVoxelShape();
+    }
+
+    public record DistanceFromCamera(Direction direction, double distance) {
     }
 
     class MovingArea implements WorldBorder.Area {

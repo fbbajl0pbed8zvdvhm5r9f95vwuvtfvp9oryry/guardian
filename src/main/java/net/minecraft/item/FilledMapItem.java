@@ -12,6 +12,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.MapIdComponent;
 import net.minecraft.component.type.MapPostProcessingComponent;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.item.map.MapState;
@@ -265,17 +266,15 @@ public class FilledMapItem extends Item {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
-        if (!world.isClient) {
-            MapState mapState = getMapState(stack, world);
-            if (mapState != null) {
-                if (entity instanceof PlayerEntity playerEntity) {
-                    mapState.update(playerEntity, stack);
-                }
+    public void inventoryTick(ItemStack stack, ServerWorld world, Entity entity, @Nullable EquipmentSlot slot) {
+        MapState mapState = getMapState(stack, world);
+        if (mapState != null) {
+            if (entity instanceof PlayerEntity playerEntity) {
+                mapState.update(playerEntity, stack);
+            }
 
-                if (!mapState.locked && (selected || entity instanceof PlayerEntity playerEntity2 && playerEntity2.getOffHandStack() == stack)) {
-                    this.updateColors(world, entity, mapState);
-                }
+            if (!mapState.locked && slot != null && slot.getType() == EquipmentSlot.Type.HAND) {
+                this.updateColors(world, entity, mapState);
             }
         }
     }

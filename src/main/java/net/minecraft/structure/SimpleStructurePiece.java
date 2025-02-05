@@ -87,7 +87,7 @@ public abstract class SimpleStructurePiece extends StructurePiece {
     ) {
         this.placementData.setBoundingBox(chunkBox);
         this.boundingBox = this.template.calculateBoundingBox(this.placementData, this.pos);
-        if (this.template.place(world, this.pos, pivot, this.placementData, random, 2)) {
+        if (this.template.place(world, this.pos, pivot, this.placementData, random, Block.NOTIFY_LISTENERS)) {
             for (StructureTemplate.StructureBlockInfo structureBlockInfo : this.template.getInfosForBlock(this.pos, this.placementData, Blocks.STRUCTURE_BLOCK)) {
                 if (structureBlockInfo.nbt() != null) {
                     StructureBlockMode structureBlockMode = StructureBlockMode.valueOf(structureBlockInfo.nbt().getString("mode"));

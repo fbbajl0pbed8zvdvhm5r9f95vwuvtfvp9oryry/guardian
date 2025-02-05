@@ -34,7 +34,6 @@ import net.minecraft.client.ClientBootstrap;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.RunArgs;
 import net.minecraft.client.WindowSettings;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.session.Session;
 import net.minecraft.client.session.telemetry.GameLoadTimeEvent;
 import net.minecraft.client.session.telemetry.TelemetryEventProperty;
@@ -242,7 +241,6 @@ public class Main {
 
         MinecraftClient minecraftClient2 = minecraftClient;
         minecraftClient2.run();
-        BufferRenderer.reset();
 
         try {
             minecraftClient2.scheduleStop();

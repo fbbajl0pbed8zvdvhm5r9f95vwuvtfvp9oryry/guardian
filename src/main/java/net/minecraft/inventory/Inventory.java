@@ -1,5 +1,6 @@
 package net.minecraft.inventory;
 
+import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.block.entity.BlockEntity;
@@ -43,7 +44,7 @@ import net.minecraft.world.World;
  * @see net.minecraft.entity.vehicle.VehicleInventory
  * @see net.minecraft.block.entity.LockableContainerBlockEntity
  */
-public interface Inventory extends Clearable {
+public interface Inventory extends Clearable, Iterable<ItemStack> {
     float DEFAULT_MAX_INTERACTION_RANGE = 4.0F;
 
     /**
@@ -183,8 +184,7 @@ public interface Inventory extends Clearable {
     default int count(Item item) {
         int i = 0;
 
-        for (int j = 0; j < this.size(); j++) {
-            ItemStack itemStack = this.getStack(j);
+        for (ItemStack itemStack : this) {
             if (itemStack.getItem().equals(item)) {
                 i += itemStack.getCount();
             }
@@ -209,8 +209,7 @@ public interface Inventory extends Clearable {
      * @see #containsAny(Set)
      */
     default boolean containsAny(Predicate<ItemStack> predicate) {
-        for (int i = 0; i < this.size(); i++) {
-            ItemStack itemStack = this.getStack(i);
+        for (ItemStack itemStack : this) {
             if (predicate.test(itemStack)) {
                 return true;
             }
@@ -252,6 +251,35 @@ public interface Inventory extends Clearable {
             return false;
         } else {
             return world.getBlockEntity(blockPos) != blockEntity ? false : player.canInteractWithBlockAt(blockPos, range);
+        }
+    }
+
+    @Override
+    default java.util.Iterator<ItemStack> iterator() {
+        return new Inventory.Iterator(this);
+    }
+
+    class Iterator implements java.util.Iterator<ItemStack> {
+        private final Inventory inventory;
+        private int index;
+        private final int size;
+
+        public Iterator(Inventory inventory) {
+            this.inventory = inventory;
+            this.size = inventory.size();
+        }
+
+        @Override
+        public boolean hasNext() {
+            return this.index < this.size;
+        }
+
+        public ItemStack next() {
+            if (!this.hasNext()) {
+                throw new NoSuchElementException();
+            } else {
+                return this.inventory.getStack(this.index++);
+            }
         }
     }
 }

@@ -67,6 +67,8 @@ public class EntityModelLayers {
     public static final EntityModelLayer CHICKEN = registerMain("chicken");
     public static final EntityModelLayer CHICKEN_BABY = registerMain("chicken_baby");
     public static final EntityModelLayer COD = registerMain("cod");
+    public static final EntityModelLayer COLD_CHICKEN = registerMain("cold_chicken");
+    public static final EntityModelLayer COLD_CHICKEN_BABY = registerMain("cold_chicken_baby");
     public static final EntityModelLayer COLD_COW = registerMain("cold_cow");
     public static final EntityModelLayer COLD_COW_BABY = registerMain("cold_cow_baby");
     public static final EntityModelLayer COLD_PIG = registerMain("cold_pig");

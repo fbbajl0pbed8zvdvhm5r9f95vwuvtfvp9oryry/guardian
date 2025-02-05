@@ -949,13 +949,13 @@ public final class ItemStack implements ComponentHolder {
         return this.getCount() + " " + this.getItem();
     }
 
-    public void inventoryTick(World world, Entity entity, int slot, boolean selected) {
+    public void inventoryTick(World world, Entity entity, @Nullable EquipmentSlot slot) {
         if (this.bobbingAnimationTime > 0) {
             this.bobbingAnimationTime--;
         }
 
-        if (this.getItem() != null) {
-            this.getItem().inventoryTick(this, world, entity, slot, selected);
+        if (world instanceof ServerWorld serverWorld) {
+            this.getItem().inventoryTick(this, serverWorld, entity, slot);
         }
     }
 

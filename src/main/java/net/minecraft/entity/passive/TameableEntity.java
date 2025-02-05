@@ -200,22 +200,28 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
         return true;
     }
 
+    @Nullable
     @Override
     public Team getScoreboardTeam() {
+        Team team = super.getScoreboardTeam();
+        if (team != null) {
+            return team;
+        }
+
         if (this.isTamed()) {
-            LivingEntity livingEntity = this.getOwner();
+            LivingEntity livingEntity = this.getTopLevelOwner();
             if (livingEntity != null) {
                 return livingEntity.getScoreboardTeam();
             }
         }
 
-        return super.getScoreboardTeam();
+        return null;
     }
 
     @Override
     protected boolean isInSameTeam(Entity other) {
         if (this.isTamed()) {
-            LivingEntity livingEntity = this.getOwner();
+            LivingEntity livingEntity = this.getTopLevelOwner();
             if (other == livingEntity) {
                 return true;
             }

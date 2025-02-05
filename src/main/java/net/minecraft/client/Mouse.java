@@ -189,7 +189,7 @@ public class Mouse {
                         }
                     } else {
                         PlayerInventory playerInventory = this.client.player.getInventory();
-                        playerInventory.setSelectedSlot(Scroller.scrollCycling(i, playerInventory.selectedSlot, PlayerInventory.getHotbarSize()));
+                        playerInventory.setSelectedSlot(Scroller.scrollCycling(i, playerInventory.getSelectedSlot(), PlayerInventory.getHotbarSize()));
                     }
                 }
             }

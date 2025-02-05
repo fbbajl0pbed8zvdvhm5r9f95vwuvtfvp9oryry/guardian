@@ -16,7 +16,7 @@ public record SelectedProperty() implements BooleanProperty {
 
     @Override
     public boolean test(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed, ModelTransformationMode transformationMode) {
-        return entity instanceof ClientPlayerEntity clientPlayerEntity && clientPlayerEntity.getInventory().getMainHandStack() == stack;
+        return entity instanceof ClientPlayerEntity clientPlayerEntity && clientPlayerEntity.getInventory().getSelectedStack() == stack;
     }
 
     @Override

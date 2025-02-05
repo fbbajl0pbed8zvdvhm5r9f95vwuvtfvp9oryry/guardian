@@ -50,10 +50,36 @@ public record FireworksComponent(int flightDuration, List<FireworkExplosionCompo
             );
         }
 
-        for (FireworkExplosionComponent fireworkExplosionComponent : this.explosions) {
-            fireworkExplosionComponent.appendShapeTooltip(textConsumer);
-            fireworkExplosionComponent.appendOptionalTooltip(text -> textConsumer.accept(Text.literal("  ").append(text)));
+        FireworkExplosionComponent fireworkExplosionComponent = null;
+        int i = 0;
+
+        for (FireworkExplosionComponent fireworkExplosionComponent2 : this.explosions) {
+            if (fireworkExplosionComponent == null) {
+                fireworkExplosionComponent = fireworkExplosionComponent2;
+                i = 1;
+            } else if (fireworkExplosionComponent.equals(fireworkExplosionComponent2)) {
+                i++;
+            } else {
+                appendExplosionTooltip(textConsumer, fireworkExplosionComponent, i);
+                fireworkExplosionComponent = fireworkExplosionComponent2;
+                i = 1;
+            }
         }
+
+        if (fireworkExplosionComponent != null) {
+            appendExplosionTooltip(textConsumer, fireworkExplosionComponent, i);
+        }
+    }
+
+    private static void appendExplosionTooltip(Consumer<Text> textConsumer, FireworkExplosionComponent explosionComponent, int stars) {
+        Text text = explosionComponent.shape().getName();
+        if (stars == 1) {
+            textConsumer.accept(Text.translatable("item.minecraft.firework_rocket.single_star", text).formatted(Formatting.GRAY));
+        } else {
+            textConsumer.accept(Text.translatable("item.minecraft.firework_rocket.multiple_stars", stars, text).formatted(Formatting.GRAY));
+        }
+
+        explosionComponent.appendOptionalTooltip(tooltip -> textConsumer.accept(Text.literal("  ").append(tooltip)));
     }
 }
 

@@ -13,7 +13,6 @@ import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
@@ -77,17 +76,42 @@ public final class ChargedProjectilesComponent implements TooltipAppender {
 
     @Override
     public void appendTooltip(Item.TooltipContext context, Consumer<Text> textConsumer, TooltipType type, ComponentsAccess components) {
-        for (ItemStack itemStack : this.projectiles) {
-            textConsumer.accept(Text.translatable("item.minecraft.crossbow.projectile").append(ScreenTexts.SPACE).append(itemStack.toHoverableText()));
-            TooltipDisplayComponent tooltipDisplayComponent = itemStack.getOrDefault(DataComponentTypes.TOOLTIP_DISPLAY, TooltipDisplayComponent.DEFAULT);
-            itemStack.appendTooltip(
-                context,
-                tooltipDisplayComponent,
-                null,
-                TooltipType.BASIC,
-                text -> textConsumer.accept(Text.literal("  ").append(text).formatted(Formatting.GRAY))
-            );
+        ItemStack itemStack = null;
+        int i = 0;
+
+        for (ItemStack itemStack2 : this.projectiles) {
+            if (itemStack == null) {
+                itemStack = itemStack2;
+                i = 1;
+            } else if (ItemStack.areEqual(itemStack, itemStack2)) {
+                i++;
+            } else {
+                appendProjectileTooltip(context, textConsumer, itemStack, i);
+                itemStack = itemStack2;
+                i = 1;
+            }
         }
+
+        if (itemStack != null) {
+            appendProjectileTooltip(context, textConsumer, itemStack, i);
+        }
+    }
+
+    private static void appendProjectileTooltip(Item.TooltipContext context, Consumer<Text> textConsumer, ItemStack projectile, int count) {
+        if (count == 1) {
+            textConsumer.accept(Text.translatable("item.minecraft.crossbow.projectile.single", projectile.toHoverableText()));
+        } else {
+            textConsumer.accept(Text.translatable("item.minecraft.crossbow.projectile.multiple", count, projectile.toHoverableText()));
+        }
+
+        TooltipDisplayComponent tooltipDisplayComponent = projectile.getOrDefault(DataComponentTypes.TOOLTIP_DISPLAY, TooltipDisplayComponent.DEFAULT);
+        projectile.appendTooltip(
+            context,
+            tooltipDisplayComponent,
+            null,
+            TooltipType.BASIC,
+            tooltip -> textConsumer.accept(Text.literal("  ").append(tooltip).formatted(Formatting.GRAY))
+        );
     }
 }
 

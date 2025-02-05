@@ -107,7 +107,6 @@ import net.minecraft.client.particle.ParticleManager;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsPeriodicCheckers;
 import net.minecraft.client.render.BufferBuilderStorage;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Fog;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.MapRenderer;
@@ -1191,7 +1190,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.currentScreen.onDisplayed();
         }
 
-        BufferRenderer.reset();
         if (screen != null) {
             this.mouse.unlockCursor();
             KeyBinding.unpressAll();
@@ -1951,7 +1949,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 if (this.player.isSpectator()) {
                     this.inGameHud.getSpectatorHud().selectSlot(i);
                 } else if (!this.player.isInCreativeMode() || this.currentScreen != null || !bl2 && !bl) {
-                    this.player.getInventory().selectedSlot = i;
+                    this.player.getInventory().setSelectedSlot(i);
                 } else {
                     CreativeInventoryScreen.onHotbarKeyPress(this, i, bl2, bl);
                 }

@@ -401,7 +401,7 @@ public class InGameHud {
                     matrix4fStack.rotateX(-camera.getPitch() * (float) (Math.PI / 180.0));
                     matrix4fStack.rotateY(camera.getYaw() * (float) (Math.PI / 180.0));
                     matrix4fStack.scale(-1.0F, -1.0F, -1.0F);
-                    RenderSystem.renderCrosshair(10);
+                    this.debugHud.renderDebugCrosshair();
                     matrix4fStack.popMatrix();
                 } else {
                     int i = 15;
@@ -546,7 +546,7 @@ public class InGameHud {
             context.drawGuiTexture(
                 RenderLayer::getGuiTextured,
                 HOTBAR_SELECTION_TEXTURE,
-                i - 91 - 1 + playerEntity.getInventory().selectedSlot * 20,
+                i - 91 - 1 + playerEntity.getInventory().getSelectedSlot() * 20,
                 context.getScaledWindowHeight() - 22 - 1,
                 24,
                 23
@@ -565,7 +565,7 @@ public class InGameHud {
             for (int m = 0; m < 9; m++) {
                 int n = i - 90 + m * 20 + 2;
                 int o = context.getScaledWindowHeight() - 16 - 3;
-                this.renderHotbarItem(context, n, o, tickCounter, playerEntity, playerEntity.getInventory().main.get(m), l++);
+                this.renderHotbarItem(context, n, o, tickCounter, playerEntity, playerEntity.getInventory().getStack(m), l++);
             }
 
             if (!itemStack.isEmpty()) {
@@ -1200,7 +1200,7 @@ public class InGameHud {
         }
 
         if (this.client.player != null) {
-            ItemStack itemStack = this.client.player.getInventory().getMainHandStack();
+            ItemStack itemStack = this.client.player.getInventory().getSelectedStack();
             if (itemStack.isEmpty()) {
                 this.heldItemTooltipFade = 0;
             } else if (this.currentStack.isEmpty() || !itemStack.isOf(this.currentStack.getItem()) || !itemStack.getName().equals(this.currentStack.getName())) {

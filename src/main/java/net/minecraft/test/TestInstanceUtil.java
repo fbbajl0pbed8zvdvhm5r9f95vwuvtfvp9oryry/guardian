@@ -146,7 +146,7 @@ public class TestInstanceUtil {
         }
 
         BlockStateArgument blockStateArgument = new BlockStateArgument(blockState, Collections.emptySet(), null);
-        blockStateArgument.setBlockState(world, pos, Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS | Block.SKIP_CALLBACKS);
+        blockStateArgument.setBlockState(world, pos, Block.FORCE_STATE_AND_SKIP_CALLBACKS_AND_DROPS | Block.NOTIFY_LISTENERS);
         world.updateNeighbors(pos, blockState.getBlock());
     }
 

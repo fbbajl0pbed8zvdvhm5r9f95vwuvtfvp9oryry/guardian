@@ -838,6 +838,7 @@ public class ItemGroups {
                     entries.add(Items.WARPED_FUNGUS);
                     entries.add(Items.SHORT_GRASS);
                     entries.add(Items.FERN);
+                    entries.add(Items.SHORT_DRY_GRASS);
                     entries.add(Items.BUSH);
                     entries.add(Items.DEAD_BUSH);
                     entries.add(Items.DANDELION);
@@ -853,6 +854,7 @@ public class ItemGroups {
                     entries.add(Items.CORNFLOWER);
                     entries.add(Items.LILY_OF_THE_VALLEY);
                     entries.add(Items.TORCHFLOWER);
+                    entries.add(Items.CACTUS_FLOWER);
                     entries.add(Items.CLOSED_EYEBLOSSOM);
                     entries.add(Items.OPEN_EYEBLOSSOM);
                     entries.add(Items.WITHER_ROSE);
@@ -872,6 +874,7 @@ public class ItemGroups {
                     entries.add(Items.VINE);
                     entries.add(Items.TALL_GRASS);
                     entries.add(Items.LARGE_FERN);
+                    entries.add(Items.TALL_DRY_GRASS);
                     entries.add(Items.SUNFLOWER);
                     entries.add(Items.LILAC);
                     entries.add(Items.ROSE_BUSH);
@@ -1469,6 +1472,8 @@ public class ItemGroups {
                         entries.add(Items.END_CRYSTAL);
                         entries.add(Items.SNOWBALL);
                         entries.add(Items.EGG);
+                        entries.add(Items.BROWN_EGG);
+                        entries.add(Items.BLUE_EGG);
                         entries.add(Items.WIND_CHARGE);
                         entries.add(Items.BOW);
                         entries.add(Items.CROSSBOW);
@@ -1606,6 +1611,8 @@ public class ItemGroups {
                     entries.add(Items.FEATHER);
                     entries.add(Items.SNOWBALL);
                     entries.add(Items.EGG);
+                    entries.add(Items.BROWN_EGG);
+                    entries.add(Items.BLUE_EGG);
                     entries.add(Items.LEATHER);
                     entries.add(Items.RABBIT_HIDE);
                     entries.add(Items.HONEYCOMB);

@@ -9,7 +9,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.Tessellator;
@@ -149,12 +148,10 @@ public class VertexBuffer implements AutoCloseable {
      * <p>This method must be called before uploading or drawing data.
      */
     public void bind() {
-        BufferRenderer.resetCurrentVertexBuffer();
         GlStateManager._glBindVertexArray(this.vertexArrayId);
     }
 
     public static void unbind() {
-        BufferRenderer.resetCurrentVertexBuffer();
         GlStateManager._glBindVertexArray(0);
     }
 

@@ -4,10 +4,10 @@ import com.google.common.annotations.VisibleForTesting;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
@@ -73,7 +73,7 @@ public class ServerChunkManager extends ChunkManager {
     private final long[] chunkPosCache = new long[4];
     private final ChunkStatus[] chunkStatusCache = new ChunkStatus[4];
     private final Chunk[] chunkCache = new Chunk[4];
-    private final List<WorldChunk> chunks = new ArrayList<>();
+    private final List<WorldChunk> spawningChunks = new ObjectArrayList<>();
     private final Set<ChunkHolder> chunksToBroadcastUpdate = new ReferenceOpenHashSet<>();
     @Nullable
     @Debug
@@ -354,20 +354,10 @@ public class ServerChunkManager extends ChunkManager {
         this.lastTickTime = l;
         if (!this.world.isDebugWorld()) {
             Profiler profiler = Profilers.get();
-            profiler.push("pollingChunks");
             if (this.world.getTickManager().shouldTick()) {
-                List<WorldChunk> list = this.chunks;
-
-                try {
-                    profiler.push("filteringTickingChunks");
-                    this.addChunksToTick(list);
-                    profiler.swap("shuffleChunks");
-                    Util.shuffle(list, this.world.random);
-                    this.tickChunks(profiler, m, list);
-                    profiler.pop();
-                } finally {
-                    list.clear();
-                }
+                profiler.push("tickingChunks");
+                this.tickChunks(profiler, m);
+                profiler.pop();
             }
 
             this.broadcastUpdates(profiler);
@@ -389,16 +379,7 @@ public class ServerChunkManager extends ChunkManager {
         profiler.pop();
     }
 
-    private void addChunksToTick(List<WorldChunk> chunks) {
-        this.chunkLoadingManager.forEachTickedChunk(chunk -> {
-            WorldChunk worldChunk = chunk.getWorldChunk();
-            if (worldChunk != null && this.world.shouldTick(chunk.getPos())) {
-                chunks.add(worldChunk);
-            }
-        });
-    }
-
-    private void tickChunks(Profiler profiler, long timeDelta, List<WorldChunk> chunks) {
+    private void tickChunks(Profiler profiler, long timeDelta) {
         profiler.swap("naturalSpawnCount");
         int i = this.levelManager.getTickedChunkCount();
         SpawnHelper.Info info = SpawnHelper.setupSpawn(i, this.world.iterateEntities(), this::ifChunkLoaded, new SpawnDensityCapper(this.chunkLoadingManager));
@@ -414,21 +395,42 @@ public class ServerChunkManager extends ChunkManager {
             list = List.of();
         }
 
-        for (WorldChunk worldChunk : chunks) {
-            ChunkPos chunkPos = worldChunk.getPos();
-            worldChunk.increaseInhabitedTime(timeDelta);
-            if (!list.isEmpty() && this.world.getWorldBorder().contains(chunkPos)) {
-                SpawnHelper.spawn(this.world, worldChunk, info, list);
-            }
+        List<WorldChunk> list3 = this.spawningChunks;
 
-            if (this.world.shouldTickBlocksInChunk(chunkPos.toLong())) {
-                this.world.tickChunk(worldChunk, j);
+        try {
+            profiler.push("filteringSpawningChunks");
+            this.chunkLoadingManager.collectSpawningChunks(list3);
+            profiler.swap("shuffleSpawningChunks");
+            Util.shuffle(list3, this.world.random);
+            profiler.swap("tickSpawningChunks");
+
+            for (WorldChunk worldChunk : list3) {
+                this.tickSpawningChunk(worldChunk, timeDelta, list, info);
             }
+        } finally {
+            list3.clear();
         }
 
+        profiler.swap("tickTickingChunks");
+        this.chunkLoadingManager.forEachBlockTickingChunk(chunk -> this.world.tickChunk(chunk, j));
+        profiler.pop();
         profiler.swap("customSpawners");
         if (bl) {
             this.world.tickSpawners(this.spawnMonsters, this.spawnAnimals);
+        }
+    }
+
+    private void tickSpawningChunk(WorldChunk chunk, long timeDelta, List<SpawnGroup> spawnableGroups, SpawnHelper.Info info) {
+        ChunkPos chunkPos = chunk.getPos();
+        chunk.increaseInhabitedTime(timeDelta);
+        if (this.levelManager.shouldTickEntities(chunkPos.toLong())) {
+            this.world.tickThunder(chunk);
+        }
+
+        if (!spawnableGroups.isEmpty()) {
+            if (this.world.canSpawnEntitiesAt(chunkPos)) {
+                SpawnHelper.spawn(this.world, chunk, info, spawnableGroups);
+            }
         }
     }
 

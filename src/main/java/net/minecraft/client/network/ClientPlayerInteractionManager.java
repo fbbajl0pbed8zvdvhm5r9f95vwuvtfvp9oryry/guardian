@@ -281,7 +281,7 @@ public class ClientPlayerInteractionManager {
     }
 
     private void syncSelectedSlot() {
-        int i = this.client.player.getInventory().selectedSlot;
+        int i = this.client.player.getInventory().getSelectedSlot();
         if (i != this.lastSelectedSlot) {
             this.lastSelectedSlot = i;
             this.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(this.lastSelectedSlot));

@@ -13,6 +13,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.decoration.painting.PaintingVariant;
 import net.minecraft.entity.passive.ArmadilloEntity;
 import net.minecraft.entity.passive.CatVariant;
+import net.minecraft.entity.passive.ChickenVariant;
 import net.minecraft.entity.passive.CowVariant;
 import net.minecraft.entity.passive.FrogVariant;
 import net.minecraft.entity.passive.PigVariant;
@@ -116,6 +117,7 @@ public class TrackedDataHandlerRegistry {
     public static final TrackedDataHandler<OptionalInt> OPTIONAL_INT = TrackedDataHandler.create(OPTIONAL_INT_CODEC);
     public static final TrackedDataHandler<EntityPose> ENTITY_POSE = TrackedDataHandler.create(EntityPose.PACKET_CODEC);
     public static final TrackedDataHandler<RegistryEntry<CatVariant>> CAT_VARIANT = TrackedDataHandler.create(CatVariant.PACKET_CODEC);
+    public static final TrackedDataHandler<RegistryEntry<ChickenVariant>> CHICKEN_VARIANT = TrackedDataHandler.create(ChickenVariant.ENTRY_PACKET_CODEC);
     public static final TrackedDataHandler<RegistryEntry<CowVariant>> COW_VARIANT = TrackedDataHandler.create(CowVariant.ENTRY_PACKET_CODEC);
     public static final TrackedDataHandler<RegistryEntry<WolfVariant>> WOLF_VARIANT = TrackedDataHandler.create(WolfVariant.ENTRY_PACKET_CODEC);
     public static final TrackedDataHandler<RegistryEntry<FrogVariant>> FROG_VARIANT = TrackedDataHandler.create(FrogVariant.PACKET_CODEC);
@@ -170,6 +172,7 @@ public class TrackedDataHandlerRegistry {
         register(WOLF_VARIANT);
         register(FROG_VARIANT);
         register(PIG_VARIANT);
+        register(CHICKEN_VARIANT);
         register(OPTIONAL_GLOBAL_POS);
         register(PAINTING_VARIANT);
         register(SNIFFER_STATE);

@@ -77,8 +77,15 @@ public abstract class AbstractPlantStemBlock extends AbstractPlantPartBlock impl
         BlockState neighborState,
         Random random
     ) {
-        if (direction == this.growthDirection.getOpposite() && !state.canPlaceAt(world, pos)) {
-            tickView.scheduleBlockTick(pos, this, 1);
+        if (direction == this.growthDirection.getOpposite()) {
+            if (!state.canPlaceAt(world, pos)) {
+                tickView.scheduleBlockTick(pos, this, 1);
+            } else {
+                BlockState blockState = world.getBlockState(pos.offset(this.growthDirection));
+                if (blockState.isOf(this) || blockState.isOf(this.getPlant())) {
+                    return this.copyState(state, this.getPlant().getDefaultState());
+                }
+            }
         }
 
         if (direction != this.growthDirection || !neighborState.isOf(this) && !neighborState.isOf(this.getPlant())) {

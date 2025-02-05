@@ -288,7 +288,7 @@ public class PistonBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void onStateReplaced(BlockPos pos, BlockState oldState) {
+    public void onBlockReplaced(BlockPos pos, BlockState oldState) {
         this.finish();
     }
 
@@ -308,7 +308,9 @@ public class PistonBlockEntity extends BlockEntity {
                 if (world.getBlockState(pos).isOf(Blocks.MOVING_PISTON)) {
                     BlockState blockState = Block.postProcessState(blockEntity.pushedBlock, world, pos);
                     if (blockState.isAir()) {
-                        world.setBlockState(pos, blockEntity.pushedBlock, Block.NO_REDRAW | Block.FORCE_STATE | Block.MOVED | Block.SKIP_CALLBACKS);
+                        world.setBlockState(
+                            pos, blockEntity.pushedBlock, Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK | Block.FORCE_STATE | Block.MOVED
+                        );
                         Block.replace(blockEntity.pushedBlock, blockState, world, pos, Block.NOTIFY_ALL);
                     } else {
                         if (blockState.contains(Properties.WATERLOGGED) && blockState.get(Properties.WATERLOGGED)) {

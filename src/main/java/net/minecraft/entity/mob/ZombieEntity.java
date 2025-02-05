@@ -51,6 +51,7 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.registry.tag.FluidTags;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -459,7 +460,7 @@ public class ZombieEntity extends HostileEntity {
 
     @Override
     public boolean canPickupItem(ItemStack stack) {
-        return stack.isOf(Items.EGG) && this.isBaby() && this.hasVehicle() ? false : super.canPickupItem(stack);
+        return stack.isIn(ItemTags.EGGS) && this.isBaby() && this.hasVehicle() ? false : super.canPickupItem(stack);
     }
 
     @Override

@@ -1183,12 +1183,6 @@ public class ServerPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public void requestTeleportAndDismount(double destX, double destY, double destZ) {
-        this.dismountVehicle();
-        this.setPosition(destX, destY, destZ);
-    }
-
-    @Override
     public boolean isInvulnerableTo(ServerWorld world, DamageSource source) {
         return super.isInvulnerableTo(world, source) || this.isInTeleportationState() && !source.isOf(DamageTypes.ENDER_PEARL) || !this.isLoaded();
     }
@@ -1962,53 +1956,14 @@ public class ServerPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public ItemEntity dropItem(ItemStack stack, boolean throwRandomly, boolean retainOwnership) {
-        ItemEntity itemEntity = this.dropPlayerItem(stack, throwRandomly, retainOwnership);
-        if (itemEntity == null) {
-            return null;
-        }
-
-        this.getWorld().spawnEntity(itemEntity);
-        ItemStack itemStack = itemEntity.getStack();
+    public ItemEntity dropItem(ItemStack stack, boolean dropAtSelf, boolean retainOwnership) {
+        ItemEntity itemEntity = super.dropItem(stack, dropAtSelf, retainOwnership);
         if (retainOwnership) {
+            ItemStack itemStack = itemEntity != null ? itemEntity.getStack() : ItemStack.EMPTY;
             if (!itemStack.isEmpty()) {
                 this.increaseStat(Stats.DROPPED.getOrCreateStat(itemStack.getItem()), stack.getCount());
+                this.incrementStat(Stats.DROP);
             }
-
-            this.incrementStat(Stats.DROP);
-        }
-
-        return itemEntity;
-    }
-
-    @Nullable
-    private ItemEntity dropPlayerItem(ItemStack stack, boolean throwRandomly, boolean retainOwnership) {
-        if (stack.isEmpty()) {
-            return null;
-        }
-
-        double d = this.getEyeY() - 0.3F;
-        ItemEntity itemEntity = new ItemEntity(this.getWorld(), this.getX(), d, this.getZ(), stack);
-        itemEntity.setPickupDelay(40);
-        if (retainOwnership) {
-            itemEntity.setThrower(this);
-        }
-
-        if (throwRandomly) {
-            float f = this.random.nextFloat() * 0.5F;
-            float g = this.random.nextFloat() * (float) (Math.PI * 2);
-            itemEntity.setVelocity(-MathHelper.sin(g) * f, 0.2F, MathHelper.cos(g) * f);
-        } else {
-            float h = 0.3F;
-            float i = MathHelper.sin(this.getPitch() * (float) (Math.PI / 180.0));
-            float j = MathHelper.cos(this.getPitch() * (float) (Math.PI / 180.0));
-            float k = MathHelper.sin(this.getYaw() * (float) (Math.PI / 180.0));
-            float l = MathHelper.cos(this.getYaw() * (float) (Math.PI / 180.0));
-            float m = this.random.nextFloat() * (float) (Math.PI * 2);
-            float n = 0.02F * this.random.nextFloat();
-            itemEntity.setVelocity(
-                -k * j * 0.3F + Math.cos(m) * n, -i * 0.3F + 0.1F + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F, l * j * 0.3F + Math.sin(m) * n
-            );
         }
 
         return itemEntity;
@@ -2081,8 +2036,8 @@ public class ServerPlayerEntity extends PlayerEntity {
         PlayerInventory playerInventory = this.getInventory();
         ItemStack itemStack = playerInventory.dropSelectedItem(entireStack);
         this.currentScreenHandler
-            .getSlotIndex(playerInventory, playerInventory.selectedSlot)
-            .ifPresent(index -> this.currentScreenHandler.setPreviousTrackedSlot(index, playerInventory.getMainHandStack()));
+            .getSlotIndex(playerInventory, playerInventory.getSelectedSlot())
+            .ifPresent(index -> this.currentScreenHandler.setPreviousTrackedSlot(index, playerInventory.getSelectedStack()));
         return this.dropItem(itemStack, false, true) != null;
     }
 

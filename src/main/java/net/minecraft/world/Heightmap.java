@@ -150,7 +150,7 @@ public class Heightmap {
         MOTION_BLOCKING("MOTION_BLOCKING", Heightmap.Purpose.CLIENT, state -> state.blocksMovement() || !state.getFluidState().isEmpty()),
         MOTION_BLOCKING_NO_LEAVES(
             "MOTION_BLOCKING_NO_LEAVES",
-            Heightmap.Purpose.LIVE_WORLD,
+            Heightmap.Purpose.CLIENT,
             state -> (state.blocksMovement() || !state.getFluidState().isEmpty()) && !(state.getBlock() instanceof LeavesBlock)
         );
 

@@ -12,6 +12,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.WorldView;
 
 public class LeafLitterBlock extends PlantBlock implements Segmented {
     public static final MapCodec<LeafLitterBlock> CODEC = createCodec(LeafLitterBlock::new);
@@ -46,6 +47,11 @@ public class LeafLitterBlock extends PlantBlock implements Segmented {
     @Override
     public boolean canReplace(BlockState state, ItemPlacementContext context) {
         return this.shouldAddSegment(state, context, this.getAmountProperty()) ? true : super.canReplace(state, context);
+    }
+
+    @Override
+    protected boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos) {
+        return sideCoversSmallSquare(world, pos.down(), Direction.UP);
     }
 
     @Override

@@ -451,6 +451,8 @@ public class ItemModelGenerator {
         this.register(Items.DRAGON_BREATH, Models.GENERATED);
         this.register(Items.DRIED_KELP, Models.GENERATED);
         this.register(Items.EGG, Models.GENERATED);
+        this.register(Items.BLUE_EGG, Models.GENERATED);
+        this.register(Items.BROWN_EGG, Models.GENERATED);
         this.register(Items.EMERALD, Models.GENERATED);
         this.register(Items.ENCHANTED_BOOK, Models.GENERATED);
         this.register(Items.ENDER_EYE, Models.GENERATED);

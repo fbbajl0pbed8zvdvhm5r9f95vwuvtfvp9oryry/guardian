@@ -12,10 +12,7 @@ import net.minecraft.world.WorldView;
 public class MangroveLeavesBlock extends TintedParticleLeavesBlock implements Fertilizable {
     public static final MapCodec<MangroveLeavesBlock> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                Codecs.rangedInclusiveFloat(0.0F, 1.0F)
-                    .fieldOf("leaf_particle_chance")
-                    .forGetter(mangroveLeavesBlock -> mangroveLeavesBlock.leafParticleChance),
-                createSettingsCodec()
+                Codecs.rangedInclusiveFloat(0.0F, 1.0F).fieldOf("leaf_particle_chance").forGetter(block -> block.leafParticleChance), createSettingsCodec()
             )
             .apply(instance, MangroveLeavesBlock::new)
     );

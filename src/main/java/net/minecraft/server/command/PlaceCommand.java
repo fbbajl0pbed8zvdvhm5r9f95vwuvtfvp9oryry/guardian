@@ -8,6 +8,7 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import java.util.Optional;
+import net.minecraft.block.Block;
 import net.minecraft.block.entity.StructureBlockBlockEntity;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.BlockMirrorArgumentType;
@@ -354,7 +355,12 @@ public class PlaceCommand {
         }
 
         boolean bl = structureTemplate.place(
-            serverWorld, pos, pos, structurePlacementData, StructureBlockBlockEntity.createRandom(seed), 2 | (strict ? 304 : 0)
+            serverWorld,
+            pos,
+            pos,
+            structurePlacementData,
+            StructureBlockBlockEntity.createRandom(seed),
+            Block.NOTIFY_LISTENERS | (strict ? Block.FORCE_STATE_AND_SKIP_CALLBACKS_AND_DROPS : 0)
         );
         if (!bl) {
             throw TEMPLATE_FAILED_EXCEPTION.create();

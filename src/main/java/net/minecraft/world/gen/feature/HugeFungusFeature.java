@@ -52,7 +52,7 @@ public class HugeFungusFeature extends Feature<HugeFungusFeatureConfig> {
         }
 
         boolean bl = !hugeFungusFeatureConfig.planted && random.nextFloat() < 0.06F;
-        structureWorldAccess.setBlockState(blockPos, Blocks.AIR.getDefaultState(), Block.NO_REDRAW | Block.SKIP_CALLBACKS);
+        structureWorldAccess.setBlockState(blockPos, Blocks.AIR.getDefaultState(), Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK);
         this.generateStem(structureWorldAccess, random, hugeFungusFeatureConfig, blockPos2, i, bl);
         this.generateHat(structureWorldAccess, random, hugeFungusFeatureConfig, blockPos2, i, bl);
         return true;

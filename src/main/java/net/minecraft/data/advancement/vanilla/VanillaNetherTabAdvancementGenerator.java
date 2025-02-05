@@ -361,26 +361,6 @@ public class VanillaNetherTabAdvancementGenerator implements AdvancementTabGener
                 InventoryChangedCriterion.Conditions.items(Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS)
             )
             .build(exporter, "nether/netherite_armor");
-        Advancement.Builder.create()
-            .parent(advancementEntry10)
-            .display(
-                Items.LODESTONE,
-                Text.translatable("advancements.nether.use_lodestone.title"),
-                Text.translatable("advancements.nether.use_lodestone.description"),
-                null,
-                AdvancementFrame.TASK,
-                true,
-                true,
-                false
-            )
-            .criterion(
-                "use_lodestone",
-                ItemCriterion.Conditions.createItemUsedOnBlock(
-                    LocationPredicate.Builder.create().block(BlockPredicate.Builder.create().blocks(registryEntryLookup3, Blocks.LODESTONE)),
-                    ItemPredicate.Builder.create().items(registryEntryLookup2, Items.COMPASS)
-                )
-            )
-            .build(exporter, "nether/use_lodestone");
         AdvancementEntry advancementEntry11 = Advancement.Builder.create()
             .parent(advancementEntry)
             .display(

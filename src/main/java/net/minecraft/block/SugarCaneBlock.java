@@ -56,9 +56,9 @@ public class SugarCaneBlock extends Block {
                 int j = state.get(AGE);
                 if (j == 15) {
                     world.setBlockState(pos.up(), this.getDefaultState());
-                    world.setBlockState(pos, state.with(AGE, 0), Block.NO_REDRAW | Block.SKIP_CALLBACKS);
+                    world.setBlockState(pos, state.with(AGE, 0), Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK);
                 } else {
-                    world.setBlockState(pos, state.with(AGE, j + 1), Block.NO_REDRAW | Block.SKIP_CALLBACKS);
+                    world.setBlockState(pos, state.with(AGE, j + 1), Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK);
                 }
             }
         }

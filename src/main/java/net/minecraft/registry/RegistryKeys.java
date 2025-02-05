@@ -28,6 +28,7 @@ import net.minecraft.entity.damage.DamageType;
 import net.minecraft.entity.decoration.painting.PaintingVariant;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.passive.CatVariant;
+import net.minecraft.entity.passive.ChickenVariant;
 import net.minecraft.entity.passive.CowVariant;
 import net.minecraft.entity.passive.FrogVariant;
 import net.minecraft.entity.passive.PigVariant;
@@ -213,6 +214,7 @@ public class RegistryKeys {
     public static final RegistryKey<Registry<Biome>> BIOME = of("worldgen/biome");
     public static final RegistryKey<Registry<CatVariant>> CAT_VARIANT = of("cat_variant");
     public static final RegistryKey<Registry<MessageType>> MESSAGE_TYPE = of("chat_type");
+    public static final RegistryKey<Registry<ChickenVariant>> CHICKEN_VARIANT = of("chicken_variant");
     public static final RegistryKey<Registry<ConfiguredCarver<?>>> CONFIGURED_CARVER = of("worldgen/configured_carver");
     public static final RegistryKey<Registry<ConfiguredFeature<?, ?>>> CONFIGURED_FEATURE = of("worldgen/configured_feature");
     public static final RegistryKey<Registry<CowVariant>> COW_VARIANT = of("cow_variant");

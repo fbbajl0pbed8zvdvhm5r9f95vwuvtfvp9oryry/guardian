@@ -45,7 +45,7 @@ public abstract class AbstractPlantPartBlock extends Block {
         BlockState blockState = world.getBlockState(blockPos);
         return !this.canAttachTo(blockState)
             ? false
-            : blockState.isOf(this.getPlant()) || blockState.isSideSolidFullSquare(world, blockPos, this.growthDirection);
+            : blockState.isOf(this.getStem()) || blockState.isOf(this.getPlant()) || blockState.isSideSolidFullSquare(world, blockPos, this.growthDirection);
     }
 
     @Override

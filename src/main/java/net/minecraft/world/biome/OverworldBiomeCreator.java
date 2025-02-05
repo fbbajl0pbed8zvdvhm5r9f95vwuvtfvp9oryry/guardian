@@ -234,7 +234,7 @@ public class OverworldBiomeCreator {
         DefaultBiomeFeatures.addDefaultDisks(lookupBackedBuilder);
         DefaultBiomeFeatures.addDefaultFlowers(lookupBackedBuilder);
         DefaultBiomeFeatures.addDefaultGrass(lookupBackedBuilder);
-        DefaultBiomeFeatures.addDesertDeadBushes(lookupBackedBuilder);
+        DefaultBiomeFeatures.addDesertDryVegetation(lookupBackedBuilder);
         DefaultBiomeFeatures.addDefaultMushrooms(lookupBackedBuilder);
         DefaultBiomeFeatures.addDesertVegetation(lookupBackedBuilder);
         DefaultBiomeFeatures.addDesertFeatures(lookupBackedBuilder);

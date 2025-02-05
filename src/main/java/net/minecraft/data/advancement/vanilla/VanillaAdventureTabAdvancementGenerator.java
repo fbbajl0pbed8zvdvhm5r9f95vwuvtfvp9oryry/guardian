@@ -899,6 +899,26 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
             )
             .build(exporter, "adventure/crafters_crafting_crafters");
         Advancement.Builder.create()
+            .parent(advancementEntry)
+            .display(
+                Items.LODESTONE,
+                Text.translatable("advancements.adventure.use_lodestone.title"),
+                Text.translatable("advancements.adventure.use_lodestone.description"),
+                null,
+                AdvancementFrame.TASK,
+                true,
+                true,
+                false
+            )
+            .criterion(
+                "use_lodestone",
+                ItemCriterion.Conditions.createItemUsedOnBlock(
+                    LocationPredicate.Builder.create().block(BlockPredicate.Builder.create().blocks(registryEntryLookup3, Blocks.LODESTONE)),
+                    ItemPredicate.Builder.create().items(registryEntryLookup2, Items.COMPASS)
+                )
+            )
+            .build(exporter, "adventure/use_lodestone");
+        Advancement.Builder.create()
             .parent(advancementEntry13)
             .display(
                 Items.WIND_CHARGE,

@@ -1,10 +1,12 @@
 package net.minecraft.item;
 
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.LodestoneTrackerComponent;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -28,14 +30,12 @@ public class CompassItem extends Item {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
-        if (world instanceof ServerWorld serverWorld) {
-            LodestoneTrackerComponent lodestoneTrackerComponent = stack.get(DataComponentTypes.LODESTONE_TRACKER);
-            if (lodestoneTrackerComponent != null) {
-                LodestoneTrackerComponent lodestoneTrackerComponent2 = lodestoneTrackerComponent.forWorld(serverWorld);
-                if (lodestoneTrackerComponent2 != lodestoneTrackerComponent) {
-                    stack.set(DataComponentTypes.LODESTONE_TRACKER, lodestoneTrackerComponent2);
-                }
+    public void inventoryTick(ItemStack stack, ServerWorld world, Entity entity, @Nullable EquipmentSlot slot) {
+        LodestoneTrackerComponent lodestoneTrackerComponent = stack.get(DataComponentTypes.LODESTONE_TRACKER);
+        if (lodestoneTrackerComponent != null) {
+            LodestoneTrackerComponent lodestoneTrackerComponent2 = lodestoneTrackerComponent.forWorld(world);
+            if (lodestoneTrackerComponent2 != lodestoneTrackerComponent) {
+                stack.set(DataComponentTypes.LODESTONE_TRACKER, lodestoneTrackerComponent2);
             }
         }
     }

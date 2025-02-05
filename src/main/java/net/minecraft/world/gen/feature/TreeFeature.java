@@ -155,7 +155,7 @@ public class TreeFeature extends Feature<TreeFeatureConfig> {
 
             return BlockBox.encompassPositions(Iterables.concat(set, set2, set3, set4)).map(box -> {
                 VoxelSet voxelSet = placeLogsAndLeaves(structureWorldAccess, box, set2, set4, set);
-                StructureTemplate.updateCorner(structureWorldAccess, 3, voxelSet, box.getMinX(), box.getMinY(), box.getMinZ());
+                StructureTemplate.updateCorner(structureWorldAccess, Block.NOTIFY_ALL, voxelSet, box.getMinX(), box.getMinY(), box.getMinZ());
                 return true;
             }).orElse(false);
         } else {

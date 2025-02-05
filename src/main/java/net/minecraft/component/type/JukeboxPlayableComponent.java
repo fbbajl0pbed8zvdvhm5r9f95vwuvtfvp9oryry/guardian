@@ -17,8 +17,8 @@ import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.RegistryPair;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.entry.LazyRegistryEntryReference;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Style;
@@ -30,11 +30,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 
-public record JukeboxPlayableComponent(RegistryPair<JukeboxSong> song) implements TooltipAppender {
-    public static final Codec<JukeboxPlayableComponent> CODEC = RegistryPair.createCodec(RegistryKeys.JUKEBOX_SONG, JukeboxSong.ENTRY_CODEC)
+public record JukeboxPlayableComponent(LazyRegistryEntryReference<JukeboxSong> song) implements TooltipAppender {
+    public static final Codec<JukeboxPlayableComponent> CODEC = LazyRegistryEntryReference.createCodec(RegistryKeys.JUKEBOX_SONG, JukeboxSong.ENTRY_CODEC)
         .xmap(JukeboxPlayableComponent::new, JukeboxPlayableComponent::song);
     public static final PacketCodec<RegistryByteBuf, JukeboxPlayableComponent> PACKET_CODEC = PacketCodec.tuple(
-        RegistryPair.createPacketCodec(RegistryKeys.JUKEBOX_SONG, JukeboxSong.ENTRY_PACKET_CODEC),
+        LazyRegistryEntryReference.createPacketCodec(RegistryKeys.JUKEBOX_SONG, JukeboxSong.ENTRY_PACKET_CODEC),
         JukeboxPlayableComponent::song,
         JukeboxPlayableComponent::new
     );
@@ -43,7 +43,7 @@ public record JukeboxPlayableComponent(RegistryPair<JukeboxSong> song) implement
     public void appendTooltip(Item.TooltipContext context, Consumer<Text> textConsumer, TooltipType type, ComponentsAccess components) {
         RegistryWrapper.WrapperLookup wrapperLookup = context.getRegistryLookup();
         if (wrapperLookup != null) {
-            this.song.getEntry(wrapperLookup).ifPresent(entry -> {
+            this.song.resolveEntry(wrapperLookup).ifPresent(entry -> {
                 MutableText mutableText = entry.value().description().copy();
                 Texts.setStyleIfAbsent(mutableText, Style.EMPTY.withColor(Formatting.GRAY));
                 textConsumer.accept(mutableText);

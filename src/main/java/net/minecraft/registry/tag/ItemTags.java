@@ -56,6 +56,7 @@ public final class ItemTags {
     public static final TagKey<Item> DUPLICATES_ALLAYS = of("duplicates_allays");
     public static final TagKey<Item> BREWING_FUEL = of("brewing_fuel");
     public static final TagKey<Item> SHULKER_BOXES = of("shulker_boxes");
+    public static final TagKey<Item> EGGS = of("eggs");
     public static final TagKey<Item> MEAT = of("meat");
     public static final TagKey<Item> SNIFFER_FOOD = of("sniffer_food");
     public static final TagKey<Item> PIGLIN_FOOD = of("piglin_food");

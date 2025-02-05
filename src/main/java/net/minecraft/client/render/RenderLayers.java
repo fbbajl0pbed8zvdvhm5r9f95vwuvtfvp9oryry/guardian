@@ -72,6 +72,8 @@ public class RenderLayers {
         map.put(Blocks.FERN, renderLayer3);
         map.put(Blocks.BUSH, renderLayer3);
         map.put(Blocks.DEAD_BUSH, renderLayer3);
+        map.put(Blocks.SHORT_DRY_GRASS, renderLayer3);
+        map.put(Blocks.TALL_DRY_GRASS, renderLayer3);
         map.put(Blocks.SEAGRASS, renderLayer3);
         map.put(Blocks.TALL_SEAGRASS, renderLayer3);
         map.put(Blocks.DANDELION, renderLayer3);
@@ -307,6 +309,7 @@ public class RenderLayers {
         map.put(Blocks.WAXED_WEATHERED_COPPER_GRATE, renderLayer3);
         map.put(Blocks.WAXED_OXIDIZED_COPPER_GRATE, renderLayer3);
         map.put(Blocks.FIREFLY_BUSH, renderLayer3);
+        map.put(Blocks.CACTUS_FLOWER, renderLayer3);
         RenderLayer renderLayer4 = RenderLayer.getTranslucent();
         map.put(Blocks.ICE, renderLayer4);
         map.put(Blocks.NETHER_PORTAL, renderLayer4);

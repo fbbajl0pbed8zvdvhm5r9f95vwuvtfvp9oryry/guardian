@@ -86,6 +86,8 @@ public class FuelRegistry {
             .add(Items.CROSSBOW, itemSmeltTime * 3 / 2)
             .add(Blocks.BAMBOO, itemSmeltTime / 4)
             .add(Blocks.DEAD_BUSH, itemSmeltTime / 2)
+            .add(Blocks.SHORT_DRY_GRASS, itemSmeltTime / 2)
+            .add(Blocks.TALL_DRY_GRASS, itemSmeltTime / 2)
             .add(Blocks.SCAFFOLDING, itemSmeltTime / 4)
             .add(Blocks.LOOM, itemSmeltTime * 3 / 2)
             .add(Blocks.BARREL, itemSmeltTime * 3 / 2)

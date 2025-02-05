@@ -36,7 +36,7 @@ public record NbtPredicate(NbtCompound nbt) {
     public static NbtCompound entityToNbt(Entity entity) {
         NbtCompound nbtCompound = entity.writeNbt(new NbtCompound());
         if (entity instanceof PlayerEntity playerEntity) {
-            ItemStack itemStack = playerEntity.getInventory().getMainHandStack();
+            ItemStack itemStack = playerEntity.getInventory().getSelectedStack();
             if (!itemStack.isEmpty()) {
                 nbtCompound.put("SelectedItem", itemStack.toNbt(entity.getRegistryManager()));
             }

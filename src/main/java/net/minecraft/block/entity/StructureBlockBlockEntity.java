@@ -424,7 +424,14 @@ public class StructureBlockBlockEntity extends BlockEntity implements StructureB
         }
 
         BlockPos blockPos = this.getPos().add(this.offset);
-        template.place(world, blockPos, blockPos, structurePlacementData, createRandom(this.seed), 2 | (this.strict ? 304 : 0));
+        template.place(
+            world,
+            blockPos,
+            blockPos,
+            structurePlacementData,
+            createRandom(this.seed),
+            Block.NOTIFY_LISTENERS | (this.strict ? Block.FORCE_STATE_AND_SKIP_CALLBACKS_AND_DROPS : 0)
+        );
     }
 
     public void unloadStructure() {

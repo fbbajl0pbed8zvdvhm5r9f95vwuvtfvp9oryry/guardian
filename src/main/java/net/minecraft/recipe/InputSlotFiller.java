@@ -216,7 +216,7 @@ public class InputSlotFiller<R extends Recipe<?>> {
     private int getFreeInventorySlots() {
         int i = 0;
 
-        for (ItemStack itemStack : this.inventory.main) {
+        for (ItemStack itemStack : this.inventory.getMainStacks()) {
             if (itemStack.isEmpty()) {
                 i++;
             }

@@ -161,7 +161,7 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
     }
 
     @Override
-    public void onStateReplaced(BlockPos pos, BlockState oldState) {
+    public void onBlockReplaced(BlockPos pos, BlockState oldState) {
     }
 
     @Override

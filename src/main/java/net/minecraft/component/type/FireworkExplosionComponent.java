@@ -58,12 +58,8 @@ public record FireworkExplosionComponent(FireworkExplosionComponent.Type shape, 
 
     @Override
     public void appendTooltip(Item.TooltipContext context, Consumer<Text> textConsumer, TooltipType type, ComponentsAccess components) {
-        this.appendShapeTooltip(textConsumer);
-        this.appendOptionalTooltip(textConsumer);
-    }
-
-    public void appendShapeTooltip(Consumer<Text> textConsumer) {
         textConsumer.accept(this.shape.getName().formatted(Formatting.GRAY));
+        this.appendOptionalTooltip(textConsumer);
     }
 
     public void appendOptionalTooltip(Consumer<Text> textConsumer) {

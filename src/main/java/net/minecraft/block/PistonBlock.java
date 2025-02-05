@@ -177,7 +177,7 @@ public class PistonBlock extends FacingBlock {
                 .getDefaultState()
                 .with(PistonExtensionBlock.FACING, direction)
                 .with(PistonExtensionBlock.TYPE, this.sticky ? PistonType.STICKY : PistonType.DEFAULT);
-            world.setBlockState(pos, blockState2, Block.NO_REDRAW | Block.FORCE_STATE | Block.SKIP_CALLBACKS);
+            world.setBlockState(pos, blockState2, Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK | Block.FORCE_STATE);
             world.addBlockEntity(
                 PistonExtensionBlock.createBlockEntityPiston(
                     pos, blockState2, this.getDefaultState().with(FACING, Direction.byId(data & 7)), direction, false, true
@@ -264,7 +264,7 @@ public class PistonBlock extends FacingBlock {
     private boolean move(World world, BlockPos pos, Direction dir, boolean extend) {
         BlockPos blockPos = pos.offset(dir);
         if (!extend && world.getBlockState(blockPos).isOf(Blocks.PISTON_HEAD)) {
-            world.setBlockState(blockPos, Blocks.AIR.getDefaultState(), Block.NO_REDRAW | Block.FORCE_STATE | Block.SKIP_CALLBACKS);
+            world.setBlockState(blockPos, Blocks.AIR.getDefaultState(), Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK | Block.FORCE_STATE);
         }
 
         PistonHandler pistonHandler = new PistonHandler(world, pos, dir, extend);
@@ -307,7 +307,7 @@ public class PistonBlock extends FacingBlock {
             blockPos4 = blockPos4.offset(direction);
             map.remove(blockPos4);
             BlockState blockState4 = Blocks.MOVING_PISTON.getDefaultState().with(FACING, dir);
-            world.setBlockState(blockPos4, blockState4, Block.NO_REDRAW | Block.MOVED | Block.SKIP_CALLBACKS);
+            world.setBlockState(blockPos4, blockState4, Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK | Block.MOVED);
             world.addBlockEntity(PistonExtensionBlock.createBlockEntityPiston(blockPos4, blockState4, list2.get(k), dir, extend, false));
             blockStates[i++] = blockState3;
         }
@@ -320,7 +320,7 @@ public class PistonBlock extends FacingBlock {
                 .with(PistonExtensionBlock.FACING, dir)
                 .with(PistonExtensionBlock.TYPE, this.sticky ? PistonType.STICKY : PistonType.DEFAULT);
             map.remove(blockPos);
-            world.setBlockState(blockPos, blockState6, Block.NO_REDRAW | Block.MOVED | Block.SKIP_CALLBACKS);
+            world.setBlockState(blockPos, blockState6, Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK | Block.MOVED);
             world.addBlockEntity(PistonExtensionBlock.createBlockEntityPiston(blockPos, blockState6, blockState5, dir, true, true));
         }
 
@@ -333,9 +333,9 @@ public class PistonBlock extends FacingBlock {
         for (Entry<BlockPos, BlockState> entry : map.entrySet()) {
             BlockPos blockPos6 = entry.getKey();
             BlockState blockState8 = entry.getValue();
-            blockState8.prepare(world, blockPos6, 2);
+            blockState8.prepare(world, blockPos6, Block.NOTIFY_LISTENERS);
             blockState7.updateNeighbors(world, blockPos6, Block.NOTIFY_LISTENERS);
-            blockState7.prepare(world, blockPos6, 2);
+            blockState7.prepare(world, blockPos6, Block.NOTIFY_LISTENERS);
         }
 
         WireOrientation wireOrientation = OrientationHelper.getEmissionOrientation(world, pistonHandler.getMotionDirection(), null);
@@ -348,7 +348,7 @@ public class PistonBlock extends FacingBlock {
                 blockState9.onStateReplaced(serverWorld, blockPos7, false);
             }
 
-            blockState9.prepare(world, blockPos7, 2);
+            blockState9.prepare(world, blockPos7, Block.NOTIFY_LISTENERS);
             world.updateNeighborsAlways(blockPos7, blockState9.getBlock(), wireOrientation);
         }
 

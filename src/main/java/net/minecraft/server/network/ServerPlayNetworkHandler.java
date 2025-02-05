@@ -699,7 +699,7 @@ public class ServerPlayNetworkHandler
             int i = playerInventory.getSlotWithStack(stack);
             if (i != -1) {
                 if (PlayerInventory.isValidHotbarIndex(i)) {
-                    playerInventory.selectedSlot = i;
+                    playerInventory.setSelectedSlot(i);
                 } else {
                     playerInventory.swapSlotWithHotbar(i);
                 }
@@ -707,7 +707,7 @@ public class ServerPlayNetworkHandler
                 playerInventory.swapStackWithHotbar(stack);
             }
 
-            this.player.networkHandler.sendPacket(new UpdateSelectedSlotS2CPacket(playerInventory.selectedSlot));
+            this.player.networkHandler.sendPacket(new UpdateSelectedSlotS2CPacket(playerInventory.getSelectedSlot()));
             this.player.playerScreenHandler.sendContentUpdates();
         }
     }
@@ -1362,11 +1362,11 @@ public class ServerPlayNetworkHandler
     public void onUpdateSelectedSlot(UpdateSelectedSlotC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getServerWorld());
         if (packet.getSelectedSlot() >= 0 && packet.getSelectedSlot() < PlayerInventory.getHotbarSize()) {
-            if (this.player.getInventory().selectedSlot != packet.getSelectedSlot() && this.player.getActiveHand() == Hand.MAIN_HAND) {
+            if (this.player.getInventory().getSelectedSlot() != packet.getSelectedSlot() && this.player.getActiveHand() == Hand.MAIN_HAND) {
                 this.player.clearActiveItem();
             }
 
-            this.player.getInventory().selectedSlot = packet.getSelectedSlot();
+            this.player.getInventory().setSelectedSlot(packet.getSelectedSlot());
             this.player.updateLastActionTime();
         } else {
             LOGGER.warn("{} tried to set an invalid carried item", this.player.getName().getString());

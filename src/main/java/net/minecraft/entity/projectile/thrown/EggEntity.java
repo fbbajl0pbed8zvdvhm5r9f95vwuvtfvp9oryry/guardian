@@ -1,5 +1,7 @@
 package net.minecraft.entity.projectile.thrown;
 
+import java.util.Optional;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
@@ -71,6 +73,9 @@ public class EggEntity extends ThrownItemEntity {
                     if (chickenEntity != null) {
                         chickenEntity.setBreedingAge(-24000);
                         chickenEntity.refreshPositionAndAngles(this.getX(), this.getY(), this.getZ(), this.getYaw(), 0.0F);
+                        Optional.ofNullable(this.getStack().get(DataComponentTypes.CHICKEN_VARIANT))
+                            .flatMap(variant -> variant.resolveEntry(this.getRegistryManager()))
+                            .ifPresent(chickenEntity::setVariant);
                         if (!chickenEntity.recalculateDimensions(EMPTY_DIMENSIONS)) {
                             break;
                         }

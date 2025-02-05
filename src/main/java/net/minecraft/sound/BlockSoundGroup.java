@@ -595,6 +595,15 @@ public class BlockSoundGroup {
         SoundEvents.BLOCK_SPORE_BLOSSOM_HIT,
         SoundEvents.BLOCK_SPORE_BLOSSOM_FALL
     );
+    public static final BlockSoundGroup CACTUS_FLOWER = new BlockSoundGroup(
+        1.0F,
+        1.0F,
+        SoundEvents.BLOCK_CACTUS_FLOWER_BREAK,
+        SoundEvents.INTENTIONALLY_EMPTY,
+        SoundEvents.BLOCK_CACTUS_FLOWER_PLACE,
+        SoundEvents.INTENTIONALLY_EMPTY,
+        SoundEvents.INTENTIONALLY_EMPTY
+    );
     public static final BlockSoundGroup AZALEA = new BlockSoundGroup(
         1.0F,
         1.0F,

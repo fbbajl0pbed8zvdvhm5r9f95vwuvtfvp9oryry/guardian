@@ -5185,6 +5185,8 @@ public class BlockStateModelGenerator {
         this.registerMushroomBlock(Blocks.MUSHROOM_STEM);
         this.registerTintableCrossBlockState(Blocks.SHORT_GRASS, BlockStateModelGenerator.CrossType.TINTED);
         this.registerGrassTinted(Blocks.SHORT_GRASS);
+        this.registerTintableCross(Blocks.SHORT_DRY_GRASS, BlockStateModelGenerator.CrossType.NOT_TINTED);
+        this.registerTintableCross(Blocks.TALL_DRY_GRASS, BlockStateModelGenerator.CrossType.NOT_TINTED);
         this.registerTintableCrossBlockState(Blocks.BUSH, BlockStateModelGenerator.CrossType.TINTED);
         this.registerGrassTinted(Blocks.BUSH);
         this.registerTintableCrossBlockState(Blocks.SUGAR_CANE, BlockStateModelGenerator.CrossType.TINTED);
@@ -5200,6 +5202,7 @@ public class BlockStateModelGenerator {
             Blocks.BAMBOO_SAPLING, BlockStateModelGenerator.CrossType.TINTED, TextureMap.cross(TextureMap.getSubId(Blocks.BAMBOO, "_stage0"))
         );
         this.registerBamboo();
+        this.registerTintableCross(Blocks.CACTUS_FLOWER, BlockStateModelGenerator.CrossType.NOT_TINTED);
         this.registerTintableCross(Blocks.COBWEB, BlockStateModelGenerator.CrossType.NOT_TINTED);
         this.registerDoubleBlockAndItem(Blocks.LILAC, BlockStateModelGenerator.CrossType.NOT_TINTED);
         this.registerDoubleBlockAndItem(Blocks.ROSE_BUSH, BlockStateModelGenerator.CrossType.NOT_TINTED);
