@@ -77,8 +77,15 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
         BlockState blockState2,
         RandomSource randomSource
     ) {
-        if (direction == this.growthDirection.getOpposite() && !blockState.canSurvive(levelReader, blockPos)) {
-            scheduledTickAccess.scheduleTick(blockPos, this, 1);
+        if (direction == this.growthDirection.getOpposite()) {
+            if (!blockState.canSurvive(levelReader, blockPos)) {
+                scheduledTickAccess.scheduleTick(blockPos, this, 1);
+            } else {
+                BlockState blockState3 = levelReader.getBlockState(blockPos.relative(this.growthDirection));
+                if (blockState3.is(this) || blockState3.is(this.getBodyBlock())) {
+                    return this.updateBodyAfterConvertedFromHead(blockState, this.getBodyBlock().defaultBlockState());
+                }
+            }
         }
 
         if (direction != this.growthDirection || !blockState2.is(this) && !blockState2.is(this.getBodyBlock())) {

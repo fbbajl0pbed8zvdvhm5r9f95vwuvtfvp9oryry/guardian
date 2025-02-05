@@ -406,6 +406,9 @@ public class SoundType {
         SoundEvents.SPORE_BLOSSOM_HIT,
         SoundEvents.SPORE_BLOSSOM_FALL
     );
+    public static final SoundType CACTUS_FLOWER = new SoundType(
+        1.0F, 1.0F, SoundEvents.CACTUS_FLOWER_BREAK, SoundEvents.EMPTY, SoundEvents.CACTUS_FLOWER_PLACE, SoundEvents.EMPTY, SoundEvents.EMPTY
+    );
     public static final SoundType AZALEA = new SoundType(
         1.0F, 1.0F, SoundEvents.AZALEA_BREAK, SoundEvents.AZALEA_STEP, SoundEvents.AZALEA_PLACE, SoundEvents.AZALEA_HIT, SoundEvents.AZALEA_FALL
     );

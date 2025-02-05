@@ -707,7 +707,7 @@ public class ServerGamePacketListenerImpl
             int i = inventory.findSlotMatchingItem(itemStack);
             if (i != -1) {
                 if (Inventory.isHotbarSlot(i)) {
-                    inventory.selected = i;
+                    inventory.setSelectedSlot(i);
                 } else {
                     inventory.pickSlot(i);
                 }
@@ -715,7 +715,7 @@ public class ServerGamePacketListenerImpl
                 inventory.addAndPickItem(itemStack);
             }
 
-            this.player.connection.send(new ClientboundSetHeldSlotPacket(inventory.selected));
+            this.player.connection.send(new ClientboundSetHeldSlotPacket(inventory.getSelectedSlot()));
             this.player.inventoryMenu.broadcastChanges();
         }
     }
@@ -1393,11 +1393,12 @@ public class ServerGamePacketListenerImpl
     public void handleSetCarriedItem(ServerboundSetCarriedItemPacket serverboundSetCarriedItemPacket) {
         PacketUtils.ensureRunningOnSameThread(serverboundSetCarriedItemPacket, this, this.player.serverLevel());
         if (serverboundSetCarriedItemPacket.getSlot() >= 0 && serverboundSetCarriedItemPacket.getSlot() < Inventory.getSelectionSize()) {
-            if (this.player.getInventory().selected != serverboundSetCarriedItemPacket.getSlot() && this.player.getUsedItemHand() == InteractionHand.MAIN_HAND) {
+            if (this.player.getInventory().getSelectedSlot() != serverboundSetCarriedItemPacket.getSlot()
+                && this.player.getUsedItemHand() == InteractionHand.MAIN_HAND) {
                 this.player.stopUsingItem();
             }
 
-            this.player.getInventory().selected = serverboundSetCarriedItemPacket.getSlot();
+            this.player.getInventory().setSelectedSlot(serverboundSetCarriedItemPacket.getSlot());
             this.player.resetLastActionTime();
         } else {
             LOGGER.warn("{} tried to set an invalid carried item", this.player.getName().getString());

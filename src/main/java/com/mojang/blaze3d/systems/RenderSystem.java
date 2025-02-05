@@ -10,7 +10,11 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderCall;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import java.nio.ByteBuffer;
@@ -84,12 +88,15 @@ public class RenderSystem {
     private static FogParameters shaderFog = FogParameters.NO_FOG;
     private static final Vector3f[] shaderLightDirections = new Vector3f[2];
     private static float shaderGameTime;
+    private static Vector3f modelOffset = new Vector3f();
     private static float shaderLineWidth = 1.0F;
     private static String apiDescription = "Unknown";
     @Nullable
     private static CompiledShaderProgram shader;
     private static final AtomicLong pollEventsWaitStart = new AtomicLong();
     private static final AtomicBoolean pollingEvents = new AtomicBoolean(false);
+    @Nullable
+    private static VertexBuffer QUAD_VERTICES;
 
     public static void initRenderThread() {
         if (renderThread != null) {
@@ -447,11 +454,6 @@ public class RenderSystem {
         GLX._setGlfwErrorCallback(gLFWErrorCallbackI);
     }
 
-    public static void renderCrosshair(int i) {
-        assertOnRenderThread();
-        GLX._renderCrosshair(i, true, true, true);
-    }
-
     public static String getCapsString() {
         assertOnRenderThread();
         return "Using framebuffer using OpenGL 3.2";
@@ -742,6 +744,39 @@ public class RenderSystem {
     public static ProjectionType getProjectionType() {
         assertOnRenderThread();
         return projectionType;
+    }
+
+    public static VertexBuffer getQuadVertices() {
+        if (QUAD_VERTICES == null) {
+            try (ByteBufferBuilder byteBufferBuilder = new ByteBufferBuilder(DefaultVertexFormat.POSITION.getVertexSize() * 4)) {
+                BufferBuilder bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+                bufferBuilder.addVertex(0.0F, 0.0F, 0.0F);
+                bufferBuilder.addVertex(1.0F, 0.0F, 0.0F);
+                bufferBuilder.addVertex(1.0F, 1.0F, 0.0F);
+                bufferBuilder.addVertex(0.0F, 1.0F, 0.0F);
+                QUAD_VERTICES = new VertexBuffer(BufferUsage.STATIC_WRITE);
+                QUAD_VERTICES.bind();
+                QUAD_VERTICES.upload(bufferBuilder.buildOrThrow());
+                VertexBuffer.unbind();
+            }
+        }
+
+        return QUAD_VERTICES;
+    }
+
+    public static void setModelOffset(float f, float g, float h) {
+        assertOnRenderThread();
+        modelOffset.set(f, g, h);
+    }
+
+    public static void resetModelOffset() {
+        assertOnRenderThread();
+        modelOffset.set(0.0F, 0.0F, 0.0F);
+    }
+
+    public static Vector3f getModelOffset() {
+        assertOnRenderThread();
+        return modelOffset;
     }
 
     @Environment(EnvType.CLIENT)

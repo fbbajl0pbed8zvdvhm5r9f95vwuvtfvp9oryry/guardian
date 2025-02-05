@@ -450,13 +450,58 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
 
     public void tickChunk(LevelChunk levelChunk, int i) {
         ChunkPos chunkPos = levelChunk.getPos();
-        boolean bl = this.isRaining();
         int j = chunkPos.getMinBlockX();
         int k = chunkPos.getMinBlockZ();
         ProfilerFiller profilerFiller = Profiler.get();
+        profilerFiller.push("iceandsnow");
+
+        for (int l = 0; l < i; l++) {
+            if (this.random.nextInt(48) == 0) {
+                this.tickPrecipitation(this.getBlockRandomPos(j, 0, k, 15));
+            }
+        }
+
+        profilerFiller.popPush("tickBlocks");
+        if (i > 0) {
+            LevelChunkSection[] levelChunkSections = levelChunk.getSections();
+
+            for (int m = 0; m < levelChunkSections.length; m++) {
+                LevelChunkSection levelChunkSection = levelChunkSections[m];
+                if (levelChunkSection.isRandomlyTicking()) {
+                    int n = levelChunk.getSectionYFromSectionIndex(m);
+                    int o = SectionPos.sectionToBlockCoord(n);
+
+                    for (int p = 0; p < i; p++) {
+                        BlockPos blockPos = this.getBlockRandomPos(j, o, k, 15);
+                        profilerFiller.push("randomTick");
+                        BlockState blockState = levelChunkSection.getBlockState(blockPos.getX() - j, blockPos.getY() - o, blockPos.getZ() - k);
+                        if (blockState.isRandomlyTicking()) {
+                            blockState.randomTick(this, blockPos, this.random);
+                        }
+
+                        FluidState fluidState = blockState.getFluidState();
+                        if (fluidState.isRandomlyTicking()) {
+                            fluidState.randomTick(this, blockPos, this.random);
+                        }
+
+                        profilerFiller.pop();
+                    }
+                }
+            }
+        }
+
+        profilerFiller.pop();
+    }
+
+    public void tickThunder(LevelChunk levelChunk) {
+        ChunkPos chunkPos = levelChunk.getPos();
+        boolean bl = this.isRaining();
+        int i = chunkPos.getMinBlockX();
+        int j = chunkPos.getMinBlockZ();
+        ProfilerFiller profilerFiller = Profiler.get();
         profilerFiller.push("thunder");
         if (bl && this.isThundering() && this.random.nextInt(100000) == 0) {
-            BlockPos blockPos = this.findLightningTargetAround(this.getBlockRandomPos(j, 0, k, 15));
+            BlockPos blockPos = this.findLightningTargetAround(this.getBlockRandomPos(i, 0, j, 15));
             if (this.isRainingAt(blockPos)) {
                 DifficultyInstance difficultyInstance = this.getCurrentDifficultyAt(blockPos);
                 boolean bl2 = this.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
@@ -477,43 +522,6 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
                     lightningBolt.snapTo(Vec3.atBottomCenterOf(blockPos));
                     lightningBolt.setVisualOnly(bl2);
                     this.addFreshEntity(lightningBolt);
-                }
-            }
-        }
-
-        profilerFiller.popPush("iceandsnow");
-
-        for (int l = 0; l < i; l++) {
-            if (this.random.nextInt(48) == 0) {
-                this.tickPrecipitation(this.getBlockRandomPos(j, 0, k, 15));
-            }
-        }
-
-        profilerFiller.popPush("tickBlocks");
-        if (i > 0) {
-            LevelChunkSection[] levelChunkSections = levelChunk.getSections();
-
-            for (int m = 0; m < levelChunkSections.length; m++) {
-                LevelChunkSection levelChunkSection = levelChunkSections[m];
-                if (levelChunkSection.isRandomlyTicking()) {
-                    int n = levelChunk.getSectionYFromSectionIndex(m);
-                    int o = SectionPos.sectionToBlockCoord(n);
-
-                    for (int p = 0; p < i; p++) {
-                        BlockPos blockPos2 = this.getBlockRandomPos(j, o, k, 15);
-                        profilerFiller.push("randomTick");
-                        BlockState blockState = levelChunkSection.getBlockState(blockPos2.getX() - j, blockPos2.getY() - o, blockPos2.getZ() - k);
-                        if (blockState.isRandomlyTicking()) {
-                            blockState.randomTick(this, blockPos2, this.random);
-                        }
-
-                        FluidState fluidState = blockState.getFluidState();
-                        if (fluidState.isRandomlyTicking()) {
-                            fluidState.randomTick(this, blockPos2, this.random);
-                        }
-
-                        profilerFiller.pop();
-                    }
                 }
             }
         }
@@ -1618,12 +1626,16 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return this.entityManager.isTicking(chunkPos);
     }
 
-    public boolean isNaturalSpawningAllowed(BlockPos blockPos) {
-        return this.entityManager.canPositionTick(blockPos);
+    public boolean anyPlayerCloseEnoughForSpawning(BlockPos blockPos) {
+        return this.anyPlayerCloseEnoughForSpawning(new ChunkPos(blockPos));
     }
 
-    public boolean isNaturalSpawningAllowed(ChunkPos chunkPos) {
-        return this.entityManager.canPositionTick(chunkPos);
+    public boolean anyPlayerCloseEnoughForSpawning(ChunkPos chunkPos) {
+        return this.chunkSource.chunkMap.anyPlayerCloseEnoughForSpawning(chunkPos);
+    }
+
+    public boolean canSpawnEntitiesInChunk(ChunkPos chunkPos) {
+        return this.entityManager.canPositionTick(chunkPos) && this.getWorldBorder().isWithinBounds(chunkPos);
     }
 
     @Override

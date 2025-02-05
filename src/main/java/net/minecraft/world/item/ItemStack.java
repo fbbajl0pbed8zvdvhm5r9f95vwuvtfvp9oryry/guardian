@@ -696,13 +696,13 @@ public final class ItemStack implements DataComponentHolder {
         return this.getCount() + " " + this.getItem();
     }
 
-    public void inventoryTick(Level level, Entity entity, int i, boolean bl) {
+    public void inventoryTick(Level level, Entity entity, @Nullable EquipmentSlot equipmentSlot) {
         if (this.popTime > 0) {
             this.popTime--;
         }
 
-        if (this.getItem() != null) {
-            this.getItem().inventoryTick(this, level, entity, i, bl);
+        if (level instanceof ServerLevel serverLevel) {
+            this.getItem().inventoryTick(this, serverLevel, entity, equipmentSlot);
         }
     }
 

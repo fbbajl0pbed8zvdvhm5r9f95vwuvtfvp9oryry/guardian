@@ -13,18 +13,18 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class DeadBushBlock extends VegetationBlock {
-    public static final MapCodec<DeadBushBlock> CODEC = simpleCodec(DeadBushBlock::new);
+public class DryVegetationBlock extends VegetationBlock {
+    public static final MapCodec<DryVegetationBlock> CODEC = simpleCodec(DryVegetationBlock::new);
     private static final VoxelShape SHAPE = Block.column(12.0, 0.0, 13.0);
     private static final int IDLE_SOUND_CHANCE = 150;
     private static final int IDLE_SOUND_BADLANDS_DECREASED_CHANCE = 5;
 
     @Override
-    public MapCodec<DeadBushBlock> codec() {
+    public MapCodec<? extends DryVegetationBlock> codec() {
         return CODEC;
     }
 
-    protected DeadBushBlock(BlockBehaviour.Properties properties) {
+    protected DryVegetationBlock(BlockBehaviour.Properties properties) {
         super(properties);
     }
 
@@ -35,7 +35,7 @@ public class DeadBushBlock extends VegetationBlock {
 
     @Override
     protected boolean mayPlaceOn(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return blockState.is(BlockTags.DEAD_BUSH_MAY_PLACE_ON);
+        return blockState.is(BlockTags.DRY_VEGETATION_MAY_PLACE_ON);
     }
 
     @Override

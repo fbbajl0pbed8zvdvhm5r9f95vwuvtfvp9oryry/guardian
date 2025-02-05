@@ -36,7 +36,7 @@ public record NbtPredicate(CompoundTag tag) {
     public static CompoundTag getEntityTagToCompare(Entity entity) {
         CompoundTag compoundTag = entity.saveWithoutId(new CompoundTag());
         if (entity instanceof Player player) {
-            ItemStack itemStack = player.getInventory().getSelected();
+            ItemStack itemStack = player.getInventory().getSelectedItem();
             if (!itemStack.isEmpty()) {
                 compoundTag.put("SelectedItem", itemStack.save(entity.registryAccess()));
             }

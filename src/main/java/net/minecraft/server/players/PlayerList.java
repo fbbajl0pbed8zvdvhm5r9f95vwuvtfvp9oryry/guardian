@@ -203,7 +203,7 @@ public abstract class PlayerList {
         );
         serverGamePacketListenerImpl.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
         serverGamePacketListenerImpl.send(new ClientboundPlayerAbilitiesPacket(serverPlayer.getAbilities()));
-        serverGamePacketListenerImpl.send(new ClientboundSetHeldSlotPacket(serverPlayer.getInventory().selected));
+        serverGamePacketListenerImpl.send(new ClientboundSetHeldSlotPacket(serverPlayer.getInventory().getSelectedSlot()));
         RecipeManager recipeManager = this.server.getRecipeManager();
         serverGamePacketListenerImpl.send(
             new ClientboundUpdateRecipesPacket(recipeManager.getSynchronizedItemProperties(), recipeManager.getSynchronizedStonecutterRecipes())
@@ -683,7 +683,7 @@ public abstract class PlayerList {
     public void sendAllPlayerInfo(ServerPlayer serverPlayer) {
         serverPlayer.inventoryMenu.sendAllDataToRemote();
         serverPlayer.resetSentInfo();
-        serverPlayer.connection.send(new ClientboundSetHeldSlotPacket(serverPlayer.getInventory().selected));
+        serverPlayer.connection.send(new ClientboundSetHeldSlotPacket(serverPlayer.getInventory().getSelectedSlot()));
     }
 
     public int getPlayerCount() {

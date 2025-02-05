@@ -132,6 +132,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
+import org.checkerframework.dataflow.qual.SideEffectFree;
 import org.slf4j.Logger;
 
 public abstract class LivingEntity extends Entity implements Attackable {
@@ -249,17 +250,24 @@ public abstract class LivingEntity extends Entity implements Attackable {
     private final EnumMap<EquipmentSlot, Reference2ObjectMap<Enchantment, Set<EnchantmentLocationBasedEffect>>> activeLocationDependentEnchantments = new EnumMap<>(
         EquipmentSlot.class
     );
+    protected final EntityEquipment equipment;
 
     protected LivingEntity(EntityType<? extends LivingEntity> entityType, Level level) {
         super(entityType, level);
         this.attributes = new AttributeMap(DefaultAttributes.getSupplier(entityType));
         this.setHealth(this.getMaxHealth());
+        this.equipment = this.createEquipment();
         this.blocksBuilding = true;
         this.reapplyPosition();
         this.setYRot((float)(Math.random() * (float) (Math.PI * 2)));
         this.yHeadRot = this.getYRot();
         NbtOps nbtOps = NbtOps.INSTANCE;
         this.brain = this.makeBrain(new Dynamic<>(nbtOps, nbtOps.createMap(ImmutableMap.of(nbtOps.createString("memories"), nbtOps.emptyMap()))));
+    }
+
+    @SideEffectFree
+    protected EntityEquipment createEquipment() {
+        return new EntityEquipment();
     }
 
     public Brain<?> getBrain() {
@@ -722,6 +730,29 @@ public abstract class LivingEntity extends Entity implements Attackable {
             this.lastHurtByMob.store(compoundTag, "last_hurt_by_mob");
             compoundTag.putInt("ticks_since_last_hurt_by_mob", this.tickCount - this.lastHurtByMobTimestamp);
         }
+
+        if (!this.equipment.isEmpty()) {
+            compoundTag.store("equipment", EntityEquipment.CODEC, registryOps, this.equipment);
+        }
+    }
+
+    @Nullable
+    public ItemEntity drop(ItemStack itemStack, boolean bl, boolean bl2) {
+        if (itemStack.isEmpty()) {
+            return null;
+        }
+
+        if (this.level().isClientSide) {
+            this.swing(InteractionHand.MAIN_HAND);
+            return null;
+        }
+
+        ItemEntity itemEntity = this.createItemStackToDrop(itemStack, bl, bl2);
+        if (itemEntity != null) {
+            this.level().addFreshEntity(itemEntity);
+        }
+
+        return itemEntity;
     }
 
     @Override
@@ -777,6 +808,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.lastHurtByPlayerMemoryTime = compoundTag.getInt("last_hurt_by_player_memory_time");
         this.lastHurtByMob = EntityReference.read(compoundTag, "last_hurt_by_mob");
         this.lastHurtByMobTimestamp = compoundTag.getInt("ticks_since_last_hurt_by_mob") + this.tickCount;
+        this.equipment.setAll(compoundTag.read("equipment", EntityEquipment.CODEC, registryOps).orElseGet(EntityEquipment::new));
     }
 
     protected void tickEffects() {
@@ -2074,12 +2106,12 @@ public abstract class LivingEntity extends Entity implements Attackable {
         return true;
     }
 
-    public abstract ItemStack getItemBySlot(EquipmentSlot equipmentSlot);
+    public ItemStack getItemBySlot(EquipmentSlot equipmentSlot) {
+        return this.equipment.get(equipmentSlot);
+    }
 
-    public abstract void setItemSlot(EquipmentSlot equipmentSlot, ItemStack itemStack);
-
-    protected void verifyEquippedItem(ItemStack itemStack) {
-        itemStack.getItem().verifyComponentsAfterLoad(itemStack);
+    public void setItemSlot(EquipmentSlot equipmentSlot, ItemStack itemStack) {
+        this.onEquipItem(equipmentSlot, this.equipment.set(equipmentSlot, itemStack), itemStack);
     }
 
     public float getArmorCoverPercentage() {
@@ -2686,6 +2718,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
             this.lerpHeadSteps--;
         }
 
+        this.equipment.tick(this);
         Vec3 vec3 = this.getDeltaMovement();
         double d = vec3.x;
         double e = vec3.y;
@@ -3070,6 +3103,39 @@ public abstract class LivingEntity extends Entity implements Attackable {
                 this.stopUsingItem();
             }
         }
+    }
+
+    @Nullable
+    private ItemEntity createItemStackToDrop(ItemStack itemStack, boolean bl, boolean bl2) {
+        if (itemStack.isEmpty()) {
+            return null;
+        }
+
+        double d = this.getEyeY() - 0.3F;
+        ItemEntity itemEntity = new ItemEntity(this.level(), this.getX(), d, this.getZ(), itemStack);
+        itemEntity.setPickUpDelay(40);
+        if (bl2) {
+            itemEntity.setThrower(this);
+        }
+
+        if (bl) {
+            float f = this.random.nextFloat() * 0.5F;
+            float g = this.random.nextFloat() * (float) (Math.PI * 2);
+            itemEntity.setDeltaMovement(-Mth.sin(g) * f, 0.2F, Mth.cos(g) * f);
+        } else {
+            float h = 0.3F;
+            float i = Mth.sin(this.getXRot() * (float) (Math.PI / 180.0));
+            float j = Mth.cos(this.getXRot() * (float) (Math.PI / 180.0));
+            float k = Mth.sin(this.getYRot() * (float) (Math.PI / 180.0));
+            float l = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0));
+            float m = this.random.nextFloat() * (float) (Math.PI * 2);
+            float n = 0.02F * this.random.nextFloat();
+            itemEntity.setDeltaMovement(
+                -k * j * 0.3F + Math.cos(m) * n, -i * 0.3F + 0.1F + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F, l * j * 0.3F + Math.sin(m) * n
+            );
+        }
+
+        return itemEntity;
     }
 
     protected void updateUsingItem(ItemStack itemStack) {

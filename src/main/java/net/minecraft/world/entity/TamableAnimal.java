@@ -190,22 +190,28 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
         return true;
     }
 
+    @Nullable
     @Override
     public PlayerTeam getTeam() {
+        PlayerTeam playerTeam = super.getTeam();
+        if (playerTeam != null) {
+            return playerTeam;
+        }
+
         if (this.isTame()) {
-            LivingEntity livingEntity = this.getOwner();
+            LivingEntity livingEntity = this.getRootOwner();
             if (livingEntity != null) {
                 return livingEntity.getTeam();
             }
         }
 
-        return super.getTeam();
+        return null;
     }
 
     @Override
     protected boolean considersEntityAsAlly(Entity entity) {
         if (this.isTame()) {
-            LivingEntity livingEntity = this.getOwner();
+            LivingEntity livingEntity = this.getRootOwner();
             if (entity == livingEntity) {
                 return true;
             }

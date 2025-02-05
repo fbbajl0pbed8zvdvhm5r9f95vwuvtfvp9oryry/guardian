@@ -147,6 +147,7 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
                 Items.BAMBOO_CHEST_RAFT,
                 Items.CHERRY_CHEST_BOAT
             );
+        this.tag(ItemTags.EGGS).add(Items.EGG, Items.BLUE_EGG, Items.BROWN_EGG);
         this.tag(ItemTags.FISHES).add(Items.COD, Items.COOKED_COD, Items.SALMON, Items.COOKED_SALMON, Items.PUFFERFISH, Items.TROPICAL_FISH);
         this.copy(BlockTags.STANDING_SIGNS, ItemTags.SIGNS);
         this.copy(BlockTags.CEILING_HANGING_SIGNS, ItemTags.HANGING_SIGNS);

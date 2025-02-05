@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Map.Entry;
 import net.minecraft.world.item.ItemStack;
 
 public class EntityEquipment {
@@ -27,6 +28,7 @@ public class EntityEquipment {
     }
 
     public ItemStack set(EquipmentSlot equipmentSlot, ItemStack itemStack) {
+        itemStack.getItem().verifyComponentsAfterLoad(itemStack);
         return Objects.requireNonNullElse(this.items.put(equipmentSlot, itemStack), ItemStack.EMPTY);
     }
 
@@ -42,6 +44,32 @@ public class EntityEquipment {
         }
 
         return true;
+    }
+
+    public void tick(Entity entity) {
+        for (Entry<EquipmentSlot, ItemStack> entry : this.items.entrySet()) {
+            ItemStack itemStack = entry.getValue();
+            if (!itemStack.isEmpty()) {
+                itemStack.inventoryTick(entity.level(), entity, entry.getKey());
+            }
+        }
+    }
+
+    public void setAll(EntityEquipment entityEquipment) {
+        this.items.clear();
+        this.items.putAll(entityEquipment.items);
+    }
+
+    public void dropAll(LivingEntity livingEntity) {
+        for (ItemStack itemStack : this.items.values()) {
+            livingEntity.drop(itemStack, true, false);
+        }
+
+        this.clear();
+    }
+
+    public void clear() {
+        this.items.replaceAll((equipmentSlot, itemStack) -> ItemStack.EMPTY);
     }
 }
 

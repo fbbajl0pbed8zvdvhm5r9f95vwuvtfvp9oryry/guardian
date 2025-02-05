@@ -267,6 +267,9 @@ public abstract class RenderStateShard {
     protected static final RenderStateShard.ShaderStateShard RENDERTYPE_END_GATEWAY_SHADER = new RenderStateShard.ShaderStateShard(
         CoreShaders.RENDERTYPE_END_GATEWAY
     );
+    protected static final RenderStateShard.ShaderStateShard RENDERTYPE_WORLD_BORDER = new RenderStateShard.ShaderStateShard(
+        CoreShaders.RENDERTYPE_WORLD_BORDER
+    );
     protected static final RenderStateShard.ShaderStateShard RENDERTYPE_CLOUDS_SHADER = new RenderStateShard.ShaderStateShard(CoreShaders.RENDERTYPE_CLOUDS);
     protected static final RenderStateShard.ShaderStateShard RENDERTYPE_LINES_SHADER = new RenderStateShard.ShaderStateShard(CoreShaders.RENDERTYPE_LINES);
     protected static final RenderStateShard.ShaderStateShard RENDERTYPE_GUI_SHADER = new RenderStateShard.ShaderStateShard(CoreShaders.RENDERTYPE_GUI);

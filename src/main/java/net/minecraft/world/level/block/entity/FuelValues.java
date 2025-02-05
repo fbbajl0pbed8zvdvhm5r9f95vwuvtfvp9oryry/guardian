@@ -90,6 +90,8 @@ public class FuelValues {
             .add(Items.CROSSBOW, i * 3 / 2)
             .add(Blocks.BAMBOO, i / 4)
             .add(Blocks.DEAD_BUSH, i / 2)
+            .add(Blocks.SHORT_DRY_GRASS, i / 2)
+            .add(Blocks.TALL_DRY_GRASS, i / 2)
             .add(Blocks.SCAFFOLDING, i / 4)
             .add(Blocks.LOOM, i * 3 / 2)
             .add(Blocks.BARREL, i * 3 / 2)

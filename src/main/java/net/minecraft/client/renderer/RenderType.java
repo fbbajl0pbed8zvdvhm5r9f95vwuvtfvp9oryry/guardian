@@ -1,9 +1,10 @@
 package net.minecraft.client.renderer;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.List;
 import java.util.Optional;
@@ -724,8 +725,24 @@ public abstract class RenderType extends RenderStateShard {
             .setCullState(CULL)
             .createCompositeState(false)
     );
-    private static final RenderType WORLD_BORDER_NO_DEPTH_WRITE = createWorldBorder(false);
-    private static final RenderType WORLD_BORDER_DEPTH_WRITE = createWorldBorder(true);
+    private static final RenderType WORLD_BORDER = create(
+        "world_border",
+        DefaultVertexFormat.POSITION_TEX,
+        VertexFormat.Mode.QUADS,
+        1536,
+        false,
+        false,
+        RenderType.CompositeState.builder()
+            .setShaderState(RENDERTYPE_WORLD_BORDER)
+            .setTextureState(new RenderStateShard.TextureStateShard(WorldBorderRenderer.FORCEFIELD_LOCATION, TriState.FALSE, false))
+            .setTransparencyState(OVERLAY_TRANSPARENCY)
+            .setLightmapState(LIGHTMAP)
+            .setOutputState(WEATHER_TARGET)
+            .setWriteMaskState(COLOR_DEPTH_WRITE)
+            .setLayeringState(WORLD_BORDER_LAYERING)
+            .setCullState(NO_CULL)
+            .createCompositeState(false)
+    );
     private static final Function<ResourceLocation, RenderType> OPAQUE_PARTICLE = Util.memoize(
         resourceLocation -> create(
             "opaque_particle",
@@ -1362,29 +1379,8 @@ public abstract class RenderType extends RenderStateShard {
         return DEBUG_SECTION_QUADS;
     }
 
-    private static RenderType createWorldBorder(boolean bl) {
-        return create(
-            "world_border",
-            DefaultVertexFormat.POSITION_TEX,
-            VertexFormat.Mode.QUADS,
-            1536,
-            false,
-            false,
-            RenderType.CompositeState.builder()
-                .setShaderState(POSITION_TEX_SHADER)
-                .setTextureState(new RenderStateShard.TextureStateShard(WorldBorderRenderer.FORCEFIELD_LOCATION, TriState.FALSE, false))
-                .setTransparencyState(OVERLAY_TRANSPARENCY)
-                .setLightmapState(LIGHTMAP)
-                .setOutputState(WEATHER_TARGET)
-                .setWriteMaskState(bl ? COLOR_DEPTH_WRITE : COLOR_WRITE)
-                .setLayeringState(WORLD_BORDER_LAYERING)
-                .setCullState(NO_CULL)
-                .createCompositeState(false)
-        );
-    }
-
-    public static RenderType worldBorder(boolean bl) {
-        return bl ? WORLD_BORDER_DEPTH_WRITE : WORLD_BORDER_NO_DEPTH_WRITE;
+    public static RenderType worldBorder() {
+        return WORLD_BORDER;
     }
 
     public static RenderType opaqueParticle(ResourceLocation resourceLocation) {
@@ -1516,7 +1512,10 @@ public abstract class RenderType extends RenderStateShard {
 
     public void draw(MeshData meshData) {
         this.setupRenderState();
-        BufferUploader.drawWithShader(meshData);
+        VertexBuffer vertexBuffer = meshData.drawState().format().getImmediateDrawVertexBuffer();
+        vertexBuffer.bind();
+        vertexBuffer.upload(meshData);
+        vertexBuffer.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
         this.clearRenderState();
     }
 

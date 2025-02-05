@@ -333,7 +333,7 @@ public class EntitySelectorOptions {
                 entitySelectorParser.addPredicate(entity -> {
                     CompoundTag compoundTag2 = entity.saveWithoutId(new CompoundTag());
                     if (entity instanceof ServerPlayer serverPlayer) {
-                        ItemStack itemStack = serverPlayer.getInventory().getSelected();
+                        ItemStack itemStack = serverPlayer.getInventory().getSelectedItem();
                         if (!itemStack.isEmpty()) {
                             compoundTag2.put("SelectedItem", itemStack.save(serverPlayer.registryAccess()));
                         }

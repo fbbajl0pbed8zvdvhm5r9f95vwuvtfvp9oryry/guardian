@@ -63,6 +63,7 @@ import net.minecraft.server.network.ServerPlayerConnection;
 import net.minecraft.util.CsvOutput;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StaticCache2D;
+import net.minecraft.util.TriState;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.thread.BlockableEventLoop;
@@ -224,14 +225,6 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
     protected RandomState randomState() {
         return this.randomState;
-    }
-
-    private static double euclideanDistanceSquared(ChunkPos chunkPos, Entity entity) {
-        double d = SectionPos.sectionToBlockCoord(chunkPos.x, 8);
-        double e = SectionPos.sectionToBlockCoord(chunkPos.z, 8);
-        double f = d - entity.getX();
-        double g = e - entity.getZ();
-        return f * f + g * g;
     }
 
     boolean isChunkTracked(ServerPlayer serverPlayer, int i, int j) {
@@ -948,20 +941,35 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         return this.upgradeChunkTag(this.level.dimension(), this.overworldDataStorage, compoundTag, this.generator().getTypeNameForDataFixer());
     }
 
-    void forEachSpawnCandidateChunk(Consumer<ChunkHolder> consumer) {
+    void collectSpawningChunks(List<LevelChunk> list) {
         LongIterator longIterator = this.distanceManager.getSpawnCandidateChunks();
 
         while (longIterator.hasNext()) {
-            long l = longIterator.nextLong();
-            ChunkHolder chunkHolder = this.visibleChunkMap.get(l);
-            if (chunkHolder != null && this.anyPlayerCloseEnoughForSpawningInternal(chunkHolder.getPos())) {
-                consumer.accept(chunkHolder);
+            ChunkHolder chunkHolder = this.visibleChunkMap.get(longIterator.nextLong());
+            if (chunkHolder != null) {
+                LevelChunk levelChunk = chunkHolder.getTickingChunk();
+                if (levelChunk != null && this.anyPlayerCloseEnoughForSpawningInternal(chunkHolder.getPos())) {
+                    list.add(levelChunk);
+                }
             }
         }
     }
 
+    void forEachBlockTickingChunk(Consumer<LevelChunk> consumer) {
+        this.distanceManager.forEachBlockTickingChunks(l -> {
+            ChunkHolder chunkHolder = this.visibleChunkMap.get(l);
+            if (chunkHolder != null) {
+                LevelChunk levelChunk = chunkHolder.getTickingChunk();
+                if (levelChunk != null) {
+                    consumer.accept(levelChunk);
+                }
+            }
+        });
+    }
+
     boolean anyPlayerCloseEnoughForSpawning(ChunkPos chunkPos) {
-        return !this.distanceManager.hasPlayersNearby(chunkPos.toLong()) ? false : this.anyPlayerCloseEnoughForSpawningInternal(chunkPos);
+        TriState triState = this.distanceManager.hasPlayersNearby(chunkPos.toLong());
+        return triState == TriState.DEFAULT ? this.anyPlayerCloseEnoughForSpawningInternal(chunkPos) : triState.toBoolean(true);
     }
 
     private boolean anyPlayerCloseEnoughForSpawningInternal(ChunkPos chunkPos) {
@@ -976,7 +984,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
     public List<ServerPlayer> getPlayersCloseForSpawning(ChunkPos chunkPos) {
         long l = chunkPos.toLong();
-        if (!this.distanceManager.hasPlayersNearby(l)) {
+        if (!this.distanceManager.hasPlayersNearby(l).toBoolean(true)) {
             return List.of();
         }
 
@@ -996,8 +1004,16 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             return false;
         }
 
-        double d = euclideanDistanceSquared(chunkPos, serverPlayer);
+        double d = euclideanDistanceSquared(chunkPos, serverPlayer.position());
         return d < 16384.0;
+    }
+
+    private static double euclideanDistanceSquared(ChunkPos chunkPos, Vec3 vec3) {
+        double d = SectionPos.sectionToBlockCoord(chunkPos.x, 8);
+        double e = SectionPos.sectionToBlockCoord(chunkPos.z, 8);
+        double f = d - vec3.x;
+        double g = e - vec3.z;
+        return f * f + g * g;
     }
 
     private boolean skipPlayer(ServerPlayer serverPlayer) {

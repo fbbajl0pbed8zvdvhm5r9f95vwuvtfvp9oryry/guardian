@@ -316,7 +316,7 @@ public class LevelChunk extends ChunkAccess {
             return null;
         }
 
-        if (!this.level.isClientSide && bl5) {
+        if (!this.level.isClientSide && (i & 512) == 0) {
             blockState.onPlace(this.level, blockPos, blockState2, bl4);
         }
 

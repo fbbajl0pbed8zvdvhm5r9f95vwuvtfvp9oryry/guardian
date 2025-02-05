@@ -147,7 +147,7 @@ public class StructureUtils {
         }
 
         BlockInput blockInput = new BlockInput(blockState, Collections.emptySet(), null);
-        blockInput.place(serverLevel, blockPos, 306);
+        blockInput.place(serverLevel, blockPos, 818);
         serverLevel.updateNeighborsAt(blockPos, blockState.getBlock());
     }
 
