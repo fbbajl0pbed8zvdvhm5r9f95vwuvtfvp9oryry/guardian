@@ -17,6 +17,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.MapPostProcessing;
 import net.minecraft.world.item.context.UseOnContext;
@@ -264,17 +265,15 @@ public class MapItem extends Item {
     }
 
     @Override
-    public void inventoryTick(ItemStack itemStack, Level level, Entity entity, int i, boolean bl) {
-        if (!level.isClientSide) {
-            MapItemSavedData mapItemSavedData = getSavedData(itemStack, level);
-            if (mapItemSavedData != null) {
-                if (entity instanceof Player player) {
-                    mapItemSavedData.tickCarriedBy(player, itemStack);
-                }
+    public void inventoryTick(ItemStack itemStack, ServerLevel serverLevel, Entity entity, @Nullable EquipmentSlot equipmentSlot) {
+        MapItemSavedData mapItemSavedData = getSavedData(itemStack, serverLevel);
+        if (mapItemSavedData != null) {
+            if (entity instanceof Player player) {
+                mapItemSavedData.tickCarriedBy(player, itemStack);
+            }
 
-                if (!mapItemSavedData.locked && (bl || entity instanceof Player player2 && player2.getOffhandItem() == itemStack)) {
-                    this.update(level, entity, mapItemSavedData);
-                }
+            if (!mapItemSavedData.locked && equipmentSlot != null && equipmentSlot.getType() == EquipmentSlot.Type.HAND) {
+                this.update(serverLevel, entity, mapItemSavedData);
             }
         }
     }

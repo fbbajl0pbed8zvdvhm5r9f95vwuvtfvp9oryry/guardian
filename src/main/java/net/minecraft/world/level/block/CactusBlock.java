@@ -27,6 +27,10 @@ public class CactusBlock extends Block {
     public static final int MAX_AGE = 15;
     private static final VoxelShape SHAPE = Block.column(14.0, 0.0, 16.0);
     private static final VoxelShape SHAPE_COLLISION = Block.column(14.0, 0.0, 15.0);
+    private static final int MAX_CACTUS_GROWING_HEIGHT = 3;
+    private static final int ATTEMPT_GROW_CACTUS_FLOWER_AGE = 8;
+    private static final double ATTEMPT_GROW_CACTUS_FLOWER_SMALL_CACTUS_CHANCE = 0.1;
+    private static final double ATTEMPT_GROW_CACTUS_FLOWER_TALL_CACTUS_CHANCE = 0.25;
 
     @Override
     public MapCodec<CactusBlock> codec() {
@@ -50,21 +54,28 @@ public class CactusBlock extends Block {
         BlockPos blockPos2 = blockPos.above();
         if (serverLevel.isEmptyBlock(blockPos2)) {
             int i = 1;
+            int j = blockState.getValue(AGE);
 
             while (serverLevel.getBlockState(blockPos.below(i)).is(this)) {
-                i++;
+                if (++i == 3 && j == 15) {
+                    return;
+                }
             }
 
-            if (i < 3) {
-                int j = blockState.getValue(AGE);
-                if (j == 15) {
-                    serverLevel.setBlockAndUpdate(blockPos2, this.defaultBlockState());
-                    BlockState blockState2 = blockState.setValue(AGE, 0);
-                    serverLevel.setBlock(blockPos, blockState2, 260);
-                    serverLevel.neighborChanged(blockState2, blockPos2, this, null, false);
-                } else {
-                    serverLevel.setBlock(blockPos, blockState.setValue(AGE, j + 1), 260);
+            if (j == 8 && this.canSurvive(this.defaultBlockState(), serverLevel, blockPos.above())) {
+                double d = i >= 3 ? 0.25 : 0.1;
+                if (randomSource.nextDouble() <= d) {
+                    serverLevel.setBlockAndUpdate(blockPos2, Blocks.CACTUS_FLOWER.defaultBlockState());
                 }
+            } else if (j == 15 && i < 3) {
+                serverLevel.setBlockAndUpdate(blockPos2, this.defaultBlockState());
+                BlockState blockState2 = blockState.setValue(AGE, 0);
+                serverLevel.setBlock(blockPos, blockState2, 260);
+                serverLevel.neighborChanged(blockState2, blockPos2, this, null, false);
+            }
+
+            if (j < 15) {
+                serverLevel.setBlock(blockPos, blockState.setValue(AGE, j + 1), 260);
             }
         }
     }

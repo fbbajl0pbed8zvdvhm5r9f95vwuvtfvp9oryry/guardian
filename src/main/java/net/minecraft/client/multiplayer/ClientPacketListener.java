@@ -652,7 +652,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     public void handleSetHeldSlot(ClientboundSetHeldSlotPacket clientboundSetHeldSlotPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundSetHeldSlotPacket, this, this.minecraft);
         if (Inventory.isHotbarSlot(clientboundSetHeldSlotPacket.slot())) {
-            this.minecraft.player.getInventory().selected = clientboundSetHeldSlotPacket.slot();
+            this.minecraft.player.getInventory().setSelectedSlot(clientboundSetHeldSlotPacket.slot());
         }
     }
 

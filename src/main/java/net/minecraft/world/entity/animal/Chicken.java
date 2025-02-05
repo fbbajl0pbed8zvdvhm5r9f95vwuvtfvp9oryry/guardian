@@ -1,13 +1,23 @@
 package net.minecraft.world.entity.animal;
 
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
@@ -16,6 +26,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
@@ -27,8 +38,12 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.variant.SpawnContext;
+import net.minecraft.world.entity.variant.VariantUtils;
+import net.minecraft.world.item.EitherHolder;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
@@ -37,6 +52,9 @@ import net.minecraft.world.phys.Vec3;
 
 public class Chicken extends Animal {
     private static final EntityDimensions BABY_DIMENSIONS = EntityType.CHICKEN.getDimensions().scale(0.5F).withEyeHeight(0.2975F);
+    private static final EntityDataAccessor<Holder<ChickenVariant>> DATA_VARIANT_ID = SynchedEntityData.defineId(
+        Chicken.class, EntityDataSerializers.CHICKEN_VARIANT
+    );
     public float flap;
     public float flapSpeed;
     public float oFlapSpeed;
@@ -132,7 +150,24 @@ public class Chicken extends Animal {
 
     @Nullable
     public Chicken getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.CHICKEN.create(serverLevel, EntitySpawnReason.BREEDING);
+        Chicken chicken = EntityType.CHICKEN.create(serverLevel, EntitySpawnReason.BREEDING);
+        if (chicken != null && ageableMob instanceof Chicken chicken2) {
+            chicken.setVariant(this.random.nextBoolean() ? this.getVariant() : chicken2.getVariant());
+        }
+
+        return chicken;
+    }
+
+    @Override
+    public SpawnGroupData finalizeSpawn(
+        ServerLevelAccessor serverLevelAccessor,
+        DifficultyInstance difficultyInstance,
+        EntitySpawnReason entitySpawnReason,
+        @Nullable SpawnGroupData spawnGroupData
+    ) {
+        ChickenVariants.selectVariantToSpawn(this.random, this.registryAccess(), SpawnContext.create(serverLevelAccessor, this.blockPosition()))
+            .ifPresent(this::setVariant);
+        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
     }
 
     @Override
@@ -146,12 +181,20 @@ public class Chicken extends Animal {
     }
 
     @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_VARIANT_ID, VariantUtils.getDefaultOrAny(this.registryAccess(), ChickenVariants.TEMPERATE));
+    }
+
+    @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
         this.isChickenJockey = compoundTag.getBoolean("IsChickenJockey");
         if (compoundTag.contains("EggLayTime")) {
             this.eggTime = compoundTag.getInt("EggLayTime");
         }
+
+        VariantUtils.readVariant(compoundTag, this.registryAccess(), Registries.CHICKEN_VARIANT).ifPresent(this::setVariant);
     }
 
     @Override
@@ -159,6 +202,44 @@ public class Chicken extends Animal {
         super.addAdditionalSaveData(compoundTag);
         compoundTag.putBoolean("IsChickenJockey", this.isChickenJockey);
         compoundTag.putInt("EggLayTime", this.eggTime);
+        VariantUtils.writeVariant(compoundTag, this.getVariant());
+    }
+
+    public void setVariant(Holder<ChickenVariant> holder) {
+        this.entityData.set(DATA_VARIANT_ID, holder);
+    }
+
+    public Holder<ChickenVariant> getVariant() {
+        return this.entityData.get(DATA_VARIANT_ID);
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+        return dataComponentType == DataComponents.CHICKEN_VARIANT
+            ? castComponentValue((DataComponentType<T>)dataComponentType, new EitherHolder<>(this.getVariant()))
+            : super.get(dataComponentType);
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
+        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.CHICKEN_VARIANT);
+        super.applyImplicitComponents(dataComponentGetter);
+    }
+
+    @Override
+    protected <T> boolean applyImplicitComponent(DataComponentType<T> dataComponentType, T object) {
+        if (dataComponentType == DataComponents.CHICKEN_VARIANT) {
+            Optional<Holder<ChickenVariant>> optional = castComponentValue(DataComponents.CHICKEN_VARIANT, object).unwrap(this.registryAccess());
+            if (optional.isPresent()) {
+                this.setVariant(optional.get());
+                return true;
+            } else {
+                return false;
+            }
+        } else {
+            return super.applyImplicitComponent(dataComponentType, object);
+        }
     }
 
     @Override

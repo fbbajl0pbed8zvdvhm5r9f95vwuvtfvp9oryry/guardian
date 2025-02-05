@@ -319,7 +319,7 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
         BlockPos blockPos = this.getStartCorner();
         this.forceLoadChunks();
         this.removeEntities();
-        structureTemplate.placeInWorld(serverLevel, blockPos, blockPos, structurePlaceSettings, serverLevel.getRandom(), 306);
+        structureTemplate.placeInWorld(serverLevel, blockPos, blockPos, structurePlaceSettings, serverLevel.getRandom(), 818);
     }
 
     private void removeEntities() {

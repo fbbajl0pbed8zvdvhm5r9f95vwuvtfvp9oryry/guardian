@@ -72,6 +72,8 @@ public class ItemBlockRenderTypes {
         hashMap.put(Blocks.FERN, renderType3);
         hashMap.put(Blocks.BUSH, renderType3);
         hashMap.put(Blocks.DEAD_BUSH, renderType3);
+        hashMap.put(Blocks.SHORT_DRY_GRASS, renderType3);
+        hashMap.put(Blocks.TALL_DRY_GRASS, renderType3);
         hashMap.put(Blocks.SEAGRASS, renderType3);
         hashMap.put(Blocks.TALL_SEAGRASS, renderType3);
         hashMap.put(Blocks.DANDELION, renderType3);
@@ -307,6 +309,7 @@ public class ItemBlockRenderTypes {
         hashMap.put(Blocks.WAXED_WEATHERED_COPPER_GRATE, renderType3);
         hashMap.put(Blocks.WAXED_OXIDIZED_COPPER_GRATE, renderType3);
         hashMap.put(Blocks.FIREFLY_BUSH, renderType3);
+        hashMap.put(Blocks.CACTUS_FLOWER, renderType3);
         RenderType renderType4 = RenderType.translucent();
         hashMap.put(Blocks.ICE, renderType4);
         hashMap.put(Blocks.NETHER_PORTAL, renderType4);

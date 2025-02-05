@@ -113,7 +113,6 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     @Nullable
     private LivingEntity target;
     private final Sensing sensing;
-    private EntityEquipment equipment = new EntityEquipment();
     private DropChances dropChances = DropChances.DEFAULT;
     private boolean canPickUpLoot;
     private boolean persistenceRequired;
@@ -342,10 +341,6 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         compoundTag.putBoolean("CanPickUpLoot", this.canPickUpLoot());
         compoundTag.putBoolean("PersistenceRequired", this.persistenceRequired);
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        if (!this.equipment.isEmpty()) {
-            compoundTag.store("equipment", EntityEquipment.CODEC, registryOps, this.equipment);
-        }
-
         if (!this.dropChances.equals(DropChances.DEFAULT)) {
             compoundTag.store("drop_chances", DropChances.CODEC, registryOps, this.dropChances);
         }
@@ -371,7 +366,6 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         this.setCanPickUpLoot(compoundTag.getBoolean("CanPickUpLoot"));
         this.persistenceRequired = compoundTag.getBoolean("PersistenceRequired");
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        this.equipment = compoundTag.read("equipment", EntityEquipment.CODEC, registryOps).orElseGet(EntityEquipment::new);
         this.dropChances = compoundTag.read("drop_chances", DropChances.CODEC, registryOps).orElse(DropChances.DEFAULT);
         this.readLeashData(compoundTag);
         this.setLeftHanded(compoundTag.getBoolean("LeftHanded"));
@@ -772,18 +766,6 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
 
     public void setBodyArmorItem(ItemStack itemStack) {
         this.setItemSlotAndDropWhenKilled(EquipmentSlot.BODY, itemStack);
-    }
-
-    @Override
-    public ItemStack getItemBySlot(EquipmentSlot equipmentSlot) {
-        return this.equipment.get(equipmentSlot);
-    }
-
-    @Override
-    public void setItemSlot(EquipmentSlot equipmentSlot, ItemStack itemStack) {
-        this.verifyEquippedItem(itemStack);
-        ItemStack itemStack2 = this.equipment.set(equipmentSlot, itemStack);
-        this.onEquipItem(equipmentSlot, itemStack2, itemStack);
     }
 
     public Container createEquipmentSlotContainer(final EquipmentSlot equipmentSlot) {

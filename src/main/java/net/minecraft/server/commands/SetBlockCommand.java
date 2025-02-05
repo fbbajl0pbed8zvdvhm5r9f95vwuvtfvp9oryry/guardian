@@ -120,7 +120,7 @@ public class SetBlockCommand {
             bl2 = true;
         }
 
-        if (bl2 && !blockInput.place(serverLevel, blockPos, 2 | (bl ? 304 : 256))) {
+        if (bl2 && !blockInput.place(serverLevel, blockPos, 2 | (bl ? 816 : 256))) {
             throw ERROR_FAILED.create();
         }
 

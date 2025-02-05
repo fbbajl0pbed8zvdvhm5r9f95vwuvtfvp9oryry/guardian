@@ -281,10 +281,10 @@ public class CloneCommands {
                 }
             }
 
-            int n = 2 | (bl ? 304 : 0);
+            int n = 2 | (bl ? 816 : 0);
             if (mode == CloneCommands.Mode.MOVE) {
                 for (BlockPos blockPos8 : deque) {
-                    serverLevel.setBlock(blockPos8, Blocks.BARRIER.defaultBlockState(), n | 304);
+                    serverLevel.setBlock(blockPos8, Blocks.BARRIER.defaultBlockState(), n | 816);
                 }
 
                 int o = bl ? n : 3;
@@ -301,7 +301,7 @@ public class CloneCommands {
             List<CloneCommands.CloneBlockInfo> list5 = Lists.reverse(list4);
 
             for (CloneCommands.CloneBlockInfo cloneBlockInfo : list5) {
-                serverLevel2.setBlock(cloneBlockInfo.pos, Blocks.BARRIER.defaultBlockState(), n | 304);
+                serverLevel2.setBlock(cloneBlockInfo.pos, Blocks.BARRIER.defaultBlockState(), n | 816);
             }
 
             int p = 0;

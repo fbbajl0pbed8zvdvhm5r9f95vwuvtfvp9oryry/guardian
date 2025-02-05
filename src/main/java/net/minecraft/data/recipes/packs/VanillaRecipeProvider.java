@@ -512,11 +512,11 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .define('A', Items.MILK_BUCKET)
             .define('B', Items.SUGAR)
             .define('C', Items.WHEAT)
-            .define('E', Items.EGG)
+            .define('E', ItemTags.EGGS)
             .pattern("AAA")
             .pattern("BEB")
             .pattern("CCC")
-            .unlockedBy("has_egg", this.has(Items.EGG))
+            .unlockedBy("has_egg", this.has(ItemTags.EGGS))
             .save(this.output);
         this.shaped(RecipeCategory.DECORATIONS, Blocks.CAMPFIRE)
             .define('L', ItemTags.LOGS)
@@ -1422,6 +1422,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.threeByThreePacker(RecipeCategory.BUILDING_BLOCKS, Blocks.PACKED_ICE, Blocks.ICE);
         this.oneToOneConversionRecipe(Items.PINK_DYE, Blocks.PEONY, "pink_dye", 2);
         this.oneToOneConversionRecipe(Items.PINK_DYE, Blocks.PINK_TULIP, "pink_dye");
+        this.oneToOneConversionRecipe(Items.PINK_DYE, Blocks.CACTUS_FLOWER, "pink_dye");
         this.shapeless(RecipeCategory.MISC, Items.PINK_DYE, 2)
             .requires(Items.RED_DYE)
             .requires(Items.WHITE_DYE)
@@ -1445,7 +1446,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.shapeless(RecipeCategory.FOOD, Items.PUMPKIN_PIE)
             .requires(Blocks.PUMPKIN)
             .requires(Items.SUGAR)
-            .requires(Items.EGG)
+            .requires(ItemTags.EGGS)
             .unlockedBy("has_carved_pumpkin", this.has(Blocks.CARVED_PUMPKIN))
             .unlockedBy("has_pumpkin", this.has(Blocks.PUMPKIN))
             .save(this.output);

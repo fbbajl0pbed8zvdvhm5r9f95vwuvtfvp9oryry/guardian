@@ -1177,12 +1177,6 @@ public class ServerPlayer extends Player {
     }
 
     @Override
-    public void dismountTo(double d, double e, double f) {
-        this.removeVehicle();
-        this.setPos(d, e, f);
-    }
-
-    @Override
     public boolean isInvulnerableTo(ServerLevel serverLevel, DamageSource damageSource) {
         return super.isInvulnerableTo(serverLevel, damageSource)
             || this.isChangingDimension() && !damageSource.is(DamageTypes.ENDER_PEARL)
@@ -1925,52 +1919,13 @@ public class ServerPlayer extends Player {
 
     @Override
     public ItemEntity drop(ItemStack itemStack, boolean bl, boolean bl2) {
-        ItemEntity itemEntity = this.createItemStackToDrop(itemStack, bl, bl2);
-        if (itemEntity == null) {
-            return null;
-        }
-
-        this.level().addFreshEntity(itemEntity);
-        ItemStack itemStack2 = itemEntity.getItem();
+        ItemEntity itemEntity = super.drop(itemStack, bl, bl2);
         if (bl2) {
+            ItemStack itemStack2 = itemEntity != null ? itemEntity.getItem() : ItemStack.EMPTY;
             if (!itemStack2.isEmpty()) {
                 this.awardStat(Stats.ITEM_DROPPED.get(itemStack2.getItem()), itemStack.getCount());
+                this.awardStat(Stats.DROP);
             }
-
-            this.awardStat(Stats.DROP);
-        }
-
-        return itemEntity;
-    }
-
-    @Nullable
-    private ItemEntity createItemStackToDrop(ItemStack itemStack, boolean bl, boolean bl2) {
-        if (itemStack.isEmpty()) {
-            return null;
-        }
-
-        double d = this.getEyeY() - 0.3F;
-        ItemEntity itemEntity = new ItemEntity(this.level(), this.getX(), d, this.getZ(), itemStack);
-        itemEntity.setPickUpDelay(40);
-        if (bl2) {
-            itemEntity.setThrower(this);
-        }
-
-        if (bl) {
-            float f = this.random.nextFloat() * 0.5F;
-            float g = this.random.nextFloat() * (float) (Math.PI * 2);
-            itemEntity.setDeltaMovement(-Mth.sin(g) * f, 0.2F, Mth.cos(g) * f);
-        } else {
-            float h = 0.3F;
-            float i = Mth.sin(this.getXRot() * (float) (Math.PI / 180.0));
-            float j = Mth.cos(this.getXRot() * (float) (Math.PI / 180.0));
-            float k = Mth.sin(this.getYRot() * (float) (Math.PI / 180.0));
-            float l = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0));
-            float m = this.random.nextFloat() * (float) (Math.PI * 2);
-            float n = 0.02F * this.random.nextFloat();
-            itemEntity.setDeltaMovement(
-                -k * j * 0.3F + Math.cos(m) * n, -i * 0.3F + 0.1F + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F, l * j * 0.3F + Math.sin(m) * n
-            );
         }
 
         return itemEntity;
@@ -2037,7 +1992,7 @@ public class ServerPlayer extends Player {
     public boolean drop(boolean bl) {
         Inventory inventory = this.getInventory();
         ItemStack itemStack = inventory.removeFromSelected(bl);
-        this.containerMenu.findSlot(inventory, inventory.selected).ifPresent(i -> this.containerMenu.setRemoteSlot(i, inventory.getSelected()));
+        this.containerMenu.findSlot(inventory, inventory.getSelectedSlot()).ifPresent(i -> this.containerMenu.setRemoteSlot(i, inventory.getSelectedItem()));
         return this.drop(itemStack, false, true) != null;
     }
 

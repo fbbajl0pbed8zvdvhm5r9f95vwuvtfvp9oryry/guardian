@@ -9,12 +9,9 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -24,7 +21,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
-import net.minecraft.world.entity.EntityEquipment;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
@@ -78,7 +74,6 @@ public class ArmorStand extends LivingEntity {
     public static final EntityDataAccessor<Rotations> DATA_LEFT_LEG_POSE = SynchedEntityData.defineId(ArmorStand.class, EntityDataSerializers.ROTATIONS);
     public static final EntityDataAccessor<Rotations> DATA_RIGHT_LEG_POSE = SynchedEntityData.defineId(ArmorStand.class, EntityDataSerializers.ROTATIONS);
     private static final Predicate<Entity> RIDABLE_MINECARTS = entity -> entity instanceof AbstractMinecart abstractMinecart && abstractMinecart.isRideable();
-    private EntityEquipment equipment = new EntityEquipment();
     private boolean invisible;
     public long lastHit;
     private int disabledSlots;
@@ -133,30 +128,13 @@ public class ArmorStand extends LivingEntity {
     }
 
     @Override
-    public ItemStack getItemBySlot(EquipmentSlot equipmentSlot) {
-        return this.equipment.get(equipmentSlot);
-    }
-
-    @Override
     public boolean canUseSlot(EquipmentSlot equipmentSlot) {
         return equipmentSlot != EquipmentSlot.BODY && equipmentSlot != EquipmentSlot.SADDLE && !this.isDisabled(equipmentSlot);
     }
 
     @Override
-    public void setItemSlot(EquipmentSlot equipmentSlot, ItemStack itemStack) {
-        this.verifyEquippedItem(itemStack);
-        ItemStack itemStack2 = this.equipment.set(equipmentSlot, itemStack);
-        this.onEquipItem(equipmentSlot, itemStack2, itemStack);
-    }
-
-    @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        if (!this.equipment.isEmpty()) {
-            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-            compoundTag.store("equipment", EntityEquipment.CODEC, registryOps, this.equipment);
-        }
-
         compoundTag.putBoolean("Invisible", this.isInvisible());
         compoundTag.putBoolean("Small", this.isSmall());
         compoundTag.putBoolean("ShowArms", this.showArms());
@@ -172,8 +150,6 @@ public class ArmorStand extends LivingEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        this.equipment = compoundTag.read("equipment", EntityEquipment.CODEC, registryOps).orElseGet(EntityEquipment::new);
         this.setInvisible(compoundTag.getBoolean("Invisible"));
         this.setSmall(compoundTag.getBoolean("Small"));
         this.setShowArms(compoundTag.getBoolean("ShowArms"));

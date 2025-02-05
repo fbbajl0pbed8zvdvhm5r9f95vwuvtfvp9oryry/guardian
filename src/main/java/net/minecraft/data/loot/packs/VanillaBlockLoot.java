@@ -703,6 +703,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.WAXED_OXIDIZED_COPPER_BULB);
         this.dropSelf(Blocks.HEAVY_CORE);
         this.dropSelf(Blocks.FIREFLY_BUSH);
+        this.dropSelf(Blocks.CACTUS_FLOWER);
         this.dropSelf(Blocks.BUSH);
         this.dropOther(Blocks.FARMLAND, Blocks.DIRT);
         this.dropOther(Blocks.TRIPWIRE, Items.STRING);
@@ -1203,6 +1204,8 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                 )
             )
         );
+        this.add(Blocks.SHORT_DRY_GRASS, itemLike -> this.createShearsOrSilkTouchOnlyDrop(itemLike));
+        this.add(Blocks.TALL_DRY_GRASS, itemLike -> this.createShearsOrSilkTouchOnlyDrop(itemLike));
         this.add(Blocks.NETHER_SPROUTS, itemLike -> this.createShearsOnlyDrop(itemLike));
         this.add(Blocks.SEAGRASS, itemLike -> this.createShearsOnlyDrop(itemLike));
         this.add(Blocks.VINE, itemLike -> this.createShearsOnlyDrop(itemLike));

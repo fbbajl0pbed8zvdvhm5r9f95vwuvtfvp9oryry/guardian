@@ -205,6 +205,7 @@ import net.minecraft.util.datafix.fixes.OptionsProgrammerArtFix;
 import net.minecraft.util.datafix.fixes.OptionsRenameFieldFix;
 import net.minecraft.util.datafix.fixes.OverreachingTickFix;
 import net.minecraft.util.datafix.fixes.ParticleUnflatteningFix;
+import net.minecraft.util.datafix.fixes.PlayerEquipmentFix;
 import net.minecraft.util.datafix.fixes.PlayerHeadBlockProfileFix;
 import net.minecraft.util.datafix.fixes.PlayerUUIDFix;
 import net.minecraft.util.datafix.fixes.PoiTypeRemoveFix;
@@ -356,6 +357,7 @@ import net.minecraft.util.datafix.schemas.V4301;
 import net.minecraft.util.datafix.schemas.V4302;
 import net.minecraft.util.datafix.schemas.V4306;
 import net.minecraft.util.datafix.schemas.V4307;
+import net.minecraft.util.datafix.schemas.V4312;
 import net.minecraft.util.datafix.schemas.V501;
 import net.minecraft.util.datafix.schemas.V700;
 import net.minecraft.util.datafix.schemas.V701;
@@ -1554,6 +1556,14 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new TooltipDisplayComponentFix(schema259));
         Schema schema260 = dataFixerBuilder.addSchema(4309, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new RaidRenamesDataFix(schema260));
+        Schema schema261 = dataFixerBuilder.addSchema(4311, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(
+            new AdvancementsRenameFix(
+                schema261, false, "Use lodestone category change", createRenamer("minecraft:nether/use_lodestone", "minecraft:adventure/use_lodestone")
+            )
+        );
+        Schema schema262 = dataFixerBuilder.addSchema(4312, V4312::new);
+        dataFixerBuilder.addFixer(new PlayerEquipmentFix(schema262));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(Map<String, String> map) {

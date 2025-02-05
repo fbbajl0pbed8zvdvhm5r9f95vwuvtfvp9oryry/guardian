@@ -55,12 +55,8 @@ public record FireworkExplosion(FireworkExplosion.Shape shape, IntList colors, I
 
     @Override
     public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
-        this.addShapeNameTooltip(consumer);
-        this.addAdditionalTooltip(consumer);
-    }
-
-    public void addShapeNameTooltip(Consumer<Component> consumer) {
         consumer.accept(this.shape.getName().withStyle(ChatFormatting.GRAY));
+        this.addAdditionalTooltip(consumer);
     }
 
     public void addAdditionalTooltip(Consumer<Component> consumer) {

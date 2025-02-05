@@ -19,6 +19,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.animal.ChickenVariants;
 import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.component.Bees;
@@ -266,6 +267,8 @@ public class Items {
     public static final Item FLOWERING_AZALEA = registerBlock(Blocks.FLOWERING_AZALEA);
     public static final Item DEAD_BUSH = registerBlock(Blocks.DEAD_BUSH);
     public static final Item FIREFLY_BUSH = registerBlock(Blocks.FIREFLY_BUSH);
+    public static final Item DRY_SHORT_GRASS = registerBlock(Blocks.SHORT_DRY_GRASS);
+    public static final Item DRY_TALL_GRASS = registerBlock(Blocks.TALL_DRY_GRASS);
     public static final Item SEAGRASS = registerBlock(Blocks.SEAGRASS);
     public static final Item SEA_PICKLE = registerBlock(Blocks.SEA_PICKLE);
     public static final Item WHITE_WOOL = registerBlock(Blocks.WHITE_WOOL);
@@ -391,6 +394,7 @@ public class Items {
     public static final Item ICE = registerBlock(Blocks.ICE);
     public static final Item SNOW_BLOCK = registerBlock(Blocks.SNOW_BLOCK);
     public static final Item CACTUS = registerBlock(Blocks.CACTUS);
+    public static final Item CACTUS_FLOWER = registerBlock(Blocks.CACTUS_FLOWER);
     public static final Item CLAY = registerBlock(Blocks.CLAY);
     public static final Item JUKEBOX = registerBlock(Blocks.JUKEBOX);
     public static final Item OAK_FENCE = registerBlock(Blocks.OAK_FENCE);
@@ -1361,7 +1365,15 @@ public class Items {
     public static final Item PAPER = registerItem("paper");
     public static final Item BOOK = registerItem("book", new Item.Properties().enchantable(1));
     public static final Item SLIME_BALL = registerItem("slime_ball");
-    public static final Item EGG = registerItem("egg", EggItem::new, new Item.Properties().stacksTo(16));
+    public static final Item EGG = registerItem(
+        "egg", EggItem::new, new Item.Properties().stacksTo(16).component(DataComponents.CHICKEN_VARIANT, new EitherHolder<>(ChickenVariants.TEMPERATE))
+    );
+    public static final Item BLUE_EGG = registerItem(
+        "blue_egg", EggItem::new, new Item.Properties().stacksTo(16).component(DataComponents.CHICKEN_VARIANT, new EitherHolder<>(ChickenVariants.COLD))
+    );
+    public static final Item BROWN_EGG = registerItem(
+        "brown_egg", EggItem::new, new Item.Properties().stacksTo(16).component(DataComponents.CHICKEN_VARIANT, new EitherHolder<>(ChickenVariants.WARM))
+    );
     public static final Item COMPASS = registerItem("compass", CompassItem::new);
     public static final Item RECOVERY_COMPASS = registerItem("recovery_compass", new Item.Properties().rarity(Rarity.UNCOMMON));
     public static final Item BUNDLE = registerItem(

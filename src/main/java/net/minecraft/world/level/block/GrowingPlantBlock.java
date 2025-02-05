@@ -48,7 +48,9 @@ public abstract class GrowingPlantBlock extends Block {
         BlockState blockState2 = levelReader.getBlockState(blockPos2);
         return !this.canAttachTo(blockState2)
             ? false
-            : blockState2.is(this.getBodyBlock()) || blockState2.isFaceSturdy(levelReader, blockPos2, this.growthDirection);
+            : blockState2.is(this.getHeadBlock())
+                || blockState2.is(this.getBodyBlock())
+                || blockState2.isFaceSturdy(levelReader, blockPos2, this.growthDirection);
     }
 
     @Override

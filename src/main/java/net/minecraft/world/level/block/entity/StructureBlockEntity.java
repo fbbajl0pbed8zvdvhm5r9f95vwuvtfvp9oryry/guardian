@@ -429,7 +429,7 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
         }
 
         BlockPos blockPos = this.getBlockPos().offset(this.structurePos);
-        structureTemplate.placeInWorld(serverLevel, blockPos, blockPos, structurePlaceSettings, createRandom(this.seed), 2 | (this.strict ? 304 : 0));
+        structureTemplate.placeInWorld(serverLevel, blockPos, blockPos, structurePlaceSettings, createRandom(this.seed), 2 | (this.strict ? 816 : 0));
     }
 
     public void unloadStructure() {

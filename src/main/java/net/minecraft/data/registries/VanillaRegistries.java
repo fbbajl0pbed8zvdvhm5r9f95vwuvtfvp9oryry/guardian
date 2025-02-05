@@ -27,6 +27,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.animal.CatVariants;
+import net.minecraft.world.entity.animal.ChickenVariants;
 import net.minecraft.world.entity.animal.CowVariants;
 import net.minecraft.world.entity.animal.PigVariants;
 import net.minecraft.world.entity.animal.WolfVariants;
@@ -80,6 +81,7 @@ public class VanillaRegistries {
         .add(Registries.INSTRUMENT, Instruments::bootstrap)
         .add(Registries.PIG_VARIANT, PigVariants::bootstrap)
         .add(Registries.COW_VARIANT, CowVariants::bootstrap)
+        .add(Registries.CHICKEN_VARIANT, ChickenVariants::bootstrap)
         .add(Registries.TEST_ENVIRONMENT, GameTestEnvironments::bootstrap)
         .add(Registries.TEST_INSTANCE, GameTestInstances::bootstrap)
         .add(Registries.FROG_VARIANT, FrogVariants::bootstrap)

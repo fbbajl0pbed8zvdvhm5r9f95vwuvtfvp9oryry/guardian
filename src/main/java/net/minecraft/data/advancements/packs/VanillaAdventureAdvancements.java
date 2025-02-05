@@ -887,6 +887,26 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             )
             .save(consumer, "adventure/crafters_crafting_crafters");
         Advancement.Builder.advancement()
+            .parent(advancementHolder)
+            .display(
+                Items.LODESTONE,
+                Component.translatable("advancements.adventure.use_lodestone.title"),
+                Component.translatable("advancements.adventure.use_lodestone.description"),
+                null,
+                AdvancementType.TASK,
+                true,
+                true,
+                false
+            )
+            .addCriterion(
+                "use_lodestone",
+                ItemUsedOnLocationTrigger.TriggerInstance.itemUsedOnBlock(
+                    LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(holderGetter3, Blocks.LODESTONE)),
+                    ItemPredicate.Builder.item().of(holderGetter2, Items.COMPASS)
+                )
+            )
+            .save(consumer, "adventure/use_lodestone");
+        Advancement.Builder.advancement()
             .parent(advancementHolder13)
             .display(
                 Items.WIND_CHARGE,

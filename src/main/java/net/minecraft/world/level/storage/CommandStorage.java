@@ -75,7 +75,7 @@ public class CommandStorage {
         private final Map<String, CompoundTag> storage;
 
         private Container(Map<String, CompoundTag> map) {
-            this.storage = map;
+            this.storage = new HashMap<>(map);
         }
 
         private Container() {

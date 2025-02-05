@@ -398,7 +398,7 @@ public class Gui {
                     matrix4fStack.rotateX(-camera.getXRot() * (float) (Math.PI / 180.0));
                     matrix4fStack.rotateY(camera.getYRot() * (float) (Math.PI / 180.0));
                     matrix4fStack.scale(-1.0F, -1.0F, -1.0F);
-                    RenderSystem.renderCrosshair(10);
+                    this.debugOverlay.render3dCrosshair();
                     matrix4fStack.popMatrix();
                 } else {
                     int i = 15;
@@ -536,7 +536,12 @@ public class Gui {
             guiGraphics.pose().translate(0.0F, 0.0F, -90.0F);
             guiGraphics.blitSprite(RenderType::guiTextured, HOTBAR_SPRITE, i - 91, guiGraphics.guiHeight() - 22, 182, 22);
             guiGraphics.blitSprite(
-                RenderType::guiTextured, HOTBAR_SELECTION_SPRITE, i - 91 - 1 + player.getInventory().selected * 20, guiGraphics.guiHeight() - 22 - 1, 24, 23
+                RenderType::guiTextured,
+                HOTBAR_SELECTION_SPRITE,
+                i - 91 - 1 + player.getInventory().getSelectedSlot() * 20,
+                guiGraphics.guiHeight() - 22 - 1,
+                24,
+                23
             );
             if (!itemStack.isEmpty()) {
                 if (humanoidArm == HumanoidArm.LEFT) {
@@ -552,7 +557,7 @@ public class Gui {
             for (int m = 0; m < 9; m++) {
                 int n = i - 90 + m * 20 + 2;
                 int o = guiGraphics.guiHeight() - 16 - 3;
-                this.renderSlot(guiGraphics, n, o, deltaTracker, player, player.getInventory().items.get(m), l++);
+                this.renderSlot(guiGraphics, n, o, deltaTracker, player, player.getInventory().getItem(m), l++);
             }
 
             if (!itemStack.isEmpty()) {
@@ -1175,7 +1180,7 @@ public class Gui {
         }
 
         if (this.minecraft.player != null) {
-            ItemStack itemStack = this.minecraft.player.getInventory().getSelected();
+            ItemStack itemStack = this.minecraft.player.getInventory().getSelectedItem();
             if (itemStack.isEmpty()) {
                 this.toolHighlightTimer = 0;
             } else if (this.lastToolHighlight.isEmpty()

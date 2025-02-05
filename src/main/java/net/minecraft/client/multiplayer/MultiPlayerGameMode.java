@@ -283,7 +283,7 @@ public class MultiPlayerGameMode {
     }
 
     private void ensureHasSentCarriedItem() {
-        int i = this.minecraft.player.getInventory().selected;
+        int i = this.minecraft.player.getInventory().getSelectedSlot();
         if (i != this.carriedIndex) {
             this.carriedIndex = i;
             this.connection.send(new ServerboundSetCarriedItemPacket(this.carriedIndex));

@@ -40,6 +40,9 @@ public class GameRules {
     public static final GameRules.Key<GameRules.BooleanValue> RULE_DOFIRETICK = register(
         "doFireTick", GameRules.Category.UPDATES, GameRules.BooleanValue.create(true)
     );
+    public static final GameRules.Key<GameRules.BooleanValue> RULE_ALLOWFIRETICKAWAYFROMPLAYERS = register(
+        "allowFireTicksAwayFromPlayer", GameRules.Category.UPDATES, GameRules.BooleanValue.create(false)
+    );
     public static final GameRules.Key<GameRules.BooleanValue> RULE_MOBGRIEFING = register(
         "mobGriefing", GameRules.Category.MOBS, GameRules.BooleanValue.create(true)
     );

@@ -8,7 +8,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -73,17 +72,42 @@ public final class ChargedProjectiles implements TooltipProvider {
 
     @Override
     public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
-        for (ItemStack itemStack : this.items) {
-            consumer.accept(Component.translatable("item.minecraft.crossbow.projectile").append(CommonComponents.SPACE).append(itemStack.getDisplayName()));
-            TooltipDisplay tooltipDisplay = itemStack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
-            itemStack.addDetailsToTooltip(
-                tooltipContext,
-                tooltipDisplay,
-                null,
-                TooltipFlag.NORMAL,
-                component -> consumer.accept(Component.literal("  ").append(component).withStyle(ChatFormatting.GRAY))
-            );
+        ItemStack itemStack = null;
+        int i = 0;
+
+        for (ItemStack itemStack2 : this.items) {
+            if (itemStack == null) {
+                itemStack = itemStack2;
+                i = 1;
+            } else if (ItemStack.matches(itemStack, itemStack2)) {
+                i++;
+            } else {
+                addProjectileTooltip(tooltipContext, consumer, itemStack, i);
+                itemStack = itemStack2;
+                i = 1;
+            }
         }
+
+        if (itemStack != null) {
+            addProjectileTooltip(tooltipContext, consumer, itemStack, i);
+        }
+    }
+
+    private static void addProjectileTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, ItemStack itemStack, int i) {
+        if (i == 1) {
+            consumer.accept(Component.translatable("item.minecraft.crossbow.projectile.single", itemStack.getDisplayName()));
+        } else {
+            consumer.accept(Component.translatable("item.minecraft.crossbow.projectile.multiple", i, itemStack.getDisplayName()));
+        }
+
+        TooltipDisplay tooltipDisplay = itemStack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
+        itemStack.addDetailsToTooltip(
+            tooltipContext,
+            tooltipDisplay,
+            null,
+            TooltipFlag.NORMAL,
+            component -> consumer.accept(Component.literal("  ").append(component).withStyle(ChatFormatting.GRAY))
+        );
     }
 }
 

@@ -59,6 +59,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.entity.EntityAttachments;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityEquipment;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -157,7 +158,7 @@ public abstract class Player extends LivingEntity {
     protected static final EntityDataAccessor<CompoundTag> DATA_SHOULDER_RIGHT = SynchedEntityData.defineId(Player.class, EntityDataSerializers.COMPOUND_TAG);
     public static final int CLIENT_LOADED_TIMEOUT_TIME = 60;
     private long timeEntitySatOnShoulder;
-    final Inventory inventory = new Inventory(this);
+    final Inventory inventory;
     protected PlayerEnderChestContainer enderChestInventory = new PlayerEnderChestContainer();
     public final InventoryMenu inventoryMenu;
     public AbstractContainerMenu containerMenu;
@@ -202,9 +203,15 @@ public abstract class Player extends LivingEntity {
         super(EntityType.PLAYER, level);
         this.setUUID(gameProfile.getId());
         this.gameProfile = gameProfile;
+        this.inventory = new Inventory(this, this.equipment);
         this.inventoryMenu = new InventoryMenu(this.inventory, !level.isClientSide, this);
         this.containerMenu = this.inventoryMenu;
         this.snapTo(blockPos.getX() + 0.5, blockPos.getY() + 1, blockPos.getZ() + 0.5, f, 0.0F);
+    }
+
+    @Override
+    protected EntityEquipment createEquipment() {
+        return new PlayerEquipment(this);
     }
 
     public boolean blockActionRestricted(Level level, BlockPos blockPos, GameType gameType) {
@@ -712,17 +719,8 @@ public abstract class Player extends LivingEntity {
         return this.drop(itemStack, false, bl);
     }
 
-    @Nullable
-    public ItemEntity drop(ItemStack itemStack, boolean bl, boolean bl2) {
-        if (!itemStack.isEmpty() && this.level().isClientSide) {
-            this.swing(InteractionHand.MAIN_HAND);
-        }
-
-        return null;
-    }
-
     public float getDestroySpeed(BlockState blockState) {
-        float f = this.inventory.getDestroySpeed(blockState);
+        float f = this.inventory.getSelectedItem().getDestroySpeed(blockState);
         if (f > 1.0F) {
             f += (float)this.getAttributeValue(Attributes.MINING_EFFICIENCY);
         }
@@ -754,7 +752,7 @@ public abstract class Player extends LivingEntity {
     }
 
     public boolean hasCorrectToolForDrops(BlockState blockState) {
-        return !blockState.requiresCorrectToolForDrops() || this.inventory.getSelected().isCorrectToolForDrops(blockState);
+        return !blockState.requiresCorrectToolForDrops() || this.inventory.getSelectedItem().isCorrectToolForDrops(blockState);
     }
 
     @Override
@@ -763,7 +761,7 @@ public abstract class Player extends LivingEntity {
         this.setUUID(this.gameProfile.getId());
         ListTag listTag = compoundTag.getList("Inventory", 10);
         this.inventory.load(listTag);
-        this.inventory.selected = compoundTag.getInt("SelectedItemSlot");
+        this.inventory.setSelectedSlot(compoundTag.getInt("SelectedItemSlot"));
         this.sleepCounter = compoundTag.getShort("SleepTimer");
         this.experienceProgress = compoundTag.getFloat("XpP");
         this.experienceLevel = compoundTag.getInt("XpLevel");
@@ -800,7 +798,7 @@ public abstract class Player extends LivingEntity {
         super.addAdditionalSaveData(compoundTag);
         NbtUtils.addCurrentDataVersion(compoundTag);
         compoundTag.put("Inventory", this.inventory.save(new ListTag()));
-        compoundTag.putInt("SelectedItemSlot", this.inventory.selected);
+        compoundTag.putInt("SelectedItemSlot", this.inventory.getSelectedSlot());
         compoundTag.putShort("SleepTimer", (short)this.sleepCounter);
         compoundTag.putFloat("XpP", this.experienceProgress);
         compoundTag.putInt("XpLevel", this.experienceLevel);
@@ -1701,31 +1699,8 @@ public abstract class Player extends LivingEntity {
     }
 
     @Override
-    public ItemStack getItemBySlot(EquipmentSlot equipmentSlot) {
-        if (equipmentSlot == EquipmentSlot.MAINHAND) {
-            return this.inventory.getSelected();
-        } else if (equipmentSlot == EquipmentSlot.OFFHAND) {
-            return this.inventory.offhand.getFirst();
-        } else {
-            return equipmentSlot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR ? this.inventory.armor.get(equipmentSlot.getIndex()) : ItemStack.EMPTY;
-        }
-    }
-
-    @Override
     protected boolean doesEmitEquipEvent(EquipmentSlot equipmentSlot) {
         return equipmentSlot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR;
-    }
-
-    @Override
-    public void setItemSlot(EquipmentSlot equipmentSlot, ItemStack itemStack) {
-        this.verifyEquippedItem(itemStack);
-        if (equipmentSlot == EquipmentSlot.MAINHAND) {
-            this.onEquipItem(equipmentSlot, this.inventory.items.set(this.inventory.selected, itemStack), itemStack);
-        } else if (equipmentSlot == EquipmentSlot.OFFHAND) {
-            this.onEquipItem(equipmentSlot, this.inventory.offhand.set(0, itemStack), itemStack);
-        } else if (equipmentSlot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {
-            this.onEquipItem(equipmentSlot, this.inventory.armor.set(equipmentSlot.getIndex(), itemStack), itemStack);
-        }
     }
 
     public boolean addItem(ItemStack itemStack) {
@@ -1860,7 +1835,7 @@ public abstract class Player extends LivingEntity {
             };
         }
 
-        if (i >= 0 && i < this.inventory.items.size()) {
+        if (i >= 0 && i < this.inventory.getNonEquipmentItems().size()) {
             return SlotAccess.forContainer(this.inventory, i);
         }
 

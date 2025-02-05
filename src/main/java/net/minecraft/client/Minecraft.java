@@ -27,7 +27,6 @@ import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.WindowEventHandler;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.systems.TimerQuery;
-import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.jtracy.DiscontinuousFrame;
@@ -1084,7 +1083,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.screen.added();
         }
 
-        BufferUploader.reset();
         if (screen != null) {
             this.mouseHandler.releaseMouse();
             KeyMapping.releaseAll();
@@ -1833,7 +1831,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 if (this.player.isSpectator()) {
                     this.gui.getSpectatorGui().onHotbarSelected(i);
                 } else if (!this.player.hasInfiniteMaterials() || this.screen != null || !bl2 && !bl) {
-                    this.player.getInventory().selected = i;
+                    this.player.getInventory().setSelectedSlot(i);
                 } else {
                     CreativeModeInventoryScreen.handleHotbarLoadOrSave(this, i, bl2, bl);
                 }

@@ -350,6 +350,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             this.lastCameraSectionY = j;
             this.lastCameraSectionZ = k;
             this.viewArea.repositionCamera(SectionPos.of(vec3));
+            this.worldBorderRenderer.invalidate();
         }
 
         this.sectionRenderDispatcher.setCamera(vec3);

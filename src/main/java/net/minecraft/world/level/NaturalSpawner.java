@@ -54,6 +54,7 @@ public final class NaturalSpawner {
     private static final int MIN_SPAWN_DISTANCE = 24;
     public static final int SPAWN_DISTANCE_CHUNK = 8;
     public static final int SPAWN_DISTANCE_BLOCK = 128;
+    public static final int INSCRIBED_SQUARE_SPAWN_DISTANCE_CHUNK = Mth.floor(8.0F / Mth.SQRT_OF_TWO);
     static final int MAGIC_NUMBER = (int)Math.pow(17.0, 2.0);
     private static final MobCategory[] SPAWNING_CATEGORIES = Stream.of(MobCategory.values())
         .filter(mobCategory -> mobCategory != MobCategory.MISC)
@@ -228,12 +229,15 @@ public final class NaturalSpawner {
     ) {
         if (d <= 576.0) {
             return false;
-        } else {
-            return serverLevel.getSharedSpawnPos()
-                    .closerToCenterThan(new Vec3(mutableBlockPos.getX() + 0.5, mutableBlockPos.getY(), mutableBlockPos.getZ() + 0.5), 24.0)
-                ? false
-                : Objects.equals(new ChunkPos(mutableBlockPos), chunkAccess.getPos()) || serverLevel.isNaturalSpawningAllowed(mutableBlockPos);
         }
+
+        if (serverLevel.getSharedSpawnPos()
+            .closerToCenterThan(new Vec3(mutableBlockPos.getX() + 0.5, mutableBlockPos.getY(), mutableBlockPos.getZ() + 0.5), 24.0)) {
+            return false;
+        }
+
+        ChunkPos chunkPos = new ChunkPos(mutableBlockPos);
+        return Objects.equals(chunkPos, chunkAccess.getPos()) || serverLevel.canSpawnEntitiesInChunk(chunkPos);
     }
 
     private static boolean isValidSpawnPostitionForType(

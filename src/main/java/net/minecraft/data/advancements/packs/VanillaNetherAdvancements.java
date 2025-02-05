@@ -365,26 +365,6 @@ public class VanillaNetherAdvancements implements AdvancementSubProvider {
                 )
             )
             .save(consumer, "nether/netherite_armor");
-        Advancement.Builder.advancement()
-            .parent(advancementHolder10)
-            .display(
-                Items.LODESTONE,
-                Component.translatable("advancements.nether.use_lodestone.title"),
-                Component.translatable("advancements.nether.use_lodestone.description"),
-                null,
-                AdvancementType.TASK,
-                true,
-                true,
-                false
-            )
-            .addCriterion(
-                "use_lodestone",
-                ItemUsedOnLocationTrigger.TriggerInstance.itemUsedOnBlock(
-                    LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(holderGetter3, Blocks.LODESTONE)),
-                    ItemPredicate.Builder.item().of(holderGetter2, Items.COMPASS)
-                )
-            )
-            .save(consumer, "nether/use_lodestone");
         AdvancementHolder advancementHolder11 = Advancement.Builder.advancement()
             .parent(advancementHolder)
             .display(

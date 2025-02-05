@@ -746,7 +746,7 @@ public class Blocks {
     );
     public static final Block DEAD_BUSH = register(
         "dead_bush",
-        DeadBushBlock::new,
+        DryVegetationBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.WOOD)
             .replaceable()
@@ -761,6 +761,30 @@ public class Blocks {
         BushBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
+            .noCollission()
+            .instabreak()
+            .sound(SoundType.GRASS)
+            .ignitedByLava()
+            .pushReaction(PushReaction.DESTROY)
+    );
+    public static final Block SHORT_DRY_GRASS = register(
+        "short_dry_grass",
+        ShortDryGrassBlock::new,
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_YELLOW)
+            .replaceable()
+            .noCollission()
+            .instabreak()
+            .sound(SoundType.GRASS)
+            .ignitedByLava()
+            .pushReaction(PushReaction.DESTROY)
+    );
+    public static final Block TALL_DRY_GRASS = register(
+        "tall_dry_grass",
+        TallDryGrassBlock::new,
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_YELLOW)
+            .replaceable()
             .noCollission()
             .instabreak()
             .sound(SoundType.GRASS)
@@ -1957,6 +1981,17 @@ public class Blocks {
         "cactus",
         CactusBlock::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).randomTicks().strength(0.4F).sound(SoundType.WOOL).pushReaction(PushReaction.DESTROY)
+    );
+    public static final Block CACTUS_FLOWER = register(
+        "cactus_flower",
+        CactusFlowerBlock::new,
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_PINK)
+            .noCollission()
+            .instabreak()
+            .ignitedByLava()
+            .sound(SoundType.CACTUS_FLOWER)
+            .pushReaction(PushReaction.DESTROY)
     );
     public static final Block CLAY = register(
         "clay", BlockBehaviour.Properties.of().mapColor(MapColor.CLAY).instrument(NoteBlockInstrument.FLUTE).strength(0.6F).sound(SoundType.GRAVEL)
@@ -6580,7 +6615,7 @@ public class Blocks {
     public static final Block LEAF_LITTER = register(
         "leaf_litter",
         LeafLitterBlock::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().sound(SoundType.LEAF_LITTER).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).noCollission().sound(SoundType.LEAF_LITTER).pushReaction(PushReaction.DESTROY)
     );
     public static final Block MOSS_BLOCK = register(
         "moss_block",

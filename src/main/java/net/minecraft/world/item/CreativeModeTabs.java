@@ -838,6 +838,7 @@ public class CreativeModeTabs {
                     output.accept(Items.WARPED_FUNGUS);
                     output.accept(Items.SHORT_GRASS);
                     output.accept(Items.FERN);
+                    output.accept(Items.DRY_SHORT_GRASS);
                     output.accept(Items.BUSH);
                     output.accept(Items.DEAD_BUSH);
                     output.accept(Items.DANDELION);
@@ -853,6 +854,7 @@ public class CreativeModeTabs {
                     output.accept(Items.CORNFLOWER);
                     output.accept(Items.LILY_OF_THE_VALLEY);
                     output.accept(Items.TORCHFLOWER);
+                    output.accept(Items.CACTUS_FLOWER);
                     output.accept(Items.CLOSED_EYEBLOSSOM);
                     output.accept(Items.OPEN_EYEBLOSSOM);
                     output.accept(Items.WITHER_ROSE);
@@ -872,6 +874,7 @@ public class CreativeModeTabs {
                     output.accept(Items.VINE);
                     output.accept(Items.TALL_GRASS);
                     output.accept(Items.LARGE_FERN);
+                    output.accept(Items.DRY_TALL_GRASS);
                     output.accept(Items.SUNFLOWER);
                     output.accept(Items.LILAC);
                     output.accept(Items.ROSE_BUSH);
@@ -1469,6 +1472,8 @@ public class CreativeModeTabs {
                         output.accept(Items.END_CRYSTAL);
                         output.accept(Items.SNOWBALL);
                         output.accept(Items.EGG);
+                        output.accept(Items.BROWN_EGG);
+                        output.accept(Items.BLUE_EGG);
                         output.accept(Items.WIND_CHARGE);
                         output.accept(Items.BOW);
                         output.accept(Items.CROSSBOW);
@@ -1606,6 +1611,8 @@ public class CreativeModeTabs {
                     output.accept(Items.FEATHER);
                     output.accept(Items.SNOWBALL);
                     output.accept(Items.EGG);
+                    output.accept(Items.BROWN_EGG);
+                    output.accept(Items.BLUE_EGG);
                     output.accept(Items.LEATHER);
                     output.accept(Items.RABBIT_HIDE);
                     output.accept(Items.HONEYCOMB);

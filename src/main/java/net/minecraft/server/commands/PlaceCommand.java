@@ -367,7 +367,7 @@ public class PlaceCommand {
         }
 
         boolean bl2 = structureTemplate.placeInWorld(
-            serverLevel, blockPos, blockPos, structurePlaceSettings, StructureBlockEntity.createRandom(i), 2 | (bl ? 304 : 0)
+            serverLevel, blockPos, blockPos, structurePlaceSettings, StructureBlockEntity.createRandom(i), 2 | (bl ? 816 : 0)
         );
         if (!bl2) {
             throw ERROR_TEMPLATE_FAILED.create();

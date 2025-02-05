@@ -75,35 +75,37 @@ public abstract class LavaFluid extends FlowingFluid {
     @Override
     public void randomTick(ServerLevel serverLevel, BlockPos blockPos, FluidState fluidState, RandomSource randomSource) {
         if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)) {
-            int i = randomSource.nextInt(3);
-            if (i > 0) {
-                BlockPos blockPos2 = blockPos;
+            if (serverLevel.getGameRules().getBoolean(GameRules.RULE_ALLOWFIRETICKAWAYFROMPLAYERS) || serverLevel.anyPlayerCloseEnoughForSpawning(blockPos)) {
+                int i = randomSource.nextInt(3);
+                if (i > 0) {
+                    BlockPos blockPos2 = blockPos;
 
-                for (int j = 0; j < i; j++) {
-                    blockPos2 = blockPos2.offset(randomSource.nextInt(3) - 1, 1, randomSource.nextInt(3) - 1);
-                    if (!serverLevel.isLoaded(blockPos2)) {
-                        return;
-                    }
-
-                    BlockState blockState = serverLevel.getBlockState(blockPos2);
-                    if (blockState.isAir()) {
-                        if (this.hasFlammableNeighbours(serverLevel, blockPos2)) {
-                            serverLevel.setBlockAndUpdate(blockPos2, BaseFireBlock.getState(serverLevel, blockPos2));
+                    for (int j = 0; j < i; j++) {
+                        blockPos2 = blockPos2.offset(randomSource.nextInt(3) - 1, 1, randomSource.nextInt(3) - 1);
+                        if (!serverLevel.isLoaded(blockPos2)) {
                             return;
                         }
-                    } else if (blockState.blocksMotion()) {
-                        return;
-                    }
-                }
-            } else {
-                for (int k = 0; k < 3; k++) {
-                    BlockPos blockPos3 = blockPos.offset(randomSource.nextInt(3) - 1, 0, randomSource.nextInt(3) - 1);
-                    if (!serverLevel.isLoaded(blockPos3)) {
-                        return;
-                    }
 
-                    if (serverLevel.isEmptyBlock(blockPos3.above()) && this.isFlammable(serverLevel, blockPos3)) {
-                        serverLevel.setBlockAndUpdate(blockPos3.above(), BaseFireBlock.getState(serverLevel, blockPos3));
+                        BlockState blockState = serverLevel.getBlockState(blockPos2);
+                        if (blockState.isAir()) {
+                            if (this.hasFlammableNeighbours(serverLevel, blockPos2)) {
+                                serverLevel.setBlockAndUpdate(blockPos2, BaseFireBlock.getState(serverLevel, blockPos2));
+                                return;
+                            }
+                        } else if (blockState.blocksMotion()) {
+                            return;
+                        }
+                    }
+                } else {
+                    for (int k = 0; k < 3; k++) {
+                        BlockPos blockPos3 = blockPos.offset(randomSource.nextInt(3) - 1, 0, randomSource.nextInt(3) - 1);
+                        if (!serverLevel.isLoaded(blockPos3)) {
+                            return;
+                        }
+
+                        if (serverLevel.isEmptyBlock(blockPos3.above()) && this.isFlammable(serverLevel, blockPos3)) {
+                            serverLevel.setBlockAndUpdate(blockPos3.above(), BaseFireBlock.getState(serverLevel, blockPos3));
+                        }
                     }
                 }
             }

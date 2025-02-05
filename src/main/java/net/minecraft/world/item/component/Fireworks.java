@@ -45,10 +45,36 @@ public record Fireworks(int flightDuration, List<FireworkExplosion> explosions) 
             );
         }
 
-        for (FireworkExplosion fireworkExplosion : this.explosions) {
-            fireworkExplosion.addShapeNameTooltip(consumer);
-            fireworkExplosion.addAdditionalTooltip(component -> consumer.accept(Component.literal("  ").append(component)));
+        FireworkExplosion fireworkExplosion = null;
+        int i = 0;
+
+        for (FireworkExplosion fireworkExplosion2 : this.explosions) {
+            if (fireworkExplosion == null) {
+                fireworkExplosion = fireworkExplosion2;
+                i = 1;
+            } else if (fireworkExplosion.equals(fireworkExplosion2)) {
+                i++;
+            } else {
+                addExplosionTooltip(consumer, fireworkExplosion, i);
+                fireworkExplosion = fireworkExplosion2;
+                i = 1;
+            }
         }
+
+        if (fireworkExplosion != null) {
+            addExplosionTooltip(consumer, fireworkExplosion, i);
+        }
+    }
+
+    private static void addExplosionTooltip(Consumer<Component> consumer, FireworkExplosion fireworkExplosion, int i) {
+        Component component = fireworkExplosion.shape().getName();
+        if (i == 1) {
+            consumer.accept(Component.translatable("item.minecraft.firework_rocket.single_star", component).withStyle(ChatFormatting.GRAY));
+        } else {
+            consumer.accept(Component.translatable("item.minecraft.firework_rocket.multiple_stars", i, component).withStyle(ChatFormatting.GRAY));
+        }
+
+        fireworkExplosion.addAdditionalTooltip(componentx -> consumer.accept(Component.literal("  ").append(componentx)));
     }
 }
 

@@ -144,68 +144,72 @@ public class FireBlock extends BaseFireBlock {
     protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
         serverLevel.scheduleTick(blockPos, this, getFireTickDelay(serverLevel.random));
         if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)) {
-            if (!blockState.canSurvive(serverLevel, blockPos)) {
-                serverLevel.removeBlock(blockPos, false);
-            }
-
-            BlockState blockState2 = serverLevel.getBlockState(blockPos.below());
-            boolean bl = blockState2.is(serverLevel.dimensionType().infiniburn());
-            int i = blockState.getValue(AGE);
-            if (!bl && serverLevel.isRaining() && this.isNearRain(serverLevel, blockPos) && randomSource.nextFloat() < 0.2F + i * 0.03F) {
-                serverLevel.removeBlock(blockPos, false);
-            } else {
-                int j = Math.min(15, i + randomSource.nextInt(3) / 2);
-                if (i != j) {
-                    blockState = blockState.setValue(AGE, j);
-                    serverLevel.setBlock(blockPos, blockState, 260);
+            if (serverLevel.getGameRules().getBoolean(GameRules.RULE_ALLOWFIRETICKAWAYFROMPLAYERS) || serverLevel.anyPlayerCloseEnoughForSpawning(blockPos)) {
+                if (!blockState.canSurvive(serverLevel, blockPos)) {
+                    serverLevel.removeBlock(blockPos, false);
                 }
 
-                if (!bl) {
-                    if (!this.isValidFireLocation(serverLevel, blockPos)) {
-                        BlockPos blockPos2 = blockPos.below();
-                        if (!serverLevel.getBlockState(blockPos2).isFaceSturdy(serverLevel, blockPos2, Direction.UP) || i > 3) {
-                            serverLevel.removeBlock(blockPos, false);
+                BlockState blockState2 = serverLevel.getBlockState(blockPos.below());
+                boolean bl = blockState2.is(serverLevel.dimensionType().infiniburn());
+                int i = blockState.getValue(AGE);
+                if (!bl && serverLevel.isRaining() && this.isNearRain(serverLevel, blockPos) && randomSource.nextFloat() < 0.2F + i * 0.03F) {
+                    serverLevel.removeBlock(blockPos, false);
+                } else {
+                    int j = Math.min(15, i + randomSource.nextInt(3) / 2);
+                    if (i != j) {
+                        blockState = blockState.setValue(AGE, j);
+                        serverLevel.setBlock(blockPos, blockState, 260);
+                    }
+
+                    if (!bl) {
+                        if (!this.isValidFireLocation(serverLevel, blockPos)) {
+                            BlockPos blockPos2 = blockPos.below();
+                            if (!serverLevel.getBlockState(blockPos2).isFaceSturdy(serverLevel, blockPos2, Direction.UP) || i > 3) {
+                                serverLevel.removeBlock(blockPos, false);
+                            }
+
+                            return;
                         }
 
-                        return;
+                        if (i == 15 && randomSource.nextInt(4) == 0 && !this.canBurn(serverLevel.getBlockState(blockPos.below()))) {
+                            serverLevel.removeBlock(blockPos, false);
+                            return;
+                        }
                     }
 
-                    if (i == 15 && randomSource.nextInt(4) == 0 && !this.canBurn(serverLevel.getBlockState(blockPos.below()))) {
-                        serverLevel.removeBlock(blockPos, false);
-                        return;
-                    }
-                }
+                    boolean bl2 = serverLevel.getBiome(blockPos).is(BiomeTags.INCREASED_FIRE_BURNOUT);
+                    int k = bl2 ? -50 : 0;
+                    this.checkBurnOut(serverLevel, blockPos.east(), 300 + k, randomSource, i);
+                    this.checkBurnOut(serverLevel, blockPos.west(), 300 + k, randomSource, i);
+                    this.checkBurnOut(serverLevel, blockPos.below(), 250 + k, randomSource, i);
+                    this.checkBurnOut(serverLevel, blockPos.above(), 250 + k, randomSource, i);
+                    this.checkBurnOut(serverLevel, blockPos.north(), 300 + k, randomSource, i);
+                    this.checkBurnOut(serverLevel, blockPos.south(), 300 + k, randomSource, i);
+                    BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-                boolean bl2 = serverLevel.getBiome(blockPos).is(BiomeTags.INCREASED_FIRE_BURNOUT);
-                int k = bl2 ? -50 : 0;
-                this.checkBurnOut(serverLevel, blockPos.east(), 300 + k, randomSource, i);
-                this.checkBurnOut(serverLevel, blockPos.west(), 300 + k, randomSource, i);
-                this.checkBurnOut(serverLevel, blockPos.below(), 250 + k, randomSource, i);
-                this.checkBurnOut(serverLevel, blockPos.above(), 250 + k, randomSource, i);
-                this.checkBurnOut(serverLevel, blockPos.north(), 300 + k, randomSource, i);
-                this.checkBurnOut(serverLevel, blockPos.south(), 300 + k, randomSource, i);
-                BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-
-                for (int l = -1; l <= 1; l++) {
-                    for (int m = -1; m <= 1; m++) {
-                        for (int n = -1; n <= 4; n++) {
-                            if (l != 0 || n != 0 || m != 0) {
-                                int o = 100;
-                                if (n > 1) {
-                                    o += (n - 1) * 100;
-                                }
-
-                                mutableBlockPos.setWithOffset(blockPos, l, n, m);
-                                int p = this.getIgniteOdds(serverLevel, mutableBlockPos);
-                                if (p > 0) {
-                                    int q = (p + 40 + serverLevel.getDifficulty().getId() * 7) / (i + 30);
-                                    if (bl2) {
-                                        q /= 2;
+                    for (int l = -1; l <= 1; l++) {
+                        for (int m = -1; m <= 1; m++) {
+                            for (int n = -1; n <= 4; n++) {
+                                if (l != 0 || n != 0 || m != 0) {
+                                    int o = 100;
+                                    if (n > 1) {
+                                        o += (n - 1) * 100;
                                     }
 
-                                    if (q > 0 && randomSource.nextInt(o) <= q && (!serverLevel.isRaining() || !this.isNearRain(serverLevel, mutableBlockPos))) {
-                                        int r = Math.min(15, i + randomSource.nextInt(5) / 4);
-                                        serverLevel.setBlock(mutableBlockPos, this.getStateWithAge(serverLevel, mutableBlockPos, r), 3);
+                                    mutableBlockPos.setWithOffset(blockPos, l, n, m);
+                                    int p = this.getIgniteOdds(serverLevel, mutableBlockPos);
+                                    if (p > 0) {
+                                        int q = (p + 40 + serverLevel.getDifficulty().getId() * 7) / (i + 30);
+                                        if (bl2) {
+                                            q /= 2;
+                                        }
+
+                                        if (q > 0
+                                            && randomSource.nextInt(o) <= q
+                                            && (!serverLevel.isRaining() || !this.isNearRain(serverLevel, mutableBlockPos))) {
+                                            int r = Math.min(15, i + randomSource.nextInt(5) / 4);
+                                            serverLevel.setBlock(mutableBlockPos, this.getStateWithAge(serverLevel, mutableBlockPos, r), 3);
+                                        }
                                     }
                                 }
                             }
@@ -417,6 +421,8 @@ public class FireBlock extends BaseFireBlock {
         fireBlock.setFlammable(Blocks.SHORT_GRASS, 60, 100);
         fireBlock.setFlammable(Blocks.FERN, 60, 100);
         fireBlock.setFlammable(Blocks.DEAD_BUSH, 60, 100);
+        fireBlock.setFlammable(Blocks.SHORT_DRY_GRASS, 60, 100);
+        fireBlock.setFlammable(Blocks.TALL_DRY_GRASS, 60, 100);
         fireBlock.setFlammable(Blocks.SUNFLOWER, 60, 100);
         fireBlock.setFlammable(Blocks.LILAC, 60, 100);
         fireBlock.setFlammable(Blocks.ROSE_BUSH, 60, 100);
@@ -443,6 +449,7 @@ public class FireBlock extends BaseFireBlock {
         fireBlock.setFlammable(Blocks.PINK_PETALS, 60, 100);
         fireBlock.setFlammable(Blocks.WILDFLOWERS, 60, 100);
         fireBlock.setFlammable(Blocks.LEAF_LITTER, 60, 100);
+        fireBlock.setFlammable(Blocks.CACTUS_FLOWER, 60, 100);
         fireBlock.setFlammable(Blocks.WHITE_WOOL, 30, 60);
         fireBlock.setFlammable(Blocks.ORANGE_WOOL, 30, 60);
         fireBlock.setFlammable(Blocks.MAGENTA_WOOL, 30, 60);

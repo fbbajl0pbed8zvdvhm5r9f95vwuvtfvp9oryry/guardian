@@ -4,10 +4,10 @@ import com.google.common.annotations.VisibleForTesting;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
@@ -72,7 +72,7 @@ public class ServerChunkCache extends ChunkSource {
     private final long[] lastChunkPos = new long[4];
     private final ChunkStatus[] lastChunkStatus = new ChunkStatus[4];
     private final ChunkAccess[] lastChunk = new ChunkAccess[4];
-    private final List<LevelChunk> tickingChunks = new ArrayList<>();
+    private final List<LevelChunk> spawningChunks = new ObjectArrayList<>();
     private final Set<ChunkHolder> chunkHoldersToBroadcast = new ReferenceOpenHashSet<>();
     @Nullable
     @VisibleForDebug
@@ -352,20 +352,10 @@ public class ServerChunkCache extends ChunkSource {
         this.lastInhabitedUpdate = l;
         if (!this.level.isDebug()) {
             ProfilerFiller profilerFiller = Profiler.get();
-            profilerFiller.push("pollingChunks");
             if (this.level.tickRateManager().runsNormally()) {
-                List<LevelChunk> list = this.tickingChunks;
-
-                try {
-                    profilerFiller.push("filteringTickingChunks");
-                    this.collectTickingChunks(list);
-                    profilerFiller.popPush("shuffleChunks");
-                    Util.shuffle(list, this.level.random);
-                    this.tickChunks(profilerFiller, m, list);
-                    profilerFiller.pop();
-                } finally {
-                    list.clear();
-                }
+                profilerFiller.push("tickingChunks");
+                this.tickChunks(profilerFiller, m);
+                profilerFiller.pop();
             }
 
             this.broadcastChangedChunks(profilerFiller);
@@ -387,16 +377,7 @@ public class ServerChunkCache extends ChunkSource {
         profilerFiller.pop();
     }
 
-    private void collectTickingChunks(List<LevelChunk> list) {
-        this.chunkMap.forEachSpawnCandidateChunk(chunkHolder -> {
-            LevelChunk levelChunk = chunkHolder.getTickingChunk();
-            if (levelChunk != null && this.level.isNaturalSpawningAllowed(chunkHolder.getPos())) {
-                list.add(levelChunk);
-            }
-        });
-    }
-
-    private void tickChunks(ProfilerFiller profilerFiller, long l, List<LevelChunk> list) {
+    private void tickChunks(ProfilerFiller profilerFiller, long l) {
         profilerFiller.popPush("naturalSpawnCount");
         int i = this.distanceManager.getNaturalSpawnChunkCount();
         NaturalSpawner.SpawnState spawnState = NaturalSpawner.createState(
@@ -406,29 +387,50 @@ public class ServerChunkCache extends ChunkSource {
         profilerFiller.popPush("spawnAndTick");
         boolean bl = this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING);
         int j = this.level.getGameRules().getInt(GameRules.RULE_RANDOMTICKING);
-        List<MobCategory> list2;
+        List<MobCategory> list;
         if (bl && (this.spawnEnemies || this.spawnFriendlies)) {
             boolean bl2 = this.level.getLevelData().getGameTime() % 400L == 0L;
-            list2 = NaturalSpawner.getFilteredSpawningCategories(spawnState, this.spawnFriendlies, this.spawnEnemies, bl2);
+            list = NaturalSpawner.getFilteredSpawningCategories(spawnState, this.spawnFriendlies, this.spawnEnemies, bl2);
         } else {
-            list2 = List.of();
+            list = List.of();
         }
 
-        for (LevelChunk levelChunk : list) {
-            ChunkPos chunkPos = levelChunk.getPos();
-            levelChunk.incrementInhabitedTime(l);
-            if (!list2.isEmpty() && this.level.getWorldBorder().isWithinBounds(chunkPos)) {
-                NaturalSpawner.spawnForChunk(this.level, levelChunk, spawnState, list2);
-            }
+        List<LevelChunk> list3 = this.spawningChunks;
 
-            if (this.level.shouldTickBlocksAt(chunkPos.toLong())) {
-                this.level.tickChunk(levelChunk, j);
+        try {
+            profilerFiller.push("filteringSpawningChunks");
+            this.chunkMap.collectSpawningChunks(list3);
+            profilerFiller.popPush("shuffleSpawningChunks");
+            Util.shuffle(list3, this.level.random);
+            profilerFiller.popPush("tickSpawningChunks");
+
+            for (LevelChunk levelChunk : list3) {
+                this.tickSpawningChunk(levelChunk, l, list, spawnState);
             }
+        } finally {
+            list3.clear();
         }
 
+        profilerFiller.popPush("tickTickingChunks");
+        this.chunkMap.forEachBlockTickingChunk(levelChunkx -> this.level.tickChunk(levelChunkx, j));
+        profilerFiller.pop();
         profilerFiller.popPush("customSpawners");
         if (bl) {
             this.level.tickCustomSpawners(this.spawnEnemies, this.spawnFriendlies);
+        }
+    }
+
+    private void tickSpawningChunk(LevelChunk levelChunk, long l, List<MobCategory> list, NaturalSpawner.SpawnState spawnState) {
+        ChunkPos chunkPos = levelChunk.getPos();
+        levelChunk.incrementInhabitedTime(l);
+        if (this.distanceManager.inEntityTickingRange(chunkPos.toLong())) {
+            this.level.tickThunder(levelChunk);
+        }
+
+        if (!list.isEmpty()) {
+            if (this.level.canSpawnEntitiesInChunk(chunkPos)) {
+                NaturalSpawner.spawnForChunk(this.level, levelChunk, spawnState, list);
+            }
         }
     }
 

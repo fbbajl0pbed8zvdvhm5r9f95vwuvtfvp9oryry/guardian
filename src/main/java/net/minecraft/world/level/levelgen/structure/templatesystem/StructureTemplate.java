@@ -277,7 +277,7 @@ public class StructureTemplate {
                     FluidState fluidState = structurePlaceSettings.shouldApplyWaterlogging() ? serverLevelAccessor.getFluidState(blockPos3) : null;
                     BlockState blockState = structureBlockInfo.state.mirror(structurePlaceSettings.getMirror()).rotate(structurePlaceSettings.getRotation());
                     if (structureBlockInfo.nbt != null) {
-                        serverLevelAccessor.setBlock(blockPos3, Blocks.BARRIER.defaultBlockState(), 308);
+                        serverLevelAccessor.setBlock(blockPos3, Blocks.BARRIER.defaultBlockState(), 820);
                     }
 
                     if (serverLevelAccessor.setBlock(blockPos3, blockState, i)) {
