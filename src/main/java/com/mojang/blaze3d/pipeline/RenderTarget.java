@@ -1,18 +1,20 @@
 package com.mojang.blaze3d.pipeline;
 
 import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.VertexBuffer;
-import java.util.Objects;
+import com.mojang.blaze3d.textures.AddressMode;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.TextureFormat;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
-import net.minecraft.client.renderer.CompiledShaderProgram;
-import net.minecraft.client.renderer.CoreShaders;
+import net.minecraft.client.renderer.RenderType;
 
 @Environment(EnvType.CLIENT)
 public abstract class RenderTarget {
+    private static int UNNAMED_RENDER_TARGETS = 0;
     private static final int RED_CHANNEL = 0;
     private static final int GREEN_CHANNEL = 1;
     private static final int BLUE_CHANNEL = 2;
@@ -21,22 +23,24 @@ public abstract class RenderTarget {
     public int height;
     public int viewWidth;
     public int viewHeight;
+    protected final String label;
     public final boolean useDepth;
     public int frameBufferId;
-    protected int colorTextureId;
-    protected int depthBufferId;
+    @Nullable
+    protected GpuTexture colorTexture;
+    @Nullable
+    protected GpuTexture depthTexture;
     private final float[] clearChannels = Util.make(() -> new float[]{1.0F, 1.0F, 1.0F, 0.0F});
-    public int filterMode;
+    public FilterMode filterMode;
 
-    public RenderTarget(boolean bl) {
+    public RenderTarget(@Nullable String string, boolean bl) {
+        this.label = string == null ? "FBO " + UNNAMED_RENDER_TARGETS++ : string;
         this.useDepth = bl;
         this.frameBufferId = -1;
-        this.colorTextureId = -1;
-        this.depthBufferId = -1;
     }
 
     public void resize(int i, int j) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GlStateManager._enableDepthTest();
         if (this.frameBufferId >= 0) {
             this.destroyBuffers();
@@ -47,17 +51,17 @@ public abstract class RenderTarget {
     }
 
     public void destroyBuffers() {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         this.unbindRead();
         this.unbindWrite();
-        if (this.depthBufferId > -1) {
-            TextureUtil.releaseTextureId(this.depthBufferId);
-            this.depthBufferId = -1;
+        if (this.depthTexture != null) {
+            this.depthTexture.close();
+            this.depthTexture = null;
         }
 
-        if (this.colorTextureId > -1) {
-            TextureUtil.releaseTextureId(this.colorTextureId);
-            this.colorTextureId = -1;
+        if (this.colorTexture != null) {
+            this.colorTexture.close();
+            this.colorTexture = null;
         }
 
         if (this.frameBufferId > -1) {
@@ -68,7 +72,7 @@ public abstract class RenderTarget {
     }
 
     public void copyDepthFrom(RenderTarget renderTarget) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GlStateManager._glBindFramebuffer(36008, renderTarget.frameBufferId);
         GlStateManager._glBindFramebuffer(36009, this.frameBufferId);
         GlStateManager._glBlitFrameBuffer(0, 0, renderTarget.width, renderTarget.height, 0, 0, this.width, this.height, 256, 9728);
@@ -76,7 +80,7 @@ public abstract class RenderTarget {
     }
 
     public void createBuffers(int i, int j) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         int k = RenderSystem.maxSupportedTextureSize();
         if (i > 0 && i <= k && j > 0 && j <= k) {
             this.viewWidth = i;
@@ -84,27 +88,19 @@ public abstract class RenderTarget {
             this.width = i;
             this.height = j;
             this.frameBufferId = GlStateManager.glGenFramebuffers();
-            this.colorTextureId = TextureUtil.generateTextureId();
             if (this.useDepth) {
-                this.depthBufferId = TextureUtil.generateTextureId();
-                GlStateManager._bindTexture(this.depthBufferId);
-                GlStateManager._texParameter(3553, 10241, 9728);
-                GlStateManager._texParameter(3553, 10240, 9728);
-                GlStateManager._texParameter(3553, 34892, 0);
-                GlStateManager._texParameter(3553, 10242, 33071);
-                GlStateManager._texParameter(3553, 10243, 33071);
-                GlStateManager._texImage2D(3553, 0, 6402, this.width, this.height, 0, 6402, 5126, null);
+                this.depthTexture = new GpuTexture(() -> this.label + " / Depth", TextureFormat.DEPTH32, i, j, 1);
+                this.depthTexture.setTextureFilter(FilterMode.NEAREST, false);
+                this.depthTexture.setAddressMode(AddressMode.CLAMP_TO_EDGE);
             }
 
-            this.setFilterMode(9728, true);
-            GlStateManager._bindTexture(this.colorTextureId);
-            GlStateManager._texParameter(3553, 10242, 33071);
-            GlStateManager._texParameter(3553, 10243, 33071);
-            GlStateManager._texImage2D(3553, 0, 32856, this.width, this.height, 0, 6408, 5121, null);
+            this.colorTexture = new GpuTexture(() -> this.label + " / Color", TextureFormat.RGBA8, i, j, 1);
+            this.colorTexture.setAddressMode(AddressMode.CLAMP_TO_EDGE);
+            this.setFilterMode(FilterMode.NEAREST, true);
             GlStateManager._glBindFramebuffer(36160, this.frameBufferId);
-            GlStateManager._glFramebufferTexture2D(36160, 36064, 3553, this.colorTextureId, 0);
+            GlStateManager._glFramebufferTexture2D(36160, 36064, 3553, this.colorTexture.glId(), 0);
             if (this.useDepth) {
-                GlStateManager._glFramebufferTexture2D(36160, 36096, 3553, this.depthBufferId, 0);
+                GlStateManager._glFramebufferTexture2D(36160, 36096, 3553, this.depthTexture.glId(), 0);
             }
 
             this.checkStatus();
@@ -115,23 +111,23 @@ public abstract class RenderTarget {
         }
     }
 
-    public void setFilterMode(int i) {
-        this.setFilterMode(i, false);
+    public void setFilterMode(FilterMode filterMode) {
+        this.setFilterMode(filterMode, false);
     }
 
-    private void setFilterMode(int i, boolean bl) {
-        RenderSystem.assertOnRenderThreadOrInit();
-        if (bl || i != this.filterMode) {
-            this.filterMode = i;
-            GlStateManager._bindTexture(this.colorTextureId);
-            GlStateManager._texParameter(3553, 10241, i);
-            GlStateManager._texParameter(3553, 10240, i);
-            GlStateManager._bindTexture(0);
+    private void setFilterMode(FilterMode filterMode, boolean bl) {
+        if (this.colorTexture == null) {
+            throw new IllegalStateException("Can't change filter mode, color texture doesn't exist yet");
+        }
+
+        if (bl || filterMode != this.filterMode) {
+            this.filterMode = filterMode;
+            this.colorTexture.setTextureFilter(filterMode, false);
         }
     }
 
     public void checkStatus() {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         int i = GlStateManager.glCheckFramebufferStatus(36160);
         if (i != 36053) {
             if (i == 36054) {
@@ -152,18 +148,13 @@ public abstract class RenderTarget {
         }
     }
 
-    public void bindRead() {
-        RenderSystem.assertOnRenderThread();
-        GlStateManager._bindTexture(this.colorTextureId);
-    }
-
     public void unbindRead() {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GlStateManager._bindTexture(0);
     }
 
     public void bindWrite(boolean bl) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GlStateManager._glBindFramebuffer(36160, this.frameBufferId);
         if (bl) {
             GlStateManager._viewport(0, 0, this.viewWidth, this.viewHeight);
@@ -171,7 +162,7 @@ public abstract class RenderTarget {
     }
 
     public void unbindWrite() {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GlStateManager._glBindFramebuffer(36160, 0);
     }
 
@@ -188,20 +179,10 @@ public abstract class RenderTarget {
         GlStateManager._glBindFramebuffer(36008, 0);
     }
 
-    public void blitAndBlendToScreen(int i, int j) {
+    public void blitAndBlendToScreen() {
         RenderSystem.assertOnRenderThread();
-        GlStateManager._colorMask(true, true, true, false);
-        GlStateManager._disableDepthTest();
-        GlStateManager._depthMask(false);
-        GlStateManager._viewport(0, 0, i, j);
-        CompiledShaderProgram compiledShaderProgram = Objects.requireNonNull(RenderSystem.setShader(CoreShaders.BLIT_SCREEN), "Blit shader not loaded");
-        compiledShaderProgram.bindSampler("InSampler", this.colorTextureId);
-        VertexBuffer vertexBuffer = RenderSystem.getQuadVertices();
-        vertexBuffer.bind();
-        vertexBuffer.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
-        VertexBuffer.unbind();
-        GlStateManager._depthMask(true);
-        GlStateManager._colorMask(true, true, true, true);
+        RenderSystem.getQuadVertices()
+            .drawWithRenderType(RenderType.entityOutlineBlit(), compiledShaderProgram -> compiledShaderProgram.bindSampler("InSampler", this.colorTexture));
     }
 
     public void clear() {
@@ -209,7 +190,7 @@ public abstract class RenderTarget {
     }
 
     public void clear(float f, float g, float h, float i) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         this.bindWrite(true);
         GlStateManager._clearColor(f, g, h, i);
         int j = 16384;
@@ -222,12 +203,14 @@ public abstract class RenderTarget {
         this.unbindWrite();
     }
 
-    public int getColorTextureId() {
-        return this.colorTextureId;
+    @Nullable
+    public GpuTexture getColorTexture() {
+        return this.colorTexture;
     }
 
-    public int getDepthTextureId() {
-        return this.depthBufferId;
+    @Nullable
+    public GpuTexture getDepthTexture() {
+        return this.depthTexture;
     }
 }
 

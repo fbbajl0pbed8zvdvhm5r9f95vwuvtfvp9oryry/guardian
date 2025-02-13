@@ -5,6 +5,7 @@ import com.google.common.collect.Maps;
 import com.google.common.math.DoubleMath;
 import com.google.common.math.IntMath;
 import com.mojang.math.OctahedralGroup;
+import com.mojang.math.Quadrant;
 import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
 import java.util.Arrays;
@@ -366,7 +367,9 @@ public final class Shapes {
     }
 
     public static Map<Direction.Axis, VoxelShape> rotateHorizontalAxis(VoxelShape voxelShape, Vec3 vec3) {
-        return Maps.newEnumMap(Map.of(Direction.Axis.Z, voxelShape, Direction.Axis.X, rotate(voxelShape, OctahedralGroup.fromAngles(0, 90), vec3)));
+        return Maps.newEnumMap(
+            Map.of(Direction.Axis.Z, voxelShape, Direction.Axis.X, rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R90), vec3))
+        );
     }
 
     public static Map<Direction.Axis, VoxelShape> rotateAllAxis(VoxelShape voxelShape) {
@@ -379,9 +382,9 @@ public final class Shapes {
                 Direction.Axis.Z,
                 voxelShape,
                 Direction.Axis.X,
-                rotate(voxelShape, OctahedralGroup.fromAngles(0, 90), vec3),
+                rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R90), vec3),
                 Direction.Axis.Y,
-                rotate(voxelShape, OctahedralGroup.fromAngles(90, 0), vec3)
+                rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R90, Quadrant.R0), vec3)
             )
         );
     }
@@ -396,11 +399,11 @@ public final class Shapes {
                 Direction.NORTH,
                 voxelShape,
                 Direction.EAST,
-                rotate(voxelShape, OctahedralGroup.fromAngles(0, 90), vec3),
+                rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R90), vec3),
                 Direction.SOUTH,
-                rotate(voxelShape, OctahedralGroup.fromAngles(0, 180), vec3),
+                rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R180), vec3),
                 Direction.WEST,
-                rotate(voxelShape, OctahedralGroup.fromAngles(0, 270), vec3)
+                rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R270), vec3)
             )
         );
     }
@@ -415,15 +418,15 @@ public final class Shapes {
                 Direction.NORTH,
                 voxelShape,
                 Direction.EAST,
-                rotate(voxelShape, OctahedralGroup.fromAngles(0, 90), vec3),
+                rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R90), vec3),
                 Direction.SOUTH,
-                rotate(voxelShape, OctahedralGroup.fromAngles(0, 180), vec3),
+                rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R180), vec3),
                 Direction.WEST,
-                rotate(voxelShape, OctahedralGroup.fromAngles(0, 270), vec3),
+                rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R270), vec3),
                 Direction.UP,
-                rotate(voxelShape, OctahedralGroup.fromAngles(270, 0), vec3),
+                rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R270, Quadrant.R0), vec3),
                 Direction.DOWN,
-                rotate(voxelShape, OctahedralGroup.fromAngles(90, 0), vec3)
+                rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R90, Quadrant.R0), vec3)
             )
         );
     }
@@ -433,9 +436,9 @@ public final class Shapes {
             AttachFace.WALL,
             rotateHorizontal(voxelShape),
             AttachFace.FLOOR,
-            rotateHorizontal(rotate(voxelShape, OctahedralGroup.fromAngles(270, 0))),
+            rotateHorizontal(rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R270, Quadrant.R0))),
             AttachFace.CEILING,
-            rotateHorizontal(rotate(voxelShape, OctahedralGroup.fromAngles(90, 180)))
+            rotateHorizontal(rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R90, Quadrant.R180)))
         );
     }
 

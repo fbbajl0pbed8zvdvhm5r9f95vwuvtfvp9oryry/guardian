@@ -1,8 +1,8 @@
 package net.minecraft.world.level;
 
-import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -186,26 +186,27 @@ public interface BlockGetter extends LevelHeightAccessor {
         return function.apply(object);
     }
 
-    static Iterable<BlockPos> boxTraverseBlocks(Vec3 vec3, Vec3 vec32, AABB aABB) {
+    static void forEachBlockIntersectedBetween(Vec3 vec3, Vec3 vec32, AABB aABB, BlockGetter.BlockStepVisitor blockStepVisitor) {
         Vec3 vec33 = vec32.subtract(vec3);
-        Iterable<BlockPos> iterable = BlockPos.betweenClosed(aABB);
-        if (vec33.lengthSqr() < Mth.square(0.99999F)) {
-            return iterable;
+        if (!(vec33.lengthSqr() < Mth.square(0.99999F))) {
+            LongSet longSet = new LongOpenHashSet();
+            Vec3 vec34 = aABB.getMinPosition();
+            Vec3 vec35 = vec34.subtract(vec33);
+            int i = addCollisionsAlongTravel(longSet, vec35, vec34, aABB, blockStepVisitor);
+
+            for (BlockPos blockPos2 : BlockPos.betweenClosed(aABB)) {
+                if (!longSet.contains(blockPos2.asLong())) {
+                    blockStepVisitor.visit(blockPos2, i + 1);
+                }
+            }
+        } else {
+            for (BlockPos blockPos : BlockPos.betweenClosed(aABB)) {
+                blockStepVisitor.visit(blockPos, 0);
+            }
         }
-
-        Set<BlockPos> set = new ObjectLinkedOpenHashSet<>();
-        Vec3 vec34 = aABB.getMinPosition();
-        Vec3 vec35 = vec34.subtract(vec33);
-        addCollisionsAlongTravel(set, vec35, vec34, aABB);
-
-        for (BlockPos blockPos : iterable) {
-            set.add(blockPos.immutable());
-        }
-
-        return set;
     }
 
-    private static void addCollisionsAlongTravel(Set<BlockPos> set, Vec3 vec3, Vec3 vec32, AABB aABB) {
+    private static int addCollisionsAlongTravel(LongSet longSet, Vec3 vec3, Vec3 vec32, AABB aABB, BlockGetter.BlockStepVisitor blockStepVisitor) {
         Vec3 vec33 = vec32.subtract(vec3);
         int i = Mth.floor(vec3.x);
         int j = Mth.floor(vec3.y);
@@ -220,6 +221,7 @@ public interface BlockGetter extends LevelHeightAccessor {
         double h = e * (m > 0 ? 1.0 - Mth.frac(vec3.y) : Mth.frac(vec3.y));
         double o = f * (n > 0 ? 1.0 - Mth.frac(vec3.z) : Mth.frac(vec3.z));
         int p = 0;
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         while (g <= 1.0 || h <= 1.0 || o <= 1.0) {
             if (g < h) {
@@ -255,12 +257,21 @@ public interface BlockGetter extends LevelHeightAccessor {
                 for (int w = i; w <= t; w++) {
                     for (int x = j; x <= u; x++) {
                         for (int y = k; y <= v; y++) {
-                            set.add(new BlockPos(w, x, y));
+                            if (longSet.add(BlockPos.asLong(w, x, y))) {
+                                blockStepVisitor.visit(mutableBlockPos.set(w, x, y), p);
+                            }
                         }
                     }
                 }
             }
         }
+
+        return p;
+    }
+
+    @FunctionalInterface
+    interface BlockStepVisitor {
+        void visit(BlockPos blockPos, int i);
     }
 }
 

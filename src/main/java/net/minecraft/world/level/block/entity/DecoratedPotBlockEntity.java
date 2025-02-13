@@ -9,7 +9,10 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.item.ItemStack;
@@ -46,7 +49,7 @@ public class DecoratedPotBlockEntity extends BlockEntity implements Randomizable
         }
 
         if (!this.trySaveLootTable(compoundTag) && !this.item.isEmpty()) {
-            compoundTag.put("item", this.item.save(provider));
+            compoundTag.store("item", ItemStack.CODEC, provider.createSerializationContext(NbtOps.INSTANCE), this.item);
         }
     }
 
@@ -55,11 +58,10 @@ public class DecoratedPotBlockEntity extends BlockEntity implements Randomizable
         super.loadAdditional(compoundTag, provider);
         this.decorations = compoundTag.read("sherds", PotDecorations.CODEC).orElse(PotDecorations.EMPTY);
         if (!this.tryLoadLootTable(compoundTag)) {
-            if (compoundTag.contains("item", 10)) {
-                this.item = ItemStack.parse(provider, compoundTag.getCompound("item")).orElse(ItemStack.EMPTY);
-            } else {
-                this.item = ItemStack.EMPTY;
-            }
+            RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
+            this.item = compoundTag.read("item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY);
+        } else {
+            this.item = ItemStack.EMPTY;
         }
     }
 

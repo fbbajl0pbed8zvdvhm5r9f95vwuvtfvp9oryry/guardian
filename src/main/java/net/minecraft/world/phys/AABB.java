@@ -8,6 +8,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 public class AABB {
     private static final double EPSILON = 1.0E-7;
@@ -445,6 +446,28 @@ public class AABB {
 
     public static AABB ofSize(Vec3 vec3, double d, double e, double f) {
         return new AABB(vec3.x - d / 2.0, vec3.y - e / 2.0, vec3.z - f / 2.0, vec3.x + d / 2.0, vec3.y + e / 2.0, vec3.z + f / 2.0);
+    }
+
+    public static class Builder {
+        private float minX = Float.POSITIVE_INFINITY;
+        private float minY = Float.POSITIVE_INFINITY;
+        private float minZ = Float.POSITIVE_INFINITY;
+        private float maxX = Float.NEGATIVE_INFINITY;
+        private float maxY = Float.NEGATIVE_INFINITY;
+        private float maxZ = Float.NEGATIVE_INFINITY;
+
+        public void include(Vector3fc vector3fc) {
+            this.minX = Math.min(this.minX, vector3fc.x());
+            this.minY = Math.min(this.minY, vector3fc.y());
+            this.minZ = Math.min(this.minZ, vector3fc.z());
+            this.maxX = Math.max(this.maxX, vector3fc.x());
+            this.maxY = Math.max(this.maxY, vector3fc.y());
+            this.maxZ = Math.max(this.maxZ, vector3fc.z());
+        }
+
+        public AABB build() {
+            return new AABB(this.minX, this.minY, this.minZ, this.maxX, this.maxY, this.maxZ);
+        }
     }
 }
 

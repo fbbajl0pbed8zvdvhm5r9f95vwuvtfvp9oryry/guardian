@@ -23,11 +23,11 @@ public class AmbientDesertBlockSoundsPlayer {
     public static void playAmbientBlockSounds(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
         if (blockState.is(BlockTags.PLAYS_AMBIENT_DESERT_BLOCK_SOUNDS) && level.canSeeSky(blockPos.above())) {
             if (randomSource.nextInt(1600) == 0 && shouldPlayAmbientSound(level, blockPos)) {
-                level.playLocalSound(blockPos.getX(), blockPos.getY(), blockPos.getZ(), SoundEvents.SAND_IDLE, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+                level.playLocalSound(blockPos.getX(), blockPos.getY(), blockPos.getZ(), SoundEvents.SAND_IDLE, SoundSource.AMBIENT, 1.0F, 1.0F, false);
             }
 
             if (randomSource.nextInt(10000) == 0 && isInAmbientSoundBiome(level.getBiome(blockPos)) && shouldPlayAmbientSound(level, blockPos)) {
-                level.playPlayerSound(SoundEvents.SAND_WIND, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.playPlayerSound(SoundEvents.SAND_WIND, SoundSource.AMBIENT, 1.0F, 1.0F);
             }
         }
     }

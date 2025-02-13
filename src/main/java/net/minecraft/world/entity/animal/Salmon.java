@@ -85,13 +85,13 @@ public class Salmon extends AbstractSchoolingFish {
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        compoundTag.putString("type", this.getVariant().getSerializedName());
+        compoundTag.store("type", Salmon.Variant.CODEC, this.getVariant());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setVariant(Salmon.Variant.byName(compoundTag.getString("type")));
+        this.setVariant(compoundTag.read("type", Salmon.Variant.CODEC).orElse(Salmon.Variant.MEDIUM));
     }
 
     @Override
@@ -182,10 +182,6 @@ public class Salmon extends AbstractSchoolingFish {
 
         int id() {
             return this.id;
-        }
-
-        static Salmon.Variant byName(String string) {
-            return CODEC.byName(string, MEDIUM);
         }
     }
 }

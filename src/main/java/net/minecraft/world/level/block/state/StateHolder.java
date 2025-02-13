@@ -79,7 +79,7 @@ public abstract class StateHolder<O, S> {
         return Collections.unmodifiableCollection(this.values.keySet());
     }
 
-    public <T extends Comparable<T>> boolean hasProperty(Property<T> property) {
+    public boolean hasProperty(Property<?> property) {
         return this.values.containsKey(property);
     }
 

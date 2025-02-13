@@ -9,7 +9,6 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -390,18 +389,13 @@ public class Creaking extends Monster {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        if (compoundTag.contains("home_pos")) {
-            this.setTransient(NbtUtils.readBlockPos(compoundTag, "home_pos").orElseThrow());
-        }
+        compoundTag.read("home_pos", BlockPos.CODEC).ifPresent(this::setTransient);
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        BlockPos blockPos = this.getHomePos();
-        if (blockPos != null) {
-            compoundTag.put("home_pos", NbtUtils.writeBlockPos(blockPos));
-        }
+        compoundTag.storeNullable("home_pos", BlockPos.CODEC, this.getHomePos());
     }
 
     public void setHomePos(BlockPos blockPos) {

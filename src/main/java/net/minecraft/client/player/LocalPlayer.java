@@ -657,6 +657,10 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     private static Vec2 modifyInputSpeedForSquareMovement(Vec2 vec2) {
         float f = vec2.length();
+        if (f <= 0.0F) {
+            return vec2;
+        }
+
         Vec2 vec22 = vec2.scale(1.0F / f);
         float g = distanceToUnitSquare(vec22);
         float h = Math.min(f * g, 1.0F);

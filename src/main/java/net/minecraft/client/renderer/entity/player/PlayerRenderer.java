@@ -204,7 +204,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
         if (playerRenderState.isUsingItem) {
             ItemStack itemStack = abstractClientPlayer.getItemInHand(playerRenderState.useItemHand);
             if (itemStack.is(Items.SPYGLASS)) {
-                this.itemModelResolver.updateForLiving(playerRenderState.heldOnHead, itemStack, ItemDisplayContext.HEAD, false, abstractClientPlayer);
+                this.itemModelResolver.updateForLiving(playerRenderState.heldOnHead, itemStack, ItemDisplayContext.HEAD, abstractClientPlayer);
             }
         }
     }
@@ -249,7 +249,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
     private static Parrot.Variant getParrotOnShoulder(AbstractClientPlayer abstractClientPlayer, boolean bl) {
         CompoundTag compoundTag = bl ? abstractClientPlayer.getShoulderEntityLeft() : abstractClientPlayer.getShoulderEntityRight();
         return EntityType.byString(compoundTag.getString("id")).filter(entityType -> entityType == EntityType.PARROT).isPresent()
-            ? Parrot.Variant.byId(compoundTag.getInt("Variant"))
+            ? compoundTag.read("Variant", Parrot.Variant.LEGACY_CODEC).orElse(Parrot.Variant.RED_BLUE)
             : null;
     }
 

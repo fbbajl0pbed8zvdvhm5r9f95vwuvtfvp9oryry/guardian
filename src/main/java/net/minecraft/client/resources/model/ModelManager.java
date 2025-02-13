@@ -2,6 +2,8 @@ package net.minecraft.client.resources.model;
 
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
+import com.google.common.collect.Multimaps;
+import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
@@ -28,6 +30,8 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SpecialBlockModelRenderer;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.model.BlockModel;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.block.model.ItemModelGenerator;
 import net.minecraft.client.renderer.item.ClientItem;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -41,6 +45,7 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.util.profiling.Zone;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
@@ -70,7 +75,6 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
         TextureAtlas.LOCATION_BLOCKS,
         AtlasIds.BLOCKS
     );
-    private Map<ModelResourceLocation, BakedModel> bakedBlockStateModels = Map.of();
     private Map<ResourceLocation, ItemModel> bakedItemStackModels = Map.of();
     private Map<ResourceLocation, ClientItem.Properties> itemProperties = Map.of();
     private final AtlasSet atlases;
@@ -79,8 +83,7 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
     private EntityModelSet entityModelSet = EntityModelSet.EMPTY;
     private SpecialBlockModelRenderer specialBlockModelRenderer = SpecialBlockModelRenderer.EMPTY;
     private int maxMipmapLevels;
-    private BakedModel missingModel;
-    private ItemModel missingItemModel;
+    private ModelBakery.MissingModels missingModels;
     private Object2IntMap<BlockState> modelGroups = Object2IntMaps.emptyMap();
 
     public ModelManager(TextureManager textureManager, BlockColors blockColors, int i) {
@@ -90,16 +93,12 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
         this.atlases = new AtlasSet(VANILLA_ATLASES, textureManager);
     }
 
-    public BakedModel getModel(ModelResourceLocation modelResourceLocation) {
-        return this.bakedBlockStateModels.getOrDefault(modelResourceLocation, this.missingModel);
-    }
-
-    public BakedModel getMissingModel() {
-        return this.missingModel;
+    public BlockStateModel getMissingBlockStateModel() {
+        return this.missingModels.block();
     }
 
     public ItemModel getItemModel(ResourceLocation resourceLocation) {
-        return this.bakedItemStackModels.getOrDefault(resourceLocation, this.missingItemModel);
+        return this.bakedItemStackModels.getOrDefault(resourceLocation, this.missingModels.item());
     }
 
     public ClientItem.Properties getItemProperties(ResourceLocation resourceLocation) {
@@ -114,18 +113,13 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
     public final CompletableFuture<Void> reload(
         PreparableReloadListener.PreparationBarrier preparationBarrier, ResourceManager resourceManager, Executor executor, Executor executor2
     ) {
-        UnbakedModel unbakedModel = MissingBlockModel.missingModel();
         CompletableFuture<EntityModelSet> completableFuture = CompletableFuture.supplyAsync(EntityModelSet::vanilla, executor);
         CompletableFuture<SpecialBlockModelRenderer> completableFuture2 = completableFuture.thenApplyAsync(SpecialBlockModelRenderer::vanilla, executor);
         CompletableFuture<Map<ResourceLocation, UnbakedModel>> completableFuture3 = loadBlockModels(resourceManager, executor);
-        CompletableFuture<BlockStateModelLoader.LoadedModels> completableFuture4 = BlockStateModelLoader.loadBlockStates(
-            unbakedModel, resourceManager, executor
-        );
+        CompletableFuture<BlockStateModelLoader.LoadedModels> completableFuture4 = BlockStateModelLoader.loadBlockStates(resourceManager, executor);
         CompletableFuture<ClientItemInfoLoader.LoadedClientInfos> completableFuture5 = ClientItemInfoLoader.scheduleLoad(resourceManager, executor);
-        CompletableFuture<ModelDiscovery> completableFuture6 = CompletableFuture.allOf(completableFuture3, completableFuture4, completableFuture5)
-            .thenApplyAsync(
-                void_ -> discoverModelDependencies(unbakedModel, completableFuture3.join(), completableFuture4.join(), completableFuture5.join()), executor
-            );
+        CompletableFuture<ModelManager.ResolvedModels> completableFuture6 = CompletableFuture.allOf(completableFuture3, completableFuture4, completableFuture5)
+            .thenApplyAsync(void_ -> discoverModelDependencies(completableFuture3.join(), completableFuture4.join(), completableFuture5.join()), executor);
         CompletableFuture<Object2IntMap<BlockState>> completableFuture7 = completableFuture4.thenApplyAsync(
             loadedModels -> buildModelGroups(this.blockColors, loadedModels), executor
         );
@@ -133,16 +127,24 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
         return CompletableFuture.allOf(
                 Stream.concat(
                         map.values().stream(),
-                        Stream.of(completableFuture6, completableFuture7, completableFuture4, completableFuture5, completableFuture, completableFuture2)
+                        Stream.of(
+                            completableFuture6,
+                            completableFuture7,
+                            completableFuture4,
+                            completableFuture5,
+                            completableFuture,
+                            completableFuture2,
+                            completableFuture3
+                        )
                     )
                     .toArray(CompletableFuture[]::new)
             )
-            .thenApplyAsync(
+            .thenComposeAsync(
                 void_ -> {
                     Map<ResourceLocation, AtlasSet.StitchResult> map2 = Util.mapValues(map, CompletableFuture::join);
-                    ModelDiscovery modelDiscovery = completableFuture6.join();
+                    ModelManager.ResolvedModels resolvedModels = completableFuture6.join();
                     Object2IntMap<BlockState> object2IntMap = completableFuture7.join();
-                    Set<ResourceLocation> set = modelDiscovery.getUnreferencedModels();
+                    Set<ResourceLocation> set = Sets.difference(completableFuture3.join().keySet(), resolvedModels.models.keySet());
                     if (!set.isEmpty()) {
                         LOGGER.debug(
                             "Unreferenced models: \n{}",
@@ -152,12 +154,12 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
 
                     ModelBakery modelBakery = new ModelBakery(
                         completableFuture.join(),
-                        completableFuture4.join().plainModels(),
+                        completableFuture4.join().models(),
                         completableFuture5.join().contents(),
-                        modelDiscovery.getReferencedModels(),
-                        unbakedModel
+                        resolvedModels.models(),
+                        resolvedModels.missing()
                     );
-                    return loadModels(Profiler.get(), map2, modelBakery, object2IntMap, completableFuture.join(), completableFuture2.join());
+                    return loadModels(map2, modelBakery, object2IntMap, completableFuture.join(), completableFuture2.join(), executor);
                 },
                 executor
             )
@@ -191,113 +193,111 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
             );
     }
 
-    private static ModelDiscovery discoverModelDependencies(
-        UnbakedModel unbakedModel,
-        Map<ResourceLocation, UnbakedModel> map,
-        BlockStateModelLoader.LoadedModels loadedModels,
-        ClientItemInfoLoader.LoadedClientInfos loadedClientInfos
+    private static ModelManager.ResolvedModels discoverModelDependencies(
+        Map<ResourceLocation, UnbakedModel> map, BlockStateModelLoader.LoadedModels loadedModels, ClientItemInfoLoader.LoadedClientInfos loadedClientInfos
     ) {
-        ModelDiscovery modelDiscovery = new ModelDiscovery(map, unbakedModel);
-        loadedModels.forResolving().forEach(modelDiscovery::addRoot);
-        loadedClientInfos.contents().values().forEach(clientItem -> modelDiscovery.addRoot(clientItem.model()));
-        modelDiscovery.registerSpecialModels();
-        modelDiscovery.discoverDependencies();
-        return modelDiscovery;
+        try (Zone zone = Profiler.get().zone("dependencies")) {
+            ModelDiscovery modelDiscovery = new ModelDiscovery(map, MissingBlockModel.missingModel());
+            modelDiscovery.addSpecialModel(ItemModelGenerator.GENERATED_ITEM_MODEL_ID, new ItemModelGenerator());
+            loadedModels.models().values().forEach(modelDiscovery::addRoot);
+            loadedClientInfos.contents().values().forEach(clientItem -> modelDiscovery.addRoot(clientItem.model()));
+            return new ModelManager.ResolvedModels(modelDiscovery.missingModel(), modelDiscovery.resolve());
+        }
     }
 
-    private static ModelManager.ReloadState loadModels(
-        ProfilerFiller profilerFiller,
+    private static CompletableFuture<ModelManager.ReloadState> loadModels(
         final Map<ResourceLocation, AtlasSet.StitchResult> map,
         ModelBakery modelBakery,
         Object2IntMap<BlockState> object2IntMap,
         EntityModelSet entityModelSet,
-        SpecialBlockModelRenderer specialBlockModelRenderer
+        SpecialBlockModelRenderer specialBlockModelRenderer,
+        Executor executor
     ) {
-        profilerFiller.push("baking");
-        final Multimap<String, Material> multimap = HashMultimap.create();
-        final Multimap<String, String> multimap2 = HashMultimap.create();
-        final TextureAtlasSprite textureAtlasSprite = map.get(TextureAtlas.LOCATION_BLOCKS).missing();
-        ModelBakery.BakingResult bakingResult = modelBakery.bakeModels(new ModelBakery.TextureGetter() {
-            @Override
-            public TextureAtlasSprite get(ModelDebugName modelDebugName, Material material) {
-                AtlasSet.StitchResult stitchResult = map.get(material.atlasLocation());
-                TextureAtlasSprite textureAtlasSpritex = stitchResult.getSprite(material.texture());
-                if (textureAtlasSpritex != null) {
-                    return textureAtlasSpritex;
-                }
-
-                multimap.put(modelDebugName.get(), material);
-                return stitchResult.missing();
-            }
-
-            @Override
-            public TextureAtlasSprite reportMissingReference(ModelDebugName modelDebugName, String string) {
-                multimap2.put(modelDebugName.get(), string);
-                return textureAtlasSprite;
-            }
-        });
-        multimap.asMap()
-            .forEach(
-                (string, collection) -> LOGGER.warn(
-                    "Missing textures in model {}:\n{}",
-                    string,
-                    collection.stream()
-                        .sorted(Material.COMPARATOR)
-                        .map(material -> "    " + material.atlasLocation() + ":" + material.texture())
-                        .collect(Collectors.joining("\n"))
-                )
-            );
-        multimap2.asMap()
-            .forEach(
-                (string, collection) -> LOGGER.warn(
-                    "Missing texture references in model {}:\n{}",
-                    string,
-                    collection.stream().sorted().map(stringx -> "    " + stringx).collect(Collectors.joining("\n"))
-                )
-            );
-        profilerFiller.popPush("dispatch");
-        Map<BlockState, BakedModel> map2 = createBlockStateToModelDispatch(bakingResult.blockStateModels(), bakingResult.missingModel());
         CompletableFuture<Void> completableFuture = CompletableFuture.allOf(
             map.values().stream().map(AtlasSet.StitchResult::readyForUpload).toArray(CompletableFuture[]::new)
         );
-        profilerFiller.pop();
-        return new ModelManager.ReloadState(bakingResult, object2IntMap, map2, map, entityModelSet, specialBlockModelRenderer, completableFuture);
+        final Multimap<String, Material> multimap = Multimaps.synchronizedMultimap(HashMultimap.create());
+        final Multimap<String, String> multimap2 = Multimaps.synchronizedMultimap(HashMultimap.create());
+        return modelBakery.bakeModels(new SpriteGetter() {
+                private final TextureAtlasSprite missingSprite = map.get(TextureAtlas.LOCATION_BLOCKS).missing();
+
+                @Override
+                public TextureAtlasSprite get(Material material, ModelDebugName modelDebugName) {
+                    AtlasSet.StitchResult stitchResult = map.get(material.atlasLocation());
+                    TextureAtlasSprite textureAtlasSprite = stitchResult.getSprite(material.texture());
+                    if (textureAtlasSprite != null) {
+                        return textureAtlasSprite;
+                    }
+
+                    multimap.put(modelDebugName.debugName(), material);
+                    return stitchResult.missing();
+                }
+
+                @Override
+                public TextureAtlasSprite reportMissingReference(String string, ModelDebugName modelDebugName) {
+                    multimap2.put(modelDebugName.debugName(), string);
+                    return this.missingSprite;
+                }
+            }, executor)
+            .thenApply(
+                bakingResult -> {
+                    multimap.asMap()
+                        .forEach(
+                            (string, collection) -> LOGGER.warn(
+                                "Missing textures in model {}:\n{}",
+                                string,
+                                collection.stream()
+                                    .sorted(Material.COMPARATOR)
+                                    .map(material -> "    " + material.atlasLocation() + ":" + material.texture())
+                                    .collect(Collectors.joining("\n"))
+                            )
+                        );
+                    multimap2.asMap()
+                        .forEach(
+                            (string, collection) -> LOGGER.warn(
+                                "Missing texture references in model {}:\n{}",
+                                string,
+                                collection.stream().sorted().map(stringx -> "    " + stringx).collect(Collectors.joining("\n"))
+                            )
+                        );
+                    Map<BlockState, BlockStateModel> map2 = createBlockStateToModelDispatch(
+                        bakingResult.blockStateModels(), bakingResult.missingModels().block()
+                    );
+                    return new ModelManager.ReloadState(bakingResult, object2IntMap, map2, map, entityModelSet, specialBlockModelRenderer, completableFuture);
+                }
+            );
     }
 
-    private static Map<BlockState, BakedModel> createBlockStateToModelDispatch(Map<ModelResourceLocation, BakedModel> map, BakedModel bakedModel) {
-        Map<BlockState, BakedModel> map2 = new IdentityHashMap<>();
+    private static Map<BlockState, BlockStateModel> createBlockStateToModelDispatch(Map<BlockState, BlockStateModel> map, BlockStateModel blockStateModel) {
+        try (Zone zone = Profiler.get().zone("block state dispatch")) {
+            Map<BlockState, BlockStateModel> map2 = new IdentityHashMap<>(map);
 
-        for (Block block : BuiltInRegistries.BLOCK) {
-            block.getStateDefinition().getPossibleStates().forEach(blockState -> {
-                ResourceLocation resourceLocation = blockState.getBlock().builtInRegistryHolder().key().location();
-                ModelResourceLocation modelResourceLocation = BlockModelShaper.stateToModelLocation(resourceLocation, blockState);
-                BakedModel bakedModel2 = map.get(modelResourceLocation);
-                if (bakedModel2 == null) {
-                    LOGGER.warn("Missing model for variant: '{}'", modelResourceLocation);
-                    map2.putIfAbsent(blockState, bakedModel);
-                } else {
-                    map2.put(blockState, bakedModel2);
-                }
-            });
+            for (Block block : BuiltInRegistries.BLOCK) {
+                block.getStateDefinition().getPossibleStates().forEach(blockState -> {
+                    if (map.putIfAbsent(blockState, blockStateModel) == null) {
+                        LOGGER.warn("Missing model for variant: '{}'", blockState);
+                    }
+                });
+            }
+
+            return map2;
         }
-
-        return map2;
     }
 
     private static Object2IntMap<BlockState> buildModelGroups(BlockColors blockColors, BlockStateModelLoader.LoadedModels loadedModels) {
-        return ModelGroupCollector.build(blockColors, loadedModels);
+        try (Zone zone = Profiler.get().zone("block groups")) {
+            return ModelGroupCollector.build(blockColors, loadedModels);
+        }
     }
 
     private void apply(ModelManager.ReloadState reloadState, ProfilerFiller profilerFiller) {
         profilerFiller.push("upload");
         reloadState.atlasPreparations.values().forEach(AtlasSet.StitchResult::upload);
         ModelBakery.BakingResult bakingResult = reloadState.bakedModels;
-        this.bakedBlockStateModels = bakingResult.blockStateModels();
         this.bakedItemStackModels = bakingResult.itemStackModels();
         this.itemProperties = bakingResult.itemProperties();
         this.modelGroups = reloadState.modelGroups;
-        this.missingModel = bakingResult.missingModel();
-        this.missingItemModel = bakingResult.missingItemModel();
+        this.missingModels = bakingResult.missingModels();
         profilerFiller.popPush("cache");
         this.blockModelShaper.replaceCache(reloadState.modelCache);
         this.specialBlockModelRenderer = reloadState.specialBlockModelRenderer;
@@ -348,12 +348,16 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
     record ReloadState(
         ModelBakery.BakingResult bakedModels,
         Object2IntMap<BlockState> modelGroups,
-        Map<BlockState, BakedModel> modelCache,
+        Map<BlockState, BlockStateModel> modelCache,
         Map<ResourceLocation, AtlasSet.StitchResult> atlasPreparations,
         EntityModelSet entityModelSet,
         SpecialBlockModelRenderer specialBlockModelRenderer,
         CompletableFuture<Void> readyForUpload
     ) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    record ResolvedModels(ResolvedModel missing, Map<ResourceLocation, ResolvedModel> models) {
     }
 }
 

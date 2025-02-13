@@ -3,7 +3,6 @@ package net.minecraft.world.level.levelgen.structure.templatesystem.rule.blocken
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import javax.annotation.Nullable;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
@@ -11,8 +10,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 
 public class AppendLoot implements RuleBlockEntityModifier {
     public static final MapCodec<AppendLoot> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(ResourceKey.codec(Registries.LOOT_TABLE).fieldOf("loot_table").forGetter(appendLoot -> appendLoot.lootTable))
-            .apply(instance, AppendLoot::new)
+        instance -> instance.group(LootTable.KEY_CODEC.fieldOf("loot_table").forGetter(appendLoot -> appendLoot.lootTable)).apply(instance, AppendLoot::new)
     );
     private final ResourceKey<LootTable> lootTable;
 
@@ -23,7 +21,7 @@ public class AppendLoot implements RuleBlockEntityModifier {
     @Override
     public CompoundTag apply(RandomSource randomSource, @Nullable CompoundTag compoundTag) {
         CompoundTag compoundTag2 = compoundTag == null ? new CompoundTag() : compoundTag.copy();
-        compoundTag2.store("LootTable", ResourceKey.codec(Registries.LOOT_TABLE), this.lootTable);
+        compoundTag2.store("LootTable", LootTable.KEY_CODEC, this.lootTable);
         compoundTag2.putLong("LootTableSeed", randomSource.nextLong());
         return compoundTag2;
     }

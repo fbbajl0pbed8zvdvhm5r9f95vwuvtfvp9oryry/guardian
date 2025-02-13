@@ -22,7 +22,6 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -113,7 +112,7 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
         return (l >> 0 & 1L) != 0L;
     }
 
-    public void render(int i, CloudStatus cloudStatus, float f, Matrix4f matrix4f, Matrix4f matrix4f2, Vec3 vec3, float g) {
+    public void render(int i, CloudStatus cloudStatus, float f, Vec3 vec3, float g) {
         if (this.texture != null) {
             float h = (float)(f - vec3.y);
             float j = h + 4.0F;
@@ -137,7 +136,6 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
             float o = (float)(d - m * 12.0F);
             float p = (float)(e - n * 12.0F);
             RenderType renderType = cloudStatus == CloudStatus.FANCY ? RenderType.clouds() : RenderType.flatClouds();
-            this.vertexBuffer.bind();
             if (this.needsRebuild
                 || m != this.prevCellX
                 || n != this.prevCellZ
@@ -150,7 +148,9 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
                 this.prevType = cloudStatus;
                 MeshData meshData = this.buildMesh(Tesselator.getInstance(), m, n, cloudStatus, relativeCameraPos, renderType);
                 if (meshData != null) {
+                    this.vertexBuffer.bind();
                     this.vertexBuffer.upload(meshData);
+                    VertexBuffer.unbind();
                     this.vertexBufferEmpty = false;
                 } else {
                     this.vertexBufferEmpty = true;
@@ -160,21 +160,19 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
             if (!this.vertexBufferEmpty) {
                 RenderSystem.setShaderColor(ARGB.redFloat(i), ARGB.greenFloat(i), ARGB.blueFloat(i), 1.0F);
                 if (cloudStatus == CloudStatus.FANCY) {
-                    this.drawWithRenderType(RenderType.cloudsDepthOnly(), matrix4f, matrix4f2, o, h, p);
+                    this.drawWithRenderType(RenderType.cloudsDepthOnly(), o, h, p);
                 }
 
-                this.drawWithRenderType(renderType, matrix4f, matrix4f2, o, h, p);
+                this.drawWithRenderType(renderType, o, h, p);
                 VertexBuffer.unbind();
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             }
         }
     }
 
-    private void drawWithRenderType(RenderType renderType, Matrix4f matrix4f, Matrix4f matrix4f2, float f, float g, float h) {
-        renderType.setupRenderState();
+    private void drawWithRenderType(RenderType renderType, float f, float g, float h) {
         RenderSystem.setModelOffset(-f, g, -h);
-        this.vertexBuffer.drawWithShader(matrix4f, matrix4f2, RenderSystem.getShader());
-        renderType.clearRenderState();
+        this.vertexBuffer.drawWithRenderType(renderType);
         RenderSystem.resetModelOffset();
     }
 

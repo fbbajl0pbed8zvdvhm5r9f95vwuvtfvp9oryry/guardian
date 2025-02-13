@@ -258,7 +258,7 @@ public class DataComponents {
             .cacheEncoding()
     );
     public static final DataComponentType<List<ResourceKey<Recipe<?>>>> RECIPES = register(
-        "recipes", builder -> builder.persistent(ResourceKey.codec(Registries.RECIPE).listOf()).cacheEncoding()
+        "recipes", builder -> builder.persistent(Recipe.KEY_CODEC.listOf()).cacheEncoding()
     );
     public static final DataComponentType<LodestoneTracker> LODESTONE_TRACKER = register(
         "lodestone_tracker", builder -> builder.persistent(LodestoneTracker.CODEC).networkSynchronized(LodestoneTracker.STREAM_CODEC).cacheEncoding()

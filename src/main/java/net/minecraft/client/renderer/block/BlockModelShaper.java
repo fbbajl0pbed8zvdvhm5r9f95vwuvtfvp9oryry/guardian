@@ -1,21 +1,16 @@
 package net.minecraft.client.renderer.block;
 
 import java.util.Map;
-import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelManager;
-import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.Property;
 
 @Environment(EnvType.CLIENT)
 public class BlockModelShaper {
-    private Map<BlockState, BakedModel> modelByStateCache = Map.of();
+    private Map<BlockState, BlockStateModel> modelByStateCache = Map.of();
     private final ModelManager modelManager;
 
     public BlockModelShaper(ModelManager modelManager) {
@@ -23,53 +18,24 @@ public class BlockModelShaper {
     }
 
     public TextureAtlasSprite getParticleIcon(BlockState blockState) {
-        return this.getBlockModel(blockState).getParticleIcon();
+        return this.getBlockModel(blockState).particleIcon();
     }
 
-    public BakedModel getBlockModel(BlockState blockState) {
-        BakedModel bakedModel = this.modelByStateCache.get(blockState);
-        if (bakedModel == null) {
-            bakedModel = this.modelManager.getMissingModel();
+    public BlockStateModel getBlockModel(BlockState blockState) {
+        BlockStateModel blockStateModel = this.modelByStateCache.get(blockState);
+        if (blockStateModel == null) {
+            blockStateModel = this.modelManager.getMissingBlockStateModel();
         }
 
-        return bakedModel;
+        return blockStateModel;
     }
 
     public ModelManager getModelManager() {
         return this.modelManager;
     }
 
-    public void replaceCache(Map<BlockState, BakedModel> map) {
+    public void replaceCache(Map<BlockState, BlockStateModel> map) {
         this.modelByStateCache = map;
-    }
-
-    public static ModelResourceLocation stateToModelLocation(BlockState blockState) {
-        return stateToModelLocation(BuiltInRegistries.BLOCK.getKey(blockState.getBlock()), blockState);
-    }
-
-    public static ModelResourceLocation stateToModelLocation(ResourceLocation resourceLocation, BlockState blockState) {
-        return new ModelResourceLocation(resourceLocation, statePropertiesToString(blockState.getValues()));
-    }
-
-    public static String statePropertiesToString(Map<Property<?>, Comparable<?>> map) {
-        StringBuilder stringBuilder = new StringBuilder();
-
-        for (Entry<Property<?>, Comparable<?>> entry : map.entrySet()) {
-            if (stringBuilder.length() != 0) {
-                stringBuilder.append(',');
-            }
-
-            Property<?> property = entry.getKey();
-            stringBuilder.append(property.getName());
-            stringBuilder.append('=');
-            stringBuilder.append(getValue(property, entry.getValue()));
-        }
-
-        return stringBuilder.toString();
-    }
-
-    private static <T extends Comparable<T>> String getValue(Property<T> property, Comparable<?> comparable) {
-        return property.getName((T)comparable);
     }
 }
 

@@ -10,9 +10,9 @@ import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.Direction;
 import net.minecraft.core.FrontAndTop;
-import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import org.joml.Matrix3f;
+import org.joml.Matrix3fc;
 
 public enum OctahedralGroup implements StringRepresentable {
     IDENTITY("identity", SymmetricGroup3.P123, false, false, false),
@@ -65,7 +65,7 @@ public enum OctahedralGroup implements StringRepresentable {
     ROT_90_REF_Z_POS("rot_90_ref_z_pos", SymmetricGroup3.P213, true, false, true);
 
     private static final Direction.Axis[] AXES = Direction.Axis.values();
-    private final Matrix3f transformation;
+    private final Matrix3fc transformation;
     private final String name;
     @Nullable
     private Map<Direction, Direction> rotatedDirections;
@@ -73,7 +73,7 @@ public enum OctahedralGroup implements StringRepresentable {
     private final boolean invertY;
     private final boolean invertZ;
     private final SymmetricGroup3 permutation;
-    private static final OctahedralGroup[][] cayleyTable = Util.make(
+    private static final OctahedralGroup[][] CAYLEY_TABLE = Util.make(
         new OctahedralGroup[values().length][values().length],
         octahedralGroups -> {
             Map<Pair<SymmetricGroup3, BooleanList>, OctahedralGroup> map = Arrays.stream(values())
@@ -99,9 +99,28 @@ public enum OctahedralGroup implements StringRepresentable {
             }
         }
     );
-    private static final OctahedralGroup[] inverseTable = Arrays.stream(values())
+    private static final OctahedralGroup[] INVERSE_TABLE = Arrays.stream(values())
         .map(octahedralGroup -> Arrays.stream(values()).filter(octahedralGroup2 -> octahedralGroup.compose(octahedralGroup2) == IDENTITY).findAny().get())
         .toArray(OctahedralGroup[]::new);
+    private static final OctahedralGroup[][] XY_TABLE = Util.make(
+        new OctahedralGroup[Quadrant.values().length][Quadrant.values().length], octahedralGroups -> {
+            for (Quadrant quadrant : Quadrant.values()) {
+                for (Quadrant quadrant2 : Quadrant.values()) {
+                    OctahedralGroup octahedralGroup = IDENTITY;
+
+                    for (int i = 0; i < quadrant2.shift; i++) {
+                        octahedralGroup = octahedralGroup.compose(ROT_90_Y_NEG);
+                    }
+
+                    for (int j = 0; j < quadrant.shift; j++) {
+                        octahedralGroup = octahedralGroup.compose(ROT_90_X_NEG);
+                    }
+
+                    octahedralGroups[quadrant.ordinal()][quadrant2.ordinal()] = octahedralGroup;
+                }
+            }
+        }
+    );
 
     OctahedralGroup(final String string, final SymmetricGroup3 symmetricGroup3, final boolean bl, final boolean bl2, final boolean bl3) {
         this.name = string;
@@ -109,8 +128,9 @@ public enum OctahedralGroup implements StringRepresentable {
         this.invertY = bl2;
         this.invertZ = bl3;
         this.permutation = symmetricGroup3;
-        this.transformation = new Matrix3f().scaling(bl ? -1.0F : 1.0F, bl2 ? -1.0F : 1.0F, bl3 ? -1.0F : 1.0F);
-        this.transformation.mul(symmetricGroup3.transformation());
+        Matrix3f matrix3f = new Matrix3f().scaling(bl ? -1.0F : 1.0F, bl2 ? -1.0F : 1.0F, bl3 ? -1.0F : 1.0F);
+        matrix3f.mul(symmetricGroup3.transformation());
+        this.transformation = matrix3f;
     }
 
     private BooleanList packInversions() {
@@ -118,15 +138,15 @@ public enum OctahedralGroup implements StringRepresentable {
     }
 
     public OctahedralGroup compose(OctahedralGroup octahedralGroup) {
-        return cayleyTable[this.ordinal()][octahedralGroup.ordinal()];
+        return CAYLEY_TABLE[this.ordinal()][octahedralGroup.ordinal()];
     }
 
     public OctahedralGroup inverse() {
-        return inverseTable[this.ordinal()];
+        return INVERSE_TABLE[this.ordinal()];
     }
 
-    public Matrix3f transformation() {
-        return new Matrix3f(this.transformation);
+    public Matrix3fc transformation() {
+        return this.transformation;
     }
 
     @Override
@@ -154,15 +174,11 @@ public enum OctahedralGroup implements StringRepresentable {
     }
 
     public boolean inverts(Direction.Axis axis) {
-        switch (axis) {
-            case X:
-                return this.invertX;
-            case Y:
-                return this.invertY;
-            case Z:
-            default:
-                return this.invertZ;
-        }
+        return switch (axis) {
+            case X -> this.invertX;
+            case Y -> this.invertY;
+            case Z -> this.invertZ;
+        };
     }
 
     public Direction.Axis permute(Direction.Axis axis) {
@@ -173,24 +189,8 @@ public enum OctahedralGroup implements StringRepresentable {
         return FrontAndTop.fromFrontAndTop(this.rotate(frontAndTop.front()), this.rotate(frontAndTop.top()));
     }
 
-    public static OctahedralGroup fromAngles(int i, int j) {
-        i = Mth.positiveModulo(i, 360);
-        j = Mth.positiveModulo(j, 360);
-        if (i % 90 == 0 && j % 90 == 0) {
-            OctahedralGroup octahedralGroup = IDENTITY;
-
-            for (int k = 0; k < j; k += 90) {
-                octahedralGroup = octahedralGroup.compose(ROT_90_Y_NEG);
-            }
-
-            for (int l = 0; l < i; l += 90) {
-                octahedralGroup = octahedralGroup.compose(ROT_90_X_NEG);
-            }
-
-            return octahedralGroup;
-        } else {
-            throw new IllegalArgumentException("Angles must be divisible by 90");
-        }
+    public static OctahedralGroup fromXYAngles(Quadrant quadrant, Quadrant quadrant2) {
+        return XY_TABLE[quadrant.ordinal()][quadrant2.ordinal()];
     }
 }
 

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.blaze3d.font.SheetGlyphInfo;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -205,8 +206,8 @@ public class BitmapProvider implements GlyphProvider {
                 }
 
                 @Override
-                public void upload(int i, int j) {
-                    Glyph.this.image.upload(0, i, j, Glyph.this.offsetX, Glyph.this.offsetY, Glyph.this.width, Glyph.this.height, false);
+                public void upload(int i, int j, GpuTexture gpuTexture) {
+                    gpuTexture.write(Glyph.this.image, 0, i, j, Glyph.this.width, Glyph.this.height, Glyph.this.offsetX, Glyph.this.offsetY);
                 }
 
                 @Override

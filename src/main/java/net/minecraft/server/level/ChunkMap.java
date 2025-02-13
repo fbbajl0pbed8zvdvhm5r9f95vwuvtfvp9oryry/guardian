@@ -816,7 +816,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             return false;
         }
 
-        ChunkType chunkType = SerializableChunkData.getChunkTypeFromTag(compoundTag);
+        ChunkType chunkType = SerializableChunkData.getChunkStatusFromTag(compoundTag).getChunkType();
         return this.markPosition(chunkPos, chunkType) == 1;
     }
 

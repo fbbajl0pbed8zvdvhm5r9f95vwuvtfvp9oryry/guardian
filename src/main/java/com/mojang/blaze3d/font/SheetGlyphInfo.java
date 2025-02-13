@@ -1,5 +1,6 @@
 package com.mojang.blaze3d.font;
 
+import com.mojang.blaze3d.textures.GpuTexture;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -9,7 +10,7 @@ public interface SheetGlyphInfo {
 
     int getPixelHeight();
 
-    void upload(int i, int j);
+    void upload(int i, int j, GpuTexture gpuTexture);
 
     boolean isColored();
 

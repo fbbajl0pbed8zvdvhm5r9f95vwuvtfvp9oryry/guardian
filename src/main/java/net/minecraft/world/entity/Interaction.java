@@ -67,14 +67,8 @@ public class Interaction extends Entity implements Attackable, Targeting {
     protected void addAdditionalSaveData(CompoundTag compoundTag) {
         compoundTag.putFloat("width", this.getWidth());
         compoundTag.putFloat("height", this.getHeight());
-        if (this.attack != null) {
-            compoundTag.store("attack", Interaction.PlayerAction.CODEC, this.attack);
-        }
-
-        if (this.interaction != null) {
-            compoundTag.store("interaction", Interaction.PlayerAction.CODEC, this.interaction);
-        }
-
+        compoundTag.storeNullable("attack", Interaction.PlayerAction.CODEC, this.attack);
+        compoundTag.storeNullable("interaction", Interaction.PlayerAction.CODEC, this.interaction);
         compoundTag.putBoolean("response", this.getResponse());
     }
 

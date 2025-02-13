@@ -1,12 +1,14 @@
 package net.minecraft.world.entity;
 
 import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.ClientboundSetEntityLinkPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
@@ -45,7 +47,7 @@ public interface Leashable {
     }
 
     default void readLeashData(CompoundTag compoundTag) {
-        Leashable.LeashData leashData = readLeashDataInternal(compoundTag);
+        Leashable.LeashData leashData = compoundTag.read("leash", Leashable.LeashData.CODEC).orElse(null);
         if (this.getLeashData() != null && leashData == null) {
             this.removeLeash();
         }
@@ -53,39 +55,8 @@ public interface Leashable {
         this.setLeashData(leashData);
     }
 
-    @Nullable
-    private static Leashable.LeashData readLeashDataInternal(CompoundTag compoundTag) {
-        if (compoundTag.contains("leash", 10)) {
-            return new Leashable.LeashData(Either.left(compoundTag.getCompound("leash").getUUID("UUID")));
-        }
-
-        if (compoundTag.contains("leash", 11)) {
-            Either<UUID, BlockPos> either = NbtUtils.readBlockPos(compoundTag, "leash").map(Either::right).orElse(null);
-            if (either != null) {
-                return new Leashable.LeashData(either);
-            }
-        }
-
-        return null;
-    }
-
     default void writeLeashData(CompoundTag compoundTag, @Nullable Leashable.LeashData leashData) {
-        if (leashData != null) {
-            Either<UUID, BlockPos> either = leashData.delayedLeashInfo;
-            if (leashData.leashHolder instanceof LeashFenceKnotEntity leashFenceKnotEntity) {
-                either = Either.right(leashFenceKnotEntity.getPos());
-            } else if (leashData.leashHolder != null) {
-                either = Either.left(leashData.leashHolder.getUUID());
-            }
-
-            if (either != null) {
-                compoundTag.put("leash", either.map(uUID -> {
-                    CompoundTag compoundTagx = new CompoundTag();
-                    compoundTagx.putUUID("UUID", uUID);
-                    return compoundTagx;
-                }, NbtUtils::writeBlockPos));
-            }
-        }
+        compoundTag.storeNullable("leash", Leashable.LeashData.CODEC, leashData);
     }
 
     private static <E extends Entity & Leashable> void restoreLeashFromSave(E entity, Leashable.LeashData leashData) {
@@ -238,13 +209,26 @@ public interface Leashable {
     }
 
     final class LeashData {
+        public static final Codec<Leashable.LeashData> CODEC = Codec.xor(UUIDUtil.CODEC.fieldOf("UUID").codec(), BlockPos.CODEC)
+            .xmap(
+                Leashable.LeashData::new,
+                leashData -> {
+                    if (leashData.leashHolder instanceof LeashFenceKnotEntity leashFenceKnotEntity) {
+                        return Either.right(leashFenceKnotEntity.getPos());
+                    } else {
+                        return leashData.leashHolder != null
+                            ? Either.left(leashData.leashHolder.getUUID())
+                            : Objects.requireNonNull(leashData.delayedLeashInfo, "Invalid LeashData had no attachment");
+                    }
+                }
+            );
         int delayedLeashHolderId;
         @Nullable
         public Entity leashHolder;
         @Nullable
         public Either<UUID, BlockPos> delayedLeashInfo;
 
-        LeashData(Either<UUID, BlockPos> either) {
+        private LeashData(Either<UUID, BlockPos> either) {
             this.delayedLeashInfo = either;
         }
 

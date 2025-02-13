@@ -22,9 +22,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -509,7 +506,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         super.addAdditionalSaveData(compoundTag);
         compoundTag.store("VillagerData", VillagerData.CODEC, this.getVillagerData());
         compoundTag.putByte("FoodLevel", (byte)this.foodLevel);
-        compoundTag.put("Gossips", this.gossips.store(NbtOps.INSTANCE));
+        compoundTag.store("Gossips", GossipContainer.CODEC, this.gossips);
         compoundTag.putInt("Xp", this.villagerXp);
         compoundTag.putLong("LastRestock", this.lastRestockGameTime);
         compoundTag.putLong("LastGossipDecay", this.lastGossipDecayTime);
@@ -527,8 +524,8 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
             this.foodLevel = compoundTag.getByte("FoodLevel");
         }
 
-        ListTag listTag = compoundTag.getList("Gossips", 10);
-        this.gossips.update(new Dynamic<>(NbtOps.INSTANCE, listTag));
+        this.gossips.clear();
+        compoundTag.read("Gossips", GossipContainer.CODEC).ifPresent(this.gossips::putAll);
         if (compoundTag.contains("Xp", 3)) {
             this.villagerXp = compoundTag.getInt("Xp");
         }
@@ -936,8 +933,8 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         return this.gossips;
     }
 
-    public void setGossips(Tag tag) {
-        this.gossips.update(new Dynamic<>(NbtOps.INSTANCE, tag));
+    public void setGossips(GossipContainer gossipContainer) {
+        this.gossips.putAll(gossipContainer);
     }
 
     @Override

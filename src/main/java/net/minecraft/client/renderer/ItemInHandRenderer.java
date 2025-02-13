@@ -132,13 +132,7 @@ public class ItemInHandRenderer {
     }
 
     public void renderItem(
-        LivingEntity livingEntity,
-        ItemStack itemStack,
-        ItemDisplayContext itemDisplayContext,
-        boolean bl,
-        PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
-        int i
+        LivingEntity livingEntity, ItemStack itemStack, ItemDisplayContext itemDisplayContext, PoseStack poseStack, MultiBufferSource multiBufferSource, int i
     ) {
         if (!itemStack.isEmpty()) {
             this.itemRenderer
@@ -146,7 +140,6 @@ public class ItemInHandRenderer {
                     livingEntity,
                     itemStack,
                     itemDisplayContext,
-                    bl,
                     poseStack,
                     multiBufferSource,
                     livingEntity.level(),
@@ -465,7 +458,6 @@ public class ItemInHandRenderer {
                     abstractClientPlayer,
                     itemStack,
                     bl3 ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
-                    !bl3,
                     poseStack,
                     multiBufferSource,
                     j
@@ -560,7 +552,6 @@ public class ItemInHandRenderer {
                     abstractClientPlayer,
                     itemStack,
                     bl4 ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
-                    !bl4,
                     poseStack,
                     multiBufferSource,
                     j

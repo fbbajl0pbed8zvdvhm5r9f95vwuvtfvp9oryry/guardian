@@ -112,7 +112,7 @@ public class ShipwreckPieces {
                 StructurePieceType.SHIPWRECK_PIECE,
                 compoundTag,
                 structureTemplateManager,
-                resourceLocation -> makeSettings(Rotation.valueOf(compoundTag.getString("Rot")))
+                resourceLocation -> makeSettings(compoundTag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow())
             );
             this.isBeached = compoundTag.getBoolean("isBeached");
         }
@@ -121,7 +121,7 @@ public class ShipwreckPieces {
         protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
             super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
             compoundTag.putBoolean("isBeached", this.isBeached);
-            compoundTag.putString("Rot", this.placeSettings.getRotation().name());
+            compoundTag.store("Rot", Rotation.LEGACY_CODEC, this.placeSettings.getRotation());
         }
 
         private static StructurePlaceSettings makeSettings(Rotation rotation) {

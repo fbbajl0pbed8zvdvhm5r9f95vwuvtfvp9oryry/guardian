@@ -6,6 +6,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -53,18 +54,14 @@ public class ConduitBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
-        if (compoundTag.hasUUID("Target")) {
-            this.destroyTargetUUID = compoundTag.getUUID("Target");
-        } else {
-            this.destroyTargetUUID = null;
-        }
+        this.destroyTargetUUID = compoundTag.read("Target", UUIDUtil.CODEC).orElse(null);
     }
 
     @Override
     protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.saveAdditional(compoundTag, provider);
         if (this.destroyTarget != null) {
-            compoundTag.putUUID("Target", this.destroyTarget.getUUID());
+            compoundTag.store("Target", UUIDUtil.CODEC, this.destroyTarget.getUUID());
         }
     }
 

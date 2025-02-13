@@ -8,7 +8,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Clearable;
@@ -198,12 +201,8 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     @Override
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
-        if (compoundTag.contains("Book", 10)) {
-            this.book = this.resolveBook(ItemStack.parse(provider, compoundTag.getCompound("Book")).orElse(ItemStack.EMPTY), null);
-        } else {
-            this.book = ItemStack.EMPTY;
-        }
-
+        RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
+        this.book = compoundTag.read("Book", ItemStack.CODEC, registryOps).map(itemStack -> this.resolveBook(itemStack, null)).orElse(ItemStack.EMPTY);
         this.pageCount = getPageCount(this.book);
         this.page = Mth.clamp(compoundTag.getInt("Page"), 0, this.pageCount - 1);
     }
@@ -212,7 +211,8 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.saveAdditional(compoundTag, provider);
         if (!this.getBook().isEmpty()) {
-            compoundTag.put("Book", this.getBook().save(provider));
+            RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
+            compoundTag.store("Book", ItemStack.CODEC, registryOps, this.getBook());
             compoundTag.putInt("Page", this.page);
         }
     }

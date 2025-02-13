@@ -1,56 +1,27 @@
 package net.minecraft.world.level.timers;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.collect.Maps;
-import com.mojang.logging.LogUtils;
-import java.util.Map;
-import javax.annotation.Nullable;
-import net.minecraft.nbt.CompoundTag;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import java.util.function.Function;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import org.slf4j.Logger;
+import net.minecraft.util.ExtraCodecs;
 
 public class TimerCallbacks<C> {
-    private static final Logger LOGGER = LogUtils.getLogger();
     public static final TimerCallbacks<MinecraftServer> SERVER_CALLBACKS = new TimerCallbacks<MinecraftServer>()
-        .register(new FunctionCallback.Serializer())
-        .register(new FunctionTagCallback.Serializer());
-    private final Map<ResourceLocation, TimerCallback.Serializer<C, ?>> idToSerializer = Maps.newHashMap();
-    private final Map<Class<?>, TimerCallback.Serializer<C, ?>> classToSerializer = Maps.newHashMap();
+        .register(ResourceLocation.withDefaultNamespace("function"), FunctionCallback.CODEC)
+        .register(ResourceLocation.withDefaultNamespace("function_tag"), FunctionTagCallback.CODEC);
+    private final ExtraCodecs.LateBoundIdMapper<ResourceLocation, MapCodec<? extends TimerCallback<C>>> idMapper = new ExtraCodecs.LateBoundIdMapper<>();
+    private final Codec<TimerCallback<C>> codec = this.idMapper.codec(ResourceLocation.CODEC).dispatch("Type", TimerCallback::codec, Function.identity());
 
-    public TimerCallbacks<C> register(TimerCallback.Serializer<C, ?> serializer) {
-        this.idToSerializer.put(serializer.getId(), serializer);
-        this.classToSerializer.put(serializer.getCls(), serializer);
+    public TimerCallbacks<C> register(ResourceLocation resourceLocation, MapCodec<? extends TimerCallback<C>> mapCodec) {
+        this.idMapper.put(resourceLocation, mapCodec);
         return this;
     }
 
-    private <T extends TimerCallback<C>> TimerCallback.Serializer<C, T> getSerializer(Class<?> class_) {
-        return (TimerCallback.Serializer<C, T>)this.classToSerializer.get(class_);
-    }
-
-    public <T extends TimerCallback<C>> CompoundTag serialize(T timerCallback) {
-        TimerCallback.Serializer<C, T> serializer = this.getSerializer(timerCallback.getClass());
-        CompoundTag compoundTag = new CompoundTag();
-        serializer.serialize(compoundTag, timerCallback);
-        compoundTag.putString("Type", serializer.getId().toString());
-        return compoundTag;
-    }
-
-    @Nullable
-    public TimerCallback<C> deserialize(CompoundTag compoundTag) {
-        ResourceLocation resourceLocation = ResourceLocation.tryParse(compoundTag.getString("Type"));
-        TimerCallback.Serializer<C, ?> serializer = this.idToSerializer.get(resourceLocation);
-        if (serializer == null) {
-            LOGGER.error("Failed to deserialize timer callback: {}", compoundTag);
-            return null;
-        }
-
-        try {
-            return serializer.deserialize(compoundTag);
-        } catch (Exception exception) {
-            LOGGER.error("Failed to deserialize timer callback: {}", compoundTag, exception);
-            return null;
-        }
+    public Codec<TimerCallback<C>> codec() {
+        return this.codec;
     }
 }
 

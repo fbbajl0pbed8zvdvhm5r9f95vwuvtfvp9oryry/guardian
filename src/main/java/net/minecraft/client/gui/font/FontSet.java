@@ -171,7 +171,7 @@ public class FontSet implements AutoCloseable {
         GlyphRenderTypes glyphRenderTypes = bl
             ? GlyphRenderTypes.createForColorTexture(resourceLocation)
             : GlyphRenderTypes.createForIntensityTexture(resourceLocation);
-        FontTexture fontTexture2 = new FontTexture(glyphRenderTypes, bl);
+        FontTexture fontTexture2 = new FontTexture(resourceLocation::toString, glyphRenderTypes, bl);
         this.textures.add(fontTexture2);
         this.textureManager.register(resourceLocation, fontTexture2);
         BakedGlyph bakedGlyph2 = fontTexture2.add(sheetGlyphInfo);

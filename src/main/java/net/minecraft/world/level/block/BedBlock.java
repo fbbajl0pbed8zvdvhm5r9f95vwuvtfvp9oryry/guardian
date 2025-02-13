@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block;
 
 import com.mojang.math.OctahedralGroup;
+import com.mojang.math.Quadrant;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -54,7 +55,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     public static final BooleanProperty OCCUPIED = BlockStateProperties.OCCUPIED;
     private static final Map<Direction, VoxelShape> SHAPES = Util.make(() -> {
         VoxelShape voxelShape = Block.box(0.0, 0.0, 0.0, 3.0, 3.0, 3.0);
-        VoxelShape voxelShape2 = Shapes.rotate(voxelShape, OctahedralGroup.fromAngles(0, 90));
+        VoxelShape voxelShape2 = Shapes.rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R90));
         return Shapes.rotateHorizontal(Shapes.or(Block.column(16.0, 3.0, 9.0), voxelShape, voxelShape2));
     });
     private final DyeColor color;

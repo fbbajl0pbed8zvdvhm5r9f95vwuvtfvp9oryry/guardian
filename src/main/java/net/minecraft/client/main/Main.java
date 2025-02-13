@@ -225,9 +225,7 @@ public class Main {
         try {
             Thread.currentThread().setName("Render thread");
             RenderSystem.initRenderThread();
-            RenderSystem.beginInitialization();
             minecraft = new Minecraft(gameConfig);
-            RenderSystem.finishInitialization();
         } catch (SilentInitException silentInitException) {
             Util.shutdownExecutors();
             logger.warn("Failed to create window: ", silentInitException);

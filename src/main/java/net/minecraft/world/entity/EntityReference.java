@@ -15,14 +15,17 @@ import net.minecraft.world.level.entity.UUIDLookup;
 import net.minecraft.world.level.entity.UniquelyIdentifyable;
 
 public class EntityReference<StoredEntityType extends UniquelyIdentifyable> {
+    private static final Codec<? extends EntityReference<?>> CODEC = UUIDUtil.CODEC.xmap(EntityReference::new, EntityReference::getUUID);
+    private static final StreamCodec<ByteBuf, ? extends EntityReference<?>> STREAM_CODEC = UUIDUtil.STREAM_CODEC
+        .map(EntityReference::new, EntityReference::getUUID);
     private Either<UUID, StoredEntityType> entity;
 
     public static <Type extends UniquelyIdentifyable> Codec<EntityReference<Type>> codec() {
-        return UUIDUtil.CODEC.xmap(EntityReference::new, EntityReference::getUUID);
+        return (Codec<EntityReference<Type>>)CODEC;
     }
 
     public static <Type extends UniquelyIdentifyable> StreamCodec<ByteBuf, EntityReference<Type>> streamCodec() {
-        return UUIDUtil.STREAM_CODEC.map(EntityReference::new, EntityReference::getUUID);
+        return (StreamCodec<ByteBuf, EntityReference<Type>>)STREAM_CODEC;
     }
 
     public EntityReference(StoredEntityType uniquelyIdentifyable) {
@@ -71,7 +74,7 @@ public class EntityReference<StoredEntityType extends UniquelyIdentifyable> {
     }
 
     public void store(CompoundTag compoundTag, String string) {
-        compoundTag.putUUID(string, this.getUUID());
+        compoundTag.store(string, UUIDUtil.CODEC, this.getUUID());
     }
 
     @Nullable
@@ -83,15 +86,16 @@ public class EntityReference<StoredEntityType extends UniquelyIdentifyable> {
 
     @Nullable
     public static <StoredEntityType extends UniquelyIdentifyable> EntityReference<StoredEntityType> read(CompoundTag compoundTag, String string) {
-        return compoundTag.hasUUID(string) ? new EntityReference<>(compoundTag.getUUID(string)) : null;
+        return compoundTag.read(string, codec()).orElse(null);
     }
 
     @Nullable
     public static <StoredEntityType extends UniquelyIdentifyable> EntityReference<StoredEntityType> readWithOldOwnerConversion(
         CompoundTag compoundTag, String string, Level level
     ) {
-        if (compoundTag.hasUUID(string)) {
-            return read(compoundTag, string);
+        Optional<UUID> optional = compoundTag.read(string, UUIDUtil.CODEC);
+        if (optional.isPresent()) {
+            return new EntityReference<>(optional.get());
         }
 
         String string2 = compoundTag.getString(string);

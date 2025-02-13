@@ -2,10 +2,12 @@ package net.minecraft.world.entity.projectile;
 
 import com.google.common.base.MoreObjects;
 import it.unimi.dsi.fastutil.doubles.DoubleDoubleImmutablePair;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -79,10 +81,7 @@ public abstract class Projectile extends Entity implements TraceableEntity {
 
     @Override
     protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        if (this.ownerUUID != null) {
-            compoundTag.putUUID("Owner", this.ownerUUID);
-        }
-
+        compoundTag.storeNullable("Owner", UUIDUtil.CODEC, this.ownerUUID);
         if (this.leftOwner) {
             compoundTag.putBoolean("LeftOwner", true);
         }
@@ -96,18 +95,15 @@ public abstract class Projectile extends Entity implements TraceableEntity {
 
     @Override
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        if (compoundTag.hasUUID("Owner")) {
-            this.setOwnerThroughUUID(compoundTag.getUUID("Owner"));
-        }
-
+        this.setOwnerThroughUUID(compoundTag.read("Owner", UUIDUtil.CODEC).orElse(null));
         this.leftOwner = compoundTag.getBoolean("LeftOwner");
         this.hasBeenShot = compoundTag.getBoolean("HasBeenShot");
     }
 
-    protected void setOwnerThroughUUID(UUID uUID) {
-        if (this.ownerUUID != uUID) {
+    protected void setOwnerThroughUUID(@Nullable UUID uUID) {
+        if (!Objects.equals(this.ownerUUID, uUID)) {
             this.ownerUUID = uUID;
-            this.cachedOwner = this.findOwner(uUID);
+            this.cachedOwner = uUID != null ? this.findOwner(uUID) : null;
         }
     }
 

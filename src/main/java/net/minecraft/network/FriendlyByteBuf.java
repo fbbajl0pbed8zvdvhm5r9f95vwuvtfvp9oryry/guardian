@@ -320,35 +320,47 @@ public class FriendlyByteBuf extends ByteBuf {
     }
 
     public FriendlyByteBuf writeLongArray(long[] ls) {
-        this.writeVarInt(ls.length);
-
-        for (long l : ls) {
-            this.writeLong(l);
-        }
-
+        writeLongArray(this, ls);
         return this;
     }
 
-    public long[] readLongArray() {
-        return this.readLongArray(null);
+    public static void writeLongArray(ByteBuf byteBuf, long[] ls) {
+        VarInt.write(byteBuf, ls.length);
+        writeFixedSizeLongArray(byteBuf, ls);
     }
 
-    public long[] readLongArray(@Nullable long[] ls) {
-        return this.readLongArray(ls, this.readableBytes() / 8);
+    public FriendlyByteBuf writeFixedSizeLongArray(long[] ls) {
+        writeFixedSizeLongArray(this, ls);
+        return this;
     }
 
-    public long[] readLongArray(@Nullable long[] ls, int i) {
-        int j = this.readVarInt();
-        if (ls == null || ls.length != j) {
-            if (j > i) {
-                throw new DecoderException("LongArray with size " + j + " is bigger than allowed " + i);
-            }
-
-            ls = new long[j];
+    public static void writeFixedSizeLongArray(ByteBuf byteBuf, long[] ls) {
+        for (long l : ls) {
+            byteBuf.writeLong(l);
         }
+    }
 
-        for (int k = 0; k < ls.length; k++) {
-            ls[k] = this.readLong();
+    public long[] readLongArray() {
+        return readLongArray(this);
+    }
+
+    public long[] readFixedSizeLongArray(long[] ls) {
+        return readFixedSizeLongArray(this, ls);
+    }
+
+    public static long[] readLongArray(ByteBuf byteBuf) {
+        int i = VarInt.read(byteBuf);
+        int j = byteBuf.readableBytes() / 8;
+        if (i > j) {
+            throw new DecoderException("LongArray with size " + i + " is bigger than allowed " + j);
+        } else {
+            return readFixedSizeLongArray(byteBuf, new long[i]);
+        }
+    }
+
+    public static long[] readFixedSizeLongArray(ByteBuf byteBuf, long[] ls) {
+        for (int i = 0; i < ls.length; i++) {
+            ls[i] = byteBuf.readLong();
         }
 
         return ls;

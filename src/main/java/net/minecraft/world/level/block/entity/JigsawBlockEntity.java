@@ -101,7 +101,7 @@ public class JigsawBlockEntity extends BlockEntity {
         compoundTag.putString("target", this.target.toString());
         compoundTag.putString("pool", this.pool.location().toString());
         compoundTag.putString("final_state", this.finalState);
-        compoundTag.putString("joint", this.joint.getSerializedName());
+        compoundTag.store("joint", JigsawBlockEntity.JointType.CODEC, this.joint);
         compoundTag.putInt("placement_priority", this.placementPriority);
         compoundTag.putInt("selection_priority", this.selectionPriority);
     }
@@ -113,7 +113,7 @@ public class JigsawBlockEntity extends BlockEntity {
         this.target = ResourceLocation.parse(compoundTag.getString("target"));
         this.pool = ResourceKey.create(Registries.TEMPLATE_POOL, ResourceLocation.parse(compoundTag.getString("pool")));
         this.finalState = compoundTag.getString("final_state");
-        this.joint = StructureTemplate.getJointType(compoundTag, this.getBlockState());
+        this.joint = compoundTag.read("joint", JigsawBlockEntity.JointType.CODEC).orElseGet(() -> StructureTemplate.getDefaultJointType(this.getBlockState()));
         this.placementPriority = compoundTag.getInt("placement_priority");
         this.selectionPriority = compoundTag.getInt("selection_priority");
     }

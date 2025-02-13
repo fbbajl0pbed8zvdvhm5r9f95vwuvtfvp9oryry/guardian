@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.animal.armadillo;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import io.netty.buffer.ByteBuf;
 import java.util.function.IntFunction;
@@ -247,14 +248,14 @@ public class Armadillo extends Animal {
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        compoundTag.putString("state", this.getState().getSerializedName());
+        compoundTag.store("state", Armadillo.ArmadilloState.CODEC, this.getState());
         compoundTag.putInt("scute_time", this.scuteTime);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.switchToState(Armadillo.ArmadilloState.fromName(compoundTag.getString("state")));
+        this.switchToState(compoundTag.read("state", Armadillo.ArmadilloState.CODEC).orElse(Armadillo.ArmadilloState.IDLE));
         if (compoundTag.contains("scute_time")) {
             this.scuteTime = compoundTag.getInt("scute_time");
         }
@@ -404,7 +405,7 @@ public class Armadillo extends Animal {
             }
         };
 
-        private static final StringRepresentable.EnumCodec<Armadillo.ArmadilloState> CODEC = StringRepresentable.fromEnum(Armadillo.ArmadilloState::values);
+        static final Codec<Armadillo.ArmadilloState> CODEC = StringRepresentable.fromEnum(Armadillo.ArmadilloState::values);
         private static final IntFunction<Armadillo.ArmadilloState> BY_ID = ByIdMap.continuous(
             Armadillo.ArmadilloState::id, values(), ByIdMap.OutOfBoundsStrategy.ZERO
         );
@@ -419,10 +420,6 @@ public class Armadillo extends Animal {
             this.isThreatened = bl;
             this.animationDuration = i;
             this.id = j;
-        }
-
-        public static Armadillo.ArmadilloState fromName(String string) {
-            return CODEC.byName(string, IDLE);
         }
 
         @Override

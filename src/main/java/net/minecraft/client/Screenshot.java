@@ -35,14 +35,6 @@ public class Screenshot {
     }
 
     public static void grab(File file, @Nullable String string, RenderTarget renderTarget, Consumer<Component> consumer) {
-        if (!RenderSystem.isOnRenderThread()) {
-            RenderSystem.recordRenderCall(() -> _grab(file, string, renderTarget, consumer));
-        } else {
-            _grab(file, string, renderTarget, consumer);
-        }
-    }
-
-    private static void _grab(File file, @Nullable String string, RenderTarget renderTarget, Consumer<Component> consumer) {
         NativeImage nativeImage = takeScreenshot(renderTarget);
         File file2 = new File(file, "screenshots");
         file2.mkdir();
@@ -76,7 +68,7 @@ public class Screenshot {
         int i = renderTarget.width;
         int j = renderTarget.height;
         NativeImage nativeImage = new NativeImage(i, j, false);
-        RenderSystem.bindTexture(renderTarget.getColorTextureId());
+        RenderSystem.bindTexture(renderTarget.getColorTexture().glId());
         nativeImage.downloadTexture(0, true);
         nativeImage.flipY();
         return nativeImage;

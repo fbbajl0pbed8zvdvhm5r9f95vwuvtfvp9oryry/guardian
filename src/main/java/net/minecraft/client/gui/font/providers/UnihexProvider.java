@@ -4,8 +4,8 @@ import com.google.common.annotations.VisibleForTesting;
 import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.blaze3d.font.SheetGlyphInfo;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -332,11 +332,12 @@ public class UnihexProvider implements GlyphProvider {
                 }
 
                 @Override
-                public void upload(int i, int j) {
+                public void upload(int i, int j, GpuTexture gpuTexture) {
                     IntBuffer intBuffer = MemoryUtil.memAllocInt(Glyph.this.width() * 16);
                     UnihexProvider.unpackBitsToBytes(intBuffer, Glyph.this.contents, Glyph.this.left, Glyph.this.right);
                     intBuffer.rewind();
-                    GlStateManager.upload(0, i, j, Glyph.this.width(), 16, NativeImage.Format.RGBA, intBuffer, MemoryUtil::memFree);
+                    gpuTexture.write(intBuffer, NativeImage.Format.RGBA, 0, i, j, Glyph.this.width(), 16);
+                    MemoryUtil.memFree(intBuffer);
                 }
 
                 @Override

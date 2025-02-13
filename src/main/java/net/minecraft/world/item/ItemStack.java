@@ -34,7 +34,6 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.component.PatchedDataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -293,10 +292,6 @@ public final class ItemStack implements DataComponentHolder {
             .resultOrPartial(string -> LOGGER.error("Tried to load invalid item: '{}'", string));
     }
 
-    public static ItemStack parseOptional(HolderLookup.Provider provider, CompoundTag compoundTag) {
-        return compoundTag.isEmpty() ? EMPTY : parse(provider, compoundTag).orElse(EMPTY);
-    }
-
     public boolean isEmpty() {
         return this == EMPTY || this.item == Items.AIR || this.count <= 0;
     }
@@ -425,10 +420,6 @@ public final class ItemStack implements DataComponentHolder {
         } else {
             return CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), this).getOrThrow();
         }
-    }
-
-    public Tag saveOptional(HolderLookup.Provider provider) {
-        return this.isEmpty() ? new CompoundTag() : this.save(provider, new CompoundTag());
     }
 
     public int getMaxStackSize() {

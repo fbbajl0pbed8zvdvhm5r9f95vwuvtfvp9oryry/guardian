@@ -8,7 +8,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.EndFeatures;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -46,10 +45,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.saveAdditional(compoundTag, provider);
         compoundTag.putLong("Age", this.age);
-        if (this.exitPortal != null) {
-            compoundTag.put("exit_portal", NbtUtils.writeBlockPos(this.exitPortal));
-        }
-
+        compoundTag.storeNullable("exit_portal", BlockPos.CODEC, this.exitPortal);
         if (this.exactTeleport) {
             compoundTag.putBoolean("ExactTeleport", true);
         }
@@ -59,7 +55,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
         this.age = compoundTag.getLong("Age");
-        NbtUtils.readBlockPos(compoundTag, "exit_portal").filter(Level::isInSpawnableBounds).ifPresent(blockPos -> this.exitPortal = blockPos);
+        this.exitPortal = compoundTag.read("exit_portal", BlockPos.CODEC).filter(Level::isInSpawnableBounds).orElse(null);
         this.exactTeleport = compoundTag.getBoolean("ExactTeleport");
     }
 

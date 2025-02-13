@@ -47,9 +47,7 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Nameable 
     @Override
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
-        if (compoundTag.contains("CustomName")) {
-            this.name = parseCustomNameSafe(compoundTag.get("CustomName"), provider);
-        }
+        this.name = parseCustomNameSafe(compoundTag.get("CustomName"), provider);
     }
 
     public static void bookAnimationTick(Level level, BlockPos blockPos, BlockState blockState, EnchantingTableBlockEntity enchantingTableBlockEntity) {

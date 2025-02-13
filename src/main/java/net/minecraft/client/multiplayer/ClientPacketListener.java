@@ -969,7 +969,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             PlayerInfo playerInfo = this.getPlayerInfo(uUID);
             if (playerInfo == null) {
                 LOGGER.error("Received player chat packet for unknown player with ID: {}", uUID);
-                this.minecraft.getChatListener().handleChatMessageError(uUID, clientboundPlayerChatPacket.chatType());
+                this.minecraft.getChatListener().handleChatMessageError(uUID, clientboundPlayerChatPacket.signature(), clientboundPlayerChatPacket.chatType());
             } else {
                 RemoteChatSession remoteChatSession = playerInfo.getChatSession();
                 SignedMessageLink signedMessageLink;
@@ -992,7 +992,9 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                         .getChatListener()
                         .handlePlayerChatMessage(playerChatMessage, playerInfo.getProfile(), clientboundPlayerChatPacket.chatType());
                 } else {
-                    this.minecraft.getChatListener().handleChatMessageError(uUID, clientboundPlayerChatPacket.chatType());
+                    this.minecraft
+                        .getChatListener()
+                        .handleChatMessageError(uUID, clientboundPlayerChatPacket.signature(), clientboundPlayerChatPacket.chatType());
                 }
             }
         }
@@ -2563,9 +2565,8 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         return this.registryAccess;
     }
 
-    public void markMessageAsProcessed(PlayerChatMessage playerChatMessage, boolean bl) {
-        MessageSignature messageSignature = playerChatMessage.signature();
-        if (messageSignature != null && this.lastSeenMessages.addPending(messageSignature, bl) && this.lastSeenMessages.offset() > 64) {
+    public void markMessageAsProcessed(MessageSignature messageSignature, boolean bl) {
+        if (this.lastSeenMessages.addPending(messageSignature, bl) && this.lastSeenMessages.offset() > 64) {
             this.sendChatAcknowledgement();
         }
     }

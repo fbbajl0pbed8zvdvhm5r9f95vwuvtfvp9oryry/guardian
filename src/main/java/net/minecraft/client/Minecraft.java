@@ -134,6 +134,7 @@ import net.minecraft.client.renderer.ShaderManager;
 import net.minecraft.client.renderer.VirtualScreen;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.debug.DebugRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
@@ -154,7 +155,6 @@ import net.minecraft.client.resources.SkinManager;
 import net.minecraft.client.resources.SplashManager;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.language.LanguageManager;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.EquipmentAssetManager;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.server.DownloadedPackSource;
@@ -985,13 +985,13 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private void selfTest() {
         boolean bl = false;
         BlockModelShaper blockModelShaper = this.getBlockRenderer().getBlockModelShaper();
-        BakedModel bakedModel = blockModelShaper.getModelManager().getMissingModel();
+        BlockStateModel blockStateModel = blockModelShaper.getModelManager().getMissingBlockStateModel();
 
         for (Block block : BuiltInRegistries.BLOCK) {
             for (BlockState blockState : block.getStateDefinition().getPossibleStates()) {
                 if (blockState.getRenderShape() == RenderShape.MODEL) {
-                    BakedModel bakedModel2 = blockModelShaper.getBlockModel(blockState);
-                    if (bakedModel2 == bakedModel) {
+                    BlockStateModel blockStateModel2 = blockModelShaper.getBlockModel(blockState);
+                    if (blockStateModel2 == blockStateModel) {
                         LOGGER.debug("Missing model for: {}", blockState);
                         bl = true;
                     }
@@ -999,7 +999,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             }
         }
 
-        TextureAtlasSprite textureAtlasSprite = bakedModel.getParticleIcon();
+        TextureAtlasSprite textureAtlasSprite = blockStateModel.particleIcon();
 
         for (Block block2 : BuiltInRegistries.BLOCK) {
             for (BlockState blockState2 : block2.getStateDefinition().getPossibleStates()) {

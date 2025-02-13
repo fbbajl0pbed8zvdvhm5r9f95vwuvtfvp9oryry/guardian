@@ -36,6 +36,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.flag.FeatureElement;
@@ -365,7 +366,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         return 0;
     }
 
-    protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity) {
+    protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier) {
     }
 
     protected int getDirectSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
@@ -759,8 +760,8 @@ public abstract class BlockBehaviour implements FeatureElement {
             this.getBlock().randomTick(this.asState(), serverLevel, blockPos, randomSource);
         }
 
-        public void entityInside(Level level, BlockPos blockPos, Entity entity) {
-            this.getBlock().entityInside(this.asState(), level, blockPos, entity);
+        public void entityInside(Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier) {
+            this.getBlock().entityInside(this.asState(), level, blockPos, entity, insideBlockEffectApplier);
         }
 
         public void spawnAfterBreak(ServerLevel serverLevel, BlockPos blockPos, ItemStack itemStack, boolean bl) {

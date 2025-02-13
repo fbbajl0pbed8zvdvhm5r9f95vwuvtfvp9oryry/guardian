@@ -114,32 +114,17 @@ public class SkullBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.saveAdditional(compoundTag, provider);
-        if (this.owner != null) {
-            compoundTag.store("profile", ResolvableProfile.CODEC, this.owner);
-        }
-
-        if (this.noteBlockSound != null) {
-            compoundTag.putString("note_block_sound", this.noteBlockSound.toString());
-        }
-
-        if (this.customName != null) {
-            compoundTag.store("custom_name", ComponentSerialization.CODEC, provider.createSerializationContext(NbtOps.INSTANCE), this.customName);
-        }
+        compoundTag.storeNullable("profile", ResolvableProfile.CODEC, this.owner);
+        compoundTag.storeNullable("note_block_sound", ResourceLocation.CODEC, this.noteBlockSound);
+        compoundTag.storeNullable("custom_name", ComponentSerialization.CODEC, provider.createSerializationContext(NbtOps.INSTANCE), this.customName);
     }
 
     @Override
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
         this.setOwner(compoundTag.read("profile", ResolvableProfile.CODEC).orElse(null));
-        if (compoundTag.contains("note_block_sound", 8)) {
-            this.noteBlockSound = ResourceLocation.tryParse(compoundTag.getString("note_block_sound"));
-        }
-
-        if (compoundTag.contains("custom_name")) {
-            this.customName = parseCustomNameSafe(compoundTag.get("custom_name"), provider);
-        } else {
-            this.customName = null;
-        }
+        this.noteBlockSound = compoundTag.read("note_block_sound", ResourceLocation.CODEC).orElse(null);
+        this.customName = parseCustomNameSafe(compoundTag.get("custom_name"), provider);
     }
 
     public static void animation(Level level, BlockPos blockPos, BlockState blockState, SkullBlockEntity skullBlockEntity) {

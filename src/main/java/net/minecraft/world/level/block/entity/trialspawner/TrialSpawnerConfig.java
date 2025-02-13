@@ -44,10 +44,10 @@ public record TrialSpawnerConfig(
                     .optionalFieldOf("ticks_between_spawn", DEFAULT.ticksBetweenSpawn)
                     .forGetter(TrialSpawnerConfig::ticksBetweenSpawn),
                 SpawnData.LIST_CODEC.optionalFieldOf("spawn_potentials", WeightedList.of()).forGetter(TrialSpawnerConfig::spawnPotentialsDefinition),
-                WeightedList.codec(ResourceKey.codec(Registries.LOOT_TABLE))
+                WeightedList.codec(LootTable.KEY_CODEC)
                     .optionalFieldOf("loot_tables_to_eject", DEFAULT.lootTablesToEject)
                     .forGetter(TrialSpawnerConfig::lootTablesToEject),
-                ResourceKey.codec(Registries.LOOT_TABLE)
+                LootTable.KEY_CODEC
                     .optionalFieldOf("items_to_drop_when_ominous", DEFAULT.itemsToDropWhenOminous)
                     .forGetter(TrialSpawnerConfig::itemsToDropWhenOminous)
             )

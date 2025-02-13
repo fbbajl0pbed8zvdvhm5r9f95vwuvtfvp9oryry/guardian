@@ -4,10 +4,8 @@ import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -72,10 +70,10 @@ public interface ContainerEntity extends Container, MenuProvider {
 
     default void readChestVehicleSaveData(CompoundTag compoundTag, HolderLookup.Provider provider) {
         this.clearItemStacks();
-        if (compoundTag.contains("LootTable", 8)) {
-            this.setContainerLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.parse(compoundTag.getString("LootTable"))));
-            this.setContainerLootTableSeed(compoundTag.getLong("LootTableSeed"));
-        } else {
+        ResourceKey<LootTable> resourceKey = compoundTag.read("LootTable", LootTable.KEY_CODEC).orElse(null);
+        this.setContainerLootTable(resourceKey);
+        this.setContainerLootTableSeed(compoundTag.getLongOrDefault("LootTableSeed", 0L));
+        if (resourceKey == null) {
             ContainerHelper.loadAllItems(compoundTag, this.getItemStacks(), provider);
         }
     }

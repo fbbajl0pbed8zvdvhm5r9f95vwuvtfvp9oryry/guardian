@@ -133,14 +133,14 @@ public class Painting extends HangingEntity {
 
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
-        compoundTag.putByte("facing", (byte)this.direction.get2DDataValue());
+        compoundTag.store("facing", Direction.LEGACY_ID_CODEC_2D, this.direction);
         super.addAdditionalSaveData(compoundTag);
         VariantUtils.writeVariant(compoundTag, this.getVariant());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
-        this.direction = Direction.from2DDataValue(compoundTag.getByte("facing"));
+        this.direction = compoundTag.read("facing", Direction.LEGACY_ID_CODEC_2D).orElse(Direction.SOUTH);
         super.readAdditionalSaveData(compoundTag);
         this.setDirection(this.direction);
         VariantUtils.readVariant(compoundTag, this.registryAccess(), Registries.PAINTING_VARIANT).ifPresent(this::setVariant);

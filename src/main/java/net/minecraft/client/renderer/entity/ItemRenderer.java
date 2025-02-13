@@ -16,11 +16,8 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -44,19 +41,6 @@ public class ItemRenderer {
         this.resolver = itemModelResolver;
     }
 
-    private static void renderModelLists(BakedModel bakedModel, int[] is, int i, int j, PoseStack poseStack, VertexConsumer vertexConsumer) {
-        RandomSource randomSource = RandomSource.create();
-        long l = 42L;
-
-        for (Direction direction : Direction.values()) {
-            randomSource.setSeed(42L);
-            renderQuadList(poseStack, vertexConsumer, bakedModel.getQuads(null, direction, randomSource), is, i, j);
-        }
-
-        randomSource.setSeed(42L);
-        renderQuadList(poseStack, vertexConsumer, bakedModel.getQuads(null, null, randomSource), is, i, j);
-    }
-
     public static void renderItem(
         ItemDisplayContext itemDisplayContext,
         PoseStack poseStack,
@@ -64,7 +48,7 @@ public class ItemRenderer {
         int i,
         int j,
         int[] is,
-        BakedModel bakedModel,
+        List<BakedQuad> list,
         RenderType renderType,
         ItemStackRenderState.FoilType foilType
     ) {
@@ -82,7 +66,7 @@ public class ItemRenderer {
             vertexConsumer = getFoilBuffer(multiBufferSource, renderType, true, foilType != ItemStackRenderState.FoilType.NONE);
         }
 
-        renderModelLists(bakedModel, is, i, j, poseStack, vertexConsumer);
+        renderQuadList(poseStack, vertexConsumer, list, is, i, j);
     }
 
     public static VertexConsumer getArmorFoilBuffer(MultiBufferSource multiBufferSource, RenderType renderType, boolean bl) {
@@ -122,7 +106,7 @@ public class ItemRenderer {
             float h;
             float l;
             if (bakedQuad.isTinted()) {
-                int k = getLayerColorSafe(is, bakedQuad.getTintIndex());
+                int k = getLayerColorSafe(is, bakedQuad.tintIndex());
                 f = ARGB.alpha(k) / 255.0F;
                 g = ARGB.red(k) / 255.0F;
                 h = ARGB.green(k) / 255.0F;
@@ -148,14 +132,13 @@ public class ItemRenderer {
         @Nullable Level level,
         int k
     ) {
-        this.renderStatic(null, itemStack, itemDisplayContext, false, poseStack, multiBufferSource, level, i, j, k);
+        this.renderStatic(null, itemStack, itemDisplayContext, poseStack, multiBufferSource, level, i, j, k);
     }
 
     public void renderStatic(
         @Nullable LivingEntity livingEntity,
         ItemStack itemStack,
         ItemDisplayContext itemDisplayContext,
-        boolean bl,
         PoseStack poseStack,
         MultiBufferSource multiBufferSource,
         @Nullable Level level,
@@ -163,7 +146,7 @@ public class ItemRenderer {
         int j,
         int k
     ) {
-        this.resolver.updateForTopItem(this.scratchItemStackRenderState, itemStack, itemDisplayContext, bl, level, livingEntity, k);
+        this.resolver.updateForTopItem(this.scratchItemStackRenderState, itemStack, itemDisplayContext, level, livingEntity, k);
         this.scratchItemStackRenderState.render(poseStack, multiBufferSource, i, j);
     }
 }

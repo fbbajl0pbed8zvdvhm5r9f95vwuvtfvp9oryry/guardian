@@ -10,12 +10,10 @@ import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.file.Path;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.IntUnaryOperator;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.SharedConstants;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 
@@ -26,53 +24,8 @@ public class TextureUtil {
     public static final int MIN_MIPMAP_LEVEL = 0;
     private static final int DEFAULT_IMAGE_BUFFER_SIZE = 8192;
 
-    public static int generateTextureId() {
-        RenderSystem.assertOnRenderThreadOrInit();
-        if (SharedConstants.IS_RUNNING_IN_IDE) {
-            int[] is = new int[ThreadLocalRandom.current().nextInt(15) + 1];
-            GlStateManager._genTextures(is);
-            int i = GlStateManager._genTexture();
-            GlStateManager._deleteTextures(is);
-            return i;
-        } else {
-            return GlStateManager._genTexture();
-        }
-    }
-
-    public static void releaseTextureId(int i) {
-        RenderSystem.assertOnRenderThreadOrInit();
-        GlStateManager._deleteTexture(i);
-    }
-
-    public static void prepareImage(int i, int j, int k) {
-        prepareImage(NativeImage.InternalGlFormat.RGBA, i, 0, j, k);
-    }
-
-    public static void prepareImage(NativeImage.InternalGlFormat internalGlFormat, int i, int j, int k) {
-        prepareImage(internalGlFormat, i, 0, j, k);
-    }
-
-    public static void prepareImage(int i, int j, int k, int l) {
-        prepareImage(NativeImage.InternalGlFormat.RGBA, i, j, k, l);
-    }
-
-    public static void prepareImage(NativeImage.InternalGlFormat internalGlFormat, int i, int j, int k, int l) {
-        RenderSystem.assertOnRenderThreadOrInit();
-        bind(i);
-        if (j >= 0) {
-            GlStateManager._texParameter(3553, 33085, j);
-            GlStateManager._texParameter(3553, 33082, 0);
-            GlStateManager._texParameter(3553, 33083, j);
-            GlStateManager._texParameter(3553, 34049, 0.0F);
-        }
-
-        for (int m = 0; m <= j; m++) {
-            GlStateManager._texImage2D(3553, m, internalGlFormat.glFormat(), k >> m, l >> m, 0, 6408, 5121, null);
-        }
-    }
-
     private static void bind(int i) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GlStateManager._bindTexture(i);
     }
 

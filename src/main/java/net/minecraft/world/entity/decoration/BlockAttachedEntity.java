@@ -111,19 +111,16 @@ public abstract class BlockAttachedEntity extends Entity {
 
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
-        BlockPos blockPos = this.getPos();
-        compoundTag.putInt("TileX", blockPos.getX());
-        compoundTag.putInt("TileY", blockPos.getY());
-        compoundTag.putInt("TileZ", blockPos.getZ());
+        compoundTag.store("block_pos", BlockPos.CODEC, this.getPos());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
-        BlockPos blockPos = new BlockPos(compoundTag.getInt("TileX"), compoundTag.getInt("TileY"), compoundTag.getInt("TileZ"));
-        if (!blockPos.closerThan(this.blockPosition(), 16.0)) {
-            LOGGER.error("Block-attached entity at invalid position: {}", blockPos);
-        } else {
+        BlockPos blockPos = compoundTag.read("block_pos", BlockPos.CODEC).orElse(null);
+        if (blockPos != null && blockPos.closerThan(this.blockPosition(), 16.0)) {
             this.pos = blockPos;
+        } else {
+            LOGGER.error("Block-attached entity at invalid position: {}", blockPos);
         }
     }
 

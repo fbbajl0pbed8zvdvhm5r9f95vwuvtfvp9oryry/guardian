@@ -59,7 +59,7 @@ public class PoolElementStructurePiece extends StructurePiece {
         DynamicOps<Tag> dynamicOps = structurePieceSerializationContext.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         this.element = compoundTag.read("pool_element", StructurePoolElement.CODEC, dynamicOps)
             .orElseThrow(() -> new IllegalStateException("Invalid pool element found"));
-        this.rotation = Rotation.valueOf(compoundTag.getString("rotation"));
+        this.rotation = compoundTag.read("rotation", Rotation.LEGACY_CODEC).orElseThrow();
         this.boundingBox = this.element.getBoundingBox(this.structureTemplateManager, this.position, this.rotation);
         ListTag listTag = compoundTag.getList("junctions", 10);
         this.junctions.clear();
@@ -75,7 +75,7 @@ public class PoolElementStructurePiece extends StructurePiece {
         compoundTag.putInt("ground_level_delta", this.groundLevelDelta);
         DynamicOps<Tag> dynamicOps = structurePieceSerializationContext.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         compoundTag.store("pool_element", StructurePoolElement.CODEC, dynamicOps, this.element);
-        compoundTag.putString("rotation", this.rotation.name());
+        compoundTag.store("rotation", Rotation.LEGACY_CODEC, this.rotation);
         ListTag listTag = new ListTag();
 
         for (JigsawJunction jigsawJunction : this.junctions) {

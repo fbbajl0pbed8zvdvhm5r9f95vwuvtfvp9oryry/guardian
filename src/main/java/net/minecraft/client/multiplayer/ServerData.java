@@ -1,10 +1,12 @@
 package net.minecraft.client.multiplayer;
 
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import java.io.IOException;
-import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,6 +14,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.status.ServerStatus;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.PngInfo;
 import org.slf4j.Logger;
 
@@ -45,16 +48,8 @@ public class ServerData {
         CompoundTag compoundTag = new CompoundTag();
         compoundTag.putString("name", this.name);
         compoundTag.putString("ip", this.ip);
-        if (this.iconBytes != null) {
-            compoundTag.putString("icon", Base64.getEncoder().encodeToString(this.iconBytes));
-        }
-
-        if (this.packStatus == ServerData.ServerPackStatus.ENABLED) {
-            compoundTag.putBoolean("acceptTextures", true);
-        } else if (this.packStatus == ServerData.ServerPackStatus.DISABLED) {
-            compoundTag.putBoolean("acceptTextures", false);
-        }
-
+        compoundTag.storeNullable("icon", ExtraCodecs.BASE64_STRING, this.iconBytes);
+        compoundTag.store(ServerData.ServerPackStatus.FIELD_CODEC, this.packStatus);
         return compoundTag;
     }
 
@@ -68,25 +63,8 @@ public class ServerData {
 
     public static ServerData read(CompoundTag compoundTag) {
         ServerData serverData = new ServerData(compoundTag.getString("name"), compoundTag.getString("ip"), ServerData.Type.OTHER);
-        if (compoundTag.contains("icon", 8)) {
-            try {
-                byte[] bs = Base64.getDecoder().decode(compoundTag.getString("icon"));
-                serverData.setIconBytes(validateIcon(bs));
-            } catch (IllegalArgumentException illegalArgumentException) {
-                LOGGER.warn("Malformed base64 server icon", illegalArgumentException);
-            }
-        }
-
-        if (compoundTag.contains("acceptTextures", 99)) {
-            if (compoundTag.getBoolean("acceptTextures")) {
-                serverData.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
-            } else {
-                serverData.setResourcePackStatus(ServerData.ServerPackStatus.DISABLED);
-            }
-        } else {
-            serverData.setResourcePackStatus(ServerData.ServerPackStatus.PROMPT);
-        }
-
+        serverData.setIconBytes(compoundTag.read("icon", ExtraCodecs.BASE64_STRING).orElse(null));
+        serverData.setResourcePackStatus(compoundTag.read(ServerData.ServerPackStatus.FIELD_CODEC).orElse(ServerData.ServerPackStatus.PROMPT));
         return serverData;
     }
 
@@ -153,6 +131,15 @@ public class ServerData {
         DISABLED("disabled"),
         PROMPT("prompt");
 
+        public static final MapCodec<ServerData.ServerPackStatus> FIELD_CODEC = Codec.BOOL
+            .optionalFieldOf("acceptTextures")
+            .xmap(optional -> optional.<ServerData.ServerPackStatus>map(boolean_ -> boolean_ ? ENABLED : DISABLED).orElse(PROMPT), serverPackStatus -> {
+                return switch (serverPackStatus) {
+                    case ENABLED -> Optional.of(true);
+                    case DISABLED -> Optional.of(false);
+                    case PROMPT -> Optional.empty();
+                };
+            });
         private final Component name;
 
         ServerPackStatus(final String string) {

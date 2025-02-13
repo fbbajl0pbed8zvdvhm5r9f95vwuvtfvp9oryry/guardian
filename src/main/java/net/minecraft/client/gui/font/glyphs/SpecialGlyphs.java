@@ -3,6 +3,7 @@ package net.minecraft.client.gui.font.glyphs;
 import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.SheetGlyphInfo;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.textures.GpuTexture;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
@@ -63,8 +64,8 @@ public enum SpecialGlyphs implements GlyphInfo {
             }
 
             @Override
-            public void upload(int i, int j) {
-                SpecialGlyphs.this.image.upload(0, i, j, false);
+            public void upload(int i, int j, GpuTexture gpuTexture) {
+                gpuTexture.write(SpecialGlyphs.this.image, 0, i, j, SpecialGlyphs.this.image.getWidth(), SpecialGlyphs.this.image.getHeight(), 0, 0);
             }
 
             @Override

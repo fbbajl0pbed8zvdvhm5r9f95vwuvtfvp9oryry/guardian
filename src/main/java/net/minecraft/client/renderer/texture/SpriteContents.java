@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.texture;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
@@ -128,9 +129,9 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
         return list.size() <= 1 ? null : new SpriteContents.AnimatedTexture(List.copyOf(list), k, animationMetadataSection.interpolatedFrames());
     }
 
-    void upload(int i, int j, int k, int l, NativeImage[] nativeImages) {
+    void upload(int i, int j, int k, int l, NativeImage[] nativeImages, GpuTexture gpuTexture) {
         for (int m = 0; m < this.byMipLevel.length; m++) {
-            nativeImages[m].upload(m, i >> m, j >> m, k >> m, l >> m, this.width >> m, this.height >> m, false);
+            gpuTexture.write(nativeImages[m], m, i >> m, j >> m, this.width >> m, this.height >> m, k >> m, l >> m);
         }
     }
 
@@ -185,11 +186,11 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
         return ARGB.alpha(this.originalImage.getPixel(l, m)) == 0;
     }
 
-    public void uploadFirstFrame(int i, int j) {
+    public void uploadFirstFrame(int i, int j, GpuTexture gpuTexture) {
         if (this.animatedTexture != null) {
-            this.animatedTexture.uploadFirstFrame(i, j);
+            this.animatedTexture.uploadFirstFrame(i, j, gpuTexture);
         } else {
-            this.upload(i, j, 0, 0, this.byMipLevel);
+            this.upload(i, j, 0, 0, this.byMipLevel, gpuTexture);
         }
     }
 
@@ -213,18 +214,18 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
             return i / this.frameRowSize;
         }
 
-        void uploadFrame(int i, int j, int k) {
+        void uploadFrame(int i, int j, int k, GpuTexture gpuTexture) {
             int l = this.getFrameX(k) * SpriteContents.this.width;
             int m = this.getFrameY(k) * SpriteContents.this.height;
-            SpriteContents.this.upload(i, j, l, m, SpriteContents.this.byMipLevel);
+            SpriteContents.this.upload(i, j, l, m, SpriteContents.this.byMipLevel, gpuTexture);
         }
 
         public SpriteTicker createTicker() {
             return SpriteContents.this.new Ticker(this, this.interpolateFrames ? SpriteContents.this.new InterpolationData() : null);
         }
 
-        public void uploadFirstFrame(int i, int j) {
-            this.uploadFrame(i, j, this.frames.get(0).index);
+        public void uploadFirstFrame(int i, int j, GpuTexture gpuTexture) {
+            this.uploadFrame(i, j, this.frames.get(0).index, gpuTexture);
         }
 
         public IntStream getUniqueFrames() {
@@ -248,7 +249,7 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
             }
         }
 
-        void uploadInterpolatedFrame(int i, int j, SpriteContents.Ticker ticker) {
+        void uploadInterpolatedFrame(int i, int j, SpriteContents.Ticker ticker, GpuTexture gpuTexture) {
             SpriteContents.AnimatedTexture animatedTexture = ticker.animationInfo;
             List<SpriteContents.FrameInfo> list = animatedTexture.frames;
             SpriteContents.FrameInfo frameInfo = list.get(ticker.frame);
@@ -269,7 +270,7 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
                     }
                 }
 
-                SpriteContents.this.upload(i, j, 0, 0, this.activeFrame);
+                SpriteContents.this.upload(i, j, 0, 0, this.activeFrame, gpuTexture);
             }
         }
 
@@ -302,7 +303,7 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
         }
 
         @Override
-        public void tickAndUpload(int i, int j) {
+        public void tickAndUpload(int i, int j, GpuTexture gpuTexture) {
             this.subFrame++;
             SpriteContents.FrameInfo frameInfo = this.animationInfo.frames.get(this.frame);
             if (this.subFrame >= frameInfo.time) {
@@ -311,10 +312,10 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
                 this.subFrame = 0;
                 int l = this.animationInfo.frames.get(this.frame).index;
                 if (k != l) {
-                    this.animationInfo.uploadFrame(i, j, l);
+                    this.animationInfo.uploadFrame(i, j, l, gpuTexture);
                 }
             } else if (this.interpolationData != null) {
-                this.interpolationData.uploadInterpolatedFrame(i, j, this);
+                this.interpolationData.uploadInterpolatedFrame(i, j, this, gpuTexture);
             }
         }
 

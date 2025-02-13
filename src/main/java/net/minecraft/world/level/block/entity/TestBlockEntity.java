@@ -27,16 +27,14 @@ public class TestBlockEntity extends BlockEntity {
 
     @Override
     public void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        compoundTag.putString("mode", this.mode.getSerializedName());
+        compoundTag.store("mode", TestBlockMode.CODEC, this.mode);
         compoundTag.putString("message", this.message);
         compoundTag.putBoolean("powered", this.powered);
     }
 
     @Override
     public void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        String string = compoundTag.getString("mode");
-        TestBlockMode testBlockMode = TestBlockMode.CODEC.byName(string);
-        this.mode = testBlockMode != null ? testBlockMode : TestBlockMode.FAIL;
+        this.mode = compoundTag.read("mode", TestBlockMode.CODEC).orElse(TestBlockMode.FAIL);
         this.message = compoundTag.getString("message");
         this.powered = compoundTag.getBoolean("powered");
     }

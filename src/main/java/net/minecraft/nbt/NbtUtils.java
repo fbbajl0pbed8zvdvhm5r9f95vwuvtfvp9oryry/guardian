@@ -7,6 +7,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Dynamic;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Collections;
@@ -15,17 +16,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
-import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -122,36 +119,6 @@ public final class NbtUtils {
         } else {
             return tag.equals(tag2);
         }
-    }
-
-    public static IntArrayTag createUUID(UUID uUID) {
-        return new IntArrayTag(UUIDUtil.uuidToIntArray(uUID));
-    }
-
-    public static UUID loadUUID(Tag tag) {
-        if (tag.getType() != IntArrayTag.TYPE) {
-            throw new IllegalArgumentException("Expected UUID-Tag to be of type " + IntArrayTag.TYPE.getName() + ", but found " + tag.getType().getName() + ".");
-        } else {
-            int[] is = ((IntArrayTag)tag).getAsIntArray();
-            if (is.length != 4) {
-                throw new IllegalArgumentException("Expected UUID-Array to be of length 4, but found " + is.length + ".");
-            } else {
-                return UUIDUtil.uuidFromIntArray(is);
-            }
-        }
-    }
-
-    public static Optional<BlockPos> readBlockPos(CompoundTag compoundTag, String string) {
-        int[] is = compoundTag.getIntArray(string);
-        return is.length == 3 ? Optional.of(new BlockPos(is[0], is[1], is[2])) : Optional.empty();
-    }
-
-    public static Tag writeBlockPos(BlockPos blockPos) {
-        return writeVec3i(blockPos);
-    }
-
-    public static Tag writeVec3i(Vec3i vec3i) {
-        return new IntArrayTag(new int[]{vec3i.getX(), vec3i.getY(), vec3i.getZ()});
     }
 
     public static BlockState readBlockState(HolderGetter<Block> holderGetter, CompoundTag compoundTag) {
@@ -606,6 +573,10 @@ public final class NbtUtils {
 
     public static int getDataVersion(CompoundTag compoundTag, int i) {
         return compoundTag.contains("DataVersion", 99) ? compoundTag.getInt("DataVersion") : i;
+    }
+
+    public static int getDataVersion(Dynamic<?> dynamic, int i) {
+        return dynamic.get("DataVersion").asInt(i);
     }
 }
 

@@ -25,6 +25,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.Zone;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -48,69 +50,71 @@ public class SpriteLoader {
     }
 
     public SpriteLoader.Preparations stitch(List<SpriteContents> list, int i, Executor executor) {
-        int j = this.maxSupportedTextureSize;
-        Stitcher<SpriteContents> stitcher = new Stitcher<>(j, j, i);
-        int k = Integer.MAX_VALUE;
-        int l = 1 << i;
+        try (Zone zone = Profiler.get().zone(() -> "stitch " + this.location)) {
+            int j = this.maxSupportedTextureSize;
+            Stitcher<SpriteContents> stitcher = new Stitcher<>(j, j, i);
+            int k = Integer.MAX_VALUE;
+            int l = 1 << i;
 
-        for (SpriteContents spriteContents : list) {
-            k = Math.min(k, Math.min(spriteContents.width(), spriteContents.height()));
-            int m = Math.min(Integer.lowestOneBit(spriteContents.width()), Integer.lowestOneBit(spriteContents.height()));
-            if (m < l) {
-                LOGGER.warn(
-                    "Texture {} with size {}x{} limits mip level from {} to {}",
-                    spriteContents.name(),
-                    spriteContents.width(),
-                    spriteContents.height(),
-                    Mth.log2(l),
-                    Mth.log2(m)
-                );
-                l = m;
+            for (SpriteContents spriteContents : list) {
+                k = Math.min(k, Math.min(spriteContents.width(), spriteContents.height()));
+                int m = Math.min(Integer.lowestOneBit(spriteContents.width()), Integer.lowestOneBit(spriteContents.height()));
+                if (m < l) {
+                    LOGGER.warn(
+                        "Texture {} with size {}x{} limits mip level from {} to {}",
+                        spriteContents.name(),
+                        spriteContents.width(),
+                        spriteContents.height(),
+                        Mth.log2(l),
+                        Mth.log2(m)
+                    );
+                    l = m;
+                }
+
+                stitcher.registerSprite(spriteContents);
             }
 
-            stitcher.registerSprite(spriteContents);
-        }
+            int n = Math.min(k, l);
+            int o = Mth.log2(n);
+            int p;
+            if (o < i) {
+                LOGGER.warn("{}: dropping miplevel from {} to {}, because of minimum power of two: {}", this.location, i, o, n);
+                p = o;
+            } else {
+                p = i;
+            }
 
-        int n = Math.min(k, l);
-        int o = Mth.log2(n);
-        int p;
-        if (o < i) {
-            LOGGER.warn("{}: dropping miplevel from {} to {}, because of minimum power of two: {}", this.location, i, o, n);
-            p = o;
-        } else {
-            p = i;
-        }
+            try {
+                stitcher.stitch();
+            } catch (StitcherException stitcherException) {
+                CrashReport crashReport = CrashReport.forThrowable(stitcherException, "Stitching");
+                CrashReportCategory crashReportCategory = crashReport.addCategory("Stitcher");
+                crashReportCategory.setDetail(
+                    "Sprites",
+                    stitcherException.getAllSprites()
+                        .stream()
+                        .map(entry -> String.format(Locale.ROOT, "%s[%dx%d]", entry.name(), entry.width(), entry.height()))
+                        .collect(Collectors.joining(","))
+                );
+                crashReportCategory.setDetail("Max Texture Size", j);
+                throw new ReportedException(crashReport);
+            }
 
-        try {
-            stitcher.stitch();
-        } catch (StitcherException stitcherException) {
-            CrashReport crashReport = CrashReport.forThrowable(stitcherException, "Stitching");
-            CrashReportCategory crashReportCategory = crashReport.addCategory("Stitcher");
-            crashReportCategory.setDetail(
-                "Sprites",
-                stitcherException.getAllSprites()
-                    .stream()
-                    .map(entry -> String.format(Locale.ROOT, "%s[%dx%d]", entry.name(), entry.width(), entry.height()))
-                    .collect(Collectors.joining(","))
-            );
-            crashReportCategory.setDetail("Max Texture Size", j);
-            throw new ReportedException(crashReport);
-        }
+            int r = Math.max(stitcher.getWidth(), this.minWidth);
+            int s = Math.max(stitcher.getHeight(), this.minHeight);
+            Map<ResourceLocation, TextureAtlasSprite> map = this.getStitchedSprites(stitcher, r, s);
+            TextureAtlasSprite textureAtlasSprite = map.get(MissingTextureAtlasSprite.getLocation());
+            CompletableFuture<Void> completableFuture;
+            if (p > 0) {
+                completableFuture = CompletableFuture.runAsync(
+                    () -> map.values().forEach(textureAtlasSpritex -> textureAtlasSpritex.contents().increaseMipLevel(p)), executor
+                );
+            } else {
+                completableFuture = CompletableFuture.completedFuture(null);
+            }
 
-        int r = Math.max(stitcher.getWidth(), this.minWidth);
-        int s = Math.max(stitcher.getHeight(), this.minHeight);
-        Map<ResourceLocation, TextureAtlasSprite> map = this.getStitchedSprites(stitcher, r, s);
-        TextureAtlasSprite textureAtlasSprite = map.get(MissingTextureAtlasSprite.getLocation());
-        CompletableFuture<Void> completableFuture;
-        if (p > 0) {
-            completableFuture = CompletableFuture.runAsync(
-                () -> map.values().forEach(textureAtlasSpritex -> textureAtlasSpritex.contents().increaseMipLevel(p)), executor
-            );
-        } else {
-            completableFuture = CompletableFuture.completedFuture(null);
+            return new SpriteLoader.Preparations(r, s, p, textureAtlasSprite, map, completableFuture);
         }
-
-        return new SpriteLoader.Preparations(r, s, p, textureAtlasSprite, map, completableFuture);
     }
 
     public static CompletableFuture<List<SpriteContents>> runSpriteSuppliers(

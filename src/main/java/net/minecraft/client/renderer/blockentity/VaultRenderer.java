@@ -33,7 +33,7 @@ public class VaultRenderer implements BlockEntityRenderer<VaultBlockEntity> {
             if (level != null) {
                 ItemStack itemStack = vaultBlockEntity.getSharedData().getDisplayItem();
                 if (!itemStack.isEmpty()) {
-                    this.itemModelResolver.updateForTopItem(this.renderState.item, itemStack, ItemDisplayContext.GROUND, false, level, null, 0);
+                    this.itemModelResolver.updateForTopItem(this.renderState.item, itemStack, ItemDisplayContext.GROUND, level, null, 0);
                     this.renderState.count = ItemClusterRenderState.getRenderedAmount(itemStack.getCount());
                     this.renderState.seed = ItemClusterRenderState.getSeedForItemStack(itemStack);
                     VaultClientData vaultClientData = vaultBlockEntity.getClientData();

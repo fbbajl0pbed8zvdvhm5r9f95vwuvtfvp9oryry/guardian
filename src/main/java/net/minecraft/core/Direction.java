@@ -23,10 +23,10 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Contract;
-import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import org.joml.Vector4f;
+import org.joml.Vector3fc;
 
 public enum Direction implements StringRepresentable {
     DOWN(0, 1, -1, "down", Direction.AxisDirection.NEGATIVE, Direction.Axis.Y, new Vec3i(0, -1, 0)),
@@ -40,6 +40,10 @@ public enum Direction implements StringRepresentable {
     public static final Codec<Direction> VERTICAL_CODEC = CODEC.validate(Direction::verifyVertical);
     public static final IntFunction<Direction> BY_ID = ByIdMap.continuous(Direction::get3DDataValue, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
     public static final StreamCodec<ByteBuf, Direction> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Direction::get3DDataValue);
+    @Deprecated
+    public static final Codec<Direction> LEGACY_ID_CODEC = Codec.BYTE.xmap(Direction::from3DDataValue, direction -> (byte)direction.get3DDataValue());
+    @Deprecated
+    public static final Codec<Direction> LEGACY_ID_CODEC_2D = Codec.BYTE.xmap(Direction::from2DDataValue, direction -> (byte)direction.get2DDataValue());
     private final int data3d;
     private final int oppositeIndex;
     private final int data2d;
@@ -48,6 +52,7 @@ public enum Direction implements StringRepresentable {
     private final Direction.AxisDirection axisDirection;
     private final Vec3i normal;
     private final Vec3 normalVec3;
+    private final Vector3fc normalVec3f;
     private static final Direction[] VALUES = values();
     private static final Direction[] BY_3D_DATA = Arrays.stream(VALUES)
         .sorted(Comparator.comparingInt(direction -> direction.data3d))
@@ -68,6 +73,7 @@ public enum Direction implements StringRepresentable {
         this.axisDirection = axisDirection;
         this.normal = vec3i;
         this.normalVec3 = Vec3.atLowerCornerOf(vec3i);
+        this.normalVec3f = new Vector3f(vec3i.getX(), vec3i.getY(), vec3i.getZ());
     }
 
     public static Direction[] orderedByNearest(Entity entity) {
@@ -105,10 +111,9 @@ public enum Direction implements StringRepresentable {
         return new Direction[]{direction, direction2, direction3, direction3.getOpposite(), direction2.getOpposite(), direction.getOpposite()};
     }
 
-    public static Direction rotate(Matrix4f matrix4f, Direction direction) {
-        Vec3i vec3i = direction.getUnitVec3i();
-        Vector4f vector4f = matrix4f.transform(new Vector4f(vec3i.getX(), vec3i.getY(), vec3i.getZ(), 0.0F));
-        return getApproximateNearest(vector4f.x(), vector4f.y(), vector4f.z());
+    public static Direction rotate(Matrix4fc matrix4fc, Direction direction) {
+        Vector3f vector3f = matrix4fc.transformDirection(direction.normalVec3f, new Vector3f());
+        return getApproximateNearest(vector3f.x(), vector3f.y(), vector3f.z());
     }
 
     public static Collection<Direction> allShuffled(RandomSource randomSource) {
@@ -253,7 +258,7 @@ public enum Direction implements StringRepresentable {
     }
 
     public Vector3f step() {
-        return new Vector3f(this.getStepX(), this.getStepY(), this.getStepZ());
+        return new Vector3f(this.normalVec3f);
     }
 
     public String getName() {
@@ -373,6 +378,10 @@ public enum Direction implements StringRepresentable {
 
     public Vec3 getUnitVec3() {
         return this.normalVec3;
+    }
+
+    public Vector3fc getUnitVec3f() {
+        return this.normalVec3f;
     }
 
     public boolean isFacingAngle(float f) {

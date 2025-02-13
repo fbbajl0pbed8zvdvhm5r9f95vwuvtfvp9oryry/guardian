@@ -1259,7 +1259,9 @@ public class WoodlandMansionPieces {
                 StructurePieceType.WOODLAND_MANSION_PIECE,
                 compoundTag,
                 structureTemplateManager,
-                resourceLocation -> makeSettings(Mirror.valueOf(compoundTag.getString("Mi")), Rotation.valueOf(compoundTag.getString("Rot")))
+                resourceLocation -> makeSettings(
+                    compoundTag.read("Mi", Mirror.LEGACY_CODEC).orElseThrow(), compoundTag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow()
+                )
             );
         }
 
@@ -1283,8 +1285,8 @@ public class WoodlandMansionPieces {
         @Override
         protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
             super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
-            compoundTag.putString("Rot", this.placeSettings.getRotation().name());
-            compoundTag.putString("Mi", this.placeSettings.getMirror().name());
+            compoundTag.store("Rot", Rotation.LEGACY_CODEC, this.placeSettings.getRotation());
+            compoundTag.store("Mi", Mirror.LEGACY_CODEC, this.placeSettings.getMirror());
         }
 
         @Override

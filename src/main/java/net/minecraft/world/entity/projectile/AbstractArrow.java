@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.projectile;
 
 import com.google.common.collect.Lists;
+import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import java.util.List;
 import java.util.Objects;
@@ -10,14 +11,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -557,58 +558,38 @@ public abstract class AbstractArrow extends Projectile {
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         compoundTag.putShort("life", (short)this.life);
-        if (this.lastState != null) {
-            compoundTag.put("inBlockState", NbtUtils.writeBlockState(this.lastState));
-        }
-
+        compoundTag.storeNullable("inBlockState", BlockState.CODEC, registryOps, this.lastState);
         compoundTag.putByte("shake", (byte)this.shakeTime);
         compoundTag.putBoolean("inGround", this.isInGround());
-        compoundTag.putByte("pickup", (byte)this.pickup.ordinal());
+        compoundTag.store("pickup", AbstractArrow.Pickup.LEGACY_CODEC, this.pickup);
         compoundTag.putDouble("damage", this.baseDamage);
         compoundTag.putBoolean("crit", this.isCritArrow());
         compoundTag.putByte("PierceLevel", this.getPierceLevel());
-        compoundTag.putString("SoundEvent", BuiltInRegistries.SOUND_EVENT.getKey(this.soundEvent).toString());
-        compoundTag.put("item", this.pickupItemStack.save(this.registryAccess()));
-        if (this.firedFromWeapon != null) {
-            compoundTag.put("weapon", this.firedFromWeapon.save(this.registryAccess(), new CompoundTag()));
-        }
+        compoundTag.store("SoundEvent", BuiltInRegistries.SOUND_EVENT.byNameCodec(), this.soundEvent);
+        compoundTag.store("item", ItemStack.CODEC, registryOps, this.pickupItemStack);
+        compoundTag.storeNullable("weapon", ItemStack.CODEC, registryOps, this.firedFromWeapon);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         this.life = compoundTag.getShort("life");
-        if (compoundTag.contains("inBlockState", 10)) {
-            this.lastState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), compoundTag.getCompound("inBlockState"));
-        }
-
+        this.lastState = compoundTag.read("inBlockState", BlockState.CODEC, registryOps).orElse(null);
         this.shakeTime = compoundTag.getByte("shake") & 255;
         this.setInGround(compoundTag.getBoolean("inGround"));
         if (compoundTag.contains("damage", 99)) {
             this.baseDamage = compoundTag.getDouble("damage");
         }
 
-        this.pickup = AbstractArrow.Pickup.byOrdinal(compoundTag.getByte("pickup"));
+        this.pickup = compoundTag.read("pickup", AbstractArrow.Pickup.LEGACY_CODEC).orElse(AbstractArrow.Pickup.DISALLOWED);
         this.setCritArrow(compoundTag.getBoolean("crit"));
         this.setPierceLevel(compoundTag.getByte("PierceLevel"));
-        if (compoundTag.contains("SoundEvent", 8)) {
-            this.soundEvent = BuiltInRegistries.SOUND_EVENT
-                .getOptional(ResourceLocation.parse(compoundTag.getString("SoundEvent")))
-                .orElse(this.getDefaultHitGroundSoundEvent());
-        }
-
-        if (compoundTag.contains("item", 10)) {
-            this.setPickupItemStack(ItemStack.parse(this.registryAccess(), compoundTag.getCompound("item")).orElse(this.getDefaultPickupItem()));
-        } else {
-            this.setPickupItemStack(this.getDefaultPickupItem());
-        }
-
-        if (compoundTag.contains("weapon", 10)) {
-            this.firedFromWeapon = ItemStack.parse(this.registryAccess(), compoundTag.getCompound("weapon")).orElse(null);
-        } else {
-            this.firedFromWeapon = null;
-        }
+        this.soundEvent = compoundTag.read("SoundEvent", BuiltInRegistries.SOUND_EVENT.byNameCodec()).orElse(this.getDefaultHitGroundSoundEvent());
+        this.setPickupItemStack(compoundTag.read("item", ItemStack.CODEC, registryOps).orElse(this.getDefaultPickupItem()));
+        this.firedFromWeapon = compoundTag.read("weapon", ItemStack.CODEC, registryOps).orElse(null);
     }
 
     @Override
@@ -734,6 +715,8 @@ public abstract class AbstractArrow extends Projectile {
         DISALLOWED,
         ALLOWED,
         CREATIVE_ONLY;
+
+        public static final Codec<AbstractArrow.Pickup> LEGACY_CODEC = Codec.BYTE.xmap(AbstractArrow.Pickup::byOrdinal, pickup -> (byte)pickup.ordinal());
 
         public static AbstractArrow.Pickup byOrdinal(int i) {
             if (i < 0 || i > values().length) {

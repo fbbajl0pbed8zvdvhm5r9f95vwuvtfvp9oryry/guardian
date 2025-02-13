@@ -300,7 +300,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
             livingEntityRenderState.wornHeadType = null;
             livingEntityRenderState.wornHeadProfile = null;
             if (!HumanoidArmorLayer.shouldRender(itemStack, EquipmentSlot.HEAD)) {
-                this.itemModelResolver.updateForLiving(livingEntityRenderState.headItem, itemStack, ItemDisplayContext.HEAD, false, livingEntity);
+                this.itemModelResolver.updateForLiving(livingEntityRenderState.headItem, itemStack, ItemDisplayContext.HEAD, livingEntity);
             } else {
                 livingEntityRenderState.headItem.clear();
             }

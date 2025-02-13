@@ -328,39 +328,6 @@ public final class NativeImage implements AutoCloseable {
         return is;
     }
 
-    public void upload(int i, int j, int k, boolean bl) {
-        this.upload(i, j, k, 0, 0, this.width, this.height, bl);
-    }
-
-    public void upload(int i, int j, int k, int l, int m, int n, int o, boolean bl) {
-        if (!RenderSystem.isOnRenderThreadOrInit()) {
-            RenderSystem.recordRenderCall(() -> this._upload(i, j, k, l, m, n, o, bl));
-        } else {
-            this._upload(i, j, k, l, m, n, o, bl);
-        }
-    }
-
-    private void _upload(int i, int j, int k, int l, int m, int n, int o, boolean bl) {
-        try {
-            RenderSystem.assertOnRenderThreadOrInit();
-            this.checkAllocated();
-            if (n == this.getWidth()) {
-                GlStateManager._pixelStore(3314, 0);
-            } else {
-                GlStateManager._pixelStore(3314, this.getWidth());
-            }
-
-            GlStateManager._pixelStore(3316, l);
-            GlStateManager._pixelStore(3315, m);
-            this.format.setUnpackPixelStoreState();
-            GlStateManager._texSubImage2D(3553, i, j, k, n, o, this.format.glFormat(), 5121, this.pixels);
-        } finally {
-            if (bl) {
-                this.close();
-            }
-        }
-    }
-
     public void downloadTexture(int i, boolean bl) {
         RenderSystem.assertOnRenderThread();
         this.checkAllocated();
@@ -540,6 +507,10 @@ public final class NativeImage implements AutoCloseable {
         DebugMemoryUntracker.untrack(this.pixels);
     }
 
+    public long getPointer() {
+        return this.pixels;
+    }
+
     @Environment(EnvType.CLIENT)
     public enum Format {
         RGBA(4, 6408, true, true, true, false, true, 0, 8, 16, 255, 24, true),
@@ -601,7 +572,7 @@ public final class NativeImage implements AutoCloseable {
         }
 
         public void setUnpackPixelStoreState() {
-            RenderSystem.assertOnRenderThreadOrInit();
+            RenderSystem.assertOnRenderThread();
             GlStateManager._pixelStore(3317, this.components());
         }
 
@@ -697,24 +668,6 @@ public final class NativeImage implements AutoCloseable {
                 default:
                     return RGBA;
             }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public enum InternalGlFormat {
-        RGBA(6408),
-        RGB(6407),
-        RG(33319),
-        RED(6403);
-
-        private final int glFormat;
-
-        InternalGlFormat(final int i) {
-            this.glFormat = i;
-        }
-
-        public int glFormat() {
-            return this.glFormat;
         }
     }
 

@@ -14,6 +14,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.entity.InsideBlockEffectType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
@@ -57,7 +59,7 @@ public class PowderSnowBlock extends Block implements BucketPickup {
     }
 
     @Override
-    protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity) {
+    protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier) {
         if (!(entity instanceof LivingEntity) || entity.getInBlockState().is(this)) {
             entity.makeStuckInBlock(blockState, new Vec3(0.9F, 1.5, 0.9F));
             if (level.isClientSide) {
@@ -77,13 +79,20 @@ public class PowderSnowBlock extends Block implements BucketPickup {
             }
         }
 
-        entity.setIsInPowderSnow(true);
-        if (level instanceof ServerLevel serverLevel
-            && entity.isOnFire()
-            && (serverLevel.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) || entity instanceof Player)
-            && entity.mayInteract(serverLevel, blockPos)) {
-            level.destroyBlock(blockPos, false);
-        }
+        BlockPos blockPos2 = blockPos.immutable();
+        insideBlockEffectApplier.runBefore(
+            InsideBlockEffectType.EXTINGUISH,
+            entityx -> {
+                if (level instanceof ServerLevel serverLevel
+                    && entityx.isOnFire()
+                    && (serverLevel.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) || entityx instanceof Player)
+                    && entityx.mayInteract(serverLevel, blockPos2)) {
+                    level.destroyBlock(blockPos2, false);
+                }
+            }
+        );
+        insideBlockEffectApplier.apply(InsideBlockEffectType.FREEZE);
+        insideBlockEffectApplier.apply(InsideBlockEffectType.EXTINGUISH);
     }
 
     @Override
@@ -103,7 +112,7 @@ public class PowderSnowBlock extends Block implements BucketPickup {
 
     @Override
     protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        if (collisionContext instanceof EntityCollisionContext entityCollisionContext) {
+        if (!collisionContext.isPlacement() && collisionContext instanceof EntityCollisionContext entityCollisionContext) {
             Entity entity = entityCollisionContext.getEntity();
             if (entity != null) {
                 if (entity.fallDistance > 2.5) {

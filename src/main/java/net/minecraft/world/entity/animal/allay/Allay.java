@@ -470,7 +470,6 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         compoundTag.store("listener", VibrationSystem.Data.CODEC, registryOps, this.vibrationData);
         compoundTag.putLong("DuplicationCooldown", this.duplicationCooldown);
-        compoundTag.putBoolean("CanDuplicate", this.canDuplicate());
     }
 
     @Override
@@ -479,8 +478,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         this.readInventoryFromTag(compoundTag, this.registryAccess());
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         this.vibrationData = compoundTag.read("listener", VibrationSystem.Data.CODEC, registryOps).orElseGet(VibrationSystem.Data::new);
-        this.duplicationCooldown = compoundTag.getInt("DuplicationCooldown");
-        this.entityData.set(DATA_CAN_DUPLICATE, compoundTag.getBoolean("CanDuplicate"));
+        this.setDuplicationCooldown(compoundTag.getInt("DuplicationCooldown"));
     }
 
     @Override
@@ -489,13 +487,14 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     }
 
     private void updateDuplicationCooldown() {
-        if (this.duplicationCooldown > 0L) {
-            this.duplicationCooldown--;
+        if (!this.level().isClientSide() && this.duplicationCooldown > 0L) {
+            this.setDuplicationCooldown(this.duplicationCooldown - 1L);
         }
+    }
 
-        if (!this.level().isClientSide() && this.duplicationCooldown == 0L && !this.canDuplicate()) {
-            this.entityData.set(DATA_CAN_DUPLICATE, true);
-        }
+    private void setDuplicationCooldown(long l) {
+        this.duplicationCooldown = l;
+        this.entityData.set(DATA_CAN_DUPLICATE, l == 0L);
     }
 
     private void duplicateAllay() {
@@ -510,8 +509,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     }
 
     private void resetDuplicationCooldown() {
-        this.duplicationCooldown = 6000L;
-        this.entityData.set(DATA_CAN_DUPLICATE, false);
+        this.setDuplicationCooldown(6000L);
     }
 
     private boolean canDuplicate() {

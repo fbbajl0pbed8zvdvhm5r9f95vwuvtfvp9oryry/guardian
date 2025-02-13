@@ -94,7 +94,7 @@ public abstract class TemplateStructurePiece extends StructurePiece {
             for (StructureTemplate.StructureBlockInfo structureBlockInfo : this.template
                 .filterBlocks(this.templatePosition, this.placeSettings, Blocks.STRUCTURE_BLOCK)) {
                 if (structureBlockInfo.nbt() != null) {
-                    StructureMode structureMode = StructureMode.valueOf(structureBlockInfo.nbt().getString("mode"));
+                    StructureMode structureMode = structureBlockInfo.nbt().read("mode", StructureMode.LEGACY_CODEC).orElseThrow();
                     if (structureMode == StructureMode.DATA) {
                         this.handleDataMarker(
                             structureBlockInfo.nbt().getString("metadata"), structureBlockInfo.pos(), worldGenLevel, randomSource, boundingBox

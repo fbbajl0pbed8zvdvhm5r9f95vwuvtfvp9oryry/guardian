@@ -45,7 +45,8 @@ public class Phantom extends FlyingMob implements Enemy {
     public static final int TICKS_PER_FLAP = Mth.ceil(24.166098F);
     private static final EntityDataAccessor<Integer> ID_SIZE = SynchedEntityData.defineId(Phantom.class, EntityDataSerializers.INT);
     Vec3 moveTargetPoint = Vec3.ZERO;
-    BlockPos anchorPoint = BlockPos.ZERO;
+    @Nullable
+    BlockPos anchorPoint;
     Phantom.AttackPhase attackPhase = Phantom.AttackPhase.CIRCLE;
 
     public Phantom(EntityType<? extends Phantom> entityType, Level level) {
@@ -163,20 +164,15 @@ public class Phantom extends FlyingMob implements Enemy {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        if (compoundTag.contains("AX")) {
-            this.anchorPoint = new BlockPos(compoundTag.getInt("AX"), compoundTag.getInt("AY"), compoundTag.getInt("AZ"));
-        }
-
-        this.setPhantomSize(compoundTag.getInt("Size"));
+        this.anchorPoint = compoundTag.read("anchor_pos", BlockPos.CODEC).orElse(null);
+        this.setPhantomSize(compoundTag.getInt("size"));
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        compoundTag.putInt("AX", this.anchorPoint.getX());
-        compoundTag.putInt("AY", this.anchorPoint.getY());
-        compoundTag.putInt("AZ", this.anchorPoint.getZ());
-        compoundTag.putInt("Size", this.getPhantomSize());
+        compoundTag.storeNullable("anchor_pos", BlockPos.CODEC, this.anchorPoint);
+        compoundTag.putInt("size", this.getPhantomSize());
     }
 
     @Override
@@ -283,9 +279,11 @@ public class Phantom extends FlyingMob implements Enemy {
 
         @Override
         public void stop() {
-            Phantom.this.anchorPoint = Phantom.this.level()
-                .getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, Phantom.this.anchorPoint)
-                .above(10 + Phantom.this.random.nextInt(20));
+            if (Phantom.this.anchorPoint != null) {
+                Phantom.this.anchorPoint = Phantom.this.level()
+                    .getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, Phantom.this.anchorPoint)
+                    .above(10 + Phantom.this.random.nextInt(20));
+            }
         }
 
         @Override
@@ -302,11 +300,13 @@ public class Phantom extends FlyingMob implements Enemy {
         }
 
         private void setAnchorAboveTarget() {
-            Phantom.this.anchorPoint = Phantom.this.getTarget().blockPosition().above(20 + Phantom.this.random.nextInt(20));
-            if (Phantom.this.anchorPoint.getY() < Phantom.this.level().getSeaLevel()) {
-                Phantom.this.anchorPoint = new BlockPos(
-                    Phantom.this.anchorPoint.getX(), Phantom.this.level().getSeaLevel() + 1, Phantom.this.anchorPoint.getZ()
-                );
+            if (Phantom.this.anchorPoint != null) {
+                Phantom.this.anchorPoint = Phantom.this.getTarget().blockPosition().above(20 + Phantom.this.random.nextInt(20));
+                if (Phantom.this.anchorPoint.getY() < Phantom.this.level().getSeaLevel()) {
+                    Phantom.this.anchorPoint = new BlockPos(
+                        Phantom.this.anchorPoint.getX(), Phantom.this.level().getSeaLevel() + 1, Phantom.this.anchorPoint.getZ()
+                    );
+                }
             }
         }
     }
@@ -377,7 +377,7 @@ public class Phantom extends FlyingMob implements Enemy {
         }
 
         private void selectNext() {
-            if (BlockPos.ZERO.equals(Phantom.this.anchorPoint)) {
+            if (Phantom.this.anchorPoint == null) {
                 Phantom.this.anchorPoint = Phantom.this.blockPosition();
             }
 

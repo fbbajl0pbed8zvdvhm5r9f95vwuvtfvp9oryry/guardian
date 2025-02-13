@@ -2,6 +2,7 @@ package net.minecraft.world.entity.projectile;
 
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -64,17 +65,13 @@ public class EvokerFangs extends Entity implements TraceableEntity {
     @Override
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
         this.warmupDelayTicks = compoundTag.getInt("Warmup");
-        if (compoundTag.hasUUID("Owner")) {
-            this.ownerUUID = compoundTag.getUUID("Owner");
-        }
+        this.ownerUUID = compoundTag.read("Owner", UUIDUtil.CODEC).orElse(null);
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag compoundTag) {
         compoundTag.putInt("Warmup", this.warmupDelayTicks);
-        if (this.ownerUUID != null) {
-            compoundTag.putUUID("Owner", this.ownerUUID);
-        }
+        compoundTag.storeNullable("Owner", UUIDUtil.CODEC, this.ownerUUID);
     }
 
     @Override

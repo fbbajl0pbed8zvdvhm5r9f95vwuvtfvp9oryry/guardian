@@ -79,7 +79,7 @@ public class IglooPieces {
                 StructurePieceType.IGLOO,
                 compoundTag,
                 structureTemplateManager,
-                resourceLocation -> makeSettings(Rotation.valueOf(compoundTag.getString("Rot")), resourceLocation)
+                resourceLocation -> makeSettings(compoundTag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow(), resourceLocation)
             );
         }
 
@@ -99,7 +99,7 @@ public class IglooPieces {
         @Override
         protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
             super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
-            compoundTag.putString("Rot", this.placeSettings.getRotation().name());
+            compoundTag.store("Rot", Rotation.LEGACY_CODEC, this.placeSettings.getRotation());
         }
 
         @Override

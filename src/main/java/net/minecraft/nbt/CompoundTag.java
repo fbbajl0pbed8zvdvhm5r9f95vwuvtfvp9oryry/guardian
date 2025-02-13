@@ -16,7 +16,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
@@ -231,19 +230,6 @@ public class CompoundTag implements Tag {
         this.tags.put(string, LongTag.valueOf(l));
     }
 
-    public void putUUID(String string, UUID uUID) {
-        this.tags.put(string, NbtUtils.createUUID(uUID));
-    }
-
-    public UUID getUUID(String string) {
-        return NbtUtils.loadUUID(this.get(string));
-    }
-
-    public boolean hasUUID(String string) {
-        Tag tag = this.get(string);
-        return tag != null && tag.getType() == IntArrayTag.TYPE && ((IntArrayTag)tag).getAsIntArray().length == 4;
-    }
-
     public void putFloat(String string, float f) {
         this.tags.put(string, FloatTag.valueOf(f));
     }
@@ -330,25 +316,33 @@ public class CompoundTag implements Tag {
     }
 
     public int getInt(String string) {
+        return this.getIntOrDefault(string, 0);
+    }
+
+    public int getIntOrDefault(String string, int i) {
         try {
             if (this.contains(string, 99)) {
                 return ((NumericTag)this.tags.get(string)).getAsInt();
             }
-        } catch (ClassCastException var3) {
+        } catch (ClassCastException var4) {
         }
 
-        return 0;
+        return i;
     }
 
     public long getLong(String string) {
+        return this.getLongOrDefault(string, 0L);
+    }
+
+    public long getLongOrDefault(String string, long l) {
         try {
             if (this.contains(string, 99)) {
                 return ((NumericTag)this.tags.get(string)).getAsLong();
             }
-        } catch (ClassCastException var3) {
+        } catch (ClassCastException var5) {
         }
 
-        return 0L;
+        return l;
     }
 
     public float getFloat(String string) {
@@ -585,8 +579,20 @@ public class CompoundTag implements Tag {
         this.store(string, codec, NbtOps.INSTANCE, object);
     }
 
+    public <T> void storeNullable(String string, Codec<T> codec, @Nullable T object) {
+        if (object != null) {
+            this.store(string, codec, object);
+        }
+    }
+
     public <T> void store(String string, Codec<T> codec, DynamicOps<Tag> dynamicOps, T object) {
         this.put(string, codec.encodeStart(dynamicOps, object).getOrThrow());
+    }
+
+    public <T> void storeNullable(String string, Codec<T> codec, DynamicOps<Tag> dynamicOps, @Nullable T object) {
+        if (object != null) {
+            this.store(string, codec, dynamicOps, object);
+        }
     }
 
     public <T> void store(MapCodec<T> mapCodec, T object) {

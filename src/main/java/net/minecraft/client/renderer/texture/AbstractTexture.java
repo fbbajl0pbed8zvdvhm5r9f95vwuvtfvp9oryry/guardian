@@ -1,48 +1,25 @@
 package net.minecraft.client.renderer.texture;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.TextureUtil;
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.AddressMode;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuTexture;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.TriState;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractTexture implements AutoCloseable {
-    public static final int NOT_ASSIGNED = -1;
-    protected int id = -1;
+    @Nullable
+    protected GpuTexture texture;
     protected boolean defaultBlur;
-    private int wrapS = 10497;
-    private int wrapT = 10497;
-    private int minFilter = 9986;
-    private int magFilter = 9729;
 
     public void setClamp(boolean bl) {
-        RenderSystem.assertOnRenderThreadOrInit();
-        int i;
-        int j;
-        if (bl) {
-            i = 33071;
-            j = 33071;
-        } else {
-            i = 10497;
-            j = 10497;
+        if (this.texture == null) {
+            throw new IllegalStateException("Texture does not exist, can't change its clamp before something initializes it");
         }
 
-        boolean bl2 = this.wrapS != i;
-        boolean bl3 = this.wrapT != j;
-        if (bl2 || bl3) {
-            this.bind();
-            if (bl2) {
-                GlStateManager._texParameter(3553, 10242, i);
-                this.wrapS = i;
-            }
-
-            if (bl3) {
-                GlStateManager._texParameter(3553, 10243, j);
-                this.wrapT = j;
-            }
-        }
+        this.texture.setAddressMode(bl ? AddressMode.CLAMP_TO_EDGE : AddressMode.REPEAT);
     }
 
     public void setFilter(TriState triState, boolean bl) {
@@ -50,66 +27,46 @@ public abstract class AbstractTexture implements AutoCloseable {
     }
 
     public void setFilter(boolean bl, boolean bl2) {
-        RenderSystem.assertOnRenderThreadOrInit();
-        int i;
-        int j;
-        if (bl) {
-            i = bl2 ? 9987 : 9729;
-            j = 9729;
-        } else {
-            i = bl2 ? 9986 : 9728;
-            j = 9728;
+        if (this.texture == null) {
+            throw new IllegalStateException("Texture does not exist, can't get change its filter before something initializes it");
         }
 
-        boolean bl3 = this.minFilter != i;
-        boolean bl4 = this.magFilter != j;
-        if (bl4 || bl3) {
-            this.bind();
-            if (bl3) {
-                GlStateManager._texParameter(3553, 10241, i);
-                this.minFilter = i;
-            }
-
-            if (bl4) {
-                GlStateManager._texParameter(3553, 10240, j);
-                this.magFilter = j;
-            }
-        }
+        this.texture.setTextureFilter(bl ? FilterMode.LINEAR : FilterMode.NEAREST, bl2);
     }
 
     public int getId() {
-        RenderSystem.assertOnRenderThreadOrInit();
-        if (this.id == -1) {
-            this.id = TextureUtil.generateTextureId();
+        if (this.texture == null) {
+            throw new IllegalStateException("Texture does not exist, can't get its ID before something initializes it");
+        } else {
+            return this.texture.glId();
         }
-
-        return this.id;
     }
 
     public void releaseId() {
-        if (!RenderSystem.isOnRenderThread()) {
-            RenderSystem.recordRenderCall(() -> {
-                if (this.id != -1) {
-                    TextureUtil.releaseTextureId(this.id);
-                    this.id = -1;
-                }
-            });
-        } else if (this.id != -1) {
-            TextureUtil.releaseTextureId(this.id);
-            this.id = -1;
+        if (this.texture != null) {
+            this.texture.close();
+            this.texture = null;
         }
     }
 
     public void bind() {
-        if (!RenderSystem.isOnRenderThreadOrInit()) {
-            RenderSystem.recordRenderCall(() -> GlStateManager._bindTexture(this.getId()));
-        } else {
-            GlStateManager._bindTexture(this.getId());
+        if (this.texture == null) {
+            throw new IllegalStateException("Texture does not exist, can't bind it before something initializes it");
         }
+
+        this.texture.bind();
     }
 
     @Override
     public void close() {
+    }
+
+    public GpuTexture getTexture() {
+        if (this.texture == null) {
+            throw new IllegalStateException("Texture does not exist, can't get it before something initializes it");
+        } else {
+            return this.texture;
+        }
     }
 }
 

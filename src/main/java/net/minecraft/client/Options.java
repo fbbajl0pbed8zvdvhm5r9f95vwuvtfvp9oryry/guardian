@@ -18,7 +18,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import java.io.BufferedReader;
 import java.io.File;
@@ -55,6 +54,8 @@ import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -1285,29 +1286,35 @@ public class Options {
             this.processOptions(
                 new Options.FieldAccess() {
                     @Nullable
-                    private String getValueOrNull(String string) {
-                        return compoundTag2.contains(string) ? compoundTag2.get(string).getAsString() : null;
+                    private String getValue(String string) {
+                        Tag tag = compoundTag2.get(string);
+                        if (tag == null) {
+                            return null;
+                        } else if (tag instanceof StringTag stringTag) {
+                            return stringTag.getAsString();
+                        } else {
+                            throw new IllegalStateException("Cannot read field of wrong type, expected string: " + tag);
+                        }
                     }
 
                     @Override
                     public <T> void process(String string, OptionInstance<T> optionInstance) {
-                        String string2 = this.getValueOrNull(string);
+                        String string2 = this.getValue(string);
                         if (string2 != null) {
                             JsonReader jsonReader = new JsonReader(new StringReader(string2.isEmpty() ? "\"\"" : string2));
                             JsonElement jsonElement = JsonParser.parseReader(jsonReader);
-                            DataResult<T> dataResult = optionInstance.codec().parse(JsonOps.INSTANCE, jsonElement);
-                            dataResult.error()
-                                .ifPresent(
-                                    error -> Options.LOGGER
-                                        .error("Error parsing option value " + string2 + " for option " + optionInstance + ": " + error.message())
-                                );
-                            dataResult.ifSuccess(optionInstance::set);
+                            optionInstance.codec()
+                                .parse(JsonOps.INSTANCE, jsonElement)
+                                .ifError(
+                                    error -> Options.LOGGER.error("Error parsing option value {} for option {}: {}", string2, optionInstance, error.message())
+                                )
+                                .ifSuccess(optionInstance::set);
                         }
                     }
 
                     @Override
                     public int process(String string, int i) {
-                        String string2 = this.getValueOrNull(string);
+                        String string2 = this.getValue(string);
                         if (string2 != null) {
                             try {
                                 return Integer.parseInt(string2);
@@ -1321,18 +1328,18 @@ public class Options {
 
                     @Override
                     public boolean process(String string, boolean bl) {
-                        String string2 = this.getValueOrNull(string);
+                        String string2 = this.getValue(string);
                         return string2 != null ? Options.isTrue(string2) : bl;
                     }
 
                     @Override
                     public String process(String string, String string2) {
-                        return MoreObjects.firstNonNull(this.getValueOrNull(string), string2);
+                        return MoreObjects.firstNonNull(this.getValue(string), string2);
                     }
 
                     @Override
                     public float process(String string, float f) {
-                        String string2 = this.getValueOrNull(string);
+                        String string2 = this.getValue(string);
                         if (string2 == null) {
                             return f;
                         }
@@ -1355,7 +1362,7 @@ public class Options {
 
                     @Override
                     public <T> T process(String string, T object, Function<String, T> function, Function<T, String> function2) {
-                        String string2 = this.getValueOrNull(string);
+                        String string2 = this.getValue(string);
                         return string2 == null ? object : function.apply(string2);
                     }
                 }

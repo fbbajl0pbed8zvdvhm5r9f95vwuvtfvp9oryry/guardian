@@ -7,7 +7,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -47,7 +46,7 @@ public class FireflyBushBlock extends VegetationBlock implements BonemealableBlo
 
     @Override
     public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return true;
+        return BonemealableBlock.hasSpreadableNeighbourPos(levelReader, blockPos, blockState);
     }
 
     @Override
@@ -57,7 +56,8 @@ public class FireflyBushBlock extends VegetationBlock implements BonemealableBlo
 
     @Override
     public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        popResource(serverLevel, blockPos, new ItemStack(this));
+        BonemealableBlock.findSpreadableNeighbourPos(serverLevel, blockPos, blockState)
+            .ifPresent(blockPosx -> serverLevel.setBlockAndUpdate(blockPosx, this.defaultBlockState()));
     }
 }
 

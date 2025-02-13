@@ -4,7 +4,6 @@ import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -35,7 +34,6 @@ import net.minecraft.world.entity.monster.Vindicator;
 import net.minecraft.world.entity.monster.Zoglin;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -133,28 +131,9 @@ public class WanderingTrader extends AbstractVillager implements Consumable.Over
 
     @Override
     protected void updateTrades() {
-        if (this.level().enabledFeatures().contains(FeatureFlags.TRADE_REBALANCE)) {
-            this.experimentalUpdateTrades();
-        } else {
-            VillagerTrades.ItemListing[] itemListings = VillagerTrades.WANDERING_TRADER_TRADES.get(1);
-            VillagerTrades.ItemListing[] itemListings2 = VillagerTrades.WANDERING_TRADER_TRADES.get(2);
-            if (itemListings != null && itemListings2 != null) {
-                MerchantOffers merchantOffers = this.getOffers();
-                this.addOffersFromItemListings(merchantOffers, itemListings, 5);
-                int i = this.random.nextInt(itemListings2.length);
-                VillagerTrades.ItemListing itemListing = itemListings2[i];
-                MerchantOffer merchantOffer = itemListing.getOffer(this, this.random);
-                if (merchantOffer != null) {
-                    merchantOffers.add(merchantOffer);
-                }
-            }
-        }
-    }
-
-    private void experimentalUpdateTrades() {
         MerchantOffers merchantOffers = this.getOffers();
 
-        for (Pair<VillagerTrades.ItemListing[], Integer> pair : VillagerTrades.EXPERIMENTAL_WANDERING_TRADER_TRADES) {
+        for (Pair<VillagerTrades.ItemListing[], Integer> pair : VillagerTrades.WANDERING_TRADER_TRADES) {
             VillagerTrades.ItemListing[] itemListings = pair.getLeft();
             this.addOffersFromItemListings(merchantOffers, itemListings, pair.getRight());
         }
@@ -164,9 +143,7 @@ public class WanderingTrader extends AbstractVillager implements Consumable.Over
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
         compoundTag.putInt("DespawnDelay", this.despawnDelay);
-        if (this.wanderTarget != null) {
-            compoundTag.put("wander_target", NbtUtils.writeBlockPos(this.wanderTarget));
-        }
+        compoundTag.storeNullable("wander_target", BlockPos.CODEC, this.wanderTarget);
     }
 
     @Override
@@ -176,7 +153,7 @@ public class WanderingTrader extends AbstractVillager implements Consumable.Over
             this.despawnDelay = compoundTag.getInt("DespawnDelay");
         }
 
-        NbtUtils.readBlockPos(compoundTag, "wander_target").ifPresent(blockPos -> this.wanderTarget = blockPos);
+        this.wanderTarget = compoundTag.read("wander_target", BlockPos.CODEC).orElse(null);
         this.setAge(Math.max(0, this.getAge()));
     }
 

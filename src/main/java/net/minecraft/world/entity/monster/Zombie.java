@@ -8,7 +8,6 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -285,7 +284,7 @@ public class Zombie extends Monster {
                     new Zombie.ZombieGroupData(false, true)
                 );
                 zombieVillagerx.setVillagerData(villager.getVillagerData());
-                zombieVillagerx.setGossips(villager.getGossips().store(NbtOps.INSTANCE));
+                zombieVillagerx.setGossips(villager.getGossips().copy());
                 zombieVillagerx.setTradeOffers(villager.getOffers().copy());
                 zombieVillagerx.setVillagerXp(villager.getVillagerXp());
                 if (!this.isSilent()) {

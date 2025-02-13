@@ -442,13 +442,13 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        compoundTag.putInt("Variant", this.getVariant().id);
+        compoundTag.store("Variant", Parrot.Variant.LEGACY_CODEC, this.getVariant());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setVariant(Parrot.Variant.byId(compoundTag.getInt("Variant")));
+        this.setVariant(compoundTag.read("Variant", Parrot.Variant.LEGACY_CODEC).orElse(Parrot.Variant.RED_BLUE));
     }
 
     @Override
@@ -522,8 +522,10 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         YELLOW_BLUE(3, "yellow_blue"),
         GRAY(4, "gray");
 
-        public static final Codec<Parrot.Variant> CODEC = StringRepresentable.fromEnum(Parrot.Variant::values);
         private static final IntFunction<Parrot.Variant> BY_ID = ByIdMap.continuous(Parrot.Variant::getId, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
+        public static final Codec<Parrot.Variant> CODEC = StringRepresentable.fromEnum(Parrot.Variant::values);
+        @Deprecated
+        public static final Codec<Parrot.Variant> LEGACY_CODEC = Codec.INT.xmap(BY_ID::apply, Parrot.Variant::getId);
         public static final StreamCodec<ByteBuf, Parrot.Variant> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Parrot.Variant::getId);
         final int id;
         private final String name;

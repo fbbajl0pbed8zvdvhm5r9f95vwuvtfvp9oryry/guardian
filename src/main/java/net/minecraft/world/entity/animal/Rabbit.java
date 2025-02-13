@@ -276,14 +276,14 @@ public class Rabbit extends Animal {
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        compoundTag.putInt("RabbitType", this.getVariant().id);
+        compoundTag.store("RabbitType", Rabbit.Variant.LEGACY_CODEC, this.getVariant());
         compoundTag.putInt("MoreCarrotTicks", this.moreCarrotTicks);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setVariant(Rabbit.Variant.byId(compoundTag.getInt("RabbitType")));
+        this.setVariant(compoundTag.read("RabbitType", Rabbit.Variant.LEGACY_CODEC).orElse(Rabbit.Variant.BROWN));
         this.moreCarrotTicks = compoundTag.getInt("MoreCarrotTicks");
     }
 
@@ -632,6 +632,8 @@ public class Rabbit extends Animal {
 
         private static final IntFunction<Rabbit.Variant> BY_ID = ByIdMap.sparse(Rabbit.Variant::id, values(), BROWN);
         public static final Codec<Rabbit.Variant> CODEC = StringRepresentable.fromEnum(Rabbit.Variant::values);
+        @Deprecated
+        public static final Codec<Rabbit.Variant> LEGACY_CODEC = Codec.INT.xmap(BY_ID::apply, Rabbit.Variant::id);
         public static final StreamCodec<ByteBuf, Rabbit.Variant> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Rabbit.Variant::id);
         final int id;
         private final String name;

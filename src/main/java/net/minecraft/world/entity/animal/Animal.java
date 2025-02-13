@@ -5,6 +5,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -92,16 +93,14 @@ public abstract class Animal extends AgeableMob {
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
         compoundTag.putInt("InLove", this.inLove);
-        if (this.loveCause != null) {
-            compoundTag.putUUID("LoveCause", this.loveCause);
-        }
+        compoundTag.storeNullable("LoveCause", UUIDUtil.CODEC, this.loveCause);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
         this.inLove = compoundTag.getInt("InLove");
-        this.loveCause = compoundTag.hasUUID("LoveCause") ? compoundTag.getUUID("LoveCause") : null;
+        this.loveCause = compoundTag.read("LoveCause", UUIDUtil.CODEC).orElse(null);
     }
 
     public static boolean checkAnimalSpawnRules(

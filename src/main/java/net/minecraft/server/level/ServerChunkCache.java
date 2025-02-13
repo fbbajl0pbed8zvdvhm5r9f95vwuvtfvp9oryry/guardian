@@ -352,6 +352,7 @@ public class ServerChunkCache extends ChunkSource {
         this.lastInhabitedUpdate = l;
         if (!this.level.isDebug()) {
             ProfilerFiller profilerFiller = Profiler.get();
+            profilerFiller.push("pollingChunks");
             if (this.level.tickRateManager().runsNormally()) {
                 profilerFiller.push("tickingChunks");
                 this.tickChunks(profilerFiller, m);

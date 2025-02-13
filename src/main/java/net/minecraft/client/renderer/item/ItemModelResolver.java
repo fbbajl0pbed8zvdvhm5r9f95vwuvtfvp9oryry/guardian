@@ -29,22 +29,21 @@ public class ItemModelResolver {
     }
 
     public void updateForLiving(
-        ItemStackRenderState itemStackRenderState, ItemStack itemStack, ItemDisplayContext itemDisplayContext, boolean bl, LivingEntity livingEntity
+        ItemStackRenderState itemStackRenderState, ItemStack itemStack, ItemDisplayContext itemDisplayContext, LivingEntity livingEntity
     ) {
         this.updateForTopItem(
-            itemStackRenderState, itemStack, itemDisplayContext, bl, livingEntity.level(), livingEntity, livingEntity.getId() + itemDisplayContext.ordinal()
+            itemStackRenderState, itemStack, itemDisplayContext, livingEntity.level(), livingEntity, livingEntity.getId() + itemDisplayContext.ordinal()
         );
     }
 
     public void updateForNonLiving(ItemStackRenderState itemStackRenderState, ItemStack itemStack, ItemDisplayContext itemDisplayContext, Entity entity) {
-        this.updateForTopItem(itemStackRenderState, itemStack, itemDisplayContext, false, entity.level(), null, entity.getId());
+        this.updateForTopItem(itemStackRenderState, itemStack, itemDisplayContext, entity.level(), null, entity.getId());
     }
 
     public void updateForTopItem(
         ItemStackRenderState itemStackRenderState,
         ItemStack itemStack,
         ItemDisplayContext itemDisplayContext,
-        boolean bl,
         @Nullable Level level,
         @Nullable LivingEntity livingEntity,
         int i
@@ -52,7 +51,6 @@ public class ItemModelResolver {
         itemStackRenderState.clear();
         if (!itemStack.isEmpty()) {
             itemStackRenderState.displayContext = itemDisplayContext;
-            itemStackRenderState.isLeftHand = bl;
             this.appendItemLayers(itemStackRenderState, itemStack, itemDisplayContext, level, livingEntity, i);
         }
     }

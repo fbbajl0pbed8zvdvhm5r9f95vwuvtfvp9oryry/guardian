@@ -292,9 +292,9 @@ public class OceanRuinPieces {
         }
 
         public static OceanRuinPieces.OceanRuinPiece create(StructureTemplateManager structureTemplateManager, CompoundTag compoundTag) {
-            Rotation rotation = Rotation.valueOf(compoundTag.getString("Rot"));
+            Rotation rotation = compoundTag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow();
             float f = compoundTag.getFloat("Integrity");
-            OceanRuinStructure.Type type = OceanRuinStructure.Type.valueOf(compoundTag.getString("BiomeType"));
+            OceanRuinStructure.Type type = compoundTag.read("BiomeType", OceanRuinStructure.Type.LEGACY_CODEC).orElseThrow();
             boolean bl = compoundTag.getBoolean("IsLarge");
             return new OceanRuinPieces.OceanRuinPiece(structureTemplateManager, compoundTag, rotation, f, type, bl);
         }
@@ -302,9 +302,9 @@ public class OceanRuinPieces {
         @Override
         protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
             super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
-            compoundTag.putString("Rot", this.placeSettings.getRotation().name());
+            compoundTag.store("Rot", Rotation.LEGACY_CODEC, this.placeSettings.getRotation());
             compoundTag.putFloat("Integrity", this.integrity);
-            compoundTag.putString("BiomeType", this.biomeType.toString());
+            compoundTag.store("BiomeType", OceanRuinStructure.Type.LEGACY_CODEC, this.biomeType);
             compoundTag.putBoolean("IsLarge", this.isLarge);
         }
 

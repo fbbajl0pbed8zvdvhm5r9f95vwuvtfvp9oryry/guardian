@@ -2,8 +2,9 @@ package net.minecraft.client.renderer;
 
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.vertex.VertexBuffer;
-import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -31,10 +32,14 @@ public class LightTexture implements AutoCloseable {
     public LightTexture(GameRenderer gameRenderer, Minecraft minecraft) {
         this.renderer = gameRenderer;
         this.minecraft = minecraft;
-        this.target = new TextureTarget(16, 16, false);
-        this.target.setFilterMode(9729);
+        this.target = new TextureTarget("Light Texture", 16, 16, false);
+        this.target.setFilterMode(FilterMode.LINEAR);
         this.target.setClearColor(1.0F, 1.0F, 1.0F, 1.0F);
         this.target.clear();
+    }
+
+    public TextureTarget getTarget() {
+        return this.target;
     }
 
     @Override
@@ -49,11 +54,11 @@ public class LightTexture implements AutoCloseable {
     }
 
     public void turnOffLightLayer() {
-        RenderSystem.setShaderTexture(2, 0);
+        RenderSystem.setShaderTexture(2, (GpuTexture)null);
     }
 
     public void turnOnLightLayer() {
-        RenderSystem.setShaderTexture(2, this.target.getColorTextureId());
+        RenderSystem.setShaderTexture(2, this.target.getColorTexture());
     }
 
     private float calculateDarknessScale(LivingEntity livingEntity, float f, float g) {
@@ -94,22 +99,18 @@ public class LightTexture implements AutoCloseable {
                 float r = clientLevel.dimensionType().ambientLight();
                 boolean bl = clientLevel.effects().forceBrightLightmap();
                 float s = this.minecraft.options.gamma().get().floatValue();
-                CompiledShaderProgram compiledShaderProgram = Objects.requireNonNull(RenderSystem.setShader(CoreShaders.LIGHTMAP), "Lightmap shader not loaded");
-                compiledShaderProgram.safeGetUniform("AmbientLightFactor").set(r);
-                compiledShaderProgram.safeGetUniform("SkyFactor").set(h);
-                compiledShaderProgram.safeGetUniform("BlockFactor").set(q);
-                compiledShaderProgram.safeGetUniform("UseBrightLightmap").set(bl ? 1 : 0);
-                compiledShaderProgram.safeGetUniform("SkyLightColor").set(vector3f);
-                compiledShaderProgram.safeGetUniform("NightVisionFactor").set(n);
-                compiledShaderProgram.safeGetUniform("DarknessScale").set(l);
-                compiledShaderProgram.safeGetUniform("DarkenWorldFactor").set(this.renderer.getDarkenWorldAmount(f));
-                compiledShaderProgram.safeGetUniform("BrightnessFactor").set(Math.max(0.0F, s - k));
-                this.target.bindWrite(true);
                 VertexBuffer vertexBuffer = RenderSystem.getQuadVertices();
-                vertexBuffer.bind();
-                vertexBuffer.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
-                VertexBuffer.unbind();
-                this.target.unbindWrite();
+                vertexBuffer.drawWithRenderType(RenderType.createLightmap(), compiledShaderProgram -> {
+                    compiledShaderProgram.getUniform("AmbientLightFactor").set(r);
+                    compiledShaderProgram.getUniform("SkyFactor").set(h);
+                    compiledShaderProgram.getUniform("BlockFactor").set(q);
+                    compiledShaderProgram.getUniform("UseBrightLightmap").set(bl ? 1 : 0);
+                    compiledShaderProgram.getUniform("SkyLightColor").set(vector3f);
+                    compiledShaderProgram.getUniform("NightVisionFactor").set(n);
+                    compiledShaderProgram.getUniform("DarknessScale").set(l);
+                    compiledShaderProgram.getUniform("DarkenWorldFactor").set(this.renderer.getDarkenWorldAmount(f));
+                    compiledShaderProgram.getUniform("BrightnessFactor").set(Math.max(0.0F, s - k));
+                });
                 profilerFiller.pop();
             }
         }

@@ -84,16 +84,16 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
             structureTemplateManager,
             resourceLocation -> makeSettings(structureTemplateManager, compoundTag, resourceLocation)
         );
-        this.verticalPlacement = RuinedPortalPiece.VerticalPlacement.byName(compoundTag.getString("VerticalPlacement"));
+        this.verticalPlacement = compoundTag.read("VerticalPlacement", RuinedPortalPiece.VerticalPlacement.CODEC).orElseThrow();
         this.properties = compoundTag.read("Properties", RuinedPortalPiece.Properties.CODEC).orElseThrow();
     }
 
     @Override
     protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
         super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
-        compoundTag.putString("Rotation", this.placeSettings.getRotation().name());
-        compoundTag.putString("Mirror", this.placeSettings.getMirror().name());
-        compoundTag.putString("VerticalPlacement", this.verticalPlacement.getName());
+        compoundTag.store("Rotation", Rotation.LEGACY_CODEC, this.placeSettings.getRotation());
+        compoundTag.store("Mirror", Mirror.LEGACY_CODEC, this.placeSettings.getMirror());
+        compoundTag.store("VerticalPlacement", RuinedPortalPiece.VerticalPlacement.CODEC, this.verticalPlacement);
         compoundTag.store("Properties", RuinedPortalPiece.Properties.CODEC, this.properties);
     }
 
@@ -103,9 +103,9 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         StructureTemplate structureTemplate = structureTemplateManager.getOrCreate(resourceLocation);
         BlockPos blockPos = new BlockPos(structureTemplate.getSize().getX() / 2, 0, structureTemplate.getSize().getZ() / 2);
         return makeSettings(
-            Mirror.valueOf(compoundTag.getString("Mirror")),
-            Rotation.valueOf(compoundTag.getString("Rotation")),
-            RuinedPortalPiece.VerticalPlacement.byName(compoundTag.getString("VerticalPlacement")),
+            compoundTag.read("Mirror", Mirror.LEGACY_CODEC).orElseThrow(),
+            compoundTag.read("Rotation", Rotation.LEGACY_CODEC).orElseThrow(),
+            compoundTag.read("VerticalPlacement", RuinedPortalPiece.VerticalPlacement.CODEC).orElseThrow(),
             blockPos,
             RuinedPortalPiece.Properties.CODEC.parse(new Dynamic<>(NbtOps.INSTANCE, compoundTag.get("Properties"))).getPartialOrThrow()
         );
@@ -337,9 +337,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         UNDERGROUND("underground"),
         IN_NETHER("in_nether");
 
-        public static final StringRepresentable.EnumCodec<RuinedPortalPiece.VerticalPlacement> CODEC = StringRepresentable.fromEnum(
-            RuinedPortalPiece.VerticalPlacement::values
-        );
+        public static final Codec<RuinedPortalPiece.VerticalPlacement> CODEC = StringRepresentable.fromEnum(RuinedPortalPiece.VerticalPlacement::values);
         private final String name;
 
         VerticalPlacement(final String string) {
@@ -348,10 +346,6 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
 
         public String getName() {
             return this.name;
-        }
-
-        public static RuinedPortalPiece.VerticalPlacement byName(String string) {
-            return CODEC.byName(string);
         }
 
         @Override

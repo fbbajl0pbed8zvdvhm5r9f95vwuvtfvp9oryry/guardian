@@ -4,13 +4,16 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Sets;
 import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
 import com.mojang.blaze3d.resource.RenderTargetDescriptor;
 import com.mojang.blaze3d.resource.ResourceHandle;
+import com.mojang.blaze3d.shaders.Uniform;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
@@ -36,9 +39,15 @@ public class PostChain {
         this.externalTargets = set;
     }
 
-    public static PostChain load(PostChainConfig postChainConfig, TextureManager textureManager, ShaderManager shaderManager, Set<ResourceLocation> set) throws ShaderManager.CompilationException {
+    public static PostChain load(
+        PostChainConfig postChainConfig,
+        TextureManager textureManager,
+        ShaderManager shaderManager,
+        Set<ResourceLocation> set,
+        ResourceLocation resourceLocation
+    ) throws ShaderManager.CompilationException {
         Stream<ResourceLocation> stream = postChainConfig.passes().stream().flatMap(PostChainConfig.Pass::referencedTargets);
-        Set<ResourceLocation> set2 = stream.filter(resourceLocation -> !postChainConfig.internalTargets().containsKey(resourceLocation))
+        Set<ResourceLocation> set2 = stream.filter(resourceLocationx -> !postChainConfig.internalTargets().containsKey(resourceLocationx))
             .collect(Collectors.toSet());
         Set<ResourceLocation> set3 = Sets.difference(set2, set);
         if (!set3.isEmpty()) {
@@ -47,35 +56,50 @@ public class PostChain {
 
         Builder<PostPass> builder = ImmutableList.builder();
 
-        for (PostChainConfig.Pass pass : postChainConfig.passes()) {
-            builder.add(createPass(textureManager, shaderManager, pass));
+        for (int i = 0; i < postChainConfig.passes().size(); i++) {
+            PostChainConfig.Pass pass = postChainConfig.passes().get(i);
+            builder.add(createPass(textureManager, shaderManager, pass, resourceLocation.withSuffix("/" + i)));
         }
 
         return new PostChain(builder.build(), postChainConfig.internalTargets(), set2);
     }
 
-    private static PostPass createPass(TextureManager textureManager, ShaderManager shaderManager, PostChainConfig.Pass pass) throws ShaderManager.CompilationException {
-        CompiledShaderProgram compiledShaderProgram = shaderManager.getProgramForLoading(pass.program());
+    private static PostPass createPass(TextureManager textureManager, ShaderManager shaderManager, PostChainConfig.Pass pass, ResourceLocation resourceLocation) throws ShaderManager.CompilationException {
+        RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.POST_PROCESSING_SNIPPET)
+            .withFragmentShader(pass.fragmentShaderId())
+            .withVertexShader(pass.vertexShaderId())
+            .withLocation(resourceLocation);
+
+        for (PostChainConfig.Input input : pass.inputs()) {
+            builder.withSampler(input.samplerName() + "Sampler");
+            builder.withUniform(input.samplerName() + "Size", Uniform.Type.VEC2);
+        }
 
         for (PostChainConfig.Uniform uniform : pass.uniforms()) {
-            String string = uniform.name();
+            builder.withUniform(uniform.name(), Objects.requireNonNull(Uniform.Type.CODEC.byName(uniform.type())));
+        }
+
+        RenderPipeline renderPipeline = builder.build();
+        CompiledShaderProgram compiledShaderProgram = shaderManager.getProgramForLoading(renderPipeline);
+
+        for (PostChainConfig.Uniform uniform2 : pass.uniforms()) {
+            String string = uniform2.name();
             if (compiledShaderProgram.getUniform(string) == null) {
-                throw new ShaderManager.CompilationException("Uniform '" + string + "' does not exist for " + pass.programId());
+                throw new ShaderManager.CompilationException("Uniform '" + string + "' does not exist for " + resourceLocation);
             }
         }
 
-        String string2 = pass.programId().toString();
-        PostPass postPass = new PostPass(string2, compiledShaderProgram, pass.outputTarget(), pass.uniforms());
+        PostPass postPass = new PostPass(renderPipeline, compiledShaderProgram, pass.outputTarget(), pass.uniforms());
 
-        for (PostChainConfig.Input input : pass.inputs()) {
-            switch (input) {
-                case PostChainConfig.TextureInput(String string3, ResourceLocation resourceLocation, int i, int j, boolean bl):
-                    AbstractTexture abstractTexture = textureManager.getTexture(resourceLocation.withPath(stringx -> "textures/effect/" + stringx + ".png"));
+        for (PostChainConfig.Input input2 : pass.inputs()) {
+            switch (input2) {
+                case PostChainConfig.TextureInput(String string2, ResourceLocation resourceLocation2, int i, int j, boolean bl):
+                    AbstractTexture abstractTexture = textureManager.getTexture(resourceLocation2.withPath(string -> "textures/effect/" + string + ".png"));
                     abstractTexture.setFilter(bl, false);
-                    postPass.addInput(new PostPass.TextureInput(string3, abstractTexture, i, j));
+                    postPass.addInput(new PostPass.TextureInput(string2, abstractTexture, i, j));
                     break;
-                case PostChainConfig.TargetInput(String string4, ResourceLocation resourceLocation2, boolean bl2, boolean bl3):
-                    postPass.addInput(new PostPass.TargetInput(string4, resourceLocation2, bl2, bl3));
+                case PostChainConfig.TargetInput(String string3, ResourceLocation resourceLocation3, boolean bl2, boolean bl3):
+                    postPass.addInput(new PostPass.TargetInput(string3, resourceLocation3, bl2, bl3));
                     break;
                 default:
                     throw new MatchException(null, null);

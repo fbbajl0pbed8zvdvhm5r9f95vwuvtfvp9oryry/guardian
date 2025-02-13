@@ -761,6 +761,7 @@ public class Blocks {
         BushBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
+            .replaceable()
             .noCollission()
             .instabreak()
             .sound(SoundType.GRASS)

@@ -29,19 +29,13 @@ public record SpawnData(CompoundTag entityToSpawn, Optional<SpawnData.CustomSpaw
         this(new CompoundTag(), Optional.empty(), Optional.empty());
     }
 
-    public SpawnData(CompoundTag entityToSpawn, Optional<SpawnData.CustomSpawnRules> customSpawnRules, Optional<EquipmentTable> equipment) {
-        if (entityToSpawn.contains("id")) {
-            ResourceLocation resourceLocation = ResourceLocation.tryParse(entityToSpawn.getString("id"));
-            if (resourceLocation != null) {
-                entityToSpawn.putString("id", resourceLocation.toString());
-            } else {
-                entityToSpawn.remove("id");
-            }
+    public SpawnData {
+        Optional<ResourceLocation> optional3 = entityToSpawn.read("id", ResourceLocation.CODEC);
+        if (optional3.isPresent()) {
+            entityToSpawn.store("id", ResourceLocation.CODEC, optional3.get());
+        } else {
+            entityToSpawn.remove("id");
         }
-
-        this.entityToSpawn = entityToSpawn;
-        this.customSpawnRules = customSpawnRules;
-        this.equipment = equipment;
     }
 
     public CompoundTag getEntityToSpawn() {
