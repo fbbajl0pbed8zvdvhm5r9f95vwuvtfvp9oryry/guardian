@@ -7,6 +7,9 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -71,16 +74,13 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
     @Override
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
-        if (compoundTag.contains("RecordItem", 10)) {
-            this.item = ItemStack.parse(provider, compoundTag.getCompound("RecordItem")).orElse(ItemStack.EMPTY);
-        } else {
-            if (!this.item.isEmpty()) {
-                this.jukeboxSongPlayer.stop(this.level, this.getBlockState());
-            }
-
-            this.item = ItemStack.EMPTY;
+        RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
+        ItemStack itemStack = compoundTag.read("RecordItem", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY);
+        if (!this.item.isEmpty() && !ItemStack.isSameItemSameComponents(itemStack, this.item)) {
+            this.jukeboxSongPlayer.stop(this.level, this.getBlockState());
         }
 
+        this.item = itemStack;
         if (compoundTag.contains("ticks_since_song_started", 4)) {
             JukeboxSong.fromStack(provider, this.item)
                 .ifPresent(holder -> this.jukeboxSongPlayer.setSongWithoutPlaying((Holder<JukeboxSong>)holder, compoundTag.getLong("ticks_since_song_started")));
@@ -91,7 +91,8 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
     protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.saveAdditional(compoundTag, provider);
         if (!this.getTheItem().isEmpty()) {
-            compoundTag.put("RecordItem", this.getTheItem().save(provider));
+            RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
+            compoundTag.store("RecordItem", ItemStack.CODEC, registryOps, this.getTheItem());
         }
 
         if (this.jukeboxSongPlayer.getSong() != null) {

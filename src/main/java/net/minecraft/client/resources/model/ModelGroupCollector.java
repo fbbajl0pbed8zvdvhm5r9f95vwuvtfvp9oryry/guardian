@@ -11,7 +11,7 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.color.block.BlockColors;
-import net.minecraft.client.renderer.block.model.UnbakedBlockStateModel;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,10 +25,10 @@ public class ModelGroupCollector {
     public static Object2IntMap<BlockState> build(BlockColors blockColors, BlockStateModelLoader.LoadedModels loadedModels) {
         Map<Block, List<Property<?>>> map = new HashMap<>();
         Map<ModelGroupCollector.GroupKey, Set<BlockState>> map2 = new HashMap<>();
-        loadedModels.models().forEach((modelResourceLocation, loadedModel) -> {
-            List<Property<?>> list = map.computeIfAbsent(loadedModel.state().getBlock(), block -> List.copyOf(blockColors.getColoringProperties(block)));
-            ModelGroupCollector.GroupKey groupKey = ModelGroupCollector.GroupKey.create(loadedModel.state(), loadedModel.model(), list);
-            map2.computeIfAbsent(groupKey, groupKeyx -> Sets.newIdentityHashSet()).add(loadedModel.state());
+        loadedModels.models().forEach((blockState, unbaked) -> {
+            List<Property<?>> list = map.computeIfAbsent(blockState.getBlock(), block -> List.copyOf(blockColors.getColoringProperties(block)));
+            ModelGroupCollector.GroupKey groupKey = ModelGroupCollector.GroupKey.create(blockState, unbaked, list);
+            map2.computeIfAbsent(groupKey, groupKeyx -> Sets.newIdentityHashSet()).add(blockState);
         });
         int i = 1;
         Object2IntMap<BlockState> object2IntMap = new Object2IntOpenHashMap<>();
@@ -56,9 +56,9 @@ public class ModelGroupCollector {
 
     @Environment(EnvType.CLIENT)
     record GroupKey(Object equalityGroup, List<Object> coloringValues) {
-        public static ModelGroupCollector.GroupKey create(BlockState blockState, UnbakedBlockStateModel unbakedBlockStateModel, List<Property<?>> list) {
+        public static ModelGroupCollector.GroupKey create(BlockState blockState, BlockStateModel.Unbaked unbaked, List<Property<?>> list) {
             List<Object> list2 = getColoringValues(blockState, list);
-            Object object = unbakedBlockStateModel.visualEqualityGroup(blockState);
+            Object object = unbaked.visualEqualityGroup(blockState);
             return new ModelGroupCollector.GroupKey(object, list2);
         }
 

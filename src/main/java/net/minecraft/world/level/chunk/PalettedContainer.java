@@ -174,7 +174,7 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
             int i = friendlyByteBuf.readByte();
             PalettedContainer.Data<T> data = this.createOrReuseData(this.data, i);
             data.palette.read(friendlyByteBuf);
-            friendlyByteBuf.readLongArray(data.storage.getRaw());
+            friendlyByteBuf.readFixedSizeLongArray(data.storage.getRaw());
             this.data = data;
         } finally {
             this.release();
@@ -331,7 +331,7 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
         public void write(FriendlyByteBuf friendlyByteBuf) {
             friendlyByteBuf.writeByte(this.storage.getBits());
             this.palette.write(friendlyByteBuf);
-            friendlyByteBuf.writeLongArray(this.storage.getRaw());
+            friendlyByteBuf.writeFixedSizeLongArray(this.storage.getRaw());
         }
 
         public PalettedContainer.Data<T> copy(PaletteResize<T> paletteResize) {

@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.Consumer;
 import net.minecraft.core.component.DataComponentGetter;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
@@ -15,7 +14,7 @@ public record SeededContainerLoot(ResourceKey<LootTable> lootTable, long seed) i
     private static final Component UNKNOWN_CONTENTS = Component.translatable("item.container.loot_table.unknown");
     public static final Codec<SeededContainerLoot> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                ResourceKey.codec(Registries.LOOT_TABLE).fieldOf("loot_table").forGetter(SeededContainerLoot::lootTable),
+                LootTable.KEY_CODEC.fieldOf("loot_table").forGetter(SeededContainerLoot::lootTable),
                 Codec.LONG.optionalFieldOf("seed", 0L).forGetter(SeededContainerLoot::seed)
             )
             .apply(instance, SeededContainerLoot::new)

@@ -1,12 +1,18 @@
 package net.minecraft.core;
 
+import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.nbt.FloatTag;
-import net.minecraft.nbt.ListTag;
+import java.util.List;
+import net.minecraft.Util;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.Mth;
 
-public class Rotations {
+public record Rotations(float x, float y, float z) {
+    public static final Codec<Rotations> CODEC = Codec.FLOAT
+        .listOf()
+        .comapFlatMap(
+            list -> Util.fixedSize((List<Float>)list, 3).map(listx -> new Rotations((Float)listx.get(0), (Float)listx.get(1), (Float)listx.get(2))),
+            rotations -> List.of(rotations.x(), rotations.y(), rotations.z())
+        );
     public static final StreamCodec<ByteBuf, Rotations> STREAM_CODEC = new StreamCodec<ByteBuf, Rotations>() {
         public Rotations decode(ByteBuf byteBuf) {
             return new Rotations(byteBuf.readFloat(), byteBuf.readFloat(), byteBuf.readFloat());
@@ -18,55 +24,11 @@ public class Rotations {
             byteBuf.writeFloat(rotations.z);
         }
     };
-    protected final float x;
-    protected final float y;
-    protected final float z;
 
-    public Rotations(float f, float g, float h) {
-        this.x = !Float.isInfinite(f) && !Float.isNaN(f) ? f % 360.0F : 0.0F;
-        this.y = !Float.isInfinite(g) && !Float.isNaN(g) ? g % 360.0F : 0.0F;
-        this.z = !Float.isInfinite(h) && !Float.isNaN(h) ? h % 360.0F : 0.0F;
-    }
-
-    public Rotations(ListTag listTag) {
-        this(listTag.getFloat(0), listTag.getFloat(1), listTag.getFloat(2));
-    }
-
-    public ListTag save() {
-        ListTag listTag = new ListTag();
-        listTag.add(FloatTag.valueOf(this.x));
-        listTag.add(FloatTag.valueOf(this.y));
-        listTag.add(FloatTag.valueOf(this.z));
-        return listTag;
-    }
-
-    @Override
-    public boolean equals(Object object) {
-        return !(object instanceof Rotations rotations) ? false : this.x == rotations.x && this.y == rotations.y && this.z == rotations.z;
-    }
-
-    public float getX() {
-        return this.x;
-    }
-
-    public float getY() {
-        return this.y;
-    }
-
-    public float getZ() {
-        return this.z;
-    }
-
-    public float getWrappedX() {
-        return Mth.wrapDegrees(this.x);
-    }
-
-    public float getWrappedY() {
-        return Mth.wrapDegrees(this.y);
-    }
-
-    public float getWrappedZ() {
-        return Mth.wrapDegrees(this.z);
+    public Rotations {
+        x = !Float.isInfinite(x) && !Float.isNaN(x) ? x % 360.0F : 0.0F;
+        y = !Float.isInfinite(y) && !Float.isNaN(y) ? y % 360.0F : 0.0F;
+        z = !Float.isInfinite(z) && !Float.isNaN(z) ? z % 360.0F : 0.0F;
     }
 }
 

@@ -1,33 +1,25 @@
 package net.minecraft.client.renderer.block.model.multipart;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonDeserializer;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonSyntaxException;
+import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
-import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.block.model.MultiVariant;
-import net.minecraft.client.renderer.block.model.UnbakedBlockStateModel;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.MultiPartBakedModel;
 import net.minecraft.client.resources.model.ResolvableModel;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 
 @Environment(EnvType.CLIENT)
-public class MultiPart implements UnbakedBlockStateModel {
+public class MultiPart implements BlockStateModel.Unbaked {
     private final List<MultiPart.InstantiatedSelector> selectors;
 
     MultiPart(List<MultiPart.InstantiatedSelector> list) {
@@ -57,12 +49,12 @@ public class MultiPart implements UnbakedBlockStateModel {
     }
 
     @Override
-    public BakedModel bake(ModelBaker modelBaker) {
+    public BlockStateModel bake(ModelBaker modelBaker) {
         List<MultiPartBakedModel.Selector> list = new ArrayList<>(this.selectors.size());
 
         for (MultiPart.InstantiatedSelector instantiatedSelector : this.selectors) {
-            BakedModel bakedModel = instantiatedSelector.variant.bake(modelBaker);
-            list.add(new MultiPartBakedModel.Selector(instantiatedSelector.predicate, bakedModel));
+            BlockStateModel blockStateModel = instantiatedSelector.variant.bake(modelBaker);
+            list.add(new MultiPartBakedModel.Selector(instantiatedSelector.predicate, blockStateModel));
         }
 
         return new MultiPartBakedModel(list);
@@ -70,36 +62,17 @@ public class MultiPart implements UnbakedBlockStateModel {
 
     @Environment(EnvType.CLIENT)
     public record Definition(List<Selector> selectors) {
+        public static final Codec<MultiPart.Definition> CODEC = ExtraCodecs.nonEmptyList(Selector.CODEC.listOf())
+            .xmap(MultiPart.Definition::new, MultiPart.Definition::selectors);
+
         public MultiPart instantiate(StateDefinition<Block, BlockState> stateDefinition) {
-            List<MultiPart.InstantiatedSelector> list = this.selectors
-                .stream()
-                .map(selector -> new MultiPart.InstantiatedSelector(selector.getPredicate(stateDefinition), selector.getVariant()))
-                .toList();
+            List<MultiPart.InstantiatedSelector> list = new ArrayList<>(this.selectors.size());
+
+            for (Selector selector : this.selectors) {
+                list.add(new MultiPart.InstantiatedSelector(selector.instantiate(stateDefinition), selector.variant()));
+            }
+
             return new MultiPart(list);
-        }
-
-        public Set<MultiVariant> getMultiVariants() {
-            return this.selectors.stream().map(Selector::getVariant).collect(Collectors.toSet());
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class Deserializer implements JsonDeserializer<MultiPart.Definition> {
-        public MultiPart.Definition deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            return new MultiPart.Definition(this.getSelectors(jsonDeserializationContext, jsonElement.getAsJsonArray()));
-        }
-
-        private List<Selector> getSelectors(JsonDeserializationContext jsonDeserializationContext, JsonArray jsonArray) {
-            List<Selector> list = new ArrayList<>();
-            if (jsonArray.isEmpty()) {
-                throw new JsonSyntaxException("Empty selector array");
-            }
-
-            for (JsonElement jsonElement : jsonArray) {
-                list.add(jsonDeserializationContext.deserialize(jsonElement, Selector.class));
-            }
-
-            return list;
         }
     }
 

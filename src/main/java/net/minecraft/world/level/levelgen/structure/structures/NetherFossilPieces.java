@@ -60,7 +60,7 @@ public class NetherFossilPieces {
                 StructurePieceType.NETHER_FOSSIL,
                 compoundTag,
                 structureTemplateManager,
-                resourceLocation -> makeSettings(Rotation.valueOf(compoundTag.getString("Rot")))
+                resourceLocation -> makeSettings(compoundTag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow())
             );
         }
 
@@ -71,7 +71,7 @@ public class NetherFossilPieces {
         @Override
         protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
             super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
-            compoundTag.putString("Rot", this.placeSettings.getRotation().name());
+            compoundTag.store("Rot", Rotation.LEGACY_CODEC, this.placeSettings.getRotation());
         }
 
         @Override

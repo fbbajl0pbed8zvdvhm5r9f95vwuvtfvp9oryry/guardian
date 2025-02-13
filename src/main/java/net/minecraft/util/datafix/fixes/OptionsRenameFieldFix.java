@@ -2,10 +2,8 @@ package net.minecraft.util.datafix.fixes;
 
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
-import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
-import com.mojang.serialization.Dynamic;
 
 public class OptionsRenameFieldFix extends DataFix {
     private final String fixName;
@@ -24,12 +22,7 @@ public class OptionsRenameFieldFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             this.fixName,
             this.getInputSchema().getType(References.OPTIONS),
-            typed -> typed.update(
-                DSL.remainderFinder(),
-                dynamic -> DataFixUtils.orElse(
-                    dynamic.get(this.fieldFrom).result().map(dynamic2 -> dynamic.set(this.fieldTo, (Dynamic<?>)dynamic2).remove(this.fieldFrom)), dynamic
-                )
-            )
+            typed -> typed.update(DSL.remainderFinder(), dynamic -> dynamic.renameField(this.fieldFrom, this.fieldTo))
         );
     }
 }

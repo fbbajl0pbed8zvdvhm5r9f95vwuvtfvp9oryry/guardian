@@ -4,6 +4,8 @@ import com.google.common.net.InetAddresses;
 import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.net.InetSocketAddress;
 import java.util.Collection;
 import java.util.HashSet;
@@ -28,6 +30,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -192,6 +195,7 @@ public class ServerPlayer extends Player {
     private static final AttributeModifier CREATIVE_ENTITY_INTERACTION_RANGE_MODIFIER = new AttributeModifier(
         ResourceLocation.withDefaultNamespace("creative_mode_entity_range"), 2.0, AttributeModifier.Operation.ADD_VALUE
     );
+    private static final Component SPAWN_SET_MESSAGE = Component.translatable("block.minecraft.set_spawn");
     public ServerGamePacketListenerImpl connection;
     public final MinecraftServer server;
     public final ServerPlayerGameMode gameMode;
@@ -230,11 +234,8 @@ public class ServerPlayer extends Player {
     private Vec3 enteredLavaOnVehiclePosition;
     private SectionPos lastSectionPos = SectionPos.of(0, 0, 0);
     private ChunkTrackingView chunkTrackingView = ChunkTrackingView.EMPTY;
-    private ResourceKey<Level> respawnDimension = Level.OVERWORLD;
     @Nullable
-    private BlockPos respawnPosition;
-    private boolean respawnForced;
-    private float respawnAngle;
+    private ServerPlayer.RespawnConfig respawnConfig;
     private final TextFilter textFilter;
     private boolean textFilteringEnabled;
     private boolean allowsListing;
@@ -408,11 +409,7 @@ public class ServerPlayer extends Player {
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
         this.wardenSpawnTracker = compoundTag.read("warden_spawn_tracker", WardenSpawnTracker.CODEC).orElseGet(WardenSpawnTracker::new);
-        if (compoundTag.contains("enteredNetherPosition", 10)) {
-            CompoundTag compoundTag2 = compoundTag.getCompound("enteredNetherPosition");
-            this.enteredNetherPosition = new Vec3(compoundTag2.getDouble("x"), compoundTag2.getDouble("y"), compoundTag2.getDouble("z"));
-        }
-
+        this.enteredNetherPosition = compoundTag.read("entered_nether_pos", Vec3.CODEC).orElse(null);
         this.seenCredits = compoundTag.getBoolean("seenCredits");
         if (compoundTag.contains("recipeBook", 10)) {
             this.recipeBook.fromNbt(compoundTag.getCompound("recipeBook"), resourceKey -> this.server.getRecipeManager().byKey(resourceKey).isPresent());
@@ -422,13 +419,7 @@ public class ServerPlayer extends Player {
             this.stopSleeping();
         }
 
-        if (compoundTag.contains("SpawnX", 99) && compoundTag.contains("SpawnY", 99) && compoundTag.contains("SpawnZ", 99)) {
-            this.respawnPosition = new BlockPos(compoundTag.getInt("SpawnX"), compoundTag.getInt("SpawnY"), compoundTag.getInt("SpawnZ"));
-            this.respawnForced = compoundTag.getBoolean("SpawnForced");
-            this.respawnAngle = compoundTag.getFloat("SpawnAngle");
-            this.respawnDimension = compoundTag.read("SpawnDimension", Level.RESOURCE_KEY_CODEC).orElse(Level.OVERWORLD);
-        }
-
+        this.respawnConfig = compoundTag.read("respawn", ServerPlayer.RespawnConfig.CODEC).orElse(null);
         this.spawnExtraParticlesOnFall = compoundTag.getBoolean("spawn_extra_particles_on_fall");
         this.raidOmenPosition = compoundTag.read("raid_omen_position", BlockPos.CODEC).orElse(null);
     }
@@ -439,31 +430,13 @@ public class ServerPlayer extends Player {
         compoundTag.store("warden_spawn_tracker", WardenSpawnTracker.CODEC, this.wardenSpawnTracker);
         this.storeGameTypes(compoundTag);
         compoundTag.putBoolean("seenCredits", this.seenCredits);
-        if (this.enteredNetherPosition != null) {
-            CompoundTag compoundTag2 = new CompoundTag();
-            compoundTag2.putDouble("x", this.enteredNetherPosition.x);
-            compoundTag2.putDouble("y", this.enteredNetherPosition.y);
-            compoundTag2.putDouble("z", this.enteredNetherPosition.z);
-            compoundTag.put("enteredNetherPosition", compoundTag2);
-        }
-
+        compoundTag.storeNullable("entered_nether_pos", Vec3.CODEC, this.enteredNetherPosition);
         this.saveParentVehicle(compoundTag);
         compoundTag.put("recipeBook", this.recipeBook.toNbt());
         compoundTag.putString("Dimension", this.level().dimension().location().toString());
-        if (this.respawnPosition != null) {
-            compoundTag.putInt("SpawnX", this.respawnPosition.getX());
-            compoundTag.putInt("SpawnY", this.respawnPosition.getY());
-            compoundTag.putInt("SpawnZ", this.respawnPosition.getZ());
-            compoundTag.putBoolean("SpawnForced", this.respawnForced);
-            compoundTag.putFloat("SpawnAngle", this.respawnAngle);
-            compoundTag.store("SpawnDimension", Level.RESOURCE_KEY_CODEC, this.respawnDimension);
-        }
-
+        compoundTag.storeNullable("respawn", ServerPlayer.RespawnConfig.CODEC, this.respawnConfig);
         compoundTag.putBoolean("spawn_extra_particles_on_fall", this.spawnExtraParticlesOnFall);
-        if (this.raidOmenPosition != null) {
-            compoundTag.store("raid_omen_position", BlockPos.CODEC, this.raidOmenPosition);
-        }
-
+        compoundTag.storeNullable("raid_omen_position", BlockPos.CODEC, this.raidOmenPosition);
         this.saveEnderPearls(compoundTag);
     }
 
@@ -474,7 +447,7 @@ public class ServerPlayer extends Player {
             CompoundTag compoundTag2 = new CompoundTag();
             CompoundTag compoundTag3 = new CompoundTag();
             entity.save(compoundTag3);
-            compoundTag2.putUUID("Attach", entity2.getUUID());
+            compoundTag2.store("Attach", UUIDUtil.CODEC, entity2.getUUID());
             compoundTag2.put("Entity", compoundTag3);
             compoundTag.put("RootVehicle", compoundTag2);
         }
@@ -490,13 +463,7 @@ public class ServerPlayer extends Player {
                 return;
             }
 
-            UUID uUID;
-            if (compoundTag.hasUUID("Attach")) {
-                uUID = compoundTag.getUUID("Attach");
-            } else {
-                uUID = null;
-            }
-
+            UUID uUID = compoundTag.read("Attach", UUIDUtil.CODEC).orElse(null);
             if (entity.getUUID().equals(uUID)) {
                 this.startRiding(entity, true);
             } else {
@@ -944,12 +911,10 @@ public class ServerPlayer extends Player {
     }
 
     public TeleportTransition findRespawnPositionAndUseSpawnBlock(boolean bl, TeleportTransition.PostTeleportTransition postTeleportTransition) {
-        BlockPos blockPos = this.getRespawnPosition();
-        float f = this.getRespawnAngle();
-        boolean bl2 = this.isRespawnForced();
-        ServerLevel serverLevel = this.server.getLevel(this.getRespawnDimension());
-        if (serverLevel != null && blockPos != null) {
-            Optional<ServerPlayer.RespawnPosAngle> optional = findRespawnAndUseSpawnBlock(serverLevel, blockPos, f, bl2, bl);
+        ServerPlayer.RespawnConfig respawnConfig = this.getRespawnConfig();
+        ServerLevel serverLevel = this.server.getLevel(ServerPlayer.RespawnConfig.getDimensionOrDefault(respawnConfig));
+        if (serverLevel != null && respawnConfig != null) {
+            Optional<ServerPlayer.RespawnPosAngle> optional = findRespawnAndUseSpawnBlock(serverLevel, respawnConfig, bl);
             if (optional.isPresent()) {
                 ServerPlayer.RespawnPosAngle respawnPosAngle = optional.get();
                 return new TeleportTransition(serverLevel, respawnPosAngle.position(), Vec3.ZERO, respawnPosAngle.yaw(), 0.0F, postTeleportTransition);
@@ -962,13 +927,16 @@ public class ServerPlayer extends Player {
     }
 
     private static Optional<ServerPlayer.RespawnPosAngle> findRespawnAndUseSpawnBlock(
-        ServerLevel serverLevel, BlockPos blockPos, float f, boolean bl, boolean bl2
+        ServerLevel serverLevel, ServerPlayer.RespawnConfig respawnConfig, boolean bl
     ) {
+        BlockPos blockPos = respawnConfig.pos;
+        float f = respawnConfig.angle;
+        boolean bl2 = respawnConfig.forced;
         BlockState blockState = serverLevel.getBlockState(blockPos);
         Block block = blockState.getBlock();
-        if (block instanceof RespawnAnchorBlock && (bl || blockState.getValue(RespawnAnchorBlock.CHARGE) > 0) && RespawnAnchorBlock.canSetSpawn(serverLevel)) {
+        if (block instanceof RespawnAnchorBlock && (bl2 || blockState.getValue(RespawnAnchorBlock.CHARGE) > 0) && RespawnAnchorBlock.canSetSpawn(serverLevel)) {
             Optional<Vec3> optional = RespawnAnchorBlock.findStandUpPosition(EntityType.PLAYER, serverLevel, blockPos);
-            if (!bl && bl2 && optional.isPresent()) {
+            if (!bl2 && bl && optional.isPresent()) {
                 serverLevel.setBlock(blockPos, blockState.setValue(RespawnAnchorBlock.CHARGE, blockState.getValue(RespawnAnchorBlock.CHARGE) - 1), 3);
             }
 
@@ -979,7 +947,7 @@ public class ServerPlayer extends Player {
                     .map(vec3 -> ServerPlayer.RespawnPosAngle.of(vec3, blockPos));
             }
 
-            if (!bl) {
+            if (!bl2) {
                 return Optional.empty();
             }
 
@@ -1112,7 +1080,7 @@ public class ServerPlayer extends Player {
             return Either.left(Player.BedSleepingProblem.OBSTRUCTED);
         }
 
-        this.setRespawnPosition(this.level().dimension(), blockPos, this.getYRot(), false, true);
+        this.setRespawnPosition(new ServerPlayer.RespawnConfig(this.level().dimension(), blockPos, this.getYRot(), false), true);
         if (this.level().isBrightOutside()) {
             return Either.left(Player.BedSleepingProblem.NOT_POSSIBLE_NOW);
         }
@@ -1850,45 +1818,20 @@ public class ServerPlayer extends Player {
     }
 
     @Nullable
-    public BlockPos getRespawnPosition() {
-        return this.respawnPosition;
-    }
-
-    public float getRespawnAngle() {
-        return this.respawnAngle;
-    }
-
-    public ResourceKey<Level> getRespawnDimension() {
-        return this.respawnDimension;
-    }
-
-    public boolean isRespawnForced() {
-        return this.respawnForced;
+    public ServerPlayer.RespawnConfig getRespawnConfig() {
+        return this.respawnConfig;
     }
 
     public void copyRespawnPosition(ServerPlayer serverPlayer) {
-        this.setRespawnPosition(
-            serverPlayer.getRespawnDimension(), serverPlayer.getRespawnPosition(), serverPlayer.getRespawnAngle(), serverPlayer.isRespawnForced(), false
-        );
+        this.setRespawnPosition(serverPlayer.respawnConfig, false);
     }
 
-    public void setRespawnPosition(ResourceKey<Level> resourceKey, @Nullable BlockPos blockPos, float f, boolean bl, boolean bl2) {
-        if (blockPos != null) {
-            boolean bl3 = blockPos.equals(this.respawnPosition) && resourceKey.equals(this.respawnDimension);
-            if (bl2 && !bl3) {
-                this.sendSystemMessage(Component.translatable("block.minecraft.set_spawn"));
-            }
-
-            this.respawnPosition = blockPos;
-            this.respawnDimension = resourceKey;
-            this.respawnAngle = f;
-            this.respawnForced = bl;
-        } else {
-            this.respawnPosition = null;
-            this.respawnDimension = Level.OVERWORLD;
-            this.respawnAngle = 0.0F;
-            this.respawnForced = false;
+    public void setRespawnPosition(@Nullable ServerPlayer.RespawnConfig respawnConfig, boolean bl) {
+        if (bl && respawnConfig != null && !respawnConfig.isSamePosition(this.respawnConfig)) {
+            this.sendSystemMessage(SPAWN_SET_MESSAGE);
         }
+
+        this.respawnConfig = respawnConfig;
     }
 
     public SectionPos getLastSectionPos() {
@@ -1942,7 +1885,7 @@ public class ServerPlayer extends Player {
 
     @Nullable
     private static GameType readPlayerMode(@Nullable CompoundTag compoundTag, String string) {
-        return compoundTag != null && compoundTag.contains(string, 99) ? GameType.byId(compoundTag.getInt(string)) : null;
+        return compoundTag != null ? compoundTag.read(string, GameType.LEGACY_ID_CODEC).orElse(null) : null;
     }
 
     private GameType calculateGameModeForNewPlayer(@Nullable GameType gameType) {
@@ -1962,11 +1905,9 @@ public class ServerPlayer extends Player {
     }
 
     private void storeGameTypes(CompoundTag compoundTag) {
-        compoundTag.putInt("playerGameType", this.gameMode.getGameModeForPlayer().getId());
+        compoundTag.store("playerGameType", GameType.LEGACY_ID_CODEC, this.gameMode.getGameModeForPlayer());
         GameType gameType = this.gameMode.getPreviousGameModeForPlayer();
-        if (gameType != null) {
-            compoundTag.putInt("previousPlayerGameType", gameType.getId());
-        }
+        compoundTag.storeNullable("previousPlayerGameType", GameType.LEGACY_ID_CODEC, gameType);
     }
 
     @Override
@@ -2160,6 +2101,26 @@ public class ServerPlayer extends Player {
     public static long placeEnderPearlTicket(ServerLevel serverLevel, ChunkPos chunkPos) {
         serverLevel.getChunkSource().addTicketWithRadius(TicketType.ENDER_PEARL, chunkPos, 2);
         return TicketType.ENDER_PEARL.timeout();
+    }
+
+    public record RespawnConfig(ResourceKey<Level> dimension, BlockPos pos, float angle, boolean forced) {
+        public static final Codec<ServerPlayer.RespawnConfig> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    Level.RESOURCE_KEY_CODEC.optionalFieldOf("dimension", Level.OVERWORLD).forGetter(ServerPlayer.RespawnConfig::dimension),
+                    BlockPos.CODEC.fieldOf("pos").forGetter(ServerPlayer.RespawnConfig::pos),
+                    Codec.FLOAT.optionalFieldOf("angle", 0.0F).forGetter(ServerPlayer.RespawnConfig::angle),
+                    Codec.BOOL.optionalFieldOf("forced", false).forGetter(ServerPlayer.RespawnConfig::forced)
+                )
+                .apply(instance, ServerPlayer.RespawnConfig::new)
+        );
+
+        static ResourceKey<Level> getDimensionOrDefault(@Nullable ServerPlayer.RespawnConfig respawnConfig) {
+            return respawnConfig != null ? respawnConfig.dimension() : Level.OVERWORLD;
+        }
+
+        public boolean isSamePosition(@Nullable ServerPlayer.RespawnConfig respawnConfig) {
+            return respawnConfig != null && this.dimension == respawnConfig.dimension && this.pos.equals(respawnConfig.pos);
+        }
     }
 
     record RespawnPosAngle(Vec3 position, float yaw) {

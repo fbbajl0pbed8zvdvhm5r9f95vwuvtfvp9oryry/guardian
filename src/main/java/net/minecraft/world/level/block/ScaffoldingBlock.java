@@ -135,7 +135,9 @@ public class ScaffoldingBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        if (collisionContext.isAbove(Shapes.block(), blockPos, true) && !collisionContext.isDescending()) {
+        if (collisionContext.isPlacement()) {
+            return Shapes.empty();
+        } else if (collisionContext.isAbove(Shapes.block(), blockPos, true) && !collisionContext.isDescending()) {
             return SHAPE_STABLE;
         } else {
             return blockState.getValue(DISTANCE) != 0 && blockState.getValue(BOTTOM) && collisionContext.isAbove(SHAPE_BELOW_BLOCK, blockPos, true)

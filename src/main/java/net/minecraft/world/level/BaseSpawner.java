@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.WeightedList;
@@ -21,6 +20,7 @@ import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 public abstract class BaseSpawner {
     public static final String SPAWN_DATA_TAG = "SpawnData";
@@ -90,17 +90,16 @@ public abstract class BaseSpawner {
                         return;
                     }
 
-                    ListTag listTag = compoundTag.getList("Pos", 6);
-                    int j = listTag.size();
-                    double d = j >= 1
-                        ? listTag.getDouble(0)
-                        : blockPos.getX() + (randomSource.nextDouble() - randomSource.nextDouble()) * this.spawnRange + 0.5;
-                    double e = j >= 2 ? listTag.getDouble(1) : blockPos.getY() + randomSource.nextInt(3) - 1;
-                    double f = j >= 3
-                        ? listTag.getDouble(2)
-                        : blockPos.getZ() + (randomSource.nextDouble() - randomSource.nextDouble()) * this.spawnRange + 0.5;
-                    if (serverLevel.noCollision(optional.get().getSpawnAABB(d, e, f))) {
-                        BlockPos blockPos2 = BlockPos.containing(d, e, f);
+                    Vec3 vec3 = compoundTag.read("Pos", Vec3.CODEC)
+                        .orElseGet(
+                            () -> new Vec3(
+                                blockPos.getX() + (randomSource.nextDouble() - randomSource.nextDouble()) * this.spawnRange + 0.5,
+                                blockPos.getY() + randomSource.nextInt(3) - 1,
+                                blockPos.getZ() + (randomSource.nextDouble() - randomSource.nextDouble()) * this.spawnRange + 0.5
+                            )
+                        );
+                    if (serverLevel.noCollision(optional.get().getSpawnAABB(vec3.x, vec3.y, vec3.z))) {
+                        BlockPos blockPos2 = BlockPos.containing(vec3);
                         if (spawnData.getCustomSpawnRules().isPresent()) {
                             if (!optional.get().getCategory().isFriendly() && serverLevel.getDifficulty() == Difficulty.PEACEFUL) {
                                 continue;
@@ -117,7 +116,7 @@ public abstract class BaseSpawner {
                         }
 
                         Entity entity = EntityType.loadEntityRecursive(compoundTag, serverLevel, EntitySpawnReason.SPAWNER, entityx -> {
-                            entityx.snapTo(d, e, f, entityx.getYRot(), entityx.getXRot());
+                            entityx.snapTo(vec3.x, vec3.y, vec3.z, entityx.getYRot(), entityx.getXRot());
                             return entityx;
                         });
                         if (entity == null) {
@@ -125,14 +124,14 @@ public abstract class BaseSpawner {
                             return;
                         }
 
-                        int k = serverLevel.getEntities(
+                        int j = serverLevel.getEntities(
                                 EntityTypeTest.forExactClass(entity.getClass()),
                                 new AABB(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1)
                                     .inflate(this.spawnRange),
                                 EntitySelector.NO_SPECTATORS
                             )
                             .size();
-                        if (k >= this.maxNearbyEntities) {
+                        if (j >= this.maxNearbyEntities) {
                             this.delay(serverLevel, blockPos);
                             return;
                         }
@@ -218,10 +217,7 @@ public abstract class BaseSpawner {
         compoundTag.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
         compoundTag.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
         compoundTag.putShort("SpawnRange", (short)this.spawnRange);
-        if (this.nextSpawnData != null) {
-            compoundTag.store("SpawnData", SpawnData.CODEC, this.nextSpawnData);
-        }
-
+        compoundTag.storeNullable("SpawnData", SpawnData.CODEC, this.nextSpawnData);
         compoundTag.store("SpawnPotentials", SpawnData.LIST_CODEC, this.spawnPotentials);
         return compoundTag;
     }

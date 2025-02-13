@@ -15,7 +15,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -347,10 +346,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
 
         this.writeLeashData(compoundTag, this.leashData);
         compoundTag.putBoolean("LeftHanded", this.isLeftHanded());
-        if (this.lootTable.isPresent()) {
-            compoundTag.putString("DeathLootTable", this.lootTable.get().location().toString());
-        }
-
+        this.lootTable.ifPresent(resourceKey -> compoundTag.store("DeathLootTable", LootTable.KEY_CODEC, (ResourceKey<LootTable>)resourceKey));
         if (this.lootTableSeed != 0L) {
             compoundTag.putLong("DeathLootTableSeed", this.lootTableSeed);
         }
@@ -369,13 +365,8 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         this.dropChances = compoundTag.read("drop_chances", DropChances.CODEC, registryOps).orElse(DropChances.DEFAULT);
         this.readLeashData(compoundTag);
         this.setLeftHanded(compoundTag.getBoolean("LeftHanded"));
-        if (compoundTag.contains("DeathLootTable", 8)) {
-            this.lootTable = Optional.of(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.parse(compoundTag.getString("DeathLootTable"))));
-        } else {
-            this.lootTable = Optional.empty();
-        }
-
-        this.lootTableSeed = compoundTag.getLong("DeathLootTableSeed");
+        this.lootTable = compoundTag.read("DeathLoothTable", LootTable.KEY_CODEC);
+        this.lootTableSeed = compoundTag.getLongOrDefault("DeathLootTableSeed", 0L);
         this.setNoAi(compoundTag.getBoolean("NoAI"));
     }
 

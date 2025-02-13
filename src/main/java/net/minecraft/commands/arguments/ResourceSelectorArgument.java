@@ -86,9 +86,13 @@ public class ResourceSelectorArgument<T> implements ArgumentType<Collection<Hold
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SharedSuggestionProvider.suggest(
-            this.registryLookup.listElementIds().map(ResourceKey::location).map(ResourceLocation::toString), suggestionsBuilder
-        );
+        return commandContext.getSource() instanceof SharedSuggestionProvider sharedSuggestionProvider
+            ? sharedSuggestionProvider.suggestRegistryElements(
+                this.registryKey, SharedSuggestionProvider.ElementSuggestionType.ELEMENTS, suggestionsBuilder, commandContext
+            )
+            : SharedSuggestionProvider.suggest(
+                this.registryLookup.listElementIds().map(ResourceKey::location).map(ResourceLocation::toString), suggestionsBuilder
+            );
     }
 
     @Override

@@ -61,12 +61,8 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 
 public class Turtle extends Animal {
-    private static final EntityDataAccessor<BlockPos> HOME_POS = SynchedEntityData.defineId(Turtle.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Boolean> HAS_EGG = SynchedEntityData.defineId(Turtle.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> LAYING_EGG = SynchedEntityData.defineId(Turtle.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<BlockPos> TRAVEL_POS = SynchedEntityData.defineId(Turtle.class, EntityDataSerializers.BLOCK_POS);
-    private static final EntityDataAccessor<Boolean> GOING_HOME = SynchedEntityData.defineId(Turtle.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Boolean> TRAVELLING = SynchedEntityData.defineId(Turtle.class, EntityDataSerializers.BOOLEAN);
     private static final float BABY_SCALE = 0.3F;
     private static final EntityDimensions BABY_DIMENSIONS = EntityType.TURTLE
         .getDimensions()
@@ -74,6 +70,10 @@ public class Turtle extends Animal {
         .scale(0.3F);
     int layEggCounter;
     public static final TargetingConditions.Selector BABY_ON_LAND_SELECTOR = (livingEntity, serverLevel) -> livingEntity.isBaby() && !livingEntity.isInWater();
+    BlockPos homePos = BlockPos.ZERO;
+    @Nullable
+    BlockPos travelPos;
+    boolean goingHome;
 
     public Turtle(EntityType<? extends Turtle> entityType, Level level) {
         super(entityType, level);
@@ -85,19 +85,7 @@ public class Turtle extends Animal {
     }
 
     public void setHomePos(BlockPos blockPos) {
-        this.entityData.set(HOME_POS, blockPos);
-    }
-
-    BlockPos getHomePos() {
-        return this.entityData.get(HOME_POS);
-    }
-
-    void setTravelPos(BlockPos blockPos) {
-        this.entityData.set(TRAVEL_POS, blockPos);
-    }
-
-    BlockPos getTravelPos() {
-        return this.entityData.get(TRAVEL_POS);
+        this.homePos = blockPos;
     }
 
     public boolean hasEgg() {
@@ -117,57 +105,25 @@ public class Turtle extends Animal {
         this.entityData.set(LAYING_EGG, bl);
     }
 
-    boolean isGoingHome() {
-        return this.entityData.get(GOING_HOME);
-    }
-
-    void setGoingHome(boolean bl) {
-        this.entityData.set(GOING_HOME, bl);
-    }
-
-    boolean isTravelling() {
-        return this.entityData.get(TRAVELLING);
-    }
-
-    void setTravelling(boolean bl) {
-        this.entityData.set(TRAVELLING, bl);
-    }
-
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(HOME_POS, BlockPos.ZERO);
         builder.define(HAS_EGG, false);
-        builder.define(TRAVEL_POS, BlockPos.ZERO);
-        builder.define(GOING_HOME, false);
-        builder.define(TRAVELLING, false);
         builder.define(LAYING_EGG, false);
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        compoundTag.putInt("HomePosX", this.getHomePos().getX());
-        compoundTag.putInt("HomePosY", this.getHomePos().getY());
-        compoundTag.putInt("HomePosZ", this.getHomePos().getZ());
-        compoundTag.putBoolean("HasEgg", this.hasEgg());
-        compoundTag.putInt("TravelPosX", this.getTravelPos().getX());
-        compoundTag.putInt("TravelPosY", this.getTravelPos().getY());
-        compoundTag.putInt("TravelPosZ", this.getTravelPos().getZ());
+        compoundTag.store("home_pos", BlockPos.CODEC, this.homePos);
+        compoundTag.putBoolean("has_egg", this.hasEgg());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
-        int i = compoundTag.getInt("HomePosX");
-        int j = compoundTag.getInt("HomePosY");
-        int k = compoundTag.getInt("HomePosZ");
-        this.setHomePos(new BlockPos(i, j, k));
+        this.setHomePos(compoundTag.read("home_pos", BlockPos.CODEC).orElse(this.blockPosition()));
         super.readAdditionalSaveData(compoundTag);
-        this.setHasEgg(compoundTag.getBoolean("HasEgg"));
-        int l = compoundTag.getInt("TravelPosX");
-        int m = compoundTag.getInt("TravelPosY");
-        int n = compoundTag.getInt("TravelPosZ");
-        this.setTravelPos(new BlockPos(l, m, n));
+        this.setHasEgg(compoundTag.getBoolean("has_egg"));
     }
 
     @Nullable
@@ -179,7 +135,6 @@ public class Turtle extends Animal {
         @Nullable SpawnGroupData spawnGroupData
     ) {
         this.setHomePos(this.blockPosition());
-        this.setTravelPos(BlockPos.ZERO);
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
     }
 
@@ -285,7 +240,7 @@ public class Turtle extends Animal {
 
     @Override
     public float getWalkTargetValue(BlockPos blockPos, LevelReader levelReader) {
-        if (!this.isGoingHome() && levelReader.getFluidState(blockPos).is(FluidTags.WATER)) {
+        if (!this.goingHome && levelReader.getFluidState(blockPos).is(FluidTags.WATER)) {
             return 10.0F;
         } else {
             return TurtleEggBlock.onSand(levelReader, blockPos) ? 10.0F : levelReader.getPathfindingCostFromLightLevels(blockPos);
@@ -318,7 +273,7 @@ public class Turtle extends Animal {
             this.moveRelative(0.1F, vec3);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
-            if (this.getTarget() == null && (!this.isGoingHome() || !this.getHomePos().closerToCenterThan(this.position(), 20.0))) {
+            if (this.getTarget() == null && (!this.goingHome || !this.homePos.closerToCenterThan(this.position(), 20.0))) {
                 this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.005, 0.0));
             }
         } else {
@@ -400,32 +355,32 @@ public class Turtle extends Animal {
             } else {
                 return this.turtle.getRandom().nextInt(reducedTickDelay(700)) != 0
                     ? false
-                    : !this.turtle.getHomePos().closerToCenterThan(this.turtle.position(), 64.0);
+                    : !this.turtle.homePos.closerToCenterThan(this.turtle.position(), 64.0);
             }
         }
 
         @Override
         public void start() {
-            this.turtle.setGoingHome(true);
+            this.turtle.goingHome = true;
             this.stuck = false;
             this.closeToHomeTryTicks = 0;
         }
 
         @Override
         public void stop() {
-            this.turtle.setGoingHome(false);
+            this.turtle.goingHome = false;
         }
 
         @Override
         public boolean canContinueToUse() {
-            return !this.turtle.getHomePos().closerToCenterThan(this.turtle.position(), 7.0)
+            return !this.turtle.homePos.closerToCenterThan(this.turtle.position(), 7.0)
                 && !this.stuck
                 && this.closeToHomeTryTicks <= this.adjustedTickDelay(600);
         }
 
         @Override
         public void tick() {
-            BlockPos blockPos = this.turtle.getHomePos();
+            BlockPos blockPos = this.turtle.homePos;
             boolean bl = blockPos.closerToCenterThan(this.turtle.position(), 16.0);
             if (bl) {
                 this.closeToHomeTryTicks++;
@@ -472,7 +427,7 @@ public class Turtle extends Animal {
             if (this.turtle.isBaby() && !this.turtle.isInWater()) {
                 return super.canUse();
             } else {
-                return !this.turtle.isGoingHome() && !this.turtle.isInWater() && !this.turtle.hasEgg() ? super.canUse() : false;
+                return !this.turtle.goingHome && !this.turtle.isInWater() && !this.turtle.hasEgg() ? super.canUse() : false;
             }
         }
 
@@ -497,12 +452,12 @@ public class Turtle extends Animal {
 
         @Override
         public boolean canUse() {
-            return this.turtle.hasEgg() && this.turtle.getHomePos().closerToCenterThan(this.turtle.position(), 9.0) ? super.canUse() : false;
+            return this.turtle.hasEgg() && this.turtle.homePos.closerToCenterThan(this.turtle.position(), 9.0) ? super.canUse() : false;
         }
 
         @Override
         public boolean canContinueToUse() {
-            return super.canContinueToUse() && this.turtle.hasEgg() && this.turtle.getHomePos().closerToCenterThan(this.turtle.position(), 9.0);
+            return super.canContinueToUse() && this.turtle.hasEgg() && this.turtle.homePos.closerToCenterThan(this.turtle.position(), 9.0);
         }
 
         @Override
@@ -547,7 +502,7 @@ public class Turtle extends Animal {
         private void updateSpeed() {
             if (this.turtle.isInWater()) {
                 this.turtle.setDeltaMovement(this.turtle.getDeltaMovement().add(0.0, 0.005, 0.0));
-                if (!this.turtle.getHomePos().closerToCenterThan(this.turtle.position(), 16.0)) {
+                if (!this.turtle.homePos.closerToCenterThan(this.turtle.position(), 16.0)) {
                     this.turtle.setSpeed(Math.max(this.turtle.getSpeed() / 2.0F, 0.08F));
                 }
 
@@ -614,7 +569,7 @@ public class Turtle extends Animal {
 
         @Override
         public boolean isStableDestination(BlockPos blockPos) {
-            return this.mob instanceof Turtle turtle && turtle.isTravelling()
+            return this.mob instanceof Turtle turtle && turtle.travelPos != null
                 ? this.level.getBlockState(blockPos).is(Blocks.WATER)
                 : !this.level.getBlockState(blockPos.below()).isAir();
         }
@@ -630,7 +585,7 @@ public class Turtle extends Animal {
 
         @Override
         public boolean canUse() {
-            return !this.mob.isInWater() && !this.turtle.isGoingHome() && !this.turtle.hasEgg() ? super.canUse() : false;
+            return !this.mob.isInWater() && !this.turtle.goingHome && !this.turtle.hasEgg() ? super.canUse() : false;
         }
     }
 
@@ -646,7 +601,7 @@ public class Turtle extends Animal {
 
         @Override
         public boolean canUse() {
-            return !this.turtle.isGoingHome() && !this.turtle.hasEgg() && this.turtle.isInWater();
+            return !this.turtle.goingHome && !this.turtle.hasEgg() && this.turtle.isInWater();
         }
 
         @Override
@@ -661,47 +616,49 @@ public class Turtle extends Animal {
                 l = 0;
             }
 
-            BlockPos blockPos = BlockPos.containing(k + this.turtle.getX(), l + this.turtle.getY(), m + this.turtle.getZ());
-            this.turtle.setTravelPos(blockPos);
-            this.turtle.setTravelling(true);
+            this.turtle.travelPos = BlockPos.containing(k + this.turtle.getX(), l + this.turtle.getY(), m + this.turtle.getZ());
             this.stuck = false;
         }
 
         @Override
         public void tick() {
-            if (this.turtle.getNavigation().isDone()) {
-                Vec3 vec3 = Vec3.atBottomCenterOf(this.turtle.getTravelPos());
-                Vec3 vec32 = DefaultRandomPos.getPosTowards(this.turtle, 16, 3, vec3, (float) (Math.PI / 10));
-                if (vec32 == null) {
-                    vec32 = DefaultRandomPos.getPosTowards(this.turtle, 8, 7, vec3, (float) (Math.PI / 2));
-                }
-
-                if (vec32 != null) {
-                    int i = Mth.floor(vec32.x);
-                    int j = Mth.floor(vec32.z);
-                    int k = 34;
-                    if (!this.turtle.level().hasChunksAt(i - 34, j - 34, i + 34, j + 34)) {
-                        vec32 = null;
+            if (this.turtle.travelPos == null) {
+                this.stuck = true;
+            } else {
+                if (this.turtle.getNavigation().isDone()) {
+                    Vec3 vec3 = Vec3.atBottomCenterOf(this.turtle.travelPos);
+                    Vec3 vec32 = DefaultRandomPos.getPosTowards(this.turtle, 16, 3, vec3, (float) (Math.PI / 10));
+                    if (vec32 == null) {
+                        vec32 = DefaultRandomPos.getPosTowards(this.turtle, 8, 7, vec3, (float) (Math.PI / 2));
                     }
-                }
 
-                if (vec32 == null) {
-                    this.stuck = true;
-                    return;
-                }
+                    if (vec32 != null) {
+                        int i = Mth.floor(vec32.x);
+                        int j = Mth.floor(vec32.z);
+                        int k = 34;
+                        if (!this.turtle.level().hasChunksAt(i - 34, j - 34, i + 34, j + 34)) {
+                            vec32 = null;
+                        }
+                    }
 
-                this.turtle.getNavigation().moveTo(vec32.x, vec32.y, vec32.z, this.speedModifier);
+                    if (vec32 == null) {
+                        this.stuck = true;
+                        return;
+                    }
+
+                    this.turtle.getNavigation().moveTo(vec32.x, vec32.y, vec32.z, this.speedModifier);
+                }
             }
         }
 
         @Override
         public boolean canContinueToUse() {
-            return !this.turtle.getNavigation().isDone() && !this.stuck && !this.turtle.isGoingHome() && !this.turtle.isInLove() && !this.turtle.hasEgg();
+            return !this.turtle.getNavigation().isDone() && !this.stuck && !this.turtle.goingHome && !this.turtle.isInLove() && !this.turtle.hasEgg();
         }
 
         @Override
         public void stop() {
-            this.turtle.setTravelling(false);
+            this.turtle.travelPos = null;
             super.stop();
         }
     }

@@ -272,9 +272,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         compoundTag.put("ScheduledEvents", this.scheduledEvents.store());
         compoundTag.putInt("WanderingTraderSpawnDelay", this.wanderingTraderSpawnDelay);
         compoundTag.putInt("WanderingTraderSpawnChance", this.wanderingTraderSpawnChance);
-        if (this.wanderingTraderId != null) {
-            compoundTag.putUUID("WanderingTraderId", this.wanderingTraderId);
-        }
+        compoundTag.storeNullable("WanderingTraderId", UUIDUtil.CODEC, this.wanderingTraderId);
     }
 
     private static ListTag stringCollectionToTag(Set<String> set) {

@@ -15,7 +15,6 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -193,25 +192,23 @@ public final class TrialSpawner {
         RandomSource randomSource = serverLevel.getRandom();
         SpawnData spawnData = this.data.getOrCreateNextSpawnData(this, serverLevel.getRandom());
         CompoundTag compoundTag = spawnData.entityToSpawn();
-        ListTag listTag = compoundTag.getList("Pos", 6);
         Optional<EntityType<?>> optional = EntityType.by(compoundTag);
         if (optional.isEmpty()) {
             return Optional.empty();
         }
 
-        int i = listTag.size();
-        double d = i >= 1
-            ? listTag.getDouble(0)
-            : blockPos.getX() + (randomSource.nextDouble() - randomSource.nextDouble()) * this.getConfig().spawnRange() + 0.5;
-        double e = i >= 2 ? listTag.getDouble(1) : blockPos.getY() + randomSource.nextInt(3) - 1;
-        double f = i >= 3
-            ? listTag.getDouble(2)
-            : blockPos.getZ() + (randomSource.nextDouble() - randomSource.nextDouble()) * this.getConfig().spawnRange() + 0.5;
-        if (!serverLevel.noCollision(optional.get().getSpawnAABB(d, e, f))) {
+        Vec3 vec3 = compoundTag.read("Pos", Vec3.CODEC)
+            .orElseGet(
+                () -> new Vec3(
+                    blockPos.getX() + (randomSource.nextDouble() - randomSource.nextDouble()) * this.getConfig().spawnRange() + 0.5,
+                    blockPos.getY() + randomSource.nextInt(3) - 1,
+                    blockPos.getZ() + (randomSource.nextDouble() - randomSource.nextDouble()) * this.getConfig().spawnRange() + 0.5
+                )
+            );
+        if (!serverLevel.noCollision(optional.get().getSpawnAABB(vec3.x, vec3.y, vec3.z))) {
             return Optional.empty();
         }
 
-        Vec3 vec3 = new Vec3(d, e, f);
         if (!inLineOfSight(serverLevel, blockPos.getCenter(), vec3)) {
             return Optional.empty();
         }
@@ -229,7 +226,7 @@ public final class TrialSpawner {
         }
 
         Entity entity = EntityType.loadEntityRecursive(compoundTag, serverLevel, EntitySpawnReason.TRIAL_SPAWNER, entityx -> {
-            entityx.snapTo(d, e, f, randomSource.nextFloat() * 360.0F, 0.0F);
+            entityx.snapTo(vec3.x, vec3.y, vec3.z, randomSource.nextFloat() * 360.0F, 0.0F);
             return entityx;
         });
         if (entity == null) {

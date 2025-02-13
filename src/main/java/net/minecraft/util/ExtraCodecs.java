@@ -62,6 +62,7 @@ import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.joml.AxisAngle4f;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -97,7 +98,7 @@ public class ExtraCodecs {
             .apply(instance, AxisAngle4f::new)
     );
     public static final Codec<Quaternionf> QUATERNIONF = Codec.withAlternative(QUATERNIONF_COMPONENTS, AXISANGLE4F.xmap(Quaternionf::new, AxisAngle4f::new));
-    public static final Codec<Matrix4f> MATRIX4F = Codec.FLOAT.listOf().comapFlatMap(list -> Util.fixedSize((List<Float>)list, 16).map(listx -> {
+    public static final Codec<Matrix4fc> MATRIX4F = Codec.FLOAT.listOf().comapFlatMap(list -> Util.fixedSize((List<Float>)list, 16).map(listx -> {
         Matrix4f matrix4f = new Matrix4f();
 
         for (int i = 0; i < listx.size(); i++) {
@@ -105,11 +106,11 @@ public class ExtraCodecs {
         }
 
         return matrix4f.determineProperties();
-    }), matrix4f -> {
+    }), matrix4fc -> {
         FloatList floatList = new FloatArrayList(16);
 
         for (int i = 0; i < 16; i++) {
-            floatList.add(matrix4f.getRowColumn(i >> 2, i & 3));
+            floatList.add(matrix4fc.getRowColumn(i >> 2, i & 3));
         }
 
         return floatList;
@@ -578,6 +579,17 @@ public class ExtraCodecs {
                 return optional.isEmpty() ? DataResult.success(dynamicOps.emptyMap()) : codec.encode(optional.get(), dynamicOps, object);
             }
         };
+    }
+
+    @Deprecated
+    public static <E extends Enum<E>> Codec<E> legacyEnum(Function<String, E> function) {
+        return Codec.STRING.comapFlatMap(string -> {
+            try {
+                return DataResult.success(function.apply(string));
+            } catch (IllegalArgumentException illegalArgumentException) {
+                return DataResult.error(() -> "No value with id: " + string);
+            }
+        }, Enum::toString);
     }
 
     public static class LateBoundIdMapper<I, V> {

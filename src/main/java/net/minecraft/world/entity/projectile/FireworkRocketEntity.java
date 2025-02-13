@@ -8,15 +8,19 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.item.ItemStack;
@@ -200,7 +204,7 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     @Override
     protected void onHitBlock(BlockHitResult blockHitResult) {
         BlockPos blockPos = new BlockPos(blockHitResult.getBlockPos());
-        this.level().getBlockState(blockPos).entityInside(this.level(), blockPos, this);
+        this.level().getBlockState(blockPos).entityInside(this.level(), blockPos, this, InsideBlockEffectApplier.NOOP);
         if (this.level() instanceof ServerLevel serverLevel && this.hasExplosion()) {
             this.explode(serverLevel);
         }
@@ -272,7 +276,8 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
         super.addAdditionalSaveData(compoundTag);
         compoundTag.putInt("Life", this.life);
         compoundTag.putInt("LifeTime", this.lifetime);
-        compoundTag.put("FireworksItem", this.getItem().save(this.registryAccess()));
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        compoundTag.store("FireworksItem", ItemStack.CODEC, registryOps, this.getItem());
         compoundTag.putBoolean("ShotAtAngle", this.entityData.get(DATA_SHOT_AT_ANGLE));
     }
 
@@ -281,16 +286,8 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
         super.readAdditionalSaveData(compoundTag);
         this.life = compoundTag.getInt("Life");
         this.lifetime = compoundTag.getInt("LifeTime");
-        if (compoundTag.contains("FireworksItem", 10)) {
-            this.entityData
-                .set(
-                    DATA_ID_FIREWORKS_ITEM,
-                    ItemStack.parse(this.registryAccess(), compoundTag.getCompound("FireworksItem")).orElseGet(FireworkRocketEntity::getDefaultItem)
-                );
-        } else {
-            this.entityData.set(DATA_ID_FIREWORKS_ITEM, getDefaultItem());
-        }
-
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        this.entityData.set(DATA_ID_FIREWORKS_ITEM, compoundTag.read("FireworksItem", ItemStack.CODEC, registryOps).orElse(getDefaultItem()));
         if (compoundTag.contains("ShotAtAngle")) {
             this.entityData.set(DATA_SHOT_AT_ANGLE, compoundTag.getBoolean("ShotAtAngle"));
         }

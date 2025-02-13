@@ -97,6 +97,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     private static final float TAME_HEALTH = 40.0F;
     private static final float ARMOR_REPAIR_UNIT = 0.125F;
     public static final float DEFAULT_TAIL_ANGLE = (float) (Math.PI / 5);
+    private static final DyeColor DEFAULT_COLLAR_COLOR = DyeColor.RED;
     private float interestedAngle;
     private float interestedAngleO;
     private boolean isWet;
@@ -196,7 +197,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         super.defineSynchedData(builder);
         builder.define(DATA_VARIANT_ID, VariantUtils.getDefaultOrAny(this.registryAccess(), WolfVariants.DEFAULT));
         builder.define(DATA_INTERESTED_ID, false);
-        builder.define(DATA_COLLAR_COLOR, DyeColor.RED.getId());
+        builder.define(DATA_COLLAR_COLOR, DEFAULT_COLLAR_COLOR.getId());
         builder.define(DATA_REMAINING_ANGER_TIME, 0);
     }
 
@@ -208,7 +209,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        compoundTag.putByte("CollarColor", (byte)this.getCollarColor().getId());
+        compoundTag.store("CollarColor", DyeColor.LEGACY_ID_CODEC, this.getCollarColor());
         VariantUtils.writeVariant(compoundTag, this.getVariant());
         this.addPersistentAngerSaveData(compoundTag);
     }
@@ -217,10 +218,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
         VariantUtils.readVariant(compoundTag, this.registryAccess(), Registries.WOLF_VARIANT).ifPresent(this::setVariant);
-        if (compoundTag.contains("CollarColor", 99)) {
-            this.setCollarColor(DyeColor.byId(compoundTag.getInt("CollarColor")));
-        }
-
+        this.setCollarColor(compoundTag.read("CollarColor", DyeColor.LEGACY_ID_CODEC).orElse(DEFAULT_COLLAR_COLOR));
         this.readPersistentAngerSaveData(this.level(), compoundTag);
     }
 

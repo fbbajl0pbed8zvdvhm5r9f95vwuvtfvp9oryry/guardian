@@ -3,15 +3,17 @@ package net.minecraft.network.protocol.game;
 import com.google.common.collect.Lists;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.LongArrayTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -23,35 +25,30 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 public class ClientboundLevelChunkPacketData {
+    private static final StreamCodec<ByteBuf, Map<Heightmap.Types, long[]>> HEIGHTMAPS_STREAM_CODEC = ByteBufCodecs.map(
+        i -> new EnumMap<>(Heightmap.Types.class), Heightmap.Types.STREAM_CODEC, ByteBufCodecs.LONG_ARRAY
+    );
     private static final int TWO_MEGABYTES = 2097152;
-    private final CompoundTag heightmaps;
+    private final Map<Heightmap.Types, long[]> heightmaps;
     private final byte[] buffer;
     private final List<ClientboundLevelChunkPacketData.BlockEntityInfo> blockEntitiesData;
 
     public ClientboundLevelChunkPacketData(LevelChunk levelChunk) {
-        this.heightmaps = new CompoundTag();
-
-        for (Entry<Heightmap.Types, Heightmap> entry : levelChunk.getHeightmaps()) {
-            if (entry.getKey().sendToClient()) {
-                this.heightmaps.put(entry.getKey().getSerializationKey(), new LongArrayTag(entry.getValue().getRawData()));
-            }
-        }
-
+        this.heightmaps = levelChunk.getHeightmaps()
+            .stream()
+            .filter(entryx -> ((Heightmap.Types)entryx.getKey()).sendToClient())
+            .collect(Collectors.toMap(Entry::getKey, entryx -> (long[])((Heightmap)entryx.getValue()).getRawData().clone()));
         this.buffer = new byte[calculateChunkSize(levelChunk)];
         extractChunkData(new FriendlyByteBuf(this.getWriteBuffer()), levelChunk);
         this.blockEntitiesData = Lists.newArrayList();
 
-        for (Entry<BlockPos, BlockEntity> entry2 : levelChunk.getBlockEntities().entrySet()) {
-            this.blockEntitiesData.add(ClientboundLevelChunkPacketData.BlockEntityInfo.create(entry2.getValue()));
+        for (Entry<BlockPos, BlockEntity> entry : levelChunk.getBlockEntities().entrySet()) {
+            this.blockEntitiesData.add(ClientboundLevelChunkPacketData.BlockEntityInfo.create(entry.getValue()));
         }
     }
 
     public ClientboundLevelChunkPacketData(RegistryFriendlyByteBuf registryFriendlyByteBuf, int i, int j) {
-        this.heightmaps = registryFriendlyByteBuf.readNbt();
-        if (this.heightmaps == null) {
-            throw new RuntimeException("Can't read heightmap in packet for [" + i + ", " + j + "]");
-        }
-
+        this.heightmaps = HEIGHTMAPS_STREAM_CODEC.decode(registryFriendlyByteBuf);
         int k = registryFriendlyByteBuf.readVarInt();
         if (k > 2097152) {
             throw new RuntimeException("Chunk Packet trying to allocate too much memory on read.");
@@ -63,7 +60,7 @@ public class ClientboundLevelChunkPacketData {
     }
 
     public void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        registryFriendlyByteBuf.writeNbt(this.heightmaps);
+        HEIGHTMAPS_STREAM_CODEC.encode(registryFriendlyByteBuf, this.heightmaps);
         registryFriendlyByteBuf.writeVarInt(this.buffer.length);
         registryFriendlyByteBuf.writeBytes(this.buffer);
         ClientboundLevelChunkPacketData.BlockEntityInfo.LIST_STREAM_CODEC.encode(registryFriendlyByteBuf, this.blockEntitiesData);
@@ -112,7 +109,7 @@ public class ClientboundLevelChunkPacketData {
         return new FriendlyByteBuf(Unpooled.wrappedBuffer(this.buffer));
     }
 
-    public CompoundTag getHeightmaps() {
+    public Map<Heightmap.Types, long[]> getHeightmaps() {
         return this.heightmaps;
     }
 

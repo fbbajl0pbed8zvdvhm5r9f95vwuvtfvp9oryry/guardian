@@ -8,11 +8,12 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
@@ -166,13 +167,9 @@ public class BrushableBlockEntity extends BlockEntity {
     }
 
     private boolean tryLoadLootTable(CompoundTag compoundTag) {
-        if (compoundTag.contains("LootTable", 8)) {
-            this.lootTable = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.parse(compoundTag.getString("LootTable")));
-            this.lootTableSeed = compoundTag.getLong("LootTableSeed");
-            return true;
-        } else {
-            return false;
-        }
+        this.lootTable = compoundTag.read("LootTable", LootTable.KEY_CODEC).orElse(null);
+        this.lootTableSeed = compoundTag.getLongOrDefault("LootTableSeed", 0L);
+        return this.lootTable != null;
     }
 
     private boolean trySaveLootTable(CompoundTag compoundTag) {
@@ -180,7 +177,7 @@ public class BrushableBlockEntity extends BlockEntity {
             return false;
         }
 
-        compoundTag.putString("LootTable", this.lootTable.location().toString());
+        compoundTag.store("LootTable", LootTable.KEY_CODEC, this.lootTable);
         if (this.lootTableSeed != 0L) {
             compoundTag.putLong("LootTableSeed", this.lootTableSeed);
         }
@@ -191,12 +188,10 @@ public class BrushableBlockEntity extends BlockEntity {
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
         CompoundTag compoundTag = super.getUpdateTag(provider);
-        if (this.hitDirection != null) {
-            compoundTag.putInt("hit_direction", this.hitDirection.ordinal());
-        }
-
+        compoundTag.storeNullable("hit_direction", Direction.LEGACY_ID_CODEC, this.hitDirection);
         if (!this.item.isEmpty()) {
-            compoundTag.put("item", this.item.save(provider));
+            RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
+            compoundTag.store("item", ItemStack.CODEC, registryOps, this.item);
         }
 
         return compoundTag;
@@ -209,22 +204,22 @@ public class BrushableBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
-        if (!this.tryLoadLootTable(compoundTag) && compoundTag.contains("item")) {
-            this.item = ItemStack.parse(provider, compoundTag.getCompound("item")).orElse(ItemStack.EMPTY);
+        RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
+        if (!this.tryLoadLootTable(compoundTag)) {
+            this.item = compoundTag.read("item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY);
         } else {
             this.item = ItemStack.EMPTY;
         }
 
-        if (compoundTag.contains("hit_direction")) {
-            this.hitDirection = Direction.values()[compoundTag.getInt("hit_direction")];
-        }
+        this.hitDirection = compoundTag.read("hit_direction", Direction.LEGACY_ID_CODEC).orElse(null);
     }
 
     @Override
     protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.saveAdditional(compoundTag, provider);
         if (!this.trySaveLootTable(compoundTag) && !this.item.isEmpty()) {
-            compoundTag.put("item", this.item.save(provider));
+            RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
+            compoundTag.store("item", ItemStack.CODEC, registryOps, this.item);
         }
     }
 

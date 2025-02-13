@@ -80,6 +80,7 @@ import net.minecraft.util.datafix.fixes.ChunkRenamesFix;
 import net.minecraft.util.datafix.fixes.ChunkStatusFix;
 import net.minecraft.util.datafix.fixes.ChunkStatusFix2;
 import net.minecraft.util.datafix.fixes.ChunkStructuresTemplateRenameFix;
+import net.minecraft.util.datafix.fixes.ChunkTicketUnpackPosFix;
 import net.minecraft.util.datafix.fixes.ChunkToProtochunkFix;
 import net.minecraft.util.datafix.fixes.ColorlessShulkerEntityFix;
 import net.minecraft.util.datafix.fixes.ContainerBlockEntityLockPredicateFix;
@@ -148,6 +149,7 @@ import net.minecraft.util.datafix.fixes.GossipUUIDFix;
 import net.minecraft.util.datafix.fixes.HeightmapRenamingFix;
 import net.minecraft.util.datafix.fixes.HorseBodyArmorItemFix;
 import net.minecraft.util.datafix.fixes.IglooMetadataRemovalFix;
+import net.minecraft.util.datafix.fixes.InlineBlockPosFormatFix;
 import net.minecraft.util.datafix.fixes.InvalidBlockEntityLockFix;
 import net.minecraft.util.datafix.fixes.InvalidLockComponentFix;
 import net.minecraft.util.datafix.fixes.ItemBannerColorFix;
@@ -1556,6 +1558,7 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new TooltipDisplayComponentFix(schema259));
         Schema schema260 = dataFixerBuilder.addSchema(4309, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new RaidRenamesDataFix(schema260));
+        dataFixerBuilder.addFixer(new ChunkTicketUnpackPosFix(schema260));
         Schema schema261 = dataFixerBuilder.addSchema(4311, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(
             new AdvancementsRenameFix(
@@ -1564,6 +1567,8 @@ public class DataFixers {
         );
         Schema schema262 = dataFixerBuilder.addSchema(4312, V4312::new);
         dataFixerBuilder.addFixer(new PlayerEquipmentFix(schema262));
+        Schema schema263 = dataFixerBuilder.addSchema(4314, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new InlineBlockPosFormatFix(schema263));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(Map<String, String> map) {

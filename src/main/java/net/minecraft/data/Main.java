@@ -45,7 +45,6 @@ import net.minecraft.data.tags.PoiTypeTagsProvider;
 import net.minecraft.data.tags.StructureTagsProvider;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.data.tags.TradeRebalanceEnchantmentTagsProvider;
-import net.minecraft.data.tags.TradeRebalanceStructureTagsProvider;
 import net.minecraft.data.tags.VanillaBlockTagsProvider;
 import net.minecraft.data.tags.VanillaEnchantmentTagsProvider;
 import net.minecraft.data.tags.VanillaItemTagsProvider;
@@ -142,7 +141,6 @@ public class Main {
             )
         );
         packGenerator5.addProvider(bindRegistries(TradeRebalanceLootTableProvider::create, completableFuture));
-        packGenerator5.addProvider(bindRegistries(TradeRebalanceStructureTagsProvider::new, completableFuture));
         packGenerator5.addProvider(bindRegistries(TradeRebalanceEnchantmentTagsProvider::new, completableFuture));
         packGenerator2 = dataGenerator.getBuiltinDatapack(bl, "redstone_experiments");
         packGenerator2.addProvider(

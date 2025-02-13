@@ -73,6 +73,7 @@ public class Cat extends TamableAnimal {
     private static final EntityDataAccessor<Boolean> RELAX_STATE_ONE = SynchedEntityData.defineId(Cat.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_COLLAR_COLOR = SynchedEntityData.defineId(Cat.class, EntityDataSerializers.INT);
     private static final ResourceKey<CatVariant> DEFAULT_VARIANT = CatVariants.BLACK;
+    private static final DyeColor DEFAULT_COLLAR_COLOR = DyeColor.RED;
     @Nullable
     private Cat.CatAvoidEntityGoal<Player> avoidPlayersGoal;
     @Nullable
@@ -180,23 +181,21 @@ public class Cat extends TamableAnimal {
         builder.define(DATA_VARIANT_ID, VariantUtils.getDefaultOrAny(this.registryAccess(), DEFAULT_VARIANT));
         builder.define(IS_LYING, false);
         builder.define(RELAX_STATE_ONE, false);
-        builder.define(DATA_COLLAR_COLOR, DyeColor.RED.getId());
+        builder.define(DATA_COLLAR_COLOR, DEFAULT_COLLAR_COLOR.getId());
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
         VariantUtils.writeVariant(compoundTag, this.getVariant());
-        compoundTag.putByte("CollarColor", (byte)this.getCollarColor().getId());
+        compoundTag.store("CollarColor", DyeColor.LEGACY_ID_CODEC, this.getCollarColor());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
         VariantUtils.readVariant(compoundTag, this.registryAccess(), Registries.CAT_VARIANT).ifPresent(this::setVariant);
-        if (compoundTag.contains("CollarColor", 99)) {
-            this.setCollarColor(DyeColor.byId(compoundTag.getInt("CollarColor")));
-        }
+        this.setCollarColor(compoundTag.read("CollarColor", DyeColor.LEGACY_ID_CODEC).orElse(DEFAULT_COLLAR_COLOR));
     }
 
     @Override

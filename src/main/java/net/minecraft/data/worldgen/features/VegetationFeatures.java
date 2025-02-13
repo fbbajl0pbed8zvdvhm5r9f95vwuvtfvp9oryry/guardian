@@ -73,8 +73,6 @@ public class VegetationFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_BUSH = FeatureUtils.createKey("patch_bush");
     public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_LEAF_LITTER = FeatureUtils.createKey("patch_leaf_litter");
     public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_FIREFLY_BUSH = FeatureUtils.createKey("patch_firefly_bush");
-    public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_FIREFLY_BUSH_SPARSE = FeatureUtils.createKey("patch_firefly_bush_sparse");
-    public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_FIREFLY_BUSH_NEAR_WATER = FeatureUtils.createKey("patch_firefly_bush_near_water");
     public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_CACTUS = FeatureUtils.createKey("patch_cactus");
     public static final ResourceKey<ConfiguredFeature<?, ?>> PATCH_SUGAR_CANE = FeatureUtils.createKey("patch_sugar_cane");
     public static final ResourceKey<ConfiguredFeature<?, ?>> FLOWER_DEFAULT = FeatureUtils.createKey("flower_default");
@@ -344,31 +342,10 @@ public class VegetationFeatures {
         );
         FeatureUtils.register(
             bootstrapContext,
-            PATCH_FIREFLY_BUSH_SPARSE,
-            Feature.RANDOM_PATCH,
-            new RandomPatchConfiguration(
-                4, 7, 3, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.FIREFLY_BUSH)))
-            )
-        );
-        FeatureUtils.register(
-            bootstrapContext,
             PATCH_FIREFLY_BUSH,
             Feature.RANDOM_PATCH,
             new RandomPatchConfiguration(
                 20, 4, 3, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.FIREFLY_BUSH)))
-            )
-        );
-        FeatureUtils.register(
-            bootstrapContext,
-            PATCH_FIREFLY_BUSH_NEAR_WATER,
-            Feature.RANDOM_PATCH,
-            new RandomPatchConfiguration(
-                20,
-                4,
-                0,
-                PlacementUtils.inlinePlaced(
-                    Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.FIREFLY_BUSH)), nearWaterPredicate(Blocks.SUGAR_CANE)
-                )
             )
         );
         FeatureUtils.register(

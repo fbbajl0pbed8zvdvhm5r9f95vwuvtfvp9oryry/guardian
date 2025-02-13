@@ -296,7 +296,7 @@ public class PackSelectionScreen extends Screen {
             ResourceLocation var9;
             try (InputStream inputStream = ioSupplier.get()) {
                 NativeImage nativeImage = NativeImage.read(inputStream);
-                textureManager.register(resourceLocation, new DynamicTexture(nativeImage));
+                textureManager.register(resourceLocation, new DynamicTexture(resourceLocation::toString, nativeImage));
                 var9 = resourceLocation;
             }
 

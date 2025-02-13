@@ -135,14 +135,14 @@ public class Axolotl extends Animal implements Bucketable {
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        compoundTag.putInt("Variant", this.getVariant().getId());
+        compoundTag.store("Variant", Axolotl.Variant.LEGACY_CODEC, this.getVariant());
         compoundTag.putBoolean("FromBucket", this.fromBucket());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setVariant(Axolotl.Variant.byId(compoundTag.getInt("Variant")));
+        this.setVariant(compoundTag.read("Variant", Axolotl.Variant.LEGACY_CODEC).orElse(Axolotl.Variant.LUCY));
         this.setFromBucket(compoundTag.getBoolean("FromBucket"));
     }
 
@@ -615,6 +615,8 @@ public class Axolotl extends Animal implements Bucketable {
         private static final IntFunction<Axolotl.Variant> BY_ID = ByIdMap.continuous(Axolotl.Variant::getId, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
         public static final StreamCodec<ByteBuf, Axolotl.Variant> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Axolotl.Variant::getId);
         public static final Codec<Axolotl.Variant> CODEC = StringRepresentable.fromEnum(Axolotl.Variant::values);
+        @Deprecated
+        public static final Codec<Axolotl.Variant> LEGACY_CODEC = Codec.INT.xmap(BY_ID::apply, Axolotl.Variant::getId);
         private final int id;
         private final String name;
         private final boolean common;

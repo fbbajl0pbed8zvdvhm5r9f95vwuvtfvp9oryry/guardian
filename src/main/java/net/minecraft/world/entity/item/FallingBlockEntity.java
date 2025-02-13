@@ -6,9 +6,9 @@ import javax.annotation.Nullable;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -17,6 +17,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
@@ -277,7 +278,8 @@ public class FallingBlockEntity extends Entity {
 
     @Override
     protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        compoundTag.put("BlockState", NbtUtils.writeBlockState(this.blockState));
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        compoundTag.store("BlockState", BlockState.CODEC, registryOps, this.blockState);
         compoundTag.putInt("Time", this.time);
         compoundTag.putBoolean("DropItem", this.dropItem);
         compoundTag.putBoolean("HurtEntities", this.hurtEntities);
@@ -292,7 +294,8 @@ public class FallingBlockEntity extends Entity {
 
     @Override
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        this.blockState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), compoundTag.getCompound("BlockState"));
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        this.blockState = compoundTag.read("BlockState", BlockState.CODEC, registryOps).orElse(Blocks.SAND.defaultBlockState());
         this.time = compoundTag.getInt("Time");
         if (compoundTag.contains("HurtEntities", 99)) {
             this.hurtEntities = compoundTag.getBoolean("HurtEntities");
@@ -311,9 +314,6 @@ public class FallingBlockEntity extends Entity {
         }
 
         this.cancelDrop = compoundTag.getBoolean("CancelDrop");
-        if (this.blockState.isAir()) {
-            this.blockState = Blocks.SAND.defaultBlockState();
-        }
     }
 
     public void setHurtsEntities(float f, int i) {

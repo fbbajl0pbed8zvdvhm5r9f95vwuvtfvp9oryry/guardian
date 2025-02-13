@@ -10,6 +10,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.entity.InsideBlockEffectType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -128,12 +130,17 @@ public abstract class BaseFireBlock extends Block {
     protected abstract boolean canBurn(BlockState blockState);
 
     @Override
-    protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity) {
+    protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier) {
+        insideBlockEffectApplier.apply(InsideBlockEffectType.FIRE_IGNITE);
+        insideBlockEffectApplier.runAfter(InsideBlockEffectType.FIRE_IGNITE, entityx -> entityx.hurt(entityx.level().damageSources().inFire(), this.fireDamage));
+    }
+
+    public static void fireIgnite(Entity entity) {
         if (!entity.fireImmune()) {
             if (entity.getRemainingFireTicks() < 0) {
                 entity.setRemainingFireTicks(entity.getRemainingFireTicks() + 1);
             } else if (entity instanceof ServerPlayer) {
-                int i = level.getRandom().nextInt(1, 3);
+                int i = entity.level().getRandom().nextInt(1, 3);
                 entity.setRemainingFireTicks(entity.getRemainingFireTicks() + i);
             }
 
@@ -141,9 +148,6 @@ public abstract class BaseFireBlock extends Block {
                 entity.igniteForSeconds(8.0F);
             }
         }
-
-        entity.hurt(level.damageSources().inFire(), this.fireDamage);
-        super.entityInside(blockState, level, blockPos, entity);
     }
 
     @Override

@@ -643,11 +643,9 @@ public class GuiGraphics {
 
     private void renderItem(@Nullable LivingEntity livingEntity, @Nullable Level level, ItemStack itemStack, int i, int j, int k, int l) {
         if (!itemStack.isEmpty()) {
-            this.minecraft
-                .getItemModelResolver()
-                .updateForTopItem(this.scratchItemStackRenderState, itemStack, ItemDisplayContext.GUI, false, level, livingEntity, k);
+            this.minecraft.getItemModelResolver().updateForTopItem(this.scratchItemStackRenderState, itemStack, ItemDisplayContext.GUI, level, livingEntity, k);
             this.pose.pushPose();
-            this.pose.translate(i + 8, j + 8, 150 + (this.scratchItemStackRenderState.isGui3d() ? l : 0));
+            this.pose.translate(i + 8, j + 8, 150 + l);
 
             try {
                 this.pose.scale(16.0F, -16.0F, 16.0F);

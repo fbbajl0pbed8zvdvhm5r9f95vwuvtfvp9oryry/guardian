@@ -122,7 +122,7 @@ public record EntityPredicate(
 
         if (this.location.steppingOn.isPresent()) {
             Vec3 vec34 = Vec3.atCenterOf(entity.getOnPos());
-            if (!this.location.steppingOn.get().matches(serverLevel, vec34.x(), vec34.y(), vec34.z())) {
+            if (!entity.onGround() || !this.location.steppingOn.get().matches(serverLevel, vec34.x(), vec34.y(), vec34.z())) {
                 return false;
             }
         }

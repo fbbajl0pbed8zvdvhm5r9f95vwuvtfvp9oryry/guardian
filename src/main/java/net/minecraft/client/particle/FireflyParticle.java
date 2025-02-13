@@ -9,8 +9,10 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class FireflyParticle extends TextureSheetParticle {
-    private static final float PARTICLE_FADE_OUT_TIME = 0.5F;
-    private static final float PARTICLE_FADE_IN_TIME = 0.3F;
+    private static final float PARTICLE_FADE_OUT_LIGHT_TIME = 0.3F;
+    private static final float PARTICLE_FADE_IN_LIGHT_TIME = 0.1F;
+    private static final float PARTICLE_FADE_OUT_ALPHA_TIME = 0.5F;
+    private static final float PARTICLE_FADE_IN_ALPHA_TIME = 0.3F;
     private static final int PARTICLE_MIN_LIFETIME = 36;
     private static final int PARTICLE_MAX_LIFETIME = 180;
 
@@ -31,16 +33,7 @@ public class FireflyParticle extends TextureSheetParticle {
 
     @Override
     public int getLightColor(float f) {
-        float g = Mth.clamp((this.age + f) / this.lifetime, 0.0F, 1.0F);
-        if (g > 0.5F) {
-            float h = (1.0F - g) / 0.5F;
-            return (int)(255.0F * h);
-        } else if (g < 0.3F) {
-            float i = g / 0.3F;
-            return (int)(255.0F * i);
-        } else {
-            return 255;
-        }
+        return (int)(255.0F * getFadeAmount(this.getLifetimeProgress(this.age + f), 0.1F, 0.3F));
     }
 
     @Override
@@ -49,9 +42,22 @@ public class FireflyParticle extends TextureSheetParticle {
         if (!this.level.getBlockState(BlockPos.containing(this.x, this.y, this.z)).isAir()) {
             this.remove();
         } else {
+            this.setAlpha(getFadeAmount(this.getLifetimeProgress(this.age), 0.3F, 0.5F));
             if (Math.random() > 0.95 || this.age == 1) {
                 this.setParticleSpeed(-0.05F + 0.1F * Math.random(), -0.05F + 0.1F * Math.random(), -0.05F + 0.1F * Math.random());
             }
+        }
+    }
+
+    private float getLifetimeProgress(float f) {
+        return Mth.clamp(f / this.lifetime, 0.0F, 1.0F);
+    }
+
+    private static float getFadeAmount(float f, float g, float h) {
+        if (f >= 1.0F - g) {
+            return (1.0F - f) / g;
+        } else {
+            return f <= h ? f / h : 1.0F;
         }
     }
 
@@ -72,6 +78,7 @@ public class FireflyParticle extends TextureSheetParticle {
             fireflyParticle.setLifetime(clientLevel.random.nextIntBetweenInclusive(36, 180));
             fireflyParticle.scale(1.5F);
             fireflyParticle.pickSprite(this.sprite);
+            fireflyParticle.setAlpha(0.0F);
             return fireflyParticle;
         }
     }

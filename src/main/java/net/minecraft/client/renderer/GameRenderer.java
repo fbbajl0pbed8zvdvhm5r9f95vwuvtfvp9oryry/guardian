@@ -185,13 +185,7 @@ public class GameRenderer implements AutoCloseable {
         try {
             this.minecraft
                 .getShaderManager()
-                .preloadForStartup(
-                    resourceProvider,
-                    CoreShaders.RENDERTYPE_GUI,
-                    CoreShaders.RENDERTYPE_GUI_OVERLAY,
-                    CoreShaders.POSITION_TEX_COLOR,
-                    CoreShaders.POSITION_COLOR
-                );
+                .preloadForStartup(resourceProvider, RenderPipelines.GUI, RenderPipelines.GUI_OVERLAY, RenderPipelines.GUI_TEXTURED_OVERLAY);
         } catch (IOException | ShaderManager.CompilationException exception) {
             throw new RuntimeException("Could not preload shaders for loading UI", exception);
         }

@@ -6,7 +6,6 @@ import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import com.mojang.blaze3d.framegraph.FramePass;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
 import com.mojang.blaze3d.resource.RenderTargetDescriptor;
@@ -181,7 +180,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             this.entityOutlineTarget.destroyBuffers();
         }
 
-        this.entityOutlineTarget = new TextureTarget(this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight(), true);
+        this.entityOutlineTarget = new TextureTarget("Entity Outline", this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight(), true);
         this.entityOutlineTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
     }
 
@@ -202,16 +201,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
     public void doEntityOutline() {
         if (this.shouldShowEntityOutlines()) {
-            RenderSystem.enableBlend();
-            RenderSystem.blendFuncSeparate(
-                GlStateManager.SourceFactor.SRC_ALPHA,
-                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-                GlStateManager.SourceFactor.ZERO,
-                GlStateManager.DestFactor.ONE
-            );
-            this.entityOutlineTarget.blitAndBlendToScreen(this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight());
-            RenderSystem.disableBlend();
-            RenderSystem.defaultBlendFunc();
+            this.entityOutlineTarget.blitAndBlendToScreen();
         }
     }
 
@@ -502,7 +492,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             if (!Float.isNaN(k)) {
                 float l = this.ticks + f;
                 int m = this.level.getCloudColor(f);
-                this.addCloudsPass(frameGraphBuilder, matrix4f, matrix4f2, cloudStatus, camera.getPosition(), l, m, k + 0.33F);
+                this.addCloudsPass(frameGraphBuilder, cloudStatus, camera.getPosition(), l, m, k + 0.33F);
             }
         }
 
@@ -676,9 +666,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         });
     }
 
-    private void addCloudsPass(
-        FrameGraphBuilder frameGraphBuilder, Matrix4f matrix4f, Matrix4f matrix4f2, CloudStatus cloudStatus, Vec3 vec3, float f, int i, float g
-    ) {
+    private void addCloudsPass(FrameGraphBuilder frameGraphBuilder, CloudStatus cloudStatus, Vec3 vec3, float f, int i, float g) {
         FramePass framePass = frameGraphBuilder.addPass("clouds");
         if (this.targets.clouds != null) {
             this.targets.clouds = framePass.readsAndWrites(this.targets.clouds);
@@ -686,7 +674,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             this.targets.main = framePass.readsAndWrites(this.targets.main);
         }
 
-        framePass.executes(() -> this.cloudRenderer.render(i, cloudStatus, g, matrix4f, matrix4f2, vec3, f));
+        framePass.executes(() -> this.cloudRenderer.render(i, cloudStatus, g, vec3, f));
     }
 
     private void addWeatherPass(FrameGraphBuilder frameGraphBuilder, Vec3 vec3, float f, FogParameters fogParameters) {
@@ -890,7 +878,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     }
 
     private void checkPoseStack(PoseStack poseStack) {
-        if (!poseStack.clear()) {
+        if (!poseStack.isEmpty()) {
             throw new IllegalStateException("Pose stack not empty");
         }
     }
@@ -949,7 +937,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         boolean bl = renderType != RenderType.translucent();
         ObjectListIterator<SectionRenderDispatcher.RenderSection> objectListIterator = this.visibleSections.listIterator(bl ? 0 : this.visibleSections.size());
         renderType.setupRenderState();
-        CompiledShaderProgram compiledShaderProgram = RenderSystem.getShader();
+        CompiledShaderProgram compiledShaderProgram = renderType.getCompiledShaderProgram();
         if (compiledShaderProgram == null) {
             renderType.clearRenderState();
             zone.close();
@@ -1053,7 +1041,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         this.skyRenderer.renderSunMoonAndStars(poseStack, bufferSource, h, l, i, j, fogParameters);
                         bufferSource.endBatch();
                         if (this.shouldRenderDarkDisc(f)) {
-                            this.skyRenderer.renderDarkDisc(poseStack);
+                            this.skyRenderer.renderDarkDisc();
                         }
                     }
                 });

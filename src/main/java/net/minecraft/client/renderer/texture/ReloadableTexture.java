@@ -1,8 +1,8 @@
 package net.minecraft.client.renderer.texture;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.platform.TextureUtil;
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.TextureFormat;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -25,19 +25,17 @@ public abstract class ReloadableTexture extends AbstractTexture {
         boolean bl = textureContents.clamp();
         boolean bl2 = textureContents.blur();
         this.defaultBlur = bl2;
-        NativeImage nativeImage = textureContents.image();
-        if (!RenderSystem.isOnRenderThreadOrInit()) {
-            RenderSystem.recordRenderCall(() -> this.doLoad(nativeImage, bl2, bl));
-        } else {
+
+        try (NativeImage nativeImage = textureContents.image()) {
             this.doLoad(nativeImage, bl2, bl);
         }
     }
 
     private void doLoad(NativeImage nativeImage, boolean bl, boolean bl2) {
-        TextureUtil.prepareImage(this.getId(), 0, nativeImage.getWidth(), nativeImage.getHeight());
+        this.texture = new GpuTexture(this.resourceId::toString, TextureFormat.RGBA8, nativeImage.getWidth(), nativeImage.getHeight(), 1);
         this.setFilter(bl, false);
         this.setClamp(bl2);
-        nativeImage.upload(0, 0, 0, 0, 0, nativeImage.getWidth(), nativeImage.getHeight(), true);
+        this.texture.write(nativeImage);
     }
 
     public abstract TextureContents loadContents(ResourceManager resourceManager) throws IOException;

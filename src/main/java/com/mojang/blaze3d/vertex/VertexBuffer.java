@@ -3,6 +3,7 @@ package com.mojang.blaze3d.vertex;
 import com.mojang.blaze3d.buffers.BufferType;
 import com.mojang.blaze3d.buffers.BufferUsage;
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.nio.ByteBuffer;
@@ -140,8 +141,29 @@ public class VertexBuffer implements AutoCloseable {
     }
 
     public void drawWithShader(Matrix4f matrix4f, Matrix4f matrix4f2, @Nullable CompiledShaderProgram compiledShaderProgram) {
+        this.drawWithShader(matrix4f, matrix4f2, compiledShaderProgram, null);
+    }
+
+    public void drawWithRenderPipeline(RenderPipeline renderPipeline, @Nullable Consumer<CompiledShaderProgram> consumer) {
+        CompiledShaderProgram compiledShaderProgram = renderPipeline.getCompiledShaderProgram();
+        if (compiledShaderProgram != null) {
+            this.bind();
+            renderPipeline.apply();
+            this.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), renderPipeline.getCompiledShaderProgram(), consumer);
+            renderPipeline.clear();
+            unbind();
+        }
+    }
+
+    private void drawWithShader(
+        Matrix4f matrix4f, Matrix4f matrix4f2, @Nullable CompiledShaderProgram compiledShaderProgram, @Nullable Consumer<CompiledShaderProgram> consumer
+    ) {
         if (compiledShaderProgram != null) {
             RenderSystem.assertOnRenderThread();
+            if (consumer != null) {
+                consumer.accept(compiledShaderProgram);
+            }
+
             compiledShaderProgram.setDefaultUniforms(this.mode, matrix4f, matrix4f2, Minecraft.getInstance().getWindow());
             compiledShaderProgram.apply();
             this.draw();
@@ -150,9 +172,14 @@ public class VertexBuffer implements AutoCloseable {
     }
 
     public void drawWithRenderType(RenderType renderType) {
+        this.drawWithRenderType(renderType, null);
+    }
+
+    public void drawWithRenderType(RenderType renderType, @Nullable Consumer<CompiledShaderProgram> consumer) {
+        CompiledShaderProgram compiledShaderProgram = renderType.getCompiledShaderProgram();
         renderType.setupRenderState();
         this.bind();
-        this.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
+        this.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), compiledShaderProgram, consumer);
         unbind();
         renderType.clearRenderState();
     }

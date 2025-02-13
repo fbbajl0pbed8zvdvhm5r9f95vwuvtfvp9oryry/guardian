@@ -16,6 +16,7 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -48,6 +49,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -107,22 +109,17 @@ public class TestCommand {
         CommandSourceStack commandSourceStack = testFinder.source();
         ServerLevel serverLevel = commandSourceStack.getLevel();
         GameTestRunner.clearMarkers(serverLevel);
-        Stream<BlockPos> stream = testFinder.findTestPos();
-        int i = stream.mapToInt(blockPos -> {
-            if (serverLevel.getBlockEntity(blockPos) instanceof TestInstanceBlockEntity testInstanceBlockEntity) {
-                BoundingBox boundingBox = testInstanceBlockEntity.getStructureBoundingBox();
-                StructureUtils.clearSpaceForStructure(boundingBox, serverLevel);
-                return 1;
-            } else {
-                return 0;
-            }
-        }).sum();
-        if (i == 0) {
+        List<BoundingBox> list = testFinder.findTestPos()
+            .flatMap(blockPos -> serverLevel.getBlockEntity(blockPos, BlockEntityType.TEST_INSTANCE_BLOCK).stream())
+            .map(TestInstanceBlockEntity::getStructureBoundingBox)
+            .toList();
+        list.forEach(boundingBox -> StructureUtils.clearSpaceForStructure(boundingBox, serverLevel));
+        if (list.isEmpty()) {
             throw CLEAR_NO_TESTS.create();
         }
 
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.test.clear.success", i), true);
-        return i;
+        commandSourceStack.sendSuccess(() -> Component.translatable("commands.test.clear.success", list.size()), true);
+        return list.size();
     }
 
     private static int export(TestFinder testFinder) throws CommandSyntaxException {
@@ -558,7 +555,7 @@ public class TestCommand {
             BlockPos blockPos3 = blockPos2.offset(i - 1, 0, k - 1);
             BlockPos.betweenClosedStream(blockPos2, blockPos3)
                 .forEach(blockPosx -> serverLevel.setBlockAndUpdate(blockPosx, Blocks.BEDROCK.defaultBlockState()));
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.test.success", testInstanceBlockEntity.getTestName()), true);
+            commandSourceStack.sendSuccess(() -> Component.translatable("commands.test.create.success", testInstanceBlockEntity.getTestName()), true);
             return 1;
         } else {
             throw TOO_LARGE.create(48);

@@ -20,26 +20,26 @@ public interface PoolAliasBinding {
 
     Stream<ResourceKey<StructureTemplatePool>> allTargets();
 
-    static Direct direct(String string, String string2) {
+    static DirectPoolAlias direct(String string, String string2) {
         return direct(Pools.createKey(string), Pools.createKey(string2));
     }
 
-    static Direct direct(ResourceKey<StructureTemplatePool> resourceKey, ResourceKey<StructureTemplatePool> resourceKey2) {
-        return new Direct(resourceKey, resourceKey2);
+    static DirectPoolAlias direct(ResourceKey<StructureTemplatePool> resourceKey, ResourceKey<StructureTemplatePool> resourceKey2) {
+        return new DirectPoolAlias(resourceKey, resourceKey2);
     }
 
-    static Random random(String string, WeightedList<String> weightedList) {
+    static RandomPoolAlias random(String string, WeightedList<String> weightedList) {
         WeightedList.Builder<ResourceKey<StructureTemplatePool>> builder = WeightedList.builder();
         weightedList.unwrap().forEach(weighted -> builder.add(Pools.createKey(weighted.value()), weighted.weight()));
         return random(Pools.createKey(string), builder.build());
     }
 
-    static Random random(ResourceKey<StructureTemplatePool> resourceKey, WeightedList<ResourceKey<StructureTemplatePool>> weightedList) {
-        return new Random(resourceKey, weightedList);
+    static RandomPoolAlias random(ResourceKey<StructureTemplatePool> resourceKey, WeightedList<ResourceKey<StructureTemplatePool>> weightedList) {
+        return new RandomPoolAlias(resourceKey, weightedList);
     }
 
-    static RandomGroup randomGroup(WeightedList<List<PoolAliasBinding>> weightedList) {
-        return new RandomGroup(weightedList);
+    static RandomGroupPoolAlias randomGroup(WeightedList<List<PoolAliasBinding>> weightedList) {
+        return new RandomGroupPoolAlias(weightedList);
     }
 
     MapCodec<? extends PoolAliasBinding> codec();

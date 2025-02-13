@@ -1,11 +1,12 @@
 package net.minecraft.client.renderer.texture;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.platform.TextureUtil;
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -18,30 +19,27 @@ public class DynamicTexture extends AbstractTexture implements Dumpable {
     @Nullable
     private NativeImage pixels;
 
-    public DynamicTexture(NativeImage nativeImage) {
+    public DynamicTexture(Supplier<String> supplier, NativeImage nativeImage) {
         this.pixels = nativeImage;
-        if (!RenderSystem.isOnRenderThread()) {
-            RenderSystem.recordRenderCall(() -> {
-                TextureUtil.prepareImage(this.getId(), this.pixels.getWidth(), this.pixels.getHeight());
-                this.upload();
-            });
-        } else {
-            TextureUtil.prepareImage(this.getId(), this.pixels.getWidth(), this.pixels.getHeight());
-            this.upload();
-        }
+        this.texture = new GpuTexture(supplier, TextureFormat.RGBA8, this.pixels.getWidth(), this.pixels.getHeight(), 1);
+        this.upload();
     }
 
-    public DynamicTexture(int i, int j, boolean bl) {
+    public DynamicTexture(String string, int i, int j, boolean bl) {
         this.pixels = new NativeImage(i, j, bl);
-        TextureUtil.prepareImage(this.getId(), this.pixels.getWidth(), this.pixels.getHeight());
+        this.texture = new GpuTexture(string, TextureFormat.RGBA8, this.pixels.getWidth(), this.pixels.getHeight(), 1);
+    }
+
+    public DynamicTexture(Supplier<String> supplier, int i, int j, boolean bl) {
+        this.pixels = new NativeImage(i, j, bl);
+        this.texture = new GpuTexture(supplier, TextureFormat.RGBA8, this.pixels.getWidth(), this.pixels.getHeight(), 1);
     }
 
     public void upload() {
-        if (this.pixels != null) {
-            this.bind();
-            this.pixels.upload(0, 0, 0, false);
+        if (this.pixels != null && this.texture != null) {
+            this.texture.write(this.pixels);
         } else {
-            LOGGER.warn("Trying to upload disposed texture {}", this.getId());
+            LOGGER.warn("Trying to upload disposed texture {}", this.getTexture().getLabel());
         }
     }
 
@@ -62,9 +60,10 @@ public class DynamicTexture extends AbstractTexture implements Dumpable {
     public void close() {
         if (this.pixels != null) {
             this.pixels.close();
-            this.releaseId();
             this.pixels = null;
         }
+
+        super.close();
     }
 
     @Override

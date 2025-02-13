@@ -11,7 +11,6 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
@@ -54,7 +53,7 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
             }
 
             try {
-                ChunkPos chunkPos2 = readChunkPos(optional.get());
+                ChunkPos chunkPos2 = optional.get().read("Position", ChunkPos.CODEC).orElseThrow();
                 if (!Objects.equals(chunkPos, chunkPos2)) {
                     LOGGER.error("Chunk file at {} is in the wrong location. (Expected {}, got {})", chunkPos, chunkPos, chunkPos2);
                     this.level.getServer().reportMisplacedChunk(chunkPos2, chunkPos, this.simpleRegionStorage.storageInfo());
@@ -69,15 +68,6 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
             List<Entity> list = EntityType.loadEntitiesRecursive(listTag, this.level, EntitySpawnReason.LOAD).collect(ImmutableList.toImmutableList());
             return new ChunkEntities<>(chunkPos, list);
         }, this.entityDeserializerQueue::schedule);
-    }
-
-    private static ChunkPos readChunkPos(CompoundTag compoundTag) {
-        int[] is = compoundTag.getIntArray("Position");
-        return new ChunkPos(is[0], is[1]);
-    }
-
-    private static void writeChunkPos(CompoundTag compoundTag, ChunkPos chunkPos) {
-        compoundTag.put("Position", new IntArrayTag(new int[]{chunkPos.x, chunkPos.z}));
     }
 
     private static ChunkEntities<Entity> emptyChunk(ChunkPos chunkPos) {
@@ -101,7 +91,7 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
             });
             CompoundTag compoundTag = NbtUtils.addCurrentDataVersion(new CompoundTag());
             compoundTag.put("Entities", listTag);
-            writeChunkPos(compoundTag, chunkPos);
+            compoundTag.store("Position", ChunkPos.CODEC, chunkPos);
             this.reportSaveFailureIfPresent(this.simpleRegionStorage.write(chunkPos, compoundTag), chunkPos);
             this.emptyChunks.remove(chunkPos.toLong());
         }

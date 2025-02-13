@@ -8,7 +8,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -162,44 +161,38 @@ public class ArmorStand extends LivingEntity {
     }
 
     private void readPose(CompoundTag compoundTag) {
-        ListTag listTag = compoundTag.getList("Head", 5);
-        this.setHeadPose(listTag.isEmpty() ? DEFAULT_HEAD_POSE : new Rotations(listTag));
-        ListTag listTag2 = compoundTag.getList("Body", 5);
-        this.setBodyPose(listTag2.isEmpty() ? DEFAULT_BODY_POSE : new Rotations(listTag2));
-        ListTag listTag3 = compoundTag.getList("LeftArm", 5);
-        this.setLeftArmPose(listTag3.isEmpty() ? DEFAULT_LEFT_ARM_POSE : new Rotations(listTag3));
-        ListTag listTag4 = compoundTag.getList("RightArm", 5);
-        this.setRightArmPose(listTag4.isEmpty() ? DEFAULT_RIGHT_ARM_POSE : new Rotations(listTag4));
-        ListTag listTag5 = compoundTag.getList("LeftLeg", 5);
-        this.setLeftLegPose(listTag5.isEmpty() ? DEFAULT_LEFT_LEG_POSE : new Rotations(listTag5));
-        ListTag listTag6 = compoundTag.getList("RightLeg", 5);
-        this.setRightLegPose(listTag6.isEmpty() ? DEFAULT_RIGHT_LEG_POSE : new Rotations(listTag6));
+        this.setHeadPose(compoundTag.read("Head", Rotations.CODEC).orElse(DEFAULT_HEAD_POSE));
+        this.setBodyPose(compoundTag.read("Body", Rotations.CODEC).orElse(DEFAULT_BODY_POSE));
+        this.setLeftArmPose(compoundTag.read("LeftArm", Rotations.CODEC).orElse(DEFAULT_LEFT_ARM_POSE));
+        this.setRightArmPose(compoundTag.read("RightArm", Rotations.CODEC).orElse(DEFAULT_RIGHT_ARM_POSE));
+        this.setLeftLegPose(compoundTag.read("LeftLeg", Rotations.CODEC).orElse(DEFAULT_LEFT_LEG_POSE));
+        this.setRightLegPose(compoundTag.read("RightLeg", Rotations.CODEC).orElse(DEFAULT_RIGHT_LEG_POSE));
     }
 
     private CompoundTag writePose() {
         CompoundTag compoundTag = new CompoundTag();
         if (!DEFAULT_HEAD_POSE.equals(this.headPose)) {
-            compoundTag.put("Head", this.headPose.save());
+            compoundTag.store("Head", Rotations.CODEC, this.headPose);
         }
 
         if (!DEFAULT_BODY_POSE.equals(this.bodyPose)) {
-            compoundTag.put("Body", this.bodyPose.save());
+            compoundTag.store("Body", Rotations.CODEC, this.bodyPose);
         }
 
         if (!DEFAULT_LEFT_ARM_POSE.equals(this.leftArmPose)) {
-            compoundTag.put("LeftArm", this.leftArmPose.save());
+            compoundTag.store("LeftArm", Rotations.CODEC, this.leftArmPose);
         }
 
         if (!DEFAULT_RIGHT_ARM_POSE.equals(this.rightArmPose)) {
-            compoundTag.put("RightArm", this.rightArmPose.save());
+            compoundTag.store("RightArm", Rotations.CODEC, this.rightArmPose);
         }
 
         if (!DEFAULT_LEFT_LEG_POSE.equals(this.leftLegPose)) {
-            compoundTag.put("LeftLeg", this.leftLegPose.save());
+            compoundTag.store("LeftLeg", Rotations.CODEC, this.leftLegPose);
         }
 
         if (!DEFAULT_RIGHT_LEG_POSE.equals(this.rightLegPose)) {
-            compoundTag.put("RightLeg", this.rightLegPose.save());
+            compoundTag.store("RightLeg", Rotations.CODEC, this.rightLegPose);
         }
 
         return compoundTag;

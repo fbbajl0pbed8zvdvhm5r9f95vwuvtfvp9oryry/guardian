@@ -132,7 +132,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
-import org.checkerframework.dataflow.qual.SideEffectFree;
+import org.jetbrains.annotations.Contract;
 import org.slf4j.Logger;
 
 public abstract class LivingEntity extends Entity implements Attackable {
@@ -265,7 +265,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.brain = this.makeBrain(new Dynamic<>(nbtOps, nbtOps.createMap(ImmutableMap.of(nbtOps.createString("memories"), nbtOps.emptyMap()))));
     }
 
-    @SideEffectFree
+    @Contract(pure = true)
     protected EntityEquipment createEquipment() {
         return new EntityEquipment();
     }
@@ -714,11 +714,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
         }
 
         compoundTag.putBoolean("FallFlying", this.isFallFlying());
-        this.getSleepingPos().ifPresent(blockPos -> {
-            compoundTag.putInt("SleepingX", blockPos.getX());
-            compoundTag.putInt("SleepingY", blockPos.getY());
-            compoundTag.putInt("SleepingZ", blockPos.getZ());
-        });
+        this.getSleepingPos().ifPresent(blockPos -> compoundTag.store("sleeping_pos", BlockPos.CODEC, blockPos));
         DataResult<Tag> dataResult = this.brain.serializeStart(NbtOps.INSTANCE);
         dataResult.resultOrPartial(LOGGER::error).ifPresent(tag -> compoundTag.put("Brain", tag));
         if (this.lastHurtByPlayer != null) {
@@ -791,15 +787,13 @@ public abstract class LivingEntity extends Entity implements Attackable {
             this.setSharedFlag(7, true);
         }
 
-        if (compoundTag.contains("SleepingX", 99) && compoundTag.contains("SleepingY", 99) && compoundTag.contains("SleepingZ", 99)) {
-            BlockPos blockPos = new BlockPos(compoundTag.getInt("SleepingX"), compoundTag.getInt("SleepingY"), compoundTag.getInt("SleepingZ"));
+        compoundTag.read("sleeping_pos", BlockPos.CODEC).ifPresentOrElse(blockPos -> {
             this.setSleepingPos(blockPos);
             this.entityData.set(DATA_POSE, Pose.SLEEPING);
             if (!this.firstTick) {
                 this.setPosToBed(blockPos);
             }
-        }
-
+        }, this::clearSleepingPos);
         if (compoundTag.contains("Brain", 10)) {
             this.brain = this.makeBrain(new Dynamic<>(NbtOps.INSTANCE, compoundTag.get("Brain")));
         }
@@ -2431,8 +2425,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.setDeltaMovement(this.handleOnClimbable(this.getDeltaMovement()));
         this.move(MoverType.SELF, this.getDeltaMovement());
         Vec3 vec32 = this.getDeltaMovement();
-        if ((this.horizontalCollision || this.jumping)
-            && (this.onClimbable() || this.getInBlockState().is(Blocks.POWDER_SNOW) && PowderSnowBlock.canEntityWalkOnPowderSnow(this))) {
+        if ((this.horizontalCollision || this.jumping) && (this.onClimbable() || this.wasInPowderSnow && PowderSnowBlock.canEntityWalkOnPowderSnow(this))) {
             vec32 = new Vec3(vec32.x, 0.2, vec32.z);
         }
 
@@ -2813,13 +2806,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
         profilerFiller.pop();
         if (this.level() instanceof ServerLevel serverLevel) {
             profilerFiller.push("freezing");
-            if (!this.isDeadOrDying()) {
-                int j = this.getTicksFrozen();
-                if (this.isInPowderSnow && this.canFreeze()) {
-                    this.setTicksFrozen(Math.min(this.getTicksRequiredToFreeze(), j + 1));
-                } else {
-                    this.setTicksFrozen(Math.max(0, j - 2));
-                }
+            if (!this.isInPowderSnow || !this.canFreeze()) {
+                this.setTicksFrozen(Math.max(0, this.getTicksFrozen() - 2));
             }
 
             this.removeFrost();

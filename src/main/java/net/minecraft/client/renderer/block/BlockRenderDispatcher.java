@@ -12,8 +12,8 @@ import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SpecialBlockModelRenderer;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
@@ -49,11 +49,11 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
         BlockState blockState, BlockPos blockPos, BlockAndTintGetter blockAndTintGetter, PoseStack poseStack, VertexConsumer vertexConsumer
     ) {
         if (blockState.getRenderShape() == RenderShape.MODEL) {
-            BakedModel bakedModel = this.blockModelShaper.getBlockModel(blockState);
+            BlockStateModel blockStateModel = this.blockModelShaper.getBlockModel(blockState);
             long l = blockState.getSeed(blockPos);
             this.modelRenderer
                 .tesselateBlock(
-                    blockAndTintGetter, bakedModel, blockState, blockPos, poseStack, vertexConsumer, true, this.random, l, OverlayTexture.NO_OVERLAY
+                    blockAndTintGetter, blockStateModel, blockState, blockPos, poseStack, vertexConsumer, true, this.random, l, OverlayTexture.NO_OVERLAY
                 );
         }
     }
@@ -106,21 +106,21 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
         return this.modelRenderer;
     }
 
-    public BakedModel getBlockModel(BlockState blockState) {
+    public BlockStateModel getBlockModel(BlockState blockState) {
         return this.blockModelShaper.getBlockModel(blockState);
     }
 
     public void renderSingleBlock(BlockState blockState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
         RenderShape renderShape = blockState.getRenderShape();
         if (renderShape != RenderShape.INVISIBLE) {
-            BakedModel bakedModel = this.getBlockModel(blockState);
+            BlockStateModel blockStateModel = this.getBlockModel(blockState);
             int k = this.blockColors.getColor(blockState, null, null, 0);
             float f = (k >> 16 & 0xFF) / 255.0F;
             float g = (k >> 8 & 0xFF) / 255.0F;
             float h = (k & 0xFF) / 255.0F;
             this.modelRenderer
                 .renderModel(
-                    poseStack.last(), multiBufferSource.getBuffer(ItemBlockRenderTypes.getRenderType(blockState)), blockState, bakedModel, f, g, h, i, j
+                    poseStack.last(), multiBufferSource.getBuffer(ItemBlockRenderTypes.getRenderType(blockState)), blockState, blockStateModel, f, g, h, i, j
                 );
             this.specialBlockModelRenderer.get().renderByBlock(blockState.getBlock(), ItemDisplayContext.NONE, poseStack, multiBufferSource, i, j);
         }

@@ -7,6 +7,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -68,13 +69,10 @@ public class ShulkerBullet extends Projectile {
     protected void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
         if (this.finalTarget != null) {
-            compoundTag.putUUID("Target", this.finalTarget.getUUID());
+            compoundTag.store("Target", UUIDUtil.CODEC, this.finalTarget.getUUID());
         }
 
-        if (this.currentMoveDirection != null) {
-            compoundTag.putInt("Dir", this.currentMoveDirection.get3DDataValue());
-        }
-
+        compoundTag.storeNullable("Dir", Direction.LEGACY_ID_CODEC, this.currentMoveDirection);
         compoundTag.putInt("Steps", this.flightSteps);
         compoundTag.putDouble("TXD", this.targetDeltaX);
         compoundTag.putDouble("TYD", this.targetDeltaY);
@@ -88,13 +86,8 @@ public class ShulkerBullet extends Projectile {
         this.targetDeltaX = compoundTag.getDouble("TXD");
         this.targetDeltaY = compoundTag.getDouble("TYD");
         this.targetDeltaZ = compoundTag.getDouble("TZD");
-        if (compoundTag.contains("Dir", 99)) {
-            this.currentMoveDirection = Direction.from3DDataValue(compoundTag.getInt("Dir"));
-        }
-
-        if (compoundTag.hasUUID("Target")) {
-            this.targetId = compoundTag.getUUID("Target");
-        }
+        this.currentMoveDirection = compoundTag.read("Dir", Direction.LEGACY_ID_CODEC).orElse(null);
+        this.targetId = compoundTag.read("Target", UUIDUtil.CODEC).orElse(null);
     }
 
     @Override

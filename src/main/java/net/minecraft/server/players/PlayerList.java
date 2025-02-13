@@ -459,24 +459,27 @@ public abstract class PlayerList {
         this.playersByUUID.put(serverPlayer2.getUUID(), serverPlayer2);
         serverPlayer2.initInventoryMenu();
         serverPlayer2.setHealth(serverPlayer2.getHealth());
-        BlockPos blockPos = serverPlayer2.getRespawnPosition();
-        ServerLevel serverLevel3 = this.server.getLevel(serverPlayer2.getRespawnDimension());
-        if (!bl && blockPos != null && serverLevel3 != null) {
-            BlockState blockState = serverLevel3.getBlockState(blockPos);
-            if (blockState.is(Blocks.RESPAWN_ANCHOR)) {
-                serverPlayer2.connection
-                    .send(
-                        new ClientboundSoundPacket(
-                            SoundEvents.RESPAWN_ANCHOR_DEPLETE,
-                            SoundSource.BLOCKS,
-                            blockPos.getX(),
-                            blockPos.getY(),
-                            blockPos.getZ(),
-                            1.0F,
-                            1.0F,
-                            serverLevel.getRandom().nextLong()
-                        )
-                    );
+        ServerPlayer.RespawnConfig respawnConfig = serverPlayer2.getRespawnConfig();
+        if (!bl && respawnConfig != null) {
+            ServerLevel serverLevel3 = this.server.getLevel(respawnConfig.dimension());
+            if (serverLevel3 != null) {
+                BlockPos blockPos = respawnConfig.pos();
+                BlockState blockState = serverLevel3.getBlockState(blockPos);
+                if (blockState.is(Blocks.RESPAWN_ANCHOR)) {
+                    serverPlayer2.connection
+                        .send(
+                            new ClientboundSoundPacket(
+                                SoundEvents.RESPAWN_ANCHOR_DEPLETE,
+                                SoundSource.BLOCKS,
+                                blockPos.getX(),
+                                blockPos.getY(),
+                                blockPos.getZ(),
+                                1.0F,
+                                1.0F,
+                                serverLevel.getRandom().nextLong()
+                            )
+                        );
+                }
             }
         }
 

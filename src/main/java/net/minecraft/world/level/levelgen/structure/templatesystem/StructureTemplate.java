@@ -793,13 +793,11 @@ public class StructureTemplate {
     }
 
     public static JigsawBlockEntity.JointType getJointType(CompoundTag compoundTag, BlockState blockState) {
-        return JigsawBlockEntity.JointType.CODEC
-            .byName(
-                compoundTag.getString("joint"),
-                () -> JigsawBlock.getFrontFacing(blockState).getAxis().isHorizontal()
-                    ? JigsawBlockEntity.JointType.ALIGNED
-                    : JigsawBlockEntity.JointType.ROLLABLE
-            );
+        return compoundTag.read("joint", JigsawBlockEntity.JointType.CODEC).orElseGet(() -> getDefaultJointType(blockState));
+    }
+
+    public static JigsawBlockEntity.JointType getDefaultJointType(BlockState blockState) {
+        return JigsawBlock.getFrontFacing(blockState).getAxis().isHorizontal() ? JigsawBlockEntity.JointType.ALIGNED : JigsawBlockEntity.JointType.ROLLABLE;
     }
 
     public record JigsawBlockInfo(

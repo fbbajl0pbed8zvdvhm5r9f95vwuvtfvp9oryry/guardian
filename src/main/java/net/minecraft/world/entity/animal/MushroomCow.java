@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.animal;
 
+import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.Optional;
 import java.util.UUID;
@@ -187,16 +188,14 @@ public class MushroomCow extends AbstractCow implements Shearable {
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        compoundTag.putString("Type", this.getVariant().getSerializedName());
-        if (this.stewEffects != null) {
-            compoundTag.store("stew_effects", SuspiciousStewEffects.CODEC, this.stewEffects);
-        }
+        compoundTag.store("Type", MushroomCow.Variant.CODEC, this.getVariant());
+        compoundTag.storeNullable("stew_effects", SuspiciousStewEffects.CODEC, this.stewEffects);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setVariant(MushroomCow.Variant.byName(compoundTag.getString("Type")));
+        this.setVariant(compoundTag.read("Type", MushroomCow.Variant.CODEC).orElse(MushroomCow.Variant.RED));
         this.stewEffects = compoundTag.read("stew_effects", SuspiciousStewEffects.CODEC).orElse(SuspiciousStewEffects.EMPTY);
     }
 
@@ -264,7 +263,7 @@ public class MushroomCow extends AbstractCow implements Shearable {
         RED("red", 0, Blocks.RED_MUSHROOM.defaultBlockState()),
         BROWN("brown", 1, Blocks.BROWN_MUSHROOM.defaultBlockState());
 
-        public static final StringRepresentable.EnumCodec<MushroomCow.Variant> CODEC = StringRepresentable.fromEnum(MushroomCow.Variant::values);
+        public static final Codec<MushroomCow.Variant> CODEC = StringRepresentable.fromEnum(MushroomCow.Variant::values);
         private static final IntFunction<MushroomCow.Variant> BY_ID = ByIdMap.continuous(MushroomCow.Variant::id, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
         public static final StreamCodec<ByteBuf, MushroomCow.Variant> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, MushroomCow.Variant::id);
         private final String type;
@@ -288,10 +287,6 @@ public class MushroomCow extends AbstractCow implements Shearable {
 
         private int id() {
             return this.id;
-        }
-
-        static MushroomCow.Variant byName(String string) {
-            return CODEC.byName(string, RED);
         }
 
         static MushroomCow.Variant byId(int i) {

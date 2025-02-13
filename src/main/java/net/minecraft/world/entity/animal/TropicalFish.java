@@ -105,13 +105,14 @@ public class TropicalFish extends AbstractSchoolingFish {
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        compoundTag.putInt("Variant", this.getPackedVariant());
+        compoundTag.store("Variant", TropicalFish.Variant.CODEC, new TropicalFish.Variant(this.getPackedVariant()));
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setPackedVariant(compoundTag.getInt("Variant"));
+        TropicalFish.Variant variant = compoundTag.read("Variant", TropicalFish.Variant.CODEC).orElse(DEFAULT_VARIANT);
+        this.setPackedVariant(variant.getPackedId());
     }
 
     private void setPackedVariant(int i) {

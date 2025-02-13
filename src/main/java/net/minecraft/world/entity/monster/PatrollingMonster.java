@@ -6,7 +6,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -42,10 +41,7 @@ public abstract class PatrollingMonster extends Monster {
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        if (this.patrolTarget != null) {
-            compoundTag.put("patrol_target", NbtUtils.writeBlockPos(this.patrolTarget));
-        }
-
+        compoundTag.storeNullable("patrol_target", BlockPos.CODEC, this.patrolTarget);
         compoundTag.putBoolean("PatrolLeader", this.patrolLeader);
         compoundTag.putBoolean("Patrolling", this.patrolling);
     }
@@ -53,7 +49,7 @@ public abstract class PatrollingMonster extends Monster {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        NbtUtils.readBlockPos(compoundTag, "patrol_target").ifPresent(blockPos -> this.patrolTarget = blockPos);
+        this.patrolTarget = compoundTag.read("patrol_target", BlockPos.CODEC).orElse(null);
         this.patrolLeader = compoundTag.getBoolean("PatrolLeader");
         this.patrolling = compoundTag.getBoolean("Patrolling");
     }

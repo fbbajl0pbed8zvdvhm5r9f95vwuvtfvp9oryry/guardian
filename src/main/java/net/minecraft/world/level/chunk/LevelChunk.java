@@ -518,7 +518,7 @@ public class LevelChunk extends ChunkAccess {
     }
 
     public void replaceWithPacketData(
-        FriendlyByteBuf friendlyByteBuf, CompoundTag compoundTag, Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> consumer
+        FriendlyByteBuf friendlyByteBuf, Map<Heightmap.Types, long[]> map, Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> consumer
     ) {
         this.clearAllBlockEntities();
 
@@ -526,18 +526,12 @@ public class LevelChunk extends ChunkAccess {
             levelChunkSection.read(friendlyByteBuf);
         }
 
-        for (Heightmap.Types types : Heightmap.Types.values()) {
-            String string = types.getSerializationKey();
-            if (compoundTag.contains(string, 12)) {
-                this.setHeightmap(types, compoundTag.getLongArray(string));
-            }
-        }
-
+        map.forEach(this::setHeightmap);
         this.initializeLightSources();
-        consumer.accept((blockPos, blockEntityType, compoundTagx) -> {
+        consumer.accept((blockPos, blockEntityType, compoundTag) -> {
             BlockEntity blockEntity = this.getBlockEntity(blockPos, LevelChunk.EntityCreationType.IMMEDIATE);
-            if (blockEntity != null && compoundTagx != null && blockEntity.getType() == blockEntityType) {
-                blockEntity.loadWithComponents(compoundTagx, this.level.registryAccess());
+            if (blockEntity != null && compoundTag != null && blockEntity.getType() == blockEntityType) {
+                blockEntity.loadWithComponents(compoundTag, this.level.registryAccess());
             }
         });
     }

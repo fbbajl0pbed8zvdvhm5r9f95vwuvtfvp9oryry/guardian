@@ -40,10 +40,6 @@ public class CubeMap {
         Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
         matrix4fStack.pushMatrix();
         matrix4fStack.rotationX((float) Math.PI);
-        RenderSystem.setShader(CoreShaders.POSITION_TEX);
-        RenderSystem.enableBlend();
-        RenderSystem.disableCull();
-        RenderSystem.depthMask(false);
         int i = 2;
 
         for (int j = 0; j < 4; j++) {
@@ -57,9 +53,8 @@ public class CubeMap {
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, h / (j + 1));
 
             for (int n = 0; n < 6; n++) {
-                RenderSystem.setShaderTexture(0, this.sides.get(n));
                 this.vertices[n].bind();
-                this.vertices[n].drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
+                this.vertices[n].drawWithRenderType(RenderType.panorama(this.sides.get(n)));
             }
 
             VertexBuffer.unbind();
@@ -71,9 +66,6 @@ public class CubeMap {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.restoreProjectionMatrix();
         matrix4fStack.popMatrix();
-        RenderSystem.depthMask(true);
-        RenderSystem.enableCull();
-        RenderSystem.enableDepthTest();
     }
 
     private void initializeVertices() {

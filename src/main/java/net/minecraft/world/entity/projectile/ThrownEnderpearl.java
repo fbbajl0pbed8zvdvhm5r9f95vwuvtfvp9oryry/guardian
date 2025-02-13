@@ -44,7 +44,7 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
     }
 
     @Override
-    protected void setOwnerThroughUUID(UUID uUID) {
+    protected void setOwnerThroughUUID(@Nullable UUID uUID) {
         this.deregisterFromCurrentOwner();
         super.setOwnerThroughUUID(uUID);
         this.registerToCurrentOwner();

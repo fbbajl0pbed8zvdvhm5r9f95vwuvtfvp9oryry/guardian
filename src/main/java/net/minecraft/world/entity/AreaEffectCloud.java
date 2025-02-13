@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -323,10 +324,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
         this.radiusOnUse = compoundTag.getFloat("RadiusOnUse");
         this.radiusPerTick = compoundTag.getFloat("RadiusPerTick");
         this.setRadius(compoundTag.getFloat("Radius"));
-        if (compoundTag.hasUUID("Owner")) {
-            this.ownerUUID = compoundTag.getUUID("Owner");
-        }
-
+        this.ownerUUID = compoundTag.read("Owner", UUIDUtil.CODEC).orElse(null);
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         this.setParticle(compoundTag.read("Particle", ParticleTypes.CODEC, registryOps).orElse(DEFAULT_PARTICLE));
         this.setPotionContents(compoundTag.read("potion_contents", PotionContents.CODEC, registryOps).orElse(PotionContents.EMPTY));
@@ -345,10 +343,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
         compoundTag.putFloat("Radius", this.getRadius());
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         compoundTag.store("Particle", ParticleTypes.CODEC, registryOps, this.getParticle());
-        if (this.ownerUUID != null) {
-            compoundTag.putUUID("Owner", this.ownerUUID);
-        }
-
+        compoundTag.storeNullable("Owner", UUIDUtil.CODEC, this.ownerUUID);
         if (!this.potionContents.equals(PotionContents.EMPTY)) {
             compoundTag.store("potion_contents", PotionContents.CODEC, registryOps, this.potionContents);
         }

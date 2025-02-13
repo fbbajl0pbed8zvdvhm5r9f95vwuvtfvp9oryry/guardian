@@ -15,7 +15,7 @@ public class MinecartCollisionContext extends EntityCollisionContext {
     private BlockPos slopeIgnore;
 
     protected MinecartCollisionContext(AbstractMinecart abstractMinecart, boolean bl) {
-        super(abstractMinecart, bl);
+        super(abstractMinecart, bl, false);
         this.setupContext(abstractMinecart);
     }
 

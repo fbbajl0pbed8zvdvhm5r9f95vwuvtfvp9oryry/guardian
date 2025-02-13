@@ -18,7 +18,6 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -57,9 +56,7 @@ public class TrialSpawnerData {
                     .lenientOptionalFieldOf("total_mobs_spawned", 0)
                     .forGetter(trialSpawnerData -> trialSpawnerData.totalMobsSpawned),
                 SpawnData.CODEC.lenientOptionalFieldOf("spawn_data").forGetter(trialSpawnerData -> trialSpawnerData.nextSpawnData),
-                ResourceKey.codec(Registries.LOOT_TABLE)
-                    .lenientOptionalFieldOf("ejecting_loot_table")
-                    .forGetter(trialSpawnerData -> trialSpawnerData.ejectingLootTable)
+                LootTable.KEY_CODEC.lenientOptionalFieldOf("ejecting_loot_table").forGetter(trialSpawnerData -> trialSpawnerData.ejectingLootTable)
             )
             .apply(instance, TrialSpawnerData::new)
     );

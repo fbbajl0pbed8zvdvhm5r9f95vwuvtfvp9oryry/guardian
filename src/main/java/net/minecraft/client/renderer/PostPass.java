@@ -3,10 +3,12 @@ package net.minecraft.client.renderer;
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import com.mojang.blaze3d.framegraph.FramePass;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.resource.ResourceHandle;
 import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,13 +22,17 @@ import org.joml.Matrix4f;
 @Environment(EnvType.CLIENT)
 public class PostPass {
     private final String name;
+    private final RenderPipeline pipeline;
     private final CompiledShaderProgram shader;
     private final ResourceLocation outputTargetId;
     private final List<PostChainConfig.Uniform> uniforms;
     private final List<PostPass.Input> inputs = new ArrayList<>();
 
-    public PostPass(String string, CompiledShaderProgram compiledShaderProgram, ResourceLocation resourceLocation, List<PostChainConfig.Uniform> list) {
-        this.name = string;
+    public PostPass(
+        RenderPipeline renderPipeline, CompiledShaderProgram compiledShaderProgram, ResourceLocation resourceLocation, List<PostChainConfig.Uniform> list
+    ) {
+        this.pipeline = renderPipeline;
+        this.name = renderPipeline.getLocation().toString();
         this.shader = compiledShaderProgram;
         this.outputTargetId = resourceLocation;
         this.uniforms = list;
@@ -53,50 +59,34 @@ public class PostPass {
         framePass.executes(() -> {
             RenderTarget renderTarget = resourceHandle.get();
             RenderSystem.viewport(0, 0, renderTarget.width, renderTarget.height);
-
-            for (PostPass.Input inputx : this.inputs) {
-                inputx.bindTo(this.shader, map);
-            }
-
-            this.shader.safeGetUniform("OutSize").set((float)renderTarget.width, (float)renderTarget.height);
-
-            for (PostChainConfig.Uniform uniform : this.uniforms) {
-                Uniform uniform2 = this.shader.getUniform(uniform.name());
-                if (uniform2 != null) {
-                    uniform2.setFromConfig(uniform.values(), uniform.values().size());
-                }
-            }
-
             renderTarget.bindWrite(false);
-            RenderSystem.depthFunc(519);
-            RenderSystem.setShader(this.shader);
             RenderSystem.backupProjectionMatrix();
             RenderSystem.setProjectionMatrix(matrix4f, ProjectionType.ORTHOGRAPHIC);
             VertexBuffer vertexBuffer = RenderSystem.getQuadVertices();
-            vertexBuffer.bind();
-            vertexBuffer.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
-            VertexBuffer.unbind();
-            RenderSystem.depthFunc(515);
+            vertexBuffer.drawWithRenderPipeline(this.pipeline, compiledShaderProgram -> {
+                for (PostPass.Input inputxx : this.inputs) {
+                    inputxx.bindTo(compiledShaderProgram, map);
+                }
+
+                compiledShaderProgram.safeGetUniform("OutSize").set((float)renderTarget.width, (float)renderTarget.height);
+
+                for (PostChainConfig.Uniform uniform : this.uniforms) {
+                    if (uniform.values().isPresent()) {
+                        Uniform uniform2 = compiledShaderProgram.getUniform(uniform.name());
+                        if (uniform2 != null) {
+                            List<Float> list = uniform.values().get();
+                            uniform2.setFromConfig(list, list.size());
+                        }
+                    }
+                }
+            });
             RenderSystem.restoreProjectionMatrix();
             renderTarget.unbindWrite();
 
-            for (PostPass.Input input2 : this.inputs) {
-                input2.cleanup(map);
+            for (PostPass.Input inputx : this.inputs) {
+                inputx.cleanup(map);
             }
-
-            this.restoreDefaultUniforms();
         });
-    }
-
-    private void restoreDefaultUniforms() {
-        for (PostChainConfig.Uniform uniform : this.uniforms) {
-            String string = uniform.name();
-            Uniform uniform2 = this.shader.getUniform(string);
-            ShaderProgramConfig.Uniform uniform3 = this.shader.getUniformConfig(string);
-            if (uniform2 != null && uniform3 != null && !uniform.values().equals(uniform3.values())) {
-                uniform2.setFromConfig(uniform3);
-            }
-        }
     }
 
     public CompiledShaderProgram getShader() {
@@ -133,17 +123,15 @@ public class PostPass {
         public void bindTo(CompiledShaderProgram compiledShaderProgram, Map<ResourceLocation, ResourceHandle<RenderTarget>> map) {
             ResourceHandle<RenderTarget> resourceHandle = this.getHandle(map);
             RenderTarget renderTarget = resourceHandle.get();
-            renderTarget.setFilterMode(this.bilinear ? 9729 : 9728);
-            compiledShaderProgram.bindSampler(
-                this.samplerName + "Sampler", this.depthBuffer ? renderTarget.getDepthTextureId() : renderTarget.getColorTextureId()
-            );
+            renderTarget.setFilterMode(this.bilinear ? FilterMode.LINEAR : FilterMode.NEAREST);
+            compiledShaderProgram.bindSampler(this.samplerName + "Sampler", this.depthBuffer ? renderTarget.getDepthTexture() : renderTarget.getColorTexture());
             compiledShaderProgram.safeGetUniform(this.samplerName + "Size").set((float)renderTarget.width, (float)renderTarget.height);
         }
 
         @Override
         public void cleanup(Map<ResourceLocation, ResourceHandle<RenderTarget>> map) {
             if (this.bilinear) {
-                this.getHandle(map).get().setFilterMode(9728);
+                this.getHandle(map).get().setFilterMode(FilterMode.NEAREST);
             }
         }
     }
@@ -156,7 +144,7 @@ public class PostPass {
 
         @Override
         public void bindTo(CompiledShaderProgram compiledShaderProgram, Map<ResourceLocation, ResourceHandle<RenderTarget>> map) {
-            compiledShaderProgram.bindSampler(this.samplerName + "Sampler", this.texture.getId());
+            compiledShaderProgram.bindSampler(this.samplerName + "Sampler", this.texture.getTexture());
             compiledShaderProgram.safeGetUniform(this.samplerName + "Size").set((float)this.width, (float)this.height);
         }
     }

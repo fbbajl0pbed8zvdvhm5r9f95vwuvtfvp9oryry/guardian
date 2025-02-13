@@ -5,18 +5,20 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
 import java.util.Map;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.BlockUtil;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
@@ -35,7 +37,6 @@ import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseRailBlock;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.PoweredRailBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -45,9 +46,10 @@ import net.minecraft.world.phys.Vec3;
 
 public abstract class AbstractMinecart extends VehicleEntity {
     private static final Vec3 LOWERED_PASSENGER_ATTACHMENT = new Vec3(0.0, 0.0, 0.0);
-    private static final EntityDataAccessor<Integer> DATA_ID_DISPLAY_BLOCK = SynchedEntityData.defineId(AbstractMinecart.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Optional<BlockState>> DATA_ID_CUSTOM_DISPLAY_BLOCK = SynchedEntityData.defineId(
+        AbstractMinecart.class, EntityDataSerializers.OPTIONAL_BLOCK_STATE
+    );
     private static final EntityDataAccessor<Integer> DATA_ID_DISPLAY_OFFSET = SynchedEntityData.defineId(AbstractMinecart.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Boolean> DATA_ID_CUSTOM_DISPLAY = SynchedEntityData.defineId(AbstractMinecart.class, EntityDataSerializers.BOOLEAN);
     private static final ImmutableMap<Pose, ImmutableList<Integer>> POSE_DISMOUNT_HEIGHTS = ImmutableMap.of(
         Pose.STANDING, ImmutableList.of(0, 1, -1), Pose.CROUCHING, ImmutableList.of(0, 1, -1), Pose.SWIMMING, ImmutableList.of(0, 1)
     );
@@ -144,9 +146,8 @@ public abstract class AbstractMinecart extends VehicleEntity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_ID_DISPLAY_BLOCK, Block.getId(Blocks.AIR.defaultBlockState()));
-        builder.define(DATA_ID_DISPLAY_OFFSET, 6);
-        builder.define(DATA_ID_CUSTOM_DISPLAY, false);
+        builder.define(DATA_ID_CUSTOM_DISPLAY_BLOCK, Optional.empty());
+        builder.define(DATA_ID_DISPLAY_OFFSET, this.getDefaultDisplayOffset());
     }
 
     @Override
@@ -271,6 +272,7 @@ public abstract class AbstractMinecart extends VehicleEntity {
         this.behavior.tick();
         this.updateInWaterStateAndDoFluidPushing();
         if (this.isInLava()) {
+            this.lavaIgnite();
             this.lavaHurt();
             this.fallDistance *= 0.5;
         }
@@ -451,21 +453,22 @@ public abstract class AbstractMinecart extends VehicleEntity {
 
     @Override
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        if (compoundTag.getBoolean("CustomDisplayTile")) {
-            this.setDisplayBlockState(NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), compoundTag.getCompound("DisplayState")));
-            this.setDisplayOffset(compoundTag.getInt("DisplayOffset"));
-        }
-
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        this.setCustomDisplayBlockState(compoundTag.read("DisplayState", BlockState.CODEC, registryOps));
+        this.setDisplayOffset(compoundTag.getIntOrDefault("DisplayOffset", this.getDefaultDisplayOffset()));
         this.flipped = compoundTag.getBoolean("FlippedRotation");
         this.firstTick = compoundTag.getBoolean("HasTicked");
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        if (this.hasCustomDisplay()) {
-            compoundTag.putBoolean("CustomDisplayTile", true);
-            compoundTag.put("DisplayState", NbtUtils.writeBlockState(this.getDisplayBlockState()));
-            compoundTag.putInt("DisplayOffset", this.getDisplayOffset());
+        this.getCustomDisplayBlockState().ifPresent(blockState -> {
+            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+            compoundTag.store("DisplayState", BlockState.CODEC, registryOps, blockState);
+        });
+        int i = this.getDisplayOffset();
+        if (i != this.getDefaultDisplayOffset()) {
+            compoundTag.putInt("DisplayOffset", i);
         }
 
         compoundTag.putBoolean("FlippedRotation", this.flipped);
@@ -544,7 +547,11 @@ public abstract class AbstractMinecart extends VehicleEntity {
     }
 
     public BlockState getDisplayBlockState() {
-        return !this.hasCustomDisplay() ? this.getDefaultDisplayBlockState() : Block.stateById(this.getEntityData().get(DATA_ID_DISPLAY_BLOCK));
+        return this.getCustomDisplayBlockState().orElseGet(this::getDefaultDisplayBlockState);
+    }
+
+    private Optional<BlockState> getCustomDisplayBlockState() {
+        return this.getEntityData().get(DATA_ID_CUSTOM_DISPLAY_BLOCK);
     }
 
     public BlockState getDefaultDisplayBlockState() {
@@ -552,29 +559,19 @@ public abstract class AbstractMinecart extends VehicleEntity {
     }
 
     public int getDisplayOffset() {
-        return !this.hasCustomDisplay() ? this.getDefaultDisplayOffset() : this.getEntityData().get(DATA_ID_DISPLAY_OFFSET);
+        return this.getEntityData().get(DATA_ID_DISPLAY_OFFSET);
     }
 
     public int getDefaultDisplayOffset() {
         return 6;
     }
 
-    public void setDisplayBlockState(BlockState blockState) {
-        this.getEntityData().set(DATA_ID_DISPLAY_BLOCK, Block.getId(blockState));
-        this.setCustomDisplay(true);
+    public void setCustomDisplayBlockState(Optional<BlockState> optional) {
+        this.getEntityData().set(DATA_ID_CUSTOM_DISPLAY_BLOCK, optional);
     }
 
     public void setDisplayOffset(int i) {
         this.getEntityData().set(DATA_ID_DISPLAY_OFFSET, i);
-        this.setCustomDisplay(true);
-    }
-
-    public boolean hasCustomDisplay() {
-        return this.getEntityData().get(DATA_ID_CUSTOM_DISPLAY);
-    }
-
-    public void setCustomDisplay(boolean bl) {
-        this.getEntityData().set(DATA_ID_CUSTOM_DISPLAY, bl);
     }
 
     public static boolean useExperimentalMovement(Level level) {

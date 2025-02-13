@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer;
 
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -8,6 +7,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -73,7 +73,13 @@ public record PostChainConfig(Map<ResourceLocation, PostChainConfig.InternalTarg
     }
 
     @Environment(EnvType.CLIENT)
-    public record Pass(ResourceLocation programId, List<PostChainConfig.Input> inputs, ResourceLocation outputTarget, List<PostChainConfig.Uniform> uniforms) {
+    public record Pass(
+        ResourceLocation vertexShaderId,
+        ResourceLocation fragmentShaderId,
+        List<PostChainConfig.Input> inputs,
+        ResourceLocation outputTarget,
+        List<PostChainConfig.Uniform> uniforms
+    ) {
         private static final Codec<List<PostChainConfig.Input>> INPUTS_CODEC = PostChainConfig.Input.CODEC.listOf().validate(list -> {
             Set<String> set = new ObjectArraySet<>(list.size());
 
@@ -87,17 +93,14 @@ public record PostChainConfig(Map<ResourceLocation, PostChainConfig.InternalTarg
         });
         public static final Codec<PostChainConfig.Pass> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                    ResourceLocation.CODEC.fieldOf("program").forGetter(PostChainConfig.Pass::programId),
+                    ResourceLocation.CODEC.fieldOf("vertex_shader").forGetter(PostChainConfig.Pass::vertexShaderId),
+                    ResourceLocation.CODEC.fieldOf("fragment_shader").forGetter(PostChainConfig.Pass::fragmentShaderId),
                     INPUTS_CODEC.optionalFieldOf("inputs", List.of()).forGetter(PostChainConfig.Pass::inputs),
                     ResourceLocation.CODEC.fieldOf("output").forGetter(PostChainConfig.Pass::outputTarget),
                     PostChainConfig.Uniform.CODEC.listOf().optionalFieldOf("uniforms", List.of()).forGetter(PostChainConfig.Pass::uniforms)
                 )
                 .apply(instance, PostChainConfig.Pass::new)
         );
-
-        public ShaderProgram program() {
-            return new ShaderProgram(this.programId, DefaultVertexFormat.POSITION, ShaderDefines.EMPTY);
-        }
 
         public Stream<ResourceLocation> referencedTargets() {
             Stream<ResourceLocation> stream = this.inputs.stream().flatMap(input -> input.referencedTargets().stream());
@@ -143,11 +146,12 @@ public record PostChainConfig(Map<ResourceLocation, PostChainConfig.InternalTarg
     }
 
     @Environment(EnvType.CLIENT)
-    public record Uniform(String name, List<Float> values) {
+    public record Uniform(String name, String type, Optional<List<Float>> values) {
         public static final Codec<PostChainConfig.Uniform> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Codec.STRING.fieldOf("name").forGetter(PostChainConfig.Uniform::name),
-                    Codec.FLOAT.sizeLimitedListOf(4).fieldOf("values").forGetter(PostChainConfig.Uniform::values)
+                    Codec.STRING.fieldOf("type").forGetter(PostChainConfig.Uniform::type),
+                    Codec.FLOAT.sizeLimitedListOf(4).optionalFieldOf("values").forGetter(PostChainConfig.Uniform::values)
                 )
                 .apply(instance, PostChainConfig.Uniform::new)
         );

@@ -38,9 +38,7 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
         this.lockKey = LockCode.fromTag(compoundTag, provider);
-        if (compoundTag.contains("CustomName")) {
-            this.name = parseCustomNameSafe(compoundTag.get("CustomName"), provider);
-        }
+        this.name = parseCustomNameSafe(compoundTag.get("CustomName"), provider);
     }
 
     @Override

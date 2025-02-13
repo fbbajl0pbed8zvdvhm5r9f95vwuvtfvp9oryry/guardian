@@ -47,7 +47,7 @@ public class HangingMossBlock extends Block implements BonemealableBlock {
             BlockState blockState2 = level.getBlockState(blockPos.above());
             if (blockState2.is(BlockTags.PALE_OAK_LOGS) || blockState2.is(Blocks.PALE_OAK_LEAVES)) {
                 level.playLocalSound(
-                    blockPos.getX(), blockPos.getY(), blockPos.getZ(), SoundEvents.PALE_HANGING_MOSS_IDLE, SoundSource.BLOCKS, 1.0F, 1.0F, false
+                    blockPos.getX(), blockPos.getY(), blockPos.getZ(), SoundEvents.PALE_HANGING_MOSS_IDLE, SoundSource.AMBIENT, 1.0F, 1.0F, false
                 );
             }
         }

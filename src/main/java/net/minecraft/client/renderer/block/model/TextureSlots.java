@@ -163,7 +163,7 @@ public class TextureSlots {
             if (!object2ObjectMap2.isEmpty()) {
                 LOGGER.warn(
                     "Unresolved texture references in {}:\n{}",
-                    modelDebugName.get(),
+                    modelDebugName.debugName(),
                     object2ObjectMap2.entrySet()
                         .stream()
                         .map(entryx -> "\t#" + (String)entryx.getKey() + "-> #" + ((TextureSlots.Reference)entryx.getValue()).target + "\n")

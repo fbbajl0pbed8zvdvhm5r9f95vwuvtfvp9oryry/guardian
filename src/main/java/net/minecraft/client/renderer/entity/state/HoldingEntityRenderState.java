@@ -14,7 +14,7 @@ public class HoldingEntityRenderState extends LivingEntityRenderState {
     public static void extractHoldingEntityRenderState(
         LivingEntity livingEntity, HoldingEntityRenderState holdingEntityRenderState, ItemModelResolver itemModelResolver
     ) {
-        itemModelResolver.updateForLiving(holdingEntityRenderState.heldItem, livingEntity.getMainHandItem(), ItemDisplayContext.GROUND, false, livingEntity);
+        itemModelResolver.updateForLiving(holdingEntityRenderState.heldItem, livingEntity.getMainHandItem(), ItemDisplayContext.GROUND, livingEntity);
     }
 }
 

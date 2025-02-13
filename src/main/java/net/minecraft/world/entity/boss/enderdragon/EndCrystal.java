@@ -4,7 +4,6 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -63,16 +62,13 @@ public class EndCrystal extends Entity {
 
     @Override
     protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        if (this.getBeamTarget() != null) {
-            compoundTag.put("beam_target", NbtUtils.writeBlockPos(this.getBeamTarget()));
-        }
-
+        compoundTag.storeNullable("beam_target", BlockPos.CODEC, this.getBeamTarget());
         compoundTag.putBoolean("ShowBottom", this.showsBottom());
     }
 
     @Override
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        NbtUtils.readBlockPos(compoundTag, "beam_target").ifPresent(this::setBeamTarget);
+        this.setBeamTarget(compoundTag.read("beam_target", BlockPos.CODEC).orElse(null));
         if (compoundTag.contains("ShowBottom", 1)) {
             this.setShowBottom(compoundTag.getBoolean("ShowBottom"));
         }

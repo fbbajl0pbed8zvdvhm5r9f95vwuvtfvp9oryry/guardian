@@ -70,9 +70,9 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
         compoundTag.putInt("sizeX", this.structureSize.getX());
         compoundTag.putInt("sizeY", this.structureSize.getY());
         compoundTag.putInt("sizeZ", this.structureSize.getZ());
-        compoundTag.putString("rotation", this.rotation.toString());
-        compoundTag.putString("mirror", this.mirror.toString());
-        compoundTag.putString("mode", this.mode.toString());
+        compoundTag.store("rotation", Rotation.LEGACY_CODEC, this.rotation);
+        compoundTag.store("mirror", Mirror.LEGACY_CODEC, this.mirror);
+        compoundTag.store("mode", StructureMode.LEGACY_CODEC, this.mode);
         compoundTag.putBoolean("ignoreEntities", this.ignoreEntities);
         compoundTag.putBoolean("strict", this.strict);
         compoundTag.putBoolean("powered", this.powered);
@@ -96,25 +96,9 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
         int m = Mth.clamp(compoundTag.getInt("sizeY"), 0, 48);
         int n = Mth.clamp(compoundTag.getInt("sizeZ"), 0, 48);
         this.structureSize = new Vec3i(l, m, n);
-
-        try {
-            this.rotation = Rotation.valueOf(compoundTag.getString("rotation"));
-        } catch (IllegalArgumentException illegalArgumentException) {
-            this.rotation = Rotation.NONE;
-        }
-
-        try {
-            this.mirror = Mirror.valueOf(compoundTag.getString("mirror"));
-        } catch (IllegalArgumentException illegalArgumentException2) {
-            this.mirror = Mirror.NONE;
-        }
-
-        try {
-            this.mode = StructureMode.valueOf(compoundTag.getString("mode"));
-        } catch (IllegalArgumentException illegalArgumentException3) {
-            this.mode = StructureMode.DATA;
-        }
-
+        this.rotation = compoundTag.read("rotation", Rotation.LEGACY_CODEC).orElse(Rotation.NONE);
+        this.mirror = compoundTag.read("mirror", Mirror.LEGACY_CODEC).orElse(Mirror.NONE);
+        this.mode = compoundTag.read("mode", StructureMode.LEGACY_CODEC).orElse(StructureMode.DATA);
         this.ignoreEntities = compoundTag.getBoolean("ignoreEntities");
         this.strict = compoundTag.getBoolean("strict");
         this.powered = compoundTag.getBoolean("powered");

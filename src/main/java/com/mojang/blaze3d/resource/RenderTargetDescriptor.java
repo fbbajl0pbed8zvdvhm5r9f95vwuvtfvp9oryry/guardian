@@ -9,7 +9,7 @@ import net.minecraft.util.ARGB;
 @Environment(EnvType.CLIENT)
 public record RenderTargetDescriptor(int width, int height, boolean useDepth, int clearColor) implements ResourceDescriptor<RenderTarget> {
     public RenderTarget allocate() {
-        return new TextureTarget(this.width, this.height, this.useDepth);
+        return new TextureTarget(null, this.width, this.height, this.useDepth);
     }
 
     public void prepare(RenderTarget renderTarget) {

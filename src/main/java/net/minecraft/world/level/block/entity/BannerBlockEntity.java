@@ -56,18 +56,13 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
             compoundTag.store("patterns", BannerPatternLayers.CODEC, registryOps, this.patterns);
         }
 
-        if (this.name != null) {
-            compoundTag.store("CustomName", ComponentSerialization.CODEC, registryOps, this.name);
-        }
+        compoundTag.storeNullable("CustomName", ComponentSerialization.CODEC, registryOps, this.name);
     }
 
     @Override
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
-        if (compoundTag.contains("CustomName")) {
-            this.name = parseCustomNameSafe(compoundTag.get("CustomName"), provider);
-        }
-
+        this.name = parseCustomNameSafe(compoundTag.get("CustomName"), provider);
         RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
         this.patterns = compoundTag.read("patterns", BannerPatternLayers.CODEC, registryOps).orElse(BannerPatternLayers.EMPTY);
     }

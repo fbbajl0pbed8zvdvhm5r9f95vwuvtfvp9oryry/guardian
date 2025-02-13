@@ -6,10 +6,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.core.Vec3i;
 import net.minecraft.util.ARGB;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.lwjgl.system.MemoryStack;
 
 @Environment(EnvType.CLIENT)
@@ -60,14 +60,14 @@ public interface VertexConsumer {
     }
 
     default void putBulkData(PoseStack.Pose pose, BakedQuad bakedQuad, float[] fs, float f, float g, float h, float i, int[] is, int j, boolean bl) {
-        int[] js = bakedQuad.getVertices();
-        Vec3i vec3i = bakedQuad.getDirection().getUnitVec3i();
+        int[] js = bakedQuad.vertices();
+        Vector3fc vector3fc = bakedQuad.direction().getUnitVec3f();
         Matrix4f matrix4f = pose.pose();
-        Vector3f vector3f = pose.transformNormal(vec3i.getX(), vec3i.getY(), vec3i.getZ(), new Vector3f());
+        Vector3f vector3f = pose.transformNormal(vector3fc, new Vector3f());
         int k = 8;
         int l = js.length / 8;
         int m = (int)(i * 255.0F);
-        int n = bakedQuad.getLightEmission();
+        int n = bakedQuad.lightEmission();
 
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
             ByteBuffer byteBuffer = memoryStack.malloc(DefaultVertexFormat.BLOCK.getVertexSize());

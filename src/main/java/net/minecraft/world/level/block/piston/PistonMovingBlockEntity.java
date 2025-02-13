@@ -4,12 +4,12 @@ import java.util.Iterator;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -337,9 +337,9 @@ public class PistonMovingBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
-        HolderGetter<Block> holderGetter = this.level != null ? this.level.holderLookup(Registries.BLOCK) : BuiltInRegistries.BLOCK;
-        this.movedState = NbtUtils.readBlockState(holderGetter, compoundTag.getCompound("blockState"));
-        this.direction = Direction.from3DDataValue(compoundTag.getInt("facing"));
+        RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
+        this.movedState = compoundTag.read("blockState", BlockState.CODEC, registryOps).orElse(Blocks.AIR.defaultBlockState());
+        this.direction = compoundTag.read("facing", Direction.LEGACY_ID_CODEC).orElse(Direction.DOWN);
         this.progress = compoundTag.getFloat("progress");
         this.progressO = this.progress;
         this.extending = compoundTag.getBoolean("extending");
@@ -349,8 +349,9 @@ public class PistonMovingBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.saveAdditional(compoundTag, provider);
-        compoundTag.put("blockState", NbtUtils.writeBlockState(this.movedState));
-        compoundTag.putInt("facing", this.direction.get3DDataValue());
+        RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
+        compoundTag.store("blockState", BlockState.CODEC, registryOps, this.movedState);
+        compoundTag.store("facing", Direction.LEGACY_ID_CODEC, this.direction);
         compoundTag.putFloat("progress", this.progressO);
         compoundTag.putBoolean("extending", this.extending);
         compoundTag.putBoolean("source", this.isSourcePiston);

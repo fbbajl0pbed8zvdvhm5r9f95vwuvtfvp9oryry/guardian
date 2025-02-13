@@ -95,6 +95,8 @@ public record SerializableChunkData(
     private static final Codec<PalettedContainer<BlockState>> BLOCK_STATE_CODEC = PalettedContainer.codecRW(
         Block.BLOCK_STATE_REGISTRY, BlockState.CODEC, PalettedContainer.Strategy.SECTION_STATES, Blocks.AIR.defaultBlockState()
     );
+    private static final Codec<List<SavedTick<Block>>> BLOCK_TICKS_CODEC = SavedTick.codec(BuiltInRegistries.BLOCK.byNameCodec()).listOf();
+    private static final Codec<List<SavedTick<Fluid>>> FLUID_TICKS_CODEC = SavedTick.codec(BuiltInRegistries.FLUID.byNameCodec()).listOf();
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String TAG_UPGRADE_DATA = "UpgradeData";
     private static final String BLOCK_TICKS_TAG = "block_ticks";
@@ -116,7 +118,7 @@ public record SerializableChunkData(
         ChunkPos chunkPos = new ChunkPos(compoundTag.getInt("xPos"), compoundTag.getInt("zPos"));
         long l = compoundTag.getLong("LastUpdate");
         long m = compoundTag.getLong("InhabitedTime");
-        ChunkStatus chunkStatus = ChunkStatus.byName(compoundTag.getString("Status"));
+        ChunkStatus chunkStatus = compoundTag.read("Status", ChunkStatus.CODEC).orElse(ChunkStatus.EMPTY);
         UpgradeData upgradeData = compoundTag.contains("UpgradeData", 10)
             ? new UpgradeData(compoundTag.getCompound("UpgradeData"), levelHeightAccessor)
             : UpgradeData.EMPTY;
@@ -140,12 +142,8 @@ public record SerializableChunkData(
             }
         }
 
-        List<SavedTick<Block>> list = SavedTick.loadTickList(
-            compoundTag.getList("block_ticks", 10), string -> BuiltInRegistries.BLOCK.getOptional(ResourceLocation.tryParse(string)), chunkPos
-        );
-        List<SavedTick<Fluid>> list2 = SavedTick.loadTickList(
-            compoundTag.getList("fluid_ticks", 10), string -> BuiltInRegistries.FLUID.getOptional(ResourceLocation.tryParse(string)), chunkPos
-        );
+        List<SavedTick<Block>> list = SavedTick.filterTickListForChunk(compoundTag.read("block_ticks", BLOCK_TICKS_CODEC).orElse(List.of()), chunkPos);
+        List<SavedTick<Fluid>> list2 = SavedTick.filterTickListForChunk(compoundTag.read("fluid_ticks", FLUID_TICKS_CODEC).orElse(List.of()), chunkPos);
         ChunkAccess.PackedTicks packedTicks = new ChunkAccess.PackedTicks(list, list2);
         ListTag listTag = compoundTag.getList("PostProcessing", 9);
         ShortList[] shortLists = new ShortList[listTag.size()];
@@ -448,14 +446,8 @@ public record SerializableChunkData(
         compoundTag.putLong("LastUpdate", this.lastUpdateTime);
         compoundTag.putLong("InhabitedTime", this.inhabitedTime);
         compoundTag.putString("Status", BuiltInRegistries.CHUNK_STATUS.getKey(this.chunkStatus).toString());
-        if (this.blendingData != null) {
-            compoundTag.store("blending_data", BlendingData.Packed.CODEC, this.blendingData);
-        }
-
-        if (this.belowZeroRetrogen != null) {
-            compoundTag.store("below_zero_retrogen", BelowZeroRetrogen.CODEC, this.belowZeroRetrogen);
-        }
-
+        compoundTag.storeNullable("blending_data", BlendingData.Packed.CODEC, this.blendingData);
+        compoundTag.storeNullable("below_zero_retrogen", BelowZeroRetrogen.CODEC, this.belowZeroRetrogen);
         if (!this.upgradeData.isEmpty()) {
             compoundTag.put("UpgradeData", this.upgradeData.write());
         }
@@ -512,24 +504,12 @@ public record SerializableChunkData(
     }
 
     private static void saveTicks(CompoundTag compoundTag, ChunkAccess.PackedTicks packedTicks) {
-        ListTag listTag = new ListTag();
-
-        for (SavedTick<Block> savedTick : packedTicks.blocks()) {
-            listTag.add(savedTick.save(block -> BuiltInRegistries.BLOCK.getKey(block).toString()));
-        }
-
-        compoundTag.put("block_ticks", listTag);
-        ListTag listTag2 = new ListTag();
-
-        for (SavedTick<Fluid> savedTick2 : packedTicks.fluids()) {
-            listTag2.add(savedTick2.save(fluid -> BuiltInRegistries.FLUID.getKey(fluid).toString()));
-        }
-
-        compoundTag.put("fluid_ticks", listTag2);
+        compoundTag.store("block_ticks", BLOCK_TICKS_CODEC, packedTicks.blocks());
+        compoundTag.store("fluid_ticks", FLUID_TICKS_CODEC, packedTicks.fluids());
     }
 
-    public static ChunkType getChunkTypeFromTag(@Nullable CompoundTag compoundTag) {
-        return compoundTag != null ? ChunkStatus.byName(compoundTag.getString("Status")).getChunkType() : ChunkType.PROTOCHUNK;
+    public static ChunkStatus getChunkStatusFromTag(@Nullable CompoundTag compoundTag) {
+        return compoundTag != null ? compoundTag.read("Status", ChunkStatus.CODEC).orElse(ChunkStatus.EMPTY) : ChunkStatus.EMPTY;
     }
 
     @Nullable

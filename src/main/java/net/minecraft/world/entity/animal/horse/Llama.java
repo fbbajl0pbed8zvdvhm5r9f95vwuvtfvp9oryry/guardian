@@ -103,7 +103,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        compoundTag.putInt("Variant", this.getVariant().id);
+        compoundTag.store("Variant", Llama.Variant.LEGACY_CODEC, this.getVariant());
         compoundTag.putInt("Strength", this.getStrength());
     }
 
@@ -111,7 +111,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         this.setStrength(compoundTag.getInt("Strength"));
         super.readAdditionalSaveData(compoundTag);
-        this.setVariant(Llama.Variant.byId(compoundTag.getInt("Variant")));
+        this.setVariant(compoundTag.read("Variant", Llama.Variant.LEGACY_CODEC).orElse(Llama.Variant.CREAMY));
     }
 
     @Override
@@ -500,8 +500,10 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         BROWN(2, "brown"),
         GRAY(3, "gray");
 
-        public static final Codec<Llama.Variant> CODEC = StringRepresentable.fromEnum(Llama.Variant::values);
         private static final IntFunction<Llama.Variant> BY_ID = ByIdMap.continuous(Llama.Variant::getId, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
+        public static final Codec<Llama.Variant> CODEC = StringRepresentable.fromEnum(Llama.Variant::values);
+        @Deprecated
+        public static final Codec<Llama.Variant> LEGACY_CODEC = Codec.INT.xmap(BY_ID::apply, Llama.Variant::getId);
         public static final StreamCodec<ByteBuf, Llama.Variant> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Llama.Variant::getId);
         final int id;
         private final String name;

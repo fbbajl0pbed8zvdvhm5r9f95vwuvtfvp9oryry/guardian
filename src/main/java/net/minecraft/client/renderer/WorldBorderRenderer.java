@@ -23,9 +23,11 @@ public class WorldBorderRenderer {
     public static final ResourceLocation FORCEFIELD_LOCATION = ResourceLocation.withDefaultNamespace("textures/misc/forcefield.png");
     private boolean needsRebuild = true;
     private double lastMinX;
-    private double lastMaxX;
     private double lastMinZ;
-    private double lastMaxZ;
+    private double lastBorderMinX;
+    private double lastBorderMaxX;
+    private double lastBorderMinZ;
+    private double lastBorderMaxZ;
     private VertexBuffer[] worldBorderBuffers = new VertexBuffer[4];
 
     public WorldBorderRenderer() {
@@ -53,28 +55,28 @@ public class WorldBorderRenderer {
                 BufferBuilder bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
                 switch (direction) {
                     case EAST:
-                        bufferBuilder.addVertex((float)(k - j), -g, (float)(o - l)).setUv(p, h);
-                        bufferBuilder.addVertex((float)(k - j), -g, (float)(n - l)).setUv(q + p, h);
-                        bufferBuilder.addVertex((float)(k - j), g, (float)(n - l)).setUv(q + p, i);
-                        bufferBuilder.addVertex((float)(k - j), g, (float)(o - l)).setUv(p, i);
+                        bufferBuilder.addVertex((float)(k - r), -g, (float)(o - n)).setUv(p, h);
+                        bufferBuilder.addVertex((float)(k - r), -g, 0.0F).setUv(q + p, h);
+                        bufferBuilder.addVertex((float)(k - r), g, 0.0F).setUv(q + p, i);
+                        bufferBuilder.addVertex((float)(k - r), g, (float)(o - n)).setUv(p, i);
                         break;
                     case WEST:
-                        bufferBuilder.addVertex(0.0F, -g, (float)(n - l)).setUv(p, h);
-                        bufferBuilder.addVertex(0.0F, -g, (float)(o - l)).setUv(q + p, h);
-                        bufferBuilder.addVertex(0.0F, g, (float)(o - l)).setUv(q + p, i);
-                        bufferBuilder.addVertex(0.0F, g, (float)(n - l)).setUv(p, i);
+                        bufferBuilder.addVertex(0.0F, -g, 0.0F).setUv(p, h);
+                        bufferBuilder.addVertex(0.0F, -g, (float)(o - n)).setUv(q + p, h);
+                        bufferBuilder.addVertex(0.0F, g, (float)(o - n)).setUv(q + p, i);
+                        bufferBuilder.addVertex(0.0F, g, 0.0F).setUv(p, i);
                         break;
                     case SOUTH:
-                        bufferBuilder.addVertex((float)(r - j), -g, (float)(m - l)).setUv(t, h);
-                        bufferBuilder.addVertex((float)(s - j), -g, (float)(m - l)).setUv(u + t, h);
-                        bufferBuilder.addVertex((float)(s - j), g, (float)(m - l)).setUv(u + t, i);
-                        bufferBuilder.addVertex((float)(r - j), g, (float)(m - l)).setUv(t, i);
+                        bufferBuilder.addVertex(0.0F, -g, (float)(m - n)).setUv(t, h);
+                        bufferBuilder.addVertex((float)(s - r), -g, (float)(m - n)).setUv(u + t, h);
+                        bufferBuilder.addVertex((float)(s - r), g, (float)(m - n)).setUv(u + t, i);
+                        bufferBuilder.addVertex(0.0F, g, (float)(m - n)).setUv(t, i);
                         break;
                     case NORTH:
-                        bufferBuilder.addVertex((float)(s - j), -g, 0.0F).setUv(t, h);
-                        bufferBuilder.addVertex((float)(r - j), -g, 0.0F).setUv(u + t, h);
-                        bufferBuilder.addVertex((float)(r - j), g, 0.0F).setUv(u + t, i);
-                        bufferBuilder.addVertex((float)(s - j), g, 0.0F).setUv(t, i);
+                        bufferBuilder.addVertex((float)(s - r), -g, 0.0F).setUv(t, h);
+                        bufferBuilder.addVertex(0.0F, -g, 0.0F).setUv(u + t, h);
+                        bufferBuilder.addVertex(0.0F, g, 0.0F).setUv(u + t, i);
+                        bufferBuilder.addVertex((float)(s - r), g, 0.0F).setUv(t, i);
                 }
 
                 this.worldBorderBuffers[direction.get2DDataValue()].bind();
@@ -82,10 +84,12 @@ public class WorldBorderRenderer {
             }
 
             VertexBuffer.unbind();
-            this.lastMinX = worldBorder.getMinX();
-            this.lastMaxX = worldBorder.getMaxX();
-            this.lastMinZ = worldBorder.getMinZ();
-            this.lastMaxZ = worldBorder.getMaxZ();
+            this.lastBorderMinX = j;
+            this.lastBorderMaxX = k;
+            this.lastBorderMinZ = l;
+            this.lastBorderMaxZ = m;
+            this.lastMinX = r;
+            this.lastMinZ = n;
             this.needsRebuild = false;
         }
     }
@@ -116,10 +120,11 @@ public class WorldBorderRenderer {
             RenderSystem.setTextureMatrix(new Matrix4f().translation(r, r, 0.0F));
             float s = (float)(-Mth.frac(vec3.y * 0.5));
             float t = s + m;
-            RenderSystem.setModelOffset((float)(this.lastMinX - k), (float)(-vec3.y), (float)(this.lastMinZ - l));
             if (this.shouldRebuildWorldBorderBuffer(worldBorder)) {
                 this.rebuildWorldBorderBuffer(worldBorder, d, l, k, m, t, s);
             }
+
+            RenderSystem.setModelOffset((float)(this.lastMinX - k), (float)(-vec3.y), (float)(this.lastMinZ - l));
 
             for (WorldBorder.DistancePerDirection distancePerDirection : worldBorder.closestBorder(k, l)) {
                 if (distancePerDirection.distance() < d) {
@@ -139,10 +144,10 @@ public class WorldBorderRenderer {
 
     private boolean shouldRebuildWorldBorderBuffer(WorldBorder worldBorder) {
         return this.needsRebuild
-            || worldBorder.getMinX() != this.lastMinX
-            || worldBorder.getMinZ() != this.lastMinZ
-            || worldBorder.getMaxX() != this.lastMaxX
-            || worldBorder.getMaxZ() != this.lastMaxZ;
+            || worldBorder.getMinX() != this.lastBorderMinX
+            || worldBorder.getMinZ() != this.lastBorderMinZ
+            || worldBorder.getMaxX() != this.lastBorderMaxX
+            || worldBorder.getMaxZ() != this.lastBorderMaxZ;
     }
 }
 

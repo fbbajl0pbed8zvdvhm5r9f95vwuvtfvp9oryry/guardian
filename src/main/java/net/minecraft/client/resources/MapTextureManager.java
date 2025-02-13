@@ -64,7 +64,7 @@ public class MapTextureManager implements AutoCloseable {
 
         MapInstance(final int i, final MapItemSavedData mapItemSavedData) {
             this.data = mapItemSavedData;
-            this.texture = new DynamicTexture(128, 128, true);
+            this.texture = new DynamicTexture(() -> "Map " + i, 128, 128, true);
             this.location = ResourceLocation.withDefaultNamespace("map/" + i);
             MapTextureManager.this.textureManager.register(this.location, this.texture);
         }

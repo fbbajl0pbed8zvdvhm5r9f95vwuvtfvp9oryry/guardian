@@ -1,16 +1,15 @@
 package net.minecraft.core;
 
 import com.google.common.collect.Maps;
-import com.mojang.logging.LogUtils;
+import com.mojang.math.MatrixUtil;
 import com.mojang.math.Transformation;
 import java.util.Map;
 import net.minecraft.Util;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
-import org.slf4j.Logger;
+import org.joml.Vector3f;
 
 public class BlockMath {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<Direction, Transformation> VANILLA_UV_TRANSFORM_LOCAL_TO_GLOBAL = Maps.newEnumMap(
         Map.of(
             Direction.SOUTH,
@@ -45,18 +44,16 @@ public class BlockMath {
         return new Transformation(matrix4f);
     }
 
-    public static Transformation getUVLockTransform(Transformation transformation, Direction direction) {
-        Direction direction2 = Direction.rotate(transformation.getMatrix(), direction);
-        Transformation transformation2 = transformation.inverse();
-        if (transformation2 == null) {
-            LOGGER.debug("Failed to invert transformation {}", transformation);
-            return Transformation.identity();
-        } else {
-            Transformation transformation3 = VANILLA_UV_TRANSFORM_GLOBAL_TO_LOCAL.get(direction)
-                .compose(transformation2)
-                .compose(VANILLA_UV_TRANSFORM_LOCAL_TO_GLOBAL.get(direction2));
-            return blockCenterToCorner(transformation3);
+    public static Transformation getFaceTransformation(Transformation transformation, Direction direction) {
+        if (MatrixUtil.isIdentity(transformation.getMatrix())) {
+            return transformation;
         }
+
+        Transformation transformation2 = VANILLA_UV_TRANSFORM_LOCAL_TO_GLOBAL.get(direction);
+        transformation2 = transformation.compose(transformation2);
+        Vector3f vector3f = transformation2.getMatrix().transformDirection(new Vector3f(0.0F, 0.0F, 1.0F));
+        Direction direction2 = Direction.getApproximateNearest(vector3f.x, vector3f.y, vector3f.z);
+        return VANILLA_UV_TRANSFORM_GLOBAL_TO_LOCAL.get(direction2).compose(transformation2);
     }
 }
 

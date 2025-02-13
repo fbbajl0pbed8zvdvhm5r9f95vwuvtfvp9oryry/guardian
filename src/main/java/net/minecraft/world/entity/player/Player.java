@@ -817,10 +817,7 @@ public abstract class Player extends LivingEntity {
         }
 
         this.lastDeathLocation.ifPresent(globalPos -> compoundTag.store("LastDeathLocation", GlobalPos.CODEC, globalPos));
-        if (this.currentImpulseImpactPos != null) {
-            compoundTag.store("current_explosion_impact_pos", Vec3.CODEC, this.currentImpulseImpactPos);
-        }
-
+        compoundTag.storeNullable("current_explosion_impact_pos", Vec3.CODEC, this.currentImpulseImpactPos);
         compoundTag.putBoolean("ignore_fall_damage_from_current_explosion", this.ignoreFallDamageFromCurrentImpulse);
         compoundTag.putInt("current_impulse_context_reset_grace_time", this.currentImpulseContextResetGraceTime);
     }

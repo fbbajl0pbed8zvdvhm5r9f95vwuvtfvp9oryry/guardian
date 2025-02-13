@@ -1,44 +1,45 @@
 package net.minecraft.client.data.models.blockstates;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Maps;
-import java.util.Collections;
+import com.mojang.datafixers.util.Function3;
+import com.mojang.datafixers.util.Function4;
+import com.mojang.datafixers.util.Function5;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.block.model.MultiVariant;
+import net.minecraft.client.renderer.block.model.VariantMutator;
 import net.minecraft.world.level.block.state.properties.Property;
 
 @Environment(EnvType.CLIENT)
-public abstract class PropertyDispatch {
-    private final Map<Selector, List<Variant>> values = Maps.newHashMap();
+public abstract class PropertyDispatch<V> {
+    private final Map<PropertyValueList, V> values = new HashMap<>();
 
-    protected void putValue(Selector selector, List<Variant> list) {
-        List<Variant> list2 = this.values.put(selector, list);
-        if (list2 != null) {
-            throw new IllegalStateException("Value " + selector + " is already defined");
+    protected void putValue(PropertyValueList propertyValueList, V object) {
+        V object2 = this.values.put(propertyValueList, object);
+        if (object2 != null) {
+            throw new IllegalStateException("Value " + propertyValueList + " is already defined");
         }
     }
 
-    Map<Selector, List<Variant>> getEntries() {
+    Map<PropertyValueList, V> getEntries() {
         this.verifyComplete();
-        return ImmutableMap.copyOf(this.values);
+        return Map.copyOf(this.values);
     }
 
     private void verifyComplete() {
         List<Property<?>> list = this.getDefinedProperties();
-        Stream<Selector> stream = Stream.of(Selector.empty());
+        Stream<PropertyValueList> stream = Stream.of(PropertyValueList.EMPTY);
 
         for (Property<?> property : list) {
-            stream = stream.flatMap(selector -> property.getAllValues().map(selector::extend));
+            stream = stream.flatMap(propertyValueList -> property.getAllValues().map(propertyValueList::extend));
         }
 
-        List<Selector> list2 = stream.filter(selector -> !this.values.containsKey(selector)).collect(Collectors.toList());
+        List<PropertyValueList> list2 = stream.filter(propertyValueList -> !this.values.containsKey(propertyValueList)).toList();
         if (!list2.isEmpty()) {
             throw new IllegalStateException("Missing definition for properties: " + list2);
         }
@@ -46,34 +47,64 @@ public abstract class PropertyDispatch {
 
     abstract List<Property<?>> getDefinedProperties();
 
-    public static <T1 extends Comparable<T1>> PropertyDispatch.C1<T1> property(Property<T1> property) {
+    public static <T1 extends Comparable<T1>> PropertyDispatch.C1<MultiVariant, T1> initial(Property<T1> property) {
         return new PropertyDispatch.C1<>(property);
     }
 
-    public static <T1 extends Comparable<T1>, T2 extends Comparable<T2>> PropertyDispatch.C2<T1, T2> properties(Property<T1> property, Property<T2> property2) {
+    public static <T1 extends Comparable<T1>, T2 extends Comparable<T2>> PropertyDispatch.C2<MultiVariant, T1, T2> initial(
+        Property<T1> property, Property<T2> property2
+    ) {
         return new PropertyDispatch.C2<>(property, property2);
     }
 
-    public static <T1 extends Comparable<T1>, T2 extends Comparable<T2>, T3 extends Comparable<T3>> PropertyDispatch.C3<T1, T2, T3> properties(
+    public static <T1 extends Comparable<T1>, T2 extends Comparable<T2>, T3 extends Comparable<T3>> PropertyDispatch.C3<MultiVariant, T1, T2, T3> initial(
         Property<T1> property, Property<T2> property2, Property<T3> property3
     ) {
         return new PropertyDispatch.C3<>(property, property2, property3);
     }
 
-    public static <T1 extends Comparable<T1>, T2 extends Comparable<T2>, T3 extends Comparable<T3>, T4 extends Comparable<T4>> PropertyDispatch.C4<T1, T2, T3, T4> properties(
+    public static <T1 extends Comparable<T1>, T2 extends Comparable<T2>, T3 extends Comparable<T3>, T4 extends Comparable<T4>> PropertyDispatch.C4<MultiVariant, T1, T2, T3, T4> initial(
         Property<T1> property, Property<T2> property2, Property<T3> property3, Property<T4> property4
     ) {
         return new PropertyDispatch.C4<>(property, property2, property3, property4);
     }
 
-    public static <T1 extends Comparable<T1>, T2 extends Comparable<T2>, T3 extends Comparable<T3>, T4 extends Comparable<T4>, T5 extends Comparable<T5>> PropertyDispatch.C5<T1, T2, T3, T4, T5> properties(
+    public static <T1 extends Comparable<T1>, T2 extends Comparable<T2>, T3 extends Comparable<T3>, T4 extends Comparable<T4>, T5 extends Comparable<T5>> PropertyDispatch.C5<MultiVariant, T1, T2, T3, T4, T5> initial(
+        Property<T1> property, Property<T2> property2, Property<T3> property3, Property<T4> property4, Property<T5> property5
+    ) {
+        return new PropertyDispatch.C5<>(property, property2, property3, property4, property5);
+    }
+
+    public static <T1 extends Comparable<T1>> PropertyDispatch.C1<VariantMutator, T1> modify(Property<T1> property) {
+        return new PropertyDispatch.C1<>(property);
+    }
+
+    public static <T1 extends Comparable<T1>, T2 extends Comparable<T2>> PropertyDispatch.C2<VariantMutator, T1, T2> modify(
+        Property<T1> property, Property<T2> property2
+    ) {
+        return new PropertyDispatch.C2<>(property, property2);
+    }
+
+    public static <T1 extends Comparable<T1>, T2 extends Comparable<T2>, T3 extends Comparable<T3>> PropertyDispatch.C3<VariantMutator, T1, T2, T3> modify(
+        Property<T1> property, Property<T2> property2, Property<T3> property3
+    ) {
+        return new PropertyDispatch.C3<>(property, property2, property3);
+    }
+
+    public static <T1 extends Comparable<T1>, T2 extends Comparable<T2>, T3 extends Comparable<T3>, T4 extends Comparable<T4>> PropertyDispatch.C4<VariantMutator, T1, T2, T3, T4> modify(
+        Property<T1> property, Property<T2> property2, Property<T3> property3, Property<T4> property4
+    ) {
+        return new PropertyDispatch.C4<>(property, property2, property3, property4);
+    }
+
+    public static <T1 extends Comparable<T1>, T2 extends Comparable<T2>, T3 extends Comparable<T3>, T4 extends Comparable<T4>, T5 extends Comparable<T5>> PropertyDispatch.C5<VariantMutator, T1, T2, T3, T4, T5> modify(
         Property<T1> property, Property<T2> property2, Property<T3> property3, Property<T4> property4, Property<T5> property5
     ) {
         return new PropertyDispatch.C5<>(property, property2, property3, property4, property5);
     }
 
     @Environment(EnvType.CLIENT)
-    public static class C1<T1 extends Comparable<T1>> extends PropertyDispatch {
+    public static class C1<V, T1 extends Comparable<T1>> extends PropertyDispatch<V> {
         private final Property<T1> property1;
 
         C1(Property<T1> property) {
@@ -82,32 +113,23 @@ public abstract class PropertyDispatch {
 
         @Override
         public List<Property<?>> getDefinedProperties() {
-            return ImmutableList.of(this.property1);
+            return List.of(this.property1);
         }
 
-        public PropertyDispatch.C1<T1> select(T1 comparable, List<Variant> list) {
-            Selector selector = Selector.of(this.property1.value(comparable));
-            this.putValue(selector, list);
+        public PropertyDispatch.C1<V, T1> select(T1 comparable, V object) {
+            PropertyValueList propertyValueList = PropertyValueList.of(this.property1.value(comparable));
+            this.putValue(propertyValueList, object);
             return this;
         }
 
-        public PropertyDispatch.C1<T1> select(T1 comparable, Variant variant) {
-            return this.select(comparable, Collections.singletonList(variant));
-        }
-
-        public PropertyDispatch generate(Function<T1, Variant> function) {
-            this.property1.getPossibleValues().forEach(comparable -> this.select((T1)comparable, function.apply((T1)comparable)));
-            return this;
-        }
-
-        public PropertyDispatch generateList(Function<T1, List<Variant>> function) {
+        public PropertyDispatch<V> generate(Function<T1, V> function) {
             this.property1.getPossibleValues().forEach(comparable -> this.select((T1)comparable, function.apply((T1)comparable)));
             return this;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class C2<T1 extends Comparable<T1>, T2 extends Comparable<T2>> extends PropertyDispatch {
+    public static class C2<V, T1 extends Comparable<T1>, T2 extends Comparable<T2>> extends PropertyDispatch<V> {
         private final Property<T1> property1;
         private final Property<T2> property2;
 
@@ -118,31 +140,16 @@ public abstract class PropertyDispatch {
 
         @Override
         public List<Property<?>> getDefinedProperties() {
-            return ImmutableList.of(this.property1, this.property2);
+            return List.of(this.property1, this.property2);
         }
 
-        public PropertyDispatch.C2<T1, T2> select(T1 comparable, T2 comparable2, List<Variant> list) {
-            Selector selector = Selector.of(this.property1.value(comparable), this.property2.value(comparable2));
-            this.putValue(selector, list);
+        public PropertyDispatch.C2<V, T1, T2> select(T1 comparable, T2 comparable2, V object) {
+            PropertyValueList propertyValueList = PropertyValueList.of(this.property1.value(comparable), this.property2.value(comparable2));
+            this.putValue(propertyValueList, object);
             return this;
         }
 
-        public PropertyDispatch.C2<T1, T2> select(T1 comparable, T2 comparable2, Variant variant) {
-            return this.select(comparable, comparable2, Collections.singletonList(variant));
-        }
-
-        public PropertyDispatch generate(BiFunction<T1, T2, Variant> biFunction) {
-            this.property1
-                .getPossibleValues()
-                .forEach(
-                    comparable -> this.property2
-                        .getPossibleValues()
-                        .forEach(comparable2 -> this.select((T1)comparable, (T2)comparable2, biFunction.apply((T1)comparable, (T2)comparable2)))
-                );
-            return this;
-        }
-
-        public PropertyDispatch generateList(BiFunction<T1, T2, List<Variant>> biFunction) {
+        public PropertyDispatch<V> generate(BiFunction<T1, T2, V> biFunction) {
             this.property1
                 .getPossibleValues()
                 .forEach(
@@ -155,7 +162,7 @@ public abstract class PropertyDispatch {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class C3<T1 extends Comparable<T1>, T2 extends Comparable<T2>, T3 extends Comparable<T3>> extends PropertyDispatch {
+    public static class C3<V, T1 extends Comparable<T1>, T2 extends Comparable<T2>, T3 extends Comparable<T3>> extends PropertyDispatch<V> {
         private final Property<T1> property1;
         private final Property<T2> property2;
         private final Property<T3> property3;
@@ -168,20 +175,18 @@ public abstract class PropertyDispatch {
 
         @Override
         public List<Property<?>> getDefinedProperties() {
-            return ImmutableList.of(this.property1, this.property2, this.property3);
+            return List.of(this.property1, this.property2, this.property3);
         }
 
-        public PropertyDispatch.C3<T1, T2, T3> select(T1 comparable, T2 comparable2, T3 comparable3, List<Variant> list) {
-            Selector selector = Selector.of(this.property1.value(comparable), this.property2.value(comparable2), this.property3.value(comparable3));
-            this.putValue(selector, list);
+        public PropertyDispatch.C3<V, T1, T2, T3> select(T1 comparable, T2 comparable2, T3 comparable3, V object) {
+            PropertyValueList propertyValueList = PropertyValueList.of(
+                this.property1.value(comparable), this.property2.value(comparable2), this.property3.value(comparable3)
+            );
+            this.putValue(propertyValueList, object);
             return this;
         }
 
-        public PropertyDispatch.C3<T1, T2, T3> select(T1 comparable, T2 comparable2, T3 comparable3, Variant variant) {
-            return this.select(comparable, comparable2, comparable3, Collections.singletonList(variant));
-        }
-
-        public PropertyDispatch generate(PropertyDispatch.TriFunction<T1, T2, T3, Variant> triFunction) {
+        public PropertyDispatch<V> generate(Function3<T1, T2, T3, V> function3) {
             this.property1
                 .getPossibleValues()
                 .forEach(
@@ -192,26 +197,7 @@ public abstract class PropertyDispatch {
                                 .getPossibleValues()
                                 .forEach(
                                     comparable3 -> this.select(
-                                        (T1)comparable, (T2)comparable2, (T3)comparable3, triFunction.apply((T1)comparable, (T2)comparable2, (T3)comparable3)
-                                    )
-                                )
-                        )
-                );
-            return this;
-        }
-
-        public PropertyDispatch generateList(PropertyDispatch.TriFunction<T1, T2, T3, List<Variant>> triFunction) {
-            this.property1
-                .getPossibleValues()
-                .forEach(
-                    comparable -> this.property2
-                        .getPossibleValues()
-                        .forEach(
-                            comparable2 -> this.property3
-                                .getPossibleValues()
-                                .forEach(
-                                    comparable3 -> this.select(
-                                        (T1)comparable, (T2)comparable2, (T3)comparable3, triFunction.apply((T1)comparable, (T2)comparable2, (T3)comparable3)
+                                        (T1)comparable, (T2)comparable2, (T3)comparable3, function3.apply((T1)comparable, (T2)comparable2, (T3)comparable3)
                                     )
                                 )
                         )
@@ -221,7 +207,8 @@ public abstract class PropertyDispatch {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class C4<T1 extends Comparable<T1>, T2 extends Comparable<T2>, T3 extends Comparable<T3>, T4 extends Comparable<T4>> extends PropertyDispatch {
+    public static class C4<V, T1 extends Comparable<T1>, T2 extends Comparable<T2>, T3 extends Comparable<T3>, T4 extends Comparable<T4>>
+        extends PropertyDispatch<V> {
         private final Property<T1> property1;
         private final Property<T2> property2;
         private final Property<T3> property3;
@@ -236,22 +223,18 @@ public abstract class PropertyDispatch {
 
         @Override
         public List<Property<?>> getDefinedProperties() {
-            return ImmutableList.of(this.property1, this.property2, this.property3, this.property4);
+            return List.of(this.property1, this.property2, this.property3, this.property4);
         }
 
-        public PropertyDispatch.C4<T1, T2, T3, T4> select(T1 comparable, T2 comparable2, T3 comparable3, T4 comparable4, List<Variant> list) {
-            Selector selector = Selector.of(
+        public PropertyDispatch.C4<V, T1, T2, T3, T4> select(T1 comparable, T2 comparable2, T3 comparable3, T4 comparable4, V object) {
+            PropertyValueList propertyValueList = PropertyValueList.of(
                 this.property1.value(comparable), this.property2.value(comparable2), this.property3.value(comparable3), this.property4.value(comparable4)
             );
-            this.putValue(selector, list);
+            this.putValue(propertyValueList, object);
             return this;
         }
 
-        public PropertyDispatch.C4<T1, T2, T3, T4> select(T1 comparable, T2 comparable2, T3 comparable3, T4 comparable4, Variant variant) {
-            return this.select(comparable, comparable2, comparable3, comparable4, Collections.singletonList(variant));
-        }
-
-        public PropertyDispatch generate(PropertyDispatch.QuadFunction<T1, T2, T3, T4, Variant> quadFunction) {
+        public PropertyDispatch<V> generate(Function4<T1, T2, T3, T4, V> function4) {
             this.property1
                 .getPossibleValues()
                 .forEach(
@@ -269,34 +252,7 @@ public abstract class PropertyDispatch {
                                                 (T2)comparable2,
                                                 (T3)comparable3,
                                                 (T4)comparable4,
-                                                quadFunction.apply((T1)comparable, (T2)comparable2, (T3)comparable3, (T4)comparable4)
-                                            )
-                                        )
-                                )
-                        )
-                );
-            return this;
-        }
-
-        public PropertyDispatch generateList(PropertyDispatch.QuadFunction<T1, T2, T3, T4, List<Variant>> quadFunction) {
-            this.property1
-                .getPossibleValues()
-                .forEach(
-                    comparable -> this.property2
-                        .getPossibleValues()
-                        .forEach(
-                            comparable2 -> this.property3
-                                .getPossibleValues()
-                                .forEach(
-                                    comparable3 -> this.property4
-                                        .getPossibleValues()
-                                        .forEach(
-                                            comparable4 -> this.select(
-                                                (T1)comparable,
-                                                (T2)comparable2,
-                                                (T3)comparable3,
-                                                (T4)comparable4,
-                                                quadFunction.apply((T1)comparable, (T2)comparable2, (T3)comparable3, (T4)comparable4)
+                                                function4.apply((T1)comparable, (T2)comparable2, (T3)comparable3, (T4)comparable4)
                                             )
                                         )
                                 )
@@ -307,8 +263,8 @@ public abstract class PropertyDispatch {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class C5<T1 extends Comparable<T1>, T2 extends Comparable<T2>, T3 extends Comparable<T3>, T4 extends Comparable<T4>, T5 extends Comparable<T5>>
-        extends PropertyDispatch {
+    public static class C5<V, T1 extends Comparable<T1>, T2 extends Comparable<T2>, T3 extends Comparable<T3>, T4 extends Comparable<T4>, T5 extends Comparable<T5>>
+        extends PropertyDispatch<V> {
         private final Property<T1> property1;
         private final Property<T2> property2;
         private final Property<T3> property3;
@@ -325,26 +281,22 @@ public abstract class PropertyDispatch {
 
         @Override
         public List<Property<?>> getDefinedProperties() {
-            return ImmutableList.of(this.property1, this.property2, this.property3, this.property4, this.property5);
+            return List.of(this.property1, this.property2, this.property3, this.property4, this.property5);
         }
 
-        public PropertyDispatch.C5<T1, T2, T3, T4, T5> select(T1 comparable, T2 comparable2, T3 comparable3, T4 comparable4, T5 comparable5, List<Variant> list) {
-            Selector selector = Selector.of(
+        public PropertyDispatch.C5<V, T1, T2, T3, T4, T5> select(T1 comparable, T2 comparable2, T3 comparable3, T4 comparable4, T5 comparable5, V object) {
+            PropertyValueList propertyValueList = PropertyValueList.of(
                 this.property1.value(comparable),
                 this.property2.value(comparable2),
                 this.property3.value(comparable3),
                 this.property4.value(comparable4),
                 this.property5.value(comparable5)
             );
-            this.putValue(selector, list);
+            this.putValue(propertyValueList, object);
             return this;
         }
 
-        public PropertyDispatch.C5<T1, T2, T3, T4, T5> select(T1 comparable, T2 comparable2, T3 comparable3, T4 comparable4, T5 comparable5, Variant variant) {
-            return this.select(comparable, comparable2, comparable3, comparable4, comparable5, Collections.singletonList(variant));
-        }
-
-        public PropertyDispatch generate(PropertyDispatch.PentaFunction<T1, T2, T3, T4, T5, Variant> pentaFunction) {
+        public PropertyDispatch<V> generate(Function5<T1, T2, T3, T4, T5, V> function5) {
             this.property1
                 .getPossibleValues()
                 .forEach(
@@ -366,7 +318,7 @@ public abstract class PropertyDispatch {
                                                         (T3)comparable3,
                                                         (T4)comparable4,
                                                         (T5)comparable5,
-                                                        pentaFunction.apply((T1)comparable, (T2)comparable2, (T3)comparable3, (T4)comparable4, (T5)comparable5)
+                                                        function5.apply((T1)comparable, (T2)comparable2, (T3)comparable3, (T4)comparable4, (T5)comparable5)
                                                     )
                                                 )
                                         )
@@ -375,56 +327,6 @@ public abstract class PropertyDispatch {
                 );
             return this;
         }
-
-        public PropertyDispatch generateList(PropertyDispatch.PentaFunction<T1, T2, T3, T4, T5, List<Variant>> pentaFunction) {
-            this.property1
-                .getPossibleValues()
-                .forEach(
-                    comparable -> this.property2
-                        .getPossibleValues()
-                        .forEach(
-                            comparable2 -> this.property3
-                                .getPossibleValues()
-                                .forEach(
-                                    comparable3 -> this.property4
-                                        .getPossibleValues()
-                                        .forEach(
-                                            comparable4 -> this.property5
-                                                .getPossibleValues()
-                                                .forEach(
-                                                    comparable5 -> this.select(
-                                                        (T1)comparable,
-                                                        (T2)comparable2,
-                                                        (T3)comparable3,
-                                                        (T4)comparable4,
-                                                        (T5)comparable5,
-                                                        pentaFunction.apply((T1)comparable, (T2)comparable2, (T3)comparable3, (T4)comparable4, (T5)comparable5)
-                                                    )
-                                                )
-                                        )
-                                )
-                        )
-                );
-            return this;
-        }
-    }
-
-    @FunctionalInterface
-    @Environment(EnvType.CLIENT)
-    public interface PentaFunction<P1, P2, P3, P4, P5, R> {
-        R apply(P1 object, P2 object2, P3 object3, P4 object4, P5 object5);
-    }
-
-    @FunctionalInterface
-    @Environment(EnvType.CLIENT)
-    public interface QuadFunction<P1, P2, P3, P4, R> {
-        R apply(P1 object, P2 object2, P3 object3, P4 object4);
-    }
-
-    @FunctionalInterface
-    @Environment(EnvType.CLIENT)
-    public interface TriFunction<P1, P2, P3, R> {
-        R apply(P1 object, P2 object2, P3 object3);
     }
 }
 

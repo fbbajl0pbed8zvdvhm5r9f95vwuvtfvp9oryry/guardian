@@ -1,10 +1,10 @@
 package net.minecraft.world.entity.animal;
 
+import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -18,9 +18,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtUtils;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -120,6 +117,7 @@ public class Fox extends Animal {
     private static final Predicate<Entity> AVOID_PLAYERS = entity -> !entity.isDiscrete() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity);
     private static final int MIN_TICKS_BEFORE_EAT = 600;
     private static final EntityDimensions BABY_DIMENSIONS = EntityType.FOX.getDimensions().scale(0.5F).withEyeHeight(0.2975F);
+    private static final Codec<List<EntityReference<LivingEntity>>> TRUSTED_LIST_CODEC = EntityReference.<LivingEntity>codec().listOf();
     private Goal landTargetGoal;
     private Goal turtleEggTargetGoal;
     private Goal fishTargetGoal;
@@ -421,12 +419,9 @@ public class Fox extends Animal {
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        Stream<UUID> stream = this.getTrustedEntities().map(EntityReference::getUUID);
-        ListTag listTag = new ListTag();
-        stream.forEach(uUID -> listTag.add(NbtUtils.createUUID(uUID)));
-        compoundTag.put("Trusted", listTag);
+        compoundTag.store("Trusted", TRUSTED_LIST_CODEC, this.getTrustedEntities().toList());
         compoundTag.putBoolean("Sleeping", this.isSleeping());
-        compoundTag.putString("Type", this.getVariant().getSerializedName());
+        compoundTag.store("Type", Fox.Variant.CODEC, this.getVariant());
         compoundTag.putBoolean("Sitting", this.isSitting());
         compoundTag.putBoolean("Crouching", this.isCrouching());
     }
@@ -434,18 +429,20 @@ public class Fox extends Animal {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-
-        for (Tag tag : compoundTag.getList("Trusted", 11)) {
-            this.addTrustedEntity(new EntityReference<>(NbtUtils.loadUUID(tag)));
-        }
-
+        this.clearTrusted();
+        compoundTag.read("Trusted", TRUSTED_LIST_CODEC).orElse(List.of()).forEach(this::addTrustedEntity);
         this.setSleeping(compoundTag.getBoolean("Sleeping"));
-        this.setVariant(Fox.Variant.byName(compoundTag.getString("Type")));
+        this.setVariant(compoundTag.read("Type", Fox.Variant.CODEC).orElse(Fox.Variant.RED));
         this.setSitting(compoundTag.getBoolean("Sitting"));
         this.setIsCrouching(compoundTag.getBoolean("Crouching"));
         if (this.level() instanceof ServerLevel) {
             this.setTargetGoals();
         }
+    }
+
+    private void clearTrusted() {
+        this.entityData.set(DATA_TRUSTED_ID_0, Optional.empty());
+        this.entityData.set(DATA_TRUSTED_ID_1, Optional.empty());
     }
 
     public boolean isSitting() {
@@ -1513,10 +1510,6 @@ public class Fox extends Animal {
 
         public int getId() {
             return this.id;
-        }
-
-        public static Fox.Variant byName(String string) {
-            return CODEC.byName(string, RED);
         }
 
         public static Fox.Variant byId(int i) {

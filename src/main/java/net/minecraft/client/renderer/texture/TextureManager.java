@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.texture;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.gui.screens.AddRealmPopupScreen;
 import java.io.FileNotFoundException;
@@ -38,7 +37,7 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
     public TextureManager(ResourceManager resourceManager) {
         this.resourceManager = resourceManager;
         NativeImage nativeImage = MissingTextureAtlasSprite.generateMissingImage();
-        this.register(MissingTextureAtlasSprite.getLocation(), new DynamicTexture(nativeImage));
+        this.register(MissingTextureAtlasSprite.getLocation(), new DynamicTexture(() -> "(intentionally-)Missing Texture", nativeImage));
     }
 
     public void registerAndLoad(ResourceLocation resourceLocation, ReloadableTexture reloadableTexture) {
@@ -147,14 +146,6 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
     }
 
     public void dumpAllSheets(Path path) {
-        if (!RenderSystem.isOnRenderThread()) {
-            RenderSystem.recordRenderCall(() -> this._dumpAllSheets(path));
-        } else {
-            this._dumpAllSheets(path);
-        }
-    }
-
-    private void _dumpAllSheets(Path path) {
         try {
             Files.createDirectories(path);
         } catch (IOException iOException) {

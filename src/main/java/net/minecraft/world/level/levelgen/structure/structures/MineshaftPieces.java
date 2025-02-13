@@ -633,14 +633,14 @@ public class MineshaftPieces {
         public MineShaftCrossing(CompoundTag compoundTag) {
             super(StructurePieceType.MINE_SHAFT_CROSSING, compoundTag);
             this.isTwoFloored = compoundTag.getBoolean("tf");
-            this.direction = Direction.from2DDataValue(compoundTag.getInt("D"));
+            this.direction = compoundTag.read("D", Direction.LEGACY_ID_CODEC_2D).orElse(Direction.SOUTH);
         }
 
         @Override
         protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
             super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
             compoundTag.putBoolean("tf", this.isTwoFloored);
-            compoundTag.putInt("D", this.direction.get2DDataValue());
+            compoundTag.store("D", Direction.LEGACY_ID_CODEC_2D, this.direction);
         }
 
         public MineShaftCrossing(int i, BoundingBox boundingBox, @Nullable Direction direction, MineshaftStructure.Type type) {

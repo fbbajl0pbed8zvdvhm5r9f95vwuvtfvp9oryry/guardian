@@ -26,14 +26,10 @@ public class ArmedEntityRenderState extends LivingEntityRenderState {
     ) {
         armedEntityRenderState.mainArm = livingEntity.getMainArm();
         itemModelResolver.updateForLiving(
-            armedEntityRenderState.rightHandItem,
-            livingEntity.getItemHeldByArm(HumanoidArm.RIGHT),
-            ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
-            false,
-            livingEntity
+            armedEntityRenderState.rightHandItem, livingEntity.getItemHeldByArm(HumanoidArm.RIGHT), ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, livingEntity
         );
         itemModelResolver.updateForLiving(
-            armedEntityRenderState.leftHandItem, livingEntity.getItemHeldByArm(HumanoidArm.LEFT), ItemDisplayContext.THIRD_PERSON_LEFT_HAND, true, livingEntity
+            armedEntityRenderState.leftHandItem, livingEntity.getItemHeldByArm(HumanoidArm.LEFT), ItemDisplayContext.THIRD_PERSON_LEFT_HAND, livingEntity
         );
     }
 }

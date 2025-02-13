@@ -154,7 +154,7 @@ public class Shulker extends AbstractGolem implements Enemy {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setAttachFace(Direction.from3DDataValue(compoundTag.getByte("AttachFace")));
+        this.setAttachFace(compoundTag.read("AttachFace", Direction.LEGACY_ID_CODEC).orElse(Direction.DOWN));
         this.entityData.set(DATA_PEEK_ID, compoundTag.getByte("Peek"));
         if (compoundTag.contains("Color", 99)) {
             this.entityData.set(DATA_COLOR_ID, compoundTag.getByte("Color"));
@@ -164,7 +164,7 @@ public class Shulker extends AbstractGolem implements Enemy {
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        compoundTag.putByte("AttachFace", (byte)this.getAttachFace().get3DDataValue());
+        compoundTag.store("AttachFace", Direction.LEGACY_ID_CODEC, this.getAttachFace());
         compoundTag.putByte("Peek", this.entityData.get(DATA_PEEK_ID));
         compoundTag.putByte("Color", this.entityData.get(DATA_COLOR_ID));
     }

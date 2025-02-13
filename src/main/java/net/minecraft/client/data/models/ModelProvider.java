@@ -1,5 +1,6 @@
 package net.minecraft.client.data.models;
 
+import com.google.common.collect.Maps;
 import com.google.gson.JsonElement;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -13,10 +14,11 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.data.models.blockstates.BlockStateGenerator;
+import net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator;
 import net.minecraft.client.data.models.model.ItemModelUtils;
 import net.minecraft.client.data.models.model.ModelInstance;
 import net.minecraft.client.data.models.model.ModelLocationUtils;
+import net.minecraft.client.renderer.block.model.BlockModelDefinition;
 import net.minecraft.client.renderer.item.ClientItem;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.core.Holder;
@@ -57,23 +59,19 @@ public class ModelProvider implements DataProvider {
         );
     }
 
-    static <T> CompletableFuture<?> saveAll(CachedOutput cachedOutput, Function<T, Path> function, Map<T, ? extends Supplier<JsonElement>> map) {
-        return DataProvider.saveAll(cachedOutput, Supplier::get, function, map);
-    }
-
     @Override
     public final String getName() {
         return "Model Definitions";
     }
 
     @Environment(EnvType.CLIENT)
-    static class BlockStateGeneratorCollector implements Consumer<BlockStateGenerator> {
-        private final Map<Block, BlockStateGenerator> generators = new HashMap<>();
+    static class BlockStateGeneratorCollector implements Consumer<BlockModelDefinitionGenerator> {
+        private final Map<Block, BlockModelDefinitionGenerator> generators = new HashMap<>();
 
-        public void accept(BlockStateGenerator blockStateGenerator) {
-            Block block = blockStateGenerator.getBlock();
-            BlockStateGenerator blockStateGenerator2 = this.generators.put(block, blockStateGenerator);
-            if (blockStateGenerator2 != null) {
+        public void accept(BlockModelDefinitionGenerator blockModelDefinitionGenerator) {
+            Block block = blockModelDefinitionGenerator.block();
+            BlockModelDefinitionGenerator blockModelDefinitionGenerator2 = this.generators.put(block, blockModelDefinitionGenerator);
+            if (blockModelDefinitionGenerator2 != null) {
                 throw new IllegalStateException("Duplicate blockstate definition for " + block);
             }
         }
@@ -89,7 +87,9 @@ public class ModelProvider implements DataProvider {
         }
 
         public CompletableFuture<?> save(CachedOutput cachedOutput, PackOutput.PathProvider pathProvider) {
-            return ModelProvider.saveAll(cachedOutput, block -> pathProvider.json(block.builtInRegistryHolder().key().location()), this.generators);
+            Map<Block, BlockModelDefinition> map = Maps.transformValues(this.generators, BlockModelDefinitionGenerator::create);
+            Function<Block, Path> function = block -> pathProvider.json(block.builtInRegistryHolder().key().location());
+            return DataProvider.saveAll(cachedOutput, BlockModelDefinition.CODEC, function, map);
         }
     }
 
@@ -161,7 +161,7 @@ public class ModelProvider implements DataProvider {
         }
 
         public CompletableFuture<?> save(CachedOutput cachedOutput, PackOutput.PathProvider pathProvider) {
-            return ModelProvider.saveAll(cachedOutput, pathProvider::json, this.models);
+            return DataProvider.saveAll(cachedOutput, Supplier::get, pathProvider::json, this.models);
         }
     }
 }

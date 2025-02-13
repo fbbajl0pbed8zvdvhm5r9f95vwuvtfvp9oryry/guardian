@@ -16,7 +16,6 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.game.DebugPackets;
@@ -288,16 +287,14 @@ public class BeehiveBlockEntity extends BlockEntity {
         super.loadAdditional(compoundTag, provider);
         this.stored.clear();
         compoundTag.read("bees", BeehiveBlockEntity.Occupant.LIST_CODEC).orElse(List.of()).forEach(this::storeBee);
-        this.savedFlowerPos = NbtUtils.readBlockPos(compoundTag, "flower_pos").orElse(null);
+        this.savedFlowerPos = compoundTag.read("flower_pos", BlockPos.CODEC).orElse(null);
     }
 
     @Override
     protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.saveAdditional(compoundTag, provider);
         compoundTag.store("bees", BeehiveBlockEntity.Occupant.LIST_CODEC, this.getBees());
-        if (this.hasSavedFlowerPos()) {
-            compoundTag.put("flower_pos", NbtUtils.writeBlockPos(this.savedFlowerPos));
-        }
+        compoundTag.storeNullable("flower_pos", BlockPos.CODEC, this.savedFlowerPos);
     }
 
     @Override

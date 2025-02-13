@@ -14,7 +14,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -192,14 +191,8 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        if (this.hasHive()) {
-            compoundTag.put("hive_pos", NbtUtils.writeBlockPos(this.getHivePos()));
-        }
-
-        if (this.hasSavedFlowerPos()) {
-            compoundTag.put("flower_pos", NbtUtils.writeBlockPos(this.getSavedFlowerPos()));
-        }
-
+        compoundTag.storeNullable("hive_pos", BlockPos.CODEC, this.hivePos);
+        compoundTag.storeNullable("flower_pos", BlockPos.CODEC, this.savedFlowerPos);
         compoundTag.putBoolean("HasNectar", this.hasNectar());
         compoundTag.putBoolean("HasStung", this.hasStung());
         compoundTag.putInt("TicksSincePollination", this.ticksWithoutNectarSinceExitingHive);
@@ -216,8 +209,8 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         this.ticksWithoutNectarSinceExitingHive = compoundTag.getInt("TicksSincePollination");
         this.stayOutOfHiveCountdown = compoundTag.getInt("CannotEnterHiveTicks");
         this.numCropsGrownSincePollination = compoundTag.getInt("CropsGrownSincePollination");
-        this.hivePos = NbtUtils.readBlockPos(compoundTag, "hive_pos").orElse(null);
-        this.savedFlowerPos = NbtUtils.readBlockPos(compoundTag, "flower_pos").orElse(null);
+        this.hivePos = compoundTag.read("hive_pos", BlockPos.CODEC).orElse(null);
+        this.savedFlowerPos = compoundTag.read("flower_pos", BlockPos.CODEC).orElse(null);
         this.readPersistentAngerSaveData(this.level(), compoundTag);
     }
 

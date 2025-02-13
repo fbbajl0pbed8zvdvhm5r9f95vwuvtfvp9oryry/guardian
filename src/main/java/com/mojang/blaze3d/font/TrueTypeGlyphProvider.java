@@ -1,6 +1,7 @@
 package com.mojang.blaze3d.font;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.textures.GpuTexture;
 import it.unimi.dsi.fastutil.ints.IntArraySet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.nio.ByteBuffer;
@@ -186,13 +187,13 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
                 }
 
                 @Override
-                public void upload(int i, int j) {
+                public void upload(int i, int j, GpuTexture gpuTexture) {
                     FT_Face fT_Face = TrueTypeGlyphProvider.this.validateFontOpen();
-                    NativeImage nativeImage = new NativeImage(NativeImage.Format.LUMINANCE, Glyph.this.width, Glyph.this.height, false);
-                    if (nativeImage.copyFromFont(fT_Face, Glyph.this.index)) {
-                        nativeImage.upload(0, i, j, 0, 0, Glyph.this.width, Glyph.this.height, true);
-                    } else {
-                        nativeImage.close();
+
+                    try (NativeImage nativeImage = new NativeImage(NativeImage.Format.LUMINANCE, Glyph.this.width, Glyph.this.height, false)) {
+                        if (nativeImage.copyFromFont(fT_Face, Glyph.this.index)) {
+                            gpuTexture.write(nativeImage, 0, i, j, Glyph.this.width, Glyph.this.height, 0, 0);
+                        }
                     }
                 }
 

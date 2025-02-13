@@ -4,11 +4,15 @@ import java.util.Objects;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -316,16 +320,11 @@ public class ItemEntity extends Entity implements TraceableEntity {
         compoundTag.putShort("Health", (short)this.health);
         compoundTag.putShort("Age", (short)this.age);
         compoundTag.putShort("PickupDelay", (short)this.pickupDelay);
-        if (this.thrower != null) {
-            compoundTag.putUUID("Thrower", this.thrower);
-        }
-
-        if (this.target != null) {
-            compoundTag.putUUID("Owner", this.target);
-        }
-
+        compoundTag.storeNullable("Thrower", UUIDUtil.CODEC, this.thrower);
+        compoundTag.storeNullable("Owner", UUIDUtil.CODEC, this.target);
         if (!this.getItem().isEmpty()) {
-            compoundTag.put("Item", this.getItem().save(this.registryAccess()));
+            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+            compoundTag.store("Item", ItemStack.CODEC, registryOps, this.getItem());
         }
     }
 
@@ -337,22 +336,11 @@ public class ItemEntity extends Entity implements TraceableEntity {
             this.pickupDelay = compoundTag.getShort("PickupDelay");
         }
 
-        if (compoundTag.hasUUID("Owner")) {
-            this.target = compoundTag.getUUID("Owner");
-        }
-
-        if (compoundTag.hasUUID("Thrower")) {
-            this.thrower = compoundTag.getUUID("Thrower");
-            this.cachedThrower = null;
-        }
-
-        if (compoundTag.contains("Item", 10)) {
-            CompoundTag compoundTag2 = compoundTag.getCompound("Item");
-            this.setItem(ItemStack.parse(this.registryAccess(), compoundTag2).orElse(ItemStack.EMPTY));
-        } else {
-            this.setItem(ItemStack.EMPTY);
-        }
-
+        this.target = compoundTag.read("Owner", UUIDUtil.CODEC).orElse(null);
+        this.thrower = compoundTag.read("Thrower", UUIDUtil.CODEC).orElse(null);
+        this.cachedThrower = null;
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        this.setItem(compoundTag.read("Item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY));
         if (this.getItem().isEmpty()) {
             this.discard();
         }

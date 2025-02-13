@@ -48,7 +48,7 @@ public class DryVegetationBlock extends VegetationBlock {
 
             BlockState blockState3 = level.getBlockState(blockPos.below(2));
             if (blockState2.is(BlockTags.PLAYS_AMBIENT_DESERT_BLOCK_SOUNDS) && blockState3.is(BlockTags.PLAYS_AMBIENT_DESERT_BLOCK_SOUNDS)) {
-                level.playLocalSound(blockPos.getX(), blockPos.getY(), blockPos.getZ(), SoundEvents.DEAD_BUSH_IDLE, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+                level.playLocalSound(blockPos.getX(), blockPos.getY(), blockPos.getZ(), SoundEvents.DEAD_BUSH_IDLE, SoundSource.AMBIENT, 1.0F, 1.0F, false);
             }
         }
     }

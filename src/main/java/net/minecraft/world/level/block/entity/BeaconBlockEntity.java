@@ -22,7 +22,6 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -282,12 +281,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
 
     @Nullable
     private static Holder<MobEffect> loadEffect(CompoundTag compoundTag, String string) {
-        if (compoundTag.contains(string, 8)) {
-            ResourceLocation resourceLocation = ResourceLocation.tryParse(compoundTag.getString(string));
-            return resourceLocation == null ? null : BuiltInRegistries.MOB_EFFECT.get(resourceLocation).map(BeaconBlockEntity::filterEffect).orElse(null);
-        } else {
-            return null;
-        }
+        return compoundTag.read(string, BuiltInRegistries.MOB_EFFECT.holderByNameCodec()).filter(VALID_EFFECTS::contains).orElse(null);
     }
 
     @Override
@@ -295,10 +289,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
         super.loadAdditional(compoundTag, provider);
         this.primaryPower = loadEffect(compoundTag, "primary_effect");
         this.secondaryPower = loadEffect(compoundTag, "secondary_effect");
-        if (compoundTag.contains("CustomName")) {
-            this.name = parseCustomNameSafe(compoundTag.get("CustomName"), provider);
-        }
-
+        this.name = parseCustomNameSafe(compoundTag.get("CustomName"), provider);
         this.lockKey = LockCode.fromTag(compoundTag, provider);
     }
 
@@ -308,10 +299,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
         storeEffect(compoundTag, "primary_effect", this.primaryPower);
         storeEffect(compoundTag, "secondary_effect", this.secondaryPower);
         compoundTag.putInt("Levels", this.levels);
-        if (this.name != null) {
-            compoundTag.store("CustomName", ComponentSerialization.CODEC, provider.createSerializationContext(NbtOps.INSTANCE), this.name);
-        }
-
+        compoundTag.storeNullable("CustomName", ComponentSerialization.CODEC, provider.createSerializationContext(NbtOps.INSTANCE), this.name);
         this.lockKey.addToTag(compoundTag, provider);
     }
 

@@ -86,7 +86,7 @@ public class BreakingItemParticle extends TextureSheetParticle {
         protected ItemStackRenderState calculateState(ItemStack itemStack, ClientLevel clientLevel) {
             Minecraft.getInstance()
                 .getItemModelResolver()
-                .updateForTopItem(this.scratchRenderState, itemStack, ItemDisplayContext.GROUND, false, clientLevel, null, 0);
+                .updateForTopItem(this.scratchRenderState, itemStack, ItemDisplayContext.GROUND, clientLevel, null, 0);
             return this.scratchRenderState;
         }
     }

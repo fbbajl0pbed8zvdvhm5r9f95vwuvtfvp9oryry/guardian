@@ -147,6 +147,15 @@ public interface ByteBufCodecs {
             FriendlyByteBuf.writeByteArray(byteBuf, bs);
         }
     };
+    StreamCodec<ByteBuf, long[]> LONG_ARRAY = new StreamCodec<ByteBuf, long[]>() {
+        public long[] decode(ByteBuf byteBuf) {
+            return FriendlyByteBuf.readLongArray(byteBuf);
+        }
+
+        public void encode(ByteBuf byteBuf, long[] ls) {
+            FriendlyByteBuf.writeLongArray(byteBuf, ls);
+        }
+    };
     StreamCodec<ByteBuf, String> STRING_UTF8 = stringUtf8(32767);
     StreamCodec<ByteBuf, Tag> TAG = tagCodec(() -> NbtAccounter.create(2097152L));
     StreamCodec<ByteBuf, Tag> TRUSTED_TAG = tagCodec(NbtAccounter::unlimitedHeap);

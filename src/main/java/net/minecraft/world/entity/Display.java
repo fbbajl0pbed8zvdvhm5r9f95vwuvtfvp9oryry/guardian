@@ -1,6 +1,5 @@
 package net.minecraft.world.entity;
 
-import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.math.Transformation;
 import com.mojang.serialization.Codec;
@@ -9,12 +8,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.IntFunction;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -273,10 +269,7 @@ public abstract class Display extends Entity {
         compoundTag.putFloat("width", this.getWidth());
         compoundTag.putFloat("height", this.getHeight());
         compoundTag.putInt("glow_color_override", this.getGlowColorOverride());
-        Brightness brightness = this.getBrightnessOverride();
-        if (brightness != null) {
-            compoundTag.store("brightness", Brightness.CODEC, brightness);
-        }
+        compoundTag.storeNullable("brightness", Brightness.CODEC, this.getBrightnessOverride());
     }
 
     public AABB getBoundingBoxForCulling() {
@@ -527,13 +520,15 @@ public abstract class Display extends Entity {
         @Override
         protected void readAdditionalSaveData(CompoundTag compoundTag) {
             super.readAdditionalSaveData(compoundTag);
-            this.setBlockState(NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), compoundTag.getCompound("block_state")));
+            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+            this.setBlockState(compoundTag.read("block_state", BlockState.CODEC, registryOps).orElse(Blocks.AIR.defaultBlockState()));
         }
 
         @Override
         protected void addAdditionalSaveData(CompoundTag compoundTag) {
             super.addAdditionalSaveData(compoundTag);
-            compoundTag.put("block_state", NbtUtils.writeBlockState(this.getBlockState()));
+            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+            compoundTag.store("block_state", BlockState.CODEC, registryOps, this.getBlockState());
         }
 
         @Nullable
@@ -633,12 +628,8 @@ public abstract class Display extends Entity {
         @Override
         protected void readAdditionalSaveData(CompoundTag compoundTag) {
             super.readAdditionalSaveData(compoundTag);
-            if (compoundTag.contains("item")) {
-                this.setItemStack(ItemStack.parse(this.registryAccess(), compoundTag.getCompound("item")).orElse(ItemStack.EMPTY));
-            } else {
-                this.setItemStack(ItemStack.EMPTY);
-            }
-
+            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+            this.setItemStack(compoundTag.read("item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY));
             this.setItemTransform(compoundTag.read("item_display", ItemDisplayContext.CODEC).orElse(ItemDisplayContext.NONE));
         }
 
@@ -646,7 +637,7 @@ public abstract class Display extends Entity {
         protected void addAdditionalSaveData(CompoundTag compoundTag) {
             super.addAdditionalSaveData(compoundTag);
             if (!this.getItemStack().isEmpty()) {
-                compoundTag.put("item", this.getItemStack().save(this.registryAccess()));
+                compoundTag.store("item", ItemStack.CODEC, this.registryAccess().createSerializationContext(NbtOps.INSTANCE), this.getItemStack());
             }
 
             compoundTag.store("item_display", ItemDisplayContext.CODEC, this.getItemTransform());
@@ -812,10 +803,7 @@ public abstract class Display extends Entity {
             byte b = loadFlag((byte)0, compoundTag, "shadow", (byte)1);
             b = loadFlag(b, compoundTag, "see_through", (byte)2);
             b = loadFlag(b, compoundTag, "default_background", (byte)4);
-            Optional<Display.TextDisplay.Align> optional = Display.TextDisplay.Align.CODEC
-                .decode(NbtOps.INSTANCE, compoundTag.get("alignment"))
-                .resultOrPartial(Util.prefix("Display entity", Display.LOGGER::error))
-                .map(Pair::getFirst);
+            Optional<Display.TextDisplay.Align> optional = compoundTag.read("alignment", Display.TextDisplay.Align.CODEC);
             if (optional.isPresent()) {
                 b = switch ((Display.TextDisplay.Align)optional.get()) {
                     case CENTER -> b;
