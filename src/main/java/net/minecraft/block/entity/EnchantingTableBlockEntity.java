@@ -47,9 +47,7 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Nameable 
     @Override
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
-        if (nbt.contains("CustomName")) {
-            this.customName = tryParseCustomName(nbt.get("CustomName"), registries);
-        }
+        this.customName = tryParseCustomName(nbt.get("CustomName"), registries);
     }
 
     public static void tick(World world, BlockPos pos, BlockState state, EnchantingTableBlockEntity blockEntity) {

@@ -273,9 +273,9 @@ public class OceanRuinGenerator {
         }
 
         public static OceanRuinGenerator.Piece fromNbt(StructureTemplateManager structureTemplateManager, NbtCompound nbt) {
-            BlockRotation blockRotation = BlockRotation.valueOf(nbt.getString("Rot"));
+            BlockRotation blockRotation = nbt.get("Rot", BlockRotation.ENUM_NAME_CODEC).orElseThrow();
             float f = nbt.getFloat("Integrity");
-            OceanRuinStructure.BiomeTemperature biomeTemperature = OceanRuinStructure.BiomeTemperature.valueOf(nbt.getString("BiomeType"));
+            OceanRuinStructure.BiomeTemperature biomeTemperature = nbt.get("BiomeType", OceanRuinStructure.BiomeTemperature.ENUM_NAME_CODEC).orElseThrow();
             boolean bl = nbt.getBoolean("IsLarge");
             return new OceanRuinGenerator.Piece(structureTemplateManager, nbt, blockRotation, f, biomeTemperature, bl);
         }
@@ -283,9 +283,9 @@ public class OceanRuinGenerator {
         @Override
         protected void writeNbt(StructureContext context, NbtCompound nbt) {
             super.writeNbt(context, nbt);
-            nbt.putString("Rot", this.placementData.getRotation().name());
+            nbt.put("Rot", BlockRotation.ENUM_NAME_CODEC, this.placementData.getRotation());
             nbt.putFloat("Integrity", this.integrity);
-            nbt.putString("BiomeType", this.biomeType.toString());
+            nbt.put("BiomeType", OceanRuinStructure.BiomeTemperature.ENUM_NAME_CODEC, this.biomeType);
             nbt.putBoolean("IsLarge", this.large);
         }
 

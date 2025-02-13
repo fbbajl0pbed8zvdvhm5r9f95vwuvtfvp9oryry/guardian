@@ -24,11 +24,9 @@ public class ArmedEntityRenderState extends LivingEntityRenderState {
     public static void updateRenderState(LivingEntity entity, ArmedEntityRenderState state, ItemModelManager itemModelManager) {
         state.mainArm = entity.getMainArm();
         itemModelManager.updateForLivingEntity(
-            state.rightHandItemState, entity.getStackInArm(Arm.RIGHT), ModelTransformationMode.THIRD_PERSON_RIGHT_HAND, false, entity
+            state.rightHandItemState, entity.getStackInArm(Arm.RIGHT), ModelTransformationMode.THIRD_PERSON_RIGHT_HAND, entity
         );
-        itemModelManager.updateForLivingEntity(
-            state.leftHandItemState, entity.getStackInArm(Arm.LEFT), ModelTransformationMode.THIRD_PERSON_LEFT_HAND, true, entity
-        );
+        itemModelManager.updateForLivingEntity(state.leftHandItemState, entity.getStackInArm(Arm.LEFT), ModelTransformationMode.THIRD_PERSON_LEFT_HAND, entity);
     }
 }
 

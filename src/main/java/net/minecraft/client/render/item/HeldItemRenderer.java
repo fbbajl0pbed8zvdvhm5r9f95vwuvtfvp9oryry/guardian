@@ -131,13 +131,7 @@ public class HeldItemRenderer {
     }
 
     public void renderItem(
-        LivingEntity entity,
-        ItemStack stack,
-        ModelTransformationMode renderMode,
-        boolean leftHanded,
-        MatrixStack matrices,
-        VertexConsumerProvider vertexConsumers,
-        int light
+        LivingEntity entity, ItemStack stack, ModelTransformationMode renderMode, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i
     ) {
         if (!stack.isEmpty()) {
             this.itemRenderer
@@ -145,11 +139,10 @@ public class HeldItemRenderer {
                     entity,
                     stack,
                     renderMode,
-                    leftHanded,
-                    matrices,
-                    vertexConsumers,
+                    matrixStack,
+                    vertexConsumerProvider,
                     entity.getWorld(),
-                    light,
+                    i,
                     OverlayTexture.DEFAULT_UV,
                     entity.getId() + renderMode.ordinal()
                 );
@@ -463,7 +456,6 @@ public class HeldItemRenderer {
                     player,
                     item,
                     bl3 ? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
-                    !bl3,
                     matrices,
                     vertexConsumers,
                     light
@@ -556,7 +548,6 @@ public class HeldItemRenderer {
                     player,
                     item,
                     bl4 ? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
-                    !bl4,
                     matrices,
                     vertexConsumers,
                     light

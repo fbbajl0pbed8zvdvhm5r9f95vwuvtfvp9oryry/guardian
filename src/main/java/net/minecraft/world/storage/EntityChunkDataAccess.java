@@ -16,7 +16,6 @@ import net.minecraft.entity.SpawnReason;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
-import net.minecraft.nbt.NbtIntArray;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.ChunkPos;
@@ -53,7 +52,7 @@ public class EntityChunkDataAccess implements ChunkDataAccess<Entity> {
             }
 
             try {
-                ChunkPos chunkPos2 = getChunkPos(nbt.get());
+                ChunkPos chunkPos2 = nbt.get().get("Position", ChunkPos.CODEC).orElseThrow();
                 if (!Objects.equals(pos, chunkPos2)) {
                     LOGGER.error("Chunk file at {} is in the wrong location. (Expected {}, got {})", pos, pos, chunkPos2);
                     this.world.getServer().onChunkMisplacement(chunkPos2, pos, this.storage.getStorageKey());
@@ -68,15 +67,6 @@ public class EntityChunkDataAccess implements ChunkDataAccess<Entity> {
             List<Entity> list = EntityType.streamFromNbt(nbtList, this.world, SpawnReason.LOAD).collect(ImmutableList.toImmutableList());
             return new ChunkDataList<>(pos, list);
         }, this.taskExecutor::send);
-    }
-
-    private static ChunkPos getChunkPos(NbtCompound chunkNbt) {
-        int[] is = chunkNbt.getIntArray("Position");
-        return new ChunkPos(is[0], is[1]);
-    }
-
-    private static void putChunkPos(NbtCompound chunkNbt, ChunkPos pos) {
-        chunkNbt.put("Position", new NbtIntArray(new int[]{pos.x, pos.z}));
     }
 
     private static ChunkDataList<Entity> emptyDataList(ChunkPos pos) {
@@ -100,7 +90,7 @@ public class EntityChunkDataAccess implements ChunkDataAccess<Entity> {
             });
             NbtCompound nbtCompound = NbtHelper.putDataVersion(new NbtCompound());
             nbtCompound.put("Entities", nbtList);
-            putChunkPos(nbtCompound, chunkPos);
+            nbtCompound.put("Position", ChunkPos.CODEC, chunkPos);
             this.handleSaveFailure(this.storage.set(chunkPos, nbtCompound), chunkPos);
             this.emptyChunks.remove(chunkPos.toLong());
         }

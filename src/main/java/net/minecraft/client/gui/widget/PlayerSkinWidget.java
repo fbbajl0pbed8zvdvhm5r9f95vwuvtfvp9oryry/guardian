@@ -50,7 +50,7 @@ public class PlayerSkinWidget extends ClickableWidget {
         context.getMatrices().multiply(RotationAxis.POSITIVE_X.rotationDegrees(this.xRotation), 0.0F, -1.0625F, 0.0F);
         context.getMatrices().multiply(RotationAxis.POSITIVE_Y.rotationDegrees(this.yRotation));
         context.draw();
-        DiffuseLighting.method_56819(RotationAxis.POSITIVE_X.rotationDegrees(this.xRotation));
+        DiffuseLighting.rotateGuiShaderLighting(RotationAxis.POSITIVE_X.rotationDegrees(this.xRotation));
         this.models.draw(context, this.skinSupplier.get());
         context.draw();
         DiffuseLighting.enableGuiDepthLighting();

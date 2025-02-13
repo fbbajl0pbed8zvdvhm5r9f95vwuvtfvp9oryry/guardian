@@ -1,15 +1,13 @@
 package net.minecraft.util.math;
 
 import com.google.common.collect.Maps;
-import com.mojang.logging.LogUtils;
 import java.util.Map;
 import net.minecraft.util.Util;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
-import org.slf4j.Logger;
+import org.joml.Vector3f;
 
 public class AffineTransformations {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<Direction, AffineTransformation> DIRECTION_ROTATIONS = Maps.newEnumMap(
         Map.of(
             Direction.SOUTH,
@@ -44,18 +42,16 @@ public class AffineTransformations {
         return new AffineTransformation(matrix4f);
     }
 
-    public static AffineTransformation uvLock(AffineTransformation transformation, Direction dir) {
-        Direction direction = Direction.transform(transformation.getMatrix(), dir);
-        AffineTransformation affineTransformation = transformation.invert();
-        if (affineTransformation == null) {
-            LOGGER.debug("Failed to invert transformation {}", transformation);
-            return AffineTransformation.identity();
-        } else {
-            AffineTransformation affineTransformation2 = INVERTED_DIRECTION_ROTATIONS.get(dir)
-                .multiply(affineTransformation)
-                .multiply(DIRECTION_ROTATIONS.get(direction));
-            return setupUvLock(affineTransformation2);
+    public static AffineTransformation getTransformed(AffineTransformation affineTransformation, Direction direction) {
+        if (MatrixUtil.isIdentity(affineTransformation.getMatrix())) {
+            return affineTransformation;
         }
+
+        AffineTransformation affineTransformation2 = DIRECTION_ROTATIONS.get(direction);
+        affineTransformation2 = affineTransformation.multiply(affineTransformation2);
+        Vector3f vector3f = affineTransformation2.getMatrix().transformDirection(new Vector3f(0.0F, 0.0F, 1.0F));
+        Direction direction2 = Direction.getFacing(vector3f.x, vector3f.y, vector3f.z);
+        return INVERTED_DIRECTION_ROTATIONS.get(direction2).multiply(affineTransformation2);
     }
 }
 

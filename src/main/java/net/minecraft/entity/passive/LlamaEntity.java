@@ -100,7 +100,7 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        nbt.putInt("Variant", this.getVariant().index);
+        nbt.put("Variant", LlamaEntity.Variant.INDEX_CODEC, this.getVariant());
         nbt.putInt("Strength", this.getStrength());
     }
 
@@ -108,7 +108,7 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
     public void readCustomDataFromNbt(NbtCompound nbt) {
         this.setStrength(nbt.getInt("Strength"));
         super.readCustomDataFromNbt(nbt);
-        this.setVariant(LlamaEntity.Variant.byIndex(nbt.getInt("Variant")));
+        this.setVariant(nbt.get("Variant", LlamaEntity.Variant.INDEX_CODEC).orElse(LlamaEntity.Variant.CREAMY));
     }
 
     @Override
@@ -491,10 +491,12 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
         BROWN(2, "brown"),
         GRAY(3, "gray");
 
-        public static final Codec<LlamaEntity.Variant> CODEC = StringIdentifiable.createCodec(LlamaEntity.Variant::values);
         private static final IntFunction<LlamaEntity.Variant> INDEX_MAPPER = ValueLists.createIndexToValueFunction(
             LlamaEntity.Variant::getIndex, values(), ValueLists.OutOfBoundsHandling.CLAMP
         );
+        public static final Codec<LlamaEntity.Variant> CODEC = StringIdentifiable.createCodec(LlamaEntity.Variant::values);
+        @Deprecated
+        public static final Codec<LlamaEntity.Variant> INDEX_CODEC = Codec.INT.xmap(INDEX_MAPPER::apply, LlamaEntity.Variant::getIndex);
         public static final PacketCodec<ByteBuf, LlamaEntity.Variant> PACKET_CODEC = PacketCodecs.indexed(INDEX_MAPPER, LlamaEntity.Variant::getIndex);
         final int index;
         private final String id;

@@ -781,7 +781,7 @@ public class WorldEventHandler {
     }
 
     private void shootParticles(int direction, BlockPos pos, Random random, SimpleParticleType particleType) {
-        Direction direction2 = Direction.byId(direction);
+        Direction direction2 = Direction.byIndex(direction);
         int i = direction2.getOffsetX();
         int j = direction2.getOffsetY();
         int k = direction2.getOffsetZ();

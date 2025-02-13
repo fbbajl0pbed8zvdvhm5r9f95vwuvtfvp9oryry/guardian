@@ -4,6 +4,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.NativeImage;
 
 @Environment(EnvType.CLIENT)
@@ -44,32 +45,36 @@ public enum BuiltinEmptyGlyph implements Glyph {
 
     @Override
     public BakedGlyph bake(Function<RenderableGlyph, BakedGlyph> glyphRendererGetter) {
-        return glyphRendererGetter.apply(new RenderableGlyph() {
-            @Override
-            public int getWidth() {
-                return BuiltinEmptyGlyph.this.image.getWidth();
-            }
+        return glyphRendererGetter.apply(
+            new RenderableGlyph() {
+                @Override
+                public int getWidth() {
+                    return BuiltinEmptyGlyph.this.image.getWidth();
+                }
 
-            @Override
-            public int getHeight() {
-                return BuiltinEmptyGlyph.this.image.getHeight();
-            }
+                @Override
+                public int getHeight() {
+                    return BuiltinEmptyGlyph.this.image.getHeight();
+                }
 
-            @Override
-            public float getOversample() {
-                return 1.0F;
-            }
+                @Override
+                public float getOversample() {
+                    return 1.0F;
+                }
 
-            @Override
-            public void upload(int x, int y) {
-                BuiltinEmptyGlyph.this.image.upload(0, x, y, false);
-            }
+                @Override
+                public void upload(int x, int y, DrawableTexture drawableTexture) {
+                    drawableTexture.copyTo(
+                        BuiltinEmptyGlyph.this.image, 0, x, y, BuiltinEmptyGlyph.this.image.getWidth(), BuiltinEmptyGlyph.this.image.getHeight(), 0, 0
+                    );
+                }
 
-            @Override
-            public boolean hasColor() {
-                return true;
+                @Override
+                public boolean hasColor() {
+                    return true;
+                }
             }
-        });
+        );
     }
 
     @FunctionalInterface

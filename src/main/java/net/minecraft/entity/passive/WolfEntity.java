@@ -54,7 +54,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.particle.ItemStackParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKeys;
@@ -94,6 +93,7 @@ public class WolfEntity extends TameableEntity implements Angerable {
     private static final float TAMED_MAX_HEALTH = 40.0F;
     private static final float field_49237 = 0.125F;
     public static final float field_52477 = (float) (Math.PI / 5);
+    private static final DyeColor DEFAULT_COLLAR_COLOR = DyeColor.RED;
     private float begAnimationProgress;
     private float lastBegAnimationProgress;
     private boolean furWet;
@@ -194,7 +194,7 @@ public class WolfEntity extends TameableEntity implements Angerable {
         super.initDataTracker(builder);
         builder.add(VARIANT, Variants.getOrDefaultOrThrow(this.getRegistryManager(), WolfVariants.DEFAULT));
         builder.add(BEGGING, false);
-        builder.add(COLLAR_COLOR, DyeColor.RED.getId());
+        builder.add(COLLAR_COLOR, DEFAULT_COLLAR_COLOR.getIndex());
         builder.add(ANGER_TIME, 0);
     }
 
@@ -206,7 +206,7 @@ public class WolfEntity extends TameableEntity implements Angerable {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        nbt.putByte("CollarColor", (byte)this.getCollarColor().getId());
+        nbt.put("CollarColor", DyeColor.INDEX_CODEC, this.getCollarColor());
         Variants.writeVariantToNbt(nbt, this.getVariant());
         this.writeAngerToNbt(nbt);
     }
@@ -215,10 +215,7 @@ public class WolfEntity extends TameableEntity implements Angerable {
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         Variants.readVariantFromNbt(nbt, this.getRegistryManager(), RegistryKeys.WOLF_VARIANT).ifPresent(this::setVariant);
-        if (nbt.contains("CollarColor", NbtElement.NUMBER_TYPE)) {
-            this.setCollarColor(DyeColor.byId(nbt.getInt("CollarColor")));
-        }
-
+        this.setCollarColor(nbt.get("CollarColor", DyeColor.INDEX_CODEC).orElse(DEFAULT_COLLAR_COLOR));
         this.readAngerFromNbt(this.getWorld(), nbt);
     }
 
@@ -575,11 +572,11 @@ public class WolfEntity extends TameableEntity implements Angerable {
     }
 
     public DyeColor getCollarColor() {
-        return DyeColor.byId(this.dataTracker.get(COLLAR_COLOR));
+        return DyeColor.byIndex(this.dataTracker.get(COLLAR_COLOR));
     }
 
     private void setCollarColor(DyeColor color) {
-        this.dataTracker.set(COLLAR_COLOR, color.getId());
+        this.dataTracker.set(COLLAR_COLOR, color.getIndex());
     }
 
     @Nullable

@@ -42,7 +42,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.LootTables;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -75,6 +74,7 @@ public class CatEntity extends TameableEntity {
     private static final TrackedData<Boolean> HEAD_DOWN = DataTracker.registerData(CatEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Integer> COLLAR_COLOR = DataTracker.registerData(CatEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final RegistryKey<CatVariant> DEFAULT_VARIANT = CatVariants.BLACK;
+    private static final DyeColor DEFAULT_COLLAR_COLOR = DyeColor.RED;
     @Nullable
     private CatEntity.CatFleeGoal<PlayerEntity> fleeGoal;
     @Nullable
@@ -175,11 +175,11 @@ public class CatEntity extends TameableEntity {
     }
 
     public DyeColor getCollarColor() {
-        return DyeColor.byId(this.dataTracker.get(COLLAR_COLOR));
+        return DyeColor.byIndex(this.dataTracker.get(COLLAR_COLOR));
     }
 
     private void setCollarColor(DyeColor color) {
-        this.dataTracker.set(COLLAR_COLOR, color.getId());
+        this.dataTracker.set(COLLAR_COLOR, color.getIndex());
     }
 
     @Override
@@ -188,23 +188,21 @@ public class CatEntity extends TameableEntity {
         builder.add(CAT_VARIANT, Variants.getOrDefaultOrThrow(this.getRegistryManager(), DEFAULT_VARIANT));
         builder.add(IN_SLEEPING_POSE, false);
         builder.add(HEAD_DOWN, false);
-        builder.add(COLLAR_COLOR, DyeColor.RED.getId());
+        builder.add(COLLAR_COLOR, DEFAULT_COLLAR_COLOR.getIndex());
     }
 
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         Variants.writeVariantToNbt(nbt, this.getVariant());
-        nbt.putByte("CollarColor", (byte)this.getCollarColor().getId());
+        nbt.put("CollarColor", DyeColor.INDEX_CODEC, this.getCollarColor());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         Variants.readVariantFromNbt(nbt, this.getRegistryManager(), RegistryKeys.CAT_VARIANT).ifPresent(this::setVariant);
-        if (nbt.contains("CollarColor", NbtElement.NUMBER_TYPE)) {
-            this.setCollarColor(DyeColor.byId(nbt.getInt("CollarColor")));
-        }
+        this.setCollarColor(nbt.get("CollarColor", DyeColor.INDEX_CODEC).orElse(DEFAULT_COLLAR_COLOR));
     }
 
     @Override

@@ -1,5 +1,6 @@
 package net.minecraft.client.data;
 
+import com.google.common.collect.Maps;
 import com.google.gson.JsonElement;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -16,6 +17,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.item.ItemAsset;
 import net.minecraft.client.render.item.model.ItemModel;
+import net.minecraft.client.render.model.json.BlockModelDefinition;
 import net.minecraft.data.DataOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.DataWriter;
@@ -53,23 +55,19 @@ public class ModelProvider implements DataProvider {
         );
     }
 
-    static <T> CompletableFuture<?> writeAllToPath(DataWriter writer, Function<T, Path> pathResolver, Map<T, ? extends Supplier<JsonElement>> idsToValues) {
-        return DataProvider.writeAllToPath(writer, Supplier::get, pathResolver, idsToValues);
-    }
-
     @Override
     public final String getName() {
         return "Model Definitions";
     }
 
     @Environment(EnvType.CLIENT)
-    static class BlockStateSuppliers implements Consumer<BlockStateSupplier> {
-        private final Map<Block, BlockStateSupplier> blockStateSuppliers = new HashMap<>();
+    static class BlockStateSuppliers implements Consumer<BlockModelDefinitionCreator> {
+        private final Map<Block, BlockModelDefinitionCreator> blockStateSuppliers = new HashMap<>();
 
-        public void accept(BlockStateSupplier blockStateSupplier) {
-            Block block = blockStateSupplier.getBlock();
-            BlockStateSupplier blockStateSupplier2 = this.blockStateSuppliers.put(block, blockStateSupplier);
-            if (blockStateSupplier2 != null) {
+        public void accept(BlockModelDefinitionCreator blockModelDefinitionCreator) {
+            Block block = blockModelDefinitionCreator.getBlock();
+            BlockModelDefinitionCreator blockModelDefinitionCreator2 = this.blockStateSuppliers.put(block, blockModelDefinitionCreator);
+            if (blockModelDefinitionCreator2 != null) {
                 throw new IllegalStateException("Duplicate blockstate definition for " + block);
             }
         }
@@ -84,10 +82,10 @@ public class ModelProvider implements DataProvider {
             }
         }
 
-        public CompletableFuture<?> writeAllToPath(DataWriter writer, DataOutput.PathResolver pathResolver) {
-            return ModelProvider.writeAllToPath(
-                writer, block -> pathResolver.resolveJson(block.getRegistryEntry().registryKey().getValue()), this.blockStateSuppliers
-            );
+        public CompletableFuture<?> writeAllToPath(DataWriter dataWriter, DataOutput.PathResolver pathResolver) {
+            Map<Block, BlockModelDefinition> map = Maps.transformValues(this.blockStateSuppliers, BlockModelDefinitionCreator::createBlockModelDefinition);
+            Function<Block, Path> function = block -> pathResolver.resolveJson(block.getRegistryEntry().registryKey().getValue());
+            return DataProvider.writeAllToPath(dataWriter, BlockModelDefinition.CODEC, function, map);
         }
     }
 
@@ -159,7 +157,7 @@ public class ModelProvider implements DataProvider {
         }
 
         public CompletableFuture<?> writeAllToPath(DataWriter writer, DataOutput.PathResolver pathResolver) {
-            return ModelProvider.writeAllToPath(writer, pathResolver::resolveJson, this.modelSuppliers);
+            return DataProvider.writeAllToPath(writer, Supplier::get, pathResolver::resolveJson, this.modelSuppliers);
         }
     }
 }

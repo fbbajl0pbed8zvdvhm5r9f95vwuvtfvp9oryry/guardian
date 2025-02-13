@@ -84,15 +84,15 @@ public class TropicalFishEntity extends SchoolingFishEntity {
     }
 
     static int getVariantId(TropicalFishEntity.Pattern variety, DyeColor baseColor, DyeColor patternColor) {
-        return variety.getIndex() & 65535 | (baseColor.getId() & 0xFF) << 16 | (patternColor.getId() & 0xFF) << 24;
+        return variety.getIndex() & 65535 | (baseColor.getIndex() & 0xFF) << 16 | (patternColor.getIndex() & 0xFF) << 24;
     }
 
     public static DyeColor getBaseColor(int variant) {
-        return DyeColor.byId(variant >> 16 & 0xFF);
+        return DyeColor.byIndex(variant >> 16 & 0xFF);
     }
 
     public static DyeColor getPatternColor(int variant) {
-        return DyeColor.byId(variant >> 24 & 0xFF);
+        return DyeColor.byIndex(variant >> 24 & 0xFF);
     }
 
     public static TropicalFishEntity.Pattern getVariety(int variant) {
@@ -108,13 +108,14 @@ public class TropicalFishEntity extends SchoolingFishEntity {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        nbt.putInt("Variant", this.getTropicalFishVariant());
+        nbt.put("Variant", TropicalFishEntity.Variant.CODEC, new TropicalFishEntity.Variant(this.getTropicalFishVariant()));
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setTropicalFishVariant(nbt.getInt("Variant"));
+        TropicalFishEntity.Variant variant = nbt.get("Variant", TropicalFishEntity.Variant.CODEC).orElse(DEFAULT_VARIANT);
+        this.setTropicalFishVariant(variant.getId());
     }
 
     private void setTropicalFishVariant(int variant) {
@@ -329,9 +330,9 @@ public class TropicalFishEntity extends SchoolingFishEntity {
                 textConsumer.accept(Text.translatable(TropicalFishEntity.getToolTipForVariant(i)).formatted(formattings));
             } else {
                 textConsumer.accept(this.text.copyContentOnly().formatted(formattings));
-                MutableText mutableText = Text.translatable("color.minecraft." + dyeColor.getName());
+                MutableText mutableText = Text.translatable("color.minecraft." + dyeColor.getId());
                 if (dyeColor != dyeColor2) {
-                    mutableText.append(", ").append(Text.translatable("color.minecraft." + dyeColor2.getName()));
+                    mutableText.append(", ").append(Text.translatable("color.minecraft." + dyeColor2.getId()));
                 }
 
                 mutableText.formatted(formattings);

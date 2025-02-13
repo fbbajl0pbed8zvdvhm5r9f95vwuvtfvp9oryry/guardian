@@ -9,6 +9,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.block.enums.Tilt;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityCollisionHandler;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
@@ -181,7 +182,7 @@ public class BigDripleafBlock extends HorizontalFacingBlock implements Fertiliza
     }
 
     @Override
-    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
+    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
         if (!world.isClient) {
             if (state.get(TILT) == Tilt.NONE && isEntityAbove(pos, entity) && !world.isReceivingRedstonePower(pos)) {
                 this.changeTilt(state, world, pos, Tilt.UNSTABLE, null);

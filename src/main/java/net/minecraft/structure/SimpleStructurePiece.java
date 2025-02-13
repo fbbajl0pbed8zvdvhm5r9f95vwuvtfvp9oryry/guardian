@@ -90,7 +90,7 @@ public abstract class SimpleStructurePiece extends StructurePiece {
         if (this.template.place(world, this.pos, pivot, this.placementData, random, Block.NOTIFY_LISTENERS)) {
             for (StructureTemplate.StructureBlockInfo structureBlockInfo : this.template.getInfosForBlock(this.pos, this.placementData, Blocks.STRUCTURE_BLOCK)) {
                 if (structureBlockInfo.nbt() != null) {
-                    StructureBlockMode structureBlockMode = StructureBlockMode.valueOf(structureBlockInfo.nbt().getString("mode"));
+                    StructureBlockMode structureBlockMode = structureBlockInfo.nbt().get("mode", StructureBlockMode.CODEC).orElseThrow();
                     if (structureBlockMode == StructureBlockMode.DATA) {
                         this.handleMetadata(structureBlockInfo.nbt().getString("metadata"), structureBlockInfo.pos(), world, random, chunkBox);
                     }

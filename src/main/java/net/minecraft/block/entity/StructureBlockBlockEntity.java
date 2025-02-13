@@ -71,9 +71,9 @@ public class StructureBlockBlockEntity extends BlockEntity implements StructureB
         nbt.putInt("sizeX", this.size.getX());
         nbt.putInt("sizeY", this.size.getY());
         nbt.putInt("sizeZ", this.size.getZ());
-        nbt.putString("rotation", this.rotation.toString());
-        nbt.putString("mirror", this.mirror.toString());
-        nbt.putString("mode", this.mode.toString());
+        nbt.put("rotation", BlockRotation.ENUM_NAME_CODEC, this.rotation);
+        nbt.put("mirror", BlockMirror.ENUM_NAME_CODEC, this.mirror);
+        nbt.put("mode", StructureBlockMode.CODEC, this.mode);
         nbt.putBoolean("ignoreEntities", this.ignoreEntities);
         nbt.putBoolean("strict", this.strict);
         nbt.putBoolean("powered", this.powered);
@@ -97,25 +97,9 @@ public class StructureBlockBlockEntity extends BlockEntity implements StructureB
         int m = MathHelper.clamp(nbt.getInt("sizeY"), 0, 48);
         int n = MathHelper.clamp(nbt.getInt("sizeZ"), 0, 48);
         this.size = new Vec3i(l, m, n);
-
-        try {
-            this.rotation = BlockRotation.valueOf(nbt.getString("rotation"));
-        } catch (IllegalArgumentException illegalArgumentException) {
-            this.rotation = BlockRotation.NONE;
-        }
-
-        try {
-            this.mirror = BlockMirror.valueOf(nbt.getString("mirror"));
-        } catch (IllegalArgumentException illegalArgumentException2) {
-            this.mirror = BlockMirror.NONE;
-        }
-
-        try {
-            this.mode = StructureBlockMode.valueOf(nbt.getString("mode"));
-        } catch (IllegalArgumentException illegalArgumentException3) {
-            this.mode = StructureBlockMode.DATA;
-        }
-
+        this.rotation = nbt.get("rotation", BlockRotation.ENUM_NAME_CODEC).orElse(BlockRotation.NONE);
+        this.mirror = nbt.get("mirror", BlockMirror.ENUM_NAME_CODEC).orElse(BlockMirror.NONE);
+        this.mode = nbt.get("mode", StructureBlockMode.CODEC).orElse(StructureBlockMode.DATA);
         this.ignoreEntities = nbt.getBoolean("ignoreEntities");
         this.strict = nbt.getBoolean("strict");
         this.powered = nbt.getBoolean("powered");

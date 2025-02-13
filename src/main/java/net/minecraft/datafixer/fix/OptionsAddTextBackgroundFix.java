@@ -18,14 +18,10 @@ public class OptionsAddTextBackgroundFix extends DataFix {
             "OptionsAddTextBackgroundFix",
             this.getInputSchema().getType(TypeReferences.OPTIONS),
             optionsTyped -> optionsTyped.update(
-                DSL.remainderFinder(),
-                optionsDynamic -> DataFixUtils.orElse(
-                    optionsDynamic.get("chatOpacity")
-                        .asString()
-                        .map(string -> optionsDynamic.set("textBackgroundOpacity", optionsDynamic.createDouble(this.convertToTextBackgroundOpacity(string))))
-                        .result(),
-                    optionsDynamic
-                )
+                DSL.remainderFinder(), optionsDynamic -> DataFixUtils.orElse(optionsDynamic.get("chatOpacity").asString().map(string -> {
+                    double d = this.convertToTextBackgroundOpacity(string);
+                    return optionsDynamic.set("textBackgroundOpacity", optionsDynamic.createString(String.valueOf(d)));
+                }).result(), optionsDynamic)
             )
         );
     }

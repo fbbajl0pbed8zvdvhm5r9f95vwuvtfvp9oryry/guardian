@@ -6,17 +6,19 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.SpriteGetter;
-import net.minecraft.client.render.model.BakedModel;
+import net.minecraft.client.render.model.BakedGeometry;
 import net.minecraft.client.render.model.Baker;
-import net.minecraft.client.render.model.BasicBakedModel;
+import net.minecraft.client.render.model.ErrorCollectingSpriteGetter;
+import net.minecraft.client.render.model.Geometry;
 import net.minecraft.client.render.model.ModelBakeSettings;
 import net.minecraft.client.render.model.ModelTextures;
-import net.minecraft.client.render.model.ResolvableModel;
+import net.minecraft.client.render.model.SimpleModel;
+import net.minecraft.client.render.model.UnbakedGeometry;
 import net.minecraft.client.render.model.UnbakedModel;
 import net.minecraft.client.texture.SpriteContents;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.AxisRotation;
 import net.minecraft.util.math.Direction;
 import org.joml.Vector3f;
 
@@ -27,38 +29,32 @@ public class GeneratedItemModel implements UnbakedModel {
     private static final float field_32806 = 7.5F;
     private static final float field_32807 = 8.5F;
     private static final ModelTextures.Textures TEXTURES = new ModelTextures.Textures.Builder().addTextureReference("particle", "layer0").build();
+    private static final ModelElementFace.UV FACING_SOUTH_UV = new ModelElementFace.UV(0.0F, 0.0F, 16.0F, 16.0F);
+    private static final ModelElementFace.UV FACING_NORTH_UV = new ModelElementFace.UV(16.0F, 0.0F, 0.0F, 16.0F);
 
     @Override
-    public ModelTextures.Textures getTextures() {
+    public ModelTextures.Textures textures() {
         return TEXTURES;
     }
 
     @Override
-    public void resolve(ResolvableModel.Resolver resolver) {
+    public Geometry geometry() {
+        return GeneratedItemModel::bakeGeometry;
     }
 
     @Nullable
     @Override
-    public UnbakedModel.GuiLight getGuiLight() {
+    public UnbakedModel.GuiLight guiLight() {
         return UnbakedModel.GuiLight.ITEM;
     }
 
-    @Override
-    public BakedModel bake(
-        ModelTextures textures, Baker baker, ModelBakeSettings settings, boolean ambientOcclusion, boolean isSideLit, ModelTransformation transformation
-    ) {
-        return this.create(textures, baker.getSpriteGetter(), settings, ambientOcclusion, isSideLit, transformation);
+    private static BakedGeometry bakeGeometry(ModelTextures textures, Baker baker, ModelBakeSettings settings, SimpleModel model) {
+        return bakeGeometry(textures, baker.getSpriteGetter(), settings, model);
     }
 
-    private BakedModel create(
-        ModelTextures textures,
-        SpriteGetter spriteGetter,
-        ModelBakeSettings settings,
-        boolean ambientOcclusion,
-        boolean isSideLit,
-        ModelTransformation transformation
+    private static BakedGeometry bakeGeometry(
+        ModelTextures textures, ErrorCollectingSpriteGetter errorCollectingSpriteGetter, ModelBakeSettings settings, SimpleModel model
     ) {
-        ModelTextures.Textures.Builder builder = new ModelTextures.Textures.Builder();
         List<ModelElement> list = new ArrayList<>();
 
         for (int i = 0; i < LAYERS.size(); i++) {
@@ -68,167 +64,166 @@ public class GeneratedItemModel implements UnbakedModel {
                 break;
             }
 
-            builder.addSprite(string, spriteIdentifier);
-            SpriteContents spriteContents = spriteGetter.get(spriteIdentifier).getContents();
-            list.addAll(this.addLayerElements(i, string, spriteContents));
+            SpriteContents spriteContents = errorCollectingSpriteGetter.get(spriteIdentifier, model).getContents();
+            list.addAll(addLayerElements(i, string, spriteContents));
         }
 
-        return BasicBakedModel.bake(list, textures, spriteGetter, settings, ambientOcclusion, isSideLit, false, transformation);
+        return UnbakedGeometry.bakeGeometry(list, textures, errorCollectingSpriteGetter, settings, model);
     }
 
-    private List<ModelElement> addLayerElements(int layer, String key, SpriteContents sprite) {
+    private static List<ModelElement> addLayerElements(int tintIndex, String name, SpriteContents spriteContents) {
         Map<Direction, ModelElementFace> map = Map.of(
             Direction.SOUTH,
-            new ModelElementFace(null, layer, key, new ModelElementTexture(new float[]{0.0F, 0.0F, 16.0F, 16.0F}, 0)),
+            new ModelElementFace(null, tintIndex, name, FACING_SOUTH_UV, AxisRotation.R0),
             Direction.NORTH,
-            new ModelElementFace(null, layer, key, new ModelElementTexture(new float[]{16.0F, 0.0F, 0.0F, 16.0F}, 0))
+            new ModelElementFace(null, tintIndex, name, FACING_NORTH_UV, AxisRotation.R0)
         );
         List<ModelElement> list = new ArrayList<>();
         list.add(new ModelElement(new Vector3f(0.0F, 0.0F, 7.5F), new Vector3f(16.0F, 16.0F, 8.5F), map));
-        list.addAll(this.addSubComponents(sprite, key, layer));
+        list.addAll(addSubComponents(spriteContents, name, tintIndex));
         return list;
     }
 
-    private List<ModelElement> addSubComponents(SpriteContents sprite, String key, int layer) {
-        float f = sprite.getWidth();
-        float g = sprite.getHeight();
+    private static List<ModelElement> addSubComponents(SpriteContents spriteContents, String string, int i) {
+        float f = spriteContents.getWidth();
+        float g = spriteContents.getHeight();
         List<ModelElement> list = new ArrayList<>();
 
-        for (GeneratedItemModel.Frame frame : this.getFrames(sprite)) {
+        for (GeneratedItemModel.Frame frame : getFrames(spriteContents)) {
             float h = 0.0F;
-            float i = 0.0F;
             float j = 0.0F;
             float k = 0.0F;
             float l = 0.0F;
             float m = 0.0F;
             float n = 0.0F;
             float o = 0.0F;
-            float p = 16.0F / f;
-            float q = 16.0F / g;
-            float r = frame.getMin();
-            float s = frame.getMax();
-            float t = frame.getLevel();
+            float p = 0.0F;
+            float q = 16.0F / f;
+            float r = 16.0F / g;
+            float s = frame.getMin();
+            float t = frame.getMax();
+            float u = frame.getLevel();
             GeneratedItemModel.Side side = frame.getSide();
             switch (side) {
                 case UP:
-                    l = r;
-                    h = r;
-                    j = m = s + 1.0F;
-                    n = t;
-                    i = t;
-                    k = t;
-                    o = t + 1.0F;
+                    m = s;
+                    h = s;
+                    k = n = t + 1.0F;
+                    o = u;
+                    j = u;
+                    l = u;
+                    p = u + 1.0F;
                     break;
                 case DOWN:
-                    n = t;
-                    o = t + 1.0F;
-                    l = r;
-                    h = r;
-                    j = m = s + 1.0F;
-                    i = t + 1.0F;
-                    k = t + 1.0F;
+                    o = u;
+                    p = u + 1.0F;
+                    m = s;
+                    h = s;
+                    k = n = t + 1.0F;
+                    j = u + 1.0F;
+                    l = u + 1.0F;
                     break;
                 case LEFT:
-                    l = t;
-                    h = t;
-                    j = t;
-                    m = t + 1.0F;
-                    o = r;
-                    i = r;
-                    k = n = s + 1.0F;
+                    m = u;
+                    h = u;
+                    k = u;
+                    n = u + 1.0F;
+                    p = s;
+                    j = s;
+                    l = o = t + 1.0F;
                     break;
                 case RIGHT:
-                    l = t;
-                    m = t + 1.0F;
-                    h = t + 1.0F;
-                    j = t + 1.0F;
-                    o = r;
-                    i = r;
-                    k = n = s + 1.0F;
+                    m = u;
+                    n = u + 1.0F;
+                    h = u + 1.0F;
+                    k = u + 1.0F;
+                    p = s;
+                    j = s;
+                    l = o = t + 1.0F;
             }
 
-            h *= p;
-            j *= p;
-            i *= q;
+            h *= q;
             k *= q;
-            i = 16.0F - i;
-            k = 16.0F - k;
-            l *= p;
-            m *= p;
+            j *= r;
+            l *= r;
+            j = 16.0F - j;
+            l = 16.0F - l;
+            m *= q;
             n *= q;
-            o *= q;
+            o *= r;
+            p *= r;
             Map<Direction, ModelElementFace> map = Map.of(
-                side.getDirection(), new ModelElementFace(null, layer, key, new ModelElementTexture(new float[]{l, n, m, o}, 0))
+                side.getDirection(), new ModelElementFace(null, i, string, new ModelElementFace.UV(m, o, n, p), AxisRotation.R0)
             );
             switch (side) {
                 case UP:
-                    list.add(new ModelElement(new Vector3f(h, i, 7.5F), new Vector3f(j, i, 8.5F), map));
+                    list.add(new ModelElement(new Vector3f(h, j, 7.5F), new Vector3f(k, j, 8.5F), map));
                     break;
                 case DOWN:
-                    list.add(new ModelElement(new Vector3f(h, k, 7.5F), new Vector3f(j, k, 8.5F), map));
+                    list.add(new ModelElement(new Vector3f(h, l, 7.5F), new Vector3f(k, l, 8.5F), map));
                     break;
                 case LEFT:
-                    list.add(new ModelElement(new Vector3f(h, i, 7.5F), new Vector3f(h, k, 8.5F), map));
+                    list.add(new ModelElement(new Vector3f(h, j, 7.5F), new Vector3f(h, l, 8.5F), map));
                     break;
                 case RIGHT:
-                    list.add(new ModelElement(new Vector3f(j, i, 7.5F), new Vector3f(j, k, 8.5F), map));
+                    list.add(new ModelElement(new Vector3f(k, j, 7.5F), new Vector3f(k, l, 8.5F), map));
             }
         }
 
         return list;
     }
 
-    private List<GeneratedItemModel.Frame> getFrames(SpriteContents sprite) {
-        int i = sprite.getWidth();
-        int j = sprite.getHeight();
+    private static List<GeneratedItemModel.Frame> getFrames(SpriteContents spriteContents) {
+        int i = spriteContents.getWidth();
+        int j = spriteContents.getHeight();
         List<GeneratedItemModel.Frame> list = new ArrayList<>();
-        sprite.getDistinctFrameCount().forEach(frame -> {
-            for (int k = 0; k < j; k++) {
-                for (int l = 0; l < i; l++) {
-                    boolean bl = !this.isPixelTransparent(sprite, frame, l, k, i, j);
-                    this.buildCube(GeneratedItemModel.Side.UP, list, sprite, frame, l, k, i, j, bl);
-                    this.buildCube(GeneratedItemModel.Side.DOWN, list, sprite, frame, l, k, i, j, bl);
-                    this.buildCube(GeneratedItemModel.Side.LEFT, list, sprite, frame, l, k, i, j, bl);
-                    this.buildCube(GeneratedItemModel.Side.RIGHT, list, sprite, frame, l, k, i, j, bl);
+        spriteContents.getDistinctFrameCount().forEach(k -> {
+            for (int l = 0; l < j; l++) {
+                for (int m = 0; m < i; m++) {
+                    boolean bl = !isPixelTransparent(spriteContents, k, m, l, i, j);
+                    buildCube(GeneratedItemModel.Side.UP, list, spriteContents, k, m, l, i, j, bl);
+                    buildCube(GeneratedItemModel.Side.DOWN, list, spriteContents, k, m, l, i, j, bl);
+                    buildCube(GeneratedItemModel.Side.LEFT, list, spriteContents, k, m, l, i, j, bl);
+                    buildCube(GeneratedItemModel.Side.RIGHT, list, spriteContents, k, m, l, i, j, bl);
                 }
             }
         });
         return list;
     }
 
-    private void buildCube(
-        GeneratedItemModel.Side side, List<GeneratedItemModel.Frame> cubes, SpriteContents sprite, int frame, int x, int y, int width, int height, boolean bl
+    private static void buildCube(
+        GeneratedItemModel.Side side, List<GeneratedItemModel.Frame> list, SpriteContents spriteContents, int i, int j, int k, int l, int m, boolean bl
     ) {
-        boolean bl2 = this.isPixelTransparent(sprite, frame, x + side.getOffsetX(), y + side.getOffsetY(), width, height) && bl;
+        boolean bl2 = isPixelTransparent(spriteContents, i, j + side.getOffsetX(), k + side.getOffsetY(), l, m) && bl;
         if (bl2) {
-            this.buildCube(cubes, side, x, y);
+            buildCube(list, side, j, k);
         }
     }
 
-    private void buildCube(List<GeneratedItemModel.Frame> cubes, GeneratedItemModel.Side side, int x, int y) {
+    private static void buildCube(List<GeneratedItemModel.Frame> list, GeneratedItemModel.Side side, int i, int j) {
         GeneratedItemModel.Frame frame = null;
 
-        for (GeneratedItemModel.Frame frame2 : cubes) {
+        for (GeneratedItemModel.Frame frame2 : list) {
             if (frame2.getSide() == side) {
-                int i = side.isVertical() ? y : x;
-                if (frame2.getLevel() == i) {
+                int k = side.isVertical() ? j : i;
+                if (frame2.getLevel() == k) {
                     frame = frame2;
                     break;
                 }
             }
         }
 
-        int j = side.isVertical() ? y : x;
-        int k = side.isVertical() ? x : y;
+        int l = side.isVertical() ? j : i;
+        int m = side.isVertical() ? i : j;
         if (frame == null) {
-            cubes.add(new GeneratedItemModel.Frame(side, k, j));
+            list.add(new GeneratedItemModel.Frame(side, m, l));
         } else {
-            frame.expand(k);
+            frame.expand(m);
         }
     }
 
-    private boolean isPixelTransparent(SpriteContents sprite, int frame, int x, int y, int width, int height) {
-        return x >= 0 && y >= 0 && x < width && y < height ? sprite.isPixelTransparent(frame, x, y) : true;
+    private static boolean isPixelTransparent(SpriteContents spriteContents, int i, int j, int k, int l, int m) {
+        return j >= 0 && k >= 0 && j < l && k < m ? spriteContents.isPixelTransparent(i, j, k) : true;
     }
 
     @Environment(EnvType.CLIENT)

@@ -29,7 +29,7 @@ public record CommonPlayerSpawnInfo(
             DimensionType.PACKET_CODEC.decode(buf),
             buf.readRegistryKey(RegistryKeys.WORLD),
             buf.readLong(),
-            GameMode.byId(buf.readByte()),
+            GameMode.byIndex(buf.readByte()),
             GameMode.getOrNull(buf.readByte()),
             buf.readBoolean(),
             buf.readBoolean(),
@@ -43,7 +43,7 @@ public record CommonPlayerSpawnInfo(
         DimensionType.PACKET_CODEC.encode(buf, this.dimensionType);
         buf.writeRegistryKey(this.dimension);
         buf.writeLong(this.seed);
-        buf.writeByte(this.gameMode.getId());
+        buf.writeByte(this.gameMode.getIndex());
         buf.writeByte(GameMode.getId(this.lastGameMode));
         buf.writeBoolean(this.isDebug);
         buf.writeBoolean(this.isFlat);

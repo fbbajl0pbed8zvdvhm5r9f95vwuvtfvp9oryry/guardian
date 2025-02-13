@@ -1,10 +1,9 @@
 package net.minecraft.client.texture;
 
-import com.mojang.blaze3d.platform.TextureUtil;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -17,30 +16,27 @@ public class NativeImageBackedTexture extends AbstractTexture implements Dynamic
     @Nullable
     private NativeImage image;
 
-    public NativeImageBackedTexture(NativeImage image) {
+    public NativeImageBackedTexture(Supplier<String> supplier, NativeImage image) {
         this.image = image;
-        if (!RenderSystem.isOnRenderThread()) {
-            RenderSystem.recordRenderCall(() -> {
-                TextureUtil.prepareImage(this.getGlId(), this.image.getWidth(), this.image.getHeight());
-                this.upload();
-            });
-        } else {
-            TextureUtil.prepareImage(this.getGlId(), this.image.getWidth(), this.image.getHeight());
-            this.upload();
-        }
+        this.field_56974 = new DrawableTexture(supplier, TextureType.RGBA8, this.image.getWidth(), this.image.getHeight(), 1);
+        this.upload();
     }
 
-    public NativeImageBackedTexture(int width, int height, boolean useStb) {
-        this.image = new NativeImage(width, height, useStb);
-        TextureUtil.prepareImage(this.getGlId(), this.image.getWidth(), this.image.getHeight());
+    public NativeImageBackedTexture(String string, int i, int j, boolean bl) {
+        this.image = new NativeImage(i, j, bl);
+        this.field_56974 = new DrawableTexture(string, TextureType.RGBA8, this.image.getWidth(), this.image.getHeight(), 1);
+    }
+
+    public NativeImageBackedTexture(Supplier<String> supplier, int i, int j, boolean bl) {
+        this.image = new NativeImage(i, j, bl);
+        this.field_56974 = new DrawableTexture(supplier, TextureType.RGBA8, this.image.getWidth(), this.image.getHeight(), 1);
     }
 
     public void upload() {
-        if (this.image != null) {
-            this.bindTexture();
-            this.image.upload(0, 0, 0, false);
+        if (this.image != null && this.field_56974 != null) {
+            this.field_56974.replaceImage(this.image);
         } else {
-            LOGGER.warn("Trying to upload disposed texture {}", this.getGlId());
+            LOGGER.warn("Trying to upload disposed texture {}", this.get().getDebugName());
         }
     }
 
@@ -61,9 +57,10 @@ public class NativeImageBackedTexture extends AbstractTexture implements Dynamic
     public void close() {
         if (this.image != null) {
             this.image.close();
-            this.clearGlId();
             this.image = null;
         }
+
+        super.close();
     }
 
     @Override

@@ -17,7 +17,6 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.ModelNameSupplier;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
@@ -83,7 +82,7 @@ public class ModelTextures {
             return this;
         }
 
-        public ModelTextures build(ModelNameSupplier modelNameSupplier) {
+        public ModelTextures build(SimpleModel modelNameSupplier) {
             if (this.textures.isEmpty()) {
                 return ModelTextures.EMPTY;
             }
@@ -134,7 +133,7 @@ public class ModelTextures {
             if (!object2ObjectMap2.isEmpty()) {
                 LOGGER.warn(
                     "Unresolved texture references in {}:\n{}",
-                    modelNameSupplier.get(),
+                    modelNameSupplier.name(),
                     object2ObjectMap2.entrySet()
                         .stream()
                         .map(entryx -> "\t#" + (String)entryx.getKey() + "-> #" + ((ModelTextures.TextureReferenceEntry)entryx.getValue()).target + "\n")

@@ -1,11 +1,8 @@
 package net.minecraft.inventory;
 
-import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.predicate.item.ItemPredicate;
 import net.minecraft.registry.RegistryWrapper;
@@ -33,8 +30,7 @@ public record ContainerLock(ItemPredicate predicate) {
      */
     public void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         if (this != EMPTY) {
-            DataResult<NbtElement> dataResult = CODEC.encode(this, registries.getOps(NbtOps.INSTANCE), new NbtCompound());
-            dataResult.result().ifPresent(lock -> nbt.put("lock", lock));
+            nbt.put("lock", CODEC, registries.getOps(NbtOps.INSTANCE), this);
         }
     }
 
@@ -44,14 +40,7 @@ public record ContainerLock(ItemPredicate predicate) {
      * If the {@code Lock} key is not present, returns an empty lock.
      */
     public static ContainerLock fromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        if (nbt.contains("lock", NbtElement.COMPOUND_TYPE)) {
-            DataResult<Pair<ContainerLock, NbtElement>> dataResult = CODEC.decode(registries.getOps(NbtOps.INSTANCE), nbt.get("lock"));
-            if (dataResult.isSuccess()) {
-                return dataResult.getOrThrow().getFirst();
-            }
-        }
-
-        return EMPTY;
+        return nbt.get("lock", CODEC, registries.getOps(NbtOps.INSTANCE)).orElse(EMPTY);
     }
 }
 

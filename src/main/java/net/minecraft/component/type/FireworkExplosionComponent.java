@@ -98,7 +98,7 @@ public record FireworkExplosionComponent(FireworkExplosionComponent.Type shape, 
 
     private static Text getColorText(int color) {
         DyeColor dyeColor = DyeColor.byFireworkColor(color);
-        return dyeColor == null ? CUSTOM_COLOR_TEXT : Text.translatable("item.minecraft.firework_star." + dyeColor.getName());
+        return dyeColor == null ? CUSTOM_COLOR_TEXT : Text.translatable("item.minecraft.firework_star." + dyeColor.getId());
     }
 
     public FireworkExplosionComponent withFadeColors(IntList fadeColors) {

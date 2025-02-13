@@ -137,7 +137,7 @@ public class EnchantmentScreen extends HandledScreen<EnchantmentScreenHandler> {
         float f = MathHelper.lerp(deltaTicks, this.pageTurningSpeed, this.nextPageTurningSpeed);
         float g = MathHelper.lerp(deltaTicks, this.pageAngle, this.nextPageAngle);
         context.draw();
-        DiffuseLighting.method_34742();
+        DiffuseLighting.enableGuiShaderLighting();
         context.getMatrices().push();
         context.getMatrices().translate(x + 33.0F, y + 31.0F, 100.0F);
         float h = 40.0F;

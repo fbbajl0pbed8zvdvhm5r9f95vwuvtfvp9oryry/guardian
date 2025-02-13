@@ -1,25 +1,22 @@
 package net.minecraft.entity.boss;
 
 import com.google.common.collect.Sets;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Collection;
 import java.util.Set;
 import java.util.UUID;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtHelper;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.registry.RegistryOps;
-import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 import net.minecraft.text.Texts;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.MathHelper;
 
 public class CommandBossBar extends ServerBossBar {
+    private static final int DEFAULT_MAX_VALUE = 100;
     private final Identifier id;
     private final Set<UUID> playerUuids = Sets.newHashSet();
     private int value;
@@ -136,45 +133,33 @@ public class CommandBossBar extends ServerBossBar {
         return !set.isEmpty() || !set2.isEmpty();
     }
 
-    public NbtCompound toNbt(RegistryWrapper.WrapperLookup registries) {
-        NbtCompound nbtCompound = new NbtCompound();
-        nbtCompound.put("Name", TextCodecs.CODEC, registries.getOps(NbtOps.INSTANCE), this.name);
-        nbtCompound.putBoolean("Visible", this.isVisible());
-        nbtCompound.putInt("Value", this.value);
-        nbtCompound.putInt("Max", this.maxValue);
-        nbtCompound.putString("Color", this.getColor().getName());
-        nbtCompound.putString("Overlay", this.getStyle().getName());
-        nbtCompound.putBoolean("DarkenScreen", this.shouldDarkenSky());
-        nbtCompound.putBoolean("PlayBossMusic", this.hasDragonMusic());
-        nbtCompound.putBoolean("CreateWorldFog", this.shouldThickenFog());
-        NbtList nbtList = new NbtList();
-
-        for (UUID uUID : this.playerUuids) {
-            nbtList.add(NbtHelper.fromUuid(uUID));
-        }
-
-        nbtCompound.put("Players", nbtList);
-        return nbtCompound;
+    public static CommandBossBar fromSerialized(Identifier id, CommandBossBar.Serialized serialized) {
+        CommandBossBar commandBossBar = new CommandBossBar(id, serialized.name);
+        commandBossBar.setVisible(serialized.visible);
+        commandBossBar.setValue(serialized.value);
+        commandBossBar.setMaxValue(serialized.max);
+        commandBossBar.setColor(serialized.color);
+        commandBossBar.setStyle(serialized.overlay);
+        commandBossBar.setDarkenSky(serialized.darkenScreen);
+        commandBossBar.setDragonMusic(serialized.playBossMusic);
+        commandBossBar.setThickenFog(serialized.createWorldFog);
+        serialized.players.forEach(commandBossBar::addPlayer);
+        return commandBossBar;
     }
 
-    public static CommandBossBar fromNbt(NbtCompound nbt, Identifier id, RegistryWrapper.WrapperLookup registries) {
-        RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
-        Text text = nbt.get("Name", TextCodecs.CODEC, registryOps).orElseThrow();
-        CommandBossBar commandBossBar = new CommandBossBar(id, text);
-        commandBossBar.setVisible(nbt.getBoolean("Visible"));
-        commandBossBar.setValue(nbt.getInt("Value"));
-        commandBossBar.setMaxValue(nbt.getInt("Max"));
-        commandBossBar.setColor(BossBar.Color.byName(nbt.getString("Color")));
-        commandBossBar.setStyle(BossBar.Style.byName(nbt.getString("Overlay")));
-        commandBossBar.setDarkenSky(nbt.getBoolean("DarkenScreen"));
-        commandBossBar.setDragonMusic(nbt.getBoolean("PlayBossMusic"));
-        commandBossBar.setThickenFog(nbt.getBoolean("CreateWorldFog"));
-
-        for (NbtElement nbtElement : nbt.getList("Players", NbtElement.INT_ARRAY_TYPE)) {
-            commandBossBar.addPlayer(NbtHelper.toUuid(nbtElement));
-        }
-
-        return commandBossBar;
+    public CommandBossBar.Serialized toSerialized() {
+        return new CommandBossBar.Serialized(
+            this.getName(),
+            this.isVisible(),
+            this.getValue(),
+            this.getMaxValue(),
+            this.getColor(),
+            this.getStyle(),
+            this.shouldDarkenSky(),
+            this.hasDragonMusic(),
+            this.shouldThickenFog(),
+            Set.copyOf(this.playerUuids)
+        );
     }
 
     public void onPlayerConnect(ServerPlayerEntity player) {
@@ -185,6 +170,35 @@ public class CommandBossBar extends ServerBossBar {
 
     public void onPlayerDisconnect(ServerPlayerEntity player) {
         super.removePlayer(player);
+    }
+
+    public record Serialized(
+        Text name,
+        boolean visible,
+        int value,
+        int max,
+        BossBar.Color color,
+        BossBar.Style overlay,
+        boolean darkenScreen,
+        boolean playBossMusic,
+        boolean createWorldFog,
+        Set<UUID> players
+    ) {
+        public static final Codec<CommandBossBar.Serialized> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    TextCodecs.CODEC.fieldOf("Name").forGetter(CommandBossBar.Serialized::name),
+                    Codec.BOOL.optionalFieldOf("Visible", false).forGetter(CommandBossBar.Serialized::visible),
+                    Codec.INT.optionalFieldOf("Value", 0).forGetter(CommandBossBar.Serialized::value),
+                    Codec.INT.optionalFieldOf("Max", 100).forGetter(CommandBossBar.Serialized::max),
+                    BossBar.Color.CODEC.optionalFieldOf("Color", BossBar.Color.WHITE).forGetter(CommandBossBar.Serialized::color),
+                    BossBar.Style.CODEC.optionalFieldOf("Overlay", BossBar.Style.PROGRESS).forGetter(CommandBossBar.Serialized::overlay),
+                    Codec.BOOL.optionalFieldOf("DarkenScreen", false).forGetter(CommandBossBar.Serialized::darkenScreen),
+                    Codec.BOOL.optionalFieldOf("PlayBossMusic", false).forGetter(CommandBossBar.Serialized::playBossMusic),
+                    Codec.BOOL.optionalFieldOf("CreateWorldFog", false).forGetter(CommandBossBar.Serialized::createWorldFog),
+                    Uuids.SET_CODEC.optionalFieldOf("Players", Set.of()).forGetter(CommandBossBar.Serialized::players)
+                )
+                .apply(instance, CommandBossBar.Serialized::new)
+        );
     }
 }
 

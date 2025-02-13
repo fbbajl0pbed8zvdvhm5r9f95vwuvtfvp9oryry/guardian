@@ -9,14 +9,13 @@ import net.minecraft.item.tooltip.TooltipAppender;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.loot.LootTable;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.text.Text;
 
 public record ContainerLootComponent(RegistryKey<LootTable> lootTable, long seed) implements TooltipAppender {
     private static final Text UNKNOWN_LOOT_TABLE_TOOLTIP_TEXT = Text.translatable("item.container.loot_table.unknown");
     public static final Codec<ContainerLootComponent> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                RegistryKey.createCodec(RegistryKeys.LOOT_TABLE).fieldOf("loot_table").forGetter(ContainerLootComponent::lootTable),
+                LootTable.TABLE_KEY.fieldOf("loot_table").forGetter(ContainerLootComponent::lootTable),
                 Codec.LONG.optionalFieldOf("seed", 0L).forGetter(ContainerLootComponent::seed)
             )
             .apply(instance, ContainerLootComponent::new)

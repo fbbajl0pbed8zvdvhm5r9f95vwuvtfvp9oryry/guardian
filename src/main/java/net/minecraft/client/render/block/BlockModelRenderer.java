@@ -151,24 +151,10 @@ public class BlockModelRenderer {
         int overlay
     ) {
         for (BakedQuad bakedQuad : quads) {
-            this.getQuadDimensions(world, state, pos, bakedQuad.getVertexData(), bakedQuad.getFace(), box, flags);
-            ambientOcclusionCalculator.apply(world, state, pos, bakedQuad.getFace(), box, flags, bakedQuad.hasShade());
+            this.getQuadDimensions(world, state, pos, bakedQuad.vertexData(), bakedQuad.face(), box, flags);
+            ambientOcclusionCalculator.apply(world, state, pos, bakedQuad.face(), box, flags, bakedQuad.shade());
             this.renderQuad(
-                world,
-                state,
-                pos,
-                vertexConsumer,
-                matrices.peek(),
-                bakedQuad,
-                ambientOcclusionCalculator.brightness[0],
-                ambientOcclusionCalculator.brightness[1],
-                ambientOcclusionCalculator.brightness[2],
-                ambientOcclusionCalculator.brightness[3],
-                ambientOcclusionCalculator.light[0],
-                ambientOcclusionCalculator.light[1],
-                ambientOcclusionCalculator.light[2],
-                ambientOcclusionCalculator.light[3],
-                overlay
+                world, state, pos, vertexConsumer, matrices.peek(), bakedQuad, ambientOcclusionCalculator.brightness, ambientOcclusionCalculator.light, overlay
             );
         }
     }
@@ -180,42 +166,25 @@ public class BlockModelRenderer {
         VertexConsumer vertexConsumer,
         MatrixStack.Entry matrixEntry,
         BakedQuad quad,
-        float brightness0,
-        float brightness1,
-        float brightness2,
-        float brightness3,
-        int light0,
-        int light1,
-        int light2,
-        int light3,
-        int overlay
+        float[] fs,
+        int[] is,
+        int i
     ) {
         float f;
         float g;
         float h;
         if (quad.hasTint()) {
-            int i = this.colors.getColor(state, world, pos, quad.getTintIndex());
-            f = (i >> 16 & 0xFF) / 255.0F;
-            g = (i >> 8 & 0xFF) / 255.0F;
-            h = (i & 0xFF) / 255.0F;
+            int j = this.colors.getColor(state, world, pos, quad.tintIndex());
+            f = (j >> 16 & 0xFF) / 255.0F;
+            g = (j >> 8 & 0xFF) / 255.0F;
+            h = (j & 0xFF) / 255.0F;
         } else {
             f = 1.0F;
             g = 1.0F;
             h = 1.0F;
         }
 
-        vertexConsumer.quad(
-            matrixEntry,
-            quad,
-            new float[]{brightness0, brightness1, brightness2, brightness3},
-            f,
-            g,
-            h,
-            1.0F,
-            new int[]{light0, light1, light2, light3},
-            overlay,
-            true
-        );
+        vertexConsumer.quad(matrixEntry, quad, fs, f, g, h, 1.0F, is, i, true);
     }
 
     private void getQuadDimensions(BlockRenderView world, BlockState state, BlockPos pos, int[] vertexData, Direction face, @Nullable float[] box, BitSet flags) {
@@ -239,19 +208,19 @@ public class BlockModelRenderer {
         }
 
         if (box != null) {
-            box[Direction.WEST.getId()] = f;
-            box[Direction.EAST.getId()] = i;
-            box[Direction.DOWN.getId()] = g;
-            box[Direction.UP.getId()] = j;
-            box[Direction.NORTH.getId()] = h;
-            box[Direction.SOUTH.getId()] = k;
+            box[Direction.WEST.getIndex()] = f;
+            box[Direction.EAST.getIndex()] = i;
+            box[Direction.DOWN.getIndex()] = g;
+            box[Direction.UP.getIndex()] = j;
+            box[Direction.NORTH.getIndex()] = h;
+            box[Direction.SOUTH.getIndex()] = k;
             int p = DIRECTIONS.length;
-            box[Direction.WEST.getId() + p] = 1.0F - f;
-            box[Direction.EAST.getId() + p] = 1.0F - i;
-            box[Direction.DOWN.getId() + p] = 1.0F - g;
-            box[Direction.UP.getId() + p] = 1.0F - j;
-            box[Direction.NORTH.getId() + p] = 1.0F - h;
-            box[Direction.SOUTH.getId() + p] = 1.0F - k;
+            box[Direction.WEST.getIndex() + p] = 1.0F - f;
+            box[Direction.EAST.getIndex() + p] = 1.0F - i;
+            box[Direction.DOWN.getIndex() + p] = 1.0F - g;
+            box[Direction.UP.getIndex() + p] = 1.0F - j;
+            box[Direction.NORTH.getIndex() + p] = 1.0F - h;
+            box[Direction.SOUTH.getIndex() + p] = 1.0F - k;
         }
 
         float q = 1.0E-4F;
@@ -297,20 +266,22 @@ public class BlockModelRenderer {
     ) {
         for (BakedQuad bakedQuad : quads) {
             if (useWorldLight) {
-                this.getQuadDimensions(world, state, pos, bakedQuad.getVertexData(), bakedQuad.getFace(), null, flags);
-                BlockPos blockPos = flags.get(0) ? pos.offset(bakedQuad.getFace()) : pos;
+                this.getQuadDimensions(world, state, pos, bakedQuad.vertexData(), bakedQuad.face(), null, flags);
+                BlockPos blockPos = flags.get(0) ? pos.offset(bakedQuad.face()) : pos;
                 light = WorldRenderer.getLightmapCoordinates(world, state, blockPos);
             }
 
-            float f = world.getBrightness(bakedQuad.getFace(), bakedQuad.hasShade());
-            this.renderQuad(world, state, pos, vertexConsumer, matrices.peek(), bakedQuad, f, f, f, f, light, light, light, light, overlay);
+            float f = world.getBrightness(bakedQuad.face(), bakedQuad.shade());
+            this.renderQuad(
+                world, state, pos, vertexConsumer, matrices.peek(), bakedQuad, new float[]{f, f, f, f}, new int[]{light, light, light, light}, overlay
+            );
         }
     }
 
     public void render(
         MatrixStack.Entry entry,
         VertexConsumer vertexConsumer,
-        @Nullable BlockState state,
+        BlockState state,
         BakedModel bakedModel,
         float red,
         float green,
@@ -891,12 +862,12 @@ public class BlockModelRenderer {
         final BlockModelRenderer.NeighborOrientation[] field_4180;
         final BlockModelRenderer.NeighborOrientation[] field_4188;
         private static final BlockModelRenderer.NeighborData[] VALUES = Util.make(new BlockModelRenderer.NeighborData[6], values -> {
-            values[Direction.DOWN.getId()] = DOWN;
-            values[Direction.UP.getId()] = UP;
-            values[Direction.NORTH.getId()] = NORTH;
-            values[Direction.SOUTH.getId()] = SOUTH;
-            values[Direction.WEST.getId()] = WEST;
-            values[Direction.EAST.getId()] = EAST;
+            values[Direction.DOWN.getIndex()] = DOWN;
+            values[Direction.UP.getIndex()] = UP;
+            values[Direction.NORTH.getIndex()] = NORTH;
+            values[Direction.SOUTH.getIndex()] = SOUTH;
+            values[Direction.WEST.getIndex()] = WEST;
+            values[Direction.EAST.getIndex()] = EAST;
         });
 
         NeighborData(
@@ -917,7 +888,7 @@ public class BlockModelRenderer {
         }
 
         public static BlockModelRenderer.NeighborData getData(Direction direction) {
-            return VALUES[direction.getId()];
+            return VALUES[direction.getIndex()];
         }
     }
 
@@ -939,7 +910,7 @@ public class BlockModelRenderer {
         final int shape;
 
         NeighborOrientation(final Direction direction, final boolean flip) {
-            this.shape = direction.getId() + (flip ? BlockModelRenderer.DIRECTIONS.length : 0);
+            this.shape = direction.getIndex() + (flip ? BlockModelRenderer.DIRECTIONS.length : 0);
         }
     }
 
@@ -957,12 +928,12 @@ public class BlockModelRenderer {
         final int thirdCorner;
         final int fourthCorner;
         private static final BlockModelRenderer.Translation[] VALUES = Util.make(new BlockModelRenderer.Translation[6], values -> {
-            values[Direction.DOWN.getId()] = DOWN;
-            values[Direction.UP.getId()] = UP;
-            values[Direction.NORTH.getId()] = NORTH;
-            values[Direction.SOUTH.getId()] = SOUTH;
-            values[Direction.WEST.getId()] = WEST;
-            values[Direction.EAST.getId()] = EAST;
+            values[Direction.DOWN.getIndex()] = DOWN;
+            values[Direction.UP.getIndex()] = UP;
+            values[Direction.NORTH.getIndex()] = NORTH;
+            values[Direction.SOUTH.getIndex()] = SOUTH;
+            values[Direction.WEST.getIndex()] = WEST;
+            values[Direction.EAST.getIndex()] = EAST;
         });
 
         Translation(final int firstCorner, final int secondCorner, final int thirdCorner, final int fourthCorner) {
@@ -973,7 +944,7 @@ public class BlockModelRenderer {
         }
 
         public static BlockModelRenderer.Translation getTranslations(Direction direction) {
-            return VALUES[direction.getId()];
+            return VALUES[direction.getIndex()];
         }
     }
 }

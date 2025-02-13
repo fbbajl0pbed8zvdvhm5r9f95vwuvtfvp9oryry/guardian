@@ -61,7 +61,7 @@ public class ItemDispenserBehavior implements DispenserBehavior {
     }
 
     private static void syncActivatesEvent(BlockPointer pointer, Direction side) {
-        pointer.world().syncWorldEvent(WorldEvents.DISPENSER_ACTIVATED, pointer.pos(), side.getId());
+        pointer.world().syncWorldEvent(WorldEvents.DISPENSER_ACTIVATED, pointer.pos(), side.getIndex());
     }
 
     protected ItemStack decrementStackWithRemainder(BlockPointer pointer, ItemStack stack, ItemStack remainder) {

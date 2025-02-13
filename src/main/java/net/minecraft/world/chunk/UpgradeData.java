@@ -3,6 +3,7 @@ package net.minecraft.world.chunk;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.ints.IntArrays;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
@@ -10,9 +11,7 @@ import java.util.EnumSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
-import java.util.function.Function;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -26,10 +25,8 @@ import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.Registries;
 import net.minecraft.state.property.Properties;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
@@ -47,6 +44,8 @@ public class UpgradeData {
     public static final UpgradeData NO_UPGRADE_DATA = new UpgradeData(EmptyBlockView.INSTANCE);
     private static final String INDICES_KEY = "Indices";
     private static final EightWayDirection[] EIGHT_WAYS = EightWayDirection.values();
+    private static final Codec<List<Tick<Block>>> BLOCK_TICKS_CODEC = Tick.createCodec(Registries.BLOCK.getCodec().orElse(Blocks.AIR)).listOf();
+    private static final Codec<List<Tick<Fluid>>> FLUID_TICKS_CODEC = Tick.createCodec(Registries.FLUID.getCodec().orElse(Fluids.EMPTY)).listOf();
     private final EnumSet<EightWayDirection> sidesToUpgrade = EnumSet.noneOf(EightWayDirection.class);
     private final List<Tick<Block>> blockTicks = Lists.newArrayList();
     private final List<Tick<Fluid>> fluidTicks = Lists.newArrayList();
@@ -79,12 +78,8 @@ public class UpgradeData {
             }
         }
 
-        addNeighborTicks(
-            nbt, "neighbor_block_ticks", id -> Registries.BLOCK.getOptionalValue(Identifier.tryParse(id)).or(() -> Optional.of(Blocks.AIR)), this.blockTicks
-        );
-        addNeighborTicks(
-            nbt, "neighbor_fluid_ticks", id -> Registries.FLUID.getOptionalValue(Identifier.tryParse(id)).or(() -> Optional.of(Fluids.EMPTY)), this.fluidTicks
-        );
+        nbt.get("neighbor_block_ticks", BLOCK_TICKS_CODEC).ifPresent(this.blockTicks::addAll);
+        nbt.get("neighbor_fluid_ticks", FLUID_TICKS_CODEC).ifPresent(this.fluidTicks::addAll);
     }
 
     private UpgradeData(UpgradeData data) {
@@ -96,14 +91,6 @@ public class UpgradeData {
         for (int i = 0; i < data.centerIndicesToUpgrade.length; i++) {
             int[] is = data.centerIndicesToUpgrade[i];
             this.centerIndicesToUpgrade[i] = is != null ? IntArrays.copy(is) : null;
-        }
-    }
-
-    private static <T> void addNeighborTicks(NbtCompound nbt, String key, Function<String, Optional<T>> nameToType, List<Tick<T>> ticks) {
-        if (nbt.contains(key, NbtElement.LIST_TYPE)) {
-            for (NbtElement nbtElement : nbt.getList(key, NbtElement.COMPOUND_TYPE)) {
-                Tick.fromNbt((NbtCompound)nbtElement, nameToType).ifPresent(ticks::add);
-            }
         }
     }
 
@@ -242,15 +229,11 @@ public class UpgradeData {
 
         nbtCompound.putByte("Sides", (byte)j);
         if (!this.blockTicks.isEmpty()) {
-            NbtList nbtList = new NbtList();
-            this.blockTicks.forEach(blockTick -> nbtList.add(blockTick.toNbt(block -> Registries.BLOCK.getId(block).toString())));
-            nbtCompound.put("neighbor_block_ticks", nbtList);
+            nbtCompound.put("neighbor_block_ticks", BLOCK_TICKS_CODEC, this.blockTicks);
         }
 
         if (!this.fluidTicks.isEmpty()) {
-            NbtList nbtList2 = new NbtList();
-            this.fluidTicks.forEach(fluidTick -> nbtList2.add(fluidTick.toNbt(fluid -> Registries.FLUID.getId(fluid).toString())));
-            nbtCompound.put("neighbor_fluid_ticks", nbtList2);
+            nbtCompound.put("neighbor_fluid_ticks", FLUID_TICKS_CODEC, this.fluidTicks);
         }
 
         return nbtCompound;

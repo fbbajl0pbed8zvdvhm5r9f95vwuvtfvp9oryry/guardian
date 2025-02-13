@@ -5,6 +5,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityCollisionHandler;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.RavagerEntity;
 import net.minecraft.item.ItemPlacementContext;
@@ -113,12 +114,10 @@ public class PitcherCropBlock extends TallPlantBlock implements Fertilizable {
     }
 
     @Override
-    public void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
+    public void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
         if (world instanceof ServerWorld serverWorld && entity instanceof RavagerEntity && serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
             serverWorld.breakBlock(pos, true, entity);
         }
-
-        super.onEntityCollision(state, world, pos, entity);
     }
 
     @Override

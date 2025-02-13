@@ -129,16 +129,21 @@ public class MessageHandler {
         this.process(message.signature(), () -> {
             boolean bl2 = this.processChatMessageInternal(params, message, text, sender, bl, instant);
             ClientPlayNetworkHandler clientPlayNetworkHandler = this.client.getNetworkHandler();
-            if (clientPlayNetworkHandler != null) {
-                clientPlayNetworkHandler.acknowledge(message, bl2);
+            if (clientPlayNetworkHandler != null && message.signature() != null) {
+                clientPlayNetworkHandler.acknowledge(message.signature(), bl2);
             }
 
             return bl2;
         });
     }
 
-    public void onUnverifiedMessage(UUID sender, MessageType.Parameters parameters) {
+    public void onUnverifiedMessage(UUID sender, @Nullable MessageSignatureData signature, MessageType.Parameters parameters) {
         this.process(null, () -> {
+            ClientPlayNetworkHandler clientPlayNetworkHandler = this.client.getNetworkHandler();
+            if (clientPlayNetworkHandler != null && signature != null) {
+                clientPlayNetworkHandler.acknowledge(signature, false);
+            }
+
             if (this.client.shouldBlockMessages(sender)) {
                 return false;
             }

@@ -43,10 +43,10 @@ public record TrialSpawnerConfig(
                     .optionalFieldOf("ticks_between_spawn", DEFAULT.ticksBetweenSpawn)
                     .forGetter(TrialSpawnerConfig::ticksBetweenSpawn),
                 MobSpawnerEntry.DATA_POOL_CODEC.optionalFieldOf("spawn_potentials", Pool.empty()).forGetter(TrialSpawnerConfig::spawnPotentials),
-                Pool.createCodec(RegistryKey.createCodec(RegistryKeys.LOOT_TABLE))
+                Pool.createCodec(LootTable.TABLE_KEY)
                     .optionalFieldOf("loot_tables_to_eject", DEFAULT.lootTablesToEject)
                     .forGetter(TrialSpawnerConfig::lootTablesToEject),
-                RegistryKey.createCodec(RegistryKeys.LOOT_TABLE)
+                LootTable.TABLE_KEY
                     .optionalFieldOf("items_to_drop_when_ominous", DEFAULT.itemsToDropWhenOminous)
                     .forGetter(TrialSpawnerConfig::itemsToDropWhenOminous)
             )

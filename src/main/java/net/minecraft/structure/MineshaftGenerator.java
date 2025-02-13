@@ -575,14 +575,14 @@ public class MineshaftGenerator {
         public MineshaftCrossing(NbtCompound nbt) {
             super(StructurePieceType.MINESHAFT_CROSSING, nbt);
             this.twoFloors = nbt.getBoolean("tf");
-            this.direction = Direction.fromHorizontalQuarterTurns(nbt.getInt("D"));
+            this.direction = nbt.get("D", Direction.HORIZONTAL_QUARTER_TURNS_CODEC).orElse(Direction.SOUTH);
         }
 
         @Override
         protected void writeNbt(StructureContext context, NbtCompound nbt) {
             super.writeNbt(context, nbt);
             nbt.putBoolean("tf", this.twoFloors);
-            nbt.putInt("D", this.direction.getHorizontalQuarterTurns());
+            nbt.put("D", Direction.HORIZONTAL_QUARTER_TURNS_CODEC, this.direction);
         }
 
         public MineshaftCrossing(int chainLength, BlockBox boundingBox, @Nullable Direction orientation, MineshaftStructure.Type type) {

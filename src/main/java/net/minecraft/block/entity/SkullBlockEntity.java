@@ -19,7 +19,6 @@ import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.registry.RegistryWrapper;
@@ -115,32 +114,17 @@ public class SkullBlockEntity extends BlockEntity {
     @Override
     protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
-        if (this.owner != null) {
-            nbt.put("profile", ProfileComponent.CODEC, this.owner);
-        }
-
-        if (this.noteBlockSound != null) {
-            nbt.putString("note_block_sound", this.noteBlockSound.toString());
-        }
-
-        if (this.customName != null) {
-            nbt.put("custom_name", TextCodecs.CODEC, registries.getOps(NbtOps.INSTANCE), this.customName);
-        }
+        nbt.putNullable("profile", ProfileComponent.CODEC, this.owner);
+        nbt.putNullable("note_block_sound", Identifier.CODEC, this.noteBlockSound);
+        nbt.putNullable("custom_name", TextCodecs.CODEC, registries.getOps(NbtOps.INSTANCE), this.customName);
     }
 
     @Override
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
         this.setOwner(nbt.get("profile", ProfileComponent.CODEC).orElse(null));
-        if (nbt.contains("note_block_sound", NbtElement.STRING_TYPE)) {
-            this.noteBlockSound = Identifier.tryParse(nbt.getString("note_block_sound"));
-        }
-
-        if (nbt.contains("custom_name")) {
-            this.customName = tryParseCustomName(nbt.get("custom_name"), registries);
-        } else {
-            this.customName = null;
-        }
+        this.noteBlockSound = nbt.get("note_block_sound", Identifier.CODEC).orElse(null);
+        this.customName = tryParseCustomName(nbt.get("custom_name"), registries);
     }
 
     public static void tick(World world, BlockPos pos, BlockState state, SkullBlockEntity blockEntity) {

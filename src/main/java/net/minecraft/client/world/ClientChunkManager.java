@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -12,13 +13,13 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.s2c.play.ChunkData;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.Heightmap;
 import net.minecraft.world.LightType;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.chunk.ChunkManager;
@@ -100,7 +101,9 @@ public class ClientChunkManager extends ChunkManager {
     }
 
     @Nullable
-    public WorldChunk loadChunkFromPacket(int x, int z, PacketByteBuf buf, NbtCompound nbt, Consumer<ChunkData.BlockEntityVisitor> consumer) {
+    public WorldChunk loadChunkFromPacket(
+        int x, int z, PacketByteBuf buf, Map<Heightmap.Type, long[]> heightmaps, Consumer<ChunkData.BlockEntityVisitor> consumer
+    ) {
         if (!this.chunks.isInRadius(x, z)) {
             LOGGER.warn("Ignoring chunk since it's not in the view range: {}, {}", x, z);
             return null;
@@ -111,10 +114,10 @@ public class ClientChunkManager extends ChunkManager {
         ChunkPos chunkPos = new ChunkPos(x, z);
         if (!positionEquals(worldChunk, x, z)) {
             worldChunk = new WorldChunk(this.world, chunkPos);
-            worldChunk.loadFromPacket(buf, nbt, consumer);
+            worldChunk.loadFromPacket(buf, heightmaps, consumer);
             this.chunks.set(i, worldChunk);
         } else {
-            worldChunk.loadFromPacket(buf, nbt, consumer);
+            worldChunk.loadFromPacket(buf, heightmaps, consumer);
             this.chunks.refreshSections(worldChunk);
         }
 

@@ -2,6 +2,7 @@ package net.minecraft.entity.projectile;
 
 import com.google.common.base.MoreObjects;
 import it.unimi.dsi.fastutil.doubles.DoubleDoubleImmutablePair;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
@@ -24,6 +25,7 @@ import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.server.network.EntityTrackerEntry;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
@@ -85,10 +87,7 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
 
     @Override
     protected void writeCustomDataToNbt(NbtCompound nbt) {
-        if (this.ownerUuid != null) {
-            nbt.putUuid("Owner", this.ownerUuid);
-        }
-
+        nbt.putNullable("Owner", Uuids.INT_STREAM_CODEC, this.ownerUuid);
         if (this.leftOwner) {
             nbt.putBoolean("LeftOwner", true);
         }
@@ -102,18 +101,15 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
 
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
-        if (nbt.containsUuid("Owner")) {
-            this.setOwner(nbt.getUuid("Owner"));
-        }
-
+        this.setOwner(nbt.get("Owner", Uuids.INT_STREAM_CODEC).orElse(null));
         this.leftOwner = nbt.getBoolean("LeftOwner");
         this.shot = nbt.getBoolean("HasBeenShot");
     }
 
-    protected void setOwner(UUID uuid) {
-        if (this.ownerUuid != uuid) {
-            this.ownerUuid = uuid;
-            this.owner = this.getEntity(uuid);
+    protected void setOwner(@Nullable UUID ownerUuid) {
+        if (!Objects.equals(this.ownerUuid, ownerUuid)) {
+            this.ownerUuid = ownerUuid;
+            this.owner = ownerUuid != null ? this.getEntity(ownerUuid) : null;
         }
     }
 

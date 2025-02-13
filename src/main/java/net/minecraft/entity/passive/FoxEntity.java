@@ -1,10 +1,10 @@
 package net.minecraft.entity.passive;
 
+import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -59,9 +59,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtHelper;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.particle.ItemStackParticleEffect;
@@ -118,6 +115,7 @@ public class FoxEntity extends AnimalEntity {
         && EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR.test(entity);
     private static final int EATING_DURATION = 600;
     private static final EntityDimensions BABY_BASE_DIMENSIONS = EntityType.FOX.getDimensions().scaled(0.5F).withEyeHeight(0.2975F);
+    private static final Codec<List<LazyEntityReference<LivingEntity>>> TRUSTED_ENTITIES_CODEC = LazyEntityReference.<LivingEntity>createCodec().listOf();
     private Goal followChickenAndRabbitGoal;
     private Goal followBabyTurtleGoal;
     private Goal followFishGoal;
@@ -413,12 +411,9 @@ public class FoxEntity extends AnimalEntity {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        Stream<UUID> stream = this.getTrustedEntities().map(LazyEntityReference::getUuid);
-        NbtList nbtList = new NbtList();
-        stream.forEach(uuid -> nbtList.add(NbtHelper.fromUuid(uuid)));
-        nbt.put("Trusted", nbtList);
+        nbt.put("Trusted", TRUSTED_ENTITIES_CODEC, this.getTrustedEntities().toList());
         nbt.putBoolean("Sleeping", this.isSleeping());
-        nbt.putString("Type", this.getVariant().asString());
+        nbt.put("Type", FoxEntity.Variant.CODEC, this.getVariant());
         nbt.putBoolean("Sitting", this.isSitting());
         nbt.putBoolean("Crouching", this.isInSneakingPose());
     }
@@ -426,18 +421,20 @@ public class FoxEntity extends AnimalEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-
-        for (NbtElement nbtElement : nbt.getList("Trusted", NbtElement.INT_ARRAY_TYPE)) {
-            this.trust(new LazyEntityReference<>(NbtHelper.toUuid(nbtElement)));
-        }
-
+        this.clearTrusted();
+        nbt.get("Trusted", TRUSTED_ENTITIES_CODEC).orElse(List.of()).forEach(this::trust);
         this.setSleeping(nbt.getBoolean("Sleeping"));
-        this.setVariant(FoxEntity.Variant.byId(nbt.getString("Type")));
+        this.setVariant(nbt.get("Type", FoxEntity.Variant.CODEC).orElse(FoxEntity.Variant.RED));
         this.setSitting(nbt.getBoolean("Sitting"));
         this.setCrouching(nbt.getBoolean("Crouching"));
         if (this.getWorld() instanceof ServerWorld) {
             this.addTypeSpecificGoals();
         }
+    }
+
+    private void clearTrusted() {
+        this.dataTracker.set(OWNER, Optional.empty());
+        this.dataTracker.set(OTHER_TRUSTED, Optional.empty());
     }
 
     public boolean isSitting() {
@@ -1513,10 +1510,6 @@ public class FoxEntity extends AnimalEntity {
 
         public int getIndex() {
             return this.index;
-        }
-
-        public static FoxEntity.Variant byId(String id) {
-            return CODEC.byId(id, RED);
         }
 
         public static FoxEntity.Variant byIndex(int index) {

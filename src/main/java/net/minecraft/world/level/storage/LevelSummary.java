@@ -150,7 +150,7 @@ public class LevelSummary implements Comparable<LevelSummary> {
 
         MutableText mutableText = this.isHardcore()
             ? Text.empty().append(Text.translatable("gameMode.hardcore").withColor(Colors.RED))
-            : Text.translatable("gameMode." + this.getGameMode().getName());
+            : Text.translatable("gameMode." + this.getGameMode().getId());
         if (this.hasCheats()) {
             mutableText.append(", ").append(Text.translatable("selectWorld.commands"));
         }

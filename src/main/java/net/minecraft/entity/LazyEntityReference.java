@@ -15,14 +15,17 @@ import net.minecraft.world.entity.EntityQueriable;
 import net.minecraft.world.entity.UniquelyIdentifiable;
 
 public class LazyEntityReference<StoredEntityType extends UniquelyIdentifiable> {
+    private static final Codec<? extends LazyEntityReference<?>> CODEC = Uuids.INT_STREAM_CODEC.xmap(LazyEntityReference::new, LazyEntityReference::getUuid);
+    private static final PacketCodec<ByteBuf, ? extends LazyEntityReference<?>> PACKET_CODEC = Uuids.PACKET_CODEC
+        .xmap(LazyEntityReference::new, LazyEntityReference::getUuid);
     private Either<UUID, StoredEntityType> value;
 
     public static <Type extends UniquelyIdentifiable> Codec<LazyEntityReference<Type>> createCodec() {
-        return Uuids.INT_STREAM_CODEC.xmap(LazyEntityReference::new, LazyEntityReference::getUuid);
+        return (Codec<LazyEntityReference<Type>>)CODEC;
     }
 
     public static <Type extends UniquelyIdentifiable> PacketCodec<ByteBuf, LazyEntityReference<Type>> createPacketCodec() {
-        return Uuids.PACKET_CODEC.xmap(LazyEntityReference::new, LazyEntityReference::getUuid);
+        return (PacketCodec<ByteBuf, LazyEntityReference<Type>>)PACKET_CODEC;
     }
 
     public LazyEntityReference(StoredEntityType value) {
@@ -71,7 +74,7 @@ public class LazyEntityReference<StoredEntityType extends UniquelyIdentifiable> 
     }
 
     public void writeNbt(NbtCompound nbt, String key) {
-        nbt.putUuid(key, this.getUuid());
+        nbt.put(key, Uuids.INT_STREAM_CODEC, this.getUuid());
     }
 
     @Nullable
@@ -83,15 +86,16 @@ public class LazyEntityReference<StoredEntityType extends UniquelyIdentifiable> 
 
     @Nullable
     public static <StoredEntityType extends UniquelyIdentifiable> LazyEntityReference<StoredEntityType> fromNbt(NbtCompound nbt, String key) {
-        return nbt.containsUuid(key) ? new LazyEntityReference<>(nbt.getUuid(key)) : null;
+        return nbt.get(key, createCodec()).orElse(null);
     }
 
     @Nullable
     public static <StoredEntityType extends UniquelyIdentifiable> LazyEntityReference<StoredEntityType> fromNbtOrPlayerName(
         NbtCompound nbt, String key, World world
     ) {
-        if (nbt.containsUuid(key)) {
-            return fromNbt(nbt, key);
+        Optional<UUID> optional = nbt.get(key, Uuids.INT_STREAM_CODEC);
+        if (optional.isPresent()) {
+            return new LazyEntityReference<>(optional.get());
         }
 
         String string = nbt.getString(key);

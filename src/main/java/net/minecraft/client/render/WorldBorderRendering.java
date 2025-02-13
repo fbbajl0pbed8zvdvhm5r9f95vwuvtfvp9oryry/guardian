@@ -20,9 +20,11 @@ public class WorldBorderRendering {
     public static final Identifier FORCEFIELD = Identifier.ofVanilla("textures/misc/forcefield.png");
     private boolean forceRefreshBuffers = true;
     private double lastUploadedBoundWest;
-    private double lastUploadedBoundEast;
     private double lastUploadedBoundNorth;
-    private double lastUploadedBoundSouth;
+    private double lastXMin;
+    private double lastXMax;
+    private double lastZMin;
+    private double lastZMax;
     private VertexBuffer[] directionBuffers = new VertexBuffer[4];
 
     public WorldBorderRendering() {
@@ -31,12 +33,12 @@ public class WorldBorderRendering {
         }
     }
 
-    private void refreshDirectionBuffer(WorldBorder border, double viewDistanceBlocks, double z, double x, float farPlaneDistance, float f, float g) {
+    private void refreshDirectionBuffer(WorldBorder worldBorder, double viewDistanceBlocks, double z, double x, float farPlaneDistance, float f, float g) {
         try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.POSITION_TEXTURE.getVertexSizeByte() * 4)) {
-            double d = border.getBoundWest();
-            double e = border.getBoundEast();
-            double h = border.getBoundNorth();
-            double i = border.getBoundSouth();
+            double d = worldBorder.getBoundWest();
+            double e = worldBorder.getBoundEast();
+            double h = worldBorder.getBoundNorth();
+            double i = worldBorder.getBoundSouth();
             double j = Math.max(MathHelper.floor(z - viewDistanceBlocks), h);
             double k = Math.min(MathHelper.ceil(z + viewDistanceBlocks), i);
             float l = (MathHelper.floor(j) & 1) * 0.5F;
@@ -50,28 +52,28 @@ public class WorldBorderRendering {
                 BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
                 switch (direction) {
                     case EAST:
-                        bufferBuilder.vertex((float)(e - d), -farPlaneDistance, (float)(k - h)).texture(l, f);
-                        bufferBuilder.vertex((float)(e - d), -farPlaneDistance, (float)(j - h)).texture(m + l, f);
-                        bufferBuilder.vertex((float)(e - d), farPlaneDistance, (float)(j - h)).texture(m + l, g);
-                        bufferBuilder.vertex((float)(e - d), farPlaneDistance, (float)(k - h)).texture(l, g);
+                        bufferBuilder.vertex((float)(e - n), -farPlaneDistance, (float)(k - j)).texture(l, f);
+                        bufferBuilder.vertex((float)(e - n), -farPlaneDistance, 0.0F).texture(m + l, f);
+                        bufferBuilder.vertex((float)(e - n), farPlaneDistance, 0.0F).texture(m + l, g);
+                        bufferBuilder.vertex((float)(e - n), farPlaneDistance, (float)(k - j)).texture(l, g);
                         break;
                     case WEST:
-                        bufferBuilder.vertex(0.0F, -farPlaneDistance, (float)(j - h)).texture(l, f);
-                        bufferBuilder.vertex(0.0F, -farPlaneDistance, (float)(k - h)).texture(m + l, f);
-                        bufferBuilder.vertex(0.0F, farPlaneDistance, (float)(k - h)).texture(m + l, g);
-                        bufferBuilder.vertex(0.0F, farPlaneDistance, (float)(j - h)).texture(l, g);
+                        bufferBuilder.vertex(0.0F, -farPlaneDistance, 0.0F).texture(l, f);
+                        bufferBuilder.vertex(0.0F, -farPlaneDistance, (float)(k - j)).texture(m + l, f);
+                        bufferBuilder.vertex(0.0F, farPlaneDistance, (float)(k - j)).texture(m + l, g);
+                        bufferBuilder.vertex(0.0F, farPlaneDistance, 0.0F).texture(l, g);
                         break;
                     case SOUTH:
-                        bufferBuilder.vertex((float)(n - d), -farPlaneDistance, (float)(i - h)).texture(p, f);
-                        bufferBuilder.vertex((float)(o - d), -farPlaneDistance, (float)(i - h)).texture(q + p, f);
-                        bufferBuilder.vertex((float)(o - d), farPlaneDistance, (float)(i - h)).texture(q + p, g);
-                        bufferBuilder.vertex((float)(n - d), farPlaneDistance, (float)(i - h)).texture(p, g);
+                        bufferBuilder.vertex(0.0F, -farPlaneDistance, (float)(i - j)).texture(p, f);
+                        bufferBuilder.vertex((float)(o - n), -farPlaneDistance, (float)(i - j)).texture(q + p, f);
+                        bufferBuilder.vertex((float)(o - n), farPlaneDistance, (float)(i - j)).texture(q + p, g);
+                        bufferBuilder.vertex(0.0F, farPlaneDistance, (float)(i - j)).texture(p, g);
                         break;
                     case NORTH:
-                        bufferBuilder.vertex((float)(o - d), -farPlaneDistance, 0.0F).texture(p, f);
-                        bufferBuilder.vertex((float)(n - d), -farPlaneDistance, 0.0F).texture(q + p, f);
-                        bufferBuilder.vertex((float)(n - d), farPlaneDistance, 0.0F).texture(q + p, g);
-                        bufferBuilder.vertex((float)(o - d), farPlaneDistance, 0.0F).texture(p, g);
+                        bufferBuilder.vertex((float)(o - n), -farPlaneDistance, 0.0F).texture(p, f);
+                        bufferBuilder.vertex(0.0F, -farPlaneDistance, 0.0F).texture(q + p, f);
+                        bufferBuilder.vertex(0.0F, farPlaneDistance, 0.0F).texture(q + p, g);
+                        bufferBuilder.vertex((float)(o - n), farPlaneDistance, 0.0F).texture(p, g);
                 }
 
                 this.directionBuffers[direction.getHorizontalQuarterTurns()].bind();
@@ -79,10 +81,12 @@ public class WorldBorderRendering {
             }
 
             VertexBuffer.unbind();
-            this.lastUploadedBoundWest = border.getBoundWest();
-            this.lastUploadedBoundEast = border.getBoundEast();
-            this.lastUploadedBoundNorth = border.getBoundNorth();
-            this.lastUploadedBoundSouth = border.getBoundSouth();
+            this.lastXMin = d;
+            this.lastXMax = e;
+            this.lastZMin = h;
+            this.lastZMax = i;
+            this.lastUploadedBoundWest = n;
+            this.lastUploadedBoundNorth = j;
             this.forceRefreshBuffers = false;
         }
     }
@@ -118,10 +122,11 @@ public class WorldBorderRendering {
             RenderSystem.setTextureMatrix(new Matrix4f().translation(p, p, 0.0F));
             float q = (float)(-MathHelper.fractionalPart(cameraPos.y * 0.5));
             float r = q + k;
-            RenderSystem.setModelOffset((float)(this.lastUploadedBoundWest - i), (float)(-cameraPos.y), (float)(this.lastUploadedBoundNorth - j));
             if (this.shouldRefreshBuffers(border)) {
                 this.refreshDirectionBuffer(border, viewDistanceBlocks, j, i, k, r, q);
             }
+
+            RenderSystem.setModelOffset((float)(this.lastUploadedBoundWest - i), (float)(-cameraPos.y), (float)(this.lastUploadedBoundNorth - j));
 
             for (WorldBorder.DistanceFromCamera distanceFromCamera : border.calculateDistancesFromCamera(i, j)) {
                 if (distanceFromCamera.distance() < viewDistanceBlocks) {
@@ -141,10 +146,10 @@ public class WorldBorderRendering {
 
     private boolean shouldRefreshBuffers(WorldBorder border) {
         return this.forceRefreshBuffers
-            || border.getBoundWest() != this.lastUploadedBoundWest
-            || border.getBoundNorth() != this.lastUploadedBoundNorth
-            || border.getBoundEast() != this.lastUploadedBoundEast
-            || border.getBoundSouth() != this.lastUploadedBoundSouth;
+            || border.getBoundWest() != this.lastXMin
+            || border.getBoundNorth() != this.lastZMin
+            || border.getBoundEast() != this.lastXMax
+            || border.getBoundSouth() != this.lastZMax;
     }
 }
 

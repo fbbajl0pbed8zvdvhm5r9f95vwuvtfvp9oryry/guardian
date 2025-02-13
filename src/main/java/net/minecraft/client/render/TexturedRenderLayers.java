@@ -60,7 +60,7 @@ public class TexturedRenderLayers {
     public static final SpriteMapper HANGING_SIGN_SPRITE_MAPPER = new SpriteMapper(SIGNS_ATLAS_TEXTURE, "entity/signs/hanging");
     public static final SpriteIdentifier SHULKER_TEXTURE_ID = SHULKER_SPRITE_MAPPER.mapVanilla("shulker");
     public static final List<SpriteIdentifier> COLORED_SHULKER_BOXES_TEXTURES = Arrays.stream(DyeColor.values())
-        .sorted(Comparator.comparingInt(DyeColor::getId))
+        .sorted(Comparator.comparingInt(DyeColor::getIndex))
         .map(TexturedRenderLayers::createShulkerBoxTextureId)
         .collect(ImmutableList.toImmutableList());
     public static final Map<WoodType, SpriteIdentifier> SIGN_TYPE_TEXTURES = WoodType.stream()
@@ -77,7 +77,7 @@ public class TexturedRenderLayers {
     public static final SpriteIdentifier DECORATED_POT_BASE = DECORATED_POT_SPRITE_MAPPER.mapVanilla("decorated_pot_base");
     public static final SpriteIdentifier DECORATED_POT_SIDE = DECORATED_POT_SPRITE_MAPPER.mapVanilla("decorated_pot_side");
     private static final SpriteIdentifier[] BED_TEXTURES = Arrays.stream(DyeColor.values())
-        .sorted(Comparator.comparingInt(DyeColor::getId))
+        .sorted(Comparator.comparingInt(DyeColor::getIndex))
         .map(TexturedRenderLayers::createBedTextureId)
         .toArray(SpriteIdentifier[]::new);
     public static final SpriteIdentifier TRAPPED_CHEST = CHEST_SPRITE_MAPPER.mapVanilla("trapped");
@@ -136,11 +136,11 @@ public class TexturedRenderLayers {
     }
 
     public static SpriteIdentifier getBedTextureId(DyeColor color) {
-        return BED_TEXTURES[color.getId()];
+        return BED_TEXTURES[color.getIndex()];
     }
 
     public static Identifier createColorId(DyeColor color) {
-        return Identifier.ofVanilla(color.getName());
+        return Identifier.ofVanilla(color.getId());
     }
 
     public static SpriteIdentifier createBedTextureId(DyeColor color) {
@@ -148,11 +148,11 @@ public class TexturedRenderLayers {
     }
 
     public static SpriteIdentifier getShulkerBoxTextureId(DyeColor color) {
-        return COLORED_SHULKER_BOXES_TEXTURES.get(color.getId());
+        return COLORED_SHULKER_BOXES_TEXTURES.get(color.getIndex());
     }
 
     public static Identifier createShulkerId(DyeColor color) {
-        return Identifier.ofVanilla("shulker_" + color.getName());
+        return Identifier.ofVanilla("shulker_" + color.getId());
     }
 
     public static SpriteIdentifier createShulkerBoxTextureId(DyeColor color) {

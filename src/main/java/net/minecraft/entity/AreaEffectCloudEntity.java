@@ -24,6 +24,7 @@ import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryOps;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -321,10 +322,7 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
         this.radiusOnUse = nbt.getFloat("RadiusOnUse");
         this.radiusGrowth = nbt.getFloat("RadiusPerTick");
         this.setRadius(nbt.getFloat("Radius"));
-        if (nbt.containsUuid("Owner")) {
-            this.ownerUuid = nbt.getUuid("Owner");
-        }
-
+        this.ownerUuid = nbt.get("Owner", Uuids.INT_STREAM_CODEC).orElse(null);
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
         this.setParticleType(nbt.get("Particle", ParticleTypes.TYPE_CODEC, registryOps).orElse(DEFAULT_PARTICLE_EFFECT));
         this.setPotionContents(nbt.get("potion_contents", PotionContentsComponent.CODEC, registryOps).orElse(PotionContentsComponent.DEFAULT));
@@ -343,10 +341,7 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
         nbt.putFloat("Radius", this.getRadius());
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
         nbt.put("Particle", ParticleTypes.TYPE_CODEC, registryOps, this.getParticleType());
-        if (this.ownerUuid != null) {
-            nbt.putUuid("Owner", this.ownerUuid);
-        }
-
+        nbt.putNullable("Owner", Uuids.INT_STREAM_CODEC, this.ownerUuid);
         if (!this.potionContentsComponent.equals(PotionContentsComponent.DEFAULT)) {
             nbt.put("potion_contents", PotionContentsComponent.CODEC, registryOps, this.potionContentsComponent);
         }

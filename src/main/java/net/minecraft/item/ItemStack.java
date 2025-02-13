@@ -59,7 +59,6 @@ import net.minecraft.item.consume.UseAction;
 import net.minecraft.item.tooltip.TooltipAppender;
 import net.minecraft.item.tooltip.TooltipData;
 import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.RegistryByteBuf;
@@ -350,10 +349,6 @@ public final class ItemStack implements ComponentHolder {
         return CODEC.parse(registries.getOps(NbtOps.INSTANCE), nbt).resultOrPartial(error -> LOGGER.error("Tried to load invalid item: '{}'", error));
     }
 
-    public static ItemStack fromNbtOrEmpty(RegistryWrapper.WrapperLookup registries, NbtCompound nbt) {
-        return nbt.isEmpty() ? EMPTY : fromNbt(registries, nbt).orElse(EMPTY);
-    }
-
     /**
      * {@return whether this item stack is empty}
      */
@@ -532,10 +527,6 @@ public final class ItemStack implements ComponentHolder {
         } else {
             return CODEC.encodeStart(registries.getOps(NbtOps.INSTANCE), this).getOrThrow();
         }
-    }
-
-    public NbtElement toNbtAllowEmpty(RegistryWrapper.WrapperLookup registries) {
-        return this.isEmpty() ? new NbtCompound() : this.toNbt(registries, new NbtCompound());
     }
 
     public int getMaxCount() {

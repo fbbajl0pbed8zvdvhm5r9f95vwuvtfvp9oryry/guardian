@@ -24,6 +24,8 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.profiler.Profilers;
+import net.minecraft.util.profiler.ScopedProfiler;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -47,67 +49,69 @@ public class SpriteLoader {
     }
 
     public SpriteLoader.StitchResult stitch(List<SpriteContents> sprites, int mipLevel, Executor executor) {
-        int i = this.maxTextureSize;
-        TextureStitcher<SpriteContents> textureStitcher = new TextureStitcher<>(i, i, mipLevel);
-        int j = Integer.MAX_VALUE;
-        int k = 1 << mipLevel;
+        try (ScopedProfiler scopedProfiler = Profilers.get().scoped(() -> "stitch " + this.id)) {
+            int i = this.maxTextureSize;
+            TextureStitcher<SpriteContents> textureStitcher = new TextureStitcher<>(i, i, mipLevel);
+            int j = Integer.MAX_VALUE;
+            int k = 1 << mipLevel;
 
-        for (SpriteContents spriteContents : sprites) {
-            j = Math.min(j, Math.min(spriteContents.getWidth(), spriteContents.getHeight()));
-            int l = Math.min(Integer.lowestOneBit(spriteContents.getWidth()), Integer.lowestOneBit(spriteContents.getHeight()));
-            if (l < k) {
-                LOGGER.warn(
-                    "Texture {} with size {}x{} limits mip level from {} to {}",
-                    spriteContents.getId(),
-                    spriteContents.getWidth(),
-                    spriteContents.getHeight(),
-                    MathHelper.floorLog2(k),
-                    MathHelper.floorLog2(l)
-                );
-                k = l;
+            for (SpriteContents spriteContents : sprites) {
+                j = Math.min(j, Math.min(spriteContents.getWidth(), spriteContents.getHeight()));
+                int l = Math.min(Integer.lowestOneBit(spriteContents.getWidth()), Integer.lowestOneBit(spriteContents.getHeight()));
+                if (l < k) {
+                    LOGGER.warn(
+                        "Texture {} with size {}x{} limits mip level from {} to {}",
+                        spriteContents.getId(),
+                        spriteContents.getWidth(),
+                        spriteContents.getHeight(),
+                        MathHelper.floorLog2(k),
+                        MathHelper.floorLog2(l)
+                    );
+                    k = l;
+                }
+
+                textureStitcher.add(spriteContents);
             }
 
-            textureStitcher.add(spriteContents);
-        }
+            int m = Math.min(j, k);
+            int n = MathHelper.floorLog2(m);
+            int o;
+            if (n < mipLevel) {
+                LOGGER.warn("{}: dropping miplevel from {} to {}, because of minimum power of two: {}", this.id, mipLevel, n, m);
+                o = n;
+            } else {
+                o = mipLevel;
+            }
 
-        int m = Math.min(j, k);
-        int n = MathHelper.floorLog2(m);
-        int o;
-        if (n < mipLevel) {
-            LOGGER.warn("{}: dropping miplevel from {} to {}, because of minimum power of two: {}", this.id, mipLevel, n, m);
-            o = n;
-        } else {
-            o = mipLevel;
-        }
+            try {
+                textureStitcher.stitch();
+            } catch (TextureStitcherCannotFitException textureStitcherCannotFitException) {
+                CrashReport crashReport = CrashReport.create(textureStitcherCannotFitException, "Stitching");
+                CrashReportSection crashReportSection = crashReport.addElement("Stitcher");
+                crashReportSection.add(
+                    "Sprites",
+                    textureStitcherCannotFitException.getSprites()
+                        .stream()
+                        .map(spritex -> String.format(Locale.ROOT, "%s[%dx%d]", spritex.getId(), spritex.getWidth(), spritex.getHeight()))
+                        .collect(Collectors.joining(","))
+                );
+                crashReportSection.add("Max Texture Size", i);
+                throw new CrashException(crashReport);
+            }
 
-        try {
-            textureStitcher.stitch();
-        } catch (TextureStitcherCannotFitException textureStitcherCannotFitException) {
-            CrashReport crashReport = CrashReport.create(textureStitcherCannotFitException, "Stitching");
-            CrashReportSection crashReportSection = crashReport.addElement("Stitcher");
-            crashReportSection.add(
-                "Sprites",
-                textureStitcherCannotFitException.getSprites()
-                    .stream()
-                    .map(spritex -> String.format(Locale.ROOT, "%s[%dx%d]", spritex.getId(), spritex.getWidth(), spritex.getHeight()))
-                    .collect(Collectors.joining(","))
-            );
-            crashReportSection.add("Max Texture Size", i);
-            throw new CrashException(crashReport);
-        }
+            int q = Math.max(textureStitcher.getWidth(), this.width);
+            int r = Math.max(textureStitcher.getHeight(), this.height);
+            Map<Identifier, Sprite> map = this.collectStitchedSprites(textureStitcher, q, r);
+            Sprite sprite = map.get(MissingSprite.getMissingSpriteId());
+            CompletableFuture<Void> completableFuture;
+            if (o > 0) {
+                completableFuture = CompletableFuture.runAsync(() -> map.values().forEach(spritex -> spritex.getContents().generateMipmaps(o)), executor);
+            } else {
+                completableFuture = CompletableFuture.completedFuture(null);
+            }
 
-        int q = Math.max(textureStitcher.getWidth(), this.width);
-        int r = Math.max(textureStitcher.getHeight(), this.height);
-        Map<Identifier, Sprite> map = this.collectStitchedSprites(textureStitcher, q, r);
-        Sprite sprite = map.get(MissingSprite.getMissingSpriteId());
-        CompletableFuture<Void> completableFuture;
-        if (o > 0) {
-            completableFuture = CompletableFuture.runAsync(() -> map.values().forEach(spritex -> spritex.getContents().generateMipmaps(o)), executor);
-        } else {
-            completableFuture = CompletableFuture.completedFuture(null);
+            return new SpriteLoader.StitchResult(q, r, o, sprite, map, completableFuture);
         }
-
-        return new SpriteLoader.StitchResult(q, r, o, sprite, map, completableFuture);
     }
 
     public static CompletableFuture<List<SpriteContents>> loadAll(SpriteOpener opener, List<Function<SpriteOpener, SpriteContents>> sources, Executor executor) {

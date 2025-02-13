@@ -6,6 +6,7 @@ import com.google.common.collect.ImmutableList.Builder;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
@@ -35,7 +36,7 @@ public class PostEffectProcessor {
     }
 
     public static PostEffectProcessor parseEffect(
-        PostEffectPipeline pipeline, TextureManager textureManager, ShaderLoader shaderLoader, Set<Identifier> availableExternalTargets
+        PostEffectPipeline pipeline, TextureManager textureManager, ShaderLoader shaderLoader, Set<Identifier> availableExternalTargets, Identifier id
     ) throws ShaderLoader.LoadException {
         Stream<Identifier> stream = pipeline.passes().stream().flatMap(PostEffectPipeline.Pass::streamTargets);
         Set<Identifier> set = stream.filter(target -> !pipeline.internalTargets().containsKey(target)).collect(Collectors.toSet());
@@ -46,35 +47,50 @@ public class PostEffectProcessor {
 
         Builder<PostEffectPass> builder = ImmutableList.builder();
 
-        for (PostEffectPipeline.Pass pass : pipeline.passes()) {
-            builder.add(parsePass(textureManager, shaderLoader, pass));
+        for (int i = 0; i < pipeline.passes().size(); i++) {
+            PostEffectPipeline.Pass pass = pipeline.passes().get(i);
+            builder.add(parsePass(textureManager, shaderLoader, pass, id.withSuffixedPath("/" + i)));
         }
 
         return new PostEffectProcessor(builder.build(), pipeline.internalTargets(), set);
     }
 
-    private static PostEffectPass parsePass(TextureManager textureManager, ShaderLoader shaderLoader, PostEffectPipeline.Pass pass) throws ShaderLoader.LoadException {
-        ShaderProgram shaderProgram = shaderLoader.getProgramToLoad(pass.getShaderProgramKey());
+    private static PostEffectPass parsePass(TextureManager textureManager, ShaderLoader shaderLoader, PostEffectPipeline.Pass pass, Identifier id) throws ShaderLoader.LoadException {
+        ShaderProgramLayer.Builder builder = ShaderProgramLayer.create(ShaderProgramLayers.POST_PROCESSOR)
+            .pass(pass.fragmentShaderId())
+            .vertices(pass.vertexShaderId())
+            .id(id);
+
+        for (PostEffectPipeline.Input input : pass.inputs()) {
+            builder.samples(input.samplerName() + "Sampler");
+            builder.uniform(input.samplerName() + "Size", GlUniform.UniformType.VEC2);
+        }
 
         for (PostEffectPipeline.Uniform uniform : pass.uniforms()) {
-            String string = uniform.name();
+            builder.uniform(uniform.name(), Objects.requireNonNull(GlUniform.UniformType.CODEC.byId(uniform.type())));
+        }
+
+        ShaderProgramLayer shaderProgramLayer = builder.create();
+        ShaderProgram shaderProgram = shaderLoader.getProgramToLoad(shaderProgramLayer);
+
+        for (PostEffectPipeline.Uniform uniform2 : pass.uniforms()) {
+            String string = uniform2.name();
             if (shaderProgram.getUniform(string) == null) {
-                throw new ShaderLoader.LoadException("Uniform '" + string + "' does not exist for " + pass.programId());
+                throw new ShaderLoader.LoadException("Uniform '" + string + "' does not exist for " + id);
             }
         }
 
-        String string2 = pass.programId().toString();
-        PostEffectPass postEffectPass = new PostEffectPass(string2, shaderProgram, pass.outputTarget(), pass.uniforms());
+        PostEffectPass postEffectPass = new PostEffectPass(shaderProgramLayer, shaderProgram, pass.outputTarget(), pass.uniforms());
 
-        for (PostEffectPipeline.Input input : pass.inputs()) {
-            switch (input) {
-                case PostEffectPipeline.TextureSampler(String string3, Identifier identifier, int i, int j, boolean bl):
+        for (PostEffectPipeline.Input input2 : pass.inputs()) {
+            switch (input2) {
+                case PostEffectPipeline.TextureSampler(String string2, Identifier identifier, int i, int j, boolean bl):
                     AbstractTexture abstractTexture = textureManager.getTexture(identifier.withPath(name -> "textures/effect/" + name + ".png"));
                     abstractTexture.setFilter(bl, false);
-                    postEffectPass.addSampler(new PostEffectPass.TextureSampler(string3, abstractTexture, i, j));
+                    postEffectPass.addSampler(new PostEffectPass.TextureSampler(string2, abstractTexture, i, j));
                     break;
-                case PostEffectPipeline.TargetSampler(String string4, Identifier identifier2, boolean bl2, boolean bl3):
-                    postEffectPass.addSampler(new PostEffectPass.TargetSampler(string4, identifier2, bl2, bl3));
+                case PostEffectPipeline.TargetSampler(String string3, Identifier identifier2, boolean bl2, boolean bl3):
+                    postEffectPass.addSampler(new PostEffectPass.TargetSampler(string3, identifier2, bl2, bl3));
                     break;
                 default:
                     throw new MatchException(null, null);

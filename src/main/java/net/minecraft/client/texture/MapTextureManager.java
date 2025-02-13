@@ -36,13 +36,13 @@ public class MapTextureManager implements AutoCloseable {
         this.texturesByMapId.clear();
     }
 
-    private MapTextureManager.MapTexture getMapTexture(MapIdComponent mapIdComponent, MapState MapState) {
-        return this.texturesByMapId.compute(mapIdComponent.id(), (id, mapTexture) -> {
+    private MapTextureManager.MapTexture getMapTexture(MapIdComponent mapId, MapState mapState) {
+        return this.texturesByMapId.compute(mapId.id(), (id, mapTexture) -> {
             if (mapTexture == null) {
-                return new MapTextureManager.MapTexture(id, MapState);
+                return new MapTextureManager.MapTexture(id, mapState);
             }
 
-            mapTexture.setState(MapState);
+            mapTexture.setState(mapState);
             return (MapTextureManager.MapTexture)mapTexture;
         });
     }
@@ -61,7 +61,7 @@ public class MapTextureManager implements AutoCloseable {
 
         MapTexture(final int id, final MapState state) {
             this.state = state;
-            this.texture = new NativeImageBackedTexture(128, 128, true);
+            this.texture = new NativeImageBackedTexture(() -> "Map " + id, 128, 128, true);
             this.textureId = Identifier.ofVanilla("map/" + id);
             MapTextureManager.this.textureManager.registerTexture(this.textureId, this.texture);
         }

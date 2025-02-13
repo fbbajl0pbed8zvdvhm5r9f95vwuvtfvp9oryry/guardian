@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityCollisionHandler;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -50,7 +51,7 @@ public class EyeblossomBlock extends FlowerBlock {
         if (this.state.isOpen() && random.nextInt(700) == 0) {
             BlockState blockState = world.getBlockState(pos.down());
             if (blockState.isOf(Blocks.PALE_MOSS_BLOCK)) {
-                world.playSoundClient(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.BLOCK_EYEBLOSSOM_IDLE, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
+                world.playSoundClient(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.BLOCK_EYEBLOSSOM_IDLE, SoundCategory.AMBIENT, 1.0F, 1.0F, false);
             }
         }
     }
@@ -98,7 +99,7 @@ public class EyeblossomBlock extends FlowerBlock {
     }
 
     @Override
-    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
+    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
         if (!world.isClient()
             && world.getDifficulty() != Difficulty.PEACEFUL
             && entity instanceof BeeEntity beeEntity

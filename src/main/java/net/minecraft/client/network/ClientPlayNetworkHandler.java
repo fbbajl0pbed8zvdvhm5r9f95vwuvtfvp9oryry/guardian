@@ -963,7 +963,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             PlayerListEntry playerListEntry = this.getPlayerListEntry(uUID);
             if (playerListEntry == null) {
                 LOGGER.error("Received player chat packet for unknown player with ID: {}", uUID);
-                this.client.getMessageHandler().onUnverifiedMessage(uUID, packet.serializedParameters());
+                this.client.getMessageHandler().onUnverifiedMessage(uUID, packet.signature(), packet.serializedParameters());
             } else {
                 PublicPlayerSession publicPlayerSession = playerListEntry.getSession();
                 MessageLink messageLink;
@@ -978,7 +978,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                 if (signedMessage != null) {
                     this.client.getMessageHandler().onChatMessage(signedMessage, playerListEntry.getProfile(), packet.serializedParameters());
                 } else {
-                    this.client.getMessageHandler().onUnverifiedMessage(uUID, packet.serializedParameters());
+                    this.client.getMessageHandler().onUnverifiedMessage(uUID, packet.signature(), packet.serializedParameters());
                 }
             }
         }
@@ -1437,7 +1437,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             this.world.getLevelProperties().setRaining(false);
             this.world.setRainGradient(1.0F);
         } else if (reason == GameStateChangeS2CPacket.GAME_MODE_CHANGED) {
-            this.client.interactionManager.setGameMode(GameMode.byId(i));
+            this.client.interactionManager.setGameMode(GameMode.byIndex(i));
         } else if (reason == GameStateChangeS2CPacket.GAME_WON) {
             this.client.setScreen(new CreditsScreen(true, () -> {
                 this.client.player.networkHandler.sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket.Mode.PERFORM_RESPAWN));
@@ -2524,11 +2524,8 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         return this.combinedDynamicRegistries;
     }
 
-    public void acknowledge(SignedMessage message, boolean displayed) {
-        MessageSignatureData messageSignatureData = message.signature();
-        if (messageSignatureData != null
-            && this.lastSeenMessagesCollector.add(messageSignatureData, displayed)
-            && this.lastSeenMessagesCollector.getMessageCount() > 64) {
+    public void acknowledge(MessageSignatureData signature, boolean displayed) {
+        if (this.lastSeenMessagesCollector.add(signature, displayed) && this.lastSeenMessagesCollector.getMessageCount() > 64) {
             this.sendAcknowledgment();
         }
     }

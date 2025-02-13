@@ -34,8 +34,8 @@ public interface ServerWorldProperties extends MutableWorldProperties {
             () -> String.format(
                 Locale.ROOT,
                 "Game mode: %s (ID %d). Hardcore: %b. Commands: %b",
-                this.getGameMode().getName(),
                 this.getGameMode().getId(),
+                this.getGameMode().getIndex(),
                 this.isHardcore(),
                 this.areCommandsAllowed()
             )

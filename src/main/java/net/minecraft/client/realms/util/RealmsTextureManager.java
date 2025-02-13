@@ -39,7 +39,9 @@ public class RealmsTextureManager {
                 return identifier;
             } else {
                 Identifier identifier2 = Identifier.of("realms", "dynamic/" + id);
-                MinecraftClient.getInstance().getTextureManager().registerTexture(identifier2, new NativeImageBackedTexture(nativeImage));
+                MinecraftClient.getInstance()
+                    .getTextureManager()
+                    .registerTexture(identifier2, new NativeImageBackedTexture(identifier2::toString, nativeImage));
                 TEXTURES.put(id, new RealmsTextureManager.RealmsTexture(image, identifier2));
                 return identifier2;
             }

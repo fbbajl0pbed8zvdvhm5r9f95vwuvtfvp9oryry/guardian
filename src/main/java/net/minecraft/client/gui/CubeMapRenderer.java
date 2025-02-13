@@ -8,9 +8,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.GlUsage;
-import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.client.gl.VertexBuffer;
 import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.texture.TextureManager;
@@ -41,10 +41,6 @@ public class CubeMapRenderer {
         Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
         matrix4fStack.pushMatrix();
         matrix4fStack.rotationX((float) Math.PI);
-        RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX);
-        RenderSystem.enableBlend();
-        RenderSystem.disableCull();
-        RenderSystem.depthMask(false);
         int i = 2;
 
         for (int j = 0; j < 4; j++) {
@@ -58,9 +54,8 @@ public class CubeMapRenderer {
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha / (j + 1));
 
             for (int k = 0; k < 6; k++) {
-                RenderSystem.setShaderTexture(0, this.faces.get(k));
                 this.buffers[k].bind();
-                this.buffers[k].draw(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
+                this.buffers[k].draw(RenderLayer.getPanorama(this.faces.get(k)));
             }
 
             VertexBuffer.unbind();
@@ -72,9 +67,6 @@ public class CubeMapRenderer {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.restoreProjectionMatrix();
         matrix4fStack.popMatrix();
-        RenderSystem.depthMask(true);
-        RenderSystem.enableCull();
-        RenderSystem.enableDepthTest();
     }
 
     private void upload() {

@@ -174,26 +174,50 @@ public class VertexBuffer implements AutoCloseable {
         return shapeIndexBuffer != null ? shapeIndexBuffer.getIndexType() : this.indexType;
     }
 
+    public void draw(Matrix4f viewMatrix, Matrix4f projMatrix, @Nullable ShaderProgram shader) {
+        this.draw(viewMatrix, projMatrix, shader, null);
+    }
+
+    public void draw(ShaderProgramLayer shaderLayer, @Nullable Consumer<ShaderProgram> shaderConsumer) {
+        ShaderProgram shaderProgram = shaderLayer.getProgram();
+        if (shaderProgram != null) {
+            this.bind();
+            shaderLayer.begin();
+            this.draw(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), shaderLayer.getProgram(), shaderConsumer);
+            shaderLayer.reset();
+            unbind();
+        }
+    }
+
     /**
      * Draws the contents in this vertex buffer with {@code program}.
      * 
      * <p>The caller of this method must {@linkplain #bind bind} this vertex
      * buffer before calling this method.
      */
-    public void draw(Matrix4f viewMatrix, Matrix4f projectionMatrix, @Nullable ShaderProgram program) {
-        if (program != null) {
+    private void draw(Matrix4f viewMatrix, Matrix4f projectionMatrix, @Nullable ShaderProgram shader, @Nullable Consumer<ShaderProgram> shaderConsumer) {
+        if (shader != null) {
             RenderSystem.assertOnRenderThread();
-            program.initializeUniforms(this.drawMode, viewMatrix, projectionMatrix, MinecraftClient.getInstance().getWindow());
-            program.bind();
+            if (shaderConsumer != null) {
+                shaderConsumer.accept(shader);
+            }
+
+            shader.initializeUniforms(this.drawMode, viewMatrix, projectionMatrix, MinecraftClient.getInstance().getWindow());
+            shader.bind();
             this.draw();
-            program.unbind();
+            shader.unbind();
         }
     }
 
     public void draw(RenderLayer layer) {
+        this.draw(layer, null);
+    }
+
+    public void draw(RenderLayer layer, @Nullable Consumer<ShaderProgram> consumer) {
+        ShaderProgram shaderProgram = layer.getShaderProgram();
         layer.startDrawing();
         this.bind();
-        this.draw(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
+        this.draw(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), shaderProgram, consumer);
         unbind();
         layer.endDrawing();
     }

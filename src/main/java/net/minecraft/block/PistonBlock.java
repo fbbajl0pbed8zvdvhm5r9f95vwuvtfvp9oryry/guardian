@@ -99,7 +99,7 @@ public class PistonBlock extends FacingBlock {
         boolean bl = this.shouldExtend(world, pos, direction);
         if (bl && !state.get(EXTENDED)) {
             if (new PistonHandler(world, pos, direction, true).calculatePush()) {
-                world.addSyncedBlockEvent(pos, this, 0, direction.getId());
+                world.addSyncedBlockEvent(pos, this, 0, direction.getIndex());
             }
         } else if (!bl && state.get(EXTENDED)) {
             BlockPos blockPos = pos.offset(direction, 2);
@@ -117,7 +117,7 @@ public class PistonBlock extends FacingBlock {
                 i = 2;
             }
 
-            world.addSyncedBlockEvent(pos, this, i, direction.getId());
+            world.addSyncedBlockEvent(pos, this, i, direction.getIndex());
         }
     }
 
@@ -180,7 +180,7 @@ public class PistonBlock extends FacingBlock {
             world.setBlockState(pos, blockState2, Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK | Block.FORCE_STATE);
             world.addBlockEntity(
                 PistonExtensionBlock.createBlockEntityPiston(
-                    pos, blockState2, this.getDefaultState().with(FACING, Direction.byId(data & 7)), direction, false, true
+                    pos, blockState2, this.getDefaultState().with(FACING, Direction.byIndex(data & 7)), direction, false, true
                 )
             );
             world.updateNeighbors(pos, blockState2.getBlock());

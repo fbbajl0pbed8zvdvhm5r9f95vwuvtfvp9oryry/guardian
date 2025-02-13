@@ -1,5 +1,9 @@
 package net.minecraft.util.math;
 
+import com.mojang.serialization.Codec;
+import java.util.List;
+import net.minecraft.util.Util;
+
 /**
  * An immutable vector composed of 2 floats.
  */
@@ -12,6 +16,11 @@ public class Vec2f {
     public static final Vec2f NORTH_UNIT = new Vec2f(0.0F, -1.0F);
     public static final Vec2f MAX_SOUTH_EAST = new Vec2f(Float.MAX_VALUE, Float.MAX_VALUE);
     public static final Vec2f MIN_SOUTH_EAST = new Vec2f(Float.MIN_VALUE, Float.MIN_VALUE);
+    public static final Codec<Vec2f> CODEC = Codec.FLOAT
+        .listOf()
+        .comapFlatMap(
+            rawList -> Util.decodeFixedLengthList((List<Float>)rawList, 2).map(list -> new Vec2f(list.get(0), list.get(1))), vec -> List.of(vec.x, vec.y)
+        );
     public final float x;
     public final float y;
 

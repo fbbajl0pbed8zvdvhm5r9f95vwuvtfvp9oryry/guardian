@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.MapRenderer;
@@ -10,10 +11,9 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.entity.state.ItemFrameEntityRenderState;
-import net.minecraft.client.render.model.BakedModelManager;
-import net.minecraft.client.render.model.BlockStatesLoader;
+import net.minecraft.client.render.model.BakedModel;
+import net.minecraft.client.render.model.BlockStateManagers;
 import net.minecraft.client.texture.SpriteAtlasTexture;
-import net.minecraft.client.util.ModelIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.type.MapIdComponent;
 import net.minecraft.entity.EntityType;
@@ -69,8 +69,8 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
         matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(f));
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(g));
         if (!itemFrameEntityRenderState.invisible) {
-            BakedModelManager bakedModelManager = this.blockRenderManager.getModels().getModelManager();
-            ModelIdentifier modelIdentifier = getModelId(itemFrameEntityRenderState);
+            BlockState blockState = BlockStateManagers.getStateForItemFrame(itemFrameEntityRenderState.glow, itemFrameEntityRenderState.mapId != null);
+            BakedModel bakedModel = this.blockRenderManager.getModel(blockState);
             matrixStack.push();
             matrixStack.translate(-0.5F, -0.5F, -0.5F);
             this.blockRenderManager
@@ -78,8 +78,8 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
                 .render(
                     matrixStack.peek(),
                     vertexConsumerProvider.getBuffer(RenderLayer.getEntitySolidZOffsetForward(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)),
-                    null,
-                    bakedModelManager.getModel(modelIdentifier),
+                    blockState,
+                    bakedModel,
                     1.0F,
                     1.0F,
                     1.0F,
@@ -117,14 +117,6 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
 
     private int getLight(boolean glow, int glowLight, int regularLight) {
         return glow ? glowLight : regularLight;
-    }
-
-    private static ModelIdentifier getModelId(ItemFrameEntityRenderState state) {
-        if (state.mapId != null) {
-            return state.glow ? BlockStatesLoader.MAP_GLOW_ITEM_FRAME_MODEL_ID : BlockStatesLoader.MAP_ITEM_FRAME_MODEL_ID;
-        } else {
-            return state.glow ? BlockStatesLoader.GLOW_ITEM_FRAME_MODEL_ID : BlockStatesLoader.ITEM_FRAME_MODEL_ID;
-        }
     }
 
     public Vec3d getPositionOffset(ItemFrameEntityRenderState itemFrameEntityRenderState) {

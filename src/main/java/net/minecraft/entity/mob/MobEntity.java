@@ -69,7 +69,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
@@ -394,10 +393,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
 
         this.writeLeashDataToNbt(nbt, this.leashData);
         nbt.putBoolean("LeftHanded", this.isLeftHanded());
-        if (this.lootTable.isPresent()) {
-            nbt.putString("DeathLootTable", this.lootTable.get().getValue().toString());
-        }
-
+        this.lootTable.ifPresent(registryKey -> nbt.put("DeathLootTable", LootTable.TABLE_KEY, (RegistryKey<LootTable>)registryKey));
         if (this.lootTableSeed != 0L) {
             nbt.putLong("DeathLootTableSeed", this.lootTableSeed);
         }
@@ -416,13 +412,8 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         this.equipmentDropChances = nbt.get("drop_chances", EquipmentDropChances.CODEC, registryOps).orElse(EquipmentDropChances.DEFAULT);
         this.readLeashDataFromNbt(nbt);
         this.setLeftHanded(nbt.getBoolean("LeftHanded"));
-        if (nbt.contains("DeathLootTable", NbtElement.STRING_TYPE)) {
-            this.lootTable = Optional.of(RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.of(nbt.getString("DeathLootTable"))));
-        } else {
-            this.lootTable = Optional.empty();
-        }
-
-        this.lootTableSeed = nbt.getLong("DeathLootTableSeed");
+        this.lootTable = nbt.get("DeathLoothTable", LootTable.TABLE_KEY);
+        this.lootTableSeed = nbt.getLong("DeathLootTableSeed", 0L);
         this.setAiDisabled(nbt.getBoolean("NoAI"));
     }
 

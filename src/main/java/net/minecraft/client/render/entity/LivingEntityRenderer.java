@@ -315,7 +315,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
             livingEntityRenderState.wearingSkullProfile = null;
             if (!ArmorFeatureRenderer.hasModel(itemStack, EquipmentSlot.HEAD)) {
                 this.itemModelResolver
-                    .updateForLivingEntity(livingEntityRenderState.headItemRenderState, itemStack, ModelTransformationMode.HEAD, false, livingEntity);
+                    .updateForLivingEntity(livingEntityRenderState.headItemRenderState, itemStack, ModelTransformationMode.HEAD, livingEntity);
             } else {
                 livingEntityRenderState.headItemRenderState.clear();
             }

@@ -27,6 +27,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Util;
 import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.AxisRotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -52,7 +53,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     public static final BooleanProperty OCCUPIED = Properties.OCCUPIED;
     private static final Map<Direction, VoxelShape> SHAPES_BY_DIRECTION = Util.make(() -> {
         VoxelShape voxelShape = Block.createCuboidShape(0.0, 0.0, 0.0, 3.0, 3.0, 3.0);
-        VoxelShape voxelShape2 = VoxelShapes.transform(voxelShape, DirectionTransformation.fromAngles(0, 90));
+        VoxelShape voxelShape2 = VoxelShapes.transform(voxelShape, DirectionTransformation.fromRotations(AxisRotation.R0, AxisRotation.R90));
         return VoxelShapes.createHorizontalFacingShapeMap(VoxelShapes.union(Block.createColumnShape(16.0, 3.0, 9.0), voxelShape, voxelShape2));
     });
     private final DyeColor color;

@@ -33,13 +33,9 @@ public class FluidRenderer {
     private Sprite waterOverlaySprite;
 
     protected void onResourceReload() {
-        this.lavaSprites[0] = MinecraftClient.getInstance().getBakedModelManager().getBlockModels().getModel(Blocks.LAVA.getDefaultState()).getParticleSprite();
+        this.lavaSprites[0] = MinecraftClient.getInstance().getBakedModelManager().getBlockModels().getModel(Blocks.LAVA.getDefaultState()).particleSprite();
         this.lavaSprites[1] = ModelBaker.LAVA_FLOW.getSprite();
-        this.waterSprites[0] = MinecraftClient.getInstance()
-            .getBakedModelManager()
-            .getBlockModels()
-            .getModel(Blocks.WATER.getDefaultState())
-            .getParticleSprite();
+        this.waterSprites[0] = MinecraftClient.getInstance().getBakedModelManager().getBlockModels().getModel(Blocks.WATER.getDefaultState()).particleSprite();
         this.waterSprites[1] = ModelBaker.WATER_FLOW.getSprite();
         this.waterOverlaySprite = ModelBaker.WATER_OVERLAY.getSprite();
     }

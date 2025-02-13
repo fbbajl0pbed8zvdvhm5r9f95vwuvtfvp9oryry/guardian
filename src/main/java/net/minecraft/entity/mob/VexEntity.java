@@ -104,12 +104,9 @@ public class VexEntity extends HostileEntity implements Ownable {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        if (nbt.contains("BoundX")) {
-            this.bounds = new BlockPos(nbt.getInt("BoundX"), nbt.getInt("BoundY"), nbt.getInt("BoundZ"));
-        }
-
-        if (nbt.contains("LifeTicks")) {
-            this.setLifeTicks(nbt.getInt("LifeTicks"));
+        this.bounds = nbt.get("bound_pos", BlockPos.CODEC).orElse(null);
+        if (nbt.contains("life_ticks")) {
+            this.setLifeTicks(nbt.getInt("life_ticks"));
         }
     }
 
@@ -124,14 +121,9 @@ public class VexEntity extends HostileEntity implements Ownable {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        if (this.bounds != null) {
-            nbt.putInt("BoundX", this.bounds.getX());
-            nbt.putInt("BoundY", this.bounds.getY());
-            nbt.putInt("BoundZ", this.bounds.getZ());
-        }
-
+        nbt.putNullable("bound_pos", BlockPos.CODEC, this.bounds);
         if (this.alive) {
-            nbt.putInt("LifeTicks", this.lifeTicks);
+            nbt.putInt("life_ticks", this.lifeTicks);
         }
     }
 

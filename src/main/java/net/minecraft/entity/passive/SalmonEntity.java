@@ -86,13 +86,13 @@ public class SalmonEntity extends SchoolingFishEntity {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        nbt.putString("type", this.getVariant().asString());
+        nbt.put("type", SalmonEntity.Variant.CODEC, this.getVariant());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setVariant(SalmonEntity.Variant.byId(nbt.getString("type")));
+        this.setVariant(nbt.get("type", SalmonEntity.Variant.CODEC).orElse(SalmonEntity.Variant.MEDIUM));
     }
 
     @Override
@@ -178,10 +178,6 @@ public class SalmonEntity extends SchoolingFishEntity {
 
         int getIndex() {
             return this.index;
-        }
-
-        static SalmonEntity.Variant byId(String id) {
-            return CODEC.byId(id, MEDIUM);
         }
     }
 }

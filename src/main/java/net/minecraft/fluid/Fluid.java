@@ -3,6 +3,8 @@ package net.minecraft.fluid;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityCollisionHandler;
 import net.minecraft.item.Item;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.registry.Registries;
@@ -59,6 +61,9 @@ public abstract class Fluid {
     }
 
     protected void onRandomTick(ServerWorld world, BlockPos pos, FluidState state, Random random) {
+    }
+
+    protected void onEntityCollision(World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
     }
 
     @Nullable

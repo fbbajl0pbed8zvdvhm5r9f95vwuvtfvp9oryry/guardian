@@ -1,8 +1,8 @@
 package net.minecraft.world;
 
-import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -199,26 +199,27 @@ public interface BlockView extends HeightLimitView {
         return missFactory.apply(context);
     }
 
-    static Iterable<BlockPos> collectCollisionsBetween(Vec3d oldPos, Vec3d newPos, Box boundingBox) {
-        Vec3d vec3d = newPos.subtract(oldPos);
-        Iterable<BlockPos> iterable = BlockPos.iterate(boundingBox);
-        if (vec3d.lengthSquared() < MathHelper.square(0.99999F)) {
-            return iterable;
+    static void collectCollisionsBetween(Vec3d from, Vec3d to, Box box, BlockView.CollisionVisitor visitor) {
+        Vec3d vec3d = to.subtract(from);
+        if (!(vec3d.lengthSquared() < MathHelper.square(0.99999F))) {
+            LongSet longSet = new LongOpenHashSet();
+            Vec3d vec3d2 = box.getMinPos();
+            Vec3d vec3d3 = vec3d2.subtract(vec3d);
+            int i = collectCollisionsBetween(longSet, vec3d3, vec3d2, box, visitor);
+
+            for (BlockPos blockPos2 : BlockPos.iterate(box)) {
+                if (!longSet.contains(blockPos2.asLong())) {
+                    visitor.visit(blockPos2, i + 1);
+                }
+            }
+        } else {
+            for (BlockPos blockPos : BlockPos.iterate(box)) {
+                visitor.visit(blockPos, 0);
+            }
         }
-
-        Set<BlockPos> set = new ObjectLinkedOpenHashSet<>();
-        Vec3d vec3d2 = boundingBox.getMinPos();
-        Vec3d vec3d3 = vec3d2.subtract(vec3d);
-        collectCollisionsBetween(set, vec3d3, vec3d2, boundingBox);
-
-        for (BlockPos blockPos : iterable) {
-            set.add(blockPos.toImmutable());
-        }
-
-        return set;
     }
 
-    private static void collectCollisionsBetween(Set<BlockPos> result, Vec3d oldPos, Vec3d newPos, Box boundingBox) {
+    private static int collectCollisionsBetween(LongSet visited, Vec3d oldPos, Vec3d newPos, Box boundingBox, BlockView.CollisionVisitor visitor) {
         Vec3d vec3d = newPos.subtract(oldPos);
         int i = MathHelper.floor(oldPos.x);
         int j = MathHelper.floor(oldPos.y);
@@ -233,6 +234,7 @@ public interface BlockView extends HeightLimitView {
         double h = e * (m > 0 ? 1.0 - MathHelper.fractionalPart(oldPos.y) : MathHelper.fractionalPart(oldPos.y));
         double o = f * (n > 0 ? 1.0 - MathHelper.fractionalPart(oldPos.z) : MathHelper.fractionalPart(oldPos.z));
         int p = 0;
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
         while (g <= 1.0 || h <= 1.0 || o <= 1.0) {
             if (g < h) {
@@ -268,12 +270,21 @@ public interface BlockView extends HeightLimitView {
                 for (int w = i; w <= t; w++) {
                     for (int x = j; x <= u; x++) {
                         for (int y = k; y <= v; y++) {
-                            result.add(new BlockPos(w, x, y));
+                            if (visited.add(BlockPos.asLong(w, x, y))) {
+                                visitor.visit(mutable.set(w, x, y), p);
+                            }
                         }
                     }
                 }
             }
         }
+
+        return p;
+    }
+
+    @FunctionalInterface
+    interface CollisionVisitor {
+        void visit(BlockPos pos, int version);
     }
 }
 

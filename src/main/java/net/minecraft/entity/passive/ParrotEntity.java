@@ -401,7 +401,7 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
     }
 
     private void setVariant(ParrotEntity.Variant variant) {
-        this.dataTracker.set(VARIANT, variant.id);
+        this.dataTracker.set(VARIANT, variant.index);
     }
 
     @Nullable
@@ -435,13 +435,13 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        nbt.putInt("Variant", this.getVariant().id);
+        nbt.put("Variant", ParrotEntity.Variant.INDEX_CODEC, this.getVariant());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setVariant(ParrotEntity.Variant.byIndex(nbt.getInt("Variant")));
+        this.setVariant(nbt.get("Variant", ParrotEntity.Variant.INDEX_CODEC).orElse(ParrotEntity.Variant.RED_BLUE));
     }
 
     @Override
@@ -513,30 +513,32 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
         YELLOW_BLUE(3, "yellow_blue"),
         GRAY(4, "gray");
 
-        public static final Codec<ParrotEntity.Variant> CODEC = StringIdentifiable.createCodec(ParrotEntity.Variant::values);
-        private static final IntFunction<ParrotEntity.Variant> BY_ID = ValueLists.createIndexToValueFunction(
-            ParrotEntity.Variant::getId, values(), ValueLists.OutOfBoundsHandling.CLAMP
+        private static final IntFunction<ParrotEntity.Variant> INDEX_MAPPER = ValueLists.createIndexToValueFunction(
+            ParrotEntity.Variant::getIndex, values(), ValueLists.OutOfBoundsHandling.CLAMP
         );
-        public static final PacketCodec<ByteBuf, ParrotEntity.Variant> PACKET_CODEC = PacketCodecs.indexed(BY_ID, ParrotEntity.Variant::getId);
-        final int id;
-        private final String name;
+        public static final Codec<ParrotEntity.Variant> CODEC = StringIdentifiable.createCodec(ParrotEntity.Variant::values);
+        @Deprecated
+        public static final Codec<ParrotEntity.Variant> INDEX_CODEC = Codec.INT.xmap(INDEX_MAPPER::apply, ParrotEntity.Variant::getIndex);
+        public static final PacketCodec<ByteBuf, ParrotEntity.Variant> PACKET_CODEC = PacketCodecs.indexed(INDEX_MAPPER, ParrotEntity.Variant::getIndex);
+        final int index;
+        private final String id;
 
-        Variant(final int id, final String name) {
+        Variant(final int index, final String id) {
+            this.index = index;
             this.id = id;
-            this.name = name;
         }
 
-        public int getId() {
-            return this.id;
+        public int getIndex() {
+            return this.index;
         }
 
         public static ParrotEntity.Variant byIndex(int index) {
-            return BY_ID.apply(index);
+            return INDEX_MAPPER.apply(index);
         }
 
         @Override
         public String asString() {
-            return this.name;
+            return this.id;
         }
     }
 }

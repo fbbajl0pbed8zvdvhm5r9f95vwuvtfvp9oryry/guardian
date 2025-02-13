@@ -846,11 +846,8 @@ public abstract class PlayerEntity extends LivingEntity {
             nbt.put("ShoulderEntityRight", this.getShoulderEntityRight());
         }
 
-        this.lastDeathPos.ifPresent(globalPos -> nbt.put("LastDeathLocation", GlobalPos.CODEC, globalPos));
-        if (this.currentExplosionImpactPos != null) {
-            nbt.put("current_explosion_impact_pos", Vec3d.CODEC, this.currentExplosionImpactPos);
-        }
-
+        this.lastDeathPos.ifPresent(pos -> nbt.put("LastDeathLocation", GlobalPos.CODEC, pos));
+        nbt.putNullable("current_explosion_impact_pos", Vec3d.CODEC, this.currentExplosionImpactPos);
         nbt.putBoolean("ignore_fall_damage_from_current_explosion", this.ignoreFallDamageFromCurrentExplosion);
         nbt.putInt("current_impulse_context_reset_grace_time", this.currentExplosionResetGraceTime);
     }

@@ -342,44 +342,129 @@ public class TradeOffers {
                 copyToFastUtilMap(
                     ImmutableMap.of(
                         1,
-                        new TradeOffers.Factory[]{new TradeOffers.BuyItemFactory(Items.PAPER, 24, 16, 2), new TradeOffers.SellItemFactory(Items.MAP, 7, 1, 1)},
+                        new TradeOffers.Factory[]{
+                            new TradeOffers.BuyItemFactory(Items.PAPER, 24, 12, 2), new TradeOffers.SellItemFactory(Items.MAP, 7, 1, 12, 1, 0.05F)
+                        },
                         2,
                         new TradeOffers.Factory[]{
-                            new TradeOffers.BuyItemFactory(Items.GLASS_PANE, 11, 16, 10),
-                            new TradeOffers.SellMapFactory(13, StructureTags.ON_OCEAN_EXPLORER_MAPS, "filled_map.monument", MapDecorationTypes.MONUMENT, 12, 5)
+                            new TradeOffers.BuyItemFactory(Items.GLASS_PANE, 11, 12, 10),
+                            TradeOffers.TypedWrapperFactory.of(
+                                new TradeOffers.SellMapFactory(
+                                    8, StructureTags.ON_TAIGA_VILLAGE_MAPS, "filled_map.village_taiga", MapDecorationTypes.VILLAGE_TAIGA, 12, 5
+                                ),
+                                VillagerType.SWAMP,
+                                VillagerType.SNOW,
+                                VillagerType.PLAINS
+                            ),
+                            TradeOffers.TypedWrapperFactory.of(
+                                new TradeOffers.SellMapFactory(
+                                    8, StructureTags.ON_SWAMP_EXPLORER_MAPS, "filled_map.explorer_swamp", MapDecorationTypes.SWAMP_HUT, 12, 5
+                                ),
+                                VillagerType.TAIGA,
+                                VillagerType.SNOW,
+                                VillagerType.JUNGLE
+                            ),
+                            TradeOffers.TypedWrapperFactory.of(
+                                new TradeOffers.SellMapFactory(
+                                    8, StructureTags.ON_SNOWY_VILLAGE_MAPS, "filled_map.village_snowy", MapDecorationTypes.VILLAGE_SNOWY, 12, 5
+                                ),
+                                VillagerType.TAIGA,
+                                VillagerType.SWAMP
+                            ),
+                            TradeOffers.TypedWrapperFactory.of(
+                                new TradeOffers.SellMapFactory(
+                                    8, StructureTags.ON_SAVANNA_VILLAGE_MAPS, "filled_map.village_savanna", MapDecorationTypes.VILLAGE_SAVANNA, 12, 5
+                                ),
+                                VillagerType.PLAINS,
+                                VillagerType.JUNGLE,
+                                VillagerType.DESERT
+                            ),
+                            TradeOffers.TypedWrapperFactory.of(
+                                new TradeOffers.SellMapFactory(
+                                    8, StructureTags.ON_PLAINS_VILLAGE_MAPS, "filled_map.village_plains", MapDecorationTypes.VILLAGE_PLAINS, 12, 5
+                                ),
+                                VillagerType.TAIGA,
+                                VillagerType.SNOW,
+                                VillagerType.SAVANNA,
+                                VillagerType.DESERT
+                            ),
+                            TradeOffers.TypedWrapperFactory.of(
+                                new TradeOffers.SellMapFactory(
+                                    8, StructureTags.ON_JUNGLE_EXPLORER_MAPS, "filled_map.explorer_jungle", MapDecorationTypes.JUNGLE_TEMPLE, 12, 5
+                                ),
+                                VillagerType.SWAMP,
+                                VillagerType.SAVANNA,
+                                VillagerType.DESERT
+                            ),
+                            TradeOffers.TypedWrapperFactory.of(
+                                new TradeOffers.SellMapFactory(
+                                    8, StructureTags.ON_DESERT_VILLAGE_MAPS, "filled_map.village_desert", MapDecorationTypes.VILLAGE_DESERT, 12, 5
+                                ),
+                                VillagerType.SAVANNA,
+                                VillagerType.JUNGLE
+                            )
                         },
                         3,
                         new TradeOffers.Factory[]{
                             new TradeOffers.BuyItemFactory(Items.COMPASS, 1, 12, 20),
-                            new TradeOffers.SellMapFactory(
-                                14, StructureTags.ON_WOODLAND_EXPLORER_MAPS, "filled_map.mansion", MapDecorationTypes.MANSION, 12, 10
-                            ),
+                            new TradeOffers.SellMapFactory(13, StructureTags.ON_OCEAN_EXPLORER_MAPS, "filled_map.monument", MapDecorationTypes.MONUMENT, 12, 10),
                             new TradeOffers.SellMapFactory(
                                 12, StructureTags.ON_TRIAL_CHAMBERS_MAPS, "filled_map.trial_chambers", MapDecorationTypes.TRIAL_CHAMBERS, 12, 10
                             )
                         },
                         4,
                         new TradeOffers.Factory[]{
-                            new TradeOffers.SellItemFactory(Items.ITEM_FRAME, 7, 1, 15),
-                            new TradeOffers.SellItemFactory(Items.WHITE_BANNER, 3, 1, 15),
-                            new TradeOffers.SellItemFactory(Items.BLUE_BANNER, 3, 1, 15),
-                            new TradeOffers.SellItemFactory(Items.LIGHT_BLUE_BANNER, 3, 1, 15),
-                            new TradeOffers.SellItemFactory(Items.RED_BANNER, 3, 1, 15),
-                            new TradeOffers.SellItemFactory(Items.PINK_BANNER, 3, 1, 15),
-                            new TradeOffers.SellItemFactory(Items.GREEN_BANNER, 3, 1, 15),
-                            new TradeOffers.SellItemFactory(Items.LIME_BANNER, 3, 1, 15),
-                            new TradeOffers.SellItemFactory(Items.GRAY_BANNER, 3, 1, 15),
-                            new TradeOffers.SellItemFactory(Items.BLACK_BANNER, 3, 1, 15),
-                            new TradeOffers.SellItemFactory(Items.PURPLE_BANNER, 3, 1, 15),
-                            new TradeOffers.SellItemFactory(Items.MAGENTA_BANNER, 3, 1, 15),
-                            new TradeOffers.SellItemFactory(Items.CYAN_BANNER, 3, 1, 15),
-                            new TradeOffers.SellItemFactory(Items.BROWN_BANNER, 3, 1, 15),
-                            new TradeOffers.SellItemFactory(Items.YELLOW_BANNER, 3, 1, 15),
-                            new TradeOffers.SellItemFactory(Items.ORANGE_BANNER, 3, 1, 15),
-                            new TradeOffers.SellItemFactory(Items.LIGHT_GRAY_BANNER, 3, 1, 15)
+                            new TradeOffers.SellItemFactory(Items.ITEM_FRAME, 7, 1, 12, 15, 0.05F),
+                            TradeOffers.TypedWrapperFactory.of(
+                                new TradeOffers.SellItemFactory(Items.BLUE_BANNER, 2, 1, 12, 15, 0.05F), VillagerType.SNOW, VillagerType.TAIGA
+                            ),
+                            TradeOffers.TypedWrapperFactory.of(
+                                new TradeOffers.SellItemFactory(Items.WHITE_BANNER, 2, 1, 12, 15, 0.05F), VillagerType.SNOW, VillagerType.PLAINS
+                            ),
+                            TradeOffers.TypedWrapperFactory.of(
+                                new TradeOffers.SellItemFactory(Items.RED_BANNER, 2, 1, 12, 15, 0.05F), VillagerType.SNOW, VillagerType.SAVANNA
+                            ),
+                            TradeOffers.TypedWrapperFactory.of(
+                                new TradeOffers.SellItemFactory(Items.GREEN_BANNER, 2, 1, 12, 15, 0.05F),
+                                VillagerType.DESERT,
+                                VillagerType.SAVANNA,
+                                VillagerType.JUNGLE
+                            ),
+                            TradeOffers.TypedWrapperFactory.of(
+                                new TradeOffers.SellItemFactory(Items.LIME_BANNER, 2, 1, 12, 15, 0.05F), VillagerType.DESERT, VillagerType.TAIGA
+                            ),
+                            TradeOffers.TypedWrapperFactory.of(
+                                new TradeOffers.SellItemFactory(Items.PURPLE_BANNER, 2, 1, 12, 15, 0.05F), VillagerType.TAIGA, VillagerType.SWAMP
+                            ),
+                            TradeOffers.TypedWrapperFactory.of(
+                                new TradeOffers.SellItemFactory(Items.CYAN_BANNER, 2, 1, 12, 15, 0.05F), VillagerType.DESERT, VillagerType.SNOW
+                            ),
+                            TradeOffers.TypedWrapperFactory.of(
+                                new TradeOffers.SellItemFactory(Items.YELLOW_BANNER, 2, 1, 12, 15, 0.05F), VillagerType.PLAINS, VillagerType.JUNGLE
+                            ),
+                            TradeOffers.TypedWrapperFactory.of(
+                                new TradeOffers.SellItemFactory(Items.ORANGE_BANNER, 2, 1, 12, 15, 0.05F), VillagerType.SAVANNA, VillagerType.DESERT
+                            ),
+                            TradeOffers.TypedWrapperFactory.of(
+                                new TradeOffers.SellItemFactory(Items.BROWN_BANNER, 2, 1, 12, 15, 0.05F), VillagerType.PLAINS, VillagerType.JUNGLE
+                            ),
+                            TradeOffers.TypedWrapperFactory.of(new TradeOffers.SellItemFactory(Items.MAGENTA_BANNER, 2, 1, 12, 15, 0.05F), VillagerType.SAVANNA),
+                            TradeOffers.TypedWrapperFactory.of(
+                                new TradeOffers.SellItemFactory(Items.LIGHT_BLUE_BANNER, 2, 1, 12, 15, 0.05F), VillagerType.SNOW, VillagerType.SWAMP
+                            ),
+                            TradeOffers.TypedWrapperFactory.of(
+                                new TradeOffers.SellItemFactory(Items.PINK_BANNER, 2, 1, 12, 15, 0.05F), VillagerType.TAIGA, VillagerType.PLAINS
+                            ),
+                            TradeOffers.TypedWrapperFactory.of(new TradeOffers.SellItemFactory(Items.GRAY_BANNER, 2, 1, 12, 15, 0.05F), VillagerType.DESERT),
+                            TradeOffers.TypedWrapperFactory.of(new TradeOffers.SellItemFactory(Items.BLACK_BANNER, 2, 1, 12, 15, 0.05F), VillagerType.SWAMP)
                         },
                         5,
-                        new TradeOffers.Factory[]{new TradeOffers.SellItemFactory(Items.GLOBE_BANNER_PATTERN, 8, 1, 30)}
+                        new TradeOffers.Factory[]{
+                            new TradeOffers.SellItemFactory(Items.GLOBE_BANNER_PATTERN, 8, 1, 12, 30, 0.05F),
+                            new TradeOffers.SellMapFactory(
+                                14, StructureTags.ON_WOODLAND_EXPLORER_MAPS, "filled_map.mansion", MapDecorationTypes.MANSION, 12, 30
+                            )
+                        }
                     )
                 )
             );
@@ -645,111 +730,123 @@ public class TradeOffers {
             );
         }
     );
-    public static final Int2ObjectMap<TradeOffers.Factory[]> WANDERING_TRADER_TRADES = copyToFastUtilMap(
-        ImmutableMap.of(
-            1,
-            new TradeOffers.Factory[]{
-                new TradeOffers.SellItemFactory(Items.SEA_PICKLE, 2, 1, 5, 1),
-                new TradeOffers.SellItemFactory(Items.SLIME_BALL, 4, 1, 5, 1),
-                new TradeOffers.SellItemFactory(Items.GLOWSTONE, 2, 1, 5, 1),
-                new TradeOffers.SellItemFactory(Items.NAUTILUS_SHELL, 5, 1, 5, 1),
-                new TradeOffers.SellItemFactory(Items.FERN, 1, 1, 12, 1),
-                new TradeOffers.SellItemFactory(Items.SUGAR_CANE, 1, 1, 8, 1),
-                new TradeOffers.SellItemFactory(Items.PUMPKIN, 1, 1, 4, 1),
-                new TradeOffers.SellItemFactory(Items.KELP, 3, 1, 12, 1),
-                new TradeOffers.SellItemFactory(Items.CACTUS, 3, 1, 8, 1),
-                new TradeOffers.SellItemFactory(Items.DANDELION, 1, 1, 12, 1),
-                new TradeOffers.SellItemFactory(Items.POPPY, 1, 1, 12, 1),
-                new TradeOffers.SellItemFactory(Items.BLUE_ORCHID, 1, 1, 8, 1),
-                new TradeOffers.SellItemFactory(Items.ALLIUM, 1, 1, 12, 1),
-                new TradeOffers.SellItemFactory(Items.AZURE_BLUET, 1, 1, 12, 1),
-                new TradeOffers.SellItemFactory(Items.RED_TULIP, 1, 1, 12, 1),
-                new TradeOffers.SellItemFactory(Items.ORANGE_TULIP, 1, 1, 12, 1),
-                new TradeOffers.SellItemFactory(Items.WHITE_TULIP, 1, 1, 12, 1),
-                new TradeOffers.SellItemFactory(Items.PINK_TULIP, 1, 1, 12, 1),
-                new TradeOffers.SellItemFactory(Items.OXEYE_DAISY, 1, 1, 12, 1),
-                new TradeOffers.SellItemFactory(Items.CORNFLOWER, 1, 1, 12, 1),
-                new TradeOffers.SellItemFactory(Items.LILY_OF_THE_VALLEY, 1, 1, 7, 1),
-                new TradeOffers.SellItemFactory(Items.OPEN_EYEBLOSSOM, 1, 1, 7, 1),
-                new TradeOffers.SellItemFactory(Items.WHEAT_SEEDS, 1, 1, 12, 1),
-                new TradeOffers.SellItemFactory(Items.BEETROOT_SEEDS, 1, 1, 12, 1),
-                new TradeOffers.SellItemFactory(Items.PUMPKIN_SEEDS, 1, 1, 12, 1),
-                new TradeOffers.SellItemFactory(Items.MELON_SEEDS, 1, 1, 12, 1),
-                new TradeOffers.SellItemFactory(Items.ACACIA_SAPLING, 5, 1, 8, 1),
-                new TradeOffers.SellItemFactory(Items.BIRCH_SAPLING, 5, 1, 8, 1),
-                new TradeOffers.SellItemFactory(Items.DARK_OAK_SAPLING, 5, 1, 8, 1),
-                new TradeOffers.SellItemFactory(Items.JUNGLE_SAPLING, 5, 1, 8, 1),
-                new TradeOffers.SellItemFactory(Items.OAK_SAPLING, 5, 1, 8, 1),
-                new TradeOffers.SellItemFactory(Items.SPRUCE_SAPLING, 5, 1, 8, 1),
-                new TradeOffers.SellItemFactory(Items.CHERRY_SAPLING, 5, 1, 8, 1),
-                new TradeOffers.SellItemFactory(Items.PALE_OAK_SAPLING, 5, 1, 8, 1),
-                new TradeOffers.SellItemFactory(Items.MANGROVE_PROPAGULE, 5, 1, 8, 1),
-                new TradeOffers.SellItemFactory(Items.RED_DYE, 1, 3, 12, 1),
-                new TradeOffers.SellItemFactory(Items.WHITE_DYE, 1, 3, 12, 1),
-                new TradeOffers.SellItemFactory(Items.BLUE_DYE, 1, 3, 12, 1),
-                new TradeOffers.SellItemFactory(Items.PINK_DYE, 1, 3, 12, 1),
-                new TradeOffers.SellItemFactory(Items.BLACK_DYE, 1, 3, 12, 1),
-                new TradeOffers.SellItemFactory(Items.GREEN_DYE, 1, 3, 12, 1),
-                new TradeOffers.SellItemFactory(Items.LIGHT_GRAY_DYE, 1, 3, 12, 1),
-                new TradeOffers.SellItemFactory(Items.MAGENTA_DYE, 1, 3, 12, 1),
-                new TradeOffers.SellItemFactory(Items.YELLOW_DYE, 1, 3, 12, 1),
-                new TradeOffers.SellItemFactory(Items.GRAY_DYE, 1, 3, 12, 1),
-                new TradeOffers.SellItemFactory(Items.PURPLE_DYE, 1, 3, 12, 1),
-                new TradeOffers.SellItemFactory(Items.LIGHT_BLUE_DYE, 1, 3, 12, 1),
-                new TradeOffers.SellItemFactory(Items.LIME_DYE, 1, 3, 12, 1),
-                new TradeOffers.SellItemFactory(Items.ORANGE_DYE, 1, 3, 12, 1),
-                new TradeOffers.SellItemFactory(Items.BROWN_DYE, 1, 3, 12, 1),
-                new TradeOffers.SellItemFactory(Items.CYAN_DYE, 1, 3, 12, 1),
-                new TradeOffers.SellItemFactory(Items.BRAIN_CORAL_BLOCK, 3, 1, 8, 1),
-                new TradeOffers.SellItemFactory(Items.BUBBLE_CORAL_BLOCK, 3, 1, 8, 1),
-                new TradeOffers.SellItemFactory(Items.FIRE_CORAL_BLOCK, 3, 1, 8, 1),
-                new TradeOffers.SellItemFactory(Items.HORN_CORAL_BLOCK, 3, 1, 8, 1),
-                new TradeOffers.SellItemFactory(Items.TUBE_CORAL_BLOCK, 3, 1, 8, 1),
-                new TradeOffers.SellItemFactory(Items.VINE, 1, 1, 12, 1),
-                new TradeOffers.SellItemFactory(Items.PALE_HANGING_MOSS, 1, 1, 12, 1),
-                new TradeOffers.SellItemFactory(Items.BROWN_MUSHROOM, 1, 1, 12, 1),
-                new TradeOffers.SellItemFactory(Items.RED_MUSHROOM, 1, 1, 12, 1),
-                new TradeOffers.SellItemFactory(Items.LILY_PAD, 1, 2, 5, 1),
-                new TradeOffers.SellItemFactory(Items.SMALL_DRIPLEAF, 1, 2, 5, 1),
-                new TradeOffers.SellItemFactory(Items.SAND, 1, 8, 8, 1),
-                new TradeOffers.SellItemFactory(Items.RED_SAND, 1, 4, 6, 1),
-                new TradeOffers.SellItemFactory(Items.POINTED_DRIPSTONE, 1, 2, 5, 1),
-                new TradeOffers.SellItemFactory(Items.ROOTED_DIRT, 1, 2, 5, 1),
-                new TradeOffers.SellItemFactory(Items.MOSS_BLOCK, 1, 2, 5, 1),
-                new TradeOffers.SellItemFactory(Items.PALE_MOSS_BLOCK, 1, 2, 5, 1)
-            },
-            2,
-            new TradeOffers.Factory[]{
-                new TradeOffers.SellItemFactory(Items.TROPICAL_FISH_BUCKET, 5, 1, 4, 1),
-                new TradeOffers.SellItemFactory(Items.PUFFERFISH_BUCKET, 5, 1, 4, 1),
-                new TradeOffers.SellItemFactory(Items.PACKED_ICE, 3, 1, 6, 1),
-                new TradeOffers.SellItemFactory(Items.BLUE_ICE, 6, 1, 6, 1),
-                new TradeOffers.SellItemFactory(Items.GUNPOWDER, 1, 1, 8, 1),
-                new TradeOffers.SellItemFactory(Items.PODZOL, 3, 3, 6, 1)
-            }
+    public static final List<Pair<TradeOffers.Factory[], Integer>> WANDERING_TRADER_TRADES = ImmutableList.<Pair<TradeOffers.Factory[], Integer>>builder()
+        .add(
+            Pair.of(
+                new TradeOffers.Factory[]{
+                    new TradeOffers.BuyItemFactory(createPotion(Potions.WATER), 1, 1, 1),
+                    new TradeOffers.BuyItemFactory(Items.WATER_BUCKET, 1, 1, 1, 2),
+                    new TradeOffers.BuyItemFactory(Items.MILK_BUCKET, 1, 1, 1, 2),
+                    new TradeOffers.BuyItemFactory(Items.FERMENTED_SPIDER_EYE, 1, 1, 1, 3),
+                    new TradeOffers.BuyItemFactory(Items.BAKED_POTATO, 4, 1, 1),
+                    new TradeOffers.BuyItemFactory(Items.HAY_BLOCK, 1, 1, 1)
+                },
+                2
+            )
         )
-    );
-    private static final TradeOffers.SellMapFactory SELL_DESERT_VILLAGE_MAP_TRADE = new TradeOffers.SellMapFactory(
-        8, StructureTags.ON_DESERT_VILLAGE_MAPS, "filled_map.village_desert", MapDecorationTypes.VILLAGE_DESERT, 12, 5
-    );
-    private static final TradeOffers.SellMapFactory SELL_SAVANNA_VILLAGE_MAP_TRADE = new TradeOffers.SellMapFactory(
-        8, StructureTags.ON_SAVANNA_VILLAGE_MAPS, "filled_map.village_savanna", MapDecorationTypes.VILLAGE_SAVANNA, 12, 5
-    );
-    private static final TradeOffers.SellMapFactory SELL_PLAINS_VILLAGE_MAP_TRADE = new TradeOffers.SellMapFactory(
-        8, StructureTags.ON_PLAINS_VILLAGE_MAPS, "filled_map.village_plains", MapDecorationTypes.VILLAGE_PLAINS, 12, 5
-    );
-    private static final TradeOffers.SellMapFactory SELL_TAIGA_VILLAGE_MAP_TRADE = new TradeOffers.SellMapFactory(
-        8, StructureTags.ON_TAIGA_VILLAGE_MAPS, "filled_map.village_taiga", MapDecorationTypes.VILLAGE_TAIGA, 12, 5
-    );
-    private static final TradeOffers.SellMapFactory SELL_SNOWY_VILLAGE_MAP_TRADE = new TradeOffers.SellMapFactory(
-        8, StructureTags.ON_SNOWY_VILLAGE_MAPS, "filled_map.village_snowy", MapDecorationTypes.VILLAGE_SNOWY, 12, 5
-    );
-    private static final TradeOffers.SellMapFactory SELL_JUNGLE_TEMPLE_MAP_TRADE = new TradeOffers.SellMapFactory(
-        8, StructureTags.ON_JUNGLE_EXPLORER_MAPS, "filled_map.explorer_jungle", MapDecorationTypes.JUNGLE_TEMPLE, 12, 5
-    );
-    private static final TradeOffers.SellMapFactory SELL_SWAMP_HUT_MAP_TRADE = new TradeOffers.SellMapFactory(
-        8, StructureTags.ON_SWAMP_EXPLORER_MAPS, "filled_map.explorer_swamp", MapDecorationTypes.SWAMP_HUT, 12, 5
-    );
+        .add(
+            Pair.of(
+                new TradeOffers.Factory[]{
+                    new TradeOffers.SellItemFactory(Items.PACKED_ICE, 1, 1, 6, 1),
+                    new TradeOffers.SellItemFactory(Items.BLUE_ICE, 6, 1, 6, 1),
+                    new TradeOffers.SellItemFactory(Items.GUNPOWDER, 1, 4, 2, 1),
+                    new TradeOffers.SellItemFactory(Items.PODZOL, 3, 3, 6, 1),
+                    new TradeOffers.SellItemFactory(Blocks.ACACIA_LOG, 1, 8, 4, 1),
+                    new TradeOffers.SellItemFactory(Blocks.BIRCH_LOG, 1, 8, 4, 1),
+                    new TradeOffers.SellItemFactory(Blocks.DARK_OAK_LOG, 1, 8, 4, 1),
+                    new TradeOffers.SellItemFactory(Blocks.JUNGLE_LOG, 1, 8, 4, 1),
+                    new TradeOffers.SellItemFactory(Blocks.OAK_LOG, 1, 8, 4, 1),
+                    new TradeOffers.SellItemFactory(Blocks.SPRUCE_LOG, 1, 8, 4, 1),
+                    new TradeOffers.SellItemFactory(Blocks.CHERRY_LOG, 1, 8, 4, 1),
+                    new TradeOffers.SellItemFactory(Blocks.MANGROVE_LOG, 1, 8, 4, 1),
+                    new TradeOffers.SellItemFactory(Blocks.PALE_OAK_LOG, 1, 8, 4, 1),
+                    new TradeOffers.SellEnchantedToolFactory(Items.IRON_PICKAXE, 1, 1, 1, 0.2F),
+                    new TradeOffers.SellItemFactory(createPotionStack(Potions.LONG_INVISIBILITY), 5, 1, 1, 1)
+                },
+                2
+            )
+        )
+        .add(
+            Pair.of(
+                new TradeOffers.Factory[]{
+                    new TradeOffers.SellItemFactory(Items.TROPICAL_FISH_BUCKET, 3, 1, 4, 1),
+                    new TradeOffers.SellItemFactory(Items.PUFFERFISH_BUCKET, 3, 1, 4, 1),
+                    new TradeOffers.SellItemFactory(Items.SEA_PICKLE, 2, 1, 5, 1),
+                    new TradeOffers.SellItemFactory(Items.SLIME_BALL, 4, 1, 5, 1),
+                    new TradeOffers.SellItemFactory(Items.GLOWSTONE, 2, 1, 5, 1),
+                    new TradeOffers.SellItemFactory(Items.NAUTILUS_SHELL, 5, 1, 5, 1),
+                    new TradeOffers.SellItemFactory(Items.FERN, 1, 1, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.SUGAR_CANE, 1, 1, 8, 1),
+                    new TradeOffers.SellItemFactory(Items.PUMPKIN, 1, 1, 4, 1),
+                    new TradeOffers.SellItemFactory(Items.KELP, 3, 1, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.CACTUS, 3, 1, 8, 1),
+                    new TradeOffers.SellItemFactory(Items.DANDELION, 1, 1, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.POPPY, 1, 1, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.BLUE_ORCHID, 1, 1, 8, 1),
+                    new TradeOffers.SellItemFactory(Items.ALLIUM, 1, 1, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.AZURE_BLUET, 1, 1, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.RED_TULIP, 1, 1, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.ORANGE_TULIP, 1, 1, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.WHITE_TULIP, 1, 1, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.PINK_TULIP, 1, 1, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.OXEYE_DAISY, 1, 1, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.CORNFLOWER, 1, 1, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.LILY_OF_THE_VALLEY, 1, 1, 7, 1),
+                    new TradeOffers.SellItemFactory(Items.OPEN_EYEBLOSSOM, 1, 1, 7, 1),
+                    new TradeOffers.SellItemFactory(Items.WHEAT_SEEDS, 1, 1, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.BEETROOT_SEEDS, 1, 1, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.PUMPKIN_SEEDS, 1, 1, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.MELON_SEEDS, 1, 1, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.ACACIA_SAPLING, 5, 1, 8, 1),
+                    new TradeOffers.SellItemFactory(Items.BIRCH_SAPLING, 5, 1, 8, 1),
+                    new TradeOffers.SellItemFactory(Items.DARK_OAK_SAPLING, 5, 1, 8, 1),
+                    new TradeOffers.SellItemFactory(Items.JUNGLE_SAPLING, 5, 1, 8, 1),
+                    new TradeOffers.SellItemFactory(Items.OAK_SAPLING, 5, 1, 8, 1),
+                    new TradeOffers.SellItemFactory(Items.SPRUCE_SAPLING, 5, 1, 8, 1),
+                    new TradeOffers.SellItemFactory(Items.CHERRY_SAPLING, 5, 1, 8, 1),
+                    new TradeOffers.SellItemFactory(Items.PALE_OAK_SAPLING, 5, 1, 8, 1),
+                    new TradeOffers.SellItemFactory(Items.MANGROVE_PROPAGULE, 5, 1, 8, 1),
+                    new TradeOffers.SellItemFactory(Items.RED_DYE, 1, 3, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.WHITE_DYE, 1, 3, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.BLUE_DYE, 1, 3, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.PINK_DYE, 1, 3, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.BLACK_DYE, 1, 3, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.GREEN_DYE, 1, 3, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.LIGHT_GRAY_DYE, 1, 3, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.MAGENTA_DYE, 1, 3, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.YELLOW_DYE, 1, 3, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.GRAY_DYE, 1, 3, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.PURPLE_DYE, 1, 3, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.LIGHT_BLUE_DYE, 1, 3, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.LIME_DYE, 1, 3, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.ORANGE_DYE, 1, 3, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.BROWN_DYE, 1, 3, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.CYAN_DYE, 1, 3, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.BRAIN_CORAL_BLOCK, 3, 1, 8, 1),
+                    new TradeOffers.SellItemFactory(Items.BUBBLE_CORAL_BLOCK, 3, 1, 8, 1),
+                    new TradeOffers.SellItemFactory(Items.FIRE_CORAL_BLOCK, 3, 1, 8, 1),
+                    new TradeOffers.SellItemFactory(Items.HORN_CORAL_BLOCK, 3, 1, 8, 1),
+                    new TradeOffers.SellItemFactory(Items.TUBE_CORAL_BLOCK, 3, 1, 8, 1),
+                    new TradeOffers.SellItemFactory(Items.VINE, 1, 3, 4, 1),
+                    new TradeOffers.SellItemFactory(Items.PALE_HANGING_MOSS, 1, 3, 4, 1),
+                    new TradeOffers.SellItemFactory(Items.BROWN_MUSHROOM, 1, 3, 4, 1),
+                    new TradeOffers.SellItemFactory(Items.RED_MUSHROOM, 1, 3, 4, 1),
+                    new TradeOffers.SellItemFactory(Items.LILY_PAD, 1, 5, 2, 1),
+                    new TradeOffers.SellItemFactory(Items.SMALL_DRIPLEAF, 1, 2, 5, 1),
+                    new TradeOffers.SellItemFactory(Items.SAND, 1, 8, 8, 1),
+                    new TradeOffers.SellItemFactory(Items.RED_SAND, 1, 4, 6, 1),
+                    new TradeOffers.SellItemFactory(Items.POINTED_DRIPSTONE, 1, 2, 5, 1),
+                    new TradeOffers.SellItemFactory(Items.ROOTED_DIRT, 1, 2, 5, 1),
+                    new TradeOffers.SellItemFactory(Items.MOSS_BLOCK, 1, 2, 5, 1),
+                    new TradeOffers.SellItemFactory(Items.PALE_MOSS_BLOCK, 1, 2, 5, 1),
+                    new TradeOffers.SellItemFactory(Items.WILDFLOWERS, 1, 1, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.TALL_DRY_GRASS, 1, 1, 12, 1),
+                    new TradeOffers.SellItemFactory(Items.FIREFLY_BUSH, 3, 1, 12, 1)
+                },
+                5
+            )
+        )
+        .build();
     public static final Map<RegistryKey<VillagerProfession>, Int2ObjectMap<TradeOffers.Factory[]>> REBALANCED_PROFESSION_TO_LEVELED_TRADE = Map.of(
         VillagerProfession.LIBRARIAN,
         copyToFastUtilMap(
@@ -1084,197 +1181,8 @@ public class TradeOffers {
                     }
                 )
                 .build()
-        ),
-        VillagerProfession.CARTOGRAPHER,
-        copyToFastUtilMap(
-            ImmutableMap.of(
-                1,
-                new TradeOffers.Factory[]{new TradeOffers.BuyItemFactory(Items.PAPER, 24, 16, 2), new TradeOffers.SellItemFactory(Items.MAP, 7, 1, 1)},
-                2,
-                new TradeOffers.Factory[]{
-                    new TradeOffers.BuyItemFactory(Items.GLASS_PANE, 11, 16, 10),
-                    new TradeOffers.TypedWrapperFactory(
-                        ImmutableMap.<RegistryKey<VillagerType>, TradeOffers.Factory>builder()
-                            .put(VillagerType.DESERT, SELL_SAVANNA_VILLAGE_MAP_TRADE)
-                            .put(VillagerType.SAVANNA, SELL_PLAINS_VILLAGE_MAP_TRADE)
-                            .put(VillagerType.PLAINS, SELL_TAIGA_VILLAGE_MAP_TRADE)
-                            .put(VillagerType.TAIGA, SELL_SNOWY_VILLAGE_MAP_TRADE)
-                            .put(VillagerType.SNOW, SELL_PLAINS_VILLAGE_MAP_TRADE)
-                            .put(VillagerType.JUNGLE, SELL_SAVANNA_VILLAGE_MAP_TRADE)
-                            .put(VillagerType.SWAMP, SELL_SNOWY_VILLAGE_MAP_TRADE)
-                            .build()
-                    ),
-                    new TradeOffers.TypedWrapperFactory(
-                        ImmutableMap.<RegistryKey<VillagerType>, TradeOffers.Factory>builder()
-                            .put(VillagerType.DESERT, SELL_PLAINS_VILLAGE_MAP_TRADE)
-                            .put(VillagerType.SAVANNA, SELL_DESERT_VILLAGE_MAP_TRADE)
-                            .put(VillagerType.PLAINS, SELL_SAVANNA_VILLAGE_MAP_TRADE)
-                            .put(VillagerType.TAIGA, SELL_PLAINS_VILLAGE_MAP_TRADE)
-                            .put(VillagerType.SNOW, SELL_TAIGA_VILLAGE_MAP_TRADE)
-                            .put(VillagerType.JUNGLE, SELL_DESERT_VILLAGE_MAP_TRADE)
-                            .put(VillagerType.SWAMP, SELL_TAIGA_VILLAGE_MAP_TRADE)
-                            .build()
-                    ),
-                    new TradeOffers.TypedWrapperFactory(
-                        ImmutableMap.<RegistryKey<VillagerType>, TradeOffers.Factory>builder()
-                            .put(VillagerType.DESERT, SELL_JUNGLE_TEMPLE_MAP_TRADE)
-                            .put(VillagerType.SAVANNA, SELL_JUNGLE_TEMPLE_MAP_TRADE)
-                            .put(VillagerType.PLAINS, new TradeOffers.EmptyFactory())
-                            .put(VillagerType.TAIGA, SELL_SWAMP_HUT_MAP_TRADE)
-                            .put(VillagerType.SNOW, SELL_SWAMP_HUT_MAP_TRADE)
-                            .put(VillagerType.JUNGLE, SELL_SWAMP_HUT_MAP_TRADE)
-                            .put(VillagerType.SWAMP, SELL_JUNGLE_TEMPLE_MAP_TRADE)
-                            .build()
-                    )
-                },
-                3,
-                new TradeOffers.Factory[]{
-                    new TradeOffers.BuyItemFactory(Items.COMPASS, 1, 12, 20),
-                    new TradeOffers.SellMapFactory(13, StructureTags.ON_OCEAN_EXPLORER_MAPS, "filled_map.monument", MapDecorationTypes.MONUMENT, 12, 10),
-                    new TradeOffers.SellMapFactory(
-                        12, StructureTags.ON_TRIAL_CHAMBERS_MAPS, "filled_map.trial_chambers", MapDecorationTypes.TRIAL_CHAMBERS, 12, 10
-                    )
-                },
-                4,
-                new TradeOffers.Factory[]{
-                    new TradeOffers.SellItemFactory(Items.ITEM_FRAME, 7, 1, 15),
-                    new TradeOffers.SellItemFactory(Items.WHITE_BANNER, 3, 1, 15),
-                    new TradeOffers.SellItemFactory(Items.BLUE_BANNER, 3, 1, 15),
-                    new TradeOffers.SellItemFactory(Items.LIGHT_BLUE_BANNER, 3, 1, 15),
-                    new TradeOffers.SellItemFactory(Items.RED_BANNER, 3, 1, 15),
-                    new TradeOffers.SellItemFactory(Items.PINK_BANNER, 3, 1, 15),
-                    new TradeOffers.SellItemFactory(Items.GREEN_BANNER, 3, 1, 15),
-                    new TradeOffers.SellItemFactory(Items.LIME_BANNER, 3, 1, 15),
-                    new TradeOffers.SellItemFactory(Items.GRAY_BANNER, 3, 1, 15),
-                    new TradeOffers.SellItemFactory(Items.BLACK_BANNER, 3, 1, 15),
-                    new TradeOffers.SellItemFactory(Items.PURPLE_BANNER, 3, 1, 15),
-                    new TradeOffers.SellItemFactory(Items.MAGENTA_BANNER, 3, 1, 15),
-                    new TradeOffers.SellItemFactory(Items.CYAN_BANNER, 3, 1, 15),
-                    new TradeOffers.SellItemFactory(Items.BROWN_BANNER, 3, 1, 15),
-                    new TradeOffers.SellItemFactory(Items.YELLOW_BANNER, 3, 1, 15),
-                    new TradeOffers.SellItemFactory(Items.ORANGE_BANNER, 3, 1, 15),
-                    new TradeOffers.SellItemFactory(Items.LIGHT_GRAY_BANNER, 3, 1, 15)
-                },
-                5,
-                new TradeOffers.Factory[]{
-                    new TradeOffers.SellItemFactory(Items.GLOBE_BANNER_PATTERN, 8, 1, 30),
-                    new TradeOffers.SellMapFactory(14, StructureTags.ON_WOODLAND_EXPLORER_MAPS, "filled_map.mansion", MapDecorationTypes.MANSION, 1, 30)
-                }
-            )
         )
     );
-    public static final List<Pair<TradeOffers.Factory[], Integer>> REBALANCED_WANDERING_TRADER_TRADES = ImmutableList.<Pair<TradeOffers.Factory[], Integer>>builder()
-        .add(
-            Pair.of(
-                new TradeOffers.Factory[]{
-                    new TradeOffers.BuyItemFactory(createPotion(Potions.WATER), 1, 1, 1),
-                    new TradeOffers.BuyItemFactory(Items.WATER_BUCKET, 1, 1, 1, 2),
-                    new TradeOffers.BuyItemFactory(Items.MILK_BUCKET, 1, 1, 1, 2),
-                    new TradeOffers.BuyItemFactory(Items.FERMENTED_SPIDER_EYE, 1, 1, 1, 3),
-                    new TradeOffers.BuyItemFactory(Items.BAKED_POTATO, 4, 1, 1),
-                    new TradeOffers.BuyItemFactory(Items.HAY_BLOCK, 1, 1, 1)
-                },
-                2
-            )
-        )
-        .add(
-            Pair.of(
-                new TradeOffers.Factory[]{
-                    new TradeOffers.SellItemFactory(Items.PACKED_ICE, 1, 1, 6, 1),
-                    new TradeOffers.SellItemFactory(Items.BLUE_ICE, 6, 1, 6, 1),
-                    new TradeOffers.SellItemFactory(Items.GUNPOWDER, 1, 4, 2, 1),
-                    new TradeOffers.SellItemFactory(Items.PODZOL, 3, 3, 6, 1),
-                    new TradeOffers.SellItemFactory(Blocks.ACACIA_LOG, 1, 8, 4, 1),
-                    new TradeOffers.SellItemFactory(Blocks.BIRCH_LOG, 1, 8, 4, 1),
-                    new TradeOffers.SellItemFactory(Blocks.DARK_OAK_LOG, 1, 8, 4, 1),
-                    new TradeOffers.SellItemFactory(Blocks.JUNGLE_LOG, 1, 8, 4, 1),
-                    new TradeOffers.SellItemFactory(Blocks.OAK_LOG, 1, 8, 4, 1),
-                    new TradeOffers.SellItemFactory(Blocks.SPRUCE_LOG, 1, 8, 4, 1),
-                    new TradeOffers.SellItemFactory(Blocks.CHERRY_LOG, 1, 8, 4, 1),
-                    new TradeOffers.SellEnchantedToolFactory(Items.IRON_PICKAXE, 1, 1, 1, 0.2F),
-                    new TradeOffers.SellItemFactory(createPotionStack(Potions.LONG_INVISIBILITY), 5, 1, 1, 1)
-                },
-                2
-            )
-        )
-        .add(
-            Pair.of(
-                new TradeOffers.Factory[]{
-                    new TradeOffers.SellItemFactory(Items.TROPICAL_FISH_BUCKET, 3, 1, 4, 1),
-                    new TradeOffers.SellItemFactory(Items.PUFFERFISH_BUCKET, 3, 1, 4, 1),
-                    new TradeOffers.SellItemFactory(Items.SEA_PICKLE, 2, 1, 5, 1),
-                    new TradeOffers.SellItemFactory(Items.SLIME_BALL, 4, 1, 5, 1),
-                    new TradeOffers.SellItemFactory(Items.GLOWSTONE, 2, 1, 5, 1),
-                    new TradeOffers.SellItemFactory(Items.NAUTILUS_SHELL, 5, 1, 5, 1),
-                    new TradeOffers.SellItemFactory(Items.FERN, 1, 1, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.SUGAR_CANE, 1, 1, 8, 1),
-                    new TradeOffers.SellItemFactory(Items.PUMPKIN, 1, 1, 4, 1),
-                    new TradeOffers.SellItemFactory(Items.KELP, 3, 1, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.CACTUS, 3, 1, 8, 1),
-                    new TradeOffers.SellItemFactory(Items.DANDELION, 1, 1, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.POPPY, 1, 1, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.BLUE_ORCHID, 1, 1, 8, 1),
-                    new TradeOffers.SellItemFactory(Items.ALLIUM, 1, 1, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.AZURE_BLUET, 1, 1, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.RED_TULIP, 1, 1, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.ORANGE_TULIP, 1, 1, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.WHITE_TULIP, 1, 1, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.PINK_TULIP, 1, 1, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.OXEYE_DAISY, 1, 1, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.CORNFLOWER, 1, 1, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.LILY_OF_THE_VALLEY, 1, 1, 7, 1),
-                    new TradeOffers.SellItemFactory(Items.OPEN_EYEBLOSSOM, 1, 1, 7, 1),
-                    new TradeOffers.SellItemFactory(Items.WHEAT_SEEDS, 1, 1, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.BEETROOT_SEEDS, 1, 1, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.PUMPKIN_SEEDS, 1, 1, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.MELON_SEEDS, 1, 1, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.ACACIA_SAPLING, 5, 1, 8, 1),
-                    new TradeOffers.SellItemFactory(Items.BIRCH_SAPLING, 5, 1, 8, 1),
-                    new TradeOffers.SellItemFactory(Items.DARK_OAK_SAPLING, 5, 1, 8, 1),
-                    new TradeOffers.SellItemFactory(Items.JUNGLE_SAPLING, 5, 1, 8, 1),
-                    new TradeOffers.SellItemFactory(Items.OAK_SAPLING, 5, 1, 8, 1),
-                    new TradeOffers.SellItemFactory(Items.SPRUCE_SAPLING, 5, 1, 8, 1),
-                    new TradeOffers.SellItemFactory(Items.CHERRY_SAPLING, 5, 1, 8, 1),
-                    new TradeOffers.SellItemFactory(Items.PALE_OAK_SAPLING, 5, 1, 8, 1),
-                    new TradeOffers.SellItemFactory(Items.MANGROVE_PROPAGULE, 5, 1, 8, 1),
-                    new TradeOffers.SellItemFactory(Items.RED_DYE, 1, 3, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.WHITE_DYE, 1, 3, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.BLUE_DYE, 1, 3, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.PINK_DYE, 1, 3, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.BLACK_DYE, 1, 3, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.GREEN_DYE, 1, 3, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.LIGHT_GRAY_DYE, 1, 3, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.MAGENTA_DYE, 1, 3, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.YELLOW_DYE, 1, 3, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.GRAY_DYE, 1, 3, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.PURPLE_DYE, 1, 3, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.LIGHT_BLUE_DYE, 1, 3, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.LIME_DYE, 1, 3, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.ORANGE_DYE, 1, 3, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.BROWN_DYE, 1, 3, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.CYAN_DYE, 1, 3, 12, 1),
-                    new TradeOffers.SellItemFactory(Items.BRAIN_CORAL_BLOCK, 3, 1, 8, 1),
-                    new TradeOffers.SellItemFactory(Items.BUBBLE_CORAL_BLOCK, 3, 1, 8, 1),
-                    new TradeOffers.SellItemFactory(Items.FIRE_CORAL_BLOCK, 3, 1, 8, 1),
-                    new TradeOffers.SellItemFactory(Items.HORN_CORAL_BLOCK, 3, 1, 8, 1),
-                    new TradeOffers.SellItemFactory(Items.TUBE_CORAL_BLOCK, 3, 1, 8, 1),
-                    new TradeOffers.SellItemFactory(Items.VINE, 1, 3, 4, 1),
-                    new TradeOffers.SellItemFactory(Items.PALE_HANGING_MOSS, 1, 3, 4, 1),
-                    new TradeOffers.SellItemFactory(Items.BROWN_MUSHROOM, 1, 3, 4, 1),
-                    new TradeOffers.SellItemFactory(Items.RED_MUSHROOM, 1, 3, 4, 1),
-                    new TradeOffers.SellItemFactory(Items.LILY_PAD, 1, 5, 2, 1),
-                    new TradeOffers.SellItemFactory(Items.SMALL_DRIPLEAF, 1, 2, 5, 1),
-                    new TradeOffers.SellItemFactory(Items.SAND, 1, 8, 8, 1),
-                    new TradeOffers.SellItemFactory(Items.RED_SAND, 1, 4, 6, 1),
-                    new TradeOffers.SellItemFactory(Items.POINTED_DRIPSTONE, 1, 2, 5, 1),
-                    new TradeOffers.SellItemFactory(Items.ROOTED_DIRT, 1, 2, 5, 1),
-                    new TradeOffers.SellItemFactory(Items.MOSS_BLOCK, 1, 2, 5, 1),
-                    new TradeOffers.SellItemFactory(Items.PALE_MOSS_BLOCK, 1, 2, 5, 1)
-                },
-                5
-            )
-        )
-        .build();
 
     private static TradeOffers.Factory createLibrarianTradeFactory(int experience) {
         return new TradeOffers.TypedWrapperFactory(
@@ -1346,6 +1254,9 @@ public class TradeOffers {
     }
 
     static class EmptyFactory implements TradeOffers.Factory {
+        private EmptyFactory() {
+        }
+
         @Override
         public TradeOffer create(Entity entity, Random random) {
             return null;
@@ -1529,7 +1440,7 @@ public class TradeOffers {
         }
 
         private static DyeItem getDye(Random random) {
-            return DyeItem.byColor(DyeColor.byId(random.nextInt(16)));
+            return DyeItem.byColor(DyeColor.byIndex(random.nextInt(16)));
         }
     }
 
@@ -1770,10 +1681,8 @@ public class TradeOffers {
 
     record TypedWrapperFactory(Map<RegistryKey<VillagerType>, TradeOffers.Factory> typeToFactory) implements TradeOffers.Factory {
         @SafeVarargs
-        public static TradeOffers.TypedWrapperFactory of(TradeOffers.Factory factory, RegistryKey<VillagerType>... registryKeys) {
-            return new TradeOffers.TypedWrapperFactory(
-                Arrays.stream(registryKeys).collect(Collectors.toMap(registryKey -> registryKey, registryKey -> factory))
-            );
+        public static TradeOffers.TypedWrapperFactory of(TradeOffers.Factory factory, RegistryKey<VillagerType>... types) {
+            return new TradeOffers.TypedWrapperFactory(Arrays.stream(types).collect(Collectors.toMap(registryKey -> registryKey, registryKey -> factory)));
         }
 
         @Nullable

@@ -10,7 +10,6 @@ import net.minecraft.item.Items;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.LootTables;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
 
 public record VaultConfig(
     RegistryKey<LootTable> lootTable,
@@ -25,15 +24,11 @@ public record VaultConfig(
     static VaultConfig DEFAULT = new VaultConfig();
     static Codec<VaultConfig> codec = RecordCodecBuilder.<VaultConfig>create(
             instance -> instance.group(
-                    RegistryKey.createCodec(RegistryKeys.LOOT_TABLE)
-                        .lenientOptionalFieldOf("loot_table", DEFAULT.lootTable())
-                        .forGetter(VaultConfig::lootTable),
+                    LootTable.TABLE_KEY.lenientOptionalFieldOf("loot_table", DEFAULT.lootTable()).forGetter(VaultConfig::lootTable),
                     Codec.DOUBLE.lenientOptionalFieldOf("activation_range", DEFAULT.activationRange()).forGetter(VaultConfig::activationRange),
                     Codec.DOUBLE.lenientOptionalFieldOf("deactivation_range", DEFAULT.deactivationRange()).forGetter(VaultConfig::deactivationRange),
                     ItemStack.createOptionalCodec("key_item").forGetter(VaultConfig::keyItem),
-                    RegistryKey.createCodec(RegistryKeys.LOOT_TABLE)
-                        .lenientOptionalFieldOf("override_loot_table_to_display")
-                        .forGetter(VaultConfig::overrideLootTableToDisplay)
+                    LootTable.TABLE_KEY.lenientOptionalFieldOf("override_loot_table_to_display").forGetter(VaultConfig::overrideLootTableToDisplay)
                 )
                 .apply(instance, VaultConfig::new)
         )

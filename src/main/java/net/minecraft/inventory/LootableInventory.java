@@ -8,12 +8,9 @@ import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.loot.context.LootWorldContext;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
@@ -96,18 +93,10 @@ public interface LootableInventory extends Inventory {
      * @return whether the loot table was found
      */
     default boolean readLootTable(NbtCompound nbt) {
-        if (nbt.contains("LootTable", NbtElement.STRING_TYPE)) {
-            this.setLootTable(RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.of(nbt.getString("LootTable"))));
-            if (nbt.contains("LootTableSeed", NbtElement.LONG_TYPE)) {
-                this.setLootTableSeed(nbt.getLong("LootTableSeed"));
-            } else {
-                this.setLootTableSeed(0L);
-            }
-
-            return true;
-        } else {
-            return false;
-        }
+        RegistryKey<LootTable> registryKey = nbt.get("LootTable", LootTable.TABLE_KEY).orElse(null);
+        this.setLootTable(registryKey);
+        this.setLootTableSeed(nbt.getLong("LootTableSeed", 0L));
+        return registryKey != null;
     }
 
     /**
@@ -126,7 +115,7 @@ public interface LootableInventory extends Inventory {
             return false;
         }
 
-        nbt.putString("LootTable", registryKey.getValue().toString());
+        nbt.put("LootTable", LootTable.TABLE_KEY, registryKey);
         long l = this.getLootTableSeed();
         if (l != 0L) {
             nbt.putLong("LootTableSeed", l);

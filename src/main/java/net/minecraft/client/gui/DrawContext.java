@@ -709,9 +709,9 @@ public class DrawContext {
 
     private void drawItem(@Nullable LivingEntity entity, @Nullable World world, ItemStack stack, int x, int y, int seed, int z) {
         if (!stack.isEmpty()) {
-            this.client.getItemModelManager().update(this.itemRenderState, stack, ModelTransformationMode.GUI, false, world, entity, seed);
+            this.client.getItemModelManager().clearAndUpdate(this.itemRenderState, stack, ModelTransformationMode.GUI, world, entity, seed);
             this.matrices.push();
-            this.matrices.translate(x + 8, y + 8, 150 + (this.itemRenderState.hasDepth() ? z : 0));
+            this.matrices.translate(x + 8, y + 8, 150 + z);
 
             try {
                 this.matrices.scale(16.0F, -16.0F, 16.0F);

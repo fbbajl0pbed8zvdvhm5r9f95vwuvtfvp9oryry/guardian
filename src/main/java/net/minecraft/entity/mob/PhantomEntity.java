@@ -44,7 +44,8 @@ public class PhantomEntity extends FlyingEntity implements Monster {
     public static final int WING_FLAP_TICKS = MathHelper.ceil(24.166098F);
     private static final TrackedData<Integer> SIZE = DataTracker.registerData(PhantomEntity.class, TrackedDataHandlerRegistry.INTEGER);
     Vec3d targetPosition = Vec3d.ZERO;
-    BlockPos circlingCenter = BlockPos.ORIGIN;
+    @Nullable
+    BlockPos circlingCenter;
     PhantomEntity.PhantomMovementType movementType = PhantomEntity.PhantomMovementType.CIRCLE;
 
     public PhantomEntity(EntityType<? extends PhantomEntity> entityType, World world) {
@@ -157,20 +158,15 @@ public class PhantomEntity extends FlyingEntity implements Monster {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        if (nbt.contains("AX")) {
-            this.circlingCenter = new BlockPos(nbt.getInt("AX"), nbt.getInt("AY"), nbt.getInt("AZ"));
-        }
-
-        this.setPhantomSize(nbt.getInt("Size"));
+        this.circlingCenter = nbt.get("anchor_pos", BlockPos.CODEC).orElse(null);
+        this.setPhantomSize(nbt.getInt("size"));
     }
 
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        nbt.putInt("AX", this.circlingCenter.getX());
-        nbt.putInt("AY", this.circlingCenter.getY());
-        nbt.putInt("AZ", this.circlingCenter.getZ());
-        nbt.putInt("Size", this.getPhantomSize());
+        nbt.putNullable("anchor_pos", BlockPos.CODEC, this.circlingCenter);
+        nbt.putInt("size", this.getPhantomSize());
     }
 
     @Override
@@ -276,7 +272,7 @@ public class PhantomEntity extends FlyingEntity implements Monster {
         }
 
         private void adjustDirection() {
-            if (BlockPos.ORIGIN.equals(PhantomEntity.this.circlingCenter)) {
+            if (PhantomEntity.this.circlingCenter == null) {
                 PhantomEntity.this.circlingCenter = PhantomEntity.this.getBlockPos();
             }
 
@@ -433,9 +429,11 @@ public class PhantomEntity extends FlyingEntity implements Monster {
 
         @Override
         public void stop() {
-            PhantomEntity.this.circlingCenter = PhantomEntity.this.getWorld()
-                .getTopPosition(Heightmap.Type.MOTION_BLOCKING, PhantomEntity.this.circlingCenter)
-                .up(10 + PhantomEntity.this.random.nextInt(20));
+            if (PhantomEntity.this.circlingCenter != null) {
+                PhantomEntity.this.circlingCenter = PhantomEntity.this.getWorld()
+                    .getTopPosition(Heightmap.Type.MOTION_BLOCKING, PhantomEntity.this.circlingCenter)
+                    .up(10 + PhantomEntity.this.random.nextInt(20));
+            }
         }
 
         @Override
@@ -452,11 +450,13 @@ public class PhantomEntity extends FlyingEntity implements Monster {
         }
 
         private void startSwoop() {
-            PhantomEntity.this.circlingCenter = PhantomEntity.this.getTarget().getBlockPos().up(20 + PhantomEntity.this.random.nextInt(20));
-            if (PhantomEntity.this.circlingCenter.getY() < PhantomEntity.this.getWorld().getSeaLevel()) {
-                PhantomEntity.this.circlingCenter = new BlockPos(
-                    PhantomEntity.this.circlingCenter.getX(), PhantomEntity.this.getWorld().getSeaLevel() + 1, PhantomEntity.this.circlingCenter.getZ()
-                );
+            if (PhantomEntity.this.circlingCenter != null) {
+                PhantomEntity.this.circlingCenter = PhantomEntity.this.getTarget().getBlockPos().up(20 + PhantomEntity.this.random.nextInt(20));
+                if (PhantomEntity.this.circlingCenter.getY() < PhantomEntity.this.getWorld().getSeaLevel()) {
+                    PhantomEntity.this.circlingCenter = new BlockPos(
+                        PhantomEntity.this.circlingCenter.getX(), PhantomEntity.this.getWorld().getSeaLevel() + 1, PhantomEntity.this.circlingCenter.getZ()
+                    );
+                }
             }
         }
     }

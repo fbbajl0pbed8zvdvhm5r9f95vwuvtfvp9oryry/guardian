@@ -1,18 +1,17 @@
 package net.minecraft.world.timer;
 
-import net.minecraft.nbt.NbtCompound;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.function.CommandFunction;
 import net.minecraft.server.function.CommandFunctionManager;
 import net.minecraft.util.Identifier;
 
-public class FunctionTimerCallback implements TimerCallback<MinecraftServer> {
-    final Identifier name;
-
-    public FunctionTimerCallback(Identifier name) {
-        this.name = name;
-    }
+public record FunctionTimerCallback(Identifier name) implements TimerCallback<MinecraftServer> {
+    public static final MapCodec<FunctionTimerCallback> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(Identifier.CODEC.fieldOf("Name").forGetter(FunctionTimerCallback::name)).apply(instance, FunctionTimerCallback::new)
+    );
 
     public void call(MinecraftServer minecraftServer, Timer<MinecraftServer> timer, long l) {
         CommandFunctionManager commandFunctionManager = minecraftServer.getCommandFunctionManager();
@@ -22,19 +21,9 @@ public class FunctionTimerCallback implements TimerCallback<MinecraftServer> {
             );
     }
 
-    public static class Serializer extends TimerCallback.Serializer<MinecraftServer, FunctionTimerCallback> {
-        public Serializer() {
-            super(Identifier.ofVanilla("function"), FunctionTimerCallback.class);
-        }
-
-        public void serialize(NbtCompound nbtCompound, FunctionTimerCallback functionTimerCallback) {
-            nbtCompound.putString("Name", functionTimerCallback.name.toString());
-        }
-
-        public FunctionTimerCallback deserialize(NbtCompound nbtCompound) {
-            Identifier identifier = Identifier.of(nbtCompound.getString("Name"));
-            return new FunctionTimerCallback(identifier);
-        }
+    @Override
+    public MapCodec<FunctionTimerCallback> getCodec() {
+        return CODEC;
     }
 }
 

@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityCollisionHandler;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
@@ -44,7 +45,7 @@ public class BubbleColumnBlock extends Block implements FluidDrainable {
     }
 
     @Override
-    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
+    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
         BlockState blockState = world.getBlockState(pos.up());
         boolean bl = blockState.getCollisionShape(world, pos).isEmpty() && blockState.getFluidState().isEmpty();
         if (bl) {

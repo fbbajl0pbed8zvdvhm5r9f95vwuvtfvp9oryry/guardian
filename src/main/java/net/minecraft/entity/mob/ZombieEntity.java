@@ -48,7 +48,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.registry.tag.ItemTags;
@@ -286,7 +285,7 @@ public class ZombieEntity extends HostileEntity {
                     world, world.getLocalDifficulty(zombieVillager.getBlockPos()), SpawnReason.CONVERSION, new ZombieEntity.ZombieData(false, true)
                 );
                 zombieVillager.setVillagerData(villager.getVillagerData());
-                zombieVillager.setGossipData(villager.getGossip().serialize(NbtOps.INSTANCE));
+                zombieVillager.setGossip(villager.getGossip().copy());
                 zombieVillager.setOfferData(villager.getOffers().copy());
                 zombieVillager.setExperience(villager.getExperience());
                 if (!this.isSilent()) {

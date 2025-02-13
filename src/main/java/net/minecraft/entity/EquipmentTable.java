@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.function.Function;
 import net.minecraft.loot.LootTable;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
 
 public record EquipmentTable(RegistryKey<LootTable> lootTable, Map<EquipmentSlot, Float> slotDropChances) {
     public static final Codec<Map<EquipmentSlot, Float>> SLOT_DROP_CHANCES_CODEC = Codec.either(
@@ -22,7 +21,7 @@ public record EquipmentTable(RegistryKey<LootTable> lootTable, Map<EquipmentSlot
         });
     public static final Codec<EquipmentTable> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                RegistryKey.createCodec(RegistryKeys.LOOT_TABLE).fieldOf("loot_table").forGetter(EquipmentTable::lootTable),
+                LootTable.TABLE_KEY.fieldOf("loot_table").forGetter(EquipmentTable::lootTable),
                 SLOT_DROP_CHANCES_CODEC.optionalFieldOf("slot_drop_chances", Map.of()).forGetter(EquipmentTable::slotDropChances)
             )
             .apply(instance, EquipmentTable::new)

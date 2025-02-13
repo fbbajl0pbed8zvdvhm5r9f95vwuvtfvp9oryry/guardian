@@ -11,7 +11,7 @@ import net.minecraft.util.collection.Pool;
 import net.minecraft.util.collection.Weighted;
 import net.minecraft.util.math.random.Random;
 
-record RandomStructurePoolAliasBinding(RegistryKey<StructurePool> alias, Pool<RegistryKey<StructurePool>> targets) implements StructurePoolAliasBinding {
+public record RandomStructurePoolAliasBinding(RegistryKey<StructurePool> alias, Pool<RegistryKey<StructurePool>> targets) implements StructurePoolAliasBinding {
     static MapCodec<RandomStructurePoolAliasBinding> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 RegistryKey.createCodec(RegistryKeys.TEMPLATE_POOL).fieldOf("alias").forGetter(RandomStructurePoolAliasBinding::alias),

@@ -126,9 +126,9 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
         return list.size() <= 1 ? null : new SpriteContents.Animation(List.copyOf(list), i, metadata.interpolate());
     }
 
-    void upload(int x, int y, int unpackSkipPixels, int unpackSkipRows, NativeImage[] images) {
+    void upload(int x, int y, int unpackSkipPixels, int unpackSkipRows, NativeImage[] nativeImages, DrawableTexture drawableTexture) {
         for (int i = 0; i < this.mipmapLevelsImages.length; i++) {
-            images[i].upload(i, x >> i, y >> i, unpackSkipPixels >> i, unpackSkipRows >> i, this.width >> i, this.height >> i, false);
+            drawableTexture.copyTo(nativeImages[i], i, x >> i, y >> i, this.width >> i, this.height >> i, unpackSkipPixels >> i, unpackSkipRows >> i);
         }
     }
 
@@ -183,11 +183,11 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
         return ColorHelper.getAlpha(this.image.getColorArgb(i, j)) == 0;
     }
 
-    public void upload(int x, int y) {
+    public void upload(int x, int y, DrawableTexture drawableTexture) {
         if (this.animation != null) {
-            this.animation.upload(x, y);
+            this.animation.upload(x, y, drawableTexture);
         } else {
-            this.upload(x, y, 0, 0, this.mipmapLevelsImages);
+            this.upload(x, y, 0, 0, this.mipmapLevelsImages, drawableTexture);
         }
     }
 
@@ -211,18 +211,18 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
             return frame / this.frameCount;
         }
 
-        void upload(int x, int y, int frame) {
+        void upload(int x, int y, int frame, DrawableTexture drawableTexture) {
             int i = this.getFrameX(frame) * SpriteContents.this.width;
             int j = this.getFrameY(frame) * SpriteContents.this.height;
-            SpriteContents.this.upload(x, y, i, j, SpriteContents.this.mipmapLevelsImages);
+            SpriteContents.this.upload(x, y, i, j, SpriteContents.this.mipmapLevelsImages, drawableTexture);
         }
 
         public Animator createAnimator() {
             return SpriteContents.this.new AnimatorImpl(this, this.interpolation ? SpriteContents.this.new Interpolation() : null);
         }
 
-        public void upload(int x, int y) {
-            this.upload(x, y, this.frames.get(0).index);
+        public void upload(int x, int y, DrawableTexture drawableTexture) {
+            this.upload(x, y, this.frames.get(0).index, drawableTexture);
         }
 
         public IntStream getDistinctFrameCount() {
@@ -248,7 +248,7 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
         }
 
         @Override
-        public void tick(int x, int y) {
+        public void tick(int x, int y, DrawableTexture drawableTexture) {
             this.currentTime++;
             SpriteContents.AnimationFrame animationFrame = this.animation.frames.get(this.frame);
             if (this.currentTime >= animationFrame.time) {
@@ -257,10 +257,10 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
                 this.currentTime = 0;
                 int j = this.animation.frames.get(this.frame).index;
                 if (i != j) {
-                    this.animation.upload(x, y, j);
+                    this.animation.upload(x, y, j, drawableTexture);
                 }
             } else if (this.interpolation != null) {
-                this.interpolation.apply(x, y, this);
+                this.interpolation.apply(x, y, this, drawableTexture);
             }
         }
 
@@ -289,7 +289,7 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
          * based on the tick position within the current frame,
          * and upload the results to the currently bound texture to the frame slot at position (0,0).
          */
-        void apply(int x, int y, SpriteContents.AnimatorImpl animator) {
+        void apply(int x, int y, SpriteContents.AnimatorImpl animator, DrawableTexture drawableTexture) {
             SpriteContents.Animation animation = animator.animation;
             List<SpriteContents.AnimationFrame> list = animation.frames;
             SpriteContents.AnimationFrame animationFrame = list.get(animator.frame);
@@ -310,7 +310,7 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
                     }
                 }
 
-                SpriteContents.this.upload(x, y, 0, 0, this.images);
+                SpriteContents.this.upload(x, y, 0, 0, this.images, drawableTexture);
             }
         }
 

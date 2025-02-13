@@ -16,7 +16,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.scanner.NbtScanner;
@@ -282,44 +281,6 @@ public class NbtCompound implements NbtElement {
     }
 
     /**
-     * Puts a {@link UUID}'s NBT representation to this compound.
-     * 
-     * @see NbtHelper#fromUuid(UUID)
-     * @see #containsUuid(String)
-     * @see #getUuid(String)
-     */
-    public void putUuid(String key, UUID value) {
-        this.entries.put(key, NbtHelper.fromUuid(value));
-    }
-
-    /**
-     * {@return a {@link UUID} from its NBT representation in this compound}
-     * 
-     * @apiNote Unlike other specialized getters, this method can throw unchecked exceptions.
-     * It is therefore recommended to call {@link #containsUuid(String)} before getting the
-     * UUID.
-     * 
-     * @throws IllegalArgumentException if there is no value with the key or the value
-     * associated with the key is not a valid
-     * NBT representation of a UUID
-     * @see NbtHelper#toUuid(NbtIntArray)
-     * @see #containsUuid(String)
-     * @see #putUuid(String, UUID)
-     */
-    public UUID getUuid(String key) {
-        return NbtHelper.toUuid(this.get(key));
-    }
-
-    /**
-     * Returns {@code true} if this {@code NbtCompound} contains a valid UUID representation associated with the given key.
-     * A valid UUID is represented by an int array of length 4.
-     */
-    public boolean containsUuid(String key) {
-        NbtElement nbtElement = this.get(key);
-        return nbtElement != null && nbtElement.getNbtType() == NbtIntArray.TYPE && ((NbtIntArray)nbtElement).getIntArray().length == 4;
-    }
-
-    /**
      * Puts a {@code float} to this compound.
      * 
      * @see #getFloat(String)
@@ -521,14 +482,27 @@ public class NbtCompound implements NbtElement {
      * @see AbstractNbtNumber#intValue()
      */
     public int getInt(String key) {
+        return this.getInt(key, 0);
+    }
+
+    /**
+     * {@return the {@code int} associated with {@code key}, or {@code fallback} if there is
+     * no number stored with the key}
+     * 
+     * <p>If a non-integer numeric value is stored, this will cast the value.
+     * 
+     * @see #putInt(String, int)
+     * @see AbstractNbtNumber#intValue()
+     */
+    public int getInt(String key, int fallback) {
         try {
             if (this.contains(key, NbtElement.NUMBER_TYPE)) {
                 return ((AbstractNbtNumber)this.entries.get(key)).intValue();
             }
-        } catch (ClassCastException var3) {
+        } catch (ClassCastException var4) {
         }
 
-        return 0;
+        return fallback;
     }
 
     /**
@@ -541,14 +515,27 @@ public class NbtCompound implements NbtElement {
      * @see AbstractNbtNumber#longValue()
      */
     public long getLong(String key) {
+        return this.getLong(key, 0L);
+    }
+
+    /**
+     * {@return the {@code long} associated with {@code key}, or {@code fallback} if there is
+     * no number stored with the key}
+     * 
+     * <p>If a non-long numeric value is stored, this will cast the value.
+     * 
+     * @see #putLong(String, long)
+     * @see AbstractNbtNumber#longValue()
+     */
+    public long getLong(String key, long fallback) {
         try {
             if (this.contains(key, NbtElement.NUMBER_TYPE)) {
                 return ((AbstractNbtNumber)this.entries.get(key)).longValue();
             }
-        } catch (ClassCastException var3) {
+        } catch (ClassCastException var5) {
         }
 
-        return 0L;
+        return fallback;
     }
 
     /**
@@ -883,8 +870,20 @@ public class NbtCompound implements NbtElement {
         this.put(key, codec, NbtOps.INSTANCE, value);
     }
 
+    public <T> void putNullable(String key, Codec<T> codec, @Nullable T value) {
+        if (value != null) {
+            this.put(key, codec, value);
+        }
+    }
+
     public <T> void put(String key, Codec<T> codec, DynamicOps<NbtElement> ops, T value) {
         this.put(key, codec.encodeStart(ops, value).getOrThrow());
+    }
+
+    public <T> void putNullable(String key, Codec<T> codec, DynamicOps<NbtElement> ops, @Nullable T value) {
+        if (value != null) {
+            this.put(key, codec, ops, value);
+        }
     }
 
     public <T> void copyFromCodec(MapCodec<T> codec, T value) {

@@ -38,9 +38,7 @@ public abstract class LockableContainerBlockEntity extends BlockEntity implement
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
         this.lock = ContainerLock.fromNbt(nbt, registries);
-        if (nbt.contains("CustomName")) {
-            this.customName = tryParseCustomName(nbt.get("CustomName"), registries);
-        }
+        this.customName = tryParseCustomName(nbt.get("CustomName"), registries);
     }
 
     @Override

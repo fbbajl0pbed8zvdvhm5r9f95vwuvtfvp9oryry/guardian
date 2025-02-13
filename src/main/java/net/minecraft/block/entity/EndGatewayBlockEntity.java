@@ -6,7 +6,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtHelper;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
@@ -46,10 +45,7 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity {
     protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
         nbt.putLong("Age", this.age);
-        if (this.exitPortalPos != null) {
-            nbt.put("exit_portal", NbtHelper.fromBlockPos(this.exitPortalPos));
-        }
-
+        nbt.putNullable("exit_portal", BlockPos.CODEC, this.exitPortalPos);
         if (this.exactTeleport) {
             nbt.putBoolean("ExactTeleport", true);
         }
@@ -59,7 +55,7 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity {
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
         this.age = nbt.getLong("Age");
-        NbtHelper.toBlockPos(nbt, "exit_portal").filter(World::isValid).ifPresent(exitPortalPos -> this.exitPortalPos = exitPortalPos);
+        this.exitPortalPos = nbt.get("exit_portal", BlockPos.CODEC).filter(World::isValid).orElse(null);
         this.exactTeleport = nbt.getBoolean("ExactTeleport");
     }
 

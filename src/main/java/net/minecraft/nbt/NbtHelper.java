@@ -7,6 +7,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Dynamic;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Collections;
@@ -15,7 +16,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -37,9 +37,6 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.Property;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.Uuids;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3i;
 import org.slf4j.Logger;
 
 /**
@@ -152,66 +149,6 @@ public final class NbtHelper {
         } else {
             return standard.equals(subject);
         }
-    }
-
-    /**
-     * Serializes a {@link UUID} into its equivalent NBT representation.
-     * 
-     * @since 20w10a
-     * @see #toUuid(NbtElement)
-     */
-    public static NbtIntArray fromUuid(UUID uuid) {
-        return new NbtIntArray(Uuids.toIntArray(uuid));
-    }
-
-    /**
-     * Deserializes an NBT element into a {@link UUID}.
-     * The NBT element's data must have the same structure as the output of {@link #fromUuid}.
-     * 
-     * @throws IllegalArgumentException if {@code element} is not a valid representation of a UUID
-     * @since 20w10a
-     * @see #fromUuid(UUID)
-     */
-    public static UUID toUuid(NbtElement element) {
-        if (element.getNbtType() != NbtIntArray.TYPE) {
-            throw new IllegalArgumentException(
-                "Expected UUID-Tag to be of type " + NbtIntArray.TYPE.getCrashReportName() + ", but found " + element.getNbtType().getCrashReportName() + "."
-            );
-        } else {
-            int[] is = ((NbtIntArray)element).getIntArray();
-            if (is.length != 4) {
-                throw new IllegalArgumentException("Expected UUID-Array to be of length 4, but found " + is.length + ".");
-            } else {
-                return Uuids.toUuid(is);
-            }
-        }
-    }
-
-    /**
-     * {@return the block position from the {@code nbt}}
-     * 
-     * @see #fromBlockPos(BlockPos)
-     */
-    public static Optional<BlockPos> toBlockPos(NbtCompound nbt, String key) {
-        int[] is = nbt.getIntArray(key);
-        return is.length == 3 ? Optional.of(new BlockPos(is[0], is[1], is[2])) : Optional.empty();
-    }
-
-    /**
-     * {@return the serialized block position}
-     * 
-     * @implNote This uses {@link #fromVec3i} internally.
-     * @see #toBlockPos(NbtCompound, String)
-     */
-    public static NbtElement fromBlockPos(BlockPos pos) {
-        return fromVec3i(pos);
-    }
-
-    /**
-     * {@return the serialized vector}
-     */
-    public static NbtElement fromVec3i(Vec3i vec) {
-        return new NbtIntArray(new int[]{vec.getX(), vec.getY(), vec.getZ()});
     }
 
     /**
@@ -728,6 +665,10 @@ public final class NbtHelper {
 
     public static int getDataVersion(NbtCompound nbt, int fallback) {
         return nbt.contains("DataVersion", NbtElement.NUMBER_TYPE) ? nbt.getInt("DataVersion") : fallback;
+    }
+
+    public static int getDataVersion(Dynamic<?> dynamic, int fallback) {
+        return dynamic.get("DataVersion").asInt(fallback);
     }
 }
 

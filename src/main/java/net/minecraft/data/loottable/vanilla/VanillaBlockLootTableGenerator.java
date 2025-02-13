@@ -704,7 +704,6 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
         this.addDrop(Blocks.HEAVY_CORE);
         this.addDrop(Blocks.FIREFLY_BUSH);
         this.addDrop(Blocks.CACTUS_FLOWER);
-        this.addDrop(Blocks.BUSH);
         this.addDrop(Blocks.FARMLAND, Blocks.DIRT);
         this.addDrop(Blocks.TRIPWIRE, Items.STRING);
         this.addDrop(Blocks.DIRT_PATH, Blocks.DIRT);
@@ -1197,8 +1196,9 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
                 )
             )
         );
-        this.addDrop(Blocks.SHORT_DRY_GRASS, itemConvertible -> this.dropsWithSilkTouchOrShears(itemConvertible));
-        this.addDrop(Blocks.TALL_DRY_GRASS, itemConvertible -> this.dropsWithSilkTouchOrShears(itemConvertible));
+        this.addDrop(Blocks.SHORT_DRY_GRASS, block -> this.dropsWithSilkTouchOrShears(block));
+        this.addDrop(Blocks.TALL_DRY_GRASS, block -> this.dropsWithSilkTouchOrShears(block));
+        this.addDrop(Blocks.BUSH, block -> this.dropsWithSilkTouchOrShears(block));
         this.addDrop(Blocks.NETHER_SPROUTS, block -> this.dropsWithShears(block));
         this.addDrop(Blocks.SEAGRASS, block -> this.dropsWithShears(block));
         this.addDrop(Blocks.VINE, block -> this.dropsWithShears(block));
@@ -1320,23 +1320,23 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
                             AlternativeEntry.builder(
                                 AlternativeEntry.builder(
                                         SnowBlock.LAYERS.getValues(),
-                                        integer -> ItemEntry.builder(Items.SNOWBALL)
+                                        layers -> ItemEntry.builder(Items.SNOWBALL)
                                             .conditionally(
                                                 BlockStatePropertyLootCondition.builder(block)
-                                                    .properties(StatePredicate.Builder.create().exactMatch(SnowBlock.LAYERS, integer.intValue()))
+                                                    .properties(StatePredicate.Builder.create().exactMatch(SnowBlock.LAYERS, layers.intValue()))
                                             )
-                                            .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(integer.intValue())))
+                                            .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(layers.intValue())))
                                     )
                                     .conditionally(this.createWithoutSilkTouchCondition()),
                                 AlternativeEntry.builder(
                                     SnowBlock.LAYERS.getValues(),
-                                    integer -> integer == 8
+                                    layers -> layers == 8
                                         ? ItemEntry.builder(Blocks.SNOW_BLOCK)
                                         : ItemEntry.builder(Blocks.SNOW)
-                                            .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(integer.intValue())))
+                                            .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(layers.intValue())))
                                             .conditionally(
                                                 BlockStatePropertyLootCondition.builder(block)
-                                                    .properties(StatePredicate.Builder.create().exactMatch(SnowBlock.LAYERS, integer.intValue()))
+                                                    .properties(StatePredicate.Builder.create().exactMatch(SnowBlock.LAYERS, layers.intValue()))
                                             )
                                 )
                             )

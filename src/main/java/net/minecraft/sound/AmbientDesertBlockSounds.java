@@ -21,11 +21,11 @@ public class AmbientDesertBlockSounds {
     public static void tryPlayAmbientSounds(BlockState state, World world, BlockPos pos, Random random) {
         if (state.isIn(BlockTags.PLAYS_AMBIENT_DESERT_BLOCK_SOUNDS) && world.isSkyVisible(pos.up())) {
             if (random.nextInt(1600) == 0 && shouldPlayAmbientSoundAt(world, pos)) {
-                world.playSoundClient(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.BLOCK_SAND_IDLE, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
+                world.playSoundClient(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.BLOCK_SAND_IDLE, SoundCategory.AMBIENT, 1.0F, 1.0F, false);
             }
 
             if (random.nextInt(10000) == 0 && shouldPlayWindSoundIn(world.getBiome(pos)) && shouldPlayAmbientSoundAt(world, pos)) {
-                world.playSoundClient(SoundEvents.BLOCK_SAND_WIND, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                world.playSoundClient(SoundEvents.BLOCK_SAND_WIND, SoundCategory.AMBIENT, 1.0F, 1.0F);
             }
         }
     }

@@ -1079,7 +1079,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private void checkGameData() {
         boolean bl = false;
         BlockModels blockModels = this.getBlockRenderManager().getModels();
-        BakedModel bakedModel = blockModels.getModelManager().getMissingBlockModel();
+        BakedModel bakedModel = blockModels.getModelManager().getModel();
 
         for (Block block : Registries.BLOCK) {
             for (BlockState blockState : block.getStateManager().getStates()) {
@@ -1093,7 +1093,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             }
         }
 
-        Sprite sprite = bakedModel.getParticleSprite();
+        Sprite sprite = bakedModel.particleSprite();
 
         for (Block block2 : Registries.BLOCK) {
             for (BlockState blockState2 : block2.getStateManager().getStates()) {

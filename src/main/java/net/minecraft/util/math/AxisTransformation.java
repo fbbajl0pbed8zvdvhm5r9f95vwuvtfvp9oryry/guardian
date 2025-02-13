@@ -3,6 +3,7 @@ package net.minecraft.util.math;
 import java.util.Arrays;
 import net.minecraft.util.Util;
 import org.joml.Matrix3f;
+import org.joml.Matrix3fc;
 
 public enum AxisTransformation {
     P123(0, 1, 2),
@@ -13,11 +14,11 @@ public enum AxisTransformation {
     P321(2, 1, 0);
 
     private final int[] mappings;
-    private final Matrix3f matrix;
+    private final Matrix3fc matrix;
     private static final int NUM_AXES = 3;
     private static final AxisTransformation[][] COMBINATIONS = Util.make(
         new AxisTransformation[values().length][values().length],
-        axisTransformations -> {
+        combinations -> {
             for (AxisTransformation axisTransformation : values()) {
                 for (AxisTransformation axisTransformation2 : values()) {
                     int[] is = new int[3];
@@ -27,10 +28,10 @@ public enum AxisTransformation {
                     }
 
                     AxisTransformation axisTransformation3 = Arrays.stream(values())
-                        .filter(axisTransformationx -> Arrays.equals(axisTransformationx.mappings, is))
+                        .filter(transformation -> Arrays.equals(transformation.mappings, is))
                         .findFirst()
                         .get();
-                    axisTransformations[axisTransformation.ordinal()][axisTransformation2.ordinal()] = axisTransformation3;
+                    combinations[axisTransformation.ordinal()][axisTransformation2.ordinal()] = axisTransformation3;
                 }
             }
         }
@@ -38,10 +39,11 @@ public enum AxisTransformation {
 
     AxisTransformation(final int xMapping, final int yMapping, final int zMapping) {
         this.mappings = new int[]{xMapping, yMapping, zMapping};
-        this.matrix = new Matrix3f();
-        this.matrix.set(this.map(0), 0, 1.0F);
-        this.matrix.set(this.map(1), 1, 1.0F);
-        this.matrix.set(this.map(2), 2, 1.0F);
+        Matrix3f matrix3f = new Matrix3f().zero();
+        matrix3f.set(this.map(0), 0, 1.0F);
+        matrix3f.set(this.map(1), 1, 1.0F);
+        matrix3f.set(this.map(2), 2, 1.0F);
+        this.matrix = matrix3f;
     }
 
     public AxisTransformation prepend(AxisTransformation transformation) {
@@ -52,7 +54,7 @@ public enum AxisTransformation {
         return this.mappings[oldAxis];
     }
 
-    public Matrix3f getMatrix() {
+    public Matrix3fc getMatrix() {
         return this.matrix;
     }
 }

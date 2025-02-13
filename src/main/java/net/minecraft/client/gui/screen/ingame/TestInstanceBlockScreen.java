@@ -192,7 +192,7 @@ public class TestInstanceBlockScreen extends Screen {
         Optional<Identifier> optional = Optional.ofNullable(Identifier.tryParse(this.testIdTextField.getText()));
         Optional<RegistryKey<TestInstance>> optional2 = optional.map(testId -> RegistryKey.of(RegistryKeys.TEST_INSTANCE, testId));
         Vec3i vec3i = new Vec3i(parse(this.sizeXField.getText()), parse(this.sizeYField.getText()), parse(this.sizeZField.getText()));
-        boolean bl = this.entitiesButton.getValue();
+        boolean bl = !this.entitiesButton.getValue();
         this.client
             .getNetworkHandler()
             .sendPacket(

@@ -1,14 +1,13 @@
 package net.minecraft.client.render;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.ShaderProgram;
-import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.gl.VertexBuffer;
+import net.minecraft.client.texture.DrawableTexture;
+import net.minecraft.client.texture.FilteredTexture;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffects;
@@ -51,10 +50,14 @@ public class LightmapTextureManager implements AutoCloseable {
     public LightmapTextureManager(GameRenderer renderer, MinecraftClient client) {
         this.renderer = renderer;
         this.client = client;
-        this.lightmapFramebuffer = new SimpleFramebuffer(16, 16, false);
-        this.lightmapFramebuffer.setTexFilter(9729);
+        this.lightmapFramebuffer = new SimpleFramebuffer("Light Texture", 16, 16, false);
+        this.lightmapFramebuffer.setTexFilter(FilteredTexture.LINEAR);
         this.lightmapFramebuffer.setClearColor(1.0F, 1.0F, 1.0F, 1.0F);
         this.lightmapFramebuffer.clear();
+    }
+
+    public SimpleFramebuffer getFramebuffer() {
+        return this.lightmapFramebuffer;
     }
 
     @Override
@@ -69,7 +72,7 @@ public class LightmapTextureManager implements AutoCloseable {
     }
 
     public void disable() {
-        RenderSystem.setShaderTexture(2, 0);
+        RenderSystem.setShaderTexture(2, (DrawableTexture)null);
     }
 
     public void enable() {
@@ -114,22 +117,18 @@ public class LightmapTextureManager implements AutoCloseable {
                 float q = clientWorld.getDimension().ambientLight();
                 boolean bl = clientWorld.getDimensionEffects().shouldBrightenLighting();
                 float r = this.client.options.getGamma().getValue().floatValue();
-                ShaderProgram shaderProgram = Objects.requireNonNull(RenderSystem.setShader(ShaderProgramKeys.LIGHTMAP), "Lightmap shader not loaded");
-                shaderProgram.getUniformOrDefault("AmbientLightFactor").set(q);
-                shaderProgram.getUniformOrDefault("SkyFactor").set(g);
-                shaderProgram.getUniformOrDefault("BlockFactor").set(p);
-                shaderProgram.getUniformOrDefault("UseBrightLightmap").set(bl ? 1 : 0);
-                shaderProgram.getUniformOrDefault("SkyLightColor").set(vector3f);
-                shaderProgram.getUniformOrDefault("NightVisionFactor").set(m);
-                shaderProgram.getUniformOrDefault("DarknessScale").set(k);
-                shaderProgram.getUniformOrDefault("DarkenWorldFactor").set(this.renderer.getSkyDarkness(tickProgress));
-                shaderProgram.getUniformOrDefault("BrightnessFactor").set(Math.max(0.0F, r - j));
-                this.lightmapFramebuffer.beginWrite(true);
                 VertexBuffer vertexBuffer = RenderSystem.getQuadVertices();
-                vertexBuffer.bind();
-                vertexBuffer.draw(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
-                VertexBuffer.unbind();
-                this.lightmapFramebuffer.endWrite();
+                vertexBuffer.draw(RenderLayer.getLightmap(), shaderProgram -> {
+                    shaderProgram.getUniform("AmbientLightFactor").set(q);
+                    shaderProgram.getUniform("SkyFactor").set(g);
+                    shaderProgram.getUniform("BlockFactor").set(p);
+                    shaderProgram.getUniform("UseBrightLightmap").set(bl ? 1 : 0);
+                    shaderProgram.getUniform("SkyLightColor").set(vector3f);
+                    shaderProgram.getUniform("NightVisionFactor").set(m);
+                    shaderProgram.getUniform("DarknessScale").set(k);
+                    shaderProgram.getUniform("DarkenWorldFactor").set(this.renderer.getSkyDarkness(tickProgress));
+                    shaderProgram.getUniform("BrightnessFactor").set(Math.max(0.0F, r - j));
+                });
                 profiler.pop();
             }
         }

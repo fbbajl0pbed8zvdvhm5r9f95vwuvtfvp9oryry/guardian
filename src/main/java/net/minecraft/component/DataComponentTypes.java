@@ -247,9 +247,7 @@ public class DataComponentTypes {
         "provides_banner_patterns",
         builder -> builder.codec(TagKey.codec(RegistryKeys.BANNER_PATTERN)).packetCodec(TagKey.packetCodec(RegistryKeys.BANNER_PATTERN)).cache()
     );
-    public static final ComponentType<List<RegistryKey<Recipe<?>>>> RECIPES = register(
-        "recipes", builder -> builder.codec(RegistryKey.createCodec(RegistryKeys.RECIPE).listOf()).cache()
-    );
+    public static final ComponentType<List<RegistryKey<Recipe<?>>>> RECIPES = register("recipes", builder -> builder.codec(Recipe.KEY_CODEC.listOf()).cache());
     public static final ComponentType<LodestoneTrackerComponent> LODESTONE_TRACKER = register(
         "lodestone_tracker", builder -> builder.codec(LodestoneTrackerComponent.CODEC).packetCodec(LodestoneTrackerComponent.PACKET_CODEC).cache()
     );

@@ -1,5 +1,6 @@
 package net.minecraft.entity.passive;
 
+import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.Optional;
 import java.util.UUID;
@@ -184,16 +185,14 @@ public class MooshroomEntity extends AbstractCowEntity implements Shearable {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        nbt.putString("Type", this.getVariant().asString());
-        if (this.stewEffects != null) {
-            nbt.put("stew_effects", SuspiciousStewEffectsComponent.CODEC, this.stewEffects);
-        }
+        nbt.put("Type", MooshroomEntity.Variant.CODEC, this.getVariant());
+        nbt.putNullable("stew_effects", SuspiciousStewEffectsComponent.CODEC, this.stewEffects);
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setVariant(MooshroomEntity.Variant.fromName(nbt.getString("Type")));
+        this.setVariant(nbt.get("Type", MooshroomEntity.Variant.CODEC).orElse(MooshroomEntity.Variant.RED));
         this.stewEffects = nbt.get("stew_effects", SuspiciousStewEffectsComponent.CODEC).orElse(SuspiciousStewEffectsComponent.DEFAULT);
     }
 
@@ -259,7 +258,7 @@ public class MooshroomEntity extends AbstractCowEntity implements Shearable {
         RED("red", 0, Blocks.RED_MUSHROOM.getDefaultState()),
         BROWN("brown", 1, Blocks.BROWN_MUSHROOM.getDefaultState());
 
-        public static final StringIdentifiable.EnumCodec<MooshroomEntity.Variant> CODEC = StringIdentifiable.createCodec(MooshroomEntity.Variant::values);
+        public static final Codec<MooshroomEntity.Variant> CODEC = StringIdentifiable.createCodec(MooshroomEntity.Variant::values);
         private static final IntFunction<MooshroomEntity.Variant> INDEX_MAPPER = ValueLists.createIndexToValueFunction(
             MooshroomEntity.Variant::getIndex, values(), ValueLists.OutOfBoundsHandling.CLAMP
         );
@@ -285,10 +284,6 @@ public class MooshroomEntity extends AbstractCowEntity implements Shearable {
 
         private int getIndex() {
             return this.index;
-        }
-
-        static MooshroomEntity.Variant fromName(String name) {
-            return CODEC.byId(name, RED);
         }
 
         static MooshroomEntity.Variant fromIndex(int index) {

@@ -135,7 +135,7 @@ import net.minecraft.world.GameRules;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
-import org.checkerframework.dataflow.qual.SideEffectFree;
+import org.jetbrains.annotations.Contract;
 import org.slf4j.Logger;
 
 /**
@@ -271,7 +271,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.brain = this.deserializeBrain(new Dynamic<>(nbtOps, nbtOps.createMap(ImmutableMap.of(nbtOps.createString("memories"), nbtOps.emptyMap()))));
     }
 
-    @SideEffectFree
+    @Contract(pure = true)
     protected EntityEquipment createEquipment() {
         return new EntityEquipment();
     }
@@ -750,11 +750,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
         }
 
         nbt.putBoolean("FallFlying", this.isGliding());
-        this.getSleepingPosition().ifPresent(pos -> {
-            nbt.putInt("SleepingX", pos.getX());
-            nbt.putInt("SleepingY", pos.getY());
-            nbt.putInt("SleepingZ", pos.getZ());
-        });
+        this.getSleepingPosition().ifPresent(pos -> nbt.put("sleeping_pos", BlockPos.CODEC, pos));
         DataResult<NbtElement> dataResult = this.brain.encode(NbtOps.INSTANCE);
         dataResult.resultOrPartial(LOGGER::error).ifPresent(brain -> nbt.put("Brain", brain));
         if (this.attackingPlayer != null) {
@@ -827,17 +823,13 @@ public abstract class LivingEntity extends Entity implements Attackable {
             this.setFlag(Entity.GLIDING_FLAG_INDEX, true);
         }
 
-        if (nbt.contains("SleepingX", NbtElement.NUMBER_TYPE)
-            && nbt.contains("SleepingY", NbtElement.NUMBER_TYPE)
-            && nbt.contains("SleepingZ", NbtElement.NUMBER_TYPE)) {
-            BlockPos blockPos = new BlockPos(nbt.getInt("SleepingX"), nbt.getInt("SleepingY"), nbt.getInt("SleepingZ"));
-            this.setSleepingPosition(blockPos);
+        nbt.get("sleeping_pos", BlockPos.CODEC).ifPresentOrElse(pos -> {
+            this.setSleepingPosition(pos);
             this.dataTracker.set(POSE, EntityPose.SLEEPING);
             if (!this.firstUpdate) {
-                this.setPositionInBed(blockPos);
+                this.setPositionInBed(pos);
             }
-        }
-
+        }, this::clearSleepingPosition);
         if (nbt.contains("Brain", NbtElement.COMPOUND_TYPE)) {
             this.brain = this.deserializeBrain(new Dynamic<>(NbtOps.INSTANCE, nbt.get("Brain")));
         }
@@ -2585,8 +2577,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.setVelocity(this.applyClimbingSpeed(this.getVelocity()));
         this.move(MovementType.SELF, this.getVelocity());
         Vec3d vec3d = this.getVelocity();
-        if ((this.horizontalCollision || this.jumping)
-            && (this.isClimbing() || this.getBlockStateAtPos().isOf(Blocks.POWDER_SNOW) && PowderSnowBlock.canWalkOnPowderSnow(this))) {
+        if ((this.horizontalCollision || this.jumping) && (this.isClimbing() || this.wasInPowderSnow && PowderSnowBlock.canWalkOnPowderSnow(this))) {
             vec3d = new Vec3d(vec3d.x, 0.2, vec3d.z);
         }
 
@@ -2985,13 +2976,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
         profiler.pop();
         if (this.getWorld() instanceof ServerWorld serverWorld) {
             profiler.push("freezing");
-            if (!this.isDead()) {
-                int j = this.getFrozenTicks();
-                if (this.inPowderSnow && this.canFreeze()) {
-                    this.setFrozenTicks(Math.min(this.getMinFreezeDamageTicks(), j + 1));
-                } else {
-                    this.setFrozenTicks(Math.max(0, j - 2));
-                }
+            if (!this.inPowderSnow || !this.canFreeze()) {
+                this.setFrozenTicks(Math.max(0, this.getFrozenTicks() - 2));
             }
 
             this.removePowderSnowSlow();

@@ -1,6 +1,5 @@
 package net.minecraft.client.texture;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -37,7 +36,7 @@ public class TextureManager implements ResourceReloader, TextureTickListener, Au
     public TextureManager(ResourceManager resourceManager) {
         this.resourceContainer = resourceManager;
         NativeImage nativeImage = MissingSprite.createImage();
-        this.registerTexture(MissingSprite.getMissingSpriteId(), new NativeImageBackedTexture(nativeImage));
+        this.registerTexture(MissingSprite.getMissingSpriteId(), new NativeImageBackedTexture(() -> "(intentionally-)Missing Texture", nativeImage));
     }
 
     public void registerTexture(Identifier id, ReloadableTexture texture) {
@@ -144,14 +143,6 @@ public class TextureManager implements ResourceReloader, TextureTickListener, Au
     }
 
     public void dumpDynamicTextures(Path path) {
-        if (!RenderSystem.isOnRenderThread()) {
-            RenderSystem.recordRenderCall(() -> this.dumpDynamicTexturesInternal(path));
-        } else {
-            this.dumpDynamicTexturesInternal(path);
-        }
-    }
-
-    private void dumpDynamicTexturesInternal(Path path) {
         try {
             Files.createDirectories(path);
         } catch (IOException iOException) {
@@ -159,12 +150,12 @@ public class TextureManager implements ResourceReloader, TextureTickListener, Au
             return;
         }
 
-        this.textures.forEach((id, texture) -> {
-            if (texture instanceof DynamicTexture dynamicTexture) {
+        this.textures.forEach((identifier, abstractTexture) -> {
+            if (abstractTexture instanceof DynamicTexture dynamicTexture) {
                 try {
-                    dynamicTexture.save(id, path);
+                    dynamicTexture.save(identifier, path);
                 } catch (IOException iOException) {
-                    LOGGER.error("Failed to dump texture {}", id, iOException);
+                    LOGGER.error("Failed to dump texture {}", identifier, iOException);
                 }
             }
         });

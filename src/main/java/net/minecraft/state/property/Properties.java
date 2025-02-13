@@ -553,5 +553,11 @@ public class Properties {
      * A property that specifies the mode of a test block.
      */
     public static final EnumProperty<TestBlockMode> TEST_BLOCK_MODE = EnumProperty.of("mode", TestBlockMode.class);
+    /**
+     * A property that specifies whether an item frame has a map in it.
+     * 
+     * <p>Yes, despite item frames being entities, they use block states. Weird, right?
+     */
+    public static final BooleanProperty MAP = BooleanProperty.of("map");
 }
 

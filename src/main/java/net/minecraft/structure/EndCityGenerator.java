@@ -315,7 +315,12 @@ public class EndCityGenerator {
         }
 
         public Piece(StructureTemplateManager manager, NbtCompound nbt) {
-            super(StructurePieceType.END_CITY, nbt, manager, id -> createPlacementData(nbt.getBoolean("OW"), BlockRotation.valueOf(nbt.getString("Rot"))));
+            super(
+                StructurePieceType.END_CITY,
+                nbt,
+                manager,
+                id -> createPlacementData(nbt.getBoolean("OW"), nbt.get("Rot", BlockRotation.ENUM_NAME_CODEC).orElseThrow())
+            );
         }
 
         private static StructurePlacementData createPlacementData(boolean includeAir, BlockRotation rotation) {
@@ -337,7 +342,7 @@ public class EndCityGenerator {
         @Override
         protected void writeNbt(StructureContext context, NbtCompound nbt) {
             super.writeNbt(context, nbt);
-            nbt.putString("Rot", this.placementData.getRotation().name());
+            nbt.put("Rot", BlockRotation.ENUM_NAME_CODEC, this.placementData.getRotation());
             nbt.putBoolean("OW", this.placementData.getProcessors().get(0) == BlockIgnoreStructureProcessor.IGNORE_STRUCTURE_BLOCKS);
         }
 

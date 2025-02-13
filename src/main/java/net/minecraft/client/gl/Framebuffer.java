@@ -2,39 +2,46 @@ package net.minecraft.client.gl;
 
 import com.mojang.blaze3d.platform.GlConst;
 import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
-import java.util.Objects;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.texture.ClampedTexture;
+import net.minecraft.client.texture.DrawableTexture;
+import net.minecraft.client.texture.FilteredTexture;
+import net.minecraft.client.texture.TextureType;
 import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public abstract class Framebuffer {
-    private static final int field_31901 = 0;
-    private static final int field_31902 = 1;
-    private static final int field_31903 = 2;
-    private static final int field_31904 = 3;
+    private static int index = 0;
+    private static final int red = 0;
+    private static final int green = 1;
+    private static final int blue = 2;
+    private static final int alpha = 3;
     public int textureWidth;
     public int textureHeight;
     public int viewportWidth;
     public int viewportHeight;
+    protected final String name;
     public final boolean useDepthAttachment;
     public int fbo;
-    protected int colorAttachment;
-    protected int depthAttachment;
+    @Nullable
+    protected DrawableTexture colorAttachment;
+    @Nullable
+    protected DrawableTexture textureAttachment;
     private final float[] clearColor = Util.make(() -> new float[]{1.0F, 1.0F, 1.0F, 0.0F});
-    public int texFilter;
+    public FilteredTexture texFilter;
 
-    public Framebuffer(boolean useDepth) {
-        this.useDepthAttachment = useDepth;
+    public Framebuffer(@Nullable String name, boolean useDepthAttachment) {
+        this.name = name == null ? "FBO " + index++ : name;
+        this.useDepthAttachment = useDepthAttachment;
         this.fbo = -1;
-        this.colorAttachment = -1;
-        this.depthAttachment = -1;
     }
 
     public void resize(int width, int height) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GlStateManager._enableDepthTest();
         if (this.fbo >= 0) {
             this.delete();
@@ -45,17 +52,17 @@ public abstract class Framebuffer {
     }
 
     public void delete() {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         this.endRead();
         this.endWrite();
-        if (this.depthAttachment > -1) {
-            TextureUtil.releaseTextureId(this.depthAttachment);
-            this.depthAttachment = -1;
+        if (this.textureAttachment != null) {
+            this.textureAttachment.close();
+            this.textureAttachment = null;
         }
 
-        if (this.colorAttachment > -1) {
-            TextureUtil.releaseTextureId(this.colorAttachment);
-            this.colorAttachment = -1;
+        if (this.colorAttachment != null) {
+            this.colorAttachment.close();
+            this.colorAttachment = null;
         }
 
         if (this.fbo > -1) {
@@ -66,7 +73,7 @@ public abstract class Framebuffer {
     }
 
     public void copyDepthFrom(Framebuffer framebuffer) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GlStateManager._glBindFramebuffer(GlConst.GL_READ_FRAMEBUFFER, framebuffer.fbo);
         GlStateManager._glBindFramebuffer(GlConst.GL_DRAW_FRAMEBUFFER, this.fbo);
         GlStateManager._glBlitFrameBuffer(
@@ -76,7 +83,7 @@ public abstract class Framebuffer {
     }
 
     public void initFbo(int width, int height) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         int i = RenderSystem.maxSupportedTextureSize();
         if (width > 0 && width <= i && height > 0 && height <= i) {
             this.viewportWidth = width;
@@ -84,39 +91,23 @@ public abstract class Framebuffer {
             this.textureWidth = width;
             this.textureHeight = height;
             this.fbo = GlStateManager.glGenFramebuffers();
-            this.colorAttachment = TextureUtil.generateTextureId();
             if (this.useDepthAttachment) {
-                this.depthAttachment = TextureUtil.generateTextureId();
-                GlStateManager._bindTexture(this.depthAttachment);
-                GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MIN_FILTER, GlConst.GL_NEAREST);
-                GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MAG_FILTER, GlConst.GL_NEAREST);
-                GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_COMPARE_MODE, 0);
-                GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_WRAP_S, GlConst.GL_CLAMP_TO_EDGE);
-                GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_WRAP_T, GlConst.GL_CLAMP_TO_EDGE);
-                GlStateManager._texImage2D(
-                    GlConst.GL_TEXTURE_2D,
-                    0,
-                    GlConst.GL_DEPTH_COMPONENT,
-                    this.textureWidth,
-                    this.textureHeight,
-                    0,
-                    GlConst.GL_DEPTH_COMPONENT,
-                    GlConst.GL_FLOAT,
-                    null
-                );
+                this.textureAttachment = new DrawableTexture(() -> this.name + " / Depth", TextureType.DEPTH32, width, height, 1);
+                this.textureAttachment.setFilter(FilteredTexture.NEAREST, false);
+                this.textureAttachment.setClamp(ClampedTexture.CLAMP_TO_EDGE);
             }
 
-            this.setTexFilter(GlConst.GL_NEAREST, true);
-            GlStateManager._bindTexture(this.colorAttachment);
-            GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_WRAP_S, GlConst.GL_CLAMP_TO_EDGE);
-            GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_WRAP_T, GlConst.GL_CLAMP_TO_EDGE);
-            GlStateManager._texImage2D(
-                GlConst.GL_TEXTURE_2D, 0, GlConst.GL_RGBA8, this.textureWidth, this.textureHeight, 0, GlConst.GL_RGBA, GlConst.GL_UNSIGNED_BYTE, null
-            );
+            this.colorAttachment = new DrawableTexture(() -> this.name + " / Color", TextureType.RGBA8, width, height, 1);
+            this.colorAttachment.setClamp(ClampedTexture.CLAMP_TO_EDGE);
+            this.setTexFilter(FilteredTexture.NEAREST, true);
             GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, this.fbo);
-            GlStateManager._glFramebufferTexture2D(GlConst.GL_FRAMEBUFFER, GlConst.GL_COLOR_ATTACHMENT0, GlConst.GL_TEXTURE_2D, this.colorAttachment, 0);
+            GlStateManager._glFramebufferTexture2D(
+                GlConst.GL_FRAMEBUFFER, GlConst.GL_COLOR_ATTACHMENT0, GlConst.GL_TEXTURE_2D, this.colorAttachment.getGlId(), 0
+            );
             if (this.useDepthAttachment) {
-                GlStateManager._glFramebufferTexture2D(GlConst.GL_FRAMEBUFFER, GlConst.GL_DEPTH_ATTACHMENT, GlConst.GL_TEXTURE_2D, this.depthAttachment, 0);
+                GlStateManager._glFramebufferTexture2D(
+                    GlConst.GL_FRAMEBUFFER, GlConst.GL_DEPTH_ATTACHMENT, GlConst.GL_TEXTURE_2D, this.textureAttachment.getGlId(), 0
+                );
             }
 
             this.checkFramebufferStatus();
@@ -127,23 +118,23 @@ public abstract class Framebuffer {
         }
     }
 
-    public void setTexFilter(int texFilter) {
-        this.setTexFilter(texFilter, false);
+    public void setTexFilter(FilteredTexture filter) {
+        this.setTexFilter(filter, false);
     }
 
-    private void setTexFilter(int texFilter, boolean force) {
-        RenderSystem.assertOnRenderThreadOrInit();
-        if (force || texFilter != this.texFilter) {
-            this.texFilter = texFilter;
-            GlStateManager._bindTexture(this.colorAttachment);
-            GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MIN_FILTER, texFilter);
-            GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MAG_FILTER, texFilter);
-            GlStateManager._bindTexture(0);
+    private void setTexFilter(FilteredTexture filter, boolean force) {
+        if (this.colorAttachment == null) {
+            throw new IllegalStateException("Can't change filter mode, color texture doesn't exist yet");
+        }
+
+        if (force || filter != this.texFilter) {
+            this.texFilter = filter;
+            this.colorAttachment.setFilter(filter, false);
         }
     }
 
     public void checkFramebufferStatus() {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         int i = GlStateManager.glCheckFramebufferStatus(GlConst.GL_FRAMEBUFFER);
         if (i != GlConst.GL_FRAMEBUFFER_COMPLETE) {
             if (i == GlConst.GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT) {
@@ -164,18 +155,13 @@ public abstract class Framebuffer {
         }
     }
 
-    public void beginRead() {
-        RenderSystem.assertOnRenderThread();
-        GlStateManager._bindTexture(this.colorAttachment);
-    }
-
     public void endRead() {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GlStateManager._bindTexture(0);
     }
 
     public void beginWrite(boolean setViewport) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, this.fbo);
         if (setViewport) {
             GlStateManager._viewport(0, 0, this.viewportWidth, this.viewportHeight);
@@ -183,7 +169,7 @@ public abstract class Framebuffer {
     }
 
     public void endWrite() {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, 0);
     }
 
@@ -200,20 +186,10 @@ public abstract class Framebuffer {
         GlStateManager._glBindFramebuffer(GlConst.GL_READ_FRAMEBUFFER, 0);
     }
 
-    public void drawInternal(int width, int height) {
+    public void drawInternal() {
         RenderSystem.assertOnRenderThread();
-        GlStateManager._colorMask(true, true, true, false);
-        GlStateManager._disableDepthTest();
-        GlStateManager._depthMask(false);
-        GlStateManager._viewport(0, 0, width, height);
-        ShaderProgram shaderProgram = Objects.requireNonNull(RenderSystem.setShader(ShaderProgramKeys.BLIT_SCREEN), "Blit shader not loaded");
-        shaderProgram.addSamplerTexture("InSampler", this.colorAttachment);
-        VertexBuffer vertexBuffer = RenderSystem.getQuadVertices();
-        vertexBuffer.bind();
-        vertexBuffer.draw(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
-        VertexBuffer.unbind();
-        GlStateManager._depthMask(true);
-        GlStateManager._colorMask(true, true, true, true);
+        RenderSystem.getQuadVertices()
+            .draw(RenderLayer.getEntityOutlines(), shaderProgram -> shaderProgram.addSamplerTexture("InSampler", this.colorAttachment));
     }
 
     public void clear() {
@@ -221,7 +197,7 @@ public abstract class Framebuffer {
     }
 
     public void clear(float red, float green, float blue, float alpha) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         this.beginWrite(true);
         GlStateManager._clearColor(red, green, blue, alpha);
         int i = 16384;
@@ -234,12 +210,14 @@ public abstract class Framebuffer {
         this.endWrite();
     }
 
-    public int getColorAttachment() {
+    @Nullable
+    public DrawableTexture getColorAttachment() {
         return this.colorAttachment;
     }
 
-    public int getDepthAttachment() {
-        return this.depthAttachment;
+    @Nullable
+    public DrawableTexture getDepthAttachment() {
+        return this.textureAttachment;
     }
 }
 

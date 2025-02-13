@@ -143,7 +143,7 @@ public class InventoryScreen extends RecipeBookScreen<PlayerScreenHandler> {
         context.getMatrices().translate(vector3f.x, vector3f.y, vector3f.z);
         context.getMatrices().multiply(quaternionf);
         context.draw();
-        DiffuseLighting.method_34742();
+        DiffuseLighting.enableGuiShaderLighting();
         EntityRenderDispatcher entityRenderDispatcher = MinecraftClient.getInstance().getEntityRenderDispatcher();
         if (quaternionf2 != null) {
             entityRenderDispatcher.setRotation(quaternionf2.conjugate(new Quaternionf()).rotateY((float) Math.PI));

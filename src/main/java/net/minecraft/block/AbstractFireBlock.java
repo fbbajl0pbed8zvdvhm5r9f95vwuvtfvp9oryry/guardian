@@ -2,7 +2,9 @@ package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
 import java.util.Optional;
+import net.minecraft.entity.CollisionEvent;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityCollisionHandler;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.particle.ParticleTypes;
@@ -124,12 +126,17 @@ public abstract class AbstractFireBlock extends Block {
     protected abstract boolean isFlammable(BlockState state);
 
     @Override
-    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
+    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
+        handler.addEvent(CollisionEvent.FIRE_IGNITE);
+        handler.addPostCallback(CollisionEvent.FIRE_IGNITE, entityx -> entityx.serverDamage(entityx.getWorld().getDamageSources().inFire(), this.damage));
+    }
+
+    public static void igniteEntity(Entity entity) {
         if (!entity.isFireImmune()) {
             if (entity.getFireTicks() < 0) {
                 entity.setFireTicks(entity.getFireTicks() + 1);
             } else if (entity instanceof ServerPlayerEntity) {
-                int i = world.getRandom().nextBetweenExclusive(1, 3);
+                int i = entity.getWorld().getRandom().nextBetweenExclusive(1, 3);
                 entity.setFireTicks(entity.getFireTicks() + i);
             }
 
@@ -137,9 +144,6 @@ public abstract class AbstractFireBlock extends Block {
                 entity.setOnFireFor(8.0F);
             }
         }
-
-        entity.serverDamage(world.getDamageSources().inFire(), this.damage);
-        super.onEntityCollision(state, world, pos, entity);
     }
 
     @Override

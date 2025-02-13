@@ -12,10 +12,10 @@ import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtHelper;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.RegistryEntryLookup;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.state.property.Properties;
@@ -336,9 +336,9 @@ public class PistonBlockEntity extends BlockEntity {
     @Override
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
-        RegistryEntryLookup<Block> registryEntryLookup = this.world != null ? this.world.createCommandRegistryWrapper(RegistryKeys.BLOCK) : Registries.BLOCK;
-        this.pushedBlock = NbtHelper.toBlockState(registryEntryLookup, nbt.getCompound("blockState"));
-        this.facing = Direction.byId(nbt.getInt("facing"));
+        RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
+        this.pushedBlock = nbt.get("blockState", BlockState.CODEC, registryOps).orElse(Blocks.AIR.getDefaultState());
+        this.facing = nbt.get("facing", Direction.INDEX_CODEC).orElse(Direction.DOWN);
         this.progress = nbt.getFloat("progress");
         this.lastProgress = this.progress;
         this.extending = nbt.getBoolean("extending");
@@ -348,8 +348,9 @@ public class PistonBlockEntity extends BlockEntity {
     @Override
     protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
-        nbt.put("blockState", NbtHelper.fromBlockState(this.pushedBlock));
-        nbt.putInt("facing", this.facing.getId());
+        RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
+        nbt.put("blockState", BlockState.CODEC, registryOps, this.pushedBlock);
+        nbt.put("facing", Direction.INDEX_CODEC, this.facing);
         nbt.putFloat("progress", this.lastProgress);
         nbt.putBoolean("extending", this.extending);
         nbt.putBoolean("source", this.source);

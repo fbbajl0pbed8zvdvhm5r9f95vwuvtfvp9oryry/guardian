@@ -44,7 +44,7 @@ public class BellBlockEntity extends BlockEntity {
         if (type == 1) {
             this.notifyMemoriesOfBell();
             this.resonateTime = 0;
-            this.lastSideHit = Direction.byId(data);
+            this.lastSideHit = Direction.byIndex(data);
             this.ringTicks = 0;
             this.ringing = true;
             return true;
@@ -98,7 +98,7 @@ public class BellBlockEntity extends BlockEntity {
             this.ringing = true;
         }
 
-        this.world.addSyncedBlockEvent(blockPos, this.getCachedState().getBlock(), 1, direction.getId());
+        this.world.addSyncedBlockEvent(blockPos, this.getCachedState().getBlock(), 1, direction.getIndex());
     }
 
     /**

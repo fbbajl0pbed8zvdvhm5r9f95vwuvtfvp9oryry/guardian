@@ -219,6 +219,21 @@ public interface PacketCodecs {
         }
     };
     /**
+     * A codec for a long array.
+     * 
+     * @see net.minecraft.network.PacketByteBuf#readLongArray()
+     * @see net.minecraft.network.PacketByteBuf#writeLongArray(long[])
+     */
+    PacketCodec<ByteBuf, long[]> LONG_ARRAY = new PacketCodec<ByteBuf, long[]>() {
+        public long[] decode(ByteBuf buf) {
+            return PacketByteBuf.readLongArray(buf);
+        }
+
+        public void encode(ByteBuf buf, long[] values) {
+            PacketByteBuf.writeLongArray(buf, values);
+        }
+    };
+    /**
      * A codec for a string value with maximum length {@value Short#MAX_VALUE}.
      * 
      * @see #string
@@ -656,12 +671,12 @@ public interface PacketCodecs {
             }
 
             public void encode(B byteBuf, Either<L, R> either) {
-                either.ifLeft(leftxx -> {
+                either.ifLeft(l -> {
                     byteBuf.writeBoolean(true);
-                    left.encode(byteBuf, (L)leftxx);
-                }).ifRight(rightxx -> {
+                    left.encode(byteBuf, (L)l);
+                }).ifRight(r -> {
                     byteBuf.writeBoolean(false);
-                    right.encode(byteBuf, (R)rightxx);
+                    right.encode(byteBuf, (R)r);
                 });
             }
         };
@@ -706,17 +721,17 @@ public interface PacketCodecs {
         final RegistryKey<? extends Registry<T>> registry, final Function<Registry<T>, IndexedIterable<R>> registryTransformer
     ) {
         return new PacketCodec<RegistryByteBuf, R>() {
-            private IndexedIterable<R> getIterable(RegistryByteBuf buf) {
+            private IndexedIterable<R> getValues(RegistryByteBuf buf) {
                 return registryTransformer.apply(buf.getRegistryManager().getOrThrow(registry));
             }
 
             public R decode(RegistryByteBuf registryByteBuf) {
                 int i = VarInts.read(registryByteBuf);
-                return (R)this.getIterable(registryByteBuf).getOrThrow(i);
+                return (R)this.getValues(registryByteBuf).getOrThrow(i);
             }
 
             public void encode(RegistryByteBuf registryByteBuf, R object) {
-                int i = this.getIterable(registryByteBuf).getRawIdOrThrow(object);
+                int i = this.getValues(registryByteBuf).getRawIdOrThrow(object);
                 VarInts.write(registryByteBuf, i);
             }
         };

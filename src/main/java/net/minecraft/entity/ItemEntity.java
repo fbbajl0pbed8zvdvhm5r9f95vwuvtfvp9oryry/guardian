@@ -14,12 +14,15 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -319,16 +322,11 @@ public class ItemEntity extends Entity implements Ownable {
         nbt.putShort("Health", (short)this.health);
         nbt.putShort("Age", (short)this.itemAge);
         nbt.putShort("PickupDelay", (short)this.pickupDelay);
-        if (this.throwerUuid != null) {
-            nbt.putUuid("Thrower", this.throwerUuid);
-        }
-
-        if (this.owner != null) {
-            nbt.putUuid("Owner", this.owner);
-        }
-
+        nbt.putNullable("Thrower", Uuids.INT_STREAM_CODEC, this.throwerUuid);
+        nbt.putNullable("Owner", Uuids.INT_STREAM_CODEC, this.owner);
         if (!this.getStack().isEmpty()) {
-            nbt.put("Item", this.getStack().toNbt(this.getRegistryManager()));
+            RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+            nbt.put("Item", ItemStack.CODEC, registryOps, this.getStack());
         }
     }
 
@@ -340,22 +338,11 @@ public class ItemEntity extends Entity implements Ownable {
             this.pickupDelay = nbt.getShort("PickupDelay");
         }
 
-        if (nbt.containsUuid("Owner")) {
-            this.owner = nbt.getUuid("Owner");
-        }
-
-        if (nbt.containsUuid("Thrower")) {
-            this.throwerUuid = nbt.getUuid("Thrower");
-            this.thrower = null;
-        }
-
-        if (nbt.contains("Item", NbtElement.COMPOUND_TYPE)) {
-            NbtCompound nbtCompound = nbt.getCompound("Item");
-            this.setStack(ItemStack.fromNbt(this.getRegistryManager(), nbtCompound).orElse(ItemStack.EMPTY));
-        } else {
-            this.setStack(ItemStack.EMPTY);
-        }
-
+        this.owner = nbt.get("Owner", Uuids.INT_STREAM_CODEC).orElse(null);
+        this.throwerUuid = nbt.get("Thrower", Uuids.INT_STREAM_CODEC).orElse(null);
+        this.thrower = null;
+        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+        this.setStack(nbt.get("Item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY));
         if (this.getStack().isEmpty()) {
             this.discard();
         }

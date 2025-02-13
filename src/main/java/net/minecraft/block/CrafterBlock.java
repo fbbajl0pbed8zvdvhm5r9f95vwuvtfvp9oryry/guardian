@@ -216,7 +216,7 @@ public class CrafterBlock extends BlockWithEntity {
             }
 
             world.syncWorldEvent(WorldEvents.CRAFTER_CRAFTS, pos, 0);
-            world.syncWorldEvent(WorldEvents.CRAFTER_SHOOTS, pos, direction.getId());
+            world.syncWorldEvent(WorldEvents.CRAFTER_SHOOTS, pos, direction.getIndex());
         }
     }
 

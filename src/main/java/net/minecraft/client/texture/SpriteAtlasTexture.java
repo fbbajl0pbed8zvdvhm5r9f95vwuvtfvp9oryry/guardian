@@ -46,7 +46,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
 
     public void upload(SpriteLoader.StitchResult stitchResult) {
         LOGGER.info("Created: {}x{}x{} {}-atlas", stitchResult.width(), stitchResult.height(), stitchResult.mipLevel(), this.id);
-        TextureUtil.prepareImage(this.getGlId(), stitchResult.mipLevel(), stitchResult.width(), stitchResult.height());
+        this.field_56974 = new DrawableTexture(this.id::toString, TextureType.RGBA8, stitchResult.width(), stitchResult.height(), stitchResult.mipLevel() + 1);
         this.width = stitchResult.width();
         this.height = stitchResult.height();
         this.mipLevel = stitchResult.mipLevel();
@@ -65,7 +65,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
             list.add(sprite.getContents());
 
             try {
-                sprite.upload();
+                sprite.upload(this.field_56974);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.create(throwable, "Stitching texture atlas");
                 CrashReportSection crashReportSection = crashReport.addElement("Texture being stitched together");
@@ -115,15 +115,15 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
     }
 
     public void tickAnimatedSprites() {
-        this.bindTexture();
-
-        for (Sprite.TickableAnimation tickableAnimation : this.animatedSprites) {
-            tickableAnimation.tick();
+        if (this.field_56974 != null) {
+            for (Sprite.TickableAnimation tickableAnimation : this.animatedSprites) {
+                tickableAnimation.tick(this.field_56974);
+            }
         }
     }
 
     @Override
-    public void method_22604() {
+    public void tick() {
         this.tickAnimatedSprites();
     }
 

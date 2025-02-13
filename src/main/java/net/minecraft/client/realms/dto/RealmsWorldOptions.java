@@ -75,7 +75,7 @@ public class RealmsWorldOptions extends ValueObject {
 
     public static RealmsWorldOptions create(GameMode gameMode, boolean commandBlocks, Difficulty difficulty, boolean hardcore, String version, String slotName) {
         return new RealmsWorldOptions(
-            true, true, 0, commandBlocks, difficulty.getId(), gameMode.getId(), hardcore, false, slotName, version, DEFAULT_COMPATIBILITY
+            true, true, 0, commandBlocks, difficulty.getId(), gameMode.getIndex(), hardcore, false, slotName, version, DEFAULT_COMPATIBILITY
         );
     }
 

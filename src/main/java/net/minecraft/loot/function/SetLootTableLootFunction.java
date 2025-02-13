@@ -14,7 +14,6 @@ import net.minecraft.loot.condition.LootCondition;
 import net.minecraft.loot.context.LootContext;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 
 public class SetLootTableLootFunction extends ConditionalLootFunction {
@@ -22,7 +21,7 @@ public class SetLootTableLootFunction extends ConditionalLootFunction {
         instance -> addConditionsField(instance)
             .and(
                 instance.group(
-                    RegistryKey.createCodec(RegistryKeys.LOOT_TABLE).fieldOf("name").forGetter(function -> function.lootTable),
+                    LootTable.TABLE_KEY.fieldOf("name").forGetter(function -> function.lootTable),
                     Codec.LONG.optionalFieldOf("seed", 0L).forGetter(function -> function.seed),
                     Registries.BLOCK_ENTITY_TYPE.getEntryCodec().fieldOf("type").forGetter(function -> function.type)
                 )

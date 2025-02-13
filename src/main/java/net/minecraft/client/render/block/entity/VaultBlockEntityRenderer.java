@@ -35,7 +35,7 @@ public class VaultBlockEntityRenderer implements BlockEntityRenderer<VaultBlockE
             if (world != null) {
                 ItemStack itemStack = vaultBlockEntity.getSharedData().getDisplayItem();
                 if (!itemStack.isEmpty()) {
-                    this.itemModelManager.update(this.itemRenderState.itemRenderState, itemStack, ModelTransformationMode.GROUND, false, world, null, 0);
+                    this.itemModelManager.clearAndUpdate(this.itemRenderState.itemRenderState, itemStack, ModelTransformationMode.GROUND, world, null, 0);
                     this.itemRenderState.renderedAmount = ItemStackEntityRenderState.getRenderedAmount(itemStack.getCount());
                     this.itemRenderState.seed = ItemStackEntityRenderState.getSeed(itemStack);
                     VaultClientData vaultClientData = vaultBlockEntity.getClientData();
@@ -45,7 +45,7 @@ public class VaultBlockEntityRenderer implements BlockEntityRenderer<VaultBlockE
                         RotationAxis.POSITIVE_Y
                             .rotationDegrees(MathHelper.lerpAngleDegrees(f, vaultClientData.getLastDisplayRotation(), vaultClientData.getDisplayRotation()))
                     );
-                    ItemEntityRenderer.renderStack(matrixStack, vertexConsumerProvider, i, this.itemRenderState, this.random);
+                    ItemEntityRenderer.render(matrixStack, vertexConsumerProvider, i, this.itemRenderState, this.random);
                     matrixStack.pop();
                 }
             }

@@ -1,50 +1,67 @@
 package net.minecraft.client.render.model;
 
-import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.Map;
-import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.AffineTransformation;
+import net.minecraft.util.math.AffineTransformations;
+import net.minecraft.util.math.AxisRotation;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.DirectionTransformation;
-import net.minecraft.util.math.MathHelper;
-import org.joml.Quaternionf;
+import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 
 @Environment(EnvType.CLIENT)
 public enum ModelRotation implements ModelBakeSettings {
-    X0_Y0(0, 0),
-    X0_Y90(0, 90),
-    X0_Y180(0, 180),
-    X0_Y270(0, 270),
-    X90_Y0(90, 0),
-    X90_Y90(90, 90),
-    X90_Y180(90, 180),
-    X90_Y270(90, 270),
-    X180_Y0(180, 0),
-    X180_Y90(180, 90),
-    X180_Y180(180, 180),
-    X180_Y270(180, 270),
-    X270_Y0(270, 0),
-    X270_Y90(270, 90),
-    X270_Y180(270, 180),
-    X270_Y270(270, 270);
+    X0_Y0(AxisRotation.R0, AxisRotation.R0),
+    X0_Y90(AxisRotation.R0, AxisRotation.R90),
+    X0_Y180(AxisRotation.R0, AxisRotation.R180),
+    X0_Y270(AxisRotation.R0, AxisRotation.R270),
+    X90_Y0(AxisRotation.R90, AxisRotation.R0),
+    X90_Y90(AxisRotation.R90, AxisRotation.R90),
+    X90_Y180(AxisRotation.R90, AxisRotation.R180),
+    X90_Y270(AxisRotation.R90, AxisRotation.R270),
+    X180_Y0(AxisRotation.R180, AxisRotation.R0),
+    X180_Y90(AxisRotation.R180, AxisRotation.R90),
+    X180_Y180(AxisRotation.R180, AxisRotation.R180),
+    X180_Y270(AxisRotation.R180, AxisRotation.R270),
+    X270_Y0(AxisRotation.R270, AxisRotation.R0),
+    X270_Y90(AxisRotation.R270, AxisRotation.R90),
+    X270_Y180(AxisRotation.R270, AxisRotation.R180),
+    X270_Y270(AxisRotation.R270, AxisRotation.R270);
 
-    private static final int MAX_ROTATION = 360;
-    private static final Map<Integer, ModelRotation> BY_INDEX = Arrays.stream(values())
-        .collect(Collectors.toMap(rotation -> rotation.index, rotation -> (ModelRotation)rotation));
-    private final AffineTransformation rotation;
+    private static final ModelRotation[][] ROTATION_MAP = Util.make(
+        new ModelRotation[AxisRotation.values().length][AxisRotation.values().length], modelRotations -> {
+            for (ModelRotation modelRotation : values()) {
+                modelRotations[modelRotation.xRotation.ordinal()][modelRotation.yRotation.ordinal()] = modelRotation;
+            }
+        }
+    );
+    private final AxisRotation xRotation;
+    private final AxisRotation yRotation;
+    final AffineTransformation rotation;
     private final DirectionTransformation directionTransformation;
-    private final int index;
+    final Map<Direction, Matrix4fc> faces = new EnumMap<>(Direction.class);
+    final Map<Direction, Matrix4fc> invertedFaces = new EnumMap<>(Direction.class);
+    private final ModelRotation.UVModel uvModel = new ModelRotation.UVModel(this);
 
-    private static int getIndex(int x, int y) {
-        return x * 360 + y;
-    }
+    ModelRotation(final AxisRotation x, final AxisRotation y) {
+        this.xRotation = x;
+        this.yRotation = y;
+        this.directionTransformation = DirectionTransformation.fromRotations(x, y);
+        if (this.directionTransformation != DirectionTransformation.IDENTITY) {
+            this.rotation = new AffineTransformation(new Matrix4f(this.directionTransformation.getMatrix()));
+        } else {
+            this.rotation = AffineTransformation.identity();
+        }
 
-    ModelRotation(final int x, final int y) {
-        this.index = getIndex(x, y);
-        Quaternionf quaternionf = new Quaternionf().rotateYXZ(-y * (float) (Math.PI / 180.0), -x * (float) (Math.PI / 180.0), 0.0F);
-        this.rotation = new AffineTransformation(null, quaternionf, null, null);
-        this.directionTransformation = DirectionTransformation.fromAngles(x, y);
+        for (Direction direction : Direction.values()) {
+            Matrix4fc matrix4fc = AffineTransformations.getTransformed(this.rotation, direction).getMatrix();
+            this.faces.put(direction, matrix4fc);
+            this.invertedFaces.put(direction, matrix4fc.invertAffine(new Matrix4f()));
+        }
     }
 
     @Override
@@ -52,12 +69,34 @@ public enum ModelRotation implements ModelBakeSettings {
         return this.rotation;
     }
 
-    public static ModelRotation get(int x, int y) {
-        return BY_INDEX.get(getIndex(MathHelper.floorMod(x, 360), MathHelper.floorMod(y, 360)));
+    public static ModelRotation rotate(AxisRotation axisRotation, AxisRotation axisRotation2) {
+        return ROTATION_MAP[axisRotation.ordinal()][axisRotation2.ordinal()];
     }
 
     public DirectionTransformation getDirectionTransformation() {
         return this.directionTransformation;
+    }
+
+    public ModelBakeSettings getUVLock() {
+        return this.uvModel;
+    }
+
+    @Environment(EnvType.CLIENT)
+    record UVModel(ModelRotation parent) implements ModelBakeSettings {
+        @Override
+        public AffineTransformation getRotation() {
+            return this.parent.rotation;
+        }
+
+        @Override
+        public Matrix4fc forward(Direction facing) {
+            return this.parent.faces.getOrDefault(facing, TRANSFORM_NONE);
+        }
+
+        @Override
+        public Matrix4fc reverse(Direction facing) {
+            return this.parent.invertedFaces.getOrDefault(facing, TRANSFORM_NONE);
+        }
     }
 }
 

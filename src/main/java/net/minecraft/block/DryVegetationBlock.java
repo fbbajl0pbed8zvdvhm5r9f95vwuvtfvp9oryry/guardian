@@ -45,7 +45,7 @@ public class DryVegetationBlock extends PlantBlock {
 
             BlockState blockState2 = world.getBlockState(pos.down(2));
             if (blockState.isIn(BlockTags.PLAYS_AMBIENT_DESERT_BLOCK_SOUNDS) && blockState2.isIn(BlockTags.PLAYS_AMBIENT_DESERT_BLOCK_SOUNDS)) {
-                world.playSoundClient(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.BLOCK_DEADBUSH_IDLE, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
+                world.playSoundClient(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.BLOCK_DEADBUSH_IDLE, SoundCategory.AMBIENT, 1.0F, 1.0F, false);
             }
         }
     }

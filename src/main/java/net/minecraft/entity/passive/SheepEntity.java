@@ -32,6 +32,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.loot.LootTables;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -44,10 +45,10 @@ import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.random.Random;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
 import net.minecraft.world.event.GameEvent;
 
 public class SheepEntity extends AnimalEntity implements Shearable {
@@ -204,14 +205,14 @@ public class SheepEntity extends AnimalEntity implements Shearable {
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         nbt.putBoolean("Sheared", this.isSheared());
-        nbt.putByte("Color", (byte)this.getColor().getId());
+        nbt.put("Color", DyeColor.INDEX_CODEC, this.getColor());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         this.setSheared(nbt.getBoolean("Sheared"));
-        this.setColor(DyeColor.byId(nbt.getByte("Color")));
+        this.setColor(nbt.get("Color", DyeColor.INDEX_CODEC).orElse(DyeColor.WHITE));
     }
 
     @Override
@@ -235,12 +236,12 @@ public class SheepEntity extends AnimalEntity implements Shearable {
     }
 
     public DyeColor getColor() {
-        return DyeColor.byId(this.dataTracker.get(COLOR) & 15);
+        return DyeColor.byIndex(this.dataTracker.get(COLOR) & 15);
     }
 
     public void setColor(DyeColor color) {
         byte b = this.dataTracker.get(COLOR);
-        this.dataTracker.set(COLOR, (byte)(b & 240 | color.getId() & 15));
+        this.dataTracker.set(COLOR, (byte)(b & 240 | color.getIndex() & 15));
     }
 
     @Nullable
@@ -278,19 +279,9 @@ public class SheepEntity extends AnimalEntity implements Shearable {
         }
     }
 
-    public static DyeColor generateDefaultColor(Random random) {
-        int i = random.nextInt(100);
-        if (i < 5) {
-            return DyeColor.BLACK;
-        } else if (i < 10) {
-            return DyeColor.GRAY;
-        } else if (i < 15) {
-            return DyeColor.LIGHT_GRAY;
-        } else if (i < 18) {
-            return DyeColor.BROWN;
-        } else {
-            return random.nextInt(500) == 0 ? DyeColor.PINK : DyeColor.WHITE;
-        }
+    public static DyeColor selectSpawnColor(ServerWorldAccess world, BlockPos pos) {
+        RegistryEntry<Biome> registryEntry = world.getBiome(pos);
+        return SheepColors.select(registryEntry, world.getRandom());
     }
 
     @Nullable
@@ -317,7 +308,7 @@ public class SheepEntity extends AnimalEntity implements Shearable {
     @Nullable
     @Override
     public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
-        this.setColor(generateDefaultColor(world.getRandom()));
+        this.setColor(selectSpawnColor(world, this.getBlockPos()));
         return super.initialize(world, difficulty, spawnReason, entityData);
     }
 }

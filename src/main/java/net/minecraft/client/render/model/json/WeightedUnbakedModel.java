@@ -1,25 +1,24 @@
 package net.minecraft.client.render.model.json;
 
 import com.google.common.collect.Lists;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonDeserializer;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonParseException;
-import java.lang.reflect.Type;
+import com.mojang.serialization.Codec;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.Baker;
-import net.minecraft.client.render.model.GroupableModel;
+import net.minecraft.client.render.model.GeometryBakedModel;
 import net.minecraft.client.render.model.ResolvableModel;
 import net.minecraft.client.render.model.WeightedBakedModel;
 import net.minecraft.util.collection.Pool;
+import net.minecraft.util.dynamic.Codecs;
 
 @Environment(EnvType.CLIENT)
-public record WeightedUnbakedModel(List<ModelVariant> variants) implements GroupableModel {
+public record WeightedUnbakedModel(List<ModelVariant> variants) implements BakedModel.GroupableModel {
+    public static final Codec<WeightedUnbakedModel> CODEC = Codecs.nonEmptyList(Codecs.listOrSingle(ModelVariant.CODEC))
+        .xmap(WeightedUnbakedModel::new, WeightedUnbakedModel::variants);
+
     public WeightedUnbakedModel {
         if (variants.isEmpty()) {
             throw new IllegalArgumentException("Variant list must contain at least one element");
@@ -33,45 +32,38 @@ public record WeightedUnbakedModel(List<ModelVariant> variants) implements Group
 
     @Override
     public void resolve(ResolvableModel.Resolver resolver) {
-        this.variants.forEach(variant -> resolver.resolve(variant.location()));
+        this.variants.forEach(variant -> resolver.markDependency(variant.modelId()));
+    }
+
+    private static BakedModel bake(Baker baker, ModelVariant variant) {
+        return GeometryBakedModel.create(baker, variant.modelId(), variant.modelState().asModelBakeSettings());
     }
 
     @Override
     public BakedModel bake(Baker baker) {
         if (this.variants.size() == 1) {
             ModelVariant modelVariant = this.variants.getFirst();
-            return baker.bake(modelVariant.location(), modelVariant);
+            return bake(baker, modelVariant);
         }
 
         Pool.Builder<BakedModel> builder = Pool.builder();
 
         for (ModelVariant modelVariant2 : this.variants) {
-            BakedModel bakedModel = baker.bake(modelVariant2.location(), modelVariant2);
-            builder.add(bakedModel, modelVariant2.weight());
+            builder.add(bake(baker, modelVariant2), modelVariant2.weight());
         }
 
         return new WeightedBakedModel(builder.build());
     }
 
-    @Environment(EnvType.CLIENT)
-    public static class Deserializer implements JsonDeserializer<WeightedUnbakedModel> {
-        public WeightedUnbakedModel deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            List<ModelVariant> list = Lists.newArrayList();
-            if (jsonElement.isJsonArray()) {
-                JsonArray jsonArray = jsonElement.getAsJsonArray();
-                if (jsonArray.isEmpty()) {
-                    throw new JsonParseException("Empty variant array");
-                }
-
-                for (JsonElement jsonElement2 : jsonArray) {
-                    list.add(jsonDeserializationContext.deserialize(jsonElement2, ModelVariant.class));
-                }
-            } else {
-                list.add(jsonDeserializationContext.deserialize(jsonElement, ModelVariant.class));
-            }
-
-            return new WeightedUnbakedModel(list);
+    public WeightedUnbakedModel apply(ModelVariantOperator operator) {
+        List<ModelVariant> list;
+        if (this.variants.size() == 1) {
+            list = List.of(operator.apply(this.variants.getFirst()));
+        } else {
+            list = List.copyOf(Lists.transform(this.variants, operator::apply));
         }
+
+        return new WeightedUnbakedModel(list);
     }
 }
 

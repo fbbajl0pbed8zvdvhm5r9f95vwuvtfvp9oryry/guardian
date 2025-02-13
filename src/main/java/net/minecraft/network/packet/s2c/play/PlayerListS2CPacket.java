@@ -117,7 +117,9 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
             (serialized, buf) -> serialized.session = buf.readNullable(PublicPlayerSession.Serialized::fromBuf),
             (buf, entry) -> buf.writeNullable(entry.chatSession, PublicPlayerSession.Serialized::write)
         ),
-        UPDATE_GAME_MODE((serialized, buf) -> serialized.gameMode = GameMode.byId(buf.readVarInt()), (buf, entry) -> buf.writeVarInt(entry.gameMode().getId())),
+        UPDATE_GAME_MODE(
+            (serialized, buf) -> serialized.gameMode = GameMode.byIndex(buf.readVarInt()), (buf, entry) -> buf.writeVarInt(entry.gameMode().getIndex())
+        ),
         UPDATE_LISTED((serialized, buf) -> serialized.listed = buf.readBoolean(), (buf, entry) -> buf.writeBoolean(entry.listed())),
         UPDATE_LATENCY((serialized, buf) -> serialized.latency = buf.readVarInt(), (buf, entry) -> buf.writeVarInt(entry.latency())),
         UPDATE_DISPLAY_NAME(

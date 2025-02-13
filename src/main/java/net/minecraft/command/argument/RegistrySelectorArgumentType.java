@@ -86,7 +86,9 @@ public class RegistrySelectorArgumentType<T> implements ArgumentType<Collection<
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return CommandSource.suggestMatching(this.registry.streamKeys().map(RegistryKey::getValue).map(Identifier::toString), builder);
+        return context.getSource() instanceof CommandSource commandSource
+            ? commandSource.listIdSuggestions(this.registryRef, CommandSource.SuggestedIdType.ELEMENTS, builder, context)
+            : CommandSource.suggestMatching(this.registry.streamKeys().map(RegistryKey::getValue).map(Identifier::toString), builder);
     }
 
     @Override

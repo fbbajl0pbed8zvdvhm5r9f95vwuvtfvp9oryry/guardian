@@ -1,49 +1,22 @@
 package net.minecraft.client.texture;
 
-import com.mojang.blaze3d.platform.GlConst;
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.TextureUtil;
-import com.mojang.blaze3d.systems.RenderSystem;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.TriState;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractTexture implements AutoCloseable {
-    public static final int DEFAULT_ID = -1;
-    protected int glId = -1;
+    @Nullable
+    protected DrawableTexture field_56974;
     protected boolean bilinear;
-    private int wrapS = 10497;
-    private int wrapT = 10497;
-    private int minFilter = 9986;
-    private int magFilter = 9729;
 
     public void setClamp(boolean clamp) {
-        RenderSystem.assertOnRenderThreadOrInit();
-        int i;
-        int j;
-        if (clamp) {
-            i = 33071;
-            j = 33071;
-        } else {
-            i = 10497;
-            j = 10497;
+        if (this.field_56974 == null) {
+            throw new IllegalStateException("Texture does not exist, can't change its clamp before something initializes it");
         }
 
-        boolean bl = this.wrapS != i;
-        boolean bl2 = this.wrapT != j;
-        if (bl || bl2) {
-            this.bindTexture();
-            if (bl) {
-                GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_WRAP_S, i);
-                this.wrapS = i;
-            }
-
-            if (bl2) {
-                GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_WRAP_T, j);
-                this.wrapT = j;
-            }
-        }
+        this.field_56974.setClamp(clamp ? ClampedTexture.CLAMP_TO_EDGE : ClampedTexture.REPEAT);
     }
 
     public void setFilter(TriState bilinear, boolean mipmap) {
@@ -51,66 +24,46 @@ public abstract class AbstractTexture implements AutoCloseable {
     }
 
     public void setFilter(boolean bilinear, boolean mipmap) {
-        RenderSystem.assertOnRenderThreadOrInit();
-        int i;
-        int j;
-        if (bilinear) {
-            i = mipmap ? 9987 : 9729;
-            j = 9729;
-        } else {
-            i = mipmap ? GlConst.GL_NEAREST_MIPMAP_LINEAR : GlConst.GL_NEAREST;
-            j = GlConst.GL_NEAREST;
+        if (this.field_56974 == null) {
+            throw new IllegalStateException("Texture does not exist, can't get change its filter before something initializes it");
         }
 
-        boolean bl = this.minFilter != i;
-        boolean bl2 = this.magFilter != j;
-        if (bl2 || bl) {
-            this.bindTexture();
-            if (bl) {
-                GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MIN_FILTER, i);
-                this.minFilter = i;
-            }
-
-            if (bl2) {
-                GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MAG_FILTER, j);
-                this.magFilter = j;
-            }
-        }
+        this.field_56974.setFilter(bilinear ? FilteredTexture.LINEAR : FilteredTexture.NEAREST, mipmap);
     }
 
     public int getGlId() {
-        RenderSystem.assertOnRenderThreadOrInit();
-        if (this.glId == -1) {
-            this.glId = TextureUtil.generateTextureId();
+        if (this.field_56974 == null) {
+            throw new IllegalStateException("Texture does not exist, can't get its ID before something initializes it");
+        } else {
+            return this.field_56974.getGlId();
         }
-
-        return this.glId;
     }
 
     public void clearGlId() {
-        if (!RenderSystem.isOnRenderThread()) {
-            RenderSystem.recordRenderCall(() -> {
-                if (this.glId != -1) {
-                    TextureUtil.releaseTextureId(this.glId);
-                    this.glId = -1;
-                }
-            });
-        } else if (this.glId != -1) {
-            TextureUtil.releaseTextureId(this.glId);
-            this.glId = -1;
+        if (this.field_56974 != null) {
+            this.field_56974.close();
+            this.field_56974 = null;
         }
     }
 
     public void bindTexture() {
-        if (!RenderSystem.isOnRenderThreadOrInit()) {
-            RenderSystem.recordRenderCall(() -> GlStateManager._bindTexture(this.getGlId()));
-        } else {
-            GlStateManager._bindTexture(this.getGlId());
+        if (this.field_56974 == null) {
+            throw new IllegalStateException("Texture does not exist, can't bind it before something initializes it");
         }
+
+        this.field_56974.bindTexture();
     }
 
     @Override
     public void close() {
+    }
+
+    public DrawableTexture get() {
+        if (this.field_56974 == null) {
+            throw new IllegalStateException("Texture does not exist, can't get it before something initializes it");
+        } else {
+            return this.field_56974;
+        }
     }
 }
 

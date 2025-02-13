@@ -79,7 +79,7 @@ public abstract class State<O, S> {
         return Collections.unmodifiableCollection(this.propertyMap.keySet());
     }
 
-    public <T extends Comparable<T>> boolean contains(Property<T> property) {
+    public boolean contains(Property<?> property) {
         return this.propertyMap.containsKey(property);
     }
 

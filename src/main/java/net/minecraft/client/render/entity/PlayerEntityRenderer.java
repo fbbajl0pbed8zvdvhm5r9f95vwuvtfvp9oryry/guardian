@@ -204,7 +204,7 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
             ItemStack itemStack = abstractClientPlayerEntity.getStackInHand(playerEntityRenderState.activeHand);
             if (itemStack.isOf(Items.SPYGLASS)) {
                 this.itemModelResolver
-                    .updateForLivingEntity(playerEntityRenderState.spyglassState, itemStack, ModelTransformationMode.HEAD, false, abstractClientPlayerEntity);
+                    .updateForLivingEntity(playerEntityRenderState.spyglassState, itemStack, ModelTransformationMode.HEAD, abstractClientPlayerEntity);
             }
         }
     }
@@ -249,7 +249,7 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
     private static ParrotEntity.Variant getShoulderParrotVariant(AbstractClientPlayerEntity player, boolean left) {
         NbtCompound nbtCompound = left ? player.getShoulderEntityLeft() : player.getShoulderEntityRight();
         return EntityType.get(nbtCompound.getString("id")).filter(type -> type == EntityType.PARROT).isPresent()
-            ? ParrotEntity.Variant.byIndex(nbtCompound.getInt("Variant"))
+            ? nbtCompound.get("Variant", ParrotEntity.Variant.INDEX_CODEC).orElse(ParrotEntity.Variant.RED_BLUE)
             : null;
     }
 

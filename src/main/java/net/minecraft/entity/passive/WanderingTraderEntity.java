@@ -31,9 +31,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtHelper;
 import net.minecraft.potion.Potions;
-import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -134,28 +132,9 @@ public class WanderingTraderEntity extends MerchantEntity implements ConsumableC
 
     @Override
     protected void fillRecipes() {
-        if (this.getWorld().getEnabledFeatures().contains(FeatureFlags.TRADE_REBALANCE)) {
-            this.fillRebalancedRecipes();
-        } else {
-            TradeOffers.Factory[] factorys = TradeOffers.WANDERING_TRADER_TRADES.get(1);
-            TradeOffers.Factory[] factorys2 = TradeOffers.WANDERING_TRADER_TRADES.get(2);
-            if (factorys != null && factorys2 != null) {
-                TradeOfferList tradeOfferList = this.getOffers();
-                this.fillRecipesFromPool(tradeOfferList, factorys, 5);
-                int i = this.random.nextInt(factorys2.length);
-                TradeOffers.Factory factory = factorys2[i];
-                TradeOffer tradeOffer = factory.create(this, this.random);
-                if (tradeOffer != null) {
-                    tradeOfferList.add(tradeOffer);
-                }
-            }
-        }
-    }
-
-    private void fillRebalancedRecipes() {
         TradeOfferList tradeOfferList = this.getOffers();
 
-        for (Pair<TradeOffers.Factory[], Integer> pair : TradeOffers.REBALANCED_WANDERING_TRADER_TRADES) {
+        for (Pair<TradeOffers.Factory[], Integer> pair : TradeOffers.WANDERING_TRADER_TRADES) {
             TradeOffers.Factory[] factorys = pair.getLeft();
             this.fillRecipesFromPool(tradeOfferList, factorys, pair.getRight());
         }
@@ -165,9 +144,7 @@ public class WanderingTraderEntity extends MerchantEntity implements ConsumableC
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         nbt.putInt("DespawnDelay", this.despawnDelay);
-        if (this.wanderTarget != null) {
-            nbt.put("wander_target", NbtHelper.fromBlockPos(this.wanderTarget));
-        }
+        nbt.putNullable("wander_target", BlockPos.CODEC, this.wanderTarget);
     }
 
     @Override
@@ -177,7 +154,7 @@ public class WanderingTraderEntity extends MerchantEntity implements ConsumableC
             this.despawnDelay = nbt.getInt("DespawnDelay");
         }
 
-        NbtHelper.toBlockPos(nbt, "wander_target").ifPresent(wanderTarget -> this.wanderTarget = wanderTarget);
+        this.wanderTarget = nbt.get("wander_target", BlockPos.CODEC).orElse(null);
         this.setBreedingAge(Math.max(0, this.getBreedingAge()));
     }
 

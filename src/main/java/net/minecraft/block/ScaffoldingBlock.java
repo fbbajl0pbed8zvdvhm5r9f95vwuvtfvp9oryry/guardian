@@ -141,7 +141,9 @@ public class ScaffoldingBlock extends Block implements Waterloggable {
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        if (context.isAbove(VoxelShapes.fullCube(), pos, true) && !context.isDescending()) {
+        if (context.isPlacement()) {
+            return VoxelShapes.empty();
+        } else if (context.isAbove(VoxelShapes.fullCube(), pos, true) && !context.isDescending()) {
             return NORMAL_OUTLINE_SHAPE;
         } else {
             return state.get(DISTANCE) != 0 && state.get(BOTTOM) && context.isAbove(OUTLINE_SHAPE, pos, true) ? COLLISION_SHAPE : VoxelShapes.empty();

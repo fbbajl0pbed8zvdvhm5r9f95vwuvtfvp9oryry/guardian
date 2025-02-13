@@ -29,7 +29,6 @@ import net.minecraft.predicate.NumberRange;
 import net.minecraft.recipe.Recipe;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.ServerAdvancementLoader;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -61,9 +60,7 @@ public record PlayerPredicate(
                 NumberRange.IntRange.CODEC.optionalFieldOf("level", NumberRange.IntRange.ANY).forGetter(PlayerPredicate::experienceLevel),
                 GameModeList.CODEC.optionalFieldOf("gamemode", GameModeList.ALL).forGetter(PlayerPredicate::gameMode),
                 PlayerPredicate.StatMatcher.CODEC.listOf().optionalFieldOf("stats", List.of()).forGetter(PlayerPredicate::stats),
-                Codecs.object2BooleanMap(RegistryKey.createCodec(RegistryKeys.RECIPE))
-                    .optionalFieldOf("recipes", Object2BooleanMaps.emptyMap())
-                    .forGetter(PlayerPredicate::recipes),
+                Codecs.object2BooleanMap(Recipe.KEY_CODEC).optionalFieldOf("recipes", Object2BooleanMaps.emptyMap()).forGetter(PlayerPredicate::recipes),
                 Codec.unboundedMap(Identifier.CODEC, PlayerPredicate.AdvancementPredicate.CODEC)
                     .optionalFieldOf("advancements", Map.of())
                     .forGetter(PlayerPredicate::advancements),

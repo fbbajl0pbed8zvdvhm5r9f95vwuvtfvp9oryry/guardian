@@ -22,7 +22,7 @@ public class TracyFrameCapturer implements AutoCloseable {
     private int framebufferHeight;
     private int width;
     private int height;
-    private final Framebuffer framebuffer = new SimpleFramebuffer(320, 180, false);
+    private final Framebuffer framebuffer = new SimpleFramebuffer("Tracy Frame Capture", 320, 180, false);
     private final GpuBuffer buffer = new GpuBuffer(GlBufferTarget.PIXEL_PACK, GlUsage.STREAM_READ, 0);
     @Nullable
     private GlFenceSync fenceSync;

@@ -21,10 +21,10 @@ import net.minecraft.util.Util;
 import net.minecraft.util.function.ValueLists;
 import net.minecraft.util.math.random.Random;
 import org.jetbrains.annotations.Contract;
-import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import org.joml.Vector4f;
+import org.joml.Vector3fc;
 
 /**
  * An enum representing 6 cardinal directions in Minecraft.
@@ -43,42 +43,49 @@ public enum Direction implements StringIdentifiable {
 
     public static final StringIdentifiable.EnumCodec<Direction> CODEC = StringIdentifiable.createCodec(Direction::values);
     public static final Codec<Direction> VERTICAL_CODEC = CODEC.validate(Direction::validateVertical);
-    public static final IntFunction<Direction> ID_TO_VALUE_FUNCTION = ValueLists.createIndexToValueFunction(
-        Direction::getId, values(), ValueLists.OutOfBoundsHandling.WRAP
+    public static final IntFunction<Direction> INDEX_TO_VALUE_FUNCTION = ValueLists.createIndexToValueFunction(
+        Direction::getIndex, values(), ValueLists.OutOfBoundsHandling.WRAP
     );
-    public static final PacketCodec<ByteBuf, Direction> PACKET_CODEC = PacketCodecs.indexed(ID_TO_VALUE_FUNCTION, Direction::getId);
-    private final int id;
-    private final int idOpposite;
+    public static final PacketCodec<ByteBuf, Direction> PACKET_CODEC = PacketCodecs.indexed(INDEX_TO_VALUE_FUNCTION, Direction::getIndex);
+    @Deprecated
+    public static final Codec<Direction> INDEX_CODEC = Codec.BYTE.xmap(Direction::byIndex, direction -> (byte)direction.getIndex());
+    @Deprecated
+    public static final Codec<Direction> HORIZONTAL_QUARTER_TURNS_CODEC = Codec.BYTE
+        .xmap(Direction::fromHorizontalQuarterTurns, direction -> (byte)direction.getHorizontalQuarterTurns());
+    private final int index;
+    private final int oppositeIndex;
     private final int horizontalQuarterTurns;
-    private final String name;
+    private final String id;
     private final Direction.Axis axis;
     private final Direction.AxisDirection direction;
     private final Vec3i vec3i;
     private final Vec3d doubleVector;
+    private final Vector3fc floatVector;
     private static final Direction[] ALL = values();
-    private static final Direction[] VALUES = Arrays.stream(ALL).sorted(Comparator.comparingInt(direction -> direction.id)).toArray(Direction[]::new);
+    private static final Direction[] VALUES = Arrays.stream(ALL).sorted(Comparator.comparingInt(direction -> direction.index)).toArray(Direction[]::new);
     private static final Direction[] HORIZONTAL = Arrays.stream(ALL)
         .filter(direction -> direction.getAxis().isHorizontal())
         .sorted(Comparator.comparingInt(direction -> direction.horizontalQuarterTurns))
         .toArray(Direction[]::new);
 
     Direction(
-        final int id,
-        final int idOpposite,
+        final int index,
+        final int oppositeIndex,
         final int horizontalQuarterTurns,
-        final String name,
+        final String id,
         final Direction.AxisDirection direction,
         final Direction.Axis axis,
         final Vec3i vector
     ) {
-        this.id = id;
+        this.index = index;
         this.horizontalQuarterTurns = horizontalQuarterTurns;
-        this.idOpposite = idOpposite;
-        this.name = name;
+        this.oppositeIndex = oppositeIndex;
+        this.id = id;
         this.axis = axis;
         this.direction = direction;
         this.vec3i = vector;
         this.doubleVector = Vec3d.of(vector);
+        this.floatVector = new Vector3f(vector.getX(), vector.getY(), vector.getZ());
     }
 
     public static Direction[] getEntityFacingOrder(Entity entity) {
@@ -119,10 +126,9 @@ public enum Direction implements StringIdentifiable {
         return new Direction[]{first, second, third, third.getOpposite(), second.getOpposite(), first.getOpposite()};
     }
 
-    public static Direction transform(Matrix4f matrix, Direction direction) {
-        Vec3i vec3i = direction.getVector();
-        Vector4f vector4f = matrix.transform(new Vector4f(vec3i.getX(), vec3i.getY(), vec3i.getZ(), 0.0F));
-        return getFacing(vector4f.x(), vector4f.y(), vector4f.z());
+    public static Direction transform(Matrix4fc matrix, Direction direction) {
+        Vector3f vector3f = matrix.transformDirection(direction.floatVector, new Vector3f());
+        return getFacing(vector3f.x(), vector3f.y(), vector3f.z());
     }
 
     /**
@@ -157,8 +163,8 @@ public enum Direction implements StringIdentifiable {
         };
     }
 
-    public int getId() {
-        return this.id;
+    public int getIndex() {
+        return this.index;
     }
 
     public int getHorizontalQuarterTurns() {
@@ -178,7 +184,7 @@ public enum Direction implements StringIdentifiable {
     }
 
     public Direction getOpposite() {
-        return byId(this.idOpposite);
+        return byIndex(this.oppositeIndex);
     }
 
     public Direction rotateClockwise(Direction.Axis axis) {
@@ -270,11 +276,11 @@ public enum Direction implements StringIdentifiable {
     }
 
     public Vector3f getUnitVector() {
-        return new Vector3f(this.getOffsetX(), this.getOffsetY(), this.getOffsetZ());
+        return new Vector3f(this.floatVector);
     }
 
-    public String getName() {
-        return this.name;
+    public String getId() {
+        return this.id;
     }
 
     public Direction.Axis getAxis() {
@@ -286,12 +292,12 @@ public enum Direction implements StringIdentifiable {
      * no such direction}
      */
     @Nullable
-    public static Direction byName(@Nullable String name) {
-        return CODEC.byId(name);
+    public static Direction byId(@Nullable String id) {
+        return CODEC.byId(id);
     }
 
-    public static Direction byId(int id) {
-        return VALUES[MathHelper.abs(id % VALUES.length)];
+    public static Direction byIndex(int index) {
+        return VALUES[MathHelper.abs(index % VALUES.length)];
     }
 
     public static Direction fromHorizontalQuarterTurns(int quarterTurns) {
@@ -369,12 +375,12 @@ public enum Direction implements StringIdentifiable {
 
     @Override
     public String toString() {
-        return this.name;
+        return this.id;
     }
 
     @Override
     public String asString() {
-        return this.name;
+        return this.id;
     }
 
     private static DataResult<Direction> validateVertical(Direction direction) {
@@ -397,6 +403,10 @@ public enum Direction implements StringIdentifiable {
 
     public Vec3d getDoubleVector() {
         return this.doubleVector;
+    }
+
+    public Vector3fc getFloatVector() {
+        return this.floatVector;
     }
 
     /**
@@ -495,19 +505,19 @@ public enum Direction implements StringIdentifiable {
 
         public static final Direction.Axis[] VALUES = values();
         public static final StringIdentifiable.EnumCodec<Direction.Axis> CODEC = StringIdentifiable.createCodec(Direction.Axis::values);
-        private final String name;
+        private final String id;
 
-        Axis(final String name) {
-            this.name = name;
+        Axis(final String id) {
+            this.id = id;
         }
 
         @Nullable
-        public static Direction.Axis fromName(String name) {
-            return CODEC.byId(name);
+        public static Direction.Axis fromId(String id) {
+            return CODEC.byId(id);
         }
 
-        public String getName() {
-            return this.name;
+        public String getId() {
+            return this.id;
         }
 
         public boolean isVertical() {
@@ -528,7 +538,7 @@ public enum Direction implements StringIdentifiable {
 
         @Override
         public String toString() {
-            return this.name;
+            return this.id;
         }
 
         public static Direction.Axis pickRandomAxis(Random random) {
@@ -548,7 +558,7 @@ public enum Direction implements StringIdentifiable {
 
         @Override
         public String asString() {
-            return this.name;
+            return this.id;
         }
 
         public abstract int choose(int x, int y, int z);

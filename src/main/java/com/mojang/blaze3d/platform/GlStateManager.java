@@ -7,12 +7,10 @@ import com.mojang.jtracy.TracyClient;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
-import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.util.MacWindowUtil;
 import net.minecraft.util.Util;
 import net.minecraft.util.annotation.DeobfuscateClass;
@@ -45,7 +43,6 @@ public class GlStateManager {
     private static final GlStateManager.CullFaceState CULL = new GlStateManager.CullFaceState();
     private static final GlStateManager.PolygonOffsetState POLY_OFFSET = new GlStateManager.PolygonOffsetState();
     private static final GlStateManager.LogicOpState COLOR_LOGIC = new GlStateManager.LogicOpState();
-    private static final GlStateManager.StencilState STENCIL = new GlStateManager.StencilState();
     private static final GlStateManager.ScissorTestState SCISSOR = new GlStateManager.ScissorTestState();
     private static final GlStateManager.FramebufferState READ_FRAMEBUFFER = new GlStateManager.FramebufferState();
     private static final GlStateManager.FramebufferState DRAW_FRAMEBUFFER = new GlStateManager.FramebufferState();
@@ -56,32 +53,32 @@ public class GlStateManager {
     private static final GlStateManager.ColorMask COLOR_MASK = new GlStateManager.ColorMask();
 
     public static void _disableScissorTest() {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         SCISSOR.capState.disable();
     }
 
     public static void _enableScissorTest() {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         SCISSOR.capState.enable();
     }
 
     public static void _scissorBox(int x, int y, int width, int height) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GL20.glScissor(x, y, width, height);
     }
 
     public static void _disableDepthTest() {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         DEPTH.capState.disable();
     }
 
     public static void _enableDepthTest() {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         DEPTH.capState.enable();
     }
 
     public static void _depthFunc(int func) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         if (func != DEPTH.func) {
             DEPTH.func = func;
             GL11.glDepthFunc(func);
@@ -106,15 +103,6 @@ public class GlStateManager {
         BLEND.capState.enable();
     }
 
-    public static void _blendFunc(int srcFactor, int dstFactor) {
-        RenderSystem.assertOnRenderThread();
-        if (srcFactor != BLEND.srcFactorRGB || dstFactor != BLEND.dstFactorRGB) {
-            BLEND.srcFactorRGB = srcFactor;
-            BLEND.dstFactorRGB = dstFactor;
-            GL11.glBlendFunc(srcFactor, dstFactor);
-        }
-    }
-
     public static void _blendFuncSeparate(int srcFactorRGB, int dstFactorRGB, int srcFactorAlpha, int dstFactorAlpha) {
         RenderSystem.assertOnRenderThread();
         if (srcFactorRGB != BLEND.srcFactorRGB
@@ -127,11 +115,6 @@ public class GlStateManager {
             BLEND.dstFactorAlpha = dstFactorAlpha;
             glBlendFuncSeparate(srcFactorRGB, dstFactorRGB, srcFactorAlpha, dstFactorAlpha);
         }
-    }
-
-    public static void _blendEquation(int mode) {
-        RenderSystem.assertOnRenderThread();
-        GL14.glBlendEquation(mode);
     }
 
     public static int glGetProgrami(int program, int pname) {
@@ -221,11 +204,6 @@ public class GlStateManager {
         GL20.glUniform1fv(location, value);
     }
 
-    public static void _glUniform2(int location, IntBuffer value) {
-        RenderSystem.assertOnRenderThread();
-        GL20.glUniform2iv(location, value);
-    }
-
     public static void _glUniform2(int location, FloatBuffer value) {
         RenderSystem.assertOnRenderThread();
         GL20.glUniform2fv(location, value);
@@ -241,34 +219,14 @@ public class GlStateManager {
         GL20.glUniform3fv(location, value);
     }
 
-    public static void _glUniform4(int location, IntBuffer value) {
-        RenderSystem.assertOnRenderThread();
-        GL20.glUniform4iv(location, value);
-    }
-
     public static void _glUniform4(int location, FloatBuffer value) {
         RenderSystem.assertOnRenderThread();
         GL20.glUniform4fv(location, value);
     }
 
-    public static void _glUniformMatrix2(int location, boolean transpose, FloatBuffer value) {
+    public static void _glUniformMatrix4(int location, FloatBuffer floatBuffer) {
         RenderSystem.assertOnRenderThread();
-        GL20.glUniformMatrix2fv(location, transpose, value);
-    }
-
-    public static void _glUniformMatrix3(int location, boolean transpose, FloatBuffer value) {
-        RenderSystem.assertOnRenderThread();
-        GL20.glUniformMatrix3fv(location, transpose, value);
-    }
-
-    public static void _glUniformMatrix4(int location, boolean transpose, FloatBuffer value) {
-        RenderSystem.assertOnRenderThread();
-        GL20.glUniformMatrix4fv(location, transpose, value);
-    }
-
-    public static int _glGetAttribLocation(int program, CharSequence name) {
-        RenderSystem.assertOnRenderThread();
-        return GL20.glGetAttribLocation(program, name);
+        GL20.glUniformMatrix4fv(location, false, floatBuffer);
     }
 
     public static void _glBindAttribLocation(int program, int index, CharSequence name) {
@@ -277,56 +235,50 @@ public class GlStateManager {
     }
 
     public static int _glGenBuffers() {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         numBuffers++;
         PLOT_BUFFERS.setValue(numBuffers);
         return GL15.glGenBuffers();
     }
 
     public static int _glGenVertexArrays() {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         return GL30.glGenVertexArrays();
     }
 
     public static void _glBindBuffer(int target, int buffer) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GL15.glBindBuffer(target, buffer);
     }
 
     public static void _glBindVertexArray(int array) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GL30.glBindVertexArray(array);
     }
 
     public static void _glBufferData(int target, ByteBuffer data, int usage) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GL15.glBufferData(target, data, usage);
     }
 
     public static void _glBufferSubData(int i, int j, ByteBuffer byteBuffer) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GL15.glBufferSubData(i, j, byteBuffer);
     }
 
     public static void _glBufferData(int target, long size, int usage) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GL15.glBufferData(target, size, usage);
     }
 
     @Nullable
-    public static ByteBuffer mapBuffer(int target, int access) {
-        RenderSystem.assertOnRenderThreadOrInit();
-        return GL15.glMapBuffer(target, access);
-    }
-
-    @Nullable
     public static ByteBuffer _glMapBufferRange(int target, int offset, int length, int access) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         return GL30.glMapBufferRange(target, offset, length, access);
     }
 
     public static void _glUnmapBuffer(int target) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GL15.glUnmapBuffer(target);
     }
 
@@ -343,18 +295,13 @@ public class GlStateManager {
         GL15.glDeleteBuffers(buffer);
     }
 
-    public static void _glCopyTexSubImage2D(int target, int level, int xOffset, int yOffset, int x, int y, int width, int height) {
-        RenderSystem.assertOnRenderThreadOrInit();
-        GL20.glCopyTexSubImage2D(target, level, xOffset, yOffset, x, y, width, height);
-    }
-
     public static void _glDeleteVertexArrays(int array) {
         RenderSystem.assertOnRenderThread();
         GL30.glDeleteVertexArrays(array);
     }
 
     public static void _glBindFramebuffer(int target, int framebuffer) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
 
         boolean bl = switch (target) {
             case 36008 -> READ_FRAMEBUFFER.setBoundFramebuffer(framebuffer);
@@ -368,58 +315,28 @@ public class GlStateManager {
     }
 
     public static void _glBlitFrameBuffer(int srcX0, int srcY0, int srcX1, int srcY1, int dstX0, int dstY0, int dstX1, int dstY1, int mask, int filter) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GL30.glBlitFramebuffer(srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter);
     }
 
-    public static void _glBindRenderbuffer(int target, int renderbuffer) {
-        RenderSystem.assertOnRenderThreadOrInit();
-        GL30.glBindRenderbuffer(target, renderbuffer);
-    }
-
-    public static void _glDeleteRenderbuffers(int renderbuffer) {
-        RenderSystem.assertOnRenderThreadOrInit();
-        GL30.glDeleteRenderbuffers(renderbuffer);
-    }
-
     public static void _glDeleteFramebuffers(int framebuffer) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GL30.glDeleteFramebuffers(framebuffer);
     }
 
     public static int glGenFramebuffers() {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         return GL30.glGenFramebuffers();
     }
 
-    public static int glGenRenderbuffers() {
-        RenderSystem.assertOnRenderThreadOrInit();
-        return GL30.glGenRenderbuffers();
-    }
-
-    public static void _glRenderbufferStorage(int target, int internalFormat, int width, int height) {
-        RenderSystem.assertOnRenderThreadOrInit();
-        GL30.glRenderbufferStorage(target, internalFormat, width, height);
-    }
-
-    public static void _glFramebufferRenderbuffer(int target, int attachment, int renderbufferTarget, int renderbuffer) {
-        RenderSystem.assertOnRenderThreadOrInit();
-        GL30.glFramebufferRenderbuffer(target, attachment, renderbufferTarget, renderbuffer);
-    }
-
     public static int glCheckFramebufferStatus(int target) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         return GL30.glCheckFramebufferStatus(target);
     }
 
     public static void _glFramebufferTexture2D(int target, int attachment, int textureTarget, int texture, int level) {
-        RenderSystem.assertOnRenderThreadOrInit();
-        GL30.glFramebufferTexture2D(target, attachment, textureTarget, texture, level);
-    }
-
-    public static int getBoundFramebuffer() {
         RenderSystem.assertOnRenderThread();
-        return _getInteger(36006);
+        GL30.glFramebufferTexture2D(target, attachment, textureTarget, texture, level);
     }
 
     public static void glActiveTexture(int texture) {
@@ -522,13 +439,8 @@ public class GlStateManager {
         }
     }
 
-    public static void _texParameter(int target, int pname, float param) {
-        RenderSystem.assertOnRenderThreadOrInit();
-        GL11.glTexParameterf(target, pname, param);
-    }
-
     public static void _texParameter(int target, int pname, int param) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GL11.glTexParameteri(target, pname, param);
     }
 
@@ -537,21 +449,14 @@ public class GlStateManager {
     }
 
     public static int _genTexture() {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         numTextures++;
         PLOT_TEXTURES.setValue(numTextures);
         return GL11.glGenTextures();
     }
 
-    public static void _genTextures(int[] textures) {
-        RenderSystem.assertOnRenderThreadOrInit();
-        numTextures += textures.length;
-        PLOT_TEXTURES.setValue(numTextures);
-        GL11.glGenTextures(textures);
-    }
-
     public static void _deleteTexture(int texture) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GL11.glDeleteTextures(texture);
 
         for (GlStateManager.Texture2DState texture2DState : TEXTURES) {
@@ -564,24 +469,8 @@ public class GlStateManager {
         PLOT_TEXTURES.setValue(numTextures);
     }
 
-    public static void _deleteTextures(int[] textures) {
-        RenderSystem.assertOnRenderThreadOrInit();
-
-        for (GlStateManager.Texture2DState texture2DState : TEXTURES) {
-            for (int i : textures) {
-                if (texture2DState.boundTexture == i) {
-                    texture2DState.boundTexture = -1;
-                }
-            }
-        }
-
-        GL11.glDeleteTextures(textures);
-        numTextures -= textures.length;
-        PLOT_TEXTURES.setValue(numTextures);
-    }
-
     public static void _bindTexture(int texture) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         if (texture != TEXTURES[activeTexture].boundTexture) {
             TEXTURES[activeTexture].boundTexture = texture;
             GL11.glBindTexture(GlConst.GL_TEXTURE_2D, texture);
@@ -595,38 +484,18 @@ public class GlStateManager {
     public static void _texImage2D(
         int target, int level, int internalFormat, int width, int height, int border, int format, int type, @Nullable IntBuffer pixels
     ) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GL11.glTexImage2D(target, level, internalFormat, width, height, border, format, type, pixels);
     }
 
     public static void _texSubImage2D(int target, int level, int offsetX, int offsetY, int width, int height, int format, int type, long pixels) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GL11.glTexSubImage2D(target, level, offsetX, offsetY, width, height, format, type, pixels);
     }
 
-    public static void upload(
-        int level, int offsetX, int offsetY, int width, int height, NativeImage.Format format, IntBuffer pixels, Consumer<IntBuffer> closer
-    ) {
-        if (!RenderSystem.isOnRenderThreadOrInit()) {
-            RenderSystem.recordRenderCall(() -> _upload(level, offsetX, offsetY, width, height, format, pixels, closer));
-        } else {
-            _upload(level, offsetX, offsetY, width, height, format, pixels, closer);
-        }
-    }
-
-    private static void _upload(
-        int level, int offsetX, int offsetY, int width, int height, NativeImage.Format format, IntBuffer pixels, Consumer<IntBuffer> closer
-    ) {
-        try {
-            RenderSystem.assertOnRenderThreadOrInit();
-            _pixelStore(GlConst.GL_UNPACK_ROW_LENGTH, width);
-            _pixelStore(GlConst.GL_UNPACK_SKIP_PIXELS, 0);
-            _pixelStore(GlConst.GL_UNPACK_SKIP_ROWS, 0);
-            format.setUnpackAlignment();
-            GL11.glTexSubImage2D(3553, level, offsetX, offsetY, width, height, format.toGl(), 5121, pixels);
-        } finally {
-            closer.accept(pixels);
-        }
+    public static void _texSubImage2D(int i, int j, int k, int l, int m, int n, int o, int p, IntBuffer intBuffer) {
+        RenderSystem.assertOnRenderThread();
+        GL11.glTexSubImage2D(i, j, k, l, m, n, o, p, intBuffer);
     }
 
     public static void _getTexImage(int target, int level, int format, int type, long pixels) {
@@ -635,7 +504,7 @@ public class GlStateManager {
     }
 
     public static void _viewport(int x, int y, int width, int height) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GlStateManager.Viewport.INSTANCE.x = x;
         GlStateManager.Viewport.INSTANCE.y = y;
         GlStateManager.Viewport.INSTANCE.width = width;
@@ -654,51 +523,18 @@ public class GlStateManager {
         }
     }
 
-    public static void _stencilFunc(int func, int ref, int mask) {
-        RenderSystem.assertOnRenderThread();
-        if (func != STENCIL.subState.func || func != STENCIL.subState.ref || func != STENCIL.subState.mask) {
-            STENCIL.subState.func = func;
-            STENCIL.subState.ref = ref;
-            STENCIL.subState.mask = mask;
-            GL11.glStencilFunc(func, ref, mask);
-        }
-    }
-
-    public static void _stencilMask(int mask) {
-        RenderSystem.assertOnRenderThread();
-        if (mask != STENCIL.mask) {
-            STENCIL.mask = mask;
-            GL11.glStencilMask(mask);
-        }
-    }
-
-    public static void _stencilOp(int sfail, int dpfail, int dppass) {
-        RenderSystem.assertOnRenderThread();
-        if (sfail != STENCIL.sfail || dpfail != STENCIL.dpfail || dppass != STENCIL.dppass) {
-            STENCIL.sfail = sfail;
-            STENCIL.dpfail = dpfail;
-            STENCIL.dppass = dppass;
-            GL11.glStencilOp(sfail, dpfail, dppass);
-        }
-    }
-
     public static void _clearDepth(double depth) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GL11.glClearDepth(depth);
     }
 
     public static void _clearColor(float red, float green, float blue, float alpha) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GL11.glClearColor(red, green, blue, alpha);
     }
 
-    public static void _clearStencil(int stencil) {
-        RenderSystem.assertOnRenderThread();
-        GL11.glClearStencil(stencil);
-    }
-
     public static void _clear(int mask) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GL11.glClear(mask);
         if (MacWindowUtil.field_52734) {
             _getError();
@@ -736,7 +572,7 @@ public class GlStateManager {
     }
 
     public static void _pixelStore(int pname, int param) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GL11.glPixelStorei(pname, param);
     }
 
@@ -761,22 +597,22 @@ public class GlStateManager {
     }
 
     public static int _getInteger(int pname) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         return GL11.glGetInteger(pname);
     }
 
     public static long _glFenceSync(int condition, int flags) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         return GL32.glFenceSync(condition, flags);
     }
 
     public static int _glClientWaitSync(long sync, int flags, long timeoutNanos) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         return GL32.glClientWaitSync(sync, flags, timeoutNanos);
     }
 
     public static void _glDeleteSync(long sync) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         GL32.glDeleteSync(sync);
     }
 
@@ -807,7 +643,7 @@ public class GlStateManager {
         }
 
         public void setState(boolean state) {
-            RenderSystem.assertOnRenderThreadOrInit();
+            RenderSystem.assertOnRenderThread();
             if (state != this.state) {
                 this.state = state;
                 if (state) {
@@ -830,7 +666,6 @@ public class GlStateManager {
     @Environment(EnvType.CLIENT)
     static class CullFaceState {
         public final GlStateManager.CapabilityTracker capState = new GlStateManager.CapabilityTracker(GL11.GL_CULL_FACE);
-        public int mode = 1029;
     }
 
     @Environment(EnvType.CLIENT)
@@ -881,6 +716,7 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     public enum LogicOp {
+        NONE(-1),
         AND(5377),
         AND_INVERTED(5380),
         AND_REVERSE(5378),
@@ -914,7 +750,6 @@ public class GlStateManager {
     @Environment(EnvType.CLIENT)
     static class PolygonOffsetState {
         public final GlStateManager.CapabilityTracker capFill = new GlStateManager.CapabilityTracker(32823);
-        public final GlStateManager.CapabilityTracker capLine = new GlStateManager.CapabilityTracker(GL11.GL_POLYGON_OFFSET_LINE);
         public float factor;
         public float units;
     }
@@ -951,22 +786,6 @@ public class GlStateManager {
     }
 
     @Environment(EnvType.CLIENT)
-    static class StencilState {
-        public final GlStateManager.StencilSubState subState = new GlStateManager.StencilSubState();
-        public int mask = -1;
-        public int sfail = 7680;
-        public int dpfail = 7680;
-        public int dppass = 7680;
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class StencilSubState {
-        public int func = 519;
-        public int ref;
-        public int mask = -1;
-    }
-
-    @Environment(EnvType.CLIENT)
     static class Texture2DState {
         public int boundTexture;
     }
@@ -975,10 +794,10 @@ public class GlStateManager {
     public enum Viewport {
         INSTANCE;
 
-        protected int x;
-        protected int y;
-        protected int width;
-        protected int height;
+        int x;
+        int y;
+        int width;
+        int height;
 
         public static int getX() {
             return INSTANCE.x;

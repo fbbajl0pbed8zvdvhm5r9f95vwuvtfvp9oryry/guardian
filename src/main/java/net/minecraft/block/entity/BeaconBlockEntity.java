@@ -23,7 +23,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.ContainerLock;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.registry.Registries;
@@ -41,7 +40,6 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.Nameable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -285,12 +283,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
 
     @Nullable
     private static RegistryEntry<StatusEffect> readStatusEffect(NbtCompound nbt, String key) {
-        if (nbt.contains(key, NbtElement.STRING_TYPE)) {
-            Identifier identifier = Identifier.tryParse(nbt.getString(key));
-            return identifier == null ? null : Registries.STATUS_EFFECT.getEntry(identifier).map(BeaconBlockEntity::getEffectOrNull).orElse(null);
-        } else {
-            return null;
-        }
+        return nbt.get(key, Registries.STATUS_EFFECT.getEntryCodec()).filter(EFFECTS::contains).orElse(null);
     }
 
     @Override
@@ -298,10 +291,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
         super.readNbt(nbt, registries);
         this.primary = readStatusEffect(nbt, "primary_effect");
         this.secondary = readStatusEffect(nbt, "secondary_effect");
-        if (nbt.contains("CustomName")) {
-            this.customName = tryParseCustomName(nbt.get("CustomName"), registries);
-        }
-
+        this.customName = tryParseCustomName(nbt.get("CustomName"), registries);
         this.lock = ContainerLock.fromNbt(nbt, registries);
     }
 
@@ -311,10 +301,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
         writeStatusEffect(nbt, "primary_effect", this.primary);
         writeStatusEffect(nbt, "secondary_effect", this.secondary);
         nbt.putInt("Levels", this.level);
-        if (this.customName != null) {
-            nbt.put("CustomName", TextCodecs.CODEC, registries.getOps(NbtOps.INSTANCE), this.customName);
-        }
-
+        nbt.putNullable("CustomName", TextCodecs.CODEC, registries.getOps(NbtOps.INSTANCE), this.customName);
         this.lock.writeNbt(nbt, registries);
     }
 

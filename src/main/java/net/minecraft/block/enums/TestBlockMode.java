@@ -1,5 +1,6 @@
 package net.minecraft.block.enums;
 
+import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.function.IntFunction;
 import net.minecraft.network.codec.PacketCodec;
@@ -17,7 +18,7 @@ public enum TestBlockMode implements StringIdentifiable {
     private static final IntFunction<TestBlockMode> INDEX_MAPPER = ValueLists.createIndexToValueFunction(
         mode -> mode.index, values(), ValueLists.OutOfBoundsHandling.ZERO
     );
-    public static final StringIdentifiable.EnumCodec<TestBlockMode> CODEC = StringIdentifiable.createCodec(TestBlockMode::values);
+    public static final Codec<TestBlockMode> CODEC = StringIdentifiable.createCodec(TestBlockMode::values);
     public static final PacketCodec<ByteBuf, TestBlockMode> PACKET_CODEC = PacketCodecs.indexed(INDEX_MAPPER, mode -> mode.index);
     private final int index;
     private final String id;

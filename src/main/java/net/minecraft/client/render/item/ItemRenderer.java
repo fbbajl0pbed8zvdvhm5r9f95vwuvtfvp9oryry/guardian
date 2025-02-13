@@ -12,7 +12,6 @@ import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.VertexConsumers;
-import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
@@ -20,9 +19,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MatrixUtil;
-import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -43,19 +40,6 @@ public class ItemRenderer {
         this.itemModelManager = itemModelManager;
     }
 
-    private static void renderBakedItemModel(BakedModel model, int[] tints, int light, int overlay, MatrixStack matrices, VertexConsumer vertexConsumer) {
-        Random random = Random.create();
-        long l = 42L;
-
-        for (Direction direction : Direction.values()) {
-            random.setSeed(42L);
-            renderBakedItemQuads(matrices, vertexConsumer, model.getQuads(null, direction, random), tints, light, overlay);
-        }
-
-        random.setSeed(42L);
-        renderBakedItemQuads(matrices, vertexConsumer, model.getQuads(null, null, random), tints, light, overlay);
-    }
-
     public static void renderItem(
         ModelTransformationMode transformationMode,
         MatrixStack matrices,
@@ -63,7 +47,7 @@ public class ItemRenderer {
         int light,
         int overlay,
         int[] tints,
-        BakedModel model,
+        List<BakedQuad> quads,
         RenderLayer layer,
         ItemRenderState.Glint glint
     ) {
@@ -81,7 +65,7 @@ public class ItemRenderer {
             vertexConsumer = getItemGlintConsumer(vertexConsumers, layer, true, glint != ItemRenderState.Glint.NONE);
         }
 
-        renderBakedItemModel(model, tints, light, overlay, matrices, vertexConsumer);
+        renderBakedItemQuads(matrices, vertexConsumer, quads, tints, light, overlay);
     }
 
     public static VertexConsumer getArmorGlintConsumer(VertexConsumerProvider provider, RenderLayer layer, boolean glint) {
@@ -117,7 +101,7 @@ public class ItemRenderer {
             float h;
             float j;
             if (bakedQuad.hasTint()) {
-                int i = getTint(tints, bakedQuad.getTintIndex());
+                int i = getTint(tints, bakedQuad.tintIndex());
                 f = ColorHelper.getAlpha(i) / 255.0F;
                 g = ColorHelper.getRed(i) / 255.0F;
                 h = ColorHelper.getGreen(i) / 255.0F;
@@ -143,14 +127,13 @@ public class ItemRenderer {
         @Nullable World world,
         int seed
     ) {
-        this.renderItem(null, stack, transformationMode, false, matrices, vertexConsumers, world, light, overlay, seed);
+        this.renderItem(null, stack, transformationMode, matrices, vertexConsumers, world, light, overlay, seed);
     }
 
     public void renderItem(
         @Nullable LivingEntity entity,
         ItemStack stack,
         ModelTransformationMode transformationMode,
-        boolean leftHanded,
         MatrixStack matrices,
         VertexConsumerProvider vertexConsumers,
         @Nullable World world,
@@ -158,7 +141,7 @@ public class ItemRenderer {
         int overlay,
         int seed
     ) {
-        this.itemModelManager.update(this.itemRenderState, stack, transformationMode, leftHanded, world, entity, seed);
+        this.itemModelManager.clearAndUpdate(this.itemRenderState, stack, transformationMode, world, entity, seed);
         this.itemRenderState.render(matrices, vertexConsumers, light, overlay);
     }
 }

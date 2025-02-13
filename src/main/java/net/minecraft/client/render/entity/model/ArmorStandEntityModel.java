@@ -81,15 +81,15 @@ public class ArmorStandEntityModel extends ArmorStandArmorEntityModel {
         this.leftArm.visible = armorStandEntityRenderState.showArms;
         this.rightArm.visible = armorStandEntityRenderState.showArms;
         this.basePlate.visible = armorStandEntityRenderState.showBasePlate;
-        this.rightBodyStick.pitch = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.getPitch();
-        this.rightBodyStick.yaw = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.getYaw();
-        this.rightBodyStick.roll = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.getRoll();
-        this.leftBodyStick.pitch = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.getPitch();
-        this.leftBodyStick.yaw = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.getYaw();
-        this.leftBodyStick.roll = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.getRoll();
-        this.shoulderStick.pitch = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.getPitch();
-        this.shoulderStick.yaw = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.getYaw();
-        this.shoulderStick.roll = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.getRoll();
+        this.rightBodyStick.pitch = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.pitch();
+        this.rightBodyStick.yaw = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.yaw();
+        this.rightBodyStick.roll = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.roll();
+        this.leftBodyStick.pitch = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.pitch();
+        this.leftBodyStick.yaw = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.yaw();
+        this.leftBodyStick.roll = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.roll();
+        this.shoulderStick.pitch = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.pitch();
+        this.shoulderStick.yaw = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.yaw();
+        this.shoulderStick.roll = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.roll();
     }
 
     @Override

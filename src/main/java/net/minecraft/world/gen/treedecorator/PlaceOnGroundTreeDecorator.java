@@ -3,6 +3,7 @@ package net.minecraft.world.gen.treedecorator;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.BlockBox;
@@ -75,7 +76,8 @@ public class PlaceOnGroundTreeDecorator extends TreeDecorator {
 
     private void generate(TreeDecorator.Generator generator, BlockPos pos) {
         BlockPos blockPos = pos.up();
-        if (generator.getWorld().testBlockState(blockPos, state -> state.isAir() || state.isOf(Blocks.VINE)) && TreeFeature.isSoil(generator.getWorld(), pos)) {
+        if (generator.getWorld().testBlockState(blockPos, state -> state.isAir() || state.isOf(Blocks.VINE))
+            && generator.matches(pos, AbstractBlock.AbstractBlockState::isOpaqueFullCube)) {
             generator.replace(blockPos, this.blockStateProvider.get(generator.getRandom(), blockPos));
         }
     }

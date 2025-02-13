@@ -15,7 +15,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtHelper;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -65,16 +64,13 @@ public class EndCrystalEntity extends Entity {
 
     @Override
     protected void writeCustomDataToNbt(NbtCompound nbt) {
-        if (this.getBeamTarget() != null) {
-            nbt.put("beam_target", NbtHelper.fromBlockPos(this.getBeamTarget()));
-        }
-
+        nbt.putNullable("beam_target", BlockPos.CODEC, this.getBeamTarget());
         nbt.putBoolean("ShowBottom", this.shouldShowBottom());
     }
 
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
-        NbtHelper.toBlockPos(nbt, "beam_target").ifPresent(this::setBeamTarget);
+        this.setBeamTarget(nbt.get("beam_target", BlockPos.CODEC).orElse(null));
         if (nbt.contains("ShowBottom", NbtElement.BYTE_TYPE)) {
             this.setShowBottom(nbt.getBoolean("ShowBottom"));
         }

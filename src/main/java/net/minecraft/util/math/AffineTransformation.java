@@ -9,6 +9,7 @@ import net.minecraft.util.dynamic.Codecs;
 import org.apache.commons.lang3.tuple.Triple;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -22,7 +23,7 @@ import org.joml.Vector3f;
  * <p>This class is immutable; its matrix is lazily decomposed upon demand.
  */
 public final class AffineTransformation {
-    private final Matrix4f matrix;
+    private final Matrix4fc matrix;
     public static final Codec<AffineTransformation> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 Codecs.VECTOR_3F.fieldOf("translation").forGetter(affineTransformation -> affineTransformation.translation),
@@ -54,7 +55,7 @@ public final class AffineTransformation {
         return affineTransformation;
     });
 
-    public AffineTransformation(@Nullable Matrix4f matrix) {
+    public AffineTransformation(@Nullable Matrix4fc matrix) {
         if (matrix == null) {
             this.matrix = new Matrix4f();
         } else {
@@ -78,7 +79,7 @@ public final class AffineTransformation {
     }
 
     public AffineTransformation multiply(AffineTransformation other) {
-        Matrix4f matrix4f = this.getMatrix();
+        Matrix4f matrix4f = this.copyMatrix();
         matrix4f.mul(other.getMatrix());
         return new AffineTransformation(matrix4f);
     }
@@ -89,7 +90,7 @@ public final class AffineTransformation {
             return this;
         }
 
-        Matrix4f matrix4f = this.getMatrix().invert();
+        Matrix4f matrix4f = this.copyMatrix().invertAffine();
         return matrix4f.isFinite() ? new AffineTransformation(matrix4f) : null;
     }
 
@@ -128,7 +129,11 @@ public final class AffineTransformation {
         return matrix4f;
     }
 
-    public Matrix4f getMatrix() {
+    public Matrix4fc getMatrix() {
+        return this.matrix;
+    }
+
+    public Matrix4f copyMatrix() {
         return new Matrix4f(this.matrix);
     }
 

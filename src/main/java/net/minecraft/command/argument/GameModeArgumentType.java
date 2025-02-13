@@ -18,7 +18,7 @@ import net.minecraft.text.Text;
 import net.minecraft.world.GameMode;
 
 public class GameModeArgumentType implements ArgumentType<GameMode> {
-    private static final Collection<String> EXAMPLES = Stream.of(GameMode.SURVIVAL, GameMode.CREATIVE).map(GameMode::getName).collect(Collectors.toList());
+    private static final Collection<String> EXAMPLES = Stream.of(GameMode.SURVIVAL, GameMode.CREATIVE).map(GameMode::getId).collect(Collectors.toList());
     private static final GameMode[] VALUES = GameMode.values();
     private static final DynamicCommandExceptionType INVALID_GAME_MODE_EXCEPTION = new DynamicCommandExceptionType(
         gameMode -> Text.stringifiedTranslatable("argument.gamemode.invalid", gameMode)
@@ -26,7 +26,7 @@ public class GameModeArgumentType implements ArgumentType<GameMode> {
 
     public GameMode parse(StringReader stringReader) throws CommandSyntaxException {
         String string = stringReader.readUnquotedString();
-        GameMode gameMode = GameMode.byName(string, null);
+        GameMode gameMode = GameMode.byId(string, null);
         if (gameMode == null) {
             throw INVALID_GAME_MODE_EXCEPTION.createWithContext(stringReader, string);
         } else {
@@ -37,7 +37,7 @@ public class GameModeArgumentType implements ArgumentType<GameMode> {
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
         return context.getSource() instanceof CommandSource
-            ? CommandSource.suggestMatching(Arrays.stream(VALUES).map(GameMode::getName), builder)
+            ? CommandSource.suggestMatching(Arrays.stream(VALUES).map(GameMode::getId), builder)
             : Suggestions.empty();
     }
 

@@ -660,6 +660,10 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
     private static Vec2f applyDirectionalMovementSpeedFactors(Vec2f vec) {
         float f = vec.length();
+        if (f <= 0.0F) {
+            return vec;
+        }
+
         Vec2f vec2f = vec.multiply(1.0F / f);
         float g = getDirectionalMovementSpeedMultiplier(vec2f);
         float h = Math.min(f * g, 1.0F);

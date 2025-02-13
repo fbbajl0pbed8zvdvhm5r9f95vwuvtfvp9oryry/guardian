@@ -103,7 +103,7 @@ public class SinglePoolElement extends StructurePoolElement {
         for (StructureTemplate.StructureBlockInfo structureBlockInfo : list) {
             NbtCompound nbtCompound = structureBlockInfo.nbt();
             if (nbtCompound != null) {
-                StructureBlockMode structureBlockMode = StructureBlockMode.valueOf(nbtCompound.getString("mode"));
+                StructureBlockMode structureBlockMode = nbtCompound.get("mode", StructureBlockMode.CODEC).orElseThrow();
                 if (structureBlockMode == StructureBlockMode.DATA) {
                     list2.add(structureBlockInfo);
                 }
@@ -189,6 +189,11 @@ public class SinglePoolElement extends StructurePoolElement {
     @Override
     public String toString() {
         return "Single[" + this.location + "]";
+    }
+
+    @VisibleForTesting
+    public Identifier getIdOrThrow() {
+        return this.location.orThrow();
     }
 }
 

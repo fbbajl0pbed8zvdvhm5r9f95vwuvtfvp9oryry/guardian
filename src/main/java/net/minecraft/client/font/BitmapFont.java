@@ -16,6 +16,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
@@ -80,9 +81,17 @@ public class BitmapFont implements Font {
                     }
 
                     @Override
-                    public void upload(int x, int y) {
-                        BitmapFontGlyph.this.image
-                            .upload(0, x, y, BitmapFontGlyph.this.x, BitmapFontGlyph.this.y, BitmapFontGlyph.this.width, BitmapFontGlyph.this.height, false);
+                    public void upload(int x, int y, DrawableTexture drawableTexture) {
+                        drawableTexture.copyTo(
+                            BitmapFontGlyph.this.image,
+                            0,
+                            x,
+                            y,
+                            BitmapFontGlyph.this.width,
+                            BitmapFontGlyph.this.height,
+                            BitmapFontGlyph.this.x,
+                            BitmapFontGlyph.this.y
+                        );
                     }
 
                     @Override

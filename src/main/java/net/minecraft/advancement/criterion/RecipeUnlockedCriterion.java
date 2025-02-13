@@ -9,7 +9,6 @@ import net.minecraft.predicate.entity.LootContextPredicate;
 import net.minecraft.recipe.Recipe;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
 
 public class RecipeUnlockedCriterion extends AbstractCriterion<RecipeUnlockedCriterion.Conditions> {
@@ -30,7 +29,7 @@ public class RecipeUnlockedCriterion extends AbstractCriterion<RecipeUnlockedCri
         public static final Codec<RecipeUnlockedCriterion.Conditions> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     EntityPredicate.LOOT_CONTEXT_PREDICATE_CODEC.optionalFieldOf("player").forGetter(RecipeUnlockedCriterion.Conditions::player),
-                    RegistryKey.createCodec(RegistryKeys.RECIPE).fieldOf("recipe").forGetter(RecipeUnlockedCriterion.Conditions::recipe)
+                    Recipe.KEY_CODEC.fieldOf("recipe").forGetter(RecipeUnlockedCriterion.Conditions::recipe)
                 )
                 .apply(instance, RecipeUnlockedCriterion.Conditions::new)
         );

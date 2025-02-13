@@ -16,7 +16,7 @@ public class OverlayTexture implements AutoCloseable {
     public static final int field_32954 = 3;
     public static final int field_32955 = 10;
     public static final int DEFAULT_UV = packUv(0, 10);
-    private final NativeImageBackedTexture texture = new NativeImageBackedTexture(16, 16, false);
+    private final NativeImageBackedTexture texture = new NativeImageBackedTexture("Entity Color Overlay", 16, 16, false);
 
     public OverlayTexture() {
         NativeImage nativeImage = this.texture.getImage();
@@ -36,7 +36,7 @@ public class OverlayTexture implements AutoCloseable {
         this.texture.bindTexture();
         this.texture.setFilter(false, false);
         this.texture.setClamp(true);
-        nativeImage.upload(0, 0, 0, 0, 0, nativeImage.getWidth(), nativeImage.getHeight(), false);
+        this.texture.upload();
         RenderSystem.activeTexture(GlConst.GL_TEXTURE0);
     }
 
@@ -46,7 +46,7 @@ public class OverlayTexture implements AutoCloseable {
     }
 
     public void setupOverlayColor() {
-        RenderSystem.setupOverlayColor(this.texture.getGlId(), 16);
+        RenderSystem.setupOverlayColor(this.texture.get());
     }
 
     public static int getU(float whiteOverlayProgress) {

@@ -18,50 +18,18 @@ import net.minecraft.util.JsonHelper;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
-public class ModelElement {
+public record ModelElement(
+    Vector3fc from, Vector3fc to, Map<Direction, ModelElementFace> faces, @Nullable ModelRotation rotation, boolean shade, int lightEmission
+) {
     private static final boolean field_32785 = false;
     private static final float field_32786 = -16.0F;
     private static final float field_32787 = 32.0F;
-    public final Vector3f from;
-    public final Vector3f to;
-    public final Map<Direction, ModelElementFace> faces;
-    @Nullable
-    public final ModelRotation rotation;
-    public final boolean shade;
-    public final int lightEmission;
 
-    public ModelElement(Vector3f from, Vector3f to, Map<Direction, ModelElementFace> faces) {
-        this(from, to, faces, null, true, 0);
-    }
-
-    public ModelElement(Vector3f from, Vector3f to, Map<Direction, ModelElementFace> faces, @Nullable ModelRotation rotation, boolean shade, int lightEmission) {
-        this.from = from;
-        this.to = to;
-        this.faces = faces;
-        this.rotation = rotation;
-        this.shade = shade;
-        this.lightEmission = lightEmission;
-        this.initTextures();
-    }
-
-    private void initTextures() {
-        for (Entry<Direction, ModelElementFace> entry : this.faces.entrySet()) {
-            float[] fs = this.getRotatedMatrix(entry.getKey());
-            entry.getValue().textureData().setUvs(fs);
-        }
-    }
-
-    private float[] getRotatedMatrix(Direction direction) {
-        return switch (direction) {
-            case DOWN -> new float[]{this.from.x(), 16.0F - this.to.z(), this.to.x(), 16.0F - this.from.z()};
-            case UP -> new float[]{this.from.x(), this.from.z(), this.to.x(), this.to.z()};
-            case NORTH -> new float[]{16.0F - this.to.x(), 16.0F - this.to.y(), 16.0F - this.from.x(), 16.0F - this.from.y()};
-            case SOUTH -> new float[]{this.from.x(), 16.0F - this.to.y(), this.to.x(), 16.0F - this.from.y()};
-            case WEST -> new float[]{this.from.z(), 16.0F - this.to.y(), this.to.z(), 16.0F - this.from.y()};
-            case EAST -> new float[]{16.0F - this.to.z(), 16.0F - this.to.y(), 16.0F - this.from.z(), 16.0F - this.from.y()};
-        };
+    public ModelElement(Vector3fc vector3fc, Vector3fc vector3fc2, Map<Direction, ModelElementFace> faces) {
+        this(vector3fc, vector3fc2, faces, null, true, 0);
     }
 
     @Environment(EnvType.CLIENT)
@@ -122,7 +90,7 @@ public class ModelElement {
 
         private Direction.Axis deserializeAxis(JsonObject object) {
             String string = JsonHelper.getString(object, "axis");
-            Direction.Axis axis = Direction.Axis.fromName(string.toLowerCase(Locale.ROOT));
+            Direction.Axis axis = Direction.Axis.fromId(string.toLowerCase(Locale.ROOT));
             if (axis == null) {
                 throw new JsonParseException("Invalid rotation axis: " + string);
             } else {
@@ -152,7 +120,7 @@ public class ModelElement {
         }
 
         private Direction getDirection(String name) {
-            Direction direction = Direction.byName(name);
+            Direction direction = Direction.byId(name);
             if (direction == null) {
                 throw new JsonParseException("Unknown facing: " + name);
             } else {

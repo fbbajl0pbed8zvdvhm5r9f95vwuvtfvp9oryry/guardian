@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -45,7 +44,7 @@ public class FireflyBushBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public boolean isFertilizable(WorldView world, BlockPos pos, BlockState state) {
-        return true;
+        return Fertilizable.canSpread(world, pos, state);
     }
 
     @Override
@@ -55,7 +54,7 @@ public class FireflyBushBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public void grow(ServerWorld world, Random random, BlockPos pos, BlockState state) {
-        dropStack(world, pos, new ItemStack(this));
+        Fertilizable.findPosToSpreadTo(world, pos, state).ifPresent(blockPos -> world.setBlockState(blockPos, this.getDefaultState()));
     }
 }
 

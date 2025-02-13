@@ -216,7 +216,7 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, ReadableC
             int i = buf.readByte();
             PalettedContainer.Data<T> data = this.getCompatibleData(this.data, i);
             data.palette.readPacket(buf);
-            buf.readLongArray(data.storage.getData());
+            buf.readFixedLengthLongArray(data.storage.getData());
             this.data = data;
         } finally {
             this.unlock();
@@ -389,7 +389,7 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, ReadableC
         public void writePacket(PacketByteBuf buf) {
             buf.writeByte(this.storage.getElementBits());
             this.palette.writePacket(buf);
-            buf.writeLongArray(this.storage.getData());
+            buf.writeFixedLengthLongArray(this.storage.getData());
         }
 
         public PalettedContainer.Data<T> copy(PaletteResizeListener<T> resizeListener) {

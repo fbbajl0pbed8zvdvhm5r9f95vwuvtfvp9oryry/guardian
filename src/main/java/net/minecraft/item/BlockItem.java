@@ -142,8 +142,9 @@ public class BlockItem extends Item {
     }
 
     protected boolean canPlace(ItemPlacementContext context, BlockState state) {
+        PlayerEntity playerEntity = context.getPlayer();
         return (!this.checkStatePlacement() || state.canPlaceAt(context.getWorld(), context.getBlockPos()))
-            && context.getWorld().canPlace(state, context.getBlockPos(), ShapeContext.absent());
+            && context.getWorld().canPlace(state, context.getBlockPos(), ShapeContext.ofPlacement(playerEntity));
     }
 
     protected boolean checkStatePlacement() {

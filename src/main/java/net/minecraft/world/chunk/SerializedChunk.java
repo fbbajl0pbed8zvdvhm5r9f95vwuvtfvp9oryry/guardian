@@ -84,6 +84,8 @@ public record SerializedChunk(
     private static final Codec<PalettedContainer<BlockState>> CODEC = PalettedContainer.createPalettedContainerCodec(
         Block.STATE_IDS, BlockState.CODEC, PalettedContainer.PaletteProvider.BLOCK_STATE, Blocks.AIR.getDefaultState()
     );
+    private static final Codec<List<Tick<Block>>> BLOCK_TICKS_CODEC = Tick.createCodec(Registries.BLOCK.getCodec()).listOf();
+    private static final Codec<List<Tick<Fluid>>> FLUID_TICKS_CODEC = Tick.createCodec(Registries.FLUID.getCodec()).listOf();
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String UPGRADE_DATA_KEY = "UpgradeData";
     private static final String BLOCK_TICKS = "block_ticks";
@@ -105,7 +107,7 @@ public record SerializedChunk(
         ChunkPos chunkPos = new ChunkPos(nbt.getInt("xPos"), nbt.getInt("zPos"));
         long l = nbt.getLong("LastUpdate");
         long m = nbt.getLong("InhabitedTime");
-        ChunkStatus chunkStatus = ChunkStatus.byId(nbt.getString("Status"));
+        ChunkStatus chunkStatus = nbt.get("Status", ChunkStatus.CODEC).orElse(ChunkStatus.EMPTY);
         UpgradeData upgradeData = nbt.contains("UpgradeData", NbtElement.COMPOUND_TYPE)
             ? new UpgradeData(nbt.getCompound("UpgradeData"), world)
             : UpgradeData.NO_UPGRADE_DATA;
@@ -123,18 +125,14 @@ public record SerializedChunk(
         Map<Heightmap.Type, long[]> map = new EnumMap<>(Heightmap.Type.class);
 
         for (Heightmap.Type type : chunkStatus.getHeightmapTypes()) {
-            String string = type.getName();
+            String string = type.getId();
             if (nbtCompound.contains(string, NbtElement.LONG_ARRAY_TYPE)) {
                 map.put(type, nbtCompound.getLongArray(string));
             }
         }
 
-        List<Tick<Block>> list = Tick.tick(
-            nbt.getList("block_ticks", NbtElement.COMPOUND_TYPE), id -> Registries.BLOCK.getOptionalValue(Identifier.tryParse(id)), chunkPos
-        );
-        List<Tick<Fluid>> list2 = Tick.tick(
-            nbt.getList("fluid_ticks", NbtElement.COMPOUND_TYPE), id -> Registries.FLUID.getOptionalValue(Identifier.tryParse(id)), chunkPos
-        );
+        List<Tick<Block>> list = Tick.filter(nbt.get("block_ticks", BLOCK_TICKS_CODEC).orElse(List.of()), chunkPos);
+        List<Tick<Fluid>> list2 = Tick.filter(nbt.get("fluid_ticks", FLUID_TICKS_CODEC).orElse(List.of()), chunkPos);
         Chunk.TickSchedulers tickSchedulers = new Chunk.TickSchedulers(list, list2);
         NbtList nbtList = nbt.getList("PostProcessing", NbtElement.LIST_TYPE);
         ShortList[] shortLists = new ShortList[nbtList.size()];
@@ -440,14 +438,8 @@ public record SerializedChunk(
         nbtCompound.putLong("LastUpdate", this.lastUpdateTime);
         nbtCompound.putLong("InhabitedTime", this.inhabitedTime);
         nbtCompound.putString("Status", Registries.CHUNK_STATUS.getId(this.chunkStatus).toString());
-        if (this.blendingData != null) {
-            nbtCompound.put("blending_data", BlendingData.Serialized.CODEC, this.blendingData);
-        }
-
-        if (this.belowZeroRetrogen != null) {
-            nbtCompound.put("below_zero_retrogen", BelowZeroRetrogen.CODEC, this.belowZeroRetrogen);
-        }
-
+        nbtCompound.putNullable("blending_data", BlendingData.Serialized.CODEC, this.blendingData);
+        nbtCompound.putNullable("below_zero_retrogen", BelowZeroRetrogen.CODEC, this.belowZeroRetrogen);
         if (!this.upgradeData.isDone()) {
             nbtCompound.put("UpgradeData", this.upgradeData.toNbt());
         }
@@ -497,31 +489,19 @@ public record SerializedChunk(
         serializeTicks(nbtCompound, this.packedTicks);
         nbtCompound.put("PostProcessing", toNbt(this.postProcessingSections));
         NbtCompound nbtCompound3 = new NbtCompound();
-        this.heightmaps.forEach((type, values) -> nbtCompound3.put(type.getName(), new NbtLongArray(values)));
+        this.heightmaps.forEach((type, values) -> nbtCompound3.put(type.getId(), new NbtLongArray(values)));
         nbtCompound.put("Heightmaps", nbtCompound3);
         nbtCompound.put("structures", this.structureData);
         return nbtCompound;
     }
 
     private static void serializeTicks(NbtCompound nbt, Chunk.TickSchedulers schedulers) {
-        NbtList nbtList = new NbtList();
-
-        for (Tick<Block> tick : schedulers.blocks()) {
-            nbtList.add(tick.toNbt(block -> Registries.BLOCK.getId(block).toString()));
-        }
-
-        nbt.put("block_ticks", nbtList);
-        NbtList nbtList2 = new NbtList();
-
-        for (Tick<Fluid> tick2 : schedulers.fluids()) {
-            nbtList2.add(tick2.toNbt(fluid -> Registries.FLUID.getId(fluid).toString()));
-        }
-
-        nbt.put("fluid_ticks", nbtList2);
+        nbt.put("block_ticks", BLOCK_TICKS_CODEC, schedulers.blocks());
+        nbt.put("fluid_ticks", FLUID_TICKS_CODEC, schedulers.fluids());
     }
 
-    public static ChunkType getChunkType(@Nullable NbtCompound nbt) {
-        return nbt != null ? ChunkStatus.byId(nbt.getString("Status")).getChunkType() : ChunkType.PROTOCHUNK;
+    public static ChunkStatus getChunkStatus(@Nullable NbtCompound nbt) {
+        return nbt != null ? nbt.get("Status", ChunkStatus.CODEC).orElse(ChunkStatus.EMPTY) : ChunkStatus.EMPTY;
     }
 
     @Nullable

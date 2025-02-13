@@ -11,7 +11,7 @@ import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.util.collection.Pool;
 import net.minecraft.util.math.random.Random;
 
-record RandomGroupStructurePoolAliasBinding(Pool<List<StructurePoolAliasBinding>> groups) implements StructurePoolAliasBinding {
+public record RandomGroupStructurePoolAliasBinding(Pool<List<StructurePoolAliasBinding>> groups) implements StructurePoolAliasBinding {
     static MapCodec<RandomGroupStructurePoolAliasBinding> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 Pool.createNonEmptyCodec(Codec.list(StructurePoolAliasBinding.CODEC)).fieldOf("groups").forGetter(RandomGroupStructurePoolAliasBinding::groups)

@@ -30,19 +30,13 @@ public record MobSpawnerEntry(NbtCompound entity, Optional<MobSpawnerEntry.Custo
         this(new NbtCompound(), Optional.empty(), Optional.empty());
     }
 
-    public MobSpawnerEntry(NbtCompound entity, Optional<MobSpawnerEntry.CustomSpawnRules> customSpawnRules, Optional<EquipmentTable> equipment) {
-        if (entity.contains("id")) {
-            Identifier identifier = Identifier.tryParse(entity.getString("id"));
-            if (identifier != null) {
-                entity.putString("id", identifier.toString());
-            } else {
-                entity.remove("id");
-            }
+    public MobSpawnerEntry {
+        Optional<Identifier> optional3 = entity.get("id", Identifier.CODEC);
+        if (optional3.isPresent()) {
+            entity.put("id", Identifier.CODEC, optional3.get());
+        } else {
+            entity.remove("id");
         }
-
-        this.entity = entity;
-        this.customSpawnRules = customSpawnRules;
-        this.equipment = equipment;
     }
 
     public NbtCompound getNbt() {

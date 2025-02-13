@@ -96,7 +96,7 @@ public record BannerPatternsComponent(List<BannerPatternsComponent.Layer> layers
 
         public MutableText getTooltipText() {
             String string = this.pattern.value().translationKey();
-            return Text.translatable(string + "." + this.color.getName());
+            return Text.translatable(string + "." + this.color.getId());
         }
     }
 }

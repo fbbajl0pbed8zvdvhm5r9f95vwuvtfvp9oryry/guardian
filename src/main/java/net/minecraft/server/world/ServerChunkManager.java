@@ -354,6 +354,7 @@ public class ServerChunkManager extends ChunkManager {
         this.lastTickTime = l;
         if (!this.world.isDebugWorld()) {
             Profiler profiler = Profilers.get();
+            profiler.push("pollingChunks");
             if (this.world.getTickManager().shouldTick()) {
                 profiler.push("tickingChunks");
                 this.tickChunks(profiler, m);

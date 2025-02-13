@@ -124,7 +124,7 @@ public record EntityPredicate(
 
         if (this.location.steppingOn.isPresent()) {
             Vec3d vec3d3 = Vec3d.ofCenter(entity.getSteppingPos());
-            if (!this.location.steppingOn.get().test(world, vec3d3.getX(), vec3d3.getY(), vec3d3.getZ())) {
+            if (!entity.isOnGround() || !this.location.steppingOn.get().test(world, vec3d3.getX(), vec3d3.getY(), vec3d3.getZ())) {
                 return false;
             }
         }

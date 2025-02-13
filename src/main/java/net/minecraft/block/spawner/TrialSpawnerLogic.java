@@ -23,7 +23,6 @@ import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.loot.context.LootWorldContext;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.particle.SimpleParticleType;
@@ -196,21 +195,23 @@ public final class TrialSpawnerLogic {
         Random random = world.getRandom();
         MobSpawnerEntry mobSpawnerEntry = this.data.getSpawnData(this, world.getRandom());
         NbtCompound nbtCompound = mobSpawnerEntry.entity();
-        NbtList nbtList = nbtCompound.getList("Pos", NbtElement.DOUBLE_TYPE);
         Optional<EntityType<?>> optional = EntityType.fromNbt(nbtCompound);
         if (optional.isEmpty()) {
             return Optional.empty();
         }
 
-        int i = nbtList.size();
-        double d = i >= 1 ? nbtList.getDouble(0) : pos.getX() + (random.nextDouble() - random.nextDouble()) * this.getConfig().spawnRange() + 0.5;
-        double e = i >= 2 ? nbtList.getDouble(1) : pos.getY() + random.nextInt(3) - 1;
-        double f = i >= 3 ? nbtList.getDouble(2) : pos.getZ() + (random.nextDouble() - random.nextDouble()) * this.getConfig().spawnRange() + 0.5;
-        if (!world.isSpaceEmpty(optional.get().getSpawnBox(d, e, f))) {
+        Vec3d vec3d = nbtCompound.get("Pos", Vec3d.CODEC)
+            .orElseGet(
+                () -> new Vec3d(
+                    pos.getX() + (random.nextDouble() - random.nextDouble()) * this.getConfig().spawnRange() + 0.5,
+                    pos.getY() + random.nextInt(3) - 1,
+                    pos.getZ() + (random.nextDouble() - random.nextDouble()) * this.getConfig().spawnRange() + 0.5
+                )
+            );
+        if (!world.isSpaceEmpty(optional.get().getSpawnBox(vec3d.x, vec3d.y, vec3d.z))) {
             return Optional.empty();
         }
 
-        Vec3d vec3d = new Vec3d(d, e, f);
         if (!hasLineOfSight(world, pos.toCenterPos(), vec3d)) {
             return Optional.empty();
         }
@@ -228,7 +229,7 @@ public final class TrialSpawnerLogic {
         }
 
         Entity entity = EntityType.loadEntityWithPassengers(nbtCompound, world, SpawnReason.TRIAL_SPAWNER, entityx -> {
-            entityx.refreshPositionAndAngles(d, e, f, random.nextFloat() * 360.0F, 0.0F);
+            entityx.refreshPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, random.nextFloat() * 360.0F, 0.0F);
             return entityx;
         });
         if (entity == null) {

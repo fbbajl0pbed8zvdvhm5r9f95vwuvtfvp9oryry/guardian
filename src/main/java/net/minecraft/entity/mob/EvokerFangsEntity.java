@@ -14,6 +14,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.Uuids;
 import net.minecraft.world.World;
 
 public class EvokerFangsEntity extends Entity implements Ownable {
@@ -65,17 +66,13 @@ public class EvokerFangsEntity extends Entity implements Ownable {
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
         this.warmup = nbt.getInt("Warmup");
-        if (nbt.containsUuid("Owner")) {
-            this.ownerUuid = nbt.getUuid("Owner");
-        }
+        this.ownerUuid = nbt.get("Owner", Uuids.INT_STREAM_CODEC).orElse(null);
     }
 
     @Override
     protected void writeCustomDataToNbt(NbtCompound nbt) {
         nbt.putInt("Warmup", this.warmup);
-        if (this.ownerUuid != null) {
-            nbt.putUuid("Owner", this.ownerUuid);
-        }
+        nbt.putNullable("Owner", Uuids.INT_STREAM_CODEC, this.ownerUuid);
     }
 
     @Override

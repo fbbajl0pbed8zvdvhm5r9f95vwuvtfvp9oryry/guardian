@@ -35,7 +35,6 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtHelper;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.DamageTypeTags;
@@ -392,18 +391,13 @@ public class CreakingEntity extends HostileEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        if (nbt.contains("home_pos")) {
-            this.initHomePos(NbtHelper.toBlockPos(nbt, "home_pos").orElseThrow());
-        }
+        nbt.get("home_pos", BlockPos.CODEC).ifPresent(this::initHomePos);
     }
 
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        BlockPos blockPos = this.getHomePos();
-        if (blockPos != null) {
-            nbt.put("home_pos", NbtHelper.fromBlockPos(blockPos));
-        }
+        nbt.putNullable("home_pos", BlockPos.CODEC, this.getHomePos());
     }
 
     public void setHomePos(BlockPos pos) {

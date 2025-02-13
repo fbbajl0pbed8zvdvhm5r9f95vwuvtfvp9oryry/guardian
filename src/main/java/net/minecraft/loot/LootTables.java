@@ -122,7 +122,7 @@ public class LootTables {
     public static final RegistryKey<LootTable> OCEAN_RUIN_COLD_ARCHAEOLOGY = register("archaeology/ocean_ruin_cold");
 
     private static Map<DyeColor, RegistryKey<LootTable>> registerAllDyeColors(String prefix) {
-        return Util.mapEnum(DyeColor.class, color -> register(prefix + "/" + color.getName()));
+        return Util.mapEnum(DyeColor.class, color -> register(prefix + "/" + color.getId()));
     }
 
     private static RegistryKey<LootTable> register(String id) {

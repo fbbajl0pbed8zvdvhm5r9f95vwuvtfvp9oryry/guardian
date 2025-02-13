@@ -14,14 +14,11 @@ import net.minecraft.loot.condition.LootCondition;
 import net.minecraft.loot.context.LootContext;
 import net.minecraft.loot.function.LootFunction;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 
 public class LootTableEntry extends LeafEntry {
     public static final MapCodec<LootTableEntry> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                Codec.either(RegistryKey.createCodec(RegistryKeys.LOOT_TABLE), LootTable.CODEC).fieldOf("value").forGetter(entry -> entry.value)
-            )
+        instance -> instance.group(Codec.either(LootTable.TABLE_KEY, LootTable.CODEC).fieldOf("value").forGetter(entry -> entry.value))
             .and(addLeafFields(instance))
             .apply(instance, LootTableEntry::new)
     );

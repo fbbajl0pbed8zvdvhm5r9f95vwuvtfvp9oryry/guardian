@@ -2,12 +2,15 @@ package net.minecraft.client.font;
 
 import com.mojang.blaze3d.platform.TextureUtil;
 import java.nio.file.Path;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.AbstractTexture;
+import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.DynamicTexture;
-import net.minecraft.client.texture.NativeImage;
+import net.minecraft.client.texture.FilteredTexture;
+import net.minecraft.client.texture.TextureType;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -17,17 +20,12 @@ public class GlyphAtlasTexture extends AbstractTexture implements DynamicTexture
     private final boolean hasColor;
     private final GlyphAtlasTexture.Slot rootSlot;
 
-    public GlyphAtlasTexture(TextRenderLayerSet textRenderLayers, boolean hasColor) {
-        this.hasColor = hasColor;
+    public GlyphAtlasTexture(Supplier<String> supplier, TextRenderLayerSet textRenderLayerSet, boolean bl) {
+        this.hasColor = bl;
         this.rootSlot = new GlyphAtlasTexture.Slot(0, 0, 256, 256);
-        TextureUtil.prepareImage(hasColor ? NativeImage.InternalFormat.RGBA : NativeImage.InternalFormat.RED, this.getGlId(), 256, 256);
-        this.setFilter(false, false);
-        this.textRenderLayers = textRenderLayers;
-    }
-
-    @Override
-    public void close() {
-        this.clearGlId();
+        this.field_56974 = new DrawableTexture(supplier, bl ? TextureType.RGBA8 : TextureType.RED8, 256, 256, 1);
+        this.field_56974.setFilter(FilteredTexture.NEAREST, false);
+        this.textRenderLayers = textRenderLayerSet;
     }
 
     @Nullable
@@ -36,9 +34,9 @@ public class GlyphAtlasTexture extends AbstractTexture implements DynamicTexture
             return null;
         } else {
             GlyphAtlasTexture.Slot slot = this.rootSlot.findSlotFor(glyph);
-            if (slot != null) {
-                this.bindTexture();
-                glyph.upload(slot.x, slot.y);
+            if (slot != null && this.field_56974 != null) {
+                this.field_56974.bindTexture();
+                glyph.upload(slot.x, slot.y, this.field_56974);
                 float f = 256.0F;
                 float g = 256.0F;
                 float h = 0.01F;
@@ -61,8 +59,10 @@ public class GlyphAtlasTexture extends AbstractTexture implements DynamicTexture
 
     @Override
     public void save(Identifier id, Path path) {
-        String string = id.toUnderscoreSeparatedString();
-        TextureUtil.writeAsPNG(path, string, this.getGlId(), 0, 256, 256, color -> (color & 0xFF000000) == 0 ? -16777216 : color);
+        if (this.field_56974 != null) {
+            String string = id.toUnderscoreSeparatedString();
+            TextureUtil.writeAsPNG(path, string, this.field_56974.getGlId(), 0, 256, 256, color -> (color & 0xFF000000) == 0 ? -16777216 : color);
+        }
     }
 
     @Environment(EnvType.CLIENT)

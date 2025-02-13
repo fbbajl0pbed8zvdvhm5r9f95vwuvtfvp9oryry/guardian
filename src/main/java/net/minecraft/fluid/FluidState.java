@@ -6,6 +6,8 @@ import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityCollisionHandler;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -138,6 +140,10 @@ public final class FluidState extends State<Fluid, FluidState> {
 
     public Stream<TagKey<Fluid>> streamTags() {
         return this.owner.getRegistryEntry().streamTags();
+    }
+
+    public void onEntityCollision(World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
+        this.getFluid().onEntityCollision(world, pos, entity, handler);
     }
 }
 

@@ -22,6 +22,7 @@ import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.enums.NoteBlockInstrument;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityCollisionHandler;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.pathing.NavigationType;
 import net.minecraft.entity.player.PlayerEntity;
@@ -1041,7 +1042,7 @@ public abstract class AbstractBlock implements ToggleableFeature {
      * @see Block#onSteppedOn
      * @see #onProjectileHit
      */
-    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
+    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
     }
 
     /**
@@ -1487,8 +1488,8 @@ public abstract class AbstractBlock implements ToggleableFeature {
             this.getBlock().randomTick(this.asBlockState(), world, pos, random);
         }
 
-        public void onEntityCollision(World world, BlockPos pos, Entity entity) {
-            this.getBlock().onEntityCollision(this.asBlockState(), world, pos, entity);
+        public void onEntityCollision(World world, BlockPos pos, Entity entity, EntityCollisionHandler entityCollisionHandler) {
+            this.getBlock().onEntityCollision(this.asBlockState(), world, pos, entity, entityCollisionHandler);
         }
 
         public void onStacksDropped(ServerWorld world, BlockPos pos, ItemStack tool, boolean dropExperience) {

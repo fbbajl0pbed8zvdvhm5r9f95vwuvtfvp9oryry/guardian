@@ -1193,7 +1193,7 @@ public class WoodlandMansionGenerator {
                 StructurePieceType.WOODLAND_MANSION,
                 nbt,
                 manager,
-                id -> createPlacementData(BlockMirror.valueOf(nbt.getString("Mi")), BlockRotation.valueOf(nbt.getString("Rot")))
+                id -> createPlacementData(nbt.get("Mi", BlockMirror.ENUM_NAME_CODEC).orElseThrow(), nbt.get("Rot", BlockRotation.ENUM_NAME_CODEC).orElseThrow())
             );
         }
 
@@ -1217,8 +1217,8 @@ public class WoodlandMansionGenerator {
         @Override
         protected void writeNbt(StructureContext context, NbtCompound nbt) {
             super.writeNbt(context, nbt);
-            nbt.putString("Rot", this.placementData.getRotation().name());
-            nbt.putString("Mi", this.placementData.getMirror().name());
+            nbt.put("Rot", BlockRotation.ENUM_NAME_CODEC, this.placementData.getRotation());
+            nbt.put("Mi", BlockMirror.ENUM_NAME_CODEC, this.placementData.getMirror());
         }
 
         @Override

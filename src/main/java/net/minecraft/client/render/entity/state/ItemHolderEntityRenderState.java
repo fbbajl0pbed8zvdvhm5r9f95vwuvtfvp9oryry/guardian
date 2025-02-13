@@ -12,7 +12,7 @@ public class ItemHolderEntityRenderState extends LivingEntityRenderState {
     public final ItemRenderState itemRenderState = new ItemRenderState();
 
     public static void update(LivingEntity entity, ItemHolderEntityRenderState state, ItemModelManager itemModelManager) {
-        itemModelManager.updateForLivingEntity(state.itemRenderState, entity.getMainHandStack(), ModelTransformationMode.GROUND, false, entity);
+        itemModelManager.updateForLivingEntity(state.itemRenderState, entity.getMainHandStack(), ModelTransformationMode.GROUND, entity);
     }
 }
 

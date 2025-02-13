@@ -9,6 +9,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.NativeImage;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
@@ -192,13 +193,13 @@ public class TrueTypeFont implements Font {
                 }
 
                 @Override
-                public void upload(int x, int y) {
+                public void upload(int x, int y, DrawableTexture drawableTexture) {
                     FT_Face fT_Face = TrueTypeFont.this.getInfo();
-                    NativeImage nativeImage = new NativeImage(NativeImage.Format.LUMINANCE, TtfGlyph.this.width, TtfGlyph.this.height, false);
-                    if (nativeImage.makeGlyphBitmapSubpixel(fT_Face, TtfGlyph.this.glyphIndex)) {
-                        nativeImage.upload(0, x, y, 0, 0, TtfGlyph.this.width, TtfGlyph.this.height, true);
-                    } else {
-                        nativeImage.close();
+
+                    try (NativeImage nativeImage = new NativeImage(NativeImage.Format.LUMINANCE, TtfGlyph.this.width, TtfGlyph.this.height, false)) {
+                        if (nativeImage.makeGlyphBitmapSubpixel(fT_Face, TtfGlyph.this.glyphIndex)) {
+                            drawableTexture.copyTo(nativeImage, 0, x, y, TtfGlyph.this.width, TtfGlyph.this.height, 0, 0);
+                        }
                     }
                 }
 

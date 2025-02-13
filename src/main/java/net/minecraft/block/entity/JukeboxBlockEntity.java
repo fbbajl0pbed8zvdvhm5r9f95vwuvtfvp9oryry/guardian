@@ -14,6 +14,8 @@ import net.minecraft.inventory.SingleStackInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.math.BlockPos;
@@ -76,16 +78,13 @@ public class JukeboxBlockEntity extends BlockEntity implements SingleStackInvent
     @Override
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
-        if (nbt.contains("RecordItem", NbtElement.COMPOUND_TYPE)) {
-            this.recordStack = ItemStack.fromNbt(registries, nbt.getCompound("RecordItem")).orElse(ItemStack.EMPTY);
-        } else {
-            if (!this.recordStack.isEmpty()) {
-                this.manager.stopPlaying(this.world, this.getCachedState());
-            }
-
-            this.recordStack = ItemStack.EMPTY;
+        RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
+        ItemStack itemStack = nbt.get("RecordItem", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY);
+        if (!this.recordStack.isEmpty() && !ItemStack.areItemsAndComponentsEqual(itemStack, this.recordStack)) {
+            this.manager.stopPlaying(this.world, this.getCachedState());
         }
 
+        this.recordStack = itemStack;
         if (nbt.contains("ticks_since_song_started", NbtElement.LONG_TYPE)) {
             JukeboxSong.getSongEntryFromStack(registries, this.recordStack)
                 .ifPresent(song -> this.manager.setValues((RegistryEntry<JukeboxSong>)song, nbt.getLong("ticks_since_song_started")));
@@ -96,7 +95,8 @@ public class JukeboxBlockEntity extends BlockEntity implements SingleStackInvent
     protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
         if (!this.getStack().isEmpty()) {
-            nbt.put("RecordItem", this.getStack().toNbt(registries));
+            RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
+            nbt.put("RecordItem", ItemStack.CODEC, registryOps, this.getStack());
         }
 
         if (this.manager.getSong() != null) {

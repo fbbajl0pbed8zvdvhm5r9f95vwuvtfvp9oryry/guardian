@@ -30,21 +30,18 @@ public class ItemModelManager {
         this.propertiesGetter = bakedModelManager::getItemProperties;
     }
 
-    public void updateForLivingEntity(
-        ItemRenderState renderState, ItemStack stack, ModelTransformationMode transformationMode, boolean leftHand, LivingEntity entity
-    ) {
-        this.update(renderState, stack, transformationMode, leftHand, entity.getWorld(), entity, entity.getId() + transformationMode.ordinal());
+    public void updateForLivingEntity(ItemRenderState renderState, ItemStack stack, ModelTransformationMode transformationMode, LivingEntity entity) {
+        this.clearAndUpdate(renderState, stack, transformationMode, entity.getWorld(), entity, entity.getId() + transformationMode.ordinal());
     }
 
     public void updateForNonLivingEntity(ItemRenderState renderState, ItemStack stack, ModelTransformationMode transformationMode, Entity entity) {
-        this.update(renderState, stack, transformationMode, false, entity.getWorld(), null, entity.getId());
+        this.clearAndUpdate(renderState, stack, transformationMode, entity.getWorld(), null, entity.getId());
     }
 
-    public void update(
+    public void clearAndUpdate(
         ItemRenderState renderState,
         ItemStack stack,
         ModelTransformationMode transformationMode,
-        boolean leftHand,
         @Nullable World world,
         @Nullable LivingEntity entity,
         int seed
@@ -52,7 +49,6 @@ public class ItemModelManager {
         renderState.clear();
         if (!stack.isEmpty()) {
             renderState.modelTransformationMode = transformationMode;
-            renderState.leftHand = leftHand;
             this.update(renderState, stack, transformationMode, world, entity, seed);
         }
     }

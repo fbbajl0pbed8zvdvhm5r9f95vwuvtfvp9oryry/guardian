@@ -11,9 +11,9 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtHelper;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -128,8 +128,9 @@ public class TntEntity extends Entity implements Ownable {
 
     @Override
     protected void writeCustomDataToNbt(NbtCompound nbt) {
+        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
         nbt.putShort("fuse", (short)this.getFuse());
-        nbt.put("block_state", NbtHelper.fromBlockState(this.getBlockState()));
+        nbt.put("block_state", BlockState.CODEC, registryOps, this.getBlockState());
         if (this.explosionPower != 4.0F) {
             nbt.putFloat("explosion_power", this.explosionPower);
         }
@@ -137,11 +138,9 @@ public class TntEntity extends Entity implements Ownable {
 
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
+        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
         this.setFuse(nbt.getShort("fuse"));
-        if (nbt.contains("block_state", NbtElement.COMPOUND_TYPE)) {
-            this.setBlockState(NbtHelper.toBlockState(this.getWorld().createCommandRegistryWrapper(RegistryKeys.BLOCK), nbt.getCompound("block_state")));
-        }
-
+        this.setBlockState(nbt.get("block_state", BlockState.CODEC, registryOps).orElse(Blocks.TNT.getDefaultState()));
         if (nbt.contains("explosion_power", NbtElement.NUMBER_TYPE)) {
             this.explosionPower = MathHelper.clamp(nbt.getFloat("explosion_power"), 0.0F, 128.0F);
         }

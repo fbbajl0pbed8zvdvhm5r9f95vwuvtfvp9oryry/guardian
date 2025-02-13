@@ -2,10 +2,7 @@ package net.minecraft.village;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.Dynamic;
-import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -14,6 +11,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -26,16 +24,24 @@ import net.minecraft.util.Uuids;
 import net.minecraft.util.annotation.Debug;
 import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.random.Random;
-import org.slf4j.Logger;
 
 public class VillagerGossips {
-    private static final Logger LOGGER = LogUtils.getLogger();
+    public static final Codec<VillagerGossips> CODEC = VillagerGossips.GossipEntry.CODEC
+        .listOf()
+        .xmap(VillagerGossips::new, gossips -> gossips.entries().toList());
     public static final int field_30236 = 2;
-    private final Map<UUID, VillagerGossips.Reputation> entityReputation = Maps.newHashMap();
+    private final Map<UUID, VillagerGossips.Reputation> entityReputation = new HashMap<>();
+
+    public VillagerGossips() {
+    }
+
+    private VillagerGossips(List<VillagerGossips.GossipEntry> gossips) {
+        gossips.forEach(gossip -> this.getReputationFor(gossip.target).associatedGossip.put(gossip.type, gossip.value));
+    }
 
     @Debug
-    public Map<UUID, Object2IntMap<VillageGossipType>> getEntityReputationAssociatedGossips() {
-        Map<UUID, Object2IntMap<VillageGossipType>> map = Maps.newHashMap();
+    public Map<UUID, Object2IntMap<VillagerGossipType>> getEntityReputationAssociatedGossips() {
+        Map<UUID, Object2IntMap<VillagerGossipType>> map = Maps.newHashMap();
         this.entityReputation.keySet().forEach(uuid -> {
             VillagerGossips.Reputation reputation = this.entityReputation.get(uuid);
             map.put(uuid, reputation.associatedGossip);
@@ -99,12 +105,12 @@ public class VillagerGossips {
         });
     }
 
-    public int getReputationFor(UUID target, Predicate<VillageGossipType> gossipTypeFilter) {
+    public int getReputationFor(UUID target, Predicate<VillagerGossipType> gossipTypeFilter) {
         VillagerGossips.Reputation reputation = this.entityReputation.get(target);
         return reputation != null ? reputation.getValueFor(gossipTypeFilter) : 0;
     }
 
-    public long getReputationCount(VillageGossipType type, DoublePredicate predicate) {
+    public long getReputationCount(VillagerGossipType type, DoublePredicate predicate) {
         return this.entityReputation
             .values()
             .stream()
@@ -112,7 +118,7 @@ public class VillagerGossips {
             .count();
     }
 
-    public void startGossip(UUID target, VillageGossipType type, int value) {
+    public void startGossip(UUID target, VillagerGossipType type, int value) {
         VillagerGossips.Reputation reputation = this.getReputationFor(target);
         reputation.associatedGossip.mergeInt(type, value, (left, right) -> this.mergeReputation(type, left, right));
         reputation.clamp(type);
@@ -121,11 +127,11 @@ public class VillagerGossips {
         }
     }
 
-    public void removeGossip(UUID target, VillageGossipType type, int value) {
+    public void removeGossip(UUID target, VillagerGossipType type, int value) {
         this.startGossip(target, type, -value);
     }
 
-    public void remove(UUID target, VillageGossipType type) {
+    public void remove(UUID target, VillagerGossipType type) {
         VillagerGossips.Reputation reputation = this.entityReputation.get(target);
         if (reputation != null) {
             reputation.remove(type);
@@ -135,7 +141,7 @@ public class VillagerGossips {
         }
     }
 
-    public void remove(VillageGossipType type) {
+    public void remove(VillagerGossipType type) {
         Iterator<VillagerGossips.Reputation> iterator = this.entityReputation.values().iterator();
 
         while (iterator.hasNext()) {
@@ -147,41 +153,38 @@ public class VillagerGossips {
         }
     }
 
-    public <T> T serialize(DynamicOps<T> ops) {
-        return VillagerGossips.GossipEntry.LIST_CODEC
-            .encodeStart(ops, this.entries().toList())
-            .resultOrPartial(error -> LOGGER.warn("Failed to serialize gossips: {}", error))
-            .orElseGet(ops::emptyList);
+    public void clear() {
+        this.entityReputation.clear();
     }
 
-    public void deserialize(Dynamic<?> dynamic) {
-        VillagerGossips.GossipEntry.LIST_CODEC
-            .decode(dynamic)
-            .resultOrPartial(error -> LOGGER.warn("Failed to deserialize gossips: {}", error))
-            .stream()
-            .flatMap(pair -> pair.getFirst().stream())
-            .forEach(entry -> this.getReputationFor(entry.target).associatedGossip.put(entry.type, entry.value));
+    public void add(VillagerGossips gossips) {
+        gossips.entityReputation.forEach((target, reputation) -> this.getReputationFor(target).associatedGossip.putAll(reputation.associatedGossip));
     }
 
     private static int max(int left, int right) {
         return Math.max(left, right);
     }
 
-    private int mergeReputation(VillageGossipType type, int left, int right) {
+    private int mergeReputation(VillagerGossipType type, int left, int right) {
         int i = left + right;
         return i > type.maxValue ? Math.max(type.maxValue, left) : i;
     }
 
-    record GossipEntry(UUID target, VillageGossipType type, int value) {
+    public VillagerGossips copy() {
+        VillagerGossips villagerGossips = new VillagerGossips();
+        villagerGossips.add(this);
+        return villagerGossips;
+    }
+
+    record GossipEntry(UUID target, VillagerGossipType type, int value) {
         public static final Codec<VillagerGossips.GossipEntry> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Uuids.INT_STREAM_CODEC.fieldOf("Target").forGetter(VillagerGossips.GossipEntry::target),
-                    VillageGossipType.CODEC.fieldOf("Type").forGetter(VillagerGossips.GossipEntry::type),
+                    VillagerGossipType.CODEC.fieldOf("Type").forGetter(VillagerGossips.GossipEntry::type),
                     Codecs.POSITIVE_INT.fieldOf("Value").forGetter(VillagerGossips.GossipEntry::value)
                 )
                 .apply(instance, VillagerGossips.GossipEntry::new)
         );
-        public static final Codec<List<VillagerGossips.GossipEntry>> LIST_CODEC = CODEC.listOf();
 
         public int getValue() {
             return this.value * this.type.multiplier;
@@ -189,9 +192,9 @@ public class VillagerGossips {
     }
 
     static class Reputation {
-        final Object2IntMap<VillageGossipType> associatedGossip = new Object2IntOpenHashMap<>();
+        final Object2IntMap<VillagerGossipType> associatedGossip = new Object2IntOpenHashMap<>();
 
-        public int getValueFor(Predicate<VillageGossipType> gossipTypeFilter) {
+        public int getValueFor(Predicate<VillagerGossipType> gossipTypeFilter) {
             return this.associatedGossip
                 .object2IntEntrySet()
                 .stream()
@@ -208,10 +211,10 @@ public class VillagerGossips {
         }
 
         public void decay() {
-            ObjectIterator<Entry<VillageGossipType>> objectIterator = this.associatedGossip.object2IntEntrySet().iterator();
+            ObjectIterator<Entry<VillagerGossipType>> objectIterator = this.associatedGossip.object2IntEntrySet().iterator();
 
             while (objectIterator.hasNext()) {
-                Entry<VillageGossipType> entry = objectIterator.next();
+                Entry<VillagerGossipType> entry = objectIterator.next();
                 int i = entry.getIntValue() - entry.getKey().decay;
                 if (i < 2) {
                     objectIterator.remove();
@@ -225,7 +228,7 @@ public class VillagerGossips {
             return this.associatedGossip.isEmpty();
         }
 
-        public void clamp(VillageGossipType gossipType) {
+        public void clamp(VillagerGossipType gossipType) {
             int i = this.associatedGossip.getInt(gossipType);
             if (i > gossipType.maxValue) {
                 this.associatedGossip.put(gossipType, gossipType.maxValue);
@@ -236,7 +239,7 @@ public class VillagerGossips {
             }
         }
 
-        public void remove(VillageGossipType gossipType) {
+        public void remove(VillagerGossipType gossipType) {
             this.associatedGossip.removeInt(gossipType);
         }
     }

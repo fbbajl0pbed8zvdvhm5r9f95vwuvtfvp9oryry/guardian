@@ -10,6 +10,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.FrameGraphBuilder;
 import net.minecraft.client.render.RenderPass;
 import net.minecraft.client.texture.AbstractTexture;
+import net.minecraft.client.texture.FilteredTexture;
 import net.minecraft.client.util.Handle;
 import net.minecraft.util.Identifier;
 import org.joml.Matrix4f;
@@ -17,13 +18,15 @@ import org.joml.Matrix4f;
 @Environment(EnvType.CLIENT)
 public class PostEffectPass {
     private final String id;
+    private final ShaderProgramLayer shaderLayer;
     private final ShaderProgram program;
     private final Identifier outputTargetId;
     private final List<PostEffectPipeline.Uniform> uniforms;
     private final List<PostEffectPass.Sampler> samplers = new ArrayList<>();
 
-    public PostEffectPass(String id, ShaderProgram program, Identifier outputTargetId, List<PostEffectPipeline.Uniform> uniforms) {
-        this.id = id;
+    public PostEffectPass(ShaderProgramLayer shaderLayer, ShaderProgram program, Identifier outputTargetId, List<PostEffectPipeline.Uniform> uniforms) {
+        this.shaderLayer = shaderLayer;
+        this.id = shaderLayer.getId().toString();
         this.program = program;
         this.outputTargetId = outputTargetId;
         this.uniforms = uniforms;
@@ -33,14 +36,14 @@ public class PostEffectPass {
         this.samplers.add(sampler);
     }
 
-    public void render(FrameGraphBuilder builder, Map<Identifier, Handle<Framebuffer>> handles, Matrix4f projectionMatrix) {
+    public void render(FrameGraphBuilder builder, Map<Identifier, Handle<Framebuffer>> map, Matrix4f viewMatrix) {
         RenderPass renderPass = builder.createPass(this.id);
 
         for (PostEffectPass.Sampler sampler : this.samplers) {
-            sampler.preRender(renderPass, handles);
+            sampler.preRender(renderPass, map);
         }
 
-        Handle<Framebuffer> handle = handles.computeIfPresent(this.outputTargetId, (id, handlex) -> renderPass.transfer((Handle<Framebuffer>)handlex));
+        Handle<Framebuffer> handle = map.computeIfPresent(this.outputTargetId, (id, handlex) -> renderPass.transfer((Handle<Framebuffer>)handlex));
         if (handle == null) {
             throw new IllegalStateException("Missing handle for target " + this.outputTargetId);
         }
@@ -48,50 +51,34 @@ public class PostEffectPass {
         renderPass.setRenderer(() -> {
             Framebuffer framebuffer = handle.get();
             RenderSystem.viewport(0, 0, framebuffer.textureWidth, framebuffer.textureHeight);
-
-            for (PostEffectPass.Sampler samplerx : this.samplers) {
-                samplerx.bind(this.program, handles);
-            }
-
-            this.program.getUniformOrDefault("OutSize").set((float)framebuffer.textureWidth, (float)framebuffer.textureHeight);
-
-            for (PostEffectPipeline.Uniform uniform : this.uniforms) {
-                GlUniform glUniform = this.program.getUniform(uniform.name());
-                if (glUniform != null) {
-                    glUniform.set(uniform.values(), uniform.values().size());
-                }
-            }
-
             framebuffer.beginWrite(false);
-            RenderSystem.depthFunc(519);
-            RenderSystem.setShader(this.program);
             RenderSystem.backupProjectionMatrix();
-            RenderSystem.setProjectionMatrix(projectionMatrix, ProjectionType.ORTHOGRAPHIC);
+            RenderSystem.setProjectionMatrix(viewMatrix, ProjectionType.ORTHOGRAPHIC);
             VertexBuffer vertexBuffer = RenderSystem.getQuadVertices();
-            vertexBuffer.bind();
-            vertexBuffer.draw(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
-            VertexBuffer.unbind();
-            RenderSystem.depthFunc(515);
+            vertexBuffer.draw(this.shaderLayer, layer -> {
+                for (PostEffectPass.Sampler samplerxx : this.samplers) {
+                    samplerxx.bind(layer, map);
+                }
+
+                layer.getUniformOrDefault("OutSize").set((float)framebuffer.textureWidth, (float)framebuffer.textureHeight);
+
+                for (PostEffectPipeline.Uniform uniform : this.uniforms) {
+                    if (uniform.values().isPresent()) {
+                        GlUniform glUniform = layer.getUniform(uniform.name());
+                        if (glUniform != null) {
+                            List<Float> list = uniform.values().get();
+                            glUniform.set(list, list.size());
+                        }
+                    }
+                }
+            });
             RenderSystem.restoreProjectionMatrix();
             framebuffer.endWrite();
 
-            for (PostEffectPass.Sampler sampler2 : this.samplers) {
-                sampler2.postRender(handles);
+            for (PostEffectPass.Sampler samplerx : this.samplers) {
+                samplerx.postRender(map);
             }
-
-            this.setUniforms();
         });
-    }
-
-    private void setUniforms() {
-        for (PostEffectPipeline.Uniform uniform : this.uniforms) {
-            String string = uniform.name();
-            GlUniform glUniform = this.program.getUniform(string);
-            ShaderProgramDefinition.Uniform uniform2 = this.program.getUniformDefinition(string);
-            if (glUniform != null && uniform2 != null && !uniform.values().equals(uniform2.values())) {
-                glUniform.set(uniform2);
-            }
-        }
     }
 
     public ShaderProgram getProgram() {
@@ -128,7 +115,7 @@ public class PostEffectPass {
         public void bind(ShaderProgram program, Map<Identifier, Handle<Framebuffer>> internalTargets) {
             Handle<Framebuffer> handle = this.getTarget(internalTargets);
             Framebuffer framebuffer = handle.get();
-            framebuffer.setTexFilter(this.bilinear ? 9729 : 9728);
+            framebuffer.setTexFilter(this.bilinear ? FilteredTexture.LINEAR : FilteredTexture.NEAREST);
             program.addSamplerTexture(this.samplerName + "Sampler", this.depthBuffer ? framebuffer.getDepthAttachment() : framebuffer.getColorAttachment());
             program.getUniformOrDefault(this.samplerName + "Size").set((float)framebuffer.textureWidth, (float)framebuffer.textureHeight);
         }
@@ -136,7 +123,7 @@ public class PostEffectPass {
         @Override
         public void postRender(Map<Identifier, Handle<Framebuffer>> internalTargets) {
             if (this.bilinear) {
-                this.getTarget(internalTargets).get().setTexFilter(9728);
+                this.getTarget(internalTargets).get().setTexFilter(FilteredTexture.NEAREST);
             }
         }
     }
@@ -149,7 +136,7 @@ public class PostEffectPass {
 
         @Override
         public void bind(ShaderProgram program, Map<Identifier, Handle<Framebuffer>> internalTargets) {
-            program.addSamplerTexture(this.samplerName + "Sampler", this.texture.getGlId());
+            program.addSamplerTexture(this.samplerName + "Sampler", this.texture.get());
             program.getUniformOrDefault(this.samplerName + "Size").set((float)this.width, (float)this.height);
         }
     }

@@ -1,44 +1,60 @@
 package net.minecraft.stat;
 
-import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.google.gson.JsonPrimitive;
 import com.google.gson.internal.Streams;
 import com.google.gson.stream.JsonReader;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.JsonOps;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.io.File;
 import java.io.IOException;
 import java.io.StringReader;
+import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
-import java.util.Map.Entry;
+import java.util.stream.Collectors;
 import net.minecraft.SharedConstants;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.network.packet.s2c.play.StatisticsS2CPacket;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 
 public class ServerStatHandler extends StatHandler {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Codec<Map<Stat<?>, Integer>> CODEC = Codec.dispatchedMap(Registries.STAT_TYPE.getCodec(), Util.memoize(ServerStatHandler::createCodec))
+        .xmap(statsByTypes -> {
+            Map<Stat<?>, Integer> map = new HashMap<>();
+            statsByTypes.forEach((type, stats) -> map.putAll((Map<? extends Stat<?>, ? extends Integer>)stats));
+            return map;
+        }, stats -> stats.entrySet().stream().collect(Collectors.groupingBy(entry -> entry.getKey().getType(), Util.toMap())));
     private final MinecraftServer server;
     private final File file;
     private final Set<Stat<?>> pendingStats = Sets.newHashSet();
+
+    private static <T> Codec<Map<Stat<?>, Integer>> createCodec(StatType<T> statType) {
+        Codec<T> codec = statType.getRegistry().getCodec();
+        Codec<Stat<?>> codec2 = codec.flatComapMap(
+            statType::getOrCreateStat,
+            stat -> stat.getType() == statType
+                ? DataResult.success((T)stat.getValue())
+                : DataResult.error(() -> "Expected type " + statType + ", but got " + stat.getType())
+        );
+        return Codec.unboundedMap(codec2, Codec.INT);
+    }
 
     public ServerStatHandler(MinecraftServer server, File file) {
         this.server = server;
@@ -79,40 +95,14 @@ public class ServerStatHandler extends StatHandler {
             jsonReader.setLenient(false);
             JsonElement jsonElement = Streams.parse(jsonReader);
             if (!jsonElement.isJsonNull()) {
-                NbtCompound nbtCompound = jsonToCompound(jsonElement.getAsJsonObject());
-                nbtCompound = DataFixTypes.STATS.update(dataFixer, nbtCompound, NbtHelper.getDataVersion(nbtCompound, 1343));
-                if (nbtCompound.contains("stats", NbtElement.COMPOUND_TYPE)) {
-                    NbtCompound nbtCompound2 = nbtCompound.getCompound("stats");
-
-                    for (String string : nbtCompound2.getKeys()) {
-                        if (nbtCompound2.contains(string, NbtElement.COMPOUND_TYPE)) {
-                            Util.ifPresentOrElse(
-                                Registries.STAT_TYPE.getOptionalValue(Identifier.of(string)),
-                                statType -> {
-                                    NbtCompound nbtCompound2x = nbtCompound2.getCompound(string);
-
-                                    for (String string2 : nbtCompound2x.getKeys()) {
-                                        if (nbtCompound2x.contains(string2, NbtElement.NUMBER_TYPE)) {
-                                            Util.ifPresentOrElse(
-                                                this.createStat(statType, string2),
-                                                id -> this.statMap.put(id, nbtCompound2x.getInt(string2)),
-                                                () -> LOGGER.warn("Invalid statistic in {}: Don't know what {} is", this.file, string2)
-                                            );
-                                        } else {
-                                            LOGGER.warn(
-                                                "Invalid statistic value in {}: Don't know what {} is for key {}",
-                                                this.file,
-                                                nbtCompound2x.get(string2),
-                                                string2
-                                            );
-                                        }
-                                    }
-                                },
-                                () -> LOGGER.warn("Invalid statistic type in {}: Don't know what {} is", this.file, string)
-                            );
-                        }
-                    }
-                }
+                Dynamic<JsonElement> dynamic = new Dynamic<>(JsonOps.INSTANCE, jsonElement);
+                dynamic = DataFixTypes.STATS.update(dataFixer, dynamic, NbtHelper.getDataVersion(dynamic, 1343));
+                this.statMap
+                    .putAll(
+                        CODEC.parse(dynamic.get("stats").orElseEmptyMap())
+                            .resultOrPartial(string -> LOGGER.error("Failed to parse statistics for {}: {}", this.file, string))
+                            .orElse(Map.of())
+                    );
             } else {
                 LOGGER.error("Unable to parse Stat data from {}", this.file);
             }
@@ -121,50 +111,11 @@ public class ServerStatHandler extends StatHandler {
         }
     }
 
-    private <T> Optional<Stat<T>> createStat(StatType<T> type, String id) {
-        return Optional.ofNullable(Identifier.tryParse(id)).flatMap(type.getRegistry()::getOptionalValue).map(type::getOrCreateStat);
-    }
-
-    private static NbtCompound jsonToCompound(JsonObject json) {
-        NbtCompound nbtCompound = new NbtCompound();
-
-        for (Entry<String, JsonElement> entry : json.entrySet()) {
-            JsonElement jsonElement = entry.getValue();
-            if (jsonElement.isJsonObject()) {
-                nbtCompound.put(entry.getKey(), jsonToCompound(jsonElement.getAsJsonObject()));
-            } else if (jsonElement.isJsonPrimitive()) {
-                JsonPrimitive jsonPrimitive = jsonElement.getAsJsonPrimitive();
-                if (jsonPrimitive.isNumber()) {
-                    nbtCompound.putInt(entry.getKey(), jsonPrimitive.getAsInt());
-                }
-            }
-        }
-
-        return nbtCompound;
-    }
-
     protected String asString() {
-        Map<StatType<?>, JsonObject> map = Maps.newHashMap();
-
-        for (it.unimi.dsi.fastutil.objects.Object2IntMap.Entry<Stat<?>> entry : this.statMap.object2IntEntrySet()) {
-            Stat<?> stat = entry.getKey();
-            map.computeIfAbsent(stat.getType(), statType -> new JsonObject()).addProperty(getStatId(stat).toString(), entry.getIntValue());
-        }
-
         JsonObject jsonObject = new JsonObject();
-
-        for (Entry<StatType<?>, JsonObject> entry2 : map.entrySet()) {
-            jsonObject.add(Registries.STAT_TYPE.getId(entry2.getKey()).toString(), entry2.getValue());
-        }
-
-        JsonObject jsonObject2 = new JsonObject();
-        jsonObject2.add("stats", jsonObject);
-        jsonObject2.addProperty("DataVersion", SharedConstants.getGameVersion().getSaveVersion().getId());
-        return jsonObject2.toString();
-    }
-
-    private static <T> Identifier getStatId(Stat<T> stat) {
-        return stat.getType().getRegistry().getId(stat.getValue());
+        jsonObject.add("stats", CODEC.encodeStart(JsonOps.INSTANCE, this.statMap).getOrThrow());
+        jsonObject.addProperty("DataVersion", SharedConstants.getGameVersion().getSaveVersion().getId());
+        return jsonObject.toString();
     }
 
     public void updateStatSet() {

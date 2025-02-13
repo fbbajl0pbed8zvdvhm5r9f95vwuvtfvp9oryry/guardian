@@ -1,19 +1,11 @@
 package net.minecraft.util;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonDeserializer;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonPrimitive;
-import com.google.gson.JsonSerializationContext;
-import com.google.gson.JsonSerializer;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import io.netty.buffer.ByteBuf;
-import java.lang.reflect.Type;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import net.minecraft.network.codec.PacketCodec;
@@ -401,16 +393,6 @@ public final class Identifier implements Comparable<Identifier> {
             throw new InvalidIdentifierException("Non [a-z0-9/._-] character in path of location: " + namespace + ":" + path);
         } else {
             return path;
-        }
-    }
-
-    public static class Serializer implements JsonDeserializer<Identifier>, JsonSerializer<Identifier> {
-        public Identifier deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            return Identifier.of(JsonHelper.asString(jsonElement, "location"));
-        }
-
-        public JsonElement serialize(Identifier identifier, Type type, JsonSerializationContext jsonSerializationContext) {
-            return new JsonPrimitive(identifier.toString());
         }
     }
 }

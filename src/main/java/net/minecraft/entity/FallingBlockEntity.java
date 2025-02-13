@@ -20,14 +20,14 @@ import net.minecraft.item.AutomaticItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtHelper;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.network.EntityTrackerEntry;
@@ -279,7 +279,8 @@ public class FallingBlockEntity extends Entity {
 
     @Override
     protected void writeCustomDataToNbt(NbtCompound nbt) {
-        nbt.put("BlockState", NbtHelper.fromBlockState(this.block));
+        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+        nbt.put("BlockState", BlockState.CODEC, registryOps, this.block);
         nbt.putInt("Time", this.timeFalling);
         nbt.putBoolean("DropItem", this.dropItem);
         nbt.putBoolean("HurtEntities", this.hurtEntities);
@@ -294,7 +295,8 @@ public class FallingBlockEntity extends Entity {
 
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
-        this.block = NbtHelper.toBlockState(this.getWorld().createCommandRegistryWrapper(RegistryKeys.BLOCK), nbt.getCompound("BlockState"));
+        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+        this.block = nbt.get("BlockState", BlockState.CODEC, registryOps).orElse(Blocks.SAND.getDefaultState());
         this.timeFalling = nbt.getInt("Time");
         if (nbt.contains("HurtEntities", NbtElement.NUMBER_TYPE)) {
             this.hurtEntities = nbt.getBoolean("HurtEntities");
@@ -313,9 +315,6 @@ public class FallingBlockEntity extends Entity {
         }
 
         this.destroyedOnLanding = nbt.getBoolean("CancelDrop");
-        if (this.block.isAir()) {
-            this.block = Blocks.SAND.getDefaultState();
-        }
     }
 
     public void setHurtEntities(float fallHurtAmount, int fallHurtMax) {

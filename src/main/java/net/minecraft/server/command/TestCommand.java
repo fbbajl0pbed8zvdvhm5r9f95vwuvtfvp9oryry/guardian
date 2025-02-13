@@ -16,6 +16,7 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -23,6 +24,7 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.entity.TestInstanceBlockEntity;
 import net.minecraft.command.ArgumentGetter;
 import net.minecraft.command.CommandRegistryAccess;
@@ -116,22 +118,17 @@ public class TestCommand {
         ServerCommandSource serverCommandSource = finder.getCommandSource();
         ServerWorld serverWorld = serverCommandSource.getWorld();
         TestRunContext.clearDebugMarkers(serverWorld);
-        Stream<BlockPos> stream = finder.findTestPos();
-        int i = stream.mapToInt(pos -> {
-            if (serverWorld.getBlockEntity(pos) instanceof TestInstanceBlockEntity testInstanceBlockEntity) {
-                BlockBox blockBox = testInstanceBlockEntity.getBlockBox();
-                TestInstanceUtil.clearArea(blockBox, serverWorld);
-                return 1;
-            } else {
-                return 0;
-            }
-        }).sum();
-        if (i == 0) {
+        List<BlockBox> list = finder.findTestPos()
+            .flatMap(pos -> serverWorld.getBlockEntity(pos, BlockEntityType.TEST_INSTANCE_BLOCK).stream())
+            .map(TestInstanceBlockEntity::getBlockBox)
+            .toList();
+        list.forEach(box -> TestInstanceUtil.clearArea(box, serverWorld));
+        if (list.isEmpty()) {
             throw NO_TESTS_TO_CLEAR_EXCEPTION.create();
         }
 
-        serverCommandSource.sendFeedback(() -> Text.translatable("commands.test.clear.success", i), true);
-        return i;
+        serverCommandSource.sendFeedback(() -> Text.translatable("commands.test.clear.success", list.size()), true);
+        return list.size();
     }
 
     private static int export(TestFinder finder) throws CommandSyntaxException {
@@ -541,7 +538,7 @@ public class TestCommand {
             BlockPos blockPos2 = testInstanceBlockEntity.getStructurePos();
             BlockPos blockPos3 = blockPos2.add(x - 1, 0, z - 1);
             BlockPos.stream(blockPos2, blockPos3).forEach(pos -> serverWorld.setBlockState(pos, Blocks.BEDROCK.getDefaultState()));
-            source.sendFeedback(() -> Text.translatable("commands.test.success", testInstanceBlockEntity.getTestName()), true);
+            source.sendFeedback(() -> Text.translatable("commands.test.create.success", testInstanceBlockEntity.getTestName()), true);
             return 1;
         } else {
             throw TOO_LARGE_EXCEPTION.create(48);

@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.state.property.Property;
+import net.minecraft.util.Util;
 
 /**
  * Represents a set of property to value pairs, used as conditions for model
@@ -15,39 +16,20 @@ import net.minecraft.state.property.Property;
  * <p>This object is immutable.
  */
 @Environment(EnvType.CLIENT)
-public final class PropertiesMap {
-    private static final PropertiesMap EMPTY = new PropertiesMap(ImmutableList.of());
+public record PropertiesMap(List<Property.Value<?>> values) {
+    public static final PropertiesMap EMPTY = new PropertiesMap(List.of());
     private static final Comparator<Property.Value<?>> COMPARATOR = Comparator.comparing(value -> value.property().getName());
-    private final List<Property.Value<?>> values;
 
     public PropertiesMap withValue(Property.Value<?> value) {
-        return new PropertiesMap(ImmutableList.<Property.Value<?>>builder().addAll(this.values).add(value).build());
+        return new PropertiesMap(Util.withAppended(this.values, value));
     }
 
     public PropertiesMap copyOf(PropertiesMap propertiesMap) {
         return new PropertiesMap(ImmutableList.<Property.Value<?>>builder().addAll(this.values).addAll(propertiesMap.values).build());
     }
 
-    private PropertiesMap(List<Property.Value<?>> values) {
-        this.values = values;
-    }
-
-    public static PropertiesMap empty() {
-        return EMPTY;
-    }
-
     public static PropertiesMap withValues(Property.Value<?>... values) {
-        return new PropertiesMap(ImmutableList.copyOf(values));
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        return this == o || o instanceof PropertiesMap && this.values.equals(((PropertiesMap)o).values);
-    }
-
-    @Override
-    public int hashCode() {
-        return this.values.hashCode();
+        return new PropertiesMap(List.of(values));
     }
 
     public String asString() {

@@ -1,5 +1,6 @@
 package net.minecraft.util;
 
+import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.Arrays;
@@ -40,22 +41,26 @@ public enum DyeColor implements StringIdentifiable {
     RED(14, "red", 11546150, MapColor.RED, 11743532, 16711680),
     BLACK(15, "black", 1908001, MapColor.BLACK, 1973019, 0);
 
-    private static final IntFunction<DyeColor> BY_ID = ValueLists.createIndexToValueFunction(DyeColor::getId, values(), ValueLists.OutOfBoundsHandling.ZERO);
+    private static final IntFunction<DyeColor> INDEX_MAPPER = ValueLists.createIndexToValueFunction(
+        DyeColor::getIndex, values(), ValueLists.OutOfBoundsHandling.ZERO
+    );
     private static final Int2ObjectOpenHashMap<DyeColor> BY_FIREWORK_COLOR = new Int2ObjectOpenHashMap<>(
         Arrays.stream(values()).collect(Collectors.toMap(color -> color.fireworkColor, color -> (DyeColor)color))
     );
     public static final StringIdentifiable.EnumCodec<DyeColor> CODEC = StringIdentifiable.createCodec(DyeColor::values);
-    public static final PacketCodec<ByteBuf, DyeColor> PACKET_CODEC = PacketCodecs.indexed(BY_ID, DyeColor::getId);
-    private final int id;
-    private final String name;
+    public static final PacketCodec<ByteBuf, DyeColor> PACKET_CODEC = PacketCodecs.indexed(INDEX_MAPPER, DyeColor::getIndex);
+    @Deprecated
+    public static final Codec<DyeColor> INDEX_CODEC = Codec.BYTE.xmap(DyeColor::byIndex, color -> (byte)color.index);
+    private final int index;
+    private final String id;
     private final MapColor mapColor;
     private final int entityColor;
     private final int fireworkColor;
     private final int signColor;
 
-    DyeColor(final int id, final String name, final int entityColor, final MapColor mapColor, final int fireworkColor, final int signColor) {
+    DyeColor(final int index, final String id, final int entityColor, final MapColor mapColor, final int fireworkColor, final int signColor) {
+        this.index = index;
         this.id = id;
-        this.name = name;
         this.mapColor = mapColor;
         this.signColor = signColor;
         this.entityColor = ColorHelper.fullAlpha(entityColor);
@@ -63,17 +68,17 @@ public enum DyeColor implements StringIdentifiable {
     }
 
     /**
-     * {@return the integer ID of the dye color}
+     * {@return the index of the dye color}
      */
-    public int getId() {
-        return this.id;
+    public int getIndex() {
+        return this.index;
     }
 
     /**
-     * {@return the name of the dye color}
+     * {@return the id of the dye color}
      */
-    public String getName() {
-        return this.name;
+    public String getId() {
+        return this.id;
     }
 
     /**
@@ -112,25 +117,25 @@ public enum DyeColor implements StringIdentifiable {
     }
 
     /**
-     * {@return the dye color whose ID is {@code id}}
+     * {@return the dye color whose index is {@code index}}
      * 
-     * @apiNote If out-of-range IDs are passed, this returns {@link #WHITE}.
+     * @apiNote If out-of-range indices are passed, this returns {@link #WHITE}.
      */
-    public static DyeColor byId(int id) {
-        return BY_ID.apply(id);
+    public static DyeColor byIndex(int index) {
+        return INDEX_MAPPER.apply(index);
     }
 
     /**
-     * {@return the dye color whose name is {@code name}, or {@code defaultColor} if
+     * {@return the dye color whose id is {@code id}, or {@code fallback} if
      * there is no such color}
      * 
-     * @apiNote This returns {@code null} only if {@code defaultColor} is {@code null}.
+     * @apiNote This returns {@code null} only if {@code fallback} is {@code null}.
      */
     @Nullable
     @Contract("_,!null->!null;_,null->_")
-    public static DyeColor byName(String name, @Nullable DyeColor defaultColor) {
-        DyeColor dyeColor = CODEC.byId(name);
-        return dyeColor != null ? dyeColor : defaultColor;
+    public static DyeColor byId(String id, @Nullable DyeColor fallback) {
+        DyeColor dyeColor = CODEC.byId(id);
+        return dyeColor != null ? dyeColor : fallback;
     }
 
     /**
@@ -144,12 +149,12 @@ public enum DyeColor implements StringIdentifiable {
 
     @Override
     public String toString() {
-        return this.name;
+        return this.id;
     }
 
     @Override
     public String asString() {
-        return this.name;
+        return this.id;
     }
 
     public static DyeColor mixColors(ServerWorld world, DyeColor first, DyeColor second) {

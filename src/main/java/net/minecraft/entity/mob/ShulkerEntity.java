@@ -154,7 +154,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setAttachedFace(Direction.byId(nbt.getByte("AttachFace")));
+        this.setAttachedFace(nbt.get("AttachFace", Direction.INDEX_CODEC).orElse(Direction.DOWN));
         this.dataTracker.set(PEEK_AMOUNT, nbt.getByte("Peek"));
         if (nbt.contains("Color", NbtElement.NUMBER_TYPE)) {
             this.dataTracker.set(COLOR, nbt.getByte("Color"));
@@ -164,7 +164,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        nbt.putByte("AttachFace", (byte)this.getAttachedFace().getId());
+        nbt.put("AttachFace", Direction.INDEX_CODEC, this.getAttachedFace());
         nbt.putByte("Peek", this.dataTracker.get(PEEK_AMOUNT));
         nbt.putByte("Color", this.dataTracker.get(COLOR));
     }
@@ -539,7 +539,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     }
 
     private void setColor(Optional<DyeColor> color) {
-        this.dataTracker.set(COLOR, color.<Byte>map(colorx -> (byte)colorx.getId()).orElse((byte)16));
+        this.dataTracker.set(COLOR, color.<Byte>map(colorx -> (byte)colorx.getIndex()).orElse((byte)16));
     }
 
     public Optional<DyeColor> getColorOptional() {
@@ -549,7 +549,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     @Nullable
     public DyeColor getColor() {
         byte b = this.dataTracker.get(COLOR);
-        return b != 16 && b <= 15 ? DyeColor.byId(b) : null;
+        return b != 16 && b <= 15 ? DyeColor.byIndex(b) : null;
     }
 
     @Nullable

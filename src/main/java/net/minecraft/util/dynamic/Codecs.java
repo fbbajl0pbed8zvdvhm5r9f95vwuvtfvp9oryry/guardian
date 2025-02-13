@@ -64,6 +64,7 @@ import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.joml.AxisAngle4f;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -111,7 +112,7 @@ public class Codecs {
             .apply(instance, AxisAngle4f::new)
     );
     public static final Codec<Quaternionf> ROTATION = Codec.withAlternative(QUATERNION_F, AXIS_ANGLE_4F.xmap(Quaternionf::new, AxisAngle4f::new));
-    public static final Codec<Matrix4f> MATRIX_4F = Codec.FLOAT.listOf().comapFlatMap(list -> Util.decodeFixedLengthList((List<Float>)list, 16).map(listx -> {
+    public static final Codec<Matrix4fc> MATRIX_4F = Codec.FLOAT.listOf().comapFlatMap(list -> Util.decodeFixedLengthList((List<Float>)list, 16).map(listx -> {
         Matrix4f matrix4f = new Matrix4f();
 
         for (int i = 0; i < listx.size(); i++) {
@@ -119,11 +120,11 @@ public class Codecs {
         }
 
         return matrix4f.determineProperties();
-    }), matrix4f -> {
+    }), matrix -> {
         FloatList floatList = new FloatArrayList(16);
 
         for (int i = 0; i < 16; i++) {
-            floatList.add(matrix4f.getRowColumn(i >> 2, i & 3));
+            floatList.add(matrix.getRowColumn(i >> 2, i & 3));
         }
 
         return floatList;
@@ -598,6 +599,17 @@ public class Codecs {
                 return optional.isEmpty() ? DataResult.success(dynamicOps.emptyMap()) : codec.encode(optional.get(), dynamicOps, object);
             }
         };
+    }
+
+    @Deprecated
+    public static <E extends Enum<E>> Codec<E> enumByName(Function<String, E> valueOf) {
+        return Codec.STRING.comapFlatMap(id -> {
+            try {
+                return DataResult.success(valueOf.apply(id));
+            } catch (IllegalArgumentException illegalArgumentException) {
+                return DataResult.error(() -> "No value with id: " + id);
+            }
+        }, Enum::toString);
     }
 
     public static class IdMapper<I, V> {

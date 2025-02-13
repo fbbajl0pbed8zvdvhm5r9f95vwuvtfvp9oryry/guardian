@@ -95,10 +95,11 @@ public class RespawnAnchorBlock extends Block {
 
             return ActionResult.SUCCESS;
         } else {
-            if (!world.isClient) {
-                ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)player;
-                if (serverPlayerEntity.getSpawnPointDimension() != world.getRegistryKey() || !pos.equals(serverPlayerEntity.getSpawnPointPosition())) {
-                    serverPlayerEntity.setSpawnPoint(world.getRegistryKey(), pos, 0.0F, false, true);
+            if (player instanceof ServerPlayerEntity serverPlayerEntity) {
+                ServerPlayerEntity.Respawn respawn = serverPlayerEntity.getRespawn();
+                ServerPlayerEntity.Respawn respawn2 = new ServerPlayerEntity.Respawn(world.getRegistryKey(), pos, 0.0F, false);
+                if (respawn == null || !respawn.posEquals(respawn2)) {
+                    serverPlayerEntity.setSpawnPoint(respawn2, true);
                     world.playSound(
                         null,
                         pos.getX() + 0.5,

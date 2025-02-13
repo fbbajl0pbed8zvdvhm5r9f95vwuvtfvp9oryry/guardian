@@ -9,6 +9,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.block.enums.BlockFace;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityCollisionHandler;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.item.ItemStack;
@@ -142,7 +143,7 @@ public class ButtonBlock extends WallMountedBlock {
     }
 
     @Override
-    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
+    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
         if (!world.isClient && this.blockSetType.canButtonBeActivatedByArrows() && !state.get(POWERED)) {
             this.tryPowerWithProjectiles(state, world, pos);
         }

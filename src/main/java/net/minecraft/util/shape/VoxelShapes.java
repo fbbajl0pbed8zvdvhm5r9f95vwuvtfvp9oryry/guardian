@@ -13,6 +13,7 @@ import net.minecraft.block.enums.BlockFace;
 import net.minecraft.util.Util;
 import net.minecraft.util.function.BooleanBiFunction;
 import net.minecraft.util.math.AxisCycleDirection;
+import net.minecraft.util.math.AxisRotation;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.DirectionTransformation;
@@ -364,7 +365,11 @@ public final class VoxelShapes {
     }
 
     public static Map<Direction.Axis, VoxelShape> createHorizontalAxisShapeMap(VoxelShape shape, Vec3d anchor) {
-        return Maps.newEnumMap(Map.of(Direction.Axis.Z, shape, Direction.Axis.X, transform(shape, DirectionTransformation.fromAngles(0, 90), anchor)));
+        return Maps.newEnumMap(
+            Map.of(
+                Direction.Axis.Z, shape, Direction.Axis.X, transform(shape, DirectionTransformation.fromRotations(AxisRotation.R0, AxisRotation.R90), anchor)
+            )
+        );
     }
 
     public static Map<Direction.Axis, VoxelShape> createAxisShapeMap(VoxelShape shape) {
@@ -377,9 +382,9 @@ public final class VoxelShapes {
                 Direction.Axis.Z,
                 shape,
                 Direction.Axis.X,
-                transform(shape, DirectionTransformation.fromAngles(0, 90), anchor),
+                transform(shape, DirectionTransformation.fromRotations(AxisRotation.R0, AxisRotation.R90), anchor),
                 Direction.Axis.Y,
-                transform(shape, DirectionTransformation.fromAngles(90, 0), anchor)
+                transform(shape, DirectionTransformation.fromRotations(AxisRotation.R90, AxisRotation.R0), anchor)
             )
         );
     }
@@ -394,11 +399,11 @@ public final class VoxelShapes {
                 Direction.NORTH,
                 shape,
                 Direction.EAST,
-                transform(shape, DirectionTransformation.fromAngles(0, 90), anchor),
+                transform(shape, DirectionTransformation.fromRotations(AxisRotation.R0, AxisRotation.R90), anchor),
                 Direction.SOUTH,
-                transform(shape, DirectionTransformation.fromAngles(0, 180), anchor),
+                transform(shape, DirectionTransformation.fromRotations(AxisRotation.R0, AxisRotation.R180), anchor),
                 Direction.WEST,
-                transform(shape, DirectionTransformation.fromAngles(0, 270), anchor)
+                transform(shape, DirectionTransformation.fromRotations(AxisRotation.R0, AxisRotation.R270), anchor)
             )
         );
     }
@@ -413,15 +418,15 @@ public final class VoxelShapes {
                 Direction.NORTH,
                 shape,
                 Direction.EAST,
-                transform(shape, DirectionTransformation.fromAngles(0, 90), anchor),
+                transform(shape, DirectionTransformation.fromRotations(AxisRotation.R0, AxisRotation.R90), anchor),
                 Direction.SOUTH,
-                transform(shape, DirectionTransformation.fromAngles(0, 180), anchor),
+                transform(shape, DirectionTransformation.fromRotations(AxisRotation.R0, AxisRotation.R180), anchor),
                 Direction.WEST,
-                transform(shape, DirectionTransformation.fromAngles(0, 270), anchor),
+                transform(shape, DirectionTransformation.fromRotations(AxisRotation.R0, AxisRotation.R270), anchor),
                 Direction.UP,
-                transform(shape, DirectionTransformation.fromAngles(270, 0), anchor),
+                transform(shape, DirectionTransformation.fromRotations(AxisRotation.R270, AxisRotation.R0), anchor),
                 Direction.DOWN,
-                transform(shape, DirectionTransformation.fromAngles(90, 0), anchor)
+                transform(shape, DirectionTransformation.fromRotations(AxisRotation.R90, AxisRotation.R0), anchor)
             )
         );
     }
@@ -431,9 +436,9 @@ public final class VoxelShapes {
             BlockFace.WALL,
             createHorizontalFacingShapeMap(shape),
             BlockFace.FLOOR,
-            createHorizontalFacingShapeMap(transform(shape, DirectionTransformation.fromAngles(270, 0))),
+            createHorizontalFacingShapeMap(transform(shape, DirectionTransformation.fromRotations(AxisRotation.R270, AxisRotation.R0))),
             BlockFace.CEILING,
-            createHorizontalFacingShapeMap(transform(shape, DirectionTransformation.fromAngles(90, 180)))
+            createHorizontalFacingShapeMap(transform(shape, DirectionTransformation.fromRotations(AxisRotation.R90, AxisRotation.R180)))
         );
     }
 

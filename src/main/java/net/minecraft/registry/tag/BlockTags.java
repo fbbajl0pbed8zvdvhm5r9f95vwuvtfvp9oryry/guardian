@@ -173,6 +173,7 @@ public final class BlockTags {
     public static final TagKey<Block> WOLVES_SPAWNABLE_ON = of("wolves_spawnable_on");
     public static final TagKey<Block> FROGS_SPAWNABLE_ON = of("frogs_spawnable_on");
     public static final TagKey<Block> BATS_SPAWNABLE_ON = of("bats_spawnable_on");
+    public static final TagKey<Block> CAMELS_SPAWNABLE_ON = of("camels_spawnable_on");
     public static final TagKey<Block> AZALEA_GROWS_ON = of("azalea_grows_on");
     public static final TagKey<Block> CONVERTABLE_TO_MUD = of("convertable_to_mud");
     public static final TagKey<Block> MANGROVE_LOGS_CAN_GROW_THROUGH = of("mangrove_logs_can_grow_through");

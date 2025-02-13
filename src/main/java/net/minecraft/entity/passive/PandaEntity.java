@@ -1,5 +1,6 @@
 package net.minecraft.entity.passive;
 
+import com.mojang.serialization.Codec;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.function.IntFunction;
@@ -226,15 +227,15 @@ public class PandaEntity extends AnimalEntity {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        nbt.putString("MainGene", this.getMainGene().asString());
-        nbt.putString("HiddenGene", this.getHiddenGene().asString());
+        nbt.put("MainGene", PandaEntity.Gene.CODEC, this.getMainGene());
+        nbt.put("HiddenGene", PandaEntity.Gene.CODEC, this.getHiddenGene());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setMainGene(PandaEntity.Gene.byName(nbt.getString("MainGene")));
-        this.setHiddenGene(PandaEntity.Gene.byName(nbt.getString("HiddenGene")));
+        this.setMainGene(nbt.get("MainGene", PandaEntity.Gene.CODEC).orElse(PandaEntity.Gene.NORMAL));
+        this.setHiddenGene(nbt.get("HiddenGene", PandaEntity.Gene.CODEC).orElse(PandaEntity.Gene.NORMAL));
     }
 
     @Nullable
@@ -722,7 +723,7 @@ public class PandaEntity extends AnimalEntity {
         WEAK(5, "weak", true),
         AGGRESSIVE(6, "aggressive", false);
 
-        public static final StringIdentifiable.EnumCodec<PandaEntity.Gene> CODEC = StringIdentifiable.createCodec(PandaEntity.Gene::values);
+        public static final Codec<PandaEntity.Gene> CODEC = StringIdentifiable.createCodec(PandaEntity.Gene::values);
         private static final IntFunction<PandaEntity.Gene> BY_ID = ValueLists.createIndexToValueFunction(
             PandaEntity.Gene::getId, values(), ValueLists.OutOfBoundsHandling.ZERO
         );
@@ -760,10 +761,6 @@ public class PandaEntity extends AnimalEntity {
 
         public static PandaEntity.Gene byId(int id) {
             return BY_ID.apply(id);
-        }
-
-        public static PandaEntity.Gene byName(String name) {
-            return CODEC.byId(name, NORMAL);
         }
 
         public static PandaEntity.Gene createRandom(Random random) {

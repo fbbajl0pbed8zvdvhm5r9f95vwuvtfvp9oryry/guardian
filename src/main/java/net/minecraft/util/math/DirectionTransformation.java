@@ -11,6 +11,7 @@ import net.minecraft.block.enums.Orientation;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.Util;
 import org.joml.Matrix3f;
+import org.joml.Matrix3fc;
 
 public enum DirectionTransformation implements StringIdentifiable {
     IDENTITY("identity", AxisTransformation.P123, false, false, false),
@@ -63,7 +64,7 @@ public enum DirectionTransformation implements StringIdentifiable {
     ROT_90_REF_Z_POS("rot_90_ref_z_pos", AxisTransformation.P213, true, false, true);
 
     private static final Direction.Axis[] AXES = Direction.Axis.values();
-    private final Matrix3f matrix;
+    private final Matrix3fc matrix;
     private final String name;
     @Nullable
     private Map<Direction, Direction> mappings;
@@ -101,6 +102,25 @@ public enum DirectionTransformation implements StringIdentifiable {
     private static final DirectionTransformation[] INVERSES = Arrays.stream(values())
         .map(a -> Arrays.stream(values()).filter(b -> a.prepend(b) == IDENTITY).findAny().get())
         .toArray(DirectionTransformation[]::new);
+    private static final DirectionTransformation[][] BY_ROTATIONS = Util.make(
+        new DirectionTransformation[AxisRotation.values().length][AxisRotation.values().length], byRotations -> {
+            for (AxisRotation axisRotation : AxisRotation.values()) {
+                for (AxisRotation axisRotation2 : AxisRotation.values()) {
+                    DirectionTransformation directionTransformation = IDENTITY;
+
+                    for (int i = 0; i < axisRotation2.index; i++) {
+                        directionTransformation = directionTransformation.prepend(ROT_90_Y_NEG);
+                    }
+
+                    for (int j = 0; j < axisRotation.index; j++) {
+                        directionTransformation = directionTransformation.prepend(ROT_90_X_NEG);
+                    }
+
+                    byRotations[axisRotation.ordinal()][axisRotation2.ordinal()] = directionTransformation;
+                }
+            }
+        }
+    );
 
     DirectionTransformation(final String name, final AxisTransformation axisTransformation, final boolean flipX, final boolean flipY, final boolean flipZ) {
         this.name = name;
@@ -108,8 +128,9 @@ public enum DirectionTransformation implements StringIdentifiable {
         this.flipY = flipY;
         this.flipZ = flipZ;
         this.axisTransformation = axisTransformation;
-        this.matrix = new Matrix3f().scaling(flipX ? -1.0F : 1.0F, flipY ? -1.0F : 1.0F, flipZ ? -1.0F : 1.0F);
-        this.matrix.mul(axisTransformation.getMatrix());
+        Matrix3f matrix3f = new Matrix3f().scaling(flipX ? -1.0F : 1.0F, flipY ? -1.0F : 1.0F, flipZ ? -1.0F : 1.0F);
+        matrix3f.mul(axisTransformation.getMatrix());
+        this.matrix = matrix3f;
     }
 
     private BooleanList getAxisFlips() {
@@ -124,8 +145,8 @@ public enum DirectionTransformation implements StringIdentifiable {
         return INVERSES[this.ordinal()];
     }
 
-    public Matrix3f getMatrix() {
-        return new Matrix3f(this.matrix);
+    public Matrix3fc getMatrix() {
+        return this.matrix;
     }
 
     @Override
@@ -153,15 +174,11 @@ public enum DirectionTransformation implements StringIdentifiable {
     }
 
     public boolean shouldFlipDirection(Direction.Axis axis) {
-        switch (axis) {
-            case X:
-                return this.flipX;
-            case Y:
-                return this.flipY;
-            case Z:
-            default:
-                return this.flipZ;
-        }
+        return switch (axis) {
+            case X -> this.flipX;
+            case Y -> this.flipY;
+            case Z -> this.flipZ;
+        };
     }
 
     public Direction.Axis map(Direction.Axis axis) {
@@ -172,24 +189,8 @@ public enum DirectionTransformation implements StringIdentifiable {
         return Orientation.byDirections(this.map(orientation.getFacing()), this.map(orientation.getRotation()));
     }
 
-    public static DirectionTransformation fromAngles(int xAngle, int yAngle) {
-        xAngle = MathHelper.floorMod(xAngle, 360);
-        yAngle = MathHelper.floorMod(yAngle, 360);
-        if (xAngle % 90 == 0 && yAngle % 90 == 0) {
-            DirectionTransformation directionTransformation = IDENTITY;
-
-            for (int i = 0; i < yAngle; i += 90) {
-                directionTransformation = directionTransformation.prepend(ROT_90_Y_NEG);
-            }
-
-            for (int j = 0; j < xAngle; j += 90) {
-                directionTransformation = directionTransformation.prepend(ROT_90_X_NEG);
-            }
-
-            return directionTransformation;
-        } else {
-            throw new IllegalArgumentException("Angles must be divisible by 90");
-        }
+    public static DirectionTransformation fromRotations(AxisRotation x, AxisRotation y) {
+        return BY_ROTATIONS[x.ordinal()][y.ordinal()];
     }
 }
 

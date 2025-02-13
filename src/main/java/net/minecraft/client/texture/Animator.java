@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface Animator extends AutoCloseable {
-    void tick(int x, int y);
+    void tick(int x, int y, DrawableTexture drawableTexture);
 
     @Override
     void close();

@@ -10,7 +10,6 @@ import net.minecraft.entity.SpawnRestriction;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.registry.Registries;
@@ -19,6 +18,7 @@ import net.minecraft.util.TypeFilter;
 import net.minecraft.util.collection.Pool;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
@@ -91,13 +91,16 @@ public abstract class MobSpawnerLogic {
                         return;
                     }
 
-                    NbtList nbtList = nbtCompound.getList("Pos", NbtElement.DOUBLE_TYPE);
-                    int j = nbtList.size();
-                    double d = j >= 1 ? nbtList.getDouble(0) : pos.getX() + (random.nextDouble() - random.nextDouble()) * this.spawnRange + 0.5;
-                    double e = j >= 2 ? nbtList.getDouble(1) : pos.getY() + random.nextInt(3) - 1;
-                    double f = j >= 3 ? nbtList.getDouble(2) : pos.getZ() + (random.nextDouble() - random.nextDouble()) * this.spawnRange + 0.5;
-                    if (world.isSpaceEmpty(optional.get().getSpawnBox(d, e, f))) {
-                        BlockPos blockPos = BlockPos.ofFloored(d, e, f);
+                    Vec3d vec3d = nbtCompound.get("Pos", Vec3d.CODEC)
+                        .orElseGet(
+                            () -> new Vec3d(
+                                pos.getX() + (random.nextDouble() - random.nextDouble()) * this.spawnRange + 0.5,
+                                pos.getY() + random.nextInt(3) - 1,
+                                pos.getZ() + (random.nextDouble() - random.nextDouble()) * this.spawnRange + 0.5
+                            )
+                        );
+                    if (world.isSpaceEmpty(optional.get().getSpawnBox(vec3d.x, vec3d.y, vec3d.z))) {
+                        BlockPos blockPos = BlockPos.ofFloored(vec3d);
                         if (mobSpawnerEntry.getCustomSpawnRules().isPresent()) {
                             if (!optional.get().getSpawnGroup().isPeaceful() && world.getDifficulty() == Difficulty.PEACEFUL) {
                                 continue;
@@ -112,7 +115,7 @@ public abstract class MobSpawnerLogic {
                         }
 
                         Entity entity = EntityType.loadEntityWithPassengers(nbtCompound, world, SpawnReason.SPAWNER, entityx -> {
-                            entityx.refreshPositionAndAngles(d, e, f, entityx.getYaw(), entityx.getPitch());
+                            entityx.refreshPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, entityx.getYaw(), entityx.getPitch());
                             return entityx;
                         });
                         if (entity == null) {
@@ -120,13 +123,13 @@ public abstract class MobSpawnerLogic {
                             return;
                         }
 
-                        int k = world.getEntitiesByType(
+                        int j = world.getEntitiesByType(
                                 TypeFilter.equals(entity.getClass()),
                                 new Box(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1).expand(this.spawnRange),
                                 EntityPredicates.EXCEPT_SPECTATOR
                             )
                             .size();
-                        if (k >= this.maxNearbyEntities) {
+                        if (j >= this.maxNearbyEntities) {
                             this.updateSpawns(world, pos);
                             return;
                         }
@@ -211,10 +214,7 @@ public abstract class MobSpawnerLogic {
         nbt.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
         nbt.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
         nbt.putShort("SpawnRange", (short)this.spawnRange);
-        if (this.spawnEntry != null) {
-            nbt.put("SpawnData", MobSpawnerEntry.CODEC, this.spawnEntry);
-        }
-
+        nbt.putNullable("SpawnData", MobSpawnerEntry.CODEC, this.spawnEntry);
         nbt.put("SpawnPotentials", MobSpawnerEntry.DATA_POOL_CODEC, this.spawnPotentials);
         return nbt;
     }

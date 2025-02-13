@@ -1,10 +1,12 @@
 package net.minecraft.block.entity;
 
 import com.google.common.collect.Lists;
+import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Reference2IntMap.Entry;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.block.AbstractFurnaceBlock;
 import net.minecraft.block.Block;
@@ -30,12 +32,10 @@ import net.minecraft.recipe.ServerRecipeManager;
 import net.minecraft.recipe.input.SingleStackRecipeInput;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -56,6 +56,7 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
     public static final int PROPERTY_COUNT = 4;
     public static final int DEFAULT_COOK_TIME = 200;
     public static final int field_31295 = 2;
+    private static final Codec<Map<RegistryKey<Recipe<?>>, Integer>> CODEC = Codec.unboundedMap(Recipe.KEY_CODEC, Codec.INT);
     protected DefaultedList<ItemStack> inventory = DefaultedList.ofSize(3, ItemStack.EMPTY);
     int litTimeRemaining;
     int litTotalTime;
@@ -123,11 +124,8 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
         this.cookingTotalTime = nbt.getShort("cooking_total_time");
         this.litTimeRemaining = nbt.getShort("lit_time_remaining");
         this.litTotalTime = nbt.getShort("lit_total_time");
-        NbtCompound nbtCompound = nbt.getCompound("RecipesUsed");
-
-        for (String string : nbtCompound.getKeys()) {
-            this.recipesUsed.put(RegistryKey.of(RegistryKeys.RECIPE, Identifier.of(string)), nbtCompound.getInt(string));
-        }
+        this.recipesUsed.clear();
+        this.recipesUsed.putAll(nbt.get("RecipesUsed", CODEC).orElse(Map.of()));
     }
 
     @Override
@@ -138,9 +136,7 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
         nbt.putShort("lit_time_remaining", (short)this.litTimeRemaining);
         nbt.putShort("lit_total_time", (short)this.litTotalTime);
         Inventories.writeNbt(nbt, this.inventory, registries);
-        NbtCompound nbtCompound = new NbtCompound();
-        this.recipesUsed.forEach((recipeKey, count) -> nbtCompound.putInt(recipeKey.getValue().toString(), count));
-        nbt.put("RecipesUsed", nbtCompound);
+        nbt.put("RecipesUsed", CODEC, this.recipesUsed);
     }
 
     public static void tick(ServerWorld world, BlockPos pos, BlockState state, AbstractFurnaceBlockEntity blockEntity) {

@@ -13,7 +13,6 @@ import net.minecraft.predicate.entity.LootContextPredicate;
 import net.minecraft.predicate.item.ItemPredicate;
 import net.minecraft.recipe.Recipe;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
 
 public class RecipeCraftedCriterion extends AbstractCriterion<RecipeCraftedCriterion.Conditions> {
@@ -31,7 +30,7 @@ public class RecipeCraftedCriterion extends AbstractCriterion<RecipeCraftedCrite
         public static final Codec<RecipeCraftedCriterion.Conditions> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     EntityPredicate.LOOT_CONTEXT_PREDICATE_CODEC.optionalFieldOf("player").forGetter(RecipeCraftedCriterion.Conditions::player),
-                    RegistryKey.createCodec(RegistryKeys.RECIPE).fieldOf("recipe_id").forGetter(RecipeCraftedCriterion.Conditions::recipeId),
+                    Recipe.KEY_CODEC.fieldOf("recipe_id").forGetter(RecipeCraftedCriterion.Conditions::recipeId),
                     ItemPredicate.CODEC.listOf().optionalFieldOf("ingredients", List.of()).forGetter(RecipeCraftedCriterion.Conditions::ingredients)
                 )
                 .apply(instance, RecipeCraftedCriterion.Conditions::new)

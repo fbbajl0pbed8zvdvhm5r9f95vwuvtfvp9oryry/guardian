@@ -21,9 +21,11 @@ import net.minecraft.item.Items;
 import net.minecraft.item.map.MapState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.network.EntityTrackerEntry;
 import net.minecraft.server.world.ServerWorld;
@@ -310,12 +312,13 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         if (!this.getHeldItemStack().isEmpty()) {
-            nbt.put("Item", this.getHeldItemStack().toNbt(this.getRegistryManager()));
+            RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+            nbt.put("Item", ItemStack.CODEC, registryOps, this.getHeldItemStack());
             nbt.putByte("ItemRotation", (byte)this.getRotation());
             nbt.putFloat("ItemDropChance", this.itemDropChance);
         }
 
-        nbt.putByte("Facing", (byte)this.facing.getId());
+        nbt.put("Facing", Direction.INDEX_CODEC, this.facing);
         nbt.putBoolean("Invisible", this.isInvisible());
         nbt.putBoolean("Fixed", this.fixed);
     }
@@ -323,17 +326,11 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        ItemStack itemStack;
-        if (nbt.contains("Item", NbtElement.COMPOUND_TYPE)) {
-            NbtCompound nbtCompound = nbt.getCompound("Item");
-            itemStack = ItemStack.fromNbt(this.getRegistryManager(), nbtCompound).orElse(ItemStack.EMPTY);
-        } else {
-            itemStack = ItemStack.EMPTY;
-        }
-
-        ItemStack itemStack3 = this.getHeldItemStack();
-        if (!itemStack3.isEmpty() && !ItemStack.areEqual(itemStack, itemStack3)) {
-            this.removeFromFrame(itemStack3);
+        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+        ItemStack itemStack = nbt.get("Item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY);
+        ItemStack itemStack2 = this.getHeldItemStack();
+        if (!itemStack2.isEmpty() && !ItemStack.areEqual(itemStack, itemStack2)) {
+            this.removeFromFrame(itemStack2);
         }
 
         this.setHeldItemStack(itemStack, false);
@@ -344,7 +341,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
             }
         }
 
-        this.setFacing(Direction.byId(nbt.getByte("Facing")));
+        this.setFacing(nbt.get("Facing", Direction.INDEX_CODEC).orElse(Direction.DOWN));
         this.setInvisible(nbt.getBoolean("Invisible"));
         this.fixed = nbt.getBoolean("Fixed");
     }
@@ -394,13 +391,13 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
 
     @Override
     public Packet<ClientPlayPacketListener> createSpawnPacket(EntityTrackerEntry entityTrackerEntry) {
-        return new EntitySpawnS2CPacket(this, this.facing.getId(), this.getAttachedBlockPos());
+        return new EntitySpawnS2CPacket(this, this.facing.getIndex(), this.getAttachedBlockPos());
     }
 
     @Override
     public void onSpawnPacket(EntitySpawnS2CPacket packet) {
         super.onSpawnPacket(packet);
-        this.setFacing(Direction.byId(packet.getEntityData()));
+        this.setFacing(Direction.byIndex(packet.getEntityData()));
     }
 
     @Override

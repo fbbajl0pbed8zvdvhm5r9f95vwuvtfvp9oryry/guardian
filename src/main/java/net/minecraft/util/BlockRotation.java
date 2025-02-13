@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.function.IntFunction;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.function.ValueLists;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.DirectionTransformation;
@@ -22,6 +23,8 @@ public enum BlockRotation implements StringIdentifiable {
     );
     public static final Codec<BlockRotation> CODEC = StringIdentifiable.createCodec(BlockRotation::values);
     public static final PacketCodec<ByteBuf, BlockRotation> PACKET_CODEC = PacketCodecs.indexed(INDEX_MAPPER, BlockRotation::getIndex);
+    @Deprecated
+    public static final Codec<BlockRotation> ENUM_NAME_CODEC = Codecs.enumByName(BlockRotation::valueOf);
     private final int index;
     private final String id;
     private final DirectionTransformation directionTransformation;

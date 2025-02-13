@@ -21,13 +21,13 @@ public class ModelGrouper {
     static final int field_53673 = -1;
     private static final int field_53674 = 0;
 
-    public static Object2IntMap<BlockState> group(BlockColors colors, BlockStatesLoader.BlockStateDefinition definition) {
+    public static Object2IntMap<BlockState> group(BlockColors colors, BlockStatesLoader.LoadedModels definition) {
         Map<Block, List<Property<?>>> map = new HashMap<>();
         Map<ModelGrouper.GroupKey, Set<BlockState>> map2 = new HashMap<>();
-        definition.models().forEach((modelId, model) -> {
-            List<Property<?>> list = map.computeIfAbsent(model.state().getBlock(), block -> List.copyOf(colors.getProperties(block)));
-            ModelGrouper.GroupKey groupKey = ModelGrouper.GroupKey.of(model.state(), model.model(), list);
-            map2.computeIfAbsent(groupKey, key -> Sets.newIdentityHashSet()).add(model.state());
+        definition.models().forEach((blockState, groupableModel) -> {
+            List<Property<?>> list = map.computeIfAbsent(blockState.getBlock(), block -> List.copyOf(colors.getProperties(block)));
+            ModelGrouper.GroupKey groupKey = ModelGrouper.GroupKey.of(blockState, groupableModel, list);
+            map2.computeIfAbsent(groupKey, key -> Sets.newIdentityHashSet()).add(blockState);
         });
         int i = 1;
         Object2IntMap<BlockState> object2IntMap = new Object2IntOpenHashMap<>();
@@ -55,7 +55,7 @@ public class ModelGrouper {
 
     @Environment(EnvType.CLIENT)
     record GroupKey(Object equalityGroup, List<Object> coloringValues) {
-        public static ModelGrouper.GroupKey of(BlockState state, GroupableModel model, List<Property<?>> properties) {
+        public static ModelGrouper.GroupKey of(BlockState state, BakedModel.GroupableModel model, List<Property<?>> properties) {
             List<Object> list = getColoringValues(state, properties);
             Object object = model.getEqualityGroup(state);
             return new ModelGrouper.GroupKey(object, list);

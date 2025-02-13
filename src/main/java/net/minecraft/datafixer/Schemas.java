@@ -76,6 +76,7 @@ import net.minecraft.datafixer.fix.ChunkPalettedStorageFix;
 import net.minecraft.datafixer.fix.ChunkStatusFix;
 import net.minecraft.datafixer.fix.ChunkStatusFix2;
 import net.minecraft.datafixer.fix.ChunkStructuresTemplateRenameFix;
+import net.minecraft.datafixer.fix.ChunkTicketUnpackPosFix;
 import net.minecraft.datafixer.fix.ChunkToProtoChunkFix;
 import net.minecraft.datafixer.fix.ColorlessShulkerEntityFix;
 import net.minecraft.datafixer.fix.ContainerBlockEntityLockPredicateFix;
@@ -135,6 +136,7 @@ import net.minecraft.datafixer.fix.HeightmapRenamingFix;
 import net.minecraft.datafixer.fix.HorseArmorFix;
 import net.minecraft.datafixer.fix.HorseChestIndexingFix;
 import net.minecraft.datafixer.fix.IglooMetadataRemovalFix;
+import net.minecraft.datafixer.fix.InlineBlockPosFormatFix;
 import net.minecraft.datafixer.fix.InvalidLockComponentPredicateFix;
 import net.minecraft.datafixer.fix.ItemBannerColorFix;
 import net.minecraft.datafixer.fix.ItemCustomNameToComponentFix;
@@ -1540,7 +1542,7 @@ public class Schemas {
         builder.addFixer(new EntityFallDistanceFloatToDoubleFix(schema256, TypeReferences.PLAYER));
         Schema schema257 = builder.addSchema(4305, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(
-            new SimpleBlockPropertyRenameFix(schema257, "rename test block mode", "minecraft:test_block", "test_block_mode", "mode", string -> string)
+            new SimpleBlockPropertyRenameFix(schema257, "rename test block mode", "minecraft:test_block", "test_block_mode", "mode", value -> value)
         );
         Schema schema258 = builder.addSchema(4306, Schema4306::new);
         builder.addFixer(new ThrownPotionSplitFix(schema258));
@@ -1548,6 +1550,7 @@ public class Schemas {
         builder.addFixer(new TooltipDisplayComponentFix(schema259));
         Schema schema260 = builder.addSchema(4309, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(new RaidRenamesDataFix(schema260));
+        builder.addFixer(new ChunkTicketUnpackPosFix(schema260));
         Schema schema261 = builder.addSchema(4311, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(
             new AdvancementRenameFix(
@@ -1556,6 +1559,8 @@ public class Schemas {
         );
         Schema schema262 = builder.addSchema(4312, Schema4312::new);
         builder.addFixer(new PlayerEquipmentFix(schema262));
+        Schema schema263 = builder.addSchema(4314, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(new InlineBlockPosFormatFix(schema263));
     }
 
     private static UnaryOperator<String> replacingRaw(Map<String, String> replacements) {

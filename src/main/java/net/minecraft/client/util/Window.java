@@ -224,7 +224,7 @@ public final class Window implements AutoCloseable {
     }
 
     public void setVsync(boolean vsync) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         this.vsync = vsync;
         GLFW.glfwSwapInterval(vsync ? 1 : 0);
     }

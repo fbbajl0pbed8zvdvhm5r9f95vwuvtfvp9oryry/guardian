@@ -216,7 +216,7 @@ public class ChunkBuilder {
 
     @Environment(EnvType.CLIENT)
     public class BuiltChunk {
-        public static final int field_32832 = 16;
+        public static final int CHUNK_SIZE = 16;
         public final int index;
         public final AtomicReference<ChunkBuilder.ChunkData> data = new AtomicReference<>(ChunkBuilder.ChunkData.UNPROCESSED);
         public final AtomicReference<ChunkBuilder.NormalizedRelativePos> relativePos = new AtomicReference<>(null);

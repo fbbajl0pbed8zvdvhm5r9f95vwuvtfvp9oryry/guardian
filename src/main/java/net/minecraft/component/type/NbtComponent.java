@@ -98,7 +98,7 @@ public final class NbtComponent implements TooltipAppender {
 
     @Nullable
     public Identifier getId() {
-        return !this.nbt.contains("id", NbtElement.STRING_TYPE) ? null : Identifier.tryParse(this.nbt.getString("id"));
+        return this.nbt.get("id", Identifier.CODEC).orElse(null);
     }
 
     @Nullable

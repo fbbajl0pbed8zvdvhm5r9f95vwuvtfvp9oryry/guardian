@@ -1,8 +1,10 @@
 package net.minecraft.entity.boss;
 
+import com.mojang.serialization.Codec;
 import java.util.UUID;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.StringIdentifiable;
 
 public abstract class BossBar {
     private final UUID uuid;
@@ -85,7 +87,7 @@ public abstract class BossBar {
         return this.thickenFog;
     }
 
-    public enum Color {
+    public enum Color implements StringIdentifiable {
         PINK("pink", Formatting.RED),
         BLUE("blue", Formatting.BLUE),
         RED("red", Formatting.DARK_RED),
@@ -94,6 +96,7 @@ public abstract class BossBar {
         PURPLE("purple", Formatting.DARK_BLUE),
         WHITE("white", Formatting.WHITE);
 
+        public static final Codec<BossBar.Color> CODEC = StringIdentifiable.createCodec(BossBar.Color::values);
         private final String name;
         private final Formatting format;
 
@@ -110,24 +113,20 @@ public abstract class BossBar {
             return this.name;
         }
 
-        public static BossBar.Color byName(String name) {
-            for (BossBar.Color color : values()) {
-                if (color.name.equals(name)) {
-                    return color;
-                }
-            }
-
-            return WHITE;
+        @Override
+        public String asString() {
+            return this.name;
         }
     }
 
-    public enum Style {
+    public enum Style implements StringIdentifiable {
         PROGRESS("progress"),
         NOTCHED_6("notched_6"),
         NOTCHED_10("notched_10"),
         NOTCHED_12("notched_12"),
         NOTCHED_20("notched_20");
 
+        public static final Codec<BossBar.Style> CODEC = StringIdentifiable.createCodec(BossBar.Style::values);
         private final String name;
 
         Style(final String name) {
@@ -138,14 +137,9 @@ public abstract class BossBar {
             return this.name;
         }
 
-        public static BossBar.Style byName(String name) {
-            for (BossBar.Style style : values()) {
-                if (style.name.equals(name)) {
-                    return style;
-                }
-            }
-
-            return PROGRESS;
+        @Override
+        public String asString() {
+            return this.name;
         }
     }
 }

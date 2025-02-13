@@ -279,14 +279,14 @@ public class RabbitEntity extends AnimalEntity {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        nbt.putInt("RabbitType", this.getVariant().index);
+        nbt.put("RabbitType", RabbitEntity.Variant.INDEX_CODEC, this.getVariant());
         nbt.putInt("MoreCarrotTicks", this.moreCarrotTicks);
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setVariant(RabbitEntity.Variant.byIndex(nbt.getInt("RabbitType")));
+        this.setVariant(nbt.get("RabbitType", RabbitEntity.Variant.INDEX_CODEC).orElse(RabbitEntity.Variant.BROWN));
         this.moreCarrotTicks = nbt.getInt("MoreCarrotTicks");
     }
 
@@ -628,6 +628,8 @@ public class RabbitEntity extends AnimalEntity {
             RabbitEntity.Variant::getIndex, values(), BROWN
         );
         public static final Codec<RabbitEntity.Variant> CODEC = StringIdentifiable.createCodec(RabbitEntity.Variant::values);
+        @Deprecated
+        public static final Codec<RabbitEntity.Variant> INDEX_CODEC = Codec.INT.xmap(INDEX_MAPPER::apply, RabbitEntity.Variant::getIndex);
         public static final PacketCodec<ByteBuf, RabbitEntity.Variant> PACKET_CODEC = PacketCodecs.indexed(INDEX_MAPPER, RabbitEntity.Variant::getIndex);
         final int index;
         private final String id;

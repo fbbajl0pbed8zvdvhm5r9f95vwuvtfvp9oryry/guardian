@@ -353,41 +353,6 @@ public final class NativeImage implements AutoCloseable {
         return is;
     }
 
-    public void upload(int level, int offsetX, int offsetY, boolean close) {
-        this.upload(level, offsetX, offsetY, 0, 0, this.width, this.height, close);
-    }
-
-    public void upload(int level, int offsetX, int offsetY, int unpackSkipPixels, int unpackSkipRows, int width, int height, boolean blur) {
-        if (!RenderSystem.isOnRenderThreadOrInit()) {
-            RenderSystem.recordRenderCall(() -> this.uploadInternal(level, offsetX, offsetY, unpackSkipPixels, unpackSkipRows, width, height, blur));
-        } else {
-            this.uploadInternal(level, offsetX, offsetY, unpackSkipPixels, unpackSkipRows, width, height, blur);
-        }
-    }
-
-    private void uploadInternal(int level, int offsetX, int offsetY, int unpackSkipPixels, int unpackSkipRows, int width, int height, boolean blur) {
-        try {
-            RenderSystem.assertOnRenderThreadOrInit();
-            this.checkAllocated();
-            if (width == this.getWidth()) {
-                GlStateManager._pixelStore(GlConst.GL_UNPACK_ROW_LENGTH, 0);
-            } else {
-                GlStateManager._pixelStore(GlConst.GL_UNPACK_ROW_LENGTH, this.getWidth());
-            }
-
-            GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_PIXELS, unpackSkipPixels);
-            GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_ROWS, unpackSkipRows);
-            this.format.setUnpackAlignment();
-            GlStateManager._texSubImage2D(
-                GlConst.GL_TEXTURE_2D, level, offsetX, offsetY, width, height, this.format.toGl(), GlConst.GL_UNSIGNED_BYTE, this.pointer
-            );
-        } finally {
-            if (blur) {
-                this.close();
-            }
-        }
-    }
-
     public void loadFromTextureImage(int level, boolean removeAlpha) {
         RenderSystem.assertOnRenderThread();
         this.checkAllocated();
@@ -579,6 +544,10 @@ public final class NativeImage implements AutoCloseable {
         Untracker.untrack(this.pointer);
     }
 
+    public long imageId() {
+        return this.pointer;
+    }
+
     @Environment(EnvType.CLIENT)
     public enum Format {
         /**
@@ -652,7 +621,7 @@ public final class NativeImage implements AutoCloseable {
         }
 
         public void setUnpackAlignment() {
-            RenderSystem.assertOnRenderThreadOrInit();
+            RenderSystem.assertOnRenderThread();
             GlStateManager._pixelStore(GlConst.GL_UNPACK_ALIGNMENT, this.getChannelCount());
         }
 
@@ -752,31 +721,6 @@ public final class NativeImage implements AutoCloseable {
                 default:
                     return RGBA;
             }
-        }
-    }
-
-    /**
-     * Represents the internal formats sent to {@code glTexImage2D}, representing the
-     * number of color channels present in an image to prepare.
-     * 
-     * @see <a href="http://docs.gl/gl4/glTexImage2D#idm2352">Base Internal Formats</a>
-     * @see com.mojang.blaze3d.platform.TextureUtil#prepareImage(InternalFormat, int, int, int, int)
-     */
-    @Environment(EnvType.CLIENT)
-    public enum InternalFormat {
-        RGBA(6408),
-        RGB(6407),
-        RG(33319),
-        RED(6403);
-
-        private final int value;
-
-        InternalFormat(final int value) {
-            this.value = value;
-        }
-
-        public int getValue() {
-            return this.value;
         }
     }
 

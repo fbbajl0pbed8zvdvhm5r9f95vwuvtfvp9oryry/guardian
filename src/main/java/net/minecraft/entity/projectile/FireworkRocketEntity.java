@@ -8,6 +8,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.FireworkExplosionComponent;
 import net.minecraft.component.type.FireworksComponent;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityCollisionHandler;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.FlyingItemEntity;
@@ -21,7 +22,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -202,7 +205,7 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
     @Override
     protected void onBlockHit(BlockHitResult blockHitResult) {
         BlockPos blockPos = new BlockPos(blockHitResult.getBlockPos());
-        this.getWorld().getBlockState(blockPos).onEntityCollision(this.getWorld(), blockPos, this);
+        this.getWorld().getBlockState(blockPos).onEntityCollision(this.getWorld(), blockPos, this, EntityCollisionHandler.DUMMY);
         if (this.getWorld() instanceof ServerWorld serverWorld && this.hasExplosionEffects()) {
             this.explodeAndRemove(serverWorld);
         }
@@ -275,7 +278,8 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
         super.writeCustomDataToNbt(nbt);
         nbt.putInt("Life", this.life);
         nbt.putInt("LifeTime", this.lifeTime);
-        nbt.put("FireworksItem", this.getStack().toNbt(this.getRegistryManager()));
+        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+        nbt.put("FireworksItem", ItemStack.CODEC, registryOps, this.getStack());
         nbt.putBoolean("ShotAtAngle", this.dataTracker.get(SHOT_AT_ANGLE));
     }
 
@@ -284,13 +288,8 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
         super.readCustomDataFromNbt(nbt);
         this.life = nbt.getInt("Life");
         this.lifeTime = nbt.getInt("LifeTime");
-        if (nbt.contains("FireworksItem", NbtElement.COMPOUND_TYPE)) {
-            this.dataTracker
-                .set(ITEM, ItemStack.fromNbt(this.getRegistryManager(), nbt.getCompound("FireworksItem")).orElseGet(FireworkRocketEntity::getDefaultStack));
-        } else {
-            this.dataTracker.set(ITEM, getDefaultStack());
-        }
-
+        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+        this.dataTracker.set(ITEM, nbt.get("FireworksItem", ItemStack.CODEC, registryOps).orElse(getDefaultStack()));
         if (nbt.contains("ShotAtAngle")) {
             this.dataTracker.set(SHOT_AT_ANGLE, nbt.getBoolean("ShotAtAngle"));
         }

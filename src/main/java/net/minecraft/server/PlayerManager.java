@@ -459,24 +459,27 @@ public abstract class PlayerManager {
         this.playerMap.put(serverPlayerEntity.getUuid(), serverPlayerEntity);
         serverPlayerEntity.onSpawn();
         serverPlayerEntity.setHealth(serverPlayerEntity.getHealth());
-        BlockPos blockPos = serverPlayerEntity.getSpawnPointPosition();
-        ServerWorld serverWorld3 = this.server.getWorld(serverPlayerEntity.getSpawnPointDimension());
-        if (!alive && blockPos != null && serverWorld3 != null) {
-            BlockState blockState = serverWorld3.getBlockState(blockPos);
-            if (blockState.isOf(Blocks.RESPAWN_ANCHOR)) {
-                serverPlayerEntity.networkHandler
-                    .sendPacket(
-                        new PlaySoundS2CPacket(
-                            SoundEvents.BLOCK_RESPAWN_ANCHOR_DEPLETE,
-                            SoundCategory.BLOCKS,
-                            blockPos.getX(),
-                            blockPos.getY(),
-                            blockPos.getZ(),
-                            1.0F,
-                            1.0F,
-                            serverWorld.getRandom().nextLong()
-                        )
-                    );
+        ServerPlayerEntity.Respawn respawn = serverPlayerEntity.getRespawn();
+        if (!alive && respawn != null) {
+            ServerWorld serverWorld3 = this.server.getWorld(respawn.dimension());
+            if (serverWorld3 != null) {
+                BlockPos blockPos = respawn.pos();
+                BlockState blockState = serverWorld3.getBlockState(blockPos);
+                if (blockState.isOf(Blocks.RESPAWN_ANCHOR)) {
+                    serverPlayerEntity.networkHandler
+                        .sendPacket(
+                            new PlaySoundS2CPacket(
+                                SoundEvents.BLOCK_RESPAWN_ANCHOR_DEPLETE,
+                                SoundCategory.BLOCKS,
+                                blockPos.getX(),
+                                blockPos.getY(),
+                                blockPos.getZ(),
+                                1.0F,
+                                1.0F,
+                                serverWorld.getRandom().nextLong()
+                            )
+                        );
+                }
             }
         }
 

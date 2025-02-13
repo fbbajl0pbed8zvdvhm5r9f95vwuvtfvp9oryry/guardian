@@ -57,18 +57,13 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
             nbt.put("patterns", BannerPatternsComponent.CODEC, registryOps, this.patterns);
         }
 
-        if (this.customName != null) {
-            nbt.put("CustomName", TextCodecs.CODEC, registryOps, this.customName);
-        }
+        nbt.putNullable("CustomName", TextCodecs.CODEC, registryOps, this.customName);
     }
 
     @Override
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
-        if (nbt.contains("CustomName")) {
-            this.customName = tryParseCustomName(nbt.get("CustomName"), registries);
-        }
-
+        this.customName = tryParseCustomName(nbt.get("CustomName"), registries);
         RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
         this.patterns = nbt.get("patterns", BannerPatternsComponent.CODEC, registryOps).orElse(BannerPatternsComponent.DEFAULT);
     }

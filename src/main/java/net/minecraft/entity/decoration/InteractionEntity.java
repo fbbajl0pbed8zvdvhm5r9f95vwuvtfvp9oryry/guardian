@@ -75,14 +75,8 @@ public class InteractionEntity extends Entity implements Attackable, Targeter {
     protected void writeCustomDataToNbt(NbtCompound nbt) {
         nbt.putFloat("width", this.getInteractionWidth());
         nbt.putFloat("height", this.getInteractionHeight());
-        if (this.attack != null) {
-            nbt.put("attack", InteractionEntity.Interaction.CODEC, this.attack);
-        }
-
-        if (this.interaction != null) {
-            nbt.put("interaction", InteractionEntity.Interaction.CODEC, this.interaction);
-        }
-
+        nbt.putNullable("attack", InteractionEntity.Interaction.CODEC, this.attack);
+        nbt.putNullable("interaction", InteractionEntity.Interaction.CODEC, this.interaction);
         nbt.putBoolean("response", this.shouldRespond());
     }
 

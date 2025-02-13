@@ -23,7 +23,6 @@ import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.passive.BeeEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtHelper;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
@@ -284,16 +283,14 @@ public class BeehiveBlockEntity extends BlockEntity {
         super.readNbt(nbt, registries);
         this.bees.clear();
         nbt.get("bees", BeehiveBlockEntity.BeeData.LIST_CODEC).orElse(List.of()).forEach(this::addBee);
-        this.flowerPos = NbtHelper.toBlockPos(nbt, "flower_pos").orElse(null);
+        this.flowerPos = nbt.get("flower_pos", BlockPos.CODEC).orElse(null);
     }
 
     @Override
     protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
         nbt.put("bees", BeehiveBlockEntity.BeeData.LIST_CODEC, this.createBeesData());
-        if (this.hasFlowerPos()) {
-            nbt.put("flower_pos", NbtHelper.fromBlockPos(this.flowerPos));
-        }
+        nbt.putNullable("flower_pos", BlockPos.CODEC, this.flowerPos);
     }
 
     @Override

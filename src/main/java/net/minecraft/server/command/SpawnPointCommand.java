@@ -65,7 +65,7 @@ public class SpawnPointCommand {
         RegistryKey<World> registryKey = source.getWorld().getRegistryKey();
 
         for (ServerPlayerEntity serverPlayerEntity : targets) {
-            serverPlayerEntity.setSpawnPoint(registryKey, pos, angle, true, false);
+            serverPlayerEntity.setSpawnPoint(new ServerPlayerEntity.Respawn(registryKey, pos, angle, true), false);
         }
 
         String string = registryKey.getValue().toString();

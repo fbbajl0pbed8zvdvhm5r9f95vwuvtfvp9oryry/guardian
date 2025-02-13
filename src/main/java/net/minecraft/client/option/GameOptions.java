@@ -16,7 +16,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import java.io.BufferedReader;
 import java.io.File;
@@ -57,6 +56,8 @@ import net.minecraft.client.util.Window;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.entity.player.PlayerModelPart;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtString;
 import net.minecraft.network.message.ChatVisibility;
 import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
 import net.minecraft.particle.ParticlesMode;
@@ -1396,7 +1397,14 @@ public class GameOptions {
                 new GameOptions.Visitor() {
                     @Nullable
                     private String find(String key) {
-                        return nbtCompound2.contains(key) ? nbtCompound2.get(key).asString() : null;
+                        NbtElement nbtElement = nbtCompound2.get(key);
+                        if (nbtElement == null) {
+                            return null;
+                        } else if (nbtElement instanceof NbtString nbtString) {
+                            return nbtString.asString();
+                        } else {
+                            throw new IllegalStateException("Cannot read field of wrong type, expected string: " + nbtElement);
+                        }
                     }
 
                     @Override
@@ -1405,13 +1413,10 @@ public class GameOptions {
                         if (string != null) {
                             JsonReader jsonReader = new JsonReader(new StringReader(string.isEmpty() ? "\"\"" : string));
                             JsonElement jsonElement = JsonParser.parseReader(jsonReader);
-                            DataResult<T> dataResult = option.getCodec().parse(JsonOps.INSTANCE, jsonElement);
-                            dataResult.error()
-                                .ifPresent(
-                                    error -> GameOptions.LOGGER
-                                        .error("Error parsing option value " + string + " for option " + option + ": " + error.message())
-                                );
-                            dataResult.ifSuccess(option::setValue);
+                            option.getCodec()
+                                .parse(JsonOps.INSTANCE, jsonElement)
+                                .ifError(error -> GameOptions.LOGGER.error("Error parsing option value {} for option {}: {}", string, option, error.message()))
+                                .ifSuccess(option::setValue);
                         }
                     }
 

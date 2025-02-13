@@ -15,12 +15,12 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
@@ -69,13 +69,10 @@ public class ShulkerBulletEntity extends ProjectileEntity {
     protected void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         if (this.target != null) {
-            nbt.putUuid("Target", this.target.getUuid());
+            nbt.put("Target", Uuids.INT_STREAM_CODEC, this.target.getUuid());
         }
 
-        if (this.direction != null) {
-            nbt.putInt("Dir", this.direction.getId());
-        }
-
+        nbt.putNullable("Dir", Direction.INDEX_CODEC, this.direction);
         nbt.putInt("Steps", this.stepCount);
         nbt.putDouble("TXD", this.targetX);
         nbt.putDouble("TYD", this.targetY);
@@ -89,13 +86,8 @@ public class ShulkerBulletEntity extends ProjectileEntity {
         this.targetX = nbt.getDouble("TXD");
         this.targetY = nbt.getDouble("TYD");
         this.targetZ = nbt.getDouble("TZD");
-        if (nbt.contains("Dir", NbtElement.NUMBER_TYPE)) {
-            this.direction = Direction.byId(nbt.getInt("Dir"));
-        }
-
-        if (nbt.containsUuid("Target")) {
-            this.targetUuid = nbt.getUuid("Target");
-        }
+        this.direction = nbt.get("Dir", Direction.INDEX_CODEC).orElse(null);
+        this.targetUuid = nbt.get("Target", Uuids.INT_STREAM_CODEC).orElse(null);
     }
 
     @Override

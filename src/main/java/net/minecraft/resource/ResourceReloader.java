@@ -13,6 +13,7 @@ import java.util.concurrent.Executor;
  * @see SynchronousResourceReloader SynchronousResourceReloader
  * (performs all reloading in the apply executor)
  */
+@FunctionalInterface
 public interface ResourceReloader {
     /**
      * Performs a reload. Returns a future that is completed when the reload
@@ -52,6 +53,7 @@ public interface ResourceReloader {
      * to allow start of the apply stage only if all reloaders have finished
      * the prepare stage.
      */
+    @FunctionalInterface
     interface Synchronizer {
         /**
          * Indicates, to the ongoing reload, that this reloader has finished its

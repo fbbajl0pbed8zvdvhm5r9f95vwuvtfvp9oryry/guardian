@@ -19,7 +19,6 @@ import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
-import org.joml.Matrix4f;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -35,7 +34,7 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
     private static final int field_53049 = 2;
     private static final int field_53050 = 1;
     private static final int field_53051 = 0;
-    private boolean field_53052 = true;
+    private boolean rebuild = true;
     private int centerX = Integer.MIN_VALUE;
     private int centerZ = Integer.MIN_VALUE;
     private CloudRenderer.ViewMode viewMode = CloudRenderer.ViewMode.INSIDE_CLOUDS;
@@ -79,7 +78,7 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
 
     protected void apply(Optional<CloudRenderer.CloudCells> optional, ResourceManager resourceManager, Profiler profiler) {
         this.cells = optional.orElse(null);
-        this.field_53052 = true;
+        this.rebuild = true;
     }
 
     private static boolean isEmpty(int color) {
@@ -110,42 +109,41 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
         return (packed >> 0 & 1L) != 0L;
     }
 
-    public void renderClouds(
-        int color, CloudRenderMode cloudRenderMode, float cloudHeight, Matrix4f positionMatrix, Matrix4f projectionMatrix, Vec3d cameraPos, float ticks
-    ) {
+    public void renderClouds(int color, CloudRenderMode cloudRenderMode, float cloudHeight, Vec3d vec3d, float f) {
         if (this.cells != null) {
-            float f = (float)(cloudHeight - cameraPos.y);
-            float g = f + 4.0F;
+            float g = (float)(cloudHeight - vec3d.y);
+            float h = g + 4.0F;
             CloudRenderer.ViewMode viewMode;
-            if (g < 0.0F) {
+            if (h < 0.0F) {
                 viewMode = CloudRenderer.ViewMode.ABOVE_CLOUDS;
-            } else if (f > 0.0F) {
+            } else if (g > 0.0F) {
                 viewMode = CloudRenderer.ViewMode.BELOW_CLOUDS;
             } else {
                 viewMode = CloudRenderer.ViewMode.INSIDE_CLOUDS;
             }
 
-            double d = cameraPos.x + ticks * 0.030000001F;
-            double e = cameraPos.z + 3.96F;
-            double h = this.cells.width * 12.0;
-            double i = this.cells.height * 12.0;
-            d -= MathHelper.floor(d / h) * h;
-            e -= MathHelper.floor(e / i) * i;
-            int j = MathHelper.floor(d / 12.0);
-            int k = MathHelper.floor(e / 12.0);
-            float l = (float)(d - j * 12.0F);
-            float m = (float)(e - k * 12.0F);
+            double d = vec3d.x + f * 0.030000001F;
+            double e = vec3d.z + 3.96F;
+            double i = this.cells.width * 12.0;
+            double j = this.cells.height * 12.0;
+            d -= MathHelper.floor(d / i) * i;
+            e -= MathHelper.floor(e / j) * j;
+            int k = MathHelper.floor(d / 12.0);
+            int l = MathHelper.floor(e / 12.0);
+            float m = (float)(d - k * 12.0F);
+            float n = (float)(e - l * 12.0F);
             RenderLayer renderLayer = cloudRenderMode == CloudRenderMode.FANCY ? RenderLayer.getFastClouds() : RenderLayer.getNoCullingClouds();
-            this.buffer.bind();
-            if (this.field_53052 || j != this.centerX || k != this.centerZ || viewMode != this.viewMode || cloudRenderMode != this.renderMode) {
-                this.field_53052 = false;
-                this.centerX = j;
-                this.centerZ = k;
+            if (this.rebuild || k != this.centerX || l != this.centerZ || viewMode != this.viewMode || cloudRenderMode != this.renderMode) {
+                this.rebuild = false;
+                this.centerX = k;
+                this.centerZ = l;
                 this.viewMode = viewMode;
                 this.renderMode = cloudRenderMode;
-                BuiltBuffer builtBuffer = this.tessellateClouds(Tessellator.getInstance(), j, k, cloudRenderMode, viewMode, renderLayer);
+                BuiltBuffer builtBuffer = this.tessellateClouds(Tessellator.getInstance(), k, l, cloudRenderMode, viewMode, renderLayer);
                 if (builtBuffer != null) {
+                    this.buffer.bind();
                     this.buffer.upload(builtBuffer);
+                    VertexBuffer.unbind();
                     this.renderClouds = false;
                 } else {
                     this.renderClouds = true;
@@ -155,21 +153,19 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
             if (!this.renderClouds) {
                 RenderSystem.setShaderColor(ColorHelper.getRedFloat(color), ColorHelper.getGreenFloat(color), ColorHelper.getBlueFloat(color), 1.0F);
                 if (cloudRenderMode == CloudRenderMode.FANCY) {
-                    this.renderClouds(RenderLayer.getFancyClouds(), positionMatrix, projectionMatrix, l, f, m);
+                    this.renderClouds(RenderLayer.getFancyClouds(), m, g, n);
                 }
 
-                this.renderClouds(renderLayer, positionMatrix, projectionMatrix, l, f, m);
+                this.renderClouds(renderLayer, m, g, n);
                 VertexBuffer.unbind();
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             }
         }
     }
 
-    private void renderClouds(RenderLayer layer, Matrix4f positionMatrix, Matrix4f projectionMatrix, float x, float y, float z) {
-        layer.startDrawing();
-        RenderSystem.setModelOffset(-x, y, -z);
-        this.buffer.draw(positionMatrix, projectionMatrix, RenderSystem.getShader());
-        layer.endDrawing();
+    private void renderClouds(RenderLayer layer, float f, float g, float h) {
+        RenderSystem.setModelOffset(-f, g, -h);
+        this.buffer.draw(layer);
         RenderSystem.resetModelOffset();
     }
 
@@ -322,7 +318,7 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
     }
 
     public void scheduleTerrainUpdate() {
-        this.field_53052 = true;
+        this.rebuild = true;
     }
 
     @Override

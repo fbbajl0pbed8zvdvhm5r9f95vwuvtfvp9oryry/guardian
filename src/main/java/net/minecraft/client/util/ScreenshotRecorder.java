@@ -39,14 +39,6 @@ public class ScreenshotRecorder {
     }
 
     public static void saveScreenshot(File gameDirectory, @Nullable String fileName, Framebuffer framebuffer, Consumer<Text> messageReceiver) {
-        if (!RenderSystem.isOnRenderThread()) {
-            RenderSystem.recordRenderCall(() -> saveScreenshotInner(gameDirectory, fileName, framebuffer, messageReceiver));
-        } else {
-            saveScreenshotInner(gameDirectory, fileName, framebuffer, messageReceiver);
-        }
-    }
-
-    private static void saveScreenshotInner(File gameDirectory, @Nullable String fileName, Framebuffer framebuffer, Consumer<Text> messageReceiver) {
         NativeImage nativeImage = takeScreenshot(framebuffer);
         File file = new File(gameDirectory, "screenshots");
         file.mkdir();
@@ -80,7 +72,7 @@ public class ScreenshotRecorder {
         int i = framebuffer.textureWidth;
         int j = framebuffer.textureHeight;
         NativeImage nativeImage = new NativeImage(i, j, false);
-        RenderSystem.bindTexture(framebuffer.getColorAttachment());
+        RenderSystem.bindTexture(framebuffer.getColorAttachment().getGlId());
         nativeImage.loadFromTextureImage(0, true);
         nativeImage.mirrorVertically();
         return nativeImage;

@@ -40,5 +40,9 @@ public enum ModelTransformationMode implements StringIdentifiable {
     public boolean isFirstPerson() {
         return this == FIRST_PERSON_LEFT_HAND || this == FIRST_PERSON_RIGHT_HAND;
     }
+
+    public boolean isLeftHand() {
+        return this == FIRST_PERSON_LEFT_HAND || this == THIRD_PERSON_LEFT_HAND;
+    }
 }
 

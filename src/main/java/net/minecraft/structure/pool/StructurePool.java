@@ -1,5 +1,6 @@
 package net.minecraft.structure.pool;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
@@ -90,6 +91,11 @@ public class StructurePool {
         }
 
         return this.highestY;
+    }
+
+    @VisibleForTesting
+    public List<Pair<StructurePoolElement, Integer>> getElementWeights() {
+        return this.elementWeights;
     }
 
     public RegistryEntry<StructurePool> getFallback() {

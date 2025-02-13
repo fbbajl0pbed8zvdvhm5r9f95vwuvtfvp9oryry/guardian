@@ -44,9 +44,9 @@ public class EnderPearlEntity extends ThrownItemEntity {
     }
 
     @Override
-    protected void setOwner(UUID uuid) {
+    protected void setOwner(@Nullable UUID ownerUuid) {
         this.removeFromOwner();
-        super.setOwner(uuid);
+        super.setOwner(ownerUuid);
         this.addToOwner();
     }
 

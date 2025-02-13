@@ -5,9 +5,9 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
 import java.util.Map;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.block.AbstractRailBlock;
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PoweredRailBlock;
@@ -29,8 +29,9 @@ import net.minecraft.entity.passive.WanderingTraderEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtHelper;
-import net.minecraft.registry.RegistryKeys;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.server.world.ServerWorld;
@@ -46,9 +47,10 @@ import net.minecraft.world.World;
 
 public abstract class AbstractMinecartEntity extends VehicleEntity {
     private static final Vec3d VILLAGER_PASSENGER_ATTACHMENT_POS = new Vec3d(0.0, 0.0, 0.0);
-    private static final TrackedData<Integer> CUSTOM_BLOCK_ID = DataTracker.registerData(AbstractMinecartEntity.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final TrackedData<Integer> CUSTOM_BLOCK_OFFSET = DataTracker.registerData(AbstractMinecartEntity.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final TrackedData<Boolean> CUSTOM_BLOCK_PRESENT = DataTracker.registerData(AbstractMinecartEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final TrackedData<Optional<BlockState>> CUSTOM_BLOCK_STATE = DataTracker.registerData(
+        AbstractMinecartEntity.class, TrackedDataHandlerRegistry.OPTIONAL_BLOCK_STATE
+    );
+    private static final TrackedData<Integer> BLOCK_OFFSET = DataTracker.registerData(AbstractMinecartEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final ImmutableMap<EntityPose, ImmutableList<Integer>> DISMOUNT_FREE_Y_SPACES_NEEDED = ImmutableMap.of(
         EntityPose.STANDING, ImmutableList.of(0, 1, -1), EntityPose.CROUCHING, ImmutableList.of(0, 1, -1), EntityPose.SWIMMING, ImmutableList.of(0, 1)
     );
@@ -145,9 +147,8 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
-        builder.add(CUSTOM_BLOCK_ID, Block.getRawIdFromState(Blocks.AIR.getDefaultState()));
-        builder.add(CUSTOM_BLOCK_OFFSET, 6);
-        builder.add(CUSTOM_BLOCK_PRESENT, false);
+        builder.add(CUSTOM_BLOCK_STATE, Optional.empty());
+        builder.add(BLOCK_OFFSET, this.getDefaultBlockOffset());
     }
 
     @Override
@@ -269,6 +270,7 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
         this.controller.tick();
         this.updateWaterState();
         if (this.isInLava()) {
+            this.igniteByLava();
             this.setOnFireFromLava();
             this.fallDistance *= 0.5;
         }
@@ -449,21 +451,22 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
 
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
-        if (nbt.getBoolean("CustomDisplayTile")) {
-            this.setCustomBlock(NbtHelper.toBlockState(this.getWorld().createCommandRegistryWrapper(RegistryKeys.BLOCK), nbt.getCompound("DisplayState")));
-            this.setCustomBlockOffset(nbt.getInt("DisplayOffset"));
-        }
-
+        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+        this.setCustomBlockState(nbt.get("DisplayState", BlockState.CODEC, registryOps));
+        this.setBlockOffset(nbt.getInt("DisplayOffset", this.getDefaultBlockOffset()));
         this.yawFlipped = nbt.getBoolean("FlippedRotation");
         this.firstUpdate = nbt.getBoolean("HasTicked");
     }
 
     @Override
     protected void writeCustomDataToNbt(NbtCompound nbt) {
-        if (this.hasCustomBlock()) {
-            nbt.putBoolean("CustomDisplayTile", true);
-            nbt.put("DisplayState", NbtHelper.fromBlockState(this.getContainedBlock()));
-            nbt.putInt("DisplayOffset", this.getBlockOffset());
+        this.getCustomBlockState().ifPresent(state -> {
+            RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+            nbt.put("DisplayState", BlockState.CODEC, registryOps, state);
+        });
+        int i = this.getBlockOffset();
+        if (i != this.getDefaultBlockOffset()) {
+            nbt.putInt("DisplayOffset", i);
         }
 
         nbt.putBoolean("FlippedRotation", this.yawFlipped);
@@ -543,7 +546,11 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
     }
 
     public BlockState getContainedBlock() {
-        return !this.hasCustomBlock() ? this.getDefaultContainedBlock() : Block.getStateFromRawId(this.getDataTracker().get(CUSTOM_BLOCK_ID));
+        return this.getCustomBlockState().orElseGet(this::getDefaultContainedBlock);
+    }
+
+    private Optional<BlockState> getCustomBlockState() {
+        return this.getDataTracker().get(CUSTOM_BLOCK_STATE);
     }
 
     public BlockState getDefaultContainedBlock() {
@@ -551,29 +558,19 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
     }
 
     public int getBlockOffset() {
-        return !this.hasCustomBlock() ? this.getDefaultBlockOffset() : this.getDataTracker().get(CUSTOM_BLOCK_OFFSET);
+        return this.getDataTracker().get(BLOCK_OFFSET);
     }
 
     public int getDefaultBlockOffset() {
         return 6;
     }
 
-    public void setCustomBlock(BlockState state) {
-        this.getDataTracker().set(CUSTOM_BLOCK_ID, Block.getRawIdFromState(state));
-        this.setCustomBlockPresent(true);
+    public void setCustomBlockState(Optional<BlockState> customBlockState) {
+        this.getDataTracker().set(CUSTOM_BLOCK_STATE, customBlockState);
     }
 
-    public void setCustomBlockOffset(int offset) {
-        this.getDataTracker().set(CUSTOM_BLOCK_OFFSET, offset);
-        this.setCustomBlockPresent(true);
-    }
-
-    public boolean hasCustomBlock() {
-        return this.getDataTracker().get(CUSTOM_BLOCK_PRESENT);
-    }
-
-    public void setCustomBlockPresent(boolean present) {
-        this.getDataTracker().set(CUSTOM_BLOCK_PRESENT, present);
+    public void setBlockOffset(int offset) {
+        this.getDataTracker().set(BLOCK_OFFSET, offset);
     }
 
     public static boolean areMinecartImprovementsEnabled(World world) {

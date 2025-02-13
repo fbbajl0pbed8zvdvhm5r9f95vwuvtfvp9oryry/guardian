@@ -166,14 +166,14 @@ public class AxolotlEntity extends AnimalEntity implements Bucketable {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        nbt.putInt("Variant", this.getVariant().getIndex());
+        nbt.put("Variant", AxolotlEntity.Variant.INDEX_CODEC, this.getVariant());
         nbt.putBoolean("FromBucket", this.isFromBucket());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setVariant(AxolotlEntity.Variant.byIndex(nbt.getInt("Variant")));
+        this.setVariant(nbt.get("Variant", AxolotlEntity.Variant.INDEX_CODEC).orElse(AxolotlEntity.Variant.LUCY));
         this.setFromBucket(nbt.getBoolean("FromBucket"));
     }
 
@@ -633,6 +633,8 @@ public class AxolotlEntity extends AnimalEntity implements Bucketable {
         );
         public static final PacketCodec<ByteBuf, AxolotlEntity.Variant> PACKET_CODEC = PacketCodecs.indexed(INDEX_MAPPER, AxolotlEntity.Variant::getIndex);
         public static final Codec<AxolotlEntity.Variant> CODEC = StringIdentifiable.createCodec(AxolotlEntity.Variant::values);
+        @Deprecated
+        public static final Codec<AxolotlEntity.Variant> INDEX_CODEC = Codec.INT.xmap(INDEX_MAPPER::apply, AxolotlEntity.Variant::getIndex);
         private final int index;
         private final String id;
         private final boolean natural;

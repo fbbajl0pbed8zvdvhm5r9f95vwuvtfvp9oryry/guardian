@@ -10,7 +10,7 @@ public interface ResolvableModel {
 
     @Environment(EnvType.CLIENT)
     interface Resolver {
-        UnbakedModel resolve(Identifier id);
+        void markDependency(Identifier id);
     }
 }
 

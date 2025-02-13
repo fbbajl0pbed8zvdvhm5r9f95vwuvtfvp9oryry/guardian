@@ -26,7 +26,6 @@ import net.minecraft.data.report.PacketReportProvider;
 import net.minecraft.data.report.RegistryDumpProvider;
 import net.minecraft.data.tag.TagProvider;
 import net.minecraft.data.tag.rebalance.TradeRebalanceEnchantmentTagProvider;
-import net.minecraft.data.tag.rebalance.TradeRebalanceStructureTagProvider;
 import net.minecraft.data.tag.vanilla.VanillaBannerPatternTagProvider;
 import net.minecraft.data.tag.vanilla.VanillaBiomeTagProvider;
 import net.minecraft.data.tag.vanilla.VanillaBlockTagProvider;
@@ -138,7 +137,6 @@ public class Main {
             output -> MetadataProvider.create(output, Text.translatable("dataPack.trade_rebalance.description"), FeatureSet.of(FeatureFlags.TRADE_REBALANCE))
         );
         pack5.addProvider(toFactory(TradeRebalanceLootTableProviders::createTradeRebalanceProvider, completableFuture));
-        pack5.addProvider(toFactory(TradeRebalanceStructureTagProvider::new, completableFuture));
         pack5.addProvider(toFactory(TradeRebalanceEnchantmentTagProvider::new, completableFuture));
         pack2 = dataGenerator.createVanillaSubPack(includeClient, "redstone_experiments");
         pack2.addProvider(

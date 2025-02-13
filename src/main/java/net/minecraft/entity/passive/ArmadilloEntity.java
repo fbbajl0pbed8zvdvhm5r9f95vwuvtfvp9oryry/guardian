@@ -1,5 +1,6 @@
 package net.minecraft.entity.passive;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import io.netty.buffer.ByteBuf;
 import java.util.function.IntFunction;
@@ -243,14 +244,14 @@ public class ArmadilloEntity extends AnimalEntity {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        nbt.putString("state", this.getState().asString());
+        nbt.put("state", ArmadilloEntity.State.CODEC, this.getState());
         nbt.putInt("scute_time", this.nextScuteShedCooldown);
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setState(ArmadilloEntity.State.fromName(nbt.getString("state")));
+        this.setState(nbt.get("state", ArmadilloEntity.State.CODEC).orElse(ArmadilloEntity.State.IDLE));
         if (nbt.contains("scute_time")) {
             this.nextScuteShedCooldown = nbt.getInt("scute_time");
         }
@@ -400,7 +401,7 @@ public class ArmadilloEntity extends AnimalEntity {
             }
         };
 
-        private static final StringIdentifiable.EnumCodec<ArmadilloEntity.State> CODEC = StringIdentifiable.createCodec(ArmadilloEntity.State::values);
+        static final Codec<ArmadilloEntity.State> CODEC = StringIdentifiable.createCodec(ArmadilloEntity.State::values);
         private static final IntFunction<ArmadilloEntity.State> INDEX_TO_VALUE = ValueLists.createIndexToValueFunction(
             ArmadilloEntity.State::getIndex, values(), ValueLists.OutOfBoundsHandling.ZERO
         );
@@ -415,10 +416,6 @@ public class ArmadilloEntity extends AnimalEntity {
             this.runRollUpTask = runRollUpTask;
             this.lengthInTicks = lengthInTicks;
             this.index = index;
-        }
-
-        public static ArmadilloEntity.State fromName(String name) {
-            return CODEC.byId(name, IDLE);
         }
 
         @Override

@@ -113,19 +113,16 @@ public abstract class BlockAttachedEntity extends Entity {
 
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
-        BlockPos blockPos = this.getAttachedBlockPos();
-        nbt.putInt("TileX", blockPos.getX());
-        nbt.putInt("TileY", blockPos.getY());
-        nbt.putInt("TileZ", blockPos.getZ());
+        nbt.put("block_pos", BlockPos.CODEC, this.getAttachedBlockPos());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
-        BlockPos blockPos = new BlockPos(nbt.getInt("TileX"), nbt.getInt("TileY"), nbt.getInt("TileZ"));
-        if (!blockPos.isWithinDistance(this.getBlockPos(), 16.0)) {
-            LOGGER.error("Block-attached entity at invalid position: {}", blockPos);
-        } else {
+        BlockPos blockPos = nbt.get("block_pos", BlockPos.CODEC).orElse(null);
+        if (blockPos != null && blockPos.isWithinDistance(this.getBlockPos(), 16.0)) {
             this.attachedBlockPos = blockPos;
+        } else {
+            LOGGER.error("Block-attached entity at invalid position: {}", blockPos);
         }
     }
 

@@ -4,7 +4,6 @@ import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.blaze3d.platform.GlDebugInfo;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.DataFixUtils;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -31,7 +30,6 @@ import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.GlUsage;
-import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.client.gl.VertexBuffer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.debug.PacketSizeChart;
@@ -41,6 +39,7 @@ import net.minecraft.client.gui.hud.debug.RenderingChart;
 import net.minecraft.client.gui.hud.debug.TickChart;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.BufferAllocator;
@@ -523,7 +522,7 @@ public class DebugHud {
 
             this.chunkFuture = serverWorld.getChunkManager()
                 .getChunkFutureSyncOnMainThread(this.pos.x, this.pos.z, ChunkStatus.FULL, false)
-                .thenApply(optionalChunk -> (WorldChunk)optionalChunk.orElse(null));
+                .thenApply(chunk -> (WorldChunk)chunk.orElse(null));
         }
 
         return this.chunkFuture.getNow(null);
@@ -697,20 +696,12 @@ public class DebugHud {
     }
 
     public void renderDebugCrosshair() {
-        GlStateManager._depthMask(false);
-        GlStateManager._disableCull();
-        RenderSystem.setShader(ShaderProgramKeys.RENDERTYPE_LINES);
         this.debugCrosshairBuffer.bind();
-        RenderSystem.lineWidth(4.0F);
         RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 1.0F);
-        this.debugCrosshairBuffer.draw(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
-        RenderSystem.lineWidth(2.0F);
+        this.debugCrosshairBuffer.draw(RenderLayer.getDebugCrosshair(4.0));
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        this.debugCrosshairBuffer.draw(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
+        this.debugCrosshairBuffer.draw(RenderLayer.getDebugCrosshair(2.0));
         VertexBuffer.unbind();
-        RenderSystem.lineWidth(1.0F);
-        GlStateManager._enableCull();
-        GlStateManager._depthMask(true);
     }
 
     @Environment(EnvType.CLIENT)

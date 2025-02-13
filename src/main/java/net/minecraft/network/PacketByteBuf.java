@@ -717,17 +717,26 @@ public class PacketByteBuf extends ByteBuf {
      * 
      * @see #readLongArray()
      * @return this buf, for chaining
-     * 
-     * @param array the array to write
      */
-    public PacketByteBuf writeLongArray(long[] array) {
-        this.writeVarInt(array.length);
-
-        for (long l : array) {
-            this.writeLong(l);
-        }
-
+    public PacketByteBuf writeLongArray(long[] values) {
+        writeLongArray(this, values);
         return this;
+    }
+
+    public static void writeLongArray(ByteBuf buf, long[] values) {
+        VarInts.write(buf, values.length);
+        writeFixedLengthLongArray(buf, values);
+    }
+
+    public PacketByteBuf writeFixedLengthLongArray(long[] values) {
+        writeFixedLengthLongArray(this, values);
+        return this;
+    }
+
+    public static void writeFixedLengthLongArray(ByteBuf buf, long[] values) {
+        for (long l : values) {
+            buf.writeLong(l);
+        }
     }
 
     /**
@@ -741,7 +750,11 @@ public class PacketByteBuf extends ByteBuf {
      * @return the read long array
      */
     public long[] readLongArray() {
-        return this.readLongArray(null);
+        return readLongArray(this);
+    }
+
+    public long[] readFixedLengthLongArray(long[] values) {
+        return readFixedLengthLongArray(this, values);
     }
 
     /**
@@ -758,48 +771,23 @@ public class PacketByteBuf extends ByteBuf {
      * @see #readLongArray()
      * @see #readLongArray(long[], int)
      * @return the read long array
-     * 
-     * @param toArray the array to reuse
      */
-    public long[] readLongArray(@Nullable long[] toArray) {
-        return this.readLongArray(toArray, this.readableBytes() / 8);
+    public static long[] readLongArray(ByteBuf buf) {
+        int i = VarInts.read(buf);
+        int j = buf.readableBytes() / 8;
+        if (i > j) {
+            throw new DecoderException("LongArray with size " + i + " is bigger than allowed " + j);
+        } else {
+            return readFixedLengthLongArray(buf, new long[i]);
+        }
     }
 
-    /**
-     * Reads an array of primitive longs from this buf. The array first has a
-     * var int indicating its length, followed by the regular long (not var
-     * long) values. The array has a length limit of {@code maxSize}.
-     * 
-     * <p>Only when {@code toArray} is not {@code null} and {@code
-     * toArray.length} equals to the length var int read will the {@code
-     * toArray} be reused and returned; otherwise, a new array
-     * of proper size is created.
-     * 
-     * @see #writeLongArray(long[])
-     * @see #readLongArray()
-     * @see #readLongArray(long[])
-     * @return the read long array
-     * @throws io.netty.handler.codec.DecoderException if the read array has a
-     * length over {@code maxSize}
-     * 
-     * @param toArray the array to reuse
-     * @param maxSize the max length of the read array
-     */
-    public long[] readLongArray(@Nullable long[] toArray, int maxSize) {
-        int i = this.readVarInt();
-        if (toArray == null || toArray.length != i) {
-            if (i > maxSize) {
-                throw new DecoderException("LongArray with size " + i + " is bigger than allowed " + maxSize);
-            }
-
-            toArray = new long[i];
+    public static long[] readFixedLengthLongArray(ByteBuf buf, long[] values) {
+        for (int i = 0; i < values.length; i++) {
+            values[i] = buf.readLong();
         }
 
-        for (int j = 0; j < toArray.length; j++) {
-            toArray[j] = this.readLong();
-        }
-
-        return toArray;
+        return values;
     }
 
     /**

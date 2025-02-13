@@ -1,12 +1,10 @@
 package net.minecraft.client.data;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Maps;
+import com.google.common.collect.ImmutableMap.Builder;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -17,9 +15,9 @@ import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -69,32 +67,85 @@ import net.minecraft.client.render.item.model.special.ShulkerBoxModelRenderer;
 import net.minecraft.client.render.item.model.special.SpecialModelRenderer;
 import net.minecraft.client.render.item.tint.GrassTintSource;
 import net.minecraft.client.render.item.tint.TintSource;
+import net.minecraft.client.render.model.json.ModelVariant;
+import net.minecraft.client.render.model.json.ModelVariantOperator;
+import net.minecraft.client.render.model.json.MultipartModelCombinedCondition;
+import net.minecraft.client.render.model.json.MultipartModelCondition;
+import net.minecraft.client.render.model.json.MultipartModelConditionBuilder;
+import net.minecraft.client.render.model.json.WeightedUnbakedModel;
 import net.minecraft.data.family.BlockFamilies;
 import net.minecraft.data.family.BlockFamily;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.state.State;
 import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.state.property.Property;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.Util;
+import net.minecraft.util.math.AxisRotation;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
 public class BlockStateModelGenerator {
-    final Consumer<BlockStateSupplier> blockStateCollector;
+    final Consumer<BlockModelDefinitionCreator> blockStateCollector;
     final ItemModelOutput itemModelOutput;
     final BiConsumer<Identifier, ModelSupplier> modelCollector;
-    final List<Block> nonOrientableTrapdoors = ImmutableList.of(Blocks.OAK_TRAPDOOR, Blocks.DARK_OAK_TRAPDOOR, Blocks.IRON_TRAPDOOR);
-    final Map<Block, BlockStateModelGenerator.StateFactory> stoneStateFactories = ImmutableMap.<Block, BlockStateModelGenerator.StateFactory>builder()
-        .put(Blocks.STONE, BlockStateModelGenerator::createStoneState)
-        .put(Blocks.DEEPSLATE, BlockStateModelGenerator::createDeepslateState)
-        .put(Blocks.MUD_BRICKS, BlockStateModelGenerator::createMudBrickState)
-        .build();
-    final Map<Block, TexturedModel> texturedModels = ImmutableMap.<Block, TexturedModel>builder()
+    static final List<Block> UNORIENTABLE_TRAPDOORS = List.of(Blocks.OAK_TRAPDOOR, Blocks.DARK_OAK_TRAPDOOR, Blocks.IRON_TRAPDOOR);
+    public static final ModelVariantOperator NO_OP = variant -> variant;
+    public static final ModelVariantOperator UV_LOCK = ModelVariantOperator.UV_LOCK.withValue(true);
+    public static final ModelVariantOperator ROTATE_X_90 = ModelVariantOperator.ROTATION_X.withValue(AxisRotation.R90);
+    public static final ModelVariantOperator ROTATE_X_180 = ModelVariantOperator.ROTATION_X.withValue(AxisRotation.R180);
+    public static final ModelVariantOperator ROTATE_X_270 = ModelVariantOperator.ROTATION_X.withValue(AxisRotation.R270);
+    public static final ModelVariantOperator ROTATE_Y_90 = ModelVariantOperator.ROTATION_Y.withValue(AxisRotation.R90);
+    public static final ModelVariantOperator ROTATE_Y_180 = ModelVariantOperator.ROTATION_Y.withValue(AxisRotation.R180);
+    public static final ModelVariantOperator ROTATE_Y_270 = ModelVariantOperator.ROTATION_Y.withValue(AxisRotation.R270);
+    public static final ModelVariantOperator WEIGHT_2 = ModelVariantOperator.WEIGHT.withValue(2);
+    static final Map<Block, BlockStateModelGenerator.StateFactory> BASE_WITH_CUSTOM_GENERATOR = Map.of(
+        Blocks.STONE,
+        BlockStateModelGenerator::createStoneState,
+        Blocks.DEEPSLATE,
+        BlockStateModelGenerator::createDeepslateState,
+        Blocks.MUD_BRICKS,
+        BlockStateModelGenerator::createMudBrickState
+    );
+    private static final BlockStateVariantMap<ModelVariantOperator> NORTH_DEFAULT_ROTATION_OPERATIONS = BlockStateVariantMap.operations(Properties.FACING)
+        .register(Direction.DOWN, ROTATE_X_90)
+        .register(Direction.UP, ROTATE_X_270)
+        .register(Direction.NORTH, NO_OP)
+        .register(Direction.SOUTH, ROTATE_Y_180)
+        .register(Direction.WEST, ROTATE_Y_270)
+        .register(Direction.EAST, ROTATE_Y_90);
+    private static final BlockStateVariantMap<ModelVariantOperator> UP_DEFAULT_ROTATION_OPERATIONS = BlockStateVariantMap.operations(Properties.FACING)
+        .register(Direction.DOWN, ROTATE_X_180)
+        .register(Direction.UP, NO_OP)
+        .register(Direction.NORTH, ROTATE_X_90)
+        .register(Direction.SOUTH, ROTATE_X_90.then(ROTATE_Y_180))
+        .register(Direction.WEST, ROTATE_X_90.then(ROTATE_Y_270))
+        .register(Direction.EAST, ROTATE_X_90.then(ROTATE_Y_90));
+    private static final BlockStateVariantMap<ModelVariantOperator> EAST_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS = BlockStateVariantMap.operations(
+            Properties.HORIZONTAL_FACING
+        )
+        .register(Direction.EAST, NO_OP)
+        .register(Direction.SOUTH, ROTATE_Y_90)
+        .register(Direction.WEST, ROTATE_Y_180)
+        .register(Direction.NORTH, ROTATE_Y_270);
+    private static final BlockStateVariantMap<ModelVariantOperator> SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS = BlockStateVariantMap.operations(
+            Properties.HORIZONTAL_FACING
+        )
+        .register(Direction.SOUTH, NO_OP)
+        .register(Direction.WEST, ROTATE_Y_90)
+        .register(Direction.NORTH, ROTATE_Y_180)
+        .register(Direction.EAST, ROTATE_Y_270);
+    private static final BlockStateVariantMap<ModelVariantOperator> NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS = BlockStateVariantMap.operations(
+            Properties.HORIZONTAL_FACING
+        )
+        .register(Direction.EAST, ROTATE_Y_90)
+        .register(Direction.SOUTH, ROTATE_Y_180)
+        .register(Direction.WEST, ROTATE_Y_270)
+        .register(Direction.NORTH, NO_OP);
+    static final Map<Block, TexturedModel> TEXTURED_MODELS = ImmutableMap.<Block, TexturedModel>builder()
         .put(Blocks.SANDSTONE, TexturedModel.SIDE_TOP_BOTTOM_WALL.get(Blocks.SANDSTONE))
         .put(Blocks.RED_SANDSTONE, TexturedModel.SIDE_TOP_BOTTOM_WALL.get(Blocks.RED_SANDSTONE))
         .put(Blocks.SMOOTH_SANDSTONE, TexturedModel.getCubeAll(TextureMap.getSubId(Blocks.SANDSTONE, "_top")))
@@ -119,13 +170,13 @@ public class BlockStateModelGenerator {
                 .get(Blocks.CHISELED_QUARTZ_BLOCK)
                 .textures(textureMap -> textureMap.put(TextureKey.SIDE, TextureMap.getId(Blocks.CHISELED_QUARTZ_BLOCK)))
         )
-        .put(Blocks.CHISELED_SANDSTONE, TexturedModel.CUBE_COLUMN.get(Blocks.CHISELED_SANDSTONE).textures(textures -> {
-            textures.put(TextureKey.END, TextureMap.getSubId(Blocks.SANDSTONE, "_top"));
-            textures.put(TextureKey.SIDE, TextureMap.getId(Blocks.CHISELED_SANDSTONE));
+        .put(Blocks.CHISELED_SANDSTONE, TexturedModel.CUBE_COLUMN.get(Blocks.CHISELED_SANDSTONE).textures(textureMap -> {
+            textureMap.put(TextureKey.END, TextureMap.getSubId(Blocks.SANDSTONE, "_top"));
+            textureMap.put(TextureKey.SIDE, TextureMap.getId(Blocks.CHISELED_SANDSTONE));
         }))
-        .put(Blocks.CHISELED_RED_SANDSTONE, TexturedModel.CUBE_COLUMN.get(Blocks.CHISELED_RED_SANDSTONE).textures(textures -> {
-            textures.put(TextureKey.END, TextureMap.getSubId(Blocks.RED_SANDSTONE, "_top"));
-            textures.put(TextureKey.SIDE, TextureMap.getId(Blocks.CHISELED_RED_SANDSTONE));
+        .put(Blocks.CHISELED_RED_SANDSTONE, TexturedModel.CUBE_COLUMN.get(Blocks.CHISELED_RED_SANDSTONE).textures(textureMap -> {
+            textureMap.put(TextureKey.END, TextureMap.getSubId(Blocks.RED_SANDSTONE, "_top"));
+            textureMap.put(TextureKey.SIDE, TextureMap.getId(Blocks.CHISELED_RED_SANDSTONE));
         }))
         .put(Blocks.CHISELED_TUFF_BRICKS, TexturedModel.SIDE_END_WALL.get(Blocks.CHISELED_TUFF_BRICKS))
         .put(Blocks.CHISELED_TUFF, TexturedModel.SIDE_END_WALL.get(Blocks.CHISELED_TUFF))
@@ -151,69 +202,71 @@ public class BlockStateModelGenerator {
      * function that creates a block state variant for connection on that
      * direction with a given connection model.
      */
-    public static final List<Pair<Direction, Function<Identifier, BlockStateVariant>>> CONNECTION_VARIANT_FUNCTIONS = List.of(
-        Pair.of(Direction.NORTH, model -> BlockStateVariant.create().put(VariantSettings.MODEL, model)),
-        Pair.of(
-            Direction.EAST,
-            model -> BlockStateVariant.create()
-                .put(VariantSettings.MODEL, model)
-                .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                .put(VariantSettings.UVLOCK, true)
-        ),
-        Pair.of(
-            Direction.SOUTH,
-            model -> BlockStateVariant.create()
-                .put(VariantSettings.MODEL, model)
-                .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                .put(VariantSettings.UVLOCK, true)
-        ),
-        Pair.of(
-            Direction.WEST,
-            model -> BlockStateVariant.create()
-                .put(VariantSettings.MODEL, model)
-                .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                .put(VariantSettings.UVLOCK, true)
-        ),
-        Pair.of(
-            Direction.UP,
-            model -> BlockStateVariant.create()
-                .put(VariantSettings.MODEL, model)
-                .put(VariantSettings.X, VariantSettings.Rotation.R270)
-                .put(VariantSettings.UVLOCK, true)
-        ),
-        Pair.of(
-            Direction.DOWN,
-            model -> BlockStateVariant.create()
-                .put(VariantSettings.MODEL, model)
-                .put(VariantSettings.X, VariantSettings.Rotation.R90)
-                .put(VariantSettings.UVLOCK, true)
-        )
+    private static final Map<Direction, ModelVariantOperator> CONNECTION_VARIANT_FUNCTIONS = ImmutableMap.of(
+        Direction.NORTH,
+        NO_OP,
+        Direction.EAST,
+        ROTATE_Y_90.then(UV_LOCK),
+        Direction.SOUTH,
+        ROTATE_Y_180.then(UV_LOCK),
+        Direction.WEST,
+        ROTATE_Y_270.then(UV_LOCK),
+        Direction.UP,
+        ROTATE_X_270.then(UV_LOCK),
+        Direction.DOWN,
+        ROTATE_X_90.then(UV_LOCK)
     );
     private static final Map<BlockStateModelGenerator.ChiseledBookshelfModelCacheKey, Identifier> CHISELED_BOOKSHELF_MODEL_CACHE = new HashMap<>();
 
-    private static BlockStateSupplier createStoneState(
-        Block block, Identifier modelId, TextureMap textures, BiConsumer<Identifier, ModelSupplier> modelCollector
-    ) {
-        Identifier identifier = Models.CUBE_MIRRORED_ALL.upload(block, textures, modelCollector);
-        return createBlockStateWithTwoModelAndRandomInversion(block, modelId, identifier);
+    static ModelVariant createModelVariant(Identifier id) {
+        return new ModelVariant(id);
     }
 
-    private static BlockStateSupplier createMudBrickState(
-        Block block, Identifier modelId, TextureMap textures, BiConsumer<Identifier, ModelSupplier> modelCollector
-    ) {
-        Identifier identifier = Models.CUBE_NORTH_WEST_MIRRORED_ALL.upload(block, textures, modelCollector);
-        return createSingletonBlockState(block, identifier);
+    static WeightedUnbakedModel createModel(ModelVariant variant) {
+        return new WeightedUnbakedModel(List.of(variant));
     }
 
-    private static BlockStateSupplier createDeepslateState(
-        Block block, Identifier modelId, TextureMap textures, BiConsumer<Identifier, ModelSupplier> modelCollector
+    private static WeightedUnbakedModel createModel(ModelVariant... variants) {
+        return new WeightedUnbakedModel(List.of(variants));
+    }
+
+    static WeightedUnbakedModel createModel(Identifier id) {
+        return createModel(createModelVariant(id));
+    }
+
+    private static MultipartModelConditionBuilder createMultipartConditionBuilder() {
+        return new MultipartModelConditionBuilder();
+    }
+
+    private static MultipartModelCondition or(MultipartModelConditionBuilder... conditionBuilders) {
+        return new MultipartModelCombinedCondition(
+            MultipartModelCombinedCondition.LogicalOperator.OR, Stream.of(conditionBuilders).map(MultipartModelConditionBuilder::build).toList()
+        );
+    }
+
+    private static BlockModelDefinitionCreator createStoneState(
+        Block block, ModelVariant variant, TextureMap textures, BiConsumer<Identifier, ModelSupplier> modelCollector
     ) {
-        Identifier identifier = Models.CUBE_COLUMN_MIRRORED.upload(block, textures, modelCollector);
-        return createBlockStateWithTwoModelAndRandomInversion(block, modelId, identifier).coordinate(createAxisRotatedVariantMap());
+        ModelVariant modelVariant = createModelVariant(Models.CUBE_MIRRORED_ALL.upload(block, textures, modelCollector));
+        return VariantsBlockModelDefinitionCreator.of(block, modelWithMirroring(variant, modelVariant));
+    }
+
+    private static BlockModelDefinitionCreator createMudBrickState(
+        Block block, ModelVariant variant, TextureMap textures, BiConsumer<Identifier, ModelSupplier> modelCollector
+    ) {
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.CUBE_NORTH_WEST_MIRRORED_ALL.upload(block, textures, modelCollector));
+        return createSingletonBlockState(block, weightedUnbakedModel);
+    }
+
+    private static BlockModelDefinitionCreator createDeepslateState(
+        Block block, ModelVariant variant, TextureMap textures, BiConsumer<Identifier, ModelSupplier> modelCollector
+    ) {
+        ModelVariant modelVariant = createModelVariant(Models.CUBE_COLUMN_MIRRORED.upload(block, textures, modelCollector));
+        return VariantsBlockModelDefinitionCreator.of(block, modelWithMirroring(variant, modelVariant)).coordinate(createAxisRotatedVariantMap());
     }
 
     public BlockStateModelGenerator(
-        Consumer<BlockStateSupplier> blockStateCollector, ItemModelOutput itemModelOutput, BiConsumer<Identifier, ModelSupplier> modelCollector
+        Consumer<BlockModelDefinitionCreator> blockStateCollector, ItemModelOutput itemModelOutput, BiConsumer<Identifier, ModelSupplier> modelCollector
     ) {
         this.blockStateCollector = blockStateCollector;
         this.itemModelOutput = itemModelOutput;
@@ -276,1040 +329,353 @@ public class BlockStateModelGenerator {
         }
     }
 
-    private static BlockStateVariantMap createNorthDefaultHorizontalRotationStates() {
-        return BlockStateVariantMap.create(Properties.HORIZONTAL_FACING)
-            .register(Direction.EAST, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R90))
-            .register(Direction.SOUTH, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R180))
-            .register(Direction.WEST, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R270))
-            .register(Direction.NORTH, BlockStateVariant.create());
+    private static WeightedUnbakedModel modelWithYRotation(ModelVariant variant) {
+        return createModel(variant, variant.with(ROTATE_Y_90), variant.with(ROTATE_Y_180), variant.with(ROTATE_Y_270));
     }
 
-    private static BlockStateVariantMap createSouthDefaultHorizontalRotationStates() {
-        return BlockStateVariantMap.create(Properties.HORIZONTAL_FACING)
-            .register(Direction.SOUTH, BlockStateVariant.create())
-            .register(Direction.WEST, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R90))
-            .register(Direction.NORTH, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R180))
-            .register(Direction.EAST, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R270));
+    private static WeightedUnbakedModel modelWithMirroring(ModelVariant variant, ModelVariant mirroredVariant) {
+        return createModel(variant, mirroredVariant, variant.with(ROTATE_Y_180), mirroredVariant.with(ROTATE_Y_180));
     }
 
-    private static BlockStateVariantMap createEastDefaultHorizontalRotationStates() {
-        return BlockStateVariantMap.create(Properties.HORIZONTAL_FACING)
-            .register(Direction.EAST, BlockStateVariant.create())
-            .register(Direction.SOUTH, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R90))
-            .register(Direction.WEST, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R180))
-            .register(Direction.NORTH, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R270));
-    }
-
-    private static BlockStateVariantMap createNorthDefaultRotationStates() {
-        return BlockStateVariantMap.create(Properties.FACING)
-            .register(Direction.DOWN, BlockStateVariant.create().put(VariantSettings.X, VariantSettings.Rotation.R90))
-            .register(Direction.UP, BlockStateVariant.create().put(VariantSettings.X, VariantSettings.Rotation.R270))
-            .register(Direction.NORTH, BlockStateVariant.create())
-            .register(Direction.SOUTH, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R180))
-            .register(Direction.WEST, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R270))
-            .register(Direction.EAST, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R90));
-    }
-
-    private static VariantsBlockStateSupplier createBlockStateWithRandomHorizontalRotations(Block block, Identifier modelId) {
-        return VariantsBlockStateSupplier.create(block, createModelVariantWithRandomHorizontalRotations(modelId));
-    }
-
-    private static BlockStateVariant[] createModelVariantWithRandomHorizontalRotations(Identifier modelId) {
-        return new BlockStateVariant[]{
-            BlockStateVariant.create().put(VariantSettings.MODEL, modelId),
-            BlockStateVariant.create().put(VariantSettings.MODEL, modelId).put(VariantSettings.Y, VariantSettings.Rotation.R90),
-            BlockStateVariant.create().put(VariantSettings.MODEL, modelId).put(VariantSettings.Y, VariantSettings.Rotation.R180),
-            BlockStateVariant.create().put(VariantSettings.MODEL, modelId).put(VariantSettings.Y, VariantSettings.Rotation.R270)
-        };
-    }
-
-    private static VariantsBlockStateSupplier createBlockStateWithTwoModelAndRandomInversion(Block block, Identifier firstModelId, Identifier secondModelId) {
-        return VariantsBlockStateSupplier.create(
-            block,
-            BlockStateVariant.create().put(VariantSettings.MODEL, firstModelId),
-            BlockStateVariant.create().put(VariantSettings.MODEL, secondModelId),
-            BlockStateVariant.create().put(VariantSettings.MODEL, firstModelId).put(VariantSettings.Y, VariantSettings.Rotation.R180),
-            BlockStateVariant.create().put(VariantSettings.MODEL, secondModelId).put(VariantSettings.Y, VariantSettings.Rotation.R180)
-        );
-    }
-
-    private static BlockStateVariantMap createBooleanModelMap(BooleanProperty property, Identifier trueModel, Identifier falseModel) {
-        return BlockStateVariantMap.create(property)
-            .register(true, BlockStateVariant.create().put(VariantSettings.MODEL, trueModel))
-            .register(false, BlockStateVariant.create().put(VariantSettings.MODEL, falseModel));
+    private static BlockStateVariantMap<WeightedUnbakedModel> createBooleanModelMap(
+        BooleanProperty property, WeightedUnbakedModel trueModel, WeightedUnbakedModel falseModel
+    ) {
+        return BlockStateVariantMap.models(property).register(true, trueModel).register(false, falseModel);
     }
 
     private void registerMirrorable(Block block) {
-        Identifier identifier = TexturedModel.CUBE_ALL.upload(block, this.modelCollector);
-        Identifier identifier2 = TexturedModel.CUBE_MIRRORED_ALL.upload(block, this.modelCollector);
-        this.blockStateCollector.accept(createBlockStateWithTwoModelAndRandomInversion(block, identifier, identifier2));
+        ModelVariant modelVariant = createModelVariant(TexturedModel.CUBE_ALL.upload(block, this.modelCollector));
+        ModelVariant modelVariant2 = createModelVariant(TexturedModel.CUBE_MIRRORED_ALL.upload(block, this.modelCollector));
+        this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(block, modelWithMirroring(modelVariant, modelVariant2)));
     }
 
     private void registerRotatable(Block block) {
-        Identifier identifier = TexturedModel.CUBE_ALL.upload(block, this.modelCollector);
-        this.blockStateCollector.accept(createBlockStateWithRandomHorizontalRotations(block, identifier));
+        ModelVariant modelVariant = createModelVariant(TexturedModel.CUBE_ALL.upload(block, this.modelCollector));
+        this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(block, modelWithYRotation(modelVariant)));
     }
 
     private void registerBrushableBlock(Block block) {
-        this.blockStateCollector
-            .accept(
-                VariantsBlockStateSupplier.create(block)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.DUSTED)
-                            .register(
-                                dusted -> {
-                                    String string = "_" + dusted;
-                                    Identifier identifier = TextureMap.getSubId(block, string);
-                                    return BlockStateVariant.create()
-                                        .put(
-                                            VariantSettings.MODEL,
-                                            Models.CUBE_ALL.upload(block, string, new TextureMap().put(TextureKey.ALL, identifier), this.modelCollector)
-                                        );
-                                }
-                            )
-                    )
-            );
+        this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(block).with(BlockStateVariantMap.models(Properties.DUSTED).generate(dusted -> {
+            String string = "_" + dusted;
+            Identifier identifier = TextureMap.getSubId(block, string);
+            Identifier identifier2 = Models.CUBE_ALL.upload(block, string, new TextureMap().put(TextureKey.ALL, identifier), this.modelCollector);
+            return createModel(identifier2);
+        })));
         this.registerParentedItemModel(block, ModelIds.getBlockSubModelId(block, "_0"));
     }
 
-    static BlockStateSupplier createButtonBlockState(Block buttonBlock, Identifier regularModelId, Identifier pressedModelId) {
-        return VariantsBlockStateSupplier.create(buttonBlock)
+    static BlockModelDefinitionCreator createButtonBlockState(Block buttonBlock, WeightedUnbakedModel unpressedModel, WeightedUnbakedModel pressedModel) {
+        return VariantsBlockModelDefinitionCreator.of(buttonBlock)
+            .with(BlockStateVariantMap.models(Properties.POWERED).register(false, unpressedModel).register(true, pressedModel))
             .coordinate(
-                BlockStateVariantMap.create(Properties.POWERED)
-                    .register(false, BlockStateVariant.create().put(VariantSettings.MODEL, regularModelId))
-                    .register(true, BlockStateVariant.create().put(VariantSettings.MODEL, pressedModelId))
-            )
-            .coordinate(
-                BlockStateVariantMap.create(Properties.BLOCK_FACE, Properties.HORIZONTAL_FACING)
-                    .register(BlockFace.FLOOR, Direction.EAST, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R90))
-                    .register(BlockFace.FLOOR, Direction.WEST, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R270))
-                    .register(BlockFace.FLOOR, Direction.SOUTH, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R180))
-                    .register(BlockFace.FLOOR, Direction.NORTH, BlockStateVariant.create())
-                    .register(
-                        BlockFace.WALL,
-                        Direction.EAST,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        BlockFace.WALL,
-                        Direction.WEST,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        BlockFace.WALL,
-                        Direction.SOUTH,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        BlockFace.WALL,
-                        Direction.NORTH,
-                        BlockStateVariant.create().put(VariantSettings.X, VariantSettings.Rotation.R90).put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        BlockFace.CEILING,
-                        Direction.EAST,
-                        BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R270).put(VariantSettings.X, VariantSettings.Rotation.R180)
-                    )
-                    .register(
-                        BlockFace.CEILING,
-                        Direction.WEST,
-                        BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R90).put(VariantSettings.X, VariantSettings.Rotation.R180)
-                    )
-                    .register(BlockFace.CEILING, Direction.SOUTH, BlockStateVariant.create().put(VariantSettings.X, VariantSettings.Rotation.R180))
-                    .register(
-                        BlockFace.CEILING,
-                        Direction.NORTH,
-                        BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R180).put(VariantSettings.X, VariantSettings.Rotation.R180)
-                    )
+                BlockStateVariantMap.operations(Properties.BLOCK_FACE, Properties.HORIZONTAL_FACING)
+                    .register(BlockFace.FLOOR, Direction.EAST, ROTATE_Y_90)
+                    .register(BlockFace.FLOOR, Direction.WEST, ROTATE_Y_270)
+                    .register(BlockFace.FLOOR, Direction.SOUTH, ROTATE_Y_180)
+                    .register(BlockFace.FLOOR, Direction.NORTH, NO_OP)
+                    .register(BlockFace.WALL, Direction.EAST, ROTATE_Y_90.then(ROTATE_X_90).then(UV_LOCK))
+                    .register(BlockFace.WALL, Direction.WEST, ROTATE_Y_270.then(ROTATE_X_90).then(UV_LOCK))
+                    .register(BlockFace.WALL, Direction.SOUTH, ROTATE_Y_180.then(ROTATE_X_90).then(UV_LOCK))
+                    .register(BlockFace.WALL, Direction.NORTH, ROTATE_X_90.then(UV_LOCK))
+                    .register(BlockFace.CEILING, Direction.EAST, ROTATE_Y_270.then(ROTATE_X_180))
+                    .register(BlockFace.CEILING, Direction.WEST, ROTATE_Y_90.then(ROTATE_X_180))
+                    .register(BlockFace.CEILING, Direction.SOUTH, ROTATE_X_180)
+                    .register(BlockFace.CEILING, Direction.NORTH, ROTATE_Y_180.then(ROTATE_X_180))
             );
     }
 
-    private static BlockStateVariantMap.QuadrupleProperty<Direction, DoubleBlockHalf, DoorHinge, Boolean> fillDoorVariantMap(
-        BlockStateVariantMap.QuadrupleProperty<Direction, DoubleBlockHalf, DoorHinge, Boolean> variantMap,
-        DoubleBlockHalf targetHalf,
-        Identifier leftHingeClosedModelId,
-        Identifier leftHingeOpenModelId,
-        Identifier rightHingeClosedModelId,
-        Identifier rightHingeOpenModelId
-    ) {
-        return variantMap.register(
-                Direction.EAST, targetHalf, DoorHinge.LEFT, false, BlockStateVariant.create().put(VariantSettings.MODEL, leftHingeClosedModelId)
-            )
-            .register(
-                Direction.SOUTH,
-                targetHalf,
-                DoorHinge.LEFT,
-                false,
-                BlockStateVariant.create().put(VariantSettings.MODEL, leftHingeClosedModelId).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-            )
-            .register(
-                Direction.WEST,
-                targetHalf,
-                DoorHinge.LEFT,
-                false,
-                BlockStateVariant.create().put(VariantSettings.MODEL, leftHingeClosedModelId).put(VariantSettings.Y, VariantSettings.Rotation.R180)
-            )
-            .register(
-                Direction.NORTH,
-                targetHalf,
-                DoorHinge.LEFT,
-                false,
-                BlockStateVariant.create().put(VariantSettings.MODEL, leftHingeClosedModelId).put(VariantSettings.Y, VariantSettings.Rotation.R270)
-            )
-            .register(Direction.EAST, targetHalf, DoorHinge.RIGHT, false, BlockStateVariant.create().put(VariantSettings.MODEL, rightHingeClosedModelId))
-            .register(
-                Direction.SOUTH,
-                targetHalf,
-                DoorHinge.RIGHT,
-                false,
-                BlockStateVariant.create().put(VariantSettings.MODEL, rightHingeClosedModelId).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-            )
-            .register(
-                Direction.WEST,
-                targetHalf,
-                DoorHinge.RIGHT,
-                false,
-                BlockStateVariant.create().put(VariantSettings.MODEL, rightHingeClosedModelId).put(VariantSettings.Y, VariantSettings.Rotation.R180)
-            )
-            .register(
-                Direction.NORTH,
-                targetHalf,
-                DoorHinge.RIGHT,
-                false,
-                BlockStateVariant.create().put(VariantSettings.MODEL, rightHingeClosedModelId).put(VariantSettings.Y, VariantSettings.Rotation.R270)
-            )
-            .register(
-                Direction.EAST,
-                targetHalf,
-                DoorHinge.LEFT,
-                true,
-                BlockStateVariant.create().put(VariantSettings.MODEL, leftHingeOpenModelId).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-            )
-            .register(
-                Direction.SOUTH,
-                targetHalf,
-                DoorHinge.LEFT,
-                true,
-                BlockStateVariant.create().put(VariantSettings.MODEL, leftHingeOpenModelId).put(VariantSettings.Y, VariantSettings.Rotation.R180)
-            )
-            .register(
-                Direction.WEST,
-                targetHalf,
-                DoorHinge.LEFT,
-                true,
-                BlockStateVariant.create().put(VariantSettings.MODEL, leftHingeOpenModelId).put(VariantSettings.Y, VariantSettings.Rotation.R270)
-            )
-            .register(Direction.NORTH, targetHalf, DoorHinge.LEFT, true, BlockStateVariant.create().put(VariantSettings.MODEL, leftHingeOpenModelId))
-            .register(
-                Direction.EAST,
-                targetHalf,
-                DoorHinge.RIGHT,
-                true,
-                BlockStateVariant.create().put(VariantSettings.MODEL, rightHingeOpenModelId).put(VariantSettings.Y, VariantSettings.Rotation.R270)
-            )
-            .register(Direction.SOUTH, targetHalf, DoorHinge.RIGHT, true, BlockStateVariant.create().put(VariantSettings.MODEL, rightHingeOpenModelId))
-            .register(
-                Direction.WEST,
-                targetHalf,
-                DoorHinge.RIGHT,
-                true,
-                BlockStateVariant.create().put(VariantSettings.MODEL, rightHingeOpenModelId).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-            )
-            .register(
-                Direction.NORTH,
-                targetHalf,
-                DoorHinge.RIGHT,
-                true,
-                BlockStateVariant.create().put(VariantSettings.MODEL, rightHingeOpenModelId).put(VariantSettings.Y, VariantSettings.Rotation.R180)
-            );
-    }
-
-    private static BlockStateSupplier createDoorBlockState(
+    private static BlockModelDefinitionCreator createDoorBlockState(
         Block doorBlock,
-        Identifier bottomLeftHingeClosedModelId,
-        Identifier bottomLeftHingeOpenModelId,
-        Identifier bottomRightHingeClosedModelId,
-        Identifier bottomRightHingeOpenModelId,
-        Identifier topLeftHingeClosedModelId,
-        Identifier topLeftHingeOpenModelId,
-        Identifier topRightHingeClosedModelId,
-        Identifier topRightHingeOpenModelId
+        WeightedUnbakedModel bottomLeftClosedModel,
+        WeightedUnbakedModel bottomLeftOpenModel,
+        WeightedUnbakedModel bottomRightClosedModel,
+        WeightedUnbakedModel bottomRightOpenModel,
+        WeightedUnbakedModel topLeftClosedModel,
+        WeightedUnbakedModel topLeftOpenModel,
+        WeightedUnbakedModel topRightClosedModel,
+        WeightedUnbakedModel topRightOpenModel
     ) {
-        return VariantsBlockStateSupplier.create(doorBlock)
-            .coordinate(
-                fillDoorVariantMap(
-                    fillDoorVariantMap(
-                        BlockStateVariantMap.create(Properties.HORIZONTAL_FACING, Properties.DOUBLE_BLOCK_HALF, Properties.DOOR_HINGE, Properties.OPEN),
-                        DoubleBlockHalf.LOWER,
-                        bottomLeftHingeClosedModelId,
-                        bottomLeftHingeOpenModelId,
-                        bottomRightHingeClosedModelId,
-                        bottomRightHingeOpenModelId
-                    ),
-                    DoubleBlockHalf.UPPER,
-                    topLeftHingeClosedModelId,
-                    topLeftHingeOpenModelId,
-                    topRightHingeClosedModelId,
-                    topRightHingeOpenModelId
-                )
+        return VariantsBlockModelDefinitionCreator.of(doorBlock)
+            .with(
+                BlockStateVariantMap.models(Properties.HORIZONTAL_FACING, Properties.DOUBLE_BLOCK_HALF, Properties.DOOR_HINGE, Properties.OPEN)
+                    .register(Direction.EAST, DoubleBlockHalf.LOWER, DoorHinge.LEFT, false, bottomLeftClosedModel)
+                    .register(Direction.SOUTH, DoubleBlockHalf.LOWER, DoorHinge.LEFT, false, bottomLeftClosedModel.apply(ROTATE_Y_90))
+                    .register(Direction.WEST, DoubleBlockHalf.LOWER, DoorHinge.LEFT, false, bottomLeftClosedModel.apply(ROTATE_Y_180))
+                    .register(Direction.NORTH, DoubleBlockHalf.LOWER, DoorHinge.LEFT, false, bottomLeftClosedModel.apply(ROTATE_Y_270))
+                    .register(Direction.EAST, DoubleBlockHalf.LOWER, DoorHinge.RIGHT, false, bottomRightClosedModel)
+                    .register(Direction.SOUTH, DoubleBlockHalf.LOWER, DoorHinge.RIGHT, false, bottomRightClosedModel.apply(ROTATE_Y_90))
+                    .register(Direction.WEST, DoubleBlockHalf.LOWER, DoorHinge.RIGHT, false, bottomRightClosedModel.apply(ROTATE_Y_180))
+                    .register(Direction.NORTH, DoubleBlockHalf.LOWER, DoorHinge.RIGHT, false, bottomRightClosedModel.apply(ROTATE_Y_270))
+                    .register(Direction.EAST, DoubleBlockHalf.LOWER, DoorHinge.LEFT, true, bottomLeftOpenModel.apply(ROTATE_Y_90))
+                    .register(Direction.SOUTH, DoubleBlockHalf.LOWER, DoorHinge.LEFT, true, bottomLeftOpenModel.apply(ROTATE_Y_180))
+                    .register(Direction.WEST, DoubleBlockHalf.LOWER, DoorHinge.LEFT, true, bottomLeftOpenModel.apply(ROTATE_Y_270))
+                    .register(Direction.NORTH, DoubleBlockHalf.LOWER, DoorHinge.LEFT, true, bottomLeftOpenModel)
+                    .register(Direction.EAST, DoubleBlockHalf.LOWER, DoorHinge.RIGHT, true, bottomRightOpenModel.apply(ROTATE_Y_270))
+                    .register(Direction.SOUTH, DoubleBlockHalf.LOWER, DoorHinge.RIGHT, true, bottomRightOpenModel)
+                    .register(Direction.WEST, DoubleBlockHalf.LOWER, DoorHinge.RIGHT, true, bottomRightOpenModel.apply(ROTATE_Y_90))
+                    .register(Direction.NORTH, DoubleBlockHalf.LOWER, DoorHinge.RIGHT, true, bottomRightOpenModel.apply(ROTATE_Y_180))
+                    .register(Direction.EAST, DoubleBlockHalf.UPPER, DoorHinge.LEFT, false, topLeftClosedModel)
+                    .register(Direction.SOUTH, DoubleBlockHalf.UPPER, DoorHinge.LEFT, false, topLeftClosedModel.apply(ROTATE_Y_90))
+                    .register(Direction.WEST, DoubleBlockHalf.UPPER, DoorHinge.LEFT, false, topLeftClosedModel.apply(ROTATE_Y_180))
+                    .register(Direction.NORTH, DoubleBlockHalf.UPPER, DoorHinge.LEFT, false, topLeftClosedModel.apply(ROTATE_Y_270))
+                    .register(Direction.EAST, DoubleBlockHalf.UPPER, DoorHinge.RIGHT, false, topRightClosedModel)
+                    .register(Direction.SOUTH, DoubleBlockHalf.UPPER, DoorHinge.RIGHT, false, topRightClosedModel.apply(ROTATE_Y_90))
+                    .register(Direction.WEST, DoubleBlockHalf.UPPER, DoorHinge.RIGHT, false, topRightClosedModel.apply(ROTATE_Y_180))
+                    .register(Direction.NORTH, DoubleBlockHalf.UPPER, DoorHinge.RIGHT, false, topRightClosedModel.apply(ROTATE_Y_270))
+                    .register(Direction.EAST, DoubleBlockHalf.UPPER, DoorHinge.LEFT, true, topLeftOpenModel.apply(ROTATE_Y_90))
+                    .register(Direction.SOUTH, DoubleBlockHalf.UPPER, DoorHinge.LEFT, true, topLeftOpenModel.apply(ROTATE_Y_180))
+                    .register(Direction.WEST, DoubleBlockHalf.UPPER, DoorHinge.LEFT, true, topLeftOpenModel.apply(ROTATE_Y_270))
+                    .register(Direction.NORTH, DoubleBlockHalf.UPPER, DoorHinge.LEFT, true, topLeftOpenModel)
+                    .register(Direction.EAST, DoubleBlockHalf.UPPER, DoorHinge.RIGHT, true, topRightOpenModel.apply(ROTATE_Y_270))
+                    .register(Direction.SOUTH, DoubleBlockHalf.UPPER, DoorHinge.RIGHT, true, topRightOpenModel)
+                    .register(Direction.WEST, DoubleBlockHalf.UPPER, DoorHinge.RIGHT, true, topRightOpenModel.apply(ROTATE_Y_90))
+                    .register(Direction.NORTH, DoubleBlockHalf.UPPER, DoorHinge.RIGHT, true, topRightOpenModel.apply(ROTATE_Y_180))
             );
     }
 
-    static BlockStateSupplier createCustomFenceBlockState(
-        Block customFenceBlock, Identifier postModelId, Identifier northModelId, Identifier eastModelId, Identifier southModelId, Identifier westModelId
+    static BlockModelDefinitionCreator createCustomFenceBlockState(
+        Block customFenceBlock,
+        WeightedUnbakedModel postModel,
+        WeightedUnbakedModel northSideModel,
+        WeightedUnbakedModel eastSideModel,
+        WeightedUnbakedModel southSideModel,
+        WeightedUnbakedModel westSideModel
     ) {
-        return MultipartBlockStateSupplier.create(customFenceBlock)
-            .with(BlockStateVariant.create().put(VariantSettings.MODEL, postModelId))
-            .with(
-                When.create().set(Properties.NORTH, true),
-                BlockStateVariant.create().put(VariantSettings.MODEL, northModelId).put(VariantSettings.UVLOCK, false)
-            )
-            .with(
-                When.create().set(Properties.EAST, true), BlockStateVariant.create().put(VariantSettings.MODEL, eastModelId).put(VariantSettings.UVLOCK, false)
-            )
-            .with(
-                When.create().set(Properties.SOUTH, true),
-                BlockStateVariant.create().put(VariantSettings.MODEL, southModelId).put(VariantSettings.UVLOCK, false)
-            )
-            .with(
-                When.create().set(Properties.WEST, true), BlockStateVariant.create().put(VariantSettings.MODEL, westModelId).put(VariantSettings.UVLOCK, false)
-            );
+        return MultipartBlockModelDefinitionCreator.create(customFenceBlock)
+            .with(postModel)
+            .with(createMultipartConditionBuilder().put(Properties.NORTH, true), northSideModel)
+            .with(createMultipartConditionBuilder().put(Properties.EAST, true), eastSideModel)
+            .with(createMultipartConditionBuilder().put(Properties.SOUTH, true), southSideModel)
+            .with(createMultipartConditionBuilder().put(Properties.WEST, true), westSideModel);
     }
 
-    static BlockStateSupplier createFenceBlockState(Block fenceBlock, Identifier postModelId, Identifier sideModelId) {
-        return MultipartBlockStateSupplier.create(fenceBlock)
-            .with(BlockStateVariant.create().put(VariantSettings.MODEL, postModelId))
-            .with(
-                When.create().set(Properties.NORTH, true), BlockStateVariant.create().put(VariantSettings.MODEL, sideModelId).put(VariantSettings.UVLOCK, true)
-            )
-            .with(
-                When.create().set(Properties.EAST, true),
-                BlockStateVariant.create()
-                    .put(VariantSettings.MODEL, sideModelId)
-                    .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                    .put(VariantSettings.UVLOCK, true)
-            )
-            .with(
-                When.create().set(Properties.SOUTH, true),
-                BlockStateVariant.create()
-                    .put(VariantSettings.MODEL, sideModelId)
-                    .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                    .put(VariantSettings.UVLOCK, true)
-            )
-            .with(
-                When.create().set(Properties.WEST, true),
-                BlockStateVariant.create()
-                    .put(VariantSettings.MODEL, sideModelId)
-                    .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                    .put(VariantSettings.UVLOCK, true)
-            );
+    static BlockModelDefinitionCreator createFenceBlockState(Block fenceBlock, WeightedUnbakedModel postModel, WeightedUnbakedModel sideModel) {
+        return MultipartBlockModelDefinitionCreator.create(fenceBlock)
+            .with(postModel)
+            .with(createMultipartConditionBuilder().put(Properties.NORTH, true), sideModel.apply(UV_LOCK))
+            .with(createMultipartConditionBuilder().put(Properties.EAST, true), sideModel.apply(ROTATE_Y_90).apply(UV_LOCK))
+            .with(createMultipartConditionBuilder().put(Properties.SOUTH, true), sideModel.apply(ROTATE_Y_180).apply(UV_LOCK))
+            .with(createMultipartConditionBuilder().put(Properties.WEST, true), sideModel.apply(ROTATE_Y_270).apply(UV_LOCK));
     }
 
-    static BlockStateSupplier createWallBlockState(Block wallBlock, Identifier postModelId, Identifier lowSideModelId, Identifier tallSideModelId) {
-        return MultipartBlockStateSupplier.create(wallBlock)
-            .with(When.create().set(Properties.UP, true), BlockStateVariant.create().put(VariantSettings.MODEL, postModelId))
-            .with(
-                When.create().set(Properties.NORTH_WALL_SHAPE, WallShape.LOW),
-                BlockStateVariant.create().put(VariantSettings.MODEL, lowSideModelId).put(VariantSettings.UVLOCK, true)
-            )
-            .with(
-                When.create().set(Properties.EAST_WALL_SHAPE, WallShape.LOW),
-                BlockStateVariant.create()
-                    .put(VariantSettings.MODEL, lowSideModelId)
-                    .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                    .put(VariantSettings.UVLOCK, true)
-            )
-            .with(
-                When.create().set(Properties.SOUTH_WALL_SHAPE, WallShape.LOW),
-                BlockStateVariant.create()
-                    .put(VariantSettings.MODEL, lowSideModelId)
-                    .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                    .put(VariantSettings.UVLOCK, true)
-            )
-            .with(
-                When.create().set(Properties.WEST_WALL_SHAPE, WallShape.LOW),
-                BlockStateVariant.create()
-                    .put(VariantSettings.MODEL, lowSideModelId)
-                    .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                    .put(VariantSettings.UVLOCK, true)
-            )
-            .with(
-                When.create().set(Properties.NORTH_WALL_SHAPE, WallShape.TALL),
-                BlockStateVariant.create().put(VariantSettings.MODEL, tallSideModelId).put(VariantSettings.UVLOCK, true)
-            )
-            .with(
-                When.create().set(Properties.EAST_WALL_SHAPE, WallShape.TALL),
-                BlockStateVariant.create()
-                    .put(VariantSettings.MODEL, tallSideModelId)
-                    .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                    .put(VariantSettings.UVLOCK, true)
-            )
-            .with(
-                When.create().set(Properties.SOUTH_WALL_SHAPE, WallShape.TALL),
-                BlockStateVariant.create()
-                    .put(VariantSettings.MODEL, tallSideModelId)
-                    .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                    .put(VariantSettings.UVLOCK, true)
-            )
-            .with(
-                When.create().set(Properties.WEST_WALL_SHAPE, WallShape.TALL),
-                BlockStateVariant.create()
-                    .put(VariantSettings.MODEL, tallSideModelId)
-                    .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                    .put(VariantSettings.UVLOCK, true)
-            );
-    }
-
-    static BlockStateSupplier createFenceGateBlockState(
-        Block fenceGateBlock, Identifier openModelId, Identifier closedModelId, Identifier openWallModelId, Identifier closedWallModelId, boolean uvlock
+    static BlockModelDefinitionCreator createWallBlockState(
+        Block wallBlock, WeightedUnbakedModel postModel, WeightedUnbakedModel lowSideModel, WeightedUnbakedModel tallSideModel
     ) {
-        return VariantsBlockStateSupplier.create(fenceGateBlock, BlockStateVariant.create().put(VariantSettings.UVLOCK, uvlock))
-            .coordinate(createSouthDefaultHorizontalRotationStates())
-            .coordinate(
-                BlockStateVariantMap.create(Properties.IN_WALL, Properties.OPEN)
-                    .register(false, false, BlockStateVariant.create().put(VariantSettings.MODEL, closedModelId))
-                    .register(true, false, BlockStateVariant.create().put(VariantSettings.MODEL, closedWallModelId))
-                    .register(false, true, BlockStateVariant.create().put(VariantSettings.MODEL, openModelId))
-                    .register(true, true, BlockStateVariant.create().put(VariantSettings.MODEL, openWallModelId))
-            );
+        return MultipartBlockModelDefinitionCreator.create(wallBlock)
+            .with(createMultipartConditionBuilder().put(Properties.UP, true), postModel)
+            .with(createMultipartConditionBuilder().put(Properties.NORTH_WALL_SHAPE, WallShape.LOW), lowSideModel.apply(UV_LOCK))
+            .with(createMultipartConditionBuilder().put(Properties.EAST_WALL_SHAPE, WallShape.LOW), lowSideModel.apply(ROTATE_Y_90).apply(UV_LOCK))
+            .with(createMultipartConditionBuilder().put(Properties.SOUTH_WALL_SHAPE, WallShape.LOW), lowSideModel.apply(ROTATE_Y_180).apply(UV_LOCK))
+            .with(createMultipartConditionBuilder().put(Properties.WEST_WALL_SHAPE, WallShape.LOW), lowSideModel.apply(ROTATE_Y_270).apply(UV_LOCK))
+            .with(createMultipartConditionBuilder().put(Properties.NORTH_WALL_SHAPE, WallShape.TALL), tallSideModel.apply(UV_LOCK))
+            .with(createMultipartConditionBuilder().put(Properties.EAST_WALL_SHAPE, WallShape.TALL), tallSideModel.apply(ROTATE_Y_90).apply(UV_LOCK))
+            .with(createMultipartConditionBuilder().put(Properties.SOUTH_WALL_SHAPE, WallShape.TALL), tallSideModel.apply(ROTATE_Y_180).apply(UV_LOCK))
+            .with(createMultipartConditionBuilder().put(Properties.WEST_WALL_SHAPE, WallShape.TALL), tallSideModel.apply(ROTATE_Y_270).apply(UV_LOCK));
     }
 
-    static BlockStateSupplier createStairsBlockState(Block stairsBlock, Identifier innerModelId, Identifier regularModelId, Identifier outerModelId) {
-        return VariantsBlockStateSupplier.create(stairsBlock)
-            .coordinate(
-                BlockStateVariantMap.create(Properties.HORIZONTAL_FACING, Properties.BLOCK_HALF, Properties.STAIR_SHAPE)
-                    .register(Direction.EAST, BlockHalf.BOTTOM, StairShape.STRAIGHT, BlockStateVariant.create().put(VariantSettings.MODEL, regularModelId))
-                    .register(
-                        Direction.WEST,
-                        BlockHalf.BOTTOM,
-                        StairShape.STRAIGHT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, regularModelId)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.SOUTH,
-                        BlockHalf.BOTTOM,
-                        StairShape.STRAIGHT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, regularModelId)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.NORTH,
-                        BlockHalf.BOTTOM,
-                        StairShape.STRAIGHT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, regularModelId)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(Direction.EAST, BlockHalf.BOTTOM, StairShape.OUTER_RIGHT, BlockStateVariant.create().put(VariantSettings.MODEL, outerModelId))
-                    .register(
-                        Direction.WEST,
-                        BlockHalf.BOTTOM,
-                        StairShape.OUTER_RIGHT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, outerModelId)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.SOUTH,
-                        BlockHalf.BOTTOM,
-                        StairShape.OUTER_RIGHT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, outerModelId)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.NORTH,
-                        BlockHalf.BOTTOM,
-                        StairShape.OUTER_RIGHT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, outerModelId)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.EAST,
-                        BlockHalf.BOTTOM,
-                        StairShape.OUTER_LEFT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, outerModelId)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.WEST,
-                        BlockHalf.BOTTOM,
-                        StairShape.OUTER_LEFT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, outerModelId)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(Direction.SOUTH, BlockHalf.BOTTOM, StairShape.OUTER_LEFT, BlockStateVariant.create().put(VariantSettings.MODEL, outerModelId))
-                    .register(
-                        Direction.NORTH,
-                        BlockHalf.BOTTOM,
-                        StairShape.OUTER_LEFT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, outerModelId)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(Direction.EAST, BlockHalf.BOTTOM, StairShape.INNER_RIGHT, BlockStateVariant.create().put(VariantSettings.MODEL, innerModelId))
-                    .register(
-                        Direction.WEST,
-                        BlockHalf.BOTTOM,
-                        StairShape.INNER_RIGHT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, innerModelId)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.SOUTH,
-                        BlockHalf.BOTTOM,
-                        StairShape.INNER_RIGHT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, innerModelId)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.NORTH,
-                        BlockHalf.BOTTOM,
-                        StairShape.INNER_RIGHT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, innerModelId)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.EAST,
-                        BlockHalf.BOTTOM,
-                        StairShape.INNER_LEFT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, innerModelId)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.WEST,
-                        BlockHalf.BOTTOM,
-                        StairShape.INNER_LEFT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, innerModelId)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(Direction.SOUTH, BlockHalf.BOTTOM, StairShape.INNER_LEFT, BlockStateVariant.create().put(VariantSettings.MODEL, innerModelId))
-                    .register(
-                        Direction.NORTH,
-                        BlockHalf.BOTTOM,
-                        StairShape.INNER_LEFT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, innerModelId)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.EAST,
-                        BlockHalf.TOP,
-                        StairShape.STRAIGHT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, regularModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.WEST,
-                        BlockHalf.TOP,
-                        StairShape.STRAIGHT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, regularModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.SOUTH,
-                        BlockHalf.TOP,
-                        StairShape.STRAIGHT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, regularModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.NORTH,
-                        BlockHalf.TOP,
-                        StairShape.STRAIGHT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, regularModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.EAST,
-                        BlockHalf.TOP,
-                        StairShape.OUTER_RIGHT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, outerModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.WEST,
-                        BlockHalf.TOP,
-                        StairShape.OUTER_RIGHT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, outerModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.SOUTH,
-                        BlockHalf.TOP,
-                        StairShape.OUTER_RIGHT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, outerModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.NORTH,
-                        BlockHalf.TOP,
-                        StairShape.OUTER_RIGHT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, outerModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.EAST,
-                        BlockHalf.TOP,
-                        StairShape.OUTER_LEFT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, outerModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.WEST,
-                        BlockHalf.TOP,
-                        StairShape.OUTER_LEFT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, outerModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.SOUTH,
-                        BlockHalf.TOP,
-                        StairShape.OUTER_LEFT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, outerModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.NORTH,
-                        BlockHalf.TOP,
-                        StairShape.OUTER_LEFT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, outerModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.EAST,
-                        BlockHalf.TOP,
-                        StairShape.INNER_RIGHT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, innerModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.WEST,
-                        BlockHalf.TOP,
-                        StairShape.INNER_RIGHT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, innerModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.SOUTH,
-                        BlockHalf.TOP,
-                        StairShape.INNER_RIGHT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, innerModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.NORTH,
-                        BlockHalf.TOP,
-                        StairShape.INNER_RIGHT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, innerModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.EAST,
-                        BlockHalf.TOP,
-                        StairShape.INNER_LEFT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, innerModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.WEST,
-                        BlockHalf.TOP,
-                        StairShape.INNER_LEFT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, innerModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.SOUTH,
-                        BlockHalf.TOP,
-                        StairShape.INNER_LEFT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, innerModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .register(
-                        Direction.NORTH,
-                        BlockHalf.TOP,
-                        StairShape.INNER_LEFT,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, innerModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-            );
-    }
-
-    private static BlockStateSupplier createOrientableTrapdoorBlockState(
-        Block trapdoorBlock, Identifier topModelId, Identifier bottomModelId, Identifier openModelId
+    static BlockModelDefinitionCreator createFenceGateBlockState(
+        Block fenceGateBlock,
+        WeightedUnbakedModel openModel,
+        WeightedUnbakedModel closedModel,
+        WeightedUnbakedModel openWallModel,
+        WeightedUnbakedModel closedWallModel,
+        boolean uvlock
     ) {
-        return VariantsBlockStateSupplier.create(trapdoorBlock)
-            .coordinate(
-                BlockStateVariantMap.create(Properties.HORIZONTAL_FACING, Properties.BLOCK_HALF, Properties.OPEN)
-                    .register(Direction.NORTH, BlockHalf.BOTTOM, false, BlockStateVariant.create().put(VariantSettings.MODEL, bottomModelId))
-                    .register(
-                        Direction.SOUTH,
-                        BlockHalf.BOTTOM,
-                        false,
-                        BlockStateVariant.create().put(VariantSettings.MODEL, bottomModelId).put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                    )
-                    .register(
-                        Direction.EAST,
-                        BlockHalf.BOTTOM,
-                        false,
-                        BlockStateVariant.create().put(VariantSettings.MODEL, bottomModelId).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                    )
-                    .register(
-                        Direction.WEST,
-                        BlockHalf.BOTTOM,
-                        false,
-                        BlockStateVariant.create().put(VariantSettings.MODEL, bottomModelId).put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                    )
-                    .register(Direction.NORTH, BlockHalf.TOP, false, BlockStateVariant.create().put(VariantSettings.MODEL, topModelId))
-                    .register(
-                        Direction.SOUTH,
-                        BlockHalf.TOP,
-                        false,
-                        BlockStateVariant.create().put(VariantSettings.MODEL, topModelId).put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                    )
-                    .register(
-                        Direction.EAST,
-                        BlockHalf.TOP,
-                        false,
-                        BlockStateVariant.create().put(VariantSettings.MODEL, topModelId).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                    )
-                    .register(
-                        Direction.WEST,
-                        BlockHalf.TOP,
-                        false,
-                        BlockStateVariant.create().put(VariantSettings.MODEL, topModelId).put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                    )
-                    .register(Direction.NORTH, BlockHalf.BOTTOM, true, BlockStateVariant.create().put(VariantSettings.MODEL, openModelId))
-                    .register(
-                        Direction.SOUTH,
-                        BlockHalf.BOTTOM,
-                        true,
-                        BlockStateVariant.create().put(VariantSettings.MODEL, openModelId).put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                    )
-                    .register(
-                        Direction.EAST,
-                        BlockHalf.BOTTOM,
-                        true,
-                        BlockStateVariant.create().put(VariantSettings.MODEL, openModelId).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                    )
-                    .register(
-                        Direction.WEST,
-                        BlockHalf.BOTTOM,
-                        true,
-                        BlockStateVariant.create().put(VariantSettings.MODEL, openModelId).put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                    )
-                    .register(
-                        Direction.NORTH,
-                        BlockHalf.TOP,
-                        true,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, openModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                    )
-                    .register(
-                        Direction.SOUTH,
-                        BlockHalf.TOP,
-                        true,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, openModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R0)
-                    )
-                    .register(
-                        Direction.EAST,
-                        BlockHalf.TOP,
-                        true,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, openModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                    )
-                    .register(
-                        Direction.WEST,
-                        BlockHalf.TOP,
-                        true,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, openModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                    )
+        return VariantsBlockModelDefinitionCreator.of(fenceGateBlock)
+            .with(
+                BlockStateVariantMap.models(Properties.IN_WALL, Properties.OPEN)
+                    .register(false, false, closedModel)
+                    .register(true, false, closedWallModel)
+                    .register(false, true, openModel)
+                    .register(true, true, openWallModel)
+            )
+            .apply(uvlock ? UV_LOCK : NO_OP)
+            .coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS);
+    }
+
+    static BlockModelDefinitionCreator createStairsBlockState(
+        Block stairsBlock, WeightedUnbakedModel innerModel, WeightedUnbakedModel straightModel, WeightedUnbakedModel outerModel
+    ) {
+        return VariantsBlockModelDefinitionCreator.of(stairsBlock)
+            .with(
+                BlockStateVariantMap.models(Properties.HORIZONTAL_FACING, Properties.BLOCK_HALF, Properties.STAIR_SHAPE)
+                    .register(Direction.EAST, BlockHalf.BOTTOM, StairShape.STRAIGHT, straightModel)
+                    .register(Direction.WEST, BlockHalf.BOTTOM, StairShape.STRAIGHT, straightModel.apply(ROTATE_Y_180).apply(UV_LOCK))
+                    .register(Direction.SOUTH, BlockHalf.BOTTOM, StairShape.STRAIGHT, straightModel.apply(ROTATE_Y_90).apply(UV_LOCK))
+                    .register(Direction.NORTH, BlockHalf.BOTTOM, StairShape.STRAIGHT, straightModel.apply(ROTATE_Y_270).apply(UV_LOCK))
+                    .register(Direction.EAST, BlockHalf.BOTTOM, StairShape.OUTER_RIGHT, outerModel)
+                    .register(Direction.WEST, BlockHalf.BOTTOM, StairShape.OUTER_RIGHT, outerModel.apply(ROTATE_Y_180).apply(UV_LOCK))
+                    .register(Direction.SOUTH, BlockHalf.BOTTOM, StairShape.OUTER_RIGHT, outerModel.apply(ROTATE_Y_90).apply(UV_LOCK))
+                    .register(Direction.NORTH, BlockHalf.BOTTOM, StairShape.OUTER_RIGHT, outerModel.apply(ROTATE_Y_270).apply(UV_LOCK))
+                    .register(Direction.EAST, BlockHalf.BOTTOM, StairShape.OUTER_LEFT, outerModel.apply(ROTATE_Y_270).apply(UV_LOCK))
+                    .register(Direction.WEST, BlockHalf.BOTTOM, StairShape.OUTER_LEFT, outerModel.apply(ROTATE_Y_90).apply(UV_LOCK))
+                    .register(Direction.SOUTH, BlockHalf.BOTTOM, StairShape.OUTER_LEFT, outerModel)
+                    .register(Direction.NORTH, BlockHalf.BOTTOM, StairShape.OUTER_LEFT, outerModel.apply(ROTATE_Y_180).apply(UV_LOCK))
+                    .register(Direction.EAST, BlockHalf.BOTTOM, StairShape.INNER_RIGHT, innerModel)
+                    .register(Direction.WEST, BlockHalf.BOTTOM, StairShape.INNER_RIGHT, innerModel.apply(ROTATE_Y_180).apply(UV_LOCK))
+                    .register(Direction.SOUTH, BlockHalf.BOTTOM, StairShape.INNER_RIGHT, innerModel.apply(ROTATE_Y_90).apply(UV_LOCK))
+                    .register(Direction.NORTH, BlockHalf.BOTTOM, StairShape.INNER_RIGHT, innerModel.apply(ROTATE_Y_270).apply(UV_LOCK))
+                    .register(Direction.EAST, BlockHalf.BOTTOM, StairShape.INNER_LEFT, innerModel.apply(ROTATE_Y_270).apply(UV_LOCK))
+                    .register(Direction.WEST, BlockHalf.BOTTOM, StairShape.INNER_LEFT, innerModel.apply(ROTATE_Y_90).apply(UV_LOCK))
+                    .register(Direction.SOUTH, BlockHalf.BOTTOM, StairShape.INNER_LEFT, innerModel)
+                    .register(Direction.NORTH, BlockHalf.BOTTOM, StairShape.INNER_LEFT, innerModel.apply(ROTATE_Y_180).apply(UV_LOCK))
+                    .register(Direction.EAST, BlockHalf.TOP, StairShape.STRAIGHT, straightModel.apply(ROTATE_X_180).apply(UV_LOCK))
+                    .register(Direction.WEST, BlockHalf.TOP, StairShape.STRAIGHT, straightModel.apply(ROTATE_X_180).apply(ROTATE_Y_180).apply(UV_LOCK))
+                    .register(Direction.SOUTH, BlockHalf.TOP, StairShape.STRAIGHT, straightModel.apply(ROTATE_X_180).apply(ROTATE_Y_90).apply(UV_LOCK))
+                    .register(Direction.NORTH, BlockHalf.TOP, StairShape.STRAIGHT, straightModel.apply(ROTATE_X_180).apply(ROTATE_Y_270).apply(UV_LOCK))
+                    .register(Direction.EAST, BlockHalf.TOP, StairShape.OUTER_RIGHT, outerModel.apply(ROTATE_X_180).apply(ROTATE_Y_90).apply(UV_LOCK))
+                    .register(Direction.WEST, BlockHalf.TOP, StairShape.OUTER_RIGHT, outerModel.apply(ROTATE_X_180).apply(ROTATE_Y_270).apply(UV_LOCK))
+                    .register(Direction.SOUTH, BlockHalf.TOP, StairShape.OUTER_RIGHT, outerModel.apply(ROTATE_X_180).apply(ROTATE_Y_180).apply(UV_LOCK))
+                    .register(Direction.NORTH, BlockHalf.TOP, StairShape.OUTER_RIGHT, outerModel.apply(ROTATE_X_180).apply(UV_LOCK))
+                    .register(Direction.EAST, BlockHalf.TOP, StairShape.OUTER_LEFT, outerModel.apply(ROTATE_X_180).apply(UV_LOCK))
+                    .register(Direction.WEST, BlockHalf.TOP, StairShape.OUTER_LEFT, outerModel.apply(ROTATE_X_180).apply(ROTATE_Y_180).apply(UV_LOCK))
+                    .register(Direction.SOUTH, BlockHalf.TOP, StairShape.OUTER_LEFT, outerModel.apply(ROTATE_X_180).apply(ROTATE_Y_90).apply(UV_LOCK))
+                    .register(Direction.NORTH, BlockHalf.TOP, StairShape.OUTER_LEFT, outerModel.apply(ROTATE_X_180).apply(ROTATE_Y_270).apply(UV_LOCK))
+                    .register(Direction.EAST, BlockHalf.TOP, StairShape.INNER_RIGHT, innerModel.apply(ROTATE_X_180).apply(ROTATE_Y_90).apply(UV_LOCK))
+                    .register(Direction.WEST, BlockHalf.TOP, StairShape.INNER_RIGHT, innerModel.apply(ROTATE_X_180).apply(ROTATE_Y_270).apply(UV_LOCK))
+                    .register(Direction.SOUTH, BlockHalf.TOP, StairShape.INNER_RIGHT, innerModel.apply(ROTATE_X_180).apply(ROTATE_Y_180).apply(UV_LOCK))
+                    .register(Direction.NORTH, BlockHalf.TOP, StairShape.INNER_RIGHT, innerModel.apply(ROTATE_X_180).apply(UV_LOCK))
+                    .register(Direction.EAST, BlockHalf.TOP, StairShape.INNER_LEFT, innerModel.apply(ROTATE_X_180).apply(UV_LOCK))
+                    .register(Direction.WEST, BlockHalf.TOP, StairShape.INNER_LEFT, innerModel.apply(ROTATE_X_180).apply(ROTATE_Y_180).apply(UV_LOCK))
+                    .register(Direction.SOUTH, BlockHalf.TOP, StairShape.INNER_LEFT, innerModel.apply(ROTATE_X_180).apply(ROTATE_Y_90).apply(UV_LOCK))
+                    .register(Direction.NORTH, BlockHalf.TOP, StairShape.INNER_LEFT, innerModel.apply(ROTATE_X_180).apply(ROTATE_Y_270).apply(UV_LOCK))
             );
     }
 
-    private static BlockStateSupplier createTrapdoorBlockState(Block trapdoorBlock, Identifier topModelId, Identifier bottomModelId, Identifier openModelId) {
-        return VariantsBlockStateSupplier.create(trapdoorBlock)
-            .coordinate(
-                BlockStateVariantMap.create(Properties.HORIZONTAL_FACING, Properties.BLOCK_HALF, Properties.OPEN)
-                    .register(Direction.NORTH, BlockHalf.BOTTOM, false, BlockStateVariant.create().put(VariantSettings.MODEL, bottomModelId))
-                    .register(Direction.SOUTH, BlockHalf.BOTTOM, false, BlockStateVariant.create().put(VariantSettings.MODEL, bottomModelId))
-                    .register(Direction.EAST, BlockHalf.BOTTOM, false, BlockStateVariant.create().put(VariantSettings.MODEL, bottomModelId))
-                    .register(Direction.WEST, BlockHalf.BOTTOM, false, BlockStateVariant.create().put(VariantSettings.MODEL, bottomModelId))
-                    .register(Direction.NORTH, BlockHalf.TOP, false, BlockStateVariant.create().put(VariantSettings.MODEL, topModelId))
-                    .register(Direction.SOUTH, BlockHalf.TOP, false, BlockStateVariant.create().put(VariantSettings.MODEL, topModelId))
-                    .register(Direction.EAST, BlockHalf.TOP, false, BlockStateVariant.create().put(VariantSettings.MODEL, topModelId))
-                    .register(Direction.WEST, BlockHalf.TOP, false, BlockStateVariant.create().put(VariantSettings.MODEL, topModelId))
-                    .register(Direction.NORTH, BlockHalf.BOTTOM, true, BlockStateVariant.create().put(VariantSettings.MODEL, openModelId))
-                    .register(
-                        Direction.SOUTH,
-                        BlockHalf.BOTTOM,
-                        true,
-                        BlockStateVariant.create().put(VariantSettings.MODEL, openModelId).put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                    )
-                    .register(
-                        Direction.EAST,
-                        BlockHalf.BOTTOM,
-                        true,
-                        BlockStateVariant.create().put(VariantSettings.MODEL, openModelId).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                    )
-                    .register(
-                        Direction.WEST,
-                        BlockHalf.BOTTOM,
-                        true,
-                        BlockStateVariant.create().put(VariantSettings.MODEL, openModelId).put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                    )
-                    .register(Direction.NORTH, BlockHalf.TOP, true, BlockStateVariant.create().put(VariantSettings.MODEL, openModelId))
-                    .register(
-                        Direction.SOUTH,
-                        BlockHalf.TOP,
-                        true,
-                        BlockStateVariant.create().put(VariantSettings.MODEL, openModelId).put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                    )
-                    .register(
-                        Direction.EAST,
-                        BlockHalf.TOP,
-                        true,
-                        BlockStateVariant.create().put(VariantSettings.MODEL, openModelId).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                    )
-                    .register(
-                        Direction.WEST,
-                        BlockHalf.TOP,
-                        true,
-                        BlockStateVariant.create().put(VariantSettings.MODEL, openModelId).put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                    )
+    private static BlockModelDefinitionCreator createOrientableTrapdoorBlockState(
+        Block trapdoorBlock, WeightedUnbakedModel topModel, WeightedUnbakedModel bottomModel, WeightedUnbakedModel openModel
+    ) {
+        return VariantsBlockModelDefinitionCreator.of(trapdoorBlock)
+            .with(
+                BlockStateVariantMap.models(Properties.HORIZONTAL_FACING, Properties.BLOCK_HALF, Properties.OPEN)
+                    .register(Direction.NORTH, BlockHalf.BOTTOM, false, bottomModel)
+                    .register(Direction.SOUTH, BlockHalf.BOTTOM, false, bottomModel.apply(ROTATE_Y_180))
+                    .register(Direction.EAST, BlockHalf.BOTTOM, false, bottomModel.apply(ROTATE_Y_90))
+                    .register(Direction.WEST, BlockHalf.BOTTOM, false, bottomModel.apply(ROTATE_Y_270))
+                    .register(Direction.NORTH, BlockHalf.TOP, false, topModel)
+                    .register(Direction.SOUTH, BlockHalf.TOP, false, topModel.apply(ROTATE_Y_180))
+                    .register(Direction.EAST, BlockHalf.TOP, false, topModel.apply(ROTATE_Y_90))
+                    .register(Direction.WEST, BlockHalf.TOP, false, topModel.apply(ROTATE_Y_270))
+                    .register(Direction.NORTH, BlockHalf.BOTTOM, true, openModel)
+                    .register(Direction.SOUTH, BlockHalf.BOTTOM, true, openModel.apply(ROTATE_Y_180))
+                    .register(Direction.EAST, BlockHalf.BOTTOM, true, openModel.apply(ROTATE_Y_90))
+                    .register(Direction.WEST, BlockHalf.BOTTOM, true, openModel.apply(ROTATE_Y_270))
+                    .register(Direction.NORTH, BlockHalf.TOP, true, openModel.apply(ROTATE_X_180).apply(ROTATE_Y_180))
+                    .register(Direction.SOUTH, BlockHalf.TOP, true, openModel.apply(ROTATE_X_180))
+                    .register(Direction.EAST, BlockHalf.TOP, true, openModel.apply(ROTATE_X_180).apply(ROTATE_Y_270))
+                    .register(Direction.WEST, BlockHalf.TOP, true, openModel.apply(ROTATE_X_180).apply(ROTATE_Y_90))
             );
     }
 
-    static VariantsBlockStateSupplier createSingletonBlockState(Block block, Identifier modelId) {
-        return VariantsBlockStateSupplier.create(block, BlockStateVariant.create().put(VariantSettings.MODEL, modelId));
-    }
-
-    private static BlockStateVariantMap createAxisRotatedVariantMap() {
-        return BlockStateVariantMap.create(Properties.AXIS)
-            .register(Direction.Axis.Y, BlockStateVariant.create())
-            .register(Direction.Axis.Z, BlockStateVariant.create().put(VariantSettings.X, VariantSettings.Rotation.R90))
-            .register(
-                Direction.Axis.X,
-                BlockStateVariant.create().put(VariantSettings.X, VariantSettings.Rotation.R90).put(VariantSettings.Y, VariantSettings.Rotation.R90)
+    private static BlockModelDefinitionCreator createTrapdoorBlockState(
+        Block trapdoorBlock, WeightedUnbakedModel topModel, WeightedUnbakedModel bottomModel, WeightedUnbakedModel openModel
+    ) {
+        return VariantsBlockModelDefinitionCreator.of(trapdoorBlock)
+            .with(
+                BlockStateVariantMap.models(Properties.HORIZONTAL_FACING, Properties.BLOCK_HALF, Properties.OPEN)
+                    .register(Direction.NORTH, BlockHalf.BOTTOM, false, bottomModel)
+                    .register(Direction.SOUTH, BlockHalf.BOTTOM, false, bottomModel)
+                    .register(Direction.EAST, BlockHalf.BOTTOM, false, bottomModel)
+                    .register(Direction.WEST, BlockHalf.BOTTOM, false, bottomModel)
+                    .register(Direction.NORTH, BlockHalf.TOP, false, topModel)
+                    .register(Direction.SOUTH, BlockHalf.TOP, false, topModel)
+                    .register(Direction.EAST, BlockHalf.TOP, false, topModel)
+                    .register(Direction.WEST, BlockHalf.TOP, false, topModel)
+                    .register(Direction.NORTH, BlockHalf.BOTTOM, true, openModel)
+                    .register(Direction.SOUTH, BlockHalf.BOTTOM, true, openModel.apply(ROTATE_Y_180))
+                    .register(Direction.EAST, BlockHalf.BOTTOM, true, openModel.apply(ROTATE_Y_90))
+                    .register(Direction.WEST, BlockHalf.BOTTOM, true, openModel.apply(ROTATE_Y_270))
+                    .register(Direction.NORTH, BlockHalf.TOP, true, openModel)
+                    .register(Direction.SOUTH, BlockHalf.TOP, true, openModel.apply(ROTATE_Y_180))
+                    .register(Direction.EAST, BlockHalf.TOP, true, openModel.apply(ROTATE_Y_90))
+                    .register(Direction.WEST, BlockHalf.TOP, true, openModel.apply(ROTATE_Y_270))
             );
     }
 
-    static BlockStateSupplier createUvLockedColumnBlockState(Block block, TextureMap textureMap, BiConsumer<Identifier, ModelSupplier> modelCollector) {
-        Identifier identifier = Models.CUBE_COLUMN_UV_LOCKED_X.upload(block, textureMap, modelCollector);
-        Identifier identifier2 = Models.CUBE_COLUMN_UV_LOCKED_Y.upload(block, textureMap, modelCollector);
-        Identifier identifier3 = Models.CUBE_COLUMN_UV_LOCKED_Z.upload(block, textureMap, modelCollector);
-        Identifier identifier4 = Models.CUBE_COLUMN.upload(block, textureMap, modelCollector);
-        return VariantsBlockStateSupplier.create(block, BlockStateVariant.create().put(VariantSettings.MODEL, identifier4))
-            .coordinate(
-                BlockStateVariantMap.create(Properties.AXIS)
-                    .register(Direction.Axis.X, BlockStateVariant.create().put(VariantSettings.MODEL, identifier))
-                    .register(Direction.Axis.Y, BlockStateVariant.create().put(VariantSettings.MODEL, identifier2))
-                    .register(Direction.Axis.Z, BlockStateVariant.create().put(VariantSettings.MODEL, identifier3))
+    static VariantsBlockModelDefinitionCreator createSingletonBlockState(Block block, WeightedUnbakedModel model) {
+        return VariantsBlockModelDefinitionCreator.of(block, model);
+    }
+
+    private static BlockStateVariantMap<ModelVariantOperator> createAxisRotatedVariantMap() {
+        return BlockStateVariantMap.operations(Properties.AXIS)
+            .register(Direction.Axis.Y, NO_OP)
+            .register(Direction.Axis.Z, ROTATE_X_90)
+            .register(Direction.Axis.X, ROTATE_X_90.then(ROTATE_Y_90));
+    }
+
+    static BlockModelDefinitionCreator createUvLockedColumnBlockState(Block block, TextureMap textureMap, BiConsumer<Identifier, ModelSupplier> modelCollector) {
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.CUBE_COLUMN_UV_LOCKED_X.upload(block, textureMap, modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.CUBE_COLUMN_UV_LOCKED_Y.upload(block, textureMap, modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(Models.CUBE_COLUMN_UV_LOCKED_Z.upload(block, textureMap, modelCollector));
+        return VariantsBlockModelDefinitionCreator.of(block)
+            .with(
+                BlockStateVariantMap.models(Properties.AXIS)
+                    .register(Direction.Axis.X, weightedUnbakedModel)
+                    .register(Direction.Axis.Y, weightedUnbakedModel2)
+                    .register(Direction.Axis.Z, weightedUnbakedModel3)
             );
     }
 
-    static BlockStateSupplier createAxisRotatedBlockState(Block block, Identifier modelId) {
-        return VariantsBlockStateSupplier.create(block, BlockStateVariant.create().put(VariantSettings.MODEL, modelId))
-            .coordinate(createAxisRotatedVariantMap());
+    static BlockModelDefinitionCreator createAxisRotatedBlockState(Block block, WeightedUnbakedModel model) {
+        return VariantsBlockModelDefinitionCreator.of(block, model).coordinate(createAxisRotatedVariantMap());
     }
 
-    private void registerAxisRotated(Block block, Identifier modelId) {
-        this.blockStateCollector.accept(createAxisRotatedBlockState(block, modelId));
+    private void registerAxisRotated(Block block, WeightedUnbakedModel model) {
+        this.blockStateCollector.accept(createAxisRotatedBlockState(block, model));
     }
 
     public void registerAxisRotated(Block block, TexturedModel.Factory modelFactory) {
-        Identifier identifier = modelFactory.upload(block, this.modelCollector);
-        this.blockStateCollector.accept(createAxisRotatedBlockState(block, identifier));
+        WeightedUnbakedModel weightedUnbakedModel = createModel(modelFactory.upload(block, this.modelCollector));
+        this.blockStateCollector.accept(createAxisRotatedBlockState(block, weightedUnbakedModel));
     }
 
     private void registerNorthDefaultHorizontalRotated(Block block, TexturedModel.Factory modelFactory) {
-        Identifier identifier = modelFactory.upload(block, this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(modelFactory.upload(block, this.modelCollector));
         this.blockStateCollector
-            .accept(
-                VariantsBlockStateSupplier.create(block, BlockStateVariant.create().put(VariantSettings.MODEL, identifier))
-                    .coordinate(createNorthDefaultHorizontalRotationStates())
-            );
+            .accept(VariantsBlockModelDefinitionCreator.of(block, weightedUnbakedModel).coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
     }
 
-    static BlockStateSupplier createAxisRotatedBlockState(Block block, Identifier verticalModelId, Identifier horizontalModelId) {
-        return VariantsBlockStateSupplier.create(block)
-            .coordinate(
-                BlockStateVariantMap.create(Properties.AXIS)
-                    .register(Direction.Axis.Y, BlockStateVariant.create().put(VariantSettings.MODEL, verticalModelId))
-                    .register(
-                        Direction.Axis.Z,
-                        BlockStateVariant.create().put(VariantSettings.MODEL, horizontalModelId).put(VariantSettings.X, VariantSettings.Rotation.R90)
-                    )
-                    .register(
-                        Direction.Axis.X,
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, horizontalModelId)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                    )
+    static BlockModelDefinitionCreator createAxisRotatedBlockState(Block block, WeightedUnbakedModel verticalModel, WeightedUnbakedModel horizontalModel) {
+        return VariantsBlockModelDefinitionCreator.of(block)
+            .with(
+                BlockStateVariantMap.models(Properties.AXIS)
+                    .register(Direction.Axis.Y, verticalModel)
+                    .register(Direction.Axis.Z, horizontalModel.apply(ROTATE_X_90))
+                    .register(Direction.Axis.X, horizontalModel.apply(ROTATE_X_90).apply(ROTATE_Y_90))
             );
     }
 
     private void registerAxisRotated(Block block, TexturedModel.Factory verticalModelFactory, TexturedModel.Factory horizontalModelFactory) {
-        Identifier identifier = verticalModelFactory.upload(block, this.modelCollector);
-        Identifier identifier2 = horizontalModelFactory.upload(block, this.modelCollector);
-        this.blockStateCollector.accept(createAxisRotatedBlockState(block, identifier, identifier2));
+        WeightedUnbakedModel weightedUnbakedModel = createModel(verticalModelFactory.upload(block, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(horizontalModelFactory.upload(block, this.modelCollector));
+        this.blockStateCollector.accept(createAxisRotatedBlockState(block, weightedUnbakedModel, weightedUnbakedModel2));
     }
 
     private void registerCreakingHeart(Block block) {
-        Identifier identifier = TexturedModel.END_FOR_TOP_CUBE_COLUMN.upload(block, this.modelCollector);
-        Identifier identifier2 = TexturedModel.END_FOR_TOP_CUBE_COLUMN_HORIZONTAL.upload(block, this.modelCollector);
-        Identifier identifier3 = this.createCreakingHeartModel(TexturedModel.END_FOR_TOP_CUBE_COLUMN, block, "_awake");
-        Identifier identifier4 = this.createCreakingHeartModel(TexturedModel.END_FOR_TOP_CUBE_COLUMN_HORIZONTAL, block, "_awake");
-        Identifier identifier5 = this.createCreakingHeartModel(TexturedModel.END_FOR_TOP_CUBE_COLUMN, block, "_dormant");
-        Identifier identifier6 = this.createCreakingHeartModel(TexturedModel.END_FOR_TOP_CUBE_COLUMN_HORIZONTAL, block, "_dormant");
+        WeightedUnbakedModel weightedUnbakedModel = createModel(TexturedModel.END_FOR_TOP_CUBE_COLUMN.upload(block, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(TexturedModel.END_FOR_TOP_CUBE_COLUMN_HORIZONTAL.upload(block, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(this.createCreakingHeartModel(TexturedModel.END_FOR_TOP_CUBE_COLUMN, block, "_awake"));
+        WeightedUnbakedModel weightedUnbakedModel4 = createModel(
+            this.createCreakingHeartModel(TexturedModel.END_FOR_TOP_CUBE_COLUMN_HORIZONTAL, block, "_awake")
+        );
+        WeightedUnbakedModel weightedUnbakedModel5 = createModel(this.createCreakingHeartModel(TexturedModel.END_FOR_TOP_CUBE_COLUMN, block, "_dormant"));
+        WeightedUnbakedModel weightedUnbakedModel6 = createModel(
+            this.createCreakingHeartModel(TexturedModel.END_FOR_TOP_CUBE_COLUMN_HORIZONTAL, block, "_dormant")
+        );
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(block)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.AXIS, CreakingHeartBlock.ACTIVE)
-                            .register(Direction.Axis.Y, CreakingHeartState.UPROOTED, BlockStateVariant.create().put(VariantSettings.MODEL, identifier))
-                            .register(
-                                Direction.Axis.Z,
-                                CreakingHeartState.UPROOTED,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier2).put(VariantSettings.X, VariantSettings.Rotation.R90)
-                            )
-                            .register(
-                                Direction.Axis.X,
-                                CreakingHeartState.UPROOTED,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, identifier2)
-                                    .put(VariantSettings.X, VariantSettings.Rotation.R90)
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            )
-                            .register(Direction.Axis.Y, CreakingHeartState.DORMANT, BlockStateVariant.create().put(VariantSettings.MODEL, identifier5))
-                            .register(
-                                Direction.Axis.Z,
-                                CreakingHeartState.DORMANT,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier6).put(VariantSettings.X, VariantSettings.Rotation.R90)
-                            )
-                            .register(
-                                Direction.Axis.X,
-                                CreakingHeartState.DORMANT,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, identifier6)
-                                    .put(VariantSettings.X, VariantSettings.Rotation.R90)
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            )
-                            .register(Direction.Axis.Y, CreakingHeartState.AWAKE, BlockStateVariant.create().put(VariantSettings.MODEL, identifier3))
-                            .register(
-                                Direction.Axis.Z,
-                                CreakingHeartState.AWAKE,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier4).put(VariantSettings.X, VariantSettings.Rotation.R90)
-                            )
-                            .register(
-                                Direction.Axis.X,
-                                CreakingHeartState.AWAKE,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, identifier4)
-                                    .put(VariantSettings.X, VariantSettings.Rotation.R90)
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            )
+                VariantsBlockModelDefinitionCreator.of(block)
+                    .with(
+                        BlockStateVariantMap.models(Properties.AXIS, CreakingHeartBlock.ACTIVE)
+                            .register(Direction.Axis.Y, CreakingHeartState.UPROOTED, weightedUnbakedModel)
+                            .register(Direction.Axis.Z, CreakingHeartState.UPROOTED, weightedUnbakedModel2.apply(ROTATE_X_90))
+                            .register(Direction.Axis.X, CreakingHeartState.UPROOTED, weightedUnbakedModel2.apply(ROTATE_X_90).apply(ROTATE_Y_90))
+                            .register(Direction.Axis.Y, CreakingHeartState.DORMANT, weightedUnbakedModel5)
+                            .register(Direction.Axis.Z, CreakingHeartState.DORMANT, weightedUnbakedModel6.apply(ROTATE_X_90))
+                            .register(Direction.Axis.X, CreakingHeartState.DORMANT, weightedUnbakedModel6.apply(ROTATE_X_90).apply(ROTATE_Y_90))
+                            .register(Direction.Axis.Y, CreakingHeartState.AWAKE, weightedUnbakedModel3)
+                            .register(Direction.Axis.Z, CreakingHeartState.AWAKE, weightedUnbakedModel4.apply(ROTATE_X_90))
+                            .register(Direction.Axis.X, CreakingHeartState.AWAKE, weightedUnbakedModel4.apply(ROTATE_X_90).apply(ROTATE_Y_90))
                     )
             );
     }
@@ -1326,17 +692,19 @@ public class BlockStateModelGenerator {
         return model.upload(block, suffix, texturesFactory.apply(TextureMap.getSubId(block, suffix)), this.modelCollector);
     }
 
-    static BlockStateSupplier createPressurePlateBlockState(Block pressurePlateBlock, Identifier upModelId, Identifier downModelId) {
-        return VariantsBlockStateSupplier.create(pressurePlateBlock).coordinate(createBooleanModelMap(Properties.POWERED, downModelId, upModelId));
+    static BlockModelDefinitionCreator createPressurePlateBlockState(Block pressurePlateBlock, WeightedUnbakedModel upModel, WeightedUnbakedModel downModel) {
+        return VariantsBlockModelDefinitionCreator.of(pressurePlateBlock).with(createBooleanModelMap(Properties.POWERED, downModel, upModel));
     }
 
-    static BlockStateSupplier createSlabBlockState(Block slabBlock, Identifier bottomModelId, Identifier topModelId, Identifier fullModelId) {
-        return VariantsBlockStateSupplier.create(slabBlock)
-            .coordinate(
-                BlockStateVariantMap.create(Properties.SLAB_TYPE)
-                    .register(SlabType.BOTTOM, BlockStateVariant.create().put(VariantSettings.MODEL, bottomModelId))
-                    .register(SlabType.TOP, BlockStateVariant.create().put(VariantSettings.MODEL, topModelId))
-                    .register(SlabType.DOUBLE, BlockStateVariant.create().put(VariantSettings.MODEL, fullModelId))
+    static BlockModelDefinitionCreator createSlabBlockState(
+        Block slabBlock, WeightedUnbakedModel bottomModel, WeightedUnbakedModel topModel, WeightedUnbakedModel doubleModel
+    ) {
+        return VariantsBlockModelDefinitionCreator.of(slabBlock)
+            .with(
+                BlockStateVariantMap.models(Properties.SLAB_TYPE)
+                    .register(SlabType.BOTTOM, bottomModel)
+                    .register(SlabType.TOP, topModel)
+                    .register(SlabType.DOUBLE, doubleModel)
             );
     }
 
@@ -1345,12 +713,12 @@ public class BlockStateModelGenerator {
     }
 
     public void registerSingleton(Block block, TexturedModel.Factory modelFactory) {
-        this.blockStateCollector.accept(createSingletonBlockState(block, modelFactory.upload(block, this.modelCollector)));
+        this.blockStateCollector.accept(createSingletonBlockState(block, createModel(modelFactory.upload(block, this.modelCollector))));
     }
 
     public void registerTintedBlockAndItem(Block block, TexturedModel.Factory texturedModelFactory, int tintColor) {
         Identifier identifier = texturedModelFactory.upload(block, this.modelCollector);
-        this.blockStateCollector.accept(createSingletonBlockState(block, identifier));
+        this.blockStateCollector.accept(createSingletonBlockState(block, createModel(identifier)));
         this.registerTintedItemModel(block, identifier, ItemModels.constantTintSource(tintColor));
     }
 
@@ -1366,87 +734,114 @@ public class BlockStateModelGenerator {
     }
 
     private BlockStateModelGenerator.BlockTexturePool registerCubeAllModelTexturePool(Block block) {
-        TexturedModel texturedModel = this.texturedModels.getOrDefault(block, TexturedModel.CUBE_ALL.get(block));
+        TexturedModel texturedModel = TEXTURED_MODELS.getOrDefault(block, TexturedModel.CUBE_ALL.get(block));
         return new BlockStateModelGenerator.BlockTexturePool(texturedModel.getTextures()).base(block, texturedModel.getModel());
     }
 
     public void registerHangingSign(Block base, Block hangingSign, Block wallHangingSign) {
-        Identifier identifier = this.uploadParticleModel(hangingSign, base);
-        this.blockStateCollector.accept(createSingletonBlockState(hangingSign, identifier));
-        this.blockStateCollector.accept(createSingletonBlockState(wallHangingSign, identifier));
+        WeightedUnbakedModel weightedUnbakedModel = this.uploadParticleModel(hangingSign, base);
+        this.blockStateCollector.accept(createSingletonBlockState(hangingSign, weightedUnbakedModel));
+        this.blockStateCollector.accept(createSingletonBlockState(wallHangingSign, weightedUnbakedModel));
         this.registerItemModel(hangingSign.asItem());
     }
 
     void registerDoor(Block doorBlock) {
         TextureMap textureMap = TextureMap.topBottom(doorBlock);
-        Identifier identifier = Models.DOOR_BOTTOM_LEFT.upload(doorBlock, textureMap, this.modelCollector);
-        Identifier identifier2 = Models.DOOR_BOTTOM_LEFT_OPEN.upload(doorBlock, textureMap, this.modelCollector);
-        Identifier identifier3 = Models.DOOR_BOTTOM_RIGHT.upload(doorBlock, textureMap, this.modelCollector);
-        Identifier identifier4 = Models.DOOR_BOTTOM_RIGHT_OPEN.upload(doorBlock, textureMap, this.modelCollector);
-        Identifier identifier5 = Models.DOOR_TOP_LEFT.upload(doorBlock, textureMap, this.modelCollector);
-        Identifier identifier6 = Models.DOOR_TOP_LEFT_OPEN.upload(doorBlock, textureMap, this.modelCollector);
-        Identifier identifier7 = Models.DOOR_TOP_RIGHT.upload(doorBlock, textureMap, this.modelCollector);
-        Identifier identifier8 = Models.DOOR_TOP_RIGHT_OPEN.upload(doorBlock, textureMap, this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.DOOR_BOTTOM_LEFT.upload(doorBlock, textureMap, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.DOOR_BOTTOM_LEFT_OPEN.upload(doorBlock, textureMap, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(Models.DOOR_BOTTOM_RIGHT.upload(doorBlock, textureMap, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel4 = createModel(Models.DOOR_BOTTOM_RIGHT_OPEN.upload(doorBlock, textureMap, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel5 = createModel(Models.DOOR_TOP_LEFT.upload(doorBlock, textureMap, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel6 = createModel(Models.DOOR_TOP_LEFT_OPEN.upload(doorBlock, textureMap, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel7 = createModel(Models.DOOR_TOP_RIGHT.upload(doorBlock, textureMap, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel8 = createModel(Models.DOOR_TOP_RIGHT_OPEN.upload(doorBlock, textureMap, this.modelCollector));
         this.registerItemModel(doorBlock.asItem());
         this.blockStateCollector
-            .accept(createDoorBlockState(doorBlock, identifier, identifier2, identifier3, identifier4, identifier5, identifier6, identifier7, identifier8));
+            .accept(
+                createDoorBlockState(
+                    doorBlock,
+                    weightedUnbakedModel,
+                    weightedUnbakedModel2,
+                    weightedUnbakedModel3,
+                    weightedUnbakedModel4,
+                    weightedUnbakedModel5,
+                    weightedUnbakedModel6,
+                    weightedUnbakedModel7,
+                    weightedUnbakedModel8
+                )
+            );
     }
 
     private void registerParentedDoor(Block parent, Block doorBlock) {
-        Identifier identifier = Models.DOOR_BOTTOM_LEFT.getBlockSubModelId(parent);
-        Identifier identifier2 = Models.DOOR_BOTTOM_LEFT_OPEN.getBlockSubModelId(parent);
-        Identifier identifier3 = Models.DOOR_BOTTOM_RIGHT.getBlockSubModelId(parent);
-        Identifier identifier4 = Models.DOOR_BOTTOM_RIGHT_OPEN.getBlockSubModelId(parent);
-        Identifier identifier5 = Models.DOOR_TOP_LEFT.getBlockSubModelId(parent);
-        Identifier identifier6 = Models.DOOR_TOP_LEFT_OPEN.getBlockSubModelId(parent);
-        Identifier identifier7 = Models.DOOR_TOP_RIGHT.getBlockSubModelId(parent);
-        Identifier identifier8 = Models.DOOR_TOP_RIGHT_OPEN.getBlockSubModelId(parent);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.DOOR_BOTTOM_LEFT.getBlockSubModelId(parent));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.DOOR_BOTTOM_LEFT_OPEN.getBlockSubModelId(parent));
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(Models.DOOR_BOTTOM_RIGHT.getBlockSubModelId(parent));
+        WeightedUnbakedModel weightedUnbakedModel4 = createModel(Models.DOOR_BOTTOM_RIGHT_OPEN.getBlockSubModelId(parent));
+        WeightedUnbakedModel weightedUnbakedModel5 = createModel(Models.DOOR_TOP_LEFT.getBlockSubModelId(parent));
+        WeightedUnbakedModel weightedUnbakedModel6 = createModel(Models.DOOR_TOP_LEFT_OPEN.getBlockSubModelId(parent));
+        WeightedUnbakedModel weightedUnbakedModel7 = createModel(Models.DOOR_TOP_RIGHT.getBlockSubModelId(parent));
+        WeightedUnbakedModel weightedUnbakedModel8 = createModel(Models.DOOR_TOP_RIGHT_OPEN.getBlockSubModelId(parent));
         this.itemModelOutput.acceptAlias(parent.asItem(), doorBlock.asItem());
         this.blockStateCollector
-            .accept(createDoorBlockState(doorBlock, identifier, identifier2, identifier3, identifier4, identifier5, identifier6, identifier7, identifier8));
+            .accept(
+                createDoorBlockState(
+                    doorBlock,
+                    weightedUnbakedModel,
+                    weightedUnbakedModel2,
+                    weightedUnbakedModel3,
+                    weightedUnbakedModel4,
+                    weightedUnbakedModel5,
+                    weightedUnbakedModel6,
+                    weightedUnbakedModel7,
+                    weightedUnbakedModel8
+                )
+            );
     }
 
     void registerOrientableTrapdoor(Block trapdoorBlock) {
         TextureMap textureMap = TextureMap.texture(trapdoorBlock);
-        Identifier identifier = Models.TEMPLATE_ORIENTABLE_TRAPDOOR_TOP.upload(trapdoorBlock, textureMap, this.modelCollector);
-        Identifier identifier2 = Models.TEMPLATE_ORIENTABLE_TRAPDOOR_BOTTOM.upload(trapdoorBlock, textureMap, this.modelCollector);
-        Identifier identifier3 = Models.TEMPLATE_ORIENTABLE_TRAPDOOR_OPEN.upload(trapdoorBlock, textureMap, this.modelCollector);
-        this.blockStateCollector.accept(createOrientableTrapdoorBlockState(trapdoorBlock, identifier, identifier2, identifier3));
-        this.registerParentedItemModel(trapdoorBlock, identifier2);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.TEMPLATE_ORIENTABLE_TRAPDOOR_TOP.upload(trapdoorBlock, textureMap, this.modelCollector));
+        Identifier identifier = Models.TEMPLATE_ORIENTABLE_TRAPDOOR_BOTTOM.upload(trapdoorBlock, textureMap, this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+            Models.TEMPLATE_ORIENTABLE_TRAPDOOR_OPEN.upload(trapdoorBlock, textureMap, this.modelCollector)
+        );
+        this.blockStateCollector
+            .accept(createOrientableTrapdoorBlockState(trapdoorBlock, weightedUnbakedModel, createModel(identifier), weightedUnbakedModel2));
+        this.registerParentedItemModel(trapdoorBlock, identifier);
     }
 
     void registerTrapdoor(Block trapdoorBlock) {
         TextureMap textureMap = TextureMap.texture(trapdoorBlock);
-        Identifier identifier = Models.TEMPLATE_TRAPDOOR_TOP.upload(trapdoorBlock, textureMap, this.modelCollector);
-        Identifier identifier2 = Models.TEMPLATE_TRAPDOOR_BOTTOM.upload(trapdoorBlock, textureMap, this.modelCollector);
-        Identifier identifier3 = Models.TEMPLATE_TRAPDOOR_OPEN.upload(trapdoorBlock, textureMap, this.modelCollector);
-        this.blockStateCollector.accept(createTrapdoorBlockState(trapdoorBlock, identifier, identifier2, identifier3));
-        this.registerParentedItemModel(trapdoorBlock, identifier2);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.TEMPLATE_TRAPDOOR_TOP.upload(trapdoorBlock, textureMap, this.modelCollector));
+        Identifier identifier = Models.TEMPLATE_TRAPDOOR_BOTTOM.upload(trapdoorBlock, textureMap, this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.TEMPLATE_TRAPDOOR_OPEN.upload(trapdoorBlock, textureMap, this.modelCollector));
+        this.blockStateCollector.accept(createTrapdoorBlockState(trapdoorBlock, weightedUnbakedModel, createModel(identifier), weightedUnbakedModel2));
+        this.registerParentedItemModel(trapdoorBlock, identifier);
     }
 
     private void registerParentedTrapdoor(Block parent, Block trapdoorBlock) {
-        Identifier identifier = Models.TEMPLATE_TRAPDOOR_TOP.getBlockSubModelId(parent);
-        Identifier identifier2 = Models.TEMPLATE_TRAPDOOR_BOTTOM.getBlockSubModelId(parent);
-        Identifier identifier3 = Models.TEMPLATE_TRAPDOOR_OPEN.getBlockSubModelId(parent);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.TEMPLATE_TRAPDOOR_TOP.getBlockSubModelId(parent));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.TEMPLATE_TRAPDOOR_BOTTOM.getBlockSubModelId(parent));
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(Models.TEMPLATE_TRAPDOOR_OPEN.getBlockSubModelId(parent));
         this.itemModelOutput.acceptAlias(parent.asItem(), trapdoorBlock.asItem());
-        this.blockStateCollector.accept(createTrapdoorBlockState(trapdoorBlock, identifier, identifier2, identifier3));
+        this.blockStateCollector.accept(createTrapdoorBlockState(trapdoorBlock, weightedUnbakedModel, weightedUnbakedModel2, weightedUnbakedModel3));
     }
 
     private void registerBigDripleaf() {
-        Identifier identifier = ModelIds.getBlockModelId(Blocks.BIG_DRIPLEAF);
-        Identifier identifier2 = ModelIds.getBlockSubModelId(Blocks.BIG_DRIPLEAF, "_partial_tilt");
-        Identifier identifier3 = ModelIds.getBlockSubModelId(Blocks.BIG_DRIPLEAF, "_full_tilt");
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(Blocks.BIG_DRIPLEAF));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.BIG_DRIPLEAF, "_partial_tilt"));
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(ModelIds.getBlockSubModelId(Blocks.BIG_DRIPLEAF, "_full_tilt"));
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.BIG_DRIPLEAF)
-                    .coordinate(createNorthDefaultHorizontalRotationStates())
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.TILT)
-                            .register(Tilt.NONE, BlockStateVariant.create().put(VariantSettings.MODEL, identifier))
-                            .register(Tilt.UNSTABLE, BlockStateVariant.create().put(VariantSettings.MODEL, identifier))
-                            .register(Tilt.PARTIAL, BlockStateVariant.create().put(VariantSettings.MODEL, identifier2))
-                            .register(Tilt.FULL, BlockStateVariant.create().put(VariantSettings.MODEL, identifier3))
+                VariantsBlockModelDefinitionCreator.of(Blocks.BIG_DRIPLEAF)
+                    .with(
+                        BlockStateVariantMap.models(Properties.TILT)
+                            .register(Tilt.NONE, weightedUnbakedModel)
+                            .register(Tilt.UNSTABLE, weightedUnbakedModel)
+                            .register(Tilt.PARTIAL, weightedUnbakedModel2)
+                            .register(Tilt.FULL, weightedUnbakedModel3)
                     )
+                    .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
@@ -1459,7 +854,7 @@ public class BlockStateModelGenerator {
     }
 
     private void registerStateWithModelReference(Block block, Block modelReference) {
-        this.blockStateCollector.accept(createSingletonBlockState(block, ModelIds.getBlockModelId(modelReference)));
+        this.blockStateCollector.accept(createSingletonBlockState(block, createModel(ModelIds.getBlockModelId(modelReference))));
     }
 
     private void registerTintableCross(Block block, BlockStateModelGenerator.CrossType crossType) {
@@ -1478,8 +873,8 @@ public class BlockStateModelGenerator {
     }
 
     private void registerTintableCrossBlockState(Block block, BlockStateModelGenerator.CrossType tintType, TextureMap crossTexture) {
-        Identifier identifier = tintType.getCrossModel().upload(block, crossTexture, this.modelCollector);
-        this.blockStateCollector.accept(createSingletonBlockState(block, identifier));
+        WeightedUnbakedModel weightedUnbakedModel = createModel(tintType.getCrossModel().upload(block, crossTexture, this.modelCollector));
+        this.blockStateCollector.accept(createSingletonBlockState(block, weightedUnbakedModel));
     }
 
     private void registerTintableCrossBlockStateWithStages(
@@ -1489,14 +884,12 @@ public class BlockStateModelGenerator {
             throw new IllegalArgumentException("missing values for property: " + stageProperty);
         }
 
-        BlockStateVariantMap blockStateVariantMap = BlockStateVariantMap.create(stageProperty).register(stage -> {
+        this.registerItemModel(block.asItem());
+        this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(block).with(BlockStateVariantMap.models(stageProperty).generate(stage -> {
             String string = "_stage" + stages[stage];
             TextureMap textureMap = TextureMap.cross(TextureMap.getSubId(block, string));
-            Identifier identifier = tintType.getCrossModel().upload(block, string, textureMap, this.modelCollector);
-            return BlockStateVariant.create().put(VariantSettings.MODEL, identifier);
-        });
-        this.registerItemModel(block.asItem());
-        this.blockStateCollector.accept(VariantsBlockStateSupplier.create(block).coordinate(blockStateVariantMap));
+            return createModel(tintType.getCrossModel().upload(block, string, textureMap, this.modelCollector));
+        })));
     }
 
     private void registerFlowerPotPlantAndItem(Block block, Block flowerPotBlock, BlockStateModelGenerator.CrossType crossType) {
@@ -1507,20 +900,19 @@ public class BlockStateModelGenerator {
     private void registerFlowerPotPlant(Block plantBlock, Block flowerPotBlock, BlockStateModelGenerator.CrossType tintType) {
         this.registerTintableCrossBlockState(plantBlock, tintType);
         TextureMap textureMap = tintType.getFlowerPotTextureMap(plantBlock);
-        Identifier identifier = tintType.getFlowerPotCrossModel().upload(flowerPotBlock, textureMap, this.modelCollector);
-        this.blockStateCollector.accept(createSingletonBlockState(flowerPotBlock, identifier));
+        WeightedUnbakedModel weightedUnbakedModel = createModel(tintType.getFlowerPotCrossModel().upload(flowerPotBlock, textureMap, this.modelCollector));
+        this.blockStateCollector.accept(createSingletonBlockState(flowerPotBlock, weightedUnbakedModel));
     }
 
     private void registerCoralFan(Block coralFanBlock, Block coralWallFanBlock) {
         TexturedModel texturedModel = TexturedModel.CORAL_FAN.get(coralFanBlock);
-        Identifier identifier = texturedModel.upload(coralFanBlock, this.modelCollector);
-        this.blockStateCollector.accept(createSingletonBlockState(coralFanBlock, identifier));
-        Identifier identifier2 = Models.CORAL_WALL_FAN.upload(coralWallFanBlock, texturedModel.getTextures(), this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(texturedModel.upload(coralFanBlock, this.modelCollector));
+        this.blockStateCollector.accept(createSingletonBlockState(coralFanBlock, weightedUnbakedModel));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+            Models.CORAL_WALL_FAN.upload(coralWallFanBlock, texturedModel.getTextures(), this.modelCollector)
+        );
         this.blockStateCollector
-            .accept(
-                VariantsBlockStateSupplier.create(coralWallFanBlock, BlockStateVariant.create().put(VariantSettings.MODEL, identifier2))
-                    .coordinate(createNorthDefaultHorizontalRotationStates())
-            );
+            .accept(VariantsBlockModelDefinitionCreator.of(coralWallFanBlock, weightedUnbakedModel2).coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
         this.registerItemModel(coralFanBlock);
     }
 
@@ -1528,27 +920,24 @@ public class BlockStateModelGenerator {
         this.registerItemModel(stemBlock.asItem());
         TextureMap textureMap = TextureMap.stem(stemBlock);
         TextureMap textureMap2 = TextureMap.stemAndUpper(stemBlock, attachedStemBlock);
-        Identifier identifier = Models.STEM_FRUIT.upload(attachedStemBlock, textureMap2, this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.STEM_FRUIT.upload(attachedStemBlock, textureMap2, this.modelCollector));
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(attachedStemBlock, BlockStateVariant.create().put(VariantSettings.MODEL, identifier))
+                VariantsBlockModelDefinitionCreator.of(attachedStemBlock, weightedUnbakedModel)
                     .coordinate(
-                        BlockStateVariantMap.create(Properties.HORIZONTAL_FACING)
-                            .register(Direction.WEST, BlockStateVariant.create())
-                            .register(Direction.SOUTH, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R270))
-                            .register(Direction.NORTH, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R90))
-                            .register(Direction.EAST, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R180))
+                        BlockStateVariantMap.operations(Properties.HORIZONTAL_FACING)
+                            .register(Direction.WEST, NO_OP)
+                            .register(Direction.SOUTH, ROTATE_Y_270)
+                            .register(Direction.NORTH, ROTATE_Y_90)
+                            .register(Direction.EAST, ROTATE_Y_180)
                     )
             );
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(stemBlock)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.AGE_7)
-                            .register(
-                                age -> BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, Models.STEM_GROWTH_STAGES[age].upload(stemBlock, textureMap, this.modelCollector))
-                            )
+                VariantsBlockModelDefinitionCreator.of(stemBlock)
+                    .with(
+                        BlockStateVariantMap.models(Properties.AGE_7)
+                            .generate(age -> createModel(Models.STEM_GROWTH_STAGES[age].upload(stemBlock, textureMap, this.modelCollector)))
                     )
             );
     }
@@ -1556,21 +945,24 @@ public class BlockStateModelGenerator {
     private void registerPitcherPlant() {
         Block block = Blocks.PITCHER_PLANT;
         this.registerItemModel(block.asItem());
-        Identifier identifier = ModelIds.getBlockSubModelId(block, "_top");
-        Identifier identifier2 = ModelIds.getBlockSubModelId(block, "_bottom");
-        this.registerDoubleBlock(block, identifier, identifier2);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockSubModelId(block, "_top"));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(block, "_bottom"));
+        this.registerDoubleBlock(block, weightedUnbakedModel, weightedUnbakedModel2);
     }
 
     private void registerPitcherCrop() {
         Block block = Blocks.PITCHER_CROP;
         this.registerItemModel(block.asItem());
-        BlockStateVariantMap blockStateVariantMap = BlockStateVariantMap.create(PitcherCropBlock.AGE, Properties.DOUBLE_BLOCK_HALF).register((age, half) -> {
-            return switch (half) {
-                case UPPER -> BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(block, "_top_stage_" + age));
-                case LOWER -> BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(block, "_bottom_stage_" + age));
-            };
-        });
-        this.blockStateCollector.accept(VariantsBlockStateSupplier.create(block).coordinate(blockStateVariantMap));
+        this.blockStateCollector
+            .accept(
+                VariantsBlockModelDefinitionCreator.of(block)
+                    .with(BlockStateVariantMap.models(PitcherCropBlock.AGE, Properties.DOUBLE_BLOCK_HALF).generate((age, half) -> {
+                        return switch (half) {
+                            case UPPER -> createModel(ModelIds.getBlockSubModelId(block, "_top_stage_" + age));
+                            case LOWER -> createModel(ModelIds.getBlockSubModelId(block, "_bottom_stage_" + age));
+                        };
+                    }))
+            );
     }
 
     private void registerCoral(
@@ -1585,9 +977,9 @@ public class BlockStateModelGenerator {
     }
 
     private void registerDoubleBlock(Block doubleBlock, BlockStateModelGenerator.CrossType tintType) {
-        Identifier identifier = this.createSubModel(doubleBlock, "_top", tintType.getCrossModel(), TextureMap::cross);
-        Identifier identifier2 = this.createSubModel(doubleBlock, "_bottom", tintType.getCrossModel(), TextureMap::cross);
-        this.registerDoubleBlock(doubleBlock, identifier, identifier2);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(this.createSubModel(doubleBlock, "_top", tintType.getCrossModel(), TextureMap::cross));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(this.createSubModel(doubleBlock, "_bottom", tintType.getCrossModel(), TextureMap::cross));
+        this.registerDoubleBlock(doubleBlock, weightedUnbakedModel, weightedUnbakedModel2);
     }
 
     private void registerDoubleBlockAndItem(Block block, BlockStateModelGenerator.CrossType crossType) {
@@ -1603,42 +995,46 @@ public class BlockStateModelGenerator {
 
     private void registerSunflower() {
         this.registerItemModel(Blocks.SUNFLOWER, "_front");
-        Identifier identifier = ModelIds.getBlockSubModelId(Blocks.SUNFLOWER, "_top");
-        Identifier identifier2 = this.createSubModel(
-            Blocks.SUNFLOWER, "_bottom", BlockStateModelGenerator.CrossType.NOT_TINTED.getCrossModel(), TextureMap::cross
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockSubModelId(Blocks.SUNFLOWER, "_top"));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+            this.createSubModel(Blocks.SUNFLOWER, "_bottom", BlockStateModelGenerator.CrossType.NOT_TINTED.getCrossModel(), TextureMap::cross)
         );
-        this.registerDoubleBlock(Blocks.SUNFLOWER, identifier, identifier2);
+        this.registerDoubleBlock(Blocks.SUNFLOWER, weightedUnbakedModel, weightedUnbakedModel2);
     }
 
     private void registerTallSeagrass() {
-        Identifier identifier = this.createSubModel(Blocks.TALL_SEAGRASS, "_top", Models.TEMPLATE_SEAGRASS, TextureMap::texture);
-        Identifier identifier2 = this.createSubModel(Blocks.TALL_SEAGRASS, "_bottom", Models.TEMPLATE_SEAGRASS, TextureMap::texture);
-        this.registerDoubleBlock(Blocks.TALL_SEAGRASS, identifier, identifier2);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(
+            this.createSubModel(Blocks.TALL_SEAGRASS, "_top", Models.TEMPLATE_SEAGRASS, TextureMap::texture)
+        );
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+            this.createSubModel(Blocks.TALL_SEAGRASS, "_bottom", Models.TEMPLATE_SEAGRASS, TextureMap::texture)
+        );
+        this.registerDoubleBlock(Blocks.TALL_SEAGRASS, weightedUnbakedModel, weightedUnbakedModel2);
     }
 
     private void registerSmallDripleaf() {
-        Identifier identifier = ModelIds.getBlockSubModelId(Blocks.SMALL_DRIPLEAF, "_top");
-        Identifier identifier2 = ModelIds.getBlockSubModelId(Blocks.SMALL_DRIPLEAF, "_bottom");
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockSubModelId(Blocks.SMALL_DRIPLEAF, "_top"));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.SMALL_DRIPLEAF, "_bottom"));
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.SMALL_DRIPLEAF)
-                    .coordinate(createNorthDefaultHorizontalRotationStates())
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.DOUBLE_BLOCK_HALF)
-                            .register(DoubleBlockHalf.LOWER, BlockStateVariant.create().put(VariantSettings.MODEL, identifier2))
-                            .register(DoubleBlockHalf.UPPER, BlockStateVariant.create().put(VariantSettings.MODEL, identifier))
+                VariantsBlockModelDefinitionCreator.of(Blocks.SMALL_DRIPLEAF)
+                    .with(
+                        BlockStateVariantMap.models(Properties.DOUBLE_BLOCK_HALF)
+                            .register(DoubleBlockHalf.LOWER, weightedUnbakedModel2)
+                            .register(DoubleBlockHalf.UPPER, weightedUnbakedModel)
                     )
+                    .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
-    private void registerDoubleBlock(Block block, Identifier upperHalfModelId, Identifier lowerHalfModelId) {
+    private void registerDoubleBlock(Block block, WeightedUnbakedModel upperModel, WeightedUnbakedModel lowerModel) {
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(block)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.DOUBLE_BLOCK_HALF)
-                            .register(DoubleBlockHalf.LOWER, BlockStateVariant.create().put(VariantSettings.MODEL, lowerHalfModelId))
-                            .register(DoubleBlockHalf.UPPER, BlockStateVariant.create().put(VariantSettings.MODEL, upperHalfModelId))
+                VariantsBlockModelDefinitionCreator.of(block)
+                    .with(
+                        BlockStateVariantMap.models(Properties.DOUBLE_BLOCK_HALF)
+                            .register(DoubleBlockHalf.LOWER, lowerModel)
+                            .register(DoubleBlockHalf.UPPER, upperModel)
                     )
             );
     }
@@ -1646,98 +1042,67 @@ public class BlockStateModelGenerator {
     private void registerTurnableRail(Block rail) {
         TextureMap textureMap = TextureMap.rail(rail);
         TextureMap textureMap2 = TextureMap.rail(TextureMap.getSubId(rail, "_corner"));
-        Identifier identifier = Models.RAIL_FLAT.upload(rail, textureMap, this.modelCollector);
-        Identifier identifier2 = Models.RAIL_CURVED.upload(rail, textureMap2, this.modelCollector);
-        Identifier identifier3 = Models.TEMPLATE_RAIL_RAISED_NE.upload(rail, textureMap, this.modelCollector);
-        Identifier identifier4 = Models.TEMPLATE_RAIL_RAISED_SW.upload(rail, textureMap, this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.RAIL_FLAT.upload(rail, textureMap, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.RAIL_CURVED.upload(rail, textureMap2, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(Models.TEMPLATE_RAIL_RAISED_NE.upload(rail, textureMap, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel4 = createModel(Models.TEMPLATE_RAIL_RAISED_SW.upload(rail, textureMap, this.modelCollector));
         this.registerItemModel(rail);
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(rail)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.RAIL_SHAPE)
-                            .register(RailShape.NORTH_SOUTH, BlockStateVariant.create().put(VariantSettings.MODEL, identifier))
-                            .register(
-                                RailShape.EAST_WEST,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            )
-                            .register(
-                                RailShape.ASCENDING_EAST,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier3).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            )
-                            .register(
-                                RailShape.ASCENDING_WEST,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier4).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            )
-                            .register(RailShape.ASCENDING_NORTH, BlockStateVariant.create().put(VariantSettings.MODEL, identifier3))
-                            .register(RailShape.ASCENDING_SOUTH, BlockStateVariant.create().put(VariantSettings.MODEL, identifier4))
-                            .register(RailShape.SOUTH_EAST, BlockStateVariant.create().put(VariantSettings.MODEL, identifier2))
-                            .register(
-                                RailShape.SOUTH_WEST,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier2).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            )
-                            .register(
-                                RailShape.NORTH_WEST,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier2).put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            )
-                            .register(
-                                RailShape.NORTH_EAST,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier2).put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            )
+                VariantsBlockModelDefinitionCreator.of(rail)
+                    .with(
+                        BlockStateVariantMap.models(Properties.RAIL_SHAPE)
+                            .register(RailShape.NORTH_SOUTH, weightedUnbakedModel)
+                            .register(RailShape.EAST_WEST, weightedUnbakedModel.apply(ROTATE_Y_90))
+                            .register(RailShape.ASCENDING_EAST, weightedUnbakedModel3.apply(ROTATE_Y_90))
+                            .register(RailShape.ASCENDING_WEST, weightedUnbakedModel4.apply(ROTATE_Y_90))
+                            .register(RailShape.ASCENDING_NORTH, weightedUnbakedModel3)
+                            .register(RailShape.ASCENDING_SOUTH, weightedUnbakedModel4)
+                            .register(RailShape.SOUTH_EAST, weightedUnbakedModel2)
+                            .register(RailShape.SOUTH_WEST, weightedUnbakedModel2.apply(ROTATE_Y_90))
+                            .register(RailShape.NORTH_WEST, weightedUnbakedModel2.apply(ROTATE_Y_180))
+                            .register(RailShape.NORTH_EAST, weightedUnbakedModel2.apply(ROTATE_Y_270))
                     )
             );
     }
 
     private void registerStraightRail(Block rail) {
-        Identifier identifier = this.createSubModel(rail, "", Models.RAIL_FLAT, TextureMap::rail);
-        Identifier identifier2 = this.createSubModel(rail, "", Models.TEMPLATE_RAIL_RAISED_NE, TextureMap::rail);
-        Identifier identifier3 = this.createSubModel(rail, "", Models.TEMPLATE_RAIL_RAISED_SW, TextureMap::rail);
-        Identifier identifier4 = this.createSubModel(rail, "_on", Models.RAIL_FLAT, TextureMap::rail);
-        Identifier identifier5 = this.createSubModel(rail, "_on", Models.TEMPLATE_RAIL_RAISED_NE, TextureMap::rail);
-        Identifier identifier6 = this.createSubModel(rail, "_on", Models.TEMPLATE_RAIL_RAISED_SW, TextureMap::rail);
-        BlockStateVariantMap blockStateVariantMap = BlockStateVariantMap.create(Properties.POWERED, Properties.STRAIGHT_RAIL_SHAPE)
-            .register(
-                (on, shape) -> {
-                    switch (shape) {
-                        case NORTH_SOUTH:
-                            return BlockStateVariant.create().put(VariantSettings.MODEL, on ? identifier4 : identifier);
-                        case EAST_WEST:
-                            return BlockStateVariant.create()
-                                .put(VariantSettings.MODEL, on ? identifier4 : identifier)
-                                .put(VariantSettings.Y, VariantSettings.Rotation.R90);
-                        case ASCENDING_EAST:
-                            return BlockStateVariant.create()
-                                .put(VariantSettings.MODEL, on ? identifier5 : identifier2)
-                                .put(VariantSettings.Y, VariantSettings.Rotation.R90);
-                        case ASCENDING_WEST:
-                            return BlockStateVariant.create()
-                                .put(VariantSettings.MODEL, on ? identifier6 : identifier3)
-                                .put(VariantSettings.Y, VariantSettings.Rotation.R90);
-                        case ASCENDING_NORTH:
-                            return BlockStateVariant.create().put(VariantSettings.MODEL, on ? identifier5 : identifier2);
-                        case ASCENDING_SOUTH:
-                            return BlockStateVariant.create().put(VariantSettings.MODEL, on ? identifier6 : identifier3);
-                        default:
-                            throw new UnsupportedOperationException("Fix you generator!");
-                    }
-                }
-            );
+        WeightedUnbakedModel weightedUnbakedModel = createModel(this.createSubModel(rail, "", Models.RAIL_FLAT, TextureMap::rail));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(this.createSubModel(rail, "", Models.TEMPLATE_RAIL_RAISED_NE, TextureMap::rail));
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(this.createSubModel(rail, "", Models.TEMPLATE_RAIL_RAISED_SW, TextureMap::rail));
+        WeightedUnbakedModel weightedUnbakedModel4 = createModel(this.createSubModel(rail, "_on", Models.RAIL_FLAT, TextureMap::rail));
+        WeightedUnbakedModel weightedUnbakedModel5 = createModel(this.createSubModel(rail, "_on", Models.TEMPLATE_RAIL_RAISED_NE, TextureMap::rail));
+        WeightedUnbakedModel weightedUnbakedModel6 = createModel(this.createSubModel(rail, "_on", Models.TEMPLATE_RAIL_RAISED_SW, TextureMap::rail));
         this.registerItemModel(rail);
-        this.blockStateCollector.accept(VariantsBlockStateSupplier.create(rail).coordinate(blockStateVariantMap));
+        this.blockStateCollector
+            .accept(
+                VariantsBlockModelDefinitionCreator.of(rail)
+                    .with(BlockStateVariantMap.models(Properties.POWERED, Properties.STRAIGHT_RAIL_SHAPE).generate((powered, shape) -> {
+                        return switch (shape) {
+                            case NORTH_SOUTH -> powered ? weightedUnbakedModel4 : weightedUnbakedModel;
+                            case EAST_WEST -> (powered ? weightedUnbakedModel4 : weightedUnbakedModel).apply(ROTATE_Y_90);
+                            case ASCENDING_EAST -> (powered ? weightedUnbakedModel5 : weightedUnbakedModel2).apply(ROTATE_Y_90);
+                            case ASCENDING_WEST -> (powered ? weightedUnbakedModel6 : weightedUnbakedModel3).apply(ROTATE_Y_90);
+                            case ASCENDING_NORTH -> powered ? weightedUnbakedModel5 : weightedUnbakedModel2;
+                            case ASCENDING_SOUTH -> powered ? weightedUnbakedModel6 : weightedUnbakedModel3;
+                            default -> throw new UnsupportedOperationException("Fix you generator!");
+                        };
+                    }))
+            );
     }
 
     private void registerBuiltinWithParticle(Block block, Item particleSource) {
-        Identifier identifier = Models.PARTICLE.upload(block, TextureMap.particle(particleSource), this.modelCollector);
-        this.blockStateCollector.accept(createSingletonBlockState(block, identifier));
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.PARTICLE.upload(block, TextureMap.particle(particleSource), this.modelCollector));
+        this.blockStateCollector.accept(createSingletonBlockState(block, weightedUnbakedModel));
     }
 
     private void registerBuiltinWithParticle(Block block, Identifier particleSource) {
-        Identifier identifier = Models.PARTICLE.upload(block, TextureMap.particle(particleSource), this.modelCollector);
-        this.blockStateCollector.accept(createSingletonBlockState(block, identifier));
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.PARTICLE.upload(block, TextureMap.particle(particleSource), this.modelCollector));
+        this.blockStateCollector.accept(createSingletonBlockState(block, weightedUnbakedModel));
     }
 
-    private Identifier uploadParticleModel(Block block, Block particleSource) {
-        return Models.PARTICLE.upload(block, TextureMap.particle(particleSource), this.modelCollector);
+    private WeightedUnbakedModel uploadParticleModel(Block block, Block particleSource) {
+        return createModel(Models.PARTICLE.upload(block, TextureMap.particle(particleSource), this.modelCollector));
     }
 
     public void registerBuiltinWithParticle(Block block, Block particleSource) {
@@ -1750,251 +1115,195 @@ public class BlockStateModelGenerator {
 
     private void registerWoolAndCarpet(Block wool, Block carpet) {
         this.registerSimpleCubeAll(wool);
-        Identifier identifier = TexturedModel.CARPET.get(wool).upload(carpet, this.modelCollector);
-        this.blockStateCollector.accept(createSingletonBlockState(carpet, identifier));
+        WeightedUnbakedModel weightedUnbakedModel = createModel(TexturedModel.CARPET.get(wool).upload(carpet, this.modelCollector));
+        this.blockStateCollector.accept(createSingletonBlockState(carpet, weightedUnbakedModel));
     }
 
     private void registerLeafLitter(Block leafLitter) {
-        Identifier identifier = TexturedModel.TEMPLATE_LEAF_LITTER_1.upload(leafLitter, this.modelCollector);
-        Identifier identifier2 = TexturedModel.TEMPLATE_LEAF_LITTER_2.upload(leafLitter, this.modelCollector);
-        Identifier identifier3 = TexturedModel.TEMPLATE_LEAF_LITTER_3.upload(leafLitter, this.modelCollector);
-        Identifier identifier4 = TexturedModel.TEMPLATE_LEAF_LITTER_4.upload(leafLitter, this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(TexturedModel.TEMPLATE_LEAF_LITTER_1.upload(leafLitter, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(TexturedModel.TEMPLATE_LEAF_LITTER_2.upload(leafLitter, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(TexturedModel.TEMPLATE_LEAF_LITTER_3.upload(leafLitter, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel4 = createModel(TexturedModel.TEMPLATE_LEAF_LITTER_4.upload(leafLitter, this.modelCollector));
         this.registerItemModel(leafLitter);
-        this.registerSegmentedBlock(leafLitter, Properties.SEGMENT_AMOUNT, identifier, identifier2, identifier3, identifier4);
+        this.registerSegmentedBlock(
+            leafLitter, Properties.SEGMENT_AMOUNT, weightedUnbakedModel, weightedUnbakedModel2, weightedUnbakedModel3, weightedUnbakedModel4
+        );
     }
 
     private void registerFlowerbed(Block flowerbed) {
-        Identifier identifier = TexturedModel.FLOWERBED_1.upload(flowerbed, this.modelCollector);
-        Identifier identifier2 = TexturedModel.FLOWERBED_2.upload(flowerbed, this.modelCollector);
-        Identifier identifier3 = TexturedModel.FLOWERBED_3.upload(flowerbed, this.modelCollector);
-        Identifier identifier4 = TexturedModel.FLOWERBED_4.upload(flowerbed, this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(TexturedModel.FLOWERBED_1.upload(flowerbed, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(TexturedModel.FLOWERBED_2.upload(flowerbed, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(TexturedModel.FLOWERBED_3.upload(flowerbed, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel4 = createModel(TexturedModel.FLOWERBED_4.upload(flowerbed, this.modelCollector));
         this.registerItemModel(flowerbed.asItem());
-        this.registerSegmentedBlock(flowerbed, Properties.FLOWER_AMOUNT, identifier, identifier2, identifier3, identifier4);
+        this.registerSegmentedBlock(
+            flowerbed, Properties.FLOWER_AMOUNT, weightedUnbakedModel, weightedUnbakedModel2, weightedUnbakedModel3, weightedUnbakedModel4
+        );
     }
 
-    private void registerSegmentedBlock(Block block, IntProperty amountProperty, Identifier model1, Identifier model2, Identifier model3, Identifier model4) {
+    private void registerSegmentedBlock(
+        Block block,
+        IntProperty amountProperty,
+        WeightedUnbakedModel firstSegmentModel,
+        WeightedUnbakedModel secondSegmentModel,
+        WeightedUnbakedModel thirdSegmentModel,
+        WeightedUnbakedModel fourthSegmentModel
+    ) {
         this.blockStateCollector
             .accept(
-                MultipartBlockStateSupplier.create(block)
+                MultipartBlockModelDefinitionCreator.create(block)
+                    .with(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.NORTH), firstSegmentModel)
+                    .with(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.EAST), firstSegmentModel.apply(ROTATE_Y_90))
+                    .with(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.SOUTH), firstSegmentModel.apply(ROTATE_Y_180))
+                    .with(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.WEST), firstSegmentModel.apply(ROTATE_Y_270))
+                    .with(createMultipartConditionBuilder().put(amountProperty, 2, 3, 4).put(Properties.HORIZONTAL_FACING, Direction.NORTH), secondSegmentModel)
                     .with(
-                        When.create().set(amountProperty, 1, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.NORTH),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, model1)
+                        createMultipartConditionBuilder().put(amountProperty, 2, 3, 4).put(Properties.HORIZONTAL_FACING, Direction.EAST),
+                        secondSegmentModel.apply(ROTATE_Y_90)
                     )
                     .with(
-                        When.create().set(amountProperty, 1, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.EAST),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, model1).put(VariantSettings.Y, VariantSettings.Rotation.R90)
+                        createMultipartConditionBuilder().put(amountProperty, 2, 3, 4).put(Properties.HORIZONTAL_FACING, Direction.SOUTH),
+                        secondSegmentModel.apply(ROTATE_Y_180)
                     )
                     .with(
-                        When.create().set(amountProperty, 1, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.SOUTH),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, model1).put(VariantSettings.Y, VariantSettings.Rotation.R180)
+                        createMultipartConditionBuilder().put(amountProperty, 2, 3, 4).put(Properties.HORIZONTAL_FACING, Direction.WEST),
+                        secondSegmentModel.apply(ROTATE_Y_270)
+                    )
+                    .with(createMultipartConditionBuilder().put(amountProperty, 3, 4).put(Properties.HORIZONTAL_FACING, Direction.NORTH), thirdSegmentModel)
+                    .with(
+                        createMultipartConditionBuilder().put(amountProperty, 3, 4).put(Properties.HORIZONTAL_FACING, Direction.EAST),
+                        thirdSegmentModel.apply(ROTATE_Y_90)
                     )
                     .with(
-                        When.create().set(amountProperty, 1, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.WEST),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, model1).put(VariantSettings.Y, VariantSettings.Rotation.R270)
+                        createMultipartConditionBuilder().put(amountProperty, 3, 4).put(Properties.HORIZONTAL_FACING, Direction.SOUTH),
+                        thirdSegmentModel.apply(ROTATE_Y_180)
                     )
                     .with(
-                        When.create().set(amountProperty, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.NORTH),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, model2)
+                        createMultipartConditionBuilder().put(amountProperty, 3, 4).put(Properties.HORIZONTAL_FACING, Direction.WEST),
+                        thirdSegmentModel.apply(ROTATE_Y_270)
+                    )
+                    .with(createMultipartConditionBuilder().put(amountProperty, 4).put(Properties.HORIZONTAL_FACING, Direction.NORTH), fourthSegmentModel)
+                    .with(
+                        createMultipartConditionBuilder().put(amountProperty, 4).put(Properties.HORIZONTAL_FACING, Direction.EAST),
+                        fourthSegmentModel.apply(ROTATE_Y_90)
                     )
                     .with(
-                        When.create().set(amountProperty, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.EAST),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, model2).put(VariantSettings.Y, VariantSettings.Rotation.R90)
+                        createMultipartConditionBuilder().put(amountProperty, 4).put(Properties.HORIZONTAL_FACING, Direction.SOUTH),
+                        fourthSegmentModel.apply(ROTATE_Y_180)
                     )
                     .with(
-                        When.create().set(amountProperty, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.SOUTH),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, model2).put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                    )
-                    .with(
-                        When.create().set(amountProperty, 2, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.WEST),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, model2).put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                    )
-                    .with(
-                        When.create().set(amountProperty, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.NORTH),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, model3)
-                    )
-                    .with(
-                        When.create().set(amountProperty, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.EAST),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, model3).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                    )
-                    .with(
-                        When.create().set(amountProperty, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.SOUTH),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, model3).put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                    )
-                    .with(
-                        When.create().set(amountProperty, 3, 4).set(Properties.HORIZONTAL_FACING, Direction.WEST),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, model3).put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                    )
-                    .with(
-                        When.create().set(amountProperty, 4).set(Properties.HORIZONTAL_FACING, Direction.NORTH),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, model4)
-                    )
-                    .with(
-                        When.create().set(amountProperty, 4).set(Properties.HORIZONTAL_FACING, Direction.EAST),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, model4).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                    )
-                    .with(
-                        When.create().set(amountProperty, 4).set(Properties.HORIZONTAL_FACING, Direction.SOUTH),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, model4).put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                    )
-                    .with(
-                        When.create().set(amountProperty, 4).set(Properties.HORIZONTAL_FACING, Direction.WEST),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, model4).put(VariantSettings.Y, VariantSettings.Rotation.R270)
+                        createMultipartConditionBuilder().put(amountProperty, 4).put(Properties.HORIZONTAL_FACING, Direction.WEST),
+                        fourthSegmentModel.apply(ROTATE_Y_270)
                     )
             );
     }
 
     private void registerRandomHorizontalRotations(TexturedModel.Factory modelFactory, Block... blocks) {
         for (Block block : blocks) {
-            Identifier identifier = modelFactory.upload(block, this.modelCollector);
-            this.blockStateCollector.accept(createBlockStateWithRandomHorizontalRotations(block, identifier));
+            ModelVariant modelVariant = createModelVariant(modelFactory.upload(block, this.modelCollector));
+            this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(block, modelWithYRotation(modelVariant)));
         }
     }
 
     private void registerSouthDefaultHorizontalFacing(TexturedModel.Factory modelFactory, Block... blocks) {
         for (Block block : blocks) {
-            Identifier identifier = modelFactory.upload(block, this.modelCollector);
+            WeightedUnbakedModel weightedUnbakedModel = createModel(modelFactory.upload(block, this.modelCollector));
             this.blockStateCollector
-                .accept(
-                    VariantsBlockStateSupplier.create(block, BlockStateVariant.create().put(VariantSettings.MODEL, identifier))
-                        .coordinate(createSouthDefaultHorizontalRotationStates())
-                );
+                .accept(VariantsBlockModelDefinitionCreator.of(block, weightedUnbakedModel).coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
         }
     }
 
     private void registerGlassAndPane(Block glassBlock, Block glassPane) {
         this.registerSimpleCubeAll(glassBlock);
         TextureMap textureMap = TextureMap.paneAndTopForEdge(glassBlock, glassPane);
-        Identifier identifier = Models.TEMPLATE_GLASS_PANE_POST.upload(glassPane, textureMap, this.modelCollector);
-        Identifier identifier2 = Models.TEMPLATE_GLASS_PANE_SIDE.upload(glassPane, textureMap, this.modelCollector);
-        Identifier identifier3 = Models.TEMPLATE_GLASS_PANE_SIDE_ALT.upload(glassPane, textureMap, this.modelCollector);
-        Identifier identifier4 = Models.TEMPLATE_GLASS_PANE_NOSIDE.upload(glassPane, textureMap, this.modelCollector);
-        Identifier identifier5 = Models.TEMPLATE_GLASS_PANE_NOSIDE_ALT.upload(glassPane, textureMap, this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.TEMPLATE_GLASS_PANE_POST.upload(glassPane, textureMap, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.TEMPLATE_GLASS_PANE_SIDE.upload(glassPane, textureMap, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(Models.TEMPLATE_GLASS_PANE_SIDE_ALT.upload(glassPane, textureMap, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel4 = createModel(Models.TEMPLATE_GLASS_PANE_NOSIDE.upload(glassPane, textureMap, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel5 = createModel(Models.TEMPLATE_GLASS_PANE_NOSIDE_ALT.upload(glassPane, textureMap, this.modelCollector));
         Item item = glassPane.asItem();
         this.registerItemModel(item, this.uploadBlockItemModel(item, glassBlock));
         this.blockStateCollector
             .accept(
-                MultipartBlockStateSupplier.create(glassPane)
-                    .with(BlockStateVariant.create().put(VariantSettings.MODEL, identifier))
-                    .with(When.create().set(Properties.NORTH, true), BlockStateVariant.create().put(VariantSettings.MODEL, identifier2))
-                    .with(
-                        When.create().set(Properties.EAST, true),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier2).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                    )
-                    .with(When.create().set(Properties.SOUTH, true), BlockStateVariant.create().put(VariantSettings.MODEL, identifier3))
-                    .with(
-                        When.create().set(Properties.WEST, true),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier3).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                    )
-                    .with(When.create().set(Properties.NORTH, false), BlockStateVariant.create().put(VariantSettings.MODEL, identifier4))
-                    .with(When.create().set(Properties.EAST, false), BlockStateVariant.create().put(VariantSettings.MODEL, identifier5))
-                    .with(
-                        When.create().set(Properties.SOUTH, false),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier5).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                    )
-                    .with(
-                        When.create().set(Properties.WEST, false),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier4).put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                    )
+                MultipartBlockModelDefinitionCreator.create(glassPane)
+                    .with(weightedUnbakedModel)
+                    .with(createMultipartConditionBuilder().put(Properties.NORTH, true), weightedUnbakedModel2)
+                    .with(createMultipartConditionBuilder().put(Properties.EAST, true), weightedUnbakedModel2.apply(ROTATE_Y_90))
+                    .with(createMultipartConditionBuilder().put(Properties.SOUTH, true), weightedUnbakedModel3)
+                    .with(createMultipartConditionBuilder().put(Properties.WEST, true), weightedUnbakedModel3.apply(ROTATE_Y_90))
+                    .with(createMultipartConditionBuilder().put(Properties.NORTH, false), weightedUnbakedModel4)
+                    .with(createMultipartConditionBuilder().put(Properties.EAST, false), weightedUnbakedModel5)
+                    .with(createMultipartConditionBuilder().put(Properties.SOUTH, false), weightedUnbakedModel5.apply(ROTATE_Y_90))
+                    .with(createMultipartConditionBuilder().put(Properties.WEST, false), weightedUnbakedModel4.apply(ROTATE_Y_270))
             );
     }
 
     private void registerCommandBlock(Block commandBlock) {
         TextureMap textureMap = TextureMap.sideFrontBack(commandBlock);
-        Identifier identifier = Models.TEMPLATE_COMMAND_BLOCK.upload(commandBlock, textureMap, this.modelCollector);
-        Identifier identifier2 = this.createSubModel(
-            commandBlock, "_conditional", Models.TEMPLATE_COMMAND_BLOCK, id -> textureMap.copyAndAdd(TextureKey.SIDE, id)
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.TEMPLATE_COMMAND_BLOCK.upload(commandBlock, textureMap, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+            this.createSubModel(commandBlock, "_conditional", Models.TEMPLATE_COMMAND_BLOCK, id -> textureMap.copyAndAdd(TextureKey.SIDE, id))
         );
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(commandBlock)
-                    .coordinate(createBooleanModelMap(Properties.CONDITIONAL, identifier2, identifier))
-                    .coordinate(createNorthDefaultRotationStates())
+                VariantsBlockModelDefinitionCreator.of(commandBlock)
+                    .with(createBooleanModelMap(Properties.CONDITIONAL, weightedUnbakedModel2, weightedUnbakedModel))
+                    .coordinate(NORTH_DEFAULT_ROTATION_OPERATIONS)
             );
     }
 
     private void registerAnvil(Block anvil) {
-        Identifier identifier = TexturedModel.TEMPLATE_ANVIL.upload(anvil, this.modelCollector);
-        this.blockStateCollector.accept(createSingletonBlockState(anvil, identifier).coordinate(createSouthDefaultHorizontalRotationStates()));
+        WeightedUnbakedModel weightedUnbakedModel = createModel(TexturedModel.TEMPLATE_ANVIL.upload(anvil, this.modelCollector));
+        this.blockStateCollector.accept(createSingletonBlockState(anvil, weightedUnbakedModel).coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
     }
 
-    private List<BlockStateVariant> getBambooBlockStateVariants(int age) {
+    private static WeightedUnbakedModel getBambooBlockStateVariants(int age) {
         String string = "_age" + age;
-        return IntStream.range(1, 5)
-            .mapToObj(i -> BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.BAMBOO, i + string)))
-            .collect(Collectors.toList());
+        return new WeightedUnbakedModel(
+            IntStream.range(1, 5).mapToObj(i -> createModelVariant(ModelIds.getBlockSubModelId(Blocks.BAMBOO, i + string))).collect(Collectors.toList())
+        );
     }
 
     private void registerBamboo() {
         this.blockStateCollector
             .accept(
-                MultipartBlockStateSupplier.create(Blocks.BAMBOO)
-                    .with(When.create().set(Properties.AGE_1, 0), this.getBambooBlockStateVariants(0))
-                    .with(When.create().set(Properties.AGE_1, 1), this.getBambooBlockStateVariants(1))
+                MultipartBlockModelDefinitionCreator.create(Blocks.BAMBOO)
+                    .with(createMultipartConditionBuilder().put(Properties.AGE_1, 0), getBambooBlockStateVariants(0))
+                    .with(createMultipartConditionBuilder().put(Properties.AGE_1, 1), getBambooBlockStateVariants(1))
                     .with(
-                        When.create().set(Properties.BAMBOO_LEAVES, BambooLeaves.SMALL),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.BAMBOO, "_small_leaves"))
+                        createMultipartConditionBuilder().put(Properties.BAMBOO_LEAVES, BambooLeaves.SMALL),
+                        createModel(ModelIds.getBlockSubModelId(Blocks.BAMBOO, "_small_leaves"))
                     )
                     .with(
-                        When.create().set(Properties.BAMBOO_LEAVES, BambooLeaves.LARGE),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.BAMBOO, "_large_leaves"))
+                        createMultipartConditionBuilder().put(Properties.BAMBOO_LEAVES, BambooLeaves.LARGE),
+                        createModel(ModelIds.getBlockSubModelId(Blocks.BAMBOO, "_large_leaves"))
                     )
-            );
-    }
-
-    private BlockStateVariantMap createUpDefaultFacingVariantMap() {
-        return BlockStateVariantMap.create(Properties.FACING)
-            .register(Direction.DOWN, BlockStateVariant.create().put(VariantSettings.X, VariantSettings.Rotation.R180))
-            .register(Direction.UP, BlockStateVariant.create())
-            .register(Direction.NORTH, BlockStateVariant.create().put(VariantSettings.X, VariantSettings.Rotation.R90))
-            .register(
-                Direction.SOUTH,
-                BlockStateVariant.create().put(VariantSettings.X, VariantSettings.Rotation.R90).put(VariantSettings.Y, VariantSettings.Rotation.R180)
-            )
-            .register(
-                Direction.WEST,
-                BlockStateVariant.create().put(VariantSettings.X, VariantSettings.Rotation.R90).put(VariantSettings.Y, VariantSettings.Rotation.R270)
-            )
-            .register(
-                Direction.EAST,
-                BlockStateVariant.create().put(VariantSettings.X, VariantSettings.Rotation.R90).put(VariantSettings.Y, VariantSettings.Rotation.R90)
             );
     }
 
     private void registerBarrel() {
         Identifier identifier = TextureMap.getSubId(Blocks.BARREL, "_top_open");
+        WeightedUnbakedModel weightedUnbakedModel = createModel(TexturedModel.CUBE_BOTTOM_TOP.upload(Blocks.BARREL, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+            TexturedModel.CUBE_BOTTOM_TOP
+                .get(Blocks.BARREL)
+                .textures(textureMap -> textureMap.put(TextureKey.TOP, identifier))
+                .upload(Blocks.BARREL, "_open", this.modelCollector)
+        );
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.BARREL)
-                    .coordinate(this.createUpDefaultFacingVariantMap())
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.OPEN)
-                            .register(
-                                false,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, TexturedModel.CUBE_BOTTOM_TOP.upload(Blocks.BARREL, this.modelCollector))
-                            )
-                            .register(
-                                true,
-                                BlockStateVariant.create()
-                                    .put(
-                                        VariantSettings.MODEL,
-                                        TexturedModel.CUBE_BOTTOM_TOP
-                                            .get(Blocks.BARREL)
-                                            .textures(textureMap -> textureMap.put(TextureKey.TOP, identifier))
-                                            .upload(Blocks.BARREL, "_open", this.modelCollector)
-                                    )
-                            )
-                    )
+                VariantsBlockModelDefinitionCreator.of(Blocks.BARREL)
+                    .with(BlockStateVariantMap.models(Properties.OPEN).register(false, weightedUnbakedModel).register(true, weightedUnbakedModel2))
+                    .coordinate(UP_DEFAULT_ROTATION_OPERATIONS)
             );
     }
 
-    private static <T extends Comparable<T>> BlockStateVariantMap createValueFencedModelMap(
-        Property<T> property, T fence, Identifier higherOrEqualModelId, Identifier lowerModelId
+    private static <T extends Comparable<T>> BlockStateVariantMap<WeightedUnbakedModel> createValueFencedModelMap(
+        Property<T> property, T fence, WeightedUnbakedModel aboveFenceModel, WeightedUnbakedModel belowFenceModel
     ) {
-        BlockStateVariant blockStateVariant = BlockStateVariant.create().put(VariantSettings.MODEL, higherOrEqualModelId);
-        BlockStateVariant blockStateVariant2 = BlockStateVariant.create().put(VariantSettings.MODEL, lowerModelId);
-        return BlockStateVariantMap.create(property).register(comparable2 -> {
-            boolean bl = comparable2.compareTo(fence) >= 0;
-            return bl ? blockStateVariant : blockStateVariant2;
+        return BlockStateVariantMap.models(property).generate(value -> {
+            boolean bl = value.compareTo(fence) >= 0;
+            return bl ? aboveFenceModel : belowFenceModel;
         });
     }
 
@@ -2007,102 +1316,52 @@ public class BlockStateModelGenerator {
             .accept(beehive.asItem(), ItemModels.select(BeehiveBlock.HONEY_LEVEL, ItemModels.basic(identifier), Map.of(5, ItemModels.basic(identifier2))));
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(beehive)
-                    .coordinate(createNorthDefaultHorizontalRotationStates())
-                    .coordinate(createValueFencedModelMap(BeehiveBlock.HONEY_LEVEL, 5, identifier2, identifier))
+                VariantsBlockModelDefinitionCreator.of(beehive)
+                    .with(createValueFencedModelMap(BeehiveBlock.HONEY_LEVEL, 5, createModel(identifier2), createModel(identifier)))
+                    .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
     private void registerCrop(Block crop, Property<Integer> ageProperty, int... ageTextureIndices) {
+        this.registerItemModel(crop.asItem());
         if (ageProperty.getValues().size() != ageTextureIndices.length) {
             throw new IllegalArgumentException();
         }
 
         Int2ObjectMap<Identifier> int2ObjectMap = new Int2ObjectOpenHashMap<>();
-        BlockStateVariantMap blockStateVariantMap = BlockStateVariantMap.create(ageProperty).register(integer -> {
-            int i = ageTextureIndices[integer];
-            Identifier identifier = int2ObjectMap.computeIfAbsent(i, j -> this.createSubModel(crop, "_stage" + i, Models.CROP, TextureMap::crop));
-            return BlockStateVariant.create().put(VariantSettings.MODEL, identifier);
-        });
-        this.registerItemModel(crop.asItem());
-        this.blockStateCollector.accept(VariantsBlockStateSupplier.create(crop).coordinate(blockStateVariantMap));
+        this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(crop).with(BlockStateVariantMap.models(ageProperty).generate(age -> {
+            int i = ageTextureIndices[age];
+            return createModel(int2ObjectMap.computeIfAbsent(i, stage -> this.createSubModel(crop, "_stage" + stage, Models.CROP, TextureMap::crop)));
+        })));
     }
 
     private void registerBell() {
-        Identifier identifier = ModelIds.getBlockSubModelId(Blocks.BELL, "_floor");
-        Identifier identifier2 = ModelIds.getBlockSubModelId(Blocks.BELL, "_ceiling");
-        Identifier identifier3 = ModelIds.getBlockSubModelId(Blocks.BELL, "_wall");
-        Identifier identifier4 = ModelIds.getBlockSubModelId(Blocks.BELL, "_between_walls");
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockSubModelId(Blocks.BELL, "_floor"));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.BELL, "_ceiling"));
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(ModelIds.getBlockSubModelId(Blocks.BELL, "_wall"));
+        WeightedUnbakedModel weightedUnbakedModel4 = createModel(ModelIds.getBlockSubModelId(Blocks.BELL, "_between_walls"));
         this.registerItemModel(Items.BELL);
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.BELL)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.HORIZONTAL_FACING, Properties.ATTACHMENT)
-                            .register(Direction.NORTH, Attachment.FLOOR, BlockStateVariant.create().put(VariantSettings.MODEL, identifier))
-                            .register(
-                                Direction.SOUTH,
-                                Attachment.FLOOR,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier).put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            )
-                            .register(
-                                Direction.EAST,
-                                Attachment.FLOOR,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            )
-                            .register(
-                                Direction.WEST,
-                                Attachment.FLOOR,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier).put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            )
-                            .register(Direction.NORTH, Attachment.CEILING, BlockStateVariant.create().put(VariantSettings.MODEL, identifier2))
-                            .register(
-                                Direction.SOUTH,
-                                Attachment.CEILING,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier2).put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            )
-                            .register(
-                                Direction.EAST,
-                                Attachment.CEILING,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier2).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            )
-                            .register(
-                                Direction.WEST,
-                                Attachment.CEILING,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier2).put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            )
-                            .register(
-                                Direction.NORTH,
-                                Attachment.SINGLE_WALL,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier3).put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            )
-                            .register(
-                                Direction.SOUTH,
-                                Attachment.SINGLE_WALL,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier3).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            )
-                            .register(Direction.EAST, Attachment.SINGLE_WALL, BlockStateVariant.create().put(VariantSettings.MODEL, identifier3))
-                            .register(
-                                Direction.WEST,
-                                Attachment.SINGLE_WALL,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier3).put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            )
-                            .register(
-                                Direction.SOUTH,
-                                Attachment.DOUBLE_WALL,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier4).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            )
-                            .register(
-                                Direction.NORTH,
-                                Attachment.DOUBLE_WALL,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier4).put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            )
-                            .register(Direction.EAST, Attachment.DOUBLE_WALL, BlockStateVariant.create().put(VariantSettings.MODEL, identifier4))
-                            .register(
-                                Direction.WEST,
-                                Attachment.DOUBLE_WALL,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier4).put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            )
+                VariantsBlockModelDefinitionCreator.of(Blocks.BELL)
+                    .with(
+                        BlockStateVariantMap.models(Properties.HORIZONTAL_FACING, Properties.ATTACHMENT)
+                            .register(Direction.NORTH, Attachment.FLOOR, weightedUnbakedModel)
+                            .register(Direction.SOUTH, Attachment.FLOOR, weightedUnbakedModel.apply(ROTATE_Y_180))
+                            .register(Direction.EAST, Attachment.FLOOR, weightedUnbakedModel.apply(ROTATE_Y_90))
+                            .register(Direction.WEST, Attachment.FLOOR, weightedUnbakedModel.apply(ROTATE_Y_270))
+                            .register(Direction.NORTH, Attachment.CEILING, weightedUnbakedModel2)
+                            .register(Direction.SOUTH, Attachment.CEILING, weightedUnbakedModel2.apply(ROTATE_Y_180))
+                            .register(Direction.EAST, Attachment.CEILING, weightedUnbakedModel2.apply(ROTATE_Y_90))
+                            .register(Direction.WEST, Attachment.CEILING, weightedUnbakedModel2.apply(ROTATE_Y_270))
+                            .register(Direction.NORTH, Attachment.SINGLE_WALL, weightedUnbakedModel3.apply(ROTATE_Y_270))
+                            .register(Direction.SOUTH, Attachment.SINGLE_WALL, weightedUnbakedModel3.apply(ROTATE_Y_90))
+                            .register(Direction.EAST, Attachment.SINGLE_WALL, weightedUnbakedModel3)
+                            .register(Direction.WEST, Attachment.SINGLE_WALL, weightedUnbakedModel3.apply(ROTATE_Y_180))
+                            .register(Direction.SOUTH, Attachment.DOUBLE_WALL, weightedUnbakedModel4.apply(ROTATE_Y_90))
+                            .register(Direction.NORTH, Attachment.DOUBLE_WALL, weightedUnbakedModel4.apply(ROTATE_Y_270))
+                            .register(Direction.EAST, Attachment.DOUBLE_WALL, weightedUnbakedModel4)
+                            .register(Direction.WEST, Attachment.DOUBLE_WALL, weightedUnbakedModel4.apply(ROTATE_Y_180))
                     )
             );
     }
@@ -2110,182 +1369,136 @@ public class BlockStateModelGenerator {
     private void registerGrindstone() {
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(
-                        Blocks.GRINDSTONE, BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockModelId(Blocks.GRINDSTONE))
-                    )
+                VariantsBlockModelDefinitionCreator.of(Blocks.GRINDSTONE, createModel(ModelIds.getBlockModelId(Blocks.GRINDSTONE)))
                     .coordinate(
-                        BlockStateVariantMap.create(Properties.BLOCK_FACE, Properties.HORIZONTAL_FACING)
-                            .register(BlockFace.FLOOR, Direction.NORTH, BlockStateVariant.create())
-                            .register(BlockFace.FLOOR, Direction.EAST, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R90))
-                            .register(BlockFace.FLOOR, Direction.SOUTH, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R180))
-                            .register(BlockFace.FLOOR, Direction.WEST, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R270))
-                            .register(BlockFace.WALL, Direction.NORTH, BlockStateVariant.create().put(VariantSettings.X, VariantSettings.Rotation.R90))
-                            .register(
-                                BlockFace.WALL,
-                                Direction.EAST,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.X, VariantSettings.Rotation.R90)
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            )
-                            .register(
-                                BlockFace.WALL,
-                                Direction.SOUTH,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.X, VariantSettings.Rotation.R90)
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            )
-                            .register(
-                                BlockFace.WALL,
-                                Direction.WEST,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.X, VariantSettings.Rotation.R90)
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            )
-                            .register(BlockFace.CEILING, Direction.SOUTH, BlockStateVariant.create().put(VariantSettings.X, VariantSettings.Rotation.R180))
-                            .register(
-                                BlockFace.CEILING,
-                                Direction.WEST,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            )
-                            .register(
-                                BlockFace.CEILING,
-                                Direction.NORTH,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            )
-                            .register(
-                                BlockFace.CEILING,
-                                Direction.EAST,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            )
+                        BlockStateVariantMap.operations(Properties.BLOCK_FACE, Properties.HORIZONTAL_FACING)
+                            .register(BlockFace.FLOOR, Direction.NORTH, NO_OP)
+                            .register(BlockFace.FLOOR, Direction.EAST, ROTATE_Y_90)
+                            .register(BlockFace.FLOOR, Direction.SOUTH, ROTATE_Y_180)
+                            .register(BlockFace.FLOOR, Direction.WEST, ROTATE_Y_270)
+                            .register(BlockFace.WALL, Direction.NORTH, ROTATE_X_90)
+                            .register(BlockFace.WALL, Direction.EAST, ROTATE_X_90.then(ROTATE_Y_90))
+                            .register(BlockFace.WALL, Direction.SOUTH, ROTATE_X_90.then(ROTATE_Y_180))
+                            .register(BlockFace.WALL, Direction.WEST, ROTATE_X_90.then(ROTATE_Y_270))
+                            .register(BlockFace.CEILING, Direction.SOUTH, ROTATE_X_180)
+                            .register(BlockFace.CEILING, Direction.WEST, ROTATE_X_180.then(ROTATE_Y_90))
+                            .register(BlockFace.CEILING, Direction.NORTH, ROTATE_X_180.then(ROTATE_Y_180))
+                            .register(BlockFace.CEILING, Direction.EAST, ROTATE_X_180.then(ROTATE_Y_270))
                     )
             );
     }
 
     private void registerCooker(Block cooker, TexturedModel.Factory modelFactory) {
-        Identifier identifier = modelFactory.upload(cooker, this.modelCollector);
-        Identifier identifier2 = TextureMap.getSubId(cooker, "_front_on");
-        Identifier identifier3 = modelFactory.get(cooker)
-            .textures(textures -> textures.put(TextureKey.FRONT, identifier2))
-            .upload(cooker, "_on", this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(modelFactory.upload(cooker, this.modelCollector));
+        Identifier identifier = TextureMap.getSubId(cooker, "_front_on");
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+            modelFactory.get(cooker).textures(textures -> textures.put(TextureKey.FRONT, identifier)).upload(cooker, "_on", this.modelCollector)
+        );
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(cooker)
-                    .coordinate(createBooleanModelMap(Properties.LIT, identifier3, identifier))
-                    .coordinate(createNorthDefaultHorizontalRotationStates())
+                VariantsBlockModelDefinitionCreator.of(cooker)
+                    .with(createBooleanModelMap(Properties.LIT, weightedUnbakedModel2, weightedUnbakedModel))
+                    .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
     private void registerCampfire(Block... blocks) {
-        Identifier identifier = ModelIds.getMinecraftNamespacedBlock("campfire_off");
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getMinecraftNamespacedBlock("campfire_off"));
 
         for (Block block : blocks) {
-            Identifier identifier2 = Models.TEMPLATE_CAMPFIRE.upload(block, TextureMap.campfire(block), this.modelCollector);
+            WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.TEMPLATE_CAMPFIRE.upload(block, TextureMap.campfire(block), this.modelCollector));
             this.registerItemModel(block.asItem());
             this.blockStateCollector
                 .accept(
-                    VariantsBlockStateSupplier.create(block)
-                        .coordinate(createBooleanModelMap(Properties.LIT, identifier2, identifier))
-                        .coordinate(createSouthDefaultHorizontalRotationStates())
+                    VariantsBlockModelDefinitionCreator.of(block)
+                        .with(createBooleanModelMap(Properties.LIT, weightedUnbakedModel2, weightedUnbakedModel))
+                        .coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
                 );
         }
     }
 
     private void registerAzalea(Block block) {
-        Identifier identifier = Models.TEMPLATE_AZALEA.upload(block, TextureMap.sideAndTop(block), this.modelCollector);
-        this.blockStateCollector.accept(createSingletonBlockState(block, identifier));
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.TEMPLATE_AZALEA.upload(block, TextureMap.sideAndTop(block), this.modelCollector));
+        this.blockStateCollector.accept(createSingletonBlockState(block, weightedUnbakedModel));
     }
 
     private void registerPottedAzaleaBush(Block block) {
-        Identifier identifier;
+        WeightedUnbakedModel weightedUnbakedModel;
         if (block == Blocks.POTTED_FLOWERING_AZALEA_BUSH) {
-            identifier = Models.TEMPLATE_POTTED_FLOWERING_AZALEA_BUSH.upload(block, TextureMap.pottedAzaleaBush(block), this.modelCollector);
+            weightedUnbakedModel = createModel(
+                Models.TEMPLATE_POTTED_FLOWERING_AZALEA_BUSH.upload(block, TextureMap.pottedAzaleaBush(block), this.modelCollector)
+            );
         } else {
-            identifier = Models.TEMPLATE_POTTED_AZALEA_BUSH.upload(block, TextureMap.pottedAzaleaBush(block), this.modelCollector);
+            weightedUnbakedModel = createModel(Models.TEMPLATE_POTTED_AZALEA_BUSH.upload(block, TextureMap.pottedAzaleaBush(block), this.modelCollector));
         }
 
-        this.blockStateCollector.accept(createSingletonBlockState(block, identifier));
+        this.blockStateCollector.accept(createSingletonBlockState(block, weightedUnbakedModel));
     }
 
     private void registerBookshelf() {
         TextureMap textureMap = TextureMap.sideEnd(TextureMap.getId(Blocks.BOOKSHELF), TextureMap.getId(Blocks.OAK_PLANKS));
-        Identifier identifier = Models.CUBE_COLUMN.upload(Blocks.BOOKSHELF, textureMap, this.modelCollector);
-        this.blockStateCollector.accept(createSingletonBlockState(Blocks.BOOKSHELF, identifier));
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.CUBE_COLUMN.upload(Blocks.BOOKSHELF, textureMap, this.modelCollector));
+        this.blockStateCollector.accept(createSingletonBlockState(Blocks.BOOKSHELF, weightedUnbakedModel));
     }
 
     private void registerRedstone() {
         this.registerItemModel(Items.REDSTONE);
         this.blockStateCollector
             .accept(
-                MultipartBlockStateSupplier.create(Blocks.REDSTONE_WIRE)
+                MultipartBlockModelDefinitionCreator.create(Blocks.REDSTONE_WIRE)
                     .with(
-                        When.anyOf(
-                            When.create()
-                                .set(Properties.NORTH_WIRE_CONNECTION, WireConnection.NONE)
-                                .set(Properties.EAST_WIRE_CONNECTION, WireConnection.NONE)
-                                .set(Properties.SOUTH_WIRE_CONNECTION, WireConnection.NONE)
-                                .set(Properties.WEST_WIRE_CONNECTION, WireConnection.NONE),
-                            When.create()
-                                .set(Properties.NORTH_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP)
-                                .set(Properties.EAST_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP),
-                            When.create()
-                                .set(Properties.EAST_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP)
-                                .set(Properties.SOUTH_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP),
-                            When.create()
-                                .set(Properties.SOUTH_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP)
-                                .set(Properties.WEST_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP),
-                            When.create()
-                                .set(Properties.WEST_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP)
-                                .set(Properties.NORTH_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP)
+                        or(
+                            createMultipartConditionBuilder()
+                                .put(Properties.NORTH_WIRE_CONNECTION, WireConnection.NONE)
+                                .put(Properties.EAST_WIRE_CONNECTION, WireConnection.NONE)
+                                .put(Properties.SOUTH_WIRE_CONNECTION, WireConnection.NONE)
+                                .put(Properties.WEST_WIRE_CONNECTION, WireConnection.NONE),
+                            createMultipartConditionBuilder()
+                                .put(Properties.NORTH_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP)
+                                .put(Properties.EAST_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP),
+                            createMultipartConditionBuilder()
+                                .put(Properties.EAST_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP)
+                                .put(Properties.SOUTH_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP),
+                            createMultipartConditionBuilder()
+                                .put(Properties.SOUTH_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP)
+                                .put(Properties.WEST_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP),
+                            createMultipartConditionBuilder()
+                                .put(Properties.WEST_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP)
+                                .put(Properties.NORTH_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP)
                         ),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getMinecraftNamespacedBlock("redstone_dust_dot"))
+                        createModel(ModelIds.getMinecraftNamespacedBlock("redstone_dust_dot"))
                     )
                     .with(
-                        When.create().set(Properties.NORTH_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getMinecraftNamespacedBlock("redstone_dust_side0"))
+                        createMultipartConditionBuilder().put(Properties.NORTH_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP),
+                        createModel(ModelIds.getMinecraftNamespacedBlock("redstone_dust_side0"))
                     )
                     .with(
-                        When.create().set(Properties.SOUTH_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getMinecraftNamespacedBlock("redstone_dust_side_alt0"))
+                        createMultipartConditionBuilder().put(Properties.SOUTH_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP),
+                        createModel(ModelIds.getMinecraftNamespacedBlock("redstone_dust_side_alt0"))
                     )
                     .with(
-                        When.create().set(Properties.EAST_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, ModelIds.getMinecraftNamespacedBlock("redstone_dust_side_alt1"))
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R270)
+                        createMultipartConditionBuilder().put(Properties.EAST_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP),
+                        createModel(ModelIds.getMinecraftNamespacedBlock("redstone_dust_side_alt1")).apply(ROTATE_Y_270)
                     )
                     .with(
-                        When.create().set(Properties.WEST_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, ModelIds.getMinecraftNamespacedBlock("redstone_dust_side1"))
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R270)
+                        createMultipartConditionBuilder().put(Properties.WEST_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP),
+                        createModel(ModelIds.getMinecraftNamespacedBlock("redstone_dust_side1")).apply(ROTATE_Y_270)
                     )
                     .with(
-                        When.create().set(Properties.NORTH_WIRE_CONNECTION, WireConnection.UP),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getMinecraftNamespacedBlock("redstone_dust_up"))
+                        createMultipartConditionBuilder().put(Properties.NORTH_WIRE_CONNECTION, WireConnection.UP),
+                        createModel(ModelIds.getMinecraftNamespacedBlock("redstone_dust_up"))
                     )
                     .with(
-                        When.create().set(Properties.EAST_WIRE_CONNECTION, WireConnection.UP),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, ModelIds.getMinecraftNamespacedBlock("redstone_dust_up"))
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R90)
+                        createMultipartConditionBuilder().put(Properties.EAST_WIRE_CONNECTION, WireConnection.UP),
+                        createModel(ModelIds.getMinecraftNamespacedBlock("redstone_dust_up")).apply(ROTATE_Y_90)
                     )
                     .with(
-                        When.create().set(Properties.SOUTH_WIRE_CONNECTION, WireConnection.UP),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, ModelIds.getMinecraftNamespacedBlock("redstone_dust_up"))
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R180)
+                        createMultipartConditionBuilder().put(Properties.SOUTH_WIRE_CONNECTION, WireConnection.UP),
+                        createModel(ModelIds.getMinecraftNamespacedBlock("redstone_dust_up")).apply(ROTATE_Y_180)
                     )
                     .with(
-                        When.create().set(Properties.WEST_WIRE_CONNECTION, WireConnection.UP),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, ModelIds.getMinecraftNamespacedBlock("redstone_dust_up"))
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R270)
+                        createMultipartConditionBuilder().put(Properties.WEST_WIRE_CONNECTION, WireConnection.UP),
+                        createModel(ModelIds.getMinecraftNamespacedBlock("redstone_dust_up")).apply(ROTATE_Y_270)
                     )
             );
     }
@@ -2294,156 +1507,84 @@ public class BlockStateModelGenerator {
         this.registerItemModel(Items.COMPARATOR);
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.COMPARATOR)
-                    .coordinate(createSouthDefaultHorizontalRotationStates())
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.COMPARATOR_MODE, Properties.POWERED)
-                            .register(
-                                ComparatorMode.COMPARE,
-                                false,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockModelId(Blocks.COMPARATOR))
-                            )
-                            .register(
-                                ComparatorMode.COMPARE,
-                                true,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.COMPARATOR, "_on"))
-                            )
-                            .register(
-                                ComparatorMode.SUBTRACT,
-                                false,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.COMPARATOR, "_subtract"))
-                            )
-                            .register(
-                                ComparatorMode.SUBTRACT,
-                                true,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.COMPARATOR, "_on_subtract"))
-                            )
+                VariantsBlockModelDefinitionCreator.of(Blocks.COMPARATOR)
+                    .with(
+                        BlockStateVariantMap.models(Properties.COMPARATOR_MODE, Properties.POWERED)
+                            .register(ComparatorMode.COMPARE, false, createModel(ModelIds.getBlockModelId(Blocks.COMPARATOR)))
+                            .register(ComparatorMode.COMPARE, true, createModel(ModelIds.getBlockSubModelId(Blocks.COMPARATOR, "_on")))
+                            .register(ComparatorMode.SUBTRACT, false, createModel(ModelIds.getBlockSubModelId(Blocks.COMPARATOR, "_subtract")))
+                            .register(ComparatorMode.SUBTRACT, true, createModel(ModelIds.getBlockSubModelId(Blocks.COMPARATOR, "_on_subtract")))
                     )
+                    .coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
     private void registerSmoothStone() {
         TextureMap textureMap = TextureMap.all(Blocks.SMOOTH_STONE);
         TextureMap textureMap2 = TextureMap.sideEnd(TextureMap.getSubId(Blocks.SMOOTH_STONE_SLAB, "_side"), textureMap.getTexture(TextureKey.TOP));
-        Identifier identifier = Models.SLAB.upload(Blocks.SMOOTH_STONE_SLAB, textureMap2, this.modelCollector);
-        Identifier identifier2 = Models.SLAB_TOP.upload(Blocks.SMOOTH_STONE_SLAB, textureMap2, this.modelCollector);
-        Identifier identifier3 = Models.CUBE_COLUMN.uploadWithoutVariant(Blocks.SMOOTH_STONE_SLAB, "_double", textureMap2, this.modelCollector);
-        this.blockStateCollector.accept(createSlabBlockState(Blocks.SMOOTH_STONE_SLAB, identifier, identifier2, identifier3));
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.SLAB.upload(Blocks.SMOOTH_STONE_SLAB, textureMap2, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.SLAB_TOP.upload(Blocks.SMOOTH_STONE_SLAB, textureMap2, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(
+            Models.CUBE_COLUMN.uploadWithoutVariant(Blocks.SMOOTH_STONE_SLAB, "_double", textureMap2, this.modelCollector)
+        );
+        this.blockStateCollector.accept(createSlabBlockState(Blocks.SMOOTH_STONE_SLAB, weightedUnbakedModel, weightedUnbakedModel2, weightedUnbakedModel3));
         this.blockStateCollector
-            .accept(createSingletonBlockState(Blocks.SMOOTH_STONE, Models.CUBE_ALL.upload(Blocks.SMOOTH_STONE, textureMap, this.modelCollector)));
+            .accept(createSingletonBlockState(Blocks.SMOOTH_STONE, createModel(Models.CUBE_ALL.upload(Blocks.SMOOTH_STONE, textureMap, this.modelCollector))));
     }
 
     private void registerBrewingStand() {
         this.registerItemModel(Items.BREWING_STAND);
         this.blockStateCollector
             .accept(
-                MultipartBlockStateSupplier.create(Blocks.BREWING_STAND)
-                    .with(BlockStateVariant.create().put(VariantSettings.MODEL, TextureMap.getId(Blocks.BREWING_STAND)))
+                MultipartBlockModelDefinitionCreator.create(Blocks.BREWING_STAND)
+                    .with(createModel(TextureMap.getId(Blocks.BREWING_STAND)))
                     .with(
-                        When.create().set(Properties.HAS_BOTTLE_0, true),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, TextureMap.getSubId(Blocks.BREWING_STAND, "_bottle0"))
+                        createMultipartConditionBuilder().put(Properties.HAS_BOTTLE_0, true),
+                        createModel(TextureMap.getSubId(Blocks.BREWING_STAND, "_bottle0"))
                     )
                     .with(
-                        When.create().set(Properties.HAS_BOTTLE_1, true),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, TextureMap.getSubId(Blocks.BREWING_STAND, "_bottle1"))
+                        createMultipartConditionBuilder().put(Properties.HAS_BOTTLE_1, true),
+                        createModel(TextureMap.getSubId(Blocks.BREWING_STAND, "_bottle1"))
                     )
                     .with(
-                        When.create().set(Properties.HAS_BOTTLE_2, true),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, TextureMap.getSubId(Blocks.BREWING_STAND, "_bottle2"))
+                        createMultipartConditionBuilder().put(Properties.HAS_BOTTLE_2, true),
+                        createModel(TextureMap.getSubId(Blocks.BREWING_STAND, "_bottle2"))
                     )
                     .with(
-                        When.create().set(Properties.HAS_BOTTLE_0, false),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, TextureMap.getSubId(Blocks.BREWING_STAND, "_empty0"))
+                        createMultipartConditionBuilder().put(Properties.HAS_BOTTLE_0, false),
+                        createModel(TextureMap.getSubId(Blocks.BREWING_STAND, "_empty0"))
                     )
                     .with(
-                        When.create().set(Properties.HAS_BOTTLE_1, false),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, TextureMap.getSubId(Blocks.BREWING_STAND, "_empty1"))
+                        createMultipartConditionBuilder().put(Properties.HAS_BOTTLE_1, false),
+                        createModel(TextureMap.getSubId(Blocks.BREWING_STAND, "_empty1"))
                     )
                     .with(
-                        When.create().set(Properties.HAS_BOTTLE_2, false),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, TextureMap.getSubId(Blocks.BREWING_STAND, "_empty2"))
+                        createMultipartConditionBuilder().put(Properties.HAS_BOTTLE_2, false),
+                        createModel(TextureMap.getSubId(Blocks.BREWING_STAND, "_empty2"))
                     )
             );
     }
 
     private void registerMushroomBlock(Block mushroomBlock) {
-        Identifier identifier = Models.TEMPLATE_SINGLE_FACE.upload(mushroomBlock, TextureMap.texture(mushroomBlock), this.modelCollector);
-        Identifier identifier2 = ModelIds.getMinecraftNamespacedBlock("mushroom_block_inside");
+        WeightedUnbakedModel weightedUnbakedModel = createModel(
+            Models.TEMPLATE_SINGLE_FACE.upload(mushroomBlock, TextureMap.texture(mushroomBlock), this.modelCollector)
+        );
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getMinecraftNamespacedBlock("mushroom_block_inside"));
         this.blockStateCollector
             .accept(
-                MultipartBlockStateSupplier.create(mushroomBlock)
-                    .with(When.create().set(Properties.NORTH, true), BlockStateVariant.create().put(VariantSettings.MODEL, identifier))
-                    .with(
-                        When.create().set(Properties.EAST, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .with(
-                        When.create().set(Properties.SOUTH, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .with(
-                        When.create().set(Properties.WEST, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .with(
-                        When.create().set(Properties.UP, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .with(
-                        When.create().set(Properties.DOWN, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .with(When.create().set(Properties.NORTH, false), BlockStateVariant.create().put(VariantSettings.MODEL, identifier2))
-                    .with(
-                        When.create().set(Properties.EAST, false),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier2)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, false)
-                    )
-                    .with(
-                        When.create().set(Properties.SOUTH, false),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier2)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.UVLOCK, false)
-                    )
-                    .with(
-                        When.create().set(Properties.WEST, false),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier2)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, false)
-                    )
-                    .with(
-                        When.create().set(Properties.UP, false),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier2)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, false)
-                    )
-                    .with(
-                        When.create().set(Properties.DOWN, false),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier2)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, false)
-                    )
+                MultipartBlockModelDefinitionCreator.create(mushroomBlock)
+                    .with(createMultipartConditionBuilder().put(Properties.NORTH, true), weightedUnbakedModel)
+                    .with(createMultipartConditionBuilder().put(Properties.EAST, true), weightedUnbakedModel.apply(ROTATE_Y_90).apply(UV_LOCK))
+                    .with(createMultipartConditionBuilder().put(Properties.SOUTH, true), weightedUnbakedModel.apply(ROTATE_Y_180).apply(UV_LOCK))
+                    .with(createMultipartConditionBuilder().put(Properties.WEST, true), weightedUnbakedModel.apply(ROTATE_Y_270).apply(UV_LOCK))
+                    .with(createMultipartConditionBuilder().put(Properties.UP, true), weightedUnbakedModel.apply(ROTATE_X_270).apply(UV_LOCK))
+                    .with(createMultipartConditionBuilder().put(Properties.DOWN, true), weightedUnbakedModel.apply(ROTATE_X_90).apply(UV_LOCK))
+                    .with(createMultipartConditionBuilder().put(Properties.NORTH, false), weightedUnbakedModel2)
+                    .with(createMultipartConditionBuilder().put(Properties.EAST, false), weightedUnbakedModel2.apply(ROTATE_Y_90))
+                    .with(createMultipartConditionBuilder().put(Properties.SOUTH, false), weightedUnbakedModel2.apply(ROTATE_Y_180))
+                    .with(createMultipartConditionBuilder().put(Properties.WEST, false), weightedUnbakedModel2.apply(ROTATE_Y_270))
+                    .with(createMultipartConditionBuilder().put(Properties.UP, false), weightedUnbakedModel2.apply(ROTATE_X_270))
+                    .with(createMultipartConditionBuilder().put(Properties.DOWN, false), weightedUnbakedModel2.apply(ROTATE_X_90))
             );
         this.registerParentedItemModel(mushroomBlock, TexturedModel.CUBE_ALL.upload(mushroomBlock, "_inventory", this.modelCollector));
     }
@@ -2452,16 +1593,16 @@ public class BlockStateModelGenerator {
         this.registerItemModel(Items.CAKE);
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.CAKE)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.BITES)
-                            .register(0, BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockModelId(Blocks.CAKE)))
-                            .register(1, BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice1")))
-                            .register(2, BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice2")))
-                            .register(3, BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice3")))
-                            .register(4, BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice4")))
-                            .register(5, BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice5")))
-                            .register(6, BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice6")))
+                VariantsBlockModelDefinitionCreator.of(Blocks.CAKE)
+                    .with(
+                        BlockStateVariantMap.models(Properties.BITES)
+                            .register(0, createModel(ModelIds.getBlockModelId(Blocks.CAKE)))
+                            .register(1, createModel(ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice1")))
+                            .register(2, createModel(ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice2")))
+                            .register(3, createModel(ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice3")))
+                            .register(4, createModel(ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice4")))
+                            .register(5, createModel(ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice5")))
+                            .register(6, createModel(ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice6")))
                     )
             );
     }
@@ -2476,7 +1617,9 @@ public class BlockStateModelGenerator {
             .put(TextureKey.SOUTH, TextureMap.getSubId(Blocks.CARTOGRAPHY_TABLE, "_side1"))
             .put(TextureKey.WEST, TextureMap.getSubId(Blocks.CARTOGRAPHY_TABLE, "_side2"));
         this.blockStateCollector
-            .accept(createSingletonBlockState(Blocks.CARTOGRAPHY_TABLE, Models.CUBE.upload(Blocks.CARTOGRAPHY_TABLE, textureMap, this.modelCollector)));
+            .accept(
+                createSingletonBlockState(Blocks.CARTOGRAPHY_TABLE, createModel(Models.CUBE.upload(Blocks.CARTOGRAPHY_TABLE, textureMap, this.modelCollector)))
+            );
     }
 
     private void registerSmithingTable() {
@@ -2489,12 +1632,12 @@ public class BlockStateModelGenerator {
             .put(TextureKey.EAST, TextureMap.getSubId(Blocks.SMITHING_TABLE, "_side"))
             .put(TextureKey.WEST, TextureMap.getSubId(Blocks.SMITHING_TABLE, "_side"));
         this.blockStateCollector
-            .accept(createSingletonBlockState(Blocks.SMITHING_TABLE, Models.CUBE.upload(Blocks.SMITHING_TABLE, textureMap, this.modelCollector)));
+            .accept(createSingletonBlockState(Blocks.SMITHING_TABLE, createModel(Models.CUBE.upload(Blocks.SMITHING_TABLE, textureMap, this.modelCollector))));
     }
 
     private void registerCubeWithCustomTextures(Block block, Block otherTextureSource, BiFunction<Block, Block, TextureMap> texturesFactory) {
         TextureMap textureMap = texturesFactory.apply(block, otherTextureSource);
-        this.blockStateCollector.accept(createSingletonBlockState(block, Models.CUBE.upload(block, textureMap, this.modelCollector)));
+        this.blockStateCollector.accept(createSingletonBlockState(block, createModel(Models.CUBE.upload(block, textureMap, this.modelCollector))));
     }
 
     public void registerGeneric(Block block) {
@@ -2506,23 +1649,22 @@ public class BlockStateModelGenerator {
             .put(TextureKey.SOUTH, TextureMap.getSubId(block, "_south"))
             .put(TextureKey.EAST, TextureMap.getSubId(block, "_east"))
             .put(TextureKey.WEST, TextureMap.getSubId(block, "_west"));
-        this.blockStateCollector.accept(createSingletonBlockState(block, Models.CUBE.upload(block, textureMap, this.modelCollector)));
+        this.blockStateCollector.accept(createSingletonBlockState(block, createModel(Models.CUBE.upload(block, textureMap, this.modelCollector))));
     }
 
     private void registerPumpkins() {
         TextureMap textureMap = TextureMap.sideEnd(Blocks.PUMPKIN);
-        this.blockStateCollector.accept(createSingletonBlockState(Blocks.PUMPKIN, ModelIds.getBlockModelId(Blocks.PUMPKIN)));
+        this.blockStateCollector.accept(createSingletonBlockState(Blocks.PUMPKIN, createModel(ModelIds.getBlockModelId(Blocks.PUMPKIN))));
         this.registerNorthDefaultHorizontalRotatable(Blocks.CARVED_PUMPKIN, textureMap);
         this.registerNorthDefaultHorizontalRotatable(Blocks.JACK_O_LANTERN, textureMap);
     }
 
     private void registerNorthDefaultHorizontalRotatable(Block block, TextureMap texture) {
-        Identifier identifier = Models.ORIENTABLE.upload(block, texture.copyAndAdd(TextureKey.FRONT, TextureMap.getId(block)), this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(
+            Models.ORIENTABLE.upload(block, texture.copyAndAdd(TextureKey.FRONT, TextureMap.getId(block)), this.modelCollector)
+        );
         this.blockStateCollector
-            .accept(
-                VariantsBlockStateSupplier.create(block, BlockStateVariant.create().put(VariantSettings.MODEL, identifier))
-                    .coordinate(createNorthDefaultHorizontalRotationStates())
-            );
+            .accept(VariantsBlockModelDefinitionCreator.of(block, weightedUnbakedModel).coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
     }
 
     private void registerCauldrons() {
@@ -2532,105 +1674,95 @@ public class BlockStateModelGenerator {
             .accept(
                 createSingletonBlockState(
                     Blocks.LAVA_CAULDRON,
-                    Models.TEMPLATE_CAULDRON_FULL
-                        .upload(Blocks.LAVA_CAULDRON, TextureMap.cauldron(TextureMap.getSubId(Blocks.LAVA, "_still")), this.modelCollector)
+                    createModel(
+                        Models.TEMPLATE_CAULDRON_FULL
+                            .upload(Blocks.LAVA_CAULDRON, TextureMap.cauldron(TextureMap.getSubId(Blocks.LAVA, "_still")), this.modelCollector)
+                    )
                 )
             );
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.WATER_CAULDRON)
-                    .coordinate(
-                        BlockStateVariantMap.create(LeveledCauldronBlock.LEVEL)
+                VariantsBlockModelDefinitionCreator.of(Blocks.WATER_CAULDRON)
+                    .with(
+                        BlockStateVariantMap.models(LeveledCauldronBlock.LEVEL)
                             .register(
                                 1,
-                                BlockStateVariant.create()
-                                    .put(
-                                        VariantSettings.MODEL,
-                                        Models.TEMPLATE_CAULDRON_LEVEL1
-                                            .upload(
-                                                Blocks.WATER_CAULDRON,
-                                                "_level1",
-                                                TextureMap.cauldron(TextureMap.getSubId(Blocks.WATER, "_still")),
-                                                this.modelCollector
-                                            )
-                                    )
+                                createModel(
+                                    Models.TEMPLATE_CAULDRON_LEVEL1
+                                        .upload(
+                                            Blocks.WATER_CAULDRON,
+                                            "_level1",
+                                            TextureMap.cauldron(TextureMap.getSubId(Blocks.WATER, "_still")),
+                                            this.modelCollector
+                                        )
+                                )
                             )
                             .register(
                                 2,
-                                BlockStateVariant.create()
-                                    .put(
-                                        VariantSettings.MODEL,
-                                        Models.TEMPLATE_CAULDRON_LEVEL2
-                                            .upload(
-                                                Blocks.WATER_CAULDRON,
-                                                "_level2",
-                                                TextureMap.cauldron(TextureMap.getSubId(Blocks.WATER, "_still")),
-                                                this.modelCollector
-                                            )
-                                    )
+                                createModel(
+                                    Models.TEMPLATE_CAULDRON_LEVEL2
+                                        .upload(
+                                            Blocks.WATER_CAULDRON,
+                                            "_level2",
+                                            TextureMap.cauldron(TextureMap.getSubId(Blocks.WATER, "_still")),
+                                            this.modelCollector
+                                        )
+                                )
                             )
                             .register(
                                 3,
-                                BlockStateVariant.create()
-                                    .put(
-                                        VariantSettings.MODEL,
-                                        Models.TEMPLATE_CAULDRON_FULL
-                                            .upload(
-                                                Blocks.WATER_CAULDRON,
-                                                "_full",
-                                                TextureMap.cauldron(TextureMap.getSubId(Blocks.WATER, "_still")),
-                                                this.modelCollector
-                                            )
-                                    )
+                                createModel(
+                                    Models.TEMPLATE_CAULDRON_FULL
+                                        .upload(
+                                            Blocks.WATER_CAULDRON,
+                                            "_full",
+                                            TextureMap.cauldron(TextureMap.getSubId(Blocks.WATER, "_still")),
+                                            this.modelCollector
+                                        )
+                                )
                             )
                     )
             );
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.POWDER_SNOW_CAULDRON)
-                    .coordinate(
-                        BlockStateVariantMap.create(LeveledCauldronBlock.LEVEL)
+                VariantsBlockModelDefinitionCreator.of(Blocks.POWDER_SNOW_CAULDRON)
+                    .with(
+                        BlockStateVariantMap.models(LeveledCauldronBlock.LEVEL)
                             .register(
                                 1,
-                                BlockStateVariant.create()
-                                    .put(
-                                        VariantSettings.MODEL,
-                                        Models.TEMPLATE_CAULDRON_LEVEL1
-                                            .upload(
-                                                Blocks.POWDER_SNOW_CAULDRON,
-                                                "_level1",
-                                                TextureMap.cauldron(TextureMap.getId(Blocks.POWDER_SNOW)),
-                                                this.modelCollector
-                                            )
-                                    )
+                                createModel(
+                                    Models.TEMPLATE_CAULDRON_LEVEL1
+                                        .upload(
+                                            Blocks.POWDER_SNOW_CAULDRON,
+                                            "_level1",
+                                            TextureMap.cauldron(TextureMap.getId(Blocks.POWDER_SNOW)),
+                                            this.modelCollector
+                                        )
+                                )
                             )
                             .register(
                                 2,
-                                BlockStateVariant.create()
-                                    .put(
-                                        VariantSettings.MODEL,
-                                        Models.TEMPLATE_CAULDRON_LEVEL2
-                                            .upload(
-                                                Blocks.POWDER_SNOW_CAULDRON,
-                                                "_level2",
-                                                TextureMap.cauldron(TextureMap.getId(Blocks.POWDER_SNOW)),
-                                                this.modelCollector
-                                            )
-                                    )
+                                createModel(
+                                    Models.TEMPLATE_CAULDRON_LEVEL2
+                                        .upload(
+                                            Blocks.POWDER_SNOW_CAULDRON,
+                                            "_level2",
+                                            TextureMap.cauldron(TextureMap.getId(Blocks.POWDER_SNOW)),
+                                            this.modelCollector
+                                        )
+                                )
                             )
                             .register(
                                 3,
-                                BlockStateVariant.create()
-                                    .put(
-                                        VariantSettings.MODEL,
-                                        Models.TEMPLATE_CAULDRON_FULL
-                                            .upload(
-                                                Blocks.POWDER_SNOW_CAULDRON,
-                                                "_full",
-                                                TextureMap.cauldron(TextureMap.getId(Blocks.POWDER_SNOW)),
-                                                this.modelCollector
-                                            )
-                                    )
+                                createModel(
+                                    Models.TEMPLATE_CAULDRON_FULL
+                                        .upload(
+                                            Blocks.POWDER_SNOW_CAULDRON,
+                                            "_full",
+                                            TextureMap.cauldron(TextureMap.getId(Blocks.POWDER_SNOW)),
+                                            this.modelCollector
+                                        )
+                                )
                             )
                     )
             );
@@ -2638,33 +1770,33 @@ public class BlockStateModelGenerator {
 
     private void registerChorusFlower() {
         TextureMap textureMap = TextureMap.texture(Blocks.CHORUS_FLOWER);
-        Identifier identifier = Models.TEMPLATE_CHORUS_FLOWER.upload(Blocks.CHORUS_FLOWER, textureMap, this.modelCollector);
-        Identifier identifier2 = this.createSubModel(
-            Blocks.CHORUS_FLOWER, "_dead", Models.TEMPLATE_CHORUS_FLOWER, id -> textureMap.copyAndAdd(TextureKey.TEXTURE, id)
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.TEMPLATE_CHORUS_FLOWER.upload(Blocks.CHORUS_FLOWER, textureMap, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+            this.createSubModel(Blocks.CHORUS_FLOWER, "_dead", Models.TEMPLATE_CHORUS_FLOWER, id -> textureMap.copyAndAdd(TextureKey.TEXTURE, id))
         );
         this.blockStateCollector
-            .accept(VariantsBlockStateSupplier.create(Blocks.CHORUS_FLOWER).coordinate(createValueFencedModelMap(Properties.AGE_5, 5, identifier2, identifier)));
+            .accept(
+                VariantsBlockModelDefinitionCreator.of(Blocks.CHORUS_FLOWER)
+                    .with(createValueFencedModelMap(Properties.AGE_5, 5, weightedUnbakedModel2, weightedUnbakedModel))
+            );
     }
 
     private void registerCrafter() {
-        Identifier identifier = ModelIds.getBlockModelId(Blocks.CRAFTER);
-        Identifier identifier2 = ModelIds.getBlockSubModelId(Blocks.CRAFTER, "_triggered");
-        Identifier identifier3 = ModelIds.getBlockSubModelId(Blocks.CRAFTER, "_crafting");
-        Identifier identifier4 = ModelIds.getBlockSubModelId(Blocks.CRAFTER, "_crafting_triggered");
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(Blocks.CRAFTER));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.CRAFTER, "_triggered"));
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(ModelIds.getBlockSubModelId(Blocks.CRAFTER, "_crafting"));
+        WeightedUnbakedModel weightedUnbakedModel4 = createModel(ModelIds.getBlockSubModelId(Blocks.CRAFTER, "_crafting_triggered"));
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.CRAFTER)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.ORIENTATION)
-                            .register(orientation -> this.addJigsawOrientationToVariant(orientation, BlockStateVariant.create()))
+                VariantsBlockModelDefinitionCreator.of(Blocks.CRAFTER)
+                    .with(
+                        BlockStateVariantMap.models(Properties.TRIGGERED, CrafterBlock.CRAFTING)
+                            .register(false, false, weightedUnbakedModel)
+                            .register(true, true, weightedUnbakedModel4)
+                            .register(true, false, weightedUnbakedModel2)
+                            .register(false, true, weightedUnbakedModel3)
                     )
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.TRIGGERED, CrafterBlock.CRAFTING)
-                            .register(false, false, BlockStateVariant.create().put(VariantSettings.MODEL, identifier))
-                            .register(true, true, BlockStateVariant.create().put(VariantSettings.MODEL, identifier4))
-                            .register(true, false, BlockStateVariant.create().put(VariantSettings.MODEL, identifier2))
-                            .register(false, true, BlockStateVariant.create().put(VariantSettings.MODEL, identifier3))
-                    )
+                    .coordinate(BlockStateVariantMap.operations(Properties.ORIENTATION).generate(BlockStateModelGenerator::addJigsawOrientationToVariant))
             );
     }
 
@@ -2676,201 +1808,97 @@ public class BlockStateModelGenerator {
         TextureMap textureMap2 = new TextureMap()
             .put(TextureKey.SIDE, TextureMap.getSubId(Blocks.FURNACE, "_top"))
             .put(TextureKey.FRONT, TextureMap.getSubId(block, "_front_vertical"));
-        Identifier identifier = Models.ORIENTABLE.upload(block, textureMap, this.modelCollector);
-        Identifier identifier2 = Models.ORIENTABLE_VERTICAL.upload(block, textureMap2, this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.ORIENTABLE.upload(block, textureMap, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.ORIENTABLE_VERTICAL.upload(block, textureMap2, this.modelCollector));
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(block)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.FACING)
-                            .register(
-                                Direction.DOWN,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier2).put(VariantSettings.X, VariantSettings.Rotation.R180)
-                            )
-                            .register(Direction.UP, BlockStateVariant.create().put(VariantSettings.MODEL, identifier2))
-                            .register(Direction.NORTH, BlockStateVariant.create().put(VariantSettings.MODEL, identifier))
-                            .register(
-                                Direction.EAST,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            )
-                            .register(
-                                Direction.SOUTH,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier).put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            )
-                            .register(
-                                Direction.WEST,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier).put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            )
+                VariantsBlockModelDefinitionCreator.of(block)
+                    .with(
+                        BlockStateVariantMap.models(Properties.FACING)
+                            .register(Direction.DOWN, weightedUnbakedModel2.apply(ROTATE_X_180))
+                            .register(Direction.UP, weightedUnbakedModel2)
+                            .register(Direction.NORTH, weightedUnbakedModel)
+                            .register(Direction.EAST, weightedUnbakedModel.apply(ROTATE_Y_90))
+                            .register(Direction.SOUTH, weightedUnbakedModel.apply(ROTATE_Y_180))
+                            .register(Direction.WEST, weightedUnbakedModel.apply(ROTATE_Y_270))
                     )
             );
     }
 
     private void registerEndPortalFrame() {
-        Identifier identifier = ModelIds.getBlockModelId(Blocks.END_PORTAL_FRAME);
-        Identifier identifier2 = ModelIds.getBlockSubModelId(Blocks.END_PORTAL_FRAME, "_filled");
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(Blocks.END_PORTAL_FRAME));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.END_PORTAL_FRAME, "_filled"));
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.END_PORTAL_FRAME)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.EYE)
-                            .register(false, BlockStateVariant.create().put(VariantSettings.MODEL, identifier))
-                            .register(true, BlockStateVariant.create().put(VariantSettings.MODEL, identifier2))
-                    )
-                    .coordinate(createSouthDefaultHorizontalRotationStates())
+                VariantsBlockModelDefinitionCreator.of(Blocks.END_PORTAL_FRAME)
+                    .with(BlockStateVariantMap.models(Properties.EYE).register(false, weightedUnbakedModel).register(true, weightedUnbakedModel2))
+                    .coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
     private void registerChorusPlant() {
-        Identifier identifier = ModelIds.getBlockSubModelId(Blocks.CHORUS_PLANT, "_side");
-        Identifier identifier2 = ModelIds.getBlockSubModelId(Blocks.CHORUS_PLANT, "_noside");
-        Identifier identifier3 = ModelIds.getBlockSubModelId(Blocks.CHORUS_PLANT, "_noside1");
-        Identifier identifier4 = ModelIds.getBlockSubModelId(Blocks.CHORUS_PLANT, "_noside2");
-        Identifier identifier5 = ModelIds.getBlockSubModelId(Blocks.CHORUS_PLANT, "_noside3");
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockSubModelId(Blocks.CHORUS_PLANT, "_side"));
+        ModelVariant modelVariant = createModelVariant(ModelIds.getBlockSubModelId(Blocks.CHORUS_PLANT, "_noside"));
+        ModelVariant modelVariant2 = createModelVariant(ModelIds.getBlockSubModelId(Blocks.CHORUS_PLANT, "_noside1"));
+        ModelVariant modelVariant3 = createModelVariant(ModelIds.getBlockSubModelId(Blocks.CHORUS_PLANT, "_noside2"));
+        ModelVariant modelVariant4 = createModelVariant(ModelIds.getBlockSubModelId(Blocks.CHORUS_PLANT, "_noside3"));
         this.blockStateCollector
             .accept(
-                MultipartBlockStateSupplier.create(Blocks.CHORUS_PLANT)
-                    .with(When.create().set(Properties.NORTH, true), BlockStateVariant.create().put(VariantSettings.MODEL, identifier))
+                MultipartBlockModelDefinitionCreator.create(Blocks.CHORUS_PLANT)
+                    .with(createMultipartConditionBuilder().put(Properties.NORTH, true), weightedUnbakedModel)
+                    .with(createMultipartConditionBuilder().put(Properties.EAST, true), weightedUnbakedModel.apply(ROTATE_Y_90).apply(UV_LOCK))
+                    .with(createMultipartConditionBuilder().put(Properties.SOUTH, true), weightedUnbakedModel.apply(ROTATE_Y_180).apply(UV_LOCK))
+                    .with(createMultipartConditionBuilder().put(Properties.WEST, true), weightedUnbakedModel.apply(ROTATE_Y_270).apply(UV_LOCK))
+                    .with(createMultipartConditionBuilder().put(Properties.UP, true), weightedUnbakedModel.apply(ROTATE_X_270).apply(UV_LOCK))
+                    .with(createMultipartConditionBuilder().put(Properties.DOWN, true), weightedUnbakedModel.apply(ROTATE_X_90).apply(UV_LOCK))
                     .with(
-                        When.create().set(Properties.EAST, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true)
+                        createMultipartConditionBuilder().put(Properties.NORTH, false),
+                        createModel(modelVariant.with(WEIGHT_2), modelVariant2, modelVariant3, modelVariant4)
                     )
                     .with(
-                        When.create().set(Properties.SOUTH, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.UVLOCK, true)
+                        createMultipartConditionBuilder().put(Properties.EAST, false),
+                        createModel(
+                            modelVariant2.with(ROTATE_Y_90).with(UV_LOCK),
+                            modelVariant3.with(ROTATE_Y_90).with(UV_LOCK),
+                            modelVariant4.with(ROTATE_Y_90).with(UV_LOCK),
+                            modelVariant.with(WEIGHT_2).with(ROTATE_Y_90).with(UV_LOCK)
+                        )
                     )
                     .with(
-                        When.create().set(Properties.WEST, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, true)
+                        createMultipartConditionBuilder().put(Properties.SOUTH, false),
+                        createModel(
+                            modelVariant3.with(ROTATE_Y_180).with(UV_LOCK),
+                            modelVariant4.with(ROTATE_Y_180).with(UV_LOCK),
+                            modelVariant.with(WEIGHT_2).with(ROTATE_Y_180).with(UV_LOCK),
+                            modelVariant2.with(ROTATE_Y_180).with(UV_LOCK)
+                        )
                     )
                     .with(
-                        When.create().set(Properties.UP, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, true)
+                        createMultipartConditionBuilder().put(Properties.WEST, false),
+                        createModel(
+                            modelVariant4.with(ROTATE_Y_270).with(UV_LOCK),
+                            modelVariant.with(WEIGHT_2).with(ROTATE_Y_270).with(UV_LOCK),
+                            modelVariant2.with(ROTATE_Y_270).with(UV_LOCK),
+                            modelVariant3.with(ROTATE_Y_270).with(UV_LOCK)
+                        )
                     )
                     .with(
-                        When.create().set(Properties.DOWN, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true)
+                        createMultipartConditionBuilder().put(Properties.UP, false),
+                        createModel(
+                            modelVariant.with(WEIGHT_2).with(ROTATE_X_270).with(UV_LOCK),
+                            modelVariant4.with(ROTATE_X_270).with(UV_LOCK),
+                            modelVariant2.with(ROTATE_X_270).with(UV_LOCK),
+                            modelVariant3.with(ROTATE_X_270).with(UV_LOCK)
+                        )
                     )
                     .with(
-                        When.create().set(Properties.NORTH, false),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier2).put(VariantSettings.WEIGHT, 2),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier3),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier4),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier5)
-                    )
-                    .with(
-                        When.create().set(Properties.EAST, false),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier3)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier4)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier5)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier2)
-                            .put(VariantSettings.WEIGHT, 2)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .with(
-                        When.create().set(Properties.SOUTH, false),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier4)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.UVLOCK, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier5)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.UVLOCK, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier2)
-                            .put(VariantSettings.WEIGHT, 2)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.UVLOCK, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier3)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .with(
-                        When.create().set(Properties.WEST, false),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier5)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier2)
-                            .put(VariantSettings.WEIGHT, 2)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier3)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier4)
-                            .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .with(
-                        When.create().set(Properties.UP, false),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier2)
-                            .put(VariantSettings.WEIGHT, 2)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier5)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier3)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier4)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R270)
-                            .put(VariantSettings.UVLOCK, true)
-                    )
-                    .with(
-                        When.create().set(Properties.DOWN, false),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier5)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier4)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier3)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true),
-                        BlockStateVariant.create()
-                            .put(VariantSettings.MODEL, identifier2)
-                            .put(VariantSettings.WEIGHT, 2)
-                            .put(VariantSettings.X, VariantSettings.Rotation.R90)
-                            .put(VariantSettings.UVLOCK, true)
+                        createMultipartConditionBuilder().put(Properties.DOWN, false),
+                        createModel(
+                            modelVariant4.with(ROTATE_X_90).with(UV_LOCK),
+                            modelVariant3.with(ROTATE_X_90).with(UV_LOCK),
+                            modelVariant2.with(ROTATE_X_90).with(UV_LOCK),
+                            modelVariant.with(WEIGHT_2).with(ROTATE_X_90).with(UV_LOCK)
+                        )
                     )
             );
     }
@@ -2878,82 +1906,57 @@ public class BlockStateModelGenerator {
     private void registerComposter() {
         this.blockStateCollector
             .accept(
-                MultipartBlockStateSupplier.create(Blocks.COMPOSTER)
-                    .with(BlockStateVariant.create().put(VariantSettings.MODEL, TextureMap.getId(Blocks.COMPOSTER)))
-                    .with(
-                        When.create().set(Properties.LEVEL_8, 1),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, TextureMap.getSubId(Blocks.COMPOSTER, "_contents1"))
-                    )
-                    .with(
-                        When.create().set(Properties.LEVEL_8, 2),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, TextureMap.getSubId(Blocks.COMPOSTER, "_contents2"))
-                    )
-                    .with(
-                        When.create().set(Properties.LEVEL_8, 3),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, TextureMap.getSubId(Blocks.COMPOSTER, "_contents3"))
-                    )
-                    .with(
-                        When.create().set(Properties.LEVEL_8, 4),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, TextureMap.getSubId(Blocks.COMPOSTER, "_contents4"))
-                    )
-                    .with(
-                        When.create().set(Properties.LEVEL_8, 5),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, TextureMap.getSubId(Blocks.COMPOSTER, "_contents5"))
-                    )
-                    .with(
-                        When.create().set(Properties.LEVEL_8, 6),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, TextureMap.getSubId(Blocks.COMPOSTER, "_contents6"))
-                    )
-                    .with(
-                        When.create().set(Properties.LEVEL_8, 7),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, TextureMap.getSubId(Blocks.COMPOSTER, "_contents7"))
-                    )
-                    .with(
-                        When.create().set(Properties.LEVEL_8, 8),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, TextureMap.getSubId(Blocks.COMPOSTER, "_contents_ready"))
-                    )
+                MultipartBlockModelDefinitionCreator.create(Blocks.COMPOSTER)
+                    .with(createModel(TextureMap.getId(Blocks.COMPOSTER)))
+                    .with(createMultipartConditionBuilder().put(Properties.LEVEL_8, 1), createModel(TextureMap.getSubId(Blocks.COMPOSTER, "_contents1")))
+                    .with(createMultipartConditionBuilder().put(Properties.LEVEL_8, 2), createModel(TextureMap.getSubId(Blocks.COMPOSTER, "_contents2")))
+                    .with(createMultipartConditionBuilder().put(Properties.LEVEL_8, 3), createModel(TextureMap.getSubId(Blocks.COMPOSTER, "_contents3")))
+                    .with(createMultipartConditionBuilder().put(Properties.LEVEL_8, 4), createModel(TextureMap.getSubId(Blocks.COMPOSTER, "_contents4")))
+                    .with(createMultipartConditionBuilder().put(Properties.LEVEL_8, 5), createModel(TextureMap.getSubId(Blocks.COMPOSTER, "_contents5")))
+                    .with(createMultipartConditionBuilder().put(Properties.LEVEL_8, 6), createModel(TextureMap.getSubId(Blocks.COMPOSTER, "_contents6")))
+                    .with(createMultipartConditionBuilder().put(Properties.LEVEL_8, 7), createModel(TextureMap.getSubId(Blocks.COMPOSTER, "_contents7")))
+                    .with(createMultipartConditionBuilder().put(Properties.LEVEL_8, 8), createModel(TextureMap.getSubId(Blocks.COMPOSTER, "_contents_ready")))
             );
     }
 
     private void registerCopperBulb(Block copperBulbBlock) {
-        Identifier identifier = Models.CUBE_ALL.upload(copperBulbBlock, TextureMap.all(copperBulbBlock), this.modelCollector);
-        Identifier identifier2 = this.createSubModel(copperBulbBlock, "_powered", Models.CUBE_ALL, TextureMap::all);
-        Identifier identifier3 = this.createSubModel(copperBulbBlock, "_lit", Models.CUBE_ALL, TextureMap::all);
-        Identifier identifier4 = this.createSubModel(copperBulbBlock, "_lit_powered", Models.CUBE_ALL, TextureMap::all);
-        this.blockStateCollector.accept(this.createCopperBulbBlockState(copperBulbBlock, identifier, identifier3, identifier2, identifier4));
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.CUBE_ALL.upload(copperBulbBlock, TextureMap.all(copperBulbBlock), this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(this.createSubModel(copperBulbBlock, "_powered", Models.CUBE_ALL, TextureMap::all));
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(this.createSubModel(copperBulbBlock, "_lit", Models.CUBE_ALL, TextureMap::all));
+        WeightedUnbakedModel weightedUnbakedModel4 = createModel(this.createSubModel(copperBulbBlock, "_lit_powered", Models.CUBE_ALL, TextureMap::all));
+        this.blockStateCollector
+            .accept(createCopperBulbBlockState(copperBulbBlock, weightedUnbakedModel, weightedUnbakedModel3, weightedUnbakedModel2, weightedUnbakedModel4));
     }
 
-    private BlockStateSupplier createCopperBulbBlockState(
-        Block copperBulbBlock, Identifier modelId, Identifier litModelId, Identifier poweredModelId, Identifier litPoweredModelId
+    private static BlockModelDefinitionCreator createCopperBulbBlockState(
+        Block block,
+        WeightedUnbakedModel unlitUnpoweredModel,
+        WeightedUnbakedModel litUnpoweredModel,
+        WeightedUnbakedModel unlitPoweredModel,
+        WeightedUnbakedModel litPoweredModel
     ) {
-        return VariantsBlockStateSupplier.create(copperBulbBlock)
-            .coordinate(
-                BlockStateVariantMap.create(Properties.LIT, Properties.POWERED)
-                    .register(
-                        (lit, powered) -> lit
-                            ? BlockStateVariant.create().put(VariantSettings.MODEL, powered ? litPoweredModelId : litModelId)
-                            : BlockStateVariant.create().put(VariantSettings.MODEL, powered ? poweredModelId : modelId)
-                    )
-            );
+        return VariantsBlockModelDefinitionCreator.of(block).with(BlockStateVariantMap.models(Properties.LIT, Properties.POWERED).generate((lit, powered) -> {
+            if (lit) {
+                return powered ? litPoweredModel : litUnpoweredModel;
+            } else {
+                return powered ? unlitPoweredModel : unlitUnpoweredModel;
+            }
+        }));
     }
 
     private void registerWaxedCopperBulb(Block unwaxedCopperBulbBlock, Block waxedCopperBulbBlock) {
-        Identifier identifier = ModelIds.getBlockModelId(unwaxedCopperBulbBlock);
-        Identifier identifier2 = ModelIds.getBlockSubModelId(unwaxedCopperBulbBlock, "_powered");
-        Identifier identifier3 = ModelIds.getBlockSubModelId(unwaxedCopperBulbBlock, "_lit");
-        Identifier identifier4 = ModelIds.getBlockSubModelId(unwaxedCopperBulbBlock, "_lit_powered");
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(unwaxedCopperBulbBlock));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(unwaxedCopperBulbBlock, "_powered"));
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(ModelIds.getBlockSubModelId(unwaxedCopperBulbBlock, "_lit"));
+        WeightedUnbakedModel weightedUnbakedModel4 = createModel(ModelIds.getBlockSubModelId(unwaxedCopperBulbBlock, "_lit_powered"));
         this.itemModelOutput.acceptAlias(unwaxedCopperBulbBlock.asItem(), waxedCopperBulbBlock.asItem());
-        this.blockStateCollector.accept(this.createCopperBulbBlockState(waxedCopperBulbBlock, identifier, identifier3, identifier2, identifier4));
+        this.blockStateCollector
+            .accept(createCopperBulbBlockState(waxedCopperBulbBlock, weightedUnbakedModel, weightedUnbakedModel3, weightedUnbakedModel2, weightedUnbakedModel4));
     }
 
     private void registerAmethyst(Block block) {
-        this.blockStateCollector
-            .accept(
-                VariantsBlockStateSupplier.create(
-                        block, BlockStateVariant.create().put(VariantSettings.MODEL, Models.CROSS.upload(block, TextureMap.cross(block), this.modelCollector))
-                    )
-                    .coordinate(this.createUpDefaultFacingVariantMap())
-            );
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.CROSS.upload(block, TextureMap.cross(block), this.modelCollector));
+        this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(block, weightedUnbakedModel).coordinate(UP_DEFAULT_ROTATION_OPERATIONS));
     }
 
     private void registerAmethysts() {
@@ -2964,7 +1967,7 @@ public class BlockStateModelGenerator {
     }
 
     private void registerPointedDripstone() {
-        BlockStateVariantMap.DoubleProperty<Direction, Thickness> doubleProperty = BlockStateVariantMap.create(
+        BlockStateVariantMap.DoubleProperty<WeightedUnbakedModel, Direction, Thickness> doubleProperty = BlockStateVariantMap.models(
             Properties.VERTICAL_DIRECTION, Properties.THICKNESS
         );
 
@@ -2976,14 +1979,13 @@ public class BlockStateModelGenerator {
             doubleProperty.register(Direction.DOWN, thickness2, this.getDripstoneVariant(Direction.DOWN, thickness2));
         }
 
-        this.blockStateCollector.accept(VariantsBlockStateSupplier.create(Blocks.POINTED_DRIPSTONE).coordinate(doubleProperty));
+        this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(Blocks.POINTED_DRIPSTONE).with(doubleProperty));
     }
 
-    private BlockStateVariant getDripstoneVariant(Direction direction, Thickness thickness) {
+    private WeightedUnbakedModel getDripstoneVariant(Direction direction, Thickness thickness) {
         String string = "_" + direction.asString() + "_" + thickness.asString();
         TextureMap textureMap = TextureMap.cross(TextureMap.getSubId(Blocks.POINTED_DRIPSTONE, string));
-        return BlockStateVariant.create()
-            .put(VariantSettings.MODEL, Models.POINTED_DRIPSTONE.upload(Blocks.POINTED_DRIPSTONE, string, textureMap, this.modelCollector));
+        return createModel(Models.POINTED_DRIPSTONE.upload(Blocks.POINTED_DRIPSTONE, string, textureMap, this.modelCollector));
     }
 
     private void registerNetherrackBottomCustomTop(Block block) {
@@ -2991,7 +1993,7 @@ public class BlockStateModelGenerator {
             .put(TextureKey.BOTTOM, TextureMap.getId(Blocks.NETHERRACK))
             .put(TextureKey.TOP, TextureMap.getId(block))
             .put(TextureKey.SIDE, TextureMap.getSubId(block, "_side"));
-        this.blockStateCollector.accept(createSingletonBlockState(block, Models.CUBE_BOTTOM_TOP.upload(block, textureMap, this.modelCollector)));
+        this.blockStateCollector.accept(createSingletonBlockState(block, createModel(Models.CUBE_BOTTOM_TOP.upload(block, textureMap, this.modelCollector))));
     }
 
     private void registerDaylightDetector() {
@@ -3002,25 +2004,16 @@ public class BlockStateModelGenerator {
             .put(TextureKey.SIDE, identifier);
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.DAYLIGHT_DETECTOR)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.INVERTED)
-                            .register(
-                                false,
-                                BlockStateVariant.create()
-                                    .put(
-                                        VariantSettings.MODEL,
-                                        Models.TEMPLATE_DAYLIGHT_DETECTOR.upload(Blocks.DAYLIGHT_DETECTOR, textureMap, this.modelCollector)
-                                    )
-                            )
+                VariantsBlockModelDefinitionCreator.of(Blocks.DAYLIGHT_DETECTOR)
+                    .with(
+                        BlockStateVariantMap.models(Properties.INVERTED)
+                            .register(false, createModel(Models.TEMPLATE_DAYLIGHT_DETECTOR.upload(Blocks.DAYLIGHT_DETECTOR, textureMap, this.modelCollector)))
                             .register(
                                 true,
-                                BlockStateVariant.create()
-                                    .put(
-                                        VariantSettings.MODEL,
-                                        Models.TEMPLATE_DAYLIGHT_DETECTOR
-                                            .upload(ModelIds.getBlockSubModelId(Blocks.DAYLIGHT_DETECTOR, "_inverted"), textureMap2, this.modelCollector)
-                                    )
+                                createModel(
+                                    Models.TEMPLATE_DAYLIGHT_DETECTOR
+                                        .upload(ModelIds.getBlockSubModelId(Blocks.DAYLIGHT_DETECTOR, "_inverted"), textureMap2, this.modelCollector)
+                                )
                             )
                     )
             );
@@ -3028,21 +2021,18 @@ public class BlockStateModelGenerator {
 
     private void registerRod(Block block) {
         this.blockStateCollector
-            .accept(
-                VariantsBlockStateSupplier.create(block, BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockModelId(block)))
-                    .coordinate(this.createUpDefaultFacingVariantMap())
-            );
+            .accept(VariantsBlockModelDefinitionCreator.of(block, createModel(ModelIds.getBlockModelId(block))).coordinate(UP_DEFAULT_ROTATION_OPERATIONS));
     }
 
     private void registerLightningRod() {
         Block block = Blocks.LIGHTNING_ROD;
-        Identifier identifier = ModelIds.getBlockSubModelId(block, "_on");
-        Identifier identifier2 = ModelIds.getBlockModelId(block);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockSubModelId(block, "_on"));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockModelId(block));
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(block, BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockModelId(block)))
-                    .coordinate(this.createUpDefaultFacingVariantMap())
-                    .coordinate(createBooleanModelMap(Properties.POWERED, identifier, identifier2))
+                VariantsBlockModelDefinitionCreator.of(block)
+                    .with(createBooleanModelMap(Properties.POWERED, weightedUnbakedModel, weightedUnbakedModel2))
+                    .coordinate(UP_DEFAULT_ROTATION_OPERATIONS)
             );
     }
 
@@ -3051,148 +2041,143 @@ public class BlockStateModelGenerator {
         TextureMap textureMap2 = new TextureMap()
             .put(TextureKey.DIRT, TextureMap.getId(Blocks.DIRT))
             .put(TextureKey.TOP, TextureMap.getSubId(Blocks.FARMLAND, "_moist"));
-        Identifier identifier = Models.TEMPLATE_FARMLAND.upload(Blocks.FARMLAND, textureMap, this.modelCollector);
-        Identifier identifier2 = Models.TEMPLATE_FARMLAND.upload(TextureMap.getSubId(Blocks.FARMLAND, "_moist"), textureMap2, this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.TEMPLATE_FARMLAND.upload(Blocks.FARMLAND, textureMap, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+            Models.TEMPLATE_FARMLAND.upload(TextureMap.getSubId(Blocks.FARMLAND, "_moist"), textureMap2, this.modelCollector)
+        );
         this.blockStateCollector
-            .accept(VariantsBlockStateSupplier.create(Blocks.FARMLAND).coordinate(createValueFencedModelMap(Properties.MOISTURE, 7, identifier2, identifier)));
+            .accept(
+                VariantsBlockModelDefinitionCreator.of(Blocks.FARMLAND)
+                    .with(createValueFencedModelMap(Properties.MOISTURE, 7, weightedUnbakedModel2, weightedUnbakedModel))
+            );
     }
 
-    private List<Identifier> getFireFloorModels(Block texture) {
-        Identifier identifier = Models.TEMPLATE_FIRE_FLOOR
-            .upload(ModelIds.getBlockSubModelId(texture, "_floor0"), TextureMap.fire0(texture), this.modelCollector);
-        Identifier identifier2 = Models.TEMPLATE_FIRE_FLOOR
-            .upload(ModelIds.getBlockSubModelId(texture, "_floor1"), TextureMap.fire1(texture), this.modelCollector);
-        return ImmutableList.of(identifier, identifier2);
+    private WeightedUnbakedModel getFireFloorModels(Block texture) {
+        return createModel(
+            createModelVariant(
+                Models.TEMPLATE_FIRE_FLOOR.upload(ModelIds.getBlockSubModelId(texture, "_floor0"), TextureMap.fire0(texture), this.modelCollector)
+            ),
+            createModelVariant(
+                Models.TEMPLATE_FIRE_FLOOR.upload(ModelIds.getBlockSubModelId(texture, "_floor1"), TextureMap.fire1(texture), this.modelCollector)
+            )
+        );
     }
 
-    private List<Identifier> getFireSideModels(Block texture) {
-        Identifier identifier = Models.TEMPLATE_FIRE_SIDE
-            .upload(ModelIds.getBlockSubModelId(texture, "_side0"), TextureMap.fire0(texture), this.modelCollector);
-        Identifier identifier2 = Models.TEMPLATE_FIRE_SIDE
-            .upload(ModelIds.getBlockSubModelId(texture, "_side1"), TextureMap.fire1(texture), this.modelCollector);
-        Identifier identifier3 = Models.TEMPLATE_FIRE_SIDE_ALT
-            .upload(ModelIds.getBlockSubModelId(texture, "_side_alt0"), TextureMap.fire0(texture), this.modelCollector);
-        Identifier identifier4 = Models.TEMPLATE_FIRE_SIDE_ALT
-            .upload(ModelIds.getBlockSubModelId(texture, "_side_alt1"), TextureMap.fire1(texture), this.modelCollector);
-        return ImmutableList.of(identifier, identifier2, identifier3, identifier4);
+    private WeightedUnbakedModel getFireSideModels(Block texture) {
+        return createModel(
+            createModelVariant(Models.TEMPLATE_FIRE_SIDE.upload(ModelIds.getBlockSubModelId(texture, "_side0"), TextureMap.fire0(texture), this.modelCollector)),
+            createModelVariant(Models.TEMPLATE_FIRE_SIDE.upload(ModelIds.getBlockSubModelId(texture, "_side1"), TextureMap.fire1(texture), this.modelCollector)),
+            createModelVariant(
+                Models.TEMPLATE_FIRE_SIDE_ALT.upload(ModelIds.getBlockSubModelId(texture, "_side_alt0"), TextureMap.fire0(texture), this.modelCollector)
+            ),
+            createModelVariant(
+                Models.TEMPLATE_FIRE_SIDE_ALT.upload(ModelIds.getBlockSubModelId(texture, "_side_alt1"), TextureMap.fire1(texture), this.modelCollector)
+            )
+        );
     }
 
-    private List<Identifier> getFireUpModels(Block texture) {
-        Identifier identifier = Models.TEMPLATE_FIRE_UP.upload(ModelIds.getBlockSubModelId(texture, "_up0"), TextureMap.fire0(texture), this.modelCollector);
-        Identifier identifier2 = Models.TEMPLATE_FIRE_UP.upload(ModelIds.getBlockSubModelId(texture, "_up1"), TextureMap.fire1(texture), this.modelCollector);
-        Identifier identifier3 = Models.TEMPLATE_FIRE_UP_ALT
-            .upload(ModelIds.getBlockSubModelId(texture, "_up_alt0"), TextureMap.fire0(texture), this.modelCollector);
-        Identifier identifier4 = Models.TEMPLATE_FIRE_UP_ALT
-            .upload(ModelIds.getBlockSubModelId(texture, "_up_alt1"), TextureMap.fire1(texture), this.modelCollector);
-        return ImmutableList.of(identifier, identifier2, identifier3, identifier4);
-    }
-
-    private static List<BlockStateVariant> buildBlockStateVariants(List<Identifier> modelIds, UnaryOperator<BlockStateVariant> processor) {
-        return modelIds.stream().map(modelId -> BlockStateVariant.create().put(VariantSettings.MODEL, modelId)).map(processor).collect(Collectors.toList());
+    private WeightedUnbakedModel getFireUpModels(Block texture) {
+        return createModel(
+            createModelVariant(Models.TEMPLATE_FIRE_UP.upload(ModelIds.getBlockSubModelId(texture, "_up0"), TextureMap.fire0(texture), this.modelCollector)),
+            createModelVariant(Models.TEMPLATE_FIRE_UP.upload(ModelIds.getBlockSubModelId(texture, "_up1"), TextureMap.fire1(texture), this.modelCollector)),
+            createModelVariant(
+                Models.TEMPLATE_FIRE_UP_ALT.upload(ModelIds.getBlockSubModelId(texture, "_up_alt0"), TextureMap.fire0(texture), this.modelCollector)
+            ),
+            createModelVariant(
+                Models.TEMPLATE_FIRE_UP_ALT.upload(ModelIds.getBlockSubModelId(texture, "_up_alt1"), TextureMap.fire1(texture), this.modelCollector)
+            )
+        );
     }
 
     private void registerFire() {
-        When when = When.create()
-            .set(Properties.NORTH, false)
-            .set(Properties.EAST, false)
-            .set(Properties.SOUTH, false)
-            .set(Properties.WEST, false)
-            .set(Properties.UP, false);
-        List<Identifier> list = this.getFireFloorModels(Blocks.FIRE);
-        List<Identifier> list2 = this.getFireSideModels(Blocks.FIRE);
-        List<Identifier> list3 = this.getFireUpModels(Blocks.FIRE);
+        MultipartModelConditionBuilder multipartModelConditionBuilder = createMultipartConditionBuilder()
+            .put(Properties.NORTH, false)
+            .put(Properties.EAST, false)
+            .put(Properties.SOUTH, false)
+            .put(Properties.WEST, false)
+            .put(Properties.UP, false);
+        WeightedUnbakedModel weightedUnbakedModel = this.getFireFloorModels(Blocks.FIRE);
+        WeightedUnbakedModel weightedUnbakedModel2 = this.getFireSideModels(Blocks.FIRE);
+        WeightedUnbakedModel weightedUnbakedModel3 = this.getFireUpModels(Blocks.FIRE);
         this.blockStateCollector
             .accept(
-                MultipartBlockStateSupplier.create(Blocks.FIRE)
-                    .with(when, buildBlockStateVariants(list, variant -> variant))
-                    .with(When.anyOf(When.create().set(Properties.NORTH, true), when), buildBlockStateVariants(list2, variant -> variant))
+                MultipartBlockModelDefinitionCreator.create(Blocks.FIRE)
+                    .with(multipartModelConditionBuilder, weightedUnbakedModel)
+                    .with(or(createMultipartConditionBuilder().put(Properties.NORTH, true), multipartModelConditionBuilder), weightedUnbakedModel2)
                     .with(
-                        When.anyOf(When.create().set(Properties.EAST, true), when),
-                        buildBlockStateVariants(list2, variant -> variant.put(VariantSettings.Y, VariantSettings.Rotation.R90))
+                        or(createMultipartConditionBuilder().put(Properties.EAST, true), multipartModelConditionBuilder),
+                        weightedUnbakedModel2.apply(ROTATE_Y_90)
                     )
                     .with(
-                        When.anyOf(When.create().set(Properties.SOUTH, true), when),
-                        buildBlockStateVariants(list2, variant -> variant.put(VariantSettings.Y, VariantSettings.Rotation.R180))
+                        or(createMultipartConditionBuilder().put(Properties.SOUTH, true), multipartModelConditionBuilder),
+                        weightedUnbakedModel2.apply(ROTATE_Y_180)
                     )
                     .with(
-                        When.anyOf(When.create().set(Properties.WEST, true), when),
-                        buildBlockStateVariants(list2, variant -> variant.put(VariantSettings.Y, VariantSettings.Rotation.R270))
+                        or(createMultipartConditionBuilder().put(Properties.WEST, true), multipartModelConditionBuilder),
+                        weightedUnbakedModel2.apply(ROTATE_Y_270)
                     )
-                    .with(When.create().set(Properties.UP, true), buildBlockStateVariants(list3, variant -> variant))
+                    .with(createMultipartConditionBuilder().put(Properties.UP, true), weightedUnbakedModel3)
             );
     }
 
     private void registerSoulFire() {
-        List<Identifier> list = this.getFireFloorModels(Blocks.SOUL_FIRE);
-        List<Identifier> list2 = this.getFireSideModels(Blocks.SOUL_FIRE);
+        WeightedUnbakedModel weightedUnbakedModel = this.getFireFloorModels(Blocks.SOUL_FIRE);
+        WeightedUnbakedModel weightedUnbakedModel2 = this.getFireSideModels(Blocks.SOUL_FIRE);
         this.blockStateCollector
             .accept(
-                MultipartBlockStateSupplier.create(Blocks.SOUL_FIRE)
-                    .with(buildBlockStateVariants(list, variant -> variant))
-                    .with(buildBlockStateVariants(list2, variant -> variant))
-                    .with(buildBlockStateVariants(list2, variant -> variant.put(VariantSettings.Y, VariantSettings.Rotation.R90)))
-                    .with(buildBlockStateVariants(list2, variant -> variant.put(VariantSettings.Y, VariantSettings.Rotation.R180)))
-                    .with(buildBlockStateVariants(list2, variant -> variant.put(VariantSettings.Y, VariantSettings.Rotation.R270)))
+                MultipartBlockModelDefinitionCreator.create(Blocks.SOUL_FIRE)
+                    .with(weightedUnbakedModel)
+                    .with(weightedUnbakedModel2)
+                    .with(weightedUnbakedModel2.apply(ROTATE_Y_90))
+                    .with(weightedUnbakedModel2.apply(ROTATE_Y_180))
+                    .with(weightedUnbakedModel2.apply(ROTATE_Y_270))
             );
     }
 
     private void registerLantern(Block lantern) {
-        Identifier identifier = TexturedModel.TEMPLATE_LANTERN.upload(lantern, this.modelCollector);
-        Identifier identifier2 = TexturedModel.TEMPLATE_HANGING_LANTERN.upload(lantern, this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(TexturedModel.TEMPLATE_LANTERN.upload(lantern, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(TexturedModel.TEMPLATE_HANGING_LANTERN.upload(lantern, this.modelCollector));
         this.registerItemModel(lantern.asItem());
         this.blockStateCollector
-            .accept(VariantsBlockStateSupplier.create(lantern).coordinate(createBooleanModelMap(Properties.HANGING, identifier2, identifier)));
+            .accept(
+                VariantsBlockModelDefinitionCreator.of(lantern).with(createBooleanModelMap(Properties.HANGING, weightedUnbakedModel2, weightedUnbakedModel))
+            );
     }
 
     private void registerMuddyMangroveRoots() {
         TextureMap textureMap = TextureMap.sideEnd(
             TextureMap.getSubId(Blocks.MUDDY_MANGROVE_ROOTS, "_side"), TextureMap.getSubId(Blocks.MUDDY_MANGROVE_ROOTS, "_top")
         );
-        Identifier identifier = Models.CUBE_COLUMN.upload(Blocks.MUDDY_MANGROVE_ROOTS, textureMap, this.modelCollector);
-        this.blockStateCollector.accept(createAxisRotatedBlockState(Blocks.MUDDY_MANGROVE_ROOTS, identifier));
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.CUBE_COLUMN.upload(Blocks.MUDDY_MANGROVE_ROOTS, textureMap, this.modelCollector));
+        this.blockStateCollector.accept(createAxisRotatedBlockState(Blocks.MUDDY_MANGROVE_ROOTS, weightedUnbakedModel));
     }
 
     private void registerMangrovePropagule() {
         this.registerItemModel(Items.MANGROVE_PROPAGULE);
         Block block = Blocks.MANGROVE_PROPAGULE;
-        BlockStateVariantMap.DoubleProperty<Boolean, Integer> doubleProperty = BlockStateVariantMap.create(PropaguleBlock.HANGING, PropaguleBlock.AGE);
-        Identifier identifier = ModelIds.getBlockModelId(block);
-
-        for (int i = 0; i <= 4; i++) {
-            Identifier identifier2 = ModelIds.getBlockSubModelId(block, "_hanging_" + i);
-            doubleProperty.register(true, i, BlockStateVariant.create().put(VariantSettings.MODEL, identifier2));
-            doubleProperty.register(false, i, BlockStateVariant.create().put(VariantSettings.MODEL, identifier));
-        }
-
-        this.blockStateCollector.accept(VariantsBlockStateSupplier.create(Blocks.MANGROVE_PROPAGULE).coordinate(doubleProperty));
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(block));
+        this.blockStateCollector
+            .accept(
+                VariantsBlockModelDefinitionCreator.of(Blocks.MANGROVE_PROPAGULE)
+                    .with(
+                        BlockStateVariantMap.models(PropaguleBlock.HANGING, PropaguleBlock.AGE)
+                            .generate(
+                                (boolean_, integer) -> boolean_ ? createModel(ModelIds.getBlockSubModelId(block, "_hanging_" + integer)) : weightedUnbakedModel
+                            )
+                    )
+            );
     }
 
     private void registerFrostedIce() {
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.FROSTED_ICE)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.AGE_3)
-                            .register(
-                                0,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, this.createSubModel(Blocks.FROSTED_ICE, "_0", Models.CUBE_ALL, TextureMap::all))
-                            )
-                            .register(
-                                1,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, this.createSubModel(Blocks.FROSTED_ICE, "_1", Models.CUBE_ALL, TextureMap::all))
-                            )
-                            .register(
-                                2,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, this.createSubModel(Blocks.FROSTED_ICE, "_2", Models.CUBE_ALL, TextureMap::all))
-                            )
-                            .register(
-                                3,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, this.createSubModel(Blocks.FROSTED_ICE, "_3", Models.CUBE_ALL, TextureMap::all))
-                            )
+                VariantsBlockModelDefinitionCreator.of(Blocks.FROSTED_ICE)
+                    .with(
+                        BlockStateVariantMap.models(Properties.AGE_3)
+                            .register(0, createModel(this.createSubModel(Blocks.FROSTED_ICE, "_0", Models.CUBE_ALL, TextureMap::all)))
+                            .register(1, createModel(this.createSubModel(Blocks.FROSTED_ICE, "_1", Models.CUBE_ALL, TextureMap::all)))
+                            .register(2, createModel(this.createSubModel(Blocks.FROSTED_ICE, "_2", Models.CUBE_ALL, TextureMap::all)))
+                            .register(3, createModel(this.createSubModel(Blocks.FROSTED_ICE, "_3", Models.CUBE_ALL, TextureMap::all)))
                     )
             );
     }
@@ -3204,28 +2189,35 @@ public class BlockStateModelGenerator {
             .inherit(TextureKey.BOTTOM, TextureKey.PARTICLE)
             .put(TextureKey.TOP, TextureMap.getSubId(Blocks.GRASS_BLOCK, "_top"))
             .put(TextureKey.SIDE, TextureMap.getSubId(Blocks.GRASS_BLOCK, "_snow"));
-        BlockStateVariant blockStateVariant = BlockStateVariant.create()
-            .put(VariantSettings.MODEL, Models.CUBE_BOTTOM_TOP.upload(Blocks.GRASS_BLOCK, "_snow", textureMap, this.modelCollector));
-        this.registerTopSoil(Blocks.GRASS_BLOCK, ModelIds.getBlockModelId(Blocks.GRASS_BLOCK), blockStateVariant);
-        this.registerTintedItemModel(Blocks.GRASS_BLOCK, ModelIds.getBlockModelId(Blocks.GRASS_BLOCK), new GrassTintSource());
-        Identifier identifier2 = TexturedModel.CUBE_BOTTOM_TOP
-            .get(Blocks.MYCELIUM)
-            .textures(textures -> textures.put(TextureKey.BOTTOM, identifier))
-            .upload(Blocks.MYCELIUM, this.modelCollector);
-        this.registerTopSoil(Blocks.MYCELIUM, identifier2, blockStateVariant);
-        Identifier identifier3 = TexturedModel.CUBE_BOTTOM_TOP
-            .get(Blocks.PODZOL)
-            .textures(textures -> textures.put(TextureKey.BOTTOM, identifier))
-            .upload(Blocks.PODZOL, this.modelCollector);
-        this.registerTopSoil(Blocks.PODZOL, identifier3, blockStateVariant);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.CUBE_BOTTOM_TOP.upload(Blocks.GRASS_BLOCK, "_snow", textureMap, this.modelCollector));
+        Identifier identifier2 = ModelIds.getBlockModelId(Blocks.GRASS_BLOCK);
+        this.registerTopSoil(Blocks.GRASS_BLOCK, modelWithYRotation(createModelVariant(identifier2)), weightedUnbakedModel);
+        this.registerTintedItemModel(Blocks.GRASS_BLOCK, identifier2, new GrassTintSource());
+        WeightedUnbakedModel weightedUnbakedModel2 = modelWithYRotation(
+            createModelVariant(
+                TexturedModel.CUBE_BOTTOM_TOP
+                    .get(Blocks.MYCELIUM)
+                    .textures(textures -> textures.put(TextureKey.BOTTOM, identifier))
+                    .upload(Blocks.MYCELIUM, this.modelCollector)
+            )
+        );
+        this.registerTopSoil(Blocks.MYCELIUM, weightedUnbakedModel2, weightedUnbakedModel);
+        WeightedUnbakedModel weightedUnbakedModel3 = modelWithYRotation(
+            createModelVariant(
+                TexturedModel.CUBE_BOTTOM_TOP
+                    .get(Blocks.PODZOL)
+                    .textures(textures -> textures.put(TextureKey.BOTTOM, identifier))
+                    .upload(Blocks.PODZOL, this.modelCollector)
+            )
+        );
+        this.registerTopSoil(Blocks.PODZOL, weightedUnbakedModel3, weightedUnbakedModel);
     }
 
-    private void registerTopSoil(Block topSoil, Identifier modelId, BlockStateVariant snowyVariant) {
-        List<BlockStateVariant> list = Arrays.asList(createModelVariantWithRandomHorizontalRotations(modelId));
+    private void registerTopSoil(Block topSoil, WeightedUnbakedModel weightedUnbakedModel, WeightedUnbakedModel snowyVariant) {
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(topSoil)
-                    .coordinate(BlockStateVariantMap.create(Properties.SNOWY).register(true, snowyVariant).register(false, list))
+                VariantsBlockModelDefinitionCreator.of(topSoil)
+                    .with(BlockStateVariantMap.models(Properties.SNOWY).register(true, snowyVariant).register(false, weightedUnbakedModel))
             );
     }
 
@@ -3233,54 +2225,47 @@ public class BlockStateModelGenerator {
         this.registerItemModel(Items.COCOA_BEANS);
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.COCOA)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.AGE_2)
-                            .register(0, BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.COCOA, "_stage0")))
-                            .register(1, BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.COCOA, "_stage1")))
-                            .register(2, BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.COCOA, "_stage2")))
+                VariantsBlockModelDefinitionCreator.of(Blocks.COCOA)
+                    .with(
+                        BlockStateVariantMap.models(Properties.AGE_2)
+                            .register(0, createModel(ModelIds.getBlockSubModelId(Blocks.COCOA, "_stage0")))
+                            .register(1, createModel(ModelIds.getBlockSubModelId(Blocks.COCOA, "_stage1")))
+                            .register(2, createModel(ModelIds.getBlockSubModelId(Blocks.COCOA, "_stage2")))
                     )
-                    .coordinate(createSouthDefaultHorizontalRotationStates())
+                    .coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
     private void registerDirtPath() {
-        this.blockStateCollector.accept(createBlockStateWithRandomHorizontalRotations(Blocks.DIRT_PATH, ModelIds.getBlockModelId(Blocks.DIRT_PATH)));
+        ModelVariant modelVariant = createModelVariant(ModelIds.getBlockModelId(Blocks.DIRT_PATH));
+        this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(Blocks.DIRT_PATH, modelWithYRotation(modelVariant)));
     }
 
     private void registerWeightedPressurePlate(Block weightedPressurePlate, Block textureSource) {
         TextureMap textureMap = TextureMap.texture(textureSource);
-        Identifier identifier = Models.PRESSURE_PLATE_UP.upload(weightedPressurePlate, textureMap, this.modelCollector);
-        Identifier identifier2 = Models.PRESSURE_PLATE_DOWN.upload(weightedPressurePlate, textureMap, this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.PRESSURE_PLATE_UP.upload(weightedPressurePlate, textureMap, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.PRESSURE_PLATE_DOWN.upload(weightedPressurePlate, textureMap, this.modelCollector));
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(weightedPressurePlate).coordinate(createValueFencedModelMap(Properties.POWER, 1, identifier2, identifier))
+                VariantsBlockModelDefinitionCreator.of(weightedPressurePlate)
+                    .with(createValueFencedModelMap(Properties.POWER, 1, weightedUnbakedModel2, weightedUnbakedModel))
             );
     }
 
     private void registerHopper() {
-        Identifier identifier = ModelIds.getBlockModelId(Blocks.HOPPER);
-        Identifier identifier2 = ModelIds.getBlockSubModelId(Blocks.HOPPER, "_side");
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(Blocks.HOPPER));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.HOPPER, "_side"));
         this.registerItemModel(Items.HOPPER);
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.HOPPER)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.HOPPER_FACING)
-                            .register(Direction.DOWN, BlockStateVariant.create().put(VariantSettings.MODEL, identifier))
-                            .register(Direction.NORTH, BlockStateVariant.create().put(VariantSettings.MODEL, identifier2))
-                            .register(
-                                Direction.EAST,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier2).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            )
-                            .register(
-                                Direction.SOUTH,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier2).put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            )
-                            .register(
-                                Direction.WEST,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, identifier2).put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            )
+                VariantsBlockModelDefinitionCreator.of(Blocks.HOPPER)
+                    .with(
+                        BlockStateVariantMap.models(Properties.HOPPER_FACING)
+                            .register(Direction.DOWN, weightedUnbakedModel)
+                            .register(Direction.NORTH, weightedUnbakedModel2)
+                            .register(Direction.EAST, weightedUnbakedModel2.apply(ROTATE_Y_90))
+                            .register(Direction.SOUTH, weightedUnbakedModel2.apply(ROTATE_Y_180))
+                            .register(Direction.WEST, weightedUnbakedModel2.apply(ROTATE_Y_270))
                     )
             );
     }
@@ -3289,52 +2274,66 @@ public class BlockStateModelGenerator {
      * Used for a block that shares a block model with another block, for example waxed copper or infested stone bricks.
      */
     private void registerParented(Block modelSource, Block child) {
-        Identifier identifier = ModelIds.getBlockModelId(modelSource);
-        this.blockStateCollector.accept(VariantsBlockStateSupplier.create(child, BlockStateVariant.create().put(VariantSettings.MODEL, identifier)));
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(modelSource));
+        this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(child, weightedUnbakedModel));
         this.itemModelOutput.acceptAlias(modelSource.asItem(), child.asItem());
     }
 
     private void registerIronBars() {
-        Identifier identifier = ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_post_ends");
-        Identifier identifier2 = ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_post");
-        Identifier identifier3 = ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_cap");
-        Identifier identifier4 = ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_cap_alt");
-        Identifier identifier5 = ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_side");
-        Identifier identifier6 = ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_side_alt");
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_post_ends"));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_post"));
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_cap"));
+        WeightedUnbakedModel weightedUnbakedModel4 = createModel(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_cap_alt"));
+        WeightedUnbakedModel weightedUnbakedModel5 = createModel(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_side"));
+        WeightedUnbakedModel weightedUnbakedModel6 = createModel(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_side_alt"));
         this.blockStateCollector
             .accept(
-                MultipartBlockStateSupplier.create(Blocks.IRON_BARS)
-                    .with(BlockStateVariant.create().put(VariantSettings.MODEL, identifier))
+                MultipartBlockModelDefinitionCreator.create(Blocks.IRON_BARS)
+                    .with(weightedUnbakedModel)
                     .with(
-                        When.create().set(Properties.NORTH, false).set(Properties.EAST, false).set(Properties.SOUTH, false).set(Properties.WEST, false),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier2)
+                        createMultipartConditionBuilder()
+                            .put(Properties.NORTH, false)
+                            .put(Properties.EAST, false)
+                            .put(Properties.SOUTH, false)
+                            .put(Properties.WEST, false),
+                        weightedUnbakedModel2
                     )
                     .with(
-                        When.create().set(Properties.NORTH, true).set(Properties.EAST, false).set(Properties.SOUTH, false).set(Properties.WEST, false),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier3)
+                        createMultipartConditionBuilder()
+                            .put(Properties.NORTH, true)
+                            .put(Properties.EAST, false)
+                            .put(Properties.SOUTH, false)
+                            .put(Properties.WEST, false),
+                        weightedUnbakedModel3
                     )
                     .with(
-                        When.create().set(Properties.NORTH, false).set(Properties.EAST, true).set(Properties.SOUTH, false).set(Properties.WEST, false),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier3).put(VariantSettings.Y, VariantSettings.Rotation.R90)
+                        createMultipartConditionBuilder()
+                            .put(Properties.NORTH, false)
+                            .put(Properties.EAST, true)
+                            .put(Properties.SOUTH, false)
+                            .put(Properties.WEST, false),
+                        weightedUnbakedModel3.apply(ROTATE_Y_90)
                     )
                     .with(
-                        When.create().set(Properties.NORTH, false).set(Properties.EAST, false).set(Properties.SOUTH, true).set(Properties.WEST, false),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier4)
+                        createMultipartConditionBuilder()
+                            .put(Properties.NORTH, false)
+                            .put(Properties.EAST, false)
+                            .put(Properties.SOUTH, true)
+                            .put(Properties.WEST, false),
+                        weightedUnbakedModel4
                     )
                     .with(
-                        When.create().set(Properties.NORTH, false).set(Properties.EAST, false).set(Properties.SOUTH, false).set(Properties.WEST, true),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier4).put(VariantSettings.Y, VariantSettings.Rotation.R90)
+                        createMultipartConditionBuilder()
+                            .put(Properties.NORTH, false)
+                            .put(Properties.EAST, false)
+                            .put(Properties.SOUTH, false)
+                            .put(Properties.WEST, true),
+                        weightedUnbakedModel4.apply(ROTATE_Y_90)
                     )
-                    .with(When.create().set(Properties.NORTH, true), BlockStateVariant.create().put(VariantSettings.MODEL, identifier5))
-                    .with(
-                        When.create().set(Properties.EAST, true),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier5).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                    )
-                    .with(When.create().set(Properties.SOUTH, true), BlockStateVariant.create().put(VariantSettings.MODEL, identifier6))
-                    .with(
-                        When.create().set(Properties.WEST, true),
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier6).put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                    )
+                    .with(createMultipartConditionBuilder().put(Properties.NORTH, true), weightedUnbakedModel5)
+                    .with(createMultipartConditionBuilder().put(Properties.EAST, true), weightedUnbakedModel5.apply(ROTATE_Y_90))
+                    .with(createMultipartConditionBuilder().put(Properties.SOUTH, true), weightedUnbakedModel6)
+                    .with(createMultipartConditionBuilder().put(Properties.WEST, true), weightedUnbakedModel6.apply(ROTATE_Y_90))
             );
         this.registerItemModel(Blocks.IRON_BARS);
     }
@@ -3342,69 +2341,33 @@ public class BlockStateModelGenerator {
     private void registerNorthDefaultHorizontalRotation(Block block) {
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(block, BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockModelId(block)))
-                    .coordinate(createNorthDefaultHorizontalRotationStates())
+                VariantsBlockModelDefinitionCreator.of(block, createModel(ModelIds.getBlockModelId(block)))
+                    .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
     private void registerLever() {
-        Identifier identifier = ModelIds.getBlockModelId(Blocks.LEVER);
-        Identifier identifier2 = ModelIds.getBlockSubModelId(Blocks.LEVER, "_on");
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(Blocks.LEVER));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.LEVER, "_on"));
         this.registerItemModel(Blocks.LEVER);
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.LEVER)
-                    .coordinate(createBooleanModelMap(Properties.POWERED, identifier, identifier2))
+                VariantsBlockModelDefinitionCreator.of(Blocks.LEVER)
+                    .with(createBooleanModelMap(Properties.POWERED, weightedUnbakedModel, weightedUnbakedModel2))
                     .coordinate(
-                        BlockStateVariantMap.create(Properties.BLOCK_FACE, Properties.HORIZONTAL_FACING)
-                            .register(
-                                BlockFace.CEILING,
-                                Direction.NORTH,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            )
-                            .register(
-                                BlockFace.CEILING,
-                                Direction.EAST,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            )
-                            .register(BlockFace.CEILING, Direction.SOUTH, BlockStateVariant.create().put(VariantSettings.X, VariantSettings.Rotation.R180))
-                            .register(
-                                BlockFace.CEILING,
-                                Direction.WEST,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.X, VariantSettings.Rotation.R180)
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            )
-                            .register(BlockFace.FLOOR, Direction.NORTH, BlockStateVariant.create())
-                            .register(BlockFace.FLOOR, Direction.EAST, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R90))
-                            .register(BlockFace.FLOOR, Direction.SOUTH, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R180))
-                            .register(BlockFace.FLOOR, Direction.WEST, BlockStateVariant.create().put(VariantSettings.Y, VariantSettings.Rotation.R270))
-                            .register(BlockFace.WALL, Direction.NORTH, BlockStateVariant.create().put(VariantSettings.X, VariantSettings.Rotation.R90))
-                            .register(
-                                BlockFace.WALL,
-                                Direction.EAST,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.X, VariantSettings.Rotation.R90)
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            )
-                            .register(
-                                BlockFace.WALL,
-                                Direction.SOUTH,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.X, VariantSettings.Rotation.R90)
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            )
-                            .register(
-                                BlockFace.WALL,
-                                Direction.WEST,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.X, VariantSettings.Rotation.R90)
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            )
+                        BlockStateVariantMap.operations(Properties.BLOCK_FACE, Properties.HORIZONTAL_FACING)
+                            .register(BlockFace.CEILING, Direction.NORTH, ROTATE_X_180.then(ROTATE_Y_180))
+                            .register(BlockFace.CEILING, Direction.EAST, ROTATE_X_180.then(ROTATE_Y_270))
+                            .register(BlockFace.CEILING, Direction.SOUTH, ROTATE_X_180)
+                            .register(BlockFace.CEILING, Direction.WEST, ROTATE_X_180.then(ROTATE_Y_90))
+                            .register(BlockFace.FLOOR, Direction.NORTH, NO_OP)
+                            .register(BlockFace.FLOOR, Direction.EAST, ROTATE_Y_90)
+                            .register(BlockFace.FLOOR, Direction.SOUTH, ROTATE_Y_180)
+                            .register(BlockFace.FLOOR, Direction.WEST, ROTATE_Y_270)
+                            .register(BlockFace.WALL, Direction.NORTH, ROTATE_X_90)
+                            .register(BlockFace.WALL, Direction.EAST, ROTATE_X_90.then(ROTATE_Y_90))
+                            .register(BlockFace.WALL, Direction.SOUTH, ROTATE_X_90.then(ROTATE_Y_180))
+                            .register(BlockFace.WALL, Direction.WEST, ROTATE_X_90.then(ROTATE_Y_270))
                     )
             );
     }
@@ -3412,93 +2375,63 @@ public class BlockStateModelGenerator {
     private void registerLilyPad() {
         Identifier identifier = this.uploadBlockItemModel(Items.LILY_PAD, Blocks.LILY_PAD);
         this.registerTintedItemModel(Blocks.LILY_PAD, identifier, ItemModels.constantTintSource(-9321636));
-        this.blockStateCollector.accept(createBlockStateWithRandomHorizontalRotations(Blocks.LILY_PAD, ModelIds.getBlockModelId(Blocks.LILY_PAD)));
+        ModelVariant modelVariant = createModelVariant(ModelIds.getBlockModelId(Blocks.LILY_PAD));
+        this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(Blocks.LILY_PAD, modelWithYRotation(modelVariant)));
     }
 
     private void registerFrogspawn() {
         this.registerItemModel(Blocks.FROGSPAWN);
-        this.blockStateCollector.accept(createSingletonBlockState(Blocks.FROGSPAWN, ModelIds.getBlockModelId(Blocks.FROGSPAWN)));
+        this.blockStateCollector.accept(createSingletonBlockState(Blocks.FROGSPAWN, createModel(ModelIds.getBlockModelId(Blocks.FROGSPAWN))));
     }
 
     private void registerNetherPortal() {
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.NETHER_PORTAL)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.HORIZONTAL_AXIS)
-                            .register(
-                                Direction.Axis.X,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.NETHER_PORTAL, "_ns"))
-                            )
-                            .register(
-                                Direction.Axis.Z,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.NETHER_PORTAL, "_ew"))
-                            )
+                VariantsBlockModelDefinitionCreator.of(Blocks.NETHER_PORTAL)
+                    .with(
+                        BlockStateVariantMap.models(Properties.HORIZONTAL_AXIS)
+                            .register(Direction.Axis.X, createModel(ModelIds.getBlockSubModelId(Blocks.NETHER_PORTAL, "_ns")))
+                            .register(Direction.Axis.Z, createModel(ModelIds.getBlockSubModelId(Blocks.NETHER_PORTAL, "_ew")))
                     )
             );
     }
 
     private void registerNetherrack() {
-        Identifier identifier = TexturedModel.CUBE_ALL.upload(Blocks.NETHERRACK, this.modelCollector);
+        ModelVariant modelVariant = createModelVariant(TexturedModel.CUBE_ALL.upload(Blocks.NETHERRACK, this.modelCollector));
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(
+                VariantsBlockModelDefinitionCreator.of(
                     Blocks.NETHERRACK,
-                    BlockStateVariant.create().put(VariantSettings.MODEL, identifier),
-                    BlockStateVariant.create().put(VariantSettings.MODEL, identifier).put(VariantSettings.X, VariantSettings.Rotation.R90),
-                    BlockStateVariant.create().put(VariantSettings.MODEL, identifier).put(VariantSettings.X, VariantSettings.Rotation.R180),
-                    BlockStateVariant.create().put(VariantSettings.MODEL, identifier).put(VariantSettings.X, VariantSettings.Rotation.R270),
-                    BlockStateVariant.create().put(VariantSettings.MODEL, identifier).put(VariantSettings.Y, VariantSettings.Rotation.R90),
-                    BlockStateVariant.create()
-                        .put(VariantSettings.MODEL, identifier)
-                        .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                        .put(VariantSettings.X, VariantSettings.Rotation.R90),
-                    BlockStateVariant.create()
-                        .put(VariantSettings.MODEL, identifier)
-                        .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                        .put(VariantSettings.X, VariantSettings.Rotation.R180),
-                    BlockStateVariant.create()
-                        .put(VariantSettings.MODEL, identifier)
-                        .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                        .put(VariantSettings.X, VariantSettings.Rotation.R270),
-                    BlockStateVariant.create().put(VariantSettings.MODEL, identifier).put(VariantSettings.Y, VariantSettings.Rotation.R180),
-                    BlockStateVariant.create()
-                        .put(VariantSettings.MODEL, identifier)
-                        .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                        .put(VariantSettings.X, VariantSettings.Rotation.R90),
-                    BlockStateVariant.create()
-                        .put(VariantSettings.MODEL, identifier)
-                        .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                        .put(VariantSettings.X, VariantSettings.Rotation.R180),
-                    BlockStateVariant.create()
-                        .put(VariantSettings.MODEL, identifier)
-                        .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                        .put(VariantSettings.X, VariantSettings.Rotation.R270),
-                    BlockStateVariant.create().put(VariantSettings.MODEL, identifier).put(VariantSettings.Y, VariantSettings.Rotation.R270),
-                    BlockStateVariant.create()
-                        .put(VariantSettings.MODEL, identifier)
-                        .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                        .put(VariantSettings.X, VariantSettings.Rotation.R90),
-                    BlockStateVariant.create()
-                        .put(VariantSettings.MODEL, identifier)
-                        .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                        .put(VariantSettings.X, VariantSettings.Rotation.R180),
-                    BlockStateVariant.create()
-                        .put(VariantSettings.MODEL, identifier)
-                        .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                        .put(VariantSettings.X, VariantSettings.Rotation.R270)
+                    createModel(
+                        modelVariant,
+                        modelVariant.with(ROTATE_X_90),
+                        modelVariant.with(ROTATE_X_180),
+                        modelVariant.with(ROTATE_X_270),
+                        modelVariant.with(ROTATE_Y_90),
+                        modelVariant.with(ROTATE_Y_90.then(ROTATE_X_90)),
+                        modelVariant.with(ROTATE_Y_90.then(ROTATE_X_180)),
+                        modelVariant.with(ROTATE_Y_90.then(ROTATE_X_270)),
+                        modelVariant.with(ROTATE_Y_180),
+                        modelVariant.with(ROTATE_Y_180.then(ROTATE_X_90)),
+                        modelVariant.with(ROTATE_Y_180.then(ROTATE_X_180)),
+                        modelVariant.with(ROTATE_Y_180.then(ROTATE_X_270)),
+                        modelVariant.with(ROTATE_Y_270),
+                        modelVariant.with(ROTATE_Y_270.then(ROTATE_X_90)),
+                        modelVariant.with(ROTATE_Y_270.then(ROTATE_X_180)),
+                        modelVariant.with(ROTATE_Y_270.then(ROTATE_X_270))
+                    )
                 )
             );
     }
 
     private void registerObserver() {
-        Identifier identifier = ModelIds.getBlockModelId(Blocks.OBSERVER);
-        Identifier identifier2 = ModelIds.getBlockSubModelId(Blocks.OBSERVER, "_on");
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(Blocks.OBSERVER));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.OBSERVER, "_on"));
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.OBSERVER)
-                    .coordinate(createBooleanModelMap(Properties.POWERED, identifier2, identifier))
-                    .coordinate(createNorthDefaultRotationStates())
+                VariantsBlockModelDefinitionCreator.of(Blocks.OBSERVER)
+                    .with(createBooleanModelMap(Properties.POWERED, weightedUnbakedModel2, weightedUnbakedModel))
+                    .coordinate(NORTH_DEFAULT_ROTATION_OPERATIONS)
             );
     }
 
@@ -3510,24 +2443,24 @@ public class BlockStateModelGenerator {
         Identifier identifier2 = TextureMap.getSubId(Blocks.PISTON, "_top");
         TextureMap textureMap2 = textureMap.copyAndAdd(TextureKey.PLATFORM, identifier);
         TextureMap textureMap3 = textureMap.copyAndAdd(TextureKey.PLATFORM, identifier2);
-        Identifier identifier3 = ModelIds.getBlockSubModelId(Blocks.PISTON, "_base");
-        this.registerPiston(Blocks.PISTON, identifier3, textureMap3);
-        this.registerPiston(Blocks.STICKY_PISTON, identifier3, textureMap2);
-        Identifier identifier4 = Models.CUBE_BOTTOM_TOP
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockSubModelId(Blocks.PISTON, "_base"));
+        this.registerPiston(Blocks.PISTON, weightedUnbakedModel, textureMap3);
+        this.registerPiston(Blocks.STICKY_PISTON, weightedUnbakedModel, textureMap2);
+        Identifier identifier3 = Models.CUBE_BOTTOM_TOP
             .upload(Blocks.PISTON, "_inventory", textureMap.copyAndAdd(TextureKey.TOP, identifier2), this.modelCollector);
-        Identifier identifier5 = Models.CUBE_BOTTOM_TOP
+        Identifier identifier4 = Models.CUBE_BOTTOM_TOP
             .upload(Blocks.STICKY_PISTON, "_inventory", textureMap.copyAndAdd(TextureKey.TOP, identifier), this.modelCollector);
-        this.registerParentedItemModel(Blocks.PISTON, identifier4);
-        this.registerParentedItemModel(Blocks.STICKY_PISTON, identifier5);
+        this.registerParentedItemModel(Blocks.PISTON, identifier3);
+        this.registerParentedItemModel(Blocks.STICKY_PISTON, identifier4);
     }
 
-    private void registerPiston(Block piston, Identifier extendedModelId, TextureMap textures) {
-        Identifier identifier = Models.TEMPLATE_PISTON.upload(piston, textures, this.modelCollector);
+    private void registerPiston(Block piston, WeightedUnbakedModel weightedUnbakedModel, TextureMap textures) {
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.TEMPLATE_PISTON.upload(piston, textures, this.modelCollector));
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(piston)
-                    .coordinate(createBooleanModelMap(Properties.EXTENDED, extendedModelId, identifier))
-                    .coordinate(createNorthDefaultRotationStates())
+                VariantsBlockModelDefinitionCreator.of(piston)
+                    .with(createBooleanModelMap(Properties.EXTENDED, weightedUnbakedModel, weightedUnbakedModel2))
+                    .coordinate(NORTH_DEFAULT_ROTATION_OPERATIONS)
             );
     }
 
@@ -3539,44 +2472,31 @@ public class BlockStateModelGenerator {
         TextureMap textureMap3 = textureMap.copyAndAdd(TextureKey.PLATFORM, TextureMap.getSubId(Blocks.PISTON, "_top"));
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.PISTON_HEAD)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.SHORT, Properties.PISTON_TYPE)
+                VariantsBlockModelDefinitionCreator.of(Blocks.PISTON_HEAD)
+                    .with(
+                        BlockStateVariantMap.models(Properties.SHORT, Properties.PISTON_TYPE)
                             .register(
                                 false,
                                 PistonType.DEFAULT,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, Models.TEMPLATE_PISTON_HEAD.upload(Blocks.PISTON, "_head", textureMap3, this.modelCollector))
+                                createModel(Models.TEMPLATE_PISTON_HEAD.upload(Blocks.PISTON, "_head", textureMap3, this.modelCollector))
                             )
                             .register(
                                 false,
                                 PistonType.STICKY,
-                                BlockStateVariant.create()
-                                    .put(
-                                        VariantSettings.MODEL,
-                                        Models.TEMPLATE_PISTON_HEAD.upload(Blocks.PISTON, "_head_sticky", textureMap2, this.modelCollector)
-                                    )
+                                createModel(Models.TEMPLATE_PISTON_HEAD.upload(Blocks.PISTON, "_head_sticky", textureMap2, this.modelCollector))
                             )
                             .register(
                                 true,
                                 PistonType.DEFAULT,
-                                BlockStateVariant.create()
-                                    .put(
-                                        VariantSettings.MODEL,
-                                        Models.TEMPLATE_PISTON_HEAD_SHORT.upload(Blocks.PISTON, "_head_short", textureMap3, this.modelCollector)
-                                    )
+                                createModel(Models.TEMPLATE_PISTON_HEAD_SHORT.upload(Blocks.PISTON, "_head_short", textureMap3, this.modelCollector))
                             )
                             .register(
                                 true,
                                 PistonType.STICKY,
-                                BlockStateVariant.create()
-                                    .put(
-                                        VariantSettings.MODEL,
-                                        Models.TEMPLATE_PISTON_HEAD_SHORT.upload(Blocks.PISTON, "_head_short_sticky", textureMap2, this.modelCollector)
-                                    )
+                                createModel(Models.TEMPLATE_PISTON_HEAD_SHORT.upload(Blocks.PISTON, "_head_short_sticky", textureMap2, this.modelCollector))
                             )
                     )
-                    .coordinate(createNorthDefaultRotationStates())
+                    .coordinate(NORTH_DEFAULT_ROTATION_OPERATIONS)
             );
     }
 
@@ -3589,28 +2509,31 @@ public class BlockStateModelGenerator {
         TextureMap textureMap5 = TextureMap.trialSpawner(block, "_side_active_ominous", "_top_active_ominous");
         TextureMap textureMap6 = TextureMap.trialSpawner(block, "_side_active_ominous", "_top_ejecting_reward_ominous");
         Identifier identifier = Models.CUBE_BOTTOM_TOP_INNER_FACES.upload(block, textureMap, this.modelCollector);
-        Identifier identifier2 = Models.CUBE_BOTTOM_TOP_INNER_FACES.upload(block, "_active", textureMap2, this.modelCollector);
-        Identifier identifier3 = Models.CUBE_BOTTOM_TOP_INNER_FACES.upload(block, "_ejecting_reward", textureMap3, this.modelCollector);
-        Identifier identifier4 = Models.CUBE_BOTTOM_TOP_INNER_FACES.upload(block, "_inactive_ominous", textureMap4, this.modelCollector);
-        Identifier identifier5 = Models.CUBE_BOTTOM_TOP_INNER_FACES.upload(block, "_active_ominous", textureMap5, this.modelCollector);
-        Identifier identifier6 = Models.CUBE_BOTTOM_TOP_INNER_FACES.upload(block, "_ejecting_reward_ominous", textureMap6, this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(identifier);
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.CUBE_BOTTOM_TOP_INNER_FACES.upload(block, "_active", textureMap2, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(
+            Models.CUBE_BOTTOM_TOP_INNER_FACES.upload(block, "_ejecting_reward", textureMap3, this.modelCollector)
+        );
+        WeightedUnbakedModel weightedUnbakedModel4 = createModel(
+            Models.CUBE_BOTTOM_TOP_INNER_FACES.upload(block, "_inactive_ominous", textureMap4, this.modelCollector)
+        );
+        WeightedUnbakedModel weightedUnbakedModel5 = createModel(
+            Models.CUBE_BOTTOM_TOP_INNER_FACES.upload(block, "_active_ominous", textureMap5, this.modelCollector)
+        );
+        WeightedUnbakedModel weightedUnbakedModel6 = createModel(
+            Models.CUBE_BOTTOM_TOP_INNER_FACES.upload(block, "_ejecting_reward_ominous", textureMap6, this.modelCollector)
+        );
         this.registerParentedItemModel(block, identifier);
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(block)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.TRIAL_SPAWNER_STATE, Properties.OMINOUS)
-                            .register(
-                                (spawnerState, ominous) -> {
-                                    return switch (spawnerState) {
-                                        case INACTIVE, COOLDOWN -> BlockStateVariant.create().put(VariantSettings.MODEL, ominous ? identifier4 : identifier);
-                                        case WAITING_FOR_PLAYERS, ACTIVE, WAITING_FOR_REWARD_EJECTION -> BlockStateVariant.create()
-                                            .put(VariantSettings.MODEL, ominous ? identifier5 : identifier2);
-                                        case EJECTING_REWARD -> BlockStateVariant.create().put(VariantSettings.MODEL, ominous ? identifier6 : identifier3);
-                                    };
-                                }
-                            )
-                    )
+                VariantsBlockModelDefinitionCreator.of(block)
+                    .with(BlockStateVariantMap.models(Properties.TRIAL_SPAWNER_STATE, Properties.OMINOUS).generate((trialSpawnerState, boolean_) -> {
+                        return switch (trialSpawnerState) {
+                            case INACTIVE, COOLDOWN -> boolean_ ? weightedUnbakedModel4 : weightedUnbakedModel;
+                            case WAITING_FOR_PLAYERS, ACTIVE, WAITING_FOR_REWARD_EJECTION -> boolean_ ? weightedUnbakedModel5 : weightedUnbakedModel2;
+                            case EJECTING_REWARD -> boolean_ ? weightedUnbakedModel6 : weightedUnbakedModel3;
+                        };
+                    }))
             );
     }
 
@@ -3621,48 +2544,50 @@ public class BlockStateModelGenerator {
         TextureMap textureMap3 = TextureMap.vault(block, "_front_ejecting", "_side_on", "_top", "_bottom");
         TextureMap textureMap4 = TextureMap.vault(block, "_front_ejecting", "_side_on", "_top_ejecting", "_bottom");
         Identifier identifier = Models.TEMPLATE_VAULT.upload(block, textureMap, this.modelCollector);
-        Identifier identifier2 = Models.TEMPLATE_VAULT.upload(block, "_active", textureMap2, this.modelCollector);
-        Identifier identifier3 = Models.TEMPLATE_VAULT.upload(block, "_unlocking", textureMap3, this.modelCollector);
-        Identifier identifier4 = Models.TEMPLATE_VAULT.upload(block, "_ejecting_reward", textureMap4, this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(identifier);
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.TEMPLATE_VAULT.upload(block, "_active", textureMap2, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(Models.TEMPLATE_VAULT.upload(block, "_unlocking", textureMap3, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel4 = createModel(Models.TEMPLATE_VAULT.upload(block, "_ejecting_reward", textureMap4, this.modelCollector));
         TextureMap textureMap5 = TextureMap.vault(block, "_front_off_ominous", "_side_off_ominous", "_top_ominous", "_bottom_ominous");
         TextureMap textureMap6 = TextureMap.vault(block, "_front_on_ominous", "_side_on_ominous", "_top_ominous", "_bottom_ominous");
         TextureMap textureMap7 = TextureMap.vault(block, "_front_ejecting_ominous", "_side_on_ominous", "_top_ominous", "_bottom_ominous");
         TextureMap textureMap8 = TextureMap.vault(block, "_front_ejecting_ominous", "_side_on_ominous", "_top_ejecting_ominous", "_bottom_ominous");
-        Identifier identifier5 = Models.TEMPLATE_VAULT.upload(block, "_ominous", textureMap5, this.modelCollector);
-        Identifier identifier6 = Models.TEMPLATE_VAULT.upload(block, "_active_ominous", textureMap6, this.modelCollector);
-        Identifier identifier7 = Models.TEMPLATE_VAULT.upload(block, "_unlocking_ominous", textureMap7, this.modelCollector);
-        Identifier identifier8 = Models.TEMPLATE_VAULT.upload(block, "_ejecting_reward_ominous", textureMap8, this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel5 = createModel(Models.TEMPLATE_VAULT.upload(block, "_ominous", textureMap5, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel6 = createModel(Models.TEMPLATE_VAULT.upload(block, "_active_ominous", textureMap6, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel7 = createModel(Models.TEMPLATE_VAULT.upload(block, "_unlocking_ominous", textureMap7, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel8 = createModel(
+            Models.TEMPLATE_VAULT.upload(block, "_ejecting_reward_ominous", textureMap8, this.modelCollector)
+        );
         this.registerParentedItemModel(block, identifier);
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(block)
-                    .coordinate(createNorthDefaultHorizontalRotationStates())
-                    .coordinate(BlockStateVariantMap.create(VaultBlock.VAULT_STATE, VaultBlock.OMINOUS).register((vaultState, ominous) -> {
+                VariantsBlockModelDefinitionCreator.of(block)
+                    .with(BlockStateVariantMap.models(VaultBlock.VAULT_STATE, VaultBlock.OMINOUS).generate((vaultState, boolean_) -> {
                         return switch (vaultState) {
-                            case INACTIVE -> BlockStateVariant.create().put(VariantSettings.MODEL, ominous ? identifier5 : identifier);
-                            case ACTIVE -> BlockStateVariant.create().put(VariantSettings.MODEL, ominous ? identifier6 : identifier2);
-                            case UNLOCKING -> BlockStateVariant.create().put(VariantSettings.MODEL, ominous ? identifier7 : identifier3);
-                            case EJECTING -> BlockStateVariant.create().put(VariantSettings.MODEL, ominous ? identifier8 : identifier4);
+                            case INACTIVE -> boolean_ ? weightedUnbakedModel5 : weightedUnbakedModel;
+                            case ACTIVE -> boolean_ ? weightedUnbakedModel6 : weightedUnbakedModel2;
+                            case UNLOCKING -> boolean_ ? weightedUnbakedModel7 : weightedUnbakedModel3;
+                            case EJECTING -> boolean_ ? weightedUnbakedModel8 : weightedUnbakedModel4;
                         };
                     }))
+                    .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
     private void registerSculkSensor() {
         Identifier identifier = ModelIds.getBlockSubModelId(Blocks.SCULK_SENSOR, "_inactive");
-        Identifier identifier2 = ModelIds.getBlockSubModelId(Blocks.SCULK_SENSOR, "_active");
+        WeightedUnbakedModel weightedUnbakedModel = createModel(identifier);
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.SCULK_SENSOR, "_active"));
         this.registerParentedItemModel(Blocks.SCULK_SENSOR, identifier);
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.SCULK_SENSOR)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.SCULK_SENSOR_PHASE)
-                            .register(
-                                phase -> BlockStateVariant.create()
-                                    .put(
-                                        VariantSettings.MODEL,
-                                        phase != SculkSensorPhase.ACTIVE && phase != SculkSensorPhase.COOLDOWN ? identifier : identifier2
-                                    )
+                VariantsBlockModelDefinitionCreator.of(Blocks.SCULK_SENSOR)
+                    .with(
+                        BlockStateVariantMap.models(Properties.SCULK_SENSOR_PHASE)
+                            .generate(
+                                sculkSensorPhase -> sculkSensorPhase != SculkSensorPhase.ACTIVE && sculkSensorPhase != SculkSensorPhase.COOLDOWN
+                                    ? weightedUnbakedModel
+                                    : weightedUnbakedModel2
                             )
                     )
             );
@@ -3670,70 +2595,84 @@ public class BlockStateModelGenerator {
 
     private void registerCalibratedSculkSensor() {
         Identifier identifier = ModelIds.getBlockSubModelId(Blocks.CALIBRATED_SCULK_SENSOR, "_inactive");
-        Identifier identifier2 = ModelIds.getBlockSubModelId(Blocks.CALIBRATED_SCULK_SENSOR, "_active");
+        WeightedUnbakedModel weightedUnbakedModel = createModel(identifier);
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.CALIBRATED_SCULK_SENSOR, "_active"));
         this.registerParentedItemModel(Blocks.CALIBRATED_SCULK_SENSOR, identifier);
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.CALIBRATED_SCULK_SENSOR)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.SCULK_SENSOR_PHASE)
-                            .register(
-                                phase -> BlockStateVariant.create()
-                                    .put(
-                                        VariantSettings.MODEL,
-                                        phase != SculkSensorPhase.ACTIVE && phase != SculkSensorPhase.COOLDOWN ? identifier : identifier2
-                                    )
+                VariantsBlockModelDefinitionCreator.of(Blocks.CALIBRATED_SCULK_SENSOR)
+                    .with(
+                        BlockStateVariantMap.models(Properties.SCULK_SENSOR_PHASE)
+                            .generate(
+                                sculkSensorPhase -> sculkSensorPhase != SculkSensorPhase.ACTIVE && sculkSensorPhase != SculkSensorPhase.COOLDOWN
+                                    ? weightedUnbakedModel
+                                    : weightedUnbakedModel2
                             )
                     )
-                    .coordinate(createNorthDefaultHorizontalRotationStates())
+                    .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
     private void registerSculkShrieker() {
         Identifier identifier = Models.TEMPLATE_SCULK_SHRIEKER.upload(Blocks.SCULK_SHRIEKER, TextureMap.sculkShrieker(false), this.modelCollector);
-        Identifier identifier2 = Models.TEMPLATE_SCULK_SHRIEKER
-            .upload(Blocks.SCULK_SHRIEKER, "_can_summon", TextureMap.sculkShrieker(true), this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(identifier);
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+            Models.TEMPLATE_SCULK_SHRIEKER.upload(Blocks.SCULK_SHRIEKER, "_can_summon", TextureMap.sculkShrieker(true), this.modelCollector)
+        );
         this.registerParentedItemModel(Blocks.SCULK_SHRIEKER, identifier);
         this.blockStateCollector
-            .accept(VariantsBlockStateSupplier.create(Blocks.SCULK_SHRIEKER).coordinate(createBooleanModelMap(Properties.CAN_SUMMON, identifier2, identifier)));
+            .accept(
+                VariantsBlockModelDefinitionCreator.of(Blocks.SCULK_SHRIEKER)
+                    .with(createBooleanModelMap(Properties.CAN_SUMMON, weightedUnbakedModel2, weightedUnbakedModel))
+            );
     }
 
     private void registerScaffolding() {
         Identifier identifier = ModelIds.getBlockSubModelId(Blocks.SCAFFOLDING, "_stable");
-        Identifier identifier2 = ModelIds.getBlockSubModelId(Blocks.SCAFFOLDING, "_unstable");
+        WeightedUnbakedModel weightedUnbakedModel = createModel(identifier);
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.SCAFFOLDING, "_unstable"));
         this.registerParentedItemModel(Blocks.SCAFFOLDING, identifier);
         this.blockStateCollector
-            .accept(VariantsBlockStateSupplier.create(Blocks.SCAFFOLDING).coordinate(createBooleanModelMap(Properties.BOTTOM, identifier2, identifier)));
+            .accept(
+                VariantsBlockModelDefinitionCreator.of(Blocks.SCAFFOLDING)
+                    .with(createBooleanModelMap(Properties.BOTTOM, weightedUnbakedModel2, weightedUnbakedModel))
+            );
     }
 
     private void registerCaveVines() {
-        Identifier identifier = this.createSubModel(Blocks.CAVE_VINES, "", Models.CROSS, TextureMap::cross);
-        Identifier identifier2 = this.createSubModel(Blocks.CAVE_VINES, "_lit", Models.CROSS, TextureMap::cross);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(this.createSubModel(Blocks.CAVE_VINES, "", Models.CROSS, TextureMap::cross));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(this.createSubModel(Blocks.CAVE_VINES, "_lit", Models.CROSS, TextureMap::cross));
         this.blockStateCollector
-            .accept(VariantsBlockStateSupplier.create(Blocks.CAVE_VINES).coordinate(createBooleanModelMap(Properties.BERRIES, identifier2, identifier)));
-        Identifier identifier3 = this.createSubModel(Blocks.CAVE_VINES_PLANT, "", Models.CROSS, TextureMap::cross);
-        Identifier identifier4 = this.createSubModel(Blocks.CAVE_VINES_PLANT, "_lit", Models.CROSS, TextureMap::cross);
+            .accept(
+                VariantsBlockModelDefinitionCreator.of(Blocks.CAVE_VINES)
+                    .with(createBooleanModelMap(Properties.BERRIES, weightedUnbakedModel2, weightedUnbakedModel))
+            );
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(this.createSubModel(Blocks.CAVE_VINES_PLANT, "", Models.CROSS, TextureMap::cross));
+        WeightedUnbakedModel weightedUnbakedModel4 = createModel(this.createSubModel(Blocks.CAVE_VINES_PLANT, "_lit", Models.CROSS, TextureMap::cross));
         this.blockStateCollector
-            .accept(VariantsBlockStateSupplier.create(Blocks.CAVE_VINES_PLANT).coordinate(createBooleanModelMap(Properties.BERRIES, identifier4, identifier3)));
+            .accept(
+                VariantsBlockModelDefinitionCreator.of(Blocks.CAVE_VINES_PLANT)
+                    .with(createBooleanModelMap(Properties.BERRIES, weightedUnbakedModel4, weightedUnbakedModel3))
+            );
     }
 
     private void registerRedstoneLamp() {
-        Identifier identifier = TexturedModel.CUBE_ALL.upload(Blocks.REDSTONE_LAMP, this.modelCollector);
-        Identifier identifier2 = this.createSubModel(Blocks.REDSTONE_LAMP, "_on", Models.CUBE_ALL, TextureMap::all);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(TexturedModel.CUBE_ALL.upload(Blocks.REDSTONE_LAMP, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(this.createSubModel(Blocks.REDSTONE_LAMP, "_on", Models.CUBE_ALL, TextureMap::all));
         this.blockStateCollector
-            .accept(VariantsBlockStateSupplier.create(Blocks.REDSTONE_LAMP).coordinate(createBooleanModelMap(Properties.LIT, identifier2, identifier)));
+            .accept(
+                VariantsBlockModelDefinitionCreator.of(Blocks.REDSTONE_LAMP)
+                    .with(createBooleanModelMap(Properties.LIT, weightedUnbakedModel2, weightedUnbakedModel))
+            );
     }
 
     private void registerTorch(Block torch, Block wallTorch) {
         TextureMap textureMap = TextureMap.torch(torch);
-        this.blockStateCollector.accept(createSingletonBlockState(torch, Models.TEMPLATE_TORCH.upload(torch, textureMap, this.modelCollector)));
+        this.blockStateCollector.accept(createSingletonBlockState(torch, createModel(Models.TEMPLATE_TORCH.upload(torch, textureMap, this.modelCollector))));
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(
-                        wallTorch,
-                        BlockStateVariant.create().put(VariantSettings.MODEL, Models.TEMPLATE_TORCH_WALL.upload(wallTorch, textureMap, this.modelCollector))
-                    )
-                    .coordinate(createEastDefaultHorizontalRotationStates())
+                VariantsBlockModelDefinitionCreator.of(wallTorch, createModel(Models.TEMPLATE_TORCH_WALL.upload(wallTorch, textureMap, this.modelCollector)))
+                    .coordinate(EAST_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
         this.registerItemModel(torch);
     }
@@ -3741,17 +2680,26 @@ public class BlockStateModelGenerator {
     private void registerRedstoneTorch() {
         TextureMap textureMap = TextureMap.torch(Blocks.REDSTONE_TORCH);
         TextureMap textureMap2 = TextureMap.torch(TextureMap.getSubId(Blocks.REDSTONE_TORCH, "_off"));
-        Identifier identifier = Models.TEMPLATE_REDSTONE_TORCH.upload(Blocks.REDSTONE_TORCH, textureMap, this.modelCollector);
-        Identifier identifier2 = Models.TEMPLATE_TORCH_UNLIT.upload(Blocks.REDSTONE_TORCH, "_off", textureMap2, this.modelCollector);
-        this.blockStateCollector
-            .accept(VariantsBlockStateSupplier.create(Blocks.REDSTONE_TORCH).coordinate(createBooleanModelMap(Properties.LIT, identifier, identifier2)));
-        Identifier identifier3 = Models.TEMPLATE_REDSTONE_TORCH_WALL.upload(Blocks.REDSTONE_WALL_TORCH, textureMap, this.modelCollector);
-        Identifier identifier4 = Models.TEMPLATE_TORCH_WALL_UNLIT.upload(Blocks.REDSTONE_WALL_TORCH, "_off", textureMap2, this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.TEMPLATE_REDSTONE_TORCH.upload(Blocks.REDSTONE_TORCH, textureMap, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+            Models.TEMPLATE_TORCH_UNLIT.upload(Blocks.REDSTONE_TORCH, "_off", textureMap2, this.modelCollector)
+        );
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.REDSTONE_WALL_TORCH)
-                    .coordinate(createBooleanModelMap(Properties.LIT, identifier3, identifier4))
-                    .coordinate(createEastDefaultHorizontalRotationStates())
+                VariantsBlockModelDefinitionCreator.of(Blocks.REDSTONE_TORCH)
+                    .with(createBooleanModelMap(Properties.LIT, weightedUnbakedModel, weightedUnbakedModel2))
+            );
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(
+            Models.TEMPLATE_REDSTONE_TORCH_WALL.upload(Blocks.REDSTONE_WALL_TORCH, textureMap, this.modelCollector)
+        );
+        WeightedUnbakedModel weightedUnbakedModel4 = createModel(
+            Models.TEMPLATE_TORCH_WALL_UNLIT.upload(Blocks.REDSTONE_WALL_TORCH, "_off", textureMap2, this.modelCollector)
+        );
+        this.blockStateCollector
+            .accept(
+                VariantsBlockModelDefinitionCreator.of(Blocks.REDSTONE_WALL_TORCH)
+                    .with(createBooleanModelMap(Properties.LIT, weightedUnbakedModel3, weightedUnbakedModel4))
+                    .coordinate(EAST_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
         this.registerItemModel(Blocks.REDSTONE_TORCH);
     }
@@ -3760,8 +2708,8 @@ public class BlockStateModelGenerator {
         this.registerItemModel(Items.REPEATER);
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.REPEATER)
-                    .coordinate(BlockStateVariantMap.create(Properties.DELAY, Properties.LOCKED, Properties.POWERED).register((tick, locked, on) -> {
+                VariantsBlockModelDefinitionCreator.of(Blocks.REPEATER)
+                    .with(BlockStateVariantMap.models(Properties.DELAY, Properties.LOCKED, Properties.POWERED).generate((tick, locked, on) -> {
                         StringBuilder stringBuilder = new StringBuilder();
                         stringBuilder.append('_').append(tick).append("tick");
                         if (on) {
@@ -3772,9 +2720,9 @@ public class BlockStateModelGenerator {
                             stringBuilder.append("_locked");
                         }
 
-                        return BlockStateVariant.create().put(VariantSettings.MODEL, TextureMap.getSubId(Blocks.REPEATER, stringBuilder.toString()));
+                        return createModel(TextureMap.getSubId(Blocks.REPEATER, stringBuilder.toString()));
                     }))
-                    .coordinate(createSouthDefaultHorizontalRotationStates())
+                    .coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
@@ -3782,76 +2730,43 @@ public class BlockStateModelGenerator {
         this.registerItemModel(Items.SEA_PICKLE);
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.SEA_PICKLE)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.PICKLES, Properties.WATERLOGGED)
-                            .register(
-                                1,
-                                false,
-                                Arrays.asList(createModelVariantWithRandomHorizontalRotations(ModelIds.getMinecraftNamespacedBlock("dead_sea_pickle")))
-                            )
-                            .register(
-                                2,
-                                false,
-                                Arrays.asList(createModelVariantWithRandomHorizontalRotations(ModelIds.getMinecraftNamespacedBlock("two_dead_sea_pickles")))
-                            )
-                            .register(
-                                3,
-                                false,
-                                Arrays.asList(createModelVariantWithRandomHorizontalRotations(ModelIds.getMinecraftNamespacedBlock("three_dead_sea_pickles")))
-                            )
-                            .register(
-                                4,
-                                false,
-                                Arrays.asList(createModelVariantWithRandomHorizontalRotations(ModelIds.getMinecraftNamespacedBlock("four_dead_sea_pickles")))
-                            )
-                            .register(
-                                1, true, Arrays.asList(createModelVariantWithRandomHorizontalRotations(ModelIds.getMinecraftNamespacedBlock("sea_pickle")))
-                            )
-                            .register(
-                                2,
-                                true,
-                                Arrays.asList(createModelVariantWithRandomHorizontalRotations(ModelIds.getMinecraftNamespacedBlock("two_sea_pickles")))
-                            )
-                            .register(
-                                3,
-                                true,
-                                Arrays.asList(createModelVariantWithRandomHorizontalRotations(ModelIds.getMinecraftNamespacedBlock("three_sea_pickles")))
-                            )
-                            .register(
-                                4,
-                                true,
-                                Arrays.asList(createModelVariantWithRandomHorizontalRotations(ModelIds.getMinecraftNamespacedBlock("four_sea_pickles")))
-                            )
+                VariantsBlockModelDefinitionCreator.of(Blocks.SEA_PICKLE)
+                    .with(
+                        BlockStateVariantMap.models(Properties.PICKLES, Properties.WATERLOGGED)
+                            .register(1, false, modelWithYRotation(createModelVariant(ModelIds.getMinecraftNamespacedBlock("dead_sea_pickle"))))
+                            .register(2, false, modelWithYRotation(createModelVariant(ModelIds.getMinecraftNamespacedBlock("two_dead_sea_pickles"))))
+                            .register(3, false, modelWithYRotation(createModelVariant(ModelIds.getMinecraftNamespacedBlock("three_dead_sea_pickles"))))
+                            .register(4, false, modelWithYRotation(createModelVariant(ModelIds.getMinecraftNamespacedBlock("four_dead_sea_pickles"))))
+                            .register(1, true, modelWithYRotation(createModelVariant(ModelIds.getMinecraftNamespacedBlock("sea_pickle"))))
+                            .register(2, true, modelWithYRotation(createModelVariant(ModelIds.getMinecraftNamespacedBlock("two_sea_pickles"))))
+                            .register(3, true, modelWithYRotation(createModelVariant(ModelIds.getMinecraftNamespacedBlock("three_sea_pickles"))))
+                            .register(4, true, modelWithYRotation(createModelVariant(ModelIds.getMinecraftNamespacedBlock("four_sea_pickles"))))
                     )
             );
     }
 
     private void registerSnows() {
         TextureMap textureMap = TextureMap.all(Blocks.SNOW);
-        Identifier identifier = Models.CUBE_ALL.upload(Blocks.SNOW_BLOCK, textureMap, this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.CUBE_ALL.upload(Blocks.SNOW_BLOCK, textureMap, this.modelCollector));
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.SNOW)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.LAYERS)
-                            .register(
-                                height -> BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, height < 8 ? ModelIds.getBlockSubModelId(Blocks.SNOW, "_height" + height * 2) : identifier)
+                VariantsBlockModelDefinitionCreator.of(Blocks.SNOW)
+                    .with(
+                        BlockStateVariantMap.models(Properties.LAYERS)
+                            .generate(
+                                integer -> integer < 8 ? createModel(ModelIds.getBlockSubModelId(Blocks.SNOW, "_height" + integer * 2)) : weightedUnbakedModel
                             )
                     )
             );
         this.registerParentedItemModel(Blocks.SNOW, ModelIds.getBlockSubModelId(Blocks.SNOW, "_height2"));
-        this.blockStateCollector.accept(createSingletonBlockState(Blocks.SNOW_BLOCK, identifier));
+        this.blockStateCollector.accept(createSingletonBlockState(Blocks.SNOW_BLOCK, weightedUnbakedModel));
     }
 
     private void registerStonecutter() {
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(
-                        Blocks.STONECUTTER, BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockModelId(Blocks.STONECUTTER))
-                    )
-                    .coordinate(createNorthDefaultHorizontalRotationStates())
+                VariantsBlockModelDefinitionCreator.of(Blocks.STONECUTTER, createModel(ModelIds.getBlockModelId(Blocks.STONECUTTER)))
+                    .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
@@ -3860,16 +2775,10 @@ public class BlockStateModelGenerator {
         this.registerParentedItemModel(Blocks.STRUCTURE_BLOCK, identifier);
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.STRUCTURE_BLOCK)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.STRUCTURE_BLOCK_MODE)
-                            .register(
-                                mode -> BlockStateVariant.create()
-                                    .put(
-                                        VariantSettings.MODEL,
-                                        this.createSubModel(Blocks.STRUCTURE_BLOCK, "_" + mode.asString(), Models.CUBE_ALL, TextureMap::all)
-                                    )
-                            )
+                VariantsBlockModelDefinitionCreator.of(Blocks.STRUCTURE_BLOCK)
+                    .with(
+                        BlockStateVariantMap.models(Properties.STRUCTURE_BLOCK_MODE)
+                            .generate(mode -> createModel(this.createSubModel(Blocks.STRUCTURE_BLOCK, "_" + mode.asString(), Models.CUBE_ALL, TextureMap::all)))
                     )
             );
     }
@@ -3883,11 +2792,8 @@ public class BlockStateModelGenerator {
 
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.TEST_BLOCK)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.TEST_BLOCK_MODE)
-                            .register(testBlockModex -> BlockStateVariant.create().put(VariantSettings.MODEL, map.get(testBlockModex)))
-                    )
+                VariantsBlockModelDefinitionCreator.of(Blocks.TEST_BLOCK)
+                    .with(BlockStateVariantMap.models(Properties.TEST_BLOCK_MODE).generate(testBlockModex -> createModel(map.get(testBlockModex))))
             );
         this.itemModelOutput
             .accept(
@@ -3911,13 +2817,10 @@ public class BlockStateModelGenerator {
         this.registerItemModel(Items.SWEET_BERRIES);
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.SWEET_BERRY_BUSH)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.AGE_3)
-                            .register(
-                                stage -> BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, this.createSubModel(Blocks.SWEET_BERRY_BUSH, "_stage" + stage, Models.CROSS, TextureMap::cross))
-                            )
+                VariantsBlockModelDefinitionCreator.of(Blocks.SWEET_BERRY_BUSH)
+                    .with(
+                        BlockStateVariantMap.models(Properties.AGE_3)
+                            .generate(stage -> createModel(this.createSubModel(Blocks.SWEET_BERRY_BUSH, "_stage" + stage, Models.CROSS, TextureMap::cross)))
                     )
             );
     }
@@ -3926,305 +2829,61 @@ public class BlockStateModelGenerator {
         this.registerItemModel(Items.STRING);
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.TRIPWIRE)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.ATTACHED, Properties.EAST, Properties.NORTH, Properties.SOUTH, Properties.WEST)
+                VariantsBlockModelDefinitionCreator.of(Blocks.TRIPWIRE)
+                    .with(
+                        BlockStateVariantMap.models(Properties.ATTACHED, Properties.EAST, Properties.NORTH, Properties.SOUTH, Properties.WEST)
+                            .register(false, false, false, false, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ns")))
+                            .register(false, true, false, false, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_n")).apply(ROTATE_Y_90))
+                            .register(false, false, true, false, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_n")))
+                            .register(false, false, false, true, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_n")).apply(ROTATE_Y_180))
+                            .register(false, false, false, false, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_n")).apply(ROTATE_Y_270))
+                            .register(false, true, true, false, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ne")))
+                            .register(false, true, false, true, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ne")).apply(ROTATE_Y_90))
+                            .register(false, false, false, true, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ne")).apply(ROTATE_Y_180))
+                            .register(false, false, true, false, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ne")).apply(ROTATE_Y_270))
+                            .register(false, false, true, true, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ns")))
+                            .register(false, true, false, false, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ns")).apply(ROTATE_Y_90))
+                            .register(false, true, true, true, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_nse")))
+                            .register(false, true, false, true, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_nse")).apply(ROTATE_Y_90))
+                            .register(false, false, true, true, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_nse")).apply(ROTATE_Y_180))
+                            .register(false, true, true, false, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_nse")).apply(ROTATE_Y_270))
+                            .register(false, true, true, true, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_nsew")))
+                            .register(true, false, false, false, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ns")))
+                            .register(true, false, true, false, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_n")))
                             .register(
-                                false,
-                                false,
-                                false,
-                                false,
-                                false,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ns"))
+                                true, false, false, true, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_n")).apply(ROTATE_Y_180)
                             )
                             .register(
-                                false,
-                                true,
-                                false,
-                                false,
-                                false,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_n"))
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R90)
+                                true, true, false, false, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_n")).apply(ROTATE_Y_90)
                             )
                             .register(
-                                false,
-                                false,
-                                true,
-                                false,
-                                false,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_n"))
+                                true, false, false, false, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_n")).apply(ROTATE_Y_270)
+                            )
+                            .register(true, true, true, false, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ne")))
+                            .register(
+                                true, true, false, true, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ne")).apply(ROTATE_Y_90)
                             )
                             .register(
-                                false,
-                                false,
-                                false,
-                                true,
-                                false,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_n"))
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R180)
+                                true, false, false, true, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ne")).apply(ROTATE_Y_180)
                             )
                             .register(
-                                false,
-                                false,
-                                false,
-                                false,
-                                true,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_n"))
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R270)
+                                true, false, true, false, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ne")).apply(ROTATE_Y_270)
+                            )
+                            .register(true, false, true, true, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ns")))
+                            .register(
+                                true, true, false, false, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ns")).apply(ROTATE_Y_90)
+                            )
+                            .register(true, true, true, true, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_nse")))
+                            .register(
+                                true, true, false, true, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_nse")).apply(ROTATE_Y_90)
                             )
                             .register(
-                                false,
-                                true,
-                                true,
-                                false,
-                                false,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ne"))
+                                true, false, true, true, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_nse")).apply(ROTATE_Y_180)
                             )
                             .register(
-                                false,
-                                true,
-                                false,
-                                true,
-                                false,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ne"))
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R90)
+                                true, true, true, false, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_nse")).apply(ROTATE_Y_270)
                             )
-                            .register(
-                                false,
-                                false,
-                                false,
-                                true,
-                                true,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ne"))
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            )
-                            .register(
-                                false,
-                                false,
-                                true,
-                                false,
-                                true,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ne"))
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            )
-                            .register(
-                                false,
-                                false,
-                                true,
-                                true,
-                                false,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ns"))
-                            )
-                            .register(
-                                false,
-                                true,
-                                false,
-                                false,
-                                true,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ns"))
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            )
-                            .register(
-                                false,
-                                true,
-                                true,
-                                true,
-                                false,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_nse"))
-                            )
-                            .register(
-                                false,
-                                true,
-                                false,
-                                true,
-                                true,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_nse"))
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            )
-                            .register(
-                                false,
-                                false,
-                                true,
-                                true,
-                                true,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_nse"))
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            )
-                            .register(
-                                false,
-                                true,
-                                true,
-                                false,
-                                true,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_nse"))
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            )
-                            .register(
-                                false,
-                                true,
-                                true,
-                                true,
-                                true,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_nsew"))
-                            )
-                            .register(
-                                true,
-                                false,
-                                false,
-                                false,
-                                false,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ns"))
-                            )
-                            .register(
-                                true,
-                                false,
-                                true,
-                                false,
-                                false,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_n"))
-                            )
-                            .register(
-                                true,
-                                false,
-                                false,
-                                true,
-                                false,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_n"))
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            )
-                            .register(
-                                true,
-                                true,
-                                false,
-                                false,
-                                false,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_n"))
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            )
-                            .register(
-                                true,
-                                false,
-                                false,
-                                false,
-                                true,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_n"))
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            )
-                            .register(
-                                true,
-                                true,
-                                true,
-                                false,
-                                false,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ne"))
-                            )
-                            .register(
-                                true,
-                                true,
-                                false,
-                                true,
-                                false,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ne"))
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            )
-                            .register(
-                                true,
-                                false,
-                                false,
-                                true,
-                                true,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ne"))
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            )
-                            .register(
-                                true,
-                                false,
-                                true,
-                                false,
-                                true,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ne"))
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            )
-                            .register(
-                                true,
-                                false,
-                                true,
-                                true,
-                                false,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ns"))
-                            )
-                            .register(
-                                true,
-                                true,
-                                false,
-                                false,
-                                true,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ns"))
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            )
-                            .register(
-                                true,
-                                true,
-                                true,
-                                true,
-                                false,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_nse"))
-                            )
-                            .register(
-                                true,
-                                true,
-                                false,
-                                true,
-                                true,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_nse"))
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R90)
-                            )
-                            .register(
-                                true,
-                                false,
-                                true,
-                                true,
-                                true,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_nse"))
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R180)
-                            )
-                            .register(
-                                true,
-                                true,
-                                true,
-                                false,
-                                true,
-                                BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_nse"))
-                                    .put(VariantSettings.Y, VariantSettings.Rotation.R270)
-                            )
-                            .register(
-                                true,
-                                true,
-                                true,
-                                true,
-                                true,
-                                BlockStateVariant.create().put(VariantSettings.MODEL, ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_nsew"))
-                            )
+                            .register(true, true, true, true, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_nsew")))
                     )
             );
     }
@@ -4233,82 +2892,71 @@ public class BlockStateModelGenerator {
         this.registerItemModel(Blocks.TRIPWIRE_HOOK);
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.TRIPWIRE_HOOK)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.ATTACHED, Properties.POWERED)
-                            .register(
-                                (attached, on) -> BlockStateVariant.create()
-                                    .put(VariantSettings.MODEL, TextureMap.getSubId(Blocks.TRIPWIRE_HOOK, (attached ? "_attached" : "") + (on ? "_on" : "")))
+                VariantsBlockModelDefinitionCreator.of(Blocks.TRIPWIRE_HOOK)
+                    .with(
+                        BlockStateVariantMap.models(Properties.ATTACHED, Properties.POWERED)
+                            .generate(
+                                (boolean_, boolean_2) -> createModel(
+                                    ModelIds.getBlockSubModelId(Blocks.TRIPWIRE_HOOK, (boolean_ ? "_attached" : "") + (boolean_2 ? "_on" : ""))
+                                )
                             )
                     )
-                    .coordinate(createNorthDefaultHorizontalRotationStates())
+                    .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
-    private Identifier getTurtleEggModel(int eggs, String prefix, TextureMap textures) {
-        switch (eggs) {
-            case 1:
-                return Models.TEMPLATE_TURTLE_EGG.upload(ModelIds.getMinecraftNamespacedBlock(prefix + "turtle_egg"), textures, this.modelCollector);
-            case 2:
-                return Models.TEMPLATE_TWO_TURTLE_EGGS
-                    .upload(ModelIds.getMinecraftNamespacedBlock("two_" + prefix + "turtle_eggs"), textures, this.modelCollector);
-            case 3:
-                return Models.TEMPLATE_THREE_TURTLE_EGGS
-                    .upload(ModelIds.getMinecraftNamespacedBlock("three_" + prefix + "turtle_eggs"), textures, this.modelCollector);
-            case 4:
-                return Models.TEMPLATE_FOUR_TURTLE_EGGS
-                    .upload(ModelIds.getMinecraftNamespacedBlock("four_" + prefix + "turtle_eggs"), textures, this.modelCollector);
-            default:
-                throw new UnsupportedOperationException();
-        }
+    private ModelVariant getTurtleEggModel(int eggs, String prefix, TextureMap textures) {
+        return switch (eggs) {
+            case 1 -> createModelVariant(
+                Models.TEMPLATE_TURTLE_EGG.upload(ModelIds.getMinecraftNamespacedBlock(prefix + "turtle_egg"), textures, this.modelCollector)
+            );
+            case 2 -> createModelVariant(
+                Models.TEMPLATE_TWO_TURTLE_EGGS.upload(ModelIds.getMinecraftNamespacedBlock("two_" + prefix + "turtle_eggs"), textures, this.modelCollector)
+            );
+            case 3 -> createModelVariant(
+                Models.TEMPLATE_THREE_TURTLE_EGGS
+                    .upload(ModelIds.getMinecraftNamespacedBlock("three_" + prefix + "turtle_eggs"), textures, this.modelCollector)
+            );
+            case 4 -> createModelVariant(
+                Models.TEMPLATE_FOUR_TURTLE_EGGS.upload(ModelIds.getMinecraftNamespacedBlock("four_" + prefix + "turtle_eggs"), textures, this.modelCollector)
+            );
+            default -> throw new UnsupportedOperationException();
+        };
     }
 
-    private Identifier getTurtleEggModel(Integer eggs, Integer hatch) {
-        switch (hatch) {
-            case 0:
-                return this.getTurtleEggModel(eggs, "", TextureMap.all(TextureMap.getId(Blocks.TURTLE_EGG)));
-            case 1:
-                return this.getTurtleEggModel(eggs, "slightly_cracked_", TextureMap.all(TextureMap.getSubId(Blocks.TURTLE_EGG, "_slightly_cracked")));
-            case 2:
-                return this.getTurtleEggModel(eggs, "very_cracked_", TextureMap.all(TextureMap.getSubId(Blocks.TURTLE_EGG, "_very_cracked")));
-            default:
-                throw new UnsupportedOperationException();
-        }
+    private ModelVariant getTurtleEggModel(int i, int j) {
+        return switch (j) {
+            case 0 -> this.getTurtleEggModel(i, "", TextureMap.all(TextureMap.getId(Blocks.TURTLE_EGG)));
+            case 1 -> this.getTurtleEggModel(i, "slightly_cracked_", TextureMap.all(TextureMap.getSubId(Blocks.TURTLE_EGG, "_slightly_cracked")));
+            case 2 -> this.getTurtleEggModel(i, "very_cracked_", TextureMap.all(TextureMap.getSubId(Blocks.TURTLE_EGG, "_very_cracked")));
+            default -> throw new UnsupportedOperationException();
+        };
     }
 
     private void registerTurtleEgg() {
         this.registerItemModel(Items.TURTLE_EGG);
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.TURTLE_EGG)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.EGGS, Properties.HATCH)
-                            .registerVariants(
-                                (eggs, hatch) -> Arrays.asList(createModelVariantWithRandomHorizontalRotations(this.getTurtleEggModel(eggs, hatch)))
-                            )
+                VariantsBlockModelDefinitionCreator.of(Blocks.TURTLE_EGG)
+                    .with(
+                        BlockStateVariantMap.models(Properties.EGGS, Properties.HATCH)
+                            .generate((eggs, hatch) -> modelWithYRotation(this.getTurtleEggModel(eggs, hatch)))
                     )
             );
     }
 
     private void registerSnifferEgg() {
         this.registerItemModel(Items.SNIFFER_EGG);
-        Function<Integer, Identifier> function = hatch -> {
-            String string = switch (hatch) {
-                case 1 -> "_slightly_cracked";
-                case 2 -> "_very_cracked";
-                default -> "_not_cracked";
-            };
-            TextureMap textureMap = TextureMap.snifferEgg(string);
-            return Models.SNIFFER_EGG.upload(Blocks.SNIFFER_EGG, string, textureMap, this.modelCollector);
-        };
         this.blockStateCollector
-            .accept(
-                VariantsBlockStateSupplier.create(Blocks.SNIFFER_EGG)
-                    .coordinate(
-                        BlockStateVariantMap.create(SnifferEggBlock.HATCH)
-                            .register(hatch -> BlockStateVariant.create().put(VariantSettings.MODEL, function.apply(hatch)))
-                    )
-            );
+            .accept(VariantsBlockModelDefinitionCreator.of(Blocks.SNIFFER_EGG).with(BlockStateVariantMap.models(SnifferEggBlock.HATCH).generate(hatch -> {
+                String string = switch (hatch) {
+                    case 1 -> "_slightly_cracked";
+                    case 2 -> "_very_cracked";
+                    default -> "_not_cracked";
+                };
+                TextureMap textureMap = TextureMap.snifferEgg(string);
+                return createModel(Models.SNIFFER_EGG.upload(Blocks.SNIFFER_EGG, string, textureMap, this.modelCollector));
+            })));
     }
 
     private void registerMultifaceBlock(Block block) {
@@ -4321,74 +2969,75 @@ public class BlockStateModelGenerator {
         this.registerMultifaceBlockModel(block);
     }
 
-    private void registerMultifaceBlockModel(Block block) {
-        Identifier identifier = ModelIds.getBlockModelId(block);
-        MultipartBlockStateSupplier multipartBlockStateSupplier = MultipartBlockStateSupplier.create(block);
-        When.PropertyCondition propertyCondition = Util.make(
-            When.create(),
-            propertyConditionx -> CONNECTION_VARIANT_FUNCTIONS.stream().map(Pair::getFirst).map(MultifaceBlock::getProperty).forEach(property -> {
-                if (block.getDefaultState().contains(property)) {
-                    propertyConditionx.set(property, false);
-                }
-            })
-        );
-
-        for (Pair<Direction, Function<Identifier, BlockStateVariant>> pair : CONNECTION_VARIANT_FUNCTIONS) {
-            BooleanProperty booleanProperty = MultifaceBlock.getProperty(pair.getFirst());
-            Function<Identifier, BlockStateVariant> function = pair.getSecond();
-            if (block.getDefaultState().contains(booleanProperty)) {
-                multipartBlockStateSupplier.with(When.create().set(booleanProperty, true), function.apply(identifier));
-                multipartBlockStateSupplier.with(propertyCondition, function.apply(identifier));
+    private static <T extends Property<?>> Map<T, ModelVariantOperator> collectMultifaceOperators(State<?, ?> state, Function<Direction, T> propertyGetter) {
+        Builder<T, ModelVariantOperator> builder = ImmutableMap.builderWithExpectedSize(CONNECTION_VARIANT_FUNCTIONS.size());
+        CONNECTION_VARIANT_FUNCTIONS.forEach((direction, operator) -> {
+            T property = propertyGetter.apply(direction);
+            if (state.contains(property)) {
+                builder.put(property, operator);
             }
-        }
+        });
+        return builder.build();
+    }
 
-        this.blockStateCollector.accept(multipartBlockStateSupplier);
+    private void registerMultifaceBlockModel(Block block) {
+        Map<Property<Boolean>, ModelVariantOperator> map = collectMultifaceOperators(block.getDefaultState(), MultifaceBlock::getProperty);
+        MultipartModelConditionBuilder multipartModelConditionBuilder = createMultipartConditionBuilder();
+        map.forEach((property, operator) -> multipartModelConditionBuilder.put((Property<Boolean>)property, false));
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(block));
+        MultipartBlockModelDefinitionCreator multipartBlockModelDefinitionCreator = MultipartBlockModelDefinitionCreator.create(block);
+        map.forEach(
+            (property, operator) -> {
+                multipartBlockModelDefinitionCreator.with(
+                    createMultipartConditionBuilder().put((Property<Boolean>)property, true), weightedUnbakedModel.apply(operator)
+                );
+                multipartBlockModelDefinitionCreator.with(multipartModelConditionBuilder, weightedUnbakedModel.apply(operator));
+            }
+        );
+        this.blockStateCollector.accept(multipartBlockModelDefinitionCreator);
     }
 
     private void registerPaleMossCarpet(Block block) {
-        Identifier identifier = TexturedModel.CARPET.upload(block, this.modelCollector);
-        Identifier identifier2 = TexturedModel.MOSSY_CARPET_SIDE
-            .get(block)
-            .textures(textureMap -> textureMap.put(TextureKey.SIDE, TextureMap.getSubId(block, "_side_tall")))
-            .upload(block, "_side_tall", this.modelCollector);
-        Identifier identifier3 = TexturedModel.MOSSY_CARPET_SIDE
-            .get(block)
-            .textures(textureMap -> textureMap.put(TextureKey.SIDE, TextureMap.getSubId(block, "_side_small")))
-            .upload(block, "_side_small", this.modelCollector);
-        MultipartBlockStateSupplier multipartBlockStateSupplier = MultipartBlockStateSupplier.create(block);
-        When.PropertyCondition propertyCondition = When.create().set(PaleMossCarpetBlock.BOTTOM, false);
-        multipartBlockStateSupplier.with(When.create().set(PaleMossCarpetBlock.BOTTOM, true), BlockStateVariant.create().put(VariantSettings.MODEL, identifier));
-        multipartBlockStateSupplier.with(propertyCondition, BlockStateVariant.create().put(VariantSettings.MODEL, identifier));
-        CONNECTION_VARIANT_FUNCTIONS.stream().map(Pair::getFirst).forEach(directionx -> {
-            EnumProperty<WallShape> enumPropertyx = PaleMossCarpetBlock.getWallShape(directionx);
-            if (enumPropertyx != null && block.getDefaultState().contains(enumPropertyx)) {
-                propertyCondition.set(enumPropertyx, WallShape.NONE);
+        Map<Property<WallShape>, ModelVariantOperator> map = collectMultifaceOperators(block.getDefaultState(), PaleMossCarpetBlock::getWallShape);
+        MultipartModelConditionBuilder multipartModelConditionBuilder = createMultipartConditionBuilder().put(PaleMossCarpetBlock.BOTTOM, false);
+        map.forEach((property, operator) -> multipartModelConditionBuilder.put((Property<WallShape>)property, WallShape.NONE));
+        WeightedUnbakedModel weightedUnbakedModel = createModel(TexturedModel.CARPET.upload(block, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+            TexturedModel.MOSSY_CARPET_SIDE
+                .get(block)
+                .textures(textureMap -> textureMap.put(TextureKey.SIDE, TextureMap.getSubId(block, "_side_tall")))
+                .upload(block, "_side_tall", this.modelCollector)
+        );
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(
+            TexturedModel.MOSSY_CARPET_SIDE
+                .get(block)
+                .textures(textureMap -> textureMap.put(TextureKey.SIDE, TextureMap.getSubId(block, "_side_small")))
+                .upload(block, "_side_small", this.modelCollector)
+        );
+        MultipartBlockModelDefinitionCreator multipartBlockModelDefinitionCreator = MultipartBlockModelDefinitionCreator.create(block);
+        multipartBlockModelDefinitionCreator.with(createMultipartConditionBuilder().put(PaleMossCarpetBlock.BOTTOM, true), weightedUnbakedModel);
+        multipartBlockModelDefinitionCreator.with(multipartModelConditionBuilder, weightedUnbakedModel);
+        map.forEach(
+            (property, operator) -> {
+                multipartBlockModelDefinitionCreator.with(
+                    createMultipartConditionBuilder().put((Property<WallShape>)property, WallShape.TALL), weightedUnbakedModel2.apply(operator)
+                );
+                multipartBlockModelDefinitionCreator.with(
+                    createMultipartConditionBuilder().put((Property<WallShape>)property, WallShape.LOW), weightedUnbakedModel3.apply(operator)
+                );
+                multipartBlockModelDefinitionCreator.with(multipartModelConditionBuilder, weightedUnbakedModel2.apply(operator));
             }
-        });
-
-        for (Pair<Direction, Function<Identifier, BlockStateVariant>> pair : CONNECTION_VARIANT_FUNCTIONS) {
-            Direction direction = pair.getFirst();
-            EnumProperty<WallShape> enumProperty = PaleMossCarpetBlock.getWallShape(direction);
-            if (enumProperty != null) {
-                Function<Identifier, BlockStateVariant> function = pair.getSecond();
-                multipartBlockStateSupplier.with(When.create().set(enumProperty, WallShape.TALL), function.apply(identifier2));
-                multipartBlockStateSupplier.with(When.create().set(enumProperty, WallShape.LOW), function.apply(identifier3));
-                multipartBlockStateSupplier.with(propertyCondition, function.apply(identifier2));
-            }
-        }
-
-        this.blockStateCollector.accept(multipartBlockStateSupplier);
+        );
+        this.blockStateCollector.accept(multipartBlockModelDefinitionCreator);
     }
 
     private void registerHangingMoss(Block block) {
-        BlockStateVariantMap blockStateVariantMap = BlockStateVariantMap.create(HangingMossBlock.TIP).register(tip -> {
+        this.registerItemModel(block);
+        this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(block).with(BlockStateVariantMap.models(HangingMossBlock.TIP).generate(tip -> {
             String string = tip ? "_tip" : "";
             TextureMap textureMap = TextureMap.cross(TextureMap.getSubId(block, string));
-            Identifier identifier = BlockStateModelGenerator.CrossType.NOT_TINTED.getCrossModel().upload(block, string, textureMap, this.modelCollector);
-            return BlockStateVariant.create().put(VariantSettings.MODEL, identifier);
-        });
-        this.registerItemModel(block);
-        this.blockStateCollector.accept(VariantsBlockStateSupplier.create(block).coordinate(blockStateVariantMap));
+            return createModel(BlockStateModelGenerator.CrossType.NOT_TINTED.getCrossModel().upload(block, string, textureMap, this.modelCollector));
+        })));
     }
 
     private void registerSculkCatalyst() {
@@ -4401,48 +3050,43 @@ public class BlockStateModelGenerator {
             .put(TextureKey.BOTTOM, identifier)
             .put(TextureKey.TOP, TextureMap.getSubId(Blocks.SCULK_CATALYST, "_top_bloom"))
             .put(TextureKey.SIDE, TextureMap.getSubId(Blocks.SCULK_CATALYST, "_side_bloom"));
-        Identifier identifier2 = Models.CUBE_BOTTOM_TOP.upload(Blocks.SCULK_CATALYST, "", textureMap, this.modelCollector);
-        Identifier identifier3 = Models.CUBE_BOTTOM_TOP.upload(Blocks.SCULK_CATALYST, "_bloom", textureMap2, this.modelCollector);
+        Identifier identifier2 = Models.CUBE_BOTTOM_TOP.upload(Blocks.SCULK_CATALYST, textureMap, this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(identifier2);
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+            Models.CUBE_BOTTOM_TOP.upload(Blocks.SCULK_CATALYST, "_bloom", textureMap2, this.modelCollector)
+        );
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.SCULK_CATALYST)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.BLOOM)
-                            .register(bloom -> BlockStateVariant.create().put(VariantSettings.MODEL, bloom ? identifier3 : identifier2))
-                    )
+                VariantsBlockModelDefinitionCreator.of(Blocks.SCULK_CATALYST)
+                    .with(BlockStateVariantMap.models(Properties.BLOOM).generate(bloom -> bloom ? weightedUnbakedModel2 : weightedUnbakedModel))
             );
         this.registerParentedItemModel(Blocks.SCULK_CATALYST, identifier2);
     }
 
     private void registerChiseledBookshelf() {
         Block block = Blocks.CHISELED_BOOKSHELF;
-        Identifier identifier = ModelIds.getBlockModelId(block);
-        MultipartBlockStateSupplier multipartBlockStateSupplier = MultipartBlockStateSupplier.create(block);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(block));
+        MultipartBlockModelDefinitionCreator multipartBlockModelDefinitionCreator = MultipartBlockModelDefinitionCreator.create(block);
         List.of(
-                Pair.of(Direction.NORTH, VariantSettings.Rotation.R0),
-                Pair.of(Direction.EAST, VariantSettings.Rotation.R90),
-                Pair.of(Direction.SOUTH, VariantSettings.Rotation.R180),
-                Pair.of(Direction.WEST, VariantSettings.Rotation.R270)
+                Pair.of(Direction.NORTH, NO_OP),
+                Pair.of(Direction.EAST, ROTATE_Y_90),
+                Pair.of(Direction.SOUTH, ROTATE_Y_180),
+                Pair.of(Direction.WEST, ROTATE_Y_270)
             )
-            .forEach(
-                pair -> {
-                    Direction direction = pair.getFirst();
-                    VariantSettings.Rotation rotation = pair.getSecond();
-                    When.PropertyCondition propertyCondition = When.create().set(Properties.HORIZONTAL_FACING, direction);
-                    multipartBlockStateSupplier.with(
-                        propertyCondition,
-                        BlockStateVariant.create().put(VariantSettings.MODEL, identifier).put(VariantSettings.Y, rotation).put(VariantSettings.UVLOCK, true)
-                    );
-                    this.supplyChiseledBookshelfModels(multipartBlockStateSupplier, propertyCondition, rotation);
-                }
-            );
-        this.blockStateCollector.accept(multipartBlockStateSupplier);
+            .forEach(pair -> {
+                Direction direction = pair.getFirst();
+                ModelVariantOperator modelVariantOperator = pair.getSecond();
+                MultipartModelCondition multipartModelCondition = createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, direction).build();
+                multipartBlockModelDefinitionCreator.with(multipartModelCondition, weightedUnbakedModel.apply(modelVariantOperator).apply(UV_LOCK));
+                this.supplyChiseledBookshelfModels(multipartBlockModelDefinitionCreator, multipartModelCondition, modelVariantOperator);
+            });
+        this.blockStateCollector.accept(multipartBlockModelDefinitionCreator);
         this.registerParentedItemModel(block, ModelIds.getBlockSubModelId(block, "_inventory"));
         CHISELED_BOOKSHELF_MODEL_CACHE.clear();
     }
 
     private void supplyChiseledBookshelfModels(
-        MultipartBlockStateSupplier blockStateSupplier, When.PropertyCondition facingCondition, VariantSettings.Rotation rotation
+        MultipartBlockModelDefinitionCreator blockStateSupplier, MultipartModelCondition facingCondition, ModelVariantOperator rotation
     ) {
         List.of(
                 Pair.of(Properties.SLOT_0_OCCUPIED, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_TOP_LEFT),
@@ -4461,9 +3105,9 @@ public class BlockStateModelGenerator {
     }
 
     private void supplyChiseledBookshelfModel(
-        MultipartBlockStateSupplier blockStateSupplier,
-        When.PropertyCondition facingCondition,
-        VariantSettings.Rotation rotation,
+        MultipartBlockModelDefinitionCreator blockStateSupplier,
+        MultipartModelCondition facingCondition,
+        ModelVariantOperator rotation,
         BooleanProperty property,
         Model model,
         boolean occupied
@@ -4473,31 +3117,33 @@ public class BlockStateModelGenerator {
         BlockStateModelGenerator.ChiseledBookshelfModelCacheKey chiseledBookshelfModelCacheKey = new BlockStateModelGenerator.ChiseledBookshelfModelCacheKey(
             model, string
         );
-        Identifier identifier = CHISELED_BOOKSHELF_MODEL_CACHE.computeIfAbsent(
-            chiseledBookshelfModelCacheKey, key -> model.upload(Blocks.CHISELED_BOOKSHELF, string, textureMap, this.modelCollector)
+        WeightedUnbakedModel weightedUnbakedModel = createModel(
+            CHISELED_BOOKSHELF_MODEL_CACHE.computeIfAbsent(
+                chiseledBookshelfModelCacheKey, key -> model.upload(Blocks.CHISELED_BOOKSHELF, string, textureMap, this.modelCollector)
+            )
         );
         blockStateSupplier.with(
-            When.allOf(facingCondition, When.create().set(property, occupied)),
-            BlockStateVariant.create().put(VariantSettings.MODEL, identifier).put(VariantSettings.Y, rotation)
+            new MultipartModelCombinedCondition(
+                MultipartModelCombinedCondition.LogicalOperator.AND,
+                List.of(facingCondition, createMultipartConditionBuilder().put(property, occupied).build())
+            ),
+            weightedUnbakedModel.apply(rotation)
         );
     }
 
     private void registerMagmaBlock() {
-        this.blockStateCollector
-            .accept(
-                createSingletonBlockState(
-                    Blocks.MAGMA_BLOCK,
-                    Models.CUBE_ALL.upload(Blocks.MAGMA_BLOCK, TextureMap.all(ModelIds.getMinecraftNamespacedBlock("magma")), this.modelCollector)
-                )
-            );
+        WeightedUnbakedModel weightedUnbakedModel = createModel(
+            Models.CUBE_ALL.upload(Blocks.MAGMA_BLOCK, TextureMap.all(ModelIds.getMinecraftNamespacedBlock("magma")), this.modelCollector)
+        );
+        this.blockStateCollector.accept(createSingletonBlockState(Blocks.MAGMA_BLOCK, weightedUnbakedModel));
     }
 
-    private void registerShulkerBox(Block shulkerBox, @Nullable DyeColor dyeColor) {
+    private void registerShulkerBox(Block shulkerBox, @Nullable DyeColor color) {
         this.registerBuiltin(shulkerBox);
         Item item = shulkerBox.asItem();
         Identifier identifier = Models.TEMPLATE_SHULKER_BOX.upload(item, TextureMap.particle(shulkerBox), this.modelCollector);
-        ItemModel.Unbaked unbaked = dyeColor != null
-            ? ItemModels.special(identifier, new ShulkerBoxModelRenderer.Unbaked(dyeColor))
+        ItemModel.Unbaked unbaked = color != null
+            ? ItemModels.special(identifier, new ShulkerBoxModelRenderer.Unbaked(color))
             : ItemModels.special(identifier, new ShulkerBoxModelRenderer.Unbaked());
         this.itemModelOutput.accept(item, unbaked);
     }
@@ -4509,17 +3155,20 @@ public class BlockStateModelGenerator {
 
     private void registerInfestedStone() {
         Identifier identifier = ModelIds.getBlockModelId(Blocks.STONE);
-        Identifier identifier2 = ModelIds.getBlockSubModelId(Blocks.STONE, "_mirrored");
-        this.blockStateCollector.accept(createBlockStateWithTwoModelAndRandomInversion(Blocks.INFESTED_STONE, identifier, identifier2));
+        ModelVariant modelVariant = createModelVariant(identifier);
+        ModelVariant modelVariant2 = createModelVariant(ModelIds.getBlockSubModelId(Blocks.STONE, "_mirrored"));
+        this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(Blocks.INFESTED_STONE, modelWithMirroring(modelVariant, modelVariant2)));
         this.registerParentedItemModel(Blocks.INFESTED_STONE, identifier);
     }
 
     private void registerInfestedDeepslate() {
         Identifier identifier = ModelIds.getBlockModelId(Blocks.DEEPSLATE);
-        Identifier identifier2 = ModelIds.getBlockSubModelId(Blocks.DEEPSLATE, "_mirrored");
+        ModelVariant modelVariant = createModelVariant(identifier);
+        ModelVariant modelVariant2 = createModelVariant(ModelIds.getBlockSubModelId(Blocks.DEEPSLATE, "_mirrored"));
         this.blockStateCollector
             .accept(
-                createBlockStateWithTwoModelAndRandomInversion(Blocks.INFESTED_DEEPSLATE, identifier, identifier2).coordinate(createAxisRotatedVariantMap())
+                VariantsBlockModelDefinitionCreator.of(Blocks.INFESTED_DEEPSLATE, modelWithMirroring(modelVariant, modelVariant2))
+                    .coordinate(createAxisRotatedVariantMap())
             );
         this.registerParentedItemModel(Blocks.INFESTED_DEEPSLATE, identifier);
     }
@@ -4527,8 +3176,10 @@ public class BlockStateModelGenerator {
     private void registerRoots(Block root, Block pottedRoot) {
         this.registerTintableCross(root, BlockStateModelGenerator.CrossType.NOT_TINTED);
         TextureMap textureMap = TextureMap.plant(TextureMap.getSubId(root, "_pot"));
-        Identifier identifier = BlockStateModelGenerator.CrossType.NOT_TINTED.getFlowerPotCrossModel().upload(pottedRoot, textureMap, this.modelCollector);
-        this.blockStateCollector.accept(createSingletonBlockState(pottedRoot, identifier));
+        WeightedUnbakedModel weightedUnbakedModel = createModel(
+            BlockStateModelGenerator.CrossType.NOT_TINTED.getFlowerPotCrossModel().upload(pottedRoot, textureMap, this.modelCollector)
+        );
+        this.blockStateCollector.accept(createSingletonBlockState(pottedRoot, weightedUnbakedModel));
     }
 
     private void registerRespawnAnchor() {
@@ -4547,44 +3198,27 @@ public class BlockStateModelGenerator {
 
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.RESPAWN_ANCHOR)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.CHARGES)
-                            .register(charges -> BlockStateVariant.create().put(VariantSettings.MODEL, identifiers[charges]))
-                    )
+                VariantsBlockModelDefinitionCreator.of(Blocks.RESPAWN_ANCHOR)
+                    .with(BlockStateVariantMap.models(Properties.CHARGES).generate(charges -> createModel(identifiers[charges])))
             );
         this.registerParentedItemModel(Blocks.RESPAWN_ANCHOR, identifiers[0]);
     }
 
-    private BlockStateVariant addJigsawOrientationToVariant(Orientation orientation, BlockStateVariant variant) {
-        switch (orientation) {
-            case DOWN_NORTH:
-                return variant.put(VariantSettings.X, VariantSettings.Rotation.R90);
-            case DOWN_SOUTH:
-                return variant.put(VariantSettings.X, VariantSettings.Rotation.R90).put(VariantSettings.Y, VariantSettings.Rotation.R180);
-            case DOWN_WEST:
-                return variant.put(VariantSettings.X, VariantSettings.Rotation.R90).put(VariantSettings.Y, VariantSettings.Rotation.R270);
-            case DOWN_EAST:
-                return variant.put(VariantSettings.X, VariantSettings.Rotation.R90).put(VariantSettings.Y, VariantSettings.Rotation.R90);
-            case UP_NORTH:
-                return variant.put(VariantSettings.X, VariantSettings.Rotation.R270).put(VariantSettings.Y, VariantSettings.Rotation.R180);
-            case UP_SOUTH:
-                return variant.put(VariantSettings.X, VariantSettings.Rotation.R270);
-            case UP_WEST:
-                return variant.put(VariantSettings.X, VariantSettings.Rotation.R270).put(VariantSettings.Y, VariantSettings.Rotation.R90);
-            case UP_EAST:
-                return variant.put(VariantSettings.X, VariantSettings.Rotation.R270).put(VariantSettings.Y, VariantSettings.Rotation.R270);
-            case NORTH_UP:
-                return variant;
-            case SOUTH_UP:
-                return variant.put(VariantSettings.Y, VariantSettings.Rotation.R180);
-            case WEST_UP:
-                return variant.put(VariantSettings.Y, VariantSettings.Rotation.R270);
-            case EAST_UP:
-                return variant.put(VariantSettings.Y, VariantSettings.Rotation.R90);
-            default:
-                throw new UnsupportedOperationException("Rotation " + orientation + " can't be expressed with existing x and y values");
-        }
+    private static ModelVariantOperator addJigsawOrientationToVariant(Orientation orientation) {
+        return switch (orientation) {
+            case DOWN_NORTH -> ROTATE_X_90;
+            case DOWN_SOUTH -> ROTATE_X_90.then(ROTATE_Y_180);
+            case DOWN_WEST -> ROTATE_X_90.then(ROTATE_Y_270);
+            case DOWN_EAST -> ROTATE_X_90.then(ROTATE_Y_90);
+            case UP_NORTH -> ROTATE_X_270.then(ROTATE_Y_180);
+            case UP_SOUTH -> ROTATE_X_270;
+            case UP_WEST -> ROTATE_X_270.then(ROTATE_Y_90);
+            case UP_EAST -> ROTATE_X_270.then(ROTATE_Y_270);
+            case NORTH_UP -> NO_OP;
+            case SOUTH_UP -> ROTATE_Y_180;
+            case WEST_UP -> ROTATE_Y_270;
+            case EAST_UP -> ROTATE_Y_90;
+        };
     }
 
     private void registerJigsaw() {
@@ -4600,31 +3234,29 @@ public class BlockStateModelGenerator {
             .put(TextureKey.NORTH, identifier)
             .put(TextureKey.SOUTH, identifier2)
             .put(TextureKey.UP, identifier4);
-        Identifier identifier5 = Models.CUBE_DIRECTIONAL.upload(Blocks.JIGSAW, textureMap, this.modelCollector);
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(Blocks.JIGSAW, BlockStateVariant.create().put(VariantSettings.MODEL, identifier5))
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.ORIENTATION)
-                            .register(orientation -> this.addJigsawOrientationToVariant(orientation, BlockStateVariant.create()))
+                VariantsBlockModelDefinitionCreator.of(
+                        Blocks.JIGSAW, createModel(Models.CUBE_DIRECTIONAL.upload(Blocks.JIGSAW, textureMap, this.modelCollector))
                     )
+                    .coordinate(BlockStateVariantMap.operations(Properties.ORIENTATION).generate(BlockStateModelGenerator::addJigsawOrientationToVariant))
             );
     }
 
     private void registerPetrifiedOakSlab() {
         Block block = Blocks.OAK_PLANKS;
-        Identifier identifier = ModelIds.getBlockModelId(block);
-        TexturedModel texturedModel = TexturedModel.CUBE_ALL.get(block);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(block));
+        TextureMap textureMap = TextureMap.all(block);
         Block block2 = Blocks.PETRIFIED_OAK_SLAB;
-        Identifier identifier2 = Models.SLAB.upload(block2, texturedModel.getTextures(), this.modelCollector);
-        Identifier identifier3 = Models.SLAB_TOP.upload(block2, texturedModel.getTextures(), this.modelCollector);
-        this.blockStateCollector.accept(createSlabBlockState(block2, identifier2, identifier3, identifier));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.SLAB.upload(block2, textureMap, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(Models.SLAB_TOP.upload(block2, textureMap, this.modelCollector));
+        this.blockStateCollector.accept(createSlabBlockState(block2, weightedUnbakedModel2, weightedUnbakedModel3, weightedUnbakedModel));
     }
 
     private void registerSkull(Block block, Block wallBlock, SkullBlock.SkullType type, Identifier baseModelId) {
-        Identifier identifier = ModelIds.getMinecraftNamespacedBlock("skull");
-        this.blockStateCollector.accept(createSingletonBlockState(block, identifier));
-        this.blockStateCollector.accept(createSingletonBlockState(wallBlock, identifier));
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getMinecraftNamespacedBlock("skull"));
+        this.blockStateCollector.accept(createSingletonBlockState(block, weightedUnbakedModel));
+        this.blockStateCollector.accept(createSingletonBlockState(wallBlock, weightedUnbakedModel));
         this.itemModelOutput.accept(block.asItem(), ItemModels.special(baseModelId, new HeadModelRenderer.Unbaked(type)));
     }
 
@@ -4640,12 +3272,12 @@ public class BlockStateModelGenerator {
     }
 
     private void registerBanner(Block block, Block wallBlock, DyeColor color) {
-        Identifier identifier = ModelIds.getMinecraftNamespacedBlock("banner");
-        Identifier identifier2 = ModelIds.getMinecraftNamespacedItem("template_banner");
-        this.blockStateCollector.accept(createSingletonBlockState(block, identifier));
-        this.blockStateCollector.accept(createSingletonBlockState(wallBlock, identifier));
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getMinecraftNamespacedBlock("banner"));
+        Identifier identifier = ModelIds.getMinecraftNamespacedItem("template_banner");
+        this.blockStateCollector.accept(createSingletonBlockState(block, weightedUnbakedModel));
+        this.blockStateCollector.accept(createSingletonBlockState(wallBlock, weightedUnbakedModel));
         Item item = block.asItem();
-        this.itemModelOutput.accept(item, ItemModels.special(identifier2, new BannerModelRenderer.Unbaked(color)));
+        this.itemModelOutput.accept(item, ItemModels.special(identifier, new BannerModelRenderer.Unbaked(color)));
     }
 
     private void registerBanners() {
@@ -4687,11 +3319,11 @@ public class BlockStateModelGenerator {
     }
 
     private void registerBed(Block block, Block particleSource, DyeColor color) {
-        Identifier identifier = ModelIds.getMinecraftNamespacedBlock("bed");
-        this.blockStateCollector.accept(createSingletonBlockState(block, identifier));
+        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getMinecraftNamespacedBlock("bed"));
+        this.blockStateCollector.accept(createSingletonBlockState(block, weightedUnbakedModel));
         Item item = block.asItem();
-        Identifier identifier2 = Models.TEMPLATE_BED.upload(ModelIds.getItemModelId(item), TextureMap.particle(particleSource), this.modelCollector);
-        this.itemModelOutput.accept(item, ItemModels.special(identifier2, new BedModelRenderer.Unbaked(color)));
+        Identifier identifier = Models.TEMPLATE_BED.upload(ModelIds.getItemModelId(item), TextureMap.particle(particleSource), this.modelCollector);
+        this.itemModelOutput.accept(item, ItemModels.special(identifier, new BedModelRenderer.Unbaked(color)));
     }
 
     private void registerBeds() {
@@ -4991,7 +3623,7 @@ public class BlockStateModelGenerator {
         this.registerCrafter();
         this.registerLantern(Blocks.LANTERN);
         this.registerLantern(Blocks.SOUL_LANTERN);
-        this.registerAxisRotated(Blocks.CHAIN, ModelIds.getBlockModelId(Blocks.CHAIN));
+        this.registerAxisRotated(Blocks.CHAIN, createModel(ModelIds.getBlockModelId(Blocks.CHAIN)));
         this.registerAxisRotated(Blocks.BASALT, TexturedModel.CUBE_COLUMN);
         this.registerAxisRotated(Blocks.POLISHED_BASALT, TexturedModel.CUBE_COLUMN);
         this.registerSimpleCubeAll(Blocks.SMOOTH_BASALT);
@@ -5357,16 +3989,12 @@ public class BlockStateModelGenerator {
     private void registerLightBlock() {
         ItemModel.Unbaked unbaked = ItemModels.basic(this.uploadItemModel(Items.LIGHT));
         Map<Integer, ItemModel.Unbaked> map = new HashMap<>(16);
-        BlockStateVariantMap.SingleProperty<Integer> singleProperty = BlockStateVariantMap.create(Properties.LEVEL_15);
+        BlockStateVariantMap.SingleProperty<WeightedUnbakedModel, Integer> singleProperty = BlockStateVariantMap.models(Properties.LEVEL_15);
 
         for (int i = 0; i <= 15; i++) {
             String string = String.format(Locale.ROOT, "_%02d", i);
             Identifier identifier = TextureMap.getSubId(Items.LIGHT, string);
-            singleProperty.register(
-                i,
-                BlockStateVariant.create()
-                    .put(VariantSettings.MODEL, Models.PARTICLE.upload(Blocks.LIGHT, string, TextureMap.particle(identifier), this.modelCollector))
-            );
+            singleProperty.register(i, createModel(Models.PARTICLE.upload(Blocks.LIGHT, string, TextureMap.particle(identifier), this.modelCollector)));
             ItemModel.Unbaked unbaked2 = ItemModels.basic(
                 Models.GENERATED.upload(ModelIds.getItemSubModelId(Items.LIGHT, string), TextureMap.layer0(identifier), this.modelCollector)
             );
@@ -5374,49 +4002,62 @@ public class BlockStateModelGenerator {
         }
 
         this.itemModelOutput.accept(Items.LIGHT, ItemModels.select(LightBlock.LEVEL_15, unbaked, map));
-        this.blockStateCollector.accept(VariantsBlockStateSupplier.create(Blocks.LIGHT).coordinate(singleProperty));
+        this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(Blocks.LIGHT).with(singleProperty));
     }
 
     private void registerCandle(Block candle, Block cake) {
         this.registerItemModel(candle.asItem());
         TextureMap textureMap = TextureMap.all(TextureMap.getId(candle));
         TextureMap textureMap2 = TextureMap.all(TextureMap.getSubId(candle, "_lit"));
-        Identifier identifier = Models.TEMPLATE_CANDLE.upload(candle, "_one_candle", textureMap, this.modelCollector);
-        Identifier identifier2 = Models.TEMPLATE_TWO_CANDLES.upload(candle, "_two_candles", textureMap, this.modelCollector);
-        Identifier identifier3 = Models.TEMPLATE_THREE_CANDLES.upload(candle, "_three_candles", textureMap, this.modelCollector);
-        Identifier identifier4 = Models.TEMPLATE_FOUR_CANDLES.upload(candle, "_four_candles", textureMap, this.modelCollector);
-        Identifier identifier5 = Models.TEMPLATE_CANDLE.upload(candle, "_one_candle_lit", textureMap2, this.modelCollector);
-        Identifier identifier6 = Models.TEMPLATE_TWO_CANDLES.upload(candle, "_two_candles_lit", textureMap2, this.modelCollector);
-        Identifier identifier7 = Models.TEMPLATE_THREE_CANDLES.upload(candle, "_three_candles_lit", textureMap2, this.modelCollector);
-        Identifier identifier8 = Models.TEMPLATE_FOUR_CANDLES.upload(candle, "_four_candles_lit", textureMap2, this.modelCollector);
+        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.TEMPLATE_CANDLE.upload(candle, "_one_candle", textureMap, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.TEMPLATE_TWO_CANDLES.upload(candle, "_two_candles", textureMap, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel3 = createModel(
+            Models.TEMPLATE_THREE_CANDLES.upload(candle, "_three_candles", textureMap, this.modelCollector)
+        );
+        WeightedUnbakedModel weightedUnbakedModel4 = createModel(Models.TEMPLATE_FOUR_CANDLES.upload(candle, "_four_candles", textureMap, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel5 = createModel(Models.TEMPLATE_CANDLE.upload(candle, "_one_candle_lit", textureMap2, this.modelCollector));
+        WeightedUnbakedModel weightedUnbakedModel6 = createModel(
+            Models.TEMPLATE_TWO_CANDLES.upload(candle, "_two_candles_lit", textureMap2, this.modelCollector)
+        );
+        WeightedUnbakedModel weightedUnbakedModel7 = createModel(
+            Models.TEMPLATE_THREE_CANDLES.upload(candle, "_three_candles_lit", textureMap2, this.modelCollector)
+        );
+        WeightedUnbakedModel weightedUnbakedModel8 = createModel(
+            Models.TEMPLATE_FOUR_CANDLES.upload(candle, "_four_candles_lit", textureMap2, this.modelCollector)
+        );
         this.blockStateCollector
             .accept(
-                VariantsBlockStateSupplier.create(candle)
-                    .coordinate(
-                        BlockStateVariantMap.create(Properties.CANDLES, Properties.LIT)
-                            .register(1, false, BlockStateVariant.create().put(VariantSettings.MODEL, identifier))
-                            .register(2, false, BlockStateVariant.create().put(VariantSettings.MODEL, identifier2))
-                            .register(3, false, BlockStateVariant.create().put(VariantSettings.MODEL, identifier3))
-                            .register(4, false, BlockStateVariant.create().put(VariantSettings.MODEL, identifier4))
-                            .register(1, true, BlockStateVariant.create().put(VariantSettings.MODEL, identifier5))
-                            .register(2, true, BlockStateVariant.create().put(VariantSettings.MODEL, identifier6))
-                            .register(3, true, BlockStateVariant.create().put(VariantSettings.MODEL, identifier7))
-                            .register(4, true, BlockStateVariant.create().put(VariantSettings.MODEL, identifier8))
+                VariantsBlockModelDefinitionCreator.of(candle)
+                    .with(
+                        BlockStateVariantMap.models(Properties.CANDLES, Properties.LIT)
+                            .register(1, false, weightedUnbakedModel)
+                            .register(2, false, weightedUnbakedModel2)
+                            .register(3, false, weightedUnbakedModel3)
+                            .register(4, false, weightedUnbakedModel4)
+                            .register(1, true, weightedUnbakedModel5)
+                            .register(2, true, weightedUnbakedModel6)
+                            .register(3, true, weightedUnbakedModel7)
+                            .register(4, true, weightedUnbakedModel8)
                     )
             );
-        Identifier identifier9 = Models.TEMPLATE_CAKE_WITH_CANDLE.upload(cake, TextureMap.candleCake(candle, false), this.modelCollector);
-        Identifier identifier10 = Models.TEMPLATE_CAKE_WITH_CANDLE.upload(cake, "_lit", TextureMap.candleCake(candle, true), this.modelCollector);
-        this.blockStateCollector.accept(VariantsBlockStateSupplier.create(cake).coordinate(createBooleanModelMap(Properties.LIT, identifier10, identifier9)));
+        WeightedUnbakedModel weightedUnbakedModel9 = createModel(
+            Models.TEMPLATE_CAKE_WITH_CANDLE.upload(cake, TextureMap.candleCake(candle, false), this.modelCollector)
+        );
+        WeightedUnbakedModel weightedUnbakedModel10 = createModel(
+            Models.TEMPLATE_CAKE_WITH_CANDLE.upload(cake, "_lit", TextureMap.candleCake(candle, true), this.modelCollector)
+        );
+        this.blockStateCollector
+            .accept(VariantsBlockModelDefinitionCreator.of(cake).with(createBooleanModelMap(Properties.LIT, weightedUnbakedModel10, weightedUnbakedModel9)));
     }
 
     @Environment(EnvType.CLIENT)
     class BlockTexturePool {
         private final TextureMap textures;
-        private final Map<Model, Identifier> knownModels = Maps.newHashMap();
+        private final Map<Model, Identifier> knownModels = new HashMap<>();
         @Nullable
         private BlockFamily family;
         @Nullable
-        private Identifier baseModelId;
+        private ModelVariant baseModelId;
         private final Set<Block> children = new HashSet<>();
 
         public BlockTexturePool(final TextureMap textures) {
@@ -5424,16 +4065,17 @@ public class BlockStateModelGenerator {
         }
 
         public BlockStateModelGenerator.BlockTexturePool base(Block block, Model model) {
-            this.baseModelId = model.upload(block, this.textures, BlockStateModelGenerator.this.modelCollector);
-            if (BlockStateModelGenerator.this.stoneStateFactories.containsKey(block)) {
+            this.baseModelId = BlockStateModelGenerator.createModelVariant(model.upload(block, this.textures, BlockStateModelGenerator.this.modelCollector));
+            if (BlockStateModelGenerator.BASE_WITH_CUSTOM_GENERATOR.containsKey(block)) {
                 BlockStateModelGenerator.this.blockStateCollector
                     .accept(
-                        BlockStateModelGenerator.this.stoneStateFactories
+                        BlockStateModelGenerator.BASE_WITH_CUSTOM_GENERATOR
                             .get(block)
                             .create(block, this.baseModelId, this.textures, BlockStateModelGenerator.this.modelCollector)
                     );
             } else {
-                BlockStateModelGenerator.this.blockStateCollector.accept(BlockStateModelGenerator.createSingletonBlockState(block, this.baseModelId));
+                BlockStateModelGenerator.this.blockStateCollector
+                    .accept(BlockStateModelGenerator.createSingletonBlockState(block, BlockStateModelGenerator.createModel(this.baseModelId)));
             }
 
             return this;
@@ -5441,84 +4083,140 @@ public class BlockStateModelGenerator {
 
         public BlockStateModelGenerator.BlockTexturePool parented(Block parent, Block child) {
             Identifier identifier = ModelIds.getBlockModelId(parent);
-            BlockStateModelGenerator.this.blockStateCollector.accept(BlockStateModelGenerator.createSingletonBlockState(child, identifier));
+            BlockStateModelGenerator.this.blockStateCollector
+                .accept(BlockStateModelGenerator.createSingletonBlockState(child, BlockStateModelGenerator.createModel(identifier)));
             BlockStateModelGenerator.this.itemModelOutput.acceptAlias(parent.asItem(), child.asItem());
             this.children.add(child);
             return this;
         }
 
         public BlockStateModelGenerator.BlockTexturePool button(Block buttonBlock) {
-            Identifier identifier = Models.BUTTON.upload(buttonBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
-            Identifier identifier2 = Models.BUTTON_PRESSED.upload(buttonBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
-            BlockStateModelGenerator.this.blockStateCollector.accept(BlockStateModelGenerator.createButtonBlockState(buttonBlock, identifier, identifier2));
-            Identifier identifier3 = Models.BUTTON_INVENTORY.upload(buttonBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
-            BlockStateModelGenerator.this.registerParentedItemModel(buttonBlock, identifier3);
+            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(
+                Models.BUTTON.upload(buttonBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
+            );
+            WeightedUnbakedModel weightedUnbakedModel2 = BlockStateModelGenerator.createModel(
+                Models.BUTTON_PRESSED.upload(buttonBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
+            );
+            BlockStateModelGenerator.this.blockStateCollector
+                .accept(BlockStateModelGenerator.createButtonBlockState(buttonBlock, weightedUnbakedModel, weightedUnbakedModel2));
+            Identifier identifier = Models.BUTTON_INVENTORY.upload(buttonBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
+            BlockStateModelGenerator.this.registerParentedItemModel(buttonBlock, identifier);
             return this;
         }
 
         public BlockStateModelGenerator.BlockTexturePool wall(Block wallBlock) {
-            Identifier identifier = Models.TEMPLATE_WALL_POST.upload(wallBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
-            Identifier identifier2 = Models.TEMPLATE_WALL_SIDE.upload(wallBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
-            Identifier identifier3 = Models.TEMPLATE_WALL_SIDE_TALL.upload(wallBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
+            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(
+                Models.TEMPLATE_WALL_POST.upload(wallBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
+            );
+            WeightedUnbakedModel weightedUnbakedModel2 = BlockStateModelGenerator.createModel(
+                Models.TEMPLATE_WALL_SIDE.upload(wallBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
+            );
+            WeightedUnbakedModel weightedUnbakedModel3 = BlockStateModelGenerator.createModel(
+                Models.TEMPLATE_WALL_SIDE_TALL.upload(wallBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
+            );
             BlockStateModelGenerator.this.blockStateCollector
-                .accept(BlockStateModelGenerator.createWallBlockState(wallBlock, identifier, identifier2, identifier3));
-            Identifier identifier4 = Models.WALL_INVENTORY.upload(wallBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
-            BlockStateModelGenerator.this.registerParentedItemModel(wallBlock, identifier4);
+                .accept(BlockStateModelGenerator.createWallBlockState(wallBlock, weightedUnbakedModel, weightedUnbakedModel2, weightedUnbakedModel3));
+            Identifier identifier = Models.WALL_INVENTORY.upload(wallBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
+            BlockStateModelGenerator.this.registerParentedItemModel(wallBlock, identifier);
             return this;
         }
 
         public BlockStateModelGenerator.BlockTexturePool customFence(Block customFenceBlock) {
             TextureMap textureMap = TextureMap.textureParticle(customFenceBlock);
-            Identifier identifier = Models.CUSTOM_FENCE_POST.upload(customFenceBlock, textureMap, BlockStateModelGenerator.this.modelCollector);
-            Identifier identifier2 = Models.CUSTOM_FENCE_SIDE_NORTH.upload(customFenceBlock, textureMap, BlockStateModelGenerator.this.modelCollector);
-            Identifier identifier3 = Models.CUSTOM_FENCE_SIDE_EAST.upload(customFenceBlock, textureMap, BlockStateModelGenerator.this.modelCollector);
-            Identifier identifier4 = Models.CUSTOM_FENCE_SIDE_SOUTH.upload(customFenceBlock, textureMap, BlockStateModelGenerator.this.modelCollector);
-            Identifier identifier5 = Models.CUSTOM_FENCE_SIDE_WEST.upload(customFenceBlock, textureMap, BlockStateModelGenerator.this.modelCollector);
+            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(
+                Models.CUSTOM_FENCE_POST.upload(customFenceBlock, textureMap, BlockStateModelGenerator.this.modelCollector)
+            );
+            WeightedUnbakedModel weightedUnbakedModel2 = BlockStateModelGenerator.createModel(
+                Models.CUSTOM_FENCE_SIDE_NORTH.upload(customFenceBlock, textureMap, BlockStateModelGenerator.this.modelCollector)
+            );
+            WeightedUnbakedModel weightedUnbakedModel3 = BlockStateModelGenerator.createModel(
+                Models.CUSTOM_FENCE_SIDE_EAST.upload(customFenceBlock, textureMap, BlockStateModelGenerator.this.modelCollector)
+            );
+            WeightedUnbakedModel weightedUnbakedModel4 = BlockStateModelGenerator.createModel(
+                Models.CUSTOM_FENCE_SIDE_SOUTH.upload(customFenceBlock, textureMap, BlockStateModelGenerator.this.modelCollector)
+            );
+            WeightedUnbakedModel weightedUnbakedModel5 = BlockStateModelGenerator.createModel(
+                Models.CUSTOM_FENCE_SIDE_WEST.upload(customFenceBlock, textureMap, BlockStateModelGenerator.this.modelCollector)
+            );
             BlockStateModelGenerator.this.blockStateCollector
-                .accept(BlockStateModelGenerator.createCustomFenceBlockState(customFenceBlock, identifier, identifier2, identifier3, identifier4, identifier5));
-            Identifier identifier6 = Models.CUSTOM_FENCE_INVENTORY.upload(customFenceBlock, textureMap, BlockStateModelGenerator.this.modelCollector);
-            BlockStateModelGenerator.this.registerParentedItemModel(customFenceBlock, identifier6);
+                .accept(
+                    BlockStateModelGenerator.createCustomFenceBlockState(
+                        customFenceBlock, weightedUnbakedModel, weightedUnbakedModel2, weightedUnbakedModel3, weightedUnbakedModel4, weightedUnbakedModel5
+                    )
+                );
+            Identifier identifier = Models.CUSTOM_FENCE_INVENTORY.upload(customFenceBlock, textureMap, BlockStateModelGenerator.this.modelCollector);
+            BlockStateModelGenerator.this.registerParentedItemModel(customFenceBlock, identifier);
             return this;
         }
 
         public BlockStateModelGenerator.BlockTexturePool fence(Block fenceBlock) {
-            Identifier identifier = Models.FENCE_POST.upload(fenceBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
-            Identifier identifier2 = Models.FENCE_SIDE.upload(fenceBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
-            BlockStateModelGenerator.this.blockStateCollector.accept(BlockStateModelGenerator.createFenceBlockState(fenceBlock, identifier, identifier2));
-            Identifier identifier3 = Models.FENCE_INVENTORY.upload(fenceBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
-            BlockStateModelGenerator.this.registerParentedItemModel(fenceBlock, identifier3);
+            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(
+                Models.FENCE_POST.upload(fenceBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
+            );
+            WeightedUnbakedModel weightedUnbakedModel2 = BlockStateModelGenerator.createModel(
+                Models.FENCE_SIDE.upload(fenceBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
+            );
+            BlockStateModelGenerator.this.blockStateCollector
+                .accept(BlockStateModelGenerator.createFenceBlockState(fenceBlock, weightedUnbakedModel, weightedUnbakedModel2));
+            Identifier identifier = Models.FENCE_INVENTORY.upload(fenceBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
+            BlockStateModelGenerator.this.registerParentedItemModel(fenceBlock, identifier);
             return this;
         }
 
         public BlockStateModelGenerator.BlockTexturePool customFenceGate(Block customFenceGateBlock) {
             TextureMap textureMap = TextureMap.textureParticle(customFenceGateBlock);
-            Identifier identifier = Models.TEMPLATE_CUSTOM_FENCE_GATE_OPEN
-                .upload(customFenceGateBlock, textureMap, BlockStateModelGenerator.this.modelCollector);
-            Identifier identifier2 = Models.TEMPLATE_CUSTOM_FENCE_GATE.upload(customFenceGateBlock, textureMap, BlockStateModelGenerator.this.modelCollector);
-            Identifier identifier3 = Models.TEMPLATE_CUSTOM_FENCE_GATE_WALL_OPEN
-                .upload(customFenceGateBlock, textureMap, BlockStateModelGenerator.this.modelCollector);
-            Identifier identifier4 = Models.TEMPLATE_CUSTOM_FENCE_GATE_WALL
-                .upload(customFenceGateBlock, textureMap, BlockStateModelGenerator.this.modelCollector);
+            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(
+                Models.TEMPLATE_CUSTOM_FENCE_GATE_OPEN.upload(customFenceGateBlock, textureMap, BlockStateModelGenerator.this.modelCollector)
+            );
+            WeightedUnbakedModel weightedUnbakedModel2 = BlockStateModelGenerator.createModel(
+                Models.TEMPLATE_CUSTOM_FENCE_GATE.upload(customFenceGateBlock, textureMap, BlockStateModelGenerator.this.modelCollector)
+            );
+            WeightedUnbakedModel weightedUnbakedModel3 = BlockStateModelGenerator.createModel(
+                Models.TEMPLATE_CUSTOM_FENCE_GATE_WALL_OPEN.upload(customFenceGateBlock, textureMap, BlockStateModelGenerator.this.modelCollector)
+            );
+            WeightedUnbakedModel weightedUnbakedModel4 = BlockStateModelGenerator.createModel(
+                Models.TEMPLATE_CUSTOM_FENCE_GATE_WALL.upload(customFenceGateBlock, textureMap, BlockStateModelGenerator.this.modelCollector)
+            );
             BlockStateModelGenerator.this.blockStateCollector
-                .accept(BlockStateModelGenerator.createFenceGateBlockState(customFenceGateBlock, identifier, identifier2, identifier3, identifier4, false));
+                .accept(
+                    BlockStateModelGenerator.createFenceGateBlockState(
+                        customFenceGateBlock, weightedUnbakedModel, weightedUnbakedModel2, weightedUnbakedModel3, weightedUnbakedModel4, false
+                    )
+                );
             return this;
         }
 
         public BlockStateModelGenerator.BlockTexturePool fenceGate(Block fenceGateBlock) {
-            Identifier identifier = Models.TEMPLATE_FENCE_GATE_OPEN.upload(fenceGateBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
-            Identifier identifier2 = Models.TEMPLATE_FENCE_GATE.upload(fenceGateBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
-            Identifier identifier3 = Models.TEMPLATE_FENCE_GATE_WALL_OPEN.upload(fenceGateBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
-            Identifier identifier4 = Models.TEMPLATE_FENCE_GATE_WALL.upload(fenceGateBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
+            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(
+                Models.TEMPLATE_FENCE_GATE_OPEN.upload(fenceGateBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
+            );
+            WeightedUnbakedModel weightedUnbakedModel2 = BlockStateModelGenerator.createModel(
+                Models.TEMPLATE_FENCE_GATE.upload(fenceGateBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
+            );
+            WeightedUnbakedModel weightedUnbakedModel3 = BlockStateModelGenerator.createModel(
+                Models.TEMPLATE_FENCE_GATE_WALL_OPEN.upload(fenceGateBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
+            );
+            WeightedUnbakedModel weightedUnbakedModel4 = BlockStateModelGenerator.createModel(
+                Models.TEMPLATE_FENCE_GATE_WALL.upload(fenceGateBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
+            );
             BlockStateModelGenerator.this.blockStateCollector
-                .accept(BlockStateModelGenerator.createFenceGateBlockState(fenceGateBlock, identifier, identifier2, identifier3, identifier4, true));
+                .accept(
+                    BlockStateModelGenerator.createFenceGateBlockState(
+                        fenceGateBlock, weightedUnbakedModel, weightedUnbakedModel2, weightedUnbakedModel3, weightedUnbakedModel4, true
+                    )
+                );
             return this;
         }
 
         public BlockStateModelGenerator.BlockTexturePool pressurePlate(Block pressurePlateBlock) {
-            Identifier identifier = Models.PRESSURE_PLATE_UP.upload(pressurePlateBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
-            Identifier identifier2 = Models.PRESSURE_PLATE_DOWN.upload(pressurePlateBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
+            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(
+                Models.PRESSURE_PLATE_UP.upload(pressurePlateBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
+            );
+            WeightedUnbakedModel weightedUnbakedModel2 = BlockStateModelGenerator.createModel(
+                Models.PRESSURE_PLATE_DOWN.upload(pressurePlateBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
+            );
             BlockStateModelGenerator.this.blockStateCollector
-                .accept(BlockStateModelGenerator.createPressurePlateBlockState(pressurePlateBlock, identifier, identifier2));
+                .accept(BlockStateModelGenerator.createPressurePlateBlockState(pressurePlateBlock, weightedUnbakedModel, weightedUnbakedModel2));
             return this;
         }
 
@@ -5528,9 +4226,11 @@ public class BlockStateModelGenerator {
             }
 
             Block block = this.family.getVariants().get(BlockFamily.Variant.WALL_SIGN);
-            Identifier identifier = Models.PARTICLE.upload(signBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
-            BlockStateModelGenerator.this.blockStateCollector.accept(BlockStateModelGenerator.createSingletonBlockState(signBlock, identifier));
-            BlockStateModelGenerator.this.blockStateCollector.accept(BlockStateModelGenerator.createSingletonBlockState(block, identifier));
+            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(
+                Models.PARTICLE.upload(signBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
+            );
+            BlockStateModelGenerator.this.blockStateCollector.accept(BlockStateModelGenerator.createSingletonBlockState(signBlock, weightedUnbakedModel));
+            BlockStateModelGenerator.this.blockStateCollector.accept(BlockStateModelGenerator.createSingletonBlockState(block, weightedUnbakedModel));
             BlockStateModelGenerator.this.registerItemModel(signBlock.asItem());
             return this;
         }
@@ -5541,27 +4241,37 @@ public class BlockStateModelGenerator {
             }
 
             Identifier identifier = this.ensureModel(Models.SLAB, block);
-            Identifier identifier2 = this.ensureModel(Models.SLAB_TOP, block);
+            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(this.ensureModel(Models.SLAB_TOP, block));
             BlockStateModelGenerator.this.blockStateCollector
-                .accept(BlockStateModelGenerator.createSlabBlockState(block, identifier, identifier2, this.baseModelId));
+                .accept(
+                    BlockStateModelGenerator.createSlabBlockState(
+                        block, BlockStateModelGenerator.createModel(identifier), weightedUnbakedModel, BlockStateModelGenerator.createModel(this.baseModelId)
+                    )
+                );
             BlockStateModelGenerator.this.registerParentedItemModel(block, identifier);
             return this;
         }
 
         public BlockStateModelGenerator.BlockTexturePool stairs(Block block) {
-            Identifier identifier = this.ensureModel(Models.INNER_STAIRS, block);
-            Identifier identifier2 = this.ensureModel(Models.STAIRS, block);
-            Identifier identifier3 = this.ensureModel(Models.OUTER_STAIRS, block);
+            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(this.ensureModel(Models.INNER_STAIRS, block));
+            Identifier identifier = this.ensureModel(Models.STAIRS, block);
+            WeightedUnbakedModel weightedUnbakedModel2 = BlockStateModelGenerator.createModel(this.ensureModel(Models.OUTER_STAIRS, block));
             BlockStateModelGenerator.this.blockStateCollector
-                .accept(BlockStateModelGenerator.createStairsBlockState(block, identifier, identifier2, identifier3));
-            BlockStateModelGenerator.this.registerParentedItemModel(block, identifier2);
+                .accept(
+                    BlockStateModelGenerator.createStairsBlockState(
+                        block, weightedUnbakedModel, BlockStateModelGenerator.createModel(identifier), weightedUnbakedModel2
+                    )
+                );
+            BlockStateModelGenerator.this.registerParentedItemModel(block, identifier);
             return this;
         }
 
         private BlockStateModelGenerator.BlockTexturePool block(Block block) {
-            TexturedModel texturedModel = BlockStateModelGenerator.this.texturedModels.getOrDefault(block, TexturedModel.CUBE_ALL.get(block));
-            Identifier identifier = texturedModel.upload(block, BlockStateModelGenerator.this.modelCollector);
-            BlockStateModelGenerator.this.blockStateCollector.accept(BlockStateModelGenerator.createSingletonBlockState(block, identifier));
+            TexturedModel texturedModel = BlockStateModelGenerator.TEXTURED_MODELS.getOrDefault(block, TexturedModel.CUBE_ALL.get(block));
+            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(
+                texturedModel.upload(block, BlockStateModelGenerator.this.modelCollector)
+            );
+            BlockStateModelGenerator.this.blockStateCollector.accept(BlockStateModelGenerator.createSingletonBlockState(block, weightedUnbakedModel));
             return this;
         }
 
@@ -5571,7 +4281,7 @@ public class BlockStateModelGenerator {
         }
 
         private void registerTrapdoor(Block block) {
-            if (BlockStateModelGenerator.this.nonOrientableTrapdoors.contains(block)) {
+            if (BlockStateModelGenerator.UNORIENTABLE_TRAPDOORS.contains(block)) {
                 BlockStateModelGenerator.this.registerTrapdoor(block);
             } else {
                 BlockStateModelGenerator.this.registerOrientableTrapdoor(block);
@@ -5649,26 +4359,37 @@ public class BlockStateModelGenerator {
         public BlockStateModelGenerator.LogTexturePool wood(Block woodBlock) {
             TextureMap textureMap = this.textures.copyAndAdd(TextureKey.END, this.textures.getTexture(TextureKey.SIDE));
             Identifier identifier = Models.CUBE_COLUMN.upload(woodBlock, textureMap, BlockStateModelGenerator.this.modelCollector);
-            BlockStateModelGenerator.this.blockStateCollector.accept(BlockStateModelGenerator.createAxisRotatedBlockState(woodBlock, identifier));
+            BlockStateModelGenerator.this.blockStateCollector
+                .accept(BlockStateModelGenerator.createAxisRotatedBlockState(woodBlock, BlockStateModelGenerator.createModel(identifier)));
+            BlockStateModelGenerator.this.registerParentedItemModel(woodBlock, identifier);
             return this;
         }
 
         public BlockStateModelGenerator.LogTexturePool stem(Block stemBlock) {
             Identifier identifier = Models.CUBE_COLUMN.upload(stemBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
-            BlockStateModelGenerator.this.blockStateCollector.accept(BlockStateModelGenerator.createAxisRotatedBlockState(stemBlock, identifier));
+            BlockStateModelGenerator.this.blockStateCollector
+                .accept(BlockStateModelGenerator.createAxisRotatedBlockState(stemBlock, BlockStateModelGenerator.createModel(identifier)));
+            BlockStateModelGenerator.this.registerParentedItemModel(stemBlock, identifier);
             return this;
         }
 
         public BlockStateModelGenerator.LogTexturePool log(Block logBlock) {
             Identifier identifier = Models.CUBE_COLUMN.upload(logBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
-            Identifier identifier2 = Models.CUBE_COLUMN_HORIZONTAL.upload(logBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
-            BlockStateModelGenerator.this.blockStateCollector.accept(BlockStateModelGenerator.createAxisRotatedBlockState(logBlock, identifier, identifier2));
+            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(
+                Models.CUBE_COLUMN_HORIZONTAL.upload(logBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
+            );
+            BlockStateModelGenerator.this.blockStateCollector
+                .accept(BlockStateModelGenerator.createAxisRotatedBlockState(logBlock, BlockStateModelGenerator.createModel(identifier), weightedUnbakedModel));
+            BlockStateModelGenerator.this.registerParentedItemModel(logBlock, identifier);
             return this;
         }
 
         public BlockStateModelGenerator.LogTexturePool uvLockedLog(Block logBlock) {
             BlockStateModelGenerator.this.blockStateCollector
                 .accept(BlockStateModelGenerator.createUvLockedColumnBlockState(logBlock, this.textures, BlockStateModelGenerator.this.modelCollector));
+            BlockStateModelGenerator.this.registerParentedItemModel(
+                logBlock, Models.CUBE_COLUMN.upload(logBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
+            );
             return this;
         }
     }
@@ -5676,7 +4397,7 @@ public class BlockStateModelGenerator {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     interface StateFactory {
-        BlockStateSupplier create(Block block, Identifier modelId, TextureMap textures, BiConsumer<Identifier, ModelSupplier> modelCollector);
+        BlockModelDefinitionCreator create(Block block, ModelVariant variant, TextureMap textures, BiConsumer<Identifier, ModelSupplier> modelCollector);
     }
 }
 

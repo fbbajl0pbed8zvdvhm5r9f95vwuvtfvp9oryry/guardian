@@ -1,18 +1,27 @@
 package net.minecraft.client.render.item.model;
 
+import com.google.common.base.Suppliers;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.item.ItemModelManager;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.render.item.tint.TintSource;
 import net.minecraft.client.render.item.tint.TintSourceTypes;
-import net.minecraft.client.render.model.BakedModel;
+import net.minecraft.client.render.model.BakedQuad;
+import net.minecraft.client.render.model.BakedQuadFactory;
+import net.minecraft.client.render.model.BakedSimpleModel;
+import net.minecraft.client.render.model.Baker;
+import net.minecraft.client.render.model.ModelRotation;
+import net.minecraft.client.render.model.ModelSettings;
+import net.minecraft.client.render.model.ModelTextures;
 import net.minecraft.client.render.model.ResolvableModel;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
@@ -21,15 +30,30 @@ import net.minecraft.item.Items;
 import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.util.Identifier;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class BasicItemModel implements ItemModel {
-    private final BakedModel model;
     private final List<TintSource> tints;
+    private final List<BakedQuad> quads;
+    private final Supplier<Vector3f[]> vector;
+    private final ModelSettings settings;
 
-    BasicItemModel(BakedModel model, List<TintSource> tints) {
-        this.model = model;
+    public BasicItemModel(List<TintSource> tints, List<BakedQuad> quads, ModelSettings settings) {
         this.tints = tints;
+        this.quads = quads;
+        this.settings = settings;
+        this.vector = Suppliers.memoize(() -> bakeQuads(this.quads));
+    }
+
+    public static Vector3f[] bakeQuads(List<BakedQuad> quads) {
+        Set<Vector3f> set = new HashSet<>();
+
+        for (BakedQuad bakedQuad : quads) {
+            BakedQuadFactory.calculatePosition(bakedQuad.vertexData(), set::add);
+        }
+
+        return set.toArray(Vector3f[]::new);
     }
 
     @Override
@@ -54,8 +78,10 @@ public class BasicItemModel implements ItemModel {
             is[j] = this.tints.get(j).getTint(stack, world, user);
         }
 
-        RenderLayer renderLayer = RenderLayers.getItemLayer(stack);
-        layerRenderState.setModel(this.model, renderLayer);
+        layerRenderState.setVector(this.vector);
+        layerRenderState.setRenderLayer(RenderLayers.getItemLayer(stack));
+        this.settings.addSettings(layerRenderState, transformationMode);
+        layerRenderState.getQuads().addAll(this.quads);
     }
 
     private static boolean shouldUseSpecialGlint(ItemStack stack) {
@@ -74,13 +100,17 @@ public class BasicItemModel implements ItemModel {
 
         @Override
         public void resolve(ResolvableModel.Resolver resolver) {
-            resolver.resolve(this.model);
+            resolver.markDependency(this.model);
         }
 
         @Override
         public ItemModel bake(ItemModel.BakeContext context) {
-            BakedModel bakedModel = context.bake(this.model);
-            return new BasicItemModel(bakedModel, this.tints);
+            Baker baker = context.blockModelBaker();
+            BakedSimpleModel bakedSimpleModel = baker.getModel(this.model);
+            ModelTextures modelTextures = bakedSimpleModel.getTextures();
+            List<BakedQuad> list = bakedSimpleModel.bakeGeometry(modelTextures, baker, ModelRotation.X0_Y0).getAllQuads();
+            ModelSettings modelSettings = ModelSettings.resolveSettings(baker, bakedSimpleModel, modelTextures);
+            return new BasicItemModel(this.tints, list, modelSettings);
         }
 
         @Override

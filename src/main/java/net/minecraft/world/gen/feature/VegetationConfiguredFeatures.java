@@ -60,8 +60,6 @@ public class VegetationConfiguredFeatures {
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_BUSH = ConfiguredFeatures.of("patch_bush");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_LEAF_LITTER = ConfiguredFeatures.of("patch_leaf_litter");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_FIREFLY_BUSH = ConfiguredFeatures.of("patch_firefly_bush");
-    public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_FIREFLY_BUSH_SPARSE = ConfiguredFeatures.of("patch_firefly_bush_sparse");
-    public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_FIREFLY_BUSH_NEAR_WATER = ConfiguredFeatures.of("patch_firefly_bush_near_water");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_CACTUS = ConfiguredFeatures.of("patch_cactus");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_SUGAR_CANE = ConfiguredFeatures.of("patch_sugar_cane");
     public static final RegistryKey<ConfiguredFeature<?, ?>> FLOWER_DEFAULT = ConfiguredFeatures.of("flower_default");
@@ -331,33 +329,10 @@ public class VegetationConfiguredFeatures {
         );
         ConfiguredFeatures.register(
             featureRegisterable,
-            PATCH_FIREFLY_BUSH_SPARSE,
-            Feature.RANDOM_PATCH,
-            new RandomPatchFeatureConfig(
-                4, 7, 3, PlacedFeatures.createEntry(Feature.SIMPLE_BLOCK, new SimpleBlockFeatureConfig(BlockStateProvider.of(Blocks.FIREFLY_BUSH)))
-            )
-        );
-        ConfiguredFeatures.register(
-            featureRegisterable,
             PATCH_FIREFLY_BUSH,
             Feature.RANDOM_PATCH,
             new RandomPatchFeatureConfig(
                 20, 4, 3, PlacedFeatures.createEntry(Feature.SIMPLE_BLOCK, new SimpleBlockFeatureConfig(BlockStateProvider.of(Blocks.FIREFLY_BUSH)))
-            )
-        );
-        ConfiguredFeatures.register(
-            featureRegisterable,
-            PATCH_FIREFLY_BUSH_NEAR_WATER,
-            Feature.RANDOM_PATCH,
-            new RandomPatchFeatureConfig(
-                20,
-                4,
-                0,
-                PlacedFeatures.createEntry(
-                    Feature.SIMPLE_BLOCK,
-                    new SimpleBlockFeatureConfig(BlockStateProvider.of(Blocks.FIREFLY_BUSH)),
-                    wouldSurviveNearWaterModifier(Blocks.SUGAR_CANE)
-                )
             )
         );
         ConfiguredFeatures.register(

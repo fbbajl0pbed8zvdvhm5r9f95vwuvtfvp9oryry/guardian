@@ -86,8 +86,7 @@ public class Timer<T> {
     }
 
     private void addEvent(NbtCompound nbt) {
-        NbtCompound nbtCompound = nbt.getCompound("Callback");
-        TimerCallback<T> timerCallback = this.callback.deserialize(nbtCompound);
+        TimerCallback<T> timerCallback = nbt.get("Callback", this.callback.getCodec()).orElse(null);
         if (timerCallback != null) {
             String string = nbt.getString("Name");
             long l = nbt.getLong("TriggerTime");
@@ -99,7 +98,7 @@ public class Timer<T> {
         NbtCompound nbtCompound = new NbtCompound();
         nbtCompound.putString("Name", event.name);
         nbtCompound.putLong("TriggerTime", event.triggerTime);
-        nbtCompound.put("Callback", this.callback.serialize(event.callback));
+        nbtCompound.put("Callback", this.callback.getCodec(), event.callback);
         return nbtCompound;
     }
 

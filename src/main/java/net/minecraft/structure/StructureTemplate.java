@@ -791,11 +791,11 @@ public class StructureTemplate {
     }
 
     public static JigsawBlockEntity.Joint readJoint(NbtCompound nbt, BlockState state) {
-        return JigsawBlockEntity.Joint.CODEC
-            .byId(
-                nbt.getString("joint"),
-                () -> JigsawBlock.getFacing(state).getAxis().isHorizontal() ? JigsawBlockEntity.Joint.ALIGNED : JigsawBlockEntity.Joint.ROLLABLE
-            );
+        return nbt.get("joint", JigsawBlockEntity.Joint.CODEC).orElseGet(() -> getJointFromFacing(state));
+    }
+
+    public static JigsawBlockEntity.Joint getJointFromFacing(BlockState state) {
+        return JigsawBlock.getFacing(state).getAxis().isHorizontal() ? JigsawBlockEntity.Joint.ALIGNED : JigsawBlockEntity.Joint.ROLLABLE;
     }
 
     public record JigsawBlockInfo(

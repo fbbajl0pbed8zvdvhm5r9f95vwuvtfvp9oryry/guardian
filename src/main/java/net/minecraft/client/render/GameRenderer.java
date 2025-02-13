@@ -17,7 +17,7 @@ import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.PostEffectProcessor;
 import net.minecraft.client.gl.ShaderLoader;
-import net.minecraft.client.gl.ShaderProgramKeys;
+import net.minecraft.client.gl.ShaderProgramLayers;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.InGameOverlayRenderer;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
@@ -190,15 +190,7 @@ public class GameRenderer implements AutoCloseable {
 
     public void preloadPrograms(ResourceFactory factory) {
         try {
-            this.client
-                .getShaderLoader()
-                .preload(
-                    factory,
-                    ShaderProgramKeys.RENDERTYPE_GUI,
-                    ShaderProgramKeys.RENDERTYPE_GUI_OVERLAY,
-                    ShaderProgramKeys.POSITION_TEX_COLOR,
-                    ShaderProgramKeys.POSITION_COLOR
-                );
+            this.client.getShaderLoader().preload(factory, ShaderProgramLayers.GUI, ShaderProgramLayers.GUI_OVERLAY, ShaderProgramLayers.GUI_TEXTURED_OVERLAY);
         } catch (IOException | ShaderLoader.LoadException exception) {
             throw new RuntimeException("Could not preload shaders for loading UI", exception);
         }

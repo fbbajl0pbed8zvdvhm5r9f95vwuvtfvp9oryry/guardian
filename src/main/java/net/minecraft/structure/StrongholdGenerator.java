@@ -1,6 +1,7 @@
 package net.minecraft.structure;
 
 import com.google.common.collect.Lists;
+import com.mojang.serialization.Codec;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
@@ -21,6 +22,7 @@ import net.minecraft.block.enums.SlabType;
 import net.minecraft.entity.EntityType;
 import net.minecraft.loot.LootTables;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -704,12 +706,12 @@ public class StrongholdGenerator {
 
         public Piece(StructurePieceType structurePieceType, NbtCompound nbtCompound) {
             super(structurePieceType, nbtCompound);
-            this.entryDoor = StrongholdGenerator.Piece.EntranceType.valueOf(nbtCompound.getString("EntryDoor"));
+            this.entryDoor = nbtCompound.get("EntryDoor", StrongholdGenerator.Piece.EntranceType.CODEC).orElseThrow();
         }
 
         @Override
         protected void writeNbt(StructureContext context, NbtCompound nbt) {
-            nbt.putString("EntryDoor", this.entryDoor.name());
+            nbt.put("EntryDoor", StrongholdGenerator.Piece.EntranceType.CODEC, this.entryDoor);
         }
 
         protected void generateEntrance(
@@ -952,6 +954,9 @@ public class StrongholdGenerator {
             WOOD_DOOR,
             GRATES,
             IRON_DOOR;
+
+            @Deprecated
+            public static final Codec<StrongholdGenerator.Piece.EntranceType> CODEC = Codecs.enumByName(StrongholdGenerator.Piece.EntranceType::valueOf);
         }
     }
 

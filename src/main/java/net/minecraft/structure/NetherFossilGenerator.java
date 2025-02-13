@@ -44,7 +44,7 @@ public class NetherFossilGenerator {
         }
 
         public Piece(StructureTemplateManager manager, NbtCompound nbt) {
-            super(StructurePieceType.NETHER_FOSSIL, nbt, manager, id -> createPlacementData(BlockRotation.valueOf(nbt.getString("Rot"))));
+            super(StructurePieceType.NETHER_FOSSIL, nbt, manager, id -> createPlacementData(nbt.get("Rot", BlockRotation.ENUM_NAME_CODEC).orElseThrow()));
         }
 
         private static StructurePlacementData createPlacementData(BlockRotation rotation) {
@@ -57,7 +57,7 @@ public class NetherFossilGenerator {
         @Override
         protected void writeNbt(StructureContext context, NbtCompound nbt) {
             super.writeNbt(context, nbt);
-            nbt.putString("Rot", this.placementData.getRotation().name());
+            nbt.put("Rot", BlockRotation.ENUM_NAME_CODEC, this.placementData.getRotation());
         }
 
         @Override

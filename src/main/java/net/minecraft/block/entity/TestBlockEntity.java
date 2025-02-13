@@ -27,16 +27,14 @@ public class TestBlockEntity extends BlockEntity {
 
     @Override
     public void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        nbt.putString("mode", this.mode.asString());
+        nbt.put("mode", TestBlockMode.CODEC, this.mode);
         nbt.putString("message", this.message);
         nbt.putBoolean("powered", this.powered);
     }
 
     @Override
     public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        String string = nbt.getString("mode");
-        TestBlockMode testBlockMode = TestBlockMode.CODEC.byId(string);
-        this.mode = testBlockMode != null ? testBlockMode : TestBlockMode.FAIL;
+        this.mode = nbt.get("mode", TestBlockMode.CODEC).orElse(TestBlockMode.FAIL);
         this.message = nbt.getString("message");
         this.powered = nbt.getBoolean("powered");
     }

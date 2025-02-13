@@ -25,6 +25,7 @@ import net.minecraft.util.math.Vec3d;
 @Environment(EnvType.CLIENT)
 public abstract class AbstractMinecartEntityRenderer<T extends AbstractMinecartEntity, S extends MinecartEntityRenderState> extends EntityRenderer<T, S> {
     private static final Identifier TEXTURE = Identifier.ofVanilla("textures/entity/minecart.png");
+    private static final float field_56953 = 0.75F;
     protected final MinecartEntityModel model;
     private final BlockRenderManager blockRenderManager;
 
@@ -62,7 +63,6 @@ public abstract class AbstractMinecartEntityRenderer<T extends AbstractMinecartE
         BlockState blockState = minecartEntityRenderState.containedBlock;
         if (blockState.getRenderType() != BlockRenderType.INVISIBLE) {
             matrixStack.push();
-            float k = 0.75F;
             matrixStack.scale(0.75F, 0.75F, 0.75F);
             matrixStack.translate(-0.5F, (minecartEntityRenderState.blockOffset - 8) / 16.0F, 0.5F);
             matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0F));
@@ -168,7 +168,7 @@ public abstract class AbstractMinecartEntityRenderer<T extends AbstractMinecartE
 
     protected Box getBoundingBox(T abstractMinecartEntity) {
         Box box = super.getBoundingBox(abstractMinecartEntity);
-        return abstractMinecartEntity.hasCustomBlock() ? box.expand(Math.abs(abstractMinecartEntity.getBlockOffset()) / 16.0) : box;
+        return !abstractMinecartEntity.getContainedBlock().isAir() ? box.stretch(0.0, abstractMinecartEntity.getBlockOffset() * 0.75F / 16.0F, 0.0) : box;
     }
 
     public Vec3d getPositionOffset(S minecartEntityRenderState) {

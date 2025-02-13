@@ -55,7 +55,7 @@ public class ServerPropertiesHandler extends AbstractPropertiesHandler<ServerPro
     public final boolean forceGameMode = this.parseBoolean("force-gamemode", false);
     public final boolean enforceWhitelist = this.parseBoolean("enforce-whitelist", false);
     public final Difficulty difficulty = this.get("difficulty", combineParser(Difficulty::byId, Difficulty::byName), Difficulty::getName, Difficulty.EASY);
-    public final GameMode gameMode = this.get("gamemode", combineParser(GameMode::byId, GameMode::byName), GameMode::getName, GameMode.SURVIVAL);
+    public final GameMode gameMode = this.get("gamemode", combineParser(GameMode::byIndex, GameMode::byId), GameMode::getId, GameMode.SURVIVAL);
     public final String levelName = this.getString("level-name", "world");
     public final int serverPort = this.getInt("server-port", 25565);
     @Nullable

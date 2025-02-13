@@ -1,19 +1,21 @@
 package net.minecraft.client.network;
 
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import java.io.IOException;
-import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.server.ServerMetadata;
 import net.minecraft.text.Text;
 import net.minecraft.util.PngMetadata;
+import net.minecraft.util.dynamic.Codecs;
 import org.slf4j.Logger;
 
 /**
@@ -56,16 +58,8 @@ public class ServerInfo {
         NbtCompound nbtCompound = new NbtCompound();
         nbtCompound.putString("name", this.name);
         nbtCompound.putString("ip", this.address);
-        if (this.favicon != null) {
-            nbtCompound.putString("icon", Base64.getEncoder().encodeToString(this.favicon));
-        }
-
-        if (this.resourcePackPolicy == ServerInfo.ResourcePackPolicy.ENABLED) {
-            nbtCompound.putBoolean("acceptTextures", true);
-        } else if (this.resourcePackPolicy == ServerInfo.ResourcePackPolicy.DISABLED) {
-            nbtCompound.putBoolean("acceptTextures", false);
-        }
-
+        nbtCompound.putNullable("icon", Codecs.BASE_64, this.favicon);
+        nbtCompound.copyFromCodec(ServerInfo.ResourcePackPolicy.CODEC, this.resourcePackPolicy);
         return nbtCompound;
     }
 
@@ -88,25 +82,8 @@ public class ServerInfo {
 
     public static ServerInfo fromNbt(NbtCompound root) {
         ServerInfo serverInfo = new ServerInfo(root.getString("name"), root.getString("ip"), ServerInfo.ServerType.OTHER);
-        if (root.contains("icon", NbtElement.STRING_TYPE)) {
-            try {
-                byte[] bs = Base64.getDecoder().decode(root.getString("icon"));
-                serverInfo.setFavicon(validateFavicon(bs));
-            } catch (IllegalArgumentException illegalArgumentException) {
-                LOGGER.warn("Malformed base64 server icon", illegalArgumentException);
-            }
-        }
-
-        if (root.contains("acceptTextures", NbtElement.NUMBER_TYPE)) {
-            if (root.getBoolean("acceptTextures")) {
-                serverInfo.setResourcePackPolicy(ServerInfo.ResourcePackPolicy.ENABLED);
-            } else {
-                serverInfo.setResourcePackPolicy(ServerInfo.ResourcePackPolicy.DISABLED);
-            }
-        } else {
-            serverInfo.setResourcePackPolicy(ServerInfo.ResourcePackPolicy.PROMPT);
-        }
-
+        serverInfo.setFavicon(root.get("icon", Codecs.BASE_64).orElse(null));
+        serverInfo.setResourcePackPolicy(root.decode(ServerInfo.ResourcePackPolicy.CODEC).orElse(ServerInfo.ResourcePackPolicy.PROMPT));
         return serverInfo;
     }
 
@@ -190,6 +167,15 @@ public class ServerInfo {
          */
         PROMPT("prompt");
 
+        public static final MapCodec<ServerInfo.ResourcePackPolicy> CODEC = Codec.BOOL
+            .optionalFieldOf("acceptTextures")
+            .xmap(value -> value.<ServerInfo.ResourcePackPolicy>map(acceptTextures -> acceptTextures ? ENABLED : DISABLED).orElse(PROMPT), value -> {
+                return switch (value) {
+                    case ENABLED -> Optional.of(true);
+                    case DISABLED -> Optional.of(false);
+                    case PROMPT -> Optional.empty();
+                };
+            });
         private final Text name;
 
         ResourcePackPolicy(final String name) {

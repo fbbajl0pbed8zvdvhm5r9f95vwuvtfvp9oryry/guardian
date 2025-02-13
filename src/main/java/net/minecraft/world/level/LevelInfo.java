@@ -34,7 +34,7 @@ public final class LevelInfo {
     }
 
     public static LevelInfo fromDynamic(Dynamic<?> dynamic, DataConfiguration dataConfiguration) {
-        GameMode gameMode = GameMode.byId(dynamic.get("GameType").asInt(0));
+        GameMode gameMode = GameMode.byIndex(dynamic.get("GameType").asInt(0));
         return new LevelInfo(
             dynamic.get("LevelName").asString(""),
             gameMode,

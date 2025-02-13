@@ -1,6 +1,5 @@
 package net.minecraft.entity.decoration;
 
-import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.ints.IntSet;
@@ -23,9 +22,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryOps;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.world.ServerWorld;
@@ -34,7 +31,6 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 import net.minecraft.text.Texts;
 import net.minecraft.util.StringIdentifiable;
-import net.minecraft.util.Util;
 import net.minecraft.util.function.ValueLists;
 import net.minecraft.util.math.AffineTransformation;
 import net.minecraft.util.math.Box;
@@ -263,10 +259,7 @@ public abstract class DisplayEntity extends Entity {
         nbt.putFloat("width", this.getDisplayWidth());
         nbt.putFloat("height", this.getDisplayHeight());
         nbt.putInt("glow_color_override", this.getGlowColorOverride());
-        Brightness brightness = this.getBrightnessUnpacked();
-        if (brightness != null) {
-            nbt.put("brightness", Brightness.CODEC, brightness);
-        }
+        nbt.putNullable("brightness", Brightness.CODEC, this.getBrightnessUnpacked());
     }
 
     public Box getVisibilityBoundingBox() {
@@ -540,13 +533,15 @@ public abstract class DisplayEntity extends Entity {
         @Override
         protected void readCustomDataFromNbt(NbtCompound nbt) {
             super.readCustomDataFromNbt(nbt);
-            this.setBlockState(NbtHelper.toBlockState(this.getWorld().createCommandRegistryWrapper(RegistryKeys.BLOCK), nbt.getCompound("block_state")));
+            RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+            this.setBlockState(nbt.get("block_state", BlockState.CODEC, registryOps).orElse(Blocks.AIR.getDefaultState()));
         }
 
         @Override
         protected void writeCustomDataToNbt(NbtCompound nbt) {
             super.writeCustomDataToNbt(nbt);
-            nbt.put("block_state", NbtHelper.fromBlockState(this.getBlockState()));
+            RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+            nbt.put("block_state", BlockState.CODEC, registryOps, this.getBlockState());
         }
 
         @Nullable
@@ -644,12 +639,8 @@ public abstract class DisplayEntity extends Entity {
         @Override
         protected void readCustomDataFromNbt(NbtCompound nbt) {
             super.readCustomDataFromNbt(nbt);
-            if (nbt.contains("item")) {
-                this.setItemStack(ItemStack.fromNbt(this.getRegistryManager(), nbt.getCompound("item")).orElse(ItemStack.EMPTY));
-            } else {
-                this.setItemStack(ItemStack.EMPTY);
-            }
-
+            RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+            this.setItemStack(nbt.get("item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY));
             this.setTransformationMode(nbt.get("item_display", ModelTransformationMode.CODEC).orElse(ModelTransformationMode.NONE));
         }
 
@@ -657,7 +648,7 @@ public abstract class DisplayEntity extends Entity {
         protected void writeCustomDataToNbt(NbtCompound nbt) {
             super.writeCustomDataToNbt(nbt);
             if (!this.getItemStack().isEmpty()) {
-                nbt.put("item", this.getItemStack().toNbt(this.getRegistryManager()));
+                nbt.put("item", ItemStack.CODEC, this.getRegistryManager().getOps(NbtOps.INSTANCE), this.getItemStack());
             }
 
             nbt.put("item_display", ModelTransformationMode.CODEC, this.getTransformationMode());
@@ -811,10 +802,7 @@ public abstract class DisplayEntity extends Entity {
             byte b = readFlag((byte)0, nbt, "shadow", SHADOW_FLAG);
             b = readFlag(b, nbt, "see_through", SEE_THROUGH_FLAG);
             b = readFlag(b, nbt, "default_background", DEFAULT_BACKGROUND_FLAG);
-            Optional<DisplayEntity.TextDisplayEntity.TextAlignment> optional = DisplayEntity.TextDisplayEntity.TextAlignment.CODEC
-                .decode(NbtOps.INSTANCE, nbt.get("alignment"))
-                .resultOrPartial(Util.addPrefix("Display entity", DisplayEntity.LOGGER::error))
-                .map(Pair::getFirst);
+            Optional<DisplayEntity.TextDisplayEntity.TextAlignment> optional = nbt.get("alignment", DisplayEntity.TextDisplayEntity.TextAlignment.CODEC);
             if (optional.isPresent()) {
                 b = switch ((DisplayEntity.TextDisplayEntity.TextAlignment)optional.get()) {
                     case CENTER -> b;

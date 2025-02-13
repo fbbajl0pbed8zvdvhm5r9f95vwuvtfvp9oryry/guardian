@@ -13,6 +13,8 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.LecternScreenHandler;
 import net.minecraft.screen.NamedScreenHandlerFactory;
@@ -199,12 +201,8 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, NamedS
     @Override
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
-        if (nbt.contains("Book", NbtElement.COMPOUND_TYPE)) {
-            this.book = this.resolveBook(ItemStack.fromNbt(registries, nbt.getCompound("Book")).orElse(ItemStack.EMPTY), null);
-        } else {
-            this.book = ItemStack.EMPTY;
-        }
-
+        RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
+        this.book = nbt.get("Book", ItemStack.CODEC, registryOps).map(itemStack -> this.resolveBook(itemStack, null)).orElse(ItemStack.EMPTY);
         this.pageCount = getPageCount(this.book);
         this.currentPage = MathHelper.clamp(nbt.getInt("Page"), 0, this.pageCount - 1);
     }
@@ -213,7 +211,8 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, NamedS
     protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
         if (!this.getBook().isEmpty()) {
-            nbt.put("Book", this.getBook().toNbt(registries));
+            RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
+            nbt.put("Book", ItemStack.CODEC, registryOps, this.getBook());
             nbt.putInt("Page", this.currentPage);
         }
     }

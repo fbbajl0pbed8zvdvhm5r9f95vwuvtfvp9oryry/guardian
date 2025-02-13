@@ -1,7 +1,5 @@
 package net.minecraft.client.texture;
 
-import com.mojang.blaze3d.platform.TextureUtil;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -24,19 +22,17 @@ public abstract class ReloadableTexture extends AbstractTexture {
         boolean bl = contents.clamp();
         boolean bl2 = contents.blur();
         this.bilinear = bl2;
-        NativeImage nativeImage = contents.image();
-        if (!RenderSystem.isOnRenderThreadOrInit()) {
-            RenderSystem.recordRenderCall(() -> this.load(nativeImage, bl2, bl));
-        } else {
+
+        try (NativeImage nativeImage = contents.image()) {
             this.load(nativeImage, bl2, bl);
         }
     }
 
-    private void load(NativeImage image, boolean blur, boolean clamp) {
-        TextureUtil.prepareImage(this.getGlId(), 0, image.getWidth(), image.getHeight());
+    private void load(NativeImage nativeImage, boolean blur, boolean clamp) {
+        this.field_56974 = new DrawableTexture(this.textureId::toString, TextureType.RGBA8, nativeImage.getWidth(), nativeImage.getHeight(), 1);
         this.setFilter(blur, false);
         this.setClamp(clamp);
-        image.upload(0, 0, 0, 0, 0, image.getWidth(), image.getHeight(), true);
+        this.field_56974.replaceImage(nativeImage);
     }
 
     public abstract TextureContents loadContents(ResourceManager resourceManager) throws IOException;

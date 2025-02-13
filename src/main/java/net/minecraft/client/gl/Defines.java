@@ -90,6 +90,11 @@ public record Defines(Map<String, String> values, Set<String> flags) {
             return this;
         }
 
+        public Defines.Builder replace(String name, int value) {
+            this.values.put(name, String.valueOf(value));
+            return this;
+        }
+
         public Defines.Builder flag(String flag) {
             this.flags.add(flag);
             return this;

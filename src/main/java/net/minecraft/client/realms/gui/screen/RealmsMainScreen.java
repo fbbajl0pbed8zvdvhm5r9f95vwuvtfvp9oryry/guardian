@@ -673,7 +673,7 @@ public class RealmsMainScreen extends RealmsScreen {
     }
 
     public static Text getGameModeText(int id, boolean hardcore) {
-        return hardcore ? Text.translatable("gameMode.hardcore").withColor(Colors.RED) : GameMode.byId(id).getTranslatableName();
+        return hardcore ? Text.translatable("gameMode.hardcore").withColor(Colors.RED) : GameMode.byIndex(id).getTranslatableName();
     }
 
     static boolean isSelfOwnedServer(RealmsServer server) {

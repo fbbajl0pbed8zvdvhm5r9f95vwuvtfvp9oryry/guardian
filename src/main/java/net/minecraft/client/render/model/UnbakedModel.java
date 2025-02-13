@@ -3,117 +3,40 @@ package net.minecraft.client.render.model;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.ModelNameSupplier;
 import net.minecraft.client.render.model.json.ModelTransformation;
-import net.minecraft.client.render.model.json.Transformation;
-import net.minecraft.item.ModelTransformationMode;
+import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public interface UnbakedModel extends ResolvableModel {
-    boolean DEFAULT_AMBIENT_OCCLUSION = true;
-    UnbakedModel.GuiLight DEFAULT_GUI_LIGHT = UnbakedModel.GuiLight.BLOCK;
-
-    BakedModel bake(
-        ModelTextures textures, Baker baker, ModelBakeSettings settings, boolean ambientOcclusion, boolean isSideLit, ModelTransformation transformation
-    );
+public interface UnbakedModel {
+    String PARTICLE_TEXTURE = "particle";
 
     @Nullable
-    default Boolean getAmbientOcclusion() {
+    default Boolean ambientOcclusion() {
         return null;
     }
 
     @Nullable
-    default UnbakedModel.GuiLight getGuiLight() {
+    default UnbakedModel.GuiLight guiLight() {
         return null;
     }
 
     @Nullable
-    default ModelTransformation getTransformation() {
+    default ModelTransformation transformations() {
         return null;
     }
 
-    default ModelTextures.Textures getTextures() {
+    default ModelTextures.Textures textures() {
         return ModelTextures.Textures.EMPTY;
     }
 
     @Nullable
-    default UnbakedModel getParent() {
+    default Geometry geometry() {
         return null;
     }
 
-    static BakedModel bake(UnbakedModel model, Baker baker, ModelBakeSettings settings) {
-        ModelTextures modelTextures = buildTextures(model, baker.getModelNameSupplier());
-        boolean bl = getAmbientOcclusion(model);
-        boolean bl2 = getGuiLight(model).isSide();
-        ModelTransformation modelTransformation = getTransformations(model);
-        return model.bake(modelTextures, baker, settings, bl, bl2, modelTransformation);
-    }
-
-    static ModelTextures buildTextures(UnbakedModel model, ModelNameSupplier modelNameSupplier) {
-        ModelTextures.Builder builder = new ModelTextures.Builder();
-
-        while (model != null) {
-            builder.addLast(model.getTextures());
-            model = model.getParent();
-        }
-
-        return builder.build(modelNameSupplier);
-    }
-
-    static boolean getAmbientOcclusion(UnbakedModel model) {
-        while (model != null) {
-            Boolean boolean_ = model.getAmbientOcclusion();
-            if (boolean_ != null) {
-                return boolean_;
-            }
-
-            model = model.getParent();
-        }
-
-        return true;
-    }
-
-    static UnbakedModel.GuiLight getGuiLight(UnbakedModel model) {
-        while (model != null) {
-            UnbakedModel.GuiLight guiLight = model.getGuiLight();
-            if (guiLight != null) {
-                return guiLight;
-            }
-
-            model = model.getParent();
-        }
-
-        return DEFAULT_GUI_LIGHT;
-    }
-
-    static Transformation getTransformation(UnbakedModel model, ModelTransformationMode displayContext) {
-        while (model != null) {
-            ModelTransformation modelTransformation = model.getTransformation();
-            if (modelTransformation != null) {
-                Transformation transformation = modelTransformation.getTransformation(displayContext);
-                if (transformation != Transformation.IDENTITY) {
-                    return transformation;
-                }
-            }
-
-            model = model.getParent();
-        }
-
-        return Transformation.IDENTITY;
-    }
-
-    static ModelTransformation getTransformations(UnbakedModel model) {
-        Transformation transformation = getTransformation(model, ModelTransformationMode.THIRD_PERSON_LEFT_HAND);
-        Transformation transformation2 = getTransformation(model, ModelTransformationMode.THIRD_PERSON_RIGHT_HAND);
-        Transformation transformation3 = getTransformation(model, ModelTransformationMode.FIRST_PERSON_LEFT_HAND);
-        Transformation transformation4 = getTransformation(model, ModelTransformationMode.FIRST_PERSON_RIGHT_HAND);
-        Transformation transformation5 = getTransformation(model, ModelTransformationMode.HEAD);
-        Transformation transformation6 = getTransformation(model, ModelTransformationMode.GUI);
-        Transformation transformation7 = getTransformation(model, ModelTransformationMode.GROUND);
-        Transformation transformation8 = getTransformation(model, ModelTransformationMode.FIXED);
-        return new ModelTransformation(
-            transformation, transformation2, transformation3, transformation4, transformation5, transformation6, transformation7, transformation8
-        );
+    @Nullable
+    default Identifier parentId() {
+        return null;
     }
 
     @Environment(EnvType.CLIENT)

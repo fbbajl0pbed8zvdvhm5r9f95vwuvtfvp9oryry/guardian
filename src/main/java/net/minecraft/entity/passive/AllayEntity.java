@@ -471,7 +471,6 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
         nbt.put("listener", Vibrations.ListenerData.CODEC, registryOps, this.vibrationListenerData);
         nbt.putLong("DuplicationCooldown", this.duplicationCooldown);
-        nbt.putBoolean("CanDuplicate", this.canDuplicate());
     }
 
     @Override
@@ -480,8 +479,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
         this.readInventory(nbt, this.getRegistryManager());
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
         this.vibrationListenerData = nbt.get("listener", Vibrations.ListenerData.CODEC, registryOps).orElseGet(Vibrations.ListenerData::new);
-        this.duplicationCooldown = nbt.getInt("DuplicationCooldown");
-        this.dataTracker.set(CAN_DUPLICATE, nbt.getBoolean("CanDuplicate"));
+        this.setDuplicationCooldown(nbt.getInt("DuplicationCooldown"));
     }
 
     @Override
@@ -490,13 +488,14 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     }
 
     private void tickDuplicationCooldown() {
-        if (this.duplicationCooldown > 0L) {
-            this.duplicationCooldown--;
+        if (!this.getWorld().isClient() && this.duplicationCooldown > 0L) {
+            this.setDuplicationCooldown(this.duplicationCooldown - 1L);
         }
+    }
 
-        if (!this.getWorld().isClient() && this.duplicationCooldown == 0L && !this.canDuplicate()) {
-            this.dataTracker.set(CAN_DUPLICATE, true);
-        }
+    private void setDuplicationCooldown(long duplicationCooldown) {
+        this.duplicationCooldown = duplicationCooldown;
+        this.dataTracker.set(CAN_DUPLICATE, duplicationCooldown == 0L);
     }
 
     private void duplicate() {
@@ -511,8 +510,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     }
 
     private void startDuplicationCooldown() {
-        this.duplicationCooldown = 6000L;
-        this.dataTracker.set(CAN_DUPLICATE, false);
+        this.setDuplicationCooldown(6000L);
     }
 
     private boolean canDuplicate() {

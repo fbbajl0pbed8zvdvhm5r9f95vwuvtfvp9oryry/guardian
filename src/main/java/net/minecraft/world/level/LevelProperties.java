@@ -231,7 +231,7 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
         WorldGenSettings.encode(dynamicOps, this.generatorOptions, registryManager)
             .resultOrPartial(Util.addPrefix("WorldGenSettings: ", LOGGER::error))
             .ifPresent(nbtElement -> levelNbt.put("WorldGenSettings", nbtElement));
-        levelNbt.putInt("GameType", this.levelInfo.getGameMode().getId());
+        levelNbt.putInt("GameType", this.levelInfo.getGameMode().getIndex());
         levelNbt.putInt("SpawnX", this.spawnPos.getX());
         levelNbt.putInt("SpawnY", this.spawnPos.getY());
         levelNbt.putInt("SpawnZ", this.spawnPos.getZ());
@@ -266,9 +266,7 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
         levelNbt.put("ScheduledEvents", this.scheduledEvents.toNbt());
         levelNbt.putInt("WanderingTraderSpawnDelay", this.wanderingTraderSpawnDelay);
         levelNbt.putInt("WanderingTraderSpawnChance", this.wanderingTraderSpawnChance);
-        if (this.wanderingTraderId != null) {
-            levelNbt.putUuid("WanderingTraderId", this.wanderingTraderId);
-        }
+        levelNbt.putNullable("WanderingTraderId", Uuids.INT_STREAM_CODEC, this.wanderingTraderId);
     }
 
     private static NbtList createStringList(Set<String> strings) {

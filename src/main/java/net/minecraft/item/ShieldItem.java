@@ -12,7 +12,7 @@ public class ShieldItem extends Item {
     @Override
     public Text getName(ItemStack stack) {
         DyeColor dyeColor = stack.get(DataComponentTypes.BASE_COLOR);
-        return dyeColor != null ? Text.translatable(this.translationKey + "." + dyeColor.getName()) : super.getName(stack);
+        return dyeColor != null ? Text.translatable(this.translationKey + "." + dyeColor.getId()) : super.getName(stack);
     }
 }
 

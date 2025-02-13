@@ -64,7 +64,6 @@ import net.minecraft.fluid.Fluid;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtHelper;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.BlockTags;
@@ -205,14 +204,8 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        if (this.hasHivePos()) {
-            nbt.put("hive_pos", NbtHelper.fromBlockPos(this.getHivePos()));
-        }
-
-        if (this.hasFlower()) {
-            nbt.put("flower_pos", NbtHelper.fromBlockPos(this.getFlowerPos()));
-        }
-
+        nbt.putNullable("hive_pos", BlockPos.CODEC, this.hivePos);
+        nbt.putNullable("flower_pos", BlockPos.CODEC, this.flowerPos);
         nbt.putBoolean("HasNectar", this.hasNectar());
         nbt.putBoolean("HasStung", this.hasStung());
         nbt.putInt("TicksSincePollination", this.ticksSincePollination);
@@ -229,8 +222,8 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
         this.ticksSincePollination = nbt.getInt("TicksSincePollination");
         this.cannotEnterHiveTicks = nbt.getInt("CannotEnterHiveTicks");
         this.cropsGrownSincePollination = nbt.getInt("CropsGrownSincePollination");
-        this.hivePos = NbtHelper.toBlockPos(nbt, "hive_pos").orElse(null);
-        this.flowerPos = NbtHelper.toBlockPos(nbt, "flower_pos").orElse(null);
+        this.hivePos = nbt.get("hive_pos", BlockPos.CODEC).orElse(null);
+        this.flowerPos = nbt.get("flower_pos", BlockPos.CODEC).orElse(null);
         this.readAngerFromNbt(this.getWorld(), nbt);
     }
 

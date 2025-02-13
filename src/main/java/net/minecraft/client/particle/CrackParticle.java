@@ -84,7 +84,7 @@ public class CrackParticle extends SpriteBillboardParticle {
         private final ItemRenderState itemRenderState = new ItemRenderState();
 
         protected ItemRenderState getItemRenderState(ItemStack stack, ClientWorld world) {
-            MinecraftClient.getInstance().getItemModelManager().update(this.itemRenderState, stack, ModelTransformationMode.GROUND, false, world, null, 0);
+            MinecraftClient.getInstance().getItemModelManager().clearAndUpdate(this.itemRenderState, stack, ModelTransformationMode.GROUND, world, null, 0);
             return this.itemRenderState;
         }
     }

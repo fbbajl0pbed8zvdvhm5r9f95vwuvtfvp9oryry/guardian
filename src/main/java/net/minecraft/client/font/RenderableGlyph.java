@@ -2,6 +2,7 @@ package net.minecraft.client.font;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.texture.DrawableTexture;
 
 @Environment(EnvType.CLIENT)
 public interface RenderableGlyph {
@@ -9,7 +10,7 @@ public interface RenderableGlyph {
 
     int getHeight();
 
-    void upload(int x, int y);
+    void upload(int x, int y, DrawableTexture drawableTexture);
 
     boolean hasColor();
 

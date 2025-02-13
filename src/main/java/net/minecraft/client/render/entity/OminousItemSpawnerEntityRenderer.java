@@ -44,7 +44,7 @@ public class OminousItemSpawnerEntityRenderer extends EntityRenderer<OminousItem
 
             float g = MathHelper.wrapDegrees(itemStackEntityRenderState.age * 40.0F);
             matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(g));
-            ItemEntityRenderer.renderStack(matrixStack, vertexConsumerProvider, 15728880, itemStackEntityRenderState, this.random);
+            ItemEntityRenderer.render(matrixStack, vertexConsumerProvider, 15728880, itemStackEntityRenderState, this.random);
             matrixStack.pop();
         }
     }

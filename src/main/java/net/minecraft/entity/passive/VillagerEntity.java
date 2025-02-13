@@ -58,8 +58,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
@@ -84,9 +82,9 @@ import net.minecraft.util.profiler.Profilers;
 import net.minecraft.village.TradeOffer;
 import net.minecraft.village.TradeOfferList;
 import net.minecraft.village.TradeOffers;
-import net.minecraft.village.VillageGossipType;
 import net.minecraft.village.VillagerData;
 import net.minecraft.village.VillagerDataContainer;
+import net.minecraft.village.VillagerGossipType;
 import net.minecraft.village.VillagerGossips;
 import net.minecraft.village.VillagerProfession;
 import net.minecraft.village.VillagerType;
@@ -524,7 +522,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
         super.writeCustomDataToNbt(nbt);
         nbt.put("VillagerData", VillagerData.CODEC, this.getVillagerData());
         nbt.putByte("FoodLevel", (byte)this.foodLevel);
-        nbt.put("Gossips", this.gossip.serialize(NbtOps.INSTANCE));
+        nbt.put("Gossips", VillagerGossips.CODEC, this.gossip);
         nbt.putInt("Xp", this.experience);
         nbt.putLong("LastRestock", this.lastRestockTime);
         nbt.putLong("LastGossipDecay", this.lastGossipDecayTime);
@@ -542,8 +540,8 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
             this.foodLevel = nbt.getByte("FoodLevel");
         }
 
-        NbtList nbtList = nbt.getList("Gossips", NbtElement.COMPOUND_TYPE);
-        this.gossip.deserialize(new Dynamic<>(NbtOps.INSTANCE, nbtList));
+        this.gossip.clear();
+        nbt.get("Gossips", VillagerGossips.CODEC).ifPresent(this.gossip::add);
         if (nbt.contains("Xp", NbtElement.INT_TYPE)) {
             this.experience = nbt.getInt("Xp");
         }
@@ -916,14 +914,14 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     @Override
     public void onInteractionWith(EntityInteraction interaction, Entity entity) {
         if (interaction == EntityInteraction.ZOMBIE_VILLAGER_CURED) {
-            this.gossip.startGossip(entity.getUuid(), VillageGossipType.MAJOR_POSITIVE, 20);
-            this.gossip.startGossip(entity.getUuid(), VillageGossipType.MINOR_POSITIVE, 25);
+            this.gossip.startGossip(entity.getUuid(), VillagerGossipType.MAJOR_POSITIVE, 20);
+            this.gossip.startGossip(entity.getUuid(), VillagerGossipType.MINOR_POSITIVE, 25);
         } else if (interaction == EntityInteraction.TRADE) {
-            this.gossip.startGossip(entity.getUuid(), VillageGossipType.TRADING, 2);
+            this.gossip.startGossip(entity.getUuid(), VillagerGossipType.TRADING, 2);
         } else if (interaction == EntityInteraction.VILLAGER_HURT) {
-            this.gossip.startGossip(entity.getUuid(), VillageGossipType.MINOR_NEGATIVE, 25);
+            this.gossip.startGossip(entity.getUuid(), VillagerGossipType.MINOR_NEGATIVE, 25);
         } else if (interaction == EntityInteraction.VILLAGER_KILLED) {
-            this.gossip.startGossip(entity.getUuid(), VillageGossipType.MAJOR_NEGATIVE, 25);
+            this.gossip.startGossip(entity.getUuid(), VillagerGossipType.MAJOR_NEGATIVE, 25);
         }
     }
 
@@ -945,8 +943,8 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
         return this.gossip;
     }
 
-    public void readGossipDataNbt(NbtElement nbt) {
-        this.gossip.deserialize(new Dynamic<>(NbtOps.INSTANCE, nbt));
+    public void readGossipData(VillagerGossips gossips) {
+        this.gossip.add(gossips);
     }
 
     @Override

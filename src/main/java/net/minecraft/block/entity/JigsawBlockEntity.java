@@ -101,7 +101,7 @@ public class JigsawBlockEntity extends BlockEntity {
         nbt.putString("target", this.target.toString());
         nbt.putString("pool", this.pool.getValue().toString());
         nbt.putString("final_state", this.finalState);
-        nbt.putString("joint", this.joint.asString());
+        nbt.put("joint", JigsawBlockEntity.Joint.CODEC, this.joint);
         nbt.putInt("placement_priority", this.placementPriority);
         nbt.putInt("selection_priority", this.selectionPriority);
     }
@@ -113,7 +113,7 @@ public class JigsawBlockEntity extends BlockEntity {
         this.target = Identifier.of(nbt.getString("target"));
         this.pool = RegistryKey.of(RegistryKeys.TEMPLATE_POOL, Identifier.of(nbt.getString("pool")));
         this.finalState = nbt.getString("final_state");
-        this.joint = StructureTemplate.readJoint(nbt, this.getCachedState());
+        this.joint = nbt.get("joint", JigsawBlockEntity.Joint.CODEC).orElseGet(() -> StructureTemplate.getJointFromFacing(this.getCachedState()));
         this.placementPriority = nbt.getInt("placement_priority");
         this.selectionPriority = nbt.getInt("selection_priority");
     }

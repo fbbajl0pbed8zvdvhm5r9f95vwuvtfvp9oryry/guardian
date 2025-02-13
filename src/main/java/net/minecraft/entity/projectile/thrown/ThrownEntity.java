@@ -2,6 +2,7 @@ package net.minecraft.entity.projectile.thrown;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityCollisionHandler;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.projectile.ProjectileUtil;
@@ -91,7 +92,7 @@ public abstract class ThrownEntity extends ProjectileEntity {
             for (BlockPos blockPos : BlockPos.iterate(this.getBoundingBox())) {
                 BlockState blockState = this.getWorld().getBlockState(blockPos);
                 if (blockState.isOf(Blocks.BUBBLE_COLUMN)) {
-                    blockState.onEntityCollision(this.getWorld(), blockPos, this);
+                    blockState.onEntityCollision(this.getWorld(), blockPos, this, EntityCollisionHandler.DUMMY);
                 }
             }
         }

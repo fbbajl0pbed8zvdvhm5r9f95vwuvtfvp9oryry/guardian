@@ -70,12 +70,13 @@ public class SkyRendering implements AutoCloseable {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    public void renderSkyDark(MatrixStack matrices) {
+    public void renderSkyDark() {
         RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 1.0F);
-        matrices.push();
-        matrices.translate(0.0F, 12.0F, 0.0F);
+        Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
+        matrix4fStack.pushMatrix();
+        matrix4fStack.translate(0.0F, 12.0F, 0.0F);
         this.darkSkyBuffer.draw(RenderLayer.getSky());
-        matrices.pop();
+        matrix4fStack.popMatrix();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 

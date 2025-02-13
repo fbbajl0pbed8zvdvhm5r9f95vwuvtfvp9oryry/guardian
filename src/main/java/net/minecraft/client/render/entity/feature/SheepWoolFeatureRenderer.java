@@ -52,8 +52,8 @@ public class SheepWoolFeatureRenderer extends FeatureRenderer<SheepEntityRenderS
                     int n = l % m;
                     int o = (l + 1) % m;
                     float h = (k % 25 + MathHelper.fractionalPart(sheepEntityRenderState.age)) / 25.0F;
-                    int p = SheepEntity.getRgbColor(DyeColor.byId(n));
-                    int q = SheepEntity.getRgbColor(DyeColor.byId(o));
+                    int p = SheepEntity.getRgbColor(DyeColor.byIndex(n));
+                    int q = SheepEntity.getRgbColor(DyeColor.byIndex(o));
                     r = ColorHelper.lerp(h, p, q);
                 } else {
                     r = SheepEntity.getRgbColor(sheepEntityRenderState.color);

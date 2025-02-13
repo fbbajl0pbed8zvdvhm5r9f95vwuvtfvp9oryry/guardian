@@ -1,6 +1,7 @@
 package net.minecraft.datafixer;
 
 import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.OpticFinder;
 import com.mojang.datafixers.RewriteResult;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.Typed;
@@ -19,6 +20,7 @@ import java.util.stream.IntStream;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.util.Util;
 
 public class FixUtil {
     public static Dynamic<?> fixBlockPos(Dynamic<?> dynamic) {
@@ -42,7 +44,7 @@ public class FixUtil {
             : dynamic;
     }
 
-    private static Dynamic<?> createBlockPos(Dynamic<?> dynamic, int x, int y, int z) {
+    public static Dynamic<?> createBlockPos(Dynamic<?> dynamic, int x, int y, int z) {
         return dynamic.createIntList(IntStream.of(x, y, z));
     }
 
@@ -120,6 +122,10 @@ public class FixUtil {
             case 15 -> "black";
             default -> "white";
         };
+    }
+
+    public static <T> Typed<?> method_67590(Typed<?> typed, OpticFinder<T> opticFinder, Dynamic<?> dynamic) {
+        return typed.set(opticFinder, Util.readTyped(opticFinder.type(), dynamic, true));
     }
 }
 

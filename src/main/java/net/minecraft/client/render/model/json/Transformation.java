@@ -14,56 +14,36 @@ import net.minecraft.util.JsonHelper;
 import net.minecraft.util.math.MathHelper;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
-public class Transformation {
+public record Transformation(Vector3fc rotation, Vector3fc translation, Vector3fc scale) {
     public static final Transformation IDENTITY = new Transformation(new Vector3f(), new Vector3f(), new Vector3f(1.0F, 1.0F, 1.0F));
-    public final Vector3f rotation;
-    public final Vector3f translation;
-    public final Vector3f scale;
 
-    public Transformation(Vector3f rotation, Vector3f translation, Vector3f scale) {
-        this.rotation = new Vector3f(rotation);
-        this.translation = new Vector3f(translation);
-        this.scale = new Vector3f(scale);
-    }
-
-    public void apply(boolean leftHanded, MatrixStack matrices) {
-        if (this != IDENTITY) {
-            float f = this.rotation.x();
-            float g = this.rotation.y();
-            float h = this.rotation.z();
+    public void apply(boolean leftHanded, MatrixStack.Entry entry) {
+        if (this == IDENTITY) {
+            entry.translate(-0.5F, -0.5F, -0.5F);
+        } else {
+            float f;
+            float g;
+            float h;
             if (leftHanded) {
-                g = -g;
-                h = -h;
+                f = -this.translation.x();
+                g = -this.rotation.y();
+                h = -this.rotation.z();
+            } else {
+                f = this.translation.x();
+                g = this.rotation.y();
+                h = this.rotation.z();
             }
 
-            int i = leftHanded ? -1 : 1;
-            matrices.translate(i * this.translation.x(), this.translation.y(), this.translation.z());
-            matrices.multiply(new Quaternionf().rotationXYZ(f * (float) (Math.PI / 180.0), g * (float) (Math.PI / 180.0), h * (float) (Math.PI / 180.0)));
-            matrices.scale(this.scale.x(), this.scale.y(), this.scale.z());
+            entry.translate(f, this.translation.y(), this.translation.z());
+            entry.rotate(
+                new Quaternionf().rotationXYZ(this.rotation.x() * (float) (Math.PI / 180.0), g * (float) (Math.PI / 180.0), h * (float) (Math.PI / 180.0))
+            );
+            entry.scale(this.scale.x(), this.scale.y(), this.scale.z());
+            entry.translate(-0.5F, -0.5F, -0.5F);
         }
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-
-        if (this.getClass() != o.getClass()) {
-            return false;
-        }
-
-        Transformation transformation = (Transformation)o;
-        return this.rotation.equals(transformation.rotation) && this.scale.equals(transformation.scale) && this.translation.equals(transformation.translation);
-    }
-
-    @Override
-    public int hashCode() {
-        int i = this.rotation.hashCode();
-        i = 31 * i + this.translation.hashCode();
-        return 31 * i + this.scale.hashCode();
     }
 
     @Environment(EnvType.CLIENT)

@@ -25,7 +25,6 @@ import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.s2c.play.ChunkData;
 import net.minecraft.registry.RegistryKeys;
@@ -513,20 +512,14 @@ public class WorldChunk extends Chunk {
         return false;
     }
 
-    public void loadFromPacket(PacketByteBuf buf, NbtCompound nbt, Consumer<ChunkData.BlockEntityVisitor> blockEntityVisitorConsumer) {
+    public void loadFromPacket(PacketByteBuf buf, Map<Heightmap.Type, long[]> heightmaps, Consumer<ChunkData.BlockEntityVisitor> blockEntityVisitorConsumer) {
         this.clear();
 
         for (ChunkSection chunkSection : this.sectionArray) {
             chunkSection.readDataPacket(buf);
         }
 
-        for (Heightmap.Type type : Heightmap.Type.values()) {
-            String string = type.getName();
-            if (nbt.contains(string, NbtElement.LONG_ARRAY_TYPE)) {
-                this.setHeightmap(type, nbt.getLongArray(string));
-            }
-        }
-
+        heightmaps.forEach(this::setHeightmap);
         this.refreshSurfaceY();
         blockEntityVisitorConsumer.accept((pos, blockEntityType, nbtx) -> {
             BlockEntity blockEntity = this.getBlockEntity(pos, WorldChunk.CreationType.IMMEDIATE);

@@ -73,16 +73,16 @@ public class RuinedPortalStructurePiece extends SimpleStructurePiece {
 
     public RuinedPortalStructurePiece(StructureTemplateManager manager, NbtCompound nbt) {
         super(StructurePieceType.RUINED_PORTAL, nbt, manager, id -> createPlacementData(manager, nbt, id));
-        this.verticalPlacement = RuinedPortalStructurePiece.VerticalPlacement.getFromId(nbt.getString("VerticalPlacement"));
+        this.verticalPlacement = nbt.get("VerticalPlacement", RuinedPortalStructurePiece.VerticalPlacement.CODEC).orElseThrow();
         this.properties = nbt.get("Properties", RuinedPortalStructurePiece.Properties.CODEC).orElseThrow();
     }
 
     @Override
     protected void writeNbt(StructureContext context, NbtCompound nbt) {
         super.writeNbt(context, nbt);
-        nbt.putString("Rotation", this.placementData.getRotation().name());
-        nbt.putString("Mirror", this.placementData.getMirror().name());
-        nbt.putString("VerticalPlacement", this.verticalPlacement.getId());
+        nbt.put("Rotation", BlockRotation.ENUM_NAME_CODEC, this.placementData.getRotation());
+        nbt.put("Mirror", BlockMirror.ENUM_NAME_CODEC, this.placementData.getMirror());
+        nbt.put("VerticalPlacement", RuinedPortalStructurePiece.VerticalPlacement.CODEC, this.verticalPlacement);
         nbt.put("Properties", RuinedPortalStructurePiece.Properties.CODEC, this.properties);
     }
 
@@ -90,9 +90,9 @@ public class RuinedPortalStructurePiece extends SimpleStructurePiece {
         StructureTemplate structureTemplate = manager.getTemplateOrBlank(id);
         BlockPos blockPos = new BlockPos(structureTemplate.getSize().getX() / 2, 0, structureTemplate.getSize().getZ() / 2);
         return createPlacementData(
-            BlockMirror.valueOf(nbt.getString("Mirror")),
-            BlockRotation.valueOf(nbt.getString("Rotation")),
-            RuinedPortalStructurePiece.VerticalPlacement.getFromId(nbt.getString("VerticalPlacement")),
+            nbt.get("Mirror", BlockMirror.ENUM_NAME_CODEC).orElseThrow(),
+            nbt.get("Rotation", BlockRotation.ENUM_NAME_CODEC).orElseThrow(),
+            nbt.get("VerticalPlacement", RuinedPortalStructurePiece.VerticalPlacement.CODEC).orElseThrow(),
             blockPos,
             RuinedPortalStructurePiece.Properties.CODEC.parse(new Dynamic<>(NbtOps.INSTANCE, nbt.get("Properties"))).getPartialOrThrow()
         );
@@ -330,7 +330,7 @@ public class RuinedPortalStructurePiece extends SimpleStructurePiece {
         UNDERGROUND("underground"),
         IN_NETHER("in_nether");
 
-        public static final StringIdentifiable.EnumCodec<RuinedPortalStructurePiece.VerticalPlacement> CODEC = StringIdentifiable.createCodec(
+        public static final Codec<RuinedPortalStructurePiece.VerticalPlacement> CODEC = StringIdentifiable.createCodec(
             RuinedPortalStructurePiece.VerticalPlacement::values
         );
         private final String id;
@@ -341,10 +341,6 @@ public class RuinedPortalStructurePiece extends SimpleStructurePiece {
 
         public String getId() {
             return this.id;
-        }
-
-        public static RuinedPortalStructurePiece.VerticalPlacement getFromId(String id) {
-            return CODEC.byId(id);
         }
 
         @Override

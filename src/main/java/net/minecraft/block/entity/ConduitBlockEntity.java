@@ -20,6 +20,7 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -53,18 +54,14 @@ public class ConduitBlockEntity extends BlockEntity {
     @Override
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
-        if (nbt.containsUuid("Target")) {
-            this.targetUuid = nbt.getUuid("Target");
-        } else {
-            this.targetUuid = null;
-        }
+        this.targetUuid = nbt.get("Target", Uuids.INT_STREAM_CODEC).orElse(null);
     }
 
     @Override
     protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
         if (this.targetEntity != null) {
-            nbt.putUuid("Target", this.targetEntity.getUuid());
+            nbt.put("Target", Uuids.INT_STREAM_CODEC, this.targetEntity.getUuid());
         }
     }
 

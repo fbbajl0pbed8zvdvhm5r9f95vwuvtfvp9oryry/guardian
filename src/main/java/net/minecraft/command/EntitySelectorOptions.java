@@ -209,13 +209,13 @@ public class EntitySelectorOptions {
                     }
 
                     for (GameMode gameModex : GameMode.values()) {
-                        if (gameModex.getName().toLowerCase(Locale.ROOT).startsWith(stringx)) {
+                        if (gameModex.getId().toLowerCase(Locale.ROOT).startsWith(stringx)) {
                             if (bl2) {
-                                builder.suggest("!" + gameModex.getName());
+                                builder.suggest("!" + gameModex.getId());
                             }
 
                             if (blx) {
-                                builder.suggest(gameModex.getName());
+                                builder.suggest(gameModex.getId());
                             }
                         }
                     }
@@ -230,7 +230,7 @@ public class EntitySelectorOptions {
                 }
 
                 String string = reader.getReader().readUnquotedString();
-                GameMode gameMode = GameMode.byName(string, null);
+                GameMode gameMode = GameMode.byId(string, null);
                 if (gameMode == null) {
                     reader.getReader().setCursor(i);
                     throw INVALID_MODE_EXCEPTION.createWithContext(reader.getReader(), string);

@@ -63,7 +63,6 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 
 public class DolphinEntity extends WaterAnimalEntity {
-    private static final TrackedData<BlockPos> TREASURE_POS = DataTracker.registerData(DolphinEntity.class, TrackedDataHandlerRegistry.BLOCK_POS);
     private static final TrackedData<Boolean> HAS_FISH = DataTracker.registerData(DolphinEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Integer> MOISTNESS = DataTracker.registerData(DolphinEntity.class, TrackedDataHandlerRegistry.INTEGER);
     static final TargetPredicate CLOSE_PLAYER_PREDICATE = TargetPredicate.createNonAttackable().setBaseMaxDistance(10.0).ignoreVisibility();
@@ -71,6 +70,8 @@ public class DolphinEntity extends WaterAnimalEntity {
     private static final int MAX_MOISTNESS = 2400;
     public static final Predicate<ItemEntity> CAN_TAKE = item -> !item.cannotPickup() && item.isAlive() && item.isTouchingWater();
     public static final float BABY_SCALE_FACTOR = 0.65F;
+    @Nullable
+    BlockPos treasurePos;
 
     public DolphinEntity(EntityType<? extends DolphinEntity> entityType, World world) {
         super(entityType, world);
@@ -102,14 +103,6 @@ public class DolphinEntity extends WaterAnimalEntity {
     protected void tickBreathing(int air) {
     }
 
-    public void setTreasurePos(BlockPos treasurePos) {
-        this.dataTracker.set(TREASURE_POS, treasurePos);
-    }
-
-    public BlockPos getTreasurePos() {
-        return this.dataTracker.get(TREASURE_POS);
-    }
-
     public boolean hasFish() {
         return this.dataTracker.get(HAS_FISH);
     }
@@ -129,7 +122,6 @@ public class DolphinEntity extends WaterAnimalEntity {
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
-        builder.add(TREASURE_POS, BlockPos.ORIGIN);
         builder.add(HAS_FISH, false);
         builder.add(MOISTNESS, 2400);
     }
@@ -137,19 +129,12 @@ public class DolphinEntity extends WaterAnimalEntity {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        nbt.putInt("TreasurePosX", this.getTreasurePos().getX());
-        nbt.putInt("TreasurePosY", this.getTreasurePos().getY());
-        nbt.putInt("TreasurePosZ", this.getTreasurePos().getZ());
         nbt.putBoolean("GotFish", this.hasFish());
         nbt.putInt("Moistness", this.getMoistness());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
-        int i = nbt.getInt("TreasurePosX");
-        int j = nbt.getInt("TreasurePosY");
-        int k = nbt.getInt("TreasurePosZ");
-        this.setTreasurePos(new BlockPos(i, j, k));
         super.readCustomDataFromNbt(nbt);
         this.setHasFish(nbt.getBoolean("GotFish"));
         this.setMoistness(nbt.getInt("Moistness"));
@@ -394,10 +379,12 @@ public class DolphinEntity extends WaterAnimalEntity {
 
         @Override
         public boolean shouldContinue() {
-            BlockPos blockPos = this.dolphin.getTreasurePos();
-            return !BlockPos.ofFloored(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).isWithinDistance(this.dolphin.getPos(), 4.0)
-                && !this.noPathToStructure
-                && this.dolphin.getAir() >= 100;
+            BlockPos blockPos = this.dolphin.treasurePos;
+            return blockPos == null
+                ? false
+                : !BlockPos.ofFloored(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).isWithinDistance(this.dolphin.getPos(), 4.0)
+                    && !this.noPathToStructure
+                    && this.dolphin.getAir() >= 100;
         }
 
         @Override
@@ -409,7 +396,7 @@ public class DolphinEntity extends WaterAnimalEntity {
                 BlockPos blockPos = this.dolphin.getBlockPos();
                 BlockPos blockPos2 = serverWorld.locateStructure(StructureTags.DOLPHIN_LOCATED, blockPos, 50, false);
                 if (blockPos2 != null) {
-                    this.dolphin.setTreasurePos(blockPos2);
+                    this.dolphin.treasurePos = blockPos2;
                     serverWorld.sendEntityStatus(this.dolphin, EntityStatuses.ADD_DOLPHIN_HAPPY_VILLAGER_PARTICLES);
                 } else {
                     this.noPathToStructure = true;
@@ -419,8 +406,9 @@ public class DolphinEntity extends WaterAnimalEntity {
 
         @Override
         public void stop() {
-            BlockPos blockPos = this.dolphin.getTreasurePos();
-            if (BlockPos.ofFloored(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).isWithinDistance(this.dolphin.getPos(), 4.0)
+            BlockPos blockPos = this.dolphin.treasurePos;
+            if (blockPos == null
+                || BlockPos.ofFloored(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).isWithinDistance(this.dolphin.getPos(), 4.0)
                 || this.noPathToStructure) {
                 this.dolphin.setHasFish(false);
             }
@@ -428,32 +416,34 @@ public class DolphinEntity extends WaterAnimalEntity {
 
         @Override
         public void tick() {
-            World world = this.dolphin.getWorld();
-            if (this.dolphin.isNearTarget() || this.dolphin.getNavigation().isIdle()) {
-                Vec3d vec3d = Vec3d.ofCenter(this.dolphin.getTreasurePos());
-                Vec3d vec3d2 = NoPenaltyTargeting.findTo(this.dolphin, 16, 1, vec3d, (float) (Math.PI / 8));
-                if (vec3d2 == null) {
-                    vec3d2 = NoPenaltyTargeting.findTo(this.dolphin, 8, 4, vec3d, (float) (Math.PI / 2));
-                }
-
-                if (vec3d2 != null) {
-                    BlockPos blockPos = BlockPos.ofFloored(vec3d2);
-                    if (!world.getFluidState(blockPos).isIn(FluidTags.WATER) || !world.getBlockState(blockPos).canPathfindThrough(NavigationType.WATER)) {
-                        vec3d2 = NoPenaltyTargeting.findTo(this.dolphin, 8, 5, vec3d, (float) (Math.PI / 2));
+            if (this.dolphin.treasurePos != null) {
+                World world = this.dolphin.getWorld();
+                if (this.dolphin.isNearTarget() || this.dolphin.getNavigation().isIdle()) {
+                    Vec3d vec3d = Vec3d.ofCenter(this.dolphin.treasurePos);
+                    Vec3d vec3d2 = NoPenaltyTargeting.findTo(this.dolphin, 16, 1, vec3d, (float) (Math.PI / 8));
+                    if (vec3d2 == null) {
+                        vec3d2 = NoPenaltyTargeting.findTo(this.dolphin, 8, 4, vec3d, (float) (Math.PI / 2));
                     }
-                }
 
-                if (vec3d2 == null) {
-                    this.noPathToStructure = true;
-                    return;
-                }
+                    if (vec3d2 != null) {
+                        BlockPos blockPos = BlockPos.ofFloored(vec3d2);
+                        if (!world.getFluidState(blockPos).isIn(FluidTags.WATER) || !world.getBlockState(blockPos).canPathfindThrough(NavigationType.WATER)) {
+                            vec3d2 = NoPenaltyTargeting.findTo(this.dolphin, 8, 5, vec3d, (float) (Math.PI / 2));
+                        }
+                    }
 
-                this.dolphin
-                    .getLookControl()
-                    .lookAt(vec3d2.x, vec3d2.y, vec3d2.z, this.dolphin.getMaxHeadRotation() + 20, this.dolphin.getMaxLookPitchChange());
-                this.dolphin.getNavigation().startMovingTo(vec3d2.x, vec3d2.y, vec3d2.z, 1.3);
-                if (world.random.nextInt(this.getTickCount(80)) == 0) {
-                    world.sendEntityStatus(this.dolphin, EntityStatuses.ADD_DOLPHIN_HAPPY_VILLAGER_PARTICLES);
+                    if (vec3d2 == null) {
+                        this.noPathToStructure = true;
+                        return;
+                    }
+
+                    this.dolphin
+                        .getLookControl()
+                        .lookAt(vec3d2.x, vec3d2.y, vec3d2.z, this.dolphin.getMaxHeadRotation() + 20, this.dolphin.getMaxLookPitchChange());
+                    this.dolphin.getNavigation().startMovingTo(vec3d2.x, vec3d2.y, vec3d2.z, 1.3);
+                    if (world.random.nextInt(this.getTickCount(80)) == 0) {
+                        world.sendEntityStatus(this.dolphin, EntityStatuses.ADD_DOLPHIN_HAPPY_VILLAGER_PARTICLES);
+                    }
                 }
             }
         }

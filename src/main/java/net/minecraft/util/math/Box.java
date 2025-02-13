@@ -5,6 +5,7 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.util.hit.BlockHitResult;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 /**
  * An immutable box with double-valued coordinates. The box is axis-aligned
@@ -665,6 +666,28 @@ public class Box {
 
     public static Box of(Vec3d center, double dx, double dy, double dz) {
         return new Box(center.x - dx / 2.0, center.y - dy / 2.0, center.z - dz / 2.0, center.x + dx / 2.0, center.y + dy / 2.0, center.z + dz / 2.0);
+    }
+
+    public static class Builder {
+        private float minX = Float.POSITIVE_INFINITY;
+        private float minY = Float.POSITIVE_INFINITY;
+        private float minZ = Float.POSITIVE_INFINITY;
+        private float maxX = Float.NEGATIVE_INFINITY;
+        private float maxY = Float.NEGATIVE_INFINITY;
+        private float maxZ = Float.NEGATIVE_INFINITY;
+
+        public void encompass(Vector3fc vec) {
+            this.minX = Math.min(this.minX, vec.x());
+            this.minY = Math.min(this.minY, vec.y());
+            this.minZ = Math.min(this.minZ, vec.z());
+            this.maxX = Math.max(this.maxX, vec.x());
+            this.maxY = Math.max(this.maxY, vec.y());
+            this.maxZ = Math.max(this.maxZ, vec.z());
+        }
+
+        public Box build() {
+            return new Box(this.minX, this.minY, this.minZ, this.maxX, this.maxY, this.maxZ);
+        }
     }
 }
 

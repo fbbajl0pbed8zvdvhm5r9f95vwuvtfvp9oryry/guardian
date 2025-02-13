@@ -401,6 +401,12 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                         .with(ItemEntry.builder(Items.GOLDEN_HORSE_ARMOR))
                         .with(ItemEntry.builder(Items.DIAMOND_HORSE_ARMOR))
                 )
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(ItemEntry.builder(Items.BUNDLE).weight(1).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F))))
+                        .with(EmptyEntry.builder().weight(2))
+                )
         );
         lootTableBiConsumer.accept(
             LootTables.VILLAGE_TOOLSMITH_CHEST,
@@ -429,6 +435,12 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                         .with(ItemEntry.builder(Items.COMPASS).weight(5))
                         .with(ItemEntry.builder(Items.BREAD).weight(15).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 4.0F))))
                         .with(ItemEntry.builder(Items.STICK).weight(5).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 2.0F))))
+                )
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(ItemEntry.builder(Items.BUNDLE).weight(1).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F))))
+                        .with(EmptyEntry.builder().weight(2))
                 )
         );
         lootTableBiConsumer.accept(
@@ -537,6 +549,12 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                         .with(ItemEntry.builder(Items.SADDLE).weight(1))
                         .with(ItemEntry.builder(Items.EMERALD).weight(1).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 4.0F))))
                 )
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(ItemEntry.builder(Items.BUNDLE).weight(1).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F))))
+                        .with(EmptyEntry.builder().weight(2))
+                )
         );
         lootTableBiConsumer.accept(
             LootTables.VILLAGE_TEMPLE_CHEST,
@@ -569,6 +587,12 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                         .with(ItemEntry.builder(Items.EMERALD).weight(2).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 4.0F))))
                         .with(ItemEntry.builder(Blocks.OAK_SAPLING).weight(5).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 2.0F))))
                 )
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(ItemEntry.builder(Items.BUNDLE).weight(1).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F))))
+                        .with(EmptyEntry.builder().weight(2))
+                )
         );
         lootTableBiConsumer.accept(
             LootTables.VILLAGE_TAIGA_HOUSE_CHEST,
@@ -597,6 +621,12 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                         .with(ItemEntry.builder(Items.SPRUCE_SIGN).weight(1))
                         .with(ItemEntry.builder(Items.SPRUCE_LOG).weight(10).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 5.0F))))
                 )
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(ItemEntry.builder(Items.BUNDLE).weight(1).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F))))
+                        .with(EmptyEntry.builder().weight(2))
+                )
         );
         lootTableBiConsumer.accept(
             LootTables.VILLAGE_SAVANNA_HOUSE_CHEST,
@@ -618,6 +648,12 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                         .with(ItemEntry.builder(Items.SADDLE).weight(1))
                         .with(ItemEntry.builder(Blocks.TORCH).weight(1).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 2.0F))))
                         .with(ItemEntry.builder(Items.BUCKET).weight(1))
+                )
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(ItemEntry.builder(Items.BUNDLE).weight(1).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F))))
+                        .with(EmptyEntry.builder().weight(2))
                 )
         );
         lootTableBiConsumer.accept(
@@ -641,6 +677,12 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                         .with(ItemEntry.builder(Items.SNOWBALL).weight(10).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 7.0F))))
                         .with(ItemEntry.builder(Items.COAL).weight(5).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 4.0F))))
                 )
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(ItemEntry.builder(Items.BUNDLE).weight(1).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F))))
+                        .with(EmptyEntry.builder().weight(2))
+                )
         );
         lootTableBiConsumer.accept(
             LootTables.VILLAGE_DESERT_HOUSE_CHEST,
@@ -656,6 +698,12 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                         .with(ItemEntry.builder(Items.BOOK).weight(1))
                         .with(ItemEntry.builder(Blocks.DEAD_BUSH).weight(2).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 3.0F))))
                         .with(ItemEntry.builder(Items.EMERALD).weight(1).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 3.0F))))
+                )
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(ItemEntry.builder(Items.BUNDLE).weight(1).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F))))
+                        .with(EmptyEntry.builder().weight(2))
                 )
         );
         lootTableBiConsumer.accept(LootTables.WOODLAND_MANSION_CHEST, this.createWoodlandMansionChestTableBuilder());

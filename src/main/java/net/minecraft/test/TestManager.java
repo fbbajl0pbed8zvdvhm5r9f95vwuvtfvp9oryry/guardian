@@ -10,6 +10,7 @@ public class TestManager {
     private final Collection<GameTestState> tests = Lists.newCopyOnWriteArrayList();
     @Nullable
     private TestRunContext runContext;
+    private TestManager.State state = TestManager.State.IDLE;
 
     private TestManager() {
     }
@@ -19,10 +20,14 @@ public class TestManager {
     }
 
     public void clear() {
-        this.tests.clear();
-        if (this.runContext != null) {
-            this.runContext.clear();
-            this.runContext = null;
+        if (this.state != TestManager.State.IDLE) {
+            this.state = TestManager.State.HALTING;
+        } else {
+            this.tests.clear();
+            if (this.runContext != null) {
+                this.runContext.clear();
+                this.runContext = null;
+            }
         }
     }
 
@@ -36,9 +41,21 @@ public class TestManager {
 
     public void tick() {
         if (this.runContext != null) {
+            this.state = TestManager.State.RUNNING;
             this.tests.forEach(test -> test.tick(this.runContext));
             this.tests.removeIf(GameTestState::isCompleted);
+            TestManager.State state = this.state;
+            this.state = TestManager.State.IDLE;
+            if (state == TestManager.State.HALTING) {
+                this.clear();
+            }
         }
+    }
+
+    enum State {
+        IDLE,
+        RUNNING,
+        HALTING;
     }
 }
 

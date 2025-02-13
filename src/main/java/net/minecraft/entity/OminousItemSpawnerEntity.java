@@ -10,7 +10,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.ProjectileItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -112,17 +114,16 @@ public class OminousItemSpawnerEntity extends Entity {
 
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
-        ItemStack itemStack = nbt.contains("item", NbtElement.COMPOUND_TYPE)
-            ? ItemStack.fromNbt(this.getRegistryManager(), nbt.getCompound("item")).orElse(ItemStack.EMPTY)
-            : ItemStack.EMPTY;
-        this.setItem(itemStack);
+        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+        this.setItem(nbt.get("item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY));
         this.spawnItemAfterTicks = nbt.getLong("spawn_item_after_ticks");
     }
 
     @Override
     protected void writeCustomDataToNbt(NbtCompound nbt) {
         if (!this.getItem().isEmpty()) {
-            nbt.put("item", this.getItem().toNbt(this.getRegistryManager()).copy());
+            RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+            nbt.put("item", ItemStack.CODEC, registryOps, this.getItem());
         }
 
         nbt.putLong("spawn_item_after_ticks", this.spawnItemAfterTicks);

@@ -4,18 +4,14 @@ import it.unimi.dsi.fastutil.objects.ObjectOpenCustomHashSet;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Optional;
 import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.Set;
 import java.util.function.BiConsumer;
-import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
 
 public class ChunkTickScheduler<T> implements SerializableTickScheduler<T>, BasicTickScheduler<T> {
     private final Queue<OrderedTick<T>> tickQueue = new PriorityQueue<>(OrderedTick.TRIGGER_TICK_COMPARATOR);
@@ -109,16 +105,6 @@ public class ChunkTickScheduler<T> implements SerializableTickScheduler<T>, Basi
         return list;
     }
 
-    public NbtList toNbt(long time, Function<T, String> typeToNameFunction) {
-        NbtList nbtList = new NbtList();
-
-        for (Tick<T> tick : this.collectTicks(time)) {
-            nbtList.add(tick.toNbt(typeToNameFunction));
-        }
-
-        return nbtList;
-    }
-
     public void disable(long time) {
         if (this.ticks != null) {
             int i = -this.ticks.size();
@@ -129,10 +115,6 @@ public class ChunkTickScheduler<T> implements SerializableTickScheduler<T>, Basi
         }
 
         this.ticks = null;
-    }
-
-    public static <T> ChunkTickScheduler<T> create(NbtList tickQueue, Function<String, Optional<T>> nameToTypeFunction, ChunkPos pos) {
-        return new ChunkTickScheduler<>(Tick.tick(tickQueue, nameToTypeFunction, pos));
     }
 }
 

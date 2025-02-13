@@ -19,14 +19,14 @@ import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.loot.context.LootWorldContext;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.property.Properties;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -167,14 +167,10 @@ public class BrushableBlockEntity extends BlockEntity {
         }
     }
 
-    private boolean readLootTableFromNbt(NbtCompound nbt) {
-        if (nbt.contains("LootTable", NbtElement.STRING_TYPE)) {
-            this.lootTable = RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.of(nbt.getString("LootTable")));
-            this.lootTableSeed = nbt.getLong("LootTableSeed");
-            return true;
-        } else {
-            return false;
-        }
+    private boolean readLootTableFromNbt(NbtCompound nbtCompound) {
+        this.lootTable = nbtCompound.get("LootTable", LootTable.TABLE_KEY).orElse(null);
+        this.lootTableSeed = nbtCompound.getLong("LootTableSeed", 0L);
+        return this.lootTable != null;
     }
 
     private boolean writeLootTableToNbt(NbtCompound nbt) {
@@ -182,7 +178,7 @@ public class BrushableBlockEntity extends BlockEntity {
             return false;
         }
 
-        nbt.putString("LootTable", this.lootTable.getValue().toString());
+        nbt.put("LootTable", LootTable.TABLE_KEY, this.lootTable);
         if (this.lootTableSeed != 0L) {
             nbt.putLong("LootTableSeed", this.lootTableSeed);
         }
@@ -193,12 +189,10 @@ public class BrushableBlockEntity extends BlockEntity {
     @Override
     public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registries) {
         NbtCompound nbtCompound = super.toInitialChunkDataNbt(registries);
-        if (this.hitDirection != null) {
-            nbtCompound.putInt("hit_direction", this.hitDirection.ordinal());
-        }
-
+        nbtCompound.putNullable("hit_direction", Direction.INDEX_CODEC, this.hitDirection);
         if (!this.item.isEmpty()) {
-            nbtCompound.put("item", this.item.toNbt(registries));
+            RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
+            nbtCompound.put("item", ItemStack.CODEC, registryOps, this.item);
         }
 
         return nbtCompound;
@@ -211,22 +205,22 @@ public class BrushableBlockEntity extends BlockEntity {
     @Override
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
-        if (!this.readLootTableFromNbt(nbt) && nbt.contains("item")) {
-            this.item = ItemStack.fromNbt(registries, nbt.getCompound("item")).orElse(ItemStack.EMPTY);
+        RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
+        if (!this.readLootTableFromNbt(nbt)) {
+            this.item = nbt.get("item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY);
         } else {
             this.item = ItemStack.EMPTY;
         }
 
-        if (nbt.contains("hit_direction")) {
-            this.hitDirection = Direction.values()[nbt.getInt("hit_direction")];
-        }
+        this.hitDirection = nbt.get("hit_direction", Direction.INDEX_CODEC).orElse(null);
     }
 
     @Override
     protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
         if (!this.writeLootTableToNbt(nbt) && !this.item.isEmpty()) {
-            nbt.put("item", this.item.toNbt(registries));
+            RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
+            nbt.put("item", ItemStack.CODEC, registryOps, this.item);
         }
     }
 

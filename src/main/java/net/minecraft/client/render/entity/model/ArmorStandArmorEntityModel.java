@@ -48,24 +48,24 @@ public class ArmorStandArmorEntityModel extends BipedEntityModel<ArmorStandEntit
 
     public void setAngles(ArmorStandEntityRenderState armorStandEntityRenderState) {
         super.setAngles(armorStandEntityRenderState);
-        this.head.pitch = (float) (Math.PI / 180.0) * armorStandEntityRenderState.headRotation.getPitch();
-        this.head.yaw = (float) (Math.PI / 180.0) * armorStandEntityRenderState.headRotation.getYaw();
-        this.head.roll = (float) (Math.PI / 180.0) * armorStandEntityRenderState.headRotation.getRoll();
-        this.body.pitch = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.getPitch();
-        this.body.yaw = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.getYaw();
-        this.body.roll = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.getRoll();
-        this.leftArm.pitch = (float) (Math.PI / 180.0) * armorStandEntityRenderState.leftArmRotation.getPitch();
-        this.leftArm.yaw = (float) (Math.PI / 180.0) * armorStandEntityRenderState.leftArmRotation.getYaw();
-        this.leftArm.roll = (float) (Math.PI / 180.0) * armorStandEntityRenderState.leftArmRotation.getRoll();
-        this.rightArm.pitch = (float) (Math.PI / 180.0) * armorStandEntityRenderState.rightArmRotation.getPitch();
-        this.rightArm.yaw = (float) (Math.PI / 180.0) * armorStandEntityRenderState.rightArmRotation.getYaw();
-        this.rightArm.roll = (float) (Math.PI / 180.0) * armorStandEntityRenderState.rightArmRotation.getRoll();
-        this.leftLeg.pitch = (float) (Math.PI / 180.0) * armorStandEntityRenderState.leftLegRotation.getPitch();
-        this.leftLeg.yaw = (float) (Math.PI / 180.0) * armorStandEntityRenderState.leftLegRotation.getYaw();
-        this.leftLeg.roll = (float) (Math.PI / 180.0) * armorStandEntityRenderState.leftLegRotation.getRoll();
-        this.rightLeg.pitch = (float) (Math.PI / 180.0) * armorStandEntityRenderState.rightLegRotation.getPitch();
-        this.rightLeg.yaw = (float) (Math.PI / 180.0) * armorStandEntityRenderState.rightLegRotation.getYaw();
-        this.rightLeg.roll = (float) (Math.PI / 180.0) * armorStandEntityRenderState.rightLegRotation.getRoll();
+        this.head.pitch = (float) (Math.PI / 180.0) * armorStandEntityRenderState.headRotation.pitch();
+        this.head.yaw = (float) (Math.PI / 180.0) * armorStandEntityRenderState.headRotation.yaw();
+        this.head.roll = (float) (Math.PI / 180.0) * armorStandEntityRenderState.headRotation.roll();
+        this.body.pitch = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.pitch();
+        this.body.yaw = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.yaw();
+        this.body.roll = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.roll();
+        this.leftArm.pitch = (float) (Math.PI / 180.0) * armorStandEntityRenderState.leftArmRotation.pitch();
+        this.leftArm.yaw = (float) (Math.PI / 180.0) * armorStandEntityRenderState.leftArmRotation.yaw();
+        this.leftArm.roll = (float) (Math.PI / 180.0) * armorStandEntityRenderState.leftArmRotation.roll();
+        this.rightArm.pitch = (float) (Math.PI / 180.0) * armorStandEntityRenderState.rightArmRotation.pitch();
+        this.rightArm.yaw = (float) (Math.PI / 180.0) * armorStandEntityRenderState.rightArmRotation.yaw();
+        this.rightArm.roll = (float) (Math.PI / 180.0) * armorStandEntityRenderState.rightArmRotation.roll();
+        this.leftLeg.pitch = (float) (Math.PI / 180.0) * armorStandEntityRenderState.leftLegRotation.pitch();
+        this.leftLeg.yaw = (float) (Math.PI / 180.0) * armorStandEntityRenderState.leftLegRotation.yaw();
+        this.leftLeg.roll = (float) (Math.PI / 180.0) * armorStandEntityRenderState.leftLegRotation.roll();
+        this.rightLeg.pitch = (float) (Math.PI / 180.0) * armorStandEntityRenderState.rightLegRotation.pitch();
+        this.rightLeg.yaw = (float) (Math.PI / 180.0) * armorStandEntityRenderState.rightLegRotation.yaw();
+        this.rightLeg.roll = (float) (Math.PI / 180.0) * armorStandEntityRenderState.rightLegRotation.roll();
     }
 }
 

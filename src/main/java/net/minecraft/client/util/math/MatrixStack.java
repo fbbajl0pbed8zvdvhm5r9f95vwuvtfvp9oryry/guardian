@@ -9,8 +9,10 @@ import net.minecraft.util.math.MatrixUtil;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
-import org.joml.Quaternionf;
+import org.joml.Matrix4fc;
+import org.joml.Quaternionfc;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 /**
  * A stack of transformation matrices used to specify how 3D objects are
@@ -45,7 +47,7 @@ public class MatrixStack {
     }
 
     public void translate(float x, float y, float z) {
-        this.peek().positionMatrix.translate(x, y, z);
+        this.peek().translate(x, y, z);
     }
 
     public void translate(Vec3d vec) {
@@ -59,31 +61,18 @@ public class MatrixStack {
      * scaling is uniform and the scaling factor is negative.
      */
     public void scale(float x, float y, float z) {
-        MatrixStack.Entry entry = this.peek();
-        entry.positionMatrix.scale(x, y, z);
-        if (Math.abs(x) == Math.abs(y) && Math.abs(y) == Math.abs(z)) {
-            if (x < 0.0F || y < 0.0F || z < 0.0F) {
-                entry.normalMatrix.scale(Math.signum(x), Math.signum(y), Math.signum(z));
-            }
-        } else {
-            entry.normalMatrix.scale(1.0F / x, 1.0F / y, 1.0F / z);
-            entry.canSkipNormalization = false;
-        }
+        this.peek().scale(x, y, z);
     }
 
     /**
      * Applies the rotation transformation to the top entry.
      */
-    public void multiply(Quaternionf quaternion) {
-        MatrixStack.Entry entry = this.peek();
-        entry.positionMatrix.rotate(quaternion);
-        entry.normalMatrix.rotate(quaternion);
+    public void multiply(Quaternionfc quaternion) {
+        this.peek().rotate(quaternion);
     }
 
-    public void multiply(Quaternionf quaternion, float originX, float originY, float originZ) {
-        MatrixStack.Entry entry = this.peek();
-        entry.positionMatrix.rotateAround(quaternion, originX, originY, originZ);
-        entry.normalMatrix.rotate(quaternion);
+    public void multiply(Quaternionfc quaternion, float originX, float originY, float originZ) {
+        this.peek().rotateAround(quaternion, originX, originY, originZ);
     }
 
     /**
@@ -117,9 +106,6 @@ public class MatrixStack {
         return this.stack.get(this.stackDepth);
     }
 
-    /**
-     * {@return whether this stack contains exactly one entry}
-     */
     public boolean isEmpty() {
         return this.stackDepth == 0;
     }
@@ -128,10 +114,7 @@ public class MatrixStack {
      * Sets the top entry to be the identity matrix.
      */
     public void loadIdentity() {
-        MatrixStack.Entry entry = this.peek();
-        entry.positionMatrix.identity();
-        entry.normalMatrix.identity();
-        entry.canSkipNormalization = true;
+        this.peek().loadIdentity();
     }
 
     /**
@@ -140,28 +123,17 @@ public class MatrixStack {
      * <p>This does not update the normal matrix unlike other transformation
      * methods.
      */
-    public void multiplyPositionMatrix(Matrix4f matrix) {
-        MatrixStack.Entry entry = this.peek();
-        entry.positionMatrix.mul(matrix);
-        if (!MatrixUtil.isTranslation(matrix)) {
-            if (MatrixUtil.isOrthonormal(matrix)) {
-                entry.normalMatrix.mul(new Matrix3f(matrix));
-            } else {
-                entry.computeNormal();
-            }
-        }
+    public void multiplyPositionMatrix(Matrix4fc matrix) {
+        this.peek().multiplyPositionMatrix(matrix);
     }
 
     @Environment(EnvType.CLIENT)
     public static final class Entry {
-        final Matrix4f positionMatrix = new Matrix4f();
-        final Matrix3f normalMatrix = new Matrix3f();
-        boolean canSkipNormalization = true;
+        private final Matrix4f positionMatrix = new Matrix4f();
+        private final Matrix3f normalMatrix = new Matrix3f();
+        private boolean canSkipNormalization = true;
 
-        Entry() {
-        }
-
-        void computeNormal() {
+        private void computeNormal() {
             this.normalMatrix.set(this.positionMatrix).invert().transpose();
             this.canSkipNormalization = false;
         }
@@ -186,13 +158,56 @@ public class MatrixStack {
             return this.normalMatrix;
         }
 
-        public Vector3f transformNormal(Vector3f vec, Vector3f dest) {
-            return this.transformNormal(vec.x, vec.y, vec.z, dest);
+        public Vector3f transformNormal(Vector3fc vec, Vector3f dest) {
+            return this.transformNormal(vec.x(), vec.y(), vec.z(), dest);
         }
 
         public Vector3f transformNormal(float x, float y, float z, Vector3f dest) {
             Vector3f vector3f = this.normalMatrix.transform(x, y, z, dest);
             return this.canSkipNormalization ? vector3f : vector3f.normalize();
+        }
+
+        public Matrix4f translate(float x, float y, float z) {
+            return this.positionMatrix.translate(x, y, z);
+        }
+
+        public void scale(float x, float y, float z) {
+            this.positionMatrix.scale(x, y, z);
+            if (Math.abs(x) == Math.abs(y) && Math.abs(y) == Math.abs(z)) {
+                if (x < 0.0F || y < 0.0F || z < 0.0F) {
+                    this.normalMatrix.scale(Math.signum(x), Math.signum(y), Math.signum(z));
+                }
+            } else {
+                this.normalMatrix.scale(1.0F / x, 1.0F / y, 1.0F / z);
+                this.canSkipNormalization = false;
+            }
+        }
+
+        public void rotate(Quaternionfc quaternion) {
+            this.positionMatrix.rotate(quaternion);
+            this.normalMatrix.rotate(quaternion);
+        }
+
+        public void rotateAround(Quaternionfc quaternion, float originX, float originY, float originZ) {
+            this.positionMatrix.rotateAround(quaternion, originX, originY, originZ);
+            this.normalMatrix.rotate(quaternion);
+        }
+
+        public void loadIdentity() {
+            this.positionMatrix.identity();
+            this.normalMatrix.identity();
+            this.canSkipNormalization = true;
+        }
+
+        public void multiplyPositionMatrix(Matrix4fc matrix) {
+            this.positionMatrix.mul(matrix);
+            if (!MatrixUtil.isTranslation(matrix)) {
+                if (MatrixUtil.isOrthonormal(matrix)) {
+                    this.normalMatrix.mul(new Matrix3f(matrix));
+                } else {
+                    this.computeNormal();
+                }
+            }
         }
 
         public MatrixStack.Entry copy() {

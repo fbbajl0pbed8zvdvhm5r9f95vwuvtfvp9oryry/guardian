@@ -8,7 +8,7 @@ import net.minecraft.util.math.ColorHelper;
 @Environment(EnvType.CLIENT)
 public record SimpleFramebufferFactory(int width, int height, boolean useDepth, int clearColor) implements ClosableFactory<Framebuffer> {
     public Framebuffer create() {
-        return new SimpleFramebuffer(this.width, this.height, this.useDepth);
+        return new SimpleFramebuffer(null, this.width, this.height, this.useDepth);
     }
 
     public void prepare(Framebuffer framebuffer) {

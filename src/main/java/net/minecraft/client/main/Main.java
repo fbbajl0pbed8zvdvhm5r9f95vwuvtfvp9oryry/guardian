@@ -223,9 +223,7 @@ public class Main {
         try {
             Thread.currentThread().setName("Render thread");
             RenderSystem.initRenderThread();
-            RenderSystem.beginInitialization();
             minecraftClient = new MinecraftClient(runArgs);
-            RenderSystem.finishInitialization();
         } catch (GlException glException) {
             Util.shutdownExecutors();
             logger.warn("Failed to create window: ", glException);

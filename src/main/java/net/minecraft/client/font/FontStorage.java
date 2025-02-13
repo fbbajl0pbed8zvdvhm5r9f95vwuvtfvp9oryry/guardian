@@ -174,7 +174,7 @@ public class FontStorage implements AutoCloseable {
         Identifier identifier = this.id.withSuffixedPath("/" + this.glyphAtlases.size());
         boolean bl = c.hasColor();
         TextRenderLayerSet textRenderLayerSet = bl ? TextRenderLayerSet.of(identifier) : TextRenderLayerSet.ofIntensity(identifier);
-        GlyphAtlasTexture glyphAtlasTexture2 = new GlyphAtlasTexture(textRenderLayerSet, bl);
+        GlyphAtlasTexture glyphAtlasTexture2 = new GlyphAtlasTexture(identifier::toString, textRenderLayerSet, bl);
         this.glyphAtlases.add(glyphAtlasTexture2);
         this.textureManager.registerTexture(identifier, glyphAtlasTexture2);
         BakedGlyph bakedGlyph2 = glyphAtlasTexture2.bake(c);

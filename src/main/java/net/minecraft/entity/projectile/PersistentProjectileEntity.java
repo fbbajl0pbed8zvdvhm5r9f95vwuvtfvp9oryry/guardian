@@ -1,6 +1,7 @@
 package net.minecraft.entity.projectile;
 
 import com.google.common.collect.Lists;
+import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import java.util.List;
 import java.util.Objects;
@@ -27,17 +28,16 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtHelper;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.packet.s2c.play.GameStateChangeS2CPacket;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
-import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.Unit;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
@@ -565,56 +565,38 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
+        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
         nbt.putShort("life", (short)this.life);
-        if (this.inBlockState != null) {
-            nbt.put("inBlockState", NbtHelper.fromBlockState(this.inBlockState));
-        }
-
+        nbt.putNullable("inBlockState", BlockState.CODEC, registryOps, this.inBlockState);
         nbt.putByte("shake", (byte)this.shake);
         nbt.putBoolean("inGround", this.isInGround());
-        nbt.putByte("pickup", (byte)this.pickupType.ordinal());
+        nbt.put("pickup", PersistentProjectileEntity.PickupPermission.CODEC, this.pickupType);
         nbt.putDouble("damage", this.damage);
         nbt.putBoolean("crit", this.isCritical());
         nbt.putByte("PierceLevel", this.getPierceLevel());
-        nbt.putString("SoundEvent", Registries.SOUND_EVENT.getId(this.sound).toString());
-        nbt.put("item", this.stack.toNbt(this.getRegistryManager()));
-        if (this.weapon != null) {
-            nbt.put("weapon", this.weapon.toNbt(this.getRegistryManager(), new NbtCompound()));
-        }
+        nbt.put("SoundEvent", Registries.SOUND_EVENT.getCodec(), this.sound);
+        nbt.put("item", ItemStack.CODEC, registryOps, this.stack);
+        nbt.putNullable("weapon", ItemStack.CODEC, registryOps, this.weapon);
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
+        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
         this.life = nbt.getShort("life");
-        if (nbt.contains("inBlockState", NbtElement.COMPOUND_TYPE)) {
-            this.inBlockState = NbtHelper.toBlockState(this.getWorld().createCommandRegistryWrapper(RegistryKeys.BLOCK), nbt.getCompound("inBlockState"));
-        }
-
+        this.inBlockState = nbt.get("inBlockState", BlockState.CODEC, registryOps).orElse(null);
         this.shake = nbt.getByte("shake") & 255;
         this.setInGround(nbt.getBoolean("inGround"));
         if (nbt.contains("damage", NbtElement.NUMBER_TYPE)) {
             this.damage = nbt.getDouble("damage");
         }
 
-        this.pickupType = PersistentProjectileEntity.PickupPermission.fromOrdinal(nbt.getByte("pickup"));
+        this.pickupType = nbt.get("pickup", PersistentProjectileEntity.PickupPermission.CODEC).orElse(PersistentProjectileEntity.PickupPermission.DISALLOWED);
         this.setCritical(nbt.getBoolean("crit"));
         this.setPierceLevel(nbt.getByte("PierceLevel"));
-        if (nbt.contains("SoundEvent", NbtElement.STRING_TYPE)) {
-            this.sound = Registries.SOUND_EVENT.getOptionalValue(Identifier.of(nbt.getString("SoundEvent"))).orElse(this.getHitSound());
-        }
-
-        if (nbt.contains("item", NbtElement.COMPOUND_TYPE)) {
-            this.setStack(ItemStack.fromNbt(this.getRegistryManager(), nbt.getCompound("item")).orElse(this.getDefaultItemStack()));
-        } else {
-            this.setStack(this.getDefaultItemStack());
-        }
-
-        if (nbt.contains("weapon", NbtElement.COMPOUND_TYPE)) {
-            this.weapon = ItemStack.fromNbt(this.getRegistryManager(), nbt.getCompound("weapon")).orElse(null);
-        } else {
-            this.weapon = null;
-        }
+        this.sound = nbt.get("SoundEvent", Registries.SOUND_EVENT.getCodec()).orElse(this.getHitSound());
+        this.setStack(nbt.get("item", ItemStack.CODEC, registryOps).orElse(this.getDefaultItemStack()));
+        this.weapon = nbt.get("weapon", ItemStack.CODEC, registryOps).orElse(null);
     }
 
     @Override
@@ -747,6 +729,9 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
         DISALLOWED,
         ALLOWED,
         CREATIVE_ONLY;
+
+        public static final Codec<PersistentProjectileEntity.PickupPermission> CODEC = Codec.BYTE
+            .xmap(PersistentProjectileEntity.PickupPermission::fromOrdinal, pickupPermission -> (byte)pickupPermission.ordinal());
 
         public static PersistentProjectileEntity.PickupPermission fromOrdinal(int ordinal) {
             if (ordinal < 0 || ordinal > values().length) {

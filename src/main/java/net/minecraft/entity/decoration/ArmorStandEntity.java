@@ -26,8 +26,6 @@ import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.DamageTypeTags;
@@ -172,45 +170,39 @@ public class ArmorStandEntity extends LivingEntity {
         this.readPoseNbt(nbtCompound);
     }
 
-    private void readPoseNbt(NbtCompound nbt) {
-        NbtList nbtList = nbt.getList("Head", NbtElement.FLOAT_TYPE);
-        this.setHeadRotation(nbtList.isEmpty() ? DEFAULT_HEAD_ROTATION : new EulerAngle(nbtList));
-        NbtList nbtList2 = nbt.getList("Body", NbtElement.FLOAT_TYPE);
-        this.setBodyRotation(nbtList2.isEmpty() ? DEFAULT_BODY_ROTATION : new EulerAngle(nbtList2));
-        NbtList nbtList3 = nbt.getList("LeftArm", NbtElement.FLOAT_TYPE);
-        this.setLeftArmRotation(nbtList3.isEmpty() ? DEFAULT_LEFT_ARM_ROTATION : new EulerAngle(nbtList3));
-        NbtList nbtList4 = nbt.getList("RightArm", NbtElement.FLOAT_TYPE);
-        this.setRightArmRotation(nbtList4.isEmpty() ? DEFAULT_RIGHT_ARM_ROTATION : new EulerAngle(nbtList4));
-        NbtList nbtList5 = nbt.getList("LeftLeg", NbtElement.FLOAT_TYPE);
-        this.setLeftLegRotation(nbtList5.isEmpty() ? DEFAULT_LEFT_LEG_ROTATION : new EulerAngle(nbtList5));
-        NbtList nbtList6 = nbt.getList("RightLeg", NbtElement.FLOAT_TYPE);
-        this.setRightLegRotation(nbtList6.isEmpty() ? DEFAULT_RIGHT_LEG_ROTATION : new EulerAngle(nbtList6));
+    private void readPoseNbt(NbtCompound nbtCompound) {
+        this.setHeadRotation(nbtCompound.get("Head", EulerAngle.CODEC).orElse(DEFAULT_HEAD_ROTATION));
+        this.setBodyRotation(nbtCompound.get("Body", EulerAngle.CODEC).orElse(DEFAULT_BODY_ROTATION));
+        this.setLeftArmRotation(nbtCompound.get("LeftArm", EulerAngle.CODEC).orElse(DEFAULT_LEFT_ARM_ROTATION));
+        this.setRightArmRotation(nbtCompound.get("RightArm", EulerAngle.CODEC).orElse(DEFAULT_RIGHT_ARM_ROTATION));
+        this.setLeftLegRotation(nbtCompound.get("LeftLeg", EulerAngle.CODEC).orElse(DEFAULT_LEFT_LEG_ROTATION));
+        this.setRightLegRotation(nbtCompound.get("RightLeg", EulerAngle.CODEC).orElse(DEFAULT_RIGHT_LEG_ROTATION));
     }
 
     private NbtCompound poseToNbt() {
         NbtCompound nbtCompound = new NbtCompound();
         if (!DEFAULT_HEAD_ROTATION.equals(this.headRotation)) {
-            nbtCompound.put("Head", this.headRotation.toNbt());
+            nbtCompound.put("Head", EulerAngle.CODEC, this.headRotation);
         }
 
         if (!DEFAULT_BODY_ROTATION.equals(this.bodyRotation)) {
-            nbtCompound.put("Body", this.bodyRotation.toNbt());
+            nbtCompound.put("Body", EulerAngle.CODEC, this.bodyRotation);
         }
 
         if (!DEFAULT_LEFT_ARM_ROTATION.equals(this.leftArmRotation)) {
-            nbtCompound.put("LeftArm", this.leftArmRotation.toNbt());
+            nbtCompound.put("LeftArm", EulerAngle.CODEC, this.leftArmRotation);
         }
 
         if (!DEFAULT_RIGHT_ARM_ROTATION.equals(this.rightArmRotation)) {
-            nbtCompound.put("RightArm", this.rightArmRotation.toNbt());
+            nbtCompound.put("RightArm", EulerAngle.CODEC, this.rightArmRotation);
         }
 
         if (!DEFAULT_LEFT_LEG_ROTATION.equals(this.leftLegRotation)) {
-            nbtCompound.put("LeftLeg", this.leftLegRotation.toNbt());
+            nbtCompound.put("LeftLeg", EulerAngle.CODEC, this.leftLegRotation);
         }
 
         if (!DEFAULT_RIGHT_LEG_ROTATION.equals(this.rightLegRotation)) {
-            nbtCompound.put("RightLeg", this.rightLegRotation.toNbt());
+            nbtCompound.put("RightLeg", EulerAngle.CODEC, this.rightLegRotation);
         }
 
         return nbtCompound;

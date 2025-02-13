@@ -41,10 +41,12 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.village.TradeOfferList;
 import net.minecraft.village.VillagerData;
 import net.minecraft.village.VillagerDataContainer;
+import net.minecraft.village.VillagerGossips;
 import net.minecraft.village.VillagerType;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
@@ -64,7 +66,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
     @Nullable
     private UUID converter;
     @Nullable
-    private NbtElement gossipData;
+    private VillagerGossips gossip;
     @Nullable
     private TradeOfferList offerData;
     private int experience;
@@ -85,19 +87,10 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         nbt.put("VillagerData", VillagerData.CODEC, this.getVillagerData());
-        if (this.offerData != null) {
-            nbt.put("Offers", TradeOfferList.CODEC, this.getRegistryManager().getOps(NbtOps.INSTANCE), this.offerData);
-        }
-
-        if (this.gossipData != null) {
-            nbt.put("Gossips", this.gossipData);
-        }
-
+        nbt.putNullable("Offers", TradeOfferList.CODEC, this.getRegistryManager().getOps(NbtOps.INSTANCE), this.offerData);
+        nbt.putNullable("Gossips", VillagerGossips.CODEC, this.gossip);
         nbt.putInt("ConversionTime", this.isConverting() ? this.conversionTimer : -1);
-        if (this.converter != null) {
-            nbt.putUuid("ConversionPlayer", this.converter);
-        }
-
+        nbt.putNullable("ConversionPlayer", Uuids.INT_STREAM_CODEC, this.converter);
         nbt.putInt("Xp", this.experience);
     }
 
@@ -106,12 +99,10 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
         super.readCustomDataFromNbt(nbt);
         this.dataTracker.set(VILLAGER_DATA, nbt.get("VillagerData", VillagerData.CODEC).orElseGet(VillagerEntity::createVillagerData));
         this.offerData = nbt.get("Offers", TradeOfferList.CODEC, this.getRegistryManager().getOps(NbtOps.INSTANCE)).orElse(null);
-        if (nbt.contains("Gossips", NbtElement.LIST_TYPE)) {
-            this.gossipData = nbt.getList("Gossips", NbtElement.COMPOUND_TYPE);
-        }
-
+        this.gossip = nbt.get("Gossips", VillagerGossips.CODEC).orElse(null);
         if (nbt.contains("ConversionTime", NbtElement.NUMBER_TYPE) && nbt.getInt("ConversionTime") > -1) {
-            this.setConverting(nbt.containsUuid("ConversionPlayer") ? nbt.getUuid("ConversionPlayer") : null, nbt.getInt("ConversionTime"));
+            UUID uUID = nbt.get("ConversionPlayer", Uuids.INT_STREAM_CODEC).orElse(null);
+            this.setConverting(uUID, nbt.getInt("ConversionTime"));
         }
 
         if (nbt.contains("Xp", NbtElement.INT_TYPE)) {
@@ -208,8 +199,8 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
                 }
 
                 villager.setVillagerData(this.getVillagerData());
-                if (this.gossipData != null) {
-                    villager.readGossipDataNbt(this.gossipData);
+                if (this.gossip != null) {
+                    villager.readGossipData(this.gossip);
                 }
 
                 if (this.offerData != null) {
@@ -301,8 +292,8 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
         this.offerData = offerData;
     }
 
-    public void setGossipData(NbtElement gossipData) {
-        this.gossipData = gossipData;
+    public void setGossip(VillagerGossips gossip) {
+        this.gossip = gossip;
     }
 
     @Nullable

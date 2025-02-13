@@ -69,7 +69,7 @@ public class ShulkerEntityRenderer extends MobEntityRenderer<ShulkerEntity, Shul
     }
 
     public static Identifier getTexture(@Nullable DyeColor shulkerColor) {
-        return shulkerColor == null ? TEXTURE : COLORED_TEXTURES[shulkerColor.getId()];
+        return shulkerColor == null ? TEXTURE : COLORED_TEXTURES[shulkerColor.getIndex()];
     }
 
     protected void setupTransforms(ShulkerEntityRenderState shulkerEntityRenderState, MatrixStack matrixStack, float f, float g) {

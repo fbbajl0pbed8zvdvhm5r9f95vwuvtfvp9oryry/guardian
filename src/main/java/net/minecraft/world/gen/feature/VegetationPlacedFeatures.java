@@ -65,8 +65,8 @@ public class VegetationPlacedFeatures {
     public static final RegistryKey<PlacedFeature> PATCH_SUGAR_CANE_BADLANDS = PlacedFeatures.of("patch_sugar_cane_badlands");
     public static final RegistryKey<PlacedFeature> PATCH_SUGAR_CANE = PlacedFeatures.of("patch_sugar_cane");
     public static final RegistryKey<PlacedFeature> PATCH_FIREFLY_BUSH = PlacedFeatures.of("patch_firefly_bush_swamp");
-    public static final RegistryKey<PlacedFeature> PATCH_FIREFLY_BUSH_NEAR_WATER = PlacedFeatures.of("patch_firefly_bush_near_water");
     public static final RegistryKey<PlacedFeature> PATCH_FIREFLY_BUSH_NEAR_WATER_SWAMP = PlacedFeatures.of("patch_firefly_bush_near_water_swamp");
+    public static final RegistryKey<PlacedFeature> PATCH_FIREFLY_BUSH_NEAR_WATER = PlacedFeatures.of("patch_firefly_bush_near_water");
     public static final RegistryKey<PlacedFeature> BROWN_MUSHROOM_NETHER = PlacedFeatures.of("brown_mushroom_nether");
     public static final RegistryKey<PlacedFeature> RED_MUSHROOM_NETHER = PlacedFeatures.of("red_mushroom_nether");
     public static final RegistryKey<PlacedFeature> BROWN_MUSHROOM_NORMAL = PlacedFeatures.of("brown_mushroom_normal");
@@ -174,55 +174,53 @@ public class VegetationPlacedFeatures {
         RegistryEntry<ConfiguredFeature<?, ?>> registryEntry12 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_DEAD_BUSH);
         RegistryEntry<ConfiguredFeature<?, ?>> registryEntry13 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_DRY_GRASS);
         RegistryEntry<ConfiguredFeature<?, ?>> registryEntry14 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_FIREFLY_BUSH);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry15 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_FIREFLY_BUSH_SPARSE);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry16 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_FIREFLY_BUSH_NEAR_WATER);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry17 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_MELON);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry18 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_BERRY_BUSH);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry19 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_WATERLILY);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry20 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_TALL_GRASS);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry21 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_LARGE_FERN);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry22 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_BUSH);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry23 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_CACTUS);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry24 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_SUGAR_CANE);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry25 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_BROWN_MUSHROOM);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry26 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_RED_MUSHROOM);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry27 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.FLOWER_DEFAULT);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry28 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.FLOWER_FLOWER_FOREST);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry29 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.FLOWER_SWAMP);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry30 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.FLOWER_PLAIN);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry31 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.FLOWER_MEADOW);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry32 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.FLOWER_CHERRY);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry33 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.FLOWER_PALE_GARDEN);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry34 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.WILDFLOWERS_BIRCH_FOREST);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry35 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.WILDFLOWERS_MEADOW);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry36 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_PLAINS);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry37 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.DARK_FOREST_VEGETATION);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry38 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PALE_GARDEN_VEGETATION);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry39 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.FOREST_FLOWERS);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry40 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PALE_FOREST_FLOWERS);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry41 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PALE_MOSS_PATCH);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry42 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_FLOWER_FOREST);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry43 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.MEADOW_TREES);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry44 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_TAIGA);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry45 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_GROVE);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry46 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.OAK);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry47 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.SPRUCE);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry48 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.CHERRY_BEES_005);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry49 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.SWAMP_OAK);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry50 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_SAVANNA);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry51 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.BIRCH_TALL);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry52 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.BIRCH_BEES_0002);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry53 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_WINDSWEPT_HILLS);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry54 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_WATER);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry55 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_BIRCH_AND_OAK);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry56 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_SPARSE_JUNGLE);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry57 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_OLD_GROWTH_SPRUCE_TAIGA);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry58 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_OLD_GROWTH_PINE_TAIGA);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry59 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_JUNGLE);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry60 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.BAMBOO_VEGETATION);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry61 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.MUSHROOM_ISLAND_VEGETATION);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry62 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.MANGROVE_VEGETATION);
-        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry63 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.OAK_LEAF_LITTER);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry15 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_MELON);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry16 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_BERRY_BUSH);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry17 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_WATERLILY);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry18 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_TALL_GRASS);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry19 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_LARGE_FERN);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry20 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_BUSH);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry21 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_CACTUS);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry22 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_SUGAR_CANE);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry23 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_BROWN_MUSHROOM);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry24 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_RED_MUSHROOM);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry25 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.FLOWER_DEFAULT);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry26 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.FLOWER_FLOWER_FOREST);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry27 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.FLOWER_SWAMP);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry28 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.FLOWER_PLAIN);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry29 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.FLOWER_MEADOW);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry30 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.FLOWER_CHERRY);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry31 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.FLOWER_PALE_GARDEN);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry32 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.WILDFLOWERS_BIRCH_FOREST);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry33 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.WILDFLOWERS_MEADOW);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry34 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_PLAINS);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry35 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.DARK_FOREST_VEGETATION);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry36 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PALE_GARDEN_VEGETATION);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry37 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.FOREST_FLOWERS);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry38 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PALE_FOREST_FLOWERS);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry39 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PALE_MOSS_PATCH);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry40 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_FLOWER_FOREST);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry41 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.MEADOW_TREES);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry42 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_TAIGA);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry43 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_GROVE);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry44 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.OAK);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry45 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.SPRUCE);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry46 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.CHERRY_BEES_005);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry47 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.SWAMP_OAK);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry48 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_SAVANNA);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry49 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.BIRCH_TALL);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry50 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.BIRCH_BEES_0002);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry51 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_WINDSWEPT_HILLS);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry52 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_WATER);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry53 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_BIRCH_AND_OAK);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry54 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_SPARSE_JUNGLE);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry55 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_OLD_GROWTH_SPRUCE_TAIGA);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry56 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_OLD_GROWTH_PINE_TAIGA);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry57 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.TREES_JUNGLE);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry58 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.BAMBOO_VEGETATION);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry59 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.MUSHROOM_ISLAND_VEGETATION);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry60 = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.MANGROVE_VEGETATION);
+        RegistryEntry<ConfiguredFeature<?, ?>> registryEntry61 = registryEntryLookup.getOrThrow(TreeConfiguredFeatures.OAK_LEAF_LITTER);
         PlacedFeatures.register(
             featureRegisterable,
             BAMBOO_LIGHT,
@@ -340,7 +338,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             PATCH_MELON,
-            registryEntry17,
+            registryEntry15,
             RarityFilterPlacementModifier.of(6),
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
@@ -349,7 +347,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             PATCH_MELON_SPARSE,
-            registryEntry17,
+            registryEntry15,
             RarityFilterPlacementModifier.of(64),
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
@@ -358,7 +356,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             PATCH_BERRY_COMMON,
-            registryEntry18,
+            registryEntry16,
             RarityFilterPlacementModifier.of(32),
             SquarePlacementModifier.of(),
             PlacedFeatures.WORLD_SURFACE_WG_HEIGHTMAP,
@@ -367,17 +365,17 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             PATCH_BERRY_RARE,
-            registryEntry18,
+            registryEntry16,
             RarityFilterPlacementModifier.of(384),
             SquarePlacementModifier.of(),
             PlacedFeatures.WORLD_SURFACE_WG_HEIGHTMAP,
             BiomePlacementModifier.of()
         );
-        PlacedFeatures.register(featureRegisterable, PATCH_WATERLILY, registryEntry19, modifiers(4));
+        PlacedFeatures.register(featureRegisterable, PATCH_WATERLILY, registryEntry17, modifiers(4));
         PlacedFeatures.register(
             featureRegisterable,
             PATCH_TALL_GRASS_2,
-            registryEntry20,
+            registryEntry18,
             NoiseThresholdCountPlacementModifier.of(-0.8, 0, 7),
             RarityFilterPlacementModifier.of(32),
             SquarePlacementModifier.of(),
@@ -387,7 +385,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             PATCH_TALL_GRASS,
-            registryEntry20,
+            registryEntry18,
             RarityFilterPlacementModifier.of(5),
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
@@ -396,7 +394,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             PATCH_LARGE_FERN,
-            registryEntry21,
+            registryEntry19,
             RarityFilterPlacementModifier.of(5),
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
@@ -405,7 +403,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             PATCH_BUSH,
-            registryEntry22,
+            registryEntry20,
             RarityFilterPlacementModifier.of(4),
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
@@ -414,7 +412,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             PATCH_CACTUS_DESERT,
-            registryEntry23,
+            registryEntry21,
             RarityFilterPlacementModifier.of(6),
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
@@ -423,7 +421,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             PATCH_CACTUS_DECORATED,
-            registryEntry23,
+            registryEntry21,
             RarityFilterPlacementModifier.of(13),
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
@@ -432,7 +430,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             PATCH_SUGAR_CANE_SWAMP,
-            registryEntry24,
+            registryEntry22,
             RarityFilterPlacementModifier.of(3),
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
@@ -441,7 +439,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             PATCH_SUGAR_CANE_DESERT,
-            registryEntry24,
+            registryEntry22,
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
             BiomePlacementModifier.of()
@@ -449,7 +447,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             PATCH_SUGAR_CANE_BADLANDS,
-            registryEntry24,
+            registryEntry22,
             RarityFilterPlacementModifier.of(5),
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
@@ -458,7 +456,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             PATCH_SUGAR_CANE,
-            registryEntry24,
+            registryEntry22,
             RarityFilterPlacementModifier.of(6),
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
@@ -467,17 +465,18 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             PATCH_FIREFLY_BUSH_NEAR_WATER,
-            registryEntry16,
-            RarityFilterPlacementModifier.of(6),
+            registryEntry14,
+            CountPlacementModifier.of(2),
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
-            BiomePlacementModifier.of()
+            BiomePlacementModifier.of(),
+            VegetationConfiguredFeatures.wouldSurviveNearWaterModifier(Blocks.FIREFLY_BUSH)
         );
         PlacedFeatures.register(
             featureRegisterable,
             PATCH_FIREFLY_BUSH_NEAR_WATER_SWAMP,
             registryEntry14,
-            CountPlacementModifier.of(4),
+            CountPlacementModifier.of(3),
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
             BiomePlacementModifier.of(),
@@ -486,15 +485,16 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             PATCH_FIREFLY_BUSH,
-            registryEntry15,
+            registryEntry14,
+            RarityFilterPlacementModifier.of(8),
             SquarePlacementModifier.of(),
-            PlacedFeatures.WORLD_SURFACE_WG_HEIGHTMAP,
+            PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
             BiomePlacementModifier.of()
         );
         PlacedFeatures.register(
             featureRegisterable,
             BROWN_MUSHROOM_NETHER,
-            registryEntry25,
+            registryEntry23,
             RarityFilterPlacementModifier.of(2),
             SquarePlacementModifier.of(),
             PlacedFeatures.BOTTOM_TO_TOP_RANGE,
@@ -503,24 +503,24 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             RED_MUSHROOM_NETHER,
-            registryEntry26,
+            registryEntry24,
             RarityFilterPlacementModifier.of(2),
             SquarePlacementModifier.of(),
             PlacedFeatures.BOTTOM_TO_TOP_RANGE,
             BiomePlacementModifier.of()
         );
-        PlacedFeatures.register(featureRegisterable, BROWN_MUSHROOM_NORMAL, registryEntry25, mushroomModifiers(256, null));
-        PlacedFeatures.register(featureRegisterable, RED_MUSHROOM_NORMAL, registryEntry26, mushroomModifiers(512, null));
-        PlacedFeatures.register(featureRegisterable, BROWN_MUSHROOM_TAIGA, registryEntry25, mushroomModifiers(4, null));
-        PlacedFeatures.register(featureRegisterable, RED_MUSHROOM_TAIGA, registryEntry26, mushroomModifiers(256, null));
-        PlacedFeatures.register(featureRegisterable, BROWN_MUSHROOM_OLD_GROWTH, registryEntry25, mushroomModifiers(4, CountPlacementModifier.of(3)));
-        PlacedFeatures.register(featureRegisterable, RED_MUSHROOM_OLD_GROWTH, registryEntry26, mushroomModifiers(171, null));
-        PlacedFeatures.register(featureRegisterable, BROWN_MUSHROOM_SWAMP, registryEntry25, mushroomModifiers(0, CountPlacementModifier.of(2)));
-        PlacedFeatures.register(featureRegisterable, RED_MUSHROOM_SWAMP, registryEntry26, mushroomModifiers(64, null));
+        PlacedFeatures.register(featureRegisterable, BROWN_MUSHROOM_NORMAL, registryEntry23, mushroomModifiers(256, null));
+        PlacedFeatures.register(featureRegisterable, RED_MUSHROOM_NORMAL, registryEntry24, mushroomModifiers(512, null));
+        PlacedFeatures.register(featureRegisterable, BROWN_MUSHROOM_TAIGA, registryEntry23, mushroomModifiers(4, null));
+        PlacedFeatures.register(featureRegisterable, RED_MUSHROOM_TAIGA, registryEntry24, mushroomModifiers(256, null));
+        PlacedFeatures.register(featureRegisterable, BROWN_MUSHROOM_OLD_GROWTH, registryEntry23, mushroomModifiers(4, CountPlacementModifier.of(3)));
+        PlacedFeatures.register(featureRegisterable, RED_MUSHROOM_OLD_GROWTH, registryEntry24, mushroomModifiers(171, null));
+        PlacedFeatures.register(featureRegisterable, BROWN_MUSHROOM_SWAMP, registryEntry23, mushroomModifiers(0, CountPlacementModifier.of(2)));
+        PlacedFeatures.register(featureRegisterable, RED_MUSHROOM_SWAMP, registryEntry24, mushroomModifiers(64, null));
         PlacedFeatures.register(
             featureRegisterable,
             FLOWER_WARM,
-            registryEntry27,
+            registryEntry25,
             RarityFilterPlacementModifier.of(16),
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
@@ -529,7 +529,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             FLOWER_DEFAULT,
-            registryEntry27,
+            registryEntry25,
             RarityFilterPlacementModifier.of(32),
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
@@ -538,7 +538,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             FLOWER_FLOWER_FOREST,
-            registryEntry28,
+            registryEntry26,
             CountPlacementModifier.of(3),
             RarityFilterPlacementModifier.of(2),
             SquarePlacementModifier.of(),
@@ -548,7 +548,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             FLOWER_SWAMP,
-            registryEntry29,
+            registryEntry27,
             RarityFilterPlacementModifier.of(32),
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
@@ -557,7 +557,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             FLOWER_PLAIN,
-            registryEntry30,
+            registryEntry28,
             NoiseThresholdCountPlacementModifier.of(-0.8, 15, 4),
             RarityFilterPlacementModifier.of(32),
             SquarePlacementModifier.of(),
@@ -567,7 +567,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             FLOWER_CHERRY,
-            registryEntry32,
+            registryEntry30,
             NoiseThresholdCountPlacementModifier.of(-0.8, 5, 10),
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
@@ -576,7 +576,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             FLOWER_MEADOW,
-            registryEntry31,
+            registryEntry29,
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
             BiomePlacementModifier.of()
@@ -584,7 +584,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             FLOWER_PALE_GARDEN,
-            registryEntry33,
+            registryEntry31,
             RarityFilterPlacementModifier.of(32),
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
@@ -593,7 +593,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             WILDFLOWERS_BIRCH_FOREST,
-            registryEntry34,
+            registryEntry32,
             CountPlacementModifier.of(3),
             RarityFilterPlacementModifier.of(2),
             SquarePlacementModifier.of(),
@@ -603,7 +603,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             WILDFLOWERS_MEADOW,
-            registryEntry35,
+            registryEntry33,
             NoiseThresholdCountPlacementModifier.of(-0.8, 5, 10),
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
@@ -613,7 +613,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             TREES_PLAINS,
-            registryEntry36,
+            registryEntry34,
             PlacedFeatures.createCountExtraModifier(0, 0.05F, 1),
             SquarePlacementModifier.of(),
             placementModifier,
@@ -624,7 +624,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             DARK_FOREST_VEGETATION,
-            registryEntry37,
+            registryEntry35,
             CountPlacementModifier.of(16),
             SquarePlacementModifier.of(),
             placementModifier,
@@ -634,7 +634,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             PALE_GARDEN_VEGETATION,
-            registryEntry38,
+            registryEntry36,
             CountPlacementModifier.of(16),
             SquarePlacementModifier.of(),
             placementModifier,
@@ -644,7 +644,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             FLOWER_FOREST_FLOWERS,
-            registryEntry39,
+            registryEntry37,
             RarityFilterPlacementModifier.of(7),
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
@@ -654,7 +654,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             FOREST_FLOWERS,
-            registryEntry39,
+            registryEntry37,
             RarityFilterPlacementModifier.of(7),
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
@@ -664,7 +664,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             PALE_GARDEN_FLOWERS,
-            registryEntry40,
+            registryEntry38,
             RarityFilterPlacementModifier.of(8),
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_NO_LEAVES_HEIGHTMAP,
@@ -673,38 +673,38 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             PALE_MOSS_PATCH,
-            registryEntry41,
+            registryEntry39,
             CountPlacementModifier.of(1),
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_NO_LEAVES_HEIGHTMAP,
             BiomePlacementModifier.of()
         );
-        PlacedFeatures.register(featureRegisterable, TREES_FLOWER_FOREST, registryEntry42, treeModifiers(PlacedFeatures.createCountExtraModifier(6, 0.1F, 1)));
-        PlacedFeatures.register(featureRegisterable, TREES_MEADOW, registryEntry43, treeModifiers(RarityFilterPlacementModifier.of(100)));
+        PlacedFeatures.register(featureRegisterable, TREES_FLOWER_FOREST, registryEntry40, treeModifiers(PlacedFeatures.createCountExtraModifier(6, 0.1F, 1)));
+        PlacedFeatures.register(featureRegisterable, TREES_MEADOW, registryEntry41, treeModifiers(RarityFilterPlacementModifier.of(100)));
         PlacedFeatures.register(
             featureRegisterable,
             TREES_CHERRY,
-            registryEntry48,
+            registryEntry46,
             treeModifiersWithWouldSurvive(PlacedFeatures.createCountExtraModifier(10, 0.1F, 1), Blocks.CHERRY_SAPLING)
         );
-        PlacedFeatures.register(featureRegisterable, TREES_TAIGA, registryEntry44, treeModifiers(PlacedFeatures.createCountExtraModifier(10, 0.1F, 1)));
-        PlacedFeatures.register(featureRegisterable, TREES_GROVE, registryEntry45, treeModifiers(PlacedFeatures.createCountExtraModifier(10, 0.1F, 1)));
+        PlacedFeatures.register(featureRegisterable, TREES_TAIGA, registryEntry42, treeModifiers(PlacedFeatures.createCountExtraModifier(10, 0.1F, 1)));
+        PlacedFeatures.register(featureRegisterable, TREES_GROVE, registryEntry43, treeModifiers(PlacedFeatures.createCountExtraModifier(10, 0.1F, 1)));
         PlacedFeatures.register(
             featureRegisterable,
             TREES_BADLANDS,
-            registryEntry63,
+            registryEntry61,
             treeModifiersWithWouldSurvive(PlacedFeatures.createCountExtraModifier(5, 0.1F, 1), Blocks.OAK_SAPLING)
         );
         PlacedFeatures.register(
             featureRegisterable,
             TREES_SNOWY,
-            registryEntry47,
+            registryEntry45,
             treeModifiersWithWouldSurvive(PlacedFeatures.createCountExtraModifier(0, 0.1F, 1), Blocks.SPRUCE_SAPLING)
         );
         PlacedFeatures.register(
             featureRegisterable,
             TREES_SWAMP,
-            registryEntry49,
+            registryEntry47,
             PlacedFeatures.createCountExtraModifier(2, 0.1F, 1),
             SquarePlacementModifier.of(),
             SurfaceWaterDepthFilterPlacementModifier.of(2),
@@ -713,35 +713,35 @@ public class VegetationPlacedFeatures {
             BlockFilterPlacementModifier.of(BlockPredicate.wouldSurvive(Blocks.OAK_SAPLING.getDefaultState(), BlockPos.ORIGIN))
         );
         PlacedFeatures.register(
-            featureRegisterable, TREES_WINDSWEPT_SAVANNA, registryEntry50, treeModifiers(PlacedFeatures.createCountExtraModifier(2, 0.1F, 1))
+            featureRegisterable, TREES_WINDSWEPT_SAVANNA, registryEntry48, treeModifiers(PlacedFeatures.createCountExtraModifier(2, 0.1F, 1))
         );
-        PlacedFeatures.register(featureRegisterable, TREES_SAVANNA, registryEntry50, treeModifiers(PlacedFeatures.createCountExtraModifier(1, 0.1F, 1)));
-        PlacedFeatures.register(featureRegisterable, BIRCH_TALL, registryEntry51, treeModifiers(PlacedFeatures.createCountExtraModifier(10, 0.1F, 1)));
+        PlacedFeatures.register(featureRegisterable, TREES_SAVANNA, registryEntry48, treeModifiers(PlacedFeatures.createCountExtraModifier(1, 0.1F, 1)));
+        PlacedFeatures.register(featureRegisterable, BIRCH_TALL, registryEntry49, treeModifiers(PlacedFeatures.createCountExtraModifier(10, 0.1F, 1)));
         PlacedFeatures.register(
             featureRegisterable,
             TREES_BIRCH,
-            registryEntry52,
+            registryEntry50,
             treeModifiersWithWouldSurvive(PlacedFeatures.createCountExtraModifier(10, 0.1F, 1), Blocks.BIRCH_SAPLING)
         );
         PlacedFeatures.register(
-            featureRegisterable, TREES_WINDSWEPT_FOREST, registryEntry53, treeModifiers(PlacedFeatures.createCountExtraModifier(3, 0.1F, 1))
+            featureRegisterable, TREES_WINDSWEPT_FOREST, registryEntry51, treeModifiers(PlacedFeatures.createCountExtraModifier(3, 0.1F, 1))
         );
-        PlacedFeatures.register(featureRegisterable, TREES_WINDSWEPT_HILLS, registryEntry53, treeModifiers(PlacedFeatures.createCountExtraModifier(0, 0.1F, 1)));
-        PlacedFeatures.register(featureRegisterable, TREES_WATER, registryEntry54, treeModifiers(PlacedFeatures.createCountExtraModifier(0, 0.1F, 1)));
-        PlacedFeatures.register(featureRegisterable, TREES_BIRCH_AND_OAK, registryEntry55, treeModifiers(PlacedFeatures.createCountExtraModifier(10, 0.1F, 1)));
-        PlacedFeatures.register(featureRegisterable, TREES_SPARSE_JUNGLE, registryEntry56, treeModifiers(PlacedFeatures.createCountExtraModifier(2, 0.1F, 1)));
+        PlacedFeatures.register(featureRegisterable, TREES_WINDSWEPT_HILLS, registryEntry51, treeModifiers(PlacedFeatures.createCountExtraModifier(0, 0.1F, 1)));
+        PlacedFeatures.register(featureRegisterable, TREES_WATER, registryEntry52, treeModifiers(PlacedFeatures.createCountExtraModifier(0, 0.1F, 1)));
+        PlacedFeatures.register(featureRegisterable, TREES_BIRCH_AND_OAK, registryEntry53, treeModifiers(PlacedFeatures.createCountExtraModifier(10, 0.1F, 1)));
+        PlacedFeatures.register(featureRegisterable, TREES_SPARSE_JUNGLE, registryEntry54, treeModifiers(PlacedFeatures.createCountExtraModifier(2, 0.1F, 1)));
         PlacedFeatures.register(
-            featureRegisterable, TREES_OLD_GROWTH_SPRUCE_TAIGA, registryEntry57, treeModifiers(PlacedFeatures.createCountExtraModifier(10, 0.1F, 1))
+            featureRegisterable, TREES_OLD_GROWTH_SPRUCE_TAIGA, registryEntry55, treeModifiers(PlacedFeatures.createCountExtraModifier(10, 0.1F, 1))
         );
         PlacedFeatures.register(
-            featureRegisterable, TREES_OLD_GROWTH_PINE_TAIGA, registryEntry58, treeModifiers(PlacedFeatures.createCountExtraModifier(10, 0.1F, 1))
+            featureRegisterable, TREES_OLD_GROWTH_PINE_TAIGA, registryEntry56, treeModifiers(PlacedFeatures.createCountExtraModifier(10, 0.1F, 1))
         );
-        PlacedFeatures.register(featureRegisterable, TREES_JUNGLE, registryEntry59, treeModifiers(PlacedFeatures.createCountExtraModifier(50, 0.1F, 1)));
-        PlacedFeatures.register(featureRegisterable, BAMBOO_VEGETATION, registryEntry60, treeModifiers(PlacedFeatures.createCountExtraModifier(30, 0.1F, 1)));
+        PlacedFeatures.register(featureRegisterable, TREES_JUNGLE, registryEntry57, treeModifiers(PlacedFeatures.createCountExtraModifier(50, 0.1F, 1)));
+        PlacedFeatures.register(featureRegisterable, BAMBOO_VEGETATION, registryEntry58, treeModifiers(PlacedFeatures.createCountExtraModifier(30, 0.1F, 1)));
         PlacedFeatures.register(
             featureRegisterable,
             MUSHROOM_ISLAND_VEGETATION,
-            registryEntry61,
+            registryEntry59,
             SquarePlacementModifier.of(),
             PlacedFeatures.MOTION_BLOCKING_HEIGHTMAP,
             BiomePlacementModifier.of()
@@ -749,7 +749,7 @@ public class VegetationPlacedFeatures {
         PlacedFeatures.register(
             featureRegisterable,
             TREES_MANGROVE,
-            registryEntry62,
+            registryEntry60,
             CountPlacementModifier.of(25),
             SquarePlacementModifier.of(),
             SurfaceWaterDepthFilterPlacementModifier.of(5),

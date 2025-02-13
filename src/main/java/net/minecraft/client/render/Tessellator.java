@@ -13,7 +13,7 @@ import net.minecraft.client.util.BufferAllocator;
  */
 @Environment(EnvType.CLIENT)
 public class Tessellator {
-    private static final int field_46841 = 786432;
+    private static final int MAX_BUFFER_SIZE = 786432;
     private final BufferAllocator allocator;
     @Nullable
     private static Tessellator INSTANCE;

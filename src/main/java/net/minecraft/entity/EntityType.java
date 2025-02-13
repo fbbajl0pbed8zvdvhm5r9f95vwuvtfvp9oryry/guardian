@@ -5,12 +5,10 @@ import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.Spliterator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -1561,33 +1559,11 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         }).orElse(null);
     }
 
-    public static Stream<Entity> streamFromNbt(final List<? extends NbtElement> entityNbtList, final World world, final SpawnReason reason) {
-        final Spliterator<? extends NbtElement> spliterator = entityNbtList.spliterator();
-        return StreamSupport.stream(new Spliterator<Entity>() {
-            @Override
-            public boolean tryAdvance(Consumer<? super Entity> action) {
-                return spliterator.tryAdvance(nbt -> EntityType.loadEntityWithPassengers((NbtCompound)nbt, world, reason, entity -> {
-                    action.accept(entity);
-                    return entity;
-                }));
-            }
-
-            @Nullable
-            @Override
-            public Spliterator<Entity> trySplit() {
-                return null;
-            }
-
-            @Override
-            public long estimateSize() {
-                return entityNbtList.size();
-            }
-
-            @Override
-            public int characteristics() {
-                return Spliterator.ORDERED | Spliterator.DISTINCT | Spliterator.NONNULL | Spliterator.IMMUTABLE;
-            }
-        }, false);
+    public static Stream<Entity> streamFromNbt(List<? extends NbtElement> entityNbtList, World world, SpawnReason reason) {
+        return entityNbtList.stream().mapMulti((nbt, callback) -> loadEntityWithPassengers((NbtCompound)nbt, world, reason, entity -> {
+            callback.accept(entity);
+            return entity;
+        }));
     }
 
     private static Optional<Entity> loadEntityFromNbt(NbtCompound nbt, World world, SpawnReason reason) {

@@ -1,20 +1,22 @@
 package net.minecraft.client.render.model;
 
+import com.google.common.annotations.VisibleForTesting;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.json.ModelElementFace;
-import net.minecraft.client.render.model.json.ModelElementTexture;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.util.math.AffineTransformation;
-import net.minecraft.util.math.AffineTransformations;
+import net.minecraft.util.math.AxisRotation;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3i;
-import org.joml.Matrix3f;
+import net.minecraft.util.math.MatrixUtil;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.joml.Vector4f;
 
 @Environment(EnvType.CLIENT)
@@ -26,10 +28,22 @@ public class BakedQuadFactory {
     private static final int field_32799 = 3;
     public static final int field_32798 = 4;
 
+    @VisibleForTesting
+    static ModelElementFace.UV setDefaultUV(Vector3fc vector3fc, Vector3fc vector3fc2, Direction facing) {
+        return switch (facing) {
+            case DOWN -> new ModelElementFace.UV(vector3fc.x(), 16.0F - vector3fc2.z(), vector3fc2.x(), 16.0F - vector3fc.z());
+            case UP -> new ModelElementFace.UV(vector3fc.x(), vector3fc.z(), vector3fc2.x(), vector3fc2.z());
+            case NORTH -> new ModelElementFace.UV(16.0F - vector3fc2.x(), 16.0F - vector3fc2.y(), 16.0F - vector3fc.x(), 16.0F - vector3fc.y());
+            case SOUTH -> new ModelElementFace.UV(vector3fc.x(), 16.0F - vector3fc2.y(), vector3fc2.x(), 16.0F - vector3fc.y());
+            case WEST -> new ModelElementFace.UV(vector3fc.z(), 16.0F - vector3fc2.y(), vector3fc2.z(), 16.0F - vector3fc.y());
+            case EAST -> new ModelElementFace.UV(16.0F - vector3fc2.z(), 16.0F - vector3fc2.y(), 16.0F - vector3fc.z(), 16.0F - vector3fc.y());
+        };
+    }
+
     public static BakedQuad bake(
-        Vector3f from,
-        Vector3f to,
-        ModelElementFace face,
+        Vector3fc vector3fc,
+        Vector3fc vector3fc2,
+        ModelElementFace element,
         Sprite sprite,
         Direction direction,
         ModelBakeSettings settings,
@@ -37,122 +51,114 @@ public class BakedQuadFactory {
         boolean shade,
         int lightEmission
     ) {
-        ModelElementTexture modelElementTexture = face.textureData();
-        if (settings.isUvLocked()) {
-            modelElementTexture = uvLock(face.textureData(), direction, settings.getRotation());
+        ModelElementFace.UV uV = element.uvs();
+        if (uV == null) {
+            uV = setDefaultUV(vector3fc, vector3fc2, direction);
         }
 
-        float[] fs = new float[modelElementTexture.uvs.length];
-        System.arraycopy(modelElementTexture.uvs, 0, fs, 0, fs.length);
-        float f = sprite.getAnimationFrameDelta();
-        float g = (modelElementTexture.uvs[0] + modelElementTexture.uvs[0] + modelElementTexture.uvs[2] + modelElementTexture.uvs[2]) / 4.0F;
-        float h = (modelElementTexture.uvs[1] + modelElementTexture.uvs[1] + modelElementTexture.uvs[3] + modelElementTexture.uvs[3]) / 4.0F;
-        modelElementTexture.uvs[0] = MathHelper.lerp(f, modelElementTexture.uvs[0], g);
-        modelElementTexture.uvs[2] = MathHelper.lerp(f, modelElementTexture.uvs[2], g);
-        modelElementTexture.uvs[1] = MathHelper.lerp(f, modelElementTexture.uvs[1], h);
-        modelElementTexture.uvs[3] = MathHelper.lerp(f, modelElementTexture.uvs[3], h);
-        int[] is = packVertexData(modelElementTexture, sprite, direction, getPositionMatrix(from, to), settings.getRotation(), rotation);
+        uV = compactUV(sprite, uV);
+        Matrix4fc matrix4fc = settings.reverse(direction);
+        int[] is = packVertexData(
+            uV, element.rotation(), matrix4fc, sprite, direction, getPositionMatrix(vector3fc, vector3fc2), settings.getRotation(), rotation
+        );
         Direction direction2 = decodeDirection(is);
-        System.arraycopy(fs, 0, modelElementTexture.uvs, 0, fs.length);
         if (rotation == null) {
             encodeDirection(is, direction2);
         }
 
-        return new BakedQuad(is, face.tintIndex(), direction2, sprite, shade, lightEmission);
+        return new BakedQuad(is, element.tintIndex(), direction2, sprite, shade, lightEmission);
     }
 
-    public static ModelElementTexture uvLock(ModelElementTexture texture, Direction orientation, AffineTransformation rotation) {
-        Matrix4f matrix4f = AffineTransformations.uvLock(rotation, orientation).getMatrix();
-        float f = texture.getU(texture.getDirectionIndex(0));
-        float g = texture.getV(texture.getDirectionIndex(0));
-        Vector4f vector4f = matrix4f.transform(new Vector4f(f / 16.0F, g / 16.0F, 0.0F, 1.0F));
-        float h = 16.0F * vector4f.x();
-        float i = 16.0F * vector4f.y();
-        float j = texture.getU(texture.getDirectionIndex(2));
-        float k = texture.getV(texture.getDirectionIndex(2));
-        Vector4f vector4f2 = matrix4f.transform(new Vector4f(j / 16.0F, k / 16.0F, 0.0F, 1.0F));
-        float l = 16.0F * vector4f2.x();
-        float m = 16.0F * vector4f2.y();
-        float n;
-        float o;
-        if (Math.signum(j - f) == Math.signum(l - h)) {
-            n = h;
-            o = l;
-        } else {
-            n = l;
-            o = h;
-        }
-
-        float r;
-        float s;
-        if (Math.signum(k - g) == Math.signum(m - i)) {
-            r = i;
-            s = m;
-        } else {
-            r = m;
-            s = i;
-        }
-
-        float v = (float)Math.toRadians(texture.rotation);
-        Matrix3f matrix3f = new Matrix3f(matrix4f);
-        Vector3f vector3f = matrix3f.transform(new Vector3f(MathHelper.cos(v), MathHelper.sin(v), 0.0F));
-        int w = Math.floorMod(-((int)Math.round(Math.toDegrees(Math.atan2(vector3f.y(), vector3f.x())) / 90.0)) * 90, 360);
-        return new ModelElementTexture(new float[]{n, r, o, s}, w);
+    private static ModelElementFace.UV compactUV(Sprite sprite, ModelElementFace.UV uv) {
+        float f = uv.minU();
+        float g = uv.minV();
+        float h = uv.maxU();
+        float i = uv.maxV();
+        float j = sprite.getAnimationFrameDelta();
+        float k = (f + f + h + h) / 4.0F;
+        float l = (g + g + i + i) / 4.0F;
+        return new ModelElementFace.UV(MathHelper.lerp(j, f, k), MathHelper.lerp(j, g, l), MathHelper.lerp(j, h, k), MathHelper.lerp(j, i, l));
     }
 
     private static int[] packVertexData(
-        ModelElementTexture texture,
+        ModelElementFace.UV texture,
+        AxisRotation rotation,
+        Matrix4fc matrix4fc,
         Sprite sprite,
-        Direction direction,
-        float[] positionMatrix,
-        AffineTransformation orientation,
-        @Nullable net.minecraft.client.render.model.json.ModelRotation rotation
+        Direction facing,
+        float[] fs,
+        AffineTransformation transform,
+        @Nullable net.minecraft.client.render.model.json.ModelRotation modelRotation
     ) {
+        CubeFace cubeFace = CubeFace.getFace(facing);
         int[] is = new int[32];
 
         for (int i = 0; i < 4; i++) {
-            packVertexData(is, i, direction, texture, positionMatrix, sprite, orientation, rotation);
+            packVertexData(is, i, cubeFace, texture, rotation, matrix4fc, fs, sprite, transform, modelRotation);
         }
 
         return is;
     }
 
-    private static float[] getPositionMatrix(Vector3f from, Vector3f to) {
+    private static float[] getPositionMatrix(Vector3fc vector3fc, Vector3fc vector3fc2) {
         float[] fs = new float[Direction.values().length];
-        fs[CubeFace.DirectionIds.WEST] = from.x() / 16.0F;
-        fs[CubeFace.DirectionIds.DOWN] = from.y() / 16.0F;
-        fs[CubeFace.DirectionIds.NORTH] = from.z() / 16.0F;
-        fs[CubeFace.DirectionIds.EAST] = to.x() / 16.0F;
-        fs[CubeFace.DirectionIds.UP] = to.y() / 16.0F;
-        fs[CubeFace.DirectionIds.SOUTH] = to.z() / 16.0F;
+        fs[CubeFace.DirectionIds.WEST] = vector3fc.x() / 16.0F;
+        fs[CubeFace.DirectionIds.DOWN] = vector3fc.y() / 16.0F;
+        fs[CubeFace.DirectionIds.NORTH] = vector3fc.z() / 16.0F;
+        fs[CubeFace.DirectionIds.EAST] = vector3fc2.x() / 16.0F;
+        fs[CubeFace.DirectionIds.UP] = vector3fc2.y() / 16.0F;
+        fs[CubeFace.DirectionIds.SOUTH] = vector3fc2.z() / 16.0F;
         return fs;
     }
 
     private static void packVertexData(
-        int[] vertices,
+        int[] is,
         int cornerIndex,
-        Direction direction,
-        ModelElementTexture texture,
-        float[] positionMatrix,
+        CubeFace cubeFace,
+        ModelElementFace.UV texture,
+        AxisRotation axisRotation,
+        Matrix4fc matrix4fc,
+        float[] fs,
         Sprite sprite,
-        AffineTransformation orientation,
-        @Nullable net.minecraft.client.render.model.json.ModelRotation rotation
+        AffineTransformation affineTransformation,
+        @Nullable net.minecraft.client.render.model.json.ModelRotation modelRotation
     ) {
-        CubeFace.Corner corner = CubeFace.getFace(direction).getCorner(cornerIndex);
-        Vector3f vector3f = new Vector3f(positionMatrix[corner.xSide], positionMatrix[corner.ySide], positionMatrix[corner.zSide]);
-        rotateVertex(vector3f, rotation);
-        transformVertex(vector3f, orientation);
-        packVertexData(vertices, cornerIndex, vector3f, sprite, texture);
+        CubeFace.Corner corner = cubeFace.getCorner(cornerIndex);
+        Vector3f vector3f = new Vector3f(fs[corner.xSide], fs[corner.ySide], fs[corner.zSide]);
+        rotateVertex(vector3f, modelRotation);
+        transformVertex(vector3f, affineTransformation);
+        float f = ModelElementFace.getUValue(texture, axisRotation, cornerIndex);
+        float g = ModelElementFace.getVValue(texture, axisRotation, cornerIndex);
+        float i;
+        float h;
+        if (MatrixUtil.isIdentity(matrix4fc)) {
+            h = f;
+            i = g;
+        } else {
+            Vector3f vector3f2 = matrix4fc.transformPosition(new Vector3f(setCenterBack(f), setCenterBack(g), 0.0F));
+            h = setCenterForward(vector3f2.x);
+            i = setCenterForward(vector3f2.y);
+        }
+
+        packVertexData(is, cornerIndex, vector3f, sprite, h, i);
     }
 
-    private static void packVertexData(int[] vertices, int cornerIndex, Vector3f pos, Sprite sprite, ModelElementTexture texture) {
+    private static float setCenterBack(float f) {
+        return f - 0.5F;
+    }
+
+    private static float setCenterForward(float f) {
+        return f + 0.5F;
+    }
+
+    private static void packVertexData(int[] vertices, int cornerIndex, Vector3f pos, Sprite sprite, float f, float g) {
         int i = cornerIndex * 8;
         vertices[i] = Float.floatToRawIntBits(pos.x());
         vertices[i + 1] = Float.floatToRawIntBits(pos.y());
         vertices[i + 2] = Float.floatToRawIntBits(pos.z());
         vertices[i + 3] = -1;
-        vertices[i + 4] = Float.floatToRawIntBits(sprite.getFrameU(texture.getU(cornerIndex) / 16.0F));
-        vertices[i + 4 + 1] = Float.floatToRawIntBits(sprite.getFrameV(texture.getV(cornerIndex) / 16.0F));
+        vertices[i + 4] = Float.floatToRawIntBits(sprite.getFrameU(f));
+        vertices[i + 4 + 1] = Float.floatToRawIntBits(sprite.getFrameV(g));
     }
 
     private static void rotateVertex(Vector3f vertex, @Nullable net.minecraft.client.render.model.json.ModelRotation rotation) {
@@ -199,22 +205,16 @@ public class BakedQuadFactory {
         }
     }
 
-    private static void transformVertex(Vector3f vertex, Vector3f origin, Matrix4f transformationMatrix, Vector3f scale) {
-        Vector4f vector4f = transformationMatrix.transform(new Vector4f(vertex.x() - origin.x(), vertex.y() - origin.y(), vertex.z() - origin.z(), 1.0F));
-        vector4f.mul(new Vector4f(scale, 1.0F));
-        vertex.set(vector4f.x() + origin.x(), vector4f.y() + origin.y(), vector4f.z() + origin.z());
+    private static void transformVertex(Vector3f vertex, Vector3fc vector3fc, Matrix4fc matrix4fc, Vector3fc vector3fc2) {
+        Vector4f vector4f = matrix4fc.transform(new Vector4f(vertex.x() - vector3fc.x(), vertex.y() - vector3fc.y(), vertex.z() - vector3fc.z(), 1.0F));
+        vector4f.mul(new Vector4f(vector3fc2, 1.0F));
+        vertex.set(vector4f.x() + vector3fc.x(), vector4f.y() + vector3fc.y(), vector4f.z() + vector3fc.z());
     }
 
     private static Direction decodeDirection(int[] rotationMatrix) {
-        Vector3f vector3f = new Vector3f(
-            Float.intBitsToFloat(rotationMatrix[0]), Float.intBitsToFloat(rotationMatrix[1]), Float.intBitsToFloat(rotationMatrix[2])
-        );
-        Vector3f vector3f2 = new Vector3f(
-            Float.intBitsToFloat(rotationMatrix[8]), Float.intBitsToFloat(rotationMatrix[9]), Float.intBitsToFloat(rotationMatrix[10])
-        );
-        Vector3f vector3f3 = new Vector3f(
-            Float.intBitsToFloat(rotationMatrix[16]), Float.intBitsToFloat(rotationMatrix[17]), Float.intBitsToFloat(rotationMatrix[18])
-        );
+        Vector3f vector3f = bakeVectors(rotationMatrix, 0);
+        Vector3f vector3f2 = bakeVectors(rotationMatrix, 8);
+        Vector3f vector3f3 = bakeVectors(rotationMatrix, 16);
         Vector3f vector3f4 = new Vector3f(vector3f).sub(vector3f2);
         Vector3f vector3f5 = new Vector3f(vector3f3).sub(vector3f2);
         Vector3f vector3f6 = new Vector3f(vector3f5).cross(vector3f4).normalize();
@@ -226,9 +226,7 @@ public class BakedQuadFactory {
         float f = 0.0F;
 
         for (Direction direction2 : Direction.values()) {
-            Vec3i vec3i = direction2.getVector();
-            Vector3f vector3f7 = new Vector3f(vec3i.getX(), vec3i.getY(), vec3i.getZ());
-            float g = vector3f6.dot(vector3f7);
+            float g = vector3f6.dot(direction2.getFloatVector());
             if (g >= 0.0F && g > f) {
                 f = g;
                 direction = direction2;
@@ -236,6 +234,22 @@ public class BakedQuadFactory {
         }
 
         return direction == null ? Direction.UP : direction;
+    }
+
+    private static float bakeVectorX(int[] is, int i) {
+        return Float.intBitsToFloat(is[i]);
+    }
+
+    private static float bakeVectorY(int[] is, int i) {
+        return Float.intBitsToFloat(is[i + 1]);
+    }
+
+    private static float bakeVectorZ(int[] is, int i) {
+        return Float.intBitsToFloat(is[i + 2]);
+    }
+
+    private static Vector3f bakeVectors(int[] is, int i) {
+        return new Vector3f(bakeVectorX(is, i), bakeVectorY(is, i), bakeVectorZ(is, i));
     }
 
     private static void encodeDirection(int[] rotationMatrix, Direction direction) {
@@ -251,9 +265,9 @@ public class BakedQuadFactory {
 
         for (int i = 0; i < 4; i++) {
             int j = 8 * i;
-            float f = Float.intBitsToFloat(is[j]);
-            float g = Float.intBitsToFloat(is[j + 1]);
-            float h = Float.intBitsToFloat(is[j + 2]);
+            float f = bakeVectorX(is, j);
+            float g = bakeVectorY(is, j);
+            float h = bakeVectorZ(is, j);
             if (f < fs[CubeFace.DirectionIds.WEST]) {
                 fs[CubeFace.DirectionIds.WEST] = f;
             }
@@ -293,14 +307,20 @@ public class BakedQuadFactory {
 
             for (int p = 0; p < 4; p++) {
                 int q = 8 * p;
-                float r = Float.intBitsToFloat(is[q]);
-                float s = Float.intBitsToFloat(is[q + 1]);
-                float t = Float.intBitsToFloat(is[q + 2]);
+                float r = bakeVectorX(is, q);
+                float s = bakeVectorY(is, q);
+                float t = bakeVectorZ(is, q);
                 if (MathHelper.approximatelyEquals(m, r) && MathHelper.approximatelyEquals(n, s) && MathHelper.approximatelyEquals(o, t)) {
                     rotationMatrix[l + 4] = is[q + 4];
                     rotationMatrix[l + 4 + 1] = is[q + 4 + 1];
                 }
             }
+        }
+    }
+
+    public static void calculatePosition(int[] is, Consumer<Vector3f> consumer) {
+        for (int i = 0; i < 4; i++) {
+            consumer.accept(bakeVectors(is, 8 * i));
         }
     }
 }

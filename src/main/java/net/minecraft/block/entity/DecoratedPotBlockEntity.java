@@ -14,8 +14,10 @@ import net.minecraft.item.Items;
 import net.minecraft.loot.LootTable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
@@ -47,7 +49,7 @@ public class DecoratedPotBlockEntity extends BlockEntity implements LootableInve
         }
 
         if (!this.writeLootTable(nbt) && !this.stack.isEmpty()) {
-            nbt.put("item", this.stack.toNbt(registries));
+            nbt.put("item", ItemStack.CODEC, registries.getOps(NbtOps.INSTANCE), this.stack);
         }
     }
 
@@ -56,11 +58,10 @@ public class DecoratedPotBlockEntity extends BlockEntity implements LootableInve
         super.readNbt(nbt, registries);
         this.sherds = nbt.get("sherds", Sherds.CODEC).orElse(Sherds.DEFAULT);
         if (!this.readLootTable(nbt)) {
-            if (nbt.contains("item", NbtElement.COMPOUND_TYPE)) {
-                this.stack = ItemStack.fromNbt(registries, nbt.getCompound("item")).orElse(ItemStack.EMPTY);
-            } else {
-                this.stack = ItemStack.EMPTY;
-            }
+            RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
+            this.stack = nbt.get("item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY);
+        } else {
+            this.stack = ItemStack.EMPTY;
         }
     }
 

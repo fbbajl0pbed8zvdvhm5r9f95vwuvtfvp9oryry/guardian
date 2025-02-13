@@ -3,7 +3,9 @@ package net.minecraft.block;
 import com.mojang.serialization.MapCodec;
 import java.util.Optional;
 import javax.annotation.Nullable;
+import net.minecraft.entity.CollisionEvent;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityCollisionHandler;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.LivingEntity;
@@ -54,7 +56,7 @@ public class PowderSnowBlock extends Block implements FluidDrainable {
     }
 
     @Override
-    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
+    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
         if (!(entity instanceof LivingEntity) || entity.getBlockStateAtPos().isOf(this)) {
             entity.slowMovement(state, new Vec3d(0.9F, 1.5, 0.9F));
             if (world.isClient) {
@@ -74,13 +76,20 @@ public class PowderSnowBlock extends Block implements FluidDrainable {
             }
         }
 
-        entity.setInPowderSnow(true);
-        if (world instanceof ServerWorld serverWorld
-            && entity.isOnFire()
-            && (serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) || entity instanceof PlayerEntity)
-            && entity.canModifyAt(serverWorld, pos)) {
-            world.breakBlock(pos, false);
-        }
+        BlockPos blockPos = pos.toImmutable();
+        handler.addPreCallback(
+            CollisionEvent.EXTINGUISH,
+            entityx -> {
+                if (world instanceof ServerWorld serverWorld
+                    && entityx.isOnFire()
+                    && (serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) || entityx instanceof PlayerEntity)
+                    && entityx.canModifyAt(serverWorld, blockPos)) {
+                    world.breakBlock(blockPos, false);
+                }
+            }
+        );
+        handler.addEvent(CollisionEvent.FREEZE);
+        handler.addEvent(CollisionEvent.EXTINGUISH);
     }
 
     @Override
@@ -100,7 +109,7 @@ public class PowderSnowBlock extends Block implements FluidDrainable {
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        if (context instanceof EntityShapeContext entityShapeContext) {
+        if (!context.isPlacement() && context instanceof EntityShapeContext entityShapeContext) {
             Entity entity = entityShapeContext.getEntity();
             if (entity != null) {
                 if (entity.fallDistance > 2.5) {

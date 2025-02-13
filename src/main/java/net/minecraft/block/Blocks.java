@@ -805,6 +805,7 @@ public class Blocks {
         BushBlock::new,
         AbstractBlock.Settings.create()
             .mapColor(MapColor.DARK_GREEN)
+            .replaceable()
             .noCollision()
             .breakInstantly()
             .sounds(BlockSoundGroup.GRASS)

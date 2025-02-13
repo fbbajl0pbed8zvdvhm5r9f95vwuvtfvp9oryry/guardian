@@ -132,14 +132,14 @@ public class PaintingEntity extends AbstractDecorationEntity {
 
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
-        nbt.putByte("facing", (byte)this.facing.getHorizontalQuarterTurns());
+        nbt.put("facing", Direction.HORIZONTAL_QUARTER_TURNS_CODEC, this.facing);
         super.writeCustomDataToNbt(nbt);
         Variants.writeVariantToNbt(nbt, this.getVariant());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
-        this.facing = Direction.fromHorizontalQuarterTurns(nbt.getByte("facing"));
+        this.facing = nbt.get("facing", Direction.HORIZONTAL_QUARTER_TURNS_CODEC).orElse(Direction.SOUTH);
         super.readCustomDataFromNbt(nbt);
         this.setFacing(this.facing);
         Variants.readVariantFromNbt(nbt, this.getRegistryManager(), RegistryKeys.PAINTING_VARIANT).ifPresent(this::setVariant);
@@ -192,13 +192,13 @@ public class PaintingEntity extends AbstractDecorationEntity {
 
     @Override
     public Packet<ClientPlayPacketListener> createSpawnPacket(EntityTrackerEntry entityTrackerEntry) {
-        return new EntitySpawnS2CPacket(this, this.facing.getId(), this.getAttachedBlockPos());
+        return new EntitySpawnS2CPacket(this, this.facing.getIndex(), this.getAttachedBlockPos());
     }
 
     @Override
     public void onSpawnPacket(EntitySpawnS2CPacket packet) {
         super.onSpawnPacket(packet);
-        this.setFacing(Direction.byId(packet.getEntityData()));
+        this.setFacing(Direction.byIndex(packet.getEntityData()));
     }
 
     @Override

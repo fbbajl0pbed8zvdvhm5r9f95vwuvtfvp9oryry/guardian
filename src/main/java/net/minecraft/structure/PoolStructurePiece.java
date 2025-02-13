@@ -55,7 +55,7 @@ public class PoolStructurePiece extends StructurePiece {
         DynamicOps<NbtElement> dynamicOps = context.registryManager().getOps(NbtOps.INSTANCE);
         this.poolElement = nbt.get("pool_element", StructurePoolElement.CODEC, dynamicOps)
             .orElseThrow(() -> new IllegalStateException("Invalid pool element found"));
-        this.rotation = BlockRotation.valueOf(nbt.getString("rotation"));
+        this.rotation = nbt.get("rotation", BlockRotation.ENUM_NAME_CODEC).orElseThrow();
         this.boundingBox = this.poolElement.getBoundingBox(this.structureTemplateManager, this.pos, this.rotation);
         NbtList nbtList = nbt.getList("junctions", NbtElement.COMPOUND_TYPE);
         this.junctions.clear();
@@ -71,7 +71,7 @@ public class PoolStructurePiece extends StructurePiece {
         nbt.putInt("ground_level_delta", this.groundLevelDelta);
         DynamicOps<NbtElement> dynamicOps = context.registryManager().getOps(NbtOps.INSTANCE);
         nbt.put("pool_element", StructurePoolElement.CODEC, dynamicOps, this.poolElement);
-        nbt.putString("rotation", this.rotation.name());
+        nbt.put("rotation", BlockRotation.ENUM_NAME_CODEC, this.rotation);
         NbtList nbtList = new NbtList();
 
         for (JigsawJunction jigsawJunction : this.junctions) {

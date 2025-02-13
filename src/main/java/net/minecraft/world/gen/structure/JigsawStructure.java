@@ -1,5 +1,6 @@
 package net.minecraft.world.gen.structure;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
@@ -153,6 +154,16 @@ public final class JigsawStructure extends Structure {
     @Override
     public StructureType<?> getType() {
         return StructureType.JIGSAW;
+    }
+
+    @VisibleForTesting
+    public RegistryEntry<StructurePool> getStartPool() {
+        return this.startPool;
+    }
+
+    @VisibleForTesting
+    public List<StructurePoolAliasBinding> getPoolAliasBindings() {
+        return this.poolAliasBindings;
     }
 }
 

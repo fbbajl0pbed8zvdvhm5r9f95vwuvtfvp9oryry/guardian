@@ -41,10 +41,10 @@ import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootWorldContext;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtHelper;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.potion.Potions;
-import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.registry.tag.FluidTags;
@@ -191,7 +191,8 @@ public class EndermanEntity extends HostileEntity implements Angerable {
         super.writeCustomDataToNbt(nbt);
         BlockState blockState = this.getCarriedBlock();
         if (blockState != null) {
-            nbt.put("carriedBlockState", NbtHelper.fromBlockState(blockState));
+            RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+            nbt.put("carriedBlockState", BlockState.CODEC, registryOps, blockState);
         }
 
         this.writeAngerToNbt(nbt);
@@ -200,15 +201,8 @@ public class EndermanEntity extends HostileEntity implements Angerable {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        BlockState blockState = null;
-        if (nbt.contains("carriedBlockState", NbtElement.COMPOUND_TYPE)) {
-            blockState = NbtHelper.toBlockState(this.getWorld().createCommandRegistryWrapper(RegistryKeys.BLOCK), nbt.getCompound("carriedBlockState"));
-            if (blockState.isAir()) {
-                blockState = null;
-            }
-        }
-
-        this.setCarriedBlock(blockState);
+        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+        this.setCarriedBlock(nbt.get("carriedBlockState", BlockState.CODEC, registryOps).filter(blockState -> !blockState.isAir()).orElse(null));
         this.readAngerFromNbt(this.getWorld(), nbt);
     }
 

@@ -4,6 +4,7 @@ import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -12,7 +13,6 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.network.packet.s2c.play.RecipeBookAddS2CPacket;
@@ -25,14 +25,12 @@ import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.recipe.book.RecipeBook;
 import net.minecraft.recipe.book.RecipeBookOptions;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.InvalidIdentifierException;
 import org.slf4j.Logger;
 
 public class ServerRecipeBook extends RecipeBook {
     public static final String RECIPE_BOOK_KEY = "recipeBook";
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Codec<List<RegistryKey<Recipe<?>>>> RECIPES_CODEC = Recipe.KEY_CODEC.listOf();
     private final ServerRecipeBook.DisplayCollector collector;
     @VisibleForTesting
     protected final Set<RegistryKey<Recipe<?>>> unlocked = Sets.newIdentityHashSet();
@@ -132,25 +130,18 @@ public class ServerRecipeBook extends RecipeBook {
 
     public void readNbt(NbtCompound nbt, Predicate<RegistryKey<Recipe<?>>> validPredicate) {
         this.setOptions(RecipeBookOptions.fromNbt(nbt));
-        NbtList nbtList = nbt.getList("recipes", NbtElement.STRING_TYPE);
-        this.handleList(nbtList, this::unlock, validPredicate);
-        NbtList nbtList2 = nbt.getList("toBeDisplayed", NbtElement.STRING_TYPE);
-        this.handleList(nbtList2, this::markHighlighted, validPredicate);
+        List<RegistryKey<Recipe<?>>> list = nbt.get("recipes", RECIPES_CODEC).orElse(List.of());
+        this.handleList(list, this::unlock, validPredicate);
+        List<RegistryKey<Recipe<?>>> list2 = nbt.get("toBeDisplayed", RECIPES_CODEC).orElse(List.of());
+        this.handleList(list2, this::markHighlighted, validPredicate);
     }
 
-    private void handleList(NbtList list, Consumer<RegistryKey<Recipe<?>>> handler, Predicate<RegistryKey<Recipe<?>>> validPredicate) {
-        for (int i = 0; i < list.size(); i++) {
-            String string = list.getString(i);
-
-            try {
-                RegistryKey<Recipe<?>> registryKey = RegistryKey.of(RegistryKeys.RECIPE, Identifier.of(string));
-                if (!validPredicate.test(registryKey)) {
-                    LOGGER.error("Tried to load unrecognized recipe: {} removed now.", registryKey);
-                } else {
-                    handler.accept(registryKey);
-                }
-            } catch (InvalidIdentifierException invalidIdentifierException) {
-                LOGGER.error("Tried to load improperly formatted recipe: {} removed now.", string);
+    private void handleList(List<RegistryKey<Recipe<?>>> recipes, Consumer<RegistryKey<Recipe<?>>> handler, Predicate<RegistryKey<Recipe<?>>> validPredicate) {
+        for (RegistryKey<Recipe<?>> registryKey : recipes) {
+            if (!validPredicate.test(registryKey)) {
+                LOGGER.error("Tried to load unrecognized recipe: {} removed now.", registryKey);
+            } else {
+                handler.accept(registryKey);
             }
         }
     }

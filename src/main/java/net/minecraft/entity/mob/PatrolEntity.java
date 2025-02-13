@@ -10,7 +10,6 @@ import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtHelper;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -42,10 +41,7 @@ public abstract class PatrolEntity extends HostileEntity {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        if (this.patrolTarget != null) {
-            nbt.put("patrol_target", NbtHelper.fromBlockPos(this.patrolTarget));
-        }
-
+        nbt.putNullable("patrol_target", BlockPos.CODEC, this.patrolTarget);
         nbt.putBoolean("PatrolLeader", this.patrolLeader);
         nbt.putBoolean("Patrolling", this.patrolling);
     }
@@ -53,7 +49,7 @@ public abstract class PatrolEntity extends HostileEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        NbtHelper.toBlockPos(nbt, "patrol_target").ifPresent(patrolTarget -> this.patrolTarget = patrolTarget);
+        this.patrolTarget = nbt.get("patrol_target", BlockPos.CODEC).orElse(null);
         this.patrolLeader = nbt.getBoolean("PatrolLeader");
         this.patrolling = nbt.getBoolean("Patrolling");
     }

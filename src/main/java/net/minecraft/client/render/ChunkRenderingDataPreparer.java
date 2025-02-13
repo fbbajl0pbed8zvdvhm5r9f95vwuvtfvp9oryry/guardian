@@ -41,8 +41,8 @@ import org.slf4j.Logger;
 public class ChunkRenderingDataPreparer {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Direction[] DIRECTIONS = Direction.values();
-    private static final int field_45619 = 60;
-    private static final int field_55873 = ChunkSectionPos.getSectionCoord(60);
+    private static final int DEFAULT_SECTION_DISTANCE = 60;
+    private static final int sectionDistance = ChunkSectionPos.getSectionCoord(60);
     private static final double CHUNK_INNER_DIAGONAL_LENGTH = Math.ceil(Math.sqrt(3.0) * 16.0);
     private boolean terrainUpdateScheduled = true;
     @Nullable
@@ -51,7 +51,7 @@ public class ChunkRenderingDataPreparer {
     private BuiltChunkStorage builtChunkStorage;
     private final AtomicReference<ChunkRenderingDataPreparer.PreparerState> state = new AtomicReference<>();
     private final AtomicReference<ChunkRenderingDataPreparer.Events> events = new AtomicReference<>();
-    private final AtomicBoolean field_45626 = new AtomicBoolean(false);
+    private final AtomicBoolean needsUpdate = new AtomicBoolean(false);
 
     public void setStorage(@Nullable BuiltChunkStorage storage) {
         if (this.terrainUpdateFuture != null) {
@@ -88,8 +88,8 @@ public class ChunkRenderingDataPreparer {
         }, frustum, 32);
     }
 
-    public boolean method_52836() {
-        return this.field_45626.compareAndSet(true, false);
+    public boolean updateFrustum() {
+        return this.needsUpdate.compareAndSet(true, false);
     }
 
     public void addNeighbors(ChunkPos chunkPos) {
@@ -124,7 +124,7 @@ public class ChunkRenderingDataPreparer {
             this.updateTerrain(cullChunks, camera, vec3d, activeSections);
         }
 
-        this.method_52835(cullChunks, frustum, builtChunk, vec3d, activeSections);
+        this.updateNow(cullChunks, frustum, builtChunk, vec3d, activeSections);
     }
 
     private void updateTerrain(boolean cullChunks, Camera camera, Vec3d cameraPos, LongOpenHashSet activeSections) {
@@ -134,18 +134,18 @@ public class ChunkRenderingDataPreparer {
             ChunkRenderingDataPreparer.PreparerState preparerState = new ChunkRenderingDataPreparer.PreparerState(this.builtChunkStorage);
             this.events.set(preparerState.events);
             Queue<ChunkRenderingDataPreparer.ChunkInfo> queue = Queues.newArrayDeque();
-            this.method_52821(camera, queue);
+            this.scheduleLater(camera, queue);
             queue.forEach(info -> preparerState.storage.infoList.setInfo(info.chunk, info));
-            this.method_52825(preparerState.storage, cameraPos, queue, cullChunks, builtChunk -> {}, longOpenHashSet);
+            this.update(preparerState.storage, cameraPos, queue, cullChunks, builtChunk -> {}, longOpenHashSet);
             this.state.set(preparerState);
             this.events.set(null);
-            this.field_45626.set(true);
+            this.needsUpdate.set(true);
         }, Util.getMainWorkerExecutor());
     }
 
-    private void method_52835(boolean bl, Frustum frustum, List<ChunkBuilder.BuiltChunk> builtChunks, Vec3d cameraPos, LongOpenHashSet activeSections) {
+    private void updateNow(boolean bl, Frustum frustum, List<ChunkBuilder.BuiltChunk> builtChunks, Vec3d cameraPos, LongOpenHashSet activeSections) {
         ChunkRenderingDataPreparer.PreparerState preparerState = this.state.get();
-        this.method_52823(preparerState);
+        this.scheduleNew(preparerState);
         if (!preparerState.events.sectionsToPropagateFrom.isEmpty()) {
             Queue<ChunkRenderingDataPreparer.ChunkInfo> queue = Queues.newArrayDeque();
 
@@ -160,22 +160,22 @@ public class ChunkRenderingDataPreparer {
             Frustum frustum2 = WorldRenderer.offsetFrustum(frustum);
             Consumer<ChunkBuilder.BuiltChunk> consumer = builtChunk -> {
                 if (frustum2.isVisible(builtChunk.getBoundingBox())) {
-                    this.field_45626.set(true);
+                    this.needsUpdate.set(true);
                 }
             };
-            this.method_52825(preparerState.storage, cameraPos, queue, bl, consumer, activeSections);
+            this.update(preparerState.storage, cameraPos, queue, bl, consumer, activeSections);
         }
     }
 
-    private void method_52823(ChunkRenderingDataPreparer.PreparerState preparerState) {
+    private void scheduleNew(ChunkRenderingDataPreparer.PreparerState preparerState) {
         LongIterator longIterator = preparerState.events.chunksWhichReceivedNeighbors.iterator();
 
         while (longIterator.hasNext()) {
             long l = longIterator.nextLong();
-            List<ChunkBuilder.BuiltChunk> list = preparerState.storage.field_45628.get(l);
+            List<ChunkBuilder.BuiltChunk> list = preparerState.storage.queue.get(l);
             if (list != null && list.get(0).shouldBuild()) {
                 preparerState.events.sectionsToPropagateFrom.addAll(list);
-                preparerState.storage.field_45628.remove(l);
+                preparerState.storage.queue.remove(l);
             }
         }
 
@@ -193,7 +193,7 @@ public class ChunkRenderingDataPreparer {
         events.chunksWhichReceivedNeighbors.add(ChunkPos.toLong(chunkPos.x + 1, chunkPos.z + 1));
     }
 
-    private void method_52821(Camera camera, Queue<ChunkRenderingDataPreparer.ChunkInfo> queue) {
+    private void scheduleLater(Camera camera, Queue<ChunkRenderingDataPreparer.ChunkInfo> queue) {
         BlockPos blockPos = camera.getBlockPos();
         long l = ChunkSectionPos.toLong(blockPos);
         int i = ChunkSectionPos.unpackY(l);
@@ -240,7 +240,7 @@ public class ChunkRenderingDataPreparer {
         }
     }
 
-    private void method_52825(
+    private void update(
         ChunkRenderingDataPreparer.RenderableChunks renderableChunks,
         Vec3d pos,
         Queue<ChunkRenderingDataPreparer.ChunkInfo> queue,
@@ -264,9 +264,9 @@ public class ChunkRenderingDataPreparer {
             }
 
             long m = builtChunk.getSectionPos();
-            boolean bl = Math.abs(ChunkSectionPos.unpackX(m) - chunkSectionPos.getSectionX()) > field_55873
-                || Math.abs(ChunkSectionPos.unpackY(m) - chunkSectionPos.getSectionY()) > field_55873
-                || Math.abs(ChunkSectionPos.unpackZ(m) - chunkSectionPos.getSectionZ()) > field_55873;
+            boolean bl = Math.abs(ChunkSectionPos.unpackX(m) - chunkSectionPos.getSectionX()) > sectionDistance
+                || Math.abs(ChunkSectionPos.unpackY(m) - chunkSectionPos.getSectionY()) > sectionDistance
+                || Math.abs(ChunkSectionPos.unpackZ(m) - chunkSectionPos.getSectionZ()) > sectionDistance;
 
             for (Direction direction : DIRECTIONS) {
                 ChunkBuilder.BuiltChunk builtChunk2 = this.getRenderedChunk(l, builtChunk, direction);
@@ -332,7 +332,7 @@ public class ChunkRenderingDataPreparer {
                         } else if (this.isWithinViewDistance(l, builtChunk2.getSectionPos())) {
                             renderableChunks.infoList.setInfo(builtChunk2, chunkInfo3);
                             long o = ChunkSectionPos.toChunkPos(builtChunk2.getSectionPos());
-                            renderableChunks.field_45628.computeIfAbsent(o, lx -> new ArrayList<>()).add(builtChunk2);
+                            renderableChunks.queue.computeIfAbsent(o, lx -> new ArrayList<>()).add(builtChunk2);
                         }
                     }
                 }
@@ -460,12 +460,12 @@ public class ChunkRenderingDataPreparer {
     static class RenderableChunks {
         public final ChunkRenderingDataPreparer.ChunkInfoList infoList;
         public final Octree octree;
-        public final Long2ObjectMap<List<ChunkBuilder.BuiltChunk>> field_45628;
+        public final Long2ObjectMap<List<ChunkBuilder.BuiltChunk>> queue;
 
         public RenderableChunks(BuiltChunkStorage storage) {
             this.infoList = new ChunkRenderingDataPreparer.ChunkInfoList(storage.chunks.length);
             this.octree = new Octree(storage.getSectionPos(), storage.getViewDistance(), storage.sizeY, storage.world.getBottomY());
-            this.field_45628 = new Long2ObjectOpenHashMap<>();
+            this.queue = new Long2ObjectOpenHashMap<>();
         }
     }
 }

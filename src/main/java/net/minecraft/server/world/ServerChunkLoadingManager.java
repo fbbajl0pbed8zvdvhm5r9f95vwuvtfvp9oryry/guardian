@@ -824,7 +824,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
             return false;
         }
 
-        ChunkType chunkType = SerializedChunk.getChunkType(nbtCompound);
+        ChunkType chunkType = SerializedChunk.getChunkStatus(nbtCompound).getChunkType();
         return this.mark(pos, chunkType) == 1;
     }
 
