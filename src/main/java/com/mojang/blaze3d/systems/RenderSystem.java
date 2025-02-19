@@ -6,6 +6,7 @@ import com.mojang.blaze3d.TracyFrameCapture;
 import com.mojang.blaze3d.buffers.BufferType;
 import com.mojang.blaze3d.buffers.BufferUsage;
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuFence;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.textures.GpuTexture;
@@ -34,6 +35,7 @@ import net.minecraft.client.renderer.FogParameters;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ArrayListDeque;
 import net.minecraft.util.Mth;
 import net.minecraft.util.TimeSource;
 import org.joml.Matrix4f;
@@ -89,6 +91,7 @@ public class RenderSystem {
     private static final AtomicBoolean pollingEvents = new AtomicBoolean(false);
     @Nullable
     private static VertexBuffer QUAD_VERTICES;
+    private static final ArrayListDeque<RenderSystem.GpuAsyncTask> PENDING_FENCES = new ArrayListDeque<>();
 
     public static void initRenderThread() {
         if (renderThread != null) {
@@ -331,15 +334,6 @@ public class RenderSystem {
     public static float getShaderLineWidth() {
         assertOnRenderThread();
         return shaderLineWidth;
-    }
-
-    public static void pixelStore(int i, int j) {
-        GlStateManager._pixelStore(i, j);
-    }
-
-    public static void readPixels(int i, int j, int k, int l, int m, int n, ByteBuffer byteBuffer) {
-        assertOnRenderThread();
-        GlStateManager._readPixels(i, j, k, l, m, n, byteBuffer);
     }
 
     public static void getString(int i, Consumer<String> consumer) {
@@ -612,6 +606,26 @@ public class RenderSystem {
         return modelOffset;
     }
 
+    public static void queueFencedTask(Runnable runnable) {
+        PENDING_FENCES.addLast(new RenderSystem.GpuAsyncTask(runnable, new GpuFence()));
+    }
+
+    public static void executePendingTasks() {
+        for (RenderSystem.GpuAsyncTask gpuAsyncTask = PENDING_FENCES.peekFirst(); gpuAsyncTask != null; gpuAsyncTask = PENDING_FENCES.peekFirst()) {
+            if (!gpuAsyncTask.fence.awaitCompletion(0L)) {
+                return;
+            }
+
+            try {
+                gpuAsyncTask.callback.run();
+            } finally {
+                gpuAsyncTask.fence.close();
+            }
+
+            PENDING_FENCES.removeFirst();
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     public static final class AutoStorageIndexBuffer {
         private final int vertexStride;
@@ -688,6 +702,10 @@ public class RenderSystem {
         interface IndexGenerator {
             void accept(it.unimi.dsi.fastutil.ints.IntConsumer intConsumer, int i);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    record GpuAsyncTask(Runnable callback, GpuFence fence) {
     }
 }
 

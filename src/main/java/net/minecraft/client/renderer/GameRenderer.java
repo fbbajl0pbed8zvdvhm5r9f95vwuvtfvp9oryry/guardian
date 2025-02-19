@@ -75,7 +75,6 @@ public class GameRenderer implements AutoCloseable {
     private static final ResourceLocation BLUR_POST_CHAIN_ID = ResourceLocation.withDefaultNamespace("blur");
     public static final int MAX_BLUR_RADIUS = 10;
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final boolean DEPTH_BUFFER_DEBUG = false;
     public static final float PROJECTION_Z_NEAR = 0.05F;
     private static final float GUI_Z_NEAR = 1000.0F;
     private static final float PORTAL_SPINNING_SPEED = 20.0F;
@@ -457,8 +456,6 @@ public class GameRenderer implements AutoCloseable {
                 this.tryTakeScreenshotIfNeeded();
                 this.minecraft.levelRenderer.doEntityOutline();
                 if (this.postEffectId != null && this.effectActive) {
-                    RenderSystem.disableBlend();
-                    RenderSystem.disableDepthTest();
                     RenderSystem.resetTextureMatrix();
                     PostChain postChain = this.minecraft.getShaderManager().getPostChain(this.postEffectId, LevelTargetBundle.MAIN_TARGETS);
                     if (postChain != null) {
@@ -577,8 +574,7 @@ public class GameRenderer implements AutoCloseable {
 
     private void takeAutoScreenshot(Path path) {
         if (this.minecraft.levelRenderer.countRenderedSections() > 10 && this.minecraft.levelRenderer.hasRenderedAllSections()) {
-            NativeImage nativeImage = Screenshot.takeScreenshot(this.minecraft.getMainRenderTarget());
-            Util.ioPool().execute(() -> {
+            Screenshot.takeScreenshot(this.minecraft.getMainRenderTarget(), nativeImage -> Util.ioPool().execute(() -> {
                 int i = nativeImage.getWidth();
                 int j = nativeImage.getHeight();
                 int k = 0;
@@ -599,7 +595,7 @@ public class GameRenderer implements AutoCloseable {
                 } finally {
                     nativeImage.close();
                 }
-            });
+            }));
         }
     }
 

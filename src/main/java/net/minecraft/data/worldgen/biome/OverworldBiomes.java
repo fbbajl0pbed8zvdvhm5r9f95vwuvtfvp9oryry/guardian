@@ -26,6 +26,7 @@ public class OverworldBiomes {
     protected static final int NORMAL_WATER_COLOR = 4159204;
     protected static final int NORMAL_WATER_FOG_COLOR = 329011;
     private static final int OVERWORLD_FOG_COLOR = 12638463;
+    private static final int DARK_DRY_FOLIAGE_COLOR = 8082228;
     @Nullable
     private static final Music NORMAL_MUSIC = null;
     public static final int SWAMP_SKELETON_WEIGHT = 70;
@@ -38,7 +39,7 @@ public class OverworldBiomes {
     }
 
     private static Biome biome(boolean bl, float f, float g, MobSpawnSettings.Builder builder, BiomeGenerationSettings.Builder builder2, @Nullable Music music) {
-        return biome(bl, f, g, 4159204, 329011, null, null, builder, builder2, music);
+        return biome(bl, f, g, 4159204, 329011, null, null, null, builder, builder2, music);
     }
 
     private static Biome biome(
@@ -49,6 +50,7 @@ public class OverworldBiomes {
         int j,
         @Nullable Integer integer,
         @Nullable Integer integer2,
+        @Nullable Integer integer3,
         MobSpawnSettings.Builder builder,
         BiomeGenerationSettings.Builder builder2,
         @Nullable Music music
@@ -66,6 +68,10 @@ public class OverworldBiomes {
 
         if (integer2 != null) {
             builder3.foliageColorOverride(integer2);
+        }
+
+        if (integer3 != null) {
+            builder3.dryFoliageColorOverride(integer3);
         }
 
         return new Biome.BiomeBuilder()
@@ -359,7 +365,7 @@ public class OverworldBiomes {
     }
 
     private static Biome baseOcean(MobSpawnSettings.Builder builder, int i, int j, BiomeGenerationSettings.Builder builder2) {
-        return biome(true, 0.5F, 0.5F, i, j, null, null, builder, builder2, NORMAL_MUSIC);
+        return biome(true, 0.5F, 0.5F, i, j, null, null, null, builder, builder2, NORMAL_MUSIC);
     }
 
     private static BiomeGenerationSettings.Builder baseOceanGeneration(
@@ -538,7 +544,7 @@ public class OverworldBiomes {
             BiomeDefaultFeatures.addCommonBerryBushes(builder2);
         }
 
-        return biome(true, f, bl ? 0.4F : 0.8F, bl ? 4020182 : 4159204, 329011, null, null, builder, builder2, NORMAL_MUSIC);
+        return biome(true, f, bl ? 0.4F : 0.8F, bl ? 4020182 : 4159204, 329011, null, null, null, builder, builder2, NORMAL_MUSIC);
     }
 
     public static Biome darkForest(HolderGetter<PlacedFeature> holderGetter, HolderGetter<ConfiguredWorldCarver<?>> holderGetter2, boolean bl) {
@@ -588,6 +594,7 @@ public class OverworldBiomes {
                         .skyColor(12171705)
                         .grassColorOverride(7832178)
                         .foliageColorOverride(8883574)
+                        .dryFoliageColorOverride(10528412)
                         .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
                         .silenceAllBackgroundMusic()
                         .build()
@@ -596,6 +603,7 @@ public class OverworldBiomes {
                         .waterFogColor(329011)
                         .fogColor(12638463)
                         .skyColor(calculateSkyColor(0.7F))
+                        .dryFoliageColorOverride(8082228)
                         .grassColorModifier(BiomeSpecialEffects.GrassColorModifier.DARK_FOREST)
                         .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
                         .backgroundMusic(Musics.createGameMusic(SoundEvents.MUSIC_BIOME_FOREST))
@@ -634,6 +642,7 @@ public class OverworldBiomes {
                     .fogColor(12638463)
                     .skyColor(calculateSkyColor(0.8F))
                     .foliageColorOverride(6975545)
+                    .dryFoliageColorOverride(8082228)
                     .grassColorModifier(BiomeSpecialEffects.GrassColorModifier.SWAMP)
                     .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
                     .backgroundMusic(music)
@@ -670,6 +679,7 @@ public class OverworldBiomes {
                     .fogColor(12638463)
                     .skyColor(calculateSkyColor(0.8F))
                     .foliageColorOverride(9285927)
+                    .dryFoliageColorOverride(8082228)
                     .grassColorModifier(BiomeSpecialEffects.GrassColorModifier.SWAMP)
                     .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
                     .backgroundMusic(music)
@@ -701,7 +711,7 @@ public class OverworldBiomes {
         }
 
         float f = bl ? 0.0F : 0.5F;
-        return biome(true, f, 0.5F, bl ? 3750089 : 4159204, 329011, null, null, builder, builder2, NORMAL_MUSIC);
+        return biome(true, f, 0.5F, bl ? 3750089 : 4159204, 329011, null, null, null, builder, builder2, NORMAL_MUSIC);
     }
 
     public static Biome beach(HolderGetter<PlacedFeature> holderGetter, HolderGetter<ConfiguredWorldCarver<?>> holderGetter2, boolean bl, boolean bl2) {
@@ -729,7 +739,7 @@ public class OverworldBiomes {
             f = 0.8F;
         }
 
-        return biome(true, f, bl3 ? 0.4F : 0.3F, bl ? 4020182 : 4159204, 329011, null, null, builder, builder2, NORMAL_MUSIC);
+        return biome(true, f, bl3 ? 0.4F : 0.3F, bl ? 4020182 : 4159204, 329011, null, null, null, builder, builder2, NORMAL_MUSIC);
     }
 
     public static Biome theVoid(HolderGetter<PlacedFeature> holderGetter, HolderGetter<ConfiguredWorldCarver<?>> holderGetter2) {
@@ -759,8 +769,8 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addInfestedStone(builder);
         Music music = Musics.createGameMusic(bl ? SoundEvents.MUSIC_BIOME_CHERRY_GROVE : SoundEvents.MUSIC_BIOME_MEADOW);
         return bl
-            ? biome(true, 0.5F, 0.8F, 6141935, 6141935, 11983713, 11983713, builder2, builder, music)
-            : biome(true, 0.5F, 0.8F, 937679, 329011, null, null, builder2, builder, music);
+            ? biome(true, 0.5F, 0.8F, 6141935, 6141935, 11983713, 11983713, null, builder2, builder, music)
+            : biome(true, 0.5F, 0.8F, 937679, 329011, null, null, null, builder2, builder, music);
     }
 
     public static Biome frozenPeaks(HolderGetter<PlacedFeature> holderGetter, HolderGetter<ConfiguredWorldCarver<?>> holderGetter2) {

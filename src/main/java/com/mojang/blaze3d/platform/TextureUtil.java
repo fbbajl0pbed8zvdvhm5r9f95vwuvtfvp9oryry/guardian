@@ -1,7 +1,11 @@
 package com.mojang.blaze3d.platform;
 
 import com.mojang.blaze3d.DontObfuscate;
+import com.mojang.blaze3d.buffers.BufferType;
+import com.mojang.blaze3d.buffers.BufferUsage;
+import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.InputStream;
@@ -10,8 +14,8 @@ import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.file.Path;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.IntUnaryOperator;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.lwjgl.system.MemoryUtil;
@@ -23,11 +27,6 @@ public class TextureUtil {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final int MIN_MIPMAP_LEVEL = 0;
     private static final int DEFAULT_IMAGE_BUFFER_SIZE = 8192;
-
-    private static void bind(int i) {
-        RenderSystem.assertOnRenderThread();
-        GlStateManager._bindTexture(i);
-    }
 
     public static ByteBuffer readResource(InputStream inputStream) throws IOException {
         ReadableByteChannel readableByteChannel = Channels.newChannel(inputStream);
@@ -53,30 +52,54 @@ public class TextureUtil {
         }
     }
 
-    public static void writeAsPNG(Path path, String string, int i, int j, int k, int l) {
-        writeAsPNG(path, string, i, j, k, l, null);
-    }
-
-    public static void writeAsPNG(Path path, String string, int i, int j, int k, int l, @Nullable IntUnaryOperator intUnaryOperator) {
+    public static void writeAsPNG(Path path, String string, GpuTexture gpuTexture, int i, IntUnaryOperator intUnaryOperator) {
         RenderSystem.assertOnRenderThread();
-        bind(i);
+        int j = 0;
 
-        for (int m = 0; m <= j; m++) {
-            int n = k >> m;
-            int o = l >> m;
+        for (int k = 0; k <= i; k++) {
+            j += gpuTexture.getFormat().pixelSize() * gpuTexture.getWidth(k) * gpuTexture.getHeight(k);
+        }
 
-            try (NativeImage nativeImage = new NativeImage(n, o, false)) {
-                nativeImage.downloadTexture(m, false);
-                if (intUnaryOperator != null) {
-                    nativeImage.applyToAllPixels(intUnaryOperator);
+        GpuBuffer gpuBuffer = new GpuBuffer(BufferType.PIXEL_PACK, BufferUsage.STATIC_READ, j);
+        Runnable runnable = () -> {
+            try (GpuBuffer.ReadView readView = gpuBuffer.read()) {
+                int jx = 0;
+
+                for (int k = 0; k <= i; k++) {
+                    int lx = gpuTexture.getWidth(k);
+                    int mx = gpuTexture.getHeight(k);
+
+                    try (NativeImage nativeImage = new NativeImage(lx, mx, false)) {
+                        for (int n = 0; n < mx; n++) {
+                            for (int o = 0; o < lx; o++) {
+                                int p = readView.data().getInt(jx + (o + n * lx) * gpuTexture.getFormat().pixelSize());
+                                nativeImage.setPixelABGR(o, n, intUnaryOperator.applyAsInt(p));
+                            }
+                        }
+
+                        Path path2 = path.resolve(string + "_" + k + ".png");
+                        nativeImage.writeToFile(path2);
+                        LOGGER.debug("Exported png to: {}", path2.toAbsolutePath());
+                    } catch (IOException iOException) {
+                        LOGGER.debug("Unable to write: ", iOException);
+                    }
+
+                    jx += gpuTexture.getFormat().pixelSize() * lx * mx;
                 }
-
-                Path path2 = path.resolve(string + "_" + m + ".png");
-                nativeImage.writeToFile(path2);
-                LOGGER.debug("Exported png to: {}", path2.toAbsolutePath());
-            } catch (IOException iOException) {
-                LOGGER.debug("Unable to write: ", iOException);
             }
+
+            gpuBuffer.close();
+        };
+        AtomicInteger atomicInteger = new AtomicInteger();
+        int l = 0;
+
+        for (int m = 0; m <= i; m++) {
+            gpuTexture.copyToBuffer(gpuBuffer, l, () -> {
+                if (atomicInteger.getAndIncrement() == i) {
+                    runnable.run();
+                }
+            }, m);
+            l += gpuTexture.getFormat().pixelSize() * gpuTexture.getWidth(m) * gpuTexture.getHeight(m);
         }
     }
 

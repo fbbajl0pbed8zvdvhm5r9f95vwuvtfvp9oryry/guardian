@@ -1,8 +1,11 @@
 package com.mojang.blaze3d.textures;
 
 import com.mojang.blaze3d.GpuOutOfMemoryException;
+import com.mojang.blaze3d.buffers.BufferType;
+import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.nio.IntBuffer;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
@@ -165,6 +168,67 @@ public class GpuTexture implements AutoCloseable {
             }
         } else {
             throw new IllegalArgumentException("Invalid mipLevel " + i + ", must be >= 0 and < " + this.mipLevels);
+        }
+    }
+
+    public void copyToBuffer(GpuBuffer gpuBuffer, int i, Runnable runnable, int j) {
+        this.copyToBuffer(gpuBuffer, i, runnable, j, 0, 0, this.getWidth(j), this.getHeight(j));
+    }
+
+    public void copyToBuffer(GpuBuffer gpuBuffer, int i, Runnable runnable, int j, int k, int l, int m, int n) {
+        if (j >= 0 && j < this.mipLevels) {
+            if (this.getWidth(j) * this.getHeight(j) * this.format.pixelSize() + i > gpuBuffer.size()) {
+                throw new IllegalArgumentException(
+                    "Buffer of size "
+                        + gpuBuffer.size()
+                        + " is not large enough to hold "
+                        + m
+                        + "x"
+                        + n
+                        + " pixels ("
+                        + this.format.pixelSize()
+                        + " bytes each) starting from offset "
+                        + i
+                );
+            }
+
+            if (gpuBuffer.type() != BufferType.PIXEL_PACK) {
+                throw new IllegalArgumentException("Buffer of type " + gpuBuffer.type() + " cannot be used to retrieve a texture");
+            }
+
+            if (k + m <= this.getWidth(j) && l + n <= this.getHeight(j)) {
+                int o = GlStateManager.glGenFramebuffers();
+                GlStateManager._glBindFramebuffer(36008, o);
+                gpuBuffer.bind();
+                GlStateManager._glFramebufferTexture2D(36008, 36064, 3553, this.id, j);
+                GlStateManager._pixelStore(3330, m);
+                GlStateManager._readPixels(k, l, m, n, this.format.glExternalFormatId(), this.format.glType(), i);
+                RenderSystem.queueFencedTask(runnable);
+                GlStateManager._glBindFramebuffer(36008, 0);
+                GlStateManager._glDeleteFramebuffers(o);
+                gpuBuffer.unbind();
+                int p = GlStateManager._getError();
+                if (p != 0) {
+                    throw new IllegalStateException("Couldn't perform copyTobuffer for texture " + this.label + ": GL error " + p);
+                }
+            } else {
+                throw new IllegalArgumentException(
+                    "Copy source texture ("
+                        + this.getWidth(j)
+                        + "x"
+                        + this.getHeight(j)
+                        + ") is not large enough to read a rectangle of "
+                        + m
+                        + "x"
+                        + n
+                        + " from "
+                        + k
+                        + ","
+                        + l
+                );
+            }
+        } else {
+            throw new IllegalArgumentException("Invalid mipLevel " + j + ", must be >= 0 and < " + this.mipLevels);
         }
     }
 

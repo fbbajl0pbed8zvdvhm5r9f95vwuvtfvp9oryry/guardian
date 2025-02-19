@@ -130,6 +130,10 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
                 BiomeColors.FOLIAGE_COLOR_RESOLVER, new BlockTintCache(blockPos -> this.calculateBlockTint(blockPos, BiomeColors.FOLIAGE_COLOR_RESOLVER))
             );
             object2ObjectArrayMap.put(
+                BiomeColors.DRY_FOLIAGE_COLOR_RESOLVER,
+                new BlockTintCache(blockPos -> this.calculateBlockTint(blockPos, BiomeColors.DRY_FOLIAGE_COLOR_RESOLVER))
+            );
+            object2ObjectArrayMap.put(
                 BiomeColors.WATER_COLOR_RESOLVER, new BlockTintCache(blockPos -> this.calculateBlockTint(blockPos, BiomeColors.WATER_COLOR_RESOLVER))
             );
         }

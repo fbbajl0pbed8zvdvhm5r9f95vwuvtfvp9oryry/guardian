@@ -91,7 +91,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.entity.animal.FlyingAnimal;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -1278,7 +1278,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
                     vec33 = new Vec3(vec33.x, 0.0, vec33.z).normalize();
                     d = Math.acos(vec33.dot(vec32));
                 } else {
-                    d = 0.0;
+                    d = (float) Math.PI;
                 }
 
                 float g = blocksAttacks.resolveBlockedDamage(damageSource, f, d);

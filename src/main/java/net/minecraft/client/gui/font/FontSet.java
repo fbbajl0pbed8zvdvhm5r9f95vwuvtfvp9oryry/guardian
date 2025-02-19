@@ -61,7 +61,7 @@ public class FontSet implements AutoCloseable {
     }
 
     private void resetTextures() {
-        this.closeTextures();
+        this.textures.clear();
         this.glyphs.clear();
         this.glyphInfos.clear();
         this.glyphsByWidth.clear();
@@ -98,14 +98,6 @@ public class FontSet implements AutoCloseable {
 
     @Override
     public void close() {
-        this.closeTextures();
-    }
-
-    private void closeTextures() {
-        for (FontTexture fontTexture : this.textures) {
-            fontTexture.close();
-        }
-
         this.textures.clear();
     }
 

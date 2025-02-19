@@ -374,6 +374,8 @@ public class LayerDefinitions {
         builder.put(ModelLayers.SHEEP_BABY, layerDefinition41.apply(SheepModel.BABY_TRANSFORMER));
         builder.put(ModelLayers.SHEEP_WOOL, layerDefinition42);
         builder.put(ModelLayers.SHEEP_BABY_WOOL, layerDefinition42.apply(SheepModel.BABY_TRANSFORMER));
+        builder.put(ModelLayers.SHEEP_WOOL_UNDERCOAT, layerDefinition41);
+        builder.put(ModelLayers.SHEEP_BABY_WOOL_UNDERCOAT, layerDefinition41.apply(SheepModel.BABY_TRANSFORMER));
         builder.put(ModelLayers.SHIELD, ShieldModel.createLayer());
         builder.put(ModelLayers.SHULKER, ShulkerModel.createBodyLayer());
         builder.put(ModelLayers.SHULKER_BOX, ShulkerModel.createBoxLayer());

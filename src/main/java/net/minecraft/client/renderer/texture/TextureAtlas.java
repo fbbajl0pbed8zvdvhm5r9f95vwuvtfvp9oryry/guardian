@@ -89,7 +89,7 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable 
     @Override
     public void dumpContents(ResourceLocation resourceLocation, Path path) throws IOException {
         String string = resourceLocation.toDebugFileName();
-        TextureUtil.writeAsPNG(path, string, this.getId(), this.mipLevel, this.width, this.height);
+        TextureUtil.writeAsPNG(path, string, this.getTexture(), this.mipLevel, i -> i);
         dumpSpriteNames(path, string, this.texturesByName);
     }
 

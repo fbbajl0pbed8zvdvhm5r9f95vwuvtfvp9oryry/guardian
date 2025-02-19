@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.SheepModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.SheepWoolLayer;
+import net.minecraft.client.renderer.entity.layers.SheepWoolUndercoatLayer;
 import net.minecraft.client.renderer.entity.state.SheepRenderState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.sheep.Sheep;
@@ -15,6 +16,7 @@ public class SheepRenderer extends AgeableMobRenderer<Sheep, SheepRenderState, S
 
     public SheepRenderer(EntityRendererProvider.Context context) {
         super(context, new SheepModel(context.bakeLayer(ModelLayers.SHEEP)), new SheepModel(context.bakeLayer(ModelLayers.SHEEP_BABY)), 0.7F);
+        this.addLayer(new SheepWoolUndercoatLayer(this, context.getModelSet()));
         this.addLayer(new SheepWoolLayer(this, context.getModelSet()));
     }
 

@@ -365,7 +365,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         this.dropChances = compoundTag.read("drop_chances", DropChances.CODEC, registryOps).orElse(DropChances.DEFAULT);
         this.readLeashData(compoundTag);
         this.setLeftHanded(compoundTag.getBoolean("LeftHanded"));
-        this.lootTable = compoundTag.read("DeathLoothTable", LootTable.KEY_CODEC);
+        this.lootTable = compoundTag.read("DeathLootTable", LootTable.KEY_CODEC);
         this.lootTableSeed = compoundTag.getLongOrDefault("DeathLootTableSeed", 0L);
         this.setNoAi(compoundTag.getBoolean("NoAI"));
     }

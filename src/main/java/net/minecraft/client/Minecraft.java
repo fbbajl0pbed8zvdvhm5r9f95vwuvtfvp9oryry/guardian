@@ -40,7 +40,6 @@ import java.io.UncheckedIOException;
 import java.lang.management.ManagementFactory;
 import java.net.Proxy;
 import java.net.SocketAddress;
-import java.nio.ByteBuffer;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
@@ -141,10 +140,10 @@ import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.ClientPackSource;
+import net.minecraft.client.resources.DryFoliageColorReloadListener;
 import net.minecraft.client.resources.FoliageColorReloadListener;
 import net.minecraft.client.resources.GrassColorReloadListener;
 import net.minecraft.client.resources.MapDecorationTextureManager;
@@ -516,6 +515,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.updateFontOptions();
         this.resourceManager.registerReloadListener(new GrassColorReloadListener());
         this.resourceManager.registerReloadListener(new FoliageColorReloadListener());
+        this.resourceManager.registerReloadListener(new DryFoliageColorReloadListener());
         this.window.setErrorSection("Startup");
         RenderSystem.setupDefaultState(0, 0, this.window.getWidth(), this.window.getHeight());
         this.window.setErrorSection("Post startup");
@@ -1203,7 +1203,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         this.window.setErrorSection("Render");
-        profilerFiller.push("sound");
+        profilerFiller.push("gpuAsync");
+        RenderSystem.executePendingTasks();
+        profilerFiller.popPush("sound");
         this.soundManager.updateSource(this.gameRenderer.getMainCamera());
         profilerFiller.popPush("toasts");
         this.toastManager.update();
@@ -2633,44 +2635,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         return var12;
-    }
-
-    private Component grabHugeScreenshot(File file, int i, int j, int k, int l) {
-        try {
-            ByteBuffer byteBuffer = GlUtil.allocateMemory(i * j * 3);
-            Screenshot screenshot = new Screenshot(file, k, l, j);
-            float f = (float)k / i;
-            float g = (float)l / j;
-            float h = f > g ? f : g;
-
-            for (int m = (l - 1) / j * j; m >= 0; m -= j) {
-                for (int n = 0; n < k; n += i) {
-                    RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
-                    float o = (k - i) / 2.0F * 2.0F - n * 2;
-                    float p = (l - j) / 2.0F * 2.0F - m * 2;
-                    o /= i;
-                    p /= j;
-                    this.gameRenderer.renderZoomed(h, o, p);
-                    byteBuffer.clear();
-                    RenderSystem.pixelStore(3333, 1);
-                    RenderSystem.pixelStore(3317, 1);
-                    RenderSystem.readPixels(0, 0, i, j, 32992, 5121, byteBuffer);
-                    screenshot.addRegion(byteBuffer, n, m, i, j);
-                }
-
-                screenshot.saveRow();
-            }
-
-            File file2 = screenshot.close();
-            GlUtil.freeMemory(byteBuffer);
-            Component component = Component.literal(file2.getName())
-                .withStyle(ChatFormatting.UNDERLINE)
-                .withStyle(style -> style.withClickEvent(new ClickEvent.OpenFile(file2.getAbsoluteFile())));
-            return Component.translatable("screenshot.success", component);
-        } catch (Exception exception) {
-            LOGGER.warn("Couldn't save screenshot", exception);
-            return Component.translatable("screenshot.failure", exception.getMessage());
-        }
     }
 
     @Nullable

@@ -88,8 +88,6 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
         } catch (Exception exception) {
             LOGGER.warn("Failed to close texture {}", resourceLocation, exception);
         }
-
-        abstractTexture.releaseId();
     }
 
     public AbstractTexture getTexture(ResourceLocation resourceLocation) {
