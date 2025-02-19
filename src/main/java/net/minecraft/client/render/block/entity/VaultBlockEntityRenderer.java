@@ -9,8 +9,8 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.ItemEntityRenderer;
 import net.minecraft.client.render.entity.state.ItemStackEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
@@ -35,7 +35,7 @@ public class VaultBlockEntityRenderer implements BlockEntityRenderer<VaultBlockE
             if (world != null) {
                 ItemStack itemStack = vaultBlockEntity.getSharedData().getDisplayItem();
                 if (!itemStack.isEmpty()) {
-                    this.itemModelManager.clearAndUpdate(this.itemRenderState.itemRenderState, itemStack, ModelTransformationMode.GROUND, world, null, 0);
+                    this.itemModelManager.clearAndUpdate(this.itemRenderState.itemRenderState, itemStack, ItemDisplayContext.GROUND, world, null, 0);
                     this.itemRenderState.renderedAmount = ItemStackEntityRenderState.getRenderedAmount(itemStack.getCount());
                     this.itemRenderState.seed = ItemStackEntityRenderState.getSeed(itemStack);
                     VaultClientData vaultClientData = vaultBlockEntity.getClientData();

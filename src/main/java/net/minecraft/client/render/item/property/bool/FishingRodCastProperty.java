@@ -8,8 +8,8 @@ import net.minecraft.client.render.entity.FishingBobberEntityRenderer;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.util.Arm;
 
 @Environment(EnvType.CLIENT)
@@ -17,7 +17,7 @@ public record FishingRodCastProperty() implements BooleanProperty {
     public static final MapCodec<FishingRodCastProperty> CODEC = MapCodec.unit(new FishingRodCastProperty());
 
     @Override
-    public boolean test(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed, ModelTransformationMode transformationMode) {
+    public boolean test(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed, ItemDisplayContext displayContext) {
         if (entity instanceof PlayerEntity playerEntity && playerEntity.fishHook != null) {
             Arm arm = FishingBobberEntityRenderer.getArmHoldingRod(playerEntity);
             return entity.getStackInArm(arm) == stack;

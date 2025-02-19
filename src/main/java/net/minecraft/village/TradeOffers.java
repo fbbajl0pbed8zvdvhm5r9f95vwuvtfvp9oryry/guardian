@@ -734,12 +734,12 @@ public class TradeOffers {
         .add(
             Pair.of(
                 new TradeOffers.Factory[]{
-                    new TradeOffers.BuyItemFactory(createPotion(Potions.WATER), 1, 1, 1),
-                    new TradeOffers.BuyItemFactory(Items.WATER_BUCKET, 1, 1, 1, 2),
-                    new TradeOffers.BuyItemFactory(Items.MILK_BUCKET, 1, 1, 1, 2),
-                    new TradeOffers.BuyItemFactory(Items.FERMENTED_SPIDER_EYE, 1, 1, 1, 3),
-                    new TradeOffers.BuyItemFactory(Items.BAKED_POTATO, 4, 1, 1),
-                    new TradeOffers.BuyItemFactory(Items.HAY_BLOCK, 1, 1, 1)
+                    new TradeOffers.BuyItemFactory(createPotion(Potions.WATER), 2, 1, 1),
+                    new TradeOffers.BuyItemFactory(Items.WATER_BUCKET, 1, 2, 1, 2),
+                    new TradeOffers.BuyItemFactory(Items.MILK_BUCKET, 1, 2, 1, 2),
+                    new TradeOffers.BuyItemFactory(Items.FERMENTED_SPIDER_EYE, 1, 2, 1, 3),
+                    new TradeOffers.BuyItemFactory(Items.BAKED_POTATO, 4, 2, 1),
+                    new TradeOffers.BuyItemFactory(Items.HAY_BLOCK, 1, 2, 1)
                 },
                 2
             )

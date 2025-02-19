@@ -1,9 +1,7 @@
 package net.minecraft.client.texture;
 
 import com.mojang.blaze3d.platform.GlConst;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.TextureUtil;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.jtracy.MemoryPool;
 import com.mojang.jtracy.TracyClient;
 import com.mojang.logging.LogUtils;
@@ -81,7 +79,7 @@ public final class NativeImage implements AutoCloseable {
         }
     }
 
-    private NativeImage(NativeImage.Format format, int width, int height, boolean useStb, long pointer) {
+    public NativeImage(NativeImage.Format format, int width, int height, boolean useStb, long pointer) {
         if (width > 0 && height > 0) {
             this.format = format;
             this.width = width;
@@ -247,7 +245,7 @@ public final class NativeImage implements AutoCloseable {
      * 
      * @param color the color, with red at smallest and alpha at biggest bits
      */
-    private void setColor(int x, int y, int color) {
+    public void setColor(int x, int y, int color) {
         if (this.format != NativeImage.Format.RGBA) {
             throw new IllegalArgumentException(String.format(Locale.ROOT, "setPixelRGBA only works on RGBA images; have %s", this.format));
         }
@@ -283,22 +281,6 @@ public final class NativeImage implements AutoCloseable {
         }
 
         return nativeImage;
-    }
-
-    public void apply(IntUnaryOperator operator) {
-        if (this.format != NativeImage.Format.RGBA) {
-            throw new IllegalArgumentException(String.format(Locale.ROOT, "function application only works on RGBA images; have %s", this.format));
-        }
-
-        this.checkAllocated();
-        int i = this.width * this.height;
-        IntBuffer intBuffer = MemoryUtil.memIntBuffer(this.pointer, i);
-
-        for (int j = 0; j < i; j++) {
-            int k = ColorHelper.fromAbgr(intBuffer.get(j));
-            int l = operator.applyAsInt(k);
-            intBuffer.put(j, ColorHelper.toAbgr(l));
-        }
     }
 
     public int[] copyPixelsAbgr() {
@@ -351,41 +333,6 @@ public final class NativeImage implements AutoCloseable {
         }
 
         return is;
-    }
-
-    public void loadFromTextureImage(int level, boolean removeAlpha) {
-        RenderSystem.assertOnRenderThread();
-        this.checkAllocated();
-        this.format.setPackAlignment();
-        GlStateManager._getTexImage(GlConst.GL_TEXTURE_2D, level, this.format.toGl(), 5121, this.pointer);
-        if (removeAlpha && this.format.hasAlpha()) {
-            for (int i = 0; i < this.getHeight(); i++) {
-                for (int j = 0; j < this.getWidth(); j++) {
-                    this.setColor(j, i, this.getColor(j, i) | 255 << this.format.getAlphaOffset());
-                }
-            }
-        }
-    }
-
-    public void readDepthComponent(float unused) {
-        RenderSystem.assertOnRenderThread();
-        if (this.format.getChannelCount() != 1) {
-            throw new IllegalStateException("Depth buffer must be stored in NativeImage with 1 component.");
-        }
-
-        this.checkAllocated();
-        this.format.setPackAlignment();
-        GlStateManager._readPixels(0, 0, this.width, this.height, GlConst.GL_DEPTH_COMPONENT, GlConst.GL_UNSIGNED_BYTE, this.pointer);
-    }
-
-    /**
-     * Use {@code upload} to upload this image to GL so it can be used later. This
-     * method is not used in vanilla, and its side effects are not yet known.
-     */
-    public void drawPixels() {
-        RenderSystem.assertOnRenderThread();
-        this.format.setUnpackAlignment();
-        GlStateManager._glDrawPixels(this.width, this.height, this.format.toGl(), GlConst.GL_UNSIGNED_BYTE, this.pointer);
     }
 
     public void writeTo(File path) throws IOException {
@@ -501,25 +448,6 @@ public final class NativeImage implements AutoCloseable {
         }
     }
 
-    public void mirrorVertically() {
-        this.checkAllocated();
-        int i = this.format.getChannelCount();
-        int j = this.getWidth() * i;
-        long l = MemoryUtil.nmemAlloc(j);
-
-        try {
-            for (int k = 0; k < this.getHeight() / 2; k++) {
-                int m = k * this.getWidth() * i;
-                int n = (this.getHeight() - 1 - k) * this.getWidth() * i;
-                MemoryUtil.memCopy(this.pointer + m, l, j);
-                MemoryUtil.memCopy(this.pointer + n, this.pointer + m, j);
-                MemoryUtil.memCopy(l, this.pointer + n, j);
-            }
-        } finally {
-            MemoryUtil.nmemFree(l);
-        }
-    }
-
     public void resizeSubRectTo(int x, int y, int width, int height, NativeImage targetImage) {
         this.checkAllocated();
         if (targetImage.getFormat() != this.format) {
@@ -613,16 +541,6 @@ public final class NativeImage implements AutoCloseable {
 
         public int getChannelCount() {
             return this.channelCount;
-        }
-
-        public void setPackAlignment() {
-            RenderSystem.assertOnRenderThread();
-            GlStateManager._pixelStore(GlConst.GL_PACK_ALIGNMENT, this.getChannelCount());
-        }
-
-        public void setUnpackAlignment() {
-            RenderSystem.assertOnRenderThread();
-            GlStateManager._pixelStore(GlConst.GL_UNPACK_ALIGNMENT, this.getChannelCount());
         }
 
         public int toGl() {

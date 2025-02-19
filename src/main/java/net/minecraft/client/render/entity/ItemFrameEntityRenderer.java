@@ -18,8 +18,8 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.type.MapIdComponent;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.ItemFrameEntity;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.item.map.MapState;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
@@ -141,7 +141,7 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
         super.updateRenderState(itemFrameEntity, itemFrameEntityRenderState, f);
         itemFrameEntityRenderState.facing = itemFrameEntity.getHorizontalFacing();
         ItemStack itemStack = itemFrameEntity.getHeldItemStack();
-        this.itemModelManager.updateForNonLivingEntity(itemFrameEntityRenderState.itemRenderState, itemStack, ModelTransformationMode.FIXED, itemFrameEntity);
+        this.itemModelManager.updateForNonLivingEntity(itemFrameEntityRenderState.itemRenderState, itemStack, ItemDisplayContext.FIXED, itemFrameEntity);
         itemFrameEntityRenderState.rotation = itemFrameEntity.getRotation();
         itemFrameEntityRenderState.glow = itemFrameEntity.getType() == EntityType.GLOW_ITEM_FRAME;
         itemFrameEntityRenderState.mapId = null;

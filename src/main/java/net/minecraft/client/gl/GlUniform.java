@@ -48,7 +48,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
         return GlStateManager._glGetUniformLocation(program, name);
     }
 
-    public static void uniform1(int location, int value) {
+    public static void setUniform(int location, int value) {
         RenderSystem.glUniform1i(location, value);
     }
 
@@ -63,7 +63,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
         }
 
         if (this.type.isIntegerData()) {
-            this.uploadIntOrIVecData((int)fs[0], (int)fs[1], (int)fs[2]);
+            this.setIntOrVector((int)fs[0], (int)fs[1], (int)fs[2]);
         } else {
             this.set(Arrays.copyOfRange(fs, 0, count));
         }
@@ -88,7 +88,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
         return this.name;
     }
 
-    public GlUniform.UniformType getDataType() {
+    public GlUniform.UniformType getType() {
         return this.type;
     }
 
@@ -129,7 +129,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
         this.floatData.flip();
     }
 
-    private void uploadIntOrIVecData(int x, int y, int z) {
+    private void setIntOrVector(int x, int y, int z) {
         this.intData.position(0);
         if (this.type == GlUniform.UniformType.INT || this.type == GlUniform.UniformType.IVEC3) {
             this.intData.put(0, x);

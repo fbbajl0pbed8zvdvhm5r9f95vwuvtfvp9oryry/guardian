@@ -13,8 +13,8 @@ import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.render.model.ModelSettings;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
@@ -34,14 +34,14 @@ public class MissingItemModel implements ItemModel {
         ItemRenderState state,
         ItemStack stack,
         ItemModelManager resolver,
-        ModelTransformationMode transformationMode,
+        ItemDisplayContext displayContext,
         @Nullable ClientWorld world,
         @Nullable LivingEntity user,
         int seed
     ) {
         ItemRenderState.LayerRenderState layerRenderState = state.newLayer();
         layerRenderState.setRenderLayer(TexturedRenderLayers.getEntityCutout());
-        this.settings.addSettings(layerRenderState, transformationMode);
+        this.settings.addSettings(layerRenderState, displayContext);
         layerRenderState.setVector(this.vector);
         layerRenderState.getQuads().addAll(this.quads);
     }

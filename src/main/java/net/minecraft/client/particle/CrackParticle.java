@@ -8,9 +8,9 @@ import net.minecraft.client.texture.MissingSprite;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.particle.ItemStackParticleEffect;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.SimpleParticleType;
@@ -84,7 +84,7 @@ public class CrackParticle extends SpriteBillboardParticle {
         private final ItemRenderState itemRenderState = new ItemRenderState();
 
         protected ItemRenderState getItemRenderState(ItemStack stack, ClientWorld world) {
-            MinecraftClient.getInstance().getItemModelManager().clearAndUpdate(this.itemRenderState, stack, ModelTransformationMode.GROUND, world, null, 0);
+            MinecraftClient.getInstance().getItemModelManager().clearAndUpdate(this.itemRenderState, stack, ItemDisplayContext.GROUND, world, null, 0);
             return this.itemRenderState;
         }
     }

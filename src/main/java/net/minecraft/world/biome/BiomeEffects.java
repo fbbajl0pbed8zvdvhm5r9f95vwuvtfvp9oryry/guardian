@@ -21,6 +21,7 @@ public class BiomeEffects {
                 Codec.INT.fieldOf("water_fog_color").forGetter(effects -> effects.waterFogColor),
                 Codec.INT.fieldOf("sky_color").forGetter(effects -> effects.skyColor),
                 Codec.INT.optionalFieldOf("foliage_color").forGetter(effects -> effects.foliageColor),
+                Codec.INT.optionalFieldOf("dry_foliage_color").forGetter(effects -> effects.dryFoliageColor),
                 Codec.INT.optionalFieldOf("grass_color").forGetter(effects -> effects.grassColor),
                 BiomeEffects.GrassColorModifier.CODEC
                     .optionalFieldOf("grass_color_modifier", BiomeEffects.GrassColorModifier.NONE)
@@ -30,7 +31,7 @@ public class BiomeEffects {
                 BiomeMoodSound.CODEC.optionalFieldOf("mood_sound").forGetter(effects -> effects.moodSound),
                 BiomeAdditionsSound.CODEC.optionalFieldOf("additions_sound").forGetter(effects -> effects.additionsSound),
                 Pool.createCodec(MusicSound.CODEC).optionalFieldOf("music").forGetter(effects -> effects.music),
-                Codec.FLOAT.fieldOf("music_volume").orElse(1.0F).forGetter(biomeEffects -> biomeEffects.musicVolume)
+                Codec.FLOAT.fieldOf("music_volume").orElse(1.0F).forGetter(effects -> effects.musicVolume)
             )
             .apply(instance, BiomeEffects::new)
     );
@@ -39,6 +40,7 @@ public class BiomeEffects {
     private final int waterFogColor;
     private final int skyColor;
     private final Optional<Integer> foliageColor;
+    private final Optional<Integer> dryFoliageColor;
     private final Optional<Integer> grassColor;
     private final BiomeEffects.GrassColorModifier grassColorModifier;
     private final Optional<BiomeParticleConfig> particleConfig;
@@ -54,6 +56,7 @@ public class BiomeEffects {
         int waterFogColor,
         int skyColor,
         Optional<Integer> foliageColor,
+        Optional<Integer> dryFoliageColor,
         Optional<Integer> grassColor,
         BiomeEffects.GrassColorModifier grassColorModifier,
         Optional<BiomeParticleConfig> particleConfig,
@@ -68,6 +71,7 @@ public class BiomeEffects {
         this.waterFogColor = waterFogColor;
         this.skyColor = skyColor;
         this.foliageColor = foliageColor;
+        this.dryFoliageColor = dryFoliageColor;
         this.grassColor = grassColor;
         this.grassColorModifier = grassColorModifier;
         this.particleConfig = particleConfig;
@@ -96,6 +100,10 @@ public class BiomeEffects {
 
     public Optional<Integer> getFoliageColor() {
         return this.foliageColor;
+    }
+
+    public Optional<Integer> getDryFoliageColor() {
+        return this.dryFoliageColor;
     }
 
     public Optional<Integer> getGrassColor() {
@@ -158,6 +166,7 @@ public class BiomeEffects {
         private OptionalInt waterFogColor = OptionalInt.empty();
         private OptionalInt skyColor = OptionalInt.empty();
         private Optional<Integer> foliageColor = Optional.empty();
+        private Optional<Integer> dryFoliageColor = Optional.empty();
         private Optional<Integer> grassColor = Optional.empty();
         private BiomeEffects.GrassColorModifier grassColorModifier = BiomeEffects.GrassColorModifier.NONE;
         private Optional<BiomeParticleConfig> particleConfig = Optional.empty();
@@ -189,6 +198,11 @@ public class BiomeEffects {
 
         public BiomeEffects.Builder foliageColor(int foliageColor) {
             this.foliageColor = Optional.of(foliageColor);
+            return this;
+        }
+
+        public BiomeEffects.Builder dryFoliageColor(int dryFoliageColor) {
+            this.dryFoliageColor = Optional.of(dryFoliageColor);
             return this;
         }
 
@@ -253,6 +267,7 @@ public class BiomeEffects {
                 this.waterFogColor.orElseThrow(() -> new IllegalStateException("Missing 'water fog' color.")),
                 this.skyColor.orElseThrow(() -> new IllegalStateException("Missing 'sky' color.")),
                 this.foliageColor,
+                this.dryFoliageColor,
                 this.grassColor,
                 this.grassColorModifier,
                 this.particleConfig,

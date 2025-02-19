@@ -46,7 +46,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
 
     public void upload(SpriteLoader.StitchResult stitchResult) {
         LOGGER.info("Created: {}x{}x{} {}-atlas", stitchResult.width(), stitchResult.height(), stitchResult.mipLevel(), this.id);
-        this.field_56974 = new DrawableTexture(this.id::toString, TextureType.RGBA8, stitchResult.width(), stitchResult.height(), stitchResult.mipLevel() + 1);
+        this.glTexture = new DrawableTexture(this.id::toString, TextureType.RGBA8, stitchResult.width(), stitchResult.height(), stitchResult.mipLevel() + 1);
         this.width = stitchResult.width();
         this.height = stitchResult.height();
         this.mipLevel = stitchResult.mipLevel();
@@ -65,7 +65,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
             list.add(sprite.getContents());
 
             try {
-                sprite.upload(this.field_56974);
+                sprite.upload(this.glTexture);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.create(throwable, "Stitching texture atlas");
                 CrashReportSection crashReportSection = crashReport.addElement("Texture being stitched together");
@@ -87,7 +87,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
     @Override
     public void save(Identifier id, Path path) throws IOException {
         String string = id.toUnderscoreSeparatedString();
-        TextureUtil.writeAsPNG(path, string, this.getGlId(), this.mipLevel, this.width, this.height);
+        TextureUtil.writeAsPNG(path, string, this.getGlTexture(), this.mipLevel, color -> color);
         dumpAtlasInfos(path, string, this.sprites);
     }
 
@@ -115,9 +115,9 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
     }
 
     public void tickAnimatedSprites() {
-        if (this.field_56974 != null) {
+        if (this.glTexture != null) {
             for (Sprite.TickableAnimation tickableAnimation : this.animatedSprites) {
-                tickableAnimation.tick(this.field_56974);
+                tickableAnimation.tick(this.glTexture);
             }
         }
     }

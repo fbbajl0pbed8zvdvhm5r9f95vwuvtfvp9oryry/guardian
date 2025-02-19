@@ -8,15 +8,15 @@ import net.minecraft.util.TriState;
 @Environment(EnvType.CLIENT)
 public abstract class AbstractTexture implements AutoCloseable {
     @Nullable
-    protected DrawableTexture field_56974;
+    protected DrawableTexture glTexture;
     protected boolean bilinear;
 
     public void setClamp(boolean clamp) {
-        if (this.field_56974 == null) {
+        if (this.glTexture == null) {
             throw new IllegalStateException("Texture does not exist, can't change its clamp before something initializes it");
         }
 
-        this.field_56974.setClamp(clamp ? ClampedTexture.CLAMP_TO_EDGE : ClampedTexture.REPEAT);
+        this.glTexture.setClamp(clamp ? ClampedTexture.CLAMP_TO_EDGE : ClampedTexture.REPEAT);
     }
 
     public void setFilter(TriState bilinear, boolean mipmap) {
@@ -24,45 +24,34 @@ public abstract class AbstractTexture implements AutoCloseable {
     }
 
     public void setFilter(boolean bilinear, boolean mipmap) {
-        if (this.field_56974 == null) {
+        if (this.glTexture == null) {
             throw new IllegalStateException("Texture does not exist, can't get change its filter before something initializes it");
         }
 
-        this.field_56974.setFilter(bilinear ? FilteredTexture.LINEAR : FilteredTexture.NEAREST, mipmap);
-    }
-
-    public int getGlId() {
-        if (this.field_56974 == null) {
-            throw new IllegalStateException("Texture does not exist, can't get its ID before something initializes it");
-        } else {
-            return this.field_56974.getGlId();
-        }
-    }
-
-    public void clearGlId() {
-        if (this.field_56974 != null) {
-            this.field_56974.close();
-            this.field_56974 = null;
-        }
+        this.glTexture.setFilter(bilinear ? FilteredTexture.LINEAR : FilteredTexture.NEAREST, mipmap);
     }
 
     public void bindTexture() {
-        if (this.field_56974 == null) {
+        if (this.glTexture == null) {
             throw new IllegalStateException("Texture does not exist, can't bind it before something initializes it");
         }
 
-        this.field_56974.bindTexture();
+        this.glTexture.bindTexture();
     }
 
     @Override
     public void close() {
+        if (this.glTexture != null) {
+            this.glTexture.close();
+            this.glTexture = null;
+        }
     }
 
-    public DrawableTexture get() {
-        if (this.field_56974 == null) {
+    public DrawableTexture getGlTexture() {
+        if (this.glTexture == null) {
             throw new IllegalStateException("Texture does not exist, can't get it before something initializes it");
         } else {
-            return this.field_56974;
+            return this.glTexture;
         }
     }
 }

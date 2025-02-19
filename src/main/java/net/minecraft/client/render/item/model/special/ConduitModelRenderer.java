@@ -11,7 +11,7 @@ import net.minecraft.client.render.block.entity.ConduitBlockEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.item.ModelTransformationMode;
+import net.minecraft.item.ItemDisplayContext;
 
 @Environment(EnvType.CLIENT)
 public class ConduitModelRenderer implements SimpleSpecialModelRenderer {
@@ -22,9 +22,7 @@ public class ConduitModelRenderer implements SimpleSpecialModelRenderer {
     }
 
     @Override
-    public void render(
-        ModelTransformationMode modelTransformationMode, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, boolean glint
-    ) {
+    public void render(ItemDisplayContext displayContext, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, boolean glint) {
         VertexConsumer vertexConsumer = ConduitBlockEntityRenderer.BASE_TEXTURE.getVertexConsumer(vertexConsumers, RenderLayer::getEntitySolid);
         matrices.push();
         matrices.translate(0.5F, 0.5F, 0.5F);

@@ -7,29 +7,29 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 
 @Environment(EnvType.CLIENT)
-public record DisplayContextProperty() implements SelectProperty<ModelTransformationMode> {
-    public static final Codec<ModelTransformationMode> VALUE_CODEC = ModelTransformationMode.CODEC;
-    public static final SelectProperty.Type<DisplayContextProperty, ModelTransformationMode> TYPE = SelectProperty.Type.create(
+public record DisplayContextProperty() implements SelectProperty<ItemDisplayContext> {
+    public static final Codec<ItemDisplayContext> VALUE_CODEC = ItemDisplayContext.CODEC;
+    public static final SelectProperty.Type<DisplayContextProperty, ItemDisplayContext> TYPE = SelectProperty.Type.create(
         MapCodec.unit(new DisplayContextProperty()), VALUE_CODEC
     );
 
-    public ModelTransformationMode getValue(
-        ItemStack itemStack, @Nullable ClientWorld clientWorld, @Nullable LivingEntity livingEntity, int i, ModelTransformationMode modelTransformationMode
+    public ItemDisplayContext getValue(
+        ItemStack itemStack, @Nullable ClientWorld clientWorld, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
     ) {
-        return modelTransformationMode;
+        return itemDisplayContext;
     }
 
     @Override
-    public SelectProperty.Type<DisplayContextProperty, ModelTransformationMode> getType() {
+    public SelectProperty.Type<DisplayContextProperty, ItemDisplayContext> getType() {
         return TYPE;
     }
 
     @Override
-    public Codec<ModelTransformationMode> valueCodec() {
+    public Codec<ItemDisplayContext> valueCodec() {
         return VALUE_CODEC;
     }
 }

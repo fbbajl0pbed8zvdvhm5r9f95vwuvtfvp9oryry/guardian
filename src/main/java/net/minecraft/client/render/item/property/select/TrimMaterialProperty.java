@@ -8,8 +8,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.item.equipment.trim.ArmorTrim;
 import net.minecraft.item.equipment.trim.ArmorTrimMaterial;
 import net.minecraft.registry.RegistryKey;
@@ -24,7 +24,7 @@ public record TrimMaterialProperty() implements SelectProperty<RegistryKey<Armor
 
     @Nullable
     public RegistryKey<ArmorTrimMaterial> getValue(
-        ItemStack itemStack, @Nullable ClientWorld clientWorld, @Nullable LivingEntity livingEntity, int i, ModelTransformationMode modelTransformationMode
+        ItemStack itemStack, @Nullable ClientWorld clientWorld, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
     ) {
         ArmorTrim armorTrim = itemStack.get(DataComponentTypes.TRIM);
         return armorTrim == null ? null : armorTrim.material().getKey().orElse(null);

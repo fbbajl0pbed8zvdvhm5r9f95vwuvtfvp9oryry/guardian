@@ -70,6 +70,9 @@ public class BlockColors {
             Blocks.MANGROVE_LEAVES
         );
         blockColors.registerColorProvider(
+            (state, world, pos, tintIndex) -> world != null && pos != null ? BiomeColors.getDryFoliageColor(world, pos) : -10732494, Blocks.LEAF_LITTER
+        );
+        blockColors.registerColorProvider(
             (state, world, pos, tintIndex) -> world != null && pos != null ? BiomeColors.getWaterColor(world, pos) : -1,
             Blocks.WATER,
             Blocks.BUBBLE_COLUMN,

@@ -15,8 +15,8 @@ import net.minecraft.client.render.VertexConsumers;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MatrixUtil;
@@ -41,7 +41,7 @@ public class ItemRenderer {
     }
 
     public static void renderItem(
-        ModelTransformationMode transformationMode,
+        ItemDisplayContext displayContext,
         MatrixStack matrices,
         VertexConsumerProvider vertexConsumers,
         int light,
@@ -54,9 +54,9 @@ public class ItemRenderer {
         VertexConsumer vertexConsumer;
         if (glint == ItemRenderState.Glint.SPECIAL) {
             MatrixStack.Entry entry = matrices.peek().copy();
-            if (transformationMode == ModelTransformationMode.GUI) {
+            if (displayContext == ItemDisplayContext.GUI) {
                 MatrixUtil.scale(entry.getPositionMatrix(), 0.5F);
-            } else if (transformationMode.isFirstPerson()) {
+            } else if (displayContext.isFirstPerson()) {
                 MatrixUtil.scale(entry.getPositionMatrix(), 0.75F);
             }
 
@@ -119,7 +119,7 @@ public class ItemRenderer {
 
     public void renderItem(
         ItemStack stack,
-        ModelTransformationMode transformationMode,
+        ItemDisplayContext displayContext,
         int light,
         int overlay,
         MatrixStack matrices,
@@ -127,13 +127,13 @@ public class ItemRenderer {
         @Nullable World world,
         int seed
     ) {
-        this.renderItem(null, stack, transformationMode, matrices, vertexConsumers, world, light, overlay, seed);
+        this.renderItem(null, stack, displayContext, matrices, vertexConsumers, world, light, overlay, seed);
     }
 
     public void renderItem(
         @Nullable LivingEntity entity,
         ItemStack stack,
-        ModelTransformationMode transformationMode,
+        ItemDisplayContext displayContext,
         MatrixStack matrices,
         VertexConsumerProvider vertexConsumers,
         @Nullable World world,
@@ -141,7 +141,7 @@ public class ItemRenderer {
         int overlay,
         int seed
     ) {
-        this.itemModelManager.clearAndUpdate(this.itemRenderState, stack, transformationMode, world, entity, seed);
+        this.itemModelManager.clearAndUpdate(this.itemRenderState, stack, displayContext, world, entity, seed);
         this.itemRenderState.render(matrices, vertexConsumers, light, overlay);
     }
 }

@@ -28,7 +28,7 @@ public class WindowFramebuffer extends Framebuffer {
 
     private void init(int width, int height) {
         WindowFramebuffer.Size size = this.findSuitableSize(width, height);
-        if (this.colorAttachment != null && this.textureAttachment != null) {
+        if (this.colorAttachment != null && this.depthAttachment != null) {
             this.fbo = GlStateManager.glGenFramebuffers();
             GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, this.fbo);
             this.colorAttachment.setFilter(FilteredTexture.NEAREST, false);
@@ -39,7 +39,7 @@ public class WindowFramebuffer extends Framebuffer {
             this.colorAttachment.setFilter(FilteredTexture.NEAREST, false);
             this.colorAttachment.setClamp(ClampedTexture.CLAMP_TO_EDGE);
             GlStateManager._glFramebufferTexture2D(
-                GlConst.GL_FRAMEBUFFER, GlConst.GL_DEPTH_ATTACHMENT, GlConst.GL_TEXTURE_2D, this.textureAttachment.getGlId(), 0
+                GlConst.GL_FRAMEBUFFER, GlConst.GL_DEPTH_ATTACHMENT, GlConst.GL_TEXTURE_2D, this.depthAttachment.getGlId(), 0
             );
             GlStateManager._bindTexture(0);
             this.viewportWidth = size.width;
@@ -62,14 +62,14 @@ public class WindowFramebuffer extends Framebuffer {
                 this.colorAttachment = null;
             }
 
-            if (this.textureAttachment != null) {
-                this.textureAttachment.close();
-                this.textureAttachment = null;
+            if (this.depthAttachment != null) {
+                this.depthAttachment.close();
+                this.depthAttachment = null;
             }
 
-            this.colorAttachment = this.supportsColor(size);
-            this.textureAttachment = this.supportsDepth(size);
-            if (this.colorAttachment != null && this.textureAttachment != null) {
+            this.colorAttachment = this.createColorAttachment(size);
+            this.depthAttachment = this.createDepthAttachment(size);
+            if (this.colorAttachment != null && this.depthAttachment != null) {
                 return size;
             }
         }
@@ -78,13 +78,13 @@ public class WindowFramebuffer extends Framebuffer {
             "Unrecoverable GL_OUT_OF_MEMORY ("
                 + (this.colorAttachment == null ? "missing color" : "have color")
                 + ", "
-                + (this.textureAttachment == null ? "missing depth" : "have depth")
+                + (this.depthAttachment == null ? "missing depth" : "have depth")
                 + ")"
         );
     }
 
     @Nullable
-    private DrawableTexture supportsColor(WindowFramebuffer.Size size) {
+    private DrawableTexture createColorAttachment(WindowFramebuffer.Size size) {
         RenderSystem.assertOnRenderThread();
         GlStateManager._getError();
 
@@ -96,7 +96,7 @@ public class WindowFramebuffer extends Framebuffer {
     }
 
     @Nullable
-    private DrawableTexture supportsDepth(WindowFramebuffer.Size size) {
+    private DrawableTexture createDepthAttachment(WindowFramebuffer.Size size) {
         RenderSystem.assertOnRenderThread();
         GlStateManager._getError();
 

@@ -85,22 +85,22 @@ public class BakedModelManager implements ResourceReloader, AutoCloseable {
     private LoadedEntityModels entityModels = LoadedEntityModels.EMPTY;
     private LoadedBlockEntityModels blockEntityModels = LoadedBlockEntityModels.EMPTY;
     private int mipmapLevels;
-    private ModelBaker.BlockItemModels modelBaker;
+    private ModelBaker.BlockItemModels missingModels;
     private Object2IntMap<BlockState> modelGroups = Object2IntMaps.emptyMap();
 
-    public BakedModelManager(TextureManager textureManager, BlockColors colorMap, int mipmap) {
+    public BakedModelManager(TextureManager textureManager, BlockColors colorMap, int mipmapLevels) {
         this.colorMap = colorMap;
-        this.mipmapLevels = mipmap;
+        this.mipmapLevels = mipmapLevels;
         this.blockModelCache = new BlockModels(this);
         this.atlasManager = new SpriteAtlasManager(LAYERS_TO_LOADERS, textureManager);
     }
 
-    public BakedModel getModel() {
-        return this.modelBaker.block();
+    public BakedModel getMissingModel() {
+        return this.missingModels.block();
     }
 
     public ItemModel getItemModel(Identifier id) {
-        return this.bakedItemModels.getOrDefault(id, this.modelBaker.item());
+        return this.bakedItemModels.getOrDefault(id, this.missingModels.item());
     }
 
     public ItemAsset.Properties getItemProperties(Identifier id) {
@@ -235,7 +235,7 @@ public class BakedModelManager implements ResourceReloader, AutoCloseable {
                 }
             }, executor)
             .thenApply(
-                bakedModels -> {
+                models -> {
                     multimap.asMap()
                         .forEach(
                             (modelName, sprites) -> LOGGER.warn(
@@ -255,8 +255,8 @@ public class BakedModelManager implements ResourceReloader, AutoCloseable {
                                 textureIds.stream().sorted().map(string -> "    " + string).collect(Collectors.joining("\n"))
                             )
                         );
-                    Map<BlockState, BakedModel> map2 = toStateMap(bakedModels.blockStateModels(), bakedModels.missingModels().block());
-                    return new BakedModelManager.BakingResult(bakedModels, blockStates, map2, atlasMap, entityModels, blockEntityModels, completableFuture);
+                    Map<BlockState, BakedModel> map2 = toStateMap(models.blockStateModels(), models.missingModels().block());
+                    return new BakedModelManager.BakingResult(models, blockStates, map2, atlasMap, entityModels, blockEntityModels, completableFuture);
                 }
             );
     }
@@ -266,9 +266,9 @@ public class BakedModelManager implements ResourceReloader, AutoCloseable {
             Map<BlockState, BakedModel> map = new IdentityHashMap<>(blockStateModels);
 
             for (Block block : Registries.BLOCK) {
-                block.getStateManager().getStates().forEach(blockState -> {
-                    if (blockStateModels.putIfAbsent(blockState, missingModel) == null) {
-                        LOGGER.warn("Missing model for variant: '{}'", blockState);
+                block.getStateManager().getStates().forEach(state -> {
+                    if (blockStateModels.putIfAbsent(state, missingModel) == null) {
+                        LOGGER.warn("Missing model for variant: '{}'", state);
                     }
                 });
             }
@@ -290,7 +290,7 @@ public class BakedModelManager implements ResourceReloader, AutoCloseable {
         this.bakedItemModels = bakedModels.itemStackModels();
         this.itemProperties = bakedModels.itemProperties();
         this.modelGroups = bakingResult.modelGroups;
-        this.modelBaker = bakedModels.missingModels();
+        this.missingModels = bakedModels.missingModels();
         profiler.swap("cache");
         this.blockModelCache.setModels(bakingResult.modelCache);
         this.blockEntityModels = bakingResult.specialBlockModelRenderer;

@@ -8,8 +8,8 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
@@ -47,7 +47,7 @@ public class BrushableBlockEntityRenderer implements BlockEntityRenderer<Brushab
                         this.itemRenderer
                             .renderItem(
                                 itemStack,
-                                ModelTransformationMode.FIXED,
+                                ItemDisplayContext.FIXED,
                                 l,
                                 OverlayTexture.DEFAULT_UV,
                                 matrixStack,

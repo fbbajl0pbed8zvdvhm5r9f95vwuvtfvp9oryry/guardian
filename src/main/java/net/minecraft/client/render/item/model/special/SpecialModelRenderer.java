@@ -7,14 +7,14 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 
 @Environment(EnvType.CLIENT)
 public interface SpecialModelRenderer<T> {
     void render(
         @Nullable T data,
-        ModelTransformationMode modelTransformationMode,
+        ItemDisplayContext displayContext,
         MatrixStack matrices,
         VertexConsumerProvider vertexConsumers,
         int light,

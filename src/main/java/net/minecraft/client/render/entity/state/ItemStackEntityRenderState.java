@@ -6,8 +6,8 @@ import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 
 @Environment(EnvType.CLIENT)
 public class ItemStackEntityRenderState extends EntityRenderState {
@@ -16,7 +16,7 @@ public class ItemStackEntityRenderState extends EntityRenderState {
     public int seed;
 
     public void update(Entity entity, ItemStack stack, ItemModelManager itemModelManager) {
-        itemModelManager.updateForNonLivingEntity(this.itemRenderState, stack, ModelTransformationMode.GROUND, entity);
+        itemModelManager.updateForNonLivingEntity(this.itemRenderState, stack, ItemDisplayContext.GROUND, entity);
         this.renderedAmount = getRenderedAmount(stack.getCount());
         this.seed = getSeed(stack);
     }

@@ -25,7 +25,6 @@ import java.io.UncheckedIOException;
 import java.lang.management.ManagementFactory;
 import java.net.Proxy;
 import java.net.SocketAddress;
-import java.nio.ByteBuffer;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
@@ -125,6 +124,7 @@ import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.BakedModelManager;
 import net.minecraft.client.resource.DefaultClientResourcePackProvider;
+import net.minecraft.client.resource.DryFoliageColormapResourceSupplier;
 import net.minecraft.client.resource.FoliageColormapResourceSupplier;
 import net.minecraft.client.resource.GrassColormapResourceSupplier;
 import net.minecraft.client.resource.PeriodicNotificationManager;
@@ -151,7 +151,6 @@ import net.minecraft.client.texture.MapTextureManager;
 import net.minecraft.client.texture.PaintingManager;
 import net.minecraft.client.texture.PlayerSkinProvider;
 import net.minecraft.client.texture.Sprite;
-import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.StatusEffectSpriteManager;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.toast.SystemToast;
@@ -603,6 +602,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.onFontOptionsChanged();
         this.resourceManager.registerReloader(new GrassColormapResourceSupplier());
         this.resourceManager.registerReloader(new FoliageColormapResourceSupplier());
+        this.resourceManager.registerReloader(new DryFoliageColormapResourceSupplier());
         this.window.setPhase("Startup");
         RenderSystem.setupDefaultState(0, 0, this.window.getFramebufferWidth(), this.window.getFramebufferHeight());
         this.window.setPhase("Post startup");
@@ -1079,7 +1079,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private void checkGameData() {
         boolean bl = false;
         BlockModels blockModels = this.getBlockRenderManager().getModels();
-        BakedModel bakedModel = blockModels.getModelManager().getModel();
+        BakedModel bakedModel = blockModels.getModelManager().getMissingModel();
 
         for (Block block : Registries.BLOCK) {
             for (BlockState blockState : block.getStateManager().getStates()) {
@@ -1310,7 +1310,9 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         this.window.setPhase("Render");
-        profiler.push("sound");
+        profiler.push("gpuAsync");
+        RenderSystem.executePendingTasks();
+        profiler.swap("sound");
         this.soundManager.updateListenerPosition(this.gameRenderer.getCamera());
         profiler.swap("toasts");
         this.toastManager.update();
@@ -2779,53 +2781,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             framebuffer.resize(i, j);
             this.gameRenderer.setRenderingPanorama(false);
             this.getFramebuffer().beginWrite(true);
-        }
-    }
-
-    /**
-     * Takes a huge screenshot in the tga file format.
-     * 
-     * <p>The {@code unitWidth} and {@code unitHeight} controls the size of the
-     * partial image rendered; it does not affect the screenshot outcome, but may
-     * affect the screenshot performance.
-     * 
-     * @return a user-oriented piece of text for screenshot result
-     */
-    private Text takeHugeScreenshot(File gameDirectory, int unitWidth, int unitHeight, int width, int height) {
-        try {
-            ByteBuffer byteBuffer = GlDebugInfo.allocateMemory(unitWidth * unitHeight * 3);
-            ScreenshotRecorder screenshotRecorder = new ScreenshotRecorder(gameDirectory, width, height, unitHeight);
-            float f = (float)width / unitWidth;
-            float g = (float)height / unitHeight;
-            float h = f > g ? f : g;
-
-            for (int i = (height - 1) / unitHeight * unitHeight; i >= 0; i -= unitHeight) {
-                for (int j = 0; j < width; j += unitWidth) {
-                    RenderSystem.setShaderTexture(0, SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
-                    float k = (width - unitWidth) / 2.0F * 2.0F - j * 2;
-                    float l = (height - unitHeight) / 2.0F * 2.0F - i * 2;
-                    k /= unitWidth;
-                    l /= unitHeight;
-                    this.gameRenderer.renderWithZoom(h, k, l);
-                    byteBuffer.clear();
-                    RenderSystem.pixelStore(3333, 1);
-                    RenderSystem.pixelStore(3317, 1);
-                    RenderSystem.readPixels(0, 0, unitWidth, unitHeight, 32992, 5121, byteBuffer);
-                    screenshotRecorder.getIntoBuffer(byteBuffer, j, i, unitWidth, unitHeight);
-                }
-
-                screenshotRecorder.writeToStream();
-            }
-
-            File file = screenshotRecorder.finish();
-            GlDebugInfo.freeMemory(byteBuffer);
-            Text text = Text.literal(file.getName())
-                .formatted(Formatting.UNDERLINE)
-                .styled(style -> style.withClickEvent(new ClickEvent.OpenFile(file.getAbsoluteFile())));
-            return Text.translatable("screenshot.success", text);
-        } catch (Exception exception) {
-            LOGGER.warn("Couldn't save screenshot", exception);
-            return Text.translatable("screenshot.failure", exception.getMessage());
         }
     }
 

@@ -1746,7 +1746,7 @@ public class ItemGroups {
             SPAWN_EGGS,
             ItemGroup.create(ItemGroup.Row.BOTTOM, 4)
                 .displayName(Text.translatable("itemGroup.spawnEggs"))
-                .icon(() -> new ItemStack(Items.PIG_SPAWN_EGG))
+                .icon(() -> new ItemStack(Items.CREEPER_SPAWN_EGG))
                 .entries((displayContext, entries) -> {
                     entries.add(Items.SPAWNER);
                     entries.add(Items.TRIAL_SPAWNER);

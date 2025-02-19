@@ -87,8 +87,6 @@ public class TextureManager implements ResourceReloader, TextureTickListener, Au
         } catch (Exception exception) {
             LOGGER.warn("Failed to close texture {}", id, exception);
         }
-
-        texture.clearGlId();
     }
 
     public AbstractTexture getTexture(Identifier id) {
@@ -133,7 +131,7 @@ public class TextureManager implements ResourceReloader, TextureTickListener, Au
         });
         return CompletableFuture.allOf(list.stream().map(TextureManager.ReloadedTexture::newContents).toArray(CompletableFuture[]::new))
             .thenCompose(synchronizer::whenPrepared)
-            .thenAcceptAsync(void_ -> {
+            .thenAcceptAsync(v -> {
                 BuyRealmsScreen.refreshImages(this.resourceContainer);
 
                 for (TextureManager.ReloadedTexture reloadedTexture : list) {
@@ -150,12 +148,12 @@ public class TextureManager implements ResourceReloader, TextureTickListener, Au
             return;
         }
 
-        this.textures.forEach((identifier, abstractTexture) -> {
-            if (abstractTexture instanceof DynamicTexture dynamicTexture) {
+        this.textures.forEach((id, texture) -> {
+            if (texture instanceof DynamicTexture dynamicTexture) {
                 try {
-                    dynamicTexture.save(identifier, path);
+                    dynamicTexture.save(id, path);
                 } catch (IOException iOException) {
-                    LOGGER.error("Failed to dump texture {}", identifier, iOException);
+                    LOGGER.error("Failed to dump texture {}", id, iOException);
                 }
             }
         });

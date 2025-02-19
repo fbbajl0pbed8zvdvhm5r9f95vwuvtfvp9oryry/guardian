@@ -12,8 +12,8 @@ import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BannerPatternsComponent;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.util.DyeColor;
 
 @Environment(EnvType.CLIENT)
@@ -33,7 +33,7 @@ public class BannerModelRenderer implements SpecialModelRenderer<BannerPatternsC
 
     public void render(
         @Nullable BannerPatternsComponent bannerPatternsComponent,
-        ModelTransformationMode modelTransformationMode,
+        ItemDisplayContext itemDisplayContext,
         MatrixStack matrixStack,
         VertexConsumerProvider vertexConsumerProvider,
         int i,

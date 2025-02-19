@@ -54,8 +54,8 @@ public class Sprite {
         final Animator animator = this.contents.createAnimator();
         return animator != null ? new Sprite.TickableAnimation() {
             @Override
-            public void tick(DrawableTexture drawableTexture) {
-                animator.tick(Sprite.this.x, Sprite.this.y, drawableTexture);
+            public void tick(DrawableTexture texture) {
+                animator.tick(Sprite.this.x, Sprite.this.y, texture);
             }
 
             @Override
@@ -102,8 +102,8 @@ public class Sprite {
         return "TextureAtlasSprite{contents='" + this.contents + "', u0=" + this.minU + ", u1=" + this.maxU + ", v0=" + this.minV + ", v1=" + this.maxV + "}";
     }
 
-    public void upload(DrawableTexture drawableTexture) {
-        this.contents.upload(this.x, this.y, drawableTexture);
+    public void upload(DrawableTexture texture) {
+        this.contents.upload(this.x, this.y, texture);
     }
 
     private float getFrameDeltaFactor() {
@@ -122,7 +122,7 @@ public class Sprite {
 
     @Environment(EnvType.CLIENT)
     public interface TickableAnimation extends AutoCloseable {
-        void tick(DrawableTexture drawableTexture);
+        void tick(DrawableTexture texture);
 
         @Override
         void close();

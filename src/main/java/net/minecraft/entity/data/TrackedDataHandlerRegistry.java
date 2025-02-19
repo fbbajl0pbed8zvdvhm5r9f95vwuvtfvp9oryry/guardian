@@ -18,6 +18,7 @@ import net.minecraft.entity.passive.CowVariant;
 import net.minecraft.entity.passive.FrogVariant;
 import net.minecraft.entity.passive.PigVariant;
 import net.minecraft.entity.passive.SnifferEntity;
+import net.minecraft.entity.passive.WolfSoundVariant;
 import net.minecraft.entity.passive.WolfVariant;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -120,6 +121,7 @@ public class TrackedDataHandlerRegistry {
     public static final TrackedDataHandler<RegistryEntry<ChickenVariant>> CHICKEN_VARIANT = TrackedDataHandler.create(ChickenVariant.ENTRY_PACKET_CODEC);
     public static final TrackedDataHandler<RegistryEntry<CowVariant>> COW_VARIANT = TrackedDataHandler.create(CowVariant.ENTRY_PACKET_CODEC);
     public static final TrackedDataHandler<RegistryEntry<WolfVariant>> WOLF_VARIANT = TrackedDataHandler.create(WolfVariant.ENTRY_PACKET_CODEC);
+    public static final TrackedDataHandler<RegistryEntry<WolfSoundVariant>> WOLF_SOUND_VARIANT = TrackedDataHandler.create(WolfSoundVariant.PACKET_CODEC);
     public static final TrackedDataHandler<RegistryEntry<FrogVariant>> FROG_VARIANT = TrackedDataHandler.create(FrogVariant.PACKET_CODEC);
     public static final TrackedDataHandler<RegistryEntry<PigVariant>> PIG_VARIANT = TrackedDataHandler.create(PigVariant.ENTRY_PACKET_CODEC);
     public static final TrackedDataHandler<RegistryEntry<PaintingVariant>> PAINTING_VARIANT = TrackedDataHandler.create(PaintingVariant.ENTRY_PACKET_CODEC);
@@ -170,6 +172,7 @@ public class TrackedDataHandlerRegistry {
         register(CAT_VARIANT);
         register(COW_VARIANT);
         register(WOLF_VARIANT);
+        register(WOLF_SOUND_VARIANT);
         register(FROG_VARIANT);
         register(PIG_VARIANT);
         register(CHICKEN_VARIANT);

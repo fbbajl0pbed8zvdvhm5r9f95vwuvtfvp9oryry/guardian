@@ -14,8 +14,8 @@ import net.minecraft.client.render.model.ResolvableModel;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.DataCache;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.registry.ContextSwapper;
 
 @Environment(EnvType.CLIENT)
@@ -35,13 +35,13 @@ public class ConditionItemModel implements ItemModel {
         ItemRenderState state,
         ItemStack stack,
         ItemModelManager resolver,
-        ModelTransformationMode transformationMode,
+        ItemDisplayContext displayContext,
         @Nullable ClientWorld world,
         @Nullable LivingEntity user,
         int seed
     ) {
-        (this.property.test(stack, world, user, seed, transformationMode) ? this.onTrue : this.onFalse)
-            .update(state, stack, resolver, transformationMode, world, user, seed);
+        (this.property.test(stack, world, user, seed, displayContext) ? this.onTrue : this.onFalse)
+            .update(state, stack, resolver, displayContext, world, user, seed);
     }
 
     @Environment(EnvType.CLIENT)

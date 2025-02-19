@@ -56,7 +56,7 @@ public class FontStorage implements AutoCloseable {
     }
 
     private void clear() {
-        this.closeGlyphAtlases();
+        this.glyphAtlases.clear();
         this.bakedGlyphCache.clear();
         this.glyphCache.clear();
         this.charactersByWidth.clear();
@@ -93,14 +93,6 @@ public class FontStorage implements AutoCloseable {
 
     @Override
     public void close() {
-        this.closeGlyphAtlases();
-    }
-
-    private void closeGlyphAtlases() {
-        for (GlyphAtlasTexture glyphAtlasTexture : this.glyphAtlases) {
-            glyphAtlasTexture.close();
-        }
-
         this.glyphAtlases.clear();
     }
 

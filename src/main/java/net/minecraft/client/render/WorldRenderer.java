@@ -662,7 +662,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         });
     }
 
-    private void renderClouds(FrameGraphBuilder frameGraphBuilder, CloudRenderMode cloudRenderMode, Vec3d vec3d, float f, int i, float g) {
+    private void renderClouds(FrameGraphBuilder frameGraphBuilder, CloudRenderMode mode, Vec3d cameraPos, float f, int color, float cloudHeight) {
         RenderPass renderPass = frameGraphBuilder.createPass("clouds");
         if (this.framebufferSet.cloudsFramebuffer != null) {
             this.framebufferSet.cloudsFramebuffer = renderPass.transfer(this.framebufferSet.cloudsFramebuffer);
@@ -670,7 +670,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             this.framebufferSet.mainFramebuffer = renderPass.transfer(this.framebufferSet.mainFramebuffer);
         }
 
-        renderPass.setRenderer(() -> this.cloudRenderer.renderClouds(i, cloudRenderMode, g, vec3d, f));
+        renderPass.setRenderer(() -> this.cloudRenderer.renderClouds(color, mode, cloudHeight, cameraPos, f));
     }
 
     private void renderWeather(FrameGraphBuilder frameGraphBuilder, Vec3d cameraPos, float tickProgress, Fog fog) {

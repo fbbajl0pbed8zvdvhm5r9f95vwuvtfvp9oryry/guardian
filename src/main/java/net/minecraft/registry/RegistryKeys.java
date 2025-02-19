@@ -32,6 +32,7 @@ import net.minecraft.entity.passive.ChickenVariant;
 import net.minecraft.entity.passive.CowVariant;
 import net.minecraft.entity.passive.FrogVariant;
 import net.minecraft.entity.passive.PigVariant;
+import net.minecraft.entity.passive.WolfSoundVariant;
 import net.minecraft.entity.passive.WolfVariant;
 import net.minecraft.entity.spawn.SpawnCondition;
 import net.minecraft.fluid.Fluid;
@@ -246,6 +247,7 @@ public class RegistryKeys {
     public static final RegistryKey<Registry<ArmorTrimMaterial>> TRIM_MATERIAL = of("trim_material");
     public static final RegistryKey<Registry<ArmorTrimPattern>> TRIM_PATTERN = of("trim_pattern");
     public static final RegistryKey<Registry<WolfVariant>> WOLF_VARIANT = of("wolf_variant");
+    public static final RegistryKey<Registry<WolfSoundVariant>> WOLF_SOUND_VARIANT = of("wolf_sound_variant");
     public static final RegistryKey<Registry<WorldPreset>> WORLD_PRESET = of("worldgen/world_preset");
     public static final RegistryKey<Registry<World>> WORLD = of("dimension");
     public static final RegistryKey<Registry<DimensionOptions>> DIMENSION = of("dimension");

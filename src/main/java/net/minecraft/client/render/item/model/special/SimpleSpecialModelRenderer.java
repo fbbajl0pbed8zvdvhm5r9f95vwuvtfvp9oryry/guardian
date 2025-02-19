@@ -5,8 +5,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 
 @Environment(EnvType.CLIENT)
 public interface SimpleSpecialModelRenderer extends SpecialModelRenderer<Void> {
@@ -17,18 +17,16 @@ public interface SimpleSpecialModelRenderer extends SpecialModelRenderer<Void> {
 
     default void render(
         @Nullable Void void_,
-        ModelTransformationMode modelTransformationMode,
+        ItemDisplayContext itemDisplayContext,
         MatrixStack matrixStack,
         VertexConsumerProvider vertexConsumerProvider,
         int i,
         int j,
         boolean bl
     ) {
-        this.render(modelTransformationMode, matrixStack, vertexConsumerProvider, i, j, bl);
+        this.render(itemDisplayContext, matrixStack, vertexConsumerProvider, i, j, bl);
     }
 
-    void render(
-        ModelTransformationMode modelTransformationMode, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, boolean glint
-    );
+    void render(ItemDisplayContext displayContext, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, boolean glint);
 }
 

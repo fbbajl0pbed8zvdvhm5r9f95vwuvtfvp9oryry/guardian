@@ -15,8 +15,8 @@ import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.BlockItem;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 
@@ -30,26 +30,21 @@ public class ItemModelManager {
         this.propertiesGetter = bakedModelManager::getItemProperties;
     }
 
-    public void updateForLivingEntity(ItemRenderState renderState, ItemStack stack, ModelTransformationMode transformationMode, LivingEntity entity) {
-        this.clearAndUpdate(renderState, stack, transformationMode, entity.getWorld(), entity, entity.getId() + transformationMode.ordinal());
+    public void updateForLivingEntity(ItemRenderState renderState, ItemStack stack, ItemDisplayContext displayContext, LivingEntity entity) {
+        this.clearAndUpdate(renderState, stack, displayContext, entity.getWorld(), entity, entity.getId() + displayContext.ordinal());
     }
 
-    public void updateForNonLivingEntity(ItemRenderState renderState, ItemStack stack, ModelTransformationMode transformationMode, Entity entity) {
-        this.clearAndUpdate(renderState, stack, transformationMode, entity.getWorld(), null, entity.getId());
+    public void updateForNonLivingEntity(ItemRenderState renderState, ItemStack stack, ItemDisplayContext displayContext, Entity entity) {
+        this.clearAndUpdate(renderState, stack, displayContext, entity.getWorld(), null, entity.getId());
     }
 
     public void clearAndUpdate(
-        ItemRenderState renderState,
-        ItemStack stack,
-        ModelTransformationMode transformationMode,
-        @Nullable World world,
-        @Nullable LivingEntity entity,
-        int seed
+        ItemRenderState renderState, ItemStack stack, ItemDisplayContext displayContext, @Nullable World world, @Nullable LivingEntity entity, int seed
     ) {
         renderState.clear();
         if (!stack.isEmpty()) {
-            renderState.modelTransformationMode = transformationMode;
-            this.update(renderState, stack, transformationMode, world, entity, seed);
+            renderState.displayContext = displayContext;
+            this.update(renderState, stack, displayContext, world, entity, seed);
         }
     }
 
@@ -64,19 +59,14 @@ public class ItemModelManager {
     }
 
     public void update(
-        ItemRenderState renderState,
-        ItemStack stack,
-        ModelTransformationMode transformationMode,
-        @Nullable World world,
-        @Nullable LivingEntity entity,
-        int seed
+        ItemRenderState renderState, ItemStack stack, ItemDisplayContext displayContext, @Nullable World world, @Nullable LivingEntity entity, int seed
     ) {
         resolveProfileComponent(stack);
         Identifier identifier = stack.get(DataComponentTypes.ITEM_MODEL);
         if (identifier != null) {
             this.modelGetter
                 .apply(identifier)
-                .update(renderState, stack, this, transformationMode, world instanceof ClientWorld clientWorld ? clientWorld : null, entity, seed);
+                .update(renderState, stack, this, displayContext, world instanceof ClientWorld clientWorld ? clientWorld : null, entity, seed);
         }
     }
 

@@ -29,9 +29,9 @@ import net.minecraft.entity.passive.ParrotEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerModelPart;
 import net.minecraft.item.CrossbowItem;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.item.consume.UseAction;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.ReadableScoreboardScore;
@@ -204,7 +204,7 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
             ItemStack itemStack = abstractClientPlayerEntity.getStackInHand(playerEntityRenderState.activeHand);
             if (itemStack.isOf(Items.SPYGLASS)) {
                 this.itemModelResolver
-                    .updateForLivingEntity(playerEntityRenderState.spyglassState, itemStack, ModelTransformationMode.HEAD, abstractClientPlayerEntity);
+                    .updateForLivingEntity(playerEntityRenderState.spyglassState, itemStack, ItemDisplayContext.HEAD, abstractClientPlayerEntity);
             }
         }
     }

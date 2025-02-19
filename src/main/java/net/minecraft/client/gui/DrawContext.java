@@ -33,8 +33,8 @@ import net.minecraft.client.util.Window;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.item.tooltip.TooltipData;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.OrderedText;
@@ -709,7 +709,7 @@ public class DrawContext {
 
     private void drawItem(@Nullable LivingEntity entity, @Nullable World world, ItemStack stack, int x, int y, int seed, int z) {
         if (!stack.isEmpty()) {
-            this.client.getItemModelManager().clearAndUpdate(this.itemRenderState, stack, ModelTransformationMode.GUI, world, entity, seed);
+            this.client.getItemModelManager().clearAndUpdate(this.itemRenderState, stack, ItemDisplayContext.GUI, world, entity, seed);
             this.matrices.push();
             this.matrices.translate(x + 8, y + 8, 150 + z);
 

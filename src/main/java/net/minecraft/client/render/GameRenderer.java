@@ -17,7 +17,7 @@ import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.PostEffectProcessor;
 import net.minecraft.client.gl.ShaderLoader;
-import net.minecraft.client.gl.ShaderProgramLayers;
+import net.minecraft.client.gl.ShaderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.InGameOverlayRenderer;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
@@ -38,8 +38,8 @@ import net.minecraft.entity.mob.EndermanEntity;
 import net.minecraft.entity.mob.SpiderEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileUtil;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
@@ -76,7 +76,6 @@ public class GameRenderer implements AutoCloseable {
     private static final Identifier BLUR_ID = Identifier.ofVanilla("blur");
     public static final int field_49904 = 10;
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final boolean field_32688 = false;
     /**
      * Since the camera is conceptualized as a single point, a depth of {@value}
      * blocks is used to define a rectangular area to be rendered.
@@ -190,7 +189,7 @@ public class GameRenderer implements AutoCloseable {
 
     public void preloadPrograms(ResourceFactory factory) {
         try {
-            this.client.getShaderLoader().preload(factory, ShaderProgramLayers.GUI, ShaderProgramLayers.GUI_OVERLAY, ShaderProgramLayers.GUI_TEXTURED_OVERLAY);
+            this.client.getShaderLoader().preload(factory, ShaderPipelines.GUI, ShaderPipelines.GUI_OVERLAY, ShaderPipelines.GUI_TEXTURED_OVERLAY);
         } catch (IOException | ShaderLoader.LoadException exception) {
             throw new RuntimeException("Could not preload shaders for loading UI", exception);
         }
@@ -467,8 +466,6 @@ public class GameRenderer implements AutoCloseable {
                 this.updateWorldIcon();
                 this.client.worldRenderer.drawEntityOutlinesFramebuffer();
                 if (this.postProcessorId != null && this.postProcessorEnabled) {
-                    RenderSystem.disableBlend();
-                    RenderSystem.disableDepthTest();
                     RenderSystem.resetTextureMatrix();
                     PostEffectProcessor postEffectProcessor = this.client
                         .getShaderLoader()
@@ -594,8 +591,7 @@ public class GameRenderer implements AutoCloseable {
 
     private void updateWorldIcon(Path path) {
         if (this.client.worldRenderer.getCompletedChunkCount() > 10 && this.client.worldRenderer.isTerrainRenderComplete()) {
-            NativeImage nativeImage = ScreenshotRecorder.takeScreenshot(this.client.getFramebuffer());
-            Util.getIoWorkerExecutor().execute(() -> {
+            ScreenshotRecorder.takeScreenshot(this.client.getFramebuffer(), nativeImage -> Util.getIoWorkerExecutor().execute(() -> {
                 int i = nativeImage.getWidth();
                 int j = nativeImage.getHeight();
                 int k = 0;
@@ -616,7 +612,7 @@ public class GameRenderer implements AutoCloseable {
                 } finally {
                     nativeImage.close();
                 }
-            });
+            }));
         }
     }
 
@@ -744,14 +740,7 @@ public class GameRenderer implements AutoCloseable {
                 vertexConsumers -> this.client
                     .getItemRenderer()
                     .renderItem(
-                        this.floatingItem,
-                        ModelTransformationMode.FIXED,
-                        15728880,
-                        OverlayTexture.DEFAULT_UV,
-                        matrixStack,
-                        vertexConsumers,
-                        this.client.world,
-                        0
+                        this.floatingItem, ItemDisplayContext.FIXED, 15728880, OverlayTexture.DEFAULT_UV, matrixStack, vertexConsumers, this.client.world, 0
                     )
             );
             matrixStack.pop();

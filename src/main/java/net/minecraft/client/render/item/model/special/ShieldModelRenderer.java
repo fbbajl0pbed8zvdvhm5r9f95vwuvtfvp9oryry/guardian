@@ -18,8 +18,8 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.ComponentMap;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BannerPatternsComponent;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.util.DyeColor;
 
 @Environment(EnvType.CLIENT)
@@ -37,7 +37,7 @@ public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
 
     public void render(
         @Nullable ComponentMap componentMap,
-        ModelTransformationMode modelTransformationMode,
+        ItemDisplayContext itemDisplayContext,
         MatrixStack matrixStack,
         VertexConsumerProvider vertexConsumerProvider,
         int i,
@@ -55,7 +55,7 @@ public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
         VertexConsumer vertexConsumer = spriteIdentifier.getSprite()
             .getTextureSpecificVertexConsumer(
                 ItemRenderer.getItemGlintConsumer(
-                    vertexConsumerProvider, this.model.getLayer(spriteIdentifier.getAtlasId()), modelTransformationMode == ModelTransformationMode.GUI, bl
+                    vertexConsumerProvider, this.model.getLayer(spriteIdentifier.getAtlasId()), itemDisplayContext == ItemDisplayContext.GUI, bl
                 )
             );
         this.model.getHandle().render(matrixStack, vertexConsumer, i, j);

@@ -25,9 +25,9 @@ import net.minecraft.client.render.model.ModelTextures;
 import net.minecraft.client.render.model.ResolvableModel;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.util.Identifier;
 import org.joml.Vector3f;
@@ -61,7 +61,7 @@ public class BasicItemModel implements ItemModel {
         ItemRenderState state,
         ItemStack stack,
         ItemModelManager resolver,
-        ModelTransformationMode transformationMode,
+        ItemDisplayContext displayContext,
         @Nullable ClientWorld world,
         @Nullable LivingEntity user,
         int seed
@@ -80,7 +80,7 @@ public class BasicItemModel implements ItemModel {
 
         layerRenderState.setVector(this.vector);
         layerRenderState.setRenderLayer(RenderLayers.getItemLayer(stack));
-        this.settings.addSettings(layerRenderState, transformationMode);
+        this.settings.addSettings(layerRenderState, displayContext);
         layerRenderState.getQuads().addAll(this.quads);
     }
 

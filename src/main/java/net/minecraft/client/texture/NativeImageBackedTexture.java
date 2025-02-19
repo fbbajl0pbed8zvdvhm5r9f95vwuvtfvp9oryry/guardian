@@ -16,27 +16,27 @@ public class NativeImageBackedTexture extends AbstractTexture implements Dynamic
     @Nullable
     private NativeImage image;
 
-    public NativeImageBackedTexture(Supplier<String> supplier, NativeImage image) {
+    public NativeImageBackedTexture(Supplier<String> nameSupplier, NativeImage image) {
         this.image = image;
-        this.field_56974 = new DrawableTexture(supplier, TextureType.RGBA8, this.image.getWidth(), this.image.getHeight(), 1);
+        this.glTexture = new DrawableTexture(nameSupplier, TextureType.RGBA8, this.image.getWidth(), this.image.getHeight(), 1);
         this.upload();
     }
 
-    public NativeImageBackedTexture(String string, int i, int j, boolean bl) {
-        this.image = new NativeImage(i, j, bl);
-        this.field_56974 = new DrawableTexture(string, TextureType.RGBA8, this.image.getWidth(), this.image.getHeight(), 1);
+    public NativeImageBackedTexture(String name, int width, int height, boolean useStb) {
+        this.image = new NativeImage(width, height, useStb);
+        this.glTexture = new DrawableTexture(name, TextureType.RGBA8, this.image.getWidth(), this.image.getHeight(), 1);
     }
 
-    public NativeImageBackedTexture(Supplier<String> supplier, int i, int j, boolean bl) {
-        this.image = new NativeImage(i, j, bl);
-        this.field_56974 = new DrawableTexture(supplier, TextureType.RGBA8, this.image.getWidth(), this.image.getHeight(), 1);
+    public NativeImageBackedTexture(Supplier<String> nameSupplier, int width, int height, boolean useStb) {
+        this.image = new NativeImage(width, height, useStb);
+        this.glTexture = new DrawableTexture(nameSupplier, TextureType.RGBA8, this.image.getWidth(), this.image.getHeight(), 1);
     }
 
     public void upload() {
-        if (this.image != null && this.field_56974 != null) {
-            this.field_56974.replaceImage(this.image);
+        if (this.image != null && this.glTexture != null) {
+            this.glTexture.replaceWith(this.image);
         } else {
-            LOGGER.warn("Trying to upload disposed texture {}", this.get().getDebugName());
+            LOGGER.warn("Trying to upload disposed texture {}", this.getGlTexture().getName());
         }
     }
 

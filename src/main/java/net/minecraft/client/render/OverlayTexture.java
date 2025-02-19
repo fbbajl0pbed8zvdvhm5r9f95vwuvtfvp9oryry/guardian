@@ -46,7 +46,7 @@ public class OverlayTexture implements AutoCloseable {
     }
 
     public void setupOverlayColor() {
-        RenderSystem.setupOverlayColor(this.texture.get());
+        RenderSystem.setupOverlayColor(this.texture.getGlTexture());
     }
 
     public static int getU(float whiteOverlayProgress) {

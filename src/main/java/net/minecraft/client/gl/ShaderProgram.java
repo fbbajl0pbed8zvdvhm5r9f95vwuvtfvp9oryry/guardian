@@ -105,14 +105,14 @@ public class ShaderProgram implements AutoCloseable {
         }
     }
 
-    public void set(List<ShaderProgramLayer.Uniform> uniforms, List<String> samplers) {
+    public void set(List<ShaderPipeline.Uniform> uniforms, List<String> samplers) {
         RenderSystem.assertOnRenderThread();
 
-        for (ShaderProgramLayer.Uniform uniform : uniforms) {
+        for (ShaderPipeline.Uniform uniform : uniforms) {
             String string = uniform.name();
             int i = GlUniform.getUniformLocation(this.glRef, string);
             if (i != -1) {
-                GlUniform glUniform = this.init(uniform);
+                GlUniform glUniform = this.createUniform(uniform);
                 glUniform.setLocation(i);
                 this.uniforms.add(glUniform);
                 this.uniformsByName.put(string, glUniform);
@@ -144,7 +144,7 @@ public class ShaderProgram implements AutoCloseable {
         this.modelOffset = this.getUniform("ModelOffset");
     }
 
-    private GlUniform init(ShaderProgramLayer.Uniform uniform) {
+    private GlUniform createUniform(ShaderPipeline.Uniform uniform) {
         return new GlUniform(uniform.name(), uniform.type());
     }
 
@@ -180,7 +180,7 @@ public class ShaderProgram implements AutoCloseable {
             DrawableTexture drawableTexture = this.samplerTextures.get(string);
             if (drawableTexture != null) {
                 int k = this.samplerLocations.getInt(j);
-                GlUniform.uniform1(k, j);
+                GlUniform.setUniform(k, j);
                 RenderSystem.activeTexture(GlConst.GL_TEXTURE0 + j);
                 drawableTexture.bindTexture();
             }
@@ -204,8 +204,8 @@ public class ShaderProgram implements AutoCloseable {
         return glUniform == null ? DEFAULT_UNIFORM : glUniform;
     }
 
-    public void addSamplerTexture(String name, @Nullable DrawableTexture drawableTexture) {
-        this.samplerTextures.put(name, drawableTexture);
+    public void addSamplerTexture(String name, @Nullable DrawableTexture texture) {
+        this.samplerTextures.put(name, texture);
     }
 
     public void initializeUniforms(VertexFormat.DrawMode drawMode, Matrix4f viewMatrix, Matrix4f projectionMatrix, Window window) {

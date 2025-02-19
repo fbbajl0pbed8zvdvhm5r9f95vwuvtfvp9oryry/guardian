@@ -56,6 +56,8 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ItemStackParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
@@ -85,6 +87,9 @@ public class WolfEntity extends TameableEntity implements Angerable {
     private static final TrackedData<Integer> COLLAR_COLOR = DataTracker.registerData(WolfEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Integer> ANGER_TIME = DataTracker.registerData(WolfEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<RegistryEntry<WolfVariant>> VARIANT = DataTracker.registerData(WolfEntity.class, TrackedDataHandlerRegistry.WOLF_VARIANT);
+    private static final TrackedData<RegistryEntry<WolfSoundVariant>> SOUND_VARIANT = DataTracker.registerData(
+        WolfEntity.class, TrackedDataHandlerRegistry.WOLF_SOUND_VARIANT
+    );
     public static final TargetPredicate.EntityPredicate FOLLOW_TAMED_PREDICATE = (entity, world) -> {
         EntityType<?> entityType = entity.getType();
         return entityType == EntityType.SHEEP || entityType == EntityType.RABBIT || entityType == EntityType.FOX;
@@ -152,11 +157,21 @@ public class WolfEntity extends TameableEntity implements Angerable {
         this.dataTracker.set(VARIANT, variant);
     }
 
+    private RegistryEntry<WolfSoundVariant> getSoundVariant() {
+        return this.dataTracker.get(SOUND_VARIANT);
+    }
+
+    private void setSoundVariant(RegistryEntry<WolfSoundVariant> soundVariant) {
+        this.dataTracker.set(SOUND_VARIANT, soundVariant);
+    }
+
     @Nullable
     @Override
     public <T> T get(ComponentType<? extends T> type) {
         if (type == DataComponentTypes.WOLF_VARIANT) {
             return castComponentValue((ComponentType<T>)type, this.getVariant());
+        } else if (type == DataComponentTypes.WOLF_SOUND_VARIANT) {
+            return castComponentValue((ComponentType<T>)type, this.getSoundVariant());
         } else {
             return type == DataComponentTypes.WOLF_COLLAR ? castComponentValue((ComponentType<T>)type, this.getCollarColor()) : super.get(type);
         }
@@ -165,6 +180,7 @@ public class WolfEntity extends TameableEntity implements Angerable {
     @Override
     protected void copyComponentsFrom(ComponentsAccess from) {
         this.copyComponentFrom(from, DataComponentTypes.WOLF_VARIANT);
+        this.copyComponentFrom(from, DataComponentTypes.WOLF_SOUND_VARIANT);
         this.copyComponentFrom(from, DataComponentTypes.WOLF_COLLAR);
         super.copyComponentsFrom(from);
     }
@@ -173,6 +189,9 @@ public class WolfEntity extends TameableEntity implements Angerable {
     protected <T> boolean setApplicableComponent(ComponentType<T> type, T value) {
         if (type == DataComponentTypes.WOLF_VARIANT) {
             this.setVariant(castComponentValue(DataComponentTypes.WOLF_VARIANT, value));
+            return true;
+        } else if (type == DataComponentTypes.WOLF_SOUND_VARIANT) {
+            this.setSoundVariant(castComponentValue(DataComponentTypes.WOLF_SOUND_VARIANT, value));
             return true;
         } else if (type == DataComponentTypes.WOLF_COLLAR) {
             this.setCollarColor(castComponentValue(DataComponentTypes.WOLF_COLLAR, value));
@@ -192,7 +211,9 @@ public class WolfEntity extends TameableEntity implements Angerable {
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
+        Registry<WolfSoundVariant> registry = this.getRegistryManager().getOrThrow(RegistryKeys.WOLF_SOUND_VARIANT);
         builder.add(VARIANT, Variants.getOrDefaultOrThrow(this.getRegistryManager(), WolfVariants.DEFAULT));
+        builder.add(SOUND_VARIANT, registry.getOptional(WolfSoundVariants.CLASSIC).or(registry::getDefaultEntry).orElseThrow());
         builder.add(BEGGING, false);
         builder.add(COLLAR_COLOR, DEFAULT_COLLAR_COLOR.getIndex());
         builder.add(ANGER_TIME, 0);
@@ -209,6 +230,7 @@ public class WolfEntity extends TameableEntity implements Angerable {
         nbt.put("CollarColor", DyeColor.INDEX_CODEC, this.getCollarColor());
         Variants.writeVariantToNbt(nbt, this.getVariant());
         this.writeAngerToNbt(nbt);
+        this.getSoundVariant().getKey().ifPresent(soundVariant -> nbt.putString("sound_variant", soundVariant.getValue().toString()));
     }
 
     @Override
@@ -217,6 +239,14 @@ public class WolfEntity extends TameableEntity implements Angerable {
         Variants.readVariantFromNbt(nbt, this.getRegistryManager(), RegistryKeys.WOLF_VARIANT).ifPresent(this::setVariant);
         this.setCollarColor(nbt.get("CollarColor", DyeColor.INDEX_CODEC).orElse(DEFAULT_COLLAR_COLOR));
         this.readAngerFromNbt(this.getWorld(), nbt);
+        Optional.ofNullable(Identifier.tryParse(nbt.getString("sound_variant")))
+            .map(soundVariantId -> RegistryKey.of(RegistryKeys.WOLF_SOUND_VARIANT, soundVariantId))
+            .flatMap(
+                soundVariantKey -> this.getRegistryManager()
+                    .getOrThrow(RegistryKeys.WOLF_SOUND_VARIANT)
+                    .getOptional((RegistryKey<WolfSoundVariant>)soundVariantKey)
+            )
+            .ifPresent(this::setSoundVariant);
     }
 
     @Nullable
@@ -234,28 +264,31 @@ public class WolfEntity extends TameableEntity implements Angerable {
             }
         }
 
+        this.setSoundVariant(WolfSoundVariants.select(this.getRegistryManager(), this.random));
         return super.initialize(world, difficulty, spawnReason, entityData);
     }
 
     @Override
     protected SoundEvent getAmbientSound() {
         if (this.hasAngerTime()) {
-            return SoundEvents.ENTITY_WOLF_GROWL;
+            return this.getSoundVariant().value().growlSound().value();
         } else if (this.random.nextInt(3) == 0) {
-            return this.isTamed() && this.getHealth() < 20.0F ? SoundEvents.ENTITY_WOLF_WHINE : SoundEvents.ENTITY_WOLF_PANT;
+            return this.isTamed() && this.getHealth() < 20.0F
+                ? this.getSoundVariant().value().whineSound().value()
+                : this.getSoundVariant().value().pantSound().value();
         } else {
-            return SoundEvents.ENTITY_WOLF_AMBIENT;
+            return this.getSoundVariant().value().ambientSound().value();
         }
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return this.shouldArmorAbsorbDamage(source) ? SoundEvents.ITEM_WOLF_ARMOR_DAMAGE : SoundEvents.ENTITY_WOLF_HURT;
+        return this.shouldArmorAbsorbDamage(source) ? SoundEvents.ITEM_WOLF_ARMOR_DAMAGE : this.getSoundVariant().value().hurtSound().value();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ENTITY_WOLF_DEATH;
+        return this.getSoundVariant().value().deathSound().value();
     }
 
     @Override
@@ -596,6 +629,8 @@ public class WolfEntity extends TameableEntity implements Angerable {
                 DyeColor dyeColor2 = wolfEntity2.getCollarColor();
                 wolfEntity.setCollarColor(DyeColor.mixColors(serverWorld, dyeColor, dyeColor2));
             }
+
+            wolfEntity.setSoundVariant(WolfSoundVariants.select(this.getRegistryManager(), this.random));
         }
 
         return wolfEntity;

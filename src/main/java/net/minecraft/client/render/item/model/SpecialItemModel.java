@@ -16,8 +16,8 @@ import net.minecraft.client.render.model.ModelTextures;
 import net.minecraft.client.render.model.ResolvableModel;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.util.Identifier;
 import org.joml.Vector3f;
 
@@ -46,7 +46,7 @@ public class SpecialItemModel<T> implements ItemModel {
         ItemRenderState state,
         ItemStack stack,
         ItemModelManager resolver,
-        ModelTransformationMode transformationMode,
+        ItemDisplayContext displayContext,
         @Nullable ClientWorld world,
         @Nullable LivingEntity user,
         int seed
@@ -58,7 +58,7 @@ public class SpecialItemModel<T> implements ItemModel {
 
         layerRenderState.setVector(() -> EMPTY);
         layerRenderState.setSpecialModel(this.specialModelType, this.specialModelType.getData(stack));
-        this.settings.addSettings(layerRenderState, transformationMode);
+        this.settings.addSettings(layerRenderState, displayContext);
     }
 
     @Environment(EnvType.CLIENT)

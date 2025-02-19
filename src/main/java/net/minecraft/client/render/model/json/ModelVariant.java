@@ -67,7 +67,7 @@ public record ModelVariant(Identifier modelId, ModelVariant.ModelState modelStat
 
         public ModelBakeSettings asModelBakeSettings() {
             net.minecraft.client.render.model.ModelRotation modelRotation = net.minecraft.client.render.model.ModelRotation.rotate(this.x, this.y);
-            return this.uvLock ? modelRotation.getUVLock() : modelRotation;
+            return this.uvLock ? modelRotation.getUVModel() : modelRotation;
         }
 
         public ModelVariant.ModelState setRotationX(AxisRotation amount) {

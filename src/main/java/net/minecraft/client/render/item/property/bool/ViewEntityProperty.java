@@ -8,15 +8,15 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 
 @Environment(EnvType.CLIENT)
 public record ViewEntityProperty() implements BooleanProperty {
     public static final MapCodec<ViewEntityProperty> CODEC = MapCodec.unit(new ViewEntityProperty());
 
     @Override
-    public boolean test(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed, ModelTransformationMode transformationMode) {
+    public boolean test(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed, ItemDisplayContext displayContext) {
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         Entity entity2 = minecraftClient.getCameraEntity();
         return entity2 != null ? entity == entity2 : entity == minecraftClient.player;

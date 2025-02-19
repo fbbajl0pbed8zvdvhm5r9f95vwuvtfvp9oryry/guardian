@@ -4,9 +4,9 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.jtracy.MemoryPool;
 import com.mojang.jtracy.TracyClient;
 import java.nio.ByteBuffer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class GpuBuffer implements AutoCloseable {
@@ -23,6 +23,12 @@ public class GpuBuffer implements AutoCloseable {
         this.size = size;
         this.usage = usage;
         this.handle = GlStateManager._glGenBuffers();
+        if (usage.readable) {
+            this.bind();
+            GlStateManager._glBufferData(target.id, size, usage.id);
+            MEMORY_POOL.malloc(this.handle, size);
+            this.initialized = true;
+        }
     }
 
     public GpuBuffer(GlBufferTarget target, GlUsage usage, ByteBuffer buf) {
@@ -87,22 +93,16 @@ public class GpuBuffer implements AutoCloseable {
         }
     }
 
-    @Nullable
     public GpuBuffer.ReadResult read() {
         return this.read(0, this.size);
     }
 
-    @Nullable
     public GpuBuffer.ReadResult read(int offset, int bytes) {
         if (this.closed) {
             throw new IllegalStateException("Buffer already closed");
-        }
-
-        if (!this.usage.readable) {
+        } else if (!this.usage.readable) {
             throw new IllegalStateException("Buffer is not readable");
-        }
-
-        if (offset + bytes > this.size) {
+        } else if (offset + bytes > this.size) {
             throw new IllegalArgumentException(
                 "Cannot read more data than this buffer can hold (attempting to read "
                     + bytes
@@ -112,11 +112,16 @@ public class GpuBuffer implements AutoCloseable {
                     + this.size
                     + " size buffer)"
             );
+        } else {
+            GL11.glGetError();
+            this.bind();
+            ByteBuffer byteBuffer = GlStateManager._glMapBufferRange(this.target.id, offset, bytes, 1);
+            if (byteBuffer == null) {
+                throw new IllegalStateException("Can't read buffer, opengl error " + GlStateManager._getError());
+            } else {
+                return new GpuBuffer.ReadResult(this.target.id, byteBuffer);
+            }
         }
-
-        this.bind();
-        ByteBuffer byteBuffer = GlStateManager._glMapBufferRange(this.target.id, offset, bytes, 1);
-        return byteBuffer == null ? null : new GpuBuffer.ReadResult(this.target.id, byteBuffer);
     }
 
     @Override
@@ -132,6 +137,18 @@ public class GpuBuffer implements AutoCloseable {
 
     public void bind() {
         GlStateManager._glBindBuffer(this.target.id, this.handle);
+    }
+
+    public void unbind() {
+        GlStateManager._glBindBuffer(this.target.id, 0);
+    }
+
+    public int getSize() {
+        return this.size;
+    }
+
+    public GlBufferTarget getTarget() {
+        return this.target;
     }
 
     @Environment(EnvType.CLIENT)

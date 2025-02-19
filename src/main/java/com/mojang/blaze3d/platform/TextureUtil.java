@@ -9,10 +9,14 @@ import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.file.Path;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.IntUnaryOperator;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gl.GlBufferTarget;
+import net.minecraft.client.gl.GlUsage;
+import net.minecraft.client.gl.GpuBuffer;
+import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.util.annotation.DeobfuscateClass;
 import org.lwjgl.system.MemoryUtil;
@@ -24,11 +28,6 @@ public class TextureUtil {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final int MIN_MIPMAP_LEVEL = 0;
     private static final int DEFAULT_IMAGE_BUFFER_SIZE = 8192;
-
-    private static void bind(int id) {
-        RenderSystem.assertOnRenderThread();
-        GlStateManager._bindTexture(id);
-    }
 
     public static ByteBuffer readResource(InputStream inputStream) throws IOException {
         ReadableByteChannel readableByteChannel = Channels.newChannel(inputStream);
@@ -54,30 +53,54 @@ public class TextureUtil {
         }
     }
 
-    public static void writeAsPNG(Path directory, String prefix, int textureId, int scales, int width, int height) {
-        writeAsPNG(directory, prefix, textureId, scales, width, height, null);
-    }
-
-    public static void writeAsPNG(Path directory, String prefix, int textureId, int scales, int width, int height, @Nullable IntUnaryOperator operator) {
+    public static void writeAsPNG(Path directory, String prefix, DrawableTexture texture, int scales, IntUnaryOperator colorFunction) {
         RenderSystem.assertOnRenderThread();
-        bind(textureId);
+        int i = 0;
 
-        for (int i = 0; i <= scales; i++) {
-            int j = width >> i;
-            int k = height >> i;
+        for (int j = 0; j <= scales; j++) {
+            i += texture.getType().getPixelSize() * texture.getMippedWidth(j) * texture.getMippedHeight(j);
+        }
 
-            try (NativeImage nativeImage = new NativeImage(j, k, false)) {
-                nativeImage.loadFromTextureImage(i, false);
-                if (operator != null) {
-                    nativeImage.apply(operator);
+        GpuBuffer gpuBuffer = new GpuBuffer(GlBufferTarget.PIXEL_PACK, GlUsage.STATIC_READ, i);
+        Runnable runnable = () -> {
+            try (GpuBuffer.ReadResult readResult = gpuBuffer.read()) {
+                int j = 0;
+
+                for (int kx = 0; kx <= scales; kx++) {
+                    int lx = texture.getMippedWidth(kx);
+                    int m = texture.getMippedHeight(kx);
+
+                    try (NativeImage nativeImage = new NativeImage(lx, m, false)) {
+                        for (int n = 0; n < m; n++) {
+                            for (int o = 0; o < lx; o++) {
+                                int p = readResult.getBuf().getInt(j + (o + n * lx) * texture.getType().getPixelSize());
+                                nativeImage.setColor(o, n, colorFunction.applyAsInt(p));
+                            }
+                        }
+
+                        Path path2 = directory.resolve(prefix + "_" + kx + ".png");
+                        nativeImage.writeTo(path2);
+                        LOGGER.debug("Exported png to: {}", path2.toAbsolutePath());
+                    } catch (IOException iOException) {
+                        LOGGER.debug("Unable to write: ", iOException);
+                    }
+
+                    j += texture.getType().getPixelSize() * lx * m;
                 }
-
-                Path path = directory.resolve(prefix + "_" + i + ".png");
-                nativeImage.writeTo(path);
-                LOGGER.debug("Exported png to: {}", path.toAbsolutePath());
-            } catch (IOException iOException) {
-                LOGGER.debug("Unable to write: ", iOException);
             }
+
+            gpuBuffer.close();
+        };
+        AtomicInteger atomicInteger = new AtomicInteger();
+        int k = 0;
+
+        for (int l = 0; l <= scales; l++) {
+            texture.copyTo(gpuBuffer, k, () -> {
+                if (atomicInteger.getAndIncrement() == scales) {
+                    runnable.run();
+                }
+            }, l);
+            k += texture.getType().getPixelSize() * texture.getMippedWidth(l) * texture.getMippedHeight(l);
         }
     }
 

@@ -13,6 +13,7 @@ import net.minecraft.entity.passive.ChickenVariants;
 import net.minecraft.entity.passive.CowVariants;
 import net.minecraft.entity.passive.FrogVariants;
 import net.minecraft.entity.passive.PigVariants;
+import net.minecraft.entity.passive.WolfSoundVariants;
 import net.minecraft.entity.passive.WolfVariants;
 import net.minecraft.item.Instruments;
 import net.minecraft.item.equipment.trim.ArmorTrimMaterials;
@@ -65,6 +66,7 @@ public class BuiltinRegistries {
         .addRegistry(RegistryKeys.TRIM_MATERIAL, ArmorTrimMaterials::bootstrap)
         .addRegistry(RegistryKeys.TRIAL_SPAWNER, TrialSpawnerConfigs::bootstrap)
         .addRegistry(RegistryKeys.WOLF_VARIANT, WolfVariants::bootstrap)
+        .addRegistry(RegistryKeys.WOLF_SOUND_VARIANT, WolfSoundVariants::bootstrap)
         .addRegistry(RegistryKeys.PAINTING_VARIANT, PaintingVariants::bootstrap)
         .addRegistry(RegistryKeys.DAMAGE_TYPE, DamageTypes::bootstrap)
         .addRegistry(RegistryKeys.BANNER_PATTERN, BannerPatterns::bootstrap)

@@ -193,12 +193,12 @@ public class TrueTypeFont implements Font {
                 }
 
                 @Override
-                public void upload(int x, int y, DrawableTexture drawableTexture) {
+                public void upload(int x, int y, DrawableTexture texture) {
                     FT_Face fT_Face = TrueTypeFont.this.getInfo();
 
                     try (NativeImage nativeImage = new NativeImage(NativeImage.Format.LUMINANCE, TtfGlyph.this.width, TtfGlyph.this.height, false)) {
                         if (nativeImage.makeGlyphBitmapSubpixel(fT_Face, TtfGlyph.this.glyphIndex)) {
-                            drawableTexture.copyTo(nativeImage, 0, x, y, TtfGlyph.this.width, TtfGlyph.this.height, 0, 0);
+                            texture.replaceWith(nativeImage, 0, x, y, TtfGlyph.this.width, TtfGlyph.this.height, 0, 0);
                         }
                     }
                 }

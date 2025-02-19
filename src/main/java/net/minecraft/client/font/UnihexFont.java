@@ -465,11 +465,11 @@ public class UnihexFont implements Font {
                 }
 
                 @Override
-                public void upload(int x, int y, DrawableTexture drawableTexture) {
+                public void upload(int x, int y, DrawableTexture texture) {
                     IntBuffer intBuffer = MemoryUtil.memAllocInt(UnicodeTextureGlyph.this.width() * 16);
                     UnihexFont.addGlyphPixels(intBuffer, UnicodeTextureGlyph.this.contents, UnicodeTextureGlyph.this.left, UnicodeTextureGlyph.this.right);
                     intBuffer.rewind();
-                    drawableTexture.upload(intBuffer, NativeImage.Format.RGBA, 0, x, y, UnicodeTextureGlyph.this.width(), 16);
+                    texture.replaceWith(intBuffer, NativeImage.Format.RGBA, 0, x, y, UnicodeTextureGlyph.this.width(), 16);
                     MemoryUtil.memFree(intBuffer);
                 }
 

@@ -10,7 +10,7 @@ public interface RenderableGlyph {
 
     int getHeight();
 
-    void upload(int x, int y, DrawableTexture drawableTexture);
+    void upload(int x, int y, DrawableTexture texture);
 
     boolean hasColor();
 

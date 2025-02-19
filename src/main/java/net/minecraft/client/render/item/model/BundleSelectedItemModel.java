@@ -10,8 +10,8 @@ import net.minecraft.client.render.model.ResolvableModel;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.BundleItem;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 
 @Environment(EnvType.CLIENT)
 public class BundleSelectedItemModel implements ItemModel {
@@ -22,14 +22,14 @@ public class BundleSelectedItemModel implements ItemModel {
         ItemRenderState state,
         ItemStack stack,
         ItemModelManager resolver,
-        ModelTransformationMode transformationMode,
+        ItemDisplayContext displayContext,
         @Nullable ClientWorld world,
         @Nullable LivingEntity user,
         int seed
     ) {
         ItemStack itemStack = BundleItem.getSelectedStack(stack);
         if (!itemStack.isEmpty()) {
-            resolver.update(state, itemStack, transformationMode, world, user, seed);
+            resolver.update(state, itemStack, displayContext, world, user, seed);
         }
     }
 

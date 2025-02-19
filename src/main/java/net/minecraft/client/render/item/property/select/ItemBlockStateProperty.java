@@ -10,8 +10,8 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BlockStateComponent;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 
 @Environment(EnvType.CLIENT)
 public record ItemBlockStateProperty(String property) implements SelectProperty<String> {
@@ -26,7 +26,7 @@ public record ItemBlockStateProperty(String property) implements SelectProperty<
 
     @Nullable
     public String getValue(
-        ItemStack itemStack, @Nullable ClientWorld clientWorld, @Nullable LivingEntity livingEntity, int i, ModelTransformationMode modelTransformationMode
+        ItemStack itemStack, @Nullable ClientWorld clientWorld, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
     ) {
         BlockStateComponent blockStateComponent = itemStack.get(DataComponentTypes.BLOCK_STATE);
         return blockStateComponent == null ? null : blockStateComponent.properties().get(this.property);

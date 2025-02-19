@@ -42,7 +42,7 @@ public class ChunkRenderingDataPreparer {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Direction[] DIRECTIONS = Direction.values();
     private static final int DEFAULT_SECTION_DISTANCE = 60;
-    private static final int sectionDistance = ChunkSectionPos.getSectionCoord(60);
+    private static final int SECTION_DISTANCE = ChunkSectionPos.getSectionCoord(60);
     private static final double CHUNK_INNER_DIAGONAL_LENGTH = Math.ceil(Math.sqrt(3.0) * 16.0);
     private boolean terrainUpdateScheduled = true;
     @Nullable
@@ -264,9 +264,9 @@ public class ChunkRenderingDataPreparer {
             }
 
             long m = builtChunk.getSectionPos();
-            boolean bl = Math.abs(ChunkSectionPos.unpackX(m) - chunkSectionPos.getSectionX()) > sectionDistance
-                || Math.abs(ChunkSectionPos.unpackY(m) - chunkSectionPos.getSectionY()) > sectionDistance
-                || Math.abs(ChunkSectionPos.unpackZ(m) - chunkSectionPos.getSectionZ()) > sectionDistance;
+            boolean bl = Math.abs(ChunkSectionPos.unpackX(m) - chunkSectionPos.getSectionX()) > SECTION_DISTANCE
+                || Math.abs(ChunkSectionPos.unpackY(m) - chunkSectionPos.getSectionY()) > SECTION_DISTANCE
+                || Math.abs(ChunkSectionPos.unpackZ(m) - chunkSectionPos.getSectionZ()) > SECTION_DISTANCE;
 
             for (Direction direction : DIRECTIONS) {
                 ChunkBuilder.BuiltChunk builtChunk2 = this.getRenderedChunk(l, builtChunk, direction);

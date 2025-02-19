@@ -412,7 +412,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         this.equipmentDropChances = nbt.get("drop_chances", EquipmentDropChances.CODEC, registryOps).orElse(EquipmentDropChances.DEFAULT);
         this.readLeashDataFromNbt(nbt);
         this.setLeftHanded(nbt.getBoolean("LeftHanded"));
-        this.lootTable = nbt.get("DeathLoothTable", LootTable.TABLE_KEY);
+        this.lootTable = nbt.get("DeathLootTable", LootTable.TABLE_KEY);
         this.lootTableSeed = nbt.getLong("DeathLootTableSeed", 0L);
         this.setAiDisabled(nbt.getBoolean("NoAI"));
     }
@@ -536,7 +536,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     }
 
     public void setDropGuaranteed(EquipmentSlot slot) {
-        this.equipmentDropChances = this.equipmentDropChances.setGuaranteed(slot);
+        this.equipmentDropChances = this.equipmentDropChances.withGuaranteed(slot);
     }
 
     protected boolean prefersNewEquipment(ItemStack newStack, ItemStack currentStack, EquipmentSlot slot) {
@@ -874,7 +874,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
             ItemStack itemStack = this.getEquippedStack(equipmentSlot);
             float f = this.equipmentDropChances.get(equipmentSlot);
             if (f != 0.0F) {
-                boolean bl = this.equipmentDropChances.dropsUnharmed(equipmentSlot);
+                boolean bl = this.equipmentDropChances.dropsExactly(equipmentSlot);
                 if (source.getAttacker() instanceof LivingEntity livingEntity && this.getWorld() instanceof ServerWorld serverWorld) {
                     f = EnchantmentHelper.getEquipmentDropChance(serverWorld, livingEntity, source, f);
                 }
@@ -898,11 +898,16 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         return this.equipmentDropChances;
     }
 
-    public void dropAllEquipment(ServerWorld world) {
-        this.dropEquipment(world, stack -> true);
+    public void dropAllForeignEquipment(ServerWorld world) {
+        this.dropForeignEquipment(world, stack -> true);
     }
 
-    public Set<EquipmentSlot> dropEquipment(ServerWorld world, Predicate<ItemStack> dropPredicate) {
+    /**
+     * Drops all foreign equipment (equipment which this entity picked up from the world and should be always dropped undamaged).
+     * 
+     * @return a set of {@code EquipmentSlot}s where each slot is being occupied by an item which did not pass the predicate
+     */
+    public Set<EquipmentSlot> dropForeignEquipment(ServerWorld world, Predicate<ItemStack> dropPredicate) {
         Set<EquipmentSlot> set = new HashSet<>();
 
         for (EquipmentSlot equipmentSlot : EquipmentSlot.VALUES) {
@@ -910,7 +915,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
             if (!itemStack.isEmpty()) {
                 if (!dropPredicate.test(itemStack)) {
                     set.add(equipmentSlot);
-                } else if (this.equipmentDropChances.dropsUnharmed(equipmentSlot)) {
+                } else if (this.equipmentDropChances.dropsExactly(equipmentSlot)) {
                     this.equipStack(equipmentSlot, ItemStack.EMPTY);
                     this.dropStack(world, itemStack);
                 }
@@ -1076,7 +1081,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
 
     @Override
     public void setEquipmentDropChance(EquipmentSlot slot, float dropChance) {
-        this.equipmentDropChances = this.equipmentDropChances.setChance(slot, dropChance);
+        this.equipmentDropChances = this.equipmentDropChances.withChance(slot, dropChance);
     }
 
     @Override

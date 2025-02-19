@@ -17,6 +17,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.GlBufferTarget;
+import net.minecraft.client.gl.GlFenceSync;
 import net.minecraft.client.gl.GlUsage;
 import net.minecraft.client.gl.GpuBuffer;
 import net.minecraft.client.gl.ShaderProgram;
@@ -35,6 +36,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.TimeSupplier;
 import net.minecraft.util.Util;
 import net.minecraft.util.annotation.DeobfuscateClass;
+import net.minecraft.util.collection.ArrayListDeque;
 import net.minecraft.util.math.MathHelper;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
@@ -90,6 +92,7 @@ public class RenderSystem {
     private static final AtomicBoolean pollingEvents = new AtomicBoolean(false);
     @Nullable
     private static VertexBuffer QUAD_VERTICES;
+    private static final ArrayListDeque<RenderSystem.class_10827> PENDING_FENCES = new ArrayListDeque<>();
 
     public static void initRenderThread() {
         if (renderThread != null) {
@@ -331,15 +334,6 @@ public class RenderSystem {
         return shaderLineWidth;
     }
 
-    public static void pixelStore(int pname, int param) {
-        GlStateManager._pixelStore(pname, param);
-    }
-
-    public static void readPixels(int x, int y, int width, int height, int format, int type, ByteBuffer pixels) {
-        assertOnRenderThread();
-        GlStateManager._readPixels(x, y, width, height, format, type, pixels);
-    }
-
     public static void getString(int name, Consumer<String> consumer) {
         assertOnRenderThread();
         consumer.accept(GlStateManager._getString(name));
@@ -484,7 +478,7 @@ public class RenderSystem {
         if (texture >= 0 && texture < shaderTextures.length) {
             TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
             AbstractTexture abstractTexture = textureManager.getTexture(id);
-            shaderTextures[texture] = abstractTexture.get();
+            shaderTextures[texture] = abstractTexture.getGlTexture();
         }
     }
 
@@ -607,6 +601,26 @@ public class RenderSystem {
         return modelOffset;
     }
 
+    public static void queueFencedTask(Runnable runnable) {
+        PENDING_FENCES.addLast(new RenderSystem.class_10827(runnable, new GlFenceSync()));
+    }
+
+    public static void executePendingTasks() {
+        for (RenderSystem.class_10827 record = PENDING_FENCES.peekFirst(); record != null; record = PENDING_FENCES.peekFirst()) {
+            if (!record.fence.wait(0L)) {
+                return;
+            }
+
+            try {
+                record.callback.run();
+            } finally {
+                record.fence.close();
+            }
+
+            PENDING_FENCES.removeFirst();
+        }
+    }
+
     /**
      * An index buffer that holds a pre-made indices for a specific shape. If
      * this buffer is not large enough for the required number of indices when
@@ -713,6 +727,10 @@ public class RenderSystem {
              */
             void accept(it.unimi.dsi.fastutil.ints.IntConsumer indexConsumer, int firstVertexIndex);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    record class_10827(Runnable callback, GlFenceSync fence) {
     }
 }
 

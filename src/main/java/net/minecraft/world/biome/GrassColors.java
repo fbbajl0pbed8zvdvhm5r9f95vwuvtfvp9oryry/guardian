@@ -7,12 +7,8 @@ public class GrassColors {
         colorMap = map;
     }
 
-    public static int getColor(double temperature, double humidity) {
-        humidity *= temperature;
-        int i = (int)((1.0 - temperature) * 255.0);
-        int j = (int)((1.0 - humidity) * 255.0);
-        int k = j << 8 | i;
-        return k >= colorMap.length ? -65281 : colorMap[k];
+    public static int getColor(double temperature, double downfall) {
+        return BiomeColors.getColor(temperature, downfall, colorMap, -65281);
     }
 
     public static int getDefaultColor() {

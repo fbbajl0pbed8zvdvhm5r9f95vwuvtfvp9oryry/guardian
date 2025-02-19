@@ -1,7 +1,12 @@
 package net.minecraft.sound;
 
 import com.google.common.collect.ImmutableList;
+import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
+import net.minecraft.entity.passive.WolfSoundVariant;
+import net.minecraft.entity.passive.WolfSoundVariants;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -1612,15 +1617,9 @@ public class SoundEvents {
     public static final SoundEvent ITEM_WOLF_ARMOR_CRACK = register("item.wolf_armor.crack");
     public static final SoundEvent ITEM_WOLF_ARMOR_DAMAGE = register("item.wolf_armor.damage");
     public static final SoundEvent ITEM_WOLF_ARMOR_REPAIR = register("item.wolf_armor.repair");
-    public static final SoundEvent ENTITY_WOLF_AMBIENT = register("entity.wolf.ambient");
-    public static final SoundEvent ENTITY_WOLF_DEATH = register("entity.wolf.death");
-    public static final SoundEvent ENTITY_WOLF_GROWL = register("entity.wolf.growl");
-    public static final SoundEvent ENTITY_WOLF_HOWL = register("entity.wolf.howl");
-    public static final SoundEvent ENTITY_WOLF_HURT = register("entity.wolf.hurt");
-    public static final SoundEvent ENTITY_WOLF_PANT = register("entity.wolf.pant");
     public static final SoundEvent ENTITY_WOLF_SHAKE = register("entity.wolf.shake");
     public static final SoundEvent ENTITY_WOLF_STEP = register("entity.wolf.step");
-    public static final SoundEvent ENTITY_WOLF_WHINE = register("entity.wolf.whine");
+    public static final Map<WolfSoundVariants.Type, WolfSoundVariant> WOLF_SOUNDS = createWolfSoundMap();
     public static final SoundEvent BLOCK_WOODEN_DOOR_CLOSE = register("block.wooden_door.close");
     public static final SoundEvent BLOCK_WOODEN_DOOR_OPEN = register("block.wooden_door.open");
     public static final SoundEvent BLOCK_WOODEN_TRAPDOOR_CLOSE = register("block.wooden_trapdoor.close");
@@ -1702,6 +1701,26 @@ public class SoundEvents {
 
     private static ImmutableList<RegistryEntry.Reference<SoundEvent>> registerGoatHornSounds() {
         return IntStream.range(0, 8).mapToObj(variant -> registerReference("item.goat_horn.sound." + variant)).collect(ImmutableList.toImmutableList());
+    }
+
+    private static Map<WolfSoundVariants.Type, WolfSoundVariant> createWolfSoundMap() {
+        return Stream.of(WolfSoundVariants.Type.values())
+            .collect(
+                Collectors.toMap(
+                    type -> (WolfSoundVariants.Type)type,
+                    type -> {
+                        String string = type.getSoundEventSuffix();
+                        return new WolfSoundVariant(
+                            registerReference("entity.wolf" + string + ".ambient"),
+                            registerReference("entity.wolf" + string + ".death"),
+                            registerReference("entity.wolf" + string + ".growl"),
+                            registerReference("entity.wolf" + string + ".hurt"),
+                            registerReference("entity.wolf" + string + ".pant"),
+                            registerReference("entity.wolf" + string + ".whine")
+                        );
+                    }
+                )
+            );
     }
 }
 

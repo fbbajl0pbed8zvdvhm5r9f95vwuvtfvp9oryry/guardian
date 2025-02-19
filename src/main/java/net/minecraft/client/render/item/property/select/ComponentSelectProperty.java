@@ -11,8 +11,8 @@ import net.minecraft.client.render.item.model.SelectItemModel;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.component.ComponentType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.registry.Registries;
 
 @Environment(EnvType.CLIENT)
@@ -48,7 +48,7 @@ public record ComponentSelectProperty<T>(ComponentType<T> componentType) impleme
 
     @Nullable
     @Override
-    public T getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed, ModelTransformationMode modelTransformationMode) {
+    public T getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed, ItemDisplayContext displayContext) {
         return stack.get(this.componentType);
     }
 

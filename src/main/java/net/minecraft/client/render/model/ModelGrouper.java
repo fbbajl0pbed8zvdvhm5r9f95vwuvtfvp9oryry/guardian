@@ -24,10 +24,10 @@ public class ModelGrouper {
     public static Object2IntMap<BlockState> group(BlockColors colors, BlockStatesLoader.LoadedModels definition) {
         Map<Block, List<Property<?>>> map = new HashMap<>();
         Map<ModelGrouper.GroupKey, Set<BlockState>> map2 = new HashMap<>();
-        definition.models().forEach((blockState, groupableModel) -> {
-            List<Property<?>> list = map.computeIfAbsent(blockState.getBlock(), block -> List.copyOf(colors.getProperties(block)));
-            ModelGrouper.GroupKey groupKey = ModelGrouper.GroupKey.of(blockState, groupableModel, list);
-            map2.computeIfAbsent(groupKey, key -> Sets.newIdentityHashSet()).add(blockState);
+        definition.models().forEach((state, model) -> {
+            List<Property<?>> list = map.computeIfAbsent(state.getBlock(), block -> List.copyOf(colors.getProperties(block)));
+            ModelGrouper.GroupKey groupKey = ModelGrouper.GroupKey.of(state, model, list);
+            map2.computeIfAbsent(groupKey, key -> Sets.newIdentityHashSet()).add(state);
         });
         int i = 1;
         Object2IntMap<BlockState> object2IntMap = new Object2IntOpenHashMap<>();

@@ -24,7 +24,7 @@ public class BlockModels {
     public BakedModel getModel(BlockState state) {
         BakedModel bakedModel = this.models.get(state);
         if (bakedModel == null) {
-            bakedModel = this.modelManager.getModel();
+            bakedModel = this.modelManager.getMissingModel();
         }
 
         return bakedModel;

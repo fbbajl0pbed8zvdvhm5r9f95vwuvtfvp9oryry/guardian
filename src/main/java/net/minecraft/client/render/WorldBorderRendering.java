@@ -33,12 +33,12 @@ public class WorldBorderRendering {
         }
     }
 
-    private void refreshDirectionBuffer(WorldBorder worldBorder, double viewDistanceBlocks, double z, double x, float farPlaneDistance, float f, float g) {
+    private void refreshDirectionBuffer(WorldBorder border, double viewDistanceBlocks, double z, double x, float farPlaneDistance, float f, float g) {
         try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.POSITION_TEXTURE.getVertexSizeByte() * 4)) {
-            double d = worldBorder.getBoundWest();
-            double e = worldBorder.getBoundEast();
-            double h = worldBorder.getBoundNorth();
-            double i = worldBorder.getBoundSouth();
+            double d = border.getBoundWest();
+            double e = border.getBoundEast();
+            double h = border.getBoundNorth();
+            double i = border.getBoundSouth();
             double j = Math.max(MathHelper.floor(z - viewDistanceBlocks), h);
             double k = Math.min(MathHelper.ceil(z + viewDistanceBlocks), i);
             float l = (MathHelper.floor(j) & 1) * 0.5F;

@@ -212,6 +212,8 @@ public class EntityModelLayers {
     public static final EntityModelLayer SHEEP_BABY = registerMain("sheep_baby");
     public static final EntityModelLayer SHEEP_BABY_WOOL = register("sheep_baby", "wool");
     public static final EntityModelLayer SHEEP_WOOL = register("sheep", "wool");
+    public static final EntityModelLayer SHEEP_WOOL_UNDERCOAT = register("sheep", "wool_undercoat");
+    public static final EntityModelLayer SHEEP_BABY_WOOL_UNDERCOAT = register("sheep_baby", "wool_undercoat");
     public static final EntityModelLayer SHIELD = registerMain("shield");
     public static final EntityModelLayer SHULKER = registerMain("shulker");
     public static final EntityModelLayer SHULKER_BOX = registerMain("shulker_box");

@@ -11,8 +11,8 @@ import net.minecraft.client.render.block.entity.DecoratedPotBlockEntityRenderer;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 
 @Environment(EnvType.CLIENT)
 public class DecoratedPotModelRenderer implements SpecialModelRenderer<Sherds> {
@@ -29,7 +29,7 @@ public class DecoratedPotModelRenderer implements SpecialModelRenderer<Sherds> {
 
     public void render(
         @Nullable Sherds sherds,
-        ModelTransformationMode modelTransformationMode,
+        ItemDisplayContext itemDisplayContext,
         MatrixStack matrixStack,
         VertexConsumerProvider vertexConsumerProvider,
         int i,

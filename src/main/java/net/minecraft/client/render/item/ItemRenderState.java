@@ -15,7 +15,7 @@ import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.render.model.json.Transformation;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.item.ModelTransformationMode;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.util.math.random.Random;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -23,7 +23,7 @@ import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
 public class ItemRenderState {
-    ModelTransformationMode modelTransformationMode = ModelTransformationMode.NONE;
+    ItemDisplayContext displayContext = ItemDisplayContext.NONE;
     private int layerCount;
     private ItemRenderState.LayerRenderState[] layers = new ItemRenderState.LayerRenderState[]{new ItemRenderState.LayerRenderState()};
 
@@ -45,7 +45,7 @@ public class ItemRenderState {
     }
 
     public void clear() {
-        this.modelTransformationMode = ModelTransformationMode.NONE;
+        this.displayContext = ItemDisplayContext.NONE;
 
         for (int i = 0; i < this.layerCount; i++) {
             this.layers[i].clear();
@@ -71,18 +71,18 @@ public class ItemRenderState {
         return this.layerCount == 0 ? null : this.layers[random.nextInt(this.layerCount)].particle;
     }
 
-    public void load(Consumer<Vector3fc> consumer) {
+    public void load(Consumer<Vector3fc> posConsumer) {
         Vector3f vector3f = new Vector3f();
         MatrixStack.Entry entry = new MatrixStack.Entry();
 
         for (int i = 0; i < this.layerCount; i++) {
             ItemRenderState.LayerRenderState layerRenderState = this.layers[i];
-            layerRenderState.transform.apply(this.modelTransformationMode.isLeftHand(), entry);
+            layerRenderState.transform.apply(this.displayContext.isLeftHand(), entry);
             Matrix4f matrix4f = entry.getPositionMatrix();
             Vector3f[] vector3fs = layerRenderState.vector.get();
 
             for (Vector3f vector3f2 : vector3fs) {
-                consumer.accept(vector3f.set(vector3f2).mulPosition(matrix4f));
+                posConsumer.accept(vector3f.set(vector3f2).mulPosition(matrix4f));
             }
 
             entry.loadIdentity();
@@ -142,15 +142,15 @@ public class ItemRenderState {
             this.renderLayer = layer;
         }
 
-        public void useBlockLight(boolean useLight) {
+        public void setUseLight(boolean useLight) {
             this.useLight = useLight;
         }
 
-        public void setVector(Supplier<Vector3f[]> supplier) {
-            this.vector = supplier;
+        public void setVector(Supplier<Vector3f[]> vector) {
+            this.vector = vector;
         }
 
-        public void particleIcon(Sprite particle) {
+        public void setParticle(Sprite particle) {
             this.particle = particle;
         }
 
@@ -182,29 +182,13 @@ public class ItemRenderState {
 
         void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
             matrices.push();
-            this.transform.apply(ItemRenderState.this.modelTransformationMode.isLeftHand(), matrices.peek());
+            this.transform.apply(ItemRenderState.this.displayContext.isLeftHand(), matrices.peek());
             if (this.specialModelType != null) {
                 this.specialModelType
-                    .render(
-                        this.data,
-                        ItemRenderState.this.modelTransformationMode,
-                        matrices,
-                        vertexConsumers,
-                        light,
-                        overlay,
-                        this.glint != ItemRenderState.Glint.NONE
-                    );
+                    .render(this.data, ItemRenderState.this.displayContext, matrices, vertexConsumers, light, overlay, this.glint != ItemRenderState.Glint.NONE);
             } else if (this.renderLayer != null) {
                 ItemRenderer.renderItem(
-                    ItemRenderState.this.modelTransformationMode,
-                    matrices,
-                    vertexConsumers,
-                    light,
-                    overlay,
-                    this.tints,
-                    this.quads,
-                    this.renderLayer,
-                    this.glint
+                    ItemRenderState.this.displayContext, matrices, vertexConsumers, light, overlay, this.tints, this.quads, this.renderLayer, this.glint
                 );
             }
 

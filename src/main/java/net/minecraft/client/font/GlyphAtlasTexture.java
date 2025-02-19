@@ -20,12 +20,12 @@ public class GlyphAtlasTexture extends AbstractTexture implements DynamicTexture
     private final boolean hasColor;
     private final GlyphAtlasTexture.Slot rootSlot;
 
-    public GlyphAtlasTexture(Supplier<String> supplier, TextRenderLayerSet textRenderLayerSet, boolean bl) {
-        this.hasColor = bl;
+    public GlyphAtlasTexture(Supplier<String> nameSupplier, TextRenderLayerSet textRenderLayers, boolean hasColor) {
+        this.hasColor = hasColor;
         this.rootSlot = new GlyphAtlasTexture.Slot(0, 0, 256, 256);
-        this.field_56974 = new DrawableTexture(supplier, bl ? TextureType.RGBA8 : TextureType.RED8, 256, 256, 1);
-        this.field_56974.setFilter(FilteredTexture.NEAREST, false);
-        this.textRenderLayers = textRenderLayerSet;
+        this.glTexture = new DrawableTexture(nameSupplier, hasColor ? TextureType.RGBA8 : TextureType.RED8, 256, 256, 1);
+        this.glTexture.setFilter(FilteredTexture.NEAREST, false);
+        this.textRenderLayers = textRenderLayers;
     }
 
     @Nullable
@@ -34,9 +34,9 @@ public class GlyphAtlasTexture extends AbstractTexture implements DynamicTexture
             return null;
         } else {
             GlyphAtlasTexture.Slot slot = this.rootSlot.findSlotFor(glyph);
-            if (slot != null && this.field_56974 != null) {
-                this.field_56974.bindTexture();
-                glyph.upload(slot.x, slot.y, this.field_56974);
+            if (slot != null && this.glTexture != null) {
+                this.glTexture.bindTexture();
+                glyph.upload(slot.x, slot.y, this.glTexture);
                 float f = 256.0F;
                 float g = 256.0F;
                 float h = 0.01F;
@@ -59,9 +59,9 @@ public class GlyphAtlasTexture extends AbstractTexture implements DynamicTexture
 
     @Override
     public void save(Identifier id, Path path) {
-        if (this.field_56974 != null) {
+        if (this.glTexture != null) {
             String string = id.toUnderscoreSeparatedString();
-            TextureUtil.writeAsPNG(path, string, this.field_56974.getGlId(), 0, 256, 256, color -> (color & 0xFF000000) == 0 ? -16777216 : color);
+            TextureUtil.writeAsPNG(path, string, this.glTexture, 0, color -> (color & 0xFF000000) == 0 ? -16777216 : color);
         }
     }
 

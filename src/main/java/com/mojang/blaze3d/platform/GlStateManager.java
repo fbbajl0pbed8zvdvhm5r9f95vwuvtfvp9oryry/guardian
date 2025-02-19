@@ -498,11 +498,6 @@ public class GlStateManager {
         GL11.glTexSubImage2D(i, j, k, l, m, n, o, p, intBuffer);
     }
 
-    public static void _getTexImage(int target, int level, int format, int type, long pixels) {
-        RenderSystem.assertOnRenderThread();
-        GL11.glGetTexImage(target, level, format, type, pixels);
-    }
-
     public static void _viewport(int x, int y, int width, int height) {
         RenderSystem.assertOnRenderThread();
         GlStateManager.Viewport.INSTANCE.x = x;
@@ -541,11 +536,6 @@ public class GlStateManager {
         }
     }
 
-    public static void _glDrawPixels(int width, int height, int format, int type, long pixels) {
-        RenderSystem.assertOnRenderThread();
-        GL11.glDrawPixels(width, height, format, type, pixels);
-    }
-
     public static void _vertexAttribPointer(int index, int size, int type, boolean normalized, int stride, long pointer) {
         RenderSystem.assertOnRenderThread();
         GL20.glVertexAttribPointer(index, size, type, normalized, stride, pointer);
@@ -574,11 +564,6 @@ public class GlStateManager {
     public static void _pixelStore(int pname, int param) {
         RenderSystem.assertOnRenderThread();
         GL11.glPixelStorei(pname, param);
-    }
-
-    public static void _readPixels(int x, int y, int width, int height, int format, int type, ByteBuffer pixels) {
-        RenderSystem.assertOnRenderThread();
-        GL11.glReadPixels(x, y, width, height, format, type, pixels);
     }
 
     public static void _readPixels(int x, int y, int width, int height, int format, int type, long pixels) {

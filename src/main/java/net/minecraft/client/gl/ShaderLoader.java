@@ -141,14 +141,14 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
 
     protected void apply(ShaderLoader.Definitions definitions, ResourceManager resourceManager, Profiler profiler) {
         ShaderLoader.Cache cache = new ShaderLoader.Cache(definitions);
-        Set<ShaderProgramLayer> set = new HashSet<>(ShaderProgramLayers.getPrograms());
-        Map<ShaderProgramLayer, ShaderLoader.LoadException> map = new HashMap<>();
+        Set<ShaderPipeline> set = new HashSet<>(ShaderPipelines.getAll());
+        Map<ShaderPipeline, ShaderLoader.LoadException> map = new HashMap<>();
 
-        for (ShaderProgramLayer shaderProgramLayer : set) {
+        for (ShaderPipeline shaderPipeline : set) {
             try {
-                cache.shaderPrograms.put(shaderProgramLayer.getId(), Optional.of(cache.loadProgram(shaderProgramLayer)));
+                cache.shaderPrograms.put(shaderPipeline.getId(), Optional.of(cache.loadProgram(shaderPipeline)));
             } catch (ShaderLoader.LoadException loadException) {
-                map.put(shaderProgramLayer, loadException);
+                map.put(shaderPipeline, loadException);
             }
         }
 
@@ -176,13 +176,13 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
         }
     }
 
-    public void preload(ResourceFactory factory, ShaderProgramLayer... keys) throws IOException, ShaderLoader.LoadException {
-        for (ShaderProgramLayer shaderProgramLayer : keys) {
-            Defines defines = shaderProgramLayer.getDefs();
-            CompiledShader compiledShader = this.compileShader(factory, shaderProgramLayer.getVerticies(), CompiledShader.Type.VERTEX, defines);
-            CompiledShader compiledShader2 = this.compileShader(factory, shaderProgramLayer.getPass(), CompiledShader.Type.FRAGMENT, defines);
-            ShaderProgram shaderProgram = createProgram(shaderProgramLayer, compiledShader, compiledShader2);
-            this.cache.shaderPrograms.put(shaderProgramLayer.getId(), Optional.of(shaderProgram));
+    public void preload(ResourceFactory factory, ShaderPipeline... layers) throws IOException, ShaderLoader.LoadException {
+        for (ShaderPipeline shaderPipeline : layers) {
+            Defines defines = shaderPipeline.getDefines();
+            CompiledShader compiledShader = this.compileShader(factory, shaderPipeline.getVertices(), CompiledShader.Type.VERTEX, defines);
+            CompiledShader compiledShader2 = this.compileShader(factory, shaderPipeline.getPass(), CompiledShader.Type.FRAGMENT, defines);
+            ShaderProgram shaderProgram = createProgram(shaderPipeline, compiledShader, compiledShader2);
+            this.cache.shaderPrograms.put(shaderPipeline.getId(), Optional.of(shaderProgram));
         }
     }
 
@@ -199,29 +199,29 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
     }
 
     @Nullable
-    public ShaderProgram getOrCreateProgram(ShaderProgramLayer key) {
+    public ShaderProgram getOrCreateProgram(ShaderPipeline layer) {
         try {
-            return this.cache.getOrLoadProgram(key);
+            return this.cache.getOrLoadProgram(layer);
         } catch (ShaderLoader.LoadException loadException) {
-            LOGGER.error("Failed to load shader program: {}", key, loadException);
-            this.cache.shaderPrograms.put(key.getId(), Optional.empty());
+            LOGGER.error("Failed to load shader program: {}", layer, loadException);
+            this.cache.shaderPrograms.put(layer.getId(), Optional.empty());
             this.handleError(loadException);
             return null;
         }
     }
 
-    public ShaderProgram getProgramToLoad(ShaderProgramLayer key) throws ShaderLoader.LoadException {
-        ShaderProgram shaderProgram = this.cache.getOrLoadProgram(key);
+    public ShaderProgram getProgramToLoad(ShaderPipeline layer) throws ShaderLoader.LoadException {
+        ShaderProgram shaderProgram = this.cache.getOrLoadProgram(layer);
         if (shaderProgram == null) {
-            throw new ShaderLoader.LoadException("Shader for pipeline '" + key + "' could not be found");
+            throw new ShaderLoader.LoadException("Shader for pipeline '" + layer + "' could not be found");
         } else {
             return shaderProgram;
         }
     }
 
-    static ShaderProgram createProgram(ShaderProgramLayer key, CompiledShader compiledShader, CompiledShader compiledShader2) throws ShaderLoader.LoadException {
-        ShaderProgram shaderProgram = ShaderProgram.create(compiledShader, compiledShader2, key.getFormat(), key.toString());
-        shaderProgram.set(key.getNames(), key.getSamples());
+    static ShaderProgram createProgram(ShaderPipeline layer, CompiledShader vertexShader, CompiledShader fragmentShader) throws ShaderLoader.LoadException {
+        ShaderProgram shaderProgram = ShaderProgram.create(vertexShader, fragmentShader, layer.getFormat(), layer.toString());
+        shaderProgram.set(layer.getGlUniforms(), layer.getSamples());
         return shaderProgram;
     }
 
@@ -255,22 +255,22 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
         }
 
         @Nullable
-        public ShaderProgram getOrLoadProgram(ShaderProgramLayer key) throws ShaderLoader.LoadException {
-            Optional<ShaderProgram> optional = this.shaderPrograms.get(key.getId());
+        public ShaderProgram getOrLoadProgram(ShaderPipeline layer) throws ShaderLoader.LoadException {
+            Optional<ShaderProgram> optional = this.shaderPrograms.get(layer.getId());
             if (optional != null) {
                 return optional.orElse(null);
             }
 
-            ShaderProgram shaderProgram = this.loadProgram(key);
-            this.shaderPrograms.put(key.getId(), Optional.of(shaderProgram));
+            ShaderProgram shaderProgram = this.loadProgram(layer);
+            this.shaderPrograms.put(layer.getId(), Optional.of(shaderProgram));
             return shaderProgram;
         }
 
-        ShaderProgram loadProgram(ShaderProgramLayer key) throws ShaderLoader.LoadException {
-            Defines defines = key.getDefs();
-            CompiledShader compiledShader = this.loadShader(key.getVerticies(), CompiledShader.Type.VERTEX, defines);
-            CompiledShader compiledShader2 = this.loadShader(key.getPass(), CompiledShader.Type.FRAGMENT, defines);
-            return ShaderLoader.createProgram(key, compiledShader, compiledShader2);
+        ShaderProgram loadProgram(ShaderPipeline layer) throws ShaderLoader.LoadException {
+            Defines defines = layer.getDefines();
+            CompiledShader compiledShader = this.loadShader(layer.getVertices(), CompiledShader.Type.VERTEX, defines);
+            CompiledShader compiledShader2 = this.loadShader(layer.getPass(), CompiledShader.Type.FRAGMENT, defines);
+            return ShaderLoader.createProgram(layer, compiledShader, compiledShader2);
         }
 
         public CompiledShader loadShader(Identifier id, CompiledShader.Type type, Defines defines) throws ShaderLoader.LoadException {

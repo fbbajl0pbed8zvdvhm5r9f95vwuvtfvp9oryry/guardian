@@ -278,6 +278,8 @@ public class EntityModels {
         builder.put(EntityModelLayers.SHEEP_BABY, texturedModelData41.transform(SheepEntityModel.BABY_TRANSFORMER));
         builder.put(EntityModelLayers.SHEEP_WOOL, texturedModelData42);
         builder.put(EntityModelLayers.SHEEP_BABY_WOOL, texturedModelData42.transform(SheepEntityModel.BABY_TRANSFORMER));
+        builder.put(EntityModelLayers.SHEEP_WOOL_UNDERCOAT, texturedModelData41);
+        builder.put(EntityModelLayers.SHEEP_BABY_WOOL_UNDERCOAT, texturedModelData41.transform(SheepEntityModel.BABY_TRANSFORMER));
         builder.put(EntityModelLayers.SHIELD, ShieldEntityModel.getTexturedModelData());
         builder.put(EntityModelLayers.SHULKER, ShulkerEntityModel.getTexturedModelData());
         builder.put(EntityModelLayers.SHULKER_BOX, ShulkerEntityModel.getShulkerBoxTexturedModelData());

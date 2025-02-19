@@ -26,9 +26,9 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerModelPart;
 import net.minecraft.item.BlockItem;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.scoreboard.AbstractTeam;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
@@ -314,8 +314,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
             livingEntityRenderState.wearingSkullType = null;
             livingEntityRenderState.wearingSkullProfile = null;
             if (!ArmorFeatureRenderer.hasModel(itemStack, EquipmentSlot.HEAD)) {
-                this.itemModelResolver
-                    .updateForLivingEntity(livingEntityRenderState.headItemRenderState, itemStack, ModelTransformationMode.HEAD, livingEntity);
+                this.itemModelResolver.updateForLivingEntity(livingEntityRenderState.headItemRenderState, itemStack, ItemDisplayContext.HEAD, livingEntity);
             } else {
                 livingEntityRenderState.headItemRenderState.clear();
             }

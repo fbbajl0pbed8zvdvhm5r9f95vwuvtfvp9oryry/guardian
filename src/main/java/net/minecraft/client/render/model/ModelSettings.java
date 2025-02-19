@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.client.texture.Sprite;
-import net.minecraft.item.ModelTransformationMode;
+import net.minecraft.item.ItemDisplayContext;
 
 @Environment(EnvType.CLIENT)
 public record ModelSettings(boolean usesBlockLight, Sprite particleIcon, ModelTransformation transforms) {
@@ -14,9 +14,9 @@ public record ModelSettings(boolean usesBlockLight, Sprite particleIcon, ModelTr
         return new ModelSettings(model.getGuiLight().isSide(), sprite, model.getTransformations());
     }
 
-    public void addSettings(ItemRenderState.LayerRenderState state, ModelTransformationMode mode) {
-        state.useBlockLight(this.usesBlockLight);
-        state.particleIcon(this.particleIcon);
+    public void addSettings(ItemRenderState.LayerRenderState state, ItemDisplayContext mode) {
+        state.setUseLight(this.usesBlockLight);
+        state.setParticle(this.particleIcon);
         state.setTransform(this.transforms.getTransformation(mode));
     }
 }

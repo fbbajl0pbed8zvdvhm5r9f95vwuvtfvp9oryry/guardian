@@ -18,13 +18,13 @@ import org.joml.Matrix4f;
 @Environment(EnvType.CLIENT)
 public class PostEffectPass {
     private final String id;
-    private final ShaderProgramLayer shaderLayer;
+    private final ShaderPipeline shaderLayer;
     private final ShaderProgram program;
     private final Identifier outputTargetId;
     private final List<PostEffectPipeline.Uniform> uniforms;
     private final List<PostEffectPass.Sampler> samplers = new ArrayList<>();
 
-    public PostEffectPass(ShaderProgramLayer shaderLayer, ShaderProgram program, Identifier outputTargetId, List<PostEffectPipeline.Uniform> uniforms) {
+    public PostEffectPass(ShaderPipeline shaderLayer, ShaderProgram program, Identifier outputTargetId, List<PostEffectPipeline.Uniform> uniforms) {
         this.shaderLayer = shaderLayer;
         this.id = shaderLayer.getId().toString();
         this.program = program;
@@ -36,14 +36,14 @@ public class PostEffectPass {
         this.samplers.add(sampler);
     }
 
-    public void render(FrameGraphBuilder builder, Map<Identifier, Handle<Framebuffer>> map, Matrix4f viewMatrix) {
+    public void render(FrameGraphBuilder builder, Map<Identifier, Handle<Framebuffer>> handles, Matrix4f viewMatrix) {
         RenderPass renderPass = builder.createPass(this.id);
 
         for (PostEffectPass.Sampler sampler : this.samplers) {
-            sampler.preRender(renderPass, map);
+            sampler.preRender(renderPass, handles);
         }
 
-        Handle<Framebuffer> handle = map.computeIfPresent(this.outputTargetId, (id, handlex) -> renderPass.transfer((Handle<Framebuffer>)handlex));
+        Handle<Framebuffer> handle = handles.computeIfPresent(this.outputTargetId, (id, handlex) -> renderPass.transfer((Handle<Framebuffer>)handlex));
         if (handle == null) {
             throw new IllegalStateException("Missing handle for target " + this.outputTargetId);
         }
@@ -55,16 +55,16 @@ public class PostEffectPass {
             RenderSystem.backupProjectionMatrix();
             RenderSystem.setProjectionMatrix(viewMatrix, ProjectionType.ORTHOGRAPHIC);
             VertexBuffer vertexBuffer = RenderSystem.getQuadVertices();
-            vertexBuffer.draw(this.shaderLayer, layer -> {
+            vertexBuffer.draw(this.shaderLayer, program -> {
                 for (PostEffectPass.Sampler samplerxx : this.samplers) {
-                    samplerxx.bind(layer, map);
+                    samplerxx.bind(program, handles);
                 }
 
-                layer.getUniformOrDefault("OutSize").set((float)framebuffer.textureWidth, (float)framebuffer.textureHeight);
+                program.getUniformOrDefault("OutSize").set((float)framebuffer.textureWidth, (float)framebuffer.textureHeight);
 
                 for (PostEffectPipeline.Uniform uniform : this.uniforms) {
                     if (uniform.values().isPresent()) {
-                        GlUniform glUniform = layer.getUniform(uniform.name());
+                        GlUniform glUniform = program.getUniform(uniform.name());
                         if (glUniform != null) {
                             List<Float> list = uniform.values().get();
                             glUniform.set(list, list.size());
@@ -76,7 +76,7 @@ public class PostEffectPass {
             framebuffer.endWrite();
 
             for (PostEffectPass.Sampler samplerx : this.samplers) {
-                samplerx.postRender(map);
+                samplerx.postRender(handles);
             }
         });
     }
@@ -136,7 +136,7 @@ public class PostEffectPass {
 
         @Override
         public void bind(ShaderProgram program, Map<Identifier, Handle<Framebuffer>> internalTargets) {
-            program.addSamplerTexture(this.samplerName + "Sampler", this.texture.get());
+            program.addSamplerTexture(this.samplerName + "Sampler", this.texture.getGlTexture());
             program.getUniformOrDefault(this.samplerName + "Size").set((float)this.width, (float)this.height);
         }
     }

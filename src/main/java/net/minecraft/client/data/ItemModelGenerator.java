@@ -33,8 +33,8 @@ import net.minecraft.client.render.item.tint.TintSource;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.Items;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.item.equipment.EquipmentAsset;
 import net.minecraft.item.equipment.EquipmentAssetKeys;
 import net.minecraft.item.equipment.trim.ArmorTrimAssets;
@@ -219,7 +219,7 @@ public class ItemModelGenerator {
         Identifier identifier2 = this.uploadOpenBundleModel(item, Models.TEMPLATE_BUNDLE_OPEN_FRONT, "_open_front");
         ItemModel.Unbaked unbaked2 = ItemModels.composite(ItemModels.basic(identifier), new BundleSelectedItemModel.Unbaked(), ItemModels.basic(identifier2));
         ItemModel.Unbaked unbaked3 = ItemModels.condition(new BundleHasSelectedItemProperty(), unbaked2, unbaked);
-        this.output.accept(item, ItemModels.select(new DisplayContextProperty(), unbaked, ItemModels.switchCase(ModelTransformationMode.GUI, unbaked3)));
+        this.output.accept(item, ItemModels.select(new DisplayContextProperty(), unbaked, ItemModels.switchCase(ItemDisplayContext.GUI, unbaked3)));
     }
 
     private Identifier uploadOpenBundleModel(Item item, Model model, String textureSuffix) {
@@ -325,7 +325,7 @@ public class ItemModelGenerator {
         return ItemModels.select(
             new DisplayContextProperty(),
             inHandModel,
-            ItemModels.switchCase(List.of(ModelTransformationMode.GUI, ModelTransformationMode.GROUND, ModelTransformationMode.FIXED), model)
+            ItemModels.switchCase(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND, ItemDisplayContext.FIXED), model)
         );
     }
 
@@ -360,11 +360,6 @@ public class ItemModelGenerator {
     private void registerDyeable(Item item, int defaultColor) {
         Identifier identifier = this.upload(item, Models.GENERATED);
         this.output.accept(item, ItemModels.tinted(identifier, new DyeTintSource(defaultColor)));
-    }
-
-    private void registerSpawnEgg(Item item, int shellColor, int spotsColor) {
-        Identifier identifier = ModelIds.getMinecraftNamespacedItem("template_spawn_egg");
-        this.output.accept(item, ItemModels.tinted(identifier, ItemModels.constantTintSource(shellColor), ItemModels.constantTintSource(spotsColor)));
     }
 
     private void registerWithDyeableOverlay(Item item) {
@@ -734,87 +729,87 @@ public class ItemModelGenerator {
         this.registerPotion(Items.POTION);
         this.registerPotion(Items.SPLASH_POTION);
         this.registerPotion(Items.LINGERING_POTION);
-        this.registerSpawnEgg(Items.ARMADILLO_SPAWN_EGG, 11366765, 8538184);
-        this.registerSpawnEgg(Items.ALLAY_SPAWN_EGG, 56063, 44543);
-        this.registerSpawnEgg(Items.AXOLOTL_SPAWN_EGG, 16499171, 10890612);
-        this.registerSpawnEgg(Items.BAT_SPAWN_EGG, 4996656, 986895);
-        this.registerSpawnEgg(Items.BEE_SPAWN_EGG, 15582019, 4400155);
-        this.registerSpawnEgg(Items.BLAZE_SPAWN_EGG, 16167425, 16775294);
-        this.registerSpawnEgg(Items.BOGGED_SPAWN_EGG, 9084018, 3231003);
-        this.registerSpawnEgg(Items.BREEZE_SPAWN_EGG, 11506911, 9529055);
-        this.registerSpawnEgg(Items.CAT_SPAWN_EGG, 15714446, 9794134);
-        this.registerSpawnEgg(Items.CAMEL_SPAWN_EGG, 16565097, 13341495);
-        this.registerSpawnEgg(Items.CAVE_SPIDER_SPAWN_EGG, 803406, 11013646);
-        this.registerSpawnEgg(Items.CHICKEN_SPAWN_EGG, 10592673, 16711680);
-        this.registerSpawnEgg(Items.COD_SPAWN_EGG, 12691306, 15058059);
-        this.registerSpawnEgg(Items.COW_SPAWN_EGG, 4470310, 10592673);
-        this.registerSpawnEgg(Items.CREEPER_SPAWN_EGG, 894731, 0);
-        this.registerSpawnEgg(Items.DOLPHIN_SPAWN_EGG, 2243405, 16382457);
-        this.registerSpawnEgg(Items.DONKEY_SPAWN_EGG, 5457209, 8811878);
-        this.registerSpawnEgg(Items.DROWNED_SPAWN_EGG, 9433559, 7969893);
-        this.registerSpawnEgg(Items.ELDER_GUARDIAN_SPAWN_EGG, 13552826, 7632531);
-        this.registerSpawnEgg(Items.ENDER_DRAGON_SPAWN_EGG, 1842204, 14711290);
-        this.registerSpawnEgg(Items.ENDERMAN_SPAWN_EGG, 1447446, 0);
-        this.registerSpawnEgg(Items.ENDERMITE_SPAWN_EGG, 1447446, 7237230);
-        this.registerSpawnEgg(Items.EVOKER_SPAWN_EGG, 9804699, 1973274);
-        this.registerSpawnEgg(Items.FOX_SPAWN_EGG, 14005919, 13396256);
-        this.registerSpawnEgg(Items.FROG_SPAWN_EGG, 13661252, 16762748);
-        this.registerSpawnEgg(Items.GHAST_SPAWN_EGG, 16382457, 12369084);
-        this.registerSpawnEgg(Items.GLOW_SQUID_SPAWN_EGG, 611926, 8778172);
-        this.registerSpawnEgg(Items.GOAT_SPAWN_EGG, 10851452, 5589310);
-        this.registerSpawnEgg(Items.GUARDIAN_SPAWN_EGG, 5931634, 15826224);
-        this.registerSpawnEgg(Items.HOGLIN_SPAWN_EGG, 13004373, 6251620);
-        this.registerSpawnEgg(Items.HORSE_SPAWN_EGG, 12623485, 15656192);
-        this.registerSpawnEgg(Items.HUSK_SPAWN_EGG, 7958625, 15125652);
-        this.registerSpawnEgg(Items.IRON_GOLEM_SPAWN_EGG, 14405058, 7643954);
-        this.registerSpawnEgg(Items.LLAMA_SPAWN_EGG, 12623485, 10051392);
-        this.registerSpawnEgg(Items.MAGMA_CUBE_SPAWN_EGG, 3407872, 16579584);
-        this.registerSpawnEgg(Items.MOOSHROOM_SPAWN_EGG, 10489616, 12040119);
-        this.registerSpawnEgg(Items.MULE_SPAWN_EGG, 1769984, 5321501);
-        this.registerSpawnEgg(Items.OCELOT_SPAWN_EGG, 15720061, 5653556);
-        this.registerSpawnEgg(Items.PANDA_SPAWN_EGG, 15198183, 1776418);
-        this.registerSpawnEgg(Items.PARROT_SPAWN_EGG, 894731, 16711680);
-        this.registerSpawnEgg(Items.PHANTOM_SPAWN_EGG, 4411786, 8978176);
-        this.registerSpawnEgg(Items.PIG_SPAWN_EGG, 15771042, 14377823);
-        this.registerSpawnEgg(Items.PIGLIN_SPAWN_EGG, 10051392, 16380836);
-        this.registerSpawnEgg(Items.PIGLIN_BRUTE_SPAWN_EGG, 5843472, 16380836);
-        this.registerSpawnEgg(Items.PILLAGER_SPAWN_EGG, 5451574, 9804699);
-        this.registerSpawnEgg(Items.POLAR_BEAR_SPAWN_EGG, 15658718, 14014157);
-        this.registerSpawnEgg(Items.PUFFERFISH_SPAWN_EGG, 16167425, 3654642);
-        this.registerSpawnEgg(Items.RABBIT_SPAWN_EGG, 10051392, 7555121);
-        this.registerSpawnEgg(Items.RAVAGER_SPAWN_EGG, 7697520, 5984329);
-        this.registerSpawnEgg(Items.SALMON_SPAWN_EGG, 10489616, 951412);
-        this.registerSpawnEgg(Items.SHEEP_SPAWN_EGG, 15198183, 16758197);
-        this.registerSpawnEgg(Items.SHULKER_SPAWN_EGG, 9725844, 5060690);
-        this.registerSpawnEgg(Items.SILVERFISH_SPAWN_EGG, 7237230, 3158064);
-        this.registerSpawnEgg(Items.SKELETON_SPAWN_EGG, 12698049, 4802889);
-        this.registerSpawnEgg(Items.SKELETON_HORSE_SPAWN_EGG, 6842447, 15066584);
-        this.registerSpawnEgg(Items.SLIME_SPAWN_EGG, 5349438, 8306542);
-        this.registerSpawnEgg(Items.SNIFFER_SPAWN_EGG, 8855049, 2468720);
-        this.registerSpawnEgg(Items.SNOW_GOLEM_SPAWN_EGG, 14283506, 8496292);
-        this.registerSpawnEgg(Items.SPIDER_SPAWN_EGG, 3419431, 11013646);
-        this.registerSpawnEgg(Items.SQUID_SPAWN_EGG, 2243405, 7375001);
-        this.registerSpawnEgg(Items.STRAY_SPAWN_EGG, 6387319, 14543594);
-        this.registerSpawnEgg(Items.STRIDER_SPAWN_EGG, 10236982, 5065037);
-        this.registerSpawnEgg(Items.TADPOLE_SPAWN_EGG, 7164733, 1444352);
-        this.registerSpawnEgg(Items.TRADER_LLAMA_SPAWN_EGG, 15377456, 4547222);
-        this.registerSpawnEgg(Items.TROPICAL_FISH_SPAWN_EGG, 15690005, 16775663);
-        this.registerSpawnEgg(Items.TURTLE_SPAWN_EGG, 15198183, 44975);
-        this.registerSpawnEgg(Items.VEX_SPAWN_EGG, 8032420, 15265265);
-        this.registerSpawnEgg(Items.VILLAGER_SPAWN_EGG, 5651507, 12422002);
-        this.registerSpawnEgg(Items.VINDICATOR_SPAWN_EGG, 9804699, 2580065);
-        this.registerSpawnEgg(Items.WANDERING_TRADER_SPAWN_EGG, 4547222, 15377456);
-        this.registerSpawnEgg(Items.WARDEN_SPAWN_EGG, 1001033, 3790560);
-        this.registerSpawnEgg(Items.WITCH_SPAWN_EGG, 3407872, 5349438);
-        this.registerSpawnEgg(Items.WITHER_SPAWN_EGG, 1315860, 5075616);
-        this.registerSpawnEgg(Items.WITHER_SKELETON_SPAWN_EGG, 1315860, 4672845);
-        this.registerSpawnEgg(Items.WOLF_SPAWN_EGG, 14144467, 13545366);
-        this.registerSpawnEgg(Items.ZOGLIN_SPAWN_EGG, 13004373, 15132390);
-        this.registerSpawnEgg(Items.CREAKING_SPAWN_EGG, 6250335, 16545810);
-        this.registerSpawnEgg(Items.ZOMBIE_SPAWN_EGG, 44975, 7969893);
-        this.registerSpawnEgg(Items.ZOMBIE_HORSE_SPAWN_EGG, 3232308, 9945732);
-        this.registerSpawnEgg(Items.ZOMBIE_VILLAGER_SPAWN_EGG, 5651507, 7969893);
-        this.registerSpawnEgg(Items.ZOMBIFIED_PIGLIN_SPAWN_EGG, 15373203, 5009705);
+        this.register(Items.ARMADILLO_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.ALLAY_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.AXOLOTL_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.BAT_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.BEE_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.BLAZE_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.BOGGED_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.BREEZE_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.CAT_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.CAMEL_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.CAVE_SPIDER_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.CHICKEN_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.COD_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.COW_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.CREEPER_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.DOLPHIN_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.DONKEY_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.DROWNED_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.ELDER_GUARDIAN_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.ENDER_DRAGON_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.ENDERMAN_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.ENDERMITE_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.EVOKER_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.FOX_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.FROG_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.GHAST_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.GLOW_SQUID_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.GOAT_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.GUARDIAN_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.HOGLIN_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.HORSE_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.HUSK_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.IRON_GOLEM_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.LLAMA_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.MAGMA_CUBE_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.MOOSHROOM_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.MULE_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.OCELOT_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.PANDA_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.PARROT_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.PHANTOM_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.PIG_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.PIGLIN_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.PIGLIN_BRUTE_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.PILLAGER_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.POLAR_BEAR_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.PUFFERFISH_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.RABBIT_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.RAVAGER_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.SALMON_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.SHEEP_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.SHULKER_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.SILVERFISH_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.SKELETON_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.SKELETON_HORSE_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.SLIME_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.SNIFFER_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.SNOW_GOLEM_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.SPIDER_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.SQUID_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.STRAY_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.STRIDER_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.TADPOLE_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.TRADER_LLAMA_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.TROPICAL_FISH_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.TURTLE_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.VEX_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.VILLAGER_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.VINDICATOR_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.WANDERING_TRADER_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.WARDEN_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.WITCH_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.WITHER_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.WITHER_SKELETON_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.WOLF_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.ZOGLIN_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.CREAKING_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.ZOMBIE_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.ZOMBIE_HORSE_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.ZOMBIE_VILLAGER_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.ZOMBIFIED_PIGLIN_SPAWN_EGG, Models.GENERATED);
         this.register(Items.AIR);
         this.register(Items.AMETHYST_CLUSTER);
         this.register(Items.SMALL_AMETHYST_BUD);

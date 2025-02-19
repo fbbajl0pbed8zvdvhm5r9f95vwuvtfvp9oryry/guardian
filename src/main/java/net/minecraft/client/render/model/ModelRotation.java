@@ -69,15 +69,15 @@ public enum ModelRotation implements ModelBakeSettings {
         return this.rotation;
     }
 
-    public static ModelRotation rotate(AxisRotation axisRotation, AxisRotation axisRotation2) {
-        return ROTATION_MAP[axisRotation.ordinal()][axisRotation2.ordinal()];
+    public static ModelRotation rotate(AxisRotation xRotation, AxisRotation yRotation) {
+        return ROTATION_MAP[xRotation.ordinal()][yRotation.ordinal()];
     }
 
     public DirectionTransformation getDirectionTransformation() {
         return this.directionTransformation;
     }
 
-    public ModelBakeSettings getUVLock() {
+    public ModelBakeSettings getUVModel() {
         return this.uvModel;
     }
 

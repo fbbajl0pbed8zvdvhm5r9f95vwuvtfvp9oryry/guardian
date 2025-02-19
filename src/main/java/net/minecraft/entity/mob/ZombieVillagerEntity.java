@@ -191,7 +191,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
             EntityType.VILLAGER,
             EntityConversionContext.create(this, false, false),
             villager -> {
-                for (EquipmentSlot equipmentSlot : this.dropEquipment(
+                for (EquipmentSlot equipmentSlot : this.dropForeignEquipment(
                     world, stack -> !EnchantmentHelper.hasAnyEnchantmentsWith(stack, EnchantmentEffectComponentTypes.PREVENT_ARMOR_CHANGE)
                 )) {
                     StackReference stackReference = villager.getStackReference(equipmentSlot.getEntitySlotId() + 300);

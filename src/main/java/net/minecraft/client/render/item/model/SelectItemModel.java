@@ -18,8 +18,8 @@ import net.minecraft.client.render.model.ResolvableModel;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.DataCache;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.registry.ContextSwapper;
 import net.minecraft.util.dynamic.Codecs;
 
@@ -38,15 +38,15 @@ public class SelectItemModel<T> implements ItemModel {
         ItemRenderState state,
         ItemStack stack,
         ItemModelManager resolver,
-        ModelTransformationMode transformationMode,
+        ItemDisplayContext displayContext,
         @Nullable ClientWorld world,
         @Nullable LivingEntity user,
         int seed
     ) {
-        T object = this.property.getValue(stack, world, user, seed, transformationMode);
+        T object = this.property.getValue(stack, world, user, seed, displayContext);
         ItemModel itemModel = this.selector.get(object, world);
         if (itemModel != null) {
-            itemModel.update(state, stack, resolver, transformationMode, world, user, seed);
+            itemModel.update(state, stack, resolver, displayContext, world, user, seed);
         }
     }
 

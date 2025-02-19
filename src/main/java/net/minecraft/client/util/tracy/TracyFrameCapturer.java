@@ -86,9 +86,7 @@ public class TracyFrameCapturer implements AutoCloseable {
                 this.fenceSync = null;
 
                 try (GpuBuffer.ReadResult readResult = this.buffer.read()) {
-                    if (readResult != null) {
-                        TracyClient.frameImage(readResult.getBuf(), this.width, this.height, this.offset, true);
-                    }
+                    TracyClient.frameImage(readResult.getBuf(), this.width, this.height, this.offset, true);
                 }
             }
         }

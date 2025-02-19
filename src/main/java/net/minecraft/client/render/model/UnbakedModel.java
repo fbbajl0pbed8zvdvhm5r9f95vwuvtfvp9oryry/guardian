@@ -35,7 +35,7 @@ public interface UnbakedModel {
     }
 
     @Nullable
-    default Identifier parentId() {
+    default Identifier parent() {
         return null;
     }
 

@@ -11,8 +11,8 @@ import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.render.model.ResolvableModel;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 
 @Environment(EnvType.CLIENT)
 public class CompositeItemModel implements ItemModel {
@@ -27,7 +27,7 @@ public class CompositeItemModel implements ItemModel {
         ItemRenderState state,
         ItemStack stack,
         ItemModelManager resolver,
-        ModelTransformationMode transformationMode,
+        ItemDisplayContext displayContext,
         @Nullable ClientWorld world,
         @Nullable LivingEntity user,
         int seed
@@ -35,7 +35,7 @@ public class CompositeItemModel implements ItemModel {
         state.addLayers(this.models.size());
 
         for (ItemModel itemModel : this.models) {
-            itemModel.update(state, stack, resolver, transformationMode, world, user, seed);
+            itemModel.update(state, stack, resolver, displayContext, world, user, seed);
         }
     }
 

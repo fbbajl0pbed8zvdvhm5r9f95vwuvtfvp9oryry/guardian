@@ -1,17 +1,16 @@
 package net.minecraft.client.util;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
-import java.io.DataOutputStream;
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.nio.ByteBuffer;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.Framebuffer;
+import net.minecraft.client.gl.GlBufferTarget;
+import net.minecraft.client.gl.GlUsage;
+import net.minecraft.client.gl.GpuBuffer;
+import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Text;
@@ -27,55 +26,68 @@ import org.slf4j.Logger;
 public class ScreenshotRecorder {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String SCREENSHOTS_DIRECTORY = "screenshots";
-    private int unitHeight;
-    private final DataOutputStream stream;
-    private final byte[] buffer;
-    private final int width;
-    private final int height;
-    private File file;
 
     public static void saveScreenshot(File gameDirectory, Framebuffer framebuffer, Consumer<Text> messageReceiver) {
         saveScreenshot(gameDirectory, null, framebuffer, messageReceiver);
     }
 
     public static void saveScreenshot(File gameDirectory, @Nullable String fileName, Framebuffer framebuffer, Consumer<Text> messageReceiver) {
-        NativeImage nativeImage = takeScreenshot(framebuffer);
-        File file = new File(gameDirectory, "screenshots");
-        file.mkdir();
-        File file2;
-        if (fileName == null) {
-            file2 = getScreenshotFilename(file);
-        } else {
-            file2 = new File(file, fileName);
-        }
-
-        Util.getIoWorkerExecutor()
-            .execute(
-                () -> {
-                    try {
-                        nativeImage.writeTo(file2);
-                        Text text = Text.literal(file2.getName())
-                            .formatted(Formatting.UNDERLINE)
-                            .styled(style -> style.withClickEvent(new ClickEvent.OpenFile(file2.getAbsoluteFile())));
-                        messageReceiver.accept(Text.translatable("screenshot.success", text));
-                    } catch (Exception exception) {
-                        LOGGER.warn("Couldn't save screenshot", exception);
-                        messageReceiver.accept(Text.translatable("screenshot.failure", exception.getMessage()));
-                    } finally {
-                        nativeImage.close();
-                    }
+        takeScreenshot(
+            framebuffer,
+            nativeImage -> {
+                File file2 = new File(gameDirectory, "screenshots");
+                file2.mkdir();
+                File file3;
+                if (fileName == null) {
+                    file3 = getScreenshotFilename(file2);
+                } else {
+                    file3 = new File(file2, fileName);
                 }
-            );
+
+                Util.getIoWorkerExecutor()
+                    .execute(
+                        () -> {
+                            try (nativeImage) {
+                                nativeImage.writeTo(file3);
+                                Text text = Text.literal(file3.getName())
+                                    .formatted(Formatting.UNDERLINE)
+                                    .styled(style -> style.withClickEvent(new ClickEvent.OpenFile(file3.getAbsoluteFile())));
+                                messageReceiver.accept(Text.translatable("screenshot.success", text));
+                            } catch (Exception exception) {
+                                LOGGER.warn("Couldn't save screenshot", exception);
+                                messageReceiver.accept(Text.translatable("screenshot.failure", exception.getMessage()));
+                            }
+                        }
+                    );
+            }
+        );
     }
 
-    public static NativeImage takeScreenshot(Framebuffer framebuffer) {
+    public static void takeScreenshot(Framebuffer framebuffer, Consumer<NativeImage> consumer) {
         int i = framebuffer.textureWidth;
         int j = framebuffer.textureHeight;
-        NativeImage nativeImage = new NativeImage(i, j, false);
-        RenderSystem.bindTexture(framebuffer.getColorAttachment().getGlId());
-        nativeImage.loadFromTextureImage(0, true);
-        nativeImage.mirrorVertically();
-        return nativeImage;
+        DrawableTexture drawableTexture = framebuffer.getColorAttachment();
+        if (drawableTexture == null) {
+            throw new IllegalStateException("Tried to capture screenshot of an incomplete framebuffer");
+        }
+
+        GpuBuffer gpuBuffer = new GpuBuffer(GlBufferTarget.PIXEL_PACK, GlUsage.STATIC_READ, i * j * drawableTexture.getType().getPixelSize());
+        drawableTexture.copyTo(gpuBuffer, 0, () -> {
+            try (GpuBuffer.ReadResult readResult = gpuBuffer.read()) {
+                NativeImage nativeImage = new NativeImage(i, j, false);
+
+                for (int k = 0; k < j; k++) {
+                    for (int l = 0; l < i; l++) {
+                        int m = readResult.getBuf().getInt((l + k * i) * drawableTexture.getType().getPixelSize());
+                        nativeImage.setColor(l, j - k - 1, m | 0xFF000000);
+                    }
+                }
+
+                consumer.accept(nativeImage);
+            }
+
+            gpuBuffer.close();
+        }, 0);
     }
 
     private static File getScreenshotFilename(File directory) {
@@ -90,76 +102,6 @@ public class ScreenshotRecorder {
 
             i++;
         }
-    }
-
-    /**
-     * Creates a screenshot recorder for huge screenshots.
-     * 
-     * @see net.minecraft.client.MinecraftClient#takeHugeScreenshot
-     */
-    public ScreenshotRecorder(File gameDirectory, int width, int height, int unitHeight) throws IOException {
-        this.width = width;
-        this.height = height;
-        this.unitHeight = unitHeight;
-        File file = new File(gameDirectory, "screenshots");
-        file.mkdir();
-        String string = "huge_" + Util.getFormattedCurrentTime();
-        int i = 1;
-
-        while ((this.file = new File(file, string + (i == 1 ? "" : "_" + i) + ".tga")).exists()) {
-            i++;
-        }
-
-        byte[] bs = new byte[18];
-        bs[2] = 2;
-        bs[12] = (byte)(width % 256);
-        bs[13] = (byte)(width / 256);
-        bs[14] = (byte)(height % 256);
-        bs[15] = (byte)(height / 256);
-        bs[16] = 24;
-        this.buffer = new byte[width * unitHeight * 3];
-        this.stream = new DataOutputStream(new FileOutputStream(this.file));
-        this.stream.write(bs);
-    }
-
-    /**
-     * Transports image data from {@code data} into {@link #buffer}.
-     */
-    public void getIntoBuffer(ByteBuffer data, int startWidth, int startHeight, int unitWidth, int unitHeight) {
-        int i = unitWidth;
-        int j = unitHeight;
-        if (i > this.width - startWidth) {
-            i = this.width - startWidth;
-        }
-
-        if (j > this.height - startHeight) {
-            j = this.height - startHeight;
-        }
-
-        this.unitHeight = j;
-
-        for (int k = 0; k < j; k++) {
-            data.position((unitHeight - j) * unitWidth * 3 + k * unitWidth * 3);
-            int l = (startWidth + k * this.width) * 3;
-            data.get(this.buffer, l, i * 3);
-        }
-    }
-
-    /**
-     * Writes the contents in the {@link #buffer} into the {@link #stream}.
-     */
-    public void writeToStream() throws IOException {
-        this.stream.write(this.buffer, 0, this.width * 3 * this.unitHeight);
-    }
-
-    /**
-     * Finish taking the screenshot and return the complete tga file.
-     * 
-     * @return the tga file
-     */
-    public File finish() throws IOException {
-        this.stream.close();
-        return this.file;
     }
 }
 

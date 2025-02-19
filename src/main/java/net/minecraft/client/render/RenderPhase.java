@@ -247,7 +247,7 @@ public abstract class RenderPhase {
                 TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
                 AbstractTexture abstractTexture = textureManager.getTexture(id);
                 abstractTexture.setFilter(bilinear, mipmap);
-                RenderSystem.setShaderTexture(0, abstractTexture.get());
+                RenderSystem.setShaderTexture(0, abstractTexture.getGlTexture());
             }, () -> {});
             this.id = Optional.of(id);
             this.blur = bilinear;
@@ -291,7 +291,7 @@ public abstract class RenderPhase {
                     TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
                     AbstractTexture abstractTexture = textureManager.getTexture(textureEntry.id);
                     abstractTexture.setFilter(textureEntry.blur, textureEntry.mipmap);
-                    RenderSystem.setShaderTexture(i, abstractTexture.get());
+                    RenderSystem.setShaderTexture(i, abstractTexture.getGlTexture());
                 }
             }, () -> {});
             this.id = textures.isEmpty() ? Optional.empty() : Optional.of(textures.getFirst().id);

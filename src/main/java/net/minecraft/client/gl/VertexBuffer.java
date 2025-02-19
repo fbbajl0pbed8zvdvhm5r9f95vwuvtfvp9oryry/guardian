@@ -174,17 +174,17 @@ public class VertexBuffer implements AutoCloseable {
         return shapeIndexBuffer != null ? shapeIndexBuffer.getIndexType() : this.indexType;
     }
 
-    public void draw(Matrix4f viewMatrix, Matrix4f projMatrix, @Nullable ShaderProgram shader) {
-        this.draw(viewMatrix, projMatrix, shader, null);
+    public void draw(Matrix4f viewMatrix, Matrix4f projectionMatrix, @Nullable ShaderProgram shader) {
+        this.draw(viewMatrix, projectionMatrix, shader, null);
     }
 
-    public void draw(ShaderProgramLayer shaderLayer, @Nullable Consumer<ShaderProgram> shaderConsumer) {
-        ShaderProgram shaderProgram = shaderLayer.getProgram();
+    public void draw(ShaderPipeline pipeline, @Nullable Consumer<ShaderProgram> shaderConsumer) {
+        ShaderProgram shaderProgram = pipeline.getProgram();
         if (shaderProgram != null) {
             this.bind();
-            shaderLayer.begin();
-            this.draw(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), shaderLayer.getProgram(), shaderConsumer);
-            shaderLayer.reset();
+            pipeline.begin();
+            this.draw(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), pipeline.getProgram(), shaderConsumer);
+            pipeline.reset();
             unbind();
         }
     }
@@ -213,11 +213,11 @@ public class VertexBuffer implements AutoCloseable {
         this.draw(layer, null);
     }
 
-    public void draw(RenderLayer layer, @Nullable Consumer<ShaderProgram> consumer) {
+    public void draw(RenderLayer layer, @Nullable Consumer<ShaderProgram> shaderConsumer) {
         ShaderProgram shaderProgram = layer.getShaderProgram();
         layer.startDrawing();
         this.bind();
-        this.draw(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), shaderProgram, consumer);
+        this.draw(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), shaderProgram, shaderConsumer);
         unbind();
         layer.endDrawing();
     }

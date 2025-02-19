@@ -217,6 +217,16 @@ public final class Biome {
         return FoliageColors.getColor(d, e);
     }
 
+    public int getDryFoliageColor() {
+        return this.effects.getDryFoliageColor().orElseGet(this::getDefaultDryFoliageColor);
+    }
+
+    private int getDefaultDryFoliageColor() {
+        double d = MathHelper.clamp(this.weather.temperature, 0.0F, 1.0F);
+        double e = MathHelper.clamp(this.weather.downfall, 0.0F, 1.0F);
+        return DryFoliageColors.getColor(d, e);
+    }
+
     public float getTemperature() {
         return this.weather.temperature;
     }

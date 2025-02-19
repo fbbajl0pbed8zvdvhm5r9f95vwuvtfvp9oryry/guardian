@@ -45,12 +45,6 @@ public record JsonUnbakedModel(
         return JsonHelper.deserialize(GSON, input, JsonUnbakedModel.class);
     }
 
-    @Nullable
-    @Override
-    public Identifier parentId() {
-        return this.parent;
-    }
-
     @Environment(EnvType.CLIENT)
     public static class Deserializer implements JsonDeserializer<JsonUnbakedModel> {
         public JsonUnbakedModel deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {

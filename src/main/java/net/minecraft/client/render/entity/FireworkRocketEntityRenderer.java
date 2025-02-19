@@ -8,7 +8,7 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.state.FireworkRocketEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.projectile.FireworkRocketEntity;
-import net.minecraft.item.ModelTransformationMode;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.util.math.RotationAxis;
 
 @Environment(EnvType.CLIENT)
@@ -44,9 +44,7 @@ public class FireworkRocketEntityRenderer extends EntityRenderer<FireworkRocketE
         super.updateRenderState(fireworkRocketEntity, fireworkRocketEntityRenderState, f);
         fireworkRocketEntityRenderState.shotAtAngle = fireworkRocketEntity.wasShotAtAngle();
         this.itemModelManager
-            .updateForNonLivingEntity(
-                fireworkRocketEntityRenderState.stack, fireworkRocketEntity.getStack(), ModelTransformationMode.GROUND, fireworkRocketEntity
-            );
+            .updateForNonLivingEntity(fireworkRocketEntityRenderState.stack, fireworkRocketEntity.getStack(), ItemDisplayContext.GROUND, fireworkRocketEntity);
     }
 }
 

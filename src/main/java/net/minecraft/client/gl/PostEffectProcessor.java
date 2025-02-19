@@ -56,7 +56,7 @@ public class PostEffectProcessor {
     }
 
     private static PostEffectPass parsePass(TextureManager textureManager, ShaderLoader shaderLoader, PostEffectPipeline.Pass pass, Identifier id) throws ShaderLoader.LoadException {
-        ShaderProgramLayer.Builder builder = ShaderProgramLayer.create(ShaderProgramLayers.POST_PROCESSOR)
+        ShaderPipeline.Builder builder = ShaderPipeline.builder(ShaderPipelines.POST_PROCESSOR)
             .pass(pass.fragmentShaderId())
             .vertices(pass.vertexShaderId())
             .id(id);
@@ -70,8 +70,8 @@ public class PostEffectProcessor {
             builder.uniform(uniform.name(), Objects.requireNonNull(GlUniform.UniformType.CODEC.byId(uniform.type())));
         }
 
-        ShaderProgramLayer shaderProgramLayer = builder.create();
-        ShaderProgram shaderProgram = shaderLoader.getProgramToLoad(shaderProgramLayer);
+        ShaderPipeline shaderPipeline = builder.create();
+        ShaderProgram shaderProgram = shaderLoader.getProgramToLoad(shaderPipeline);
 
         for (PostEffectPipeline.Uniform uniform2 : pass.uniforms()) {
             String string = uniform2.name();
@@ -80,7 +80,7 @@ public class PostEffectProcessor {
             }
         }
 
-        PostEffectPass postEffectPass = new PostEffectPass(shaderProgramLayer, shaderProgram, pass.outputTarget(), pass.uniforms());
+        PostEffectPass postEffectPass = new PostEffectPass(shaderPipeline, shaderProgram, pass.outputTarget(), pass.uniforms());
 
         for (PostEffectPipeline.Input input2 : pass.inputs()) {
             switch (input2) {

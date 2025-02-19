@@ -1378,7 +1378,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
                     vec3d3 = new Vec3d(vec3d3.x, 0.0, vec3d3.z).normalize();
                     d = Math.acos(vec3d3.dotProduct(vec3d2));
                 } else {
-                    d = 0.0;
+                    d = (float) Math.PI;
                 }
 
                 float f = blocksAttacksComponent.getDamageReductionAmount(source, amount, d);

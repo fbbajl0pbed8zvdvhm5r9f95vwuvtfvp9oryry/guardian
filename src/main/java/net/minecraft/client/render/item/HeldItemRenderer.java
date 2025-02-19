@@ -24,9 +24,9 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerModelPart;
 import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.FilledMapItem;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.item.ShieldItem;
 import net.minecraft.item.map.MapState;
 import net.minecraft.util.Arm;
@@ -131,7 +131,7 @@ public class HeldItemRenderer {
     }
 
     public void renderItem(
-        LivingEntity entity, ItemStack stack, ModelTransformationMode renderMode, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i
+        LivingEntity entity, ItemStack stack, ItemDisplayContext renderMode, MatrixStack matrices, VertexConsumerProvider vertexConsumer, int light
     ) {
         if (!stack.isEmpty()) {
             this.itemRenderer
@@ -139,10 +139,10 @@ public class HeldItemRenderer {
                     entity,
                     stack,
                     renderMode,
-                    matrixStack,
-                    vertexConsumerProvider,
+                    matrices,
+                    vertexConsumer,
                     entity.getWorld(),
-                    i,
+                    light,
                     OverlayTexture.DEFAULT_UV,
                     entity.getId() + renderMode.ordinal()
                 );
@@ -455,7 +455,7 @@ public class HeldItemRenderer {
                 this.renderItem(
                     player,
                     item,
-                    bl3 ? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
+                    bl3 ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
                     matrices,
                     vertexConsumers,
                     light
@@ -547,7 +547,7 @@ public class HeldItemRenderer {
                 this.renderItem(
                     player,
                     item,
-                    bl4 ? ModelTransformationMode.FIRST_PERSON_RIGHT_HAND : ModelTransformationMode.FIRST_PERSON_LEFT_HAND,
+                    bl4 ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
                     matrices,
                     vertexConsumers,
                     light

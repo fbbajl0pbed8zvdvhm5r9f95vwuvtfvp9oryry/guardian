@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.client.render.model.json.Transformation;
 import net.minecraft.client.texture.Sprite;
-import net.minecraft.item.ModelTransformationMode;
+import net.minecraft.item.ItemDisplayContext;
 
 @Environment(EnvType.CLIENT)
 public interface BakedSimpleModel extends SimpleModel {
@@ -97,7 +97,7 @@ public interface BakedSimpleModel extends SimpleModel {
         return getParticleTexture(textures, baker, this);
     }
 
-    static Transformation extractTransformation(BakedSimpleModel model, ModelTransformationMode mode) {
+    static Transformation extractTransformation(BakedSimpleModel model, ItemDisplayContext mode) {
         while (model != null) {
             ModelTransformation modelTransformation = model.getModel().transformations();
             if (modelTransformation != null) {
@@ -114,14 +114,14 @@ public interface BakedSimpleModel extends SimpleModel {
     }
 
     static ModelTransformation copyTransformations(BakedSimpleModel model) {
-        Transformation transformation = extractTransformation(model, ModelTransformationMode.THIRD_PERSON_LEFT_HAND);
-        Transformation transformation2 = extractTransformation(model, ModelTransformationMode.THIRD_PERSON_RIGHT_HAND);
-        Transformation transformation3 = extractTransformation(model, ModelTransformationMode.FIRST_PERSON_LEFT_HAND);
-        Transformation transformation4 = extractTransformation(model, ModelTransformationMode.FIRST_PERSON_RIGHT_HAND);
-        Transformation transformation5 = extractTransformation(model, ModelTransformationMode.HEAD);
-        Transformation transformation6 = extractTransformation(model, ModelTransformationMode.GUI);
-        Transformation transformation7 = extractTransformation(model, ModelTransformationMode.GROUND);
-        Transformation transformation8 = extractTransformation(model, ModelTransformationMode.FIXED);
+        Transformation transformation = extractTransformation(model, ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
+        Transformation transformation2 = extractTransformation(model, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
+        Transformation transformation3 = extractTransformation(model, ItemDisplayContext.FIRST_PERSON_LEFT_HAND);
+        Transformation transformation4 = extractTransformation(model, ItemDisplayContext.FIRST_PERSON_RIGHT_HAND);
+        Transformation transformation5 = extractTransformation(model, ItemDisplayContext.HEAD);
+        Transformation transformation6 = extractTransformation(model, ItemDisplayContext.GUI);
+        Transformation transformation7 = extractTransformation(model, ItemDisplayContext.GROUND);
+        Transformation transformation8 = extractTransformation(model, ItemDisplayContext.FIXED);
         return new ModelTransformation(
             transformation, transformation2, transformation3, transformation4, transformation5, transformation6, transformation7, transformation8
         );

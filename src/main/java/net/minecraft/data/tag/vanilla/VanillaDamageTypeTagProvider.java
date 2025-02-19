@@ -41,7 +41,18 @@ public class VanillaDamageTypeTagProvider extends TagProvider<DamageType> {
             );
         this.getOrCreateTagBuilder(DamageTypeTags.BYPASSES_SHIELD)
             .addTag(DamageTypeTags.BYPASSES_ARMOR)
-            .add(DamageTypes.FALLING_ANVIL, DamageTypes.FALLING_STALACTITE);
+            .add(
+                DamageTypes.CACTUS,
+                DamageTypes.CAMPFIRE,
+                DamageTypes.DRY_OUT,
+                DamageTypes.FALLING_ANVIL,
+                DamageTypes.FALLING_STALACTITE,
+                DamageTypes.HOT_FLOOR,
+                DamageTypes.IN_FIRE,
+                DamageTypes.LAVA,
+                DamageTypes.LIGHTNING_BOLT,
+                DamageTypes.SWEET_BERRY_BUSH
+            );
         this.getOrCreateTagBuilder(DamageTypeTags.BYPASSES_INVULNERABILITY).add(DamageTypes.OUT_OF_WORLD, DamageTypes.GENERIC_KILL);
         this.getOrCreateTagBuilder(DamageTypeTags.BYPASSES_EFFECTS).add(DamageTypes.STARVE);
         this.getOrCreateTagBuilder(DamageTypeTags.BYPASSES_RESISTANCE).add(DamageTypes.OUT_OF_WORLD, DamageTypes.GENERIC_KILL);

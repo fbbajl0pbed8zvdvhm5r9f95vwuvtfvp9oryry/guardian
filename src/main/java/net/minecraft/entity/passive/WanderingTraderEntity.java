@@ -47,7 +47,6 @@ import net.minecraft.world.World;
 import org.apache.commons.lang3.tuple.Pair;
 
 public class WanderingTraderEntity extends MerchantEntity implements ConsumableComponent.ConsumableSoundProvider {
-    private static final int field_30629 = 5;
     @Nullable
     private BlockPos wanderTarget;
     private int despawnDelay;

@@ -22,6 +22,7 @@ public class OverworldBiomeCreator {
     protected static final int DEFAULT_WATER_COLOR = 4159204;
     protected static final int DEFAULT_WATER_FOG_COLOR = 329011;
     private static final int DEFAULT_FOG_COLOR = 12638463;
+    private static final int DEFAULT_DRY_FOLIAGE_COLOR = 8082228;
     @Nullable
     private static final MusicSound DEFAULT_MUSIC = null;
     public static final int SWAMP_SKELETON_WEIGHT = 70;
@@ -41,7 +42,7 @@ public class OverworldBiomeCreator {
         GenerationSettings.LookupBackedBuilder generationSettings,
         @Nullable MusicSound music
     ) {
-        return createBiome(precipitation, temperature, downfall, 4159204, 329011, null, null, spawnSettings, generationSettings, music);
+        return createBiome(precipitation, temperature, downfall, 4159204, 329011, null, null, null, spawnSettings, generationSettings, music);
     }
 
     private static Biome createBiome(
@@ -52,6 +53,7 @@ public class OverworldBiomeCreator {
         int waterFogColor,
         @Nullable Integer grassColor,
         @Nullable Integer foliageColor,
+        @Nullable Integer dryFoliageColor,
         SpawnSettings.Builder spawnSettings,
         GenerationSettings.LookupBackedBuilder generationSettings,
         @Nullable MusicSound music
@@ -69,6 +71,10 @@ public class OverworldBiomeCreator {
 
         if (foliageColor != null) {
             builder.foliageColor(foliageColor);
+        }
+
+        if (dryFoliageColor != null) {
+            builder.dryFoliageColor(dryFoliageColor);
         }
 
         return new Biome.Builder()
@@ -380,7 +386,7 @@ public class OverworldBiomeCreator {
     private static Biome createOcean(
         SpawnSettings.Builder spawnSettings, int waterColor, int waterFogColor, GenerationSettings.LookupBackedBuilder generationSettings
     ) {
-        return createBiome(true, 0.5F, 0.5F, waterColor, waterFogColor, null, null, spawnSettings, generationSettings, DEFAULT_MUSIC);
+        return createBiome(true, 0.5F, 0.5F, waterColor, waterFogColor, null, null, null, spawnSettings, generationSettings, DEFAULT_MUSIC);
     }
 
     private static GenerationSettings.LookupBackedBuilder createOceanGenerationSettings(
@@ -569,7 +575,7 @@ public class OverworldBiomeCreator {
             DefaultBiomeFeatures.addSweetBerryBushes(lookupBackedBuilder);
         }
 
-        return createBiome(true, f, snowy ? 0.4F : 0.8F, snowy ? 4020182 : 4159204, 329011, null, null, builder, lookupBackedBuilder, DEFAULT_MUSIC);
+        return createBiome(true, f, snowy ? 0.4F : 0.8F, snowy ? 4020182 : 4159204, 329011, null, null, null, builder, lookupBackedBuilder, DEFAULT_MUSIC);
     }
 
     public static Biome createDenseForest(
@@ -622,6 +628,7 @@ public class OverworldBiomeCreator {
                         .skyColor(12171705)
                         .grassColor(7832178)
                         .foliageColor(8883574)
+                        .dryFoliageColor(10528412)
                         .moodSound(BiomeMoodSound.CAVE)
                         .noMusic()
                         .build()
@@ -630,6 +637,7 @@ public class OverworldBiomeCreator {
                         .waterFogColor(329011)
                         .fogColor(12638463)
                         .skyColor(getSkyColor(0.7F))
+                        .dryFoliageColor(8082228)
                         .grassColorModifier(BiomeEffects.GrassColorModifier.DARK_FOREST)
                         .moodSound(BiomeMoodSound.CAVE)
                         .music(MusicType.createIngameMusic(SoundEvents.MUSIC_OVERWORLD_FOREST))
@@ -668,6 +676,7 @@ public class OverworldBiomeCreator {
                     .fogColor(12638463)
                     .skyColor(getSkyColor(0.8F))
                     .foliageColor(6975545)
+                    .dryFoliageColor(8082228)
                     .grassColorModifier(BiomeEffects.GrassColorModifier.SWAMP)
                     .moodSound(BiomeMoodSound.CAVE)
                     .music(musicSound)
@@ -704,6 +713,7 @@ public class OverworldBiomeCreator {
                     .fogColor(12638463)
                     .skyColor(getSkyColor(0.8F))
                     .foliageColor(9285927)
+                    .dryFoliageColor(8082228)
                     .grassColorModifier(BiomeEffects.GrassColorModifier.SWAMP)
                     .moodSound(BiomeMoodSound.CAVE)
                     .music(musicSound)
@@ -735,7 +745,7 @@ public class OverworldBiomeCreator {
         }
 
         float f = frozen ? 0.0F : 0.5F;
-        return createBiome(true, f, 0.5F, frozen ? 3750089 : 4159204, 329011, null, null, builder, lookupBackedBuilder, DEFAULT_MUSIC);
+        return createBiome(true, f, 0.5F, frozen ? 3750089 : 4159204, 329011, null, null, null, builder, lookupBackedBuilder, DEFAULT_MUSIC);
     }
 
     public static Biome createBeach(
@@ -765,7 +775,7 @@ public class OverworldBiomeCreator {
             f = 0.8F;
         }
 
-        return createBiome(true, f, bl ? 0.4F : 0.3F, snowy ? 4020182 : 4159204, 329011, null, null, builder, lookupBackedBuilder, DEFAULT_MUSIC);
+        return createBiome(true, f, bl ? 0.4F : 0.3F, snowy ? 4020182 : 4159204, 329011, null, null, null, builder, lookupBackedBuilder, DEFAULT_MUSIC);
     }
 
     public static Biome createTheVoid(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
@@ -797,8 +807,8 @@ public class OverworldBiomeCreator {
         DefaultBiomeFeatures.addInfestedStone(lookupBackedBuilder);
         MusicSound musicSound = MusicType.createIngameMusic(cherryGrove ? SoundEvents.MUSIC_OVERWORLD_CHERRY_GROVE : SoundEvents.MUSIC_OVERWORLD_MEADOW);
         return cherryGrove
-            ? createBiome(true, 0.5F, 0.8F, 6141935, 6141935, 11983713, 11983713, builder, lookupBackedBuilder, musicSound)
-            : createBiome(true, 0.5F, 0.8F, 937679, 329011, null, null, builder, lookupBackedBuilder, musicSound);
+            ? createBiome(true, 0.5F, 0.8F, 6141935, 6141935, 11983713, 11983713, null, builder, lookupBackedBuilder, musicSound)
+            : createBiome(true, 0.5F, 0.8F, 937679, 329011, null, null, null, builder, lookupBackedBuilder, musicSound);
     }
 
     public static Biome createFrozenPeaks(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {

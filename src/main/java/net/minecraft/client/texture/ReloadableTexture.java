@@ -28,11 +28,11 @@ public abstract class ReloadableTexture extends AbstractTexture {
         }
     }
 
-    private void load(NativeImage nativeImage, boolean blur, boolean clamp) {
-        this.field_56974 = new DrawableTexture(this.textureId::toString, TextureType.RGBA8, nativeImage.getWidth(), nativeImage.getHeight(), 1);
+    private void load(NativeImage image, boolean blur, boolean clamp) {
+        this.glTexture = new DrawableTexture(this.textureId::toString, TextureType.RGBA8, image.getWidth(), image.getHeight(), 1);
         this.setFilter(blur, false);
         this.setClamp(clamp);
-        this.field_56974.replaceImage(nativeImage);
+        this.glTexture.replaceWith(image);
     }
 
     public abstract TextureContents loadContents(ResourceManager resourceManager) throws IOException;

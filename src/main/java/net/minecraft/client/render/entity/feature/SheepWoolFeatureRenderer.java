@@ -13,15 +13,11 @@ import net.minecraft.client.render.entity.model.SheepEntityModel;
 import net.minecraft.client.render.entity.model.SheepWoolEntityModel;
 import net.minecraft.client.render.entity.state.SheepEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.passive.SheepEntity;
-import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.ColorHelper;
-import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class SheepWoolFeatureRenderer extends FeatureRenderer<SheepEntityRenderState, SheepEntityModel> {
-    private static final Identifier SKIN = Identifier.ofVanilla("textures/entity/sheep/sheep_fur.png");
+    private static final Identifier TEXTURE = Identifier.ofVanilla("textures/entity/sheep/sheep_wool.png");
     private final EntityModel<SheepEntityRenderState> woolModel;
     private final EntityModel<SheepEntityRenderState> babyWoolModel;
 
@@ -39,27 +35,11 @@ public class SheepWoolFeatureRenderer extends FeatureRenderer<SheepEntityRenderS
             if (sheepEntityRenderState.invisible) {
                 if (sheepEntityRenderState.hasOutline) {
                     entityModel.setAngles(sheepEntityRenderState);
-                    VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getOutline(SKIN));
+                    VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getOutline(TEXTURE));
                     entityModel.render(matrixStack, vertexConsumer, i, LivingEntityRenderer.getOverlay(sheepEntityRenderState, 0.0F), -16777216);
                 }
             } else {
-                int r;
-                if (sheepEntityRenderState.customName != null && "jeb_".equals(sheepEntityRenderState.customName.getString())) {
-                    int j = 25;
-                    int k = MathHelper.floor(sheepEntityRenderState.age);
-                    int l = k / 25 + sheepEntityRenderState.id;
-                    int m = DyeColor.values().length;
-                    int n = l % m;
-                    int o = (l + 1) % m;
-                    float h = (k % 25 + MathHelper.fractionalPart(sheepEntityRenderState.age)) / 25.0F;
-                    int p = SheepEntity.getRgbColor(DyeColor.byIndex(n));
-                    int q = SheepEntity.getRgbColor(DyeColor.byIndex(o));
-                    r = ColorHelper.lerp(h, p, q);
-                } else {
-                    r = SheepEntity.getRgbColor(sheepEntityRenderState.color);
-                }
-
-                render(entityModel, SKIN, matrixStack, vertexConsumerProvider, i, sheepEntityRenderState, r);
+                render(entityModel, TEXTURE, matrixStack, vertexConsumerProvider, i, sheepEntityRenderState, sheepEntityRenderState.getRgbColor());
             }
         }
     }

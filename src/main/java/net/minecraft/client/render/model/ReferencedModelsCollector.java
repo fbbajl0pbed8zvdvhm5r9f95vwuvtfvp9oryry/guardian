@@ -50,7 +50,7 @@ public class ReferencedModelsCollector {
     }
 
     private static boolean isRootModel(UnbakedModel model) {
-        return model.parentId() == null;
+        return model.parent() == null;
     }
 
     private ReferencedModelsCollector.Holder resolve(Identifier id) {
@@ -91,36 +91,36 @@ public class ReferencedModelsCollector {
         this.resolveAll(list);
         checkIfValid(list);
         Builder<Identifier, BakedSimpleModel> builder = ImmutableMap.builder();
-        this.modelCache.forEach((identifier, holder) -> {
-            if (holder.valid) {
-                builder.put(identifier, holder);
+        this.modelCache.forEach((id, model) -> {
+            if (model.valid) {
+                builder.put(id, model);
             } else {
-                LOGGER.warn("Model {} ignored due to cyclic dependency", identifier);
+                LOGGER.warn("Model {} ignored due to cyclic dependency", id);
             }
         });
         return builder.build();
     }
 
-    private void resolveAll(List<ReferencedModelsCollector.Holder> list) {
+    private void resolveAll(List<ReferencedModelsCollector.Holder> models) {
         ReferencedModelsCollector.Holder holder;
         while ((holder = this.queue.poll()) != null) {
-            Identifier identifier = Objects.requireNonNull(holder.model.parentId());
+            Identifier identifier = Objects.requireNonNull(holder.model.parent());
             ReferencedModelsCollector.Holder holder2 = this.resolve(identifier);
             holder.parent = holder2;
             if (holder2.valid) {
                 holder.valid = true;
             } else {
-                list.add(holder);
+                models.add(holder);
             }
         }
     }
 
-    private static void checkIfValid(List<ReferencedModelsCollector.Holder> list) {
+    private static void checkIfValid(List<ReferencedModelsCollector.Holder> models) {
         boolean bl = true;
 
         while (bl) {
             bl = false;
-            Iterator<ReferencedModelsCollector.Holder> iterator = list.iterator();
+            Iterator<ReferencedModelsCollector.Holder> iterator = models.iterator();
 
             while (iterator.hasNext()) {
                 ReferencedModelsCollector.Holder holder = iterator.next();

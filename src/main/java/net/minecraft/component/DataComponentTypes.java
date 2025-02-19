@@ -63,6 +63,7 @@ import net.minecraft.entity.passive.PigVariant;
 import net.minecraft.entity.passive.RabbitEntity;
 import net.minecraft.entity.passive.SalmonEntity;
 import net.minecraft.entity.passive.TropicalFishEntity;
+import net.minecraft.entity.passive.WolfSoundVariant;
 import net.minecraft.entity.passive.WolfVariant;
 import net.minecraft.inventory.ContainerLock;
 import net.minecraft.item.BlockPredicatesChecker;
@@ -291,6 +292,9 @@ public class DataComponentTypes {
     );
     public static final ComponentType<RegistryEntry<WolfVariant>> WOLF_VARIANT = register(
         "wolf/variant", builder -> builder.codec(WolfVariant.ENTRY_CODEC).packetCodec(WolfVariant.ENTRY_PACKET_CODEC)
+    );
+    public static final ComponentType<RegistryEntry<WolfSoundVariant>> WOLF_SOUND_VARIANT = register(
+        "wolf/sound_variant", builder -> builder.codec(WolfSoundVariant.ENTRY_CODEC).packetCodec(WolfSoundVariant.PACKET_CODEC)
     );
     public static final ComponentType<DyeColor> WOLF_COLLAR = register(
         "wolf/collar", builder -> builder.codec(DyeColor.CODEC).packetCodec(DyeColor.PACKET_CODEC)

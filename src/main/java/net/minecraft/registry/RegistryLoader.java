@@ -33,6 +33,7 @@ import net.minecraft.entity.passive.ChickenVariant;
 import net.minecraft.entity.passive.CowVariant;
 import net.minecraft.entity.passive.FrogVariant;
 import net.minecraft.entity.passive.PigVariant;
+import net.minecraft.entity.passive.WolfSoundVariant;
 import net.minecraft.entity.passive.WolfVariant;
 import net.minecraft.item.Instrument;
 import net.minecraft.item.equipment.trim.ArmorTrimMaterial;
@@ -100,6 +101,7 @@ public class RegistryLoader {
         new RegistryLoader.Entry<>(RegistryKeys.TRIM_MATERIAL, ArmorTrimMaterial.CODEC),
         new RegistryLoader.Entry<>(RegistryKeys.TRIAL_SPAWNER, TrialSpawnerConfig.CODEC),
         new RegistryLoader.Entry<>(RegistryKeys.WOLF_VARIANT, WolfVariant.CODEC, true),
+        new RegistryLoader.Entry<>(RegistryKeys.WOLF_SOUND_VARIANT, WolfSoundVariant.CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.PIG_VARIANT, PigVariant.CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.FROG_VARIANT, FrogVariant.CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.CAT_VARIANT, CatVariant.CODEC, true),
@@ -123,6 +125,7 @@ public class RegistryLoader {
         new RegistryLoader.Entry<>(RegistryKeys.TRIM_PATTERN, ArmorTrimPattern.CODEC),
         new RegistryLoader.Entry<>(RegistryKeys.TRIM_MATERIAL, ArmorTrimMaterial.CODEC),
         new RegistryLoader.Entry<>(RegistryKeys.WOLF_VARIANT, WolfVariant.NETWORK_CODEC, true),
+        new RegistryLoader.Entry<>(RegistryKeys.WOLF_SOUND_VARIANT, WolfSoundVariant.NETWORK_CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.PIG_VARIANT, PigVariant.NETWORK_CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.FROG_VARIANT, FrogVariant.NETWORK_CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.CAT_VARIANT, CatVariant.NETWORK_CODEC, true),

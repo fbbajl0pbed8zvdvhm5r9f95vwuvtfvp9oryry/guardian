@@ -18,8 +18,8 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.inventory.StackReference;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
@@ -609,7 +609,7 @@ public abstract class DisplayEntity extends Entity {
         protected void initDataTracker(DataTracker.Builder builder) {
             super.initDataTracker(builder);
             builder.add(ITEM, ItemStack.EMPTY);
-            builder.add(ITEM_DISPLAY, ModelTransformationMode.NONE.getIndex());
+            builder.add(ITEM_DISPLAY, ItemDisplayContext.NONE.getIndex());
         }
 
         @Override
@@ -628,12 +628,12 @@ public abstract class DisplayEntity extends Entity {
             this.dataTracker.set(ITEM, stack);
         }
 
-        private void setTransformationMode(ModelTransformationMode transformationMode) {
-            this.dataTracker.set(ITEM_DISPLAY, transformationMode.getIndex());
+        private void setItemDisplayContext(ItemDisplayContext context) {
+            this.dataTracker.set(ITEM_DISPLAY, context.getIndex());
         }
 
-        private ModelTransformationMode getTransformationMode() {
-            return ModelTransformationMode.FROM_INDEX.apply(this.dataTracker.get(ITEM_DISPLAY));
+        private ItemDisplayContext getItemDisplayContext() {
+            return ItemDisplayContext.FROM_INDEX.apply(this.dataTracker.get(ITEM_DISPLAY));
         }
 
         @Override
@@ -641,7 +641,7 @@ public abstract class DisplayEntity extends Entity {
             super.readCustomDataFromNbt(nbt);
             RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
             this.setItemStack(nbt.get("item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY));
-            this.setTransformationMode(nbt.get("item_display", ModelTransformationMode.CODEC).orElse(ModelTransformationMode.NONE));
+            this.setItemDisplayContext(nbt.get("item_display", ItemDisplayContext.CODEC).orElse(ItemDisplayContext.NONE));
         }
 
         @Override
@@ -651,7 +651,7 @@ public abstract class DisplayEntity extends Entity {
                 nbt.put("item", ItemStack.CODEC, this.getRegistryManager().getOps(NbtOps.INSTANCE), this.getItemStack());
             }
 
-            nbt.put("item_display", ModelTransformationMode.CODEC, this.getTransformationMode());
+            nbt.put("item_display", ItemDisplayContext.CODEC, this.getItemDisplayContext());
         }
 
         @Override
@@ -668,10 +668,10 @@ public abstract class DisplayEntity extends Entity {
         protected void refreshData(boolean shouldLerp, float lerpProgress) {
             ItemStack itemStack = this.getItemStack();
             itemStack.setHolder(this);
-            this.data = new DisplayEntity.ItemDisplayEntity.Data(itemStack, this.getTransformationMode());
+            this.data = new DisplayEntity.ItemDisplayEntity.Data(itemStack, this.getItemDisplayContext());
         }
 
-        public record Data(ItemStack itemStack, ModelTransformationMode itemTransform) {
+        public record Data(ItemStack itemStack, ItemDisplayContext itemTransform) {
         }
     }
 

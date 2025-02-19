@@ -1124,7 +1124,7 @@ public class BlockStateModelGenerator {
         WeightedUnbakedModel weightedUnbakedModel2 = createModel(TexturedModel.TEMPLATE_LEAF_LITTER_2.upload(leafLitter, this.modelCollector));
         WeightedUnbakedModel weightedUnbakedModel3 = createModel(TexturedModel.TEMPLATE_LEAF_LITTER_3.upload(leafLitter, this.modelCollector));
         WeightedUnbakedModel weightedUnbakedModel4 = createModel(TexturedModel.TEMPLATE_LEAF_LITTER_4.upload(leafLitter, this.modelCollector));
-        this.registerItemModel(leafLitter);
+        this.registerItemModel(leafLitter.asItem());
         this.registerSegmentedBlock(
             leafLitter, Properties.SEGMENT_AMOUNT, weightedUnbakedModel, weightedUnbakedModel2, weightedUnbakedModel3, weightedUnbakedModel4
         );

@@ -109,37 +109,37 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
         return (packed >> 0 & 1L) != 0L;
     }
 
-    public void renderClouds(int color, CloudRenderMode cloudRenderMode, float cloudHeight, Vec3d vec3d, float f) {
+    public void renderClouds(int color, CloudRenderMode cloudRenderMode, float cloudHeight, Vec3d cameraPos, float cloudsHeight) {
         if (this.cells != null) {
-            float g = (float)(cloudHeight - vec3d.y);
-            float h = g + 4.0F;
+            float f = (float)(cloudHeight - cameraPos.y);
+            float g = f + 4.0F;
             CloudRenderer.ViewMode viewMode;
-            if (h < 0.0F) {
+            if (g < 0.0F) {
                 viewMode = CloudRenderer.ViewMode.ABOVE_CLOUDS;
-            } else if (g > 0.0F) {
+            } else if (f > 0.0F) {
                 viewMode = CloudRenderer.ViewMode.BELOW_CLOUDS;
             } else {
                 viewMode = CloudRenderer.ViewMode.INSIDE_CLOUDS;
             }
 
-            double d = vec3d.x + f * 0.030000001F;
-            double e = vec3d.z + 3.96F;
-            double i = this.cells.width * 12.0;
-            double j = this.cells.height * 12.0;
-            d -= MathHelper.floor(d / i) * i;
-            e -= MathHelper.floor(e / j) * j;
-            int k = MathHelper.floor(d / 12.0);
-            int l = MathHelper.floor(e / 12.0);
-            float m = (float)(d - k * 12.0F);
-            float n = (float)(e - l * 12.0F);
+            double d = cameraPos.x + cloudsHeight * 0.030000001F;
+            double e = cameraPos.z + 3.96F;
+            double h = this.cells.width * 12.0;
+            double i = this.cells.height * 12.0;
+            d -= MathHelper.floor(d / h) * h;
+            e -= MathHelper.floor(e / i) * i;
+            int j = MathHelper.floor(d / 12.0);
+            int k = MathHelper.floor(e / 12.0);
+            float l = (float)(d - j * 12.0F);
+            float m = (float)(e - k * 12.0F);
             RenderLayer renderLayer = cloudRenderMode == CloudRenderMode.FANCY ? RenderLayer.getFastClouds() : RenderLayer.getNoCullingClouds();
-            if (this.rebuild || k != this.centerX || l != this.centerZ || viewMode != this.viewMode || cloudRenderMode != this.renderMode) {
+            if (this.rebuild || j != this.centerX || k != this.centerZ || viewMode != this.viewMode || cloudRenderMode != this.renderMode) {
                 this.rebuild = false;
-                this.centerX = k;
-                this.centerZ = l;
+                this.centerX = j;
+                this.centerZ = k;
                 this.viewMode = viewMode;
                 this.renderMode = cloudRenderMode;
-                BuiltBuffer builtBuffer = this.tessellateClouds(Tessellator.getInstance(), k, l, cloudRenderMode, viewMode, renderLayer);
+                BuiltBuffer builtBuffer = this.tessellateClouds(Tessellator.getInstance(), j, k, cloudRenderMode, viewMode, renderLayer);
                 if (builtBuffer != null) {
                     this.buffer.bind();
                     this.buffer.upload(builtBuffer);
@@ -153,10 +153,10 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
             if (!this.renderClouds) {
                 RenderSystem.setShaderColor(ColorHelper.getRedFloat(color), ColorHelper.getGreenFloat(color), ColorHelper.getBlueFloat(color), 1.0F);
                 if (cloudRenderMode == CloudRenderMode.FANCY) {
-                    this.renderClouds(RenderLayer.getFancyClouds(), m, g, n);
+                    this.renderClouds(RenderLayer.getFancyClouds(), l, f, m);
                 }
 
-                this.renderClouds(renderLayer, m, g, n);
+                this.renderClouds(renderLayer, l, f, m);
                 VertexBuffer.unbind();
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             }

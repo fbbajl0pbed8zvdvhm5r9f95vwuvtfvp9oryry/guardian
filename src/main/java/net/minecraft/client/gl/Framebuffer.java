@@ -16,10 +16,10 @@ import net.minecraft.util.Util;
 @Environment(EnvType.CLIENT)
 public abstract class Framebuffer {
     private static int index = 0;
-    private static final int red = 0;
-    private static final int green = 1;
-    private static final int blue = 2;
-    private static final int alpha = 3;
+    private static final int RED = 0;
+    private static final int GREEN = 1;
+    private static final int BLUE = 2;
+    private static final int ALPHA = 3;
     public int textureWidth;
     public int textureHeight;
     public int viewportWidth;
@@ -30,7 +30,7 @@ public abstract class Framebuffer {
     @Nullable
     protected DrawableTexture colorAttachment;
     @Nullable
-    protected DrawableTexture textureAttachment;
+    protected DrawableTexture depthAttachment;
     private final float[] clearColor = Util.make(() -> new float[]{1.0F, 1.0F, 1.0F, 0.0F});
     public FilteredTexture texFilter;
 
@@ -55,9 +55,9 @@ public abstract class Framebuffer {
         RenderSystem.assertOnRenderThread();
         this.endRead();
         this.endWrite();
-        if (this.textureAttachment != null) {
-            this.textureAttachment.close();
-            this.textureAttachment = null;
+        if (this.depthAttachment != null) {
+            this.depthAttachment.close();
+            this.depthAttachment = null;
         }
 
         if (this.colorAttachment != null) {
@@ -92,9 +92,9 @@ public abstract class Framebuffer {
             this.textureHeight = height;
             this.fbo = GlStateManager.glGenFramebuffers();
             if (this.useDepthAttachment) {
-                this.textureAttachment = new DrawableTexture(() -> this.name + " / Depth", TextureType.DEPTH32, width, height, 1);
-                this.textureAttachment.setFilter(FilteredTexture.NEAREST, false);
-                this.textureAttachment.setClamp(ClampedTexture.CLAMP_TO_EDGE);
+                this.depthAttachment = new DrawableTexture(() -> this.name + " / Depth", TextureType.DEPTH32, width, height, 1);
+                this.depthAttachment.setFilter(FilteredTexture.NEAREST, false);
+                this.depthAttachment.setClamp(ClampedTexture.CLAMP_TO_EDGE);
             }
 
             this.colorAttachment = new DrawableTexture(() -> this.name + " / Color", TextureType.RGBA8, width, height, 1);
@@ -106,7 +106,7 @@ public abstract class Framebuffer {
             );
             if (this.useDepthAttachment) {
                 GlStateManager._glFramebufferTexture2D(
-                    GlConst.GL_FRAMEBUFFER, GlConst.GL_DEPTH_ATTACHMENT, GlConst.GL_TEXTURE_2D, this.textureAttachment.getGlId(), 0
+                    GlConst.GL_FRAMEBUFFER, GlConst.GL_DEPTH_ATTACHMENT, GlConst.GL_TEXTURE_2D, this.depthAttachment.getGlId(), 0
                 );
             }
 
@@ -217,7 +217,7 @@ public abstract class Framebuffer {
 
     @Nullable
     public DrawableTexture getDepthAttachment() {
-        return this.textureAttachment;
+        return this.depthAttachment;
     }
 }
 

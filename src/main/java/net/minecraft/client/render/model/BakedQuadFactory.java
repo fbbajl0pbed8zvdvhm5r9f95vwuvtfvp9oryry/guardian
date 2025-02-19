@@ -29,21 +29,21 @@ public class BakedQuadFactory {
     public static final int field_32798 = 4;
 
     @VisibleForTesting
-    static ModelElementFace.UV setDefaultUV(Vector3fc vector3fc, Vector3fc vector3fc2, Direction facing) {
+    static ModelElementFace.UV setDefaultUV(Vector3fc from, Vector3fc to, Direction facing) {
         return switch (facing) {
-            case DOWN -> new ModelElementFace.UV(vector3fc.x(), 16.0F - vector3fc2.z(), vector3fc2.x(), 16.0F - vector3fc.z());
-            case UP -> new ModelElementFace.UV(vector3fc.x(), vector3fc.z(), vector3fc2.x(), vector3fc2.z());
-            case NORTH -> new ModelElementFace.UV(16.0F - vector3fc2.x(), 16.0F - vector3fc2.y(), 16.0F - vector3fc.x(), 16.0F - vector3fc.y());
-            case SOUTH -> new ModelElementFace.UV(vector3fc.x(), 16.0F - vector3fc2.y(), vector3fc2.x(), 16.0F - vector3fc.y());
-            case WEST -> new ModelElementFace.UV(vector3fc.z(), 16.0F - vector3fc2.y(), vector3fc2.z(), 16.0F - vector3fc.y());
-            case EAST -> new ModelElementFace.UV(16.0F - vector3fc2.z(), 16.0F - vector3fc2.y(), 16.0F - vector3fc.z(), 16.0F - vector3fc.y());
+            case DOWN -> new ModelElementFace.UV(from.x(), 16.0F - to.z(), to.x(), 16.0F - from.z());
+            case UP -> new ModelElementFace.UV(from.x(), from.z(), to.x(), to.z());
+            case NORTH -> new ModelElementFace.UV(16.0F - to.x(), 16.0F - to.y(), 16.0F - from.x(), 16.0F - from.y());
+            case SOUTH -> new ModelElementFace.UV(from.x(), 16.0F - to.y(), to.x(), 16.0F - from.y());
+            case WEST -> new ModelElementFace.UV(from.z(), 16.0F - to.y(), to.z(), 16.0F - from.y());
+            case EAST -> new ModelElementFace.UV(16.0F - to.z(), 16.0F - to.y(), 16.0F - from.z(), 16.0F - from.y());
         };
     }
 
     public static BakedQuad bake(
-        Vector3fc vector3fc,
-        Vector3fc vector3fc2,
-        ModelElementFace element,
+        Vector3fc from,
+        Vector3fc to,
+        ModelElementFace facing,
         Sprite sprite,
         Direction direction,
         ModelBakeSettings settings,
@@ -51,22 +51,20 @@ public class BakedQuadFactory {
         boolean shade,
         int lightEmission
     ) {
-        ModelElementFace.UV uV = element.uvs();
+        ModelElementFace.UV uV = facing.uvs();
         if (uV == null) {
-            uV = setDefaultUV(vector3fc, vector3fc2, direction);
+            uV = setDefaultUV(from, to, direction);
         }
 
         uV = compactUV(sprite, uV);
         Matrix4fc matrix4fc = settings.reverse(direction);
-        int[] is = packVertexData(
-            uV, element.rotation(), matrix4fc, sprite, direction, getPositionMatrix(vector3fc, vector3fc2), settings.getRotation(), rotation
-        );
+        int[] is = packVertexData(uV, facing.rotation(), matrix4fc, sprite, direction, getPositionMatrix(from, to), settings.getRotation(), rotation);
         Direction direction2 = decodeDirection(is);
         if (rotation == null) {
             encodeDirection(is, direction2);
         }
 
-        return new BakedQuad(is, element.tintIndex(), direction2, sprite, shade, lightEmission);
+        return new BakedQuad(is, facing.tintIndex(), direction2, sprite, shade, lightEmission);
     }
 
     private static ModelElementFace.UV compactUV(Sprite sprite, ModelElementFace.UV uv) {
@@ -100,19 +98,19 @@ public class BakedQuadFactory {
         return is;
     }
 
-    private static float[] getPositionMatrix(Vector3fc vector3fc, Vector3fc vector3fc2) {
+    private static float[] getPositionMatrix(Vector3fc from, Vector3fc to) {
         float[] fs = new float[Direction.values().length];
-        fs[CubeFace.DirectionIds.WEST] = vector3fc.x() / 16.0F;
-        fs[CubeFace.DirectionIds.DOWN] = vector3fc.y() / 16.0F;
-        fs[CubeFace.DirectionIds.NORTH] = vector3fc.z() / 16.0F;
-        fs[CubeFace.DirectionIds.EAST] = vector3fc2.x() / 16.0F;
-        fs[CubeFace.DirectionIds.UP] = vector3fc2.y() / 16.0F;
-        fs[CubeFace.DirectionIds.SOUTH] = vector3fc2.z() / 16.0F;
+        fs[CubeFace.DirectionIds.WEST] = from.x() / 16.0F;
+        fs[CubeFace.DirectionIds.DOWN] = from.y() / 16.0F;
+        fs[CubeFace.DirectionIds.NORTH] = from.z() / 16.0F;
+        fs[CubeFace.DirectionIds.EAST] = to.x() / 16.0F;
+        fs[CubeFace.DirectionIds.UP] = to.y() / 16.0F;
+        fs[CubeFace.DirectionIds.SOUTH] = to.z() / 16.0F;
         return fs;
     }
 
     private static void packVertexData(
-        int[] is,
+        int[] vertices,
         int cornerIndex,
         CubeFace cubeFace,
         ModelElementFace.UV texture,
@@ -140,7 +138,7 @@ public class BakedQuadFactory {
             i = setCenterForward(vector3f2.y);
         }
 
-        packVertexData(is, cornerIndex, vector3f, sprite, h, i);
+        packVertexData(vertices, cornerIndex, vector3f, sprite, h, i);
     }
 
     private static float setCenterBack(float f) {

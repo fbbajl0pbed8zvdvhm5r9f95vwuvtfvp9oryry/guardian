@@ -9,7 +9,7 @@ import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.item.model.special.SpecialModelRenderer;
 import net.minecraft.client.render.item.model.special.SpecialModelTypes;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.item.ModelTransformationMode;
+import net.minecraft.item.ItemDisplayContext;
 
 @Environment(EnvType.CLIENT)
 public class LoadedBlockEntityModels {
@@ -24,9 +24,7 @@ public class LoadedBlockEntityModels {
         return new LoadedBlockEntityModels(SpecialModelTypes.buildBlockToModelTypeMap(models));
     }
 
-    public void render(
-        Block block, ModelTransformationMode displayContext, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay
-    ) {
+    public void render(Block block, ItemDisplayContext displayContext, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
         SpecialModelRenderer<?> specialModelRenderer = this.renderers.get(block);
         if (specialModelRenderer != null) {
             specialModelRenderer.render(null, displayContext, matrices, vertexConsumers, light, overlay, false);

@@ -12,24 +12,24 @@ public record EquipmentDropChances(Map<EquipmentSlot, Float> byEquipment) {
     public static final int GUARANTEED_DROP_CHANCE = 2;
     public static final EquipmentDropChances DEFAULT = new EquipmentDropChances(Util.mapEnum(EquipmentSlot.class, slot -> 0.085F));
     public static final Codec<EquipmentDropChances> CODEC = Codec.unboundedMap(EquipmentSlot.CODEC, Codecs.NON_NEGATIVE_FLOAT)
-        .xmap(EquipmentDropChances::fillDefaultChances, EquipmentDropChances::removeDefaultChances)
+        .xmap(EquipmentDropChances::getWithDefaultChances, EquipmentDropChances::getWithoutDefaultChances)
         .xmap(EquipmentDropChances::new, EquipmentDropChances::byEquipment);
 
-    private static Map<EquipmentSlot, Float> removeDefaultChances(Map<EquipmentSlot, Float> byEquipment) {
+    private static Map<EquipmentSlot, Float> getWithoutDefaultChances(Map<EquipmentSlot, Float> byEquipment) {
         Map<EquipmentSlot, Float> map = new HashMap<>(byEquipment);
         map.values().removeIf(chance -> chance == 0.085F);
         return map;
     }
 
-    private static Map<EquipmentSlot, Float> fillDefaultChances(Map<EquipmentSlot, Float> byEquipment) {
+    private static Map<EquipmentSlot, Float> getWithDefaultChances(Map<EquipmentSlot, Float> byEquipment) {
         return Util.mapEnum(EquipmentSlot.class, slot -> byEquipment.getOrDefault(slot, 0.085F));
     }
 
-    public EquipmentDropChances setGuaranteed(EquipmentSlot slot) {
-        return this.setChance(slot, 2.0F);
+    public EquipmentDropChances withGuaranteed(EquipmentSlot slot) {
+        return this.withChance(slot, 2.0F);
     }
 
-    public EquipmentDropChances setChance(EquipmentSlot slot, float chance) {
+    public EquipmentDropChances withChance(EquipmentSlot slot, float chance) {
         if (chance < 0.0F) {
             throw new IllegalArgumentException("Tried to set invalid equipment chance " + chance + " for " + slot);
         } else {
@@ -43,7 +43,7 @@ public record EquipmentDropChances(Map<EquipmentSlot, Float> byEquipment) {
         return this.byEquipment.getOrDefault(slot, 0.085F);
     }
 
-    public boolean dropsUnharmed(EquipmentSlot slot) {
+    public boolean dropsExactly(EquipmentSlot slot) {
         return this.get(slot) > 1.0F;
     }
 }

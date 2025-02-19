@@ -17,9 +17,11 @@ import net.minecraft.util.Identifier;
 public class BlockStateManagers {
     private static final StateManager<Block, BlockState> ITEM_FRAME = createItemFrameStateManager();
     private static final StateManager<Block, BlockState> GLOW_ITEM_FRAME = createItemFrameStateManager();
-    private static final Identifier glowItemFrameId = Identifier.ofVanilla("glow_item_frame");
-    private static final Identifier itemFrameId = Identifier.ofVanilla("item_frame");
-    private static final Map<Identifier, StateManager<Block, BlockState>> STATIC_MANAGERS = Map.of(itemFrameId, ITEM_FRAME, glowItemFrameId, GLOW_ITEM_FRAME);
+    private static final Identifier GLOW_ITEM_FRAME_ID = Identifier.ofVanilla("glow_item_frame");
+    private static final Identifier ITEM_FRAME_ID = Identifier.ofVanilla("item_frame");
+    private static final Map<Identifier, StateManager<Block, BlockState>> STATIC_MANAGERS = Map.of(
+        ITEM_FRAME_ID, ITEM_FRAME, GLOW_ITEM_FRAME_ID, GLOW_ITEM_FRAME
+    );
 
     private static StateManager<Block, BlockState> createItemFrameStateManager() {
         return new StateManager.Builder<Block, BlockState>(Blocks.AIR).add(Properties.MAP).build(Block::getDefaultState, BlockState::new);

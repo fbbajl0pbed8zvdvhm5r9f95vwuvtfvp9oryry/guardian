@@ -16,8 +16,8 @@ import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ProfileComponent;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -42,7 +42,7 @@ public class HeadModelRenderer implements SpecialModelRenderer<ProfileComponent>
 
     public void render(
         @Nullable ProfileComponent profileComponent,
-        ModelTransformationMode modelTransformationMode,
+        ItemDisplayContext itemDisplayContext,
         MatrixStack matrixStack,
         VertexConsumerProvider vertexConsumerProvider,
         int i,

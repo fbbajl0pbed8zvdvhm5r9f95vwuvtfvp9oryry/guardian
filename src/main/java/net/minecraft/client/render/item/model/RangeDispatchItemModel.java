@@ -18,8 +18,8 @@ import net.minecraft.client.render.item.property.numeric.NumericProperty;
 import net.minecraft.client.render.model.ResolvableModel;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 
 @Environment(EnvType.CLIENT)
 public class RangeDispatchItemModel implements ItemModel {
@@ -63,7 +63,7 @@ public class RangeDispatchItemModel implements ItemModel {
         ItemRenderState state,
         ItemStack stack,
         ItemModelManager resolver,
-        ModelTransformationMode transformationMode,
+        ItemDisplayContext displayContext,
         @Nullable ClientWorld world,
         @Nullable LivingEntity user,
         int seed
@@ -77,7 +77,7 @@ public class RangeDispatchItemModel implements ItemModel {
             itemModel = i == -1 ? this.fallback : this.models[i];
         }
 
-        itemModel.update(state, stack, resolver, transformationMode, world, user, seed);
+        itemModel.update(state, stack, resolver, displayContext, world, user, seed);
     }
 
     @Environment(EnvType.CLIENT)
