@@ -19,6 +19,7 @@ public class BiomeSpecialEffects {
                 Codec.INT.fieldOf("water_fog_color").forGetter(biomeSpecialEffects -> biomeSpecialEffects.waterFogColor),
                 Codec.INT.fieldOf("sky_color").forGetter(biomeSpecialEffects -> biomeSpecialEffects.skyColor),
                 Codec.INT.optionalFieldOf("foliage_color").forGetter(biomeSpecialEffects -> biomeSpecialEffects.foliageColorOverride),
+                Codec.INT.optionalFieldOf("dry_foliage_color").forGetter(biomeSpecialEffects -> biomeSpecialEffects.dryFoliageColorOverride),
                 Codec.INT.optionalFieldOf("grass_color").forGetter(biomeSpecialEffects -> biomeSpecialEffects.grassColorOverride),
                 BiomeSpecialEffects.GrassColorModifier.CODEC
                     .optionalFieldOf("grass_color_modifier", BiomeSpecialEffects.GrassColorModifier.NONE)
@@ -39,6 +40,7 @@ public class BiomeSpecialEffects {
     private final int waterFogColor;
     private final int skyColor;
     private final Optional<Integer> foliageColorOverride;
+    private final Optional<Integer> dryFoliageColorOverride;
     private final Optional<Integer> grassColorOverride;
     private final BiomeSpecialEffects.GrassColorModifier grassColorModifier;
     private final Optional<AmbientParticleSettings> ambientParticleSettings;
@@ -55,12 +57,13 @@ public class BiomeSpecialEffects {
         int l,
         Optional<Integer> optional,
         Optional<Integer> optional2,
+        Optional<Integer> optional3,
         BiomeSpecialEffects.GrassColorModifier grassColorModifier,
-        Optional<AmbientParticleSettings> optional3,
-        Optional<Holder<SoundEvent>> optional4,
-        Optional<AmbientMoodSettings> optional5,
-        Optional<AmbientAdditionsSettings> optional6,
-        Optional<WeightedList<Music>> optional7,
+        Optional<AmbientParticleSettings> optional4,
+        Optional<Holder<SoundEvent>> optional5,
+        Optional<AmbientMoodSettings> optional6,
+        Optional<AmbientAdditionsSettings> optional7,
+        Optional<WeightedList<Music>> optional8,
         float f
     ) {
         this.fogColor = i;
@@ -68,13 +71,14 @@ public class BiomeSpecialEffects {
         this.waterFogColor = k;
         this.skyColor = l;
         this.foliageColorOverride = optional;
-        this.grassColorOverride = optional2;
+        this.dryFoliageColorOverride = optional2;
+        this.grassColorOverride = optional3;
         this.grassColorModifier = grassColorModifier;
-        this.ambientParticleSettings = optional3;
-        this.ambientLoopSoundEvent = optional4;
-        this.ambientMoodSettings = optional5;
-        this.ambientAdditionsSettings = optional6;
-        this.backgroundMusic = optional7;
+        this.ambientParticleSettings = optional4;
+        this.ambientLoopSoundEvent = optional5;
+        this.ambientMoodSettings = optional6;
+        this.ambientAdditionsSettings = optional7;
+        this.backgroundMusic = optional8;
         this.backgroundMusicVolume = f;
     }
 
@@ -96,6 +100,10 @@ public class BiomeSpecialEffects {
 
     public Optional<Integer> getFoliageColorOverride() {
         return this.foliageColorOverride;
+    }
+
+    public Optional<Integer> getDryFoliageColorOverride() {
+        return this.dryFoliageColorOverride;
     }
 
     public Optional<Integer> getGrassColorOverride() {
@@ -136,6 +144,7 @@ public class BiomeSpecialEffects {
         private OptionalInt waterFogColor = OptionalInt.empty();
         private OptionalInt skyColor = OptionalInt.empty();
         private Optional<Integer> foliageColorOverride = Optional.empty();
+        private Optional<Integer> dryFoliageColorOverride = Optional.empty();
         private Optional<Integer> grassColorOverride = Optional.empty();
         private BiomeSpecialEffects.GrassColorModifier grassColorModifier = BiomeSpecialEffects.GrassColorModifier.NONE;
         private Optional<AmbientParticleSettings> ambientParticle = Optional.empty();
@@ -167,6 +176,11 @@ public class BiomeSpecialEffects {
 
         public BiomeSpecialEffects.Builder foliageColorOverride(int i) {
             this.foliageColorOverride = Optional.of(i);
+            return this;
+        }
+
+        public BiomeSpecialEffects.Builder dryFoliageColorOverride(int i) {
+            this.dryFoliageColorOverride = Optional.of(i);
             return this;
         }
 
@@ -231,6 +245,7 @@ public class BiomeSpecialEffects {
                 this.waterFogColor.orElseThrow(() -> new IllegalStateException("Missing 'water fog' color.")),
                 this.skyColor.orElseThrow(() -> new IllegalStateException("Missing 'sky' color.")),
                 this.foliageColorOverride,
+                this.dryFoliageColorOverride,
                 this.grassColorOverride,
                 this.grassColorModifier,
                 this.ambientParticle,

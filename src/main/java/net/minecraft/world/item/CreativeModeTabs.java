@@ -1746,7 +1746,7 @@ public class CreativeModeTabs {
             SPAWN_EGGS,
             CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 4)
                 .title(Component.translatable("itemGroup.spawnEggs"))
-                .icon(() -> new ItemStack(Items.PIG_SPAWN_EGG))
+                .icon(() -> new ItemStack(Items.CREEPER_SPAWN_EGG))
                 .displayItems((itemDisplayParameters, output) -> {
                     output.accept(Items.SPAWNER);
                     output.accept(Items.TRIAL_SPAWNER);

@@ -1087,7 +1087,7 @@ public class BlockModelGenerators {
         MultiVariant multiVariant2 = plainVariant(TexturedModel.LEAF_LITTER_2.create(block, this.modelOutput));
         MultiVariant multiVariant3 = plainVariant(TexturedModel.LEAF_LITTER_3.create(block, this.modelOutput));
         MultiVariant multiVariant4 = plainVariant(TexturedModel.LEAF_LITTER_4.create(block, this.modelOutput));
-        this.registerSimpleFlatItemModel(block);
+        this.registerSimpleFlatItemModel(block.asItem());
         this.createSegmentedBlock(block, BlockStateProperties.SEGMENT_AMOUNT, multiVariant, multiVariant2, multiVariant3, multiVariant4);
     }
 

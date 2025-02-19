@@ -22,7 +22,6 @@ import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
@@ -66,7 +65,7 @@ public class EquipmentLayerRenderer {
     ) {
         List<EquipmentClientInfo.Layer> list = this.equipmentAssets.get(resourceKey).getLayers(layerType);
         if (!list.isEmpty()) {
-            int j = itemStack.is(ItemTags.DYEABLE) ? DyedItemColor.getOrDefault(itemStack, 0) : 0;
+            int j = DyedItemColor.getOrDefault(itemStack, 0);
             boolean bl = itemStack.hasFoil();
 
             for (EquipmentClientInfo.Layer layer : list) {

@@ -1,6 +1,5 @@
 package com.mojang.blaze3d.platform;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.jtracy.MemoryPool;
 import com.mojang.jtracy.TracyClient;
 import com.mojang.logging.LogUtils;
@@ -77,7 +76,7 @@ public final class NativeImage implements AutoCloseable {
         }
     }
 
-    private NativeImage(NativeImage.Format format, int i, int j, boolean bl, long l) {
+    public NativeImage(NativeImage.Format format, int i, int j, boolean bl, long l) {
         if (i > 0 && j > 0) {
             this.format = format;
             this.width = i;
@@ -222,7 +221,7 @@ public final class NativeImage implements AutoCloseable {
         return ARGB.fromABGR(this.getPixelABGR(i, j));
     }
 
-    private void setPixelABGR(int i, int j, int k) {
+    public void setPixelABGR(int i, int j, int k) {
         if (this.format != NativeImage.Format.RGBA) {
             throw new IllegalArgumentException(String.format(Locale.ROOT, "setPixelRGBA only works on RGBA images; have %s", this.format));
         }
@@ -258,22 +257,6 @@ public final class NativeImage implements AutoCloseable {
         }
 
         return nativeImage;
-    }
-
-    public void applyToAllPixels(IntUnaryOperator intUnaryOperator) {
-        if (this.format != NativeImage.Format.RGBA) {
-            throw new IllegalArgumentException(String.format(Locale.ROOT, "function application only works on RGBA images; have %s", this.format));
-        }
-
-        this.checkAllocated();
-        int i = this.width * this.height;
-        IntBuffer intBuffer = MemoryUtil.memIntBuffer(this.pixels, i);
-
-        for (int j = 0; j < i; j++) {
-            int k = ARGB.fromABGR(intBuffer.get(j));
-            int l = intUnaryOperator.applyAsInt(k);
-            intBuffer.put(j, ARGB.toABGR(l));
-        }
     }
 
     public int[] getPixelsABGR() {
@@ -326,37 +309,6 @@ public final class NativeImage implements AutoCloseable {
         }
 
         return is;
-    }
-
-    public void downloadTexture(int i, boolean bl) {
-        RenderSystem.assertOnRenderThread();
-        this.checkAllocated();
-        this.format.setPackPixelStoreState();
-        GlStateManager._getTexImage(3553, i, this.format.glFormat(), 5121, this.pixels);
-        if (bl && this.format.hasAlpha()) {
-            for (int j = 0; j < this.getHeight(); j++) {
-                for (int k = 0; k < this.getWidth(); k++) {
-                    this.setPixelABGR(k, j, this.getPixelABGR(k, j) | 255 << this.format.alphaOffset());
-                }
-            }
-        }
-    }
-
-    public void downloadDepthBuffer(float f) {
-        RenderSystem.assertOnRenderThread();
-        if (this.format.components() != 1) {
-            throw new IllegalStateException("Depth buffer must be stored in NativeImage with 1 component.");
-        }
-
-        this.checkAllocated();
-        this.format.setPackPixelStoreState();
-        GlStateManager._readPixels(0, 0, this.width, this.height, 6402, 5121, this.pixels);
-    }
-
-    public void drawPixels() {
-        RenderSystem.assertOnRenderThread();
-        this.format.setUnpackPixelStoreState();
-        GlStateManager._glDrawPixels(this.width, this.height, this.format.glFormat(), 5121, this.pixels);
     }
 
     public void writeToFile(File file) throws IOException {
@@ -472,25 +424,6 @@ public final class NativeImage implements AutoCloseable {
         }
     }
 
-    public void flipY() {
-        this.checkAllocated();
-        int i = this.format.components();
-        int j = this.getWidth() * i;
-        long l = MemoryUtil.nmemAlloc(j);
-
-        try {
-            for (int k = 0; k < this.getHeight() / 2; k++) {
-                int m = k * this.getWidth() * i;
-                int n = (this.getHeight() - 1 - k) * this.getWidth() * i;
-                MemoryUtil.memCopy(this.pixels + m, l, j);
-                MemoryUtil.memCopy(this.pixels + n, this.pixels + m, j);
-                MemoryUtil.memCopy(l, this.pixels + n, j);
-            }
-        } finally {
-            MemoryUtil.nmemFree(l);
-        }
-    }
-
     public void resizeSubRectTo(int i, int j, int k, int l, NativeImage nativeImage) {
         this.checkAllocated();
         if (nativeImage.format() != this.format) {
@@ -564,16 +497,6 @@ public final class NativeImage implements AutoCloseable {
 
         public int components() {
             return this.components;
-        }
-
-        public void setPackPixelStoreState() {
-            RenderSystem.assertOnRenderThread();
-            GlStateManager._pixelStore(3333, this.components());
-        }
-
-        public void setUnpackPixelStoreState() {
-            RenderSystem.assertOnRenderThread();
-            GlStateManager._pixelStore(3317, this.components());
         }
 
         public int glFormat() {

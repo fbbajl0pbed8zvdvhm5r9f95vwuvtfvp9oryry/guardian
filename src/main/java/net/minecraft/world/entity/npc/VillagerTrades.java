@@ -749,12 +749,12 @@ public class VillagerTrades {
         .add(
             Pair.of(
                 new VillagerTrades.ItemListing[]{
-                    new VillagerTrades.EmeraldForItems(potionCost(Potions.WATER), 1, 1, 1),
-                    new VillagerTrades.EmeraldForItems(Items.WATER_BUCKET, 1, 1, 1, 2),
-                    new VillagerTrades.EmeraldForItems(Items.MILK_BUCKET, 1, 1, 1, 2),
-                    new VillagerTrades.EmeraldForItems(Items.FERMENTED_SPIDER_EYE, 1, 1, 1, 3),
-                    new VillagerTrades.EmeraldForItems(Items.BAKED_POTATO, 4, 1, 1),
-                    new VillagerTrades.EmeraldForItems(Items.HAY_BLOCK, 1, 1, 1)
+                    new VillagerTrades.EmeraldForItems(potionCost(Potions.WATER), 2, 1, 1),
+                    new VillagerTrades.EmeraldForItems(Items.WATER_BUCKET, 1, 2, 1, 2),
+                    new VillagerTrades.EmeraldForItems(Items.MILK_BUCKET, 1, 2, 1, 2),
+                    new VillagerTrades.EmeraldForItems(Items.FERMENTED_SPIDER_EYE, 1, 2, 1, 3),
+                    new VillagerTrades.EmeraldForItems(Items.BAKED_POTATO, 4, 2, 1),
+                    new VillagerTrades.EmeraldForItems(Items.HAY_BLOCK, 1, 2, 1)
                 },
                 2
             )

@@ -63,7 +63,7 @@ public class FontTexture extends AbstractTexture implements Dumpable {
     public void dumpContents(ResourceLocation resourceLocation, Path path) {
         if (this.texture != null) {
             String string = resourceLocation.toDebugFileName();
-            TextureUtil.writeAsPNG(path, string, this.texture.glId(), 0, 256, 256, i -> (i & 0xFF000000) == 0 ? -16777216 : i);
+            TextureUtil.writeAsPNG(path, string, this.texture, 0, i -> (i & 0xFF000000) == 0 ? -16777216 : i);
         }
     }
 

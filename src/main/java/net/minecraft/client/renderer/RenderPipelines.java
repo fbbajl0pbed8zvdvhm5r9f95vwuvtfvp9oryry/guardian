@@ -121,10 +121,12 @@ public class RenderPipelines {
         .withFragmentShader("core/rendertype_outline")
         .withSampler("Sampler0")
         .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withDepthWrite(false)
         .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
         .buildSnippet();
     public static final RenderPipeline.Snippet POST_PROCESSING_SNIPPET = RenderPipeline.builder()
         .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .withDepthWrite(false)
         .withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS)
         .withUniform("ProjMat", Uniform.Type.MATRIX4X4)
         .withUniform("OutSize", Uniform.Type.VEC2)

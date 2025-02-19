@@ -30,8 +30,9 @@ import net.minecraft.world.entity.animal.CatVariants;
 import net.minecraft.world.entity.animal.ChickenVariants;
 import net.minecraft.world.entity.animal.CowVariants;
 import net.minecraft.world.entity.animal.PigVariants;
-import net.minecraft.world.entity.animal.WolfVariants;
 import net.minecraft.world.entity.animal.frog.FrogVariants;
+import net.minecraft.world.entity.animal.wolf.WolfSoundVariants;
+import net.minecraft.world.entity.animal.wolf.WolfVariants;
 import net.minecraft.world.entity.decoration.PaintingVariants;
 import net.minecraft.world.item.Instruments;
 import net.minecraft.world.item.JukeboxSongs;
@@ -72,6 +73,7 @@ public class VanillaRegistries {
         .add(Registries.TRIM_MATERIAL, TrimMaterials::bootstrap)
         .add(Registries.TRIAL_SPAWNER_CONFIG, TrialSpawnerConfigs::bootstrap)
         .add(Registries.WOLF_VARIANT, WolfVariants::bootstrap)
+        .add(Registries.WOLF_SOUND_VARIANT, WolfSoundVariants::bootstrap)
         .add(Registries.PAINTING_VARIANT, PaintingVariants::bootstrap)
         .add(Registries.DAMAGE_TYPE, DamageTypes::bootstrap)
         .add(Registries.BANNER_PATTERN, BannerPatterns::bootstrap)

@@ -83,6 +83,12 @@ public class BlockColors {
         );
         blockColors.register(
             (blockState, blockAndTintGetter, blockPos, i) -> blockAndTintGetter != null && blockPos != null
+                ? BiomeColors.getAverageDryFoliageColor(blockAndTintGetter, blockPos)
+                : -10732494,
+            Blocks.LEAF_LITTER
+        );
+        blockColors.register(
+            (blockState, blockAndTintGetter, blockPos, i) -> blockAndTintGetter != null && blockPos != null
                 ? BiomeColors.getAverageWaterColor(blockAndTintGetter, blockPos)
                 : -1,
             Blocks.WATER,

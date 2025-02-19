@@ -12,11 +12,7 @@ public class FoliageColor {
     }
 
     public static int get(double d, double e) {
-        e *= d;
-        int i = (int)((1.0 - d) * 255.0);
-        int j = (int)((1.0 - e) * 255.0);
-        int k = j << 8 | i;
-        return k >= pixels.length ? -12012264 : pixels[k];
+        return ColorMapColorUtil.get(d, e, pixels, -12012264);
     }
 }
 
