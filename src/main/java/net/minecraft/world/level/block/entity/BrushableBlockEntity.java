@@ -168,7 +168,7 @@ public class BrushableBlockEntity extends BlockEntity {
 
     private boolean tryLoadLootTable(CompoundTag compoundTag) {
         this.lootTable = compoundTag.read("LootTable", LootTable.KEY_CODEC).orElse(null);
-        this.lootTableSeed = compoundTag.getLongOrDefault("LootTableSeed", 0L);
+        this.lootTableSeed = compoundTag.getLongOr("LootTableSeed", 0L);
         return this.lootTable != null;
     }
 

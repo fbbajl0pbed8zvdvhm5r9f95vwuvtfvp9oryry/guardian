@@ -155,9 +155,7 @@ public abstract class AbstractHurtingProjectile extends Projectile {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        if (compoundTag.contains("acceleration_power", 6)) {
-            this.accelerationPower = compoundTag.getDouble("acceleration_power");
-        }
+        this.accelerationPower = compoundTag.getDoubleOr("acceleration_power", 0.1);
     }
 
     @Override

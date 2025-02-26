@@ -102,7 +102,7 @@ public class PopupScreen extends Screen {
     public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
         this.backgroundScreen.render(guiGraphics, -1, -1, f);
         guiGraphics.flush();
-        RenderSystem.clear(256);
+        RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(this.minecraft.getMainRenderTarget().getDepthTexture(), 1.0);
         this.renderTransparentBackground(guiGraphics);
         guiGraphics.blitSprite(
             RenderType::guiTextured,

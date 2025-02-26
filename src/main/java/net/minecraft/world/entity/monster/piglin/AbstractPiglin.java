@@ -25,7 +25,9 @@ public abstract class AbstractPiglin extends Monster {
         AbstractPiglin.class, EntityDataSerializers.BOOLEAN
     );
     public static final int CONVERSION_TIME = 300;
-    protected int timeInOverworld;
+    private static final boolean DEFAULT_IMMUNE_TO_ZOMBIFICATION = false;
+    private static final int DEFAULT_TIME_IN_OVERWORLD = 0;
+    protected int timeInOverworld = 0;
 
     public AbstractPiglin(EntityType<? extends AbstractPiglin> entityType, Level level) {
         super(entityType, level);
@@ -60,10 +62,7 @@ public abstract class AbstractPiglin extends Monster {
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        if (this.isImmuneToZombification()) {
-            compoundTag.putBoolean("IsImmuneToZombification", true);
-        }
-
+        compoundTag.putBoolean("IsImmuneToZombification", this.isImmuneToZombification());
         compoundTag.putInt("TimeInOverworld", this.timeInOverworld);
     }
 
@@ -74,8 +73,8 @@ public abstract class AbstractPiglin extends Monster {
             this.setCanPickUpLoot(true);
         }
 
-        this.setImmuneToZombification(compoundTag.getBoolean("IsImmuneToZombification"));
-        this.timeInOverworld = compoundTag.getInt("TimeInOverworld");
+        this.setImmuneToZombification(compoundTag.getBooleanOr("IsImmuneToZombification", false));
+        this.timeInOverworld = compoundTag.getIntOr("TimeInOverworld", 0);
     }
 
     @Override

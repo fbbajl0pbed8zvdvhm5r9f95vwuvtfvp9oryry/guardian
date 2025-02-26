@@ -88,8 +88,8 @@ public class TimerQueue<T> {
     private void loadEvent(CompoundTag compoundTag) {
         TimerCallback<T> timerCallback = compoundTag.read("Callback", this.callbacksRegistry.codec()).orElse(null);
         if (timerCallback != null) {
-            String string = compoundTag.getString("Name");
-            long l = compoundTag.getLong("TriggerTime");
+            String string = compoundTag.getStringOr("Name", "");
+            long l = compoundTag.getLongOr("TriggerTime", 0L);
             this.schedule(string, l, timerCallback);
         }
     }

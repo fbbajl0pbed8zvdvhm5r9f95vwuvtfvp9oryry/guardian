@@ -82,10 +82,10 @@ public class ShulkerBullet extends Projectile {
     @Override
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.flightSteps = compoundTag.getInt("Steps");
-        this.targetDeltaX = compoundTag.getDouble("TXD");
-        this.targetDeltaY = compoundTag.getDouble("TYD");
-        this.targetDeltaZ = compoundTag.getDouble("TZD");
+        this.flightSteps = compoundTag.getIntOr("Steps", 0);
+        this.targetDeltaX = compoundTag.getDoubleOr("TXD", 0.0);
+        this.targetDeltaY = compoundTag.getDoubleOr("TYD", 0.0);
+        this.targetDeltaZ = compoundTag.getDoubleOr("TZD", 0.0);
         this.currentMoveDirection = compoundTag.read("Dir", Direction.LEGACY_ID_CODEC).orElse(null);
         this.targetId = compoundTag.read("Target", UUIDUtil.CODEC).orElse(null);
     }

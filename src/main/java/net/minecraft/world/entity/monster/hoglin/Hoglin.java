@@ -57,10 +57,13 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
     private static final float KNOCKBACK_RESISTANCE = 0.6F;
     private static final int ATTACK_DAMAGE = 6;
     private static final float BABY_ATTACK_DAMAGE = 0.5F;
+    private static final boolean DEFAULT_IMMUNE_TO_ZOMBIFICATION = false;
+    private static final int DEFAULT_TIME_IN_OVERWORLD = 0;
+    private static final boolean DEFAULT_CANNOT_BE_HUNTED = false;
     public static final int CONVERSION_TIME = 300;
     private int attackAnimationRemainingTicks;
-    private int timeInOverworld;
-    private boolean cannotBeHunted;
+    private int timeInOverworld = 0;
+    private boolean cannotBeHunted = false;
     protected static final ImmutableList<? extends SensorType<? extends Sensor<? super Hoglin>>> SENSOR_TYPES = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.NEAREST_ADULT, SensorType.HOGLIN_SPECIFIC_SENSOR
     );
@@ -288,22 +291,17 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        if (this.isImmuneToZombification()) {
-            compoundTag.putBoolean("IsImmuneToZombification", true);
-        }
-
+        compoundTag.putBoolean("IsImmuneToZombification", this.isImmuneToZombification());
         compoundTag.putInt("TimeInOverworld", this.timeInOverworld);
-        if (this.cannotBeHunted) {
-            compoundTag.putBoolean("CannotBeHunted", true);
-        }
+        compoundTag.putBoolean("CannotBeHunted", this.cannotBeHunted);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setImmuneToZombification(compoundTag.getBoolean("IsImmuneToZombification"));
-        this.timeInOverworld = compoundTag.getInt("TimeInOverworld");
-        this.setCannotBeHunted(compoundTag.getBoolean("CannotBeHunted"));
+        this.setImmuneToZombification(compoundTag.getBooleanOr("IsImmuneToZombification", false));
+        this.timeInOverworld = compoundTag.getIntOr("TimeInOverworld", 0);
+        this.setCannotBeHunted(compoundTag.getBooleanOr("CannotBeHunted", false));
     }
 
     public void setImmuneToZombification(boolean bl) {

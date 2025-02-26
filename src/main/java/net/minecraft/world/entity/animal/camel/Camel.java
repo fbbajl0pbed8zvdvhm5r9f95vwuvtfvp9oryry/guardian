@@ -67,6 +67,7 @@ public class Camel extends AbstractHorse {
     private static final int STANDUP_DURATION_TICKS = 52;
     private static final int IDLE_MINIMAL_DURATION_TICKS = 80;
     private static final float SITTING_HEIGHT_DIFFERENCE = 1.43F;
+    private static final long DEFAULT_LAST_POSE_CHANGE_TICK = 0L;
     public static final EntityDataAccessor<Boolean> DASH = SynchedEntityData.defineId(Camel.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Long> LAST_POSE_CHANGE_TICK = SynchedEntityData.defineId(Camel.class, EntityDataSerializers.LONG);
     public final AnimationState sitAnimationState = new AnimationState();
@@ -97,7 +98,7 @@ public class Camel extends AbstractHorse {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        long l = compoundTag.getLong("LastPoseTick");
+        long l = compoundTag.getLongOr("LastPoseTick", 0L);
         if (l < 0L) {
             this.setPose(Pose.SITTING);
         }

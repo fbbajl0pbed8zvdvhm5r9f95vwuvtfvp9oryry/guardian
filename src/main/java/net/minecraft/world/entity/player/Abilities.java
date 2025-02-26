@@ -3,6 +3,13 @@ package net.minecraft.world.entity.player;
 import net.minecraft.nbt.CompoundTag;
 
 public class Abilities {
+    private static final boolean DEFAULT_INVULNERABLE = false;
+    private static final boolean DEFAULY_FLYING = false;
+    private static final boolean DEFAULT_MAY_FLY = false;
+    private static final boolean DEFAULT_INSTABUILD = false;
+    private static final boolean DEFAULT_MAY_BUILD = true;
+    private static final float DEFAULT_FLYING_SPEED = 0.05F;
+    private static final float DEFAULT_WALKING_SPEED = 0.1F;
     public boolean invulnerable;
     public boolean flying;
     public boolean mayfly;
@@ -24,21 +31,14 @@ public class Abilities {
     }
 
     public void loadSaveData(CompoundTag compoundTag) {
-        if (compoundTag.contains("abilities", 10)) {
-            CompoundTag compoundTag2 = compoundTag.getCompound("abilities");
-            this.invulnerable = compoundTag2.getBoolean("invulnerable");
-            this.flying = compoundTag2.getBoolean("flying");
-            this.mayfly = compoundTag2.getBoolean("mayfly");
-            this.instabuild = compoundTag2.getBoolean("instabuild");
-            if (compoundTag2.contains("flySpeed", 99)) {
-                this.flyingSpeed = compoundTag2.getFloat("flySpeed");
-                this.walkingSpeed = compoundTag2.getFloat("walkSpeed");
-            }
-
-            if (compoundTag2.contains("mayBuild", 1)) {
-                this.mayBuild = compoundTag2.getBoolean("mayBuild");
-            }
-        }
+        CompoundTag compoundTag2 = compoundTag.getCompoundOrEmpty("abilities");
+        this.invulnerable = compoundTag2.getBooleanOr("invulnerable", false);
+        this.flying = compoundTag2.getBooleanOr("flying", false);
+        this.mayfly = compoundTag2.getBooleanOr("mayfly", false);
+        this.instabuild = compoundTag2.getBooleanOr("instabuild", false);
+        this.flyingSpeed = compoundTag2.getFloatOr("flySpeed", 0.05F);
+        this.walkingSpeed = compoundTag2.getFloatOr("walkSpeed", 0.1F);
+        this.mayBuild = compoundTag2.getBooleanOr("mayBuild", true);
     }
 
     public float getFlyingSpeed() {

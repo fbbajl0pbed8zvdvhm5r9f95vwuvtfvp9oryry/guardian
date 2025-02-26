@@ -374,7 +374,7 @@ public class EndCityPieces {
                 StructurePieceType.END_CITY_PIECE,
                 compoundTag,
                 structureTemplateManager,
-                resourceLocation -> makeSettings(compoundTag.getBoolean("OW"), compoundTag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow())
+                resourceLocation -> makeSettings(compoundTag.getBooleanOr("OW", false), compoundTag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow())
             );
         }
 

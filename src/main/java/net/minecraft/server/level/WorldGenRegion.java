@@ -217,7 +217,7 @@ public class WorldGenRegion implements WorldGenLevel {
         CompoundTag compoundTag = chunkAccess.getBlockEntityNbt(blockPos);
         BlockState blockState = chunkAccess.getBlockState(blockPos);
         if (compoundTag != null) {
-            if ("DUMMY".equals(compoundTag.getString("id"))) {
+            if ("DUMMY".equals(compoundTag.getStringOr("id", ""))) {
                 if (!blockState.hasBlockEntity()) {
                     return null;
                 }

@@ -59,6 +59,8 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     private static final int VILLAGER_CONVERSION_WAIT_MAX = 6000;
     private static final int MAX_SPECIAL_BLOCKS_COUNT = 14;
     private static final int SPECIAL_BLOCK_RADIUS = 4;
+    private static final int NOT_CONVERTING = -1;
+    private static final int DEFAULT_XP = 0;
     private int villagerConversionTime;
     @Nullable
     private UUID conversionStarter;
@@ -66,7 +68,7 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     private GossipContainer gossips;
     @Nullable
     private MerchantOffers tradeOffers;
-    private int villagerXp;
+    private int villagerXp = 0;
 
     public ZombieVillager(EntityType<? extends ZombieVillager> entityType, Level level) {
         super(entityType, level);
@@ -99,14 +101,16 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         this.entityData.set(DATA_VILLAGER_DATA, compoundTag.read("VillagerData", VillagerData.CODEC).orElseGet(Villager::createDefaultVillagerData));
         this.tradeOffers = compoundTag.read("Offers", MerchantOffers.CODEC, this.registryAccess().createSerializationContext(NbtOps.INSTANCE)).orElse(null);
         this.gossips = compoundTag.read("Gossips", GossipContainer.CODEC).orElse(null);
-        if (compoundTag.contains("ConversionTime", 99) && compoundTag.getInt("ConversionTime") > -1) {
+        int i = compoundTag.getIntOr("ConversionTime", -1);
+        if (i != -1) {
             UUID uUID = compoundTag.read("ConversionPlayer", UUIDUtil.CODEC).orElse(null);
-            this.startConverting(uUID, compoundTag.getInt("ConversionTime"));
+            this.startConverting(uUID, i);
+        } else {
+            this.getEntityData().set(DATA_CONVERTING_ID, false);
+            this.villagerConversionTime = -1;
         }
 
-        if (compoundTag.contains("Xp", 3)) {
-            this.villagerXp = compoundTag.getInt("Xp");
-        }
+        this.villagerXp = compoundTag.getIntOr("Xp", 0);
     }
 
     @Override

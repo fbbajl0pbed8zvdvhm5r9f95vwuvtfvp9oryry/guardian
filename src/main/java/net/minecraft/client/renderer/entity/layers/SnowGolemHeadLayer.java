@@ -43,7 +43,7 @@ public class SnowGolemHeadLayer extends RenderLayer<SnowGolemRenderState, SnowGo
                 VertexConsumer vertexConsumer = snowGolemRenderState.appearsGlowing && snowGolemRenderState.isInvisible
                     ? multiBufferSource.getBuffer(RenderType.outline(TextureAtlas.LOCATION_BLOCKS))
                     : multiBufferSource.getBuffer(ItemBlockRenderTypes.getRenderType(blockState));
-                this.blockRenderer.getModelRenderer().renderModel(poseStack.last(), vertexConsumer, blockState, blockStateModel, 0.0F, 0.0F, 0.0F, i, j);
+                this.blockRenderer.getModelRenderer().renderModel(poseStack.last(), vertexConsumer, blockStateModel, 0.0F, 0.0F, 0.0F, i, j);
                 poseStack.popPose();
             }
         }

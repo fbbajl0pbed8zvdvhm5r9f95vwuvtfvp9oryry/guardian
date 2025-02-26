@@ -50,11 +50,16 @@ public class ItemFrame extends HangingEntity {
     private static final float DEPTH = 0.0625F;
     private static final float WIDTH = 0.75F;
     private static final float HEIGHT = 0.75F;
+    private static final byte DEFAULT_ROTATION = 0;
+    private static final float DEFAULT_DROP_CHANCE = 1.0F;
+    private static final boolean DEFAULT_INVISIBLE = false;
+    private static final boolean DEFAULT_FIXED = false;
     private float dropChance = 1.0F;
-    private boolean fixed;
+    private boolean fixed = false;
 
     public ItemFrame(EntityType<? extends ItemFrame> entityType, Level level) {
         super(entityType, level);
+        this.setInvisible(false);
     }
 
     public ItemFrame(Level level, BlockPos blockPos, Direction direction) {
@@ -64,6 +69,7 @@ public class ItemFrame extends HangingEntity {
     public ItemFrame(EntityType<? extends ItemFrame> entityType, Level level, BlockPos blockPos, Direction direction) {
         super(entityType, level, blockPos);
         this.setDirection(direction);
+        this.setInvisible(false);
     }
 
     @Override
@@ -335,15 +341,13 @@ public class ItemFrame extends HangingEntity {
 
         this.setItem(itemStack, false);
         if (!itemStack.isEmpty()) {
-            this.setRotation(compoundTag.getByte("ItemRotation"), false);
-            if (compoundTag.contains("ItemDropChance", 99)) {
-                this.dropChance = compoundTag.getFloat("ItemDropChance");
-            }
+            this.setRotation(compoundTag.getByteOr("ItemRotation", (byte)0), false);
+            this.dropChance = compoundTag.getFloatOr("ItemDropChance", 1.0F);
         }
 
         this.setDirection(compoundTag.read("Facing", Direction.LEGACY_ID_CODEC).orElse(Direction.DOWN));
-        this.setInvisible(compoundTag.getBoolean("Invisible"));
-        this.fixed = compoundTag.getBoolean("Fixed");
+        this.setInvisible(compoundTag.getBooleanOr("Invisible", false));
+        this.fixed = compoundTag.getBooleanOr("Fixed", false);
     }
 
     @Override

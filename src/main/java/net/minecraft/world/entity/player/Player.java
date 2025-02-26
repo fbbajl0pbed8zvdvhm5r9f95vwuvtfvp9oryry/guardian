@@ -157,6 +157,15 @@ public abstract class Player extends LivingEntity {
     protected static final EntityDataAccessor<CompoundTag> DATA_SHOULDER_LEFT = SynchedEntityData.defineId(Player.class, EntityDataSerializers.COMPOUND_TAG);
     protected static final EntityDataAccessor<CompoundTag> DATA_SHOULDER_RIGHT = SynchedEntityData.defineId(Player.class, EntityDataSerializers.COMPOUND_TAG);
     public static final int CLIENT_LOADED_TIMEOUT_TIME = 60;
+    private static final short DEFAULT_SLEEP_TIMER = 0;
+    private static final float DEFAULT_EXPERIENCE_PROGRESS = 0.0F;
+    private static final int DEFAULT_EXPERIENCE_LEVEL = 0;
+    private static final int DEFAULT_TOTAL_EXPERIENCE = 0;
+    private static final int NO_ENCHANTMENT_SEED = 0;
+    private static final int DEFAULT_SELECTED_SLOT = 0;
+    private static final int DEFAULT_SCORE = 0;
+    private static final boolean DEFAULT_IGNORE_FALL_DAMAGE_FROM_CURRENT_IMPULSE = false;
+    private static final int DEFAULT_CURRENT_IMPULSE_CONTEXT_RESET_GRACE_TIME = 0;
     private long timeEntitySatOnShoulder;
     final Inventory inventory;
     protected PlayerEnderChestContainer enderChestInventory = new PlayerEnderChestContainer();
@@ -175,13 +184,13 @@ public abstract class Player extends LivingEntity {
     public double xCloak;
     public double yCloak;
     public double zCloak;
-    private int sleepCounter;
+    private int sleepCounter = 0;
     protected boolean wasUnderwater;
     private final Abilities abilities = new Abilities();
-    public int experienceLevel;
-    public int totalExperience;
-    public float experienceProgress;
-    protected int enchantmentSeed;
+    public int experienceLevel = 0;
+    public int totalExperience = 0;
+    public float experienceProgress = 0.0F;
+    protected int enchantmentSeed = 0;
     protected final float defaultFlySpeed = 0.02F;
     private int lastLevelUpTime;
     private final GameProfile gameProfile;
@@ -196,8 +205,8 @@ public abstract class Player extends LivingEntity {
     public Vec3 currentImpulseImpactPos;
     @Nullable
     public Entity currentExplosionCause;
-    private boolean ignoreFallDamageFromCurrentImpulse;
-    private int currentImpulseContextResetGraceTime;
+    private boolean ignoreFallDamageFromCurrentImpulse = false;
+    private int currentImpulseContextResetGraceTime = 0;
 
     public Player(Level level, BlockPos blockPos, float f, GameProfile gameProfile) {
         super(EntityType.PLAYER, level);
@@ -599,28 +608,24 @@ public abstract class Player extends LivingEntity {
     protected void tickRegeneration() {
     }
 
-    private void playShoulderEntityAmbientSound(@Nullable CompoundTag compoundTag) {
-        if (compoundTag != null && (!compoundTag.contains("Silent") || !compoundTag.getBoolean("Silent")) && this.level().random.nextInt(200) == 0) {
-            String string = compoundTag.getString("id");
-            EntityType.byString(string)
-                .filter(entityType -> entityType == EntityType.PARROT)
-                .ifPresent(
-                    entityType -> {
-                        if (!Parrot.imitateNearbyMobs(this.level(), this)) {
-                            this.level()
-                                .playSound(
-                                    null,
-                                    this.getX(),
-                                    this.getY(),
-                                    this.getZ(),
-                                    Parrot.getAmbient(this.level(), this.level().random),
-                                    this.getSoundSource(),
-                                    1.0F,
-                                    Parrot.getPitch(this.level().random)
-                                );
-                        }
-                    }
-                );
+    private void playShoulderEntityAmbientSound(CompoundTag compoundTag) {
+        if (!compoundTag.isEmpty() && !compoundTag.getBooleanOr("Silent", false)) {
+            if (this.level().random.nextInt(200) == 0) {
+                EntityType<?> entityType = compoundTag.read("id", EntityType.CODEC).orElse(null);
+                if (entityType == EntityType.PARROT && !Parrot.imitateNearbyMobs(this.level(), this)) {
+                    this.level()
+                        .playSound(
+                            null,
+                            this.getX(),
+                            this.getY(),
+                            this.getZ(),
+                            Parrot.getAmbient(this.level(), this.level().random),
+                            this.getSoundSource(),
+                            1.0F,
+                            Parrot.getPitch(this.level().random)
+                        );
+                }
+            }
         }
     }
 
@@ -759,38 +764,29 @@ public abstract class Player extends LivingEntity {
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
         this.setUUID(this.gameProfile.getId());
-        ListTag listTag = compoundTag.getList("Inventory", 10);
+        ListTag listTag = compoundTag.getListOrEmpty("Inventory");
         this.inventory.load(listTag);
-        this.inventory.setSelectedSlot(compoundTag.getInt("SelectedItemSlot"));
-        this.sleepCounter = compoundTag.getShort("SleepTimer");
-        this.experienceProgress = compoundTag.getFloat("XpP");
-        this.experienceLevel = compoundTag.getInt("XpLevel");
-        this.totalExperience = compoundTag.getInt("XpTotal");
-        this.enchantmentSeed = compoundTag.getInt("XpSeed");
+        this.inventory.setSelectedSlot(compoundTag.getIntOr("SelectedItemSlot", 0));
+        this.sleepCounter = compoundTag.getShortOr("SleepTimer", (short)0);
+        this.experienceProgress = compoundTag.getFloatOr("XpP", 0.0F);
+        this.experienceLevel = compoundTag.getIntOr("XpLevel", 0);
+        this.totalExperience = compoundTag.getIntOr("XpTotal", 0);
+        this.enchantmentSeed = compoundTag.getIntOr("XpSeed", 0);
         if (this.enchantmentSeed == 0) {
             this.enchantmentSeed = this.random.nextInt();
         }
 
-        this.setScore(compoundTag.getInt("Score"));
+        this.setScore(compoundTag.getIntOr("Score", 0));
         this.foodData.readAdditionalSaveData(compoundTag);
         this.abilities.loadSaveData(compoundTag);
         this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(this.abilities.getWalkingSpeed());
-        if (compoundTag.contains("EnderItems", 9)) {
-            this.enderChestInventory.fromTag(compoundTag.getList("EnderItems", 10), this.registryAccess());
-        }
-
-        if (compoundTag.contains("ShoulderEntityLeft", 10)) {
-            this.setShoulderEntityLeft(compoundTag.getCompound("ShoulderEntityLeft"));
-        }
-
-        if (compoundTag.contains("ShoulderEntityRight", 10)) {
-            this.setShoulderEntityRight(compoundTag.getCompound("ShoulderEntityRight"));
-        }
-
+        compoundTag.getList("EnderItems").ifPresent(listTagx -> this.enderChestInventory.fromTag(listTagx, this.registryAccess()));
+        this.setShoulderEntityLeft(compoundTag.getCompoundOrEmpty("ShoulderEntityLeft"));
+        this.setShoulderEntityRight(compoundTag.getCompoundOrEmpty("ShoulderEntityRight"));
         this.setLastDeathLocation(compoundTag.read("LastDeathLocation", GlobalPos.CODEC));
         this.currentImpulseImpactPos = compoundTag.read("current_explosion_impact_pos", Vec3.CODEC).orElse(null);
-        this.ignoreFallDamageFromCurrentImpulse = compoundTag.getBoolean("ignore_fall_damage_from_current_explosion");
-        this.currentImpulseContextResetGraceTime = compoundTag.getInt("current_impulse_context_reset_grace_time");
+        this.ignoreFallDamageFromCurrentImpulse = compoundTag.getBooleanOr("ignore_fall_damage_from_current_explosion", false);
+        this.currentImpulseContextResetGraceTime = compoundTag.getIntOr("current_impulse_context_reset_grace_time", 0);
     }
 
     @Override

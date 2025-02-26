@@ -1,11 +1,13 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.state.FallingBlockRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -36,18 +38,19 @@ public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity, Fal
         if (blockState.getRenderShape() == RenderShape.MODEL) {
             poseStack.pushPose();
             poseStack.translate(-0.5, 0.0, -0.5);
+            List<BlockModelPart> list = this.dispatcher
+                .getBlockModel(blockState)
+                .collectParts(RandomSource.create(blockState.getSeed(fallingBlockRenderState.startBlockPos)));
             this.dispatcher
                 .getModelRenderer()
                 .tesselateBlock(
                     fallingBlockRenderState,
-                    this.dispatcher.getBlockModel(blockState),
+                    list,
                     blockState,
                     fallingBlockRenderState.blockPos,
                     poseStack,
                     multiBufferSource.getBuffer(ItemBlockRenderTypes.getMovingBlockRenderType(blockState)),
                     false,
-                    RandomSource.create(),
-                    blockState.getSeed(fallingBlockRenderState.startBlockPos),
                     OverlayTexture.NO_OVERLAY
                 );
             poseStack.popPose();

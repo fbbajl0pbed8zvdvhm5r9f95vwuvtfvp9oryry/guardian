@@ -12,7 +12,6 @@ import it.unimi.dsi.fastutil.longs.LongArrayList;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -26,7 +25,6 @@ import javax.annotation.Nullable;
 
 public class NbtOps implements DynamicOps<Tag> {
     public static final NbtOps INSTANCE = new NbtOps();
-    private static final String WRAPPER_MARKER = "";
 
     private NbtOps() {
     }
@@ -36,26 +34,26 @@ public class NbtOps implements DynamicOps<Tag> {
     }
 
     public <U> U convertTo(DynamicOps<U> dynamicOps, Tag tag) {
-        return (U)(switch (tag.getId()) {
-            case 0 -> (Object)dynamicOps.empty();
-            case 1 -> (Object)dynamicOps.createByte(((NumericTag)tag).getAsByte());
-            case 2 -> (Object)dynamicOps.createShort(((NumericTag)tag).getAsShort());
-            case 3 -> (Object)dynamicOps.createInt(((NumericTag)tag).getAsInt());
-            case 4 -> (Object)dynamicOps.createLong(((NumericTag)tag).getAsLong());
-            case 5 -> (Object)dynamicOps.createFloat(((NumericTag)tag).getAsFloat());
-            case 6 -> (Object)dynamicOps.createDouble(((NumericTag)tag).getAsDouble());
-            case 7 -> (Object)dynamicOps.createByteList(ByteBuffer.wrap(((ByteArrayTag)tag).getAsByteArray()));
-            case 8 -> (Object)dynamicOps.createString(tag.getAsString());
-            case 9 -> (Object)this.convertList(dynamicOps, tag);
-            case 10 -> (Object)this.convertMap(dynamicOps, tag);
-            case 11 -> (Object)dynamicOps.createIntList(Arrays.stream(((IntArrayTag)tag).getAsIntArray()));
-            case 12 -> (Object)dynamicOps.createLongList(Arrays.stream(((LongArrayTag)tag).getAsLongArray()));
-            default -> throw new IllegalStateException("Unknown tag type: " + tag);
+        return (U)(switch (tag) {
+            case EndTag endTag -> (Object)dynamicOps.empty();
+            case ByteTag(byte b) -> (Object)dynamicOps.createByte(b);
+            case ShortTag(short s) -> (Object)dynamicOps.createShort(s);
+            case IntTag(int i) -> (Object)dynamicOps.createInt(i);
+            case LongTag(long l) -> (Object)dynamicOps.createLong(l);
+            case FloatTag(float f) -> (Object)dynamicOps.createFloat(f);
+            case DoubleTag(double d) -> (Object)dynamicOps.createDouble(d);
+            case ByteArrayTag byteArrayTag -> (Object)dynamicOps.createByteList(ByteBuffer.wrap(byteArrayTag.getAsByteArray()));
+            case StringTag(String string) -> (Object)dynamicOps.createString(string);
+            case ListTag listTag -> (Object)this.convertList(dynamicOps, listTag);
+            case CompoundTag compoundTag -> (Object)this.convertMap(dynamicOps, compoundTag);
+            case IntArrayTag intArrayTag -> (Object)dynamicOps.createIntList(Arrays.stream(intArrayTag.getAsIntArray()));
+            case LongArrayTag longArrayTag -> (Object)dynamicOps.createLongList(Arrays.stream(longArrayTag.getAsLongArray()));
+            default -> throw new MatchException(null, null);
         });
     }
 
     public DataResult<Number> getNumberValue(Tag tag) {
-        return tag instanceof NumericTag numericTag ? DataResult.success(numericTag.getAsNumber()) : DataResult.error(() -> "Not a number");
+        return tag.asNumber().map(DataResult::success).orElseGet(() -> DataResult.error(() -> "Not a number"));
     }
 
     public Tag createNumeric(Number number) {
@@ -91,7 +89,7 @@ public class NbtOps implements DynamicOps<Tag> {
     }
 
     public DataResult<String> getStringValue(Tag tag) {
-        return tag instanceof StringTag stringTag ? DataResult.success(stringTag.getAsString()) : DataResult.error(() -> "Not a string");
+        return tag instanceof StringTag(String string) ? DataResult.success(string) : DataResult.error(() -> "Not a string");
     }
 
     public Tag createString(String string) {
@@ -113,15 +111,13 @@ public class NbtOps implements DynamicOps<Tag> {
     public DataResult<Tag> mergeToMap(Tag tag, Tag tag2, Tag tag3) {
         if (!(tag instanceof CompoundTag) && !(tag instanceof EndTag)) {
             return DataResult.error(() -> "mergeToMap called with not a map: " + tag, tag);
-        }
-
-        if (!(tag2 instanceof StringTag)) {
+        } else if (tag2 instanceof StringTag(String string)) {
+            CompoundTag compoundTag2 = tag instanceof CompoundTag compoundTag ? compoundTag.shallowCopy() : new CompoundTag();
+            compoundTag2.put(string, tag3);
+            return DataResult.success(compoundTag2);
+        } else {
             return DataResult.error(() -> "key is not a string: " + tag2, tag);
         }
-
-        CompoundTag compoundTag2 = tag instanceof CompoundTag compoundTag ? compoundTag.shallowCopy() : new CompoundTag();
-        compoundTag2.put(tag2.getAsString(), tag3);
-        return DataResult.success(compoundTag2);
     }
 
     public DataResult<Tag> mergeToMap(Tag tag, MapLike<Tag> mapLike) {
@@ -133,10 +129,10 @@ public class NbtOps implements DynamicOps<Tag> {
         List<Tag> list = new ArrayList<>();
         mapLike.entries().forEach(pair -> {
             Tag tagx = pair.getFirst();
-            if (!(tagx instanceof StringTag)) {
-                list.add(tagx);
+            if (tagx instanceof StringTag(String string2)) {
+                compoundTag2.put(string2, pair.getSecond());
             } else {
-                compoundTag2.put(tagx.getAsString(), pair.getSecond());
+                list.add(tagx);
             }
         });
         return !list.isEmpty() ? DataResult.error(() -> "some keys are not strings: " + list, compoundTag2) : DataResult.success(compoundTag2);
@@ -152,8 +148,8 @@ public class NbtOps implements DynamicOps<Tag> {
 
         for (Entry<Tag, Tag> entry : map.entrySet()) {
             Tag tag2 = entry.getKey();
-            if (tag2 instanceof StringTag) {
-                compoundTag2.put(tag2.getAsString(), entry.getValue());
+            if (tag2 instanceof StringTag(String string)) {
+                compoundTag2.put(string, entry.getValue());
             } else {
                 list.add(tag2);
             }
@@ -180,7 +176,11 @@ public class NbtOps implements DynamicOps<Tag> {
         return tag instanceof CompoundTag compoundTag ? DataResult.success(new MapLike<Tag>() {
             @Nullable
             public Tag get(Tag tag) {
-                return compoundTag.get(tag.getAsString());
+                if (tag instanceof StringTag(String string)) {
+                    return compoundTag.get(string);
+                } else {
+                    throw new UnsupportedOperationException("Cannot get map entry with non-string key: " + tag);
+                }
             }
 
             @Nullable
@@ -202,43 +202,24 @@ public class NbtOps implements DynamicOps<Tag> {
 
     public Tag createMap(Stream<Pair<Tag, Tag>> stream) {
         CompoundTag compoundTag = new CompoundTag();
-        stream.forEach(pair -> compoundTag.put(pair.getFirst().getAsString(), pair.getSecond()));
-        return compoundTag;
-    }
-
-    private static Tag tryUnwrap(CompoundTag compoundTag) {
-        if (compoundTag.size() == 1) {
-            Tag tag = compoundTag.get("");
-            if (tag != null) {
-                return tag;
+        stream.forEach(pair -> {
+            Tag tag = pair.getFirst();
+            Tag tag2 = pair.getSecond();
+            if (tag instanceof StringTag(String string2)) {
+                compoundTag.put(string2, tag2);
+            } else {
+                throw new UnsupportedOperationException("Cannot create map with non-string key: " + tag);
             }
-        }
-
+        });
         return compoundTag;
     }
 
     public DataResult<Stream<Tag>> getStream(Tag tag) {
-        if (tag instanceof ListTag listTag) {
-            return listTag.getElementType() == 10
-                ? DataResult.success(listTag.stream().map(tagx -> tryUnwrap((CompoundTag)tagx)))
-                : DataResult.success(listTag.stream());
-        } else {
-            return tag instanceof CollectionTag<?> collectionTag
-                ? DataResult.success(collectionTag.stream().map(tagx -> tagx))
-                : DataResult.error(() -> "Not a list");
-        }
+        return tag instanceof CollectionTag collectionTag ? DataResult.success(collectionTag.stream()) : DataResult.error(() -> "Not a list");
     }
 
     public DataResult<Consumer<Consumer<Tag>>> getList(Tag tag) {
-        if (tag instanceof ListTag listTag) {
-            return listTag.getElementType() == 10 ? DataResult.success(consumer -> {
-                for (Tag tagx : listTag) {
-                    consumer.accept(tryUnwrap((CompoundTag)tagx));
-                }
-            }) : DataResult.success(listTag::forEach);
-        } else {
-            return tag instanceof CollectionTag<?> collectionTag ? DataResult.success(collectionTag::forEach) : DataResult.error(() -> "Not a list: " + tag);
-        }
+        return tag instanceof CollectionTag collectionTag ? DataResult.success(collectionTag::forEach) : DataResult.error(() -> "Not a list: " + tag);
     }
 
     public DataResult<ByteBuffer> getByteBuffer(Tag tag) {
@@ -273,7 +254,7 @@ public class NbtOps implements DynamicOps<Tag> {
     }
 
     public Tag createList(Stream<Tag> stream) {
-        return NbtOps.InitialListCollector.INSTANCE.acceptAll(stream).result();
+        return new ListTag(stream.toList());
     }
 
     public Tag remove(Tag tag, String string) {
@@ -298,29 +279,20 @@ public class NbtOps implements DynamicOps<Tag> {
 
     private static Optional<NbtOps.ListCollector> createCollector(Tag tag) {
         if (tag instanceof EndTag) {
-            return Optional.of(NbtOps.InitialListCollector.INSTANCE);
+            return Optional.of(new NbtOps.GenericListCollector());
         }
 
-        if (tag instanceof CollectionTag<?> collectionTag) {
+        if (tag instanceof CollectionTag collectionTag) {
             if (collectionTag.isEmpty()) {
-                return Optional.of(NbtOps.InitialListCollector.INSTANCE);
+                return Optional.of(new NbtOps.GenericListCollector());
             }
 
             return switch (collectionTag) {
-                case ListTag listTag -> {
-                    switch (listTag.getElementType()) {
-                        case 0:
-                            yield Optional.of(NbtOps.InitialListCollector.INSTANCE);
-                        case 10:
-                            yield Optional.of(new NbtOps.HeterogenousListCollector(listTag));
-                        default:
-                            yield Optional.of(new NbtOps.HomogenousListCollector(listTag));
-                    }
-                }
+                case ListTag listTag -> Optional.of(new NbtOps.GenericListCollector(listTag));
                 case ByteArrayTag byteArrayTag -> Optional.of(new NbtOps.ByteListCollector(byteArrayTag.getAsByteArray()));
                 case IntArrayTag intArrayTag -> Optional.of(new NbtOps.IntListCollector(intArrayTag.getAsIntArray()));
                 case LongArrayTag longArrayTag -> Optional.of(new NbtOps.LongListCollector(longArrayTag.getAsLongArray()));
-                default -> Optional.empty();
+                default -> throw new MatchException(null, null);
             };
         } else {
             return Optional.empty();
@@ -330,10 +302,6 @@ public class NbtOps implements DynamicOps<Tag> {
     static class ByteListCollector implements NbtOps.ListCollector {
         private final ByteArrayList values = new ByteArrayList();
 
-        public ByteListCollector(byte b) {
-            this.values.add(b);
-        }
-
         public ByteListCollector(byte[] bs) {
             this.values.addElements(0, bs);
         }
@@ -341,10 +309,10 @@ public class NbtOps implements DynamicOps<Tag> {
         @Override
         public NbtOps.ListCollector accept(Tag tag) {
             if (tag instanceof ByteTag byteTag) {
-                this.values.add(byteTag.getAsByte());
+                this.values.add(byteTag.byteValue());
                 return this;
             } else {
-                return new NbtOps.HeterogenousListCollector(this.values).accept(tag);
+                return new NbtOps.GenericListCollector(this.values).accept(tag);
             }
         }
 
@@ -354,71 +322,30 @@ public class NbtOps implements DynamicOps<Tag> {
         }
     }
 
-    static class HeterogenousListCollector implements NbtOps.ListCollector {
+    static class GenericListCollector implements NbtOps.ListCollector {
         private final ListTag result = new ListTag();
 
-        public HeterogenousListCollector() {
+        GenericListCollector() {
         }
 
-        public HeterogenousListCollector(Collection<Tag> collection) {
-            this.result.addAll(collection);
-        }
-
-        public HeterogenousListCollector(IntArrayList intArrayList) {
-            intArrayList.forEach(i -> this.result.add(wrapElement(IntTag.valueOf(i))));
-        }
-
-        public HeterogenousListCollector(ByteArrayList byteArrayList) {
-            byteArrayList.forEach(b -> this.result.add(wrapElement(ByteTag.valueOf(b))));
-        }
-
-        public HeterogenousListCollector(LongArrayList longArrayList) {
-            longArrayList.forEach(l -> this.result.add(wrapElement(LongTag.valueOf(l))));
-        }
-
-        private static boolean isWrapper(CompoundTag compoundTag) {
-            return compoundTag.size() == 1 && compoundTag.contains("");
-        }
-
-        private static Tag wrapIfNeeded(Tag tag) {
-            return tag instanceof CompoundTag compoundTag && !isWrapper(compoundTag) ? compoundTag : wrapElement(tag);
-        }
-
-        private static CompoundTag wrapElement(Tag tag) {
-            CompoundTag compoundTag = new CompoundTag();
-            compoundTag.put("", tag);
-            return compoundTag;
-        }
-
-        @Override
-        public NbtOps.ListCollector accept(Tag tag) {
-            this.result.add(wrapIfNeeded(tag));
-            return this;
-        }
-
-        @Override
-        public Tag result() {
-            return this.result;
-        }
-    }
-
-    static class HomogenousListCollector implements NbtOps.ListCollector {
-        private final ListTag result = new ListTag();
-
-        HomogenousListCollector(Tag tag) {
-            this.result.add(tag);
-        }
-
-        HomogenousListCollector(ListTag listTag) {
+        GenericListCollector(ListTag listTag) {
             this.result.addAll(listTag);
         }
 
+        public GenericListCollector(IntArrayList intArrayList) {
+            intArrayList.forEach(i -> this.result.add(IntTag.valueOf(i)));
+        }
+
+        public GenericListCollector(ByteArrayList byteArrayList) {
+            byteArrayList.forEach(b -> this.result.add(ByteTag.valueOf(b)));
+        }
+
+        public GenericListCollector(LongArrayList longArrayList) {
+            longArrayList.forEach(l -> this.result.add(LongTag.valueOf(l)));
+        }
+
         @Override
         public NbtOps.ListCollector accept(Tag tag) {
-            if (tag.getId() != this.result.getElementType()) {
-                return new NbtOps.HeterogenousListCollector().acceptAll(this.result).accept(tag);
-            }
-
             this.result.add(tag);
             return this;
         }
@@ -426,34 +353,11 @@ public class NbtOps implements DynamicOps<Tag> {
         @Override
         public Tag result() {
             return this.result;
-        }
-    }
-
-    static class InitialListCollector implements NbtOps.ListCollector {
-        public static final NbtOps.ListCollector INSTANCE = new NbtOps.InitialListCollector();
-
-        private InitialListCollector() {
-        }
-
-        @Override
-        public NbtOps.ListCollector accept(Tag tag) {
-            return tag instanceof CompoundTag compoundTag
-                ? new NbtOps.HeterogenousListCollector().accept(compoundTag)
-                : new NbtOps.HomogenousListCollector(tag);
-        }
-
-        @Override
-        public Tag result() {
-            return new ListTag();
         }
     }
 
     static class IntListCollector implements NbtOps.ListCollector {
         private final IntArrayList values = new IntArrayList();
-
-        public IntListCollector(int i) {
-            this.values.add(i);
-        }
 
         public IntListCollector(int[] is) {
             this.values.addElements(0, is);
@@ -462,10 +366,10 @@ public class NbtOps implements DynamicOps<Tag> {
         @Override
         public NbtOps.ListCollector accept(Tag tag) {
             if (tag instanceof IntTag intTag) {
-                this.values.add(intTag.getAsInt());
+                this.values.add(intTag.intValue());
                 return this;
             } else {
-                return new NbtOps.HeterogenousListCollector(this.values).accept(tag);
+                return new NbtOps.GenericListCollector(this.values).accept(tag);
             }
         }
 
@@ -498,10 +402,6 @@ public class NbtOps implements DynamicOps<Tag> {
     static class LongListCollector implements NbtOps.ListCollector {
         private final LongArrayList values = new LongArrayList();
 
-        public LongListCollector(long l) {
-            this.values.add(l);
-        }
-
         public LongListCollector(long[] ls) {
             this.values.addElements(0, ls);
         }
@@ -509,10 +409,10 @@ public class NbtOps implements DynamicOps<Tag> {
         @Override
         public NbtOps.ListCollector accept(Tag tag) {
             if (tag instanceof LongTag longTag) {
-                this.values.add(longTag.getAsLong());
+                this.values.add(longTag.longValue());
                 return this;
             } else {
-                return new NbtOps.HeterogenousListCollector(this.values).accept(tag);
+                return new NbtOps.GenericListCollector(this.values).accept(tag);
             }
         }
 

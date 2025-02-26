@@ -293,9 +293,9 @@ public class OceanRuinPieces {
 
         public static OceanRuinPieces.OceanRuinPiece create(StructureTemplateManager structureTemplateManager, CompoundTag compoundTag) {
             Rotation rotation = compoundTag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow();
-            float f = compoundTag.getFloat("Integrity");
+            float f = compoundTag.getFloatOr("Integrity", 0.0F);
             OceanRuinStructure.Type type = compoundTag.read("BiomeType", OceanRuinStructure.Type.LEGACY_CODEC).orElseThrow();
-            boolean bl = compoundTag.getBoolean("IsLarge");
+            boolean bl = compoundTag.getBooleanOr("IsLarge", false);
             return new OceanRuinPieces.OceanRuinPiece(structureTemplateManager, compoundTag, rotation, f, type, bl);
         }
 

@@ -112,10 +112,10 @@ public class MineshaftPieces {
 
         public MineShaftCorridor(CompoundTag compoundTag) {
             super(StructurePieceType.MINE_SHAFT_CORRIDOR, compoundTag);
-            this.hasRails = compoundTag.getBoolean("hr");
-            this.spiderCorridor = compoundTag.getBoolean("sc");
-            this.hasPlacedSpider = compoundTag.getBoolean("hps");
-            this.numSections = compoundTag.getInt("Num");
+            this.hasRails = compoundTag.getBooleanOr("hr", false);
+            this.spiderCorridor = compoundTag.getBooleanOr("sc", false);
+            this.hasPlacedSpider = compoundTag.getBooleanOr("hps", false);
+            this.numSections = compoundTag.getIntOr("Num", 0);
         }
 
         @Override
@@ -632,7 +632,7 @@ public class MineshaftPieces {
 
         public MineShaftCrossing(CompoundTag compoundTag) {
             super(StructurePieceType.MINE_SHAFT_CROSSING, compoundTag);
-            this.isTwoFloored = compoundTag.getBoolean("tf");
+            this.isTwoFloored = compoundTag.getBooleanOr("tf", false);
             this.direction = compoundTag.read("D", Direction.LEGACY_ID_CODEC_2D).orElse(Direction.SOUTH);
         }
 
@@ -1004,7 +1004,7 @@ public class MineshaftPieces {
 
         public MineShaftPiece(StructurePieceType structurePieceType, CompoundTag compoundTag) {
             super(structurePieceType, compoundTag);
-            this.type = MineshaftStructure.Type.byId(compoundTag.getInt("MST"));
+            this.type = MineshaftStructure.Type.byId(compoundTag.getIntOr("MST", 0));
         }
 
         @Override

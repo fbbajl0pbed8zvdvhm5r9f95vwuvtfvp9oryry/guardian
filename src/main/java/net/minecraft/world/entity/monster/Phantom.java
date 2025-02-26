@@ -165,7 +165,7 @@ public class Phantom extends FlyingMob implements Enemy {
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
         this.anchorPoint = compoundTag.read("anchor_pos", BlockPos.CODEC).orElse(null);
-        this.setPhantomSize(compoundTag.getInt("size"));
+        this.setPhantomSize(compoundTag.getIntOr("size", 0));
     }
 
     @Override

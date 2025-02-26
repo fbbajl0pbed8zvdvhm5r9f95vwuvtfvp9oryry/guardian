@@ -43,7 +43,7 @@ public final class CustomData implements TooltipProvider {
     public static final Codec<CustomData> CODEC = Codec.withAlternative(CompoundTag.CODEC, TagParser.FLATTENED_CODEC)
         .xmap(CustomData::new, customData -> customData.tag);
     public static final Codec<CustomData> CODEC_WITH_ID = CODEC.validate(
-        customData -> customData.getUnsafe().contains("id", 8)
+        customData -> customData.getUnsafe().getString("id").isPresent()
             ? DataResult.success(customData)
             : DataResult.error(() -> "Missing id for entity in: " + customData)
     );
@@ -197,7 +197,7 @@ public final class CustomData implements TooltipProvider {
 
     @Override
     public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
-        ResourceLocation resourceLocation = ResourceLocation.tryParse(this.tag.getString("id"));
+        ResourceLocation resourceLocation = this.tag.read("id", ResourceLocation.CODEC).orElse(null);
         if (MOB_SPAWNER_ID.equals(resourceLocation) || TRIAL_SPAWNER_ID.equals(resourceLocation)) {
             Spawner.appendHoverText(this, consumer, "SpawnData");
         }

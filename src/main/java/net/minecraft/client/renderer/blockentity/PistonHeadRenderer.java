@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
@@ -9,6 +10,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -68,20 +70,8 @@ public class PistonHeadRenderer implements BlockEntityRenderer<PistonMovingBlock
     private void renderBlock(BlockPos blockPos, BlockState blockState, PoseStack poseStack, MultiBufferSource multiBufferSource, Level level, boolean bl, int i) {
         RenderType renderType = ItemBlockRenderTypes.getMovingBlockRenderType(blockState);
         VertexConsumer vertexConsumer = multiBufferSource.getBuffer(renderType);
-        this.blockRenderer
-            .getModelRenderer()
-            .tesselateBlock(
-                level,
-                this.blockRenderer.getBlockModel(blockState),
-                blockState,
-                blockPos,
-                poseStack,
-                vertexConsumer,
-                bl,
-                RandomSource.create(),
-                blockState.getSeed(blockPos),
-                i
-            );
+        List<BlockModelPart> list = this.blockRenderer.getBlockModel(blockState).collectParts(RandomSource.create(blockState.getSeed(blockPos)));
+        this.blockRenderer.getModelRenderer().tesselateBlock(level, list, blockState, blockPos, poseStack, vertexConsumer, bl, i);
     }
 
     @Override

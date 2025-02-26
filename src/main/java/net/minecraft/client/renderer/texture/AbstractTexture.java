@@ -34,14 +34,6 @@ public abstract class AbstractTexture implements AutoCloseable {
         this.texture.setTextureFilter(bl ? FilterMode.LINEAR : FilterMode.NEAREST, bl2);
     }
 
-    public void bind() {
-        if (this.texture == null) {
-            throw new IllegalStateException("Texture does not exist, can't bind it before something initializes it");
-        }
-
-        this.texture.bind();
-    }
-
     @Override
     public void close() {
         if (this.texture != null) {

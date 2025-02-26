@@ -3,9 +3,6 @@ package net.minecraft.nbt;
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
-import it.unimi.dsi.fastutil.bytes.ByteCollection;
-import it.unimi.dsi.fastutil.bytes.ByteOpenHashSet;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
@@ -21,7 +18,6 @@ public class TextComponentTagVisitor implements TagVisitor {
     private static final int INLINE_LIST_THRESHOLD = 8;
     private static final int MAX_DEPTH = 64;
     private static final int MAX_LENGTH = 128;
-    private static final ByteCollection INLINE_ELEMENT_TYPES = new ByteOpenHashSet(Arrays.asList((byte)1, (byte)2, (byte)3, (byte)4, (byte)5, (byte)6));
     private static final ChatFormatting SYNTAX_HIGHLIGHTING_KEY = ChatFormatting.AQUA;
     private static final ChatFormatting SYNTAX_HIGHLIGHTING_STRING = ChatFormatting.GREEN;
     private static final ChatFormatting SYNTAX_HIGHLIGHTING_NUMBER = ChatFormatting.GOLD;
@@ -62,7 +58,7 @@ public class TextComponentTagVisitor implements TagVisitor {
 
     @Override
     public void visitString(StringTag stringTag) {
-        String string = StringTag.quoteAndEscape(stringTag.getAsString());
+        String string = StringTag.quoteAndEscape(stringTag.value());
         String string2 = string.substring(0, 1);
         Component component = Component.literal(string.substring(1, string.length() - 1)).withStyle(SYNTAX_HIGHLIGHTING_STRING);
         this.result.append(string2).append(component).append(string2);
@@ -70,32 +66,32 @@ public class TextComponentTagVisitor implements TagVisitor {
 
     @Override
     public void visitByte(ByteTag byteTag) {
-        this.result.append(Component.literal(String.valueOf(byteTag.getAsNumber())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(BYTE_TYPE);
+        this.result.append(Component.literal(String.valueOf(byteTag.value())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(BYTE_TYPE);
     }
 
     @Override
     public void visitShort(ShortTag shortTag) {
-        this.result.append(Component.literal(String.valueOf(shortTag.getAsNumber())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(SHORT_TYPE);
+        this.result.append(Component.literal(String.valueOf(shortTag.value())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(SHORT_TYPE);
     }
 
     @Override
     public void visitInt(IntTag intTag) {
-        this.result.append(Component.literal(String.valueOf(intTag.getAsNumber())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER));
+        this.result.append(Component.literal(String.valueOf(intTag.value())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER));
     }
 
     @Override
     public void visitLong(LongTag longTag) {
-        this.result.append(Component.literal(String.valueOf(longTag.getAsNumber())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(LONG_TYPE);
+        this.result.append(Component.literal(String.valueOf(longTag.value())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(LONG_TYPE);
     }
 
     @Override
     public void visitFloat(FloatTag floatTag) {
-        this.result.append(Component.literal(String.valueOf(floatTag.getAsFloat())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(FLOAT_TYPE);
+        this.result.append(Component.literal(String.valueOf(floatTag.value())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(FLOAT_TYPE);
     }
 
     @Override
     public void visitDouble(DoubleTag doubleTag) {
-        this.result.append(Component.literal(String.valueOf(doubleTag.getAsDouble())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(DOUBLE_TYPE);
+        this.result.append(Component.literal(String.valueOf(doubleTag.value())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(DOUBLE_TYPE);
     }
 
     @Override
@@ -157,13 +153,27 @@ public class TextComponentTagVisitor implements TagVisitor {
         this.result.append("]");
     }
 
+    private static boolean shouldWrapListElements(ListTag listTag) {
+        if (listTag.size() >= 8) {
+            return false;
+        }
+
+        for (Tag tag : listTag) {
+            if (!(tag instanceof NumericTag)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     @Override
     public void visitList(ListTag listTag) {
         if (listTag.isEmpty()) {
             this.result.append("[]");
         } else if (this.depth >= 64) {
             this.result.append("[").append(FOLDED).append("]");
-        } else if (INLINE_ELEMENT_TYPES.contains(listTag.getElementType()) && listTag.size() <= 8) {
+        } else if (!shouldWrapListElements(listTag)) {
             this.result.append("[");
 
             for (int i = 0; i < listTag.size(); i++) {
@@ -211,9 +221,9 @@ public class TextComponentTagVisitor implements TagVisitor {
             this.result.append("{").append(FOLDED).append("}");
         } else {
             this.result.append("{");
-            Collection<String> collection = compoundTag.getAllKeys();
+            Collection<String> collection = compoundTag.keySet();
             if (LOGGER.isDebugEnabled()) {
-                List<String> list = Lists.newArrayList(compoundTag.getAllKeys());
+                List<String> list = Lists.newArrayList(compoundTag.keySet());
                 Collections.sort(list);
                 collection = list;
             }

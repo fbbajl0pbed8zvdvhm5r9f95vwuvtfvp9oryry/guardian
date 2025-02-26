@@ -37,12 +37,14 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public abstract class Projectile extends Entity implements TraceableEntity {
+    private static final boolean DEFAULT_LEFT_OWNER = false;
+    private static final boolean DEFAULT_HAS_BEEN_SHOT = false;
     @Nullable
     private UUID ownerUUID;
     @Nullable
     private Entity cachedOwner;
-    private boolean leftOwner;
-    private boolean hasBeenShot;
+    private boolean leftOwner = false;
+    private boolean hasBeenShot = false;
     @Nullable
     private Entity lastDeflectedBy;
 
@@ -96,8 +98,8 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     @Override
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
         this.setOwnerThroughUUID(compoundTag.read("Owner", UUIDUtil.CODEC).orElse(null));
-        this.leftOwner = compoundTag.getBoolean("LeftOwner");
-        this.hasBeenShot = compoundTag.getBoolean("HasBeenShot");
+        this.leftOwner = compoundTag.getBooleanOr("LeftOwner", false);
+        this.hasBeenShot = compoundTag.getBooleanOr("HasBeenShot", false);
     }
 
     protected void setOwnerThroughUUID(@Nullable UUID uUID) {

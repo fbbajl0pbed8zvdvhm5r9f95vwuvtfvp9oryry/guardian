@@ -1,19 +1,31 @@
 package net.minecraft.client.renderer;
 
+import com.mojang.blaze3d.buffers.BufferType;
 import com.mojang.blaze3d.buffers.BufferUsage;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexBuffer;
+import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import java.util.ArrayList;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
-import net.minecraft.core.Direction;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.TriState;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -28,13 +40,9 @@ public class WorldBorderRenderer {
     private double lastBorderMaxX;
     private double lastBorderMinZ;
     private double lastBorderMaxZ;
-    private VertexBuffer[] worldBorderBuffers = new VertexBuffer[4];
-
-    public WorldBorderRenderer() {
-        for (Direction direction : Direction.Plane.HORIZONTAL) {
-            this.worldBorderBuffers[direction.get2DDataValue()] = new VertexBuffer(BufferUsage.STATIC_WRITE);
-        }
-    }
+    private final GpuBuffer worldBorderBuffer = RenderSystem.getDevice()
+        .createBuffer(() -> "World border vertex buffer", BufferType.VERTICES, BufferUsage.DYNAMIC_WRITE, 16 * DefaultVertexFormat.POSITION_TEX.getVertexSize());
+    private final RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
 
     private void rebuildWorldBorderBuffer(WorldBorder worldBorder, double d, double e, double f, float g, float h, float i) {
         try (ByteBufferBuilder byteBufferBuilder = new ByteBufferBuilder(DefaultVertexFormat.POSITION_TEX.getVertexSize() * 4)) {
@@ -50,40 +58,28 @@ public class WorldBorderRenderer {
             double s = Math.min(Mth.ceil(f + d), k);
             float t = (Mth.floor(r) & 1) * 0.5F;
             float u = (float)(s - r) / 2.0F;
+            BufferBuilder bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+            bufferBuilder.addVertex(0.0F, -g, (float)(m - n)).setUv(t, h);
+            bufferBuilder.addVertex((float)(s - r), -g, (float)(m - n)).setUv(u + t, h);
+            bufferBuilder.addVertex((float)(s - r), g, (float)(m - n)).setUv(u + t, i);
+            bufferBuilder.addVertex(0.0F, g, (float)(m - n)).setUv(t, i);
+            bufferBuilder.addVertex(0.0F, -g, 0.0F).setUv(p, h);
+            bufferBuilder.addVertex(0.0F, -g, (float)(o - n)).setUv(q + p, h);
+            bufferBuilder.addVertex(0.0F, g, (float)(o - n)).setUv(q + p, i);
+            bufferBuilder.addVertex(0.0F, g, 0.0F).setUv(p, i);
+            bufferBuilder.addVertex((float)(s - r), -g, 0.0F).setUv(t, h);
+            bufferBuilder.addVertex(0.0F, -g, 0.0F).setUv(u + t, h);
+            bufferBuilder.addVertex(0.0F, g, 0.0F).setUv(u + t, i);
+            bufferBuilder.addVertex((float)(s - r), g, 0.0F).setUv(t, i);
+            bufferBuilder.addVertex((float)(k - r), -g, (float)(o - n)).setUv(p, h);
+            bufferBuilder.addVertex((float)(k - r), -g, 0.0F).setUv(q + p, h);
+            bufferBuilder.addVertex((float)(k - r), g, 0.0F).setUv(q + p, i);
+            bufferBuilder.addVertex((float)(k - r), g, (float)(o - n)).setUv(p, i);
 
-            for (Direction direction : Direction.Plane.HORIZONTAL) {
-                BufferBuilder bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-                switch (direction) {
-                    case EAST:
-                        bufferBuilder.addVertex((float)(k - r), -g, (float)(o - n)).setUv(p, h);
-                        bufferBuilder.addVertex((float)(k - r), -g, 0.0F).setUv(q + p, h);
-                        bufferBuilder.addVertex((float)(k - r), g, 0.0F).setUv(q + p, i);
-                        bufferBuilder.addVertex((float)(k - r), g, (float)(o - n)).setUv(p, i);
-                        break;
-                    case WEST:
-                        bufferBuilder.addVertex(0.0F, -g, 0.0F).setUv(p, h);
-                        bufferBuilder.addVertex(0.0F, -g, (float)(o - n)).setUv(q + p, h);
-                        bufferBuilder.addVertex(0.0F, g, (float)(o - n)).setUv(q + p, i);
-                        bufferBuilder.addVertex(0.0F, g, 0.0F).setUv(p, i);
-                        break;
-                    case SOUTH:
-                        bufferBuilder.addVertex(0.0F, -g, (float)(m - n)).setUv(t, h);
-                        bufferBuilder.addVertex((float)(s - r), -g, (float)(m - n)).setUv(u + t, h);
-                        bufferBuilder.addVertex((float)(s - r), g, (float)(m - n)).setUv(u + t, i);
-                        bufferBuilder.addVertex(0.0F, g, (float)(m - n)).setUv(t, i);
-                        break;
-                    case NORTH:
-                        bufferBuilder.addVertex((float)(s - r), -g, 0.0F).setUv(t, h);
-                        bufferBuilder.addVertex(0.0F, -g, 0.0F).setUv(u + t, h);
-                        bufferBuilder.addVertex(0.0F, g, 0.0F).setUv(u + t, i);
-                        bufferBuilder.addVertex((float)(s - r), g, 0.0F).setUv(t, i);
-                }
-
-                this.worldBorderBuffers[direction.get2DDataValue()].bind();
-                this.worldBorderBuffers[direction.get2DDataValue()].upload(bufferBuilder.buildOrThrow());
+            try (MeshData meshData = bufferBuilder.buildOrThrow()) {
+                RenderSystem.getDevice().createCommandEncoder().writeToBuffer(this.worldBorderBuffer, meshData.vertexBuffer(), 0);
             }
 
-            VertexBuffer.unbind();
             this.lastBorderMinX = j;
             this.lastBorderMaxX = k;
             this.lastBorderMinZ = l;
@@ -110,7 +106,6 @@ public class WorldBorderRenderer {
             double k = vec3.x;
             double l = vec3.z;
             float m = (float)e;
-            RenderType renderType = RenderType.worldBorder();
             int n = worldBorder.getStatus().getColor();
             float o = ARGB.red(n) / 255.0F;
             float p = ARGB.green(n) / 255.0F;
@@ -125,11 +120,39 @@ public class WorldBorderRenderer {
             }
 
             RenderSystem.setModelOffset((float)(this.lastMinX - k), (float)(-vec3.y), (float)(this.lastMinZ - l));
+            TextureManager textureManager = Minecraft.getInstance().getTextureManager();
+            AbstractTexture abstractTexture = textureManager.getTexture(FORCEFIELD_LOCATION);
+            abstractTexture.setFilter(TriState.FALSE, false);
+            RenderPipeline renderPipeline = RenderPipelines.WORLD_BORDER;
+            RenderTarget renderTarget = Minecraft.getInstance().getMainRenderTarget();
+            RenderTarget renderTarget2 = Minecraft.getInstance().levelRenderer.getWeatherTarget();
+            GpuTexture gpuTexture;
+            GpuTexture gpuTexture2;
+            if (renderTarget2 != null) {
+                gpuTexture = renderTarget2.getColorTexture();
+                gpuTexture2 = renderTarget2.getDepthTexture();
+            } else {
+                gpuTexture = renderTarget.getColorTexture();
+                gpuTexture2 = renderTarget.getDepthTexture();
+            }
 
-            for (WorldBorder.DistancePerDirection distancePerDirection : worldBorder.closestBorder(k, l)) {
-                if (distancePerDirection.distance() < d) {
-                    this.worldBorderBuffers[distancePerDirection.direction().get2DDataValue()].drawWithRenderType(renderType);
+            try (RenderPass renderPass = RenderSystem.getDevice()
+                    .createCommandEncoder()
+                    .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+                renderPass.setPipeline(renderPipeline);
+                renderPass.setIndexBuffer(this.indices.getBuffer(6), this.indices.type());
+                renderPass.bindSampler("Sampler0", abstractTexture.getTexture());
+                renderPass.setVertexBuffer(0, this.worldBorderBuffer);
+                ArrayList<RenderPass.Draw> arrayList = new ArrayList<>();
+
+                for (WorldBorder.DistancePerDirection distancePerDirection : worldBorder.closestBorder(k, l)) {
+                    if (distancePerDirection.distance() < d) {
+                        int u = distancePerDirection.direction().get2DDataValue();
+                        arrayList.add(new RenderPass.Draw(0, this.worldBorderBuffer, this.indices.getBuffer(0), this.indices.type(), 6 * u, 6));
+                    }
                 }
+
+                renderPass.drawMultipleIndexed(arrayList);
             }
 
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);

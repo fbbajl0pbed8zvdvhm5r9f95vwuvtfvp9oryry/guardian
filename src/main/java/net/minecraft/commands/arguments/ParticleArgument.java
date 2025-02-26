@@ -34,6 +34,7 @@ public class ParticleArgument implements ArgumentType<ParticleOptions> {
         object -> Component.translatableEscape("particle.invalidOptions", object)
     );
     private final HolderLookup.Provider registries;
+    private static final TagParser<Object> JAVA_OPS_PARSER = TagParser.create(JavaOps.INSTANCE);
 
     public ParticleArgument(CommandBuildContext commandBuildContext) {
         this.registries = commandBuildContext;
@@ -58,7 +59,7 @@ public class ParticleArgument implements ArgumentType<ParticleOptions> {
 
     public static ParticleOptions readParticle(StringReader stringReader, HolderLookup.Provider provider) throws CommandSyntaxException {
         ParticleType<?> particleType = readParticleType(stringReader, provider.lookupOrThrow(Registries.PARTICLE_TYPE));
-        return readParticle(JavaOps.INSTANCE, stringReader, (ParticleType<ParticleOptions>)particleType, provider);
+        return readParticle(JavaOps.INSTANCE, JAVA_OPS_PARSER, stringReader, (ParticleType<ParticleOptions>)particleType, provider);
     }
 
     private static ParticleType<?> readParticleType(StringReader stringReader, HolderLookup<ParticleType<?>> holderLookup) throws CommandSyntaxException {
@@ -68,12 +69,12 @@ public class ParticleArgument implements ArgumentType<ParticleOptions> {
     }
 
     private static <T extends ParticleOptions, O> T readParticle(
-        DynamicOps<O> dynamicOps, StringReader stringReader, ParticleType<T> particleType, HolderLookup.Provider provider
+        DynamicOps<O> dynamicOps, TagParser<O> tagParser, StringReader stringReader, ParticleType<T> particleType, HolderLookup.Provider provider
     ) throws CommandSyntaxException {
         RegistryOps<O> registryOps = provider.createSerializationContext(dynamicOps);
         O object;
         if (stringReader.canRead() && stringReader.peek() == '{') {
-            object = TagParser.parseAsArgument(registryOps, stringReader);
+            object = tagParser.parseAsArgument(stringReader);
         } else {
             object = registryOps.emptyMap();
         }

@@ -34,13 +34,17 @@ public class PistonMovingBlockEntity extends BlockEntity {
     private static final int TICKS_TO_EXTEND = 2;
     private static final double PUSH_OFFSET = 0.01;
     public static final double TICK_MOVEMENT = 0.51;
-    private BlockState movedState = Blocks.AIR.defaultBlockState();
+    private static final BlockState DEFAULT_BLOCK_STATE = Blocks.AIR.defaultBlockState();
+    private static final float DEFAULT_PROGRESS = 0.0F;
+    private static final boolean DEFAULT_EXTENDING = false;
+    private static final boolean DEFAULT_SOURCE = false;
+    private BlockState movedState = DEFAULT_BLOCK_STATE;
     private Direction direction;
-    private boolean extending;
-    private boolean isSourcePiston;
+    private boolean extending = false;
+    private boolean isSourcePiston = false;
     private static final ThreadLocal<Direction> NOCLIP = ThreadLocal.withInitial(() -> null);
-    private float progress;
-    private float progressO;
+    private float progress = 0.0F;
+    private float progressO = 0.0F;
     private long lastTicked;
     private int deathTicks;
 
@@ -182,7 +186,6 @@ public class PistonMovingBlockEntity extends BlockEntity {
     private static void moveEntityByPiston(Direction direction, Entity entity, double d, Direction direction2) {
         NOCLIP.set(direction);
         entity.move(MoverType.PISTON, new Vec3(d * direction2.getStepX(), d * direction2.getStepY(), d * direction2.getStepZ()));
-        entity.applyEffectsFromBlocks();
         NOCLIP.set(null);
     }
 
@@ -338,12 +341,12 @@ public class PistonMovingBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
         RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
-        this.movedState = compoundTag.read("blockState", BlockState.CODEC, registryOps).orElse(Blocks.AIR.defaultBlockState());
+        this.movedState = compoundTag.read("blockState", BlockState.CODEC, registryOps).orElse(DEFAULT_BLOCK_STATE);
         this.direction = compoundTag.read("facing", Direction.LEGACY_ID_CODEC).orElse(Direction.DOWN);
-        this.progress = compoundTag.getFloat("progress");
+        this.progress = compoundTag.getFloatOr("progress", 0.0F);
         this.progressO = this.progress;
-        this.extending = compoundTag.getBoolean("extending");
-        this.isSourcePiston = compoundTag.getBoolean("source");
+        this.extending = compoundTag.getBooleanOr("extending", false);
+        this.isSourcePiston = compoundTag.getBooleanOr("source", false);
     }
 
     @Override

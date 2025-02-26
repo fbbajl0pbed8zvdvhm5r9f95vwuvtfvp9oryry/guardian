@@ -29,7 +29,7 @@ public class Marker extends Entity {
 
     @Override
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        this.data = compoundTag.getCompound("data");
+        this.data = compoundTag.getCompoundOrEmpty("data");
     }
 
     @Override

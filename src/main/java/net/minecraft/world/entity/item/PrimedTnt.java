@@ -31,8 +31,9 @@ import net.minecraft.world.level.portal.TeleportTransition;
 public class PrimedTnt extends Entity implements TraceableEntity {
     private static final EntityDataAccessor<Integer> DATA_FUSE_ID = SynchedEntityData.defineId(PrimedTnt.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<BlockState> DATA_BLOCK_STATE_ID = SynchedEntityData.defineId(PrimedTnt.class, EntityDataSerializers.BLOCK_STATE);
-    private static final int DEFAULT_FUSE_TIME = 80;
+    private static final short DEFAULT_FUSE_TIME = 80;
     private static final float DEFAULT_EXPLOSION_POWER = 4.0F;
+    private static final BlockState DEFAULT_BLOCK_STATE = Blocks.TNT.defaultBlockState();
     private static final String TAG_BLOCK_STATE = "block_state";
     public static final String TAG_FUSE = "fuse";
     private static final String TAG_EXPLOSION_POWER = "explosion_power";
@@ -76,7 +77,7 @@ public class PrimedTnt extends Entity implements TraceableEntity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_FUSE_ID, 80);
-        builder.define(DATA_BLOCK_STATE_ID, Blocks.TNT.defaultBlockState());
+        builder.define(DATA_BLOCK_STATE_ID, DEFAULT_BLOCK_STATE);
     }
 
     @Override
@@ -148,11 +149,9 @@ public class PrimedTnt extends Entity implements TraceableEntity {
     @Override
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        this.setFuse(compoundTag.getShort("fuse"));
-        this.setBlockState(compoundTag.read("block_state", BlockState.CODEC, registryOps).orElse(Blocks.TNT.defaultBlockState()));
-        if (compoundTag.contains("explosion_power", 99)) {
-            this.explosionPower = Mth.clamp(compoundTag.getFloat("explosion_power"), 0.0F, 128.0F);
-        }
+        this.setFuse(compoundTag.getShortOr("fuse", (short)80));
+        this.setBlockState(compoundTag.read("block_state", BlockState.CODEC, registryOps).orElse(DEFAULT_BLOCK_STATE));
+        this.explosionPower = Mth.clamp(compoundTag.getFloatOr("explosion_power", 4.0F), 0.0F, 128.0F);
     }
 
     @Nullable

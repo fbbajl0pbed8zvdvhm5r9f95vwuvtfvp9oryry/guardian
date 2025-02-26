@@ -1,18 +1,24 @@
 package net.minecraft.client.renderer;
 
 import com.mojang.blaze3d.ProjectionType;
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.resource.CrossFrameResourcePool;
+import com.mojang.blaze3d.shaders.ShaderType;
+import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.jtracy.TracyClient;
 import com.mojang.logging.LogUtils;
 import com.mojang.math.Axis;
 import java.io.IOException;
+import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
+import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -64,6 +70,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.apache.commons.io.IOUtils;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Quaternionf;
@@ -174,19 +181,28 @@ public class GameRenderer implements AutoCloseable {
         if (!(f < 1.0F)) {
             PostChain postChain = this.minecraft.getShaderManager().getPostChain(BLUR_POST_CHAIN_ID, LevelTargetBundle.MAIN_TARGETS);
             if (postChain != null) {
-                postChain.setUniform("Radius", f);
-                postChain.process(this.minecraft.getMainRenderTarget(), this.resourcePool);
+                postChain.process(this.minecraft.getMainRenderTarget(), this.resourcePool, renderPass -> renderPass.setUniform("Radius", f));
             }
         }
     }
 
     public void preloadUiShader(ResourceProvider resourceProvider) {
-        try {
-            this.minecraft
-                .getShaderManager()
-                .preloadForStartup(resourceProvider, RenderPipelines.GUI, RenderPipelines.GUI_OVERLAY, RenderPipelines.GUI_TEXTURED_OVERLAY);
-        } catch (IOException | ShaderManager.CompilationException exception) {
-            throw new RuntimeException("Could not preload shaders for loading UI", exception);
+        GpuDevice gpuDevice = RenderSystem.getDevice();
+        BiFunction<ResourceLocation, ShaderType, String> biFunction = (resourceLocation, shaderType) -> {
+            ResourceLocation resourceLocation2 = shaderType.idConverter().idToFile(resourceLocation);
+
+            try (Reader reader = resourceProvider.getResourceOrThrow(resourceLocation2).openAsReader()) {
+                return IOUtils.toString(reader);
+            } catch (IOException iOException) {
+                LOGGER.error("Coudln't preload {} shader {}: {}", shaderType, resourceLocation, iOException);
+                return null;
+            }
+        };
+        gpuDevice.precompilePipeline(RenderPipelines.GUI, biFunction);
+        gpuDevice.precompilePipeline(RenderPipelines.GUI_OVERLAY, biFunction);
+        gpuDevice.precompilePipeline(RenderPipelines.GUI_TEXTURED_OVERLAY, biFunction);
+        if (TracyClient.isAvailable()) {
+            gpuDevice.precompilePipeline(RenderPipelines.TRACY_BLIT, biFunction);
         }
     }
 
@@ -449,7 +465,6 @@ public class GameRenderer implements AutoCloseable {
             boolean bl2 = this.minecraft.isGameLoadFinished();
             int i = (int)(this.minecraft.mouseHandler.xpos() * this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth());
             int j = (int)(this.minecraft.mouseHandler.ypos() * this.minecraft.getWindow().getGuiScaledHeight() / this.minecraft.getWindow().getScreenHeight());
-            RenderSystem.viewport(0, 0, this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight());
             if (bl2 && bl && this.minecraft.level != null) {
                 profilerFiller.push("level");
                 this.renderLevel(deltaTracker);
@@ -459,15 +474,14 @@ public class GameRenderer implements AutoCloseable {
                     RenderSystem.resetTextureMatrix();
                     PostChain postChain = this.minecraft.getShaderManager().getPostChain(this.postEffectId, LevelTargetBundle.MAIN_TARGETS);
                     if (postChain != null) {
-                        postChain.process(this.minecraft.getMainRenderTarget(), this.resourcePool);
+                        postChain.process(this.minecraft.getMainRenderTarget(), this.resourcePool, null);
                     }
                 }
-
-                this.minecraft.getMainRenderTarget().bindWrite(true);
             }
 
             Window window = this.minecraft.getWindow();
-            RenderSystem.clear(256);
+            RenderTarget renderTarget = this.minecraft.getMainRenderTarget();
+            RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(renderTarget.getDepthTexture(), 1.0);
             Matrix4f matrix4f = new Matrix4f()
                 .setOrtho(0.0F, (float)(window.getWidth() / window.getGuiScale()), (float)(window.getHeight() / window.getGuiScale()), 0.0F, 1000.0F, 21000.0F);
             RenderSystem.setProjectionMatrix(matrix4f, ProjectionType.ORTHOGRAPHIC);
@@ -484,7 +498,7 @@ public class GameRenderer implements AutoCloseable {
 
                 this.minecraft.gui.render(guiGraphics, deltaTracker);
                 guiGraphics.flush();
-                RenderSystem.clear(256);
+                RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(renderTarget.getDepthTexture(), 1.0);
                 profilerFiller.pop();
             }
 
@@ -675,11 +689,10 @@ public class GameRenderer implements AutoCloseable {
         Quaternionf quaternionf = camera.rotation().conjugate(new Quaternionf());
         Matrix4f matrix4f3 = new Matrix4f().rotation(quaternionf);
         this.minecraft.levelRenderer.prepareCullFrustum(camera.getPosition(), matrix4f3, matrix4f2);
-        this.minecraft.getMainRenderTarget().bindWrite(true);
         this.minecraft.levelRenderer.renderLevel(this.resourcePool, deltaTracker, bl, camera, this, matrix4f3, matrix4f);
         profilerFiller.popPush("hand");
         if (this.renderHand) {
-            RenderSystem.clear(256);
+            RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(this.minecraft.getMainRenderTarget().getDepthTexture(), 1.0);
             this.renderItemInHand(camera, f, matrix4f3);
         }
 

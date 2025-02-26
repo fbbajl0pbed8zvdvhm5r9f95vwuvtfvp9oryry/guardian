@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.texture;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
@@ -21,23 +21,23 @@ public class DynamicTexture extends AbstractTexture implements Dumpable {
 
     public DynamicTexture(Supplier<String> supplier, NativeImage nativeImage) {
         this.pixels = nativeImage;
-        this.texture = new GpuTexture(supplier, TextureFormat.RGBA8, this.pixels.getWidth(), this.pixels.getHeight(), 1);
+        this.texture = RenderSystem.getDevice().createTexture(supplier, TextureFormat.RGBA8, this.pixels.getWidth(), this.pixels.getHeight(), 1);
         this.upload();
     }
 
     public DynamicTexture(String string, int i, int j, boolean bl) {
         this.pixels = new NativeImage(i, j, bl);
-        this.texture = new GpuTexture(string, TextureFormat.RGBA8, this.pixels.getWidth(), this.pixels.getHeight(), 1);
+        this.texture = RenderSystem.getDevice().createTexture(string, TextureFormat.RGBA8, this.pixels.getWidth(), this.pixels.getHeight(), 1);
     }
 
     public DynamicTexture(Supplier<String> supplier, int i, int j, boolean bl) {
         this.pixels = new NativeImage(i, j, bl);
-        this.texture = new GpuTexture(supplier, TextureFormat.RGBA8, this.pixels.getWidth(), this.pixels.getHeight(), 1);
+        this.texture = RenderSystem.getDevice().createTexture(supplier, TextureFormat.RGBA8, this.pixels.getWidth(), this.pixels.getHeight(), 1);
     }
 
     public void upload() {
         if (this.pixels != null && this.texture != null) {
-            this.texture.write(this.pixels);
+            RenderSystem.getDevice().createCommandEncoder().writeToTexture(this.texture, this.pixels);
         } else {
             LOGGER.warn("Trying to upload disposed texture {}", this.getTexture().getLabel());
         }

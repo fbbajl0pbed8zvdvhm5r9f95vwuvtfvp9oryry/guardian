@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.Blocks;
 
 public abstract class AbstractChestedHorse extends AbstractHorse {
     private static final EntityDataAccessor<Boolean> DATA_ID_CHEST = SynchedEntityData.defineId(AbstractChestedHorse.class, EntityDataSerializers.BOOLEAN);
+    private static final boolean DEFAULT_HAS_CHEST = false;
     private final EntityDimensions babyDimensions;
 
     protected AbstractChestedHorse(EntityType<? extends AbstractChestedHorse> entityType, Level level) {
@@ -96,14 +97,14 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setChest(compoundTag.getBoolean("ChestedHorse"));
+        this.setChest(compoundTag.getBooleanOr("ChestedHorse", false));
         this.createInventory();
         if (this.hasChest()) {
-            ListTag listTag = compoundTag.getList("Items", 10);
+            ListTag listTag = compoundTag.getListOrEmpty("Items");
 
             for (int i = 0; i < listTag.size(); i++) {
-                CompoundTag compoundTag2 = listTag.getCompound(i);
-                int j = compoundTag2.getByte("Slot") & 255;
+                CompoundTag compoundTag2 = listTag.getCompoundOrEmpty(i);
+                int j = compoundTag2.getByteOr("Slot", (byte)0) & 255;
                 if (j < this.inventory.getContainerSize()) {
                     this.inventory.setItem(j, ItemStack.parse(this.registryAccess(), compoundTag2).orElse(ItemStack.EMPTY));
                 }

@@ -54,8 +54,9 @@ public abstract class AbstractMinecart extends VehicleEntity {
         Pose.STANDING, ImmutableList.of(0, 1, -1), Pose.CROUCHING, ImmutableList.of(0, 1, -1), Pose.SWIMMING, ImmutableList.of(0, 1)
     );
     protected static final float WATER_SLOWDOWN_FACTOR = 0.95F;
+    private static final boolean DEFAULT_FLIPPED_ROTATION = false;
     private boolean onRails;
-    private boolean flipped;
+    private boolean flipped = false;
     private final MinecartBehavior behavior;
     private static final Map<RailShape, Pair<Vec3i, Vec3i>> EXITS = Maps.newEnumMap(
         Util.make(
@@ -455,9 +456,9 @@ public abstract class AbstractMinecart extends VehicleEntity {
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         this.setCustomDisplayBlockState(compoundTag.read("DisplayState", BlockState.CODEC, registryOps));
-        this.setDisplayOffset(compoundTag.getIntOrDefault("DisplayOffset", this.getDefaultDisplayOffset()));
-        this.flipped = compoundTag.getBoolean("FlippedRotation");
-        this.firstTick = compoundTag.getBoolean("HasTicked");
+        this.setDisplayOffset(compoundTag.getIntOr("DisplayOffset", this.getDefaultDisplayOffset()));
+        this.flipped = compoundTag.getBooleanOr("FlippedRotation", false);
+        this.firstTick = compoundTag.getBooleanOr("HasTicked", false);
     }
 
     @Override

@@ -2,8 +2,12 @@ package net.minecraft.client.renderer;
 
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.shaders.Uniform;
+import com.mojang.blaze3d.platform.DepthTestFunction;
+import com.mojang.blaze3d.platform.DestFactor;
+import com.mojang.blaze3d.platform.LogicOp;
+import com.mojang.blaze3d.platform.PolygonMode;
+import com.mojang.blaze3d.platform.SourceFactor;
+import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.HashMap;
@@ -17,27 +21,27 @@ import net.minecraft.resources.ResourceLocation;
 public class RenderPipelines {
     private static final Map<ResourceLocation, RenderPipeline> PIPELINES_BY_LOCATION = new HashMap<>();
     private static final RenderPipeline.Snippet MATRICES_SNIPPET = RenderPipeline.builder()
-        .withUniform("ModelViewMat", Uniform.Type.MATRIX4X4)
-        .withUniform("ProjMat", Uniform.Type.MATRIX4X4)
+        .withUniform("ModelViewMat", UniformType.MATRIX4X4)
+        .withUniform("ProjMat", UniformType.MATRIX4X4)
         .buildSnippet();
     private static final RenderPipeline.Snippet FOG_NO_COLOR_SNIPPET = RenderPipeline.builder()
-        .withUniform("FogStart", Uniform.Type.FLOAT)
-        .withUniform("FogEnd", Uniform.Type.FLOAT)
-        .withUniform("FogShape", Uniform.Type.INT)
+        .withUniform("FogStart", UniformType.FLOAT)
+        .withUniform("FogEnd", UniformType.FLOAT)
+        .withUniform("FogShape", UniformType.INT)
         .buildSnippet();
     private static final RenderPipeline.Snippet FOG_SNIPPET = RenderPipeline.builder(FOG_NO_COLOR_SNIPPET)
-        .withUniform("FogColor", Uniform.Type.VEC4)
+        .withUniform("FogColor", UniformType.VEC4)
         .buildSnippet();
     private static final RenderPipeline.Snippet MATRICES_COLOR_SNIPPET = RenderPipeline.builder(MATRICES_SNIPPET)
-        .withUniform("ColorModulator", Uniform.Type.VEC4)
+        .withUniform("ColorModulator", UniformType.VEC4)
         .buildSnippet();
     private static final RenderPipeline.Snippet MATRICES_COLOR_FOG_SNIPPET = RenderPipeline.builder(MATRICES_COLOR_SNIPPET, FOG_SNIPPET).buildSnippet();
     private static final RenderPipeline.Snippet MATRICES_COLOR_FOG_OFFSET_SNIPPET = RenderPipeline.builder(MATRICES_COLOR_FOG_SNIPPET)
-        .withUniform("ModelOffset", Uniform.Type.VEC3)
+        .withUniform("ModelOffset", UniformType.VEC3)
         .buildSnippet();
     private static final RenderPipeline.Snippet MATRICES_COLOR_FOG_LIGHT_DIR_SNIPPET = RenderPipeline.builder(MATRICES_COLOR_SNIPPET, FOG_SNIPPET)
-        .withUniform("Light0_Direction", Uniform.Type.VEC3)
-        .withUniform("Light1_Direction", Uniform.Type.VEC3)
+        .withUniform("Light0_Direction", UniformType.VEC3)
+        .withUniform("Light1_Direction", UniformType.VEC3)
         .buildSnippet();
     private static final RenderPipeline.Snippet TERRAIN_SNIPPET = RenderPipeline.builder(MATRICES_COLOR_FOG_OFFSET_SNIPPET)
         .withVertexShader("core/terrain")
@@ -68,7 +72,7 @@ public class RenderPipelines {
         .withFragmentShader("core/rendertype_end_portal")
         .withSampler("Sampler0")
         .withSampler("Sampler1")
-        .withUniform("GameTime", Uniform.Type.FLOAT)
+        .withUniform("GameTime", UniformType.FLOAT)
         .withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS)
         .buildSnippet();
     private static final RenderPipeline.Snippet CLOUDS_SNIPPET = RenderPipeline.builder(MATRICES_COLOR_FOG_OFFSET_SNIPPET)
@@ -80,8 +84,8 @@ public class RenderPipelines {
     private static final RenderPipeline.Snippet LINES_SNIPPET = RenderPipeline.builder(MATRICES_COLOR_FOG_SNIPPET)
         .withVertexShader("core/rendertype_lines")
         .withFragmentShader("core/rendertype_lines")
-        .withUniform("LineWidth", Uniform.Type.FLOAT)
-        .withUniform("ScreenSize", Uniform.Type.VEC2)
+        .withUniform("LineWidth", UniformType.FLOAT)
+        .withUniform("ScreenSize", UniformType.VEC2)
         .withBlend(BlendFunction.TRANSLUCENT)
         .withCull(false)
         .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_NORMAL, VertexFormat.Mode.LINES)
@@ -128,10 +132,13 @@ public class RenderPipelines {
         .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
         .withDepthWrite(false)
         .withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS)
-        .withUniform("ProjMat", Uniform.Type.MATRIX4X4)
-        .withUniform("OutSize", Uniform.Type.VEC2)
+        .withUniform("ProjMat", UniformType.MATRIX4X4)
+        .withUniform("OutSize", UniformType.VEC2)
         .buildSnippet();
     public static final RenderPipeline SOLID = register(RenderPipeline.builder(TERRAIN_SNIPPET).withLocation("pipeline/solid").build());
+    public static final RenderPipeline WIREFRAME = register(
+        RenderPipeline.builder(TERRAIN_SNIPPET).withLocation("pipeline/wireframe").withPolygonMode(PolygonMode.WIREFRAME).build()
+    );
     public static final RenderPipeline CUTOUT_MIPPED = register(
         RenderPipeline.builder(TERRAIN_SNIPPET).withLocation("pipeline/cutout_mipped").withShaderDefine("ALPHA_CUTOUT", 0.5F).build()
     );
@@ -254,7 +261,7 @@ public class RenderPipelines {
             .withShaderDefine("APPLY_TEXTURE_MATRIX")
             .withShaderDefine("NO_OVERLAY")
             .withShaderDefine("NO_CARDINAL_LIGHTING")
-            .withUniform("TextureMat", Uniform.Type.MATRIX4X4)
+            .withUniform("TextureMat", UniformType.MATRIX4X4)
             .withBlend(BlendFunction.TRANSLUCENT)
             .withCull(false)
             .build()
@@ -270,7 +277,7 @@ public class RenderPipelines {
             .withShaderDefine("NO_CARDINAL_LIGHTING")
             .withShaderDefine("APPLY_TEXTURE_MATRIX")
             .withSampler("Sampler0")
-            .withUniform("TextureMat", Uniform.Type.MATRIX4X4)
+            .withUniform("TextureMat", UniformType.MATRIX4X4)
             .withBlend(BlendFunction.ADDITIVE)
             .withCull(false)
             .withVertexFormat(DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS)
@@ -370,8 +377,8 @@ public class RenderPipelines {
             .withVertexShader("core/glint")
             .withFragmentShader("core/glint")
             .withSampler("Sampler0")
-            .withUniform("TextureMat", Uniform.Type.MATRIX4X4)
-            .withUniform("GlintAlpha", Uniform.Type.FLOAT)
+            .withUniform("TextureMat", UniformType.MATRIX4X4)
+            .withUniform("GlintAlpha", UniformType.FLOAT)
             .withDepthWrite(false)
             .withCull(false)
             .withDepthTestFunction(DepthTestFunction.EQUAL_DEPTH_TEST)
@@ -385,13 +392,10 @@ public class RenderPipelines {
             .withVertexShader("core/rendertype_crumbling")
             .withFragmentShader("core/rendertype_crumbling")
             .withSampler("Sampler0")
-            .withBlend(
-                new BlendFunction(
-                    GlStateManager.SourceFactor.DST_COLOR, GlStateManager.DestFactor.SRC_COLOR, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
-                )
-            )
+            .withBlend(new BlendFunction(SourceFactor.DST_COLOR, DestFactor.SRC_COLOR, SourceFactor.ONE, DestFactor.ZERO))
             .withDepthWrite(false)
             .withVertexFormat(DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS)
+            .withDepthBias(-1.0F, -10.0F)
             .build()
     );
     public static final RenderPipeline TEXT = register(
@@ -419,6 +423,7 @@ public class RenderPipelines {
             .withFragmentShader("core/rendertype_text_intensity")
             .withSampler("Sampler0")
             .withSampler("Sampler2")
+            .withDepthBias(-1.0F, -10.0F)
             .build()
     );
     public static final RenderPipeline TEXT_POLYGON_OFFSET = register(
@@ -428,6 +433,7 @@ public class RenderPipelines {
             .withFragmentShader("core/rendertype_text")
             .withSampler("Sampler0")
             .withSampler("Sampler2")
+            .withDepthBias(-1.0F, -10.0F)
             .build()
     );
     public static final RenderPipeline TEXT_SEE_THROUGH = register(
@@ -548,11 +554,12 @@ public class RenderPipelines {
             .withVertexShader("core/rendertype_world_border")
             .withFragmentShader("core/rendertype_world_border")
             .withSampler("Sampler0")
-            .withUniform("TextureMat", Uniform.Type.MATRIX4X4)
-            .withUniform("ModelOffset", Uniform.Type.VEC3)
+            .withUniform("TextureMat", UniformType.MATRIX4X4)
+            .withUniform("ModelOffset", UniformType.VEC3)
             .withBlend(BlendFunction.OVERLAY)
             .withCull(false)
             .withVertexFormat(DefaultVertexFormat.POSITION_TEX, VertexFormat.Mode.QUADS)
+            .withDepthBias(-3.0F, -3.0F)
             .build()
     );
     public static final RenderPipeline OPAQUE_PARTICLE = register(RenderPipeline.builder(PARTICLE_SNIPPET).withLocation("pipeline/opaque_particle").build());
@@ -571,7 +578,7 @@ public class RenderPipelines {
             .withVertexShader("core/position")
             .withFragmentShader("core/position")
             .withDepthWrite(false)
-            .withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS)
+            .withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.TRIANGLE_FAN)
             .build()
     );
     public static final RenderPipeline END_SKY = register(
@@ -628,7 +635,7 @@ public class RenderPipelines {
         RenderPipeline.builder(GUI_SNIPPET)
             .withLocation("pipeline/gui_text_highlight")
             .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
-            .withColorLogic(GlStateManager.LogicOp.OR_REVERSE)
+            .withColorLogic(LogicOp.OR_REVERSE)
             .build()
     );
     public static final RenderPipeline GUI_GHOST_RECIPE_OVERLAY = register(
@@ -674,7 +681,7 @@ public class RenderPipelines {
     public static final RenderPipeline VIGNETTE = register(
         RenderPipeline.builder(GUI_TEXTURED_SNIPPET)
             .withLocation("pipeline/vignette")
-            .withBlend(new BlendFunction(GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR))
+            .withBlend(new BlendFunction(SourceFactor.ZERO, DestFactor.ONE_MINUS_SRC_COLOR))
             .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
             .withDepthWrite(false)
             .build()
@@ -682,20 +689,13 @@ public class RenderPipelines {
     public static final RenderPipeline CROSSHAIR = register(
         RenderPipeline.builder(GUI_TEXTURED_SNIPPET)
             .withLocation("pipeline/crosshair")
-            .withBlend(
-                new BlendFunction(
-                    GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR,
-                    GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR,
-                    GlStateManager.SourceFactor.ONE,
-                    GlStateManager.DestFactor.ZERO
-                )
-            )
+            .withBlend(new BlendFunction(SourceFactor.ONE_MINUS_DST_COLOR, DestFactor.ONE_MINUS_SRC_COLOR, SourceFactor.ONE, DestFactor.ZERO))
             .build()
     );
     public static final RenderPipeline MOJANG_LOGO = register(
         RenderPipeline.builder(GUI_TEXTURED_SNIPPET)
             .withLocation("pipeline/mojang_logo")
-            .withBlend(new BlendFunction(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE))
+            .withBlend(new BlendFunction(SourceFactor.SRC_ALPHA, DestFactor.ONE))
             .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
             .withDepthWrite(false)
             .build()
@@ -710,6 +710,17 @@ public class RenderPipelines {
             .withDepthWrite(false)
             .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
             .withColorWrite(true, false)
+            .withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS)
+            .build()
+    );
+    public static final RenderPipeline TRACY_BLIT = register(
+        RenderPipeline.builder()
+            .withLocation("pipeline/tracy_blit")
+            .withVertexShader("core/blit_screen")
+            .withFragmentShader("core/blit_screen")
+            .withSampler("InSampler")
+            .withDepthWrite(false)
+            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
             .withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS)
             .build()
     );
@@ -734,16 +745,18 @@ public class RenderPipelines {
             .withLocation("pipeline/lightmap")
             .withVertexShader("core/blit_screen")
             .withFragmentShader("core/lightmap")
-            .withUniform("AmbientLightFactor", Uniform.Type.FLOAT)
-            .withUniform("SkyFactor", Uniform.Type.FLOAT)
-            .withUniform("BlockFactor", Uniform.Type.FLOAT)
-            .withUniform("UseBrightLightmap", Uniform.Type.INT)
-            .withUniform("SkyLightColor", Uniform.Type.VEC3)
-            .withUniform("NightVisionFactor", Uniform.Type.FLOAT)
-            .withUniform("DarknessScale", Uniform.Type.FLOAT)
-            .withUniform("DarkenWorldFactor", Uniform.Type.FLOAT)
-            .withUniform("BrightnessFactor", Uniform.Type.FLOAT)
+            .withUniform("AmbientLightFactor", UniformType.FLOAT)
+            .withUniform("SkyFactor", UniformType.FLOAT)
+            .withUniform("BlockFactor", UniformType.FLOAT)
+            .withUniform("UseBrightLightmap", UniformType.INT)
+            .withUniform("SkyLightColor", UniformType.VEC3)
+            .withUniform("NightVisionFactor", UniformType.FLOAT)
+            .withUniform("DarknessScale", UniformType.FLOAT)
+            .withUniform("DarkenWorldFactor", UniformType.FLOAT)
+            .withUniform("BrightnessFactor", UniformType.FLOAT)
             .withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS)
+            .withDepthWrite(false)
+            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
             .build()
     );
 

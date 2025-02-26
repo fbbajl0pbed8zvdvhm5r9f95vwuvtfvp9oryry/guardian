@@ -7,33 +7,30 @@ import com.mojang.blaze3d.buffers.BufferType;
 import com.mojang.blaze3d.buffers.BufferUsage;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuFence;
+import com.mojang.blaze3d.opengl.GlDevice;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.shaders.ShaderType;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import java.nio.ByteBuffer;
-import java.nio.FloatBuffer;
-import java.nio.IntBuffer;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.function.Consumer;
+import java.util.function.BiFunction;
 import java.util.function.IntConsumer;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.CompiledShaderProgram;
 import net.minecraft.client.renderer.FogParameters;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ArrayListDeque;
 import net.minecraft.util.Mth;
@@ -49,11 +46,13 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 @DontObfuscate
 public class RenderSystem {
+    public static final ScissorState SCISSOR_STATE = new ScissorState();
     static final Logger LOGGER = LogUtils.getLogger();
-    private static final int MINIMUM_ATLAS_TEXTURE_SIZE = 1024;
+    public static final int MINIMUM_ATLAS_TEXTURE_SIZE = 1024;
     @Nullable
     private static Thread renderThread;
-    private static int MAX_SUPPORTED_TEXTURE_SIZE = -1;
+    @Nullable
+    private static GpuDevice DEVICE;
     private static double lastDrawTime = Double.MIN_VALUE;
     private static final RenderSystem.AutoStorageIndexBuffer sharedSequential = new RenderSystem.AutoStorageIndexBuffer(1, 1, IntConsumer::accept);
     private static final RenderSystem.AutoStorageIndexBuffer sharedSequentialQuad = new RenderSystem.AutoStorageIndexBuffer(4, 6, (intConsumer, i) -> {
@@ -90,7 +89,7 @@ public class RenderSystem {
     private static final AtomicLong pollEventsWaitStart = new AtomicLong();
     private static final AtomicBoolean pollingEvents = new AtomicBoolean(false);
     @Nullable
-    private static VertexBuffer QUAD_VERTICES;
+    private static GpuBuffer QUAD_VERTEX_BUFFER;
     private static final ArrayListDeque<RenderSystem.GpuAsyncTask> PENDING_FENCES = new ArrayListDeque<>();
 
     public static void initRenderThread() {
@@ -148,123 +147,17 @@ public class RenderSystem {
         lastDrawTime = e;
     }
 
-    public static void disableDepthTest() {
-        assertOnRenderThread();
-        GlStateManager._disableDepthTest();
-    }
-
-    public static void enableDepthTest() {
-        GlStateManager._enableDepthTest();
-    }
-
     public static void enableScissor(int i, int j, int k, int l) {
-        GlStateManager._enableScissorTest();
-        GlStateManager._scissorBox(i, j, k, l);
+        SCISSOR_STATE.enable(i, j, k, l);
     }
 
     public static void disableScissor() {
-        GlStateManager._disableScissorTest();
-    }
-
-    public static void depthFunc(int i) {
-        assertOnRenderThread();
-        GlStateManager._depthFunc(i);
-    }
-
-    public static void depthMask(boolean bl) {
-        assertOnRenderThread();
-        GlStateManager._depthMask(bl);
-    }
-
-    public static void enableBlend() {
-        assertOnRenderThread();
-        GlStateManager._enableBlend();
-    }
-
-    public static void disableBlend() {
-        assertOnRenderThread();
-        GlStateManager._disableBlend();
-    }
-
-    public static void blendFuncSeparate(
-        GlStateManager.SourceFactor sourceFactor,
-        GlStateManager.DestFactor destFactor,
-        GlStateManager.SourceFactor sourceFactor2,
-        GlStateManager.DestFactor destFactor2
-    ) {
-        assertOnRenderThread();
-        GlStateManager._blendFuncSeparate(sourceFactor.value, destFactor.value, sourceFactor2.value, destFactor2.value);
-    }
-
-    public static void enableCull() {
-        assertOnRenderThread();
-        GlStateManager._enableCull();
-    }
-
-    public static void disableCull() {
-        assertOnRenderThread();
-        GlStateManager._disableCull();
-    }
-
-    public static void polygonMode(int i, int j) {
-        assertOnRenderThread();
-        GlStateManager._polygonMode(i, j);
-    }
-
-    public static void enablePolygonOffset() {
-        assertOnRenderThread();
-        GlStateManager._enablePolygonOffset();
-    }
-
-    public static void disablePolygonOffset() {
-        assertOnRenderThread();
-        GlStateManager._disablePolygonOffset();
-    }
-
-    public static void polygonOffset(float f, float g) {
-        assertOnRenderThread();
-        GlStateManager._polygonOffset(f, g);
-    }
-
-    public static void enableColorLogicOp() {
-        assertOnRenderThread();
-        GlStateManager._enableColorLogicOp();
-    }
-
-    public static void disableColorLogicOp() {
-        assertOnRenderThread();
-        GlStateManager._disableColorLogicOp();
-    }
-
-    public static void logicOp(GlStateManager.LogicOp logicOp) {
-        assertOnRenderThread();
-        GlStateManager._logicOp(logicOp.value);
+        SCISSOR_STATE.disable();
     }
 
     public static void activeTexture(int i) {
         assertOnRenderThread();
         GlStateManager._activeTexture(i);
-    }
-
-    public static void bindTexture(int i) {
-        GlStateManager._bindTexture(i);
-    }
-
-    public static void viewport(int i, int j, int k, int l) {
-        GlStateManager._viewport(i, j, k, l);
-    }
-
-    public static void colorMask(boolean bl, boolean bl2, boolean bl3, boolean bl4) {
-        assertOnRenderThread();
-        GlStateManager._colorMask(bl, bl2, bl3, bl4);
-    }
-
-    public static void clearColor(float f, float g, float h, float i) {
-        GlStateManager._clearColor(f, g, h, i);
-    }
-
-    public static void clear(int i) {
-        GlStateManager._clear(i);
     }
 
     public static void setShaderFog(FogParameters fogParameters) {
@@ -297,15 +190,8 @@ public class RenderSystem {
         shaderLightDirections[1] = vector3f2;
     }
 
-    public static void setupShaderLights(CompiledShaderProgram compiledShaderProgram) {
-        assertOnRenderThread();
-        if (compiledShaderProgram.LIGHT0_DIRECTION != null) {
-            compiledShaderProgram.LIGHT0_DIRECTION.set(shaderLightDirections[0]);
-        }
-
-        if (compiledShaderProgram.LIGHT1_DIRECTION != null) {
-            compiledShaderProgram.LIGHT1_DIRECTION.set(shaderLightDirections[1]);
-        }
+    public static Vector3f[] getShaderLights() {
+        return shaderLightDirections;
     }
 
     public static void setShaderColor(float f, float g, float h, float i) {
@@ -321,11 +207,6 @@ public class RenderSystem {
         return shaderColor;
     }
 
-    public static void drawElements(int i, int j, int k) {
-        assertOnRenderThread();
-        GlStateManager._drawElements(i, j, k, 0L);
-    }
-
     public static void lineWidth(float f) {
         assertOnRenderThread();
         shaderLineWidth = f;
@@ -334,11 +215,6 @@ public class RenderSystem {
     public static float getShaderLineWidth() {
         assertOnRenderThread();
         return shaderLineWidth;
-    }
-
-    public static void getString(int i, Consumer<String> consumer) {
-        assertOnRenderThread();
-        consumer.accept(GlStateManager._getString(i));
     }
 
     public static String getBackendDescription() {
@@ -353,9 +229,9 @@ public class RenderSystem {
         return GLX._initGlfw()::getAsLong;
     }
 
-    public static void initRenderer(int i, boolean bl) {
-        GLX._init(i, bl);
-        apiDescription = GLX.getOpenGLVersionString();
+    public static void initRenderer(long l, int i, boolean bl, BiFunction<ResourceLocation, ShaderType, String> biFunction, boolean bl2) {
+        DEVICE = new GlDevice(l, i, bl, biFunction, bl2);
+        apiDescription = getDevice().getImplementationInformation();
     }
 
     public static void setErrorCallback(GLFWErrorCallbackI gLFWErrorCallbackI) {
@@ -367,81 +243,11 @@ public class RenderSystem {
         return "Using framebuffer using OpenGL 3.2";
     }
 
-    public static void setupDefaultState(int i, int j, int k, int l) {
-        GlStateManager._clearDepth(1.0);
-        GlStateManager._enableDepthTest();
-        GlStateManager._depthFunc(515);
+    public static void setupDefaultState() {
         projectionMatrix.identity();
         savedProjectionMatrix.identity();
         modelViewStack.clear();
         textureMatrix.identity();
-        GlStateManager._viewport(i, j, k, l);
-    }
-
-    public static int maxSupportedTextureSize() {
-        if (MAX_SUPPORTED_TEXTURE_SIZE == -1) {
-            assertOnRenderThread();
-            int i = GlStateManager._getInteger(3379);
-
-            for (int j = Math.max(32768, i); j >= 1024; j >>= 1) {
-                GlStateManager._texImage2D(32868, 0, 6408, j, j, 0, 6408, 5121, null);
-                int k = GlStateManager._getTexLevelParameter(32868, 0, 4096);
-                if (k != 0) {
-                    MAX_SUPPORTED_TEXTURE_SIZE = j;
-                    return j;
-                }
-            }
-
-            MAX_SUPPORTED_TEXTURE_SIZE = Math.max(i, 1024);
-            LOGGER.info("Failed to determine maximum texture size by probing, trying GL_MAX_TEXTURE_SIZE = {}", MAX_SUPPORTED_TEXTURE_SIZE);
-        }
-
-        return MAX_SUPPORTED_TEXTURE_SIZE;
-    }
-
-    public static void glDeleteVertexArrays(int i) {
-        assertOnRenderThread();
-        GlStateManager._glDeleteVertexArrays(i);
-    }
-
-    public static void glUniform1i(int i, int j) {
-        assertOnRenderThread();
-        GlStateManager._glUniform1i(i, j);
-    }
-
-    public static void glUniform1(int i, IntBuffer intBuffer) {
-        assertOnRenderThread();
-        GlStateManager._glUniform1(i, intBuffer);
-    }
-
-    public static void glUniform3(int i, IntBuffer intBuffer) {
-        assertOnRenderThread();
-        GlStateManager._glUniform3(i, intBuffer);
-    }
-
-    public static void glUniform1(int i, FloatBuffer floatBuffer) {
-        assertOnRenderThread();
-        GlStateManager._glUniform1(i, floatBuffer);
-    }
-
-    public static void glUniform2(int i, FloatBuffer floatBuffer) {
-        assertOnRenderThread();
-        GlStateManager._glUniform2(i, floatBuffer);
-    }
-
-    public static void glUniform3(int i, FloatBuffer floatBuffer) {
-        assertOnRenderThread();
-        GlStateManager._glUniform3(i, floatBuffer);
-    }
-
-    public static void glUniform4(int i, FloatBuffer floatBuffer) {
-        assertOnRenderThread();
-        GlStateManager._glUniform4(i, floatBuffer);
-    }
-
-    public static void glUniformMatrix4(int i, FloatBuffer floatBuffer) {
-        assertOnRenderThread();
-        GlStateManager._glUniformMatrix4(i, floatBuffer);
     }
 
     public static void setupOverlayColor(@Nullable GpuTexture gpuTexture) {
@@ -451,7 +257,7 @@ public class RenderSystem {
 
     public static void teardownOverlayColor() {
         assertOnRenderThread();
-        setShaderTexture(1, (GpuTexture)null);
+        setShaderTexture(1, null);
     }
 
     public static void setupLevelDiffuseLighting(Vector3f vector3f, Vector3f vector3f2) {
@@ -467,24 +273,6 @@ public class RenderSystem {
     public static void setupGui3DDiffuseLighting(Vector3f vector3f, Vector3f vector3f2) {
         assertOnRenderThread();
         GlStateManager.setupGui3DDiffuseLighting(vector3f, vector3f2);
-    }
-
-    public static void defaultBlendFunc() {
-        blendFuncSeparate(
-            GlStateManager.SourceFactor.SRC_ALPHA,
-            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-            GlStateManager.SourceFactor.ONE,
-            GlStateManager.DestFactor.ZERO
-        );
-    }
-
-    public static void setShaderTexture(int i, ResourceLocation resourceLocation) {
-        assertOnRenderThread();
-        if (i >= 0 && i < shaderTextures.length) {
-            TextureManager textureManager = Minecraft.getInstance().getTextureManager();
-            AbstractTexture abstractTexture = textureManager.getTexture(resourceLocation);
-            shaderTextures[i] = abstractTexture.getTexture();
-        }
     }
 
     public static void setShaderTexture(int i, @Nullable GpuTexture gpuTexture) {
@@ -573,22 +361,22 @@ public class RenderSystem {
         return projectionType;
     }
 
-    public static VertexBuffer getQuadVertices() {
-        if (QUAD_VERTICES == null) {
+    public static GpuBuffer getQuadVertexBuffer(@Nullable Supplier<String> supplier) {
+        if (QUAD_VERTEX_BUFFER == null) {
             try (ByteBufferBuilder byteBufferBuilder = new ByteBufferBuilder(DefaultVertexFormat.POSITION.getVertexSize() * 4)) {
                 BufferBuilder bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
                 bufferBuilder.addVertex(0.0F, 0.0F, 0.0F);
                 bufferBuilder.addVertex(1.0F, 0.0F, 0.0F);
                 bufferBuilder.addVertex(1.0F, 1.0F, 0.0F);
                 bufferBuilder.addVertex(0.0F, 1.0F, 0.0F);
-                QUAD_VERTICES = new VertexBuffer(BufferUsage.STATIC_WRITE);
-                QUAD_VERTICES.bind();
-                QUAD_VERTICES.upload(bufferBuilder.buildOrThrow());
-                VertexBuffer.unbind();
+
+                try (MeshData meshData = bufferBuilder.buildOrThrow()) {
+                    QUAD_VERTEX_BUFFER = getDevice().createBuffer(supplier, BufferType.VERTICES, BufferUsage.STATIC_WRITE, meshData.vertexBuffer());
+                }
             }
         }
 
-        return QUAD_VERTICES;
+        return QUAD_VERTEX_BUFFER;
     }
 
     public static void setModelOffset(float f, float g, float h) {
@@ -626,6 +414,19 @@ public class RenderSystem {
         }
     }
 
+    public static GpuDevice getDevice() {
+        if (DEVICE == null) {
+            throw new IllegalStateException("Can't getDevice() before it was initialized");
+        } else {
+            return DEVICE;
+        }
+    }
+
+    @Nullable
+    public static GpuDevice tryGetDevice() {
+        return DEVICE;
+    }
+
     @Environment(EnvType.CLIENT)
     public static final class AutoStorageIndexBuffer {
         private final int vertexStride;
@@ -646,13 +447,13 @@ public class RenderSystem {
             return i <= this.indexCount;
         }
 
-        public void bind(int i) {
+        public GpuBuffer getBuffer(int i) {
             if (this.buffer == null) {
-                this.buffer = new GpuBuffer(BufferType.INDICES, BufferUsage.DYNAMIC_WRITE, 0);
+                this.buffer = RenderSystem.getDevice().createBuffer(() -> "Auto Storage index buffer", BufferType.INDICES, BufferUsage.DYNAMIC_WRITE, 0);
             }
 
-            this.buffer.bind();
             this.ensureStorage(i);
+            return this.buffer;
         }
 
         private void ensureStorage(int i) {
@@ -674,8 +475,9 @@ public class RenderSystem {
                     }
 
                     byteBuffer.flip();
-                    this.buffer.resize(l);
-                    this.buffer.write(byteBuffer, 0);
+                    CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+                    commandEncoder.resizeBuffer(this.buffer, l);
+                    commandEncoder.writeToBuffer(this.buffer, byteBuffer, 0);
                 } finally {
                     MemoryUtil.memFree(byteBuffer);
                 }

@@ -252,7 +252,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
 
     public void fetchServerData(long l) {
         new Thread(() -> {
-            RealmsClient realmsClient = RealmsClient.create();
+            RealmsClient realmsClient = RealmsClient.getOrCreate();
 
             try {
                 RealmsServer realmsServer = realmsClient.getOwnRealm(l);
@@ -405,7 +405,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         RealmsWorldOptions realmsWorldOptions2 = this.serverData.slots.get(this.serverData.activeSlot);
         realmsWorldOptions.templateId = realmsWorldOptions2.templateId;
         realmsWorldOptions.templateImage = realmsWorldOptions2.templateImage;
-        RealmsClient realmsClient = RealmsClient.create();
+        RealmsClient realmsClient = RealmsClient.getOrCreate();
 
         try {
             realmsClient.updateSlot(this.serverData.id, this.serverData.activeSlot, realmsWorldOptions);
@@ -424,7 +424,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
 
     public void saveSettings(String string, String string2) {
         String string3 = StringUtil.isBlank(string2) ? "" : string2;
-        RealmsClient realmsClient = RealmsClient.create();
+        RealmsClient realmsClient = RealmsClient.getOrCreate();
 
         try {
             realmsClient.update(this.serverData.id, string, string3);

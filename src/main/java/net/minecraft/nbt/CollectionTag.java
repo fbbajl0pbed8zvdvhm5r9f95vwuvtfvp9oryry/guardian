@@ -1,18 +1,49 @@
 package net.minecraft.nbt;
 
-import java.util.AbstractList;
+import java.util.Iterator;
+import java.util.NoSuchElementException;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
-public abstract class CollectionTag<T extends Tag> extends AbstractList<T> implements Tag {
-    public abstract T set(int i, T tag);
+public sealed interface CollectionTag extends Iterable<Tag>, Tag permits ListTag, ByteArrayTag, IntArrayTag, LongArrayTag {
+    void clear();
 
-    public abstract void add(int i, T tag);
+    boolean setTag(int i, Tag tag);
 
-    public abstract T remove(int i);
+    boolean addTag(int i, Tag tag);
 
-    public abstract boolean setTag(int i, Tag tag);
+    Tag remove(int i);
 
-    public abstract boolean addTag(int i, Tag tag);
+    Tag get(int i);
 
-    public abstract byte getElementType();
+    int size();
+
+    default boolean isEmpty() {
+        return this.size() == 0;
+    }
+
+    @Override
+    default Iterator<Tag> iterator() {
+        return new Iterator<Tag>() {
+            private int index;
+
+            @Override
+            public boolean hasNext() {
+                return this.index < CollectionTag.this.size();
+            }
+
+            public Tag next() {
+                if (!this.hasNext()) {
+                    throw new NoSuchElementException();
+                } else {
+                    return CollectionTag.this.get(this.index++);
+                }
+            }
+        };
+    }
+
+    default Stream<Tag> stream() {
+        return StreamSupport.stream(this.spliterator(), false);
+    }
 }
 

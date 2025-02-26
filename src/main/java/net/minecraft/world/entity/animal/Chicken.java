@@ -55,17 +55,19 @@ public class Chicken extends Animal {
     private static final EntityDataAccessor<Holder<ChickenVariant>> DATA_VARIANT_ID = SynchedEntityData.defineId(
         Chicken.class, EntityDataSerializers.CHICKEN_VARIANT
     );
+    private static final boolean DEFAULT_CHICKEN_JOCKEY = false;
     public float flap;
     public float flapSpeed;
     public float oFlapSpeed;
     public float oFlap;
     public float flapping = 1.0F;
     private float nextFlap = 1.0F;
-    public int eggTime = this.random.nextInt(6000) + 6000;
-    public boolean isChickenJockey;
+    public int eggTime;
+    public boolean isChickenJockey = false;
 
     public Chicken(EntityType<? extends Chicken> entityType, Level level) {
         super(entityType, level);
+        this.eggTime = this.random.nextInt(6000) + 6000;
         this.setPathfindingMalus(PathType.WATER, 0.0F);
     }
 
@@ -189,11 +191,8 @@ public class Chicken extends Animal {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.isChickenJockey = compoundTag.getBoolean("IsChickenJockey");
-        if (compoundTag.contains("EggLayTime")) {
-            this.eggTime = compoundTag.getInt("EggLayTime");
-        }
-
+        this.isChickenJockey = compoundTag.getBooleanOr("IsChickenJockey", false);
+        compoundTag.getInt("EggLayTime").ifPresent(integer -> this.eggTime = integer);
         VariantUtils.readVariant(compoundTag, this.registryAccess(), Registries.CHICKEN_VARIANT).ifPresent(this::setVariant);
     }
 

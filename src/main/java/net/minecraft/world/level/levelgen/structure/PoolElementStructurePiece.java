@@ -54,14 +54,14 @@ public class PoolElementStructurePiece extends StructurePiece {
     public PoolElementStructurePiece(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
         super(StructurePieceType.JIGSAW, compoundTag);
         this.structureTemplateManager = structurePieceSerializationContext.structureTemplateManager();
-        this.position = new BlockPos(compoundTag.getInt("PosX"), compoundTag.getInt("PosY"), compoundTag.getInt("PosZ"));
-        this.groundLevelDelta = compoundTag.getInt("ground_level_delta");
+        this.position = new BlockPos(compoundTag.getIntOr("PosX", 0), compoundTag.getIntOr("PosY", 0), compoundTag.getIntOr("PosZ", 0));
+        this.groundLevelDelta = compoundTag.getIntOr("ground_level_delta", 0);
         DynamicOps<Tag> dynamicOps = structurePieceSerializationContext.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         this.element = compoundTag.read("pool_element", StructurePoolElement.CODEC, dynamicOps)
             .orElseThrow(() -> new IllegalStateException("Invalid pool element found"));
         this.rotation = compoundTag.read("rotation", Rotation.LEGACY_CODEC).orElseThrow();
         this.boundingBox = this.element.getBoundingBox(this.structureTemplateManager, this.position, this.rotation);
-        ListTag listTag = compoundTag.getList("junctions", 10);
+        ListTag listTag = compoundTag.getListOrEmpty("junctions");
         this.junctions.clear();
         listTag.forEach(tag -> this.junctions.add(JigsawJunction.deserialize(new Dynamic<>(dynamicOps, tag))));
         this.liquidSettings = compoundTag.read("liquid_settings", LiquidSettings.CODEC).orElse(JigsawStructure.DEFAULT_LIQUID_SETTINGS);

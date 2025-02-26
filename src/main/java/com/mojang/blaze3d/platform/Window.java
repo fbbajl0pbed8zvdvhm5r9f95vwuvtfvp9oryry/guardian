@@ -27,7 +27,6 @@ import org.lwjgl.glfw.GLFWErrorCallback;
 import org.lwjgl.glfw.GLFWImage;
 import org.lwjgl.glfw.GLFWWindowCloseCallback;
 import org.lwjgl.glfw.GLFWImage.Buffer;
-import org.lwjgl.opengl.GL;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
@@ -104,10 +103,6 @@ public final class Window implements AutoCloseable {
             this.windowedY = this.y = js[0];
         }
 
-        GLFW.glfwMakeContextCurrent(this.window);
-        GL.createCapabilities();
-        int i = RenderSystem.maxSupportedTextureSize();
-        GLFW.glfwSetWindowSizeLimits(this.window, -1, -1, i, i);
         this.setMode();
         this.refreshFramebufferSize();
         GLFW.glfwSetFramebufferSizeCallback(this.window, this::onFramebufferResize);

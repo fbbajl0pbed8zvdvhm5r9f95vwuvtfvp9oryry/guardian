@@ -4,7 +4,7 @@ import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 
-public class ByteTag extends NumericTag {
+public record ByteTag(byte value) implements NumericTag {
     private static final int SELF_SIZE_IN_BYTES = 9;
     public static final TagType<ByteTag> TYPE = new TagType.StaticSize<ByteTag>() {
         public ByteTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
@@ -35,18 +35,12 @@ public class ByteTag extends NumericTag {
         public String getPrettyName() {
             return "TAG_Byte";
         }
-
-        @Override
-        public boolean isValue() {
-            return true;
-        }
     };
     public static final ByteTag ZERO = valueOf((byte)0);
     public static final ByteTag ONE = valueOf((byte)1);
-    private final byte data;
 
-    ByteTag(byte b) {
-        this.data = b;
+    @Deprecated(forRemoval = true)
+    public ByteTag {
     }
 
     public static ByteTag valueOf(byte b) {
@@ -59,7 +53,7 @@ public class ByteTag extends NumericTag {
 
     @Override
     public void write(DataOutput dataOutput) throws IOException {
-        dataOutput.writeByte(this.data);
+        dataOutput.writeByte(this.value);
     }
 
     @Override
@@ -82,58 +76,55 @@ public class ByteTag extends NumericTag {
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object ? true : object instanceof ByteTag && this.data == ((ByteTag)object).data;
-    }
-
-    @Override
-    public int hashCode() {
-        return this.data;
-    }
-
-    @Override
     public void accept(TagVisitor tagVisitor) {
         tagVisitor.visitByte(this);
     }
 
     @Override
-    public long getAsLong() {
-        return this.data;
+    public long longValue() {
+        return this.value;
     }
 
     @Override
-    public int getAsInt() {
-        return this.data;
+    public int intValue() {
+        return this.value;
     }
 
     @Override
-    public short getAsShort() {
-        return this.data;
+    public short shortValue() {
+        return this.value;
     }
 
     @Override
-    public byte getAsByte() {
-        return this.data;
+    public byte byteValue() {
+        return this.value;
     }
 
     @Override
-    public double getAsDouble() {
-        return this.data;
+    public double doubleValue() {
+        return this.value;
     }
 
     @Override
-    public float getAsFloat() {
-        return this.data;
+    public float floatValue() {
+        return this.value;
     }
 
     @Override
-    public Number getAsNumber() {
-        return this.data;
+    public Number box() {
+        return this.value;
     }
 
     @Override
     public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
-        return streamTagVisitor.visit(this.data);
+        return streamTagVisitor.visit(this.value);
+    }
+
+    @Override
+    public String toString() {
+        StringTagVisitor stringTagVisitor = new StringTagVisitor();
+        stringTagVisitor.visitByte(this);
+        return stringTagVisitor.build();
     }
 
     static class Cache {

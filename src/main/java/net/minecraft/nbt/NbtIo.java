@@ -1,5 +1,6 @@
 package net.minecraft.nbt;
 
+import com.google.common.annotations.VisibleForTesting;
 import java.io.BufferedOutputStream;
 import java.io.DataInput;
 import java.io.DataInputStream;
@@ -176,7 +177,8 @@ public class NbtIo {
         writeUnnamedTag(tag, new NbtIo.StringFallbackDataOutput(dataOutput));
     }
 
-    private static Tag readUnnamedTag(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
+    @VisibleForTesting
+    public static Tag readUnnamedTag(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
         byte b = dataInput.readByte();
         if (b == 0) {
             return EndTag.INSTANCE;

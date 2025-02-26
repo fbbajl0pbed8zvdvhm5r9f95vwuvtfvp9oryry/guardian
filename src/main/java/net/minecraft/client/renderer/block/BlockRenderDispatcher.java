@@ -2,6 +2,8 @@ package net.minecraft.client.renderer.block;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,6 +14,7 @@ import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SpecialBlockModelRenderer;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
@@ -30,7 +33,8 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
     private final ModelBlockRenderer modelRenderer;
     private final Supplier<SpecialBlockModelRenderer> specialBlockModelRenderer;
     private final LiquidBlockRenderer liquidBlockRenderer;
-    private final RandomSource random = RandomSource.create();
+    private final RandomSource singleThreadRandom = RandomSource.create();
+    private final List<BlockModelPart> singleThreadPartList = new ArrayList<>();
     private final BlockColors blockColors;
 
     public BlockRenderDispatcher(BlockModelShaper blockModelShaper, Supplier<SpecialBlockModelRenderer> supplier, BlockColors blockColors) {
@@ -50,11 +54,11 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
     ) {
         if (blockState.getRenderShape() == RenderShape.MODEL) {
             BlockStateModel blockStateModel = this.blockModelShaper.getBlockModel(blockState);
-            long l = blockState.getSeed(blockPos);
+            this.singleThreadRandom.setSeed(blockState.getSeed(blockPos));
+            this.singleThreadPartList.clear();
+            blockStateModel.collectParts(this.singleThreadRandom, this.singleThreadPartList);
             this.modelRenderer
-                .tesselateBlock(
-                    blockAndTintGetter, blockStateModel, blockState, blockPos, poseStack, vertexConsumer, true, this.random, l, OverlayTexture.NO_OVERLAY
-                );
+                .tesselateBlock(blockAndTintGetter, this.singleThreadPartList, blockState, blockPos, poseStack, vertexConsumer, true, OverlayTexture.NO_OVERLAY);
         }
     }
 
@@ -65,22 +69,10 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
         PoseStack poseStack,
         VertexConsumer vertexConsumer,
         boolean bl,
-        RandomSource randomSource
+        List<BlockModelPart> list
     ) {
         try {
-            this.modelRenderer
-                .tesselateBlock(
-                    blockAndTintGetter,
-                    this.getBlockModel(blockState),
-                    blockState,
-                    blockPos,
-                    poseStack,
-                    vertexConsumer,
-                    bl,
-                    randomSource,
-                    blockState.getSeed(blockPos),
-                    OverlayTexture.NO_OVERLAY
-                );
+            this.modelRenderer.tesselateBlock(blockAndTintGetter, list, blockState, blockPos, poseStack, vertexConsumer, bl, OverlayTexture.NO_OVERLAY);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Tesselating block in world");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block being tesselated");
@@ -119,9 +111,7 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
             float g = (k >> 8 & 0xFF) / 255.0F;
             float h = (k & 0xFF) / 255.0F;
             this.modelRenderer
-                .renderModel(
-                    poseStack.last(), multiBufferSource.getBuffer(ItemBlockRenderTypes.getRenderType(blockState)), blockState, blockStateModel, f, g, h, i, j
-                );
+                .renderModel(poseStack.last(), multiBufferSource.getBuffer(ItemBlockRenderTypes.getRenderType(blockState)), blockStateModel, f, g, h, i, j);
             this.specialBlockModelRenderer.get().renderByBlock(blockState.getBlock(), ItemDisplayContext.NONE, poseStack, multiBufferSource, i, j);
         }
     }

@@ -204,7 +204,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
         RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
         this.book = compoundTag.read("Book", ItemStack.CODEC, registryOps).map(itemStack -> this.resolveBook(itemStack, null)).orElse(ItemStack.EMPTY);
         this.pageCount = getPageCount(this.book);
-        this.page = Mth.clamp(compoundTag.getInt("Page"), 0, this.pageCount - 1);
+        this.page = Mth.clamp(compoundTag.getIntOr("Page", 0), 0, this.pageCount - 1);
     }
 
     @Override

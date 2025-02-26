@@ -72,9 +72,14 @@ public abstract class Display extends Entity {
         DATA_SHADOW_RADIUS_ID.id(),
         DATA_SHADOW_STRENGTH_ID.id()
     );
+    private static final int INITIAL_TRANSFORMATION_INTERPOLATION_DURATION = 0;
+    private static final int INITIAL_TRANSFORMATION_START_INTERPOLATION = 0;
     private static final int INITIAL_POS_ROT_INTERPOLATION_DURATION = 0;
     private static final float INITIAL_SHADOW_RADIUS = 0.0F;
     private static final float INITIAL_SHADOW_STRENGTH = 1.0F;
+    private static final float INITIAL_VIEW_RANGE = 1.0F;
+    private static final float INITIAL_WIDTH = 0.0F;
+    private static final float INITIAL_HEIGHT = 0.0F;
     private static final int NO_GLOW_COLOR_OVERRIDE = -1;
     public static final String TAG_POS_ROT_INTERPOLATION_DURATION = "teleport_duration";
     public static final String TAG_TRANSFORMATION_INTERPOLATION_DURATION = "interpolation_duration";
@@ -207,46 +212,17 @@ public abstract class Display extends Entity {
     @Override
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
         this.setTransformation(compoundTag.read("transformation", Transformation.EXTENDED_CODEC).orElse(Transformation.identity()));
-        if (compoundTag.contains("interpolation_duration", 99)) {
-            int i = compoundTag.getInt("interpolation_duration");
-            this.setTransformationInterpolationDuration(i);
-        }
-
-        if (compoundTag.contains("start_interpolation", 99)) {
-            int j = compoundTag.getInt("start_interpolation");
-            this.setTransformationInterpolationDelay(j);
-        }
-
-        if (compoundTag.contains("teleport_duration", 99)) {
-            int k = compoundTag.getInt("teleport_duration");
-            this.setPosRotInterpolationDuration(Mth.clamp(k, 0, 59));
-        }
-
+        this.setTransformationInterpolationDuration(compoundTag.getIntOr("interpolation_duration", 0));
+        this.setTransformationInterpolationDelay(compoundTag.getIntOr("start_interpolation", 0));
+        int i = compoundTag.getIntOr("teleport_duration", 0);
+        this.setPosRotInterpolationDuration(Mth.clamp(i, 0, 59));
         this.setBillboardConstraints(compoundTag.read("billboard", Display.BillboardConstraints.CODEC).orElse(Display.BillboardConstraints.FIXED));
-        if (compoundTag.contains("view_range", 99)) {
-            this.setViewRange(compoundTag.getFloat("view_range"));
-        }
-
-        if (compoundTag.contains("shadow_radius", 99)) {
-            this.setShadowRadius(compoundTag.getFloat("shadow_radius"));
-        }
-
-        if (compoundTag.contains("shadow_strength", 99)) {
-            this.setShadowStrength(compoundTag.getFloat("shadow_strength"));
-        }
-
-        if (compoundTag.contains("width", 99)) {
-            this.setWidth(compoundTag.getFloat("width"));
-        }
-
-        if (compoundTag.contains("height", 99)) {
-            this.setHeight(compoundTag.getFloat("height"));
-        }
-
-        if (compoundTag.contains("glow_color_override", 99)) {
-            this.setGlowColorOverride(compoundTag.getInt("glow_color_override"));
-        }
-
+        this.setViewRange(compoundTag.getFloatOr("view_range", 1.0F));
+        this.setShadowRadius(compoundTag.getFloatOr("shadow_radius", 0.0F));
+        this.setShadowStrength(compoundTag.getFloatOr("shadow_strength", 1.0F));
+        this.setWidth(compoundTag.getFloatOr("width", 0.0F));
+        this.setHeight(compoundTag.getFloatOr("height", 0.0F));
+        this.setGlowColorOverride(compoundTag.getIntOr("glow_color_override", -1));
         this.setBrightnessOverride(compoundTag.read("brightness", Brightness.CODEC).orElse(null));
     }
 
@@ -704,6 +680,7 @@ public abstract class Display extends Entity {
         public static final byte FLAG_ALIGN_RIGHT = 16;
         private static final byte INITIAL_TEXT_OPACITY = -1;
         public static final int INITIAL_BACKGROUND = 1073741824;
+        private static final int INITIAL_LINE_WIDTH = 200;
         private static final EntityDataAccessor<Component> DATA_TEXT_ID = SynchedEntityData.defineId(Display.TextDisplay.class, EntityDataSerializers.COMPONENT);
         private static final EntityDataAccessor<Integer> DATA_LINE_WIDTH_ID = SynchedEntityData.defineId(Display.TextDisplay.class, EntityDataSerializers.INT);
         private static final EntityDataAccessor<Integer> DATA_BACKGROUND_COLOR_ID = SynchedEntityData.defineId(
@@ -782,24 +759,15 @@ public abstract class Display extends Entity {
         }
 
         private static byte loadFlag(byte b, CompoundTag compoundTag, String string, byte c) {
-            return compoundTag.getBoolean(string) ? (byte)(b | c) : b;
+            return compoundTag.getBooleanOr(string, false) ? (byte)(b | c) : b;
         }
 
         @Override
         protected void readAdditionalSaveData(CompoundTag compoundTag) {
             super.readAdditionalSaveData(compoundTag);
-            if (compoundTag.contains("line_width", 99)) {
-                this.setLineWidth(compoundTag.getInt("line_width"));
-            }
-
-            if (compoundTag.contains("text_opacity", 99)) {
-                this.setTextOpacity(compoundTag.getByte("text_opacity"));
-            }
-
-            if (compoundTag.contains("background", 99)) {
-                this.setBackgroundColor(compoundTag.getInt("background"));
-            }
-
+            this.setLineWidth(compoundTag.getIntOr("line_width", 200));
+            this.setTextOpacity(compoundTag.getByteOr("text_opacity", (byte)-1));
+            this.setBackgroundColor(compoundTag.getIntOr("background", 1073741824));
             byte b = loadFlag((byte)0, compoundTag, "shadow", (byte)1);
             b = loadFlag(b, compoundTag, "see_through", (byte)2);
             b = loadFlag(b, compoundTag, "default_background", (byte)4);

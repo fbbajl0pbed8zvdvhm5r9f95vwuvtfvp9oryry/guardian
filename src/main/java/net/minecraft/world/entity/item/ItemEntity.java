@@ -43,8 +43,11 @@ public class ItemEntity extends Entity implements TraceableEntity {
     private static final int LIFETIME = 6000;
     private static final int INFINITE_PICKUP_DELAY = 32767;
     private static final int INFINITE_LIFETIME = -32768;
-    private int age;
-    private int pickupDelay;
+    private static final int DEFAULT_HEALTH = 5;
+    private static final short DEFAULT_AGE = 0;
+    private static final short DEFAULT_PICKUP_DELAY = 0;
+    private int age = 0;
+    private int pickupDelay = 0;
     private int health = 5;
     @Nullable
     private UUID thrower;
@@ -330,12 +333,9 @@ public class ItemEntity extends Entity implements TraceableEntity {
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
-        this.health = compoundTag.getShort("Health");
-        this.age = compoundTag.getShort("Age");
-        if (compoundTag.contains("PickupDelay")) {
-            this.pickupDelay = compoundTag.getShort("PickupDelay");
-        }
-
+        this.health = compoundTag.getShortOr("Health", (short)5);
+        this.age = compoundTag.getShortOr("Age", (short)0);
+        this.pickupDelay = compoundTag.getShortOr("PickupDelay", (short)0);
         this.target = compoundTag.read("Owner", UUIDUtil.CODEC).orElse(null);
         this.thrower = compoundTag.read("Thrower", UUIDUtil.CODEC).orElse(null);
         this.cachedThrower = null;

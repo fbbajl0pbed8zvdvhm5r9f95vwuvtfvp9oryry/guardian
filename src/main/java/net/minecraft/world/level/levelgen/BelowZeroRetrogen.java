@@ -9,11 +9,9 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.LongStream;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
@@ -64,14 +62,6 @@ public final class BelowZeroRetrogen {
     private BelowZeroRetrogen(ChunkStatus chunkStatus, Optional<BitSet> optional) {
         this.targetStatus = chunkStatus;
         this.missingBedrock = optional.orElse(EMPTY);
-    }
-
-    @Nullable
-    public static BelowZeroRetrogen read(CompoundTag compoundTag) {
-        ChunkStatus chunkStatus = ChunkStatus.byName(compoundTag.getString("target_status"));
-        return chunkStatus == ChunkStatus.EMPTY
-            ? null
-            : new BelowZeroRetrogen(chunkStatus, Optional.of(BitSet.valueOf(compoundTag.getLongArray("missing_bedrock"))));
     }
 
     public static void replaceOldBedrock(ProtoChunk protoChunk) {

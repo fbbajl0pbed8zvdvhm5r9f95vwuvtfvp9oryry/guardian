@@ -2,7 +2,6 @@ package com.mojang.blaze3d.pipeline;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.GpuOutOfMemoryException;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
@@ -28,21 +27,14 @@ public class MainTarget extends RenderTarget {
     private void createFrameBuffer(int i, int j) {
         MainTarget.Dimension dimension = this.allocateAttachments(i, j);
         if (this.colorTexture != null && this.depthTexture != null) {
-            this.frameBufferId = GlStateManager.glGenFramebuffers();
-            GlStateManager._glBindFramebuffer(36160, this.frameBufferId);
             this.colorTexture.setTextureFilter(FilterMode.NEAREST, false);
             this.colorTexture.setAddressMode(AddressMode.CLAMP_TO_EDGE);
-            GlStateManager._glFramebufferTexture2D(36160, 36064, 3553, this.colorTexture.glId(), 0);
             this.colorTexture.setTextureFilter(FilterMode.NEAREST, false);
             this.colorTexture.setAddressMode(AddressMode.CLAMP_TO_EDGE);
-            GlStateManager._glFramebufferTexture2D(36160, 36096, 3553, this.depthTexture.glId(), 0);
-            GlStateManager._bindTexture(0);
             this.viewWidth = dimension.width;
             this.viewHeight = dimension.height;
             this.width = dimension.width;
             this.height = dimension.height;
-            this.checkStatus();
-            GlStateManager._glBindFramebuffer(36160, 0);
         } else {
             throw new IllegalStateException("Missing color and/or depth textures");
         }
@@ -80,11 +72,8 @@ public class MainTarget extends RenderTarget {
 
     @Nullable
     private GpuTexture allocateColorAttachment(MainTarget.Dimension dimension) {
-        RenderSystem.assertOnRenderThread();
-        GlStateManager._getError();
-
         try {
-            return new GpuTexture(() -> this.label + " / Color", TextureFormat.RGBA8, dimension.width, dimension.height, 1);
+            return RenderSystem.getDevice().createTexture(() -> this.label + " / Color", TextureFormat.RGBA8, dimension.width, dimension.height, 1);
         } catch (GpuOutOfMemoryException gpuOutOfMemoryException) {
             return null;
         }
@@ -92,11 +81,8 @@ public class MainTarget extends RenderTarget {
 
     @Nullable
     private GpuTexture allocateDepthAttachment(MainTarget.Dimension dimension) {
-        RenderSystem.assertOnRenderThread();
-        GlStateManager._getError();
-
         try {
-            return new GpuTexture(() -> this.label + " / Depth", TextureFormat.DEPTH32, dimension.width, dimension.height, 1);
+            return RenderSystem.getDevice().createTexture(() -> this.label + " / Depth", TextureFormat.DEPTH32, dimension.width, dimension.height, 1);
         } catch (GpuOutOfMemoryException gpuOutOfMemoryException) {
             return null;
         }
@@ -114,7 +100,7 @@ public class MainTarget extends RenderTarget {
 
         static List<MainTarget.Dimension> listWithFallback(int i, int j) {
             RenderSystem.assertOnRenderThread();
-            int k = RenderSystem.maxSupportedTextureSize();
+            int k = RenderSystem.getDevice().getMaxTextureSize();
             return i > 0 && i <= k && j > 0 && j <= k
                 ? ImmutableList.of(new MainTarget.Dimension(i, j), MainTarget.DEFAULT_DIMENSIONS)
                 : ImmutableList.of(MainTarget.DEFAULT_DIMENSIONS);

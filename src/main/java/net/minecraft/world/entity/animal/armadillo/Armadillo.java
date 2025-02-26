@@ -256,9 +256,7 @@ public class Armadillo extends Animal {
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
         this.switchToState(compoundTag.read("state", Armadillo.ArmadilloState.CODEC).orElse(Armadillo.ArmadilloState.IDLE));
-        if (compoundTag.contains("scute_time")) {
-            this.scuteTime = compoundTag.getInt("scute_time");
-        }
+        compoundTag.getInt("scute_time").ifPresent(integer -> this.scuteTime = integer);
     }
 
     public void rollUp() {

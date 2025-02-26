@@ -73,9 +73,15 @@ public class ArmorStand extends LivingEntity {
     public static final EntityDataAccessor<Rotations> DATA_LEFT_LEG_POSE = SynchedEntityData.defineId(ArmorStand.class, EntityDataSerializers.ROTATIONS);
     public static final EntityDataAccessor<Rotations> DATA_RIGHT_LEG_POSE = SynchedEntityData.defineId(ArmorStand.class, EntityDataSerializers.ROTATIONS);
     private static final Predicate<Entity> RIDABLE_MINECARTS = entity -> entity instanceof AbstractMinecart abstractMinecart && abstractMinecart.isRideable();
-    private boolean invisible;
+    private static final boolean DEFAULT_INVISIBLE = false;
+    private static final int DEFAULT_DISABLED_SLOTS = 0;
+    private static final boolean DEFAULT_SMALL = false;
+    private static final boolean DEFAULT_SHOW_ARMS = false;
+    private static final boolean DEFAULT_NO_BASE_PLATE = false;
+    private static final boolean DEFAULT_MARKER = false;
+    private boolean invisible = false;
     public long lastHit;
-    private int disabledSlots;
+    private int disabledSlots = 0;
     private Rotations headPose = DEFAULT_HEAD_POSE;
     private Rotations bodyPose = DEFAULT_BODY_POSE;
     private Rotations leftArmPose = DEFAULT_LEFT_ARM_POSE;
@@ -149,15 +155,14 @@ public class ArmorStand extends LivingEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setInvisible(compoundTag.getBoolean("Invisible"));
-        this.setSmall(compoundTag.getBoolean("Small"));
-        this.setShowArms(compoundTag.getBoolean("ShowArms"));
-        this.disabledSlots = compoundTag.getInt("DisabledSlots");
-        this.setNoBasePlate(compoundTag.getBoolean("NoBasePlate"));
-        this.setMarker(compoundTag.getBoolean("Marker"));
+        this.setInvisible(compoundTag.getBooleanOr("Invisible", false));
+        this.setSmall(compoundTag.getBooleanOr("Small", false));
+        this.setShowArms(compoundTag.getBooleanOr("ShowArms", false));
+        this.disabledSlots = compoundTag.getIntOr("DisabledSlots", 0);
+        this.setNoBasePlate(compoundTag.getBooleanOr("NoBasePlate", false));
+        this.setMarker(compoundTag.getBooleanOr("Marker", false));
         this.noPhysics = !this.hasPhysics();
-        CompoundTag compoundTag2 = compoundTag.getCompound("Pose");
-        this.readPose(compoundTag2);
+        this.readPose(compoundTag.getCompoundOrEmpty("Pose"));
     }
 
     private void readPose(CompoundTag compoundTag) {

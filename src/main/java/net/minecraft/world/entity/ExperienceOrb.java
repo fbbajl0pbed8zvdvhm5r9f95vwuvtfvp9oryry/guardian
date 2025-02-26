@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -30,7 +31,11 @@ public class ExperienceOrb extends Entity {
     private static final int MAX_FOLLOW_DIST = 8;
     private static final int ORB_GROUPS_PER_AREA = 40;
     private static final double ORB_MERGE_DISTANCE = 0.5;
-    private int age;
+    private static final short DEFAULT_HEALTH = 5;
+    private static final short DEFAULT_AGE = 0;
+    private static final short DEFAULT_VALUE = 0;
+    private static final int DEFAULT_COUNT = 1;
+    private int age = 0;
     private int health = 5;
     private int count = 1;
     @Nullable
@@ -232,10 +237,10 @@ public class ExperienceOrb extends Entity {
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
-        this.health = compoundTag.getShort("Health");
-        this.age = compoundTag.getShort("Age");
-        this.setValue(compoundTag.getShort("Value"));
-        this.count = Math.max(compoundTag.getInt("Count"), 1);
+        this.health = compoundTag.getShortOr("Health", (short)5);
+        this.age = compoundTag.getShortOr("Age", (short)0);
+        this.setValue(compoundTag.getShortOr("Value", (short)0));
+        this.count = compoundTag.read("Count", ExtraCodecs.POSITIVE_INT).orElse(1);
     }
 
     @Override

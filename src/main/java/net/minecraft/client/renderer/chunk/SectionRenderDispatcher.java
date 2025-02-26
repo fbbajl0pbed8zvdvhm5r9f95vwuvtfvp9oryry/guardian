@@ -3,14 +3,19 @@ package net.minecraft.client.renderer.chunk;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
+import com.mojang.blaze3d.buffers.BufferType;
 import com.mojang.blaze3d.buffers.BufferUsage;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.VertexBuffer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -22,7 +27,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -55,11 +59,11 @@ import net.minecraft.world.phys.Vec3;
 @Environment(EnvType.CLIENT)
 public class SectionRenderDispatcher {
     private final CompileTaskDynamicQueue compileQueue = new CompileTaskDynamicQueue();
-    private final Queue<Runnable> toUpload = Queues.newConcurrentLinkedQueue();
+    final Queue<Runnable> toUpload = Queues.newConcurrentLinkedQueue();
     final SectionBufferBuilderPack fixedBuffers;
     private final SectionBufferBuilderPool bufferPool;
     private volatile int toBatchCount;
-    private volatile boolean closed;
+    volatile boolean closed;
     private final ConsecutiveExecutor consecutiveExecutor;
     private final TracingExecutor executor;
     ClientLevel level;
@@ -171,34 +175,6 @@ public class SectionRenderDispatcher {
         }
     }
 
-    public CompletableFuture<Void> uploadSectionLayer(MeshData meshData, VertexBuffer vertexBuffer) {
-        return this.closed ? CompletableFuture.completedFuture(null) : CompletableFuture.runAsync(() -> {
-            if (vertexBuffer.isInvalid()) {
-                meshData.close();
-            } else {
-                try (Zone zone = Profiler.get().zone("Upload Section Layer")) {
-                    vertexBuffer.bind();
-                    vertexBuffer.upload(meshData);
-                    VertexBuffer.unbind();
-                }
-            }
-        }, this.toUpload::add);
-    }
-
-    public CompletableFuture<Void> uploadSectionIndexBuffer(ByteBufferBuilder.Result result, VertexBuffer vertexBuffer) {
-        return this.closed ? CompletableFuture.completedFuture(null) : CompletableFuture.runAsync(() -> {
-            if (vertexBuffer.isInvalid()) {
-                result.close();
-            } else {
-                try (Zone zone = Profiler.get().zone("Upload Section Indices")) {
-                    vertexBuffer.bind();
-                    vertexBuffer.uploadIndexBuffer(result);
-                    VertexBuffer.unbind();
-                }
-            }
-        }, this.toUpload::add);
-    }
-
     private void clearBatchQueue() {
         this.compileQueue.clear();
         this.toBatchCount = 0;
@@ -264,9 +240,7 @@ public class SectionRenderDispatcher {
         @Nullable
         private SectionRenderDispatcher.RenderSection.ResortTransparencyTask lastResortTransparencyTask;
         private final Set<BlockEntity> globalBlockEntities = Sets.newHashSet();
-        private final Map<RenderType, VertexBuffer> buffers = RenderType.chunkBufferLayers()
-            .stream()
-            .collect(Collectors.toMap(renderType -> (RenderType)renderType, renderType -> new VertexBuffer(BufferUsage.STATIC_WRITE)));
+        private final Map<RenderType, SectionRenderDispatcher.SectionBuffers> buffers = new HashMap<>();
         private AABB bb;
         private boolean dirty = true;
         volatile long sectionNode = SectionPos.asLong(-1, -1, -1);
@@ -301,8 +275,158 @@ public class SectionRenderDispatcher {
             return this.bb;
         }
 
-        public VertexBuffer getBuffer(RenderType renderType) {
+        @Nullable
+        public SectionRenderDispatcher.SectionBuffers getBuffers(RenderType renderType) {
             return this.buffers.get(renderType);
+        }
+
+        public CompletableFuture<Void> uploadSectionLayer(RenderType renderType, MeshData meshData) {
+            if (SectionRenderDispatcher.this.closed) {
+                meshData.close();
+                return CompletableFuture.completedFuture(null);
+            } else {
+                return CompletableFuture.runAsync(
+                    () -> {
+                        try (Zone zone = Profiler.get().zone("Upload Section Layer")) {
+                            CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+                            if (this.buffers.containsKey(renderType)) {
+                                SectionRenderDispatcher.SectionBuffers sectionBuffers = this.buffers.get(renderType);
+                                if (sectionBuffers.vertexBuffer.size() < meshData.vertexBuffer().remaining()) {
+                                    sectionBuffers.vertexBuffer.close();
+                                    sectionBuffers.setVertexBuffer(
+                                        RenderSystem.getDevice()
+                                            .createBuffer(
+                                                () -> "Section vertex buffer - layer: "
+                                                    + renderType.getName()
+                                                    + "; cords: "
+                                                    + SectionPos.x(this.sectionNode)
+                                                    + ", "
+                                                    + SectionPos.y(this.sectionNode)
+                                                    + ", "
+                                                    + SectionPos.z(this.sectionNode),
+                                                BufferType.VERTICES,
+                                                BufferUsage.STATIC_WRITE,
+                                                meshData.vertexBuffer()
+                                            )
+                                    );
+                                } else {
+                                    commandEncoder.writeToBuffer(sectionBuffers.vertexBuffer, meshData.vertexBuffer(), 0);
+                                }
+
+                                if (meshData.indexBuffer() != null) {
+                                    if (sectionBuffers.indexBuffer != null && sectionBuffers.indexBuffer.size() >= meshData.indexBuffer().remaining()) {
+                                        commandEncoder.writeToBuffer(sectionBuffers.indexBuffer, meshData.indexBuffer(), 0);
+                                    } else {
+                                        if (sectionBuffers.indexBuffer != null) {
+                                            sectionBuffers.indexBuffer.close();
+                                        }
+
+                                        sectionBuffers.setIndexBuffer(
+                                            RenderSystem.getDevice()
+                                                .createBuffer(
+                                                    () -> "Section index buffer - layer: "
+                                                        + renderType.getName()
+                                                        + "; cords: "
+                                                        + SectionPos.x(this.sectionNode)
+                                                        + ", "
+                                                        + SectionPos.y(this.sectionNode)
+                                                        + ", "
+                                                        + SectionPos.z(this.sectionNode),
+                                                    BufferType.INDICES,
+                                                    BufferUsage.STATIC_WRITE,
+                                                    meshData.indexBuffer()
+                                                )
+                                        );
+                                    }
+                                } else if (sectionBuffers.indexBuffer != null) {
+                                    sectionBuffers.indexBuffer.close();
+                                    sectionBuffers.setIndexBuffer(null);
+                                }
+
+                                sectionBuffers.setIndexCount(meshData.drawState().indexCount());
+                                sectionBuffers.setIndexType(meshData.drawState().indexType());
+                            } else {
+                                GpuBuffer gpuBuffer = RenderSystem.getDevice()
+                                    .createBuffer(
+                                        () -> "Section vertex buffer - layer: "
+                                            + renderType.getName()
+                                            + "; cords: "
+                                            + SectionPos.x(this.sectionNode)
+                                            + ", "
+                                            + SectionPos.y(this.sectionNode)
+                                            + ", "
+                                            + SectionPos.z(this.sectionNode),
+                                        BufferType.VERTICES,
+                                        BufferUsage.STATIC_WRITE,
+                                        meshData.vertexBuffer()
+                                    );
+                                GpuBuffer gpuBuffer2 = meshData.indexBuffer() != null
+                                    ? RenderSystem.getDevice()
+                                        .createBuffer(
+                                            () -> "Section index buffer - layer: "
+                                                + renderType.getName()
+                                                + "; cords: "
+                                                + SectionPos.x(this.sectionNode)
+                                                + ", "
+                                                + SectionPos.y(this.sectionNode)
+                                                + ", "
+                                                + SectionPos.z(this.sectionNode),
+                                            BufferType.INDICES,
+                                            BufferUsage.STATIC_WRITE,
+                                            meshData.indexBuffer()
+                                        )
+                                    : null;
+                                SectionRenderDispatcher.SectionBuffers sectionBuffers2 = new SectionRenderDispatcher.SectionBuffers(
+                                    gpuBuffer, gpuBuffer2, meshData.drawState().indexCount(), meshData.drawState().indexType()
+                                );
+                                this.buffers.put(renderType, sectionBuffers2);
+                            }
+
+                            meshData.close();
+                        }
+                    },
+                    SectionRenderDispatcher.this.toUpload::add
+                );
+            }
+        }
+
+        public CompletableFuture<Void> uploadSectionIndexBuffer(ByteBufferBuilder.Result result, RenderType renderType) {
+            if (SectionRenderDispatcher.this.closed) {
+                result.close();
+                return CompletableFuture.completedFuture(null);
+            } else {
+                return CompletableFuture.runAsync(
+                    () -> {
+                        try (Zone zone = Profiler.get().zone("Upload Section Indices")) {
+                            SectionRenderDispatcher.SectionBuffers sectionBuffers = this.getBuffers(renderType);
+                            if (sectionBuffers.indexBuffer == null) {
+                                sectionBuffers.setIndexBuffer(
+                                    RenderSystem.getDevice()
+                                        .createBuffer(
+                                            () -> "Section index buffer - layer: "
+                                                + renderType.getName()
+                                                + "; cords: "
+                                                + SectionPos.x(this.sectionNode)
+                                                + ", "
+                                                + SectionPos.y(this.sectionNode)
+                                                + ", "
+                                                + SectionPos.z(this.sectionNode),
+                                            BufferType.INDICES,
+                                            BufferUsage.STATIC_WRITE,
+                                            result.byteBuffer()
+                                        )
+                                );
+                            } else {
+                                CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+                                commandEncoder.writeToBuffer(sectionBuffers.indexBuffer, result.byteBuffer(), 0);
+                            }
+
+                            result.close();
+                        }
+                    },
+                    SectionRenderDispatcher.this.toUpload::add
+                );
+            }
         }
 
         public void setSectionNode(long l) {
@@ -336,7 +460,7 @@ public class SectionRenderDispatcher {
 
         public void releaseBuffers() {
             this.reset();
-            this.buffers.values().forEach(VertexBuffer::close);
+            this.buffers.values().forEach(SectionRenderDispatcher.SectionBuffers::close);
         }
 
         public BlockPos getRenderOrigin() {
@@ -518,7 +642,7 @@ public class SectionRenderDispatcher {
                     compiledSection.transparencyState = results.transparencyState;
                     List<CompletableFuture<Void>> list = new ArrayList<>(results.renderedLayers.size());
                     results.renderedLayers.forEach((renderType, meshData) -> {
-                        list.add(SectionRenderDispatcher.this.uploadSectionLayer(meshData, RenderSection.this.getBuffer(renderType)));
+                        list.add(RenderSection.this.uploadSectionLayer(renderType, meshData));
                         compiledSection.hasBlocks.add(renderType);
                     });
                     return Util.sequenceFailFast(list).handle((listx, throwable) -> {
@@ -585,8 +709,8 @@ public class SectionRenderDispatcher {
                             result.close();
                             return CompletableFuture.completedFuture(SectionRenderDispatcher.SectionTaskResult.CANCELLED);
                         } else {
-                            CompletableFuture<SectionRenderDispatcher.SectionTaskResult> completableFuture = SectionRenderDispatcher.this.uploadSectionIndexBuffer(
-                                    result, RenderSection.this.getBuffer(RenderType.translucent())
+                            CompletableFuture<SectionRenderDispatcher.SectionTaskResult> completableFuture = RenderSection.this.uploadSectionIndexBuffer(
+                                    result, RenderType.translucent()
                                 )
                                 .thenApply(void_ -> SectionRenderDispatcher.SectionTaskResult.CANCELLED);
                             return completableFuture.handle((sectionTaskResult, throwable) -> {
@@ -611,6 +735,63 @@ public class SectionRenderDispatcher {
             @Override
             public void cancel() {
                 this.isCancelled.set(true);
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static final class SectionBuffers implements AutoCloseable {
+        GpuBuffer vertexBuffer;
+        @Nullable
+        GpuBuffer indexBuffer;
+        private int indexCount;
+        private VertexFormat.IndexType indexType;
+
+        public SectionBuffers(GpuBuffer gpuBuffer, @Nullable GpuBuffer gpuBuffer2, int i, VertexFormat.IndexType indexType) {
+            this.vertexBuffer = gpuBuffer;
+            this.indexBuffer = gpuBuffer2;
+            this.indexCount = i;
+            this.indexType = indexType;
+        }
+
+        public GpuBuffer getVertexBuffer() {
+            return this.vertexBuffer;
+        }
+
+        @Nullable
+        public GpuBuffer getIndexBuffer() {
+            return this.indexBuffer;
+        }
+
+        public void setIndexBuffer(@Nullable GpuBuffer gpuBuffer) {
+            this.indexBuffer = gpuBuffer;
+        }
+
+        public int getIndexCount() {
+            return this.indexCount;
+        }
+
+        public VertexFormat.IndexType getIndexType() {
+            return this.indexType;
+        }
+
+        public void setIndexType(VertexFormat.IndexType indexType) {
+            this.indexType = indexType;
+        }
+
+        public void setIndexCount(int i) {
+            this.indexCount = i;
+        }
+
+        public void setVertexBuffer(GpuBuffer gpuBuffer) {
+            this.vertexBuffer = gpuBuffer;
+        }
+
+        @Override
+        public void close() {
+            this.vertexBuffer.close();
+            if (this.indexBuffer != null) {
+                this.indexBuffer.close();
             }
         }
     }

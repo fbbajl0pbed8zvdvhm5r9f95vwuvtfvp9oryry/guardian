@@ -81,10 +81,11 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
         }
 
         this.item = itemStack;
-        if (compoundTag.contains("ticks_since_song_started", 4)) {
-            JukeboxSong.fromStack(provider, this.item)
-                .ifPresent(holder -> this.jukeboxSongPlayer.setSongWithoutPlaying((Holder<JukeboxSong>)holder, compoundTag.getLong("ticks_since_song_started")));
-        }
+        compoundTag.getLong("ticks_since_song_started")
+            .ifPresent(
+                long_ -> JukeboxSong.fromStack(provider, this.item)
+                    .ifPresent(holder -> this.jukeboxSongPlayer.setSongWithoutPlaying((Holder<JukeboxSong>)holder, long_))
+            );
     }
 
     @Override

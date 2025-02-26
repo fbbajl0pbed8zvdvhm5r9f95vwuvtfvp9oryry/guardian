@@ -447,7 +447,7 @@ public class RealmsMainScreen extends RealmsScreen {
         Minecraft minecraft = Minecraft.getInstance();
         CompletableFuture.<T>supplyAsync(() -> {
             try {
-                return realmsCall.request(RealmsClient.create(minecraft));
+                return realmsCall.request(RealmsClient.getOrCreate(minecraft));
             } catch (RealmsServiceException realmsServiceException) {
                 throw new RuntimeException(realmsServiceException);
             }
@@ -466,7 +466,7 @@ public class RealmsMainScreen extends RealmsScreen {
     private void pingRegions() {
         new Thread(() -> {
             List<RegionPingResult> list = Ping.pingAllRegions();
-            RealmsClient realmsClient = RealmsClient.create();
+            RealmsClient realmsClient = RealmsClient.getOrCreate();
             PingResult pingResult = new PingResult();
             pingResult.pingResults = list;
             pingResult.realmIds = this.getOwnedNonExpiredRealmIds();
@@ -522,7 +522,7 @@ public class RealmsMainScreen extends RealmsScreen {
                 @Override
                 public void run() {
                     try {
-                        RealmsClient realmsClient = RealmsClient.create();
+                        RealmsClient realmsClient = RealmsClient.getOrCreate();
                         realmsClient.uninviteMyselfFrom(realmsServer.id);
                         RealmsMainScreen.this.minecraft.execute(RealmsMainScreen::refreshServerList);
                     } catch (RealmsServiceException realmsServiceException) {

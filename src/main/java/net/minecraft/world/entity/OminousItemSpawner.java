@@ -116,7 +116,7 @@ public class OminousItemSpawner extends Entity {
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         this.setItem(compoundTag.read("item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY));
-        this.spawnItemAfterTicks = compoundTag.getLong("spawn_item_after_ticks");
+        this.spawnItemAfterTicks = compoundTag.getLongOr("spawn_item_after_ticks", 0L);
     }
 
     @Override

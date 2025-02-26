@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -367,7 +368,7 @@ public class WorldUpgrader implements AutoCloseable {
                 CompoundTag compoundTag2 = chunkStorage.upgradeChunkTag(
                     resourceKey, () -> WorldUpgrader.this.overworldDataStorage, compoundTag, chunkGenerator.getTypeNameForDataFixer()
                 );
-                ChunkPos chunkPos2 = new ChunkPos(compoundTag2.getInt("xPos"), compoundTag2.getInt("zPos"));
+                ChunkPos chunkPos2 = new ChunkPos(compoundTag2.getIntOr("xPos", 0), compoundTag2.getIntOr("zPos", 0));
                 if (!chunkPos2.equals(chunkPos)) {
                     WorldUpgrader.LOGGER.warn("Chunk {} has invalid position {}", chunkPos, chunkPos2);
                 }
@@ -378,14 +379,17 @@ public class WorldUpgrader implements AutoCloseable {
                     compoundTag2.remove("Heightmaps");
                     bl = bl || compoundTag2.contains("isLightOn");
                     compoundTag2.remove("isLightOn");
-                    ListTag listTag = compoundTag2.getList("sections", 10);
+                    ListTag listTag = compoundTag2.getListOrEmpty("sections");
 
                     for (int j = 0; j < listTag.size(); j++) {
-                        CompoundTag compoundTag3 = listTag.getCompound(j);
-                        bl = bl || compoundTag3.contains("BlockLight");
-                        compoundTag3.remove("BlockLight");
-                        bl = bl || compoundTag3.contains("SkyLight");
-                        compoundTag3.remove("SkyLight");
+                        Optional<CompoundTag> optional = listTag.getCompound(j);
+                        if (!optional.isEmpty()) {
+                            CompoundTag compoundTag3 = optional.get();
+                            bl = bl || compoundTag3.contains("BlockLight");
+                            compoundTag3.remove("BlockLight");
+                            bl = bl || compoundTag3.contains("SkyLight");
+                            compoundTag3.remove("SkyLight");
+                        }
                     }
                 }
 

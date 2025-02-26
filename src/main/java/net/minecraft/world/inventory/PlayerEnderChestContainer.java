@@ -32,8 +32,8 @@ public class PlayerEnderChestContainer extends SimpleContainer {
         }
 
         for (int j = 0; j < listTag.size(); j++) {
-            CompoundTag compoundTag = listTag.getCompound(j);
-            int k = compoundTag.getByte("Slot") & 255;
+            CompoundTag compoundTag = listTag.getCompoundOrEmpty(j);
+            int k = compoundTag.getByteOr("Slot", (byte)0) & 255;
             if (k >= 0 && k < this.getContainerSize()) {
                 this.setItem(k, ItemStack.parse(provider, compoundTag).orElse(ItemStack.EMPTY));
             }

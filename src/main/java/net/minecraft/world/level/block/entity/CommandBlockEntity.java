@@ -18,9 +18,12 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
 public class CommandBlockEntity extends BlockEntity {
-    private boolean powered;
-    private boolean auto;
-    private boolean conditionMet;
+    private static final boolean DEFAULT_POWERED = false;
+    private static final boolean DEFAULT_CONDITION_MET = false;
+    private static final boolean DEFAULT_AUTOMATIC = false;
+    private boolean powered = false;
+    private boolean auto = false;
+    private boolean conditionMet = false;
     private final BaseCommandBlock commandBlock = new BaseCommandBlock() {
         @Override
         public void setCommand(String string) {
@@ -83,9 +86,9 @@ public class CommandBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
         this.commandBlock.load(compoundTag, provider);
-        this.powered = compoundTag.getBoolean("powered");
-        this.conditionMet = compoundTag.getBoolean("conditionMet");
-        this.setAutomatic(compoundTag.getBoolean("auto"));
+        this.powered = compoundTag.getBooleanOr("powered", false);
+        this.conditionMet = compoundTag.getBooleanOr("conditionMet", false);
+        this.setAutomatic(compoundTag.getBooleanOr("auto", false));
     }
 
     public BaseCommandBlock getCommandBlock() {

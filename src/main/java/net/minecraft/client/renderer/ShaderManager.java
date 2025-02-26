@@ -6,17 +6,21 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
+import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.preprocessor.GlslPreprocessor;
-import com.mojang.blaze3d.shaders.CompiledShader;
+import com.mojang.blaze3d.shaders.ShaderType;
+import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.JsonOps;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import java.io.IOException;
 import java.io.Reader;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -33,7 +37,6 @@ import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.apache.commons.io.IOUtils;
@@ -61,9 +64,9 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
 
         for (Entry<ResourceLocation, Resource> entry : map.entrySet()) {
             ResourceLocation resourceLocation = entry.getKey();
-            CompiledShader.Type type = CompiledShader.Type.byLocation(resourceLocation);
-            if (type != null) {
-                loadShader(resourceLocation, entry.getValue(), type, map, builder);
+            ShaderType shaderType = ShaderType.byLocation(resourceLocation);
+            if (shaderType != null) {
+                loadShader(resourceLocation, entry.getValue(), shaderType, map, builder);
             }
         }
 
@@ -79,16 +82,16 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
     private static void loadShader(
         ResourceLocation resourceLocation,
         Resource resource,
-        CompiledShader.Type type,
+        ShaderType shaderType,
         Map<ResourceLocation, Resource> map,
         Builder<ShaderManager.ShaderSourceKey, String> builder
     ) {
-        ResourceLocation resourceLocation2 = type.idConverter().fileToId(resourceLocation);
+        ResourceLocation resourceLocation2 = shaderType.idConverter().fileToId(resourceLocation);
         GlslPreprocessor glslPreprocessor = createPreprocessor(map, resourceLocation);
 
         try (Reader reader = resource.openAsReader()) {
             String string = IOUtils.toString(reader);
-            builder.put(new ShaderManager.ShaderSourceKey(resourceLocation2, type), String.join("", glslPreprocessor.process(string)));
+            builder.put(new ShaderManager.ShaderSourceKey(resourceLocation2, shaderType), String.join("", glslPreprocessor.process(string)));
         } catch (IOException iOException) {
             LOGGER.error("Failed to load shader source at {}", resourceLocation, iOException);
         }
@@ -139,27 +142,28 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
     }
 
     private static boolean isShader(ResourceLocation resourceLocation) {
-        return CompiledShader.Type.byLocation(resourceLocation) != null || resourceLocation.getPath().endsWith(".glsl");
+        return ShaderType.byLocation(resourceLocation) != null || resourceLocation.getPath().endsWith(".glsl");
     }
 
     protected void apply(ShaderManager.Configs configs, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         ShaderManager.CompilationCache compilationCache = new ShaderManager.CompilationCache(configs);
         Set<RenderPipeline> set = new HashSet<>(RenderPipelines.getStaticPipelines());
-        Map<RenderPipeline, ShaderManager.CompilationException> map = new HashMap<>();
+        List<ResourceLocation> list = new ArrayList<>();
+        GpuDevice gpuDevice = RenderSystem.getDevice();
+        gpuDevice.clearPipelineCache();
 
         for (RenderPipeline renderPipeline : set) {
-            try {
-                compilationCache.programs.put(renderPipeline.getLocation(), Optional.of(compilationCache.compileProgram(renderPipeline)));
-            } catch (ShaderManager.CompilationException compilationException) {
-                map.put(renderPipeline, compilationException);
+            CompiledRenderPipeline compiledRenderPipeline = gpuDevice.precompilePipeline(renderPipeline, compilationCache::getShaderSource);
+            if (!compiledRenderPipeline.isValid()) {
+                list.add(renderPipeline.getLocation());
             }
         }
 
-        if (!map.isEmpty()) {
-            compilationCache.close();
+        if (!list.isEmpty()) {
+            gpuDevice.clearPipelineCache();
             throw new RuntimeException(
                 "Failed to load required shader programs:\n"
-                    + map.entrySet().stream().map(entry -> " - " + entry.getKey() + ": " + entry.getValue().getMessage()).collect(Collectors.joining("\n"))
+                    + list.stream().map(resourceLocation -> " - " + resourceLocation).collect(Collectors.joining("\n"))
             );
         }
 
@@ -179,64 +183,6 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
         }
     }
 
-    public void preloadForStartup(ResourceProvider resourceProvider, RenderPipeline... renderPipelines) throws IOException, ShaderManager.CompilationException {
-        for (RenderPipeline renderPipeline : renderPipelines) {
-            ShaderDefines shaderDefines = renderPipeline.getShaderDefines();
-            CompiledShader compiledShader = this.preloadShader(resourceProvider, renderPipeline.getVertexShader(), CompiledShader.Type.VERTEX, shaderDefines);
-            CompiledShader compiledShader2 = this.preloadShader(
-                resourceProvider, renderPipeline.getFragmentShader(), CompiledShader.Type.FRAGMENT, shaderDefines
-            );
-            CompiledShaderProgram compiledShaderProgram = linkProgram(renderPipeline, compiledShader, compiledShader2);
-            this.compilationCache.programs.put(renderPipeline.getLocation(), Optional.of(compiledShaderProgram));
-        }
-    }
-
-    private CompiledShader preloadShader(
-        ResourceProvider resourceProvider, ResourceLocation resourceLocation, CompiledShader.Type type, ShaderDefines shaderDefines
-    ) throws IOException, ShaderManager.CompilationException {
-        ResourceLocation resourceLocation2 = type.idConverter().idToFile(resourceLocation);
-
-        CompiledShader var10;
-        try (Reader reader = resourceProvider.getResourceOrThrow(resourceLocation2).openAsReader()) {
-            String string = IOUtils.toString(reader);
-            String string2 = GlslPreprocessor.injectDefines(string, shaderDefines);
-            CompiledShader compiledShader = CompiledShader.compile(resourceLocation, type, string2);
-            this.compilationCache.shaders.put(new ShaderManager.ShaderCompilationKey(resourceLocation, type, shaderDefines), compiledShader);
-            var10 = compiledShader;
-        }
-
-        return var10;
-    }
-
-    @Nullable
-    public CompiledShaderProgram getProgram(RenderPipeline renderPipeline) {
-        try {
-            return this.compilationCache.getOrCompileProgram(renderPipeline);
-        } catch (ShaderManager.CompilationException compilationException) {
-            LOGGER.error("Failed to load shader program: {}", renderPipeline, compilationException);
-            this.compilationCache.programs.put(renderPipeline.getLocation(), Optional.empty());
-            this.tryTriggerRecovery(compilationException);
-            return null;
-        }
-    }
-
-    public CompiledShaderProgram getProgramForLoading(RenderPipeline renderPipeline) throws ShaderManager.CompilationException {
-        CompiledShaderProgram compiledShaderProgram = this.compilationCache.getOrCompileProgram(renderPipeline);
-        if (compiledShaderProgram == null) {
-            throw new ShaderManager.CompilationException("Shader for pipeline '" + renderPipeline + "' could not be found");
-        } else {
-            return compiledShaderProgram;
-        }
-    }
-
-    static CompiledShaderProgram linkProgram(RenderPipeline renderPipeline, CompiledShader compiledShader, CompiledShader compiledShader2) throws ShaderManager.CompilationException {
-        CompiledShaderProgram compiledShaderProgram = CompiledShaderProgram.link(
-            compiledShader, compiledShader2, renderPipeline.getVertexFormat(), renderPipeline.toString()
-        );
-        compiledShaderProgram.setupUniforms(renderPipeline.getUniforms(), renderPipeline.getSamplers());
-        return compiledShaderProgram;
-    }
-
     @Nullable
     public PostChain getPostChain(ResourceLocation resourceLocation, Set<ResourceLocation> set) {
         try {
@@ -254,56 +200,18 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
         this.compilationCache.close();
     }
 
+    public String getShader(ResourceLocation resourceLocation, ShaderType shaderType) {
+        return this.compilationCache.getShaderSource(resourceLocation, shaderType);
+    }
+
     @Environment(EnvType.CLIENT)
     class CompilationCache implements AutoCloseable {
         private final ShaderManager.Configs configs;
-        final Map<ResourceLocation, Optional<CompiledShaderProgram>> programs = new HashMap<>();
-        final Map<ShaderManager.ShaderCompilationKey, CompiledShader> shaders = new HashMap<>();
         final Map<ResourceLocation, Optional<PostChain>> postChains = new HashMap<>();
         boolean triggeredRecovery;
 
         CompilationCache(final ShaderManager.Configs configs) {
             this.configs = configs;
-        }
-
-        @Nullable
-        public CompiledShaderProgram getOrCompileProgram(RenderPipeline renderPipeline) throws ShaderManager.CompilationException {
-            Optional<CompiledShaderProgram> optional = this.programs.get(renderPipeline.getLocation());
-            if (optional != null) {
-                return optional.orElse(null);
-            }
-
-            CompiledShaderProgram compiledShaderProgram = this.compileProgram(renderPipeline);
-            this.programs.put(renderPipeline.getLocation(), Optional.of(compiledShaderProgram));
-            return compiledShaderProgram;
-        }
-
-        CompiledShaderProgram compileProgram(RenderPipeline renderPipeline) throws ShaderManager.CompilationException {
-            ShaderDefines shaderDefines = renderPipeline.getShaderDefines();
-            CompiledShader compiledShader = this.getOrCompileShader(renderPipeline.getVertexShader(), CompiledShader.Type.VERTEX, shaderDefines);
-            CompiledShader compiledShader2 = this.getOrCompileShader(renderPipeline.getFragmentShader(), CompiledShader.Type.FRAGMENT, shaderDefines);
-            return ShaderManager.linkProgram(renderPipeline, compiledShader, compiledShader2);
-        }
-
-        public CompiledShader getOrCompileShader(ResourceLocation resourceLocation, CompiledShader.Type type, ShaderDefines shaderDefines) throws ShaderManager.CompilationException {
-            ShaderManager.ShaderCompilationKey shaderCompilationKey = new ShaderManager.ShaderCompilationKey(resourceLocation, type, shaderDefines);
-            CompiledShader compiledShader = this.shaders.get(shaderCompilationKey);
-            if (compiledShader == null) {
-                compiledShader = this.compileShader(shaderCompilationKey);
-                this.shaders.put(shaderCompilationKey, compiledShader);
-            }
-
-            return compiledShader;
-        }
-
-        private CompiledShader compileShader(ShaderManager.ShaderCompilationKey shaderCompilationKey) throws ShaderManager.CompilationException {
-            String string = this.configs.shaderSources.get(new ShaderManager.ShaderSourceKey(shaderCompilationKey.id, shaderCompilationKey.type));
-            if (string == null) {
-                throw new ShaderManager.CompilationException("Could not find shader: " + shaderCompilationKey);
-            }
-
-            String string2 = GlslPreprocessor.injectDefines(string, shaderCompilationKey.defines);
-            return CompiledShader.compile(shaderCompilationKey.id, shaderCompilationKey.type, string2);
         }
 
         @Nullable
@@ -323,18 +231,17 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
             if (postChainConfig == null) {
                 throw new ShaderManager.CompilationException("Could not find post chain with id: " + resourceLocation);
             } else {
-                return PostChain.load(postChainConfig, ShaderManager.this.textureManager, ShaderManager.this, set, resourceLocation);
+                return PostChain.load(postChainConfig, ShaderManager.this.textureManager, set, resourceLocation);
             }
         }
 
         @Override
         public void close() {
-            RenderSystem.assertOnRenderThread();
-            this.programs.values().forEach(optional -> optional.ifPresent(CompiledShaderProgram::close));
-            this.shaders.values().forEach(CompiledShader::close);
-            this.programs.clear();
-            this.shaders.clear();
             this.postChains.clear();
+        }
+
+        public String getShaderSource(ResourceLocation resourceLocation, ShaderType shaderType) {
+            return this.configs.shaderSources.get(new ShaderManager.ShaderSourceKey(resourceLocation, shaderType));
         }
     }
 
@@ -351,16 +258,7 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
     }
 
     @Environment(EnvType.CLIENT)
-    record ShaderCompilationKey(ResourceLocation id, CompiledShader.Type type, ShaderDefines defines) {
-        @Override
-        public String toString() {
-            String string = this.id + " (" + this.type + ")";
-            return !this.defines.isEmpty() ? string + " with " + this.defines : string;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    record ShaderSourceKey(ResourceLocation id, CompiledShader.Type type) {
+    record ShaderSourceKey(ResourceLocation id, ShaderType type) {
         @Override
         public String toString() {
             return this.id + " (" + this.type + ")";

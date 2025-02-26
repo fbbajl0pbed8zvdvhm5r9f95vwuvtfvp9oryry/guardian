@@ -1,14 +1,10 @@
 package net.minecraft.commands.arguments.item;
 
 import com.mojang.brigadier.ImmutableStringReader;
-import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Decoder;
@@ -18,7 +14,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -37,11 +32,11 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.parsing.packrat.commands.Grammar;
+import net.minecraft.util.parsing.packrat.commands.ParserBasedArgument;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-public class ItemPredicateArgument implements ArgumentType<ItemPredicateArgument.Result> {
+public class ItemPredicateArgument extends ParserBasedArgument<ItemPredicateArgument.Result> {
     private static final Collection<String> EXAMPLES = Arrays.asList("stick", "minecraft:stick", "#stick", "#stick{foo:'bar'}");
     static final DynamicCommandExceptionType ERROR_UNKNOWN_ITEM = new DynamicCommandExceptionType(
         object -> Component.translatableEscape("argument.item.id.invalid", object)
@@ -80,28 +75,17 @@ public class ItemPredicateArgument implements ArgumentType<ItemPredicateArgument
                 ItemPredicateArgument.PredicateWrapper::id, predicateWrapper -> (ItemPredicateArgument.PredicateWrapper)predicateWrapper
             )
         );
-    private final Grammar<List<Predicate<ItemStack>>> grammarWithContext;
 
     public ItemPredicateArgument(CommandBuildContext commandBuildContext) {
-        ItemPredicateArgument.Context context = new ItemPredicateArgument.Context(commandBuildContext);
-        this.grammarWithContext = ComponentPredicateParser.createGrammar(context);
+        super(ComponentPredicateParser.createGrammar(new ItemPredicateArgument.Context(commandBuildContext)).mapResult(list -> Util.allOf(list)::test));
     }
 
     public static ItemPredicateArgument itemPredicate(CommandBuildContext commandBuildContext) {
         return new ItemPredicateArgument(commandBuildContext);
     }
 
-    public ItemPredicateArgument.Result parse(StringReader stringReader) throws CommandSyntaxException {
-        return Util.allOf(this.grammarWithContext.parseForCommands(stringReader))::test;
-    }
-
     public static ItemPredicateArgument.Result getItemPredicate(CommandContext<CommandSourceStack> commandContext, String string) {
         return commandContext.getArgument(string, ItemPredicateArgument.Result.class);
-    }
-
-    @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return this.grammarWithContext.parseForSuggestions(suggestionsBuilder);
     }
 
     @Override

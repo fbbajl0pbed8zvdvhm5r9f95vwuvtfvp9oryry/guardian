@@ -98,6 +98,10 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
     private static final int FLAG_STANDING = 32;
     private static final int FLAG_OPEN_MOUTH = 64;
     public static final int INVENTORY_ROWS = 3;
+    private static final int DEFAULT_TEMPER = 0;
+    private static final boolean DEFAULT_EATING_HAYSTACK = false;
+    private static final boolean DEFAULT_BRED = false;
+    private static final boolean DEFAULT_TAME = false;
     private int eatingCounter;
     private int mouthCounter;
     private int standCounter;
@@ -105,7 +109,7 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
     public int sprintCounter;
     protected boolean isJumping;
     protected SimpleContainer inventory;
-    protected int temper;
+    protected int temper = 0;
     protected float playerJumpPendingScale;
     protected boolean allowStandSliding;
     private float eatAnim;
@@ -789,10 +793,10 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setEating(compoundTag.getBoolean("EatingHaystack"));
-        this.setBred(compoundTag.getBoolean("Bred"));
-        this.setTemper(compoundTag.getInt("Temper"));
-        this.setTamed(compoundTag.getBoolean("Tame"));
+        this.setEating(compoundTag.getBooleanOr("EatingHaystack", false));
+        this.setBred(compoundTag.getBooleanOr("Bred", false));
+        this.setTemper(compoundTag.getIntOr("Temper", 0));
+        this.setTamed(compoundTag.getBooleanOr("Tame", false));
         this.owner = EntityReference.readWithOldOwnerConversion(compoundTag, "Owner", this.level());
     }
 

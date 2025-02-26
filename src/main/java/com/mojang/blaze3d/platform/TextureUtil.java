@@ -4,6 +4,7 @@ import com.mojang.blaze3d.DontObfuscate;
 import com.mojang.blaze3d.buffers.BufferType;
 import com.mojang.blaze3d.buffers.BufferUsage;
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.logging.LogUtils;
@@ -60,9 +61,10 @@ public class TextureUtil {
             j += gpuTexture.getFormat().pixelSize() * gpuTexture.getWidth(k) * gpuTexture.getHeight(k);
         }
 
-        GpuBuffer gpuBuffer = new GpuBuffer(BufferType.PIXEL_PACK, BufferUsage.STATIC_READ, j);
+        GpuBuffer gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "Texture output buffer", BufferType.PIXEL_PACK, BufferUsage.STATIC_READ, j);
+        CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
         Runnable runnable = () -> {
-            try (GpuBuffer.ReadView readView = gpuBuffer.read()) {
+            try (GpuBuffer.ReadView readView = commandEncoder.readBuffer(gpuBuffer)) {
                 int jx = 0;
 
                 for (int k = 0; k <= i; k++) {
@@ -94,7 +96,7 @@ public class TextureUtil {
         int l = 0;
 
         for (int m = 0; m <= i; m++) {
-            gpuTexture.copyToBuffer(gpuBuffer, l, () -> {
+            commandEncoder.copyTextureToBuffer(gpuTexture, gpuBuffer, l, () -> {
                 if (atomicInteger.getAndIncrement() == i) {
                     runnable.run();
                 }

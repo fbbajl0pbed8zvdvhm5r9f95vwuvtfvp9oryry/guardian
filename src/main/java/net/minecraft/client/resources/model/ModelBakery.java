@@ -5,7 +5,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
@@ -16,6 +18,7 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
+import net.minecraft.client.renderer.block.model.SingleVariant;
 import net.minecraft.client.renderer.block.model.TextureSlots;
 import net.minecraft.client.renderer.item.ClientItem;
 import net.minecraft.client.renderer.item.ItemModel;
@@ -48,14 +51,14 @@ public class ModelBakery {
     public static final List<RenderType> DESTROY_TYPES = BREAKING_LOCATIONS.stream().map(RenderType::crumbling).collect(Collectors.toList());
     static final Logger LOGGER = LogUtils.getLogger();
     private final EntityModelSet entityModelSet;
-    private final Map<BlockState, BlockStateModel.Unbaked> unbakedBlockStateModels;
+    private final Map<BlockState, BlockStateModel.UnbakedRoot> unbakedBlockStateModels;
     private final Map<ResourceLocation, ClientItem> clientInfos;
     final Map<ResourceLocation, ResolvedModel> resolvedModels;
     final ResolvedModel missingModel;
 
     public ModelBakery(
         EntityModelSet entityModelSet,
-        Map<BlockState, BlockStateModel.Unbaked> map,
+        Map<BlockState, BlockStateModel.UnbakedRoot> map,
         Map<ResourceLocation, ClientItem> map2,
         Map<ResourceLocation, ResolvedModel> map3,
         ResolvedModel resolvedModel
@@ -71,9 +74,9 @@ public class ModelBakery {
         ModelBakery.MissingModels missingModels = ModelBakery.MissingModels.bake(this.missingModel, spriteGetter);
         ModelBakery.ModelBakerImpl modelBakerImpl = new ModelBakery.ModelBakerImpl(spriteGetter);
         CompletableFuture<Map<BlockState, BlockStateModel>> completableFuture = ParallelMapTransform.schedule(
-            this.unbakedBlockStateModels, (blockState, unbaked) -> {
+            this.unbakedBlockStateModels, (blockState, unbakedRoot) -> {
                 try {
-                    return unbaked.bake(modelBakerImpl);
+                    return unbakedRoot.bake(blockState, modelBakerImpl);
                 } catch (Exception exception) {
                     LOGGER.warn("Unable to bake model: '{}': {}", blockState, exception);
                     return null;
@@ -125,6 +128,11 @@ public class ModelBakery {
                 }
 
                 @Override
+                public <T> T compute(ModelBaker.SharedOperationKey<T> sharedOperationKey) {
+                    return sharedOperationKey.compute(this);
+                }
+
+                @Override
                 public SpriteGetter sprites() {
                     return spriteGetter;
                 }
@@ -135,7 +143,7 @@ public class ModelBakery {
             ItemTransforms itemTransforms = resolvedModel.getTopTransforms();
             QuadCollection quadCollection = resolvedModel.bakeTopGeometry(textureSlots, modelBaker, BlockModelRotation.X0_Y0);
             TextureAtlasSprite textureAtlasSprite = resolvedModel.resolveParticleSprite(textureSlots, modelBaker);
-            BlockStateModel blockStateModel = new SimpleModelWrapper(quadCollection, bl, textureAtlasSprite);
+            BlockStateModel blockStateModel = new SingleVariant(new SimpleModelWrapper(quadCollection, bl, textureAtlasSprite));
             ItemModel itemModel = new MissingItemModel(quadCollection.getAll(), new ModelRenderProperties(bl2, textureAtlasSprite, itemTransforms));
             return new ModelBakery.MissingModels(blockStateModel, itemModel);
         }
@@ -144,6 +152,8 @@ public class ModelBakery {
     @Environment(EnvType.CLIENT)
     class ModelBakerImpl implements ModelBaker {
         private final SpriteGetter sprites;
+        private final Map<ModelBaker.SharedOperationKey<Object>, Object> operationCache = new ConcurrentHashMap<>();
+        private final Function<ModelBaker.SharedOperationKey<Object>, Object> cacheComputeFunction = sharedOperationKey -> sharedOperationKey.compute(this);
 
         ModelBakerImpl(final SpriteGetter spriteGetter) {
             this.sprites = spriteGetter;
@@ -163,6 +173,11 @@ public class ModelBakery {
             } else {
                 return resolvedModel;
             }
+        }
+
+        @Override
+        public <T> T compute(ModelBaker.SharedOperationKey<T> sharedOperationKey) {
+            return (T)this.operationCache.computeIfAbsent(sharedOperationKey, this.cacheComputeFunction);
         }
     }
 }

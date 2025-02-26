@@ -25,6 +25,7 @@ import org.slf4j.Logger;
 public class ChiseledBookShelfBlockEntity extends BlockEntity implements Container {
     public static final int MAX_BOOKS_IN_STORAGE = 6;
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final int DEFAULT_LAST_INTERACTED_SLOT = -1;
     private final NonNullList<ItemStack> items = NonNullList.withSize(6, ItemStack.EMPTY);
     private int lastInteractedSlot = -1;
 
@@ -55,7 +56,7 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements Contain
         super.loadAdditional(compoundTag, provider);
         this.items.clear();
         ContainerHelper.loadAllItems(compoundTag, this.items, provider);
-        this.lastInteractedSlot = compoundTag.getInt("last_interacted_slot");
+        this.lastInteractedSlot = compoundTag.getIntOr("last_interacted_slot", -1);
     }
 
     @Override

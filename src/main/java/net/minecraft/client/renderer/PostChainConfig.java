@@ -1,10 +1,13 @@
 package net.minecraft.client.renderer;
 
+import com.mojang.blaze3d.shaders.UniformType;
+import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -155,6 +158,27 @@ public record PostChainConfig(Map<ResourceLocation, PostChainConfig.InternalTarg
                 )
                 .apply(instance, PostChainConfig.Uniform::new)
         );
+
+        public void setOnRenderPass(RenderPass renderPass) {
+            UniformType uniformType = UniformType.CODEC.byName(this.type);
+            if (!this.values.isEmpty() && uniformType != null && !this.values.get().isEmpty()) {
+                List<Float> list = this.values.get();
+                if (uniformType.isIntStorage()) {
+                    renderPass.setUniform(this.name, (int)list.getFirst().floatValue());
+                } else {
+                    float[] fs = new float[uniformType.getCount()];
+                    if (list.size() == 1) {
+                        Arrays.fill(fs, list.getFirst().floatValue());
+                    } else {
+                        for (int i = 0; i < Math.min(list.size(), uniformType.getCount()); i++) {
+                            fs[i] = list.get(i);
+                        }
+                    }
+
+                    renderPass.setUniform(this.name, fs);
+                }
+            }
+        }
     }
 }
 

@@ -6,6 +6,8 @@ import com.mojang.math.Axis;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -31,7 +33,8 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements 
     public void render(T blockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {
         long l = blockEntity.getLevel().getGameTime();
         float g = (float)vec3.subtract(blockEntity.getBlockPos().getCenter()).horizontalDistance();
-        float h = Math.max(1.0F, g / 96.0F);
+        LocalPlayer localPlayer = Minecraft.getInstance().player;
+        float h = localPlayer != null && localPlayer.isScoping() ? 1.0F : Math.max(1.0F, g / 96.0F);
         List<BeaconBeamOwner.Section> list = blockEntity.getBeamSections();
         int k = 0;
 
@@ -184,7 +187,7 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements 
 
     @Override
     public int getViewDistance() {
-        return Integer.MAX_VALUE;
+        return Minecraft.getInstance().options.getEffectiveRenderDistance() * 16;
     }
 
     @Override

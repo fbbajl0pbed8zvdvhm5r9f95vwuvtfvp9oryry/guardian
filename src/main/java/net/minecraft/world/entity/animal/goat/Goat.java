@@ -90,6 +90,9 @@ public class Goat extends Animal {
     private static final EntityDataAccessor<Boolean> DATA_IS_SCREAMING_GOAT = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_HAS_LEFT_HORN = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_HAS_RIGHT_HORN = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.BOOLEAN);
+    private static final boolean DEFAULT_IS_SCREAMING = false;
+    private static final boolean DEFAULT_HAS_LEFT_HORN = true;
+    private static final boolean DEFAULT_HAS_RIGHT_HORN = true;
     private boolean isLoweringHead;
     private int lowerHeadTick;
 
@@ -285,9 +288,9 @@ public class Goat extends Animal {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setScreamingGoat(compoundTag.getBoolean("IsScreamingGoat"));
-        this.entityData.set(DATA_HAS_LEFT_HORN, compoundTag.getBoolean("HasLeftHorn"));
-        this.entityData.set(DATA_HAS_RIGHT_HORN, compoundTag.getBoolean("HasRightHorn"));
+        this.setScreamingGoat(compoundTag.getBooleanOr("IsScreamingGoat", false));
+        this.entityData.set(DATA_HAS_LEFT_HORN, compoundTag.getBooleanOr("HasLeftHorn", true));
+        this.entityData.set(DATA_HAS_RIGHT_HORN, compoundTag.getBooleanOr("HasRightHorn", true));
     }
 
     @Override

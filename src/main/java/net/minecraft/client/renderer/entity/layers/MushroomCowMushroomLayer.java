@@ -66,15 +66,7 @@ public class MushroomCowMushroomLayer extends RenderLayer<MushroomCowRenderState
             this.blockRenderer
                 .getModelRenderer()
                 .renderModel(
-                    poseStack.last(),
-                    multiBufferSource.getBuffer(RenderType.outline(TextureAtlas.LOCATION_BLOCKS)),
-                    blockState,
-                    blockStateModel,
-                    0.0F,
-                    0.0F,
-                    0.0F,
-                    i,
-                    j
+                    poseStack.last(), multiBufferSource.getBuffer(RenderType.outline(TextureAtlas.LOCATION_BLOCKS)), blockStateModel, 0.0F, 0.0F, 0.0F, i, j
                 );
         } else {
             this.blockRenderer.renderSingleBlock(blockState, poseStack, multiBufferSource, i, j);

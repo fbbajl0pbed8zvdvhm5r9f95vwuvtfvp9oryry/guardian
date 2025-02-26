@@ -114,7 +114,7 @@ public class ShipwreckPieces {
                 structureTemplateManager,
                 resourceLocation -> makeSettings(compoundTag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow())
             );
-            this.isBeached = compoundTag.getBoolean("isBeached");
+            this.isBeached = compoundTag.getBooleanOr("isBeached", false);
         }
 
         @Override

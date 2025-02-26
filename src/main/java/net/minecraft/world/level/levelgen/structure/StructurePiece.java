@@ -65,8 +65,8 @@ public abstract class StructurePiece {
     }
 
     public StructurePiece(StructurePieceType structurePieceType, CompoundTag compoundTag) {
-        this(structurePieceType, compoundTag.getInt("GD"), compoundTag.read("BB", BoundingBox.CODEC).orElseThrow());
-        int i = compoundTag.getInt("O");
+        this(structurePieceType, compoundTag.getIntOr("GD", 0), compoundTag.read("BB", BoundingBox.CODEC).orElseThrow());
+        int i = compoundTag.getIntOr("O", 0);
         this.setOrientation(i == -1 ? null : Direction.from2DDataValue(i));
     }
 

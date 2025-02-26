@@ -232,7 +232,7 @@ public class StrongholdPieces {
 
         public ChestCorridor(CompoundTag compoundTag) {
             super(StructurePieceType.STRONGHOLD_CHEST_CORRIDOR, compoundTag);
-            this.hasPlacedChest = compoundTag.getBoolean("Chest");
+            this.hasPlacedChest = compoundTag.getBooleanOr("Chest", false);
         }
 
         @Override
@@ -298,7 +298,7 @@ public class StrongholdPieces {
 
         public FillerCorridor(CompoundTag compoundTag) {
             super(StructurePieceType.STRONGHOLD_FILLER_CORRIDOR, compoundTag);
-            this.steps = compoundTag.getInt("Steps");
+            this.steps = compoundTag.getIntOr("Steps", 0);
         }
 
         @Override
@@ -384,10 +384,10 @@ public class StrongholdPieces {
 
         public FiveCrossing(CompoundTag compoundTag) {
             super(StructurePieceType.STRONGHOLD_FIVE_CROSSING, compoundTag);
-            this.leftLow = compoundTag.getBoolean("leftLow");
-            this.leftHigh = compoundTag.getBoolean("leftHigh");
-            this.rightLow = compoundTag.getBoolean("rightLow");
-            this.rightHigh = compoundTag.getBoolean("rightHigh");
+            this.leftLow = compoundTag.getBooleanOr("leftLow", false);
+            this.leftHigh = compoundTag.getBooleanOr("leftHigh", false);
+            this.rightLow = compoundTag.getBooleanOr("rightLow", false);
+            this.rightHigh = compoundTag.getBooleanOr("rightHigh", false);
         }
 
         @Override
@@ -573,7 +573,7 @@ public class StrongholdPieces {
 
         public Library(CompoundTag compoundTag) {
             super(StructurePieceType.STRONGHOLD_LIBRARY, compoundTag);
-            this.isTall = compoundTag.getBoolean("Tall");
+            this.isTall = compoundTag.getBooleanOr("Tall", false);
         }
 
         @Override
@@ -809,7 +809,7 @@ public class StrongholdPieces {
 
         public PortalRoom(CompoundTag compoundTag) {
             super(StructurePieceType.STRONGHOLD_PORTAL_ROOM, compoundTag);
-            this.hasPlacedSpawner = compoundTag.getBoolean("Mob");
+            this.hasPlacedSpawner = compoundTag.getBooleanOr("Mob", false);
         }
 
         @Override
@@ -1124,7 +1124,7 @@ public class StrongholdPieces {
 
         public RoomCrossing(CompoundTag compoundTag) {
             super(StructurePieceType.STRONGHOLD_ROOM_CROSSING, compoundTag);
-            this.type = compoundTag.getInt("Type");
+            this.type = compoundTag.getIntOr("Type", 0);
         }
 
         @Override
@@ -1288,7 +1288,7 @@ public class StrongholdPieces {
 
         public StairsDown(StructurePieceType structurePieceType, CompoundTag compoundTag) {
             super(structurePieceType, compoundTag);
-            this.isSource = compoundTag.getBoolean("Source");
+            this.isSource = compoundTag.getBooleanOr("Source", false);
         }
 
         public StairsDown(CompoundTag compoundTag) {
@@ -1389,8 +1389,8 @@ public class StrongholdPieces {
 
         public Straight(CompoundTag compoundTag) {
             super(StructurePieceType.STRONGHOLD_STRAIGHT, compoundTag);
-            this.leftChild = compoundTag.getBoolean("Left");
-            this.rightChild = compoundTag.getBoolean("Right");
+            this.leftChild = compoundTag.getBooleanOr("Left", false);
+            this.rightChild = compoundTag.getBooleanOr("Right", false);
         }
 
         @Override

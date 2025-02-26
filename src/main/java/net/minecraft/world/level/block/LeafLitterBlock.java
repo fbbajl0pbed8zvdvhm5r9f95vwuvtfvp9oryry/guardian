@@ -52,7 +52,8 @@ public class LeafLitterBlock extends VegetationBlock implements SegmentableBlock
 
     @Override
     protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        return canSupportCenter(levelReader, blockPos.below(), Direction.UP);
+        BlockPos blockPos2 = blockPos.below();
+        return levelReader.getBlockState(blockPos2).isFaceSturdy(levelReader, blockPos2, Direction.UP);
     }
 
     @Override

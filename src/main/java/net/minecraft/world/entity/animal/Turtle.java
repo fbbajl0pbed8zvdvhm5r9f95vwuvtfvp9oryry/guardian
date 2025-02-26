@@ -68,6 +68,7 @@ public class Turtle extends Animal {
         .getDimensions()
         .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, EntityType.TURTLE.getHeight(), -0.25F))
         .scale(0.3F);
+    private static final boolean DEFAULT_HAS_EGG = false;
     int layEggCounter;
     public static final TargetingConditions.Selector BABY_ON_LAND_SELECTOR = (livingEntity, serverLevel) -> livingEntity.isBaby() && !livingEntity.isInWater();
     BlockPos homePos = BlockPos.ZERO;
@@ -123,7 +124,7 @@ public class Turtle extends Animal {
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         this.setHomePos(compoundTag.read("home_pos", BlockPos.CODEC).orElse(this.blockPosition()));
         super.readAdditionalSaveData(compoundTag);
-        this.setHasEgg(compoundTag.getBoolean("has_egg"));
+        this.setHasEgg(compoundTag.getBooleanOr("has_egg", false));
     }
 
     @Nullable

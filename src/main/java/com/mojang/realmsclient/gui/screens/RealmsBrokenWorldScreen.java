@@ -164,7 +164,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
 
     private void fetchServerData(long l) {
         new Thread(() -> {
-            RealmsClient realmsClient = RealmsClient.create();
+            RealmsClient realmsClient = RealmsClient.getOrCreate();
 
             try {
                 this.serverData = realmsClient.getOwnRealm(l);
@@ -179,7 +179,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
     public void doSwitchOrReset() {
         new Thread(
                 () -> {
-                    RealmsClient realmsClient = RealmsClient.create();
+                    RealmsClient realmsClient = RealmsClient.getOrCreate();
                     if (this.serverData.state == RealmsServer.State.CLOSED) {
                         this.minecraft
                             .execute(
@@ -201,7 +201,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
     }
 
     private void downloadWorld(int i) {
-        RealmsClient realmsClient = RealmsClient.create();
+        RealmsClient realmsClient = RealmsClient.getOrCreate();
 
         try {
             WorldDownload worldDownload = realmsClient.requestDownloadInfo(this.serverData.id, i);

@@ -106,6 +106,7 @@ public class Axolotl extends Animal implements Bucketable {
     public static final String VARIANT_TAG = "Variant";
     private static final int REHYDRATE_AIR_SUPPLY = 1800;
     private static final int REGEN_BUFF_MAX_DURATION = 2400;
+    private static final boolean DEFAULT_FROM_BUCKET = false;
     public final BinaryAnimator playingDeadAnimator = new BinaryAnimator(10, Mth::easeInOutSine);
     public final BinaryAnimator inWaterAnimator = new BinaryAnimator(10, Mth::easeInOutSine);
     public final BinaryAnimator onGroundAnimator = new BinaryAnimator(10, Mth::easeInOutSine);
@@ -142,8 +143,8 @@ public class Axolotl extends Animal implements Bucketable {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setVariant(compoundTag.read("Variant", Axolotl.Variant.LEGACY_CODEC).orElse(Axolotl.Variant.LUCY));
-        this.setFromBucket(compoundTag.getBoolean("FromBucket"));
+        this.setVariant(compoundTag.read("Variant", Axolotl.Variant.LEGACY_CODEC).orElse(Axolotl.Variant.DEFAULT));
+        this.setFromBucket(compoundTag.getBooleanOr("FromBucket", false));
     }
 
     @Override
@@ -411,13 +412,12 @@ public class Axolotl extends Animal implements Bucketable {
     @Override
     public void loadFromBucketTag(CompoundTag compoundTag) {
         Bucketable.loadDefaultDataFromBucketTag(this, compoundTag);
-        if (compoundTag.contains("Age")) {
-            this.setAge(compoundTag.getInt("Age"));
-        }
-
-        if (compoundTag.contains("HuntingCooldown")) {
-            this.getBrain().setMemoryWithExpiry(MemoryModuleType.HAS_HUNTING_COOLDOWN, true, compoundTag.getLong("HuntingCooldown"));
-        }
+        this.setAge(compoundTag.getIntOr("Age", 0));
+        compoundTag.getLong("HuntingCooldown")
+            .ifPresentOrElse(
+                long_ -> this.getBrain().setMemoryWithExpiry(MemoryModuleType.HAS_HUNTING_COOLDOWN, true, compoundTag.getLongOr("HuntingCooldown", 0L)),
+                () -> this.getBrain().setMemory(MemoryModuleType.HAS_HUNTING_COOLDOWN, Optional.empty())
+            );
     }
 
     @Override
@@ -612,6 +612,7 @@ public class Axolotl extends Animal implements Bucketable {
         CYAN(3, "cyan", true),
         BLUE(4, "blue", false);
 
+        public static final Axolotl.Variant DEFAULT = LUCY;
         private static final IntFunction<Axolotl.Variant> BY_ID = ByIdMap.continuous(Axolotl.Variant::getId, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
         public static final StreamCodec<ByteBuf, Axolotl.Variant> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Axolotl.Variant::getId);
         public static final Codec<Axolotl.Variant> CODEC = StringRepresentable.fromEnum(Axolotl.Variant::values);

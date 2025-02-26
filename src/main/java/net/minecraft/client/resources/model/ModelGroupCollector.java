@@ -25,9 +25,9 @@ public class ModelGroupCollector {
     public static Object2IntMap<BlockState> build(BlockColors blockColors, BlockStateModelLoader.LoadedModels loadedModels) {
         Map<Block, List<Property<?>>> map = new HashMap<>();
         Map<ModelGroupCollector.GroupKey, Set<BlockState>> map2 = new HashMap<>();
-        loadedModels.models().forEach((blockState, unbaked) -> {
+        loadedModels.models().forEach((blockState, unbakedRoot) -> {
             List<Property<?>> list = map.computeIfAbsent(blockState.getBlock(), block -> List.copyOf(blockColors.getColoringProperties(block)));
-            ModelGroupCollector.GroupKey groupKey = ModelGroupCollector.GroupKey.create(blockState, unbaked, list);
+            ModelGroupCollector.GroupKey groupKey = ModelGroupCollector.GroupKey.create(blockState, unbakedRoot, list);
             map2.computeIfAbsent(groupKey, groupKeyx -> Sets.newIdentityHashSet()).add(blockState);
         });
         int i = 1;
@@ -56,9 +56,9 @@ public class ModelGroupCollector {
 
     @Environment(EnvType.CLIENT)
     record GroupKey(Object equalityGroup, List<Object> coloringValues) {
-        public static ModelGroupCollector.GroupKey create(BlockState blockState, BlockStateModel.Unbaked unbaked, List<Property<?>> list) {
+        public static ModelGroupCollector.GroupKey create(BlockState blockState, BlockStateModel.UnbakedRoot unbakedRoot, List<Property<?>> list) {
             List<Object> list2 = getColoringValues(blockState, list);
-            Object object = unbaked.visualEqualityGroup(blockState);
+            Object object = unbakedRoot.visualEqualityGroup(blockState);
             return new ModelGroupCollector.GroupKey(object, list2);
         }
 

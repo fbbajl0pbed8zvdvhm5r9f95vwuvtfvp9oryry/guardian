@@ -206,14 +206,14 @@ public class VegetationPlacements {
         Holder<ConfiguredFeature<?, ?>> holder40 = holderGetter.getOrThrow(VegetationFeatures.TREES_FLOWER_FOREST);
         Holder<ConfiguredFeature<?, ?>> holder41 = holderGetter.getOrThrow(VegetationFeatures.MEADOW_TREES);
         Holder<ConfiguredFeature<?, ?>> holder42 = holderGetter.getOrThrow(VegetationFeatures.TREES_TAIGA);
-        Holder<ConfiguredFeature<?, ?>> holder43 = holderGetter.getOrThrow(VegetationFeatures.TREES_GROVE);
-        Holder<ConfiguredFeature<?, ?>> holder44 = holderGetter.getOrThrow(TreeFeatures.OAK);
-        Holder<ConfiguredFeature<?, ?>> holder45 = holderGetter.getOrThrow(TreeFeatures.SPRUCE);
+        Holder<ConfiguredFeature<?, ?>> holder43 = holderGetter.getOrThrow(VegetationFeatures.TREES_BADLANDS);
+        Holder<ConfiguredFeature<?, ?>> holder44 = holderGetter.getOrThrow(VegetationFeatures.TREES_GROVE);
+        Holder<ConfiguredFeature<?, ?>> holder45 = holderGetter.getOrThrow(VegetationFeatures.TREES_SNOWY);
         Holder<ConfiguredFeature<?, ?>> holder46 = holderGetter.getOrThrow(TreeFeatures.CHERRY_BEES_005);
         Holder<ConfiguredFeature<?, ?>> holder47 = holderGetter.getOrThrow(TreeFeatures.SWAMP_OAK);
         Holder<ConfiguredFeature<?, ?>> holder48 = holderGetter.getOrThrow(VegetationFeatures.TREES_SAVANNA);
         Holder<ConfiguredFeature<?, ?>> holder49 = holderGetter.getOrThrow(VegetationFeatures.BIRCH_TALL);
-        Holder<ConfiguredFeature<?, ?>> holder50 = holderGetter.getOrThrow(TreeFeatures.BIRCH_BEES_0002);
+        Holder<ConfiguredFeature<?, ?>> holder50 = holderGetter.getOrThrow(VegetationFeatures.TREES_BIRCH);
         Holder<ConfiguredFeature<?, ?>> holder51 = holderGetter.getOrThrow(VegetationFeatures.TREES_WINDSWEPT_HILLS);
         Holder<ConfiguredFeature<?, ?>> holder52 = holderGetter.getOrThrow(VegetationFeatures.TREES_WATER);
         Holder<ConfiguredFeature<?, ?>> holder53 = holderGetter.getOrThrow(VegetationFeatures.TREES_BIRCH_AND_OAK_LEAF_LITTER);
@@ -224,7 +224,6 @@ public class VegetationPlacements {
         Holder<ConfiguredFeature<?, ?>> holder58 = holderGetter.getOrThrow(VegetationFeatures.BAMBOO_VEGETATION);
         Holder<ConfiguredFeature<?, ?>> holder59 = holderGetter.getOrThrow(VegetationFeatures.MUSHROOM_ISLAND_VEGETATION);
         Holder<ConfiguredFeature<?, ?>> holder60 = holderGetter.getOrThrow(VegetationFeatures.MANGROVE_VEGETATION);
-        Holder<ConfiguredFeature<?, ?>> holder61 = holderGetter.getOrThrow(TreeFeatures.OAK_LEAF_LITTER);
         PlacementUtils.register(
             bootstrapContext,
             BAMBOO_LIGHT,
@@ -450,7 +449,7 @@ public class VegetationPlacements {
             holder14,
             CountPlacement.of(2),
             InSquarePlacement.spread(),
-            PlacementUtils.HEIGHTMAP,
+            PlacementUtils.HEIGHTMAP_NO_LEAVES,
             BiomeFilter.biome(),
             VegetationFeatures.nearWaterPredicate(Blocks.FIREFLY_BUSH)
         );
@@ -658,8 +657,8 @@ public class VegetationPlacements {
         PlacementUtils.register(bootstrapContext, TREES_MEADOW, holder41, treePlacement(RarityFilter.onAverageOnceEvery(100)));
         PlacementUtils.register(bootstrapContext, TREES_CHERRY, holder46, treePlacement(PlacementUtils.countExtra(10, 0.1F, 1), Blocks.CHERRY_SAPLING));
         PlacementUtils.register(bootstrapContext, TREES_TAIGA, holder42, treePlacement(PlacementUtils.countExtra(10, 0.1F, 1)));
-        PlacementUtils.register(bootstrapContext, TREES_GROVE, holder43, treePlacement(PlacementUtils.countExtra(10, 0.1F, 1)));
-        PlacementUtils.register(bootstrapContext, TREES_BADLANDS, holder61, treePlacement(PlacementUtils.countExtra(5, 0.1F, 1), Blocks.OAK_SAPLING));
+        PlacementUtils.register(bootstrapContext, TREES_GROVE, holder44, treePlacement(PlacementUtils.countExtra(10, 0.1F, 1)));
+        PlacementUtils.register(bootstrapContext, TREES_BADLANDS, holder43, treePlacement(PlacementUtils.countExtra(5, 0.1F, 1), Blocks.OAK_SAPLING));
         PlacementUtils.register(bootstrapContext, TREES_SNOWY, holder45, treePlacement(PlacementUtils.countExtra(0, 0.1F, 1), Blocks.SPRUCE_SAPLING));
         PlacementUtils.register(
             bootstrapContext,

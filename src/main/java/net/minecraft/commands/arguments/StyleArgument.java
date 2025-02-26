@@ -1,28 +1,28 @@
 package net.minecraft.commands.arguments;
 
-import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.serialization.JavaOps;
 import java.util.Collection;
 import java.util.List;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.ParserUtils;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.SnbtGrammar;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.util.parsing.packrat.commands.CommandArgumentParser;
+import net.minecraft.util.parsing.packrat.commands.ParserBasedArgument;
 
-public class StyleArgument implements ArgumentType<Style> {
+public class StyleArgument extends ParserBasedArgument<Style> {
     private static final Collection<String> EXAMPLES = List.of("{bold: true}", "{color: 'red'}", "{}");
     public static final DynamicCommandExceptionType ERROR_INVALID_STYLE = new DynamicCommandExceptionType(
         object -> Component.translatableEscape("argument.style.invalid", object)
     );
-    private final HolderLookup.Provider registries;
+    private static final CommandArgumentParser<Object> TAG_PARSER = SnbtGrammar.createParser(JavaOps.INSTANCE);
 
     private StyleArgument(HolderLookup.Provider provider) {
-        this.registries = provider;
+        super(TAG_PARSER.withCodec(provider.createSerializationContext(JavaOps.INSTANCE), TAG_PARSER, Style.Serializer.CODEC, ERROR_INVALID_STYLE));
     }
 
     public static Style getStyle(CommandContext<CommandSourceStack> commandContext, String string) {
@@ -31,10 +31,6 @@ public class StyleArgument implements ArgumentType<Style> {
 
     public static StyleArgument style(CommandBuildContext commandBuildContext) {
         return new StyleArgument(commandBuildContext);
-    }
-
-    public Style parse(StringReader stringReader) throws CommandSyntaxException {
-        return ParserUtils.parseSnbtWithCodec(Style.Serializer.CODEC, this.registries, ERROR_INVALID_STYLE, stringReader);
     }
 
     @Override

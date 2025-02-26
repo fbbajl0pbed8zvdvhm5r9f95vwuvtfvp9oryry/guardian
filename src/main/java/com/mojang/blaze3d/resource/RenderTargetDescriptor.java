@@ -2,9 +2,9 @@ package com.mojang.blaze3d.resource;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.ARGB;
 
 @Environment(EnvType.CLIENT)
 public record RenderTargetDescriptor(int width, int height, boolean useDepth, int clearColor) implements ResourceDescriptor<RenderTarget> {
@@ -13,7 +13,13 @@ public record RenderTargetDescriptor(int width, int height, boolean useDepth, in
     }
 
     public void prepare(RenderTarget renderTarget) {
-        renderTarget.clear(ARGB.redFloat(this.clearColor), ARGB.greenFloat(this.clearColor), ARGB.blueFloat(this.clearColor), ARGB.alphaFloat(this.clearColor));
+        if (this.useDepth) {
+            RenderSystem.getDevice()
+                .createCommandEncoder()
+                .clearColorAndDepthTextures(renderTarget.getColorTexture(), this.clearColor, renderTarget.getDepthTexture(), 1.0);
+        } else {
+            RenderSystem.getDevice().createCommandEncoder().clearColorTexture(renderTarget.getColorTexture(), this.clearColor);
+        }
     }
 
     public void free(RenderTarget renderTarget) {

@@ -1,8 +1,9 @@
 package com.mojang.blaze3d.pipeline;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.shaders.Uniform;
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.platform.DepthTestFunction;
+import com.mojang.blaze3d.platform.LogicOp;
+import com.mojang.blaze3d.platform.PolygonMode;
+import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -10,12 +11,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.CompiledShaderProgram;
-import net.minecraft.client.renderer.DepthTestFunction;
 import net.minecraft.client.renderer.ShaderDefines;
 import net.minecraft.resources.ResourceLocation;
 
@@ -28,14 +25,17 @@ public class RenderPipeline {
     private final List<String> samplers;
     private final List<RenderPipeline.UniformDescription> uniforms;
     private final DepthTestFunction depthTestFunction;
+    private final PolygonMode polygonMode;
     private final boolean cull;
-    private final GlStateManager.LogicOp colorLogic;
+    private final LogicOp colorLogic;
     private final Optional<BlendFunction> blendFunction;
     private final boolean writeColor;
     private final boolean writeAlpha;
     private final boolean writeDepth;
     private final VertexFormat vertexFormat;
     private final VertexFormat.Mode vertexFormatMode;
+    private final float depthBiasScaleFactor;
+    private final float depthBiasConstant;
 
     protected RenderPipeline(
         ResourceLocation resourceLocation,
@@ -46,13 +46,16 @@ public class RenderPipeline {
         List<RenderPipeline.UniformDescription> list2,
         Optional<BlendFunction> optional,
         DepthTestFunction depthTestFunction,
+        PolygonMode polygonMode,
         boolean bl,
         boolean bl2,
         boolean bl3,
         boolean bl4,
-        GlStateManager.LogicOp logicOp,
+        LogicOp logicOp,
         VertexFormat vertexFormat,
-        VertexFormat.Mode mode
+        VertexFormat.Mode mode,
+        float f,
+        float g
     ) {
         this.location = resourceLocation;
         this.vertexShader = resourceLocation2;
@@ -61,6 +64,7 @@ public class RenderPipeline {
         this.samplers = list;
         this.uniforms = list2;
         this.depthTestFunction = depthTestFunction;
+        this.polygonMode = polygonMode;
         this.cull = bl;
         this.blendFunction = optional;
         this.writeColor = bl2;
@@ -69,6 +73,8 @@ public class RenderPipeline {
         this.colorLogic = logicOp;
         this.vertexFormat = vertexFormat;
         this.vertexFormatMode = mode;
+        this.depthBiasScaleFactor = f;
+        this.depthBiasConstant = g;
     }
 
     @Override
@@ -76,88 +82,48 @@ public class RenderPipeline {
         return this.location.toString();
     }
 
-    public void apply() {
-        if (this.depthTestFunction != DepthTestFunction.NO_DEPTH_TEST) {
-            RenderSystem.enableDepthTest();
-            RenderSystem.depthFunc(this.toGl(this.depthTestFunction));
-        } else {
-            RenderSystem.disableDepthTest();
-        }
-
-        if (!this.cull) {
-            RenderSystem.disableCull();
-        }
-
-        if (this.blendFunction.isPresent()) {
-            RenderSystem.enableBlend();
-            this.blendFunction.get().apply();
-        } else {
-            RenderSystem.disableBlend();
-        }
-
-        if (!this.writeDepth) {
-            RenderSystem.depthMask(this.writeDepth);
-        }
-
-        RenderSystem.colorMask(this.writeColor, this.writeColor, this.writeColor, this.writeAlpha);
-        switch (this.colorLogic) {
-            case NONE:
-                RenderSystem.disableColorLogicOp();
-                break;
-            case OR_REVERSE:
-                RenderSystem.enableColorLogicOp();
-                RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
-        }
+    public DepthTestFunction getDepthTestFunction() {
+        return this.depthTestFunction;
     }
 
-    @Nullable
-    public CompiledShaderProgram getCompiledShaderProgram() {
-        return Minecraft.getInstance().getShaderManager().getProgram(this);
+    public PolygonMode getPolygonMode() {
+        return this.polygonMode;
     }
 
-    public void clear() {
-        if (this.depthTestFunction != DepthTestFunction.NO_DEPTH_TEST) {
-            RenderSystem.disableDepthTest();
-            RenderSystem.depthFunc(515);
-        }
-
-        if (!this.cull) {
-            RenderSystem.enableCull();
-        }
-
-        if (this.blendFunction.isPresent()) {
-            RenderSystem.disableBlend();
-            RenderSystem.defaultBlendFunc();
-        }
-
-        if (!this.writeDepth) {
-            RenderSystem.depthMask(true);
-        }
-
-        if (!this.writeColor) {
-            RenderSystem.colorMask(true, true, true, true);
-        }
-
-        if (this.colorLogic == GlStateManager.LogicOp.OR_REVERSE) {
-            RenderSystem.disableColorLogicOp();
-        }
+    public boolean isCull() {
+        return this.cull;
     }
 
-    private int toGl(DepthTestFunction depthTestFunction) {
-        return switch (depthTestFunction) {
-            case NO_DEPTH_TEST -> 519;
-            case EQUAL_DEPTH_TEST -> 514;
-            case GREATER_DEPTH_TEST -> 516;
-            default -> 515;
-        };
+    public LogicOp getColorLogic() {
+        return this.colorLogic;
+    }
+
+    public Optional<BlendFunction> getBlendFunction() {
+        return this.blendFunction;
+    }
+
+    public boolean isWriteColor() {
+        return this.writeColor;
+    }
+
+    public boolean isWriteAlpha() {
+        return this.writeAlpha;
+    }
+
+    public boolean isWriteDepth() {
+        return this.writeDepth;
+    }
+
+    public float getDepthBiasScaleFactor() {
+        return this.depthBiasScaleFactor;
+    }
+
+    public float getDepthBiasConstant() {
+        return this.depthBiasConstant;
     }
 
     public ResourceLocation getLocation() {
         return this.location;
-    }
-
-    public Boolean cull() {
-        return this.cull;
     }
 
     public VertexFormat getVertexFormat() {
@@ -188,6 +154,13 @@ public class RenderPipeline {
         return this.uniforms;
     }
 
+    public boolean wantsDepthTexture() {
+        return this.depthTestFunction != DepthTestFunction.NO_DEPTH_TEST
+            || this.depthBiasConstant != 0.0F
+            || this.depthBiasScaleFactor != 0.0F
+            || this.writeDepth;
+    }
+
     public static RenderPipeline.Builder builder(RenderPipeline.Snippet... snippets) {
         RenderPipeline.Builder builder = new RenderPipeline.Builder();
 
@@ -207,14 +180,17 @@ public class RenderPipeline {
         private Optional<List<String>> samplers = Optional.empty();
         private Optional<List<RenderPipeline.UniformDescription>> uniforms = Optional.empty();
         private Optional<DepthTestFunction> depthTestFunction = Optional.empty();
+        private Optional<PolygonMode> polygonMode = Optional.empty();
         private Optional<Boolean> cull = Optional.empty();
         private Optional<Boolean> writeColor = Optional.empty();
         private Optional<Boolean> writeAlpha = Optional.empty();
         private Optional<Boolean> writeDepth = Optional.empty();
-        private Optional<GlStateManager.LogicOp> colorLogic = Optional.empty();
+        private Optional<LogicOp> colorLogic = Optional.empty();
         private Optional<BlendFunction> blendFunction = Optional.empty();
         private Optional<VertexFormat> vertexFormat = Optional.empty();
         private Optional<VertexFormat.Mode> vertexFormatMode = Optional.empty();
+        private float depthBiasScaleFactor;
+        private float depthBiasConstant;
 
         Builder() {
         }
@@ -285,17 +261,22 @@ public class RenderPipeline {
             return this;
         }
 
-        public RenderPipeline.Builder withUniform(String string, Uniform.Type type) {
+        public RenderPipeline.Builder withUniform(String string, UniformType uniformType) {
             if (this.uniforms.isEmpty()) {
                 this.uniforms = Optional.of(new ArrayList<>());
             }
 
-            this.uniforms.get().add(new RenderPipeline.UniformDescription(string, type));
+            this.uniforms.get().add(new RenderPipeline.UniformDescription(string, uniformType));
             return this;
         }
 
         public RenderPipeline.Builder withDepthTestFunction(DepthTestFunction depthTestFunction) {
             this.depthTestFunction = Optional.of(depthTestFunction);
+            return this;
+        }
+
+        public RenderPipeline.Builder withPolygonMode(PolygonMode polygonMode) {
+            this.polygonMode = Optional.of(polygonMode);
             return this;
         }
 
@@ -331,7 +312,7 @@ public class RenderPipeline {
             return this;
         }
 
-        public RenderPipeline.Builder withColorLogic(GlStateManager.LogicOp logicOp) {
+        public RenderPipeline.Builder withColorLogic(LogicOp logicOp) {
             this.colorLogic = Optional.of(logicOp);
             return this;
         }
@@ -339,6 +320,12 @@ public class RenderPipeline {
         public RenderPipeline.Builder withVertexFormat(VertexFormat vertexFormat, VertexFormat.Mode mode) {
             this.vertexFormat = Optional.of(vertexFormat);
             this.vertexFormatMode = Optional.of(mode);
+            return this;
+        }
+
+        public RenderPipeline.Builder withDepthBias(float f, float g) {
+            this.depthBiasScaleFactor = f;
+            this.depthBiasConstant = g;
             return this;
         }
 
@@ -427,6 +414,7 @@ public class RenderPipeline {
                 this.uniforms.map(Collections::unmodifiableList),
                 this.blendFunction,
                 this.depthTestFunction,
+                this.polygonMode,
                 this.cull,
                 this.writeColor,
                 this.writeAlpha,
@@ -458,13 +446,16 @@ public class RenderPipeline {
                     this.uniforms.orElse(Collections.emptyList()),
                     this.blendFunction,
                     this.depthTestFunction.orElse(DepthTestFunction.LEQUAL_DEPTH_TEST),
+                    this.polygonMode.orElse(PolygonMode.FILL),
                     this.cull.orElse(true),
                     this.writeColor.orElse(true),
                     this.writeAlpha.orElse(true),
                     this.writeDepth.orElse(true),
-                    this.colorLogic.orElse(GlStateManager.LogicOp.NONE),
+                    this.colorLogic.orElse(LogicOp.NONE),
                     this.vertexFormat.get(),
-                    this.vertexFormatMode.get()
+                    this.vertexFormatMode.get(),
+                    this.depthBiasScaleFactor,
+                    this.depthBiasConstant
                 );
             }
         }
@@ -479,18 +470,19 @@ public class RenderPipeline {
         Optional<List<RenderPipeline.UniformDescription>> uniforms,
         Optional<BlendFunction> blendFunction,
         Optional<DepthTestFunction> depthTestFunction,
+        Optional<PolygonMode> polygonMode,
         Optional<Boolean> cull,
         Optional<Boolean> writeColor,
         Optional<Boolean> writeAlpha,
         Optional<Boolean> writeDepth,
-        Optional<GlStateManager.LogicOp> colorLogic,
+        Optional<LogicOp> colorLogic,
         Optional<VertexFormat> vertexFormat,
         Optional<VertexFormat.Mode> vertexFormatMode
     ) {
     }
 
     @Environment(EnvType.CLIENT)
-    public record UniformDescription(String name, Uniform.Type type) {
+    public record UniformDescription(String name, UniformType type) {
     }
 }
 

@@ -40,6 +40,7 @@ public class Pufferfish extends AbstractFish {
     public static final int STATE_SMALL = 0;
     public static final int STATE_MID = 1;
     public static final int STATE_FULL = 2;
+    private static final int DEFAULT_PUFF_STATE = 0;
 
     public Pufferfish(EntityType<? extends Pufferfish> entityType, Level level) {
         super(entityType, level);
@@ -78,7 +79,7 @@ public class Pufferfish extends AbstractFish {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setPuffState(Math.min(compoundTag.getInt("PuffState"), 2));
+        this.setPuffState(Math.min(compoundTag.getIntOr("PuffState", 0), 2));
     }
 
     @Override

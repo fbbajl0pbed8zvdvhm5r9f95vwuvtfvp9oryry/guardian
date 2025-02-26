@@ -31,6 +31,7 @@ public class MinecartTNT extends AbstractMinecart {
     private static final String TAG_FUSE = "fuse";
     private static final float DEFAULT_EXPLOSION_POWER_BASE = 4.0F;
     private static final float DEFAULT_EXPLOSION_SPEED_FACTOR = 1.0F;
+    private static final int NO_FUSE = -1;
     @Nullable
     private DamageSource ignitionSource;
     private int fuse = -1;
@@ -186,17 +187,9 @@ public class MinecartTNT extends AbstractMinecart {
     @Override
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        if (compoundTag.contains("fuse", 99)) {
-            this.fuse = compoundTag.getInt("fuse");
-        }
-
-        if (compoundTag.contains("explosion_power", 99)) {
-            this.explosionPowerBase = Mth.clamp(compoundTag.getFloat("explosion_power"), 0.0F, 128.0F);
-        }
-
-        if (compoundTag.contains("explosion_speed_factor", 99)) {
-            this.explosionSpeedFactor = Mth.clamp(compoundTag.getFloat("explosion_speed_factor"), 0.0F, 128.0F);
-        }
+        this.fuse = compoundTag.getIntOr("fuse", -1);
+        this.explosionPowerBase = Mth.clamp(compoundTag.getFloatOr("explosion_power", 4.0F), 0.0F, 128.0F);
+        this.explosionSpeedFactor = Mth.clamp(compoundTag.getFloatOr("explosion_speed_factor", 1.0F), 0.0F, 128.0F);
     }
 
     @Override

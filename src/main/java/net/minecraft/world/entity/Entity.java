@@ -12,6 +12,7 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.objects.Object2DoubleArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -153,6 +154,8 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     public static final int BASE_TICKS_REQUIRED_TO_FREEZE = 140;
     public static final int FREEZE_HURT_FREQUENCY = 40;
     public static final int BASE_SAFE_FALL_DISTANCE = 3;
+    private static final ImmutableList<Direction.Axis> YXZ_AXIS_ORDER = ImmutableList.of(Direction.Axis.Y, Direction.Axis.X, Direction.Axis.Z);
+    private static final ImmutableList<Direction.Axis> YZX_AXIS_ORDER = ImmutableList.of(Direction.Axis.Y, Direction.Axis.Z, Direction.Axis.X);
     private static final AABB INITIAL_AABB = new AABB(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
     private static final double WATER_FLOW_SCALE = 0.014;
     private static final double LAVA_FAST_FLOW_SCALE = 0.007;
@@ -249,7 +252,8 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     private boolean hasVisualFire;
     @Nullable
     private BlockState inBlockState = null;
-    private final List<Entity.Movement> movementThisTick = new ArrayList<>();
+    private final List<List<Entity.Movement>> movementThisTick = new ObjectArrayList<>();
+    private final List<Entity.Movement> finalMovementsThisTick = new ObjectArrayList<>();
     private final LongSet visitedBlocks = new LongOpenHashSet();
     private final InsideBlockEffectApplier.StepBasedCollector insideEffectCollector = new InsideBlockEffectApplier.StepBasedCollector();
 
@@ -661,7 +665,20 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                     }
                 }
 
-                this.setPos(this.getX() + vec32.x, this.getY() + vec32.y, this.getZ() + vec32.z);
+                Vec3 vec33 = this.position();
+                List<Entity.Movement> list = new ObjectArrayList<>();
+
+                for (Direction.Axis axis : axisStepOrder(vec32)) {
+                    double e = vec32.get(axis);
+                    if (e != 0.0) {
+                        Vec3 vec34 = vec33.relative(axis.getPositive(), e);
+                        list.add(new Entity.Movement(vec33, vec34));
+                        vec33 = vec34;
+                    }
+                }
+
+                this.movementThisTick.add(list);
+                this.setPos(vec33);
             }
 
             profilerFiller.pop();
@@ -691,8 +708,8 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                 profilerFiller.pop();
             } else {
                 if (this.horizontalCollision) {
-                    Vec3 vec33 = this.getDeltaMovement();
-                    this.setDeltaMovement(bl ? 0.0 : vec33.x, vec33.y, bl2 ? 0.0 : vec33.z);
+                    Vec3 vec35 = this.getDeltaMovement();
+                    this.setDeltaMovement(bl ? 0.0 : vec35.x, vec35.y, bl2 ? 0.0 : vec35.z);
                 }
 
                 if (this.canSimulateMovement()) {
@@ -749,11 +766,28 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         }
     }
 
-    public void applyEffectsFromBlocks() {
-        this.applyEffectsFromBlocks(this.oldPosition(), this.position);
+    protected void applyEffectsFromBlocks() {
+        this.finalMovementsThisTick.clear();
+        this.movementThisTick.forEach(this.finalMovementsThisTick::addAll);
+        this.movementThisTick.clear();
+        if (this.finalMovementsThisTick.isEmpty()) {
+            this.finalMovementsThisTick.add(new Entity.Movement(this.oldPosition(), this.position()));
+        } else if (this.finalMovementsThisTick.getLast().to.distanceToSqr(this.position()) > 9.9999994E-11F) {
+            this.finalMovementsThisTick.add(new Entity.Movement(this.finalMovementsThisTick.getLast().to, this.position()));
+        }
+
+        this.applyEffectsFromBlocks(this.finalMovementsThisTick);
     }
 
-    public void applyEffectsFromBlocks(Vec3 vec3, Vec3 vec32) {
+    public void removeLatestMovementRecordingBatch() {
+        this.movementThisTick.removeLast();
+    }
+
+    protected void applyEffectsFromBlocks(Vec3 vec3, Vec3 vec32) {
+        this.applyEffectsFromBlocks(List.of(new Entity.Movement(vec3, vec32)));
+    }
+
+    private void applyEffectsFromBlocks(List<Entity.Movement> list) {
         if (this.isAffectedByBlocks()) {
             if (this.onGround()) {
                 BlockPos blockPos = this.getOnPosLegacy();
@@ -761,9 +795,6 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                 blockState.getBlock().stepOn(this.level(), blockPos, blockState, this);
             }
 
-            this.movementThisTick.add(new Entity.Movement(vec3, vec32));
-            List<Entity.Movement> list = List.copyOf(this.movementThisTick);
-            this.movementThisTick.clear();
             boolean bl = this.isOnFire();
             boolean bl2 = this.isFreezing();
             this.checkInsideBlocks(list, this.insideEffectCollector);
@@ -952,7 +983,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                 Vec3 vec33 = collideWithShapes(new Vec3(vec3.x, g, vec3.z), aABB2, list2);
                 if (vec33.horizontalDistanceSqr() > vec32.horizontalDistanceSqr()) {
                     double d = aABB.minY - aABB2.minY;
-                    return vec33.add(0.0, -d, 0.0);
+                    return vec33.subtract(0.0, d, 0.0);
                 }
             }
         }
@@ -1007,36 +1038,21 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             return vec3;
         }
 
-        double d = vec3.x;
-        double e = vec3.y;
-        double f = vec3.z;
-        if (e != 0.0) {
-            e = Shapes.collide(Direction.Axis.Y, aABB, list, e);
-            if (e != 0.0) {
-                aABB = aABB.move(0.0, e, 0.0);
+        Vec3 vec32 = Vec3.ZERO;
+
+        for (Direction.Axis axis : axisStepOrder(vec3)) {
+            double d = vec3.get(axis);
+            if (d != 0.0) {
+                double e = Shapes.collide(axis, aABB.move(vec32), list, d);
+                vec32 = vec32.with(axis, e);
             }
         }
 
-        boolean bl = Math.abs(d) < Math.abs(f);
-        if (bl && f != 0.0) {
-            f = Shapes.collide(Direction.Axis.Z, aABB, list, f);
-            if (f != 0.0) {
-                aABB = aABB.move(0.0, 0.0, f);
-            }
-        }
+        return vec32;
+    }
 
-        if (d != 0.0) {
-            d = Shapes.collide(Direction.Axis.X, aABB, list, d);
-            if (!bl && d != 0.0) {
-                aABB = aABB.move(d, 0.0, 0.0);
-            }
-        }
-
-        if (!bl && f != 0.0) {
-            f = Shapes.collide(Direction.Axis.Z, aABB, list, f);
-        }
-
-        return new Vec3(d, e, f);
+    private static Iterable<Direction.Axis> axisStepOrder(Vec3 vec3) {
+        return Math.abs(vec3.x) < Math.abs(vec3.z) ? YZX_AXIS_ORDER : YXZ_AXIS_ORDER;
     }
 
     protected float nextStep() {
@@ -1053,10 +1069,6 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
     protected SoundEvent getSwimHighSpeedSplashSound() {
         return SoundEvents.GENERIC_SPLASH;
-    }
-
-    public void recordMovementThroughBlocks(Vec3 vec3, Vec3 vec32) {
-        this.movementThisTick.add(new Entity.Movement(vec3, vec32));
     }
 
     private void checkInsideBlocks(List<Entity.Movement> list, InsideBlockEffectApplier.StepBasedCollector stepBasedCollector) {
@@ -1856,15 +1868,12 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             this.setOldPosAndRot();
             this.setYHeadRot(this.getYRot());
             this.setYBodyRot(this.getYRot());
-            this.fallDistance = compoundTag.getDouble("fall_distance");
-            this.remainingFireTicks = compoundTag.getShort("Fire");
-            if (compoundTag.contains("Air")) {
-                this.setAirSupply(compoundTag.getShort("Air"));
-            }
-
-            this.onGround = compoundTag.getBoolean("OnGround");
-            this.invulnerable = compoundTag.getBoolean("Invulnerable");
-            this.portalCooldown = compoundTag.getInt("PortalCooldown");
+            this.fallDistance = compoundTag.getDoubleOr("fall_distance", 0.0);
+            this.remainingFireTicks = compoundTag.getShortOr("Fire", (short)0);
+            this.setAirSupply(compoundTag.getIntOr("Air", this.getMaxAirSupply()));
+            this.onGround = compoundTag.getBooleanOr("OnGround", false);
+            this.invulnerable = compoundTag.getBooleanOr("Invulnerable", false);
+            this.portalCooldown = compoundTag.getIntOr("PortalCooldown", 0);
             compoundTag.read("UUID", UUIDUtil.CODEC).ifPresent(uUID -> {
                 this.uuid = uUID;
                 this.stringUUID = this.uuid.toString();
@@ -1878,12 +1887,12 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                 this.setRot(this.getYRot(), this.getXRot());
                 RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
                 this.setCustomName(compoundTag.read("CustomName", ComponentSerialization.CODEC, registryOps).orElse(null));
-                this.setCustomNameVisible(compoundTag.getBoolean("CustomNameVisible"));
-                this.setSilent(compoundTag.getBoolean("Silent"));
-                this.setNoGravity(compoundTag.getBoolean("NoGravity"));
-                this.setGlowingTag(compoundTag.getBoolean("Glowing"));
-                this.setTicksFrozen(compoundTag.getInt("TicksFrozen"));
-                this.hasVisualFire = compoundTag.getBoolean("HasVisualFire");
+                this.setCustomNameVisible(compoundTag.getBooleanOr("CustomNameVisible", false));
+                this.setSilent(compoundTag.getBooleanOr("Silent", false));
+                this.setNoGravity(compoundTag.getBooleanOr("NoGravity", false));
+                this.setGlowingTag(compoundTag.getBooleanOr("Glowing", false));
+                this.setTicksFrozen(compoundTag.getIntOr("TicksFrozen", 0));
+                this.hasVisualFire = compoundTag.getBooleanOr("HasVisualFire", false);
                 this.tags.clear();
                 compoundTag.read("Tags", TAG_LIST_CODEC).ifPresent(this.tags::addAll);
                 this.readAdditionalSaveData(compoundTag);

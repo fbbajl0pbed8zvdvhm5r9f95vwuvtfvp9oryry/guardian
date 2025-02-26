@@ -235,8 +235,10 @@ public abstract class PlayerList {
         serverLevel2.addNewPlayer(serverPlayer);
         this.server.getCustomBossEvents().onPlayerConnect(serverPlayer);
         this.sendActivePlayerEffects(serverPlayer);
-        serverPlayer.loadAndSpawnEnderpearls(optional2);
-        serverPlayer.loadAndSpawnParentVehicle(optional2);
+        optional2.ifPresent(compoundTag -> {
+            serverPlayer.loadAndSpawnEnderPearls(compoundTag);
+            serverPlayer.loadAndSpawnParentVehicle(compoundTag);
+        });
         serverPlayer.initInventoryMenu();
     }
 

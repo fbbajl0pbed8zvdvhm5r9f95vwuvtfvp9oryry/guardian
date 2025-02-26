@@ -227,7 +227,7 @@ public class NetherFortressPieces {
 
         public BridgeEndFiller(CompoundTag compoundTag) {
             super(StructurePieceType.NETHER_FORTRESS_BRIDGE_END_FILLER, compoundTag);
-            this.selfSeed = compoundTag.getInt("Seed");
+            this.selfSeed = compoundTag.getIntOr("Seed", 0);
         }
 
         public static NetherFortressPieces.BridgeEndFiller createPiece(
@@ -872,7 +872,7 @@ public class NetherFortressPieces {
 
         public CastleSmallCorridorLeftTurnPiece(CompoundTag compoundTag) {
             super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_LEFT_TURN, compoundTag);
-            this.isNeedingChest = compoundTag.getBoolean("Chest");
+            this.isNeedingChest = compoundTag.getBooleanOr("Chest", false);
         }
 
         @Override
@@ -1020,7 +1020,7 @@ public class NetherFortressPieces {
 
         public CastleSmallCorridorRightTurnPiece(CompoundTag compoundTag) {
             super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_RIGHT_TURN, compoundTag);
-            this.isNeedingChest = compoundTag.getBoolean("Chest");
+            this.isNeedingChest = compoundTag.getBooleanOr("Chest", false);
         }
 
         @Override
@@ -1356,7 +1356,7 @@ public class NetherFortressPieces {
 
         public MonsterThrone(CompoundTag compoundTag) {
             super(StructurePieceType.NETHER_FORTRESS_MONSTER_THRONE, compoundTag);
-            this.hasPlacedSpawner = compoundTag.getBoolean("Mob");
+            this.hasPlacedSpawner = compoundTag.getBooleanOr("Mob", false);
         }
 
         @Override

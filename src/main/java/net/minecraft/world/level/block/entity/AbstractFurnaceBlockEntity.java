@@ -54,6 +54,10 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     public static final int BURN_TIME_STANDARD = 200;
     public static final int BURN_COOL_SPEED = 2;
     private static final Codec<Map<ResourceKey<Recipe<?>>, Integer>> RECIPES_USED_CODEC = Codec.unboundedMap(Recipe.KEY_CODEC, Codec.INT);
+    private static final short DEFAULT_COOKING_TIMER = 0;
+    private static final short DEFAULT_COOKING_TOTAL_TIME = 0;
+    private static final short DEFAULT_LIT_TIME_REMAINING = 0;
+    private static final short DEFAULT_LIT_TOTAL_TIME = 0;
     protected NonNullList<ItemStack> items = NonNullList.withSize(3, ItemStack.EMPTY);
     int litTimeRemaining;
     int litTotalTime;
@@ -117,10 +121,10 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         super.loadAdditional(compoundTag, provider);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
         ContainerHelper.loadAllItems(compoundTag, this.items, provider);
-        this.cookingTimer = compoundTag.getShort("cooking_time_spent");
-        this.cookingTotalTime = compoundTag.getShort("cooking_total_time");
-        this.litTimeRemaining = compoundTag.getShort("lit_time_remaining");
-        this.litTotalTime = compoundTag.getShort("lit_total_time");
+        this.cookingTimer = compoundTag.getShortOr("cooking_time_spent", (short)0);
+        this.cookingTotalTime = compoundTag.getShortOr("cooking_total_time", (short)0);
+        this.litTimeRemaining = compoundTag.getShortOr("lit_time_remaining", (short)0);
+        this.litTotalTime = compoundTag.getShortOr("lit_total_time", (short)0);
         this.recipesUsed.clear();
         this.recipesUsed.putAll(compoundTag.read("RecipesUsed", RECIPES_USED_CODEC).orElse(Map.of()));
     }

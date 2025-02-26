@@ -13,7 +13,6 @@ public interface VariantMutator extends UnaryOperator<Variant> {
     VariantMutator.VariantProperty<Quadrant> Y_ROT = Variant::withYRot;
     VariantMutator.VariantProperty<ResourceLocation> MODEL = Variant::withModel;
     VariantMutator.VariantProperty<Boolean> UV_LOCK = Variant::withUvLock;
-    VariantMutator.VariantProperty<Integer> WEIGHT = Variant::withWeight;
 
     default VariantMutator then(VariantMutator variantMutator) {
         return variant -> variantMutator.apply(this.apply(variant));

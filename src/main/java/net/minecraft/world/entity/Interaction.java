@@ -30,6 +30,9 @@ public class Interaction extends Entity implements Attackable, Targeting {
     private static final String TAG_ATTACK = "attack";
     private static final String TAG_INTERACTION = "interaction";
     private static final String TAG_RESPONSE = "response";
+    private static final float DEFAULT_WIDTH = 1.0F;
+    private static final float DEFAULT_HEIGHT = 1.0F;
+    private static final boolean DEFAULT_RESPONSE = false;
     @Nullable
     private Interaction.PlayerAction attack;
     @Nullable
@@ -49,17 +52,11 @@ public class Interaction extends Entity implements Attackable, Targeting {
 
     @Override
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        if (compoundTag.contains("width", 99)) {
-            this.setWidth(compoundTag.getFloat("width"));
-        }
-
-        if (compoundTag.contains("height", 99)) {
-            this.setHeight(compoundTag.getFloat("height"));
-        }
-
+        this.setWidth(compoundTag.getFloatOr("width", 1.0F));
+        this.setHeight(compoundTag.getFloatOr("height", 1.0F));
         this.attack = compoundTag.read("attack", Interaction.PlayerAction.CODEC).orElse(null);
         this.interaction = compoundTag.read("interaction", Interaction.PlayerAction.CODEC).orElse(null);
-        this.setResponse(compoundTag.getBoolean("response"));
+        this.setResponse(compoundTag.getBooleanOr("response", false));
         this.setBoundingBox(this.makeBoundingBox());
     }
 

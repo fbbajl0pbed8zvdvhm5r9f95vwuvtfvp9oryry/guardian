@@ -23,10 +23,12 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 public abstract class PatrollingMonster extends Monster {
+    private static final boolean DEFAULT_PATROL_LEADER = false;
+    private static final boolean DEFAULT_PATROLLING = false;
     @Nullable
     private BlockPos patrolTarget;
-    private boolean patrolLeader;
-    private boolean patrolling;
+    private boolean patrolLeader = false;
+    private boolean patrolling = false;
 
     protected PatrollingMonster(EntityType<? extends PatrollingMonster> entityType, Level level) {
         super(entityType, level);
@@ -50,8 +52,8 @@ public abstract class PatrollingMonster extends Monster {
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
         this.patrolTarget = compoundTag.read("patrol_target", BlockPos.CODEC).orElse(null);
-        this.patrolLeader = compoundTag.getBoolean("PatrolLeader");
-        this.patrolling = compoundTag.getBoolean("Patrolling");
+        this.patrolLeader = compoundTag.getBooleanOr("PatrolLeader", false);
+        this.patrolling = compoundTag.getBooleanOr("Patrolling", false);
     }
 
     public boolean canBeLeader() {

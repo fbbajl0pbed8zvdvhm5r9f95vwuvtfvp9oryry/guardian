@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.texture;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
@@ -131,7 +132,9 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
 
     void upload(int i, int j, int k, int l, NativeImage[] nativeImages, GpuTexture gpuTexture) {
         for (int m = 0; m < this.byMipLevel.length; m++) {
-            gpuTexture.write(nativeImages[m], m, i >> m, j >> m, this.width >> m, this.height >> m, k >> m, l >> m);
+            RenderSystem.getDevice()
+                .createCommandEncoder()
+                .writeToTexture(gpuTexture, nativeImages[m], m, i >> m, j >> m, this.width >> m, this.height >> m, k >> m, l >> m);
         }
     }
 

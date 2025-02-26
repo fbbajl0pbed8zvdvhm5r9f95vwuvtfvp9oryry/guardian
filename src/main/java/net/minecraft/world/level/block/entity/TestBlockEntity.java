@@ -15,9 +15,11 @@ import org.slf4j.Logger;
 
 public class TestBlockEntity extends BlockEntity {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final String DEFAULT_MESSAGE = "";
+    private static final boolean DEFAULT_POWERED = false;
     private TestBlockMode mode;
     private String message = "";
-    private boolean powered;
+    private boolean powered = false;
     private boolean triggered;
 
     public TestBlockEntity(BlockPos blockPos, BlockState blockState) {
@@ -35,8 +37,8 @@ public class TestBlockEntity extends BlockEntity {
     @Override
     public void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         this.mode = compoundTag.read("mode", TestBlockMode.CODEC).orElse(TestBlockMode.FAIL);
-        this.message = compoundTag.getString("message");
-        this.powered = compoundTag.getBoolean("powered");
+        this.message = compoundTag.getStringOr("message", "");
+        this.powered = compoundTag.getBooleanOr("powered", false);
     }
 
     private void updateBlockState() {

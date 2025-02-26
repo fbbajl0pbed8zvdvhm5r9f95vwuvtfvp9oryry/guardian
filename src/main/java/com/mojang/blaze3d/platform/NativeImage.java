@@ -461,13 +461,12 @@ public final class NativeImage implements AutoCloseable {
 
     @Environment(EnvType.CLIENT)
     public enum Format {
-        RGBA(4, 6408, true, true, true, false, true, 0, 8, 16, 255, 24, true),
-        RGB(3, 6407, true, true, true, false, false, 0, 8, 16, 255, 255, true),
-        LUMINANCE_ALPHA(2, 33319, false, false, false, true, true, 255, 255, 255, 0, 8, true),
-        LUMINANCE(1, 6403, false, false, false, true, false, 0, 0, 0, 0, 255, true);
+        RGBA(4, true, true, true, false, true, 0, 8, 16, 255, 24, true),
+        RGB(3, true, true, true, false, false, 0, 8, 16, 255, 255, true),
+        LUMINANCE_ALPHA(2, false, false, false, true, true, 255, 255, 255, 0, 8, true),
+        LUMINANCE(1, false, false, false, true, false, 0, 0, 0, 0, 255, true);
 
         final int components;
-        private final int glFormat;
         private final boolean hasRed;
         private final boolean hasGreen;
         private final boolean hasBlue;
@@ -482,40 +481,34 @@ public final class NativeImage implements AutoCloseable {
 
         Format(
             final int i,
-            final int j,
             final boolean bl,
             final boolean bl2,
             final boolean bl3,
             final boolean bl4,
             final boolean bl5,
+            final int j,
             final int k,
             final int l,
             final int m,
             final int n,
-            final int o,
             final boolean bl6
         ) {
             this.components = i;
-            this.glFormat = j;
             this.hasRed = bl;
             this.hasGreen = bl2;
             this.hasBlue = bl3;
             this.hasLuminance = bl4;
             this.hasAlpha = bl5;
-            this.redOffset = k;
-            this.greenOffset = l;
-            this.blueOffset = m;
-            this.luminanceOffset = n;
-            this.alphaOffset = o;
+            this.redOffset = j;
+            this.greenOffset = k;
+            this.blueOffset = l;
+            this.luminanceOffset = m;
+            this.alphaOffset = n;
             this.supportedByStb = bl6;
         }
 
         public int components() {
             return this.components;
-        }
-
-        public int glFormat() {
-            return this.glFormat;
         }
 
         public boolean hasRed() {

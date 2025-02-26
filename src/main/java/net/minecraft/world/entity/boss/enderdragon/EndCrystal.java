@@ -23,6 +23,7 @@ public class EndCrystal extends Entity {
         EndCrystal.class, EntityDataSerializers.OPTIONAL_BLOCK_POS
     );
     private static final EntityDataAccessor<Boolean> DATA_SHOW_BOTTOM = SynchedEntityData.defineId(EndCrystal.class, EntityDataSerializers.BOOLEAN);
+    private static final boolean DEFAULT_SHOW_BOTTOM = true;
     public int time;
 
     public EndCrystal(EntityType<? extends EndCrystal> entityType, Level level) {
@@ -69,9 +70,7 @@ public class EndCrystal extends Entity {
     @Override
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
         this.setBeamTarget(compoundTag.read("beam_target", BlockPos.CODEC).orElse(null));
-        if (compoundTag.contains("ShowBottom", 1)) {
-            this.setShowBottom(compoundTag.getBoolean("ShowBottom"));
-        }
+        this.setShowBottom(compoundTag.getBooleanOr("ShowBottom", true));
     }
 
     @Override

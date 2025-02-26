@@ -2,11 +2,15 @@ package com.mojang.blaze3d.vertex;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.mojang.blaze3d.buffers.BufferType;
 import com.mojang.blaze3d.buffers.BufferUsage;
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
+import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -22,7 +26,9 @@ public class VertexFormat {
     private final int elementsMask;
     private final int[] offsetsByElement = new int[32];
     @Nullable
-    private VertexBuffer immediateDrawVertexBuffer;
+    private GpuBuffer immediateDrawVertexBuffer;
+    @Nullable
+    private GpuBuffer immediateDrawIndexBuffer;
 
     VertexFormat(List<VertexFormatElement> list, List<String> list2, IntList intList, int i) {
         this.elements = list;
@@ -39,15 +45,6 @@ public class VertexFormat {
 
     public static VertexFormat.Builder builder() {
         return new VertexFormat.Builder();
-    }
-
-    public void bindAttributes(int i) {
-        int j = 0;
-
-        for (String string : this.getElementAttributeNames()) {
-            GlStateManager._glBindAttribLocation(i, j, string);
-            j++;
-        }
     }
 
     @Override
@@ -108,32 +105,39 @@ public class VertexFormat {
         return this.elementsMask * 31 + Arrays.hashCode(this.offsetsByElement);
     }
 
-    public void setupBufferState() {
-        RenderSystem.assertOnRenderThread();
-        int i = this.getVertexSize();
+    public GpuBuffer uploadImmediateVertexBuffer(ByteBuffer byteBuffer) {
+        GpuDevice gpuDevice = RenderSystem.getDevice();
+        if (this.immediateDrawVertexBuffer == null) {
+            this.immediateDrawVertexBuffer = gpuDevice.createBuffer(
+                () -> "Immediate vertex buffer for " + this, BufferType.VERTICES, BufferUsage.DYNAMIC_WRITE, byteBuffer
+            );
+        } else {
+            CommandEncoder commandEncoder = gpuDevice.createCommandEncoder();
+            if (this.immediateDrawVertexBuffer.size() < byteBuffer.remaining()) {
+                commandEncoder.resizeBuffer(this.immediateDrawVertexBuffer, byteBuffer.remaining());
+            }
 
-        for (int j = 0; j < this.elements.size(); j++) {
-            GlStateManager._enableVertexAttribArray(j);
-            VertexFormatElement vertexFormatElement = this.elements.get(j);
-            vertexFormatElement.setupBufferState(j, this.getOffset(vertexFormatElement), i);
+            commandEncoder.writeToBuffer(this.immediateDrawVertexBuffer, byteBuffer, 0);
         }
+
+        return this.immediateDrawVertexBuffer;
     }
 
-    public void clearBufferState() {
-        RenderSystem.assertOnRenderThread();
+    public GpuBuffer uploadImmediateIndexBuffer(ByteBuffer byteBuffer) {
+        GpuDevice gpuDevice = RenderSystem.getDevice();
+        if (this.immediateDrawIndexBuffer == null) {
+            this.immediateDrawIndexBuffer = RenderSystem.getDevice()
+                .createBuffer(() -> "Immediate index buffer for " + this, BufferType.INDICES, BufferUsage.DYNAMIC_WRITE, byteBuffer);
+        } else {
+            CommandEncoder commandEncoder = gpuDevice.createCommandEncoder();
+            if (this.immediateDrawIndexBuffer.size() < byteBuffer.remaining()) {
+                commandEncoder.resizeBuffer(this.immediateDrawIndexBuffer, byteBuffer.remaining());
+            }
 
-        for (int i = 0; i < this.elements.size(); i++) {
-            GlStateManager._disableVertexAttribArray(i);
+            commandEncoder.writeToBuffer(this.immediateDrawIndexBuffer, byteBuffer, 0);
         }
-    }
 
-    public VertexBuffer getImmediateDrawVertexBuffer() {
-        VertexBuffer vertexBuffer = this.immediateDrawVertexBuffer;
-        if (vertexBuffer == null) {
-            this.immediateDrawVertexBuffer = vertexBuffer = new VertexBuffer(BufferUsage.DYNAMIC_WRITE);
-        }
-
-        return vertexBuffer;
+        return this.immediateDrawIndexBuffer;
     }
 
     @Environment(EnvType.CLIENT)
@@ -167,15 +171,13 @@ public class VertexFormat {
 
     @Environment(EnvType.CLIENT)
     public enum IndexType {
-        SHORT(5123, 2),
-        INT(5125, 4);
+        SHORT(2),
+        INT(4);
 
-        public final int asGLType;
         public final int bytes;
 
-        IndexType(final int i, final int j) {
-            this.asGLType = i;
-            this.bytes = j;
+        IndexType(final int i) {
+            this.bytes = i;
         }
 
         public static VertexFormat.IndexType least(int i) {
@@ -185,24 +187,22 @@ public class VertexFormat {
 
     @Environment(EnvType.CLIENT)
     public enum Mode {
-        LINES(4, 2, 2, false),
-        LINE_STRIP(5, 2, 1, true),
-        DEBUG_LINES(1, 2, 2, false),
-        DEBUG_LINE_STRIP(3, 2, 1, true),
-        TRIANGLES(4, 3, 3, false),
-        TRIANGLE_STRIP(5, 3, 1, true),
-        TRIANGLE_FAN(6, 3, 1, true),
-        QUADS(4, 4, 4, false);
+        LINES(2, 2, false),
+        LINE_STRIP(2, 1, true),
+        DEBUG_LINES(2, 2, false),
+        DEBUG_LINE_STRIP(2, 1, true),
+        TRIANGLES(3, 3, false),
+        TRIANGLE_STRIP(3, 1, true),
+        TRIANGLE_FAN(3, 1, true),
+        QUADS(4, 4, false);
 
-        public final int asGLMode;
         public final int primitiveLength;
         public final int primitiveStride;
         public final boolean connectedPrimitives;
 
-        Mode(final int i, final int j, final int k, final boolean bl) {
-            this.asGLMode = i;
-            this.primitiveLength = j;
-            this.primitiveStride = k;
+        Mode(final int i, final int j, final boolean bl) {
+            this.primitiveLength = i;
+            this.primitiveStride = j;
             this.connectedPrimitives = bl;
         }
 

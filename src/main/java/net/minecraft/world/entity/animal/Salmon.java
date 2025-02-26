@@ -71,7 +71,7 @@ public class Salmon extends AbstractSchoolingFish {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_TYPE, Salmon.Variant.MEDIUM.id());
+        builder.define(DATA_TYPE, Salmon.Variant.DEFAULT.id());
     }
 
     @Override
@@ -91,7 +91,7 @@ public class Salmon extends AbstractSchoolingFish {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setVariant(compoundTag.read("type", Salmon.Variant.CODEC).orElse(Salmon.Variant.MEDIUM));
+        this.setVariant(compoundTag.read("type", Salmon.Variant.CODEC).orElse(Salmon.Variant.DEFAULT));
     }
 
     @Override
@@ -162,6 +162,7 @@ public class Salmon extends AbstractSchoolingFish {
         MEDIUM("medium", 1, 1.0F),
         LARGE("large", 2, 1.5F);
 
+        public static final Salmon.Variant DEFAULT = MEDIUM;
         public static final StringRepresentable.EnumCodec<Salmon.Variant> CODEC = StringRepresentable.fromEnum(Salmon.Variant::values);
         static final IntFunction<Salmon.Variant> BY_ID = ByIdMap.continuous(Salmon.Variant::id, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
         public static final StreamCodec<ByteBuf, Salmon.Variant> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Salmon.Variant::id);

@@ -72,7 +72,7 @@ public interface ContainerEntity extends Container, MenuProvider {
         this.clearItemStacks();
         ResourceKey<LootTable> resourceKey = compoundTag.read("LootTable", LootTable.KEY_CODEC).orElse(null);
         this.setContainerLootTable(resourceKey);
-        this.setContainerLootTableSeed(compoundTag.getLongOrDefault("LootTableSeed", 0L));
+        this.setContainerLootTableSeed(compoundTag.getLongOr("LootTableSeed", 0L));
         if (resourceKey == null) {
             ContainerHelper.loadAllItems(compoundTag, this.getItemStacks(), provider);
         }

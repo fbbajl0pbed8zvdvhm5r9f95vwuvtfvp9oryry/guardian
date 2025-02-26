@@ -456,6 +456,10 @@ public class Util {
         return true;
     }
 
+    public static int growByHalf(int i, int j) {
+        return (int)Math.max(Math.min((long)i + (i >> 1), 2147483639L), j);
+    }
+
     public static Util.OS getPlatform() {
         String string = System.getProperty("os.name").toLowerCase(Locale.ROOT);
         if (string.contains("win")) {

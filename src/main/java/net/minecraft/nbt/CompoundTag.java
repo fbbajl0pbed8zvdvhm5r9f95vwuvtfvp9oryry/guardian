@@ -10,21 +10,21 @@ import com.mojang.serialization.MapCodec;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
+import java.util.Collection;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
+import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
-import net.minecraft.ReportedException;
 import net.minecraft.Util;
 import org.slf4j.Logger;
 
-public class CompoundTag implements Tag {
+public final class CompoundTag implements Tag {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final Codec<CompoundTag> CODEC = Codec.PASSTHROUGH
         .comapFlatMap(
@@ -166,12 +166,12 @@ public class CompoundTag implements Tag {
     };
     private final Map<String, Tag> tags;
 
-    protected CompoundTag(Map<String, Tag> map) {
+    CompoundTag(Map<String, Tag> map) {
         this.tags = map;
     }
 
     public CompoundTag() {
-        this(Maps.newHashMap());
+        this(new HashMap<>());
     }
 
     @Override
@@ -197,8 +197,20 @@ public class CompoundTag implements Tag {
         return i;
     }
 
-    public Set<String> getAllKeys() {
+    public Set<String> keySet() {
         return this.tags.keySet();
+    }
+
+    public Set<Entry<String, Tag>> entrySet() {
+        return this.tags.entrySet();
+    }
+
+    public Collection<Tag> values() {
+        return this.tags.values();
+    }
+
+    public void forEach(BiConsumer<String, Tag> biConsumer) {
+        this.tags.forEach(biConsumer);
     }
 
     @Override
@@ -252,24 +264,12 @@ public class CompoundTag implements Tag {
         this.tags.put(string, new ByteArrayTag(bs));
     }
 
-    public void putByteArray(String string, List<Byte> list) {
-        this.tags.put(string, new ByteArrayTag(list));
-    }
-
     public void putIntArray(String string, int[] is) {
         this.tags.put(string, new IntArrayTag(is));
     }
 
-    public void putIntArray(String string, List<Integer> list) {
-        this.tags.put(string, new IntArrayTag(list));
-    }
-
     public void putLongArray(String string, long[] ls) {
         this.tags.put(string, new LongArrayTag(ls));
-    }
-
-    public void putLongArray(String string, List<Long> list) {
-        this.tags.put(string, new LongArrayTag(list));
     }
 
     public void putBoolean(String string, boolean bl) {
@@ -281,180 +281,104 @@ public class CompoundTag implements Tag {
         return this.tags.get(string);
     }
 
-    public byte getTagType(String string) {
-        Tag tag = this.tags.get(string);
-        return tag == null ? 0 : tag.getId();
-    }
-
     public boolean contains(String string) {
         return this.tags.containsKey(string);
     }
 
-    public boolean contains(String string, int i) {
-        int j = this.getTagType(string);
-        if (j == i) {
-            return true;
-        } else {
-            return i != 99 ? false : j == 1 || j == 2 || j == 3 || j == 4 || j == 5 || j == 6;
-        }
+    private Optional<Tag> getOptional(String string) {
+        return Optional.ofNullable(this.tags.get(string));
     }
 
-    public byte getByte(String string) {
-        try {
-            if (this.contains(string, 99)) {
-                return ((NumericTag)this.tags.get(string)).getAsByte();
-            }
-        } catch (ClassCastException var3) {
-        }
-
-        return 0;
+    public Optional<Byte> getByte(String string) {
+        return this.getOptional(string).flatMap(Tag::asByte);
     }
 
-    public short getShort(String string) {
-        try {
-            if (this.contains(string, 99)) {
-                return ((NumericTag)this.tags.get(string)).getAsShort();
-            }
-        } catch (ClassCastException var3) {
-        }
-
-        return 0;
+    public byte getByteOr(String string, byte b) {
+        return this.tags.get(string) instanceof NumericTag numericTag ? numericTag.byteValue() : b;
     }
 
-    public int getInt(String string) {
-        return this.getIntOrDefault(string, 0);
+    public Optional<Short> getShort(String string) {
+        return this.getOptional(string).flatMap(Tag::asShort);
     }
 
-    public int getIntOrDefault(String string, int i) {
-        try {
-            if (this.contains(string, 99)) {
-                return ((NumericTag)this.tags.get(string)).getAsInt();
-            }
-        } catch (ClassCastException var4) {
-        }
-
-        return i;
+    public short getShortOr(String string, short s) {
+        return this.tags.get(string) instanceof NumericTag numericTag ? numericTag.shortValue() : s;
     }
 
-    public long getLong(String string) {
-        return this.getLongOrDefault(string, 0L);
+    public Optional<Integer> getInt(String string) {
+        return this.getOptional(string).flatMap(Tag::asInt);
     }
 
-    public long getLongOrDefault(String string, long l) {
-        try {
-            if (this.contains(string, 99)) {
-                return ((NumericTag)this.tags.get(string)).getAsLong();
-            }
-        } catch (ClassCastException var5) {
-        }
-
-        return l;
+    public int getIntOr(String string, int i) {
+        return this.tags.get(string) instanceof NumericTag numericTag ? numericTag.intValue() : i;
     }
 
-    public float getFloat(String string) {
-        return this.getFloatOrDefault(string, 0.0F);
+    public Optional<Long> getLong(String string) {
+        return this.getOptional(string).flatMap(Tag::asLong);
     }
 
-    public float getFloatOrDefault(String string, float f) {
-        try {
-            if (this.contains(string, 99)) {
-                return ((NumericTag)this.tags.get(string)).getAsFloat();
-            }
-        } catch (ClassCastException var4) {
-        }
-
-        return f;
+    public long getLongOr(String string, long l) {
+        return this.tags.get(string) instanceof NumericTag numericTag ? numericTag.longValue() : l;
     }
 
-    public double getDouble(String string) {
-        try {
-            if (this.contains(string, 99)) {
-                return ((NumericTag)this.tags.get(string)).getAsDouble();
-            }
-        } catch (ClassCastException var3) {
-        }
-
-        return 0.0;
+    public Optional<Float> getFloat(String string) {
+        return this.getOptional(string).flatMap(Tag::asFloat);
     }
 
-    public String getString(String string) {
-        try {
-            if (this.contains(string, 8)) {
-                return this.tags.get(string).getAsString();
-            }
-        } catch (ClassCastException var3) {
-        }
-
-        return "";
+    public float getFloatOr(String string, float f) {
+        return this.tags.get(string) instanceof NumericTag numericTag ? numericTag.floatValue() : f;
     }
 
-    public byte[] getByteArray(String string) {
-        try {
-            if (this.contains(string, 7)) {
-                return ((ByteArrayTag)this.tags.get(string)).getAsByteArray();
-            }
-        } catch (ClassCastException classCastException) {
-            throw new ReportedException(this.createReport(string, ByteArrayTag.TYPE, classCastException));
-        }
-
-        return new byte[0];
+    public Optional<Double> getDouble(String string) {
+        return this.getOptional(string).flatMap(Tag::asDouble);
     }
 
-    public int[] getIntArray(String string) {
-        try {
-            if (this.contains(string, 11)) {
-                return ((IntArrayTag)this.tags.get(string)).getAsIntArray();
-            }
-        } catch (ClassCastException classCastException) {
-            throw new ReportedException(this.createReport(string, IntArrayTag.TYPE, classCastException));
-        }
-
-        return new int[0];
+    public double getDoubleOr(String string, double d) {
+        return this.tags.get(string) instanceof NumericTag numericTag ? numericTag.doubleValue() : d;
     }
 
-    public long[] getLongArray(String string) {
-        try {
-            if (this.contains(string, 12)) {
-                return ((LongArrayTag)this.tags.get(string)).getAsLongArray();
-            }
-        } catch (ClassCastException classCastException) {
-            throw new ReportedException(this.createReport(string, LongArrayTag.TYPE, classCastException));
-        }
-
-        return new long[0];
+    public Optional<String> getString(String string) {
+        return this.getOptional(string).flatMap(Tag::asString);
     }
 
-    public CompoundTag getCompound(String string) {
-        try {
-            if (this.contains(string, 10)) {
-                return (CompoundTag)this.tags.get(string);
-            }
-        } catch (ClassCastException classCastException) {
-            throw new ReportedException(this.createReport(string, TYPE, classCastException));
-        }
-
-        return new CompoundTag();
+    public String getStringOr(String string, String string2) {
+        return this.tags.get(string) instanceof StringTag(String var8) ? var8 : string2;
     }
 
-    public ListTag getList(String string, int i) {
-        try {
-            if (this.getTagType(string) == 9) {
-                ListTag listTag = (ListTag)this.tags.get(string);
-                if (!listTag.isEmpty() && listTag.getElementType() != i) {
-                    return new ListTag();
-                }
-
-                return listTag;
-            }
-        } catch (ClassCastException classCastException) {
-            throw new ReportedException(this.createReport(string, ListTag.TYPE, classCastException));
-        }
-
-        return new ListTag();
+    public Optional<byte[]> getByteArray(String string) {
+        return this.tags.get(string) instanceof ByteArrayTag byteArrayTag ? Optional.of(byteArrayTag.getAsByteArray()) : Optional.empty();
     }
 
-    public boolean getBoolean(String string) {
-        return this.getByte(string) != 0;
+    public Optional<int[]> getIntArray(String string) {
+        return this.tags.get(string) instanceof IntArrayTag intArrayTag ? Optional.of(intArrayTag.getAsIntArray()) : Optional.empty();
+    }
+
+    public Optional<long[]> getLongArray(String string) {
+        return this.tags.get(string) instanceof LongArrayTag longArrayTag ? Optional.of(longArrayTag.getAsLongArray()) : Optional.empty();
+    }
+
+    public Optional<CompoundTag> getCompound(String string) {
+        return this.tags.get(string) instanceof CompoundTag compoundTag ? Optional.of(compoundTag) : Optional.empty();
+    }
+
+    public CompoundTag getCompoundOrEmpty(String string) {
+        return this.getCompound(string).orElseGet(CompoundTag::new);
+    }
+
+    public Optional<ListTag> getList(String string) {
+        return this.tags.get(string) instanceof ListTag listTag ? Optional.of(listTag) : Optional.empty();
+    }
+
+    public ListTag getListOrEmpty(String string) {
+        return this.getList(string).orElseGet(ListTag::new);
+    }
+
+    public Optional<Boolean> getBoolean(String string) {
+        return this.getOptional(string).flatMap(Tag::asBoolean);
+    }
+
+    public boolean getBooleanOr(String string, boolean bl) {
+        return this.getByteOr(string, (byte)(bl ? 1 : 0)) != 0;
     }
 
     public void remove(String string) {
@@ -463,20 +387,13 @@ public class CompoundTag implements Tag {
 
     @Override
     public String toString() {
-        return this.getAsString();
+        StringTagVisitor stringTagVisitor = new StringTagVisitor();
+        stringTagVisitor.visitCompound(this);
+        return stringTagVisitor.build();
     }
 
     public boolean isEmpty() {
         return this.tags.isEmpty();
-    }
-
-    private CrashReport createReport(String string, TagType<?> tagType, ClassCastException classCastException) {
-        CrashReport crashReport = CrashReport.forThrowable(classCastException, "Reading NBT data");
-        CrashReportCategory crashReportCategory = crashReport.addCategory("Corrupt NBT tag", 1);
-        crashReportCategory.setDetail("Tag type found", () -> this.tags.get(string).getType().getName());
-        crashReportCategory.setDetail("Tag type expected", tagType::getName);
-        crashReportCategory.setDetail("Tag name", string);
-        return crashReport;
     }
 
     protected CompoundTag shallowCopy() {
@@ -485,6 +402,11 @@ public class CompoundTag implements Tag {
 
     public CompoundTag copy() {
         return new CompoundTag(Util.mapValues(this.tags, Tag::copy));
+    }
+
+    @Override
+    public Optional<CompoundTag> asCompound() {
+        return Optional.of(this);
     }
 
     @Override
@@ -520,13 +442,8 @@ public class CompoundTag implements Tag {
     public CompoundTag merge(CompoundTag compoundTag) {
         for (String string : compoundTag.tags.keySet()) {
             Tag tag = compoundTag.tags.get(string);
-            if (tag.getId() == 10) {
-                if (this.contains(string, 10)) {
-                    CompoundTag compoundTag2 = this.getCompound(string);
-                    compoundTag2.merge((CompoundTag)tag);
-                } else {
-                    this.put(string, tag.copy());
-                }
+            if (tag instanceof CompoundTag compoundTag2 && this.tags.get(string) instanceof CompoundTag compoundTag3) {
+                compoundTag3.merge(compoundTag2);
             } else {
                 this.put(string, tag.copy());
             }
@@ -538,10 +455,6 @@ public class CompoundTag implements Tag {
     @Override
     public void accept(TagVisitor tagVisitor) {
         tagVisitor.visitCompound(this);
-    }
-
-    protected Set<Entry<String, Tag>> entrySet() {
-        return this.tags.entrySet();
     }
 
     @Override

@@ -55,6 +55,11 @@ public class TreePlacements {
     public static final ResourceKey<PlacedFeature> DARK_OAK_LEAF_LITTER = PlacementUtils.createKey("dark_oak_leaf_litter");
     public static final ResourceKey<PlacedFeature> BIRCH_LEAF_LITTER = PlacementUtils.createKey("birch_leaf_litter");
     public static final ResourceKey<PlacedFeature> FANCY_OAK_LEAF_LITTER = PlacementUtils.createKey("fancy_oak_leaf_litter");
+    public static final ResourceKey<PlacedFeature> FALLEN_OAK_TREE = PlacementUtils.createKey("fallen_oak_tree");
+    public static final ResourceKey<PlacedFeature> FALLEN_BIRCH_TREE = PlacementUtils.createKey("fallen_birch_tree");
+    public static final ResourceKey<PlacedFeature> FALLEN_SUPER_BIRCH_TREE = PlacementUtils.createKey("fallen_super_birch_tree");
+    public static final ResourceKey<PlacedFeature> FALLEN_SPRUCE_TREE = PlacementUtils.createKey("fallen_spruce_tree");
+    public static final ResourceKey<PlacedFeature> FALLEN_JUNGLE_TREE = PlacementUtils.createKey("fallen_jungle_tree");
 
     public static void bootstrap(BootstrapContext<PlacedFeature> bootstrapContext) {
         HolderGetter<ConfiguredFeature<?, ?>> holderGetter = bootstrapContext.lookup(Registries.CONFIGURED_FEATURE);
@@ -92,6 +97,11 @@ public class TreePlacements {
         Holder<ConfiguredFeature<?, ?>> holder32 = holderGetter.getOrThrow(TreeFeatures.DARK_OAK_LEAF_LITTER);
         Holder<ConfiguredFeature<?, ?>> holder33 = holderGetter.getOrThrow(TreeFeatures.BIRCH_LEAF_LITTER);
         Holder<ConfiguredFeature<?, ?>> holder34 = holderGetter.getOrThrow(TreeFeatures.FANCY_OAK_LEAF_LITTER);
+        Holder<ConfiguredFeature<?, ?>> holder35 = holderGetter.getOrThrow(TreeFeatures.FALLEN_OAK_TREE);
+        Holder<ConfiguredFeature<?, ?>> holder36 = holderGetter.getOrThrow(TreeFeatures.FALLEN_BIRCH_TREE);
+        Holder<ConfiguredFeature<?, ?>> holder37 = holderGetter.getOrThrow(TreeFeatures.FALLEN_SUPER_BIRCH_TREE);
+        Holder<ConfiguredFeature<?, ?>> holder38 = holderGetter.getOrThrow(TreeFeatures.FALLEN_SPRUCE_TREE);
+        Holder<ConfiguredFeature<?, ?>> holder39 = holderGetter.getOrThrow(TreeFeatures.FALLEN_JUNGLE_TREE);
         PlacementUtils.register(bootstrapContext, CRIMSON_FUNGI, holder, CountOnEveryLayerPlacement.of(8), BiomeFilter.biome());
         PlacementUtils.register(bootstrapContext, WARPED_FUNGI, holder2, CountOnEveryLayerPlacement.of(8), BiomeFilter.biome());
         PlacementUtils.register(bootstrapContext, OAK_CHECKED, holder3, PlacementUtils.filteredByBlockSurvival(Blocks.OAK_SAPLING));
@@ -133,6 +143,11 @@ public class TreePlacements {
         PlacementUtils.register(bootstrapContext, DARK_OAK_LEAF_LITTER, holder32, PlacementUtils.filteredByBlockSurvival(Blocks.DARK_OAK_SAPLING));
         PlacementUtils.register(bootstrapContext, BIRCH_LEAF_LITTER, holder33, PlacementUtils.filteredByBlockSurvival(Blocks.BIRCH_SAPLING));
         PlacementUtils.register(bootstrapContext, FANCY_OAK_LEAF_LITTER, holder34, PlacementUtils.filteredByBlockSurvival(Blocks.OAK_SAPLING));
+        PlacementUtils.register(bootstrapContext, FALLEN_OAK_TREE, holder35, PlacementUtils.filteredByBlockSurvival(Blocks.OAK_SAPLING));
+        PlacementUtils.register(bootstrapContext, FALLEN_BIRCH_TREE, holder36, PlacementUtils.filteredByBlockSurvival(Blocks.BIRCH_SAPLING));
+        PlacementUtils.register(bootstrapContext, FALLEN_SUPER_BIRCH_TREE, holder36, PlacementUtils.filteredByBlockSurvival(Blocks.BIRCH_SAPLING));
+        PlacementUtils.register(bootstrapContext, FALLEN_SPRUCE_TREE, holder38, PlacementUtils.filteredByBlockSurvival(Blocks.SPRUCE_SAPLING));
+        PlacementUtils.register(bootstrapContext, FALLEN_JUNGLE_TREE, holder39, PlacementUtils.filteredByBlockSurvival(Blocks.JUNGLE_SAPLING));
     }
 }
 

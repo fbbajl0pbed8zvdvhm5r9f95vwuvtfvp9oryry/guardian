@@ -38,6 +38,7 @@ public class ThrownLingeringPotion extends AbstractThrownPotion {
 
         areaEffectCloud.setRadius(3.0F);
         areaEffectCloud.setRadiusOnUse(-0.5F);
+        areaEffectCloud.setDuration(600);
         areaEffectCloud.setWaitTime(10);
         areaEffectCloud.setRadiusPerTick(-areaEffectCloud.getRadius() / areaEffectCloud.getDuration());
         areaEffectCloud.applyComponentsFromItemStack(itemStack);

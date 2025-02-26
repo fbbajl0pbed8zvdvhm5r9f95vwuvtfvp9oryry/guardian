@@ -1,0 +1,168 @@
+package com.mojang.blaze3d.opengl;
+
+import com.mojang.blaze3d.platform.GlConst;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import org.lwjgl.opengl.ARBVertexAttribBinding;
+import org.lwjgl.opengl.GLCapabilities;
+
+@Environment(EnvType.CLIENT)
+public abstract class VertexArrayCache {
+    public static VertexArrayCache create(GLCapabilities gLCapabilities, GlDebugLabel glDebugLabel) {
+        return gLCapabilities.GL_ARB_vertex_attrib_binding ? new VertexArrayCache.Separate(glDebugLabel) : new VertexArrayCache.Emulated(glDebugLabel);
+    }
+
+    public abstract void bindVertexArray(VertexFormat vertexFormat, GlBuffer glBuffer);
+
+    @Environment(EnvType.CLIENT)
+    static class Emulated extends VertexArrayCache {
+        private final Map<VertexFormat, VertexArrayCache.VertexArray> cache = new HashMap<>();
+        private final GlDebugLabel debugLabels;
+
+        public Emulated(GlDebugLabel glDebugLabel) {
+            this.debugLabels = glDebugLabel;
+        }
+
+        @Override
+        public void bindVertexArray(VertexFormat vertexFormat, GlBuffer glBuffer) {
+            VertexArrayCache.VertexArray vertexArray = this.cache.get(vertexFormat);
+            if (vertexArray == null) {
+                int i = GlStateManager._glGenVertexArrays();
+                GlStateManager._glBindVertexArray(i);
+                GlStateManager._glBindBuffer(34962, glBuffer.handle);
+                setupCombinedAttributes(vertexFormat, true);
+                VertexArrayCache.VertexArray vertexArray2 = new VertexArrayCache.VertexArray(i, vertexFormat, glBuffer);
+                this.debugLabels.applyLabel(vertexArray2);
+                this.cache.put(vertexFormat, vertexArray2);
+            } else {
+                GlStateManager._glBindVertexArray(vertexArray.id);
+                if (vertexArray.lastVertexBuffer != glBuffer) {
+                    GlStateManager._glBindBuffer(34962, glBuffer.handle);
+                    vertexArray.lastVertexBuffer = glBuffer;
+                    setupCombinedAttributes(vertexFormat, false);
+                }
+            }
+        }
+
+        private static void setupCombinedAttributes(VertexFormat vertexFormat, boolean bl) {
+            int i = vertexFormat.getVertexSize();
+            List<VertexFormatElement> list = vertexFormat.getElements();
+
+            for (int j = 0; j < list.size(); j++) {
+                VertexFormatElement vertexFormatElement = list.get(j);
+                if (bl) {
+                    GlStateManager._enableVertexAttribArray(j);
+                }
+
+                switch (vertexFormatElement.usage()) {
+                    case POSITION:
+                    case GENERIC:
+                        GlStateManager._vertexAttribPointer(
+                            j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), false, i, vertexFormat.getOffset(vertexFormatElement)
+                        );
+                        break;
+                    case NORMAL:
+                    case COLOR:
+                        GlStateManager._vertexAttribPointer(
+                            j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), true, i, vertexFormat.getOffset(vertexFormatElement)
+                        );
+                        break;
+                    case UV:
+                        if (vertexFormatElement.type() == VertexFormatElement.Type.FLOAT) {
+                            GlStateManager._vertexAttribPointer(
+                                j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), true, i, vertexFormat.getOffset(vertexFormatElement)
+                            );
+                        } else {
+                            GlStateManager._vertexAttribIPointer(
+                                j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), i, vertexFormat.getOffset(vertexFormatElement)
+                            );
+                        }
+                }
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class Separate extends VertexArrayCache {
+        private final Map<VertexFormat, VertexArrayCache.VertexArray> cache = new HashMap<>();
+        private final GlDebugLabel debugLabels;
+
+        public Separate(GlDebugLabel glDebugLabel) {
+            this.debugLabels = glDebugLabel;
+        }
+
+        @Override
+        public void bindVertexArray(VertexFormat vertexFormat, GlBuffer glBuffer) {
+            VertexArrayCache.VertexArray vertexArray = this.cache.get(vertexFormat);
+            if (vertexArray == null) {
+                int i = GlStateManager._glGenVertexArrays();
+                GlStateManager._glBindVertexArray(i);
+                ARBVertexAttribBinding.glBindVertexBuffer(0, glBuffer.handle, 0L, vertexFormat.getVertexSize());
+                List<VertexFormatElement> list = vertexFormat.getElements();
+
+                for (int j = 0; j < list.size(); j++) {
+                    VertexFormatElement vertexFormatElement = list.get(j);
+                    GlStateManager._enableVertexAttribArray(j);
+                    switch (vertexFormatElement.usage()) {
+                        case POSITION:
+                        case GENERIC:
+                            ARBVertexAttribBinding.glVertexAttribFormat(
+                                j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), false, vertexFormat.getOffset(vertexFormatElement)
+                            );
+                            break;
+                        case NORMAL:
+                        case COLOR:
+                            ARBVertexAttribBinding.glVertexAttribFormat(
+                                j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), true, vertexFormat.getOffset(vertexFormatElement)
+                            );
+                            break;
+                        case UV:
+                            if (vertexFormatElement.type() == VertexFormatElement.Type.FLOAT) {
+                                ARBVertexAttribBinding.glVertexAttribFormat(
+                                    j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), true, vertexFormat.getOffset(vertexFormatElement)
+                                );
+                            } else {
+                                ARBVertexAttribBinding.glVertexAttribIFormat(
+                                    j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), vertexFormat.getOffset(vertexFormatElement)
+                                );
+                            }
+                    }
+
+                    ARBVertexAttribBinding.glVertexAttribBinding(j, 0);
+                }
+
+                VertexArrayCache.VertexArray vertexArray2 = new VertexArrayCache.VertexArray(i, vertexFormat, glBuffer);
+                this.debugLabels.applyLabel(vertexArray2);
+                this.cache.put(vertexFormat, vertexArray2);
+            } else {
+                GlStateManager._glBindVertexArray(vertexArray.id);
+                if (vertexArray.lastVertexBuffer != glBuffer) {
+                    ARBVertexAttribBinding.glBindVertexBuffer(0, glBuffer.handle, 0L, vertexFormat.getVertexSize());
+                    vertexArray.lastVertexBuffer = glBuffer;
+                }
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class VertexArray {
+        final int id;
+        final VertexFormat format;
+        @Nullable
+        GlBuffer lastVertexBuffer;
+
+        VertexArray(int i, VertexFormat vertexFormat, @Nullable GlBuffer glBuffer) {
+            this.id = i;
+            this.format = vertexFormat;
+            this.lastVertexBuffer = glBuffer;
+        }
+    }
+}
+

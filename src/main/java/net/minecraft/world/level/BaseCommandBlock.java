@@ -27,6 +27,7 @@ import net.minecraft.world.phys.Vec3;
 public abstract class BaseCommandBlock implements CommandSource {
     private static final SimpleDateFormat TIME_FORMAT = new SimpleDateFormat("HH:mm:ss");
     private static final Component DEFAULT_NAME = Component.literal("@");
+    private static final int NO_LAST_EXECUTION = -1;
     private long lastExecution = -1L;
     private boolean updateLastExecution = true;
     private int successCount;
@@ -60,7 +61,7 @@ public abstract class BaseCommandBlock implements CommandSource {
         }
 
         compoundTag.putBoolean("UpdateLastExecution", this.updateLastExecution);
-        if (this.updateLastExecution && this.lastExecution > 0L) {
+        if (this.updateLastExecution && this.lastExecution != -1L) {
             compoundTag.putLong("LastExecution", this.lastExecution);
         }
 
@@ -68,25 +69,19 @@ public abstract class BaseCommandBlock implements CommandSource {
     }
 
     public void load(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        this.command = compoundTag.getString("Command");
-        this.successCount = compoundTag.getInt("SuccessCount");
+        this.command = compoundTag.getStringOr("Command", "");
+        this.successCount = compoundTag.getIntOr("SuccessCount", 0);
         this.setCustomName(BlockEntity.parseCustomNameSafe(compoundTag.get("CustomName"), provider));
-        if (compoundTag.contains("TrackOutput", 1)) {
-            this.trackOutput = compoundTag.getBoolean("TrackOutput");
-        }
-
-        if (compoundTag.contains("LastOutput") && this.trackOutput) {
+        this.trackOutput = compoundTag.getBooleanOr("TrackOutput", true);
+        if (this.trackOutput) {
             this.lastOutput = BlockEntity.parseCustomNameSafe(compoundTag.get("LastOutput"), provider);
         } else {
             this.lastOutput = null;
         }
 
-        if (compoundTag.contains("UpdateLastExecution")) {
-            this.updateLastExecution = compoundTag.getBoolean("UpdateLastExecution");
-        }
-
-        if (this.updateLastExecution && compoundTag.contains("LastExecution")) {
-            this.lastExecution = compoundTag.getLong("LastExecution");
+        this.updateLastExecution = compoundTag.getBooleanOr("UpdateLastExecution", true);
+        if (this.updateLastExecution) {
+            this.lastExecution = compoundTag.getLongOr("LastExecution", -1L);
         } else {
             this.lastExecution = -1L;
         }

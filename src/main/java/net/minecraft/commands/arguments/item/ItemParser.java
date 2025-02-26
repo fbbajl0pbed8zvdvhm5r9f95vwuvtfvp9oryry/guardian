@@ -61,10 +61,12 @@ public class ItemParser {
     static final Function<SuggestionsBuilder, CompletableFuture<Suggestions>> SUGGEST_NOTHING = SuggestionsBuilder::buildFuture;
     final HolderLookup.RegistryLookup<Item> items;
     final RegistryOps<Object> registryOps;
+    final TagParser<Object> tagParser;
 
     public ItemParser(HolderLookup.Provider provider) {
         this.items = provider.lookupOrThrow(Registries.ITEM);
         this.registryOps = provider.createSerializationContext(JavaOps.INSTANCE);
+        this.tagParser = TagParser.create(this.registryOps);
     }
 
     public ItemParser.ItemResult parse(StringReader stringReader) throws CommandSyntaxException {
@@ -183,7 +185,7 @@ public class ItemParser {
                     this.reader.expect('=');
                     this.visitor.visitSuggestions(ItemParser.SUGGEST_NOTHING);
                     this.reader.skipWhitespace();
-                    this.readComponent(ItemParser.this.registryOps, dataComponentType2);
+                    this.readComponent(ItemParser.this.tagParser, ItemParser.this.registryOps, dataComponentType2);
                     this.reader.skipWhitespace();
                 }
 
@@ -220,9 +222,9 @@ public class ItemParser {
             throw ItemParser.ERROR_UNKNOWN_COMPONENT.createWithContext(stringReader, resourceLocation);
         }
 
-        private <T, O> void readComponent(RegistryOps<O> registryOps, DataComponentType<T> dataComponentType) throws CommandSyntaxException {
+        private <T, O> void readComponent(TagParser<O> tagParser, RegistryOps<O> registryOps, DataComponentType<T> dataComponentType) throws CommandSyntaxException {
             int i = this.reader.getCursor();
-            O object = TagParser.parseAsArgument(registryOps, this.reader);
+            O object = tagParser.parseAsArgument(this.reader);
             DataResult<T> dataResult = dataComponentType.codecOrThrow().parse(registryOps, object);
             this.visitor.visitComponent(dataComponentType, dataResult.getOrThrow(string -> {
                 this.reader.setCursor(i);

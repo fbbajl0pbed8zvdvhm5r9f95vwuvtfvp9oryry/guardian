@@ -36,11 +36,12 @@ public class SignBlockEntity extends BlockEntity {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_TEXT_LINE_WIDTH = 90;
     private static final int TEXT_LINE_HEIGHT = 10;
+    private static final boolean DEFAULT_IS_WAXED = false;
     @Nullable
     private UUID playerWhoMayEdit;
-    private SignText frontText = this.createDefaultSignText();
-    private SignText backText = this.createDefaultSignText();
-    private boolean isWaxed;
+    private SignText frontText;
+    private SignText backText;
+    private boolean isWaxed = false;
 
     public SignBlockEntity(BlockPos blockPos, BlockState blockState) {
         this(BlockEntityType.SIGN, blockPos, blockState);
@@ -48,6 +49,8 @@ public class SignBlockEntity extends BlockEntity {
 
     public SignBlockEntity(BlockEntityType blockEntityType, BlockPos blockPos, BlockState blockState) {
         super(blockEntityType, blockPos, blockState);
+        this.frontText = this.createDefaultSignText();
+        this.backText = this.createDefaultSignText();
     }
 
     protected SignText createDefaultSignText() {
@@ -102,7 +105,7 @@ public class SignBlockEntity extends BlockEntity {
         DynamicOps<Tag> dynamicOps = provider.createSerializationContext(NbtOps.INSTANCE);
         this.frontText = compoundTag.read("front_text", SignText.DIRECT_CODEC, dynamicOps).map(this::loadLines).orElseGet(SignText::new);
         this.backText = compoundTag.read("back_text", SignText.DIRECT_CODEC, dynamicOps).map(this::loadLines).orElseGet(SignText::new);
-        this.isWaxed = compoundTag.getBoolean("is_waxed");
+        this.isWaxed = compoundTag.getBooleanOr("is_waxed", false);
     }
 
     private SignText loadLines(SignText signText) {

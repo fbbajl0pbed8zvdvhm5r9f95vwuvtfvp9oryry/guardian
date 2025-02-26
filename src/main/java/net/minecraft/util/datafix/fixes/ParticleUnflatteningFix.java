@@ -78,7 +78,7 @@ public class ParticleUnflatteningFix extends DataFix {
     @Nullable
     private static <T> Dynamic<T> parseTag(DynamicOps<T> dynamicOps, String string) {
         try {
-            return new Dynamic<>(dynamicOps, TagParser.parseFully(dynamicOps, string));
+            return new Dynamic<>(dynamicOps, TagParser.create(dynamicOps).parseFully(string));
         } catch (Exception exception) {
             LOGGER.warn("Failed to parse tag: {}", string, exception);
             return null;

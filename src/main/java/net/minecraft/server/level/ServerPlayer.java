@@ -196,6 +196,8 @@ public class ServerPlayer extends Player {
         ResourceLocation.withDefaultNamespace("creative_mode_entity_range"), 2.0, AttributeModifier.Operation.ADD_VALUE
     );
     private static final Component SPAWN_SET_MESSAGE = Component.translatable("block.minecraft.set_spawn");
+    private static final boolean DEFAULT_SEEN_CREDITS = false;
+    private static final boolean DEFAULT_SPAWN_EXTRA_PARTICLES_ON_FALL = false;
     public ServerGamePacketListenerImpl connection;
     public final MinecraftServer server;
     public final ServerPlayerGameMode gameMode;
@@ -218,7 +220,7 @@ public class ServerPlayer extends Player {
     @Nullable
     private Entity camera;
     private boolean isChangingDimension;
-    public boolean seenCredits;
+    public boolean seenCredits = false;
     private final ServerRecipeBook recipeBook;
     @Nullable
     private Vec3 levitationStartPos;
@@ -239,7 +241,7 @@ public class ServerPlayer extends Player {
     private final TextFilter textFilter;
     private boolean textFilteringEnabled;
     private boolean allowsListing;
-    private boolean spawnExtraParticlesOnFall;
+    private boolean spawnExtraParticlesOnFall = false;
     private WardenSpawnTracker wardenSpawnTracker = new WardenSpawnTracker();
     @Nullable
     private BlockPos raidOmenPosition;
@@ -410,17 +412,14 @@ public class ServerPlayer extends Player {
         super.readAdditionalSaveData(compoundTag);
         this.wardenSpawnTracker = compoundTag.read("warden_spawn_tracker", WardenSpawnTracker.CODEC).orElseGet(WardenSpawnTracker::new);
         this.enteredNetherPosition = compoundTag.read("entered_nether_pos", Vec3.CODEC).orElse(null);
-        this.seenCredits = compoundTag.getBoolean("seenCredits");
-        if (compoundTag.contains("recipeBook", 10)) {
-            this.recipeBook.fromNbt(compoundTag.getCompound("recipeBook"), resourceKey -> this.server.getRecipeManager().byKey(resourceKey).isPresent());
-        }
-
+        this.seenCredits = compoundTag.getBooleanOr("seenCredits", false);
+        this.recipeBook.fromNbt(compoundTag.getCompoundOrEmpty("recipeBook"), resourceKey -> this.server.getRecipeManager().byKey(resourceKey).isPresent());
         if (this.isSleeping()) {
             this.stopSleeping();
         }
 
         this.respawnConfig = compoundTag.read("respawn", ServerPlayer.RespawnConfig.CODEC).orElse(null);
-        this.spawnExtraParticlesOnFall = compoundTag.getBoolean("spawn_extra_particles_on_fall");
+        this.spawnExtraParticlesOnFall = compoundTag.getBooleanOr("spawn_extra_particles_on_fall", false);
         this.raidOmenPosition = compoundTag.read("raid_omen_position", BlockPos.CODEC).orElse(null);
     }
 
@@ -453,34 +452,33 @@ public class ServerPlayer extends Player {
         }
     }
 
-    public void loadAndSpawnParentVehicle(Optional<CompoundTag> optional) {
-        if (optional.isPresent() && optional.get().contains("RootVehicle", 10) && this.level() instanceof ServerLevel serverLevel) {
-            CompoundTag compoundTag = optional.get().getCompound("RootVehicle");
+    public void loadAndSpawnParentVehicle(CompoundTag compoundTag) {
+        Optional<CompoundTag> optional = compoundTag.getCompound("RootVehicle");
+        if (!optional.isEmpty()) {
+            ServerLevel serverLevel = this.serverLevel();
             Entity entity = EntityType.loadEntityRecursive(
-                compoundTag.getCompound("Entity"), serverLevel, EntitySpawnReason.LOAD, entityx -> !serverLevel.addWithUUID(entityx) ? null : entityx
+                optional.get().getCompoundOrEmpty("Entity"), serverLevel, EntitySpawnReason.LOAD, entityx -> !serverLevel.addWithUUID(entityx) ? null : entityx
             );
-            if (entity == null) {
-                return;
-            }
-
-            UUID uUID = compoundTag.read("Attach", UUIDUtil.CODEC).orElse(null);
-            if (entity.getUUID().equals(uUID)) {
-                this.startRiding(entity, true);
-            } else {
-                for (Entity entity2 : entity.getIndirectPassengers()) {
-                    if (entity2.getUUID().equals(uUID)) {
-                        this.startRiding(entity2, true);
-                        break;
+            if (entity != null) {
+                UUID uUID = optional.get().read("Attach", UUIDUtil.CODEC).orElse(null);
+                if (entity.getUUID().equals(uUID)) {
+                    this.startRiding(entity, true);
+                } else {
+                    for (Entity entity2 : entity.getIndirectPassengers()) {
+                        if (entity2.getUUID().equals(uUID)) {
+                            this.startRiding(entity2, true);
+                            break;
+                        }
                     }
                 }
-            }
 
-            if (!this.isPassenger()) {
-                LOGGER.warn("Couldn't reattach entity to player");
-                entity.discard();
+                if (!this.isPassenger()) {
+                    LOGGER.warn("Couldn't reattach entity to player");
+                    entity.discard();
 
-                for (Entity entity3 : entity.getIndirectPassengers()) {
-                    entity3.discard();
+                    for (Entity entity3 : entity.getIndirectPassengers()) {
+                        entity3.discard();
+                    }
                 }
             }
         }
@@ -505,33 +503,26 @@ public class ServerPlayer extends Player {
         }
     }
 
-    public void loadAndSpawnEnderpearls(Optional<CompoundTag> optional) {
-        if (optional.isPresent() && optional.get().contains("ender_pearls", 9) && optional.get().get("ender_pearls") instanceof ListTag listTag) {
-            listTag.forEach(
-                tag -> {
-                    if (tag instanceof CompoundTag compoundTag && compoundTag.contains("ender_pearl_dimension")) {
-                        Optional<ResourceKey<Level>> optionalx = compoundTag.read("ender_pearl_dimension", Level.RESOURCE_KEY_CODEC);
-                        if (optionalx.isEmpty()) {
-                            LOGGER.warn("No dimension defined for ender pearl, skipping");
-                            return;
-                        }
+    public void loadAndSpawnEnderPearls(CompoundTag compoundTag) {
+        compoundTag.getList("ender_pearls").ifPresent(listTag -> listTag.compoundStream().forEach(this::loadAndSpawnEnderPearl));
+    }
 
-                        ServerLevel serverLevel = this.level().getServer().getLevel(optionalx.get());
-                        if (serverLevel != null) {
-                            Entity entity = EntityType.loadEntityRecursive(
-                                compoundTag, serverLevel, EntitySpawnReason.LOAD, entityx -> !serverLevel.addWithUUID(entityx) ? null : entityx
-                            );
-                            if (entity != null) {
-                                placeEnderPearlTicket(serverLevel, entity.chunkPosition());
-                            } else {
-                                LOGGER.warn("Failed to spawn player ender pearl in level ({}), skipping", optionalx.get());
-                            }
-                        } else {
-                            LOGGER.warn("Trying to load ender pearl without level ({}) being loaded, skipping", optionalx.get());
-                        }
-                    }
+    private void loadAndSpawnEnderPearl(CompoundTag compoundTag) {
+        Optional<ResourceKey<Level>> optional = compoundTag.read("ender_pearl_dimension", Level.RESOURCE_KEY_CODEC);
+        if (!optional.isEmpty()) {
+            ServerLevel serverLevel = this.serverLevel().getServer().getLevel(optional.get());
+            if (serverLevel != null) {
+                Entity entity = EntityType.loadEntityRecursive(
+                    compoundTag, serverLevel, EntitySpawnReason.LOAD, entityx -> !serverLevel.addWithUUID(entityx) ? null : entityx
+                );
+                if (entity != null) {
+                    placeEnderPearlTicket(serverLevel, entity.chunkPosition());
+                } else {
+                    LOGGER.warn("Failed to spawn player ender pearl in level ({}), skipping", optional.get());
                 }
-            );
+            } else {
+                LOGGER.warn("Trying to load ender pearl without level ({}) being loaded, skipping", optional.get());
+            }
         }
     }
 

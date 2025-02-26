@@ -86,27 +86,27 @@ public class TrialSpawnerConfigInRegistryFix extends NamedEntityFix {
         }
 
         private static CompoundTag removeDefaults(CompoundTag compoundTag) {
-            if (compoundTag.getInt("spawn_range") == 4) {
+            if (compoundTag.getIntOr("spawn_range", 0) == 4) {
                 compoundTag.remove("spawn_range");
             }
 
-            if (compoundTag.getFloat("total_mobs") == 6.0F) {
+            if (compoundTag.getFloatOr("total_mobs", 0.0F) == 6.0F) {
                 compoundTag.remove("total_mobs");
             }
 
-            if (compoundTag.getFloat("simultaneous_mobs") == 2.0F) {
+            if (compoundTag.getFloatOr("simultaneous_mobs", 0.0F) == 2.0F) {
                 compoundTag.remove("simultaneous_mobs");
             }
 
-            if (compoundTag.getFloat("total_mobs_added_per_player") == 2.0F) {
+            if (compoundTag.getFloatOr("total_mobs_added_per_player", 0.0F) == 2.0F) {
                 compoundTag.remove("total_mobs_added_per_player");
             }
 
-            if (compoundTag.getFloat("simultaneous_mobs_added_per_player") == 1.0F) {
+            if (compoundTag.getFloatOr("simultaneous_mobs_added_per_player", 0.0F) == 1.0F) {
                 compoundTag.remove("simultaneous_mobs_added_per_player");
             }
 
-            if (compoundTag.getInt("ticks_between_spawn") == 40) {
+            if (compoundTag.getIntOr("ticks_between_spawn", 0) == 40) {
                 compoundTag.remove("ticks_between_spawn");
             }
 

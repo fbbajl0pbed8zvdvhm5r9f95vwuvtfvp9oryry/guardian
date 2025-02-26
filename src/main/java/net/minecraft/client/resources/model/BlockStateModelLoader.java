@@ -83,7 +83,7 @@ public class BlockStateModelLoader {
                     }
 
                     return Util.sequence(list).thenApply(listx -> {
-                        Map<BlockState, BlockStateModel.Unbaked> mapx = new IdentityHashMap<>();
+                        Map<BlockState, BlockStateModel.UnbakedRoot> mapx = new IdentityHashMap<>();
 
                         for (BlockStateModelLoader.LoadedModels loadedModels : listx) {
                             if (loadedModels != null) {
@@ -100,7 +100,7 @@ public class BlockStateModelLoader {
     private static BlockStateModelLoader.LoadedModels loadBlockStateDefinitionStack(
         ResourceLocation resourceLocation, StateDefinition<Block, BlockState> stateDefinition, List<BlockStateModelLoader.LoadedBlockModelDefinition> list
     ) {
-        Map<BlockState, BlockStateModel.Unbaked> map = new IdentityHashMap<>();
+        Map<BlockState, BlockStateModel.UnbakedRoot> map = new IdentityHashMap<>();
 
         for (BlockStateModelLoader.LoadedBlockModelDefinition loadedBlockModelDefinition : list) {
             map.putAll(loadedBlockModelDefinition.contents.instantiate(stateDefinition, () -> resourceLocation + "/" + loadedBlockModelDefinition.source));
@@ -114,7 +114,7 @@ public class BlockStateModelLoader {
     }
 
     @Environment(EnvType.CLIENT)
-    public record LoadedModels(Map<BlockState, BlockStateModel.Unbaked> models) {
+    public record LoadedModels(Map<BlockState, BlockStateModel.UnbakedRoot> models) {
     }
 }
 

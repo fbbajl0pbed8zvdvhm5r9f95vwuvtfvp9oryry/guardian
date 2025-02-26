@@ -89,7 +89,7 @@ public class DimensionDataStorage implements AutoCloseable {
                 RegistryOps<Tag> registryOps = this.registries.createSerializationContext(NbtOps.INSTANCE);
                 return savedDataType.codec()
                     .apply(this.context)
-                    .parse(registryOps, compoundTag.getCompound("data"))
+                    .parse(registryOps, compoundTag.get("data"))
                     .resultOrPartial(string -> LOGGER.error("Failed to parse saved data for '{}': {}", savedDataType, string))
                     .orElse(null);
             }

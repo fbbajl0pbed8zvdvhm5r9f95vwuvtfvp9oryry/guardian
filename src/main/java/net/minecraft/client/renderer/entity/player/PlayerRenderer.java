@@ -213,13 +213,11 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
         playerRenderState.fallFlyingTimeInTicks = abstractClientPlayer.getFallFlyingTicks() + f;
         Vec3 vec3 = abstractClientPlayer.getViewVector(f);
         Vec3 vec32 = abstractClientPlayer.getDeltaMovementLerped(f);
-        double d = vec32.horizontalDistanceSqr();
-        double e = vec3.horizontalDistanceSqr();
-        if (d > 0.0 && e > 0.0) {
+        if (vec32.horizontalDistanceSqr() > 1.0E-5F && vec3.horizontalDistanceSqr() > 1.0E-5F) {
             playerRenderState.shouldApplyFlyingYRot = true;
-            double g = Math.min(1.0, (vec32.x * vec3.x + vec32.z * vec3.z) / Math.sqrt(d * e));
-            double h = vec32.x * vec3.z - vec32.z * vec3.x;
-            playerRenderState.flyingYRot = (float)(Math.signum(h) * Math.acos(g));
+            double d = vec32.horizontal().normalize().dot(vec3.horizontal().normalize());
+            double e = vec32.x * vec3.z - vec32.z * vec3.x;
+            playerRenderState.flyingYRot = (float)(Math.signum(e) * Math.acos(Math.min(1.0, Math.abs(d))));
         } else {
             playerRenderState.shouldApplyFlyingYRot = false;
             playerRenderState.flyingYRot = 0.0F;
@@ -248,9 +246,12 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
     @Nullable
     private static Parrot.Variant getParrotOnShoulder(AbstractClientPlayer abstractClientPlayer, boolean bl) {
         CompoundTag compoundTag = bl ? abstractClientPlayer.getShoulderEntityLeft() : abstractClientPlayer.getShoulderEntityRight();
-        return EntityType.byString(compoundTag.getString("id")).filter(entityType -> entityType == EntityType.PARROT).isPresent()
-            ? compoundTag.read("Variant", Parrot.Variant.LEGACY_CODEC).orElse(Parrot.Variant.RED_BLUE)
-            : null;
+        if (compoundTag.isEmpty()) {
+            return null;
+        }
+
+        EntityType<?> entityType = compoundTag.read("id", EntityType.CODEC).orElse(null);
+        return entityType == EntityType.PARROT ? compoundTag.read("Variant", Parrot.Variant.LEGACY_CODEC).orElse(Parrot.Variant.RED_BLUE) : null;
     }
 
     public void renderRightHand(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, ResourceLocation resourceLocation, boolean bl) {

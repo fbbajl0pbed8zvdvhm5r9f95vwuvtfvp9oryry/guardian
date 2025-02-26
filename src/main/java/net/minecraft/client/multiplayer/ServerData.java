@@ -62,7 +62,7 @@ public class ServerData {
     }
 
     public static ServerData read(CompoundTag compoundTag) {
-        ServerData serverData = new ServerData(compoundTag.getString("name"), compoundTag.getString("ip"), ServerData.Type.OTHER);
+        ServerData serverData = new ServerData(compoundTag.getStringOr("name", ""), compoundTag.getStringOr("ip", ""), ServerData.Type.OTHER);
         serverData.setIconBytes(compoundTag.read("icon", ExtraCodecs.BASE64_STRING).orElse(null));
         serverData.setResourcePackStatus(compoundTag.read(ServerData.ServerPackStatus.FIELD_CODEC).orElse(ServerData.ServerPackStatus.PROMPT));
         return serverData;

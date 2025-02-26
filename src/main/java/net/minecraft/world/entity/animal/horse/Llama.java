@@ -109,9 +109,9 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
-        this.setStrength(compoundTag.getInt("Strength"));
+        this.setStrength(compoundTag.getIntOr("Strength", 0));
         super.readAdditionalSaveData(compoundTag);
-        this.setVariant(compoundTag.read("Variant", Llama.Variant.LEGACY_CODEC).orElse(Llama.Variant.CREAMY));
+        this.setVariant(compoundTag.read("Variant", Llama.Variant.LEGACY_CODEC).orElse(Llama.Variant.DEFAULT));
     }
 
     @Override
@@ -500,6 +500,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         BROWN(2, "brown"),
         GRAY(3, "gray");
 
+        public static final Llama.Variant DEFAULT = CREAMY;
         private static final IntFunction<Llama.Variant> BY_ID = ByIdMap.continuous(Llama.Variant::getId, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
         public static final Codec<Llama.Variant> CODEC = StringRepresentable.fromEnum(Llama.Variant::values);
         @Deprecated

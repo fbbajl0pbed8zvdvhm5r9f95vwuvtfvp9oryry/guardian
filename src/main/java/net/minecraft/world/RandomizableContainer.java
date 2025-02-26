@@ -49,7 +49,7 @@ public interface RandomizableContainer extends Container {
     default boolean tryLoadLootTable(CompoundTag compoundTag) {
         ResourceKey<LootTable> resourceKey = compoundTag.read("LootTable", LootTable.KEY_CODEC).orElse(null);
         this.setLootTable(resourceKey);
-        this.setLootTableSeed(compoundTag.getLongOrDefault("LootTableSeed", 0L));
+        this.setLootTableSeed(compoundTag.getLongOr("LootTableSeed", 0L));
         return resourceKey != null;
     }
 

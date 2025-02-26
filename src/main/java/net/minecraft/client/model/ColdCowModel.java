@@ -36,8 +36,8 @@ public class ColdCowModel extends CowModel {
                 CubeListBuilder.create()
                     .texOffs(0, 0)
                     .addBox(-4.0F, -4.0F, -6.0F, 8.0F, 8.0F, 6.0F)
-                    .texOffs(8, 32)
-                    .addBox(-3.0F, 0.99F, -7.0F, 6.0F, 3.0F, 2.0F),
+                    .texOffs(9, 33)
+                    .addBox(-3.0F, 1.0F, -7.0F, 6.0F, 3.0F, 1.0F),
                 PartPose.offset(0.0F, 4.0F, -8.0F)
             );
         partDefinition.addOrReplaceChild(
