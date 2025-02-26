@@ -12,6 +12,7 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.objects.Object2DoubleArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -261,6 +262,8 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
      */
     public static final int FREEZING_DAMAGE_INTERVAL = 40;
     public static final int field_49073 = 3;
+    private static final ImmutableList<Direction.Axis> field_57580 = ImmutableList.of(Direction.Axis.Y, Direction.Axis.X, Direction.Axis.Z);
+    private static final ImmutableList<Direction.Axis> field_57581 = ImmutableList.of(Direction.Axis.Y, Direction.Axis.Z, Direction.Axis.X);
     private static final Box NULL_BOX = new Box(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
     private static final double SPEED_IN_WATER = 0.014;
     private static final double SPEED_IN_LAVA_IN_NETHER = 0.007;
@@ -381,7 +384,8 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
     private boolean hasVisualFire;
     @Nullable
     private BlockState stateAtPos = null;
-    private final List<Entity.QueuedCollisionCheck> queuedCollisionChecks = new ArrayList<>();
+    private final List<List<Entity.QueuedCollisionCheck>> queuedCollisionChecks = new ObjectArrayList<>();
+    private final List<Entity.QueuedCollisionCheck> field_57579 = new ObjectArrayList<>();
     private final LongSet collidedBlockPositions = new LongOpenHashSet();
     private final EntityCollisionHandler.Impl collisionHandler = new EntityCollisionHandler.Impl();
 
@@ -967,7 +971,20 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
                     }
                 }
 
-                this.setPosition(this.getX() + vec3d.x, this.getY() + vec3d.y, this.getZ() + vec3d.z);
+                Vec3d vec3d2 = this.getPos();
+                List<Entity.QueuedCollisionCheck> list = new ObjectArrayList<>();
+
+                for (Direction.Axis axis : method_68261(vec3d)) {
+                    double e = vec3d.getComponentAlongAxis(axis);
+                    if (e != 0.0) {
+                        Vec3d vec3d3 = vec3d2.offset(axis.getPositiveDirection(), e);
+                        list.add(new Entity.QueuedCollisionCheck(vec3d2, vec3d3));
+                        vec3d2 = vec3d3;
+                    }
+                }
+
+                this.queuedCollisionChecks.add(list);
+                this.setPosition(vec3d2);
             }
 
             profiler.pop();
@@ -997,8 +1014,8 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
                 profiler.pop();
             } else {
                 if (this.horizontalCollision) {
-                    Vec3d vec3d2 = this.getVelocity();
-                    this.setVelocity(bl ? 0.0 : vec3d2.x, vec3d2.y, bl2 ? 0.0 : vec3d2.z);
+                    Vec3d vec3d4 = this.getVelocity();
+                    this.setVelocity(bl ? 0.0 : vec3d4.x, vec3d4.y, bl2 ? 0.0 : vec3d4.z);
                 }
 
                 if (this.canMoveVoluntarily()) {
@@ -1055,11 +1072,28 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         }
     }
 
-    public void tickBlockCollision() {
-        this.tickBlockCollision(this.getLastRenderPos(), this.pos);
+    protected void tickBlockCollision() {
+        this.field_57579.clear();
+        this.queuedCollisionChecks.forEach(this.field_57579::addAll);
+        this.queuedCollisionChecks.clear();
+        if (this.field_57579.isEmpty()) {
+            this.field_57579.add(new Entity.QueuedCollisionCheck(this.getLastRenderPos(), this.getPos()));
+        } else if (this.field_57579.getLast().to.squaredDistanceTo(this.getPos()) > 9.9999994E-11F) {
+            this.field_57579.add(new Entity.QueuedCollisionCheck(this.field_57579.getLast().to, this.getPos()));
+        }
+
+        this.method_68260(this.field_57579);
     }
 
-    public void tickBlockCollision(Vec3d lastRenderPos, Vec3d pos) {
+    public void method_68259() {
+        this.queuedCollisionChecks.removeLast();
+    }
+
+    protected void tickBlockCollision(Vec3d lastRenderPos, Vec3d pos) {
+        this.method_68260(List.of(new Entity.QueuedCollisionCheck(lastRenderPos, pos)));
+    }
+
+    private void method_68260(List<Entity.QueuedCollisionCheck> list) {
         if (this.shouldTickBlockCollision()) {
             if (this.isOnGround()) {
                 BlockPos blockPos = this.getLandingPos();
@@ -1067,9 +1101,6 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
                 blockState.getBlock().onSteppedOn(this.getWorld(), blockPos, blockState, this);
             }
 
-            this.queuedCollisionChecks.add(new Entity.QueuedCollisionCheck(lastRenderPos, pos));
-            List<Entity.QueuedCollisionCheck> list = List.copyOf(this.queuedCollisionChecks);
-            this.queuedCollisionChecks.clear();
             boolean bl = this.isOnFire();
             boolean bl2 = this.shouldEscapePowderSnow();
             this.checkBlockCollision(list, this.collisionHandler);
@@ -1291,7 +1322,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
                 Vec3d vec3d2 = adjustMovementForCollisions(new Vec3d(movement.x, g, movement.z), box2, list2);
                 if (vec3d2.horizontalLengthSquared() > vec3d.horizontalLengthSquared()) {
                     double d = box.minY - box2.minY;
-                    return vec3d2.add(0.0, -d, 0.0);
+                    return vec3d2.subtract(0.0, d, 0.0);
                 }
             }
         }
@@ -1343,41 +1374,26 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         return builder.build();
     }
 
-    private static Vec3d adjustMovementForCollisions(Vec3d movement, Box entityBoundingBox, List<VoxelShape> collisions) {
+    private static Vec3d adjustMovementForCollisions(Vec3d movement, Box box, List<VoxelShape> collisions) {
         if (collisions.isEmpty()) {
             return movement;
         }
 
-        double d = movement.x;
-        double e = movement.y;
-        double f = movement.z;
-        if (e != 0.0) {
-            e = VoxelShapes.calculateMaxOffset(Direction.Axis.Y, entityBoundingBox, collisions, e);
-            if (e != 0.0) {
-                entityBoundingBox = entityBoundingBox.offset(0.0, e, 0.0);
+        Vec3d vec3d = Vec3d.ZERO;
+
+        for (Direction.Axis axis : method_68261(movement)) {
+            double d = movement.getComponentAlongAxis(axis);
+            if (d != 0.0) {
+                double e = VoxelShapes.calculateMaxOffset(axis, box.offset(vec3d), collisions, d);
+                vec3d = vec3d.withAxis(axis, e);
             }
         }
 
-        boolean bl = Math.abs(d) < Math.abs(f);
-        if (bl && f != 0.0) {
-            f = VoxelShapes.calculateMaxOffset(Direction.Axis.Z, entityBoundingBox, collisions, f);
-            if (f != 0.0) {
-                entityBoundingBox = entityBoundingBox.offset(0.0, 0.0, f);
-            }
-        }
+        return vec3d;
+    }
 
-        if (d != 0.0) {
-            d = VoxelShapes.calculateMaxOffset(Direction.Axis.X, entityBoundingBox, collisions, d);
-            if (!bl && d != 0.0) {
-                entityBoundingBox = entityBoundingBox.offset(d, 0.0, 0.0);
-            }
-        }
-
-        if (!bl && f != 0.0) {
-            f = VoxelShapes.calculateMaxOffset(Direction.Axis.Z, entityBoundingBox, collisions, f);
-        }
-
-        return new Vec3d(d, e, f);
+    private static Iterable<Direction.Axis> method_68261(Vec3d vec3d) {
+        return Math.abs(vec3d.x) < Math.abs(vec3d.z) ? field_57581 : field_57580;
     }
 
     protected float calculateNextStepSoundDistance() {
@@ -1394,10 +1410,6 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
 
     protected SoundEvent getHighSpeedSplashSound() {
         return SoundEvents.ENTITY_GENERIC_SPLASH;
-    }
-
-    public void queueBlockCollisionCheck(Vec3d oldPos, Vec3d newPos) {
-        this.queuedCollisionChecks.add(new Entity.QueuedCollisionCheck(oldPos, newPos));
     }
 
     private void checkBlockCollision(List<Entity.QueuedCollisionCheck> queuedCollisionChecks, EntityCollisionHandler.Impl collisionHandler) {
@@ -2429,15 +2441,12 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
             this.resetPosition();
             this.setHeadYaw(this.getYaw());
             this.setBodyYaw(this.getYaw());
-            this.fallDistance = nbt.getDouble("fall_distance");
-            this.fireTicks = nbt.getShort("Fire");
-            if (nbt.contains("Air")) {
-                this.setAir(nbt.getShort("Air"));
-            }
-
-            this.onGround = nbt.getBoolean("OnGround");
-            this.invulnerable = nbt.getBoolean("Invulnerable");
-            this.portalCooldown = nbt.getInt("PortalCooldown");
+            this.fallDistance = nbt.method_68563("fall_distance", 0.0);
+            this.fireTicks = nbt.method_68565("Fire", (short)0);
+            this.setAir(nbt.getInt("Air", this.getMaxAir()));
+            this.onGround = nbt.method_68566("OnGround", false);
+            this.invulnerable = nbt.method_68566("Invulnerable", false);
+            this.portalCooldown = nbt.getInt("PortalCooldown", 0);
             nbt.get("UUID", Uuids.INT_STREAM_CODEC).ifPresent(uuid -> {
                 this.uuid = uuid;
                 this.uuidString = this.uuid.toString();
@@ -2451,12 +2460,12 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
                 this.setRotation(this.getYaw(), this.getPitch());
                 RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
                 this.setCustomName(nbt.get("CustomName", TextCodecs.CODEC, registryOps).orElse(null));
-                this.setCustomNameVisible(nbt.getBoolean("CustomNameVisible"));
-                this.setSilent(nbt.getBoolean("Silent"));
-                this.setNoGravity(nbt.getBoolean("NoGravity"));
-                this.setGlowing(nbt.getBoolean("Glowing"));
-                this.setFrozenTicks(nbt.getInt("TicksFrozen"));
-                this.hasVisualFire = nbt.getBoolean("HasVisualFire");
+                this.setCustomNameVisible(nbt.method_68566("CustomNameVisible", false));
+                this.setSilent(nbt.method_68566("Silent", false));
+                this.setNoGravity(nbt.method_68566("NoGravity", false));
+                this.setGlowing(nbt.method_68566("Glowing", false));
+                this.setFrozenTicks(nbt.getInt("TicksFrozen", 0));
+                this.hasVisualFire = nbt.method_68566("HasVisualFire", false);
                 this.commandTags.clear();
                 nbt.get("Tags", TAG_LIST_CODEC).ifPresent(this.commandTags::addAll);
                 this.readCustomDataFromNbt(nbt);

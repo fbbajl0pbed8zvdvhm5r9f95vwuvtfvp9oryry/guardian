@@ -31,11 +31,13 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity {
     private static final int field_31370 = 2400;
     private static final int field_31371 = 1;
     private static final int field_31372 = 10;
-    private long age;
+    private static final long field_57802 = 0L;
+    private static final boolean field_57803 = false;
+    private long age = 0L;
     private int teleportCooldown;
     @Nullable
     private BlockPos exitPortalPos;
-    private boolean exactTeleport;
+    private boolean exactTeleport = false;
 
     public EndGatewayBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(BlockEntityType.END_GATEWAY, blockPos, blockState);
@@ -54,9 +56,9 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity {
     @Override
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
-        this.age = nbt.getLong("Age");
+        this.age = nbt.getLong("Age", 0L);
         this.exitPortalPos = nbt.get("exit_portal", BlockPos.CODEC).filter(World::isValid).orElse(null);
-        this.exactTeleport = nbt.getBoolean("ExactTeleport");
+        this.exactTeleport = nbt.method_68566("ExactTeleport", false);
     }
 
     public static void clientTick(World world, BlockPos pos, BlockState state, EndGatewayBlockEntity blockEntity) {

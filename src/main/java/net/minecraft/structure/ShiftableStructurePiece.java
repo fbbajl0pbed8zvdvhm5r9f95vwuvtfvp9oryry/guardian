@@ -23,10 +23,10 @@ public abstract class ShiftableStructurePiece extends StructurePiece {
 
     protected ShiftableStructurePiece(StructurePieceType structurePieceType, NbtCompound nbtCompound) {
         super(structurePieceType, nbtCompound);
-        this.width = nbtCompound.getInt("Width");
-        this.height = nbtCompound.getInt("Height");
-        this.depth = nbtCompound.getInt("Depth");
-        this.hPos = nbtCompound.getInt("HPos");
+        this.width = nbtCompound.getInt("Width", 0);
+        this.height = nbtCompound.getInt("Height", 0);
+        this.depth = nbtCompound.getInt("Depth", 0);
+        this.hPos = nbtCompound.getInt("HPos", 0);
     }
 
     @Override

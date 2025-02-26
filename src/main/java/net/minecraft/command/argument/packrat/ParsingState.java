@@ -1,70 +1,40 @@
 package net.minecraft.command.argument.packrat;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Optional;
 import javax.annotation.Nullable;
+import net.minecraft.class_10842;
 
-public abstract class ParsingState<S> {
-    private final Map<ParsingState.PackratKey<?>, ParsingState.PackratCache<?>> packrats = new HashMap<>();
-    private final ParsingRules<S> rules;
-    private final ParseErrorList<S> errors;
+public interface ParsingState<S> {
+    ParseResults method_68187();
 
-    protected ParsingState(ParsingRules<S> rules, ParseErrorList<S> errors) {
-        this.rules = rules;
-        this.errors = errors;
-    }
+    ParseErrorList<S> getErrors();
 
-    public ParseErrorList<S> getErrors() {
-        return this.errors;
-    }
-
-    public <T> Optional<T> startParsing(Symbol<T> startSymbol) {
-        Optional<T> optional = this.parse(startSymbol);
-        if (optional.isPresent()) {
-            this.errors.setCursor(this.getCursor());
+    default <T> Optional<T> startParsing(class_10842<S, T> lvt1) {
+        T object = this.method_68188(lvt1);
+        if (object != null) {
+            this.getErrors().setCursor(this.getCursor());
         }
 
-        return optional;
-    }
-
-    public <T> Optional<T> parse(Symbol<T> symbol) {
-        ParsingState.PackratKey<T> packratKey = new ParsingState.PackratKey<>(symbol, this.getCursor());
-        ParsingState.PackratCache<T> packratCache = this.getCache(packratKey);
-        if (packratCache != null) {
-            this.setCursor(packratCache.mark());
-            return packratCache.value;
+        if (!this.method_68187().method_68227()) {
+            throw new IllegalStateException("Malformed scope: " + this.method_68187());
+        } else {
+            return Optional.ofNullable(object);
         }
-
-        ParsingRule<S, T> parsingRule = this.rules.get(symbol);
-        if (parsingRule == null) {
-            throw new IllegalStateException("No symbol " + symbol);
-        }
-
-        Optional<T> optional = parsingRule.parse(this);
-        this.putCache(packratKey, optional);
-        return optional;
     }
 
     @Nullable
-    private <T> ParsingState.PackratCache<T> getCache(ParsingState.PackratKey<T> key) {
-        return (ParsingState.PackratCache<T>)this.packrats.get(key);
-    }
+    <T> T method_68188(class_10842<S, T> var1);
 
-    private <T> void putCache(ParsingState.PackratKey<T> key, Optional<T> value) {
-        this.packrats.put(key, new ParsingState.PackratCache<>(value, this.getCursor()));
-    }
+    S getReader();
 
-    public abstract S getReader();
+    int getCursor();
 
-    public abstract int getCursor();
+    void setCursor(int cursor);
 
-    public abstract void setCursor(int cursor);
+    Cut method_68190();
 
-    record PackratCache<T>(Optional<T> value, int mark) {
-    }
+    void method_68191();
 
-    record PackratKey<T>(Symbol<T> name, int mark) {
-    }
+    ParsingState<S> method_68192();
 }
 

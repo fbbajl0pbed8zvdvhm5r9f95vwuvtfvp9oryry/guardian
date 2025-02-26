@@ -13,6 +13,6 @@ public class FoxEntityRenderState extends ItemHolderEntityRenderState {
     public boolean sitting;
     public boolean walking;
     public boolean chasing;
-    public FoxEntity.Variant type = FoxEntity.Variant.RED;
+    public FoxEntity.Variant type = FoxEntity.Variant.field_57610;
 }
 

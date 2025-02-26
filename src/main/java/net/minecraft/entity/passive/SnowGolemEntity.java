@@ -44,6 +44,7 @@ import net.minecraft.world.event.GameEvent;
 public class SnowGolemEntity extends GolemEntity implements Shearable, RangedAttackMob {
     private static final TrackedData<Byte> SNOW_GOLEM_FLAGS = DataTracker.registerData(SnowGolemEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final byte HAS_PUMPKIN_FLAG = 16;
+    private static final boolean field_57619 = true;
 
     public SnowGolemEntity(EntityType<? extends SnowGolemEntity> entityType, World world) {
         super(entityType, world);
@@ -77,9 +78,7 @@ public class SnowGolemEntity extends GolemEntity implements Shearable, RangedAtt
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        if (nbt.contains("Pumpkin")) {
-            this.setHasPumpkin(nbt.getBoolean("Pumpkin"));
-        }
+        this.setHasPumpkin(nbt.method_68566("Pumpkin", true));
     }
 
     @Override

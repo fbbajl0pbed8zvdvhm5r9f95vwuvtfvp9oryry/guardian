@@ -52,7 +52,7 @@ public class GoatBrain {
     private static final TargetPredicate RAM_TARGET_PREDICATE = TargetPredicate.createAttackable()
         .setPredicate(
             (target, world) -> !target.getType().equals(EntityType.GOAT)
-                && (!world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) || !target.getType().equals(EntityType.ARMOR_STAND))
+                && (world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) || !target.getType().equals(EntityType.ARMOR_STAND))
                 && world.getWorldBorder().contains(target.getBoundingBox())
         );
     private static final float RAM_SPEED = 3.0F;

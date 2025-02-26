@@ -513,6 +513,10 @@ public class Util {
         return true;
     }
 
+    public static int method_68172(int i, int j) {
+        return (int)Math.max(Math.min((long)i + (i >> 1), 2147483639L), j);
+    }
+
     /**
      * {@return the operating system instance for the current platform}
      * 

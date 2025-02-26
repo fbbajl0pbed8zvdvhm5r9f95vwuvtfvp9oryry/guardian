@@ -1,5 +1,6 @@
 package net.minecraft.command.argument;
 
+import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
@@ -116,7 +117,9 @@ public class NbtPathArgumentType implements ArgumentType<NbtPathArgumentType.Nbt
     }
 
     private static NbtPathArgumentType.PathNode readCompoundChildNode(StringReader reader, String name) throws CommandSyntaxException {
-        if (reader.canRead() && reader.peek() == '{') {
+        if (name.isEmpty()) {
+            throw INVALID_PATH_NODE_EXCEPTION.createWithContext(reader);
+        } else if (reader.canRead() && reader.peek() == '{') {
             NbtCompound nbtCompound = StringNbtReader.readCompoundAsArgument(reader);
             return new NbtPathArgumentType.FilteredNamedNode(name, nbtCompound);
         } else {
@@ -159,21 +162,21 @@ public class NbtPathArgumentType implements ArgumentType<NbtPathArgumentType.Nbt
 
         @Override
         public void get(NbtElement current, List<NbtElement> results) {
-            if (current instanceof AbstractNbtList) {
-                results.addAll((AbstractNbtList)current);
+            if (current instanceof AbstractNbtList abstractNbtList) {
+                Iterables.addAll(results, abstractNbtList);
             }
         }
 
         @Override
         public void getOrInit(NbtElement current, Supplier<NbtElement> source, List<NbtElement> results) {
-            if (current instanceof AbstractNbtList<?> abstractNbtList) {
+            if (current instanceof AbstractNbtList abstractNbtList) {
                 if (abstractNbtList.isEmpty()) {
                     NbtElement nbtElement = source.get();
                     if (abstractNbtList.addElement(0, nbtElement)) {
                         results.add(nbtElement);
                     }
                 } else {
-                    results.addAll((Collection<? extends NbtElement>)abstractNbtList);
+                    Iterables.addAll(results, abstractNbtList);
                 }
             }
         }
@@ -185,7 +188,7 @@ public class NbtPathArgumentType implements ArgumentType<NbtPathArgumentType.Nbt
 
         @Override
         public int set(NbtElement current, Supplier<NbtElement> source) {
-            if (!(current instanceof AbstractNbtList<?> abstractNbtList)) {
+            if (!(current instanceof AbstractNbtList abstractNbtList)) {
                 return 0;
             } else {
                 int i = abstractNbtList.size();
@@ -215,7 +218,7 @@ public class NbtPathArgumentType implements ArgumentType<NbtPathArgumentType.Nbt
 
         @Override
         public int clear(NbtElement current) {
-            if (current instanceof AbstractNbtList<?> abstractNbtList) {
+            if (current instanceof AbstractNbtList abstractNbtList) {
                 int i = abstractNbtList.size();
                 if (i > 0) {
                     abstractNbtList.clear();
@@ -418,11 +421,11 @@ public class NbtPathArgumentType implements ArgumentType<NbtPathArgumentType.Nbt
 
         @Override
         public void get(NbtElement current, List<NbtElement> results) {
-            if (current instanceof AbstractNbtList<?> abstractNbtList) {
+            if (current instanceof AbstractNbtList abstractNbtList) {
                 int i = abstractNbtList.size();
                 int j = this.index < 0 ? i + this.index : this.index;
                 if (0 <= j && j < i) {
-                    results.add(abstractNbtList.get(j));
+                    results.add(abstractNbtList.method_10534(j));
                 }
             }
         }
@@ -439,11 +442,11 @@ public class NbtPathArgumentType implements ArgumentType<NbtPathArgumentType.Nbt
 
         @Override
         public int set(NbtElement current, Supplier<NbtElement> source) {
-            if (current instanceof AbstractNbtList<?> abstractNbtList) {
+            if (current instanceof AbstractNbtList abstractNbtList) {
                 int i = abstractNbtList.size();
                 int j = this.index < 0 ? i + this.index : this.index;
                 if (0 <= j && j < i) {
-                    NbtElement nbtElement = abstractNbtList.get(j);
+                    NbtElement nbtElement = abstractNbtList.method_10534(j);
                     NbtElement nbtElement2 = source.get();
                     if (!nbtElement2.equals(nbtElement) && abstractNbtList.setElement(j, nbtElement2)) {
                         return 1;
@@ -456,11 +459,11 @@ public class NbtPathArgumentType implements ArgumentType<NbtPathArgumentType.Nbt
 
         @Override
         public int clear(NbtElement current) {
-            if (current instanceof AbstractNbtList<?> abstractNbtList) {
+            if (current instanceof AbstractNbtList abstractNbtList) {
                 int i = abstractNbtList.size();
                 int j = this.index < 0 ? i + this.index : this.index;
                 if (0 <= j && j < i) {
-                    abstractNbtList.remove(j);
+                    abstractNbtList.method_10536(j);
                     return 1;
                 }
             }
@@ -610,9 +613,8 @@ public class NbtPathArgumentType implements ArgumentType<NbtPathArgumentType.Nbt
             }
 
             if (element instanceof NbtCompound nbtCompound) {
-                for (String string : nbtCompound.getKeys()) {
-                    NbtElement nbtElement = nbtCompound.get(string);
-                    if (nbtElement != null && isTooDeep(nbtElement, depth + 1)) {
+                for (NbtElement nbtElement : nbtCompound.method_68567()) {
+                    if (isTooDeep(nbtElement, depth + 1)) {
                         return true;
                     }
                 }
@@ -670,7 +672,7 @@ public class NbtPathArgumentType implements ArgumentType<NbtPathArgumentType.Nbt
             boolean bl = false;
 
             for (NbtElement nbtElement3 : collection) {
-                if (!(nbtElement3 instanceof AbstractNbtList<?> abstractNbtList)) {
+                if (!(nbtElement3 instanceof AbstractNbtList abstractNbtList)) {
                     throw NbtPathArgumentType.EXPECTED_LIST_EXCEPTION.create(nbtElement3);
                 }
 

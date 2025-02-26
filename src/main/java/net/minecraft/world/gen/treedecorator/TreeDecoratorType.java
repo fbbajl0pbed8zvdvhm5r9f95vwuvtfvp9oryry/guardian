@@ -1,6 +1,7 @@
 package net.minecraft.world.gen.treedecorator;
 
 import com.mojang.serialization.MapCodec;
+import net.minecraft.class_10856;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 
@@ -16,6 +17,7 @@ public class TreeDecoratorType<P extends TreeDecorator> {
         "attached_to_leaves", AttachedToLeavesTreeDecorator.CODEC
     );
     public static final TreeDecoratorType<PlaceOnGroundTreeDecorator> PLACE_ON_GROUND = register("place_on_ground", PlaceOnGroundTreeDecorator.CODEC);
+    public static final TreeDecoratorType<class_10856> ATTACHED_TO_LOGS = register("attached_to_logs", class_10856.field_57824);
     private final MapCodec<P> codec;
 
     private static <P extends TreeDecorator> TreeDecoratorType<P> register(String id, MapCodec<P> codec) {

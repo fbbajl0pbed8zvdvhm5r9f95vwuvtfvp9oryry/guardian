@@ -54,6 +54,7 @@ public class IronGolemEntity extends GolemEntity implements Angerable {
      */
     protected static final TrackedData<Byte> IRON_GOLEM_FLAGS = DataTracker.registerData(IronGolemEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final int HEALTH_PER_INGOT = 25;
+    private static final boolean field_57611 = false;
     private int attackTicksLeft;
     private int lookingAtVillagerTicksLeft;
     private static final UniformIntProvider ANGER_TIME_RANGE = TimeHelper.betweenSeconds(20, 39);
@@ -156,7 +157,7 @@ public class IronGolemEntity extends GolemEntity implements Angerable {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setPlayerCreated(nbt.getBoolean("PlayerCreated"));
+        this.setPlayerCreated(nbt.method_68566("PlayerCreated", false));
         this.readAngerFromNbt(this.getWorld(), nbt);
     }
 

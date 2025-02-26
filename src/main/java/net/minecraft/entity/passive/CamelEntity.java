@@ -64,6 +64,7 @@ public class CamelEntity extends AbstractHorseEntity {
     private static final int field_40133 = 52;
     private static final int field_40134 = 80;
     private static final float field_40135 = 1.43F;
+    private static final long field_57624 = 0L;
     public static final TrackedData<Boolean> DASHING = DataTracker.registerData(CamelEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     public static final TrackedData<Long> LAST_POSE_TICK = DataTracker.registerData(CamelEntity.class, TrackedDataHandlerRegistry.LONG);
     public final AnimationState sittingTransitionAnimationState = new AnimationState();
@@ -94,7 +95,7 @@ public class CamelEntity extends AbstractHorseEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        long l = nbt.getLong("LastPoseTick");
+        long l = nbt.getLong("LastPoseTick", 0L);
         if (l < 0L) {
             this.setPose(EntityPose.SITTING);
         }

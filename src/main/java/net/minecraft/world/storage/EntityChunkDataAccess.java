@@ -14,7 +14,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.world.ServerWorld;
@@ -63,7 +62,7 @@ public class EntityChunkDataAccess implements ChunkDataAccess<Entity> {
             }
 
             NbtCompound nbtCompound = this.storage.update(nbt.get(), -1);
-            NbtList nbtList = nbtCompound.getList("Entities", NbtElement.COMPOUND_TYPE);
+            NbtList nbtList = nbtCompound.method_68569("Entities");
             List<Entity> list = EntityType.streamFromNbt(nbtList, this.world, SpawnReason.LOAD).collect(ImmutableList.toImmutableList());
             return new ChunkDataList<>(pos, list);
         }, this.taskExecutor::send);

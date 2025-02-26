@@ -23,10 +23,12 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public abstract class PatrolEntity extends HostileEntity {
+    private static final boolean field_57684 = false;
+    private static final boolean field_57685 = false;
     @Nullable
     private BlockPos patrolTarget;
-    private boolean patrolLeader;
-    private boolean patrolling;
+    private boolean patrolLeader = false;
+    private boolean patrolling = false;
 
     protected PatrolEntity(EntityType<? extends PatrolEntity> entityType, World world) {
         super(entityType, world);
@@ -50,8 +52,8 @@ public abstract class PatrolEntity extends HostileEntity {
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         this.patrolTarget = nbt.get("patrol_target", BlockPos.CODEC).orElse(null);
-        this.patrolLeader = nbt.getBoolean("PatrolLeader");
-        this.patrolling = nbt.getBoolean("Patrolling");
+        this.patrolLeader = nbt.method_68566("PatrolLeader", false);
+        this.patrolling = nbt.method_68566("Patrolling", false);
     }
 
     public boolean canLead() {

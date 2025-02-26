@@ -3,16 +3,26 @@ package net.minecraft.client.gui;
 import com.mojang.blaze3d.systems.ProjectionType;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
 import java.util.stream.IntStream;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_10881;
+import net.minecraft.class_10883;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.Framebuffer;
+import net.minecraft.client.gl.GlBufferTarget;
 import net.minecraft.client.gl.GlUsage;
-import net.minecraft.client.gl.VertexBuffer;
+import net.minecraft.client.gl.GpuBuffer;
+import net.minecraft.client.gl.ShaderPipeline;
+import net.minecraft.client.gl.ShaderPipelines;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
+import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.util.Identifier;
@@ -22,15 +32,16 @@ import org.joml.Matrix4fStack;
 @Environment(EnvType.CLIENT)
 public class CubeMapRenderer {
     private static final int FACES_COUNT = 6;
+    @Nullable
+    private GpuBuffer field_57926 = null;
     private final List<Identifier> faces;
-    private final VertexBuffer[] buffers = new VertexBuffer[6];
 
     public CubeMapRenderer(Identifier faces) {
         this.faces = IntStream.range(0, 6).mapToObj(face -> faces.withPath(faces.getPath() + "_" + face + ".png")).toList();
     }
 
     public void draw(MinecraftClient client, float x, float y, float alpha) {
-        if (this.buffers[0] == null) {
+        if (this.field_57926 == null) {
             this.upload();
         }
 
@@ -42,83 +53,79 @@ public class CubeMapRenderer {
         matrix4fStack.pushMatrix();
         matrix4fStack.rotationX((float) Math.PI);
         int i = 2;
+        ShaderPipeline shaderPipeline = ShaderPipelines.POSITION_TEX_PANORAMA;
+        Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
+        DrawableTexture drawableTexture = framebuffer.getColorAttachment();
+        DrawableTexture drawableTexture2 = framebuffer.getDepthAttachment();
 
-        for (int j = 0; j < 4; j++) {
-            matrix4fStack.pushMatrix();
-            float f = (j % 2 / 2.0F - 0.5F) / 256.0F;
-            float g = (j / 2 / 2.0F - 0.5F) / 256.0F;
-            float h = 0.0F;
-            matrix4fStack.translate(f, g, 0.0F);
-            matrix4fStack.rotateX(x * (float) (Math.PI / 180.0));
-            matrix4fStack.rotateY(y * (float) (Math.PI / 180.0));
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha / (j + 1));
+        try (class_10883 autoCloseable = RenderSystem.getDevice()
+                .method_68389()
+                .method_68368(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
+            RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
+            autoCloseable.method_68412(shaderPipeline);
+            autoCloseable.method_68410(0, this.field_57926);
+            autoCloseable.method_68411(shapeIndexBuffer.method_68274(6), shapeIndexBuffer.getIndexType());
 
-            for (int k = 0; k < 6; k++) {
-                this.buffers[k].bind();
-                this.buffers[k].draw(RenderLayer.getPanorama(this.faces.get(k)));
+            for (int j = 0; j < 4; j++) {
+                matrix4fStack.pushMatrix();
+                float f = (j % 2 / 2.0F - 0.5F) / 256.0F;
+                float g = (j / 2 / 2.0F - 0.5F) / 256.0F;
+                float h = 0.0F;
+                matrix4fStack.translate(f, g, 0.0F);
+                matrix4fStack.rotateX(x * (float) (Math.PI / 180.0));
+                matrix4fStack.rotateY(y * (float) (Math.PI / 180.0));
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha / (j + 1));
+
+                for (int k = 0; k < 6; k++) {
+                    autoCloseable.method_68414("Sampler0", client.getTextureManager().getTexture(this.faces.get(k)).getGlTexture());
+                    autoCloseable.method_68408(6 * k, 6);
+                }
+
+                matrix4fStack.popMatrix();
             }
-
-            VertexBuffer.unbind();
-            matrix4fStack.popMatrix();
-            RenderSystem.colorMask(true, true, true, false);
         }
 
-        RenderSystem.colorMask(true, true, true, true);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.restoreProjectionMatrix();
         matrix4fStack.popMatrix();
     }
 
     private void upload() {
+        this.field_57926 = RenderSystem.getDevice()
+            .method_68386(
+                () -> "Cube map vertex buffer", GlBufferTarget.VERTICES, GlUsage.DYNAMIC_WRITE, 24 * VertexFormats.POSITION_TEXTURE.getVertexSizeByte()
+            );
+
         try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.POSITION_TEXTURE.getVertexSizeByte() * 4)) {
-            for (int i = 0; i < 6; i++) {
-                BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
-                if (i == 0) {
-                    bufferBuilder.vertex(-1.0F, -1.0F, 1.0F).texture(0.0F, 0.0F);
-                    bufferBuilder.vertex(-1.0F, 1.0F, 1.0F).texture(0.0F, 1.0F);
-                    bufferBuilder.vertex(1.0F, 1.0F, 1.0F).texture(1.0F, 1.0F);
-                    bufferBuilder.vertex(1.0F, -1.0F, 1.0F).texture(1.0F, 0.0F);
-                }
+            BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
+            bufferBuilder.vertex(-1.0F, -1.0F, 1.0F).texture(0.0F, 0.0F);
+            bufferBuilder.vertex(-1.0F, 1.0F, 1.0F).texture(0.0F, 1.0F);
+            bufferBuilder.vertex(1.0F, 1.0F, 1.0F).texture(1.0F, 1.0F);
+            bufferBuilder.vertex(1.0F, -1.0F, 1.0F).texture(1.0F, 0.0F);
+            bufferBuilder.vertex(1.0F, -1.0F, 1.0F).texture(0.0F, 0.0F);
+            bufferBuilder.vertex(1.0F, 1.0F, 1.0F).texture(0.0F, 1.0F);
+            bufferBuilder.vertex(1.0F, 1.0F, -1.0F).texture(1.0F, 1.0F);
+            bufferBuilder.vertex(1.0F, -1.0F, -1.0F).texture(1.0F, 0.0F);
+            bufferBuilder.vertex(1.0F, -1.0F, -1.0F).texture(0.0F, 0.0F);
+            bufferBuilder.vertex(1.0F, 1.0F, -1.0F).texture(0.0F, 1.0F);
+            bufferBuilder.vertex(-1.0F, 1.0F, -1.0F).texture(1.0F, 1.0F);
+            bufferBuilder.vertex(-1.0F, -1.0F, -1.0F).texture(1.0F, 0.0F);
+            bufferBuilder.vertex(-1.0F, -1.0F, -1.0F).texture(0.0F, 0.0F);
+            bufferBuilder.vertex(-1.0F, 1.0F, -1.0F).texture(0.0F, 1.0F);
+            bufferBuilder.vertex(-1.0F, 1.0F, 1.0F).texture(1.0F, 1.0F);
+            bufferBuilder.vertex(-1.0F, -1.0F, 1.0F).texture(1.0F, 0.0F);
+            bufferBuilder.vertex(-1.0F, -1.0F, -1.0F).texture(0.0F, 0.0F);
+            bufferBuilder.vertex(-1.0F, -1.0F, 1.0F).texture(0.0F, 1.0F);
+            bufferBuilder.vertex(1.0F, -1.0F, 1.0F).texture(1.0F, 1.0F);
+            bufferBuilder.vertex(1.0F, -1.0F, -1.0F).texture(1.0F, 0.0F);
+            bufferBuilder.vertex(-1.0F, 1.0F, 1.0F).texture(0.0F, 0.0F);
+            bufferBuilder.vertex(-1.0F, 1.0F, -1.0F).texture(0.0F, 1.0F);
+            bufferBuilder.vertex(1.0F, 1.0F, -1.0F).texture(1.0F, 1.0F);
+            bufferBuilder.vertex(1.0F, 1.0F, 1.0F).texture(1.0F, 0.0F);
 
-                if (i == 1) {
-                    bufferBuilder.vertex(1.0F, -1.0F, 1.0F).texture(0.0F, 0.0F);
-                    bufferBuilder.vertex(1.0F, 1.0F, 1.0F).texture(0.0F, 1.0F);
-                    bufferBuilder.vertex(1.0F, 1.0F, -1.0F).texture(1.0F, 1.0F);
-                    bufferBuilder.vertex(1.0F, -1.0F, -1.0F).texture(1.0F, 0.0F);
-                }
-
-                if (i == 2) {
-                    bufferBuilder.vertex(1.0F, -1.0F, -1.0F).texture(0.0F, 0.0F);
-                    bufferBuilder.vertex(1.0F, 1.0F, -1.0F).texture(0.0F, 1.0F);
-                    bufferBuilder.vertex(-1.0F, 1.0F, -1.0F).texture(1.0F, 1.0F);
-                    bufferBuilder.vertex(-1.0F, -1.0F, -1.0F).texture(1.0F, 0.0F);
-                }
-
-                if (i == 3) {
-                    bufferBuilder.vertex(-1.0F, -1.0F, -1.0F).texture(0.0F, 0.0F);
-                    bufferBuilder.vertex(-1.0F, 1.0F, -1.0F).texture(0.0F, 1.0F);
-                    bufferBuilder.vertex(-1.0F, 1.0F, 1.0F).texture(1.0F, 1.0F);
-                    bufferBuilder.vertex(-1.0F, -1.0F, 1.0F).texture(1.0F, 0.0F);
-                }
-
-                if (i == 4) {
-                    bufferBuilder.vertex(-1.0F, -1.0F, -1.0F).texture(0.0F, 0.0F);
-                    bufferBuilder.vertex(-1.0F, -1.0F, 1.0F).texture(0.0F, 1.0F);
-                    bufferBuilder.vertex(1.0F, -1.0F, 1.0F).texture(1.0F, 1.0F);
-                    bufferBuilder.vertex(1.0F, -1.0F, -1.0F).texture(1.0F, 0.0F);
-                }
-
-                if (i == 5) {
-                    bufferBuilder.vertex(-1.0F, 1.0F, 1.0F).texture(0.0F, 0.0F);
-                    bufferBuilder.vertex(-1.0F, 1.0F, -1.0F).texture(0.0F, 1.0F);
-                    bufferBuilder.vertex(1.0F, 1.0F, -1.0F).texture(1.0F, 1.0F);
-                    bufferBuilder.vertex(1.0F, 1.0F, 1.0F).texture(1.0F, 0.0F);
-                }
-
-                this.buffers[i] = new VertexBuffer(GlUsage.STATIC_WRITE);
-                this.buffers[i].bind();
-                this.buffers[i].upload(bufferBuilder.end());
-                VertexBuffer.unbind();
+            try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
+                class_10881 lvt4 = RenderSystem.getDevice().method_68389();
+                lvt4.method_68350(this.field_57926, builtBuffer.getBuffer(), 0);
             }
         }
     }

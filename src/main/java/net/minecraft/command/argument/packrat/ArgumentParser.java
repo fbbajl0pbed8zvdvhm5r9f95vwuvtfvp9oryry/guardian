@@ -8,62 +8,74 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
+import net.minecraft.class_10837;
+import net.minecraft.class_10842;
+import net.minecraft.class_10846;
 import net.minecraft.command.CommandSource;
 
-public record ArgumentParser<T>(ParsingRules<StringReader> rules, Symbol<T> top) {
+public record ArgumentParser<T>(ParsingRules<StringReader> rules, class_10842<StringReader, T> top) implements class_10846<T> {
+    public ArgumentParser {
+        rules.method_68205();
+    }
+
     public Optional<T> startParsing(ParsingState<StringReader> state) {
         return state.startParsing(this.top);
     }
 
-    public T parse(StringReader reader) throws CommandSyntaxException {
+    @Override
+    public T parse(StringReader stringReader) throws CommandSyntaxException {
         ParseErrorList.Impl<StringReader> impl = new ParseErrorList.Impl<>();
-        ParsingStateImpl parsingStateImpl = new ParsingStateImpl(this.rules(), impl, reader);
+        ParsingStateImpl parsingStateImpl = new ParsingStateImpl(impl, stringReader);
         Optional<T> optional = this.startParsing(parsingStateImpl);
         if (optional.isPresent()) {
             return optional.get();
         }
 
-        List<Exception> list = impl.getErrors().stream().<Exception>mapMulti((error, consumer) -> {
-            if (error.reason() instanceof Exception exceptionx) {
+        List<ParseError<StringReader>> list = impl.getErrors();
+        List<Exception> list2 = list.stream().<Exception>mapMulti((parseError, consumer) -> {
+            if (parseError.reason() instanceof class_10837<?> lvt3) {
+                consumer.accept(lvt3.create(stringReader.getString(), parseError.cursor()));
+            } else if (parseError.reason() instanceof Exception exceptionx) {
                 consumer.accept(exceptionx);
             }
         }).toList();
 
-        for (Exception exception : list) {
+        for (Exception exception : list2) {
             if (exception instanceof CommandSyntaxException commandSyntaxException) {
                 throw commandSyntaxException;
             }
         }
 
-        if (list.size() == 1 && list.get(0) instanceof RuntimeException runtimeException) {
+        if (list2.size() == 1 && list2.get(0) instanceof RuntimeException runtimeException) {
             throw runtimeException;
         } else {
-            throw new IllegalStateException("Failed to parse: " + impl.getErrors().stream().map(ParseError::toString).collect(Collectors.joining(", ")));
+            throw new IllegalStateException("Failed to parse: " + list.stream().map(ParseError::toString).collect(Collectors.joining(", ")));
         }
     }
 
-    public CompletableFuture<Suggestions> listSuggestions(SuggestionsBuilder builder) {
-        StringReader stringReader = new StringReader(builder.getInput());
-        stringReader.setCursor(builder.getStart());
+    @Override
+    public CompletableFuture<Suggestions> listSuggestions(SuggestionsBuilder suggestionsBuilder) {
+        StringReader stringReader = new StringReader(suggestionsBuilder.getInput());
+        stringReader.setCursor(suggestionsBuilder.getStart());
         ParseErrorList.Impl<StringReader> impl = new ParseErrorList.Impl<>();
-        ParsingStateImpl parsingStateImpl = new ParsingStateImpl(this.rules(), impl, stringReader);
+        ParsingStateImpl parsingStateImpl = new ParsingStateImpl(impl, stringReader);
         this.startParsing(parsingStateImpl);
         List<ParseError<StringReader>> list = impl.getErrors();
         if (list.isEmpty()) {
-            return builder.buildFuture();
+            return suggestionsBuilder.buildFuture();
         }
 
-        SuggestionsBuilder suggestionsBuilder = builder.createOffset(impl.getCursor());
+        SuggestionsBuilder suggestionsBuilder2 = suggestionsBuilder.createOffset(impl.getCursor());
 
         for (ParseError<StringReader> parseError : list) {
             if (parseError.suggestions() instanceof IdentifierSuggestable identifierSuggestable) {
-                CommandSource.suggestIdentifiers(identifierSuggestable.possibleIds(), suggestionsBuilder);
+                CommandSource.suggestIdentifiers(identifierSuggestable.possibleIds(), suggestionsBuilder2);
             } else {
-                CommandSource.suggestMatching(parseError.suggestions().possibleValues(parsingStateImpl), suggestionsBuilder);
+                CommandSource.suggestMatching(parseError.suggestions().possibleValues(parsingStateImpl), suggestionsBuilder2);
             }
         }
 
-        return suggestionsBuilder.buildFuture();
+        return suggestionsBuilder2.buildFuture();
     }
 }
 

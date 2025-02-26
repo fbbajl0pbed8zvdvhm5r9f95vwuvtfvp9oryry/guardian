@@ -1,11 +1,13 @@
 package net.minecraft.client.util;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_10881;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.GlBufferTarget;
 import net.minecraft.client.gl.GlUsage;
@@ -71,14 +73,16 @@ public class ScreenshotRecorder {
             throw new IllegalStateException("Tried to capture screenshot of an incomplete framebuffer");
         }
 
-        GpuBuffer gpuBuffer = new GpuBuffer(GlBufferTarget.PIXEL_PACK, GlUsage.STATIC_READ, i * j * drawableTexture.getType().getPixelSize());
-        drawableTexture.copyTo(gpuBuffer, 0, () -> {
-            try (GpuBuffer.ReadResult readResult = gpuBuffer.read()) {
+        GpuBuffer gpuBuffer = RenderSystem.getDevice()
+            .method_68386(() -> "Screenshot buffer", GlBufferTarget.PIXEL_PACK, GlUsage.STATIC_READ, i * j * drawableTexture.getType().getPixelSize());
+        class_10881 lvt6 = RenderSystem.getDevice().method_68389();
+        RenderSystem.getDevice().method_68389().method_68361(drawableTexture, gpuBuffer, 0, () -> {
+            try (GpuBuffer.class_10858 autoCloseable = lvt6.method_68347(gpuBuffer)) {
                 NativeImage nativeImage = new NativeImage(i, j, false);
 
                 for (int k = 0; k < j; k++) {
                     for (int l = 0; l < i; l++) {
-                        int m = readResult.getBuf().getInt((l + k * i) * drawableTexture.getType().getPixelSize());
+                        int m = autoCloseable.getBuf().getInt((l + k * i) * drawableTexture.getType().getPixelSize());
                         nativeImage.setColor(l, j - k - 1, m | 0xFF000000);
                     }
                 }

@@ -33,7 +33,7 @@ public interface Angerable {
     }
 
     default void readAngerFromNbt(World world, NbtCompound nbt) {
-        this.setAngerTime(nbt.getInt("AngerTime"));
+        this.setAngerTime(nbt.getInt("AngerTime", 0));
         if (world instanceof ServerWorld serverWorld) {
             UUID uUID = nbt.get("AngryAt", Uuids.INT_STREAM_CODEC).orElse(null);
             this.setAngryAt(uUID);

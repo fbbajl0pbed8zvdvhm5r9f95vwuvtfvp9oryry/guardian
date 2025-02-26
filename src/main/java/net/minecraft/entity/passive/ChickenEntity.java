@@ -54,17 +54,19 @@ public class ChickenEntity extends AnimalEntity {
     private static final TrackedData<RegistryEntry<ChickenVariant>> VARIANT = DataTracker.registerData(
         ChickenEntity.class, TrackedDataHandlerRegistry.CHICKEN_VARIANT
     );
+    private static final boolean field_57605 = false;
     public float flapProgress;
     public float maxWingDeviation;
     public float lastMaxWingDeviation;
     public float lastFlapProgress;
     public float flapSpeed = 1.0F;
     private float field_28639 = 1.0F;
-    public int eggLayTime = this.random.nextInt(6000) + 6000;
-    public boolean hasJockey;
+    public int eggLayTime;
+    public boolean hasJockey = false;
 
     public ChickenEntity(EntityType<? extends ChickenEntity> entityType, World world) {
         super(entityType, world);
+        this.eggLayTime = this.random.nextInt(6000) + 6000;
         this.setPathfindingPenalty(PathNodeType.WATER, 0.0F);
     }
 
@@ -182,11 +184,8 @@ public class ChickenEntity extends AnimalEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.hasJockey = nbt.getBoolean("IsChickenJockey");
-        if (nbt.contains("EggLayTime")) {
-            this.eggLayTime = nbt.getInt("EggLayTime");
-        }
-
+        this.hasJockey = nbt.method_68566("IsChickenJockey", false);
+        nbt.getInt("EggLayTime").ifPresent(integer -> this.eggLayTime = integer);
         Variants.readVariantFromNbt(nbt, this.getRegistryManager(), RegistryKeys.CHICKEN_VARIANT).ifPresent(this::setVariant);
     }
 

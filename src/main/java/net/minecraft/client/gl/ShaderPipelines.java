@@ -1,11 +1,14 @@
 package net.minecraft.client.gl;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.DestFactor;
+import com.mojang.blaze3d.platform.SourceFactor;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_10879;
+import net.minecraft.class_10880;
 import net.minecraft.client.render.DepthTestState;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
@@ -15,21 +18,21 @@ import net.minecraft.util.Identifier;
 public class ShaderPipelines {
     private static final Map<Identifier, ShaderPipeline> PIPELINES = new HashMap<>();
     private static final ShaderPipeline.Stage MATRICES = ShaderPipeline.builder()
-        .uniform("ModelViewMat", GlUniform.UniformType.MATRIX4X4)
-        .uniform("ProjMat", GlUniform.UniformType.MATRIX4X4)
+        .uniform("ModelViewMat", UniformType.MATRIX4X4)
+        .uniform("ProjMat", UniformType.MATRIX4X4)
         .build();
     private static final ShaderPipeline.Stage FOG_NO_COLOR = ShaderPipeline.builder()
-        .uniform("FogStart", GlUniform.UniformType.FLOAT)
-        .uniform("FogEnd", GlUniform.UniformType.FLOAT)
-        .uniform("FogShape", GlUniform.UniformType.INT)
+        .uniform("FogStart", UniformType.FLOAT)
+        .uniform("FogEnd", UniformType.FLOAT)
+        .uniform("FogShape", UniformType.INT)
         .build();
-    private static final ShaderPipeline.Stage FOG = ShaderPipeline.builder(FOG_NO_COLOR).uniform("FogColor", GlUniform.UniformType.VEC4).build();
-    private static final ShaderPipeline.Stage MATRICES_COLOR = ShaderPipeline.builder(MATRICES).uniform("ColorModulator", GlUniform.UniformType.VEC4).build();
+    private static final ShaderPipeline.Stage FOG = ShaderPipeline.builder(FOG_NO_COLOR).uniform("FogColor", UniformType.VEC4).build();
+    private static final ShaderPipeline.Stage MATRICES_COLOR = ShaderPipeline.builder(MATRICES).uniform("ColorModulator", UniformType.VEC4).build();
     private static final ShaderPipeline.Stage FOG_COLOR = ShaderPipeline.builder(MATRICES_COLOR, FOG).build();
-    private static final ShaderPipeline.Stage OFFSET_FOG_COLOR = ShaderPipeline.builder(FOG_COLOR).uniform("ModelOffset", GlUniform.UniformType.VEC3).build();
+    private static final ShaderPipeline.Stage OFFSET_FOG_COLOR = ShaderPipeline.builder(FOG_COLOR).uniform("ModelOffset", UniformType.VEC3).build();
     private static final ShaderPipeline.Stage FOG_COLOR_UV = ShaderPipeline.builder(MATRICES_COLOR, FOG)
-        .uniform("Light0_Direction", GlUniform.UniformType.VEC3)
-        .uniform("Light1_Direction", GlUniform.UniformType.VEC3)
+        .uniform("Light0_Direction", UniformType.VEC3)
+        .uniform("Light1_Direction", UniformType.VEC3)
         .build();
     private static final ShaderPipeline.Stage TERRAIN = ShaderPipeline.builder(OFFSET_FOG_COLOR)
         .vertices("core/terrain")
@@ -60,7 +63,7 @@ public class ShaderPipelines {
         .pass("core/rendertype_end_portal")
         .samples("Sampler0")
         .samples("Sampler1")
-        .uniform("GameTime", GlUniform.UniformType.FLOAT)
+        .uniform("GameTime", UniformType.FLOAT)
         .format(VertexFormats.POSITION, VertexFormat.DrawMode.QUADS)
         .build();
     private static final ShaderPipeline.Stage RENDERTYPE_CLOUDS = ShaderPipeline.builder(OFFSET_FOG_COLOR)
@@ -72,8 +75,8 @@ public class ShaderPipelines {
     private static final ShaderPipeline.Stage RENDERTYPE_LINES = ShaderPipeline.builder(FOG_COLOR)
         .vertices("core/rendertype_lines")
         .pass("core/rendertype_lines")
-        .uniform("LineWidth", GlUniform.UniformType.FLOAT)
-        .uniform("ScreenSize", GlUniform.UniformType.VEC2)
+        .uniform("LineWidth", UniformType.FLOAT)
+        .uniform("ScreenSize", UniformType.VEC2)
         .blender(BlendPrograms.TRANSLUCENT)
         .culling(false)
         .format(VertexFormats.LINES, VertexFormat.DrawMode.LINES)
@@ -117,10 +120,13 @@ public class ShaderPipelines {
         .depthTest(DepthTestState.NO_DEPTH_TEST)
         .depth(false)
         .format(VertexFormats.POSITION, VertexFormat.DrawMode.QUADS)
-        .uniform("ProjMat", GlUniform.UniformType.MATRIX4X4)
-        .uniform("OutSize", GlUniform.UniformType.VEC2)
+        .uniform("ProjMat", UniformType.MATRIX4X4)
+        .uniform("OutSize", UniformType.VEC2)
         .build();
     public static final ShaderPipeline SOLID = register(ShaderPipeline.builder(TERRAIN).id("pipeline/solid").create());
+    public static final ShaderPipeline field_57929 = register(
+        ShaderPipeline.builder(TERRAIN).id("pipeline/wireframe").method_68444(class_10880.WIREFRAME).create()
+    );
     public static final ShaderPipeline CUTOUT_MIPPED = register(
         ShaderPipeline.builder(TERRAIN).id("pipeline/cutout_mipped").defines("ALPHA_CUTOUT", 0.5F).create()
     );
@@ -215,7 +221,7 @@ public class ShaderPipelines {
             .defines("APPLY_TEXTURE_MATRIX")
             .defines("NO_OVERLAY")
             .defines("NO_CARDINAL_LIGHTING")
-            .uniform("TextureMat", GlUniform.UniformType.MATRIX4X4)
+            .uniform("TextureMat", UniformType.MATRIX4X4)
             .blender(BlendPrograms.TRANSLUCENT)
             .culling(false)
             .create()
@@ -231,7 +237,7 @@ public class ShaderPipelines {
             .defines("NO_CARDINAL_LIGHTING")
             .defines("APPLY_TEXTURE_MATRIX")
             .samples("Sampler0")
-            .uniform("TextureMat", GlUniform.UniformType.MATRIX4X4)
+            .uniform("TextureMat", UniformType.MATRIX4X4)
             .blender(BlendPrograms.ADD_PROGRAM)
             .culling(false)
             .format(VertexFormats.POSITION_COLOR_TEXTURE_OVERLAY_LIGHT_NORMAL, VertexFormat.DrawMode.QUADS)
@@ -325,8 +331,8 @@ public class ShaderPipelines {
             .vertices("core/glint")
             .pass("core/glint")
             .samples("Sampler0")
-            .uniform("TextureMat", GlUniform.UniformType.MATRIX4X4)
-            .uniform("GlintAlpha", GlUniform.UniformType.FLOAT)
+            .uniform("TextureMat", UniformType.MATRIX4X4)
+            .uniform("GlintAlpha", UniformType.FLOAT)
             .depth(false)
             .culling(false)
             .depthTest(DepthTestState.EQUAL_DEPTH_TEST)
@@ -340,13 +346,10 @@ public class ShaderPipelines {
             .vertices("core/rendertype_crumbling")
             .pass("core/rendertype_crumbling")
             .samples("Sampler0")
-            .blender(
-                new BlendPrograms(
-                    GlStateManager.SrcFactor.DST_COLOR, GlStateManager.DstFactor.SRC_COLOR, GlStateManager.SrcFactor.ONE, GlStateManager.DstFactor.ZERO
-                )
-            )
+            .blender(new BlendPrograms(SourceFactor.DST_COLOR, DestFactor.SRC_COLOR, SourceFactor.ONE, DestFactor.ZERO))
             .depth(false)
             .format(VertexFormats.POSITION_COLOR_TEXTURE_LIGHT_NORMAL, VertexFormat.DrawMode.QUADS)
+            .method_68443(-1.0F, -10.0F)
             .create()
     );
     public static final ShaderPipeline RENDERTYPE_TEXT = register(
@@ -374,6 +377,7 @@ public class ShaderPipelines {
             .pass("core/rendertype_text_intensity")
             .samples("Sampler0")
             .samples("Sampler2")
+            .method_68443(-1.0F, -10.0F)
             .create()
     );
     public static final ShaderPipeline RENDERTYPE_TEXT_POLYGON_OFFSET = register(
@@ -383,6 +387,7 @@ public class ShaderPipelines {
             .pass("core/rendertype_text")
             .samples("Sampler0")
             .samples("Sampler2")
+            .method_68443(-1.0F, -10.0F)
             .create()
     );
     public static final ShaderPipeline RENDERTYPE_TEXT_SEETHROUGH = register(
@@ -494,11 +499,12 @@ public class ShaderPipelines {
             .vertices("core/rendertype_world_border")
             .pass("core/rendertype_world_border")
             .samples("Sampler0")
-            .uniform("TextureMat", GlUniform.UniformType.MATRIX4X4)
-            .uniform("ModelOffset", GlUniform.UniformType.VEC3)
+            .uniform("TextureMat", UniformType.MATRIX4X4)
+            .uniform("ModelOffset", UniformType.VEC3)
             .blender(BlendPrograms.POSITION_OVERLAY)
             .culling(false)
             .format(VertexFormats.POSITION_TEXTURE, VertexFormat.DrawMode.QUADS)
+            .method_68443(-3.0F, -3.0F)
             .create()
     );
     public static final ShaderPipeline OPAQUE_PARTICLE = register(ShaderPipeline.builder(PARTICLE_TEX).id("pipeline/opaque_particle").create());
@@ -513,7 +519,7 @@ public class ShaderPipelines {
             .vertices("core/position")
             .pass("core/position")
             .depth(false)
-            .format(VertexFormats.POSITION, VertexFormat.DrawMode.QUADS)
+            .format(VertexFormats.POSITION, VertexFormat.DrawMode.TRIANGLE_FAN)
             .create()
     );
     public static final ShaderPipeline POSITION_TEXT_COLOR_END_SKY = register(
@@ -563,11 +569,7 @@ public class ShaderPipelines {
         ShaderPipeline.builder(CORE_GUI).id("pipeline/gui_overlay").depthTest(DepthTestState.NO_DEPTH_TEST).depth(false).create()
     );
     public static final ShaderPipeline GUI_TEXT_HIGHLIGHT = register(
-        ShaderPipeline.builder(CORE_GUI)
-            .id("pipeline/gui_text_highlight")
-            .depthTest(DepthTestState.NO_DEPTH_TEST)
-            .colorLogic(GlStateManager.LogicOp.OR_REVERSE)
-            .create()
+        ShaderPipeline.builder(CORE_GUI).id("pipeline/gui_text_highlight").depthTest(DepthTestState.NO_DEPTH_TEST).colorLogic(class_10879.OR_REVERSE).create()
     );
     public static final ShaderPipeline GUI_GHOST_RECIPE_OVERLAY = register(
         ShaderPipeline.builder(CORE_GUI).id("pipeline/gui_ghost_recipe_overlay").depthTest(DepthTestState.GREATER_DEPTH_TEST).depth(false).create()
@@ -596,7 +598,7 @@ public class ShaderPipelines {
     public static final ShaderPipeline VIGNETTE = register(
         ShaderPipeline.builder(POSITION_TEX_COLOR)
             .id("pipeline/vignette")
-            .blender(new BlendPrograms(GlStateManager.SrcFactor.ZERO, GlStateManager.DstFactor.ONE_MINUS_SRC_COLOR))
+            .blender(new BlendPrograms(SourceFactor.ZERO, DestFactor.ONE_MINUS_SRC_COLOR))
             .depthTest(DepthTestState.NO_DEPTH_TEST)
             .depth(false)
             .create()
@@ -604,20 +606,13 @@ public class ShaderPipelines {
     public static final ShaderPipeline CROSSHAIR = register(
         ShaderPipeline.builder(POSITION_TEX_COLOR)
             .id("pipeline/crosshair")
-            .blender(
-                new BlendPrograms(
-                    GlStateManager.SrcFactor.ONE_MINUS_DST_COLOR,
-                    GlStateManager.DstFactor.ONE_MINUS_SRC_COLOR,
-                    GlStateManager.SrcFactor.ONE,
-                    GlStateManager.DstFactor.ZERO
-                )
-            )
+            .blender(new BlendPrograms(SourceFactor.ONE_MINUS_DST_COLOR, DestFactor.ONE_MINUS_SRC_COLOR, SourceFactor.ONE, DestFactor.ZERO))
             .create()
     );
     public static final ShaderPipeline MOJANG_LOGO = register(
         ShaderPipeline.builder(POSITION_TEX_COLOR)
             .id("pipeline/mojang_logo")
-            .blender(new BlendPrograms(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE))
+            .blender(new BlendPrograms(SourceFactor.SRC_ALPHA, DestFactor.ONE))
             .depthTest(DepthTestState.NO_DEPTH_TEST)
             .depth(false)
             .create()
@@ -632,6 +627,17 @@ public class ShaderPipelines {
             .depth(false)
             .depthTest(DepthTestState.NO_DEPTH_TEST)
             .color(true, false)
+            .format(VertexFormats.POSITION, VertexFormat.DrawMode.QUADS)
+            .create()
+    );
+    public static final ShaderPipeline field_57928 = register(
+        ShaderPipeline.builder()
+            .id("pipeline/tracy_blit")
+            .vertices("core/blit_screen")
+            .pass("core/blit_screen")
+            .samples("InSampler")
+            .depth(false)
+            .depthTest(DepthTestState.NO_DEPTH_TEST)
             .format(VertexFormats.POSITION, VertexFormat.DrawMode.QUADS)
             .create()
     );
@@ -656,16 +662,18 @@ public class ShaderPipelines {
             .id("pipeline/lightmap")
             .vertices("core/blit_screen")
             .pass("core/lightmap")
-            .uniform("AmbientLightFactor", GlUniform.UniformType.FLOAT)
-            .uniform("SkyFactor", GlUniform.UniformType.FLOAT)
-            .uniform("BlockFactor", GlUniform.UniformType.FLOAT)
-            .uniform("UseBrightLightmap", GlUniform.UniformType.INT)
-            .uniform("SkyLightColor", GlUniform.UniformType.VEC3)
-            .uniform("NightVisionFactor", GlUniform.UniformType.FLOAT)
-            .uniform("DarknessScale", GlUniform.UniformType.FLOAT)
-            .uniform("DarkenWorldFactor", GlUniform.UniformType.FLOAT)
-            .uniform("BrightnessFactor", GlUniform.UniformType.FLOAT)
+            .uniform("AmbientLightFactor", UniformType.FLOAT)
+            .uniform("SkyFactor", UniformType.FLOAT)
+            .uniform("BlockFactor", UniformType.FLOAT)
+            .uniform("UseBrightLightmap", UniformType.INT)
+            .uniform("SkyLightColor", UniformType.VEC3)
+            .uniform("NightVisionFactor", UniformType.FLOAT)
+            .uniform("DarknessScale", UniformType.FLOAT)
+            .uniform("DarkenWorldFactor", UniformType.FLOAT)
+            .uniform("BrightnessFactor", UniformType.FLOAT)
             .format(VertexFormats.POSITION, VertexFormat.DrawMode.QUADS)
+            .depth(false)
+            .depthTest(DepthTestState.NO_DEPTH_TEST)
             .create()
     );
 

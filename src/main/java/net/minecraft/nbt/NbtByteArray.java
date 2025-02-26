@@ -4,9 +4,10 @@ import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 import java.util.Arrays;
-import java.util.List;
+import java.util.Optional;
 import net.minecraft.nbt.scanner.NbtScanner;
 import net.minecraft.nbt.visitor.NbtElementVisitor;
+import net.minecraft.nbt.visitor.StringNbtWriter;
 import org.apache.commons.lang3.ArrayUtils;
 
 /**
@@ -15,7 +16,7 @@ import org.apache.commons.lang3.ArrayUtils;
  * indices that are out of bounds will throw {@link ArrayIndexOutOfBoundsException}.
  * The backing array can be obtained via {@link #getByteArray()}.
  */
-public class NbtByteArray extends AbstractNbtList<NbtByte> {
+public final class NbtByteArray implements AbstractNbtList {
     private static final int SIZE = 24;
     public static final NbtType<NbtByteArray> TYPE = new NbtType.OfVariableSize<NbtByteArray>() {
         public NbtByteArray read(DataInput dataInput, NbtSizeTracker nbtSizeTracker) throws IOException {
@@ -53,23 +54,8 @@ public class NbtByteArray extends AbstractNbtList<NbtByte> {
     };
     private byte[] value;
 
-    public NbtByteArray(byte[] value) {
-        this.value = value;
-    }
-
-    public NbtByteArray(List<Byte> value) {
-        this(toArray(value));
-    }
-
-    private static byte[] toArray(List<Byte> list) {
-        byte[] bs = new byte[list.size()];
-
-        for (int i = 0; i < list.size(); i++) {
-            Byte byte_ = list.get(i);
-            bs[i] = byte_ == null ? 0 : byte_;
-        }
-
-        return bs;
+    public NbtByteArray(byte[] bs) {
+        this.value = bs;
     }
 
     @Override
@@ -95,7 +81,9 @@ public class NbtByteArray extends AbstractNbtList<NbtByte> {
 
     @Override
     public String toString() {
-        return this.asString();
+        StringNbtWriter stringNbtWriter = new StringNbtWriter();
+        stringNbtWriter.visitByteArray(this);
+        return stringNbtWriter.method_68659();
     }
 
     @Override
@@ -135,24 +123,14 @@ public class NbtByteArray extends AbstractNbtList<NbtByte> {
         return this.value.length;
     }
 
-    public NbtByte get(int i) {
+    public NbtByte method_10534(int i) {
         return NbtByte.of(this.value[i]);
-    }
-
-    public NbtByte set(int i, NbtByte nbtByte) {
-        byte b = this.value[i];
-        this.value[i] = nbtByte.byteValue();
-        return NbtByte.of(b);
-    }
-
-    public void method_10531(int i, NbtByte nbtByte) {
-        this.value = ArrayUtils.add(this.value, i, nbtByte.byteValue());
     }
 
     @Override
     public boolean setElement(int index, NbtElement element) {
-        if (element instanceof AbstractNbtNumber) {
-            this.value[index] = ((AbstractNbtNumber)element).byteValue();
+        if (element instanceof AbstractNbtNumber abstractNbtNumber) {
+            this.value[index] = abstractNbtNumber.byteValue();
             return true;
         } else {
             return false;
@@ -161,8 +139,8 @@ public class NbtByteArray extends AbstractNbtList<NbtByte> {
 
     @Override
     public boolean addElement(int index, NbtElement element) {
-        if (element instanceof AbstractNbtNumber) {
-            this.value = ArrayUtils.add(this.value, index, ((AbstractNbtNumber)element).byteValue());
+        if (element instanceof AbstractNbtNumber abstractNbtNumber) {
+            this.value = ArrayUtils.add(this.value, index, abstractNbtNumber.byteValue());
             return true;
         } else {
             return false;
@@ -176,13 +154,13 @@ public class NbtByteArray extends AbstractNbtList<NbtByte> {
     }
 
     @Override
-    public byte getHeldType() {
-        return NbtElement.BYTE_TYPE;
+    public void clear() {
+        this.value = new byte[0];
     }
 
     @Override
-    public void clear() {
-        this.value = new byte[0];
+    public Optional<byte[]> method_68559() {
+        return Optional.of(this.value);
     }
 
     @Override

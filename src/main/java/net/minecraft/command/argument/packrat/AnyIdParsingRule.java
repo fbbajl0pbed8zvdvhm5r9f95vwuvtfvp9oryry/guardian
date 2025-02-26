@@ -2,7 +2,7 @@ package net.minecraft.command.argument.packrat;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.util.Identifier;
 
 public class AnyIdParsingRule implements ParsingRule<StringReader, Identifier> {
@@ -11,14 +11,14 @@ public class AnyIdParsingRule implements ParsingRule<StringReader, Identifier> {
     private AnyIdParsingRule() {
     }
 
-    @Override
-    public Optional<Identifier> parse(ParsingState<StringReader> state) {
-        state.getReader().skipWhitespace();
+    @Nullable
+    public Identifier parse(ParsingState<StringReader> parsingState) {
+        parsingState.getReader().skipWhitespace();
 
         try {
-            return Optional.of(Identifier.fromCommandInputNonEmpty(state.getReader()));
+            return Identifier.fromCommandInputNonEmpty(parsingState.getReader());
         } catch (CommandSyntaxException commandSyntaxException) {
-            return Optional.empty();
+            return null;
         }
     }
 }

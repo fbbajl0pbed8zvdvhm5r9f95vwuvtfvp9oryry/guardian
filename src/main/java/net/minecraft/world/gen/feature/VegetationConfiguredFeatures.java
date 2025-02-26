@@ -81,8 +81,11 @@ public class VegetationConfiguredFeatures {
     public static final RegistryKey<ConfiguredFeature<?, ?>> TREES_FLOWER_FOREST = ConfiguredFeatures.of("trees_flower_forest");
     public static final RegistryKey<ConfiguredFeature<?, ?>> MEADOW_TREES = ConfiguredFeatures.of("meadow_trees");
     public static final RegistryKey<ConfiguredFeature<?, ?>> TREES_TAIGA = ConfiguredFeatures.of("trees_taiga");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> field_57966 = ConfiguredFeatures.of("trees_badlands");
     public static final RegistryKey<ConfiguredFeature<?, ?>> TREES_GROVE = ConfiguredFeatures.of("trees_grove");
     public static final RegistryKey<ConfiguredFeature<?, ?>> TREES_SAVANNA = ConfiguredFeatures.of("trees_savanna");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> field_57967 = ConfiguredFeatures.of("trees_snowy");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> field_57968 = ConfiguredFeatures.of("trees_birch");
     public static final RegistryKey<ConfiguredFeature<?, ?>> BIRCH_TALL = ConfiguredFeatures.of("birch_tall");
     public static final RegistryKey<ConfiguredFeature<?, ?>> TREES_WINDSWEPT_HILLS = ConfiguredFeatures.of("trees_windswept_hills");
     public static final RegistryKey<ConfiguredFeature<?, ?>> TREES_WATER = ConfiguredFeatures.of("trees_water");
@@ -95,6 +98,7 @@ public class VegetationConfiguredFeatures {
     public static final RegistryKey<ConfiguredFeature<?, ?>> BAMBOO_VEGETATION = ConfiguredFeatures.of("bamboo_vegetation");
     public static final RegistryKey<ConfiguredFeature<?, ?>> MUSHROOM_ISLAND_VEGETATION = ConfiguredFeatures.of("mushroom_island_vegetation");
     public static final RegistryKey<ConfiguredFeature<?, ?>> MANGROVE_VEGETATION = ConfiguredFeatures.of("mangrove_vegetation");
+    private static final float field_57969 = 80.0F;
 
     private static RandomPatchFeatureConfig createRandomPatchFeatureConfig(BlockStateProvider block, int tries) {
         return ConfiguredFeatures.createRandomPatchFeatureConfig(tries, PlacedFeatures.createEntry(Feature.SIMPLE_BLOCK, new SimpleBlockFeatureConfig(block)));
@@ -138,6 +142,11 @@ public class VegetationConfiguredFeatures {
         RegistryEntry<PlacedFeature> registryEntry33 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.DARK_OAK_LEAF_LITTER);
         RegistryEntry<PlacedFeature> registryEntry34 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.BIRCH_LEAF_LITTER);
         RegistryEntry<PlacedFeature> registryEntry35 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.FANCY_OAK_LEAF_LITTER);
+        RegistryEntry<PlacedFeature> registryEntry36 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.field_57970);
+        RegistryEntry<PlacedFeature> registryEntry37 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.field_57971);
+        RegistryEntry<PlacedFeature> registryEntry38 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.field_57972);
+        RegistryEntry<PlacedFeature> registryEntry39 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.field_57974);
+        RegistryEntry<PlacedFeature> registryEntry40 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.field_57973);
         ConfiguredFeatures.register(featureRegisterable, BAMBOO_NO_PODZOL, Feature.BAMBOO, new ProbabilityConfig(0.0F));
         ConfiguredFeatures.register(featureRegisterable, BAMBOO_SOME_PODZOL, Feature.BAMBOO, new ProbabilityConfig(0.2F));
         ConfiguredFeatures.register(featureRegisterable, VINES, Feature.VINES);
@@ -544,7 +553,9 @@ public class VegetationConfiguredFeatures {
                     new RandomFeatureEntry(PlacedFeatures.createEntry(registryEntry), 0.025F),
                     new RandomFeatureEntry(PlacedFeatures.createEntry(registryEntry2), 0.05F),
                     new RandomFeatureEntry(registryEntry33, 0.6666667F),
+                    new RandomFeatureEntry(registryEntry37, 0.0025F),
                     new RandomFeatureEntry(registryEntry34, 0.2F),
+                    new RandomFeatureEntry(registryEntry36, 0.0125F),
                     new RandomFeatureEntry(registryEntry35, 0.1F)
                 ),
                 registryEntry32
@@ -607,7 +618,14 @@ public class VegetationConfiguredFeatures {
             featureRegisterable,
             TREES_FLOWER_FOREST,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry9, 0.2F), new RandomFeatureEntry(registryEntry10, 0.1F)), registryEntry26)
+            new RandomFeatureConfig(
+                List.of(
+                    new RandomFeatureEntry(registryEntry37, 0.0025F),
+                    new RandomFeatureEntry(registryEntry9, 0.2F),
+                    new RandomFeatureEntry(registryEntry10, 0.1F)
+                ),
+                registryEntry26
+            )
         );
         ConfiguredFeatures.register(
             featureRegisterable,
@@ -619,7 +637,15 @@ public class VegetationConfiguredFeatures {
             featureRegisterable,
             TREES_TAIGA,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry12, 0.33333334F)), registryEntry13)
+            new RandomFeatureConfig(
+                List.of(new RandomFeatureEntry(registryEntry12, 0.33333334F), new RandomFeatureEntry(registryEntry40, 0.0125F)), registryEntry13
+            )
+        );
+        ConfiguredFeatures.register(
+            featureRegisterable,
+            field_57966,
+            Feature.RANDOM_SELECTOR,
+            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry36, 0.0125F)), registryEntry32)
         );
         ConfiguredFeatures.register(
             featureRegisterable,
@@ -631,19 +657,46 @@ public class VegetationConfiguredFeatures {
             featureRegisterable,
             TREES_SAVANNA,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry15, 0.8F)), registryEntry25)
+            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry15, 0.8F), new RandomFeatureEntry(registryEntry36, 0.0125F)), registryEntry25)
+        );
+        ConfiguredFeatures.register(
+            featureRegisterable,
+            field_57967,
+            Feature.RANDOM_SELECTOR,
+            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry40, 0.0125F)), registryEntry13)
+        );
+        ConfiguredFeatures.register(
+            featureRegisterable,
+            field_57968,
+            Feature.RANDOM_SELECTOR,
+            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry37, 0.0125F)), registryEntry17)
         );
         ConfiguredFeatures.register(
             featureRegisterable,
             BIRCH_TALL,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry16, 0.5F)), registryEntry17)
+            new RandomFeatureConfig(
+                List.of(
+                    new RandomFeatureEntry(registryEntry38, 0.00625F),
+                    new RandomFeatureEntry(registryEntry16, 0.5F),
+                    new RandomFeatureEntry(registryEntry37, 0.0125F)
+                ),
+                registryEntry17
+            )
         );
         ConfiguredFeatures.register(
             featureRegisterable,
             TREES_WINDSWEPT_HILLS,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry13, 0.666F), new RandomFeatureEntry(registryEntry8, 0.1F)), registryEntry25)
+            new RandomFeatureConfig(
+                List.of(
+                    new RandomFeatureEntry(registryEntry40, 0.008325F),
+                    new RandomFeatureEntry(registryEntry13, 0.666F),
+                    new RandomFeatureEntry(registryEntry8, 0.1F),
+                    new RandomFeatureEntry(registryEntry36, 0.0125F)
+                ),
+                registryEntry25
+            )
         );
         ConfiguredFeatures.register(
             featureRegisterable,
@@ -655,28 +708,49 @@ public class VegetationConfiguredFeatures {
             featureRegisterable,
             TREES_BIRCH_AND_OAK,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry18, 0.2F), new RandomFeatureEntry(registryEntry19, 0.1F)), registryEntry29)
+            new RandomFeatureConfig(
+                List.of(
+                    new RandomFeatureEntry(registryEntry37, 0.0025F),
+                    new RandomFeatureEntry(registryEntry18, 0.2F),
+                    new RandomFeatureEntry(registryEntry19, 0.1F),
+                    new RandomFeatureEntry(registryEntry36, 0.0125F)
+                ),
+                registryEntry29
+            )
         );
         ConfiguredFeatures.register(
             featureRegisterable,
             TREES_PLAINS,
             Feature.RANDOM_SELECTOR,
             new RandomFeatureConfig(
-                List.of(new RandomFeatureEntry(PlacedFeatures.createEntry(registryEntry3), 0.33333334F)), PlacedFeatures.createEntry(registryEntry4)
+                List.of(new RandomFeatureEntry(PlacedFeatures.createEntry(registryEntry3), 0.33333334F), new RandomFeatureEntry(registryEntry36, 0.0125F)),
+                PlacedFeatures.createEntry(registryEntry4)
             )
         );
         ConfiguredFeatures.register(
             featureRegisterable,
             TREES_SPARSE_JUNGLE,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry8, 0.1F), new RandomFeatureEntry(registryEntry20, 0.5F)), registryEntry30)
+            new RandomFeatureConfig(
+                List.of(
+                    new RandomFeatureEntry(registryEntry8, 0.1F),
+                    new RandomFeatureEntry(registryEntry20, 0.5F),
+                    new RandomFeatureEntry(registryEntry39, 0.0125F)
+                ),
+                registryEntry30
+            )
         );
         ConfiguredFeatures.register(
             featureRegisterable,
             TREES_OLD_GROWTH_SPRUCE_TAIGA,
             Feature.RANDOM_SELECTOR,
             new RandomFeatureConfig(
-                List.of(new RandomFeatureEntry(registryEntry21, 0.33333334F), new RandomFeatureEntry(registryEntry12, 0.33333334F)), registryEntry13
+                List.of(
+                    new RandomFeatureEntry(registryEntry21, 0.33333334F),
+                    new RandomFeatureEntry(registryEntry12, 0.33333334F),
+                    new RandomFeatureEntry(registryEntry40, 0.0125F)
+                ),
+                registryEntry13
             )
         );
         ConfiguredFeatures.register(
@@ -687,7 +761,8 @@ public class VegetationConfiguredFeatures {
                 List.of(
                     new RandomFeatureEntry(registryEntry21, 0.025641026F),
                     new RandomFeatureEntry(registryEntry22, 0.30769232F),
-                    new RandomFeatureEntry(registryEntry12, 0.33333334F)
+                    new RandomFeatureEntry(registryEntry12, 0.33333334F),
+                    new RandomFeatureEntry(registryEntry40, 0.0125F)
                 ),
                 registryEntry13
             )
@@ -700,7 +775,8 @@ public class VegetationConfiguredFeatures {
                 List.of(
                     new RandomFeatureEntry(registryEntry8, 0.1F),
                     new RandomFeatureEntry(registryEntry20, 0.5F),
-                    new RandomFeatureEntry(registryEntry23, 0.33333334F)
+                    new RandomFeatureEntry(registryEntry23, 0.33333334F),
+                    new RandomFeatureEntry(registryEntry39, 0.0125F)
                 ),
                 registryEntry30
             )

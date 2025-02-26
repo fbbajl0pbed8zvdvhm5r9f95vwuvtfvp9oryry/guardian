@@ -386,7 +386,6 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
 
     protected void applyBlur() {
         this.client.gameRenderer.renderBlur();
-        this.client.getFramebuffer().beginWrite(false);
     }
 
     protected void renderPanoramaBackground(DrawContext context, float deltaTicks) {

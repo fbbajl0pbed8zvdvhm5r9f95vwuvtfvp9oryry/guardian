@@ -78,6 +78,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     private static final int field_39461 = 5;
     private static final float field_39462 = 55.0F;
     private static final float field_39463 = 15.0F;
+    private static final int field_57621 = 0;
     private static final int DUPLICATION_COOLDOWN = 6000;
     private static final int field_39679 = 3;
     public static final int field_54974 = 1024;
@@ -110,7 +111,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     private final SimpleInventory inventory = new SimpleInventory(1);
     @Nullable
     private BlockPos jukeboxPos;
-    private long duplicationCooldown;
+    private long duplicationCooldown = 0L;
     private float itemHoldAnimationTicks;
     private float lastItemHoldAnimationTicks;
     private float danceTicks;
@@ -479,7 +480,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
         this.readInventory(nbt, this.getRegistryManager());
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
         this.vibrationListenerData = nbt.get("listener", Vibrations.ListenerData.CODEC, registryOps).orElseGet(Vibrations.ListenerData::new);
-        this.setDuplicationCooldown(nbt.getInt("DuplicationCooldown"));
+        this.setDuplicationCooldown(nbt.getInt("DuplicationCooldown", 0));
     }
 
     @Override

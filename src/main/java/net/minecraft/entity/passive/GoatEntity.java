@@ -89,6 +89,9 @@ public class GoatEntity extends AnimalEntity {
     private static final TrackedData<Boolean> SCREAMING = DataTracker.registerData(GoatEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Boolean> LEFT_HORN = DataTracker.registerData(GoatEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Boolean> RIGHT_HORN = DataTracker.registerData(GoatEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final boolean field_57626 = false;
+    private static final boolean field_57627 = true;
+    private static final boolean field_57628 = true;
     private boolean preparingRam;
     private int headPitch;
 
@@ -282,9 +285,9 @@ public class GoatEntity extends AnimalEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setScreaming(nbt.getBoolean("IsScreamingGoat"));
-        this.dataTracker.set(LEFT_HORN, nbt.getBoolean("HasLeftHorn"));
-        this.dataTracker.set(RIGHT_HORN, nbt.getBoolean("HasRightHorn"));
+        this.setScreaming(nbt.method_68566("IsScreamingGoat", false));
+        this.dataTracker.set(LEFT_HORN, nbt.method_68566("HasLeftHorn", true));
+        this.dataTracker.set(RIGHT_HORN, nbt.method_68566("HasRightHorn", true));
     }
 
     @Override

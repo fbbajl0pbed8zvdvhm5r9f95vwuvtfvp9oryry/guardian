@@ -44,7 +44,7 @@ public final class NbtComponent implements TooltipAppender {
     public static final Codec<NbtComponent> CODEC = Codec.withAlternative(NbtCompound.CODEC, StringNbtReader.STRINGIFIED_CODEC)
         .xmap(NbtComponent::new, component -> component.nbt);
     public static final Codec<NbtComponent> CODEC_WITH_ID = CODEC.validate(
-        component -> component.getNbt().contains("id", NbtElement.STRING_TYPE)
+        component -> component.getNbt().getString("id").isPresent()
             ? DataResult.success(component)
             : DataResult.error(() -> "Missing id for entity in: " + component)
     );
@@ -198,7 +198,7 @@ public final class NbtComponent implements TooltipAppender {
 
     @Override
     public void appendTooltip(Item.TooltipContext context, Consumer<Text> textConsumer, TooltipType type, ComponentsAccess components) {
-        Identifier identifier = Identifier.tryParse(this.nbt.getString("id"));
+        Identifier identifier = this.nbt.get("id", Identifier.CODEC).orElse(null);
         if (MOB_SPAWNER_ID.equals(identifier) || TRIAL_SPAWNER_ID.equals(identifier)) {
             Spawner.appendSpawnDataToTooltip(this, textConsumer, "SpawnData");
         }

@@ -781,7 +781,8 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             .add(Blocks.TORCH, Blocks.SOUL_TORCH, Blocks.REDSTONE_TORCH, Blocks.TRIPWIRE)
             .addTag(BlockTags.SIGNS)
             .addTag(BlockTags.BANNERS)
-            .addTag(BlockTags.PRESSURE_PLATES);
+            .addTag(BlockTags.PRESSURE_PLATES)
+            .add(Blocks.CACTUS_FLOWER);
         this.getOrCreateTagBuilder(BlockTags.CLIMBABLE)
             .add(
                 Blocks.LADDER,
@@ -1804,7 +1805,11 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             );
         this.getOrCreateTagBuilder(BlockTags.MANGROVE_ROOTS_CAN_GROW_THROUGH)
             .add(Blocks.MUD, Blocks.MUDDY_MANGROVE_ROOTS, Blocks.MANGROVE_ROOTS, Blocks.MOSS_CARPET, Blocks.VINE, Blocks.MANGROVE_PROPAGULE, Blocks.SNOW);
-        this.getOrCreateTagBuilder(BlockTags.DRY_VEGETATION_MAY_PLACE_ON).addTag(BlockTags.SAND).addTag(BlockTags.TERRACOTTA).addTag(BlockTags.DIRT);
+        this.getOrCreateTagBuilder(BlockTags.DRY_VEGETATION_MAY_PLACE_ON)
+            .addTag(BlockTags.SAND)
+            .addTag(BlockTags.TERRACOTTA)
+            .addTag(BlockTags.DIRT)
+            .add(Blocks.FARMLAND);
         this.getOrCreateTagBuilder(BlockTags.SNOW_LAYER_CANNOT_SURVIVE_ON).add(Blocks.ICE).add(Blocks.PACKED_ICE).add(Blocks.BARRIER);
         this.getOrCreateTagBuilder(BlockTags.SNOW_LAYER_CAN_SURVIVE_ON).add(Blocks.HONEY_BLOCK).add(Blocks.SOUL_SAND).add(Blocks.MUD);
         this.getOrCreateTagBuilder(BlockTags.REPLACEABLE_BY_TREES)

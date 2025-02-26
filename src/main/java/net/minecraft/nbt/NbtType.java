@@ -28,18 +28,6 @@ public interface NbtType<T extends NbtElement> {
 
     void skip(DataInput input, NbtSizeTracker tracker) throws IOException;
 
-    /**
-     * Determines the immutability of this type.
-     * <p>
-     * The mutability of an NBT type means the held value can be modified
-     * after the NBT element is instantiated.
-     * 
-     * @return {@code true} if this NBT type is immutable, else {@code false}
-     */
-    default boolean isImmutable() {
-        return false;
-    }
-
     String getCrashReportName();
 
     String getCommandFeedbackName();

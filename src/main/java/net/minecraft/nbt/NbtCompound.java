@@ -10,18 +10,19 @@ import com.mojang.serialization.MapCodec;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
+import java.util.Collection;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
+import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.scanner.NbtScanner;
 import net.minecraft.nbt.visitor.NbtElementVisitor;
+import net.minecraft.nbt.visitor.StringNbtWriter;
 import net.minecraft.util.Util;
-import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import org.slf4j.Logger;
@@ -42,7 +43,7 @@ import org.slf4j.Logger;
  * type mismatch occurs or there is no such element in the compound, it returns the default
  * value for that type instead of throwing or returning {@code null}.
  */
-public class NbtCompound implements NbtElement {
+public final class NbtCompound implements NbtElement {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final Codec<NbtCompound> CODEC = Codec.PASSTHROUGH
         .comapFlatMap(
@@ -178,12 +179,12 @@ public class NbtCompound implements NbtElement {
     };
     private final Map<String, NbtElement> entries;
 
-    protected NbtCompound(Map<String, NbtElement> entries) {
+    NbtCompound(Map<String, NbtElement> entries) {
         this.entries = entries;
     }
 
     public NbtCompound() {
-        this(Maps.newHashMap());
+        this(new HashMap<>());
     }
 
     @Override
@@ -214,6 +215,18 @@ public class NbtCompound implements NbtElement {
      */
     public Set<String> getKeys() {
         return this.entries.keySet();
+    }
+
+    public Set<Entry<String, NbtElement>> entrySet() {
+        return this.entries.entrySet();
+    }
+
+    public Collection<NbtElement> method_68567() {
+        return this.entries.values();
+    }
+
+    public void method_68561(BiConsumer<String, NbtElement> biConsumer) {
+        this.entries.forEach(biConsumer);
     }
 
     @Override
@@ -318,16 +331,6 @@ public class NbtCompound implements NbtElement {
     }
 
     /**
-     * Puts a list of bytes to this compound. This copies the list.
-     * 
-     * @see #getByteArray(String)
-     * @see #putByteArray(String, byte[])
-     */
-    public void putByteArray(String key, List<Byte> value) {
-        this.entries.put(key, new NbtByteArray(value));
-    }
-
-    /**
      * Puts an int array to this compound. This does not copy the array.
      * 
      * @see #getIntArray(String)
@@ -338,32 +341,12 @@ public class NbtCompound implements NbtElement {
     }
 
     /**
-     * Puts a list of integers to this compound. This copies the list.
-     * 
-     * @see #getIntArray(String)
-     * @see #putIntArray(String, int[])
-     */
-    public void putIntArray(String key, List<Integer> value) {
-        this.entries.put(key, new NbtIntArray(value));
-    }
-
-    /**
      * Puts a long array to this compound. This does not copy the array.
      * 
      * @see #getLongArray(String)
      * @see #putLongArray(String, List)
      */
     public void putLongArray(String key, long[] value) {
-        this.entries.put(key, new NbtLongArray(value));
-    }
-
-    /**
-     * Puts a list of longs to this compound. This copies the list.
-     * 
-     * @see #getLongArray(String)
-     * @see #putLongArray(String, long[])
-     */
-    public void putLongArray(String key, List<Long> value) {
         this.entries.put(key, new NbtLongArray(value));
     }
 
@@ -391,16 +374,6 @@ public class NbtCompound implements NbtElement {
     }
 
     /**
-     * Gets the {@linkplain NbtElement#getType NBT type} of the element stored at the specified key.
-     * 
-     * @return the element NBT type, or {@link NbtElement#END_TYPE} if it does not exist
-     */
-    public byte getType(String key) {
-        NbtElement nbtElement = this.entries.get(key);
-        return nbtElement == null ? NbtElement.END_TYPE : nbtElement.getType();
-    }
-
-    /**
      * Determines whether the NBT compound object contains the specified key.
      * 
      * @return {@code true} if the key exists, else {@code false}
@@ -409,27 +382,8 @@ public class NbtCompound implements NbtElement {
         return this.entries.containsKey(key);
     }
 
-    /**
-     * Returns whether the NBT compound object contains an element of the specified type at the specified key.
-     * <p>
-     * The type restriction can also be {@link NbtElement#NUMBER_TYPE NUMBER_TYPE}, which only allows any type of number.
-     * 
-     * @return {@code true} if the key exists and the element type is equivalent to the given {@code type}, else {@code false}
-     */
-    public boolean contains(String key, int type) {
-        int i = this.getType(key);
-        if (i == type) {
-            return true;
-        } else {
-            return type != NbtElement.NUMBER_TYPE
-                ? false
-                : i == NbtElement.BYTE_TYPE
-                    || i == NbtElement.SHORT_TYPE
-                    || i == NbtElement.INT_TYPE
-                    || i == NbtElement.LONG_TYPE
-                    || i == NbtElement.FLOAT_TYPE
-                    || i == NbtElement.DOUBLE_TYPE;
-        }
+    private Optional<NbtElement> method_68570(String string) {
+        return Optional.ofNullable(this.entries.get(string));
     }
 
     /**
@@ -441,15 +395,12 @@ public class NbtCompound implements NbtElement {
      * @see #putByte(String, byte)
      * @see AbstractNbtNumber#byteValue()
      */
-    public byte getByte(String key) {
-        try {
-            if (this.contains(key, NbtElement.NUMBER_TYPE)) {
-                return ((AbstractNbtNumber)this.entries.get(key)).byteValue();
-            }
-        } catch (ClassCastException var3) {
-        }
+    public Optional<Byte> getByte(String key) {
+        return this.method_68570(key).flatMap(NbtElement::method_68600);
+    }
 
-        return 0;
+    public byte method_68562(String string, byte b) {
+        return this.entries.get(string) instanceof AbstractNbtNumber abstractNbtNumber ? abstractNbtNumber.byteValue() : b;
     }
 
     /**
@@ -461,15 +412,12 @@ public class NbtCompound implements NbtElement {
      * @see #putShort(String, short)
      * @see AbstractNbtNumber#shortValue()
      */
-    public short getShort(String key) {
-        try {
-            if (this.contains(key, NbtElement.NUMBER_TYPE)) {
-                return ((AbstractNbtNumber)this.entries.get(key)).shortValue();
-            }
-        } catch (ClassCastException var3) {
-        }
+    public Optional<Short> getShort(String key) {
+        return this.method_68570(key).flatMap(NbtElement::method_68601);
+    }
 
-        return 0;
+    public short method_68565(String string, short s) {
+        return this.entries.get(string) instanceof AbstractNbtNumber abstractNbtNumber ? abstractNbtNumber.shortValue() : s;
     }
 
     /**
@@ -481,8 +429,8 @@ public class NbtCompound implements NbtElement {
      * @see #putInt(String, int)
      * @see AbstractNbtNumber#intValue()
      */
-    public int getInt(String key) {
-        return this.getInt(key, 0);
+    public Optional<Integer> getInt(String key) {
+        return this.method_68570(key).flatMap(NbtElement::method_68602);
     }
 
     /**
@@ -495,14 +443,7 @@ public class NbtCompound implements NbtElement {
      * @see AbstractNbtNumber#intValue()
      */
     public int getInt(String key, int fallback) {
-        try {
-            if (this.contains(key, NbtElement.NUMBER_TYPE)) {
-                return ((AbstractNbtNumber)this.entries.get(key)).intValue();
-            }
-        } catch (ClassCastException var4) {
-        }
-
-        return fallback;
+        return this.entries.get(key) instanceof AbstractNbtNumber abstractNbtNumber ? abstractNbtNumber.intValue() : fallback;
     }
 
     /**
@@ -514,8 +455,8 @@ public class NbtCompound implements NbtElement {
      * @see #putLong(String, long)
      * @see AbstractNbtNumber#longValue()
      */
-    public long getLong(String key) {
-        return this.getLong(key, 0L);
+    public Optional<Long> getLong(String key) {
+        return this.method_68570(key).flatMap(NbtElement::method_68603);
     }
 
     /**
@@ -528,14 +469,7 @@ public class NbtCompound implements NbtElement {
      * @see AbstractNbtNumber#longValue()
      */
     public long getLong(String key, long fallback) {
-        try {
-            if (this.contains(key, NbtElement.NUMBER_TYPE)) {
-                return ((AbstractNbtNumber)this.entries.get(key)).longValue();
-            }
-        } catch (ClassCastException var5) {
-        }
-
-        return fallback;
+        return this.entries.get(key) instanceof AbstractNbtNumber abstractNbtNumber ? abstractNbtNumber.longValue() : fallback;
     }
 
     /**
@@ -547,8 +481,8 @@ public class NbtCompound implements NbtElement {
      * @see #putFloat(String, float)
      * @see AbstractNbtNumber#floatValue()
      */
-    public float getFloat(String key) {
-        return this.getFloat(key, 0.0F);
+    public Optional<Float> getFloat(String key) {
+        return this.method_68570(key).flatMap(NbtElement::method_68604);
     }
 
     /**
@@ -561,14 +495,7 @@ public class NbtCompound implements NbtElement {
      * @see AbstractNbtNumber#floatValue()
      */
     public float getFloat(String key, float fallback) {
-        try {
-            if (this.contains(key, NbtElement.NUMBER_TYPE)) {
-                return ((AbstractNbtNumber)this.entries.get(key)).floatValue();
-            }
-        } catch (ClassCastException var4) {
-        }
-
-        return fallback;
+        return this.entries.get(key) instanceof AbstractNbtNumber abstractNbtNumber ? abstractNbtNumber.floatValue() : fallback;
     }
 
     /**
@@ -580,15 +507,12 @@ public class NbtCompound implements NbtElement {
      * @see #putDouble(String, double)
      * @see AbstractNbtNumber#doubleValue()
      */
-    public double getDouble(String key) {
-        try {
-            if (this.contains(key, NbtElement.NUMBER_TYPE)) {
-                return ((AbstractNbtNumber)this.entries.get(key)).doubleValue();
-            }
-        } catch (ClassCastException var3) {
-        }
+    public Optional<Double> getDouble(String key) {
+        return this.method_68570(key).flatMap(NbtElement::method_68605);
+    }
 
-        return 0.0;
+    public double method_68563(String string, double d) {
+        return this.entries.get(string) instanceof AbstractNbtNumber abstractNbtNumber ? abstractNbtNumber.doubleValue() : d;
     }
 
     /**
@@ -598,15 +522,12 @@ public class NbtCompound implements NbtElement {
      * @see #putString(String, String)
      * @see NbtElement#asString()
      */
-    public String getString(String key) {
-        try {
-            if (this.contains(key, NbtElement.STRING_TYPE)) {
-                return this.entries.get(key).asString();
-            }
-        } catch (ClassCastException var3) {
-        }
+    public Optional<String> getString(String key) {
+        return this.method_68570(key).flatMap(NbtElement::method_68658);
+    }
 
-        return "";
+    public String method_68564(String string, String string2) {
+        return this.entries.get(string) instanceof NbtString(String var8) ? var8 : string2;
     }
 
     /**
@@ -618,16 +539,8 @@ public class NbtCompound implements NbtElement {
      * @see #putByteArray(String, byte[])
      * @see NbtByteArray#getByteArray()
      */
-    public byte[] getByteArray(String key) {
-        try {
-            if (this.contains(key, NbtElement.BYTE_ARRAY_TYPE)) {
-                return ((NbtByteArray)this.entries.get(key)).getByteArray();
-            }
-        } catch (ClassCastException classCastException) {
-            throw new CrashException(this.createCrashReport(key, NbtByteArray.TYPE, classCastException));
-        }
-
-        return new byte[0];
+    public Optional<byte[]> getByteArray(String key) {
+        return this.entries.get(key) instanceof NbtByteArray nbtByteArray ? Optional.of(nbtByteArray.getByteArray()) : Optional.empty();
     }
 
     /**
@@ -639,16 +552,8 @@ public class NbtCompound implements NbtElement {
      * @see #putIntArray(String, int[])
      * @see NbtIntArray#getIntArray()
      */
-    public int[] getIntArray(String key) {
-        try {
-            if (this.contains(key, NbtElement.INT_ARRAY_TYPE)) {
-                return ((NbtIntArray)this.entries.get(key)).getIntArray();
-            }
-        } catch (ClassCastException classCastException) {
-            throw new CrashException(this.createCrashReport(key, NbtIntArray.TYPE, classCastException));
-        }
-
-        return new int[0];
+    public Optional<int[]> getIntArray(String key) {
+        return this.entries.get(key) instanceof NbtIntArray nbtIntArray ? Optional.of(nbtIntArray.getIntArray()) : Optional.empty();
     }
 
     /**
@@ -660,16 +565,8 @@ public class NbtCompound implements NbtElement {
      * @see #putLongArray(String, long[])
      * @see NbtLongArray#getLongArray()
      */
-    public long[] getLongArray(String key) {
-        try {
-            if (this.contains(key, NbtElement.LONG_ARRAY_TYPE)) {
-                return ((NbtLongArray)this.entries.get(key)).getLongArray();
-            }
-        } catch (ClassCastException classCastException) {
-            throw new CrashException(this.createCrashReport(key, NbtLongArray.TYPE, classCastException));
-        }
-
-        return new long[0];
+    public Optional<long[]> getLongArray(String key) {
+        return this.entries.get(key) instanceof NbtLongArray nbtLongArray ? Optional.of(nbtLongArray.getLongArray()) : Optional.empty();
     }
 
     /**
@@ -678,16 +575,12 @@ public class NbtCompound implements NbtElement {
      * 
      * @see #put(String, NbtElement)
      */
-    public NbtCompound getCompound(String key) {
-        try {
-            if (this.contains(key, NbtElement.COMPOUND_TYPE)) {
-                return (NbtCompound)this.entries.get(key);
-            }
-        } catch (ClassCastException classCastException) {
-            throw new CrashException(this.createCrashReport(key, TYPE, classCastException));
-        }
+    public Optional<NbtCompound> getCompound(String key) {
+        return this.entries.get(key) instanceof NbtCompound nbtCompound ? Optional.of(nbtCompound) : Optional.empty();
+    }
 
-        return new NbtCompound();
+    public NbtCompound method_68568(String string) {
+        return this.getCompound(string).orElseGet(NbtCompound::new);
     }
 
     /**
@@ -695,24 +588,13 @@ public class NbtCompound implements NbtElement {
      * list stored with the key and the type}
      * 
      * @see #put(String, NbtElement)
-     * 
-     * @param type the expected held type of the list
      */
-    public NbtList getList(String key, int type) {
-        try {
-            if (this.getType(key) == NbtElement.LIST_TYPE) {
-                NbtList nbtList = (NbtList)this.entries.get(key);
-                if (!nbtList.isEmpty() && nbtList.getHeldType() != type) {
-                    return new NbtList();
-                }
+    public Optional<NbtList> getList(String key) {
+        return this.entries.get(key) instanceof NbtList nbtList ? Optional.of(nbtList) : Optional.empty();
+    }
 
-                return nbtList;
-            }
-        } catch (ClassCastException classCastException) {
-            throw new CrashException(this.createCrashReport(key, NbtList.TYPE, classCastException));
-        }
-
-        return new NbtList();
+    public NbtList method_68569(String string) {
+        return this.getList(string).orElseGet(NbtList::new);
     }
 
     /**
@@ -725,8 +607,12 @@ public class NbtCompound implements NbtElement {
      * as well. This includes values often considered truthy in other languages, such as a
      * non-empty string or list.
      */
-    public boolean getBoolean(String key) {
-        return this.getByte(key) != 0;
+    public Optional<Boolean> getBoolean(String key) {
+        return this.method_68570(key).flatMap(NbtElement::method_68606);
+    }
+
+    public boolean method_68566(String string, boolean bl) {
+        return this.method_68562(string, (byte)(bl ? 1 : 0)) != 0;
     }
 
     /**
@@ -738,7 +624,9 @@ public class NbtCompound implements NbtElement {
 
     @Override
     public String toString() {
-        return this.asString();
+        StringNbtWriter stringNbtWriter = new StringNbtWriter();
+        stringNbtWriter.visitCompound(this);
+        return stringNbtWriter.method_68659();
     }
 
     /**
@@ -748,21 +636,17 @@ public class NbtCompound implements NbtElement {
         return this.entries.isEmpty();
     }
 
-    private CrashReport createCrashReport(String key, NbtType<?> reader, ClassCastException exception) {
-        CrashReport crashReport = CrashReport.create(exception, "Reading NBT data");
-        CrashReportSection crashReportSection = crashReport.addElement("Corrupt NBT tag", 1);
-        crashReportSection.add("Tag type found", () -> this.entries.get(key).getNbtType().getCrashReportName());
-        crashReportSection.add("Tag type expected", reader::getCrashReportName);
-        crashReportSection.add("Tag name", key);
-        return crashReport;
-    }
-
     protected NbtCompound shallowCopy() {
         return new NbtCompound(new HashMap<>(this.entries));
     }
 
     public NbtCompound copy() {
         return new NbtCompound(Util.transformMapValues(this.entries, NbtElement::copy));
+    }
+
+    @Override
+    public Optional<NbtCompound> method_68571() {
+        return Optional.of(this);
     }
 
     @Override
@@ -805,13 +689,8 @@ public class NbtCompound implements NbtElement {
     public NbtCompound copyFrom(NbtCompound source) {
         for (String string : source.entries.keySet()) {
             NbtElement nbtElement = source.entries.get(string);
-            if (nbtElement.getType() == NbtElement.COMPOUND_TYPE) {
-                if (this.contains(string, NbtElement.COMPOUND_TYPE)) {
-                    NbtCompound nbtCompound = this.getCompound(string);
-                    nbtCompound.copyFrom((NbtCompound)nbtElement);
-                } else {
-                    this.put(string, nbtElement.copy());
-                }
+            if (nbtElement instanceof NbtCompound nbtCompound && this.entries.get(string) instanceof NbtCompound nbtCompound2) {
+                nbtCompound2.copyFrom(nbtCompound);
             } else {
                 this.put(string, nbtElement.copy());
             }
@@ -823,10 +702,6 @@ public class NbtCompound implements NbtElement {
     @Override
     public void accept(NbtElementVisitor visitor) {
         visitor.visitCompound(this);
-    }
-
-    protected Set<Entry<String, NbtElement>> entrySet() {
-        return this.entries.entrySet();
     }
 
     @Override

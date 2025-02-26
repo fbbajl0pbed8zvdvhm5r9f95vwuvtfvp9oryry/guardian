@@ -74,8 +74,10 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
     private static final float field_30554 = 0.2F;
     private static final EntityDimensions BABY_BASE_DIMENSIONS = EntityType.PIGLIN.getDimensions().scaled(0.5F).withEyeHeight(0.97F);
     private static final double field_30556 = 0.5;
+    private static final boolean field_57707 = false;
+    private static final boolean field_57708 = false;
     private final SimpleInventory inventory = new SimpleInventory(8);
-    private boolean cannotHunt;
+    private boolean cannotHunt = false;
     protected static final ImmutableList<SensorType<? extends Sensor<? super PiglinEntity>>> SENSOR_TYPES = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.NEAREST_ITEMS, SensorType.HURT_BY, SensorType.PIGLIN_SPECIFIC_SENSOR
     );
@@ -129,22 +131,16 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        if (this.isBaby()) {
-            nbt.putBoolean("IsBaby", true);
-        }
-
-        if (this.cannotHunt) {
-            nbt.putBoolean("CannotHunt", true);
-        }
-
+        nbt.putBoolean("IsBaby", this.isBaby());
+        nbt.putBoolean("CannotHunt", this.cannotHunt);
         this.writeInventory(nbt, this.getRegistryManager());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setBaby(nbt.getBoolean("IsBaby"));
-        this.setCannotHunt(nbt.getBoolean("CannotHunt"));
+        this.setBaby(nbt.method_68566("IsBaby", false));
+        this.setCannotHunt(nbt.method_68566("CannotHunt", false));
         this.readInventory(nbt, this.getRegistryManager());
     }
 

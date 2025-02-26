@@ -16,7 +16,6 @@ import net.minecraft.inventory.Inventories;
 import net.minecraft.inventory.SidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ShulkerBoxScreenHandler;
@@ -213,10 +212,10 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
         }
     }
 
-    public void readInventoryNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+    public void readInventoryNbt(NbtCompound nbtCompound, RegistryWrapper.WrapperLookup registries) {
         this.inventory = DefaultedList.ofSize(this.size(), ItemStack.EMPTY);
-        if (!this.readLootTable(nbt) && nbt.contains("Items", NbtElement.LIST_TYPE)) {
-            Inventories.readNbt(nbt, this.inventory, registries);
+        if (!this.readLootTable(nbtCompound)) {
+            Inventories.readNbt(nbtCompound, this.inventory, registries);
         }
     }
 

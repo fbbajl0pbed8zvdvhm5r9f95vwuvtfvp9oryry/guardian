@@ -38,13 +38,17 @@ public class PistonBlockEntity extends BlockEntity {
     private static final int field_31382 = 2;
     private static final double field_31383 = 0.01;
     public static final double field_31381 = 0.51;
-    private BlockState pushedBlock = Blocks.AIR.getDefaultState();
+    private static final BlockState field_57804 = Blocks.AIR.getDefaultState();
+    private static final float field_57805 = 0.0F;
+    private static final boolean field_57806 = false;
+    private static final boolean field_57807 = false;
+    private BlockState pushedBlock = field_57804;
     private Direction facing;
-    private boolean extending;
-    private boolean source;
+    private boolean extending = false;
+    private boolean source = false;
     private static final ThreadLocal<Direction> entityMovementDirection = ThreadLocal.withInitial(() -> null);
-    private float progress;
-    private float lastProgress;
+    private float progress = 0.0F;
+    private float lastProgress = 0.0F;
     private long savedWorldTime;
     private int field_26705;
 
@@ -189,7 +193,6 @@ public class PistonBlockEntity extends BlockEntity {
             MovementType.PISTON,
             new Vec3d(distance * movementDirection.getOffsetX(), distance * movementDirection.getOffsetY(), distance * movementDirection.getOffsetZ())
         );
-        entity.tickBlockCollision();
         entityMovementDirection.set(null);
     }
 
@@ -337,12 +340,12 @@ public class PistonBlockEntity extends BlockEntity {
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
         RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
-        this.pushedBlock = nbt.get("blockState", BlockState.CODEC, registryOps).orElse(Blocks.AIR.getDefaultState());
+        this.pushedBlock = nbt.get("blockState", BlockState.CODEC, registryOps).orElse(field_57804);
         this.facing = nbt.get("facing", Direction.INDEX_CODEC).orElse(Direction.DOWN);
-        this.progress = nbt.getFloat("progress");
+        this.progress = nbt.getFloat("progress", 0.0F);
         this.lastProgress = this.progress;
-        this.extending = nbt.getBoolean("extending");
-        this.source = nbt.getBoolean("source");
+        this.extending = nbt.method_68566("extending", false);
+        this.source = nbt.method_68566("source", false);
     }
 
     @Override

@@ -18,6 +18,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.TypeFilter;
+import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -30,7 +31,11 @@ public class ExperienceOrbEntity extends Entity {
     private static final int field_30057 = 8;
     private static final int MERGING_CHANCE_FRACTION = 40;
     private static final double field_30059 = 0.5;
-    private int orbAge;
+    private static final short field_57583 = 5;
+    private static final short field_57584 = 0;
+    private static final short field_57585 = 0;
+    private static final int field_57586 = 1;
+    private int orbAge = 0;
     private int health = 5;
     private int pickingCount = 1;
     @Nullable
@@ -235,10 +240,10 @@ public class ExperienceOrbEntity extends Entity {
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
-        this.health = nbt.getShort("Health");
-        this.orbAge = nbt.getShort("Age");
-        this.setValue(nbt.getShort("Value"));
-        this.pickingCount = Math.max(nbt.getInt("Count"), 1);
+        this.health = nbt.method_68565("Health", (short)5);
+        this.orbAge = nbt.method_68565("Age", (short)0);
+        this.setValue(nbt.method_68565("Value", (short)0));
+        this.pickingCount = nbt.get("Count", Codecs.POSITIVE_INT).orElse(1);
     }
 
     @Override

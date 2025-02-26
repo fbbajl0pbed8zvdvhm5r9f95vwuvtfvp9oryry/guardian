@@ -8,6 +8,6 @@ import net.minecraft.entity.passive.RabbitEntity;
 public class RabbitEntityRenderState extends LivingEntityRenderState {
     public float jumpProgress;
     public boolean isToast;
-    public RabbitEntity.Variant type = RabbitEntity.Variant.BROWN;
+    public RabbitEntity.Variant type = RabbitEntity.Variant.field_57617;
 }
 

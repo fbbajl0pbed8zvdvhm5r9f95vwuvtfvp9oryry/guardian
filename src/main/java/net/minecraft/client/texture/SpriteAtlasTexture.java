@@ -41,12 +41,13 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
 
     public SpriteAtlasTexture(Identifier id) {
         this.id = id;
-        this.maxTextureSize = RenderSystem.maxSupportedTextureSize();
+        this.maxTextureSize = RenderSystem.getDevice().method_68399();
     }
 
     public void upload(SpriteLoader.StitchResult stitchResult) {
         LOGGER.info("Created: {}x{}x{} {}-atlas", stitchResult.width(), stitchResult.height(), stitchResult.mipLevel(), this.id);
-        this.glTexture = new DrawableTexture(this.id::toString, TextureType.RGBA8, stitchResult.width(), stitchResult.height(), stitchResult.mipLevel() + 1);
+        this.glTexture = RenderSystem.getDevice()
+            .method_68388(this.id::toString, TextureType.RGBA8, stitchResult.width(), stitchResult.height(), stitchResult.mipLevel() + 1);
         this.width = stitchResult.width();
         this.height = stitchResult.height();
         this.mipLevel = stitchResult.mipLevel();

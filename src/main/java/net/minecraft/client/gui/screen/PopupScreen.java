@@ -99,7 +99,7 @@ public class PopupScreen extends Screen {
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         this.backgroundScreen.render(context, -1, -1, deltaTicks);
         context.draw();
-        RenderSystem.clear(256);
+        RenderSystem.getDevice().method_68389().method_68358(this.client.getFramebuffer().getDepthAttachment(), 1.0);
         this.renderInGameBackground(context);
         context.drawGuiTexture(
             RenderLayer::getGuiTextured,

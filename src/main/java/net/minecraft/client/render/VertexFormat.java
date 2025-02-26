@@ -2,18 +2,20 @@ package net.minecraft.client.render;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.mojang.blaze3d.platform.GlConst;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
+import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_10881;
+import net.minecraft.class_10882;
+import net.minecraft.client.gl.GlBufferTarget;
 import net.minecraft.client.gl.GlUsage;
-import net.minecraft.client.gl.VertexBuffer;
+import net.minecraft.client.gl.GpuBuffer;
 
 /**
  * Defines what {@link VertexFormatElement elements} a vertex has.
@@ -27,7 +29,9 @@ public class VertexFormat {
     private final int requiredMask;
     private final int[] offsetsByElementId = new int[32];
     @Nullable
-    private VertexBuffer buffer;
+    private GpuBuffer buffer;
+    @Nullable
+    private GpuBuffer field_57915;
 
     VertexFormat(List<VertexFormatElement> elements, List<String> names, IntList offsets, int vertexSizeByte) {
         this.elements = elements;
@@ -44,15 +48,6 @@ public class VertexFormat {
 
     public static VertexFormat.Builder builder() {
         return new VertexFormat.Builder();
-    }
-
-    public void bindAttributes(int program) {
-        int i = 0;
-
-        for (String string : this.getAttributeNames()) {
-            GlStateManager._glBindAttribLocation(program, i, string);
-            i++;
-        }
     }
 
     @Override
@@ -113,41 +108,37 @@ public class VertexFormat {
         return this.requiredMask * 31 + Arrays.hashCode(this.offsetsByElementId);
     }
 
-    /**
-     * Specifies for OpenGL how the vertex data should be interpreted.
-     */
-    public void setupState() {
-        RenderSystem.assertOnRenderThread();
-        int i = this.getVertexSizeByte();
+    public GpuBuffer method_68460(ByteBuffer byteBuffer) {
+        class_10882 lvt2 = RenderSystem.getDevice();
+        if (this.buffer == null) {
+            this.buffer = lvt2.method_68387(() -> "Immediate vertex buffer for " + this, GlBufferTarget.VERTICES, GlUsage.DYNAMIC_WRITE, byteBuffer);
+        } else {
+            class_10881 lvt3 = lvt2.method_68389();
+            if (this.buffer.getSize() < byteBuffer.remaining()) {
+                lvt3.method_68348(this.buffer, byteBuffer.remaining());
+            }
 
-        for (int j = 0; j < this.elements.size(); j++) {
-            GlStateManager._enableVertexAttribArray(j);
-            VertexFormatElement vertexFormatElement = this.elements.get(j);
-            vertexFormatElement.setupState(j, this.getOffset(vertexFormatElement), i);
+            lvt3.method_68350(this.buffer, byteBuffer, 0);
         }
+
+        return this.buffer;
     }
 
-    public void clearState() {
-        RenderSystem.assertOnRenderThread();
+    public GpuBuffer method_68461(ByteBuffer byteBuffer) {
+        class_10882 lvt2 = RenderSystem.getDevice();
+        if (this.field_57915 == null) {
+            this.field_57915 = RenderSystem.getDevice()
+                .method_68387(() -> "Immediate index buffer for " + this, GlBufferTarget.INDICES, GlUsage.DYNAMIC_WRITE, byteBuffer);
+        } else {
+            class_10881 lvt3 = lvt2.method_68389();
+            if (this.field_57915.getSize() < byteBuffer.remaining()) {
+                lvt3.method_68348(this.field_57915, byteBuffer.remaining());
+            }
 
-        for (int i = 0; i < this.elements.size(); i++) {
-            GlStateManager._disableVertexAttribArray(i);
-        }
-    }
-
-    /**
-     * {@return a vertex buffer shared with the users of this vertex format}
-     * 
-     * <p>The data uploaded to the returned vertex buffer cannot be reused as
-     * it can be overwritten by other users of this method.
-     */
-    public VertexBuffer getBuffer() {
-        VertexBuffer vertexBuffer = this.buffer;
-        if (vertexBuffer == null) {
-            this.buffer = vertexBuffer = new VertexBuffer(GlUsage.DYNAMIC_WRITE);
+            lvt3.method_68350(this.field_57915, byteBuffer, 0);
         }
 
-        return vertexBuffer;
+        return this.field_57915;
     }
 
     @Environment(EnvType.CLIENT)
@@ -181,16 +172,15 @@ public class VertexFormat {
 
     @Environment(EnvType.CLIENT)
     public enum DrawMode {
-        LINES(4, 2, 2, false),
-        LINE_STRIP(5, 2, 1, true),
-        DEBUG_LINES(1, 2, 2, false),
-        DEBUG_LINE_STRIP(3, 2, 1, true),
-        TRIANGLES(4, 3, 3, false),
-        TRIANGLE_STRIP(5, 3, 1, true),
-        TRIANGLE_FAN(6, 3, 1, true),
-        QUADS(4, 4, 4, false);
+        LINES(2, 2, false),
+        LINE_STRIP(2, 1, true),
+        DEBUG_LINES(2, 2, false),
+        DEBUG_LINE_STRIP(2, 1, true),
+        TRIANGLES(3, 3, false),
+        TRIANGLE_STRIP(3, 1, true),
+        TRIANGLE_FAN(3, 1, true),
+        QUADS(4, 4, false);
 
-        public final int glMode;
         /**
          * The number of vertices needed to form a first shape.
          */
@@ -206,11 +196,10 @@ public class VertexFormat {
          */
         public final boolean shareVertices;
 
-        DrawMode(final int glMode, final int firstVertexCount, final int additionalVertexCount, final boolean shareVertices) {
-            this.glMode = glMode;
-            this.firstVertexCount = firstVertexCount;
-            this.additionalVertexCount = additionalVertexCount;
-            this.shareVertices = shareVertices;
+        DrawMode(final int glMode, final int firstVertexCount, final boolean bl) {
+            this.firstVertexCount = glMode;
+            this.additionalVertexCount = firstVertexCount;
+            this.shareVertices = bl;
         }
 
         public int getIndexCount(int vertexCount) {
@@ -224,15 +213,13 @@ public class VertexFormat {
 
     @Environment(EnvType.CLIENT)
     public enum IndexType {
-        SHORT(GlConst.GL_UNSIGNED_SHORT, 2),
-        INT(GlConst.GL_UNSIGNED_INT, 4);
+        SHORT(2),
+        INT(4);
 
-        public final int glType;
         public final int size;
 
-        IndexType(final int glType, final int size) {
-            this.glType = glType;
-            this.size = size;
+        IndexType(final int glType) {
+            this.size = glType;
         }
 
         /**

@@ -66,7 +66,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;
@@ -159,6 +158,15 @@ public abstract class PlayerEntity extends LivingEntity {
         PlayerEntity.class, TrackedDataHandlerRegistry.NBT_COMPOUND
     );
     public static final int field_55202 = 60;
+    private static final short field_57725 = 0;
+    private static final float field_57726 = 0.0F;
+    private static final int field_57727 = 0;
+    private static final int field_57728 = 0;
+    private static final int field_57729 = 0;
+    private static final int field_57730 = 0;
+    private static final int field_57731 = 0;
+    private static final boolean field_57723 = false;
+    private static final int field_57724 = 0;
     private long shoulderEntityAddedTime;
     final PlayerInventory inventory;
     protected EnderChestInventory enderChestInventory = new EnderChestInventory();
@@ -177,13 +185,13 @@ public abstract class PlayerEntity extends LivingEntity {
     public double capeX;
     public double capeY;
     public double capeZ;
-    private int sleepTimer;
+    private int sleepTimer = 0;
     protected boolean isSubmergedInWater;
     private final PlayerAbilities abilities = new PlayerAbilities();
-    public int experienceLevel;
-    public int totalExperience;
-    public float experienceProgress;
-    protected int enchantingTableSeed;
+    public int experienceLevel = 0;
+    public int totalExperience = 0;
+    public float experienceProgress = 0.0F;
+    protected int enchantingTableSeed = 0;
     protected final float field_7509 = 0.02F;
     private int lastPlayedLevelUpSoundTime;
     private final GameProfile gameProfile;
@@ -198,8 +206,8 @@ public abstract class PlayerEntity extends LivingEntity {
     public Vec3d currentExplosionImpactPos;
     @Nullable
     public Entity explodedBy;
-    private boolean ignoreFallDamageFromCurrentExplosion;
-    private int currentExplosionResetGraceTime;
+    private boolean ignoreFallDamageFromCurrentExplosion = false;
+    private int currentExplosionResetGraceTime = 0;
 
     public PlayerEntity(World world, BlockPos pos, float yaw, GameProfile gameProfile) {
         super(EntityType.PLAYER, world);
@@ -621,28 +629,24 @@ public abstract class PlayerEntity extends LivingEntity {
     protected void tickHunger() {
     }
 
-    private void updateShoulderEntity(@Nullable NbtCompound entityNbt) {
-        if (entityNbt != null && (!entityNbt.contains("Silent") || !entityNbt.getBoolean("Silent")) && this.getWorld().random.nextInt(200) == 0) {
-            String string = entityNbt.getString("id");
-            EntityType.get(string)
-                .filter(entityType -> entityType == EntityType.PARROT)
-                .ifPresent(
-                    parrotType -> {
-                        if (!ParrotEntity.imitateNearbyMob(this.getWorld(), this)) {
-                            this.getWorld()
-                                .playSound(
-                                    null,
-                                    this.getX(),
-                                    this.getY(),
-                                    this.getZ(),
-                                    ParrotEntity.getRandomSound(this.getWorld(), this.getWorld().random),
-                                    this.getSoundCategory(),
-                                    1.0F,
-                                    ParrotEntity.getSoundPitch(this.getWorld().random)
-                                );
-                        }
-                    }
-                );
+    private void updateShoulderEntity(NbtCompound entityNbt) {
+        if (!entityNbt.isEmpty() && !entityNbt.method_68566("Silent", false)) {
+            if (this.getWorld().random.nextInt(200) == 0) {
+                EntityType<?> entityType = entityNbt.get("id", EntityType.field_57582).orElse(null);
+                if (entityType == EntityType.PARROT && !ParrotEntity.imitateNearbyMob(this.getWorld(), this)) {
+                    this.getWorld()
+                        .playSound(
+                            null,
+                            this.getX(),
+                            this.getY(),
+                            this.getZ(),
+                            ParrotEntity.getRandomSound(this.getWorld(), this.getWorld().random),
+                            this.getSoundCategory(),
+                            1.0F,
+                            ParrotEntity.getSoundPitch(this.getWorld().random)
+                        );
+                }
+            }
         }
     }
 
@@ -789,38 +793,29 @@ public abstract class PlayerEntity extends LivingEntity {
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         this.setUuid(this.gameProfile.getId());
-        NbtList nbtList = nbt.getList("Inventory", NbtElement.COMPOUND_TYPE);
+        NbtList nbtList = nbt.method_68569("Inventory");
         this.inventory.readNbt(nbtList);
-        this.inventory.setSelectedSlot(nbt.getInt("SelectedItemSlot"));
-        this.sleepTimer = nbt.getShort("SleepTimer");
-        this.experienceProgress = nbt.getFloat("XpP");
-        this.experienceLevel = nbt.getInt("XpLevel");
-        this.totalExperience = nbt.getInt("XpTotal");
-        this.enchantingTableSeed = nbt.getInt("XpSeed");
+        this.inventory.setSelectedSlot(nbt.getInt("SelectedItemSlot", 0));
+        this.sleepTimer = nbt.method_68565("SleepTimer", (short)0);
+        this.experienceProgress = nbt.getFloat("XpP", 0.0F);
+        this.experienceLevel = nbt.getInt("XpLevel", 0);
+        this.totalExperience = nbt.getInt("XpTotal", 0);
+        this.enchantingTableSeed = nbt.getInt("XpSeed", 0);
         if (this.enchantingTableSeed == 0) {
             this.enchantingTableSeed = this.random.nextInt();
         }
 
-        this.setScore(nbt.getInt("Score"));
+        this.setScore(nbt.getInt("Score", 0));
         this.hungerManager.readNbt(nbt);
         this.abilities.readNbt(nbt);
         this.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED).setBaseValue(this.abilities.getWalkSpeed());
-        if (nbt.contains("EnderItems", NbtElement.LIST_TYPE)) {
-            this.enderChestInventory.readNbtList(nbt.getList("EnderItems", NbtElement.COMPOUND_TYPE), this.getRegistryManager());
-        }
-
-        if (nbt.contains("ShoulderEntityLeft", NbtElement.COMPOUND_TYPE)) {
-            this.setShoulderEntityLeft(nbt.getCompound("ShoulderEntityLeft"));
-        }
-
-        if (nbt.contains("ShoulderEntityRight", NbtElement.COMPOUND_TYPE)) {
-            this.setShoulderEntityRight(nbt.getCompound("ShoulderEntityRight"));
-        }
-
+        nbt.getList("EnderItems").ifPresent(nbtListx -> this.enderChestInventory.readNbtList(nbtListx, this.getRegistryManager()));
+        this.setShoulderEntityLeft(nbt.method_68568("ShoulderEntityLeft"));
+        this.setShoulderEntityRight(nbt.method_68568("ShoulderEntityRight"));
         this.setLastDeathPos(nbt.get("LastDeathLocation", GlobalPos.CODEC));
         this.currentExplosionImpactPos = nbt.get("current_explosion_impact_pos", Vec3d.CODEC).orElse(null);
-        this.ignoreFallDamageFromCurrentExplosion = nbt.getBoolean("ignore_fall_damage_from_current_explosion");
-        this.currentExplosionResetGraceTime = nbt.getInt("current_impulse_context_reset_grace_time");
+        this.ignoreFallDamageFromCurrentExplosion = nbt.method_68566("ignore_fall_damage_from_current_explosion", false);
+        this.currentExplosionResetGraceTime = nbt.getInt("current_impulse_context_reset_grace_time", 0);
     }
 
     @Override

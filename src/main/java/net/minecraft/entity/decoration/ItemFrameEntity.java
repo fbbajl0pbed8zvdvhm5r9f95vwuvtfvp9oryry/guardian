@@ -50,20 +50,26 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     private static final float field_51592 = 0.0625F;
     private static final float field_51593 = 0.75F;
     private static final float field_51594 = 0.75F;
+    private static final byte field_57650 = 0;
+    private static final float field_57651 = 1.0F;
+    private static final boolean field_57652 = false;
+    private static final boolean field_57653 = false;
     private float itemDropChance = 1.0F;
-    private boolean fixed;
+    private boolean fixed = false;
 
     public ItemFrameEntity(EntityType<? extends ItemFrameEntity> entityType, World world) {
         super(entityType, world);
+        this.setInvisible(false);
     }
 
     public ItemFrameEntity(World world, BlockPos pos, Direction facing) {
         this(EntityType.ITEM_FRAME, world, pos, facing);
     }
 
-    public ItemFrameEntity(EntityType<? extends ItemFrameEntity> type, World world, BlockPos pos, Direction facing) {
+    public ItemFrameEntity(EntityType<? extends ItemFrameEntity> type, World world, BlockPos pos, Direction direction) {
         super(type, world, pos);
-        this.setFacing(facing);
+        this.setFacing(direction);
+        this.setInvisible(false);
     }
 
     @Override
@@ -335,15 +341,13 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
 
         this.setHeldItemStack(itemStack, false);
         if (!itemStack.isEmpty()) {
-            this.setRotation(nbt.getByte("ItemRotation"), false);
-            if (nbt.contains("ItemDropChance", NbtElement.NUMBER_TYPE)) {
-                this.itemDropChance = nbt.getFloat("ItemDropChance");
-            }
+            this.setRotation(nbt.method_68562("ItemRotation", (byte)0), false);
+            this.itemDropChance = nbt.getFloat("ItemDropChance", 1.0F);
         }
 
         this.setFacing(nbt.get("Facing", Direction.INDEX_CODEC).orElse(Direction.DOWN));
-        this.setInvisible(nbt.getBoolean("Invisible"));
-        this.fixed = nbt.getBoolean("Fixed");
+        this.setInvisible(nbt.method_68566("Invisible", false));
+        this.fixed = nbt.method_68566("Fixed", false);
     }
 
     @Override

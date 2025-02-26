@@ -584,7 +584,7 @@ public class WorldChunk extends Chunk {
     private BlockEntity loadBlockEntity(BlockPos pos, NbtCompound nbt) {
         BlockState blockState = this.getBlockState(pos);
         BlockEntity blockEntity;
-        if ("DUMMY".equals(nbt.getString("id"))) {
+        if ("DUMMY".equals(nbt.method_68564("id", ""))) {
             if (blockState.hasBlockEntity()) {
                 blockEntity = ((BlockEntityProvider)blockState.getBlock()).createBlockEntity(pos, blockState);
             } else {

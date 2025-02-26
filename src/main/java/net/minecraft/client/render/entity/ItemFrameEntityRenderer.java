@@ -78,7 +78,6 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
                 .render(
                     matrixStack.peek(),
                     vertexConsumerProvider.getBuffer(RenderLayer.getEntitySolidZOffsetForward(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)),
-                    blockState,
                     bakedModel,
                     1.0F,
                     1.0F,

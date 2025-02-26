@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -42,13 +43,6 @@ public abstract class RenderPhase {
     protected static final RenderPhase.Overlay ENABLE_OVERLAY_COLOR = new RenderPhase.Overlay(true);
     protected static final RenderPhase.Overlay DISABLE_OVERLAY_COLOR = new RenderPhase.Overlay(false);
     protected static final RenderPhase.Layering NO_LAYERING = new RenderPhase.Layering("no_layering", () -> {}, () -> {});
-    protected static final RenderPhase.Layering POLYGON_OFFSET_LAYERING = new RenderPhase.Layering("polygon_offset_layering", () -> {
-        RenderSystem.polygonOffset(-1.0F, -10.0F);
-        RenderSystem.enablePolygonOffset();
-    }, () -> {
-        RenderSystem.polygonOffset(0.0F, 0.0F);
-        RenderSystem.disablePolygonOffset();
-    });
     protected static final RenderPhase.Layering VIEW_OFFSET_Z_LAYERING = new RenderPhase.Layering("view_offset_z_layering", () -> {
         Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
         matrix4fStack.pushMatrix();
@@ -65,75 +59,33 @@ public abstract class RenderPhase {
         Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
         matrix4fStack.popMatrix();
     });
-    protected static final RenderPhase.Layering WORLD_BORDER_LAYERING = new RenderPhase.Layering("world_border_layering", () -> {
-        RenderSystem.polygonOffset(-3.0F, -3.0F);
-        RenderSystem.enablePolygonOffset();
-    }, () -> {
-        RenderSystem.polygonOffset(0.0F, 0.0F);
-        RenderSystem.disablePolygonOffset();
-    });
-    protected static final RenderPhase.Target MAIN_TARGET = new RenderPhase.Target(
-        "main_target", () -> MinecraftClient.getInstance().getFramebuffer().beginWrite(false), () -> {}
-    );
-    protected static final RenderPhase.Target LIGHT_TEXTURE_TARGET = new RenderPhase.Target(
-        "light_texture_target",
-        () -> MinecraftClient.getInstance().gameRenderer.getLightmapTextureManager().getFramebuffer().beginWrite(true),
-        () -> MinecraftClient.getInstance().getFramebuffer().beginWrite(true)
-    );
+    protected static final RenderPhase.Target MAIN_TARGET = new RenderPhase.Target("main_target", () -> MinecraftClient.getInstance().getFramebuffer());
     protected static final RenderPhase.Target OUTLINE_TARGET = new RenderPhase.Target("outline_target", () -> {
         Framebuffer framebuffer = MinecraftClient.getInstance().worldRenderer.getEntityOutlinesFramebuffer();
-        if (framebuffer != null) {
-            framebuffer.beginWrite(false);
-        } else {
-            MinecraftClient.getInstance().getFramebuffer().beginWrite(false);
-        }
-    }, () -> MinecraftClient.getInstance().getFramebuffer().beginWrite(false));
+        return framebuffer != null ? framebuffer : MinecraftClient.getInstance().getFramebuffer();
+    });
     protected static final RenderPhase.Target TRANSLUCENT_TARGET = new RenderPhase.Target("translucent_target", () -> {
         Framebuffer framebuffer = MinecraftClient.getInstance().worldRenderer.getTranslucentFramebuffer();
-        if (framebuffer != null) {
-            framebuffer.beginWrite(false);
-        } else {
-            MinecraftClient.getInstance().getFramebuffer().beginWrite(false);
-        }
-    }, () -> MinecraftClient.getInstance().getFramebuffer().beginWrite(false));
+        return framebuffer != null ? framebuffer : MinecraftClient.getInstance().getFramebuffer();
+    });
     protected static final RenderPhase.Target PARTICLES_TARGET = new RenderPhase.Target("particles_target", () -> {
         Framebuffer framebuffer = MinecraftClient.getInstance().worldRenderer.getParticlesFramebuffer();
-        if (framebuffer != null) {
-            framebuffer.beginWrite(false);
-        } else {
-            MinecraftClient.getInstance().getFramebuffer().beginWrite(false);
-        }
-    }, () -> MinecraftClient.getInstance().getFramebuffer().beginWrite(false));
+        return framebuffer != null ? framebuffer : MinecraftClient.getInstance().getFramebuffer();
+    });
     protected static final RenderPhase.Target WEATHER_TARGET = new RenderPhase.Target("weather_target", () -> {
         Framebuffer framebuffer = MinecraftClient.getInstance().worldRenderer.getWeatherFramebuffer();
-        if (framebuffer != null) {
-            framebuffer.beginWrite(false);
-        } else {
-            MinecraftClient.getInstance().getFramebuffer().beginWrite(false);
-        }
-    }, () -> MinecraftClient.getInstance().getFramebuffer().beginWrite(false));
-    protected static final RenderPhase.Target CLOUDS_TARGET = new RenderPhase.Target("clouds_target", () -> {
-        Framebuffer framebuffer = MinecraftClient.getInstance().worldRenderer.getCloudsFramebuffer();
-        if (framebuffer != null) {
-            framebuffer.beginWrite(false);
-        } else {
-            MinecraftClient.getInstance().getFramebuffer().beginWrite(false);
-        }
-    }, () -> MinecraftClient.getInstance().getFramebuffer().beginWrite(false));
+        return framebuffer != null ? framebuffer : MinecraftClient.getInstance().getFramebuffer();
+    });
     protected static final RenderPhase.Target ITEM_ENTITY_TARGET = new RenderPhase.Target("item_entity_target", () -> {
         Framebuffer framebuffer = MinecraftClient.getInstance().worldRenderer.getEntityFramebuffer();
-        if (framebuffer != null) {
-            framebuffer.beginWrite(false);
-        } else {
-            MinecraftClient.getInstance().getFramebuffer().beginWrite(false);
-        }
-    }, () -> MinecraftClient.getInstance().getFramebuffer().beginWrite(false));
+        return framebuffer != null ? framebuffer : MinecraftClient.getInstance().getFramebuffer();
+    });
     protected static final RenderPhase.LineWidth FULL_LINE_WIDTH = new RenderPhase.LineWidth(OptionalDouble.of(1.0));
 
-    public RenderPhase(String name, Runnable beginAction, Runnable endAction) {
-        this.name = name;
-        this.beginAction = beginAction;
-        this.endAction = endAction;
+    public RenderPhase(String string, Runnable runnable, Runnable runnable2) {
+        this.name = string;
+        this.beginAction = runnable;
+        this.endAction = runnable2;
     }
 
     public void startDrawing() {
@@ -146,6 +98,10 @@ public abstract class RenderPhase {
 
     @Override
     public String toString() {
+        return this.name;
+    }
+
+    public String method_68484() {
         return this.name;
     }
 
@@ -231,8 +187,15 @@ public abstract class RenderPhase {
 
     @Environment(EnvType.CLIENT)
     protected static class Target extends RenderPhase {
-        public Target(String string, Runnable runnable, Runnable runnable2) {
-            super(string, runnable, runnable2);
+        private final Supplier<Framebuffer> field_57930;
+
+        public Target(String string, Supplier<Framebuffer> supplier) {
+            super(string, () -> {}, () -> {});
+            this.field_57930 = supplier;
+        }
+
+        public Framebuffer method_68491() {
+            return this.field_57930.get();
         }
     }
 

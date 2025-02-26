@@ -61,8 +61,8 @@ public record StructurePiecesList(List<StructurePiece> pieces) {
         List<StructurePiece> list2 = Lists.newArrayList();
 
         for (int i = 0; i < list.size(); i++) {
-            NbtCompound nbtCompound = list.getCompound(i);
-            String string = nbtCompound.getString("id").toLowerCase(Locale.ROOT);
+            NbtCompound nbtCompound = list.method_68582(i);
+            String string = nbtCompound.method_68564("id", "").toLowerCase(Locale.ROOT);
             Identifier identifier = Identifier.of(string);
             Identifier identifier2 = ID_UPDATES.getOrDefault(identifier, identifier);
             StructurePieceType structurePieceType = Registries.STRUCTURE_PIECE.get(identifier2);

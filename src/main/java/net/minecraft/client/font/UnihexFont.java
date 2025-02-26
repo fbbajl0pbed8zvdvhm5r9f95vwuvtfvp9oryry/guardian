@@ -1,6 +1,7 @@
 package net.minecraft.client.font;
 
 import com.google.common.annotations.VisibleForTesting;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -448,36 +449,40 @@ public class UnihexFont implements Font {
 
         @Override
         public BakedGlyph bake(Function<RenderableGlyph, BakedGlyph> glyphRendererGetter) {
-            return glyphRendererGetter.apply(new RenderableGlyph() {
-                @Override
-                public float getOversample() {
-                    return 2.0F;
-                }
+            return glyphRendererGetter.apply(
+                new RenderableGlyph() {
+                    @Override
+                    public float getOversample() {
+                        return 2.0F;
+                    }
 
-                @Override
-                public int getWidth() {
-                    return UnicodeTextureGlyph.this.width();
-                }
+                    @Override
+                    public int getWidth() {
+                        return UnicodeTextureGlyph.this.width();
+                    }
 
-                @Override
-                public int getHeight() {
-                    return 16;
-                }
+                    @Override
+                    public int getHeight() {
+                        return 16;
+                    }
 
-                @Override
-                public void upload(int x, int y, DrawableTexture texture) {
-                    IntBuffer intBuffer = MemoryUtil.memAllocInt(UnicodeTextureGlyph.this.width() * 16);
-                    UnihexFont.addGlyphPixels(intBuffer, UnicodeTextureGlyph.this.contents, UnicodeTextureGlyph.this.left, UnicodeTextureGlyph.this.right);
-                    intBuffer.rewind();
-                    texture.replaceWith(intBuffer, NativeImage.Format.RGBA, 0, x, y, UnicodeTextureGlyph.this.width(), 16);
-                    MemoryUtil.memFree(intBuffer);
-                }
+                    @Override
+                    public void upload(int x, int y, DrawableTexture texture) {
+                        IntBuffer intBuffer = MemoryUtil.memAllocInt(UnicodeTextureGlyph.this.width() * 16);
+                        UnihexFont.addGlyphPixels(intBuffer, UnicodeTextureGlyph.this.contents, UnicodeTextureGlyph.this.left, UnicodeTextureGlyph.this.right);
+                        intBuffer.rewind();
+                        RenderSystem.getDevice()
+                            .method_68389()
+                            .method_68366(texture, intBuffer, NativeImage.Format.RGBA, 0, x, y, UnicodeTextureGlyph.this.width(), 16);
+                        MemoryUtil.memFree(intBuffer);
+                    }
 
-                @Override
-                public boolean hasColor() {
-                    return true;
+                    @Override
+                    public boolean hasColor() {
+                        return true;
+                    }
                 }
-            });
+            );
         }
     }
 }

@@ -87,27 +87,27 @@ public class TrialSpawnerConfigInRegistryFix extends ChoiceFix {
         }
 
         private static NbtCompound removeDefaults(NbtCompound nbt) {
-            if (nbt.getInt("spawn_range") == 4) {
+            if (nbt.getInt("spawn_range", 0) == 4) {
                 nbt.remove("spawn_range");
             }
 
-            if (nbt.getFloat("total_mobs") == 6.0F) {
+            if (nbt.getFloat("total_mobs", 0.0F) == 6.0F) {
                 nbt.remove("total_mobs");
             }
 
-            if (nbt.getFloat("simultaneous_mobs") == 2.0F) {
+            if (nbt.getFloat("simultaneous_mobs", 0.0F) == 2.0F) {
                 nbt.remove("simultaneous_mobs");
             }
 
-            if (nbt.getFloat("total_mobs_added_per_player") == 2.0F) {
+            if (nbt.getFloat("total_mobs_added_per_player", 0.0F) == 2.0F) {
                 nbt.remove("total_mobs_added_per_player");
             }
 
-            if (nbt.getFloat("simultaneous_mobs_added_per_player") == 1.0F) {
+            if (nbt.getFloat("simultaneous_mobs_added_per_player", 0.0F) == 1.0F) {
                 nbt.remove("simultaneous_mobs_added_per_player");
             }
 
-            if (nbt.getInt("ticks_between_spawn") == 40) {
+            if (nbt.getInt("ticks_between_spawn", 0) == 40) {
                 nbt.remove("ticks_between_spawn");
             }
 

@@ -35,20 +35,29 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
     private static final TrackedData<Boolean> WAITING = DataTracker.registerData(AreaEffectCloudEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<ParticleEffect> PARTICLE = DataTracker.registerData(AreaEffectCloudEntity.class, TrackedDataHandlerRegistry.PARTICLE);
     private static final float MAX_RADIUS = 32.0F;
+    private static final int field_57566 = 0;
+    private static final int field_57567 = 0;
+    private static final float field_57568 = 0.0F;
+    private static final float field_57569 = 0.0F;
+    private static final float field_57570 = 1.0F;
     private static final float field_40730 = 0.5F;
     private static final float field_40731 = 3.0F;
     public static final float field_40732 = 6.0F;
     public static final float field_40733 = 0.5F;
+    public static final int field_57564 = -1;
+    public static final int field_57565 = 600;
+    private static final int field_57571 = 20;
+    private static final int field_57572 = 20;
     private static final EntityEffectParticleEffect DEFAULT_PARTICLE_EFFECT = EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, -1);
     private PotionContentsComponent potionContentsComponent = PotionContentsComponent.DEFAULT;
     private float potionDurationScale = 1.0F;
     private final Map<Entity, Integer> affectedEntities = Maps.newHashMap();
-    private int duration = 600;
+    private int duration = -1;
     private int waitTime = 20;
     private int reapplicationDelay = 20;
-    private int durationOnUse;
-    private float radiusOnUse;
-    private float radiusGrowth;
+    private int durationOnUse = 0;
+    private float radiusOnUse = 0.0F;
+    private float radiusGrowth = 0.0F;
     @Nullable
     private LivingEntity owner;
     @Nullable
@@ -185,7 +194,7 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
     }
 
     private void serverTick(ServerWorld world) {
-        if (this.age >= this.waitTime + this.duration) {
+        if (this.duration != -1 && this.age >= this.waitTime + this.duration) {
             this.discard();
         } else {
             boolean bl = this.isWaiting();
@@ -245,7 +254,7 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
                                             this.setRadius(f);
                                         }
 
-                                        if (this.durationOnUse != 0) {
+                                        if (this.durationOnUse != 0 && this.duration != -1) {
                                             this.duration = this.duration + this.durationOnUse;
                                             if (this.duration <= 0) {
                                                 this.discard();
@@ -314,14 +323,14 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
 
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
-        this.age = nbt.getInt("Age");
-        this.duration = nbt.getInt("Duration");
-        this.waitTime = nbt.getInt("WaitTime");
-        this.reapplicationDelay = nbt.getInt("ReapplicationDelay");
-        this.durationOnUse = nbt.getInt("DurationOnUse");
-        this.radiusOnUse = nbt.getFloat("RadiusOnUse");
-        this.radiusGrowth = nbt.getFloat("RadiusPerTick");
-        this.setRadius(nbt.getFloat("Radius"));
+        this.age = nbt.getInt("Age", 0);
+        this.duration = nbt.getInt("Duration", -1);
+        this.waitTime = nbt.getInt("WaitTime", 20);
+        this.reapplicationDelay = nbt.getInt("ReapplicationDelay", 20);
+        this.durationOnUse = nbt.getInt("DurationOnUse", 0);
+        this.radiusOnUse = nbt.getFloat("RadiusOnUse", 0.0F);
+        this.radiusGrowth = nbt.getFloat("RadiusPerTick", 0.0F);
+        this.setRadius(nbt.getFloat("Radius", 3.0F));
         this.ownerUuid = nbt.get("Owner", Uuids.INT_STREAM_CODEC).orElse(null);
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
         this.setParticleType(nbt.get("Particle", ParticleTypes.TYPE_CODEC, registryOps).orElse(DEFAULT_PARTICLE_EFFECT));

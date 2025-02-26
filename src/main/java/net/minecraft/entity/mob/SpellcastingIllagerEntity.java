@@ -20,7 +20,8 @@ import net.minecraft.world.World;
 
 public abstract class SpellcastingIllagerEntity extends IllagerEntity {
     private static final TrackedData<Byte> SPELL = DataTracker.registerData(SpellcastingIllagerEntity.class, TrackedDataHandlerRegistry.BYTE);
-    protected int spellTicks;
+    private static final int field_57693 = 0;
+    protected int spellTicks = 0;
     private SpellcastingIllagerEntity.Spell spell = SpellcastingIllagerEntity.Spell.NONE;
 
     protected SpellcastingIllagerEntity(EntityType<? extends SpellcastingIllagerEntity> entityType, World world) {
@@ -36,7 +37,7 @@ public abstract class SpellcastingIllagerEntity extends IllagerEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.spellTicks = nbt.getInt("SpellTicks");
+        this.spellTicks = nbt.getInt("SpellTicks", 0);
     }
 
     @Override

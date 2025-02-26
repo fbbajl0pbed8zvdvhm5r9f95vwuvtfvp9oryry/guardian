@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_1087$class_10892;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.model.json.BlockModelDefinition;
 import net.minecraft.client.render.model.json.ModelVariantOperator;
@@ -67,13 +68,13 @@ public class VariantsBlockModelDefinitionCreator implements BlockModelDefinition
 
     @Override
     public BlockModelDefinition createBlockModelDefinition() {
-        Map<String, WeightedUnbakedModel> map = new HashMap<>();
+        Map<String, class_1087$class_10892> map = new HashMap<>();
 
         for (VariantsBlockModelDefinitionCreator.Entry entry : this.variants) {
-            map.put(entry.properties.asString(), entry.variant);
+            map.put(entry.properties.asString(), entry.variant.method_68471());
         }
 
-        return new BlockModelDefinition(map, Optional.empty());
+        return new BlockModelDefinition(Optional.of(new BlockModelDefinition.class_10888(map)), Optional.empty());
     }
 
     @Override

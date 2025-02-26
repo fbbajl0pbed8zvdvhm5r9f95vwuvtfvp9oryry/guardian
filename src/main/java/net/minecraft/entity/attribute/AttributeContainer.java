@@ -1,7 +1,6 @@
 package net.minecraft.entity.attribute;
 
 import com.google.common.collect.Multimap;
-import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.Collection;
@@ -11,14 +10,10 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.Util;
-import org.slf4j.Logger;
 
 public class AttributeContainer {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private final Map<RegistryEntry<EntityAttribute>, EntityAttributeInstance> custom = new Object2ObjectOpenHashMap<>();
     private final Set<EntityAttributeInstance> tracked = new ObjectOpenHashSet<>();
     private final Set<EntityAttributeInstance> pendingUpdate = new ObjectOpenHashSet<>();
@@ -147,19 +142,10 @@ public class AttributeContainer {
 
     public void readNbt(NbtList nbt) {
         for (int i = 0; i < nbt.size(); i++) {
-            NbtCompound nbtCompound = nbt.getCompound(i);
-            String string = nbtCompound.getString("id");
-            Identifier identifier = Identifier.tryParse(string);
-            if (identifier != null) {
-                Util.ifPresentOrElse(Registries.ATTRIBUTE.getEntry(identifier), attribute -> {
-                    EntityAttributeInstance entityAttributeInstance = this.getCustomInstance(attribute);
-                    if (entityAttributeInstance != null) {
-                        entityAttributeInstance.readNbt(nbtCompound);
-                    }
-                }, () -> LOGGER.warn("Ignoring unknown attribute '{}'", identifier));
-            } else {
-                LOGGER.warn("Ignoring malformed attribute '{}'", string);
-            }
+            NbtCompound nbtCompound = nbt.method_68582(i);
+            nbtCompound.get("id", EntityAttributeInstance.field_57596)
+                .map(this::getCustomInstance)
+                .ifPresent(entityAttributeInstance -> entityAttributeInstance.readNbt(nbtCompound));
         }
     }
 }

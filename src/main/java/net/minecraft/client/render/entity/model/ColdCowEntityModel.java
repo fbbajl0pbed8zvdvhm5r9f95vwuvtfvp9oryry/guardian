@@ -33,7 +33,7 @@ public class ColdCowEntityModel extends CowEntityModel {
         ModelPartData modelPartData = modelData.getRoot()
             .addChild(
                 EntityModelPartNames.HEAD,
-                ModelPartBuilder.create().uv(0, 0).cuboid(-4.0F, -4.0F, -6.0F, 8.0F, 8.0F, 6.0F).uv(8, 32).cuboid(-3.0F, 0.99F, -7.0F, 6.0F, 3.0F, 2.0F),
+                ModelPartBuilder.create().uv(0, 0).cuboid(-4.0F, -4.0F, -6.0F, 8.0F, 8.0F, 6.0F).uv(9, 33).cuboid(-3.0F, 1.0F, -7.0F, 6.0F, 3.0F, 1.0F),
                 ModelTransform.pivot(0.0F, 4.0F, -8.0F)
             );
         modelPartData.addChild(

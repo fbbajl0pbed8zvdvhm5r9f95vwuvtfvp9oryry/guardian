@@ -130,15 +130,20 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
     public static final String HAS_NECTAR_KEY = "HasNectar";
     public static final String FLOWER_POS_KEY = "flower_pos";
     public static final String HIVE_POS_KEY = "hive_pos";
+    public static final boolean field_57600 = false;
+    private static final boolean field_57601 = false;
+    private static final int field_57602 = 0;
+    private static final int field_57603 = 0;
+    private static final int field_57604 = 0;
     private static final UniformIntProvider ANGER_TIME_RANGE = TimeHelper.betweenSeconds(20, 39);
     @Nullable
     private UUID angryAt;
     private float currentPitch;
     private float lastPitch;
     private int ticksSinceSting;
-    int ticksSincePollination;
-    private int cannotEnterHiveTicks;
-    private int cropsGrownSincePollination;
+    int ticksSincePollination = 0;
+    private int cannotEnterHiveTicks = 0;
+    private int cropsGrownSincePollination = 0;
     private static final int field_30274 = 200;
     int ticksLeftToFindHive;
     private static final int field_30275 = 200;
@@ -217,11 +222,11 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setHasNectar(nbt.getBoolean("HasNectar"));
-        this.setHasStung(nbt.getBoolean("HasStung"));
-        this.ticksSincePollination = nbt.getInt("TicksSincePollination");
-        this.cannotEnterHiveTicks = nbt.getInt("CannotEnterHiveTicks");
-        this.cropsGrownSincePollination = nbt.getInt("CropsGrownSincePollination");
+        this.setHasNectar(nbt.method_68566("HasNectar", false));
+        this.setHasStung(nbt.method_68566("HasStung", false));
+        this.ticksSincePollination = nbt.getInt("TicksSincePollination", 0);
+        this.cannotEnterHiveTicks = nbt.getInt("CannotEnterHiveTicks", 0);
+        this.cropsGrownSincePollination = nbt.getInt("CropsGrownSincePollination", 0);
         this.hivePos = nbt.get("hive_pos", BlockPos.CODEC).orElse(null);
         this.flowerPos = nbt.get("flower_pos", BlockPos.CODEC).orElse(null);
         this.readAngerFromNbt(this.getWorld(), nbt);

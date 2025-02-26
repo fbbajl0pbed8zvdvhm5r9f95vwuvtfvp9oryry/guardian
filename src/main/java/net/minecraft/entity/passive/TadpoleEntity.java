@@ -38,11 +38,12 @@ import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.World;
 
 public class TadpoleEntity extends FishEntity {
+    private static final int field_57625 = 0;
     @VisibleForTesting
     public static int MAX_TADPOLE_AGE = Math.abs(-24000);
     public static final float WIDTH = 0.4F;
     public static final float HEIGHT = 0.3F;
-    private int tadpoleAge;
+    private int tadpoleAge = 0;
     protected static final ImmutableList<SensorType<? extends Sensor<? super TadpoleEntity>>> SENSORS = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.HURT_BY, SensorType.FROG_TEMPTATIONS
     );
@@ -124,7 +125,7 @@ public class TadpoleEntity extends FishEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setTadpoleAge(nbt.getInt("Age"));
+        this.setTadpoleAge(nbt.getInt("Age", 0));
     }
 
     @Nullable
@@ -180,9 +181,7 @@ public class TadpoleEntity extends FishEntity {
     @Override
     public void copyDataFromNbt(NbtCompound nbt) {
         Bucketable.copyDataFromNbt(this, nbt);
-        if (nbt.contains("Age")) {
-            this.setTadpoleAge(nbt.getInt("Age"));
-        }
+        nbt.getInt("Age").ifPresent(this::setTadpoleAge);
     }
 
     @Override

@@ -12,8 +12,10 @@ import com.mojang.serialization.JsonOps;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import java.io.IOException;
 import java.io.Reader;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -23,9 +25,10 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_10878;
+import net.minecraft.class_10882;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.resource.Resource;
-import net.minecraft.resource.ResourceFactory;
 import net.minecraft.resource.ResourceFinder;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.SinglePreparationResourceReloader;
@@ -58,7 +61,7 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
 
         for (Entry<Identifier, Resource> entry : map.entrySet()) {
             Identifier identifier = entry.getKey();
-            CompiledShader.Type type = CompiledShader.Type.fromId(identifier);
+            Type type = Type.fromId(identifier);
             if (type != null) {
                 loadShaderSource(identifier, entry.getValue(), type, map, builder);
             }
@@ -74,11 +77,7 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
     }
 
     private static void loadShaderSource(
-        Identifier id,
-        Resource resource,
-        CompiledShader.Type type,
-        Map<Identifier, Resource> allResources,
-        Builder<ShaderLoader.ShaderSourceKey, String> builder
+        Identifier id, Resource resource, Type type, Map<Identifier, Resource> allResources, Builder<ShaderLoader.ShaderSourceKey, String> builder
     ) {
         Identifier identifier = type.createFinder().toResourceId(id);
         GlImportProcessor glImportProcessor = createImportProcessor(allResources, id);
@@ -136,27 +135,27 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
     }
 
     private static boolean isShaderSource(Identifier id) {
-        return CompiledShader.Type.fromId(id) != null || id.getPath().endsWith(".glsl");
+        return Type.fromId(id) != null || id.getPath().endsWith(".glsl");
     }
 
     protected void apply(ShaderLoader.Definitions definitions, ResourceManager resourceManager, Profiler profiler) {
         ShaderLoader.Cache cache = new ShaderLoader.Cache(definitions);
         Set<ShaderPipeline> set = new HashSet<>(ShaderPipelines.getAll());
-        Map<ShaderPipeline, ShaderLoader.LoadException> map = new HashMap<>();
+        List<Identifier> list = new ArrayList<>();
+        class_10882 lvt7 = RenderSystem.getDevice();
+        lvt7.method_68400();
 
         for (ShaderPipeline shaderPipeline : set) {
-            try {
-                cache.shaderPrograms.put(shaderPipeline.getId(), Optional.of(cache.loadProgram(shaderPipeline)));
-            } catch (ShaderLoader.LoadException loadException) {
-                map.put(shaderPipeline, loadException);
+            class_10878 lvt10 = lvt7.method_68390(shaderPipeline, cache::method_68498);
+            if (!lvt10.method_68421()) {
+                list.add(shaderPipeline.getId());
             }
         }
 
-        if (!map.isEmpty()) {
-            cache.close();
+        if (!list.isEmpty()) {
+            lvt7.method_68400();
             throw new RuntimeException(
-                "Failed to load required shader programs:\n"
-                    + map.entrySet().stream().map(entry -> " - " + entry.getKey() + ": " + entry.getValue().getMessage()).collect(Collectors.joining("\n"))
+                "Failed to load required shader programs:\n" + list.stream().map(identifier -> " - " + identifier).collect(Collectors.joining("\n"))
             );
         }
 
@@ -176,55 +175,6 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
         }
     }
 
-    public void preload(ResourceFactory factory, ShaderPipeline... layers) throws IOException, ShaderLoader.LoadException {
-        for (ShaderPipeline shaderPipeline : layers) {
-            Defines defines = shaderPipeline.getDefines();
-            CompiledShader compiledShader = this.compileShader(factory, shaderPipeline.getVertices(), CompiledShader.Type.VERTEX, defines);
-            CompiledShader compiledShader2 = this.compileShader(factory, shaderPipeline.getPass(), CompiledShader.Type.FRAGMENT, defines);
-            ShaderProgram shaderProgram = createProgram(shaderPipeline, compiledShader, compiledShader2);
-            this.cache.shaderPrograms.put(shaderPipeline.getId(), Optional.of(shaderProgram));
-        }
-    }
-
-    private CompiledShader compileShader(ResourceFactory factory, Identifier id, CompiledShader.Type type, Defines defines) throws IOException, ShaderLoader.LoadException {
-        Identifier identifier = type.createFinder().toResourcePath(id);
-
-        try (Reader reader = factory.getResourceOrThrow(identifier).getReader()) {
-            String string = IOUtils.toString(reader);
-            String string2 = GlImportProcessor.addDefines(string, defines);
-            CompiledShader compiledShader = CompiledShader.compile(id, type, string2);
-            this.cache.compiledShaders.put(new ShaderLoader.ShaderKey(id, type, defines), compiledShader);
-            return compiledShader;
-        }
-    }
-
-    @Nullable
-    public ShaderProgram getOrCreateProgram(ShaderPipeline layer) {
-        try {
-            return this.cache.getOrLoadProgram(layer);
-        } catch (ShaderLoader.LoadException loadException) {
-            LOGGER.error("Failed to load shader program: {}", layer, loadException);
-            this.cache.shaderPrograms.put(layer.getId(), Optional.empty());
-            this.handleError(loadException);
-            return null;
-        }
-    }
-
-    public ShaderProgram getProgramToLoad(ShaderPipeline layer) throws ShaderLoader.LoadException {
-        ShaderProgram shaderProgram = this.cache.getOrLoadProgram(layer);
-        if (shaderProgram == null) {
-            throw new ShaderLoader.LoadException("Shader for pipeline '" + layer + "' could not be found");
-        } else {
-            return shaderProgram;
-        }
-    }
-
-    static ShaderProgram createProgram(ShaderPipeline layer, CompiledShader vertexShader, CompiledShader fragmentShader) throws ShaderLoader.LoadException {
-        ShaderProgram shaderProgram = ShaderProgram.create(vertexShader, fragmentShader, layer.getFormat(), layer.toString());
-        shaderProgram.set(layer.getGlUniforms(), layer.getSamples());
-        return shaderProgram;
-    }
-
     @Nullable
     public PostEffectProcessor loadPostEffect(Identifier id, Set<Identifier> availableExternalTargets) {
         try {
@@ -242,56 +192,18 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
         this.cache.close();
     }
 
+    public String method_68496(Identifier identifier, Type type) {
+        return this.cache.method_68498(identifier, type);
+    }
+
     @Environment(EnvType.CLIENT)
     class Cache implements AutoCloseable {
         private final ShaderLoader.Definitions definitions;
-        final Map<Identifier, Optional<ShaderProgram>> shaderPrograms = new HashMap<>();
-        final Map<ShaderLoader.ShaderKey, CompiledShader> compiledShaders = new HashMap<>();
         final Map<Identifier, Optional<PostEffectProcessor>> postEffectProcessors = new HashMap<>();
         boolean errorHandled;
 
         Cache(final ShaderLoader.Definitions definitions) {
             this.definitions = definitions;
-        }
-
-        @Nullable
-        public ShaderProgram getOrLoadProgram(ShaderPipeline layer) throws ShaderLoader.LoadException {
-            Optional<ShaderProgram> optional = this.shaderPrograms.get(layer.getId());
-            if (optional != null) {
-                return optional.orElse(null);
-            }
-
-            ShaderProgram shaderProgram = this.loadProgram(layer);
-            this.shaderPrograms.put(layer.getId(), Optional.of(shaderProgram));
-            return shaderProgram;
-        }
-
-        ShaderProgram loadProgram(ShaderPipeline layer) throws ShaderLoader.LoadException {
-            Defines defines = layer.getDefines();
-            CompiledShader compiledShader = this.loadShader(layer.getVertices(), CompiledShader.Type.VERTEX, defines);
-            CompiledShader compiledShader2 = this.loadShader(layer.getPass(), CompiledShader.Type.FRAGMENT, defines);
-            return ShaderLoader.createProgram(layer, compiledShader, compiledShader2);
-        }
-
-        public CompiledShader loadShader(Identifier id, CompiledShader.Type type, Defines defines) throws ShaderLoader.LoadException {
-            ShaderLoader.ShaderKey shaderKey = new ShaderLoader.ShaderKey(id, type, defines);
-            CompiledShader compiledShader = this.compiledShaders.get(shaderKey);
-            if (compiledShader == null) {
-                compiledShader = this.compileShader(shaderKey);
-                this.compiledShaders.put(shaderKey, compiledShader);
-            }
-
-            return compiledShader;
-        }
-
-        private CompiledShader compileShader(ShaderLoader.ShaderKey key) throws ShaderLoader.LoadException {
-            String string = this.definitions.shaderSources.get(new ShaderLoader.ShaderSourceKey(key.id, key.type));
-            if (string == null) {
-                throw new ShaderLoader.LoadException("Could not find shader: " + key);
-            }
-
-            String string2 = GlImportProcessor.addDefines(string, key.defines);
-            return CompiledShader.compile(key.id, key.type, string2);
         }
 
         @Nullable
@@ -311,18 +223,17 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
             if (postEffectPipeline == null) {
                 throw new ShaderLoader.LoadException("Could not find post chain with id: " + id);
             } else {
-                return PostEffectProcessor.parseEffect(postEffectPipeline, ShaderLoader.this.textureManager, ShaderLoader.this, availableExternalTargets, id);
+                return PostEffectProcessor.parseEffect(postEffectPipeline, ShaderLoader.this.textureManager, availableExternalTargets, id);
             }
         }
 
         @Override
         public void close() {
-            RenderSystem.assertOnRenderThread();
-            this.shaderPrograms.values().forEach(program -> program.ifPresent(ShaderProgram::close));
-            this.compiledShaders.values().forEach(CompiledShader::close);
-            this.shaderPrograms.clear();
-            this.compiledShaders.clear();
             this.postEffectProcessors.clear();
+        }
+
+        public String method_68498(Identifier identifier, Type type) {
+            return this.definitions.shaderSources.get(new ShaderLoader.ShaderSourceKey(identifier, type));
         }
     }
 
@@ -339,16 +250,7 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
     }
 
     @Environment(EnvType.CLIENT)
-    record ShaderKey(Identifier id, CompiledShader.Type type, Defines defines) {
-        @Override
-        public String toString() {
-            String string = this.id + " (" + this.type + ")";
-            return !this.defines.isEmpty() ? string + " with " + this.defines : string;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    record ShaderSourceKey(Identifier id, CompiledShader.Type type) {
+    record ShaderSourceKey(Identifier id, Type type) {
         @Override
         public String toString() {
             return this.id + " (" + this.type + ")";

@@ -111,7 +111,6 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
                 this.client.textRenderer, this.column1_x, row(1), this.column2_x, 20, null, Text.translatable("mco.configure.world.edit.slot.name")
             )
         );
-        this.nameEdit.setMaxLength(10);
         this.nameEdit.setText(this.slotName);
         this.nameEdit.setChangedListener(this::setSlotName);
         CyclingButtonWidget<Boolean> cyclingButtonWidget = this.addDrawableChild(

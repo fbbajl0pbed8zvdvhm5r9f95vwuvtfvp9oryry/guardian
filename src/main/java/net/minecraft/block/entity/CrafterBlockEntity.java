@@ -31,6 +31,8 @@ public class CrafterBlockEntity extends LootableContainerBlockEntity implements 
     public static final int SLOT_ENABLED = 0;
     public static final int TRIGGERED_PROPERTY = 9;
     public static final int PROPERTIES_COUNT = 10;
+    private static final int field_57776 = 0;
+    private static final int field_57777 = 0;
     private DefaultedList<ItemStack> inputStacks = DefaultedList.ofSize(9, ItemStack.EMPTY);
     private int craftingTicksRemaining = 0;
     protected final PropertyDelegate propertyDelegate = new PropertyDelegate() {
@@ -113,25 +115,24 @@ public class CrafterBlockEntity extends LootableContainerBlockEntity implements 
     @Override
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
-        this.craftingTicksRemaining = nbt.getInt("crafting_ticks_remaining");
+        this.craftingTicksRemaining = nbt.getInt("crafting_ticks_remaining", 0);
         this.inputStacks = DefaultedList.ofSize(this.size(), ItemStack.EMPTY);
         if (!this.readLootTable(nbt)) {
             Inventories.readNbt(nbt, this.inputStacks, registries);
         }
 
-        int[] is = nbt.getIntArray("disabled_slots");
-
         for (int i = 0; i < 9; i++) {
             this.propertyDelegate.set(i, 0);
         }
 
-        for (int j : is) {
-            if (this.canToggleSlot(j)) {
-                this.propertyDelegate.set(j, 1);
+        nbt.getIntArray("disabled_slots").ifPresent(is -> {
+            for (int ix : is) {
+                if (this.canToggleSlot(ix)) {
+                    this.propertyDelegate.set(ix, 1);
+                }
             }
-        }
-
-        this.propertyDelegate.set(9, nbt.getInt("triggered"));
+        });
+        this.propertyDelegate.set(9, nbt.getInt("triggered", 0));
     }
 
     @Override
@@ -217,7 +218,7 @@ public class CrafterBlockEntity extends LootableContainerBlockEntity implements 
             }
         }
 
-        nbt.putIntArray("disabled_slots", intList);
+        nbt.putIntArray("disabled_slots", intList.toIntArray());
     }
 
     private void putTriggered(NbtCompound nbt) {

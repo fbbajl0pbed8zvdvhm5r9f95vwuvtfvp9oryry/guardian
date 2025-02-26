@@ -19,6 +19,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
+import net.minecraft.class_10899;
 import net.minecraft.command.BlockDataObject;
 import net.minecraft.command.DataCommandObject;
 import net.minecraft.command.EntityDataObject;
@@ -30,6 +31,7 @@ import net.minecraft.nbt.AbstractNbtList;
 import net.minecraft.nbt.AbstractNbtNumber;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtEnd;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
@@ -181,12 +183,12 @@ public class DataCommand {
         dispatcher.register(literalArgumentBuilder);
     }
 
-    private static String asString(NbtElement nbt) throws CommandSyntaxException {
-        if (nbt.getNbtType().isImmutable()) {
-            return nbt.asString();
-        } else {
-            throw MODIFY_EXPECTED_VALUE_EXCEPTION.create(nbt);
-        }
+    private static String asString(NbtElement nbtElement) throws CommandSyntaxException {
+        return switch (nbtElement) {
+            case NbtString(String string) -> string;
+            case class_10899 nbtElement2 -> nbtElement2.toString();
+            default -> throw MODIFY_EXPECTED_VALUE_EXCEPTION.create(nbtElement);
+        };
     }
 
     private static List<NbtElement> mapValues(List<NbtElement> list, DataCommand.Processor processor) throws CommandSyntaxException {
@@ -366,21 +368,15 @@ public class DataCommand {
 
     private static int executeGet(ServerCommandSource source, DataCommandObject object, NbtPathArgumentType.NbtPath path) throws CommandSyntaxException {
         NbtElement nbtElement = getNbt(path, object);
-        int i;
-        if (nbtElement instanceof AbstractNbtNumber) {
-            i = MathHelper.floor(((AbstractNbtNumber)nbtElement).doubleValue());
-        } else if (nbtElement instanceof AbstractNbtList) {
-            i = ((AbstractNbtList)nbtElement).size();
-        } else if (nbtElement instanceof NbtCompound) {
-            i = ((NbtCompound)nbtElement).getSize();
-        } else {
-            if (!(nbtElement instanceof NbtString)) {
-                throw GET_UNKNOWN_EXCEPTION.create(path.toString());
-            }
 
-            i = nbtElement.asString().length();
-        }
-
+        int i = switch (nbtElement) {
+            case AbstractNbtNumber abstractNbtNumber -> MathHelper.floor(abstractNbtNumber.doubleValue());
+            case AbstractNbtList abstractNbtList -> abstractNbtList.size();
+            case NbtCompound nbtCompound -> nbtCompound.getSize();
+            case NbtString(String string) -> string.length();
+            case NbtEnd nbtEnd -> throw GET_UNKNOWN_EXCEPTION.create(path.toString());
+            default -> throw new MatchException(null, null);
+        };
         source.sendFeedback(() -> object.feedbackQuery(nbtElement), false);
         return i;
     }

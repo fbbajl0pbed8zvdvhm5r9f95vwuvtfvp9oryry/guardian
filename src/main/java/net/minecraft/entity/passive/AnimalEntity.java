@@ -37,7 +37,8 @@ import net.minecraft.world.WorldView;
 
 public abstract class AnimalEntity extends PassiveEntity {
     protected static final int BREEDING_COOLDOWN = 6000;
-    private int loveTicks;
+    private static final int field_57599 = 0;
+    private int loveTicks = 0;
     @Nullable
     private UUID lovingPlayer;
 
@@ -99,7 +100,7 @@ public abstract class AnimalEntity extends PassiveEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.loveTicks = nbt.getInt("InLove");
+        this.loveTicks = nbt.getInt("InLove", 0);
         this.lovingPlayer = nbt.get("LoveCause", Uuids.INT_STREAM_CODEC).orElse(null);
     }
 

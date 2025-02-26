@@ -39,6 +39,9 @@ public class Uniform {
     public void set(float[] values) {
     }
 
+    public void method_68344(int[] is) {
+    }
+
     public void set(Vector3f vector) {
     }
 

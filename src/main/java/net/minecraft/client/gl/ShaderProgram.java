@@ -1,5 +1,6 @@
 package net.minecraft.client.gl;
 
+import com.google.common.collect.Sets;
 import com.mojang.blaze3d.platform.GlConst;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -11,15 +12,16 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Fog;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.texture.DrawableTexture;
-import net.minecraft.client.util.Window;
 import org.jetbrains.annotations.VisibleForTesting;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /**
  * Represents a shader program. Also known as a program object that can be
@@ -35,6 +37,24 @@ import org.joml.Matrix4f;
  */
 @Environment(EnvType.CLIENT)
 public class ShaderProgram implements AutoCloseable {
+    public static Set<String> field_57863 = Sets.newHashSet(
+        "ModelViewMat",
+        "ProjMat",
+        "TextureMat",
+        "ScreenSize",
+        "ColorModulator",
+        "Light0_Direction",
+        "Light1_Direction",
+        "GlintAlpha",
+        "FogStart",
+        "FogEnd",
+        "FogColor",
+        "FogShape",
+        "LineWidth",
+        "GameTime",
+        "ModelOffset"
+    );
+    public static ShaderProgram INVALID = new ShaderProgram(-1, "invalid");
     private static final Uniform DEFAULT_UNIFORM = new Uniform();
     private final List<String> samplers = new ArrayList<>();
     private final Object2ObjectMap<String, DrawableTexture> samplerTextures = new Object2ObjectOpenHashMap<>();
@@ -42,7 +62,7 @@ public class ShaderProgram implements AutoCloseable {
     private final List<GlUniform> uniforms = new ArrayList<>();
     private final Map<String, GlUniform> uniformsByName = new HashMap<>();
     private final int glRef;
-    private final String name;
+    private final String field_57865;
     @Nullable
     public GlUniform modelViewMat;
     @Nullable
@@ -76,32 +96,38 @@ public class ShaderProgram implements AutoCloseable {
 
     private ShaderProgram(int glRef, String name) {
         this.glRef = glRef;
-        this.name = name;
+        this.field_57865 = name;
     }
 
     public static ShaderProgram create(CompiledShader vertexShader, CompiledShader fragmentShader, VertexFormat format, String name) throws ShaderLoader.LoadException {
         int i = GlStateManager.glCreateProgram();
         if (i <= 0) {
             throw new ShaderLoader.LoadException("Could not create shader program (returned program ID " + i + ")");
+        }
+
+        int j = 0;
+
+        for (String string : format.getAttributeNames()) {
+            GlStateManager._glBindAttribLocation(i, j, string);
+            j++;
+        }
+
+        GlStateManager.glAttachShader(i, vertexShader.getHandle());
+        GlStateManager.glAttachShader(i, fragmentShader.getHandle());
+        GlStateManager.glLinkProgram(i);
+        int k = GlStateManager.glGetProgrami(i, GlConst.GL_LINK_STATUS);
+        if (k == 0) {
+            String string2 = GlStateManager.glGetProgramInfoLog(i, 32768);
+            throw new ShaderLoader.LoadException(
+                "Error encountered when linking program containing VS "
+                    + vertexShader.getId()
+                    + " and FS "
+                    + fragmentShader.getId()
+                    + ". Log output: "
+                    + string2
+            );
         } else {
-            format.bindAttributes(i);
-            GlStateManager.glAttachShader(i, vertexShader.getHandle());
-            GlStateManager.glAttachShader(i, fragmentShader.getHandle());
-            GlStateManager.glLinkProgram(i);
-            int j = GlStateManager.glGetProgrami(i, GlConst.GL_LINK_STATUS);
-            if (j == 0) {
-                String string = GlStateManager.glGetProgramInfoLog(i, 32768);
-                throw new ShaderLoader.LoadException(
-                    "Error encountered when linking program containing VS "
-                        + vertexShader.getId()
-                        + " and FS "
-                        + fragmentShader.getId()
-                        + ". Log output: "
-                        + string
-                );
-            } else {
-                return new ShaderProgram(i, name);
-            }
+            return new ShaderProgram(i, name);
         }
     }
 
@@ -170,29 +196,6 @@ public class ShaderProgram implements AutoCloseable {
         GlStateManager._activeTexture(i);
     }
 
-    public void bind() {
-        RenderSystem.assertOnRenderThread();
-        GlStateManager._glUseProgram(this.glRef);
-        int i = GlStateManager._getActiveTexture();
-
-        for (int j = 0; j < this.samplerLocations.size(); j++) {
-            String string = this.samplers.get(j);
-            DrawableTexture drawableTexture = this.samplerTextures.get(string);
-            if (drawableTexture != null) {
-                int k = this.samplerLocations.getInt(j);
-                GlUniform.setUniform(k, j);
-                RenderSystem.activeTexture(GlConst.GL_TEXTURE0 + j);
-                drawableTexture.bindTexture();
-            }
-        }
-
-        GlStateManager._activeTexture(i);
-
-        for (GlUniform glUniform : this.uniforms) {
-            glUniform.upload();
-        }
-    }
-
     @Nullable
     public GlUniform getUniform(String name) {
         RenderSystem.assertOnRenderThread();
@@ -208,7 +211,7 @@ public class ShaderProgram implements AutoCloseable {
         this.samplerTextures.put(name, texture);
     }
 
-    public void initializeUniforms(VertexFormat.DrawMode drawMode, Matrix4f viewMatrix, Matrix4f projectionMatrix, Window window) {
+    public void initializeUniforms(VertexFormat.DrawMode drawMode, Matrix4f viewMatrix, Matrix4f projectionMatrix, float f, float g) {
         for (int i = 0; i < 12; i++) {
             DrawableTexture drawableTexture = RenderSystem.getShaderTexture(i);
             this.addSamplerTexture("Sampler" + i, drawableTexture);
@@ -260,20 +263,21 @@ public class ShaderProgram implements AutoCloseable {
         }
 
         if (this.screenSize != null) {
-            this.screenSize.set(window.getFramebufferWidth(), window.getFramebufferHeight());
+            this.screenSize.set(f, g);
         }
 
         if (this.lineWidth != null && (drawMode == VertexFormat.DrawMode.LINES || drawMode == VertexFormat.DrawMode.LINE_STRIP)) {
             this.lineWidth.set(RenderSystem.getShaderLineWidth());
         }
 
-        RenderSystem.setupShaderLights(this);
-    }
+        Vector3f[] vector3fs = RenderSystem.getShaderLights();
+        if (this.light0Direction != null) {
+            this.light0Direction.set(vector3fs[0]);
+        }
 
-    @VisibleForTesting
-    public void addUniform(GlUniform uniform) {
-        this.uniforms.add(uniform);
-        this.uniformsByName.put(uniform.getName(), uniform);
+        if (this.light1Direction != null) {
+            this.light1Direction.set(vector3fs[1]);
+        }
     }
 
     @VisibleForTesting
@@ -283,7 +287,19 @@ public class ShaderProgram implements AutoCloseable {
 
     @Override
     public String toString() {
-        return this.name;
+        return this.field_57865;
+    }
+
+    public String method_68404() {
+        return this.field_57865;
+    }
+
+    public IntList method_68405() {
+        return this.samplerLocations;
+    }
+
+    public List<GlUniform> method_68406() {
+        return this.uniforms;
     }
 }
 

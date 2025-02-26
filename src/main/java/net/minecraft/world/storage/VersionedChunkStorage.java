@@ -52,7 +52,7 @@ public class VersionedChunkStorage implements AutoCloseable {
         try {
             if (i < 1493) {
                 nbt = DataFixTypes.CHUNK.update(this.dataFixer, nbt, i, 1493);
-                if (nbt.getCompound("Level").getBoolean("hasLegacyStructureData")) {
+                if (nbt.getCompound("Level").flatMap(nbtCompound -> nbtCompound.getBoolean("hasLegacyStructureData")).orElse(false)) {
                     FeatureUpdater featureUpdater = this.getFeatureUpdater(worldKey, persistentStateManagerFactory);
                     nbt = featureUpdater.getUpdatedReferences(nbt);
                 }

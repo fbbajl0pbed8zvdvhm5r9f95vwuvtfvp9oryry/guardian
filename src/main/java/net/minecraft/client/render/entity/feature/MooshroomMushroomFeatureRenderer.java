@@ -75,7 +75,6 @@ public class MooshroomMushroomFeatureRenderer extends FeatureRenderer<MooshroomE
                 .render(
                     matrices.peek(),
                     vertexConsumers.getBuffer(RenderLayer.getOutline(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)),
-                    mushroomState,
                     mushroomModel,
                     0.0F,
                     0.0F,

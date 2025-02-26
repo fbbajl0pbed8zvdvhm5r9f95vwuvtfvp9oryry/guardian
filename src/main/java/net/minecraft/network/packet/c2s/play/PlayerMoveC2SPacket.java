@@ -6,6 +6,7 @@ import net.minecraft.network.listener.ServerPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.PlayPackets;
+import net.minecraft.util.math.Vec3d;
 
 public abstract class PlayerMoveC2SPacket implements Packet<ServerPlayPacketListener> {
     private static final int CHANGE_POSITION_FLAG = 1;
@@ -103,6 +104,10 @@ public abstract class PlayerMoveC2SPacket implements Packet<ServerPlayPacketList
             PlayerMoveC2SPacket.Full::write, PlayerMoveC2SPacket.Full::read
         );
 
+        public Full(Vec3d vec3d, float f, float g, boolean bl, boolean bl2) {
+            super(vec3d.x, vec3d.y, vec3d.z, f, g, bl, bl2, true, true);
+        }
+
         public Full(double x, double y, double z, float yaw, float pitch, boolean onGround, boolean horizontalCollision) {
             super(x, y, z, yaw, pitch, onGround, horizontalCollision, true, true);
         }
@@ -194,6 +199,10 @@ public abstract class PlayerMoveC2SPacket implements Packet<ServerPlayPacketList
         public static final PacketCodec<PacketByteBuf, PlayerMoveC2SPacket.PositionAndOnGround> CODEC = Packet.createCodec(
             PlayerMoveC2SPacket.PositionAndOnGround::write, PlayerMoveC2SPacket.PositionAndOnGround::read
         );
+
+        public PositionAndOnGround(Vec3d vec3d, boolean bl, boolean bl2) {
+            super(vec3d.x, vec3d.y, vec3d.z, 0.0F, 0.0F, bl, bl2, true, false);
+        }
 
         public PositionAndOnGround(double x, double y, double z, boolean onGround, boolean horizontalCollision) {
             super(x, y, z, 0.0F, 0.0F, onGround, horizontalCollision, true, false);

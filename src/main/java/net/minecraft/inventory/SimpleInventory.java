@@ -265,12 +265,9 @@ public class SimpleInventory implements Inventory, RecipeInputProvider {
      * 
      * @see #toNbtList
      */
-    public void readNbtList(NbtList list, RegistryWrapper.WrapperLookup registries) {
+    public void readNbtList(NbtList nbtList, RegistryWrapper.WrapperLookup registries) {
         this.clear();
-
-        for (int i = 0; i < list.size(); i++) {
-            ItemStack.fromNbt(registries, list.getCompound(i)).ifPresent(this::addStack);
-        }
+        nbtList.method_68589().flatMap(nbtCompound -> ItemStack.fromNbt(registries, nbtCompound).stream()).forEach(this::addStack);
     }
 
     /**

@@ -1,17 +1,15 @@
 package net.minecraft.client.gl;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.class_10879;
+import net.minecraft.class_10880;
 import net.minecraft.client.render.DepthTestState;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.util.Identifier;
@@ -25,14 +23,17 @@ public class ShaderPipeline {
     private final List<String> samples;
     private final List<ShaderPipeline.Uniform> glUniforms;
     private final DepthTestState depthTest;
+    private final class_10880 field_57896;
     private final boolean hasCulling;
-    private final GlStateManager.LogicOp colorLogic;
+    private final class_10879 colorLogic;
     private final Optional<BlendPrograms> blender;
     private final boolean hasColor;
     private final boolean hasAlpha;
     private final boolean hasDepth;
     private final VertexFormat format;
     private final VertexFormat.DrawMode drawMode;
+    private final float field_57897;
+    private final float field_57898;
 
     protected ShaderPipeline(
         Identifier id,
@@ -43,13 +44,16 @@ public class ShaderPipeline {
         List<ShaderPipeline.Uniform> glUniforms,
         Optional<BlendPrograms> blender,
         DepthTestState depthTest,
-        boolean hasCulling,
-        boolean hasColor,
-        boolean hasAlpha,
-        boolean hasDepth,
-        GlStateManager.LogicOp colorLogic,
-        VertexFormat format,
-        VertexFormat.DrawMode drawMode
+        class_10880 enum_,
+        boolean bl,
+        boolean bl2,
+        boolean bl3,
+        boolean bl4,
+        class_10879 enum_2,
+        VertexFormat vertexFormat,
+        VertexFormat.DrawMode drawMode,
+        float f,
+        float g
     ) {
         this.id = id;
         this.vertices = vertices;
@@ -58,14 +62,17 @@ public class ShaderPipeline {
         this.samples = samples;
         this.glUniforms = glUniforms;
         this.depthTest = depthTest;
-        this.hasCulling = hasCulling;
+        this.field_57896 = enum_;
+        this.hasCulling = bl;
         this.blender = blender;
-        this.hasColor = hasColor;
-        this.hasAlpha = hasAlpha;
-        this.hasDepth = hasDepth;
-        this.colorLogic = colorLogic;
-        this.format = format;
+        this.hasColor = bl2;
+        this.hasAlpha = bl3;
+        this.hasDepth = bl4;
+        this.colorLogic = enum_2;
+        this.format = vertexFormat;
         this.drawMode = drawMode;
+        this.field_57897 = f;
+        this.field_57898 = g;
     }
 
     @Override
@@ -73,88 +80,48 @@ public class ShaderPipeline {
         return this.id.toString();
     }
 
-    public void begin() {
-        if (this.depthTest != DepthTestState.NO_DEPTH_TEST) {
-            RenderSystem.enableDepthTest();
-            RenderSystem.depthFunc(this.applyDepthTest(this.depthTest));
-        } else {
-            RenderSystem.disableDepthTest();
-        }
-
-        if (!this.hasCulling) {
-            RenderSystem.disableCull();
-        }
-
-        if (this.blender.isPresent()) {
-            RenderSystem.enableBlend();
-            this.blender.get().init();
-        } else {
-            RenderSystem.disableBlend();
-        }
-
-        if (!this.hasDepth) {
-            RenderSystem.depthMask(this.hasDepth);
-        }
-
-        RenderSystem.colorMask(this.hasColor, this.hasColor, this.hasColor, this.hasAlpha);
-        switch (this.colorLogic) {
-            case NONE:
-                RenderSystem.disableColorLogicOp();
-                break;
-            case OR_REVERSE:
-                RenderSystem.enableColorLogicOp();
-                RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
-        }
+    public DepthTestState method_68433() {
+        return this.depthTest;
     }
 
-    @Nullable
-    public ShaderProgram getProgram() {
-        return MinecraftClient.getInstance().getShaderLoader().getOrCreateProgram(this);
+    public class_10880 method_68434() {
+        return this.field_57896;
     }
 
-    public void reset() {
-        if (this.depthTest != DepthTestState.NO_DEPTH_TEST) {
-            RenderSystem.disableDepthTest();
-            RenderSystem.depthFunc(515);
-        }
-
-        if (!this.hasCulling) {
-            RenderSystem.enableCull();
-        }
-
-        if (this.blender.isPresent()) {
-            RenderSystem.disableBlend();
-            RenderSystem.defaultBlendFunc();
-        }
-
-        if (!this.hasDepth) {
-            RenderSystem.depthMask(true);
-        }
-
-        if (!this.hasColor) {
-            RenderSystem.colorMask(true, true, true, true);
-        }
-
-        if (this.colorLogic == GlStateManager.LogicOp.OR_REVERSE) {
-            RenderSystem.disableColorLogicOp();
-        }
+    public boolean hasCulling() {
+        return this.hasCulling;
     }
 
-    private int applyDepthTest(DepthTestState mode) {
-        return switch (mode) {
-            case NO_DEPTH_TEST -> 519;
-            case EQUAL_DEPTH_TEST -> 514;
-            case GREATER_DEPTH_TEST -> 516;
-            default -> 515;
-        };
+    public class_10879 method_68435() {
+        return this.colorLogic;
+    }
+
+    public Optional<BlendPrograms> method_68436() {
+        return this.blender;
+    }
+
+    public boolean method_68437() {
+        return this.hasColor;
+    }
+
+    public boolean method_68438() {
+        return this.hasAlpha;
+    }
+
+    public boolean method_68439() {
+        return this.hasDepth;
+    }
+
+    public float method_68440() {
+        return this.field_57897;
+    }
+
+    public float method_68441() {
+        return this.field_57898;
     }
 
     public Identifier getId() {
         return this.id;
-    }
-
-    public Boolean hasCulling() {
-        return this.hasCulling;
     }
 
     public VertexFormat getFormat() {
@@ -185,6 +152,10 @@ public class ShaderPipeline {
         return this.glUniforms;
     }
 
+    public boolean method_68442() {
+        return this.depthTest != DepthTestState.NO_DEPTH_TEST || this.field_57898 != 0.0F || this.field_57897 != 0.0F || this.hasDepth;
+    }
+
     public static ShaderPipeline.Builder builder(ShaderPipeline.Stage... stages) {
         ShaderPipeline.Builder builder = new ShaderPipeline.Builder();
 
@@ -204,14 +175,17 @@ public class ShaderPipeline {
         private Optional<List<String>> samples = Optional.empty();
         private Optional<List<ShaderPipeline.Uniform>> glUniforms = Optional.empty();
         private Optional<DepthTestState> depthTest = Optional.empty();
+        private Optional<class_10880> field_57899 = Optional.empty();
         private Optional<Boolean> hasCulling = Optional.empty();
         private Optional<Boolean> hasColor = Optional.empty();
         private Optional<Boolean> hasAlpha = Optional.empty();
         private Optional<Boolean> hasDepth = Optional.empty();
-        private Optional<GlStateManager.LogicOp> colorLogic = Optional.empty();
+        private Optional<class_10879> colorLogic = Optional.empty();
         private Optional<BlendPrograms> blender = Optional.empty();
         private Optional<VertexFormat> format = Optional.empty();
         private Optional<VertexFormat.DrawMode> drawMode = Optional.empty();
+        private float field_57900;
+        private float field_57901;
 
         Builder() {
         }
@@ -282,7 +256,7 @@ public class ShaderPipeline {
             return this;
         }
 
-        public ShaderPipeline.Builder uniform(String name, GlUniform.UniformType type) {
+        public ShaderPipeline.Builder uniform(String name, UniformType type) {
             if (this.glUniforms.isEmpty()) {
                 this.glUniforms = Optional.of(new ArrayList<>());
             }
@@ -293,6 +267,11 @@ public class ShaderPipeline {
 
         public ShaderPipeline.Builder depthTest(DepthTestState depthTest) {
             this.depthTest = Optional.of(depthTest);
+            return this;
+        }
+
+        public ShaderPipeline.Builder method_68444(class_10880 enum_) {
+            this.field_57899 = Optional.of(enum_);
             return this;
         }
 
@@ -328,7 +307,7 @@ public class ShaderPipeline {
             return this;
         }
 
-        public ShaderPipeline.Builder colorLogic(GlStateManager.LogicOp logic) {
+        public ShaderPipeline.Builder colorLogic(class_10879 logic) {
             this.colorLogic = Optional.of(logic);
             return this;
         }
@@ -336,6 +315,12 @@ public class ShaderPipeline {
         public ShaderPipeline.Builder format(VertexFormat format, VertexFormat.DrawMode drawMode) {
             this.format = Optional.of(format);
             this.drawMode = Optional.of(drawMode);
+            return this;
+        }
+
+        public ShaderPipeline.Builder method_68443(float f, float g) {
+            this.field_57900 = f;
+            this.field_57901 = g;
             return this;
         }
 
@@ -424,6 +409,7 @@ public class ShaderPipeline {
                 this.glUniforms.map(Collections::unmodifiableList),
                 this.blender,
                 this.depthTest,
+                this.field_57899,
                 this.hasCulling,
                 this.hasColor,
                 this.hasAlpha,
@@ -455,13 +441,16 @@ public class ShaderPipeline {
                     this.glUniforms.orElse(Collections.emptyList()),
                     this.blender,
                     this.depthTest.orElse(DepthTestState.LEQUAL_DEPTH_TEST),
+                    this.field_57899.orElse(class_10880.FILL),
                     this.hasCulling.orElse(true),
                     this.hasColor.orElse(true),
                     this.hasAlpha.orElse(true),
                     this.hasDepth.orElse(true),
-                    this.colorLogic.orElse(GlStateManager.LogicOp.NONE),
+                    this.colorLogic.orElse(class_10879.NONE),
                     this.format.get(),
-                    this.drawMode.get()
+                    this.drawMode.get(),
+                    this.field_57900,
+                    this.field_57901
                 );
             }
         }
@@ -476,18 +465,19 @@ public class ShaderPipeline {
         Optional<List<ShaderPipeline.Uniform>> uniforms,
         Optional<BlendPrograms> blendFunction,
         Optional<DepthTestState> depthTestFunction,
+        Optional<class_10880> polygonMode,
         Optional<Boolean> cull,
         Optional<Boolean> writeColor,
         Optional<Boolean> writeAlpha,
         Optional<Boolean> writeDepth,
-        Optional<GlStateManager.LogicOp> colorLogic,
+        Optional<class_10879> colorLogic,
         Optional<VertexFormat> vertexFormat,
         Optional<VertexFormat.DrawMode> vertexFormatMode
     ) {
     }
 
     @Environment(EnvType.CLIENT)
-    public record Uniform(String name, GlUniform.UniformType type) {
+    public record Uniform(String name, UniformType type) {
     }
 }
 

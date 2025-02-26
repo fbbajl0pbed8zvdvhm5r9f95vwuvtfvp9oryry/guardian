@@ -7,7 +7,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
@@ -158,9 +157,7 @@ public abstract class ExplosiveProjectileEntity extends ProjectileEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        if (nbt.contains("acceleration_power", NbtElement.DOUBLE_TYPE)) {
-            this.accelerationPower = nbt.getDouble("acceleration_power");
-        }
+        this.accelerationPower = nbt.method_68563("acceleration_power", 0.1);
     }
 
     @Override

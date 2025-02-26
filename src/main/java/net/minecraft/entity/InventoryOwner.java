@@ -4,7 +4,6 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
 
@@ -35,9 +34,7 @@ public interface InventoryOwner {
     }
 
     default void readInventory(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        if (nbt.contains("Inventory", NbtElement.LIST_TYPE)) {
-            this.getInventory().readNbtList(nbt.getList("Inventory", NbtElement.COMPOUND_TYPE), registries);
-        }
+        nbt.getList("Inventory").ifPresent(nbtList -> this.getInventory().readNbtList(nbtList, registries));
     }
 
     default void writeInventory(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {

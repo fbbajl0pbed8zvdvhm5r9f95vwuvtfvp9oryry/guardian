@@ -10,6 +10,7 @@ import com.mojang.serialization.JavaOps;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
+import net.minecraft.class_10842;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Unit;
 import net.minecraft.util.Util;
@@ -31,11 +32,18 @@ public class PackratParsing {
         Symbol<Identifier> symbol13 = Symbol.of("id");
         Symbol<Dynamic<?>> symbol14 = Symbol.of("tag");
         ParsingRules<StringReader> parsingRules = new ParsingRules<>();
-        parsingRules.set(
+        class_10842<StringReader, Identifier> lvt16 = parsingRules.set(symbol13, AnyIdParsingRule.INSTANCE);
+        class_10842<StringReader, List<T>> lvt17 = parsingRules.set(
             symbol,
             Term.anyOf(
-                Term.sequence(Term.symbol(symbol2), Literals.character('['), Term.cutting(), Term.optional(Term.symbol(symbol6)), Literals.character(']')),
-                Term.symbol(symbol2)
+                Term.sequence(
+                    parsingRules.method_68210(symbol2),
+                    Literals.character('['),
+                    Term.cutting(),
+                    Term.optional(parsingRules.method_68210(symbol6)),
+                    Literals.character(']')
+                ),
+                parsingRules.method_68210(symbol2)
             ),
             results -> {
                 Builder<T> builder = ImmutableList.builder();
@@ -50,64 +58,70 @@ public class PackratParsing {
         );
         parsingRules.set(
             symbol2,
-            Term.anyOf(Term.symbol(symbol4), Term.sequence(Literals.character('#'), Term.cutting(), Term.symbol(symbol5)), Term.symbol(symbol3)),
+            Term.anyOf(
+                parsingRules.method_68210(symbol4),
+                Term.sequence(Literals.character('#'), Term.cutting(), parsingRules.method_68210(symbol5)),
+                parsingRules.method_68210(symbol3)
+            ),
             results -> Optional.ofNullable(results.getAny(symbol4, symbol5))
         );
         parsingRules.set(symbol3, Literals.character('*'), results -> Unit.INSTANCE);
-        parsingRules.set(symbol4, new PackratParsing.ItemParsingRule<>(symbol13, callbacks));
-        parsingRules.set(symbol5, new PackratParsing.TagParsingRule<>(symbol13, callbacks));
+        parsingRules.set(symbol4, new PackratParsing.ItemParsingRule<>(lvt16, callbacks));
+        parsingRules.set(symbol5, new PackratParsing.TagParsingRule<>(lvt16, callbacks));
         parsingRules.set(
-            symbol6, Term.sequence(Term.symbol(symbol7), Term.optional(Term.sequence(Literals.character(','), Term.symbol(symbol6)))), results -> {
+            symbol6,
+            Term.sequence(parsingRules.method_68210(symbol7), Term.optional(Term.sequence(Literals.character(','), parsingRules.method_68210(symbol6)))),
+            results -> {
                 T object = callbacks.anyOf(results.getOrThrow(symbol7));
                 return Optional.ofNullable(results.get(symbol6)).map(predicates -> Util.withPrepended(object, (List<T>)predicates)).orElse(List.of(object));
             }
         );
         parsingRules.set(
-            symbol7, Term.sequence(Term.symbol(symbol8), Term.optional(Term.sequence(Literals.character('|'), Term.symbol(symbol7)))), results -> {
+            symbol7,
+            Term.sequence(parsingRules.method_68210(symbol8), Term.optional(Term.sequence(Literals.character('|'), parsingRules.method_68210(symbol7)))),
+            results -> {
                 T object = results.getOrThrow(symbol8);
                 return Optional.ofNullable(results.get(symbol7)).map(predicates -> Util.withPrepended(object, (List<T>)predicates)).orElse(List.of(object));
             }
         );
         parsingRules.set(
             symbol8,
-            Term.anyOf(Term.symbol(symbol10), Term.sequence(Literals.character('!'), Term.symbol(symbol9))),
+            Term.anyOf(parsingRules.method_68210(symbol10), Term.sequence(Literals.character('!'), parsingRules.method_68210(symbol9))),
             results -> results.getAnyOrThrow(symbol10, symbol9)
         );
-        parsingRules.set(symbol9, Term.symbol(symbol10), results -> callbacks.negate(results.getOrThrow(symbol10)));
-        parsingRules.set(
+        parsingRules.set(symbol9, parsingRules.method_68210(symbol10), results -> callbacks.negate(results.getOrThrow(symbol10)));
+        parsingRules.method_68207(
             symbol10,
             Term.anyOf(
-                Term.sequence(Term.symbol(symbol11), Literals.character('='), Term.cutting(), Term.symbol(symbol14)),
-                Term.sequence(Term.symbol(symbol12), Literals.character('~'), Term.cutting(), Term.symbol(symbol14)),
-                Term.symbol(symbol11)
+                Term.sequence(parsingRules.method_68210(symbol11), Literals.character('='), Term.cutting(), parsingRules.method_68210(symbol14)),
+                Term.sequence(parsingRules.method_68210(symbol12), Literals.character('~'), Term.cutting(), parsingRules.method_68210(symbol14)),
+                parsingRules.method_68210(symbol11)
             ),
-            (state, results) -> {
-                P object = results.get(symbol12);
+            state -> {
+                ParseResults parseResults = state.method_68187();
+                P object = parseResults.get(symbol12);
 
                 try {
                     if (object != null) {
-                        Dynamic<?> dynamic = results.getOrThrow(symbol14);
-                        return Optional.of(callbacks.subPredicatePredicate(state.getReader(), object, dynamic));
+                        Dynamic<?> dynamic = parseResults.getOrThrow(symbol14);
+                        return callbacks.subPredicatePredicate(state.getReader(), object, dynamic);
                     } else {
-                        C object2 = results.getOrThrow(symbol11);
-                        Dynamic<?> dynamic2 = results.get(symbol14);
-                        return Optional.of(
-                            dynamic2 != null
-                                ? callbacks.componentMatchPredicate(state.getReader(), object2, dynamic2)
-                                : callbacks.componentPresencePredicate(state.getReader(), object2)
-                        );
+                        C object2 = parseResults.getOrThrow(symbol11);
+                        Dynamic<?> dynamic2 = parseResults.get(symbol14);
+                        return dynamic2 != null
+                            ? callbacks.componentMatchPredicate(state.getReader(), object2, dynamic2)
+                            : callbacks.componentPresencePredicate(state.getReader(), object2);
                     }
                 } catch (CommandSyntaxException commandSyntaxException) {
                     state.getErrors().add(state.getCursor(), commandSyntaxException);
-                    return Optional.empty();
+                    return null;
                 }
             }
         );
-        parsingRules.set(symbol11, new PackratParsing.ComponentParsingRule<>(symbol13, callbacks));
-        parsingRules.set(symbol12, new PackratParsing.SubPredicateParsingRule<>(symbol13, callbacks));
+        parsingRules.set(symbol11, new PackratParsing.ComponentParsingRule<>(lvt16, callbacks));
+        parsingRules.set(symbol12, new PackratParsing.SubPredicateParsingRule<>(lvt16, callbacks));
         parsingRules.set(symbol14, new NbtParsingRule<>(JavaOps.INSTANCE));
-        parsingRules.set(symbol13, AnyIdParsingRule.INSTANCE);
-        return new ArgumentParser<>(parsingRules, symbol);
+        return new ArgumentParser<>(parsingRules, lvt17);
     }
 
     public interface Callbacks<T, C, P> {
@@ -139,8 +153,8 @@ public class PackratParsing {
     }
 
     static class ComponentParsingRule<T, C, P> extends IdentifiableParsingRule<PackratParsing.Callbacks<T, C, P>, C> {
-        ComponentParsingRule(Symbol<Identifier> symbol, PackratParsing.Callbacks<T, C, P> callbacks) {
-            super(symbol, callbacks);
+        ComponentParsingRule(class_10842<StringReader, Identifier> lvt1, PackratParsing.Callbacks<T, C, P> callbacks) {
+            super(lvt1, callbacks);
         }
 
         @Override
@@ -155,8 +169,8 @@ public class PackratParsing {
     }
 
     static class ItemParsingRule<T, C, P> extends IdentifiableParsingRule<PackratParsing.Callbacks<T, C, P>, T> {
-        ItemParsingRule(Symbol<Identifier> symbol, PackratParsing.Callbacks<T, C, P> callbacks) {
-            super(symbol, callbacks);
+        ItemParsingRule(class_10842<StringReader, Identifier> lvt1, PackratParsing.Callbacks<T, C, P> callbacks) {
+            super(lvt1, callbacks);
         }
 
         @Override
@@ -171,8 +185,8 @@ public class PackratParsing {
     }
 
     static class SubPredicateParsingRule<T, C, P> extends IdentifiableParsingRule<PackratParsing.Callbacks<T, C, P>, P> {
-        SubPredicateParsingRule(Symbol<Identifier> symbol, PackratParsing.Callbacks<T, C, P> callbacks) {
-            super(symbol, callbacks);
+        SubPredicateParsingRule(class_10842<StringReader, Identifier> lvt1, PackratParsing.Callbacks<T, C, P> callbacks) {
+            super(lvt1, callbacks);
         }
 
         @Override
@@ -187,8 +201,8 @@ public class PackratParsing {
     }
 
     static class TagParsingRule<T, C, P> extends IdentifiableParsingRule<PackratParsing.Callbacks<T, C, P>, T> {
-        TagParsingRule(Symbol<Identifier> symbol, PackratParsing.Callbacks<T, C, P> callbacks) {
-            super(symbol, callbacks);
+        TagParsingRule(class_10842<StringReader, Identifier> lvt1, PackratParsing.Callbacks<T, C, P> callbacks) {
+            super(lvt1, callbacks);
         }
 
         @Override

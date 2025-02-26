@@ -5,13 +5,14 @@ import java.io.DataOutput;
 import java.io.IOException;
 import net.minecraft.nbt.scanner.NbtScanner;
 import net.minecraft.nbt.visitor.NbtElementVisitor;
+import net.minecraft.nbt.visitor.StringNbtWriter;
 import net.minecraft.util.math.MathHelper;
 
 /**
  * Represents an NBT 64-bit floating-point number. Its type is {@value NbtElement#DOUBLE_TYPE}.
  * Instances are immutable.
  */
-public class NbtDouble extends AbstractNbtNumber {
+public record NbtDouble(double value) implements AbstractNbtNumber {
     private static final int SIZE = 16;
     /**
      * The NBT double representing {@code 0.0}.
@@ -46,16 +47,10 @@ public class NbtDouble extends AbstractNbtNumber {
         public String getCommandFeedbackName() {
             return "TAG_Double";
         }
-
-        @Override
-        public boolean isImmutable() {
-            return true;
-        }
     };
-    private final double value;
 
-    private NbtDouble(double value) {
-        this.value = value;
+    @Deprecated(forRemoval = true)
+    public NbtDouble {
     }
 
     /**
@@ -87,17 +82,6 @@ public class NbtDouble extends AbstractNbtNumber {
 
     public NbtDouble copy() {
         return this;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        return this == o ? true : o instanceof NbtDouble && this.value == ((NbtDouble)o).value;
-    }
-
-    @Override
-    public int hashCode() {
-        long l = Double.doubleToLongBits(this.value);
-        return (int)(l ^ l >>> 32);
     }
 
     @Override
@@ -143,6 +127,13 @@ public class NbtDouble extends AbstractNbtNumber {
     @Override
     public NbtScanner.Result doAccept(NbtScanner visitor) {
         return visitor.visitDouble(this.value);
+    }
+
+    @Override
+    public String toString() {
+        StringNbtWriter stringNbtWriter = new StringNbtWriter();
+        stringNbtWriter.visitDouble(this);
+        return stringNbtWriter.method_68659();
     }
 }
 

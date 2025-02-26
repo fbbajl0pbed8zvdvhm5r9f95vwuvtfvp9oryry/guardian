@@ -32,11 +32,13 @@ import net.minecraft.fluid.FluidState;
 import net.minecraft.inventory.LootableInventory;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtDouble;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtInt;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.RegistryEntryLookup;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.structure.pool.StructurePool;
+import net.minecraft.structure.pool.StructurePools;
 import net.minecraft.structure.processor.StructureProcessor;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
@@ -711,61 +713,50 @@ public class StructureTemplate {
     public void readNbt(RegistryEntryLookup<Block> blockLookup, NbtCompound nbt) {
         this.blockInfoLists.clear();
         this.entities.clear();
-        NbtList nbtList = nbt.getList("size", NbtElement.INT_TYPE);
-        this.size = new Vec3i(nbtList.getInt(0), nbtList.getInt(1), nbtList.getInt(2));
-        NbtList nbtList2 = nbt.getList("blocks", NbtElement.COMPOUND_TYPE);
-        if (nbt.contains("palettes", NbtElement.LIST_TYPE)) {
-            NbtList nbtList3 = nbt.getList("palettes", NbtElement.LIST_TYPE);
-
-            for (int i = 0; i < nbtList3.size(); i++) {
-                this.loadPalettedBlockInfo(blockLookup, nbtList3.getList(i), nbtList2);
+        NbtList nbtList = nbt.method_68569("size");
+        this.size = new Vec3i(nbtList.method_68576(0, 0), nbtList.method_68576(1, 0), nbtList.method_68576(2, 0));
+        NbtList nbtList2 = nbt.method_68569("blocks");
+        Optional<NbtList> optional = nbt.getList("palettes");
+        if (optional.isPresent()) {
+            for (int i = 0; i < optional.get().size(); i++) {
+                this.loadPalettedBlockInfo(blockLookup, optional.get().method_68588(i), nbtList2);
             }
         } else {
-            this.loadPalettedBlockInfo(blockLookup, nbt.getList("palette", NbtElement.COMPOUND_TYPE), nbtList2);
+            this.loadPalettedBlockInfo(blockLookup, nbt.method_68569("palette"), nbtList2);
         }
 
-        NbtList nbtList4 = nbt.getList("entities", NbtElement.COMPOUND_TYPE);
-
-        for (int j = 0; j < nbtList4.size(); j++) {
-            NbtCompound nbtCompound = nbtList4.getCompound(j);
-            NbtList nbtList5 = nbtCompound.getList("pos", NbtElement.DOUBLE_TYPE);
-            Vec3d vec3d = new Vec3d(nbtList5.getDouble(0), nbtList5.getDouble(1), nbtList5.getDouble(2));
-            NbtList nbtList6 = nbtCompound.getList("blockPos", NbtElement.INT_TYPE);
-            BlockPos blockPos = new BlockPos(nbtList6.getInt(0), nbtList6.getInt(1), nbtList6.getInt(2));
-            if (nbtCompound.contains("nbt")) {
-                NbtCompound nbtCompound2 = nbtCompound.getCompound("nbt");
-                this.entities.add(new StructureTemplate.StructureEntityInfo(vec3d, blockPos, nbtCompound2));
-            }
-        }
+        nbt.method_68569("entities")
+            .method_68589()
+            .forEach(
+                nbtCompound -> {
+                    NbtList nbtListx = nbtCompound.method_68569("pos");
+                    Vec3d vec3d = new Vec3d(nbtListx.method_68574(0, 0.0), nbtListx.method_68574(1, 0.0), nbtListx.method_68574(2, 0.0));
+                    NbtList nbtList2x = nbtCompound.method_68569("blockPos");
+                    BlockPos blockPos = new BlockPos(nbtList2x.method_68576(0, 0), nbtList2x.method_68576(1, 0), nbtList2x.method_68576(2, 0));
+                    nbtCompound.getCompound("nbt")
+                        .ifPresent(nbtCompoundx -> this.entities.add(new StructureTemplate.StructureEntityInfo(vec3d, blockPos, nbtCompoundx)));
+                }
+            );
     }
 
     private void loadPalettedBlockInfo(RegistryEntryLookup<Block> blockLookup, NbtList palette, NbtList blocks) {
         StructureTemplate.Palette palette2 = new StructureTemplate.Palette();
 
         for (int i = 0; i < palette.size(); i++) {
-            palette2.set(NbtHelper.toBlockState(blockLookup, palette.getCompound(i)), i);
+            palette2.set(NbtHelper.toBlockState(blockLookup, palette.method_68582(i)), i);
         }
 
         List<StructureTemplate.StructureBlockInfo> list = Lists.newArrayList();
         List<StructureTemplate.StructureBlockInfo> list2 = Lists.newArrayList();
         List<StructureTemplate.StructureBlockInfo> list3 = Lists.newArrayList();
-
-        for (int j = 0; j < blocks.size(); j++) {
-            NbtCompound nbtCompound = blocks.getCompound(j);
-            NbtList nbtList = nbtCompound.getList("pos", NbtElement.INT_TYPE);
-            BlockPos blockPos = new BlockPos(nbtList.getInt(0), nbtList.getInt(1), nbtList.getInt(2));
-            BlockState blockState = palette2.getState(nbtCompound.getInt("state"));
-            NbtCompound nbtCompound2;
-            if (nbtCompound.contains("nbt")) {
-                nbtCompound2 = nbtCompound.getCompound("nbt");
-            } else {
-                nbtCompound2 = null;
-            }
-
+        blocks.method_68589().forEach(nbtCompound -> {
+            NbtList nbtList = nbtCompound.method_68569("pos");
+            BlockPos blockPos = new BlockPos(nbtList.method_68576(0, 0), nbtList.method_68576(1, 0), nbtList.method_68576(2, 0));
+            BlockState blockState = palette2.getState(nbtCompound.getInt("state", 0));
+            NbtCompound nbtCompound2 = nbtCompound.getCompound("nbt").orElse(null);
             StructureTemplate.StructureBlockInfo structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos, blockState, nbtCompound2);
             categorize(structureBlockInfo, list, list2, list3);
-        }
-
+        });
         List<StructureTemplate.StructureBlockInfo> list4 = combineSorted(list, list2, list3);
         this.blockInfoLists.add(new StructureTemplate.PalettedBlockInfoList(list4));
     }
@@ -802,7 +793,7 @@ public class StructureTemplate {
         StructureTemplate.StructureBlockInfo info,
         JigsawBlockEntity.Joint jointType,
         Identifier name,
-        Identifier pool,
+        RegistryKey<StructurePool> pool,
         Identifier target,
         int placementPriority,
         int selectionPriority
@@ -812,11 +803,11 @@ public class StructureTemplate {
             return new StructureTemplate.JigsawBlockInfo(
                 structureBlockInfo,
                 StructureTemplate.readJoint(nbtCompound, structureBlockInfo.state()),
-                Identifier.of(nbtCompound.getString("name")),
-                Identifier.of(nbtCompound.getString("pool")),
-                Identifier.of(nbtCompound.getString("target")),
-                nbtCompound.getInt("placement_priority"),
-                nbtCompound.getInt("selection_priority")
+                nbtCompound.get("name", Identifier.CODEC).orElse(JigsawBlockEntity.field_57780),
+                nbtCompound.get("pool", JigsawBlockEntity.field_57779).orElse(StructurePools.EMPTY),
+                nbtCompound.get("target", Identifier.CODEC).orElse(JigsawBlockEntity.field_57780),
+                nbtCompound.getInt("placement_priority", 0),
+                nbtCompound.getInt("selection_priority", 0)
             );
         }
 
@@ -828,7 +819,7 @@ public class StructureTemplate {
                 this.info.pos,
                 this.info.state,
                 this.name,
-                this.pool,
+                this.pool.getValue(),
                 this.target,
                 this.placementPriority,
                 this.selectionPriority,

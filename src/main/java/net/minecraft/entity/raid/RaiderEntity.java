@@ -29,7 +29,6 @@ import net.minecraft.entity.mob.IllagerEntity;
 import net.minecraft.entity.mob.PatrolEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
@@ -48,10 +47,12 @@ public abstract class RaiderEntity extends PatrolEntity {
     static final Predicate<ItemEntity> OBTAINABLE_OMINOUS_BANNER_PREDICATE = itemEntity -> !itemEntity.cannotPickup()
         && itemEntity.isAlive()
         && ItemStack.areEqual(itemEntity.getStack(), Raid.createOminousBanner(itemEntity.getRegistryManager().getOrThrow(RegistryKeys.BANNER_PATTERN)));
+    private static final int field_57747 = 0;
+    private static final boolean field_57748 = false;
     @Nullable
     protected Raid raid;
-    private int wave;
-    private boolean ableToJoinRaid;
+    private int wave = 0;
+    private boolean ableToJoinRaid = false;
     private int outOfRaidCounter;
 
     protected RaiderEntity(EntityType<? extends RaiderEntity> entityType, World world) {
@@ -192,16 +193,18 @@ public abstract class RaiderEntity extends PatrolEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.wave = nbt.getInt("Wave");
-        this.ableToJoinRaid = nbt.getBoolean("CanJoinRaid");
-        if (nbt.contains("RaidId", NbtElement.INT_TYPE) && this.getWorld() instanceof ServerWorld serverWorld) {
-            this.raid = serverWorld.getRaidManager().getRaid(nbt.getInt("RaidId"));
-            if (this.raid != null) {
-                this.raid.addToWave(serverWorld, this.wave, this, false);
-                if (this.isPatrolLeader()) {
-                    this.raid.setWaveCaptain(this.wave, this);
+        this.wave = nbt.getInt("Wave", 0);
+        this.ableToJoinRaid = nbt.method_68566("CanJoinRaid", false);
+        if (this.getWorld() instanceof ServerWorld serverWorld) {
+            nbt.getInt("RaidId").ifPresent(integer -> {
+                this.raid = serverWorld.getRaidManager().getRaid(integer);
+                if (this.raid != null) {
+                    this.raid.addToWave(serverWorld, this.wave, this, false);
+                    if (this.isPatrolLeader()) {
+                        this.raid.setWaveCaptain(this.wave, this);
+                    }
                 }
-            }
+            });
         }
     }
 

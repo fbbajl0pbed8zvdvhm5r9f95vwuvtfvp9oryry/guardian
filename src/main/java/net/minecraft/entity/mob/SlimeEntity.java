@@ -51,10 +51,11 @@ public class SlimeEntity extends MobEntity implements Monster {
     public static final int MIN_SIZE = 1;
     public static final int MAX_SIZE = 127;
     public static final int field_50136 = 4;
+    private static final boolean field_57692 = false;
     public float targetStretch;
     public float stretch;
     public float lastStretch;
-    private boolean onGroundLastTick;
+    private boolean onGroundLastTick = false;
 
     public SlimeEntity(EntityType<? extends SlimeEntity> entityType, World world) {
         super(entityType, world);
@@ -113,9 +114,9 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
-        this.setSize(nbt.getInt("Size") + 1, false);
+        this.setSize(nbt.getInt("Size", 0) + 1, false);
         super.readCustomDataFromNbt(nbt);
-        this.onGroundLastTick = nbt.getBoolean("wasOnGround");
+        this.onGroundLastTick = nbt.method_68566("wasOnGround", false);
     }
 
     public boolean isSmall() {

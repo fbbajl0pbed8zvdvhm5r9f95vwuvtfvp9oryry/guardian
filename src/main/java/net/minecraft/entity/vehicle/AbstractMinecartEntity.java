@@ -55,8 +55,9 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
         EntityPose.STANDING, ImmutableList.of(0, 1, -1), EntityPose.CROUCHING, ImmutableList.of(0, 1, -1), EntityPose.SWIMMING, ImmutableList.of(0, 1)
     );
     protected static final float VELOCITY_SLOWDOWN_MULTIPLIER = 0.95F;
+    private static final boolean field_57749 = false;
     private boolean onRail;
-    private boolean yawFlipped;
+    private boolean yawFlipped = false;
     private final MinecartController controller;
     private static final Map<RailShape, Pair<Vec3i, Vec3i>> ADJACENT_RAIL_POSITIONS_BY_SHAPE = Maps.newEnumMap(
         Util.make(
@@ -454,8 +455,8 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
         this.setCustomBlockState(nbt.get("DisplayState", BlockState.CODEC, registryOps));
         this.setBlockOffset(nbt.getInt("DisplayOffset", this.getDefaultBlockOffset()));
-        this.yawFlipped = nbt.getBoolean("FlippedRotation");
-        this.firstUpdate = nbt.getBoolean("HasTicked");
+        this.yawFlipped = nbt.method_68566("FlippedRotation", false);
+        this.firstUpdate = nbt.method_68566("HasTicked", false);
     }
 
     @Override

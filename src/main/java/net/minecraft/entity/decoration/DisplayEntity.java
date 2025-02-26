@@ -62,9 +62,14 @@ public abstract class DisplayEntity extends Entity {
     private static final IntSet RENDERING_DATA_IDS = IntSet.of(
         TRANSLATION.id(), SCALE.id(), LEFT_ROTATION.id(), RIGHT_ROTATION.id(), BILLBOARD.id(), BRIGHTNESS.id(), SHADOW_RADIUS.id(), SHADOW_STRENGTH.id()
     );
+    private static final int field_57573 = 0;
+    private static final int field_57574 = 0;
     private static final int field_56423 = 0;
     private static final float field_42376 = 0.0F;
     private static final float field_42377 = 1.0F;
+    private static final float field_57575 = 1.0F;
+    private static final float field_57576 = 0.0F;
+    private static final float field_57577 = 0.0F;
     private static final int field_42378 = -1;
     public static final String TELEPORT_DURATION_KEY = "teleport_duration";
     public static final String INTERPOLATION_DURATION_KEY = "interpolation_duration";
@@ -197,46 +202,17 @@ public abstract class DisplayEntity extends Entity {
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
         this.setTransformation(nbt.get("transformation", AffineTransformation.ANY_CODEC).orElse(AffineTransformation.identity()));
-        if (nbt.contains("interpolation_duration", NbtElement.NUMBER_TYPE)) {
-            int i = nbt.getInt("interpolation_duration");
-            this.setInterpolationDuration(i);
-        }
-
-        if (nbt.contains("start_interpolation", NbtElement.NUMBER_TYPE)) {
-            int j = nbt.getInt("start_interpolation");
-            this.setStartInterpolation(j);
-        }
-
-        if (nbt.contains("teleport_duration", NbtElement.NUMBER_TYPE)) {
-            int k = nbt.getInt("teleport_duration");
-            this.setTeleportDuration(MathHelper.clamp(k, 0, 59));
-        }
-
+        this.setInterpolationDuration(nbt.getInt("interpolation_duration", 0));
+        this.setStartInterpolation(nbt.getInt("start_interpolation", 0));
+        int i = nbt.getInt("teleport_duration", 0);
+        this.setTeleportDuration(MathHelper.clamp(i, 0, 59));
         this.setBillboardMode(nbt.get("billboard", DisplayEntity.BillboardMode.CODEC).orElse(DisplayEntity.BillboardMode.FIXED));
-        if (nbt.contains("view_range", NbtElement.NUMBER_TYPE)) {
-            this.setViewRange(nbt.getFloat("view_range"));
-        }
-
-        if (nbt.contains("shadow_radius", NbtElement.NUMBER_TYPE)) {
-            this.setShadowRadius(nbt.getFloat("shadow_radius"));
-        }
-
-        if (nbt.contains("shadow_strength", NbtElement.NUMBER_TYPE)) {
-            this.setShadowStrength(nbt.getFloat("shadow_strength"));
-        }
-
-        if (nbt.contains("width", NbtElement.NUMBER_TYPE)) {
-            this.setDisplayWidth(nbt.getFloat("width"));
-        }
-
-        if (nbt.contains("height", NbtElement.NUMBER_TYPE)) {
-            this.setDisplayHeight(nbt.getFloat("height"));
-        }
-
-        if (nbt.contains("glow_color_override", NbtElement.NUMBER_TYPE)) {
-            this.setGlowColorOverride(nbt.getInt("glow_color_override"));
-        }
-
+        this.setViewRange(nbt.getFloat("view_range", 1.0F));
+        this.setShadowRadius(nbt.getFloat("shadow_radius", 0.0F));
+        this.setShadowStrength(nbt.getFloat("shadow_strength", 1.0F));
+        this.setDisplayWidth(nbt.getFloat("width", 0.0F));
+        this.setDisplayHeight(nbt.getFloat("height", 0.0F));
+        this.setGlowColorOverride(nbt.getInt("glow_color_override", -1));
         this.setBrightness(nbt.get("brightness", Brightness.CODEC).orElse(null));
     }
 
@@ -701,6 +677,7 @@ public abstract class DisplayEntity extends Entity {
         public static final byte RIGHT_ALIGNMENT_FLAG = 16;
         private static final byte INITIAL_TEXT_OPACITY = -1;
         public static final int INITIAL_BACKGROUND = 1073741824;
+        private static final int field_57578 = 200;
         private static final TrackedData<Text> TEXT = DataTracker.registerData(DisplayEntity.TextDisplayEntity.class, TrackedDataHandlerRegistry.TEXT_COMPONENT);
         private static final TrackedData<Integer> LINE_WIDTH = DataTracker.registerData(
             DisplayEntity.TextDisplayEntity.class, TrackedDataHandlerRegistry.INTEGER
@@ -781,24 +758,15 @@ public abstract class DisplayEntity extends Entity {
         }
 
         private static byte readFlag(byte flags, NbtCompound nbt, String nbtKey, byte flag) {
-            return nbt.getBoolean(nbtKey) ? (byte)(flags | flag) : flags;
+            return nbt.method_68566(nbtKey, false) ? (byte)(flags | flag) : flags;
         }
 
         @Override
         protected void readCustomDataFromNbt(NbtCompound nbt) {
             super.readCustomDataFromNbt(nbt);
-            if (nbt.contains("line_width", NbtElement.NUMBER_TYPE)) {
-                this.setLineWidth(nbt.getInt("line_width"));
-            }
-
-            if (nbt.contains("text_opacity", NbtElement.NUMBER_TYPE)) {
-                this.setTextOpacity(nbt.getByte("text_opacity"));
-            }
-
-            if (nbt.contains("background", NbtElement.NUMBER_TYPE)) {
-                this.setBackground(nbt.getInt("background"));
-            }
-
+            this.setLineWidth(nbt.getInt("line_width", 200));
+            this.setTextOpacity(nbt.method_68562("text_opacity", (byte)-1));
+            this.setBackground(nbt.getInt("background", 1073741824));
             byte b = readFlag((byte)0, nbt, "shadow", SHADOW_FLAG);
             b = readFlag(b, nbt, "see_through", SEE_THROUGH_FLAG);
             b = readFlag(b, nbt, "default_background", DEFAULT_BACKGROUND_FLAG);

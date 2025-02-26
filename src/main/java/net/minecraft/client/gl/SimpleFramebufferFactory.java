@@ -1,9 +1,9 @@
 package net.minecraft.client.gl;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.util.ClosableFactory;
-import net.minecraft.util.math.ColorHelper;
 
 @Environment(EnvType.CLIENT)
 public record SimpleFramebufferFactory(int width, int height, boolean useDepth, int clearColor) implements ClosableFactory<Framebuffer> {
@@ -12,12 +12,11 @@ public record SimpleFramebufferFactory(int width, int height, boolean useDepth, 
     }
 
     public void prepare(Framebuffer framebuffer) {
-        framebuffer.clear(
-            ColorHelper.getRedFloat(this.clearColor),
-            ColorHelper.getGreenFloat(this.clearColor),
-            ColorHelper.getBlueFloat(this.clearColor),
-            ColorHelper.getAlphaFloat(this.clearColor)
-        );
+        if (this.useDepth) {
+            RenderSystem.getDevice().method_68389().method_68360(framebuffer.getColorAttachment(), this.clearColor, framebuffer.getDepthAttachment(), 1.0);
+        } else {
+            RenderSystem.getDevice().method_68389().method_68359(framebuffer.getColorAttachment(), this.clearColor);
+        }
     }
 
     public void close(Framebuffer framebuffer) {

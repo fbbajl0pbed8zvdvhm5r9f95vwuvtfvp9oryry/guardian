@@ -11,10 +11,10 @@ import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtInt;
 import net.minecraft.nbt.scanner.NbtScanQuery;
 import net.minecraft.nbt.scanner.SelectiveNbtCollector;
@@ -164,40 +164,33 @@ public class StructureLocator {
 
     @Nullable
     private Object2IntMap<Structure> collectStructuresAndReferences(NbtCompound nbt) {
-        if (!nbt.contains("structures", NbtElement.COMPOUND_TYPE)) {
+        Optional<NbtCompound> optional = nbt.getCompound("structures").flatMap(nbtCompoundx -> nbtCompoundx.getCompound("starts"));
+        if (optional.isEmpty()) {
             return null;
         }
 
-        NbtCompound nbtCompound = nbt.getCompound("structures");
-        if (!nbtCompound.contains("starts", NbtElement.COMPOUND_TYPE)) {
-            return null;
-        }
-
-        NbtCompound nbtCompound2 = nbtCompound.getCompound("starts");
-        if (nbtCompound2.isEmpty()) {
+        NbtCompound nbtCompound = optional.get();
+        if (nbtCompound.isEmpty()) {
             return Object2IntMaps.emptyMap();
         }
 
         Object2IntMap<Structure> object2IntMap = new Object2IntOpenHashMap<>();
         Registry<Structure> registry = this.registryManager.getOrThrow(RegistryKeys.STRUCTURE);
-
-        for (String string : nbtCompound2.getKeys()) {
+        nbtCompound.method_68561((string, nbtElement) -> {
             Identifier identifier = Identifier.tryParse(string);
             if (identifier != null) {
                 Structure structure = registry.get(identifier);
                 if (structure != null) {
-                    NbtCompound nbtCompound3 = nbtCompound2.getCompound(string);
-                    if (!nbtCompound3.isEmpty()) {
-                        String string2 = nbtCompound3.getString("id");
-                        if (!"INVALID".equals(string2)) {
-                            int i = nbtCompound3.getInt("references");
+                    nbtElement.method_68571().ifPresent(nbtCompoundx -> {
+                        String stringx = nbtCompoundx.method_68564("id", "");
+                        if (!"INVALID".equals(stringx)) {
+                            int i = nbtCompoundx.getInt("references", 0);
                             object2IntMap.put(structure, i);
                         }
-                    }
+                    });
                 }
             }
-        }
-
+        });
         return object2IntMap;
     }
 

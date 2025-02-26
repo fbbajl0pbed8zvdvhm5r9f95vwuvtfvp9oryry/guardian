@@ -12,7 +12,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.Util;
@@ -47,17 +46,14 @@ public class ServerList {
                 return;
             }
 
-            NbtList nbtList = nbtCompound.getList("servers", NbtElement.COMPOUND_TYPE);
-
-            for (int i = 0; i < nbtList.size(); i++) {
-                NbtCompound nbtCompound2 = nbtList.getCompound(i);
-                ServerInfo serverInfo = ServerInfo.fromNbt(nbtCompound2);
-                if (nbtCompound2.getBoolean("hidden")) {
+            nbtCompound.method_68569("servers").method_68589().forEach(nbtCompoundx -> {
+                ServerInfo serverInfo = ServerInfo.fromNbt(nbtCompoundx);
+                if (nbtCompoundx.method_68566("hidden", false)) {
                     this.hiddenServers.add(serverInfo);
                 } else {
                     this.servers.add(serverInfo);
                 }
-            }
+            });
         } catch (Exception exception) {
             LOGGER.error("Couldn't load server list", exception);
         }

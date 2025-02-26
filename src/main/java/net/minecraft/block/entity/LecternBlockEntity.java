@@ -204,7 +204,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, NamedS
         RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
         this.book = nbt.get("Book", ItemStack.CODEC, registryOps).map(itemStack -> this.resolveBook(itemStack, null)).orElse(ItemStack.EMPTY);
         this.pageCount = getPageCount(this.book);
-        this.currentPage = MathHelper.clamp(nbt.getInt("Page"), 0, this.pageCount - 1);
+        this.currentPage = MathHelper.clamp(nbt.getInt("Page", 0), 0, this.pageCount - 1);
     }
 
     @Override

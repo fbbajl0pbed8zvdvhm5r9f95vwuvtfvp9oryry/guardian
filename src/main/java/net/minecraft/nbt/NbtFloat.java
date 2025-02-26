@@ -5,13 +5,14 @@ import java.io.DataOutput;
 import java.io.IOException;
 import net.minecraft.nbt.scanner.NbtScanner;
 import net.minecraft.nbt.visitor.NbtElementVisitor;
+import net.minecraft.nbt.visitor.StringNbtWriter;
 import net.minecraft.util.math.MathHelper;
 
 /**
  * Represents an NBT 32-bit floating-point number. Its type is {@value NbtElement#FLOAT_TYPE}.
  * Instances are immutable.
  */
-public class NbtFloat extends AbstractNbtNumber {
+public record NbtFloat(float value) implements AbstractNbtNumber {
     private static final int SIZE = 12;
     /**
      * The NBT float representing {@code 0.0f}.
@@ -46,16 +47,10 @@ public class NbtFloat extends AbstractNbtNumber {
         public String getCommandFeedbackName() {
             return "TAG_Float";
         }
-
-        @Override
-        public boolean isImmutable() {
-            return true;
-        }
     };
-    private final float value;
 
-    private NbtFloat(float value) {
-        this.value = value;
+    @Deprecated(forRemoval = true)
+    public NbtFloat {
     }
 
     /**
@@ -87,16 +82,6 @@ public class NbtFloat extends AbstractNbtNumber {
 
     public NbtFloat copy() {
         return this;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        return this == o ? true : o instanceof NbtFloat && this.value == ((NbtFloat)o).value;
-    }
-
-    @Override
-    public int hashCode() {
-        return Float.floatToIntBits(this.value);
     }
 
     @Override
@@ -142,6 +127,13 @@ public class NbtFloat extends AbstractNbtNumber {
     @Override
     public NbtScanner.Result doAccept(NbtScanner visitor) {
         return visitor.visitFloat(this.value);
+    }
+
+    @Override
+    public String toString() {
+        StringNbtWriter stringNbtWriter = new StringNbtWriter();
+        stringNbtWriter.visitFloat(this);
+        return stringNbtWriter.method_68659();
     }
 }
 

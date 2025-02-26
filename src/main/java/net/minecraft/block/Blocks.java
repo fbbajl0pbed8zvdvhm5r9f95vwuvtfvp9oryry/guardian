@@ -822,6 +822,7 @@ public class Blocks {
             .breakInstantly()
             .sounds(BlockSoundGroup.GRASS)
             .burnable()
+            .offset(AbstractBlock.OffsetType.XYZ)
             .pistonBehavior(PistonBehavior.DESTROY)
     );
     public static final Block TALL_DRY_GRASS = register(
@@ -834,6 +835,7 @@ public class Blocks {
             .breakInstantly()
             .sounds(BlockSoundGroup.GRASS)
             .burnable()
+            .offset(AbstractBlock.OffsetType.XYZ)
             .pistonBehavior(PistonBehavior.DESTROY)
     );
     public static final Block SEAGRASS = register(
@@ -6397,7 +6399,12 @@ public class Blocks {
     public static final Block LEAF_LITTER = register(
         "leaf_litter",
         LeafLitterBlock::new,
-        AbstractBlock.Settings.create().mapColor(MapColor.BROWN).noCollision().sounds(BlockSoundGroup.LEAF_LITTER).pistonBehavior(PistonBehavior.DESTROY)
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.BROWN)
+            .replaceable()
+            .noCollision()
+            .sounds(BlockSoundGroup.LEAF_LITTER)
+            .pistonBehavior(PistonBehavior.DESTROY)
     );
     public static final Block MOSS_BLOCK = register(
         "moss_block",

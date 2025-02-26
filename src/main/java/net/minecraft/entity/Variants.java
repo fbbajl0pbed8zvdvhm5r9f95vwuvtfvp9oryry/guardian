@@ -21,15 +21,13 @@ public class Variants {
     }
 
     public static <T> void writeVariantToNbt(NbtCompound nbt, RegistryEntry<T> variantEntry) {
-        variantEntry.getKey().ifPresent(key -> nbt.putString("variant", key.getValue().toString()));
+        variantEntry.getKey().ifPresent(key -> nbt.put("variant", Identifier.CODEC, key.getValue()));
     }
 
     public static <T> Optional<RegistryEntry<T>> readVariantFromNbt(
         NbtCompound nbt, DynamicRegistryManager registries, RegistryKey<? extends Registry<T>> registryRef
     ) {
-        return Optional.ofNullable(Identifier.tryParse(nbt.getString("variant")))
-            .map(id -> RegistryKey.of(registryRef, id))
-            .flatMap(registries::getOptionalEntry);
+        return nbt.get("variant", Identifier.CODEC).map(id -> RegistryKey.of(registryRef, id)).flatMap(registries::getOptionalEntry);
     }
 }
 

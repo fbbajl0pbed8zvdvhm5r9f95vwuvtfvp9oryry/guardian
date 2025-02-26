@@ -77,6 +77,7 @@ public class RabbitEntity extends AnimalEntity {
     public static final double ESCAPE_DANGER_SPEED = 2.2;
     public static final double MELEE_ATTACK_SPEED = 1.4;
     private static final TrackedData<Integer> VARIANT = DataTracker.registerData(RabbitEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final int field_57616 = 0;
     private static final Identifier KILLER_BUNNY = Identifier.ofVanilla("killer_bunny");
     private static final int field_51585 = 3;
     private static final int field_51586 = 5;
@@ -87,7 +88,7 @@ public class RabbitEntity extends AnimalEntity {
     private int jumpDuration;
     private boolean lastOnGround;
     private int ticksUntilJump;
-    int moreCarrotTicks;
+    int moreCarrotTicks = 0;
 
     public RabbitEntity(EntityType<? extends RabbitEntity> entityType, World world) {
         super(entityType, world);
@@ -175,7 +176,7 @@ public class RabbitEntity extends AnimalEntity {
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
-        builder.add(VARIANT, RabbitEntity.Variant.BROWN.index);
+        builder.add(VARIANT, RabbitEntity.Variant.field_57617.index);
     }
 
     @Override
@@ -286,8 +287,8 @@ public class RabbitEntity extends AnimalEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setVariant(nbt.get("RabbitType", RabbitEntity.Variant.INDEX_CODEC).orElse(RabbitEntity.Variant.BROWN));
-        this.moreCarrotTicks = nbt.getInt("MoreCarrotTicks");
+        this.setVariant(nbt.get("RabbitType", RabbitEntity.Variant.INDEX_CODEC).orElse(RabbitEntity.Variant.field_57617));
+        this.moreCarrotTicks = nbt.getInt("MoreCarrotTicks", 0);
     }
 
     protected SoundEvent getJumpSound() {
@@ -624,8 +625,9 @@ public class RabbitEntity extends AnimalEntity {
         SALT(5, "salt"),
         EVIL(99, "evil");
 
+        public static final RabbitEntity.Variant field_57617 = BROWN;
         private static final IntFunction<RabbitEntity.Variant> INDEX_MAPPER = ValueLists.createIndexToValueFunction(
-            RabbitEntity.Variant::getIndex, values(), BROWN
+            RabbitEntity.Variant::getIndex, values(), field_57617
         );
         public static final Codec<RabbitEntity.Variant> CODEC = StringIdentifiable.createCodec(RabbitEntity.Variant::values);
         @Deprecated

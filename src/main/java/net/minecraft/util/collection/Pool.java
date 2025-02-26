@@ -1,12 +1,14 @@
 package net.minecraft.util.collection;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.random.Random;
@@ -53,6 +55,10 @@ public final class Pool<E> {
 
     public boolean isEmpty() {
         return this.entries.isEmpty();
+    }
+
+    public <T> Pool<T> method_68256(Function<E, T> function) {
+        return new Pool(Lists.transform(this.entries, weighted -> weighted.method_68255((Function<E, E>)function)));
     }
 
     public Optional<E> getOrEmpty(Random random) {

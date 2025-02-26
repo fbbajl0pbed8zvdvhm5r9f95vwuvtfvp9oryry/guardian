@@ -319,7 +319,7 @@ public class EndCityGenerator {
                 StructurePieceType.END_CITY,
                 nbt,
                 manager,
-                id -> createPlacementData(nbt.getBoolean("OW"), nbt.get("Rot", BlockRotation.ENUM_NAME_CODEC).orElseThrow())
+                id -> createPlacementData(nbt.method_68566("OW", false), nbt.get("Rot", BlockRotation.ENUM_NAME_CODEC).orElseThrow())
             );
         }
 

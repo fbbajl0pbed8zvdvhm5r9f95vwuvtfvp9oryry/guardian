@@ -5,12 +5,13 @@ import java.io.DataOutput;
 import java.io.IOException;
 import net.minecraft.nbt.scanner.NbtScanner;
 import net.minecraft.nbt.visitor.NbtElementVisitor;
+import net.minecraft.nbt.visitor.StringNbtWriter;
 
 /**
  * Represents an NBT 64-bit integer. Its type is {@value NbtElement#LONG_TYPE}.
  * Instances are immutable.
  */
-public class NbtLong extends AbstractNbtNumber {
+public record NbtLong(long value) implements AbstractNbtNumber {
     private static final int SIZE = 16;
     public static final NbtType<NbtLong> TYPE = new NbtType.OfFixedSize<NbtLong>() {
         public NbtLong read(DataInput dataInput, NbtSizeTracker nbtSizeTracker) throws IOException {
@@ -41,16 +42,10 @@ public class NbtLong extends AbstractNbtNumber {
         public String getCommandFeedbackName() {
             return "TAG_Long";
         }
-
-        @Override
-        public boolean isImmutable() {
-            return true;
-        }
     };
-    private final long value;
 
-    NbtLong(long value) {
-        this.value = value;
+    @Deprecated(forRemoval = true)
+    public NbtLong {
     }
 
     /**
@@ -82,16 +77,6 @@ public class NbtLong extends AbstractNbtNumber {
 
     public NbtLong copy() {
         return this;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        return this == o ? true : o instanceof NbtLong && this.value == ((NbtLong)o).value;
-    }
-
-    @Override
-    public int hashCode() {
-        return (int)(this.value ^ this.value >>> 32);
     }
 
     @Override
@@ -137,6 +122,13 @@ public class NbtLong extends AbstractNbtNumber {
     @Override
     public NbtScanner.Result doAccept(NbtScanner visitor) {
         return visitor.visitLong(this.value);
+    }
+
+    @Override
+    public String toString() {
+        StringNbtWriter stringNbtWriter = new StringNbtWriter();
+        stringNbtWriter.visitLong(this);
+        return stringNbtWriter.method_68659();
     }
 
     static class Cache {

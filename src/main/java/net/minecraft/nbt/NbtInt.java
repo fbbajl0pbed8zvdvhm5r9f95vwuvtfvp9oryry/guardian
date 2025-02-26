@@ -5,12 +5,13 @@ import java.io.DataOutput;
 import java.io.IOException;
 import net.minecraft.nbt.scanner.NbtScanner;
 import net.minecraft.nbt.visitor.NbtElementVisitor;
+import net.minecraft.nbt.visitor.StringNbtWriter;
 
 /**
  * Represents an NBT 32-bit integer. Its type is {@value NbtElement#INT_TYPE}.
  * Instances are immutable.
  */
-public class NbtInt extends AbstractNbtNumber {
+public record NbtInt(int value) implements AbstractNbtNumber {
     private static final int SIZE = 12;
     public static final NbtType<NbtInt> TYPE = new NbtType.OfFixedSize<NbtInt>() {
         public NbtInt read(DataInput dataInput, NbtSizeTracker nbtSizeTracker) throws IOException {
@@ -41,16 +42,10 @@ public class NbtInt extends AbstractNbtNumber {
         public String getCommandFeedbackName() {
             return "TAG_Int";
         }
-
-        @Override
-        public boolean isImmutable() {
-            return true;
-        }
     };
-    private final int value;
 
-    NbtInt(int value) {
-        this.value = value;
+    @Deprecated(forRemoval = true)
+    public NbtInt {
     }
 
     /**
@@ -82,16 +77,6 @@ public class NbtInt extends AbstractNbtNumber {
 
     public NbtInt copy() {
         return this;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        return this == o ? true : o instanceof NbtInt && this.value == ((NbtInt)o).value;
-    }
-
-    @Override
-    public int hashCode() {
-        return this.value;
     }
 
     @Override
@@ -137,6 +122,13 @@ public class NbtInt extends AbstractNbtNumber {
     @Override
     public NbtScanner.Result doAccept(NbtScanner visitor) {
         return visitor.visitInt(this.value);
+    }
+
+    @Override
+    public String toString() {
+        StringNbtWriter stringNbtWriter = new StringNbtWriter();
+        stringNbtWriter.visitInt(this);
+        return stringNbtWriter.method_68659();
     }
 
     static class Cache {

@@ -2,22 +2,27 @@ package net.minecraft.client.render;
 
 import com.mojang.blaze3d.systems.ProjectionType;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.jtracy.TracyClient;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
+import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
+import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_10882;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.enums.CameraSubmersionType;
 import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.PostEffectProcessor;
-import net.minecraft.client.gl.ShaderLoader;
 import net.minecraft.client.gl.ShaderPipelines;
+import net.minecraft.client.gl.Type;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.InGameOverlayRenderer;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
@@ -65,6 +70,7 @@ import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
 import net.minecraft.util.profiler.ScopedProfiler;
 import net.minecraft.world.GameMode;
+import org.apache.commons.io.IOUtils;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Quaternionf;
@@ -181,17 +187,28 @@ public class GameRenderer implements AutoCloseable {
         if (!(f < 1.0F)) {
             PostEffectProcessor postEffectProcessor = this.client.getShaderLoader().loadPostEffect(BLUR_ID, DefaultFramebufferSet.MAIN_ONLY);
             if (postEffectProcessor != null) {
-                postEffectProcessor.setUniforms("Radius", f);
-                postEffectProcessor.render(this.client.getFramebuffer(), this.pool);
+                postEffectProcessor.render(this.client.getFramebuffer(), this.pool, autoCloseable -> autoCloseable.method_68416("Radius", f));
             }
         }
     }
 
     public void preloadPrograms(ResourceFactory factory) {
-        try {
-            this.client.getShaderLoader().preload(factory, ShaderPipelines.GUI, ShaderPipelines.GUI_OVERLAY, ShaderPipelines.GUI_TEXTURED_OVERLAY);
-        } catch (IOException | ShaderLoader.LoadException exception) {
-            throw new RuntimeException("Could not preload shaders for loading UI", exception);
+        class_10882 lvt2 = RenderSystem.getDevice();
+        BiFunction<Identifier, Type, String> biFunction = (identifier, type) -> {
+            Identifier identifier2 = type.createFinder().toResourcePath(identifier);
+
+            try (Reader reader = factory.getResourceOrThrow(identifier2).getReader()) {
+                return IOUtils.toString(reader);
+            } catch (IOException iOException) {
+                LOGGER.error("Coudln't preload {} shader {}: {}", type, identifier, iOException);
+                return null;
+            }
+        };
+        lvt2.method_68390(ShaderPipelines.GUI, biFunction);
+        lvt2.method_68390(ShaderPipelines.GUI_OVERLAY, biFunction);
+        lvt2.method_68390(ShaderPipelines.GUI_TEXTURED_OVERLAY, biFunction);
+        if (TracyClient.isAvailable()) {
+            lvt2.method_68390(ShaderPipelines.field_57928, biFunction);
         }
     }
 
@@ -459,7 +476,6 @@ public class GameRenderer implements AutoCloseable {
             boolean bl = this.client.isFinishedLoading();
             int i = (int)(this.client.mouse.getX() * this.client.getWindow().getScaledWidth() / this.client.getWindow().getWidth());
             int j = (int)(this.client.mouse.getY() * this.client.getWindow().getScaledHeight() / this.client.getWindow().getHeight());
-            RenderSystem.viewport(0, 0, this.client.getWindow().getFramebufferWidth(), this.client.getWindow().getFramebufferHeight());
             if (bl && tick && this.client.world != null) {
                 profiler.push("level");
                 this.renderWorld(tickCounter);
@@ -471,15 +487,14 @@ public class GameRenderer implements AutoCloseable {
                         .getShaderLoader()
                         .loadPostEffect(this.postProcessorId, DefaultFramebufferSet.MAIN_ONLY);
                     if (postEffectProcessor != null) {
-                        postEffectProcessor.render(this.client.getFramebuffer(), this.pool);
+                        postEffectProcessor.render(this.client.getFramebuffer(), this.pool, null);
                     }
                 }
-
-                this.client.getFramebuffer().beginWrite(true);
             }
 
             Window window = this.client.getWindow();
-            RenderSystem.clear(256);
+            Framebuffer framebuffer = this.client.getFramebuffer();
+            RenderSystem.getDevice().method_68389().method_68358(framebuffer.getDepthAttachment(), 1.0);
             Matrix4f matrix4f = new Matrix4f()
                 .setOrtho(
                     0.0F,
@@ -503,7 +518,7 @@ public class GameRenderer implements AutoCloseable {
 
                 this.client.inGameHud.render(drawContext, tickCounter);
                 drawContext.draw();
-                RenderSystem.clear(256);
+                RenderSystem.getDevice().method_68389().method_68358(framebuffer.getDepthAttachment(), 1.0);
                 profiler.pop();
             }
 
@@ -689,11 +704,10 @@ public class GameRenderer implements AutoCloseable {
         Quaternionf quaternionf = camera.getRotation().conjugate(new Quaternionf());
         Matrix4f matrix4f3 = new Matrix4f().rotation(quaternionf);
         this.client.worldRenderer.setupFrustum(camera.getPos(), matrix4f3, matrix4f2);
-        this.client.getFramebuffer().beginWrite(true);
         this.client.worldRenderer.render(this.pool, renderTickCounter, bl, camera, this, matrix4f3, matrix4f);
         profiler.swap("hand");
         if (this.renderHand) {
-            RenderSystem.clear(256);
+            RenderSystem.getDevice().method_68389().method_68358(this.client.getFramebuffer().getDepthAttachment(), 1.0);
             this.renderHand(camera, f, matrix4f3);
         }
 

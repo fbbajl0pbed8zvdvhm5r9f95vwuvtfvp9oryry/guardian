@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -24,7 +25,6 @@ import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registry;
@@ -250,7 +250,7 @@ public class WorldUpdater implements AutoCloseable {
                 NbtCompound nbtCompound2 = versionedChunkStorage.updateChunkNbt(
                     registryKey, () -> WorldUpdater.this.persistentStateManager, nbtCompound, chunkGenerator.getCodecKey()
                 );
-                ChunkPos chunkPos2 = new ChunkPos(nbtCompound2.getInt("xPos"), nbtCompound2.getInt("zPos"));
+                ChunkPos chunkPos2 = new ChunkPos(nbtCompound2.getInt("xPos", 0), nbtCompound2.getInt("zPos", 0));
                 if (!chunkPos2.equals(chunkPos)) {
                     WorldUpdater.LOGGER.warn("Chunk {} has invalid position {}", chunkPos, chunkPos2);
                 }
@@ -261,14 +261,17 @@ public class WorldUpdater implements AutoCloseable {
                     nbtCompound2.remove("Heightmaps");
                     bl = bl || nbtCompound2.contains("isLightOn");
                     nbtCompound2.remove("isLightOn");
-                    NbtList nbtList = nbtCompound2.getList("sections", NbtElement.COMPOUND_TYPE);
+                    NbtList nbtList = nbtCompound2.method_68569("sections");
 
                     for (int j = 0; j < nbtList.size(); j++) {
-                        NbtCompound nbtCompound3 = nbtList.getCompound(j);
-                        bl = bl || nbtCompound3.contains("BlockLight");
-                        nbtCompound3.remove("BlockLight");
-                        bl = bl || nbtCompound3.contains("SkyLight");
-                        nbtCompound3.remove("SkyLight");
+                        Optional<NbtCompound> optional = nbtList.getCompound(j);
+                        if (!optional.isEmpty()) {
+                            NbtCompound nbtCompound3 = optional.get();
+                            bl = bl || nbtCompound3.contains("BlockLight");
+                            nbtCompound3.remove("BlockLight");
+                            bl = bl || nbtCompound3.contains("SkyLight");
+                            nbtCompound3.remove("SkyLight");
+                        }
                     }
                 }
 

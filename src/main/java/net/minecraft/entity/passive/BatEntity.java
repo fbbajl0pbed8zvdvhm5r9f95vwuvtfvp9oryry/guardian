@@ -41,6 +41,7 @@ public class BatEntity extends AmbientEntity {
     private static final TrackedData<Byte> BAT_FLAGS = DataTracker.registerData(BatEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final int ROOSTING_FLAG = 1;
     private static final TargetPredicate CLOSE_PLAYER_PREDICATE = TargetPredicate.createNonAttackable().setBaseMaxDistance(4.0);
+    private static final byte field_57597 = 0;
     public final AnimationState flyingAnimationState = new AnimationState();
     public final AnimationState roostingAnimationState = new AnimationState();
     @Nullable
@@ -219,7 +220,7 @@ public class BatEntity extends AmbientEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.dataTracker.set(BAT_FLAGS, nbt.getByte("BatFlags"));
+        this.dataTracker.set(BAT_FLAGS, nbt.method_68562("BatFlags", (byte)0));
     }
 
     @Override

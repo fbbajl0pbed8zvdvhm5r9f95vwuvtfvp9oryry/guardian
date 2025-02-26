@@ -16,23 +16,26 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.SortedSet;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_10883;
+import net.minecraft.class_846$class_10896;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.enums.CameraSubmersionType;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gl.GlUniform;
+import net.minecraft.client.gl.GpuBuffer;
 import net.minecraft.client.gl.PostEffectProcessor;
-import net.minecraft.client.gl.ShaderProgram;
+import net.minecraft.client.gl.ShaderPipeline;
 import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.gl.SimpleFramebufferFactory;
-import net.minecraft.client.gl.VertexBuffer;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.client.option.GraphicsMode;
@@ -42,6 +45,7 @@ import net.minecraft.client.render.chunk.ChunkBuilder;
 import net.minecraft.client.render.chunk.ChunkRendererRegionBuilder;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.model.ModelBaker;
+import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.util.Handle;
 import net.minecraft.client.util.ObjectAllocator;
 import net.minecraft.client.util.math.MatrixStack;
@@ -175,7 +179,6 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         this.entityOutlineFramebuffer = new SimpleFramebuffer(
             "Entity Outline", this.client.getWindow().getFramebufferWidth(), this.client.getWindow().getFramebufferHeight(), true
         );
-        this.entityOutlineFramebuffer.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
     }
 
     @Nullable
@@ -195,7 +198,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
 
     public void drawEntityOutlinesFramebuffer() {
         if (this.canDrawEntityOutlines()) {
-            this.entityOutlineFramebuffer.drawInternal();
+            this.entityOutlineFramebuffer.method_68445(this.client.getFramebuffer().getColorAttachment());
         }
     }
 
@@ -467,10 +470,19 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
 
         RenderPass renderPass = frameGraphBuilder.createPass("clear");
         this.framebufferSet.mainFramebuffer = renderPass.transfer(this.framebufferSet.mainFramebuffer);
-        renderPass.setRenderer(() -> {
-            RenderSystem.clearColor(vector4f.x, vector4f.y, vector4f.z, 0.0F);
-            RenderSystem.clear(16640);
-        });
+        renderPass.setRenderer(
+            () -> {
+                Framebuffer framebuffer = this.client.getFramebuffer();
+                RenderSystem.getDevice()
+                    .method_68389()
+                    .method_68360(
+                        framebuffer.getColorAttachment(),
+                        ColorHelper.fromFloats(0.0F, vector4f.x, vector4f.y, vector4f.z),
+                        framebuffer.getDepthAttachment(),
+                        1.0
+                    );
+            }
+        );
         if (!bl2) {
             this.renderSky(frameGraphBuilder, camera, f, fog2);
         }
@@ -478,7 +490,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         this.renderMain(frameGraphBuilder, frustum, camera, positionMatrix, projectionMatrix, fog, renderBlockOutline, bl3, tickCounter, profiler);
         PostEffectProcessor postEffectProcessor2 = this.client.getShaderLoader().loadPostEffect(ENTITY_OUTLINE, DefaultFramebufferSet.MAIN_AND_ENTITY_OUTLINE);
         if (bl3 && postEffectProcessor2 != null) {
-            postEffectProcessor2.render(frameGraphBuilder, i, j, this.framebufferSet);
+            postEffectProcessor2.render(frameGraphBuilder, i, j, this.framebufferSet, null);
         }
 
         this.renderParticles(frameGraphBuilder, camera, f, fog);
@@ -494,7 +506,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
 
         this.renderWeather(frameGraphBuilder, camera.getPos(), f, fog);
         if (postEffectProcessor != null) {
-            postEffectProcessor.render(frameGraphBuilder, i, j, this.framebufferSet);
+            postEffectProcessor.render(frameGraphBuilder, i, j, this.framebufferSet, null);
         }
 
         this.renderLateDebug(frameGraphBuilder, vec3d, fog);
@@ -510,12 +522,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 profiler.pop();
             }
         });
-        this.client.getFramebuffer().beginWrite(false);
         this.renderedEntities.clear();
         this.framebufferSet.clear();
         matrix4fStack.popMatrix();
-        RenderSystem.depthMask(true);
-        RenderSystem.disableBlend();
         RenderSystem.setShaderFog(Fog.DUMMY);
     }
 
@@ -572,13 +581,11 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
 
             if (handle3 != null) {
                 handle3.get().copyDepthFrom(this.client.getFramebuffer());
-                handle.get().beginWrite(false);
             }
 
             if (this.canDrawEntityOutlines() && handle4 != null) {
-                handle4.get().setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-                handle4.get().clear();
-                handle.get().beginWrite(false);
+                Framebuffer framebuffer = handle4.get();
+                RenderSystem.getDevice().method_68389().method_68360(framebuffer.getColorAttachment(), 0, framebuffer.getDepthAttachment(), 1.0);
             }
 
             MatrixStack matrixStack = new MatrixStack();
@@ -702,7 +709,6 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         Handle<Framebuffer> handle = this.framebufferSet.mainFramebuffer;
         renderPass.setRenderer(() -> {
             RenderSystem.setShaderFog(fog);
-            handle.get().beginWrite(false);
             MatrixStack matrixStack = new MatrixStack();
             VertexConsumerProvider.Immediate immediate = this.bufferBuilders.getEntityVertexConsumers();
             this.client.debugRenderer.renderLate(matrixStack, immediate, pos.x, pos.y, pos.z);
@@ -946,39 +952,62 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         boolean bl = renderLayer != RenderLayer.getTranslucent();
         ObjectListIterator<ChunkBuilder.BuiltChunk> objectListIterator = this.builtChunks.listIterator(bl ? 0 : this.builtChunks.size());
         renderLayer.startDrawing();
-        ShaderProgram shaderProgram = renderLayer.getShaderProgram();
-        if (shaderProgram == null) {
-            renderLayer.endDrawing();
-            scopedProfiler.close();
-        } else {
-            shaderProgram.initializeUniforms(VertexFormat.DrawMode.QUADS, viewMatrix, positionMatrix, this.client.getWindow());
-            shaderProgram.bind();
-            GlUniform glUniform = shaderProgram.modelOffset;
+        ShaderPipeline shaderPipeline = renderLayer.method_68495();
 
-            while (bl ? objectListIterator.hasNext() : objectListIterator.hasPrevious()) {
-                ChunkBuilder.BuiltChunk builtChunk = bl ? objectListIterator.next() : objectListIterator.previous();
-                if (!builtChunk.getData().isEmpty(renderLayer)) {
-                    VertexBuffer vertexBuffer = builtChunk.getBuffer(renderLayer);
-                    BlockPos blockPos = builtChunk.getOrigin();
-                    if (glUniform != null) {
-                        glUniform.set((float)(blockPos.getX() - x), (float)(blockPos.getY() - y), (float)(blockPos.getZ() - z));
-                        glUniform.upload();
-                    }
+        try (class_10883 autoCloseable = RenderSystem.getDevice()
+                .method_68389()
+                .method_68368(
+                    renderLayer.method_68494().getColorAttachment(),
+                    OptionalInt.empty(),
+                    renderLayer.method_68494().getDepthAttachment(),
+                    OptionalDouble.empty()
+                )) {
+            autoCloseable.method_68412(shaderPipeline);
 
-                    vertexBuffer.bind();
-                    vertexBuffer.draw();
+            for (int i = 0; i < 12; i++) {
+                DrawableTexture drawableTexture = RenderSystem.getShaderTexture(i);
+                if (drawableTexture != null) {
+                    autoCloseable.method_68414("Sampler" + i, drawableTexture);
                 }
             }
 
-            if (glUniform != null) {
-                glUniform.set(0.0F, 0.0F, 0.0F);
+            ArrayList<class_10883.class_10884> arrayList = new ArrayList<>();
+
+            while (bl ? objectListIterator.hasNext() : objectListIterator.hasPrevious()) {
+                ChunkBuilder.BuiltChunk builtChunk = bl ? objectListIterator.next() : objectListIterator.previous();
+                class_846$class_10896 autoCloseable2 = builtChunk.getBuffer(renderLayer);
+                if (!builtChunk.getData().isEmpty(renderLayer) && autoCloseable2 != null) {
+                    GpuBuffer gpuBuffer;
+                    VertexFormat.IndexType indexType;
+                    if (autoCloseable2.method_68544() == null) {
+                        RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(renderLayer.getDrawMode());
+                        gpuBuffer = shapeIndexBuffer.method_68274(autoCloseable2.method_68546());
+                        indexType = shapeIndexBuffer.getIndexType();
+                    } else {
+                        gpuBuffer = autoCloseable2.method_68544();
+                        indexType = autoCloseable2.method_68547();
+                    }
+
+                    BlockPos blockPos = builtChunk.getOrigin();
+                    arrayList.add(
+                        new class_10883.class_10884(
+                            0,
+                            autoCloseable2.method_68540(),
+                            gpuBuffer,
+                            indexType,
+                            0,
+                            autoCloseable2.method_68546(),
+                            lvt7 -> lvt7.upload("ModelOffset", (float)(blockPos.getX() - x), (float)(blockPos.getY() - y), (float)(blockPos.getZ() - z))
+                        )
+                    );
+                }
             }
 
-            shaderProgram.unbind();
-            VertexBuffer.unbind();
-            scopedProfiler.close();
-            renderLayer.endDrawing();
+            autoCloseable.method_68418(arrayList);
         }
+
+        scopedProfiler.close();
+        renderLayer.endDrawing();
     }
 
     public void captureFrustum() {

@@ -1,5 +1,6 @@
 package net.minecraft.client.font;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -82,16 +83,19 @@ public class BitmapFont implements Font {
 
                     @Override
                     public void upload(int x, int y, DrawableTexture texture) {
-                        texture.replaceWith(
-                            BitmapFontGlyph.this.image,
-                            0,
-                            x,
-                            y,
-                            BitmapFontGlyph.this.width,
-                            BitmapFontGlyph.this.height,
-                            BitmapFontGlyph.this.x,
-                            BitmapFontGlyph.this.y
-                        );
+                        RenderSystem.getDevice()
+                            .method_68389()
+                            .method_68364(
+                                texture,
+                                BitmapFontGlyph.this.image,
+                                0,
+                                x,
+                                y,
+                                BitmapFontGlyph.this.width,
+                                BitmapFontGlyph.this.height,
+                                BitmapFontGlyph.this.x,
+                                BitmapFontGlyph.this.y
+                            );
                     }
 
                     @Override

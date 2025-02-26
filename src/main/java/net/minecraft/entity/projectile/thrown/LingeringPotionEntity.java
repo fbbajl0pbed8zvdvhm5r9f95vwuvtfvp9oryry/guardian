@@ -38,6 +38,7 @@ public class LingeringPotionEntity extends PotionEntity {
 
         areaEffectCloudEntity.setRadius(3.0F);
         areaEffectCloudEntity.setRadiusOnUse(-0.5F);
+        areaEffectCloudEntity.setDuration(600);
         areaEffectCloudEntity.setWaitTime(10);
         areaEffectCloudEntity.setRadiusGrowth(-areaEffectCloudEntity.getRadius() / areaEffectCloudEntity.getDuration());
         areaEffectCloudEntity.copyComponentsFrom(stack);

@@ -57,7 +57,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
@@ -112,20 +111,26 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     private static final long field_30611 = 24000L;
     @VisibleForTesting
     public static final float field_30603 = 0.5F;
+    private static final int field_57709 = 0;
+    private static final byte field_57710 = 0;
+    private static final int field_57711 = 0;
+    private static final int field_57712 = 0;
+    private static final int field_57713 = 0;
+    private static final boolean field_57714 = false;
     private int levelUpTimer;
     private boolean levelingUp;
     @Nullable
     private PlayerEntity lastCustomer;
     private boolean field_30612;
-    private int foodLevel;
+    private int foodLevel = 0;
     private final VillagerGossips gossip = new VillagerGossips();
     private long gossipStartTime;
-    private long lastGossipDecayTime;
-    private int experience;
-    private long lastRestockTime;
-    private int restocksToday;
+    private long lastGossipDecayTime = 0L;
+    private int experience = 0;
+    private long lastRestockTime = 0L;
+    private int restocksToday = 0;
     private long lastRestockCheckTime;
-    private boolean natural;
+    private boolean natural = false;
     private static final ImmutableList<MemoryModuleType<?>> MEMORY_MODULES = ImmutableList.of(
         MemoryModuleType.HOME,
         MemoryModuleType.JOB_SITE,
@@ -536,26 +541,18 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         this.dataTracker.set(VILLAGER_DATA, nbt.get("VillagerData", VillagerData.CODEC).orElseGet(VillagerEntity::createVillagerData));
-        if (nbt.contains("FoodLevel", NbtElement.BYTE_TYPE)) {
-            this.foodLevel = nbt.getByte("FoodLevel");
-        }
-
+        this.foodLevel = nbt.method_68562("FoodLevel", (byte)0);
         this.gossip.clear();
         nbt.get("Gossips", VillagerGossips.CODEC).ifPresent(this.gossip::add);
-        if (nbt.contains("Xp", NbtElement.INT_TYPE)) {
-            this.experience = nbt.getInt("Xp");
-        }
-
-        this.lastRestockTime = nbt.getLong("LastRestock");
-        this.lastGossipDecayTime = nbt.getLong("LastGossipDecay");
+        this.experience = nbt.getInt("Xp", 0);
+        this.lastRestockTime = nbt.getLong("LastRestock", 0L);
+        this.lastGossipDecayTime = nbt.getLong("LastGossipDecay", 0L);
         if (this.getWorld() instanceof ServerWorld) {
             this.reinitializeBrain((ServerWorld)this.getWorld());
         }
 
-        this.restocksToday = nbt.getInt("RestocksToday");
-        if (nbt.contains("AssignProfessionWhenSpawned")) {
-            this.natural = nbt.getBoolean("AssignProfessionWhenSpawned");
-        }
+        this.restocksToday = nbt.getInt("RestocksToday", 0);
+        this.natural = nbt.method_68566("AssignProfessionWhenSpawned", false);
     }
 
     @Override

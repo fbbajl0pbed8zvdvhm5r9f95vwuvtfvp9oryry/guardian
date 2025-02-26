@@ -32,7 +32,7 @@ public class MarkerEntity extends Entity {
 
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
-        this.data = nbt.getCompound("data");
+        this.data = nbt.method_68568("data");
     }
 
     @Override

@@ -49,13 +49,19 @@ import org.slf4j.Logger;
 
 public class FallingBlockEntity extends Entity {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private BlockState block = Blocks.SAND.getDefaultState();
-    public int timeFalling;
+    private static final BlockState field_57654 = Blocks.SAND.getDefaultState();
+    private static final int field_57655 = 0;
+    private static final float field_57656 = 0.0F;
+    private static final int field_57657 = 40;
+    private static final boolean field_57658 = true;
+    private static final boolean field_57659 = false;
+    private BlockState block = field_57654;
+    public int timeFalling = 0;
     public boolean dropItem = true;
-    private boolean destroyedOnLanding;
+    private boolean destroyedOnLanding = false;
     private boolean hurtEntities;
     private int fallHurtMax = 40;
-    private float fallHurtAmount;
+    private float fallHurtAmount = 0.0F;
     @Nullable
     public NbtCompound blockEntityData;
     public boolean shouldDupe;
@@ -203,10 +209,7 @@ public class FallingBlockEntity extends Entity {
                                         BlockEntity blockEntity = this.getWorld().getBlockEntity(blockPos);
                                         if (blockEntity != null) {
                                             NbtCompound nbtCompound = blockEntity.createNbt(this.getWorld().getRegistryManager());
-
-                                            for (String string : this.blockEntityData.getKeys()) {
-                                                nbtCompound.put(string, this.blockEntityData.get(string).copy());
-                                            }
+                                            this.blockEntityData.method_68561((string, nbtElement) -> nbtCompound.put(string, nbtElement.copy()));
 
                                             try {
                                                 blockEntity.read(nbtCompound, this.getWorld().getRegistryManager());
@@ -296,25 +299,15 @@ public class FallingBlockEntity extends Entity {
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        this.block = nbt.get("BlockState", BlockState.CODEC, registryOps).orElse(Blocks.SAND.getDefaultState());
-        this.timeFalling = nbt.getInt("Time");
-        if (nbt.contains("HurtEntities", NbtElement.NUMBER_TYPE)) {
-            this.hurtEntities = nbt.getBoolean("HurtEntities");
-            this.fallHurtAmount = nbt.getFloat("FallHurtAmount");
-            this.fallHurtMax = nbt.getInt("FallHurtMax");
-        } else if (this.block.isIn(BlockTags.ANVIL)) {
-            this.hurtEntities = true;
-        }
-
-        if (nbt.contains("DropItem", NbtElement.NUMBER_TYPE)) {
-            this.dropItem = nbt.getBoolean("DropItem");
-        }
-
-        if (nbt.contains("TileEntityData", NbtElement.COMPOUND_TYPE)) {
-            this.blockEntityData = nbt.getCompound("TileEntityData").copy();
-        }
-
-        this.destroyedOnLanding = nbt.getBoolean("CancelDrop");
+        this.block = nbt.get("BlockState", BlockState.CODEC, registryOps).orElse(field_57654);
+        this.timeFalling = nbt.getInt("Time", 0);
+        boolean bl = this.block.isIn(BlockTags.ANVIL);
+        this.hurtEntities = nbt.method_68566("HurtEntities", bl);
+        this.fallHurtAmount = nbt.getFloat("FallHurtAmount", 0.0F);
+        this.fallHurtMax = nbt.getInt("FallHurtMax", 40);
+        this.dropItem = nbt.method_68566("DropItem", true);
+        this.blockEntityData = nbt.getCompound("TileEntityData").map(NbtCompound::copy).orElse(null);
+        this.destroyedOnLanding = nbt.method_68566("CancelDrop", false);
     }
 
     public void setHurtEntities(float fallHurtAmount, int fallHurtMax) {

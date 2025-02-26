@@ -13,7 +13,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.DamageTypeTags;
@@ -33,6 +32,7 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
     private static final String FUSE_NBT_KEY = "fuse";
     private static final float DEFAULT_EXPLOSION_POWER = 4.0F;
     private static final float DEFAULT_EXPLOSION_SPEED_FACTOR = 1.0F;
+    private static final int field_57753 = -1;
     @Nullable
     private DamageSource damageSource;
     private int fuseTicks = -1;
@@ -186,17 +186,9 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        if (nbt.contains("fuse", NbtElement.NUMBER_TYPE)) {
-            this.fuseTicks = nbt.getInt("fuse");
-        }
-
-        if (nbt.contains("explosion_power", NbtElement.NUMBER_TYPE)) {
-            this.explosionPower = MathHelper.clamp(nbt.getFloat("explosion_power"), 0.0F, 128.0F);
-        }
-
-        if (nbt.contains("explosion_speed_factor", NbtElement.NUMBER_TYPE)) {
-            this.explosionSpeedFactor = MathHelper.clamp(nbt.getFloat("explosion_speed_factor"), 0.0F, 128.0F);
-        }
+        this.fuseTicks = nbt.getInt("fuse", -1);
+        this.explosionPower = MathHelper.clamp(nbt.getFloat("explosion_power", 4.0F), 0.0F, 128.0F);
+        this.explosionSpeedFactor = MathHelper.clamp(nbt.getFloat("explosion_speed_factor", 1.0F), 0.0F, 128.0F);
     }
 
     @Override

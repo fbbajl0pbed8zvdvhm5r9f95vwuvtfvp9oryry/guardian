@@ -15,6 +15,7 @@ import net.minecraft.command.argument.NbtPathArgumentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.NbtString;
 import net.minecraft.registry.RegistryOps;
 import net.minecraft.server.command.ServerCommandSource;
 import org.slf4j.Logger;
@@ -122,7 +123,7 @@ public class NbtTextContent implements TextContent {
                     }
                 }).reduce((accumulator, current) -> accumulator.append(text).append(current)).orElseGet(Text::empty);
             } else {
-                Stream<String> stream2 = stream.map(NbtElement::asString);
+                Stream<String> stream2 = stream.map(NbtTextContent::method_68667);
                 return Texts.parse(source, this.separator, sender, depth)
                     .map(textx -> stream2.map(Text::literal).reduce((accumulator, current) -> accumulator.append(textx).append(current)).orElseGet(Text::empty))
                     .orElseGet(() -> Text.literal(stream2.collect(Collectors.joining(", "))));
@@ -130,6 +131,10 @@ public class NbtTextContent implements TextContent {
         } else {
             return Text.empty();
         }
+    }
+
+    private static String method_68667(NbtElement nbtElement) {
+        return nbtElement instanceof NbtString(String var5) ? var5 : nbtElement.toString();
     }
 
     @Override

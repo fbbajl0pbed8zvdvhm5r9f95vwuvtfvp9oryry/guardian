@@ -789,9 +789,9 @@ public abstract class LivingEntity extends Entity implements Attackable {
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
-        this.setAbsorptionAmountUnclamped(nbt.getFloat("AbsorptionAmount"));
-        if (nbt.contains("attributes", NbtElement.LIST_TYPE) && this.getWorld() != null && !this.getWorld().isClient) {
-            this.getAttributes().readNbt(nbt.getList("attributes", NbtElement.COMPOUND_TYPE));
+        this.setAbsorptionAmountUnclamped(nbt.getFloat("AbsorptionAmount", 0.0F));
+        if (this.getWorld() != null && !this.getWorld().isClient) {
+            nbt.getList("attributes").ifPresent(this.getAttributes()::readNbt);
         }
 
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
@@ -802,27 +802,19 @@ public abstract class LivingEntity extends Entity implements Attackable {
             this.activeStatusEffects.put(statusEffectInstance.getEffectType(), statusEffectInstance);
         }
 
-        if (nbt.contains("Health", NbtElement.NUMBER_TYPE)) {
-            this.setHealth(nbt.getFloat("Health"));
-        }
-
-        this.hurtTime = nbt.getShort("HurtTime");
-        this.deathTime = nbt.getShort("DeathTime");
-        this.lastAttackedTime = nbt.getInt("HurtByTimestamp");
-        if (nbt.contains("Team", NbtElement.STRING_TYPE)) {
-            String string = nbt.getString("Team");
+        this.setHealth(nbt.getFloat("Health", this.getMaxHealth()));
+        this.hurtTime = nbt.method_68565("HurtTime", (short)0);
+        this.deathTime = nbt.method_68565("DeathTime", (short)0);
+        this.lastAttackedTime = nbt.getInt("HurtByTimestamp", 0);
+        nbt.getString("Team").ifPresent(string -> {
             Scoreboard scoreboard = this.getWorld().getScoreboard();
             Team team = scoreboard.getTeam(string);
             boolean bl = team != null && scoreboard.addScoreHolderToTeam(this.getUuidAsString(), team);
             if (!bl) {
                 LOGGER.warn("Unable to add mob to team \"{}\" (that team probably doesn't exist)", string);
             }
-        }
-
-        if (nbt.getBoolean("FallFlying")) {
-            this.setFlag(Entity.GLIDING_FLAG_INDEX, true);
-        }
-
+        });
+        this.setFlag(Entity.GLIDING_FLAG_INDEX, nbt.method_68566("FallFlying", false));
         nbt.get("sleeping_pos", BlockPos.CODEC).ifPresentOrElse(pos -> {
             this.setSleepingPosition(pos);
             this.dataTracker.set(POSE, EntityPose.SLEEPING);
@@ -830,14 +822,11 @@ public abstract class LivingEntity extends Entity implements Attackable {
                 this.setPositionInBed(pos);
             }
         }, this::clearSleepingPosition);
-        if (nbt.contains("Brain", NbtElement.COMPOUND_TYPE)) {
-            this.brain = this.deserializeBrain(new Dynamic<>(NbtOps.INSTANCE, nbt.get("Brain")));
-        }
-
+        nbt.getCompound("Brain").ifPresent(nbtCompound -> this.brain = this.deserializeBrain(new Dynamic<>(NbtOps.INSTANCE, nbtCompound)));
         this.attackingPlayer = LazyEntityReference.fromNbt(nbt, "last_hurt_by_player");
-        this.playerHitTimer = nbt.getInt("last_hurt_by_player_memory_time");
+        this.playerHitTimer = nbt.getInt("last_hurt_by_player_memory_time", 0);
         this.attackerReference = LazyEntityReference.fromNbt(nbt, "last_hurt_by_mob");
-        this.lastAttackedTime = nbt.getInt("ticks_since_last_hurt_by_mob") + this.age;
+        this.lastAttackedTime = nbt.getInt("ticks_since_last_hurt_by_mob", 0) + this.age;
         this.equipment.copyFrom(nbt.get("equipment", EntityEquipment.CODEC, registryOps).orElseGet(EntityEquipment::new));
     }
 

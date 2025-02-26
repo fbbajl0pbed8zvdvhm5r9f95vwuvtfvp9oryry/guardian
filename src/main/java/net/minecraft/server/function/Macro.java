@@ -21,6 +21,7 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtLong;
 import net.minecraft.nbt.NbtShort;
+import net.minecraft.nbt.NbtString;
 import net.minecraft.server.command.AbstractServerCommandSource;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -79,18 +80,16 @@ public class Macro<T extends AbstractServerCommandSource<T>> implements CommandF
         return procedure2;
     }
 
-    private static String toString(NbtElement nbt) {
-        if (nbt instanceof NbtFloat nbtFloat) {
-            return DECIMAL_FORMAT.format(nbtFloat.floatValue());
-        } else if (nbt instanceof NbtDouble nbtDouble) {
-            return DECIMAL_FORMAT.format(nbtDouble.doubleValue());
-        } else if (nbt instanceof NbtByte nbtByte) {
-            return String.valueOf(nbtByte.byteValue());
-        } else if (nbt instanceof NbtShort nbtShort) {
-            return String.valueOf(nbtShort.shortValue());
-        } else {
-            return nbt instanceof NbtLong nbtLong ? String.valueOf(nbtLong.longValue()) : nbt.asString();
-        }
+    private static String toString(NbtElement nbtElement) {
+        return switch (nbtElement) {
+            case NbtFloat(float f) -> DECIMAL_FORMAT.format(f);
+            case NbtDouble(double d) -> DECIMAL_FORMAT.format(d);
+            case NbtByte(byte b) -> String.valueOf(b);
+            case NbtShort(short s) -> String.valueOf(s);
+            case NbtLong(long l) -> String.valueOf(l);
+            case NbtString(String string) -> string;
+            default -> nbtElement.toString();
+        };
     }
 
     private static void addArgumentsByIndices(List<String> arguments, IntList indices, List<String> out) {

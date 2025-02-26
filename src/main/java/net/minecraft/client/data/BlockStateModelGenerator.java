@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableMap.Builder;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -84,6 +85,8 @@ import net.minecraft.state.property.Properties;
 import net.minecraft.state.property.Property;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.Weighted;
 import net.minecraft.util.math.AxisRotation;
 import net.minecraft.util.math.Direction;
 
@@ -101,7 +104,6 @@ public class BlockStateModelGenerator {
     public static final ModelVariantOperator ROTATE_Y_90 = ModelVariantOperator.ROTATION_Y.withValue(AxisRotation.R90);
     public static final ModelVariantOperator ROTATE_Y_180 = ModelVariantOperator.ROTATION_Y.withValue(AxisRotation.R180);
     public static final ModelVariantOperator ROTATE_Y_270 = ModelVariantOperator.ROTATION_Y.withValue(AxisRotation.R270);
-    public static final ModelVariantOperator WEIGHT_2 = ModelVariantOperator.WEIGHT.withValue(2);
     static final Map<Block, BlockStateModelGenerator.StateFactory> BASE_WITH_CUSTOM_GENERATOR = Map.of(
         Blocks.STONE,
         BlockStateModelGenerator::createStoneState,
@@ -223,11 +225,11 @@ public class BlockStateModelGenerator {
     }
 
     static WeightedUnbakedModel createModel(ModelVariant variant) {
-        return new WeightedUnbakedModel(List.of(variant));
+        return new WeightedUnbakedModel(Pool.of(variant));
     }
 
     private static WeightedUnbakedModel createModel(ModelVariant... variants) {
-        return new WeightedUnbakedModel(List.of(variants));
+        return new WeightedUnbakedModel(Pool.of(Arrays.stream(variants).map(modelVariant -> new Weighted<>(modelVariant, 1)).toList()));
     }
 
     static WeightedUnbakedModel createModel(Identifier id) {
@@ -1260,7 +1262,11 @@ public class BlockStateModelGenerator {
     private static WeightedUnbakedModel getBambooBlockStateVariants(int age) {
         String string = "_age" + age;
         return new WeightedUnbakedModel(
-            IntStream.range(1, 5).mapToObj(i -> createModelVariant(ModelIds.getBlockSubModelId(Blocks.BAMBOO, i + string))).collect(Collectors.toList())
+            Pool.of(
+                IntStream.range(1, 5)
+                    .mapToObj(i -> new Weighted<>(createModelVariant(ModelIds.getBlockSubModelId(Blocks.BAMBOO, i + string)), 1))
+                    .collect(Collectors.toList())
+            )
         );
     }
 
@@ -1842,6 +1848,10 @@ public class BlockStateModelGenerator {
         ModelVariant modelVariant2 = createModelVariant(ModelIds.getBlockSubModelId(Blocks.CHORUS_PLANT, "_noside1"));
         ModelVariant modelVariant3 = createModelVariant(ModelIds.getBlockSubModelId(Blocks.CHORUS_PLANT, "_noside2"));
         ModelVariant modelVariant4 = createModelVariant(ModelIds.getBlockSubModelId(Blocks.CHORUS_PLANT, "_noside3"));
+        ModelVariant modelVariant5 = modelVariant.with(UV_LOCK);
+        ModelVariant modelVariant6 = modelVariant2.with(UV_LOCK);
+        ModelVariant modelVariant7 = modelVariant3.with(UV_LOCK);
+        ModelVariant modelVariant8 = modelVariant4.with(UV_LOCK);
         this.blockStateCollector
             .accept(
                 MultipartBlockModelDefinitionCreator.create(Blocks.CHORUS_PLANT)
@@ -1853,51 +1863,68 @@ public class BlockStateModelGenerator {
                     .with(createMultipartConditionBuilder().put(Properties.DOWN, true), weightedUnbakedModel.apply(ROTATE_X_90).apply(UV_LOCK))
                     .with(
                         createMultipartConditionBuilder().put(Properties.NORTH, false),
-                        createModel(modelVariant.with(WEIGHT_2), modelVariant2, modelVariant3, modelVariant4)
+                        new WeightedUnbakedModel(
+                            Pool.of(
+                                new Weighted<>(modelVariant, 2),
+                                new Weighted<>(modelVariant2, 1),
+                                new Weighted<>(modelVariant3, 1),
+                                new Weighted<>(modelVariant4, 1)
+                            )
+                        )
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.EAST, false),
-                        createModel(
-                            modelVariant2.with(ROTATE_Y_90).with(UV_LOCK),
-                            modelVariant3.with(ROTATE_Y_90).with(UV_LOCK),
-                            modelVariant4.with(ROTATE_Y_90).with(UV_LOCK),
-                            modelVariant.with(WEIGHT_2).with(ROTATE_Y_90).with(UV_LOCK)
+                        new WeightedUnbakedModel(
+                            Pool.of(
+                                new Weighted<>(modelVariant6.with(ROTATE_Y_90), 1),
+                                new Weighted<>(modelVariant7.with(ROTATE_Y_90), 1),
+                                new Weighted<>(modelVariant8.with(ROTATE_Y_90), 1),
+                                new Weighted<>(modelVariant5.with(ROTATE_Y_90), 2)
+                            )
                         )
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.SOUTH, false),
-                        createModel(
-                            modelVariant3.with(ROTATE_Y_180).with(UV_LOCK),
-                            modelVariant4.with(ROTATE_Y_180).with(UV_LOCK),
-                            modelVariant.with(WEIGHT_2).with(ROTATE_Y_180).with(UV_LOCK),
-                            modelVariant2.with(ROTATE_Y_180).with(UV_LOCK)
+                        new WeightedUnbakedModel(
+                            Pool.of(
+                                new Weighted<>(modelVariant7.with(ROTATE_Y_180), 1),
+                                new Weighted<>(modelVariant8.with(ROTATE_Y_180), 1),
+                                new Weighted<>(modelVariant5.with(ROTATE_Y_180), 2),
+                                new Weighted<>(modelVariant6.with(ROTATE_Y_180), 1)
+                            )
                         )
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.WEST, false),
-                        createModel(
-                            modelVariant4.with(ROTATE_Y_270).with(UV_LOCK),
-                            modelVariant.with(WEIGHT_2).with(ROTATE_Y_270).with(UV_LOCK),
-                            modelVariant2.with(ROTATE_Y_270).with(UV_LOCK),
-                            modelVariant3.with(ROTATE_Y_270).with(UV_LOCK)
+                        new WeightedUnbakedModel(
+                            Pool.of(
+                                new Weighted<>(modelVariant8.with(ROTATE_Y_270), 1),
+                                new Weighted<>(modelVariant5.with(ROTATE_Y_270), 2),
+                                new Weighted<>(modelVariant6.with(ROTATE_Y_270), 1),
+                                new Weighted<>(modelVariant7.with(ROTATE_Y_270), 1)
+                            )
                         )
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.UP, false),
-                        createModel(
-                            modelVariant.with(WEIGHT_2).with(ROTATE_X_270).with(UV_LOCK),
-                            modelVariant4.with(ROTATE_X_270).with(UV_LOCK),
-                            modelVariant2.with(ROTATE_X_270).with(UV_LOCK),
-                            modelVariant3.with(ROTATE_X_270).with(UV_LOCK)
+                        new WeightedUnbakedModel(
+                            Pool.of(
+                                new Weighted<>(modelVariant5.with(ROTATE_X_270), 2),
+                                new Weighted<>(modelVariant8.with(ROTATE_X_270), 1),
+                                new Weighted<>(modelVariant6.with(ROTATE_X_270), 1),
+                                new Weighted<>(modelVariant7.with(ROTATE_X_270), 1)
+                            )
                         )
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.DOWN, false),
-                        createModel(
-                            modelVariant4.with(ROTATE_X_90).with(UV_LOCK),
-                            modelVariant3.with(ROTATE_X_90).with(UV_LOCK),
-                            modelVariant2.with(ROTATE_X_90).with(UV_LOCK),
-                            modelVariant.with(WEIGHT_2).with(ROTATE_X_90).with(UV_LOCK)
+                        new WeightedUnbakedModel(
+                            Pool.of(
+                                new Weighted<>(modelVariant8.with(ROTATE_X_90), 1),
+                                new Weighted<>(modelVariant7.with(ROTATE_X_90), 1),
+                                new Weighted<>(modelVariant6.with(ROTATE_X_90), 1),
+                                new Weighted<>(modelVariant5.with(ROTATE_X_90), 2)
+                            )
                         )
                     )
             );

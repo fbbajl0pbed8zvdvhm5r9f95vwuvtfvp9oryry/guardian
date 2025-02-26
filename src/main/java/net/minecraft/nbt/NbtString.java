@@ -3,15 +3,18 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
-import java.util.Objects;
+import java.util.Optional;
+import net.minecraft.class_10899;
+import net.minecraft.class_10900;
 import net.minecraft.nbt.scanner.NbtScanner;
 import net.minecraft.nbt.visitor.NbtElementVisitor;
+import net.minecraft.nbt.visitor.StringNbtWriter;
 
 /**
  * Represents an NBT string. Its type is {@value NbtElement#STRING_TYPE}.
  * Instances are immutable.
  */
-public class NbtString implements NbtElement {
+public record NbtString(String value) implements class_10899 {
     private static final int SIZE = 36;
     public static final NbtType<NbtString> TYPE = new NbtType.OfVariableSize<NbtString>() {
         public NbtString read(DataInput dataInput, NbtSizeTracker nbtSizeTracker) throws IOException {
@@ -44,26 +47,19 @@ public class NbtString implements NbtElement {
         public String getCommandFeedbackName() {
             return "TAG_String";
         }
-
-        @Override
-        public boolean isImmutable() {
-            return true;
-        }
     };
     private static final NbtString EMPTY = new NbtString("");
     private static final char DOUBLE_QUOTE = '"';
     private static final char SINGLE_QUOTE = '\'';
     private static final char BACKSLASH = '\\';
     private static final char NULL = '\u0000';
-    private final String value;
+
+    @Deprecated(forRemoval = true)
+    public NbtString {
+    }
 
     public static void skip(DataInput input) throws IOException {
         input.skipBytes(input.readUnsignedShort());
-    }
-
-    private NbtString(String value) {
-        Objects.requireNonNull(value, "Null string not allowed");
-        this.value = value;
     }
 
     /**
@@ -95,7 +91,9 @@ public class NbtString implements NbtElement {
 
     @Override
     public String toString() {
-        return NbtElement.super.asString();
+        StringNbtWriter stringNbtWriter = new StringNbtWriter();
+        stringNbtWriter.visitString(this);
+        return stringNbtWriter.method_68659();
     }
 
     public NbtString copy() {
@@ -103,18 +101,8 @@ public class NbtString implements NbtElement {
     }
 
     @Override
-    public boolean equals(Object o) {
-        return this == o ? true : o instanceof NbtString && Objects.equals(this.value, ((NbtString)o).value);
-    }
-
-    @Override
-    public int hashCode() {
-        return this.value.hashCode();
-    }
-
-    @Override
-    public String asString() {
-        return this.value;
+    public Optional<String> method_68658() {
+        return Optional.of(this.value);
     }
 
     @Override
@@ -133,14 +121,29 @@ public class NbtString implements NbtElement {
      * {@code It is a "Tiny Potato"!} will be escaped as {@code 'It is a "Tiny Potato"!'}.
      */
     public static String escape(String value) {
-        StringBuilder stringBuilder = new StringBuilder(" ");
+        StringBuilder stringBuilder = new StringBuilder();
+        method_68657(value, stringBuilder);
+        return stringBuilder.toString();
+    }
+
+    public static void method_68657(String string, StringBuilder stringBuilder) {
+        int i = stringBuilder.length();
+        stringBuilder.append(' ');
         char c = 0;
 
-        for (int i = 0; i < value.length(); i++) {
-            char d = value.charAt(i);
+        for (int j = 0; j < string.length(); j++) {
+            char d = string.charAt(j);
             if (d == '\\') {
-                stringBuilder.append('\\');
-            } else if (d == '"' || d == '\'') {
+                stringBuilder.append("\\\\");
+            } else if (d != '"' && d != '\'') {
+                String string2 = class_10900.method_68607(d);
+                if (string2 != null) {
+                    stringBuilder.append('\\');
+                    stringBuilder.append(string2);
+                } else {
+                    stringBuilder.append(d);
+                }
+            } else {
                 if (c == 0) {
                     c = (char)(d == '"' ? 39 : 34);
                 }
@@ -148,18 +151,17 @@ public class NbtString implements NbtElement {
                 if (c == d) {
                     stringBuilder.append('\\');
                 }
-            }
 
-            stringBuilder.append(d);
+                stringBuilder.append(d);
+            }
         }
 
         if (c == 0) {
             c = '"';
         }
 
-        stringBuilder.setCharAt(0, c);
+        stringBuilder.setCharAt(i, c);
         stringBuilder.append(c);
-        return stringBuilder.toString();
     }
 
     @Override

@@ -1,13 +1,13 @@
 package net.minecraft.client.font;
 
 import com.mojang.blaze3d.platform.TextureUtil;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.nio.file.Path;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.AbstractTexture;
-import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.DynamicTexture;
 import net.minecraft.client.texture.FilteredTexture;
 import net.minecraft.client.texture.TextureType;
@@ -23,7 +23,7 @@ public class GlyphAtlasTexture extends AbstractTexture implements DynamicTexture
     public GlyphAtlasTexture(Supplier<String> nameSupplier, TextRenderLayerSet textRenderLayers, boolean hasColor) {
         this.hasColor = hasColor;
         this.rootSlot = new GlyphAtlasTexture.Slot(0, 0, 256, 256);
-        this.glTexture = new DrawableTexture(nameSupplier, hasColor ? TextureType.RGBA8 : TextureType.RED8, 256, 256, 1);
+        this.glTexture = RenderSystem.getDevice().method_68388(nameSupplier, hasColor ? TextureType.RGBA8 : TextureType.RED8, 256, 256, 1);
         this.glTexture.setFilter(FilteredTexture.NEAREST, false);
         this.textRenderLayers = textRenderLayers;
     }
@@ -35,7 +35,6 @@ public class GlyphAtlasTexture extends AbstractTexture implements DynamicTexture
         } else {
             GlyphAtlasTexture.Slot slot = this.rootSlot.findSlotFor(glyph);
             if (slot != null && this.glTexture != null) {
-                this.glTexture.bindTexture();
                 glyph.upload(slot.x, slot.y, this.glTexture);
                 float f = 256.0F;
                 float g = 256.0F;

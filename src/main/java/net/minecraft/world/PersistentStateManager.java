@@ -85,7 +85,7 @@ public class PersistentStateManager implements AutoCloseable {
                 RegistryOps<NbtElement> registryOps = this.registries.getOps(NbtOps.INSTANCE);
                 return type.codec()
                     .apply(this.context)
-                    .parse(registryOps, nbtCompound.getCompound("data"))
+                    .parse(registryOps, nbtCompound.get("data"))
                     .resultOrPartial(string -> LOGGER.error("Failed to parse saved data for '{}': {}", type, string))
                     .orElse(null);
             }

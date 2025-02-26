@@ -51,7 +51,8 @@ public class LeafLitterBlock extends PlantBlock implements Segmented {
 
     @Override
     protected boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos) {
-        return sideCoversSmallSquare(world, pos.down(), Direction.UP);
+        BlockPos blockPos = pos.down();
+        return world.getBlockState(blockPos).isSideSolidFullSquare(world, blockPos, Direction.UP);
     }
 
     @Override

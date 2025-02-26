@@ -31,7 +31,6 @@ import net.minecraft.inventory.StackReference;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -62,6 +61,8 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
     private static final int field_30520 = 6000;
     private static final int field_30521 = 14;
     private static final int field_30522 = 4;
+    private static final int field_57700 = -1;
+    private static final int field_57701 = 0;
     private int conversionTimer;
     @Nullable
     private UUID converter;
@@ -69,7 +70,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
     private VillagerGossips gossip;
     @Nullable
     private TradeOfferList offerData;
-    private int experience;
+    private int experience = 0;
 
     public ZombieVillagerEntity(EntityType<? extends ZombieVillagerEntity> entityType, World world) {
         super(entityType, world);
@@ -100,14 +101,16 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
         this.dataTracker.set(VILLAGER_DATA, nbt.get("VillagerData", VillagerData.CODEC).orElseGet(VillagerEntity::createVillagerData));
         this.offerData = nbt.get("Offers", TradeOfferList.CODEC, this.getRegistryManager().getOps(NbtOps.INSTANCE)).orElse(null);
         this.gossip = nbt.get("Gossips", VillagerGossips.CODEC).orElse(null);
-        if (nbt.contains("ConversionTime", NbtElement.NUMBER_TYPE) && nbt.getInt("ConversionTime") > -1) {
+        int i = nbt.getInt("ConversionTime", -1);
+        if (i != -1) {
             UUID uUID = nbt.get("ConversionPlayer", Uuids.INT_STREAM_CODEC).orElse(null);
-            this.setConverting(uUID, nbt.getInt("ConversionTime"));
+            this.setConverting(uUID, i);
+        } else {
+            this.getDataTracker().set(CONVERTING, false);
+            this.conversionTimer = -1;
         }
 
-        if (nbt.contains("Xp", NbtElement.INT_TYPE)) {
-            this.experience = nbt.getInt("Xp");
-        }
+        this.experience = nbt.getInt("Xp", 0);
     }
 
     @Override

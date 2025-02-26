@@ -46,7 +46,7 @@ public class SnowGolemPumpkinFeatureRenderer extends FeatureRenderer<SnowGolemEn
                 VertexConsumer vertexConsumer = snowGolemEntityRenderState.hasOutline && snowGolemEntityRenderState.invisible
                     ? vertexConsumerProvider.getBuffer(RenderLayer.getOutline(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE))
                     : vertexConsumerProvider.getBuffer(RenderLayers.getEntityBlockLayer(blockState));
-                this.blockRenderManager.getModelRenderer().render(matrixStack.peek(), vertexConsumer, blockState, bakedModel, 0.0F, 0.0F, 0.0F, i, j);
+                this.blockRenderManager.getModelRenderer().render(matrixStack.peek(), vertexConsumer, bakedModel, 0.0F, 0.0F, 0.0F, i, j);
                 matrixStack.pop();
             }
         }

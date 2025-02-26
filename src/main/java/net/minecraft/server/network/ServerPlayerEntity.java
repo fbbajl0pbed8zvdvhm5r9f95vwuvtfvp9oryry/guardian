@@ -67,7 +67,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.map.MapState;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.PacketCallbacks;
 import net.minecraft.network.encryption.PublicPlayerSession;
@@ -199,6 +198,8 @@ public class ServerPlayerEntity extends PlayerEntity {
         Identifier.ofVanilla("creative_mode_entity_range"), 2.0, EntityAttributeModifier.Operation.ADD_VALUE
     );
     private static final Text SET_SPAWN_TEXT = Text.translatable("block.minecraft.set_spawn");
+    private static final boolean field_57112 = false;
+    private static final boolean field_57113 = false;
     public ServerPlayNetworkHandler networkHandler;
     public final MinecraftServer server;
     public final ServerPlayerInteractionManager interactionManager;
@@ -221,7 +222,7 @@ public class ServerPlayerEntity extends PlayerEntity {
     @Nullable
     private Entity cameraEntity;
     private boolean inTeleportationState;
-    public boolean seenCredits;
+    public boolean seenCredits = false;
     private final ServerRecipeBook recipeBook;
     @Nullable
     private Vec3d levitationStartPos;
@@ -250,7 +251,7 @@ public class ServerPlayerEntity extends PlayerEntity {
     private final TextStream textStream;
     private boolean filterText;
     private boolean allowServerListing;
-    private boolean spawnExtraParticlesOnFall;
+    private boolean spawnExtraParticlesOnFall = false;
     private SculkShriekerWarningManager sculkShriekerWarningManager = new SculkShriekerWarningManager();
     @Nullable
     private BlockPos startRaidPos;
@@ -415,17 +416,14 @@ public class ServerPlayerEntity extends PlayerEntity {
         super.readCustomDataFromNbt(nbt);
         this.sculkShriekerWarningManager = nbt.get("warden_spawn_tracker", SculkShriekerWarningManager.CODEC).orElseGet(SculkShriekerWarningManager::new);
         this.enteredNetherPos = nbt.get("entered_nether_pos", Vec3d.CODEC).orElse(null);
-        this.seenCredits = nbt.getBoolean("seenCredits");
-        if (nbt.contains("recipeBook", NbtElement.COMPOUND_TYPE)) {
-            this.recipeBook.readNbt(nbt.getCompound("recipeBook"), recipeKey -> this.server.getRecipeManager().get(recipeKey).isPresent());
-        }
-
+        this.seenCredits = nbt.method_68566("seenCredits", false);
+        this.recipeBook.readNbt(nbt.method_68568("recipeBook"), recipeKey -> this.server.getRecipeManager().get(recipeKey).isPresent());
         if (this.isSleeping()) {
             this.wakeUp();
         }
 
         this.respawn = nbt.get("respawn", ServerPlayerEntity.Respawn.CODEC).orElse(null);
-        this.spawnExtraParticlesOnFall = nbt.getBoolean("spawn_extra_particles_on_fall");
+        this.spawnExtraParticlesOnFall = nbt.method_68566("spawn_extra_particles_on_fall", false);
         this.startRaidPos = nbt.get("raid_omen_position", BlockPos.CODEC).orElse(null);
     }
 
@@ -458,34 +456,33 @@ public class ServerPlayerEntity extends PlayerEntity {
         }
     }
 
-    public void readRootVehicle(Optional<NbtCompound> nbt) {
-        if (nbt.isPresent() && nbt.get().contains("RootVehicle", NbtElement.COMPOUND_TYPE) && this.getWorld() instanceof ServerWorld serverWorld) {
-            NbtCompound nbtCompound = nbt.get().getCompound("RootVehicle");
+    public void readRootVehicle(NbtCompound nbtCompound) {
+        Optional<NbtCompound> optional = nbtCompound.getCompound("RootVehicle");
+        if (!optional.isEmpty()) {
+            ServerWorld serverWorld = this.getServerWorld();
             Entity entity = EntityType.loadEntityWithPassengers(
-                nbtCompound.getCompound("Entity"), serverWorld, SpawnReason.LOAD, entityx -> !serverWorld.tryLoadEntity(entityx) ? null : entityx
+                optional.get().method_68568("Entity"), serverWorld, SpawnReason.LOAD, entityx -> !serverWorld.tryLoadEntity(entityx) ? null : entityx
             );
-            if (entity == null) {
-                return;
-            }
-
-            UUID uUID = nbtCompound.get("Attach", Uuids.INT_STREAM_CODEC).orElse(null);
-            if (entity.getUuid().equals(uUID)) {
-                this.startRiding(entity, true);
-            } else {
-                for (Entity entity2 : entity.getPassengersDeep()) {
-                    if (entity2.getUuid().equals(uUID)) {
-                        this.startRiding(entity2, true);
-                        break;
+            if (entity != null) {
+                UUID uUID = optional.get().get("Attach", Uuids.INT_STREAM_CODEC).orElse(null);
+                if (entity.getUuid().equals(uUID)) {
+                    this.startRiding(entity, true);
+                } else {
+                    for (Entity entity2 : entity.getPassengersDeep()) {
+                        if (entity2.getUuid().equals(uUID)) {
+                            this.startRiding(entity2, true);
+                            break;
+                        }
                     }
                 }
-            }
 
-            if (!this.hasVehicle()) {
-                LOGGER.warn("Couldn't reattach entity to player");
-                entity.discard();
+                if (!this.hasVehicle()) {
+                    LOGGER.warn("Couldn't reattach entity to player");
+                    entity.discard();
 
-                for (Entity entity3 : entity.getPassengersDeep()) {
-                    entity3.discard();
+                    for (Entity entity3 : entity.getPassengersDeep()) {
+                        entity3.discard();
+                    }
                 }
             }
         }
@@ -510,33 +507,26 @@ public class ServerPlayerEntity extends PlayerEntity {
         }
     }
 
-    public void readEnderPearls(Optional<NbtCompound> nbt) {
-        if (nbt.isPresent() && nbt.get().contains("ender_pearls", NbtElement.LIST_TYPE) && nbt.get().get("ender_pearls") instanceof NbtList nbtList) {
-            nbtList.forEach(
-                enderPearlNbt -> {
-                    if (enderPearlNbt instanceof NbtCompound nbtCompound && nbtCompound.contains("ender_pearl_dimension")) {
-                        Optional<RegistryKey<World>> optional = nbtCompound.get("ender_pearl_dimension", World.CODEC);
-                        if (optional.isEmpty()) {
-                            LOGGER.warn("No dimension defined for ender pearl, skipping");
-                            return;
-                        }
+    public void readEnderPearls(NbtCompound nbtCompound) {
+        nbtCompound.getList("ender_pearls").ifPresent(nbtList -> nbtList.method_68589().forEach(this::method_68175));
+    }
 
-                        ServerWorld serverWorld = this.getWorld().getServer().getWorld(optional.get());
-                        if (serverWorld != null) {
-                            Entity entity = EntityType.loadEntityWithPassengers(
-                                nbtCompound, serverWorld, SpawnReason.LOAD, enderPearl -> !serverWorld.tryLoadEntity(enderPearl) ? null : enderPearl
-                            );
-                            if (entity != null) {
-                                addEnderPearlTicket(serverWorld, entity.getChunkPos());
-                            } else {
-                                LOGGER.warn("Failed to spawn player ender pearl in level ({}), skipping", optional.get());
-                            }
-                        } else {
-                            LOGGER.warn("Trying to load ender pearl without level ({}) being loaded, skipping", optional.get());
-                        }
-                    }
+    private void method_68175(NbtCompound nbtCompound) {
+        Optional<RegistryKey<World>> optional = nbtCompound.get("ender_pearl_dimension", World.CODEC);
+        if (!optional.isEmpty()) {
+            ServerWorld serverWorld = this.getServerWorld().getServer().getWorld(optional.get());
+            if (serverWorld != null) {
+                Entity entity = EntityType.loadEntityWithPassengers(
+                    nbtCompound, serverWorld, SpawnReason.LOAD, entityx -> !serverWorld.tryLoadEntity(entityx) ? null : entityx
+                );
+                if (entity != null) {
+                    addEnderPearlTicket(serverWorld, entity.getChunkPos());
+                } else {
+                    LOGGER.warn("Failed to spawn player ender pearl in level ({}), skipping", optional.get());
                 }
-            );
+            } else {
+                LOGGER.warn("Trying to load ender pearl without level ({}) being loaded, skipping", optional.get());
+            }
         }
     }
 

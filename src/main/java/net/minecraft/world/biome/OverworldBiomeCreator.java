@@ -700,7 +700,7 @@ public class OverworldBiomeCreator {
         DefaultBiomeFeatures.addDefaultOres(lookupBackedBuilder);
         DefaultBiomeFeatures.addGrassAndClayDisks(lookupBackedBuilder);
         DefaultBiomeFeatures.addMangroveSwampFeatures(lookupBackedBuilder);
-        lookupBackedBuilder.feature(GenerationStep.Feature.VEGETAL_DECORATION, OceanPlacedFeatures.SEAGRASS_SWAMP);
+        DefaultBiomeFeatures.method_68553(lookupBackedBuilder);
         MusicSound musicSound = MusicType.createIngameMusic(SoundEvents.MUSIC_OVERWORLD_SWAMP);
         return new Biome.Builder()
             .precipitation(true)

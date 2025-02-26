@@ -5,12 +5,13 @@ import java.io.DataOutput;
 import java.io.IOException;
 import net.minecraft.nbt.scanner.NbtScanner;
 import net.minecraft.nbt.visitor.NbtElementVisitor;
+import net.minecraft.nbt.visitor.StringNbtWriter;
 
 /**
  * Represents an NBT byte. Its type is {@value NbtElement#BYTE_TYPE}.
  * Instances are immutable.
  */
-public class NbtByte extends AbstractNbtNumber {
+public record NbtByte(byte value) implements AbstractNbtNumber {
     private static final int SIZE = 9;
     public static final NbtType<NbtByte> TYPE = new NbtType.OfFixedSize<NbtByte>() {
         public NbtByte read(DataInput dataInput, NbtSizeTracker nbtSizeTracker) throws IOException {
@@ -41,11 +42,6 @@ public class NbtByte extends AbstractNbtNumber {
         public String getCommandFeedbackName() {
             return "TAG_Byte";
         }
-
-        @Override
-        public boolean isImmutable() {
-            return true;
-        }
     };
     /**
      * The NBT byte representing {@code 0}.
@@ -59,10 +55,9 @@ public class NbtByte extends AbstractNbtNumber {
      * @apiNote This is often used to indicate a true boolean value.
      */
     public static final NbtByte ONE = of((byte)1);
-    private final byte value;
 
-    NbtByte(byte value) {
-        this.value = value;
+    @Deprecated(forRemoval = true)
+    public NbtByte {
     }
 
     /**
@@ -103,16 +98,6 @@ public class NbtByte extends AbstractNbtNumber {
 
     public NbtByte copy() {
         return this;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        return this == o ? true : o instanceof NbtByte && this.value == ((NbtByte)o).value;
-    }
-
-    @Override
-    public int hashCode() {
-        return this.value;
     }
 
     @Override
@@ -158,6 +143,13 @@ public class NbtByte extends AbstractNbtNumber {
     @Override
     public NbtScanner.Result doAccept(NbtScanner visitor) {
         return visitor.visitByte(this.value);
+    }
+
+    @Override
+    public String toString() {
+        StringNbtWriter stringNbtWriter = new StringNbtWriter();
+        stringNbtWriter.visitByte(this);
+        return stringNbtWriter.method_68659();
     }
 
     static class Cache {

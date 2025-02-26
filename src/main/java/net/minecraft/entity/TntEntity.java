@@ -26,8 +26,9 @@ import net.minecraft.world.explosion.ExplosionBehavior;
 public class TntEntity extends Entity implements Ownable {
     private static final TrackedData<Integer> FUSE = DataTracker.registerData(TntEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<BlockState> BLOCK_STATE = DataTracker.registerData(TntEntity.class, TrackedDataHandlerRegistry.BLOCK_STATE);
-    private static final int DEFAULT_FUSE = 80;
+    private static final short DEFAULT_FUSE = 80;
     private static final float DEFAULT_EXPLOSION_POWER = 4.0F;
+    private static final BlockState field_57663 = Blocks.TNT.getDefaultState();
     private static final String BLOCK_STATE_NBT_KEY = "block_state";
     public static final String FUSE_NBT_KEY = "fuse";
     private static final String EXPLOSION_POWER_NBT_KEY = "explosion_power";
@@ -67,7 +68,7 @@ public class TntEntity extends Entity implements Ownable {
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
         builder.add(FUSE, 80);
-        builder.add(BLOCK_STATE, Blocks.TNT.getDefaultState());
+        builder.add(BLOCK_STATE, field_57663);
     }
 
     @Override
@@ -139,11 +140,9 @@ public class TntEntity extends Entity implements Ownable {
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        this.setFuse(nbt.getShort("fuse"));
-        this.setBlockState(nbt.get("block_state", BlockState.CODEC, registryOps).orElse(Blocks.TNT.getDefaultState()));
-        if (nbt.contains("explosion_power", NbtElement.NUMBER_TYPE)) {
-            this.explosionPower = MathHelper.clamp(nbt.getFloat("explosion_power"), 0.0F, 128.0F);
-        }
+        this.setFuse(nbt.method_68565("fuse", (short)80));
+        this.setBlockState(nbt.get("block_state", BlockState.CODEC, registryOps).orElse(field_57663));
+        this.explosionPower = MathHelper.clamp(nbt.getFloat("explosion_power", 4.0F), 0.0F, 128.0F);
     }
 
     @Nullable

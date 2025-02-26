@@ -233,8 +233,10 @@ public abstract class PlayerManager {
         serverWorld2.onPlayerConnected(player);
         this.server.getBossBarManager().onPlayerConnect(player);
         this.sendStatusEffects(player);
-        player.readEnderPearls(optional2);
-        player.readRootVehicle(optional2);
+        optional2.ifPresent(nbtCompound -> {
+            player.readEnderPearls(nbtCompound);
+            player.readRootVehicle(nbtCompound);
+        });
         player.onSpawn();
     }
 

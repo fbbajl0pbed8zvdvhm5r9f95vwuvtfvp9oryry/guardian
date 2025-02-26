@@ -193,6 +193,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
             }
 
             this.refreshOpButtonsVisibility();
+            this.setFocused(this.deopButton);
         }
 
         private void deop(int index) {
@@ -206,6 +207,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
             }
 
             this.refreshOpButtonsVisibility();
+            this.setFocused(this.opButton);
         }
 
         private void uninvite(int index) {

@@ -33,6 +33,7 @@ import net.minecraft.util.math.Vec3d;
 public abstract class CommandBlockExecutor implements CommandOutput {
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("HH:mm:ss");
     private static final Text DEFAULT_NAME = Text.literal("@");
+    private static final int field_57756 = -1;
     private long lastExecution = -1L;
     private boolean updateLastExecution = true;
     private int successCount;
@@ -66,33 +67,27 @@ public abstract class CommandBlockExecutor implements CommandOutput {
         }
 
         nbt.putBoolean("UpdateLastExecution", this.updateLastExecution);
-        if (this.updateLastExecution && this.lastExecution > 0L) {
+        if (this.updateLastExecution && this.lastExecution != -1L) {
             nbt.putLong("LastExecution", this.lastExecution);
         }
 
         return nbt;
     }
 
-    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        this.command = nbt.getString("Command");
-        this.successCount = nbt.getInt("SuccessCount");
-        this.setCustomName(BlockEntity.tryParseCustomName(nbt.get("CustomName"), registries));
-        if (nbt.contains("TrackOutput", NbtElement.BYTE_TYPE)) {
-            this.trackOutput = nbt.getBoolean("TrackOutput");
-        }
-
-        if (nbt.contains("LastOutput") && this.trackOutput) {
-            this.lastOutput = BlockEntity.tryParseCustomName(nbt.get("LastOutput"), registries);
+    public void readNbt(NbtCompound nbtCompound, RegistryWrapper.WrapperLookup registries) {
+        this.command = nbtCompound.method_68564("Command", "");
+        this.successCount = nbtCompound.getInt("SuccessCount", 0);
+        this.setCustomName(BlockEntity.tryParseCustomName(nbtCompound.get("CustomName"), registries));
+        this.trackOutput = nbtCompound.method_68566("TrackOutput", true);
+        if (this.trackOutput) {
+            this.lastOutput = BlockEntity.tryParseCustomName(nbtCompound.get("LastOutput"), registries);
         } else {
             this.lastOutput = null;
         }
 
-        if (nbt.contains("UpdateLastExecution")) {
-            this.updateLastExecution = nbt.getBoolean("UpdateLastExecution");
-        }
-
-        if (this.updateLastExecution && nbt.contains("LastExecution")) {
-            this.lastExecution = nbt.getLong("LastExecution");
+        this.updateLastExecution = nbtCompound.method_68566("UpdateLastExecution", true);
+        if (this.updateLastExecution) {
+            this.lastExecution = nbtCompound.getLong("LastExecution", -1L);
         } else {
             this.lastExecution = -1L;
         }

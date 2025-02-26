@@ -1,5 +1,6 @@
 package net.minecraft.block.entity;
 
+import com.mojang.serialization.Codec;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.JigsawBlock;
 import net.minecraft.nbt.NbtCompound;
@@ -13,12 +14,17 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.StructureTemplate;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.structure.pool.StructurePoolBasedGenerator;
+import net.minecraft.structure.pool.StructurePools;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.BlockPos;
 
 public class JigsawBlockEntity extends BlockEntity {
+    public static final Codec<RegistryKey<StructurePool>> field_57779 = RegistryKey.createCodec(RegistryKeys.TEMPLATE_POOL);
+    public static final Identifier field_57780 = Identifier.ofVanilla("empty");
+    private static final int field_57782 = 0;
+    private static final int field_57783 = 0;
     public static final String TARGET_KEY = "target";
     public static final String POOL_KEY = "pool";
     public static final String JOINT_KEY = "joint";
@@ -26,13 +32,14 @@ public class JigsawBlockEntity extends BlockEntity {
     public static final String SELECTION_PRIORITY_KEY = "selection_priority";
     public static final String NAME_KEY = "name";
     public static final String FINAL_STATE_KEY = "final_state";
-    private Identifier name = Identifier.ofVanilla("empty");
-    private Identifier target = Identifier.ofVanilla("empty");
-    private RegistryKey<StructurePool> pool = RegistryKey.of(RegistryKeys.TEMPLATE_POOL, Identifier.ofVanilla("empty"));
+    public static final String field_57781 = "minecraft:air";
+    private Identifier name = field_57780;
+    private Identifier target = field_57780;
+    private RegistryKey<StructurePool> pool = StructurePools.EMPTY;
     private JigsawBlockEntity.Joint joint = JigsawBlockEntity.Joint.ROLLABLE;
     private String finalState = "minecraft:air";
-    private int placementPriority;
-    private int selectionPriority;
+    private int placementPriority = 0;
+    private int selectionPriority = 0;
 
     public JigsawBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityType.JIGSAW, pos, state);
@@ -97,9 +104,9 @@ public class JigsawBlockEntity extends BlockEntity {
     @Override
     protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
-        nbt.putString("name", this.name.toString());
-        nbt.putString("target", this.target.toString());
-        nbt.putString("pool", this.pool.getValue().toString());
+        nbt.put("name", Identifier.CODEC, this.name);
+        nbt.put("target", Identifier.CODEC, this.target);
+        nbt.put("pool", field_57779, this.pool);
         nbt.putString("final_state", this.finalState);
         nbt.put("joint", JigsawBlockEntity.Joint.CODEC, this.joint);
         nbt.putInt("placement_priority", this.placementPriority);
@@ -109,13 +116,13 @@ public class JigsawBlockEntity extends BlockEntity {
     @Override
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
-        this.name = Identifier.of(nbt.getString("name"));
-        this.target = Identifier.of(nbt.getString("target"));
-        this.pool = RegistryKey.of(RegistryKeys.TEMPLATE_POOL, Identifier.of(nbt.getString("pool")));
-        this.finalState = nbt.getString("final_state");
+        this.name = nbt.get("name", Identifier.CODEC).orElse(field_57780);
+        this.target = nbt.get("target", Identifier.CODEC).orElse(field_57780);
+        this.pool = nbt.get("pool", field_57779).orElse(StructurePools.EMPTY);
+        this.finalState = nbt.method_68564("final_state", "minecraft:air");
         this.joint = nbt.get("joint", JigsawBlockEntity.Joint.CODEC).orElseGet(() -> StructureTemplate.getJointFromFacing(this.getCachedState()));
-        this.placementPriority = nbt.getInt("placement_priority");
-        this.selectionPriority = nbt.getInt("selection_priority");
+        this.placementPriority = nbt.getInt("placement_priority", 0);
+        this.selectionPriority = nbt.getInt("selection_priority", 0);
     }
 
     public BlockEntityUpdateS2CPacket toUpdatePacket() {

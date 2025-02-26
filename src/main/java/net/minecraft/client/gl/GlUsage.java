@@ -5,24 +5,30 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public enum GlUsage {
-    DYNAMIC_WRITE(35048, false, true),
-    STATIC_WRITE(35044, false, true),
-    STREAM_WRITE(35040, false, true),
-    STATIC_READ(35045, true, false),
-    DYNAMIC_READ(35049, true, false),
-    STREAM_READ(35041, true, false),
-    DYNAMIC_COPY(35050, false, false),
-    STATIC_COPY(35046, false, false),
-    STREAM_COPY(35042, false, false);
+    DYNAMIC_WRITE(false, true),
+    STATIC_WRITE(false, true),
+    STREAM_WRITE(false, true),
+    STATIC_READ(true, false),
+    DYNAMIC_READ(true, false),
+    STREAM_READ(true, false),
+    DYNAMIC_COPY(false, false),
+    STATIC_COPY(false, false),
+    STREAM_COPY(false, false);
 
-    final int id;
     final boolean readable;
     final boolean writable;
 
-    GlUsage(final int id, final boolean readable, final boolean writable) {
-        this.id = id;
-        this.readable = readable;
-        this.writable = writable;
+    GlUsage(final boolean bl, final boolean readable) {
+        this.readable = bl;
+        this.writable = readable;
+    }
+
+    public boolean method_68341() {
+        return this.readable;
+    }
+
+    public boolean method_68342() {
+        return this.writable;
     }
 }
 

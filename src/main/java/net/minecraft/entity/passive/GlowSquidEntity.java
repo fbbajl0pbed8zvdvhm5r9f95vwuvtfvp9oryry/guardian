@@ -22,6 +22,7 @@ import net.minecraft.world.World;
 
 public class GlowSquidEntity extends SquidEntity {
     private static final TrackedData<Integer> DARK_TICKS_REMAINING = DataTracker.registerData(GlowSquidEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final int field_57587 = 0;
 
     public GlowSquidEntity(EntityType<? extends GlowSquidEntity> entityType, World world) {
         super(entityType, world);
@@ -73,7 +74,7 @@ public class GlowSquidEntity extends SquidEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setDarkTicksRemaining(nbt.getInt("DarkTicksRemaining"));
+        this.setDarkTicksRemaining(nbt.getInt("DarkTicksRemaining", 0));
     }
 
     @Override

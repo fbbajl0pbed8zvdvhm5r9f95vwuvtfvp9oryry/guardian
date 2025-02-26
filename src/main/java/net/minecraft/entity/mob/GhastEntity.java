@@ -16,7 +16,6 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.FireballEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -34,6 +33,7 @@ import net.minecraft.world.WorldEvents;
 
 public class GhastEntity extends FlyingEntity implements Monster {
     private static final TrackedData<Boolean> SHOOTING = DataTracker.registerData(GhastEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final byte field_57683 = 1;
     private int fireballStrength = 1;
 
     public GhastEntity(EntityType<? extends GhastEntity> entityType, World world) {
@@ -147,9 +147,7 @@ public class GhastEntity extends FlyingEntity implements Monster {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        if (nbt.contains("ExplosionPower", NbtElement.NUMBER_TYPE)) {
-            this.fireballStrength = nbt.getByte("ExplosionPower");
-        }
+        this.fireballStrength = nbt.method_68562("ExplosionPower", (byte)1);
     }
 
     static class FlyRandomlyGoal extends Goal {

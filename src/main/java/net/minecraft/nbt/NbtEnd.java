@@ -5,13 +5,14 @@ import java.io.DataOutput;
 import java.io.IOException;
 import net.minecraft.nbt.scanner.NbtScanner;
 import net.minecraft.nbt.visitor.NbtElementVisitor;
+import net.minecraft.nbt.visitor.StringNbtWriter;
 
 /**
  * Represents the NBT end value.
  * Defines the end of an {@link NbtCompound} object during serialization,
  * and is the type of an empty {@link NbtList}.
  */
-public class NbtEnd implements NbtElement {
+public final class NbtEnd implements NbtElement {
     private static final int SIZE = 8;
     public static final NbtType<NbtEnd> TYPE = new NbtType<NbtEnd>() {
         public NbtEnd read(DataInput dataInput, NbtSizeTracker nbtSizeTracker) {
@@ -41,11 +42,6 @@ public class NbtEnd implements NbtElement {
         @Override
         public String getCommandFeedbackName() {
             return "TAG_End";
-        }
-
-        @Override
-        public boolean isImmutable() {
-            return true;
         }
     };
     /**
@@ -78,7 +74,9 @@ public class NbtEnd implements NbtElement {
 
     @Override
     public String toString() {
-        return this.asString();
+        StringNbtWriter stringNbtWriter = new StringNbtWriter();
+        stringNbtWriter.visitEnd(this);
+        return stringNbtWriter.method_68659();
     }
 
     public NbtEnd copy() {

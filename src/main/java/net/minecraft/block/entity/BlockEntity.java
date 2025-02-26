@@ -1,6 +1,7 @@
 package net.minecraft.block.entity;
 
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import java.util.HashSet;
 import java.util.Set;
@@ -23,7 +24,6 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockPos;
@@ -69,6 +69,7 @@ import org.slf4j.Logger;
  * {@code serverWorld.getChunkManager().markForUpdate(this.getPos());}.
  */
 public abstract class BlockEntity {
+    private static final Codec<BlockEntityType<?>> field_57768 = Registries.BLOCK_ENTITY_TYPE.getCodec();
     private static final Logger LOGGER = LogUtils.getLogger();
     private final BlockEntityType<?> type;
     @Nullable
@@ -103,7 +104,7 @@ public abstract class BlockEntity {
      * net.minecraft.nbt.NbtHelper#fromBlockPos} that use uppercase keys.
      */
     public static BlockPos posFromNbt(NbtCompound nbt) {
-        return new BlockPos(nbt.getInt("x"), nbt.getInt("y"), nbt.getInt("z"));
+        return new BlockPos(nbt.getInt("x", 0), nbt.getInt("y", 0), nbt.getInt("z", 0));
     }
 
     /**
@@ -237,19 +238,14 @@ public abstract class BlockEntity {
      * the registry
      */
     private void writeIdToNbt(NbtCompound nbt) {
-        Identifier identifier = BlockEntityType.getId(this.getType());
-        if (identifier == null) {
-            throw new RuntimeException(this.getClass() + " is missing a mapping! This is a bug!");
-        }
-
-        nbt.putString("id", identifier.toString());
+        writeIdToNbt(nbt, this.getType());
     }
 
     /**
      * Writes the ID of {@code type} to {@code nbt} under the {@code id} key.
      */
     public static void writeIdToNbt(NbtCompound nbt, BlockEntityType<?> type) {
-        nbt.putString("id", BlockEntityType.getId(type).toString());
+        nbt.put("id", field_57768, type);
     }
 
     /**
@@ -275,31 +271,30 @@ public abstract class BlockEntity {
      */
     @Nullable
     public static BlockEntity createFromNbt(BlockPos pos, BlockState state, NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        String string = nbt.getString("id");
-        Identifier identifier = Identifier.tryParse(string);
-        if (identifier == null) {
-            LOGGER.error("Block entity has invalid type: {}", string);
+        BlockEntityType<?> blockEntityType = nbt.get("id", field_57768).orElse(null);
+        if (blockEntityType == null) {
+            LOGGER.error("Skipping block entity with invalid type: {}", nbt.get("id"));
             return null;
-        } else {
-            return Registries.BLOCK_ENTITY_TYPE.getOptionalValue(identifier).map(type -> {
-                try {
-                    return type.instantiate(pos, state);
-                } catch (Throwable throwable) {
-                    LOGGER.error("Failed to create block entity {}", string, throwable);
-                    return null;
-                }
-            }).map(blockEntity -> {
-                try {
-                    blockEntity.read(nbt, registries);
-                    return (BlockEntity)blockEntity;
-                } catch (Throwable throwable) {
-                    LOGGER.error("Failed to load data for block entity {}", string, throwable);
-                    return null;
-                }
-            }).orElseGet(() -> {
-                LOGGER.warn("Skipping BlockEntity with id {}", string);
-                return null;
-            });
+        }
+
+        BlockEntity blockEntity;
+        try {
+            blockEntity = blockEntityType.instantiate(pos, state);
+        } catch (Throwable throwable) {
+            LOGGER.error("Failed to create block entity {}", blockEntityType, throwable);
+            return null;
+        }
+
+        if (blockEntity == null) {
+            return null;
+        }
+
+        try {
+            blockEntity.read(nbt, registries);
+            return blockEntity;
+        } catch (Throwable throwable2) {
+            LOGGER.error("Failed to load data for block entity {}", blockEntityType, throwable2);
+            return null;
         }
     }
 

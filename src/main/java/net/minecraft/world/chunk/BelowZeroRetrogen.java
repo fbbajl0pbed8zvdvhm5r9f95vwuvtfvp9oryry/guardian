@@ -9,9 +9,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.LongStream;
-import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -59,12 +57,6 @@ public final class BelowZeroRetrogen {
     private BelowZeroRetrogen(ChunkStatus targetStatus, Optional<BitSet> missingBedrock) {
         this.targetStatus = targetStatus;
         this.missingBedrock = missingBedrock.orElse(EMPTY_MISSING_BEDROCK_BIT_SET);
-    }
-
-    @Nullable
-    public static BelowZeroRetrogen fromNbt(NbtCompound nbt) {
-        ChunkStatus chunkStatus = ChunkStatus.byId(nbt.getString("target_status"));
-        return chunkStatus == ChunkStatus.EMPTY ? null : new BelowZeroRetrogen(chunkStatus, Optional.of(BitSet.valueOf(nbt.getLongArray("missing_bedrock"))));
     }
 
     public static void replaceOldBedrock(ProtoChunk chunk) {

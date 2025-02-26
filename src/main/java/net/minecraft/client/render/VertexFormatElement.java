@@ -1,7 +1,5 @@
 package net.minecraft.client.render;
 
-import com.mojang.blaze3d.platform.GlConst;
-import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -67,19 +65,6 @@ public record VertexFormatElement(int id, int uvIndex, VertexFormatElement.Compo
         return this.type.getByteLength() * this.count;
     }
 
-    /**
-     * Specifies for OpenGL how the vertex data corresponding to this element
-     * should be interpreted.
-     * 
-     * @param elementIndex the index of the element in a vertex format
-     * @param offset the distance between the start of the buffer and the first instance of
-     * the element in the buffer
-     * @param stride the distance between consecutive instances of the element in the buffer
-     */
-    public void setupState(int elementIndex, long offset, int stride) {
-        this.usage.setupTask.setupBufferState(this.count, this.type.getGlType(), stride, offset, elementIndex);
-    }
-
     @Nullable
     public static VertexFormatElement get(int id) {
         return ELEMENTS[id];
@@ -94,30 +79,24 @@ public record VertexFormatElement(int id, int uvIndex, VertexFormatElement.Compo
      */
     @Environment(EnvType.CLIENT)
     public enum ComponentType {
-        FLOAT(4, "Float", GlConst.GL_FLOAT),
-        UBYTE(1, "Unsigned Byte", GlConst.GL_UNSIGNED_BYTE),
-        BYTE(1, "Byte", GlConst.GL_BYTE),
-        USHORT(2, "Unsigned Short", GlConst.GL_UNSIGNED_SHORT),
-        SHORT(2, "Short", GlConst.GL_SHORT),
-        UINT(4, "Unsigned Int", GlConst.GL_UNSIGNED_INT),
-        INT(4, "Int", GlConst.GL_INT);
+        FLOAT(4, "Float"),
+        UBYTE(1, "Unsigned Byte"),
+        BYTE(1, "Byte"),
+        USHORT(2, "Unsigned Short"),
+        SHORT(2, "Short"),
+        UINT(4, "Unsigned Int"),
+        INT(4, "Int");
 
         private final int byteLength;
         private final String name;
-        private final int glType;
 
-        ComponentType(final int byteLength, final String name, final int glType) {
+        ComponentType(final int byteLength, final String name) {
             this.byteLength = byteLength;
             this.name = name;
-            this.glType = glType;
         }
 
         public int getByteLength() {
             return this.byteLength;
-        }
-
-        public int getGlType() {
-            return this.glType;
         }
 
         @Override
@@ -131,66 +110,21 @@ public record VertexFormatElement(int id, int uvIndex, VertexFormatElement.Compo
      */
     @Environment(EnvType.CLIENT)
     public enum Usage {
-        POSITION(
-            "Position",
-            (componentCount, componentType, stride, offset, uvIndex) -> GlStateManager._vertexAttribPointer(
-                uvIndex, componentCount, componentType, false, stride, offset
-            )
-        ),
-        NORMAL(
-            "Normal",
-            (componentCount, componentType, stride, offset, uvIndex) -> GlStateManager._vertexAttribPointer(
-                uvIndex, componentCount, componentType, true, stride, offset
-            )
-        ),
-        COLOR(
-            "Vertex Color",
-            (componentCount, componentType, stride, offset, uvIndex) -> GlStateManager._vertexAttribPointer(
-                uvIndex, componentCount, componentType, true, stride, offset
-            )
-        ),
-        UV("UV", (componentCount, componentType, stride, offset, uvIndex) -> {
-            if (componentType == 5126) {
-                GlStateManager._vertexAttribPointer(uvIndex, componentCount, componentType, false, stride, offset);
-            } else {
-                GlStateManager._vertexAttribIPointer(uvIndex, componentCount, componentType, stride, offset);
-            }
-        }),
-        GENERIC(
-            "Generic",
-            (componentCount, componentType, stride, offset, uvIndex) -> GlStateManager._vertexAttribPointer(
-                uvIndex, componentCount, componentType, false, stride, offset
-            )
-        );
+        POSITION("Position"),
+        NORMAL("Normal"),
+        COLOR("Vertex Color"),
+        UV("UV"),
+        GENERIC("Generic");
 
         private final String name;
-        final VertexFormatElement.Usage.SetupTask setupTask;
 
-        Usage(final String name, final VertexFormatElement.Usage.SetupTask setupTask) {
+        Usage(final String name) {
             this.name = name;
-            this.setupTask = setupTask;
         }
 
         @Override
         public String toString() {
             return this.name;
-        }
-
-        @FunctionalInterface
-        @Environment(EnvType.CLIENT)
-        interface SetupTask {
-            /**
-             * Specifies for OpenGL how the vertex data corresponding to the element
-             * should be interpreted.
-             * 
-             * @param componentCount the number of components in the element
-             * @param componentType the GL type of components in the element
-             * @param stride the distance between consecutive instances of the element in the buffer
-             * @param offset the distance between the start of the buffer and the first instance of
-             * the element in the buffer; be aware that {@code pointer} is a legacy
-             * name from OpenGL 2
-             */
-            void setupBufferState(int componentCount, int componentType, int stride, long offset, int uvIndex);
         }
     }
 }

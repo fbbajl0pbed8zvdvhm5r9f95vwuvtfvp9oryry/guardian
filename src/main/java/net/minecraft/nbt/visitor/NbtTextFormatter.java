@@ -3,14 +3,12 @@ package net.minecraft.nbt.visitor;
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
-import it.unimi.dsi.fastutil.bytes.ByteCollection;
-import it.unimi.dsi.fastutil.bytes.ByteOpenHashSet;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.regex.Pattern;
+import net.minecraft.nbt.AbstractNbtNumber;
 import net.minecraft.nbt.NbtByte;
 import net.minecraft.nbt.NbtByteArray;
 import net.minecraft.nbt.NbtCompound;
@@ -39,7 +37,6 @@ public class NbtTextFormatter implements NbtElementVisitor {
     private static final int field_33271 = 8;
     private static final int field_51497 = 64;
     private static final int field_51921 = 128;
-    private static final ByteCollection SINGLE_LINE_ELEMENT_TYPES = new ByteOpenHashSet(Arrays.asList((byte)1, (byte)2, (byte)3, (byte)4, (byte)5, (byte)6));
     private static final Formatting NAME_COLOR = Formatting.AQUA;
     private static final Formatting STRING_COLOR = Formatting.GREEN;
     private static final Formatting NUMBER_COLOR = Formatting.GOLD;
@@ -83,7 +80,7 @@ public class NbtTextFormatter implements NbtElementVisitor {
 
     @Override
     public void visitString(NbtString element) {
-        String string = NbtString.escape(element.asString());
+        String string = NbtString.escape(element.value());
         String string2 = string.substring(0, 1);
         Text text = Text.literal(string.substring(1, string.length() - 1)).formatted(STRING_COLOR);
         this.result.append(string2).append(text).append(string2);
@@ -91,32 +88,32 @@ public class NbtTextFormatter implements NbtElementVisitor {
 
     @Override
     public void visitByte(NbtByte element) {
-        this.result.append(Text.literal(String.valueOf(element.numberValue())).formatted(NUMBER_COLOR)).append(BYTE_TYPE_SUFFIX);
+        this.result.append(Text.literal(String.valueOf(element.value())).formatted(NUMBER_COLOR)).append(BYTE_TYPE_SUFFIX);
     }
 
     @Override
     public void visitShort(NbtShort element) {
-        this.result.append(Text.literal(String.valueOf(element.numberValue())).formatted(NUMBER_COLOR)).append(SHORT_TYPE_SUFFIX);
+        this.result.append(Text.literal(String.valueOf(element.value())).formatted(NUMBER_COLOR)).append(SHORT_TYPE_SUFFIX);
     }
 
     @Override
     public void visitInt(NbtInt element) {
-        this.result.append(Text.literal(String.valueOf(element.numberValue())).formatted(NUMBER_COLOR));
+        this.result.append(Text.literal(String.valueOf(element.value())).formatted(NUMBER_COLOR));
     }
 
     @Override
     public void visitLong(NbtLong element) {
-        this.result.append(Text.literal(String.valueOf(element.numberValue())).formatted(NUMBER_COLOR)).append(LONG_TYPE_SUFFIX);
+        this.result.append(Text.literal(String.valueOf(element.value())).formatted(NUMBER_COLOR)).append(LONG_TYPE_SUFFIX);
     }
 
     @Override
     public void visitFloat(NbtFloat element) {
-        this.result.append(Text.literal(String.valueOf(element.floatValue())).formatted(NUMBER_COLOR)).append(FLOAT_TYPE_SUFFIX);
+        this.result.append(Text.literal(String.valueOf(element.value())).formatted(NUMBER_COLOR)).append(FLOAT_TYPE_SUFFIX);
     }
 
     @Override
     public void visitDouble(NbtDouble element) {
-        this.result.append(Text.literal(String.valueOf(element.doubleValue())).formatted(NUMBER_COLOR)).append(DOUBLE_TYPE_SUFFIX);
+        this.result.append(Text.literal(String.valueOf(element.value())).formatted(NUMBER_COLOR)).append(DOUBLE_TYPE_SUFFIX);
     }
 
     @Override
@@ -178,13 +175,27 @@ public class NbtTextFormatter implements NbtElementVisitor {
         this.result.append("]");
     }
 
+    private static boolean method_68663(NbtList nbtList) {
+        if (nbtList.size() >= 8) {
+            return false;
+        }
+
+        for (NbtElement nbtElement : nbtList) {
+            if (!(nbtElement instanceof AbstractNbtNumber)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     @Override
     public void visitList(NbtList element) {
         if (element.isEmpty()) {
             this.result.append("[]");
         } else if (this.depth >= 64) {
             this.result.append("[").append(ELLIPSIS).append("]");
-        } else if (SINGLE_LINE_ELEMENT_TYPES.contains(element.getHeldType()) && element.size() <= 8) {
+        } else if (!method_68663(element)) {
             this.result.append("[");
 
             for (int i = 0; i < element.size(); i++) {

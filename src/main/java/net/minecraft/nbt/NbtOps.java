@@ -12,7 +12,6 @@ import it.unimi.dsi.fastutil.longs.LongArrayList;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -48,7 +47,6 @@ public class NbtOps implements DynamicOps<NbtElement> {
      * cannot compress maps.
      */
     public static final NbtOps INSTANCE = new NbtOps();
-    private static final String MARKER_KEY = "";
 
     private NbtOps() {
     }
@@ -58,28 +56,26 @@ public class NbtOps implements DynamicOps<NbtElement> {
     }
 
     public <U> U convertTo(DynamicOps<U> dynamicOps, NbtElement nbtElement) {
-        return (U)(switch (nbtElement.getType()) {
-            case 0 -> (Object)dynamicOps.empty();
-            case 1 -> (Object)dynamicOps.createByte(((AbstractNbtNumber)nbtElement).byteValue());
-            case 2 -> (Object)dynamicOps.createShort(((AbstractNbtNumber)nbtElement).shortValue());
-            case 3 -> (Object)dynamicOps.createInt(((AbstractNbtNumber)nbtElement).intValue());
-            case 4 -> (Object)dynamicOps.createLong(((AbstractNbtNumber)nbtElement).longValue());
-            case 5 -> (Object)dynamicOps.createFloat(((AbstractNbtNumber)nbtElement).floatValue());
-            case 6 -> (Object)dynamicOps.createDouble(((AbstractNbtNumber)nbtElement).doubleValue());
-            case 7 -> (Object)dynamicOps.createByteList(ByteBuffer.wrap(((NbtByteArray)nbtElement).getByteArray()));
-            case 8 -> (Object)dynamicOps.createString(nbtElement.asString());
-            case 9 -> (Object)this.convertList(dynamicOps, nbtElement);
-            case 10 -> (Object)this.convertMap(dynamicOps, nbtElement);
-            case 11 -> (Object)dynamicOps.createIntList(Arrays.stream(((NbtIntArray)nbtElement).getIntArray()));
-            case 12 -> (Object)dynamicOps.createLongList(Arrays.stream(((NbtLongArray)nbtElement).getLongArray()));
-            default -> throw new IllegalStateException("Unknown tag type: " + nbtElement);
+        return (U)(switch (nbtElement) {
+            case NbtEnd nbtEnd -> (Object)dynamicOps.empty();
+            case NbtByte(byte b) -> (Object)dynamicOps.createByte(b);
+            case NbtShort(short s) -> (Object)dynamicOps.createShort(s);
+            case NbtInt(int i) -> (Object)dynamicOps.createInt(i);
+            case NbtLong(long l) -> (Object)dynamicOps.createLong(l);
+            case NbtFloat(float f) -> (Object)dynamicOps.createFloat(f);
+            case NbtDouble(double d) -> (Object)dynamicOps.createDouble(d);
+            case NbtByteArray nbtByteArray -> (Object)dynamicOps.createByteList(ByteBuffer.wrap(nbtByteArray.getByteArray()));
+            case NbtString(String string) -> (Object)dynamicOps.createString(string);
+            case NbtList nbtList -> (Object)this.convertList(dynamicOps, nbtList);
+            case NbtCompound nbtCompound -> (Object)this.convertMap(dynamicOps, nbtCompound);
+            case NbtIntArray nbtIntArray -> (Object)dynamicOps.createIntList(Arrays.stream(nbtIntArray.getIntArray()));
+            case NbtLongArray nbtLongArray -> (Object)dynamicOps.createLongList(Arrays.stream(nbtLongArray.getLongArray()));
+            default -> throw new MatchException(null, null);
         });
     }
 
     public DataResult<Number> getNumberValue(NbtElement nbtElement) {
-        return nbtElement instanceof AbstractNbtNumber abstractNbtNumber
-            ? DataResult.success(abstractNbtNumber.numberValue())
-            : DataResult.error(() -> "Not a number");
+        return nbtElement.method_68599().map(DataResult::success).orElseGet(() -> DataResult.error(() -> "Not a number"));
     }
 
     public NbtElement createNumeric(Number number) {
@@ -115,7 +111,7 @@ public class NbtOps implements DynamicOps<NbtElement> {
     }
 
     public DataResult<String> getStringValue(NbtElement nbtElement) {
-        return nbtElement instanceof NbtString nbtString ? DataResult.success(nbtString.asString()) : DataResult.error(() -> "Not a string");
+        return nbtElement instanceof NbtString(String string) ? DataResult.success(string) : DataResult.error(() -> "Not a string");
     }
 
     public NbtElement createString(String string) {
@@ -137,15 +133,13 @@ public class NbtOps implements DynamicOps<NbtElement> {
     public DataResult<NbtElement> mergeToMap(NbtElement nbtElement, NbtElement nbtElement2, NbtElement nbtElement3) {
         if (!(nbtElement instanceof NbtCompound) && !(nbtElement instanceof NbtEnd)) {
             return DataResult.error(() -> "mergeToMap called with not a map: " + nbtElement, nbtElement);
-        }
-
-        if (!(nbtElement2 instanceof NbtString)) {
+        } else if (nbtElement2 instanceof NbtString(String string)) {
+            NbtCompound nbtCompound2 = nbtElement instanceof NbtCompound nbtCompound ? nbtCompound.shallowCopy() : new NbtCompound();
+            nbtCompound2.put(string, nbtElement3);
+            return DataResult.success(nbtCompound2);
+        } else {
             return DataResult.error(() -> "key is not a string: " + nbtElement2, nbtElement);
         }
-
-        NbtCompound nbtCompound2 = nbtElement instanceof NbtCompound nbtCompound ? nbtCompound.shallowCopy() : new NbtCompound();
-        nbtCompound2.put(nbtElement2.asString(), nbtElement3);
-        return DataResult.success(nbtCompound2);
     }
 
     public DataResult<NbtElement> mergeToMap(NbtElement nbtElement, MapLike<NbtElement> mapLike) {
@@ -157,10 +151,10 @@ public class NbtOps implements DynamicOps<NbtElement> {
         List<NbtElement> list = new ArrayList<>();
         mapLike.entries().forEach(pair -> {
             NbtElement nbtElementx = pair.getFirst();
-            if (!(nbtElementx instanceof NbtString)) {
-                list.add(nbtElementx);
+            if (nbtElementx instanceof NbtString(String string2)) {
+                nbtCompound2.put(string2, pair.getSecond());
             } else {
-                nbtCompound2.put(nbtElementx.asString(), pair.getSecond());
+                list.add(nbtElementx);
             }
         });
         return !list.isEmpty() ? DataResult.error(() -> "some keys are not strings: " + list, nbtCompound2) : DataResult.success(nbtCompound2);
@@ -176,8 +170,8 @@ public class NbtOps implements DynamicOps<NbtElement> {
 
         for (Entry<NbtElement, NbtElement> entry : map.entrySet()) {
             NbtElement nbtElement2 = entry.getKey();
-            if (nbtElement2 instanceof NbtString) {
-                nbtCompound2.put(nbtElement2.asString(), entry.getValue());
+            if (nbtElement2 instanceof NbtString(String string)) {
+                nbtCompound2.put(string, entry.getValue());
             } else {
                 list.add(nbtElement2);
             }
@@ -204,7 +198,11 @@ public class NbtOps implements DynamicOps<NbtElement> {
         return nbtElement instanceof NbtCompound nbtCompound ? DataResult.success(new MapLike<NbtElement>() {
             @Nullable
             public NbtElement get(NbtElement nbtElement) {
-                return nbtCompound.get(nbtElement.asString());
+                if (nbtElement instanceof NbtString(String string)) {
+                    return nbtCompound.get(string);
+                } else {
+                    throw new UnsupportedOperationException("Cannot get map entry with non-string key: " + nbtElement);
+                }
             }
 
             @Nullable
@@ -226,45 +224,26 @@ public class NbtOps implements DynamicOps<NbtElement> {
 
     public NbtElement createMap(Stream<Pair<NbtElement, NbtElement>> stream) {
         NbtCompound nbtCompound = new NbtCompound();
-        stream.forEach(entry -> nbtCompound.put(entry.getFirst().asString(), entry.getSecond()));
+        stream.forEach(entry -> {
+            NbtElement nbtElement = entry.getFirst();
+            NbtElement nbtElement2 = entry.getSecond();
+            if (nbtElement instanceof NbtString(String string2)) {
+                nbtCompound.put(string2, nbtElement2);
+            } else {
+                throw new UnsupportedOperationException("Cannot create map with non-string key: " + nbtElement);
+            }
+        });
         return nbtCompound;
     }
 
-    private static NbtElement unpackMarker(NbtCompound nbt) {
-        if (nbt.getSize() == 1) {
-            NbtElement nbtElement = nbt.get("");
-            if (nbtElement != null) {
-                return nbtElement;
-            }
-        }
-
-        return nbt;
-    }
-
     public DataResult<Stream<NbtElement>> getStream(NbtElement nbtElement) {
-        if (nbtElement instanceof NbtList nbtList) {
-            return nbtList.getHeldType() == NbtElement.COMPOUND_TYPE
-                ? DataResult.success(nbtList.stream().map(nbt -> unpackMarker((NbtCompound)nbt)))
-                : DataResult.success(nbtList.stream());
-        } else {
-            return nbtElement instanceof AbstractNbtList<?> abstractNbtList
-                ? DataResult.success(abstractNbtList.stream().map(nbt -> nbt))
-                : DataResult.error(() -> "Not a list");
-        }
+        return nbtElement instanceof AbstractNbtList abstractNbtList ? DataResult.success(abstractNbtList.stream()) : DataResult.error(() -> "Not a list");
     }
 
     public DataResult<Consumer<Consumer<NbtElement>>> getList(NbtElement nbtElement) {
-        if (nbtElement instanceof NbtList nbtList) {
-            return nbtList.getHeldType() == NbtElement.COMPOUND_TYPE ? DataResult.success(consumer -> {
-                for (NbtElement nbtElementx : nbtList) {
-                    consumer.accept(unpackMarker((NbtCompound)nbtElementx));
-                }
-            }) : DataResult.success(nbtList::forEach);
-        } else {
-            return nbtElement instanceof AbstractNbtList<?> abstractNbtList
-                ? DataResult.success(abstractNbtList::forEach)
-                : DataResult.error(() -> "Not a list: " + nbtElement);
-        }
+        return nbtElement instanceof AbstractNbtList abstractNbtList
+            ? DataResult.success(abstractNbtList::forEach)
+            : DataResult.error(() -> "Not a list: " + nbtElement);
     }
 
     public DataResult<ByteBuffer> getByteBuffer(NbtElement nbtElement) {
@@ -301,7 +280,7 @@ public class NbtOps implements DynamicOps<NbtElement> {
     }
 
     public NbtElement createList(Stream<NbtElement> stream) {
-        return NbtOps.BasicMerger.EMPTY.merge(stream).getResult();
+        return new NbtList(stream.toList());
     }
 
     public NbtElement remove(NbtElement nbtElement, String string) {
@@ -326,58 +305,28 @@ public class NbtOps implements DynamicOps<NbtElement> {
 
     private static Optional<NbtOps.Merger> createMerger(NbtElement nbt) {
         if (nbt instanceof NbtEnd) {
-            return Optional.of(NbtOps.BasicMerger.EMPTY);
+            return Optional.of(new NbtOps.CompoundListMerger());
         }
 
-        if (nbt instanceof AbstractNbtList<?> abstractNbtList) {
+        if (nbt instanceof AbstractNbtList abstractNbtList) {
             if (abstractNbtList.isEmpty()) {
-                return Optional.of(NbtOps.BasicMerger.EMPTY);
+                return Optional.of(new NbtOps.CompoundListMerger());
             }
 
             return switch (abstractNbtList) {
-                case NbtList nbtList -> {
-                    switch (nbtList.getHeldType()) {
-                        case 0:
-                            yield Optional.of(NbtOps.BasicMerger.EMPTY);
-                        case 10:
-                            yield Optional.of(new NbtOps.CompoundListMerger(nbtList));
-                        default:
-                            yield Optional.of(new NbtOps.ListMerger(nbtList));
-                    }
-                }
+                case NbtList nbtList -> Optional.of(new NbtOps.CompoundListMerger(nbtList));
                 case NbtByteArray nbtByteArray -> Optional.of(new NbtOps.ByteArrayMerger(nbtByteArray.getByteArray()));
                 case NbtIntArray nbtIntArray -> Optional.of(new NbtOps.IntArrayMerger(nbtIntArray.getIntArray()));
                 case NbtLongArray nbtLongArray -> Optional.of(new NbtOps.LongArrayMerger(nbtLongArray.getLongArray()));
-                default -> Optional.empty();
+                default -> throw new MatchException(null, null);
             };
         } else {
             return Optional.empty();
         }
     }
 
-    static class BasicMerger implements NbtOps.Merger {
-        public static final NbtOps.Merger EMPTY = new NbtOps.BasicMerger();
-
-        private BasicMerger() {
-        }
-
-        @Override
-        public NbtOps.Merger merge(NbtElement nbt) {
-            return nbt instanceof NbtCompound nbtCompound ? new NbtOps.CompoundListMerger().merge(nbtCompound) : new NbtOps.ListMerger(nbt);
-        }
-
-        @Override
-        public NbtElement getResult() {
-            return new NbtList();
-        }
-    }
-
     static class ByteArrayMerger implements NbtOps.Merger {
         private final ByteArrayList list = new ByteArrayList();
-
-        public ByteArrayMerger(byte value) {
-            this.list.add(value);
-        }
 
         public ByteArrayMerger(byte[] values) {
             this.list.addElements(0, values);
@@ -402,42 +351,28 @@ public class NbtOps implements DynamicOps<NbtElement> {
     static class CompoundListMerger implements NbtOps.Merger {
         private final NbtList list = new NbtList();
 
-        public CompoundListMerger() {
+        CompoundListMerger() {
         }
 
-        public CompoundListMerger(Collection<NbtElement> nbts) {
-            this.list.addAll(nbts);
+        CompoundListMerger(NbtList nbtList) {
+            this.list.addAll(nbtList);
         }
 
         public CompoundListMerger(IntArrayList list) {
-            list.forEach(value -> this.list.add(createMarkerNbt(NbtInt.of(value))));
+            list.forEach(value -> this.list.add(NbtInt.of(value)));
         }
 
         public CompoundListMerger(ByteArrayList list) {
-            list.forEach(value -> this.list.add(createMarkerNbt(NbtByte.of(value))));
+            list.forEach(value -> this.list.add(NbtByte.of(value)));
         }
 
         public CompoundListMerger(LongArrayList list) {
-            list.forEach(value -> this.list.add(createMarkerNbt(NbtLong.of(value))));
-        }
-
-        private static boolean isMarker(NbtCompound nbt) {
-            return nbt.getSize() == 1 && nbt.contains("");
-        }
-
-        private static NbtElement makeMarker(NbtElement value) {
-            return value instanceof NbtCompound nbtCompound && !isMarker(nbtCompound) ? nbtCompound : createMarkerNbt(value);
-        }
-
-        private static NbtCompound createMarkerNbt(NbtElement value) {
-            NbtCompound nbtCompound = new NbtCompound();
-            nbtCompound.put("", value);
-            return nbtCompound;
+            list.forEach(value -> this.list.add(NbtLong.of(value)));
         }
 
         @Override
         public NbtOps.Merger merge(NbtElement nbt) {
-            this.list.add(makeMarker(nbt));
+            this.list.add(nbt);
             return this;
         }
 
@@ -449,10 +384,6 @@ public class NbtOps implements DynamicOps<NbtElement> {
 
     static class IntArrayMerger implements NbtOps.Merger {
         private final IntArrayList list = new IntArrayList();
-
-        public IntArrayMerger(int value) {
-            this.list.add(value);
-        }
 
         public IntArrayMerger(int[] values) {
             this.list.addElements(0, values);
@@ -474,39 +405,8 @@ public class NbtOps implements DynamicOps<NbtElement> {
         }
     }
 
-    static class ListMerger implements NbtOps.Merger {
-        private final NbtList list = new NbtList();
-
-        ListMerger(NbtElement nbt) {
-            this.list.add(nbt);
-        }
-
-        ListMerger(NbtList nbt) {
-            this.list.addAll(nbt);
-        }
-
-        @Override
-        public NbtOps.Merger merge(NbtElement nbt) {
-            if (nbt.getType() != this.list.getHeldType()) {
-                return new NbtOps.CompoundListMerger().merge(this.list).merge(nbt);
-            }
-
-            this.list.add(nbt);
-            return this;
-        }
-
-        @Override
-        public NbtElement getResult() {
-            return this.list;
-        }
-    }
-
     static class LongArrayMerger implements NbtOps.Merger {
         private final LongArrayList list = new LongArrayList();
-
-        public LongArrayMerger(long value) {
-            this.list.add(value);
-        }
 
         public LongArrayMerger(long[] values) {
             this.list.addElements(0, values);

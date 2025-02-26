@@ -47,7 +47,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.registry.tag.ItemTags;
@@ -88,12 +87,16 @@ public class ZombieEntity extends HostileEntity {
     public static final int field_30515 = 50;
     public static final int field_30516 = 40;
     public static final int field_30517 = 7;
+    private static final int field_57696 = -1;
     private static final EntityDimensions BABY_BASE_DIMENSIONS = EntityType.ZOMBIE.getDimensions().scaled(0.5F).withEyeHeight(0.93F);
     private static final float field_30518 = 0.1F;
     private static final Predicate<Difficulty> DOOR_BREAK_DIFFICULTY_CHECKER = difficulty -> difficulty == Difficulty.HARD;
+    private static final boolean field_57697 = false;
+    private static final boolean field_57698 = false;
+    private static final int field_57699 = 0;
     private final BreakDoorGoal breakDoorsGoal = new BreakDoorGoal(this, DOOR_BREAK_DIFFICULTY_CHECKER);
-    private boolean canBreakDoors;
-    private int inWaterTime;
+    private boolean canBreakDoors = false;
+    private int inWaterTime = 0;
     private int ticksUntilWaterConversion;
 
     public ZombieEntity(EntityType<? extends ZombieEntity> entityType, World world) {
@@ -428,11 +431,14 @@ public class ZombieEntity extends HostileEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setBaby(nbt.getBoolean("IsBaby"));
-        this.setCanBreakDoors(nbt.getBoolean("CanBreakDoors"));
-        this.inWaterTime = nbt.getInt("InWaterTime");
-        if (nbt.contains("DrownedConversionTime", NbtElement.NUMBER_TYPE) && nbt.getInt("DrownedConversionTime") > -1) {
-            this.setTicksUntilWaterConversion(nbt.getInt("DrownedConversionTime"));
+        this.setBaby(nbt.method_68566("IsBaby", false));
+        this.setCanBreakDoors(nbt.method_68566("CanBreakDoors", false));
+        this.inWaterTime = nbt.getInt("InWaterTime", 0);
+        int i = nbt.getInt("DrownedConversionTime", -1);
+        if (i != -1) {
+            this.setTicksUntilWaterConversion(i);
+        } else {
+            this.getDataTracker().set(CONVERTING_IN_WATER, false);
         }
     }
 

@@ -19,13 +19,15 @@ import net.minecraft.world.event.Vibrations;
 import net.minecraft.world.event.listener.GameEventListener;
 
 public class SculkSensorBlockEntity extends BlockEntity implements GameEventListener.Holder<Vibrations.VibrationListener>, Vibrations {
+    private static final int field_57784 = 0;
     private Vibrations.ListenerData listenerData;
     private final Vibrations.VibrationListener listener;
-    private final Vibrations.Callback callback = this.createCallback();
-    private int lastVibrationFrequency;
+    private final Vibrations.Callback callback;
+    private int lastVibrationFrequency = 0;
 
     protected SculkSensorBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
         super(blockEntityType, blockPos, blockState);
+        this.callback = this.createCallback();
         this.listenerData = new Vibrations.ListenerData();
         this.listener = new Vibrations.VibrationListener(this);
     }
@@ -41,7 +43,7 @@ public class SculkSensorBlockEntity extends BlockEntity implements GameEventList
     @Override
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
-        this.lastVibrationFrequency = nbt.getInt("last_vibration_frequency");
+        this.lastVibrationFrequency = nbt.getInt("last_vibration_frequency", 0);
         RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
         this.listenerData = nbt.get("listener", Vibrations.ListenerData.CODEC, registryOps).orElseGet(Vibrations.ListenerData::new);
     }

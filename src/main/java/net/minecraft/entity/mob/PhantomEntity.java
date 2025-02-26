@@ -159,7 +159,7 @@ public class PhantomEntity extends FlyingEntity implements Monster {
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         this.circlingCenter = nbt.get("anchor_pos", BlockPos.CODEC).orElse(null);
-        this.setPhantomSize(nbt.getInt("size"));
+        this.setPhantomSize(nbt.getInt("size", 0));
     }
 
     @Override

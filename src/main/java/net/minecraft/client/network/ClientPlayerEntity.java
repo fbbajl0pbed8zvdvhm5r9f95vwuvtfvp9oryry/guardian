@@ -259,14 +259,9 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             boolean bl2 = g != 0.0 || h != 0.0;
             if (bl && bl2) {
                 this.networkHandler
-                    .sendPacket(
-                        new PlayerMoveC2SPacket.Full(
-                            this.getX(), this.getY(), this.getZ(), this.getYaw(), this.getPitch(), this.isOnGround(), this.horizontalCollision
-                        )
-                    );
+                    .sendPacket(new PlayerMoveC2SPacket.Full(this.getPos(), this.getYaw(), this.getPitch(), this.isOnGround(), this.horizontalCollision));
             } else if (bl) {
-                this.networkHandler
-                    .sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(this.getX(), this.getY(), this.getZ(), this.isOnGround(), this.horizontalCollision));
+                this.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(this.getPos(), this.isOnGround(), this.horizontalCollision));
             } else if (bl2) {
                 this.networkHandler
                     .sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(this.getYaw(), this.getPitch(), this.isOnGround(), this.horizontalCollision));
@@ -735,7 +730,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             this.pushOutOfBlocks(this.getX() + this.getWidth() * 0.35, this.getZ() + this.getWidth() * 0.35);
         }
 
-        if (bl2 || this.isUsingItem() && !this.hasVehicle()) {
+        if (bl2 || this.isUsingItem() && !this.hasVehicle() || this.input.playerInput.backward()) {
             this.ticksLeftToDoubleTapSprint = 0;
         }
 

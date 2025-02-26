@@ -3,10 +3,12 @@ package net.minecraft.nbt;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Splitter;
 import com.google.common.base.Strings;
+import com.google.common.collect.Comparators;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -21,6 +23,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_10899;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -36,19 +39,19 @@ import net.minecraft.state.State;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.Property;
 import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
 
 /**
  * Helper methods for handling NBT.
  */
 public final class NbtHelper {
-    private static final Comparator<NbtList> BLOCK_POS_COMPARATOR = Comparator.<NbtList>comparingInt(nbt -> nbt.getInt(1))
-        .thenComparingInt(nbt -> nbt.getInt(0))
-        .thenComparingInt(nbt -> nbt.getInt(2));
-    private static final Comparator<NbtList> ENTITY_POS_COMPARATOR = Comparator.<NbtList>comparingDouble(nbt -> nbt.getDouble(1))
-        .thenComparingDouble(nbt -> nbt.getDouble(0))
-        .thenComparingDouble(nbt -> nbt.getDouble(2));
+    private static final Comparator<NbtList> BLOCK_POS_COMPARATOR = Comparator.<NbtList>comparingInt(nbt -> nbt.method_68576(1, 0))
+        .thenComparingInt(nbt -> nbt.method_68576(0, 0))
+        .thenComparingInt(nbt -> nbt.method_68576(2, 0));
+    private static final Comparator<NbtList> ENTITY_POS_COMPARATOR = Comparator.<NbtList>comparingDouble(nbt -> nbt.method_68574(1, 0.0))
+        .thenComparingDouble(nbt -> nbt.method_68574(0, 0.0))
+        .thenComparingDouble(nbt -> nbt.method_68574(2, 0.0));
+    private static final Codec<RegistryKey<Block>> field_57978 = RegistryKey.createCodec(RegistryKeys.BLOCK);
     public static final String DATA_KEY = "data";
     private static final char LEFT_CURLY_BRACKET = '{';
     private static final char RIGHT_CURLY_BRACKET = '}';
@@ -112,9 +115,9 @@ public final class NbtHelper {
                 return false;
             }
 
-            for (String string : nbtCompound.getKeys()) {
-                NbtElement nbtElement = nbtCompound.get(string);
-                if (!matches(nbtElement, nbtCompound2.get(string), ignoreListOrder)) {
+            for (Entry<String, NbtElement> entry : nbtCompound.entrySet()) {
+                NbtElement nbtElement = entry.getValue();
+                if (!matches(nbtElement, nbtCompound2.get(entry.getKey()), ignoreListOrder)) {
                     return false;
                 }
             }
@@ -160,26 +163,21 @@ public final class NbtHelper {
      * @see #fromBlockState(BlockState)
      */
     public static BlockState toBlockState(RegistryEntryLookup<Block> blockLookup, NbtCompound nbt) {
-        if (!nbt.contains("Name", NbtElement.STRING_TYPE)) {
-            return Blocks.AIR.getDefaultState();
-        }
-
-        Identifier identifier = Identifier.of(nbt.getString("Name"));
-        Optional<? extends RegistryEntry<Block>> optional = blockLookup.getOptional(RegistryKey.of(RegistryKeys.BLOCK, identifier));
+        Optional<? extends RegistryEntry<Block>> optional = nbt.get("Name", field_57978).flatMap(blockLookup::getOptional);
         if (optional.isEmpty()) {
             return Blocks.AIR.getDefaultState();
         }
 
         Block block = optional.get().value();
         BlockState blockState = block.getDefaultState();
-        if (nbt.contains("Properties", NbtElement.COMPOUND_TYPE)) {
-            NbtCompound nbtCompound = nbt.getCompound("Properties");
+        Optional<NbtCompound> optional2 = nbt.getCompound("Properties");
+        if (optional2.isPresent()) {
             StateManager<Block, BlockState> stateManager = block.getStateManager();
 
-            for (String string : nbtCompound.getKeys()) {
+            for (String string : optional2.get().getKeys()) {
                 Property<?> property = stateManager.getProperty(string);
                 if (property != null) {
-                    blockState = withProperty(blockState, property, string, nbtCompound, nbt);
+                    blockState = withProperty(blockState, property, string, optional2.get(), nbt);
                 }
             }
         }
@@ -190,12 +188,12 @@ public final class NbtHelper {
     private static <S extends State<?, S>, T extends Comparable<T>> S withProperty(
         S state, Property<T> property, String key, NbtCompound properties, NbtCompound root
     ) {
-        Optional<T> optional = property.parse(properties.getString(key));
+        Optional<T> optional = properties.getString(key).flatMap(property::parse);
         if (optional.isPresent()) {
             return state.with(property, optional.get());
         }
 
-        LOGGER.warn("Unable to read property: {} with value: {} for blockstate: {}", key, properties.getString(key), root);
+        LOGGER.warn("Unable to read property: {} with value: {} for blockstate: {}", key, properties.get(key), root);
         return state;
     }
 
@@ -271,21 +269,11 @@ public final class NbtHelper {
         return appendFormattedString(new StringBuilder(), nbt, 0, withArrayContents).toString();
     }
 
-    public static StringBuilder appendFormattedString(StringBuilder stringBuilder, NbtElement nbt, int depth, boolean withArrayContents) {
-        switch (nbt.getType()) {
-            case 0:
-                break;
-            case 1:
-            case 2:
-            case 3:
-            case 4:
-            case 5:
-            case 6:
-            case 8:
-                stringBuilder.append(nbt);
-                break;
-            case 7:
-                NbtByteArray nbtByteArray = (NbtByteArray)nbt;
+    public static StringBuilder appendFormattedString(StringBuilder stringBuilder, NbtElement nbtElement, int depth, boolean withArrayContents) {
+        return switch (nbtElement) {
+            case class_10899 nbtElement2 -> stringBuilder.append(nbtElement2);
+            case NbtEnd nbtEnd -> stringBuilder;
+            case NbtByteArray nbtByteArray -> {
                 byte[] bs = nbtByteArray.getByteArray();
                 int i = bs.length;
                 appendIndent(depth, stringBuilder).append("byte[").append(i).append("] {\n");
@@ -314,24 +302,22 @@ public final class NbtHelper {
 
                 stringBuilder.append('\n');
                 appendIndent(depth, stringBuilder).append('}');
-                break;
-            case 9:
-                NbtList nbtList = (NbtList)nbt;
+                yield stringBuilder;
+            }
+            case NbtList nbtList -> {
                 int k = nbtList.size();
-                int l = nbtList.getHeldType();
-                String string = l == 0 ? "undefined" : NbtTypes.byId(l).getCommandFeedbackName();
-                appendIndent(depth, stringBuilder).append("list<").append(string).append(">[").append(k).append("] [");
+                appendIndent(depth, stringBuilder).append("list").append("[").append(k).append("] [");
                 if (k != 0) {
                     stringBuilder.append('\n');
                 }
 
-                for (int m = 0; m < k; m++) {
-                    if (m != 0) {
+                for (int l = 0; l < k; l++) {
+                    if (l != 0) {
                         stringBuilder.append(",\n");
                     }
 
                     appendIndent(depth + 1, stringBuilder);
-                    appendFormattedString(stringBuilder, nbtList.get(m), depth + 1, withArrayContents);
+                    appendFormattedString(stringBuilder, nbtList.get(l), depth + 1, withArrayContents);
                 }
 
                 if (k != 0) {
@@ -339,9 +325,46 @@ public final class NbtHelper {
                 }
 
                 appendIndent(depth, stringBuilder).append(']');
-                break;
-            case 10:
-                NbtCompound nbtCompound = (NbtCompound)nbt;
+                yield stringBuilder;
+            }
+            case NbtIntArray nbtIntArray -> {
+                int[] is = nbtIntArray.getIntArray();
+                int m = 0;
+
+                for (int n : is) {
+                    m = Math.max(m, String.format(Locale.ROOT, "%X", n).length());
+                }
+
+                int o = is.length;
+                appendIndent(depth, stringBuilder).append("int[").append(o).append("] {\n");
+                if (withArrayContents) {
+                    appendIndent(depth + 1, stringBuilder);
+
+                    for (int p = 0; p < is.length; p++) {
+                        if (p != 0) {
+                            stringBuilder.append(',');
+                        }
+
+                        if (p % 16 == 0 && p / 16 > 0) {
+                            stringBuilder.append('\n');
+                            if (p < is.length) {
+                                appendIndent(depth + 1, stringBuilder);
+                            }
+                        } else if (p != 0) {
+                            stringBuilder.append(' ');
+                        }
+
+                        stringBuilder.append(String.format(Locale.ROOT, "0x%0" + m + "X", is[p]));
+                    }
+                } else {
+                    appendIndent(depth + 1, stringBuilder).append(" // Skipped, supply withBinaryBlobs true");
+                }
+
+                stringBuilder.append('\n');
+                appendIndent(depth, stringBuilder).append('}');
+                yield stringBuilder;
+            }
+            case NbtCompound nbtCompound -> {
                 List<String> list = Lists.newArrayList(nbtCompound.getKeys());
                 Collections.sort(list);
                 appendIndent(depth, stringBuilder).append('{');
@@ -350,22 +373,22 @@ public final class NbtHelper {
                     appendIndent(depth + 1, stringBuilder);
                 }
 
-                int r = list.stream().mapToInt(String::length).max().orElse(0);
-                String string2 = Strings.repeat(" ", r);
+                int q = list.stream().mapToInt(String::length).max().orElse(0);
+                String string = Strings.repeat(" ", q);
 
-                for (int s = 0; s < list.size(); s++) {
-                    if (s != 0) {
+                for (int r = 0; r < list.size(); r++) {
+                    if (r != 0) {
                         stringBuilder.append(",\n");
                     }
 
-                    String string3 = list.get(s);
+                    String string2 = list.get(r);
                     appendIndent(depth + 1, stringBuilder)
                         .append('"')
-                        .append(string3)
+                        .append(string2)
                         .append('"')
-                        .append(string2, 0, string2.length() - string3.length())
+                        .append(string, 0, string.length() - string2.length())
                         .append(": ");
-                    appendFormattedString(stringBuilder, nbtCompound.get(string3), depth + 1, withArrayContents);
+                    appendFormattedString(stringBuilder, nbtCompound.get(string2), depth + 1, withArrayContents);
                 }
 
                 if (!list.isEmpty()) {
@@ -373,73 +396,36 @@ public final class NbtHelper {
                 }
 
                 appendIndent(depth, stringBuilder).append('}');
-                break;
-            case 11:
-                NbtIntArray nbtIntArray = (NbtIntArray)nbt;
-                int[] is = nbtIntArray.getIntArray();
-                int n = 0;
-
-                for (int o : is) {
-                    n = Math.max(n, String.format(Locale.ROOT, "%X", o).length());
-                }
-
-                int p = is.length;
-                appendIndent(depth, stringBuilder).append("int[").append(p).append("] {\n");
-                if (withArrayContents) {
-                    appendIndent(depth + 1, stringBuilder);
-
-                    for (int q = 0; q < is.length; q++) {
-                        if (q != 0) {
-                            stringBuilder.append(',');
-                        }
-
-                        if (q % 16 == 0 && q / 16 > 0) {
-                            stringBuilder.append('\n');
-                            if (q < is.length) {
-                                appendIndent(depth + 1, stringBuilder);
-                            }
-                        } else if (q != 0) {
-                            stringBuilder.append(' ');
-                        }
-
-                        stringBuilder.append(String.format(Locale.ROOT, "0x%0" + n + "X", is[q]));
-                    }
-                } else {
-                    appendIndent(depth + 1, stringBuilder).append(" // Skipped, supply withBinaryBlobs true");
-                }
-
-                stringBuilder.append('\n');
-                appendIndent(depth, stringBuilder).append('}');
-                break;
-            case 12:
-                NbtLongArray nbtLongArray = (NbtLongArray)nbt;
+                yield stringBuilder;
+            }
+            case NbtLongArray nbtLongArray -> {
                 long[] ls = nbtLongArray.getLongArray();
-                long t = 0L;
+                long s = 0L;
 
-                for (long u : ls) {
-                    t = Math.max(t, String.format(Locale.ROOT, "%X", u).length());
+                for (long t : ls) {
+                    s = Math.max(s, String.format(Locale.ROOT, "%X", t).length());
                 }
 
-                long v = ls.length;
-                appendIndent(depth, stringBuilder).append("long[").append(v).append("] {\n");
+                long u = ls.length;
+                appendIndent(depth, stringBuilder).append("long[").append(u).append("] {\n");
                 if (withArrayContents) {
                     appendIndent(depth + 1, stringBuilder);
 
-                    for (int w = 0; w < ls.length; w++) {
-                        if (w != 0) {
+                    for (int v = 0; v < ls.length; v++) {
+                        if (v != 0) {
                             stringBuilder.append(',');
                         }
 
-                        if (w % 16 == 0 && w / 16 > 0) {
+                        if (v % 16 == 0 && v / 16 > 0) {
                             stringBuilder.append('\n');
-                            if (w < ls.length) {
+                            if (v < ls.length) {
                                 appendIndent(depth + 1, stringBuilder);
                             }
-                        } else if (w != 0) {
+                        } else if (v != 0) {
                             stringBuilder.append(' ');
                         }
 
-                        stringBuilder.append(String.format(Locale.ROOT, "0x%0" + t + "X", ls[w]));
+                        stringBuilder.append(String.format(Locale.ROOT, "0x%0" + s + "X", ls[v]));
                     }
                 } else {
                     appendIndent(depth + 1, stringBuilder).append(" // Skipped, supply withBinaryBlobs true");
@@ -447,12 +433,10 @@ public final class NbtHelper {
 
                 stringBuilder.append('\n');
                 appendIndent(depth, stringBuilder).append('}');
-                break;
-            default:
-                stringBuilder.append("<UNKNOWN :(>");
-        }
-
-        return stringBuilder;
+                yield stringBuilder;
+            }
+            default -> throw new MatchException(null, null);
+        };
     }
 
     private static StringBuilder appendIndent(int depth, StringBuilder stringBuilder) {
@@ -509,28 +493,26 @@ public final class NbtHelper {
 
     @VisibleForTesting
     static NbtCompound toNbtProviderFormat(NbtCompound compound) {
-        boolean bl = compound.contains("palettes", NbtElement.LIST_TYPE);
+        Optional<NbtList> optional = compound.getList("palettes");
         NbtList nbtList;
-        if (bl) {
-            nbtList = compound.getList("palettes", NbtElement.LIST_TYPE).getList(0);
+        if (optional.isPresent()) {
+            nbtList = optional.get().method_68588(0);
         } else {
-            nbtList = compound.getList("palette", NbtElement.COMPOUND_TYPE);
+            nbtList = compound.method_68569("palette");
         }
 
-        NbtList nbtList3 = nbtList.stream()
-            .map(NbtCompound.class::cast)
+        NbtList nbtList3 = nbtList.method_68589()
             .map(NbtHelper::toNbtProviderFormattedPalette)
             .map(NbtString::of)
             .collect(Collectors.toCollection(NbtList::new));
         compound.put("palette", nbtList3);
-        if (bl) {
+        if (optional.isPresent()) {
             NbtList nbtList4 = new NbtList();
-            NbtList nbtList5 = compound.getList("palettes", NbtElement.LIST_TYPE);
-            nbtList5.stream().map(NbtList.class::cast).forEach(nbt -> {
+            optional.get().stream().flatMap(nbtElement -> nbtElement.method_68592().stream()).forEach(nbt -> {
                 NbtCompound nbtCompound = new NbtCompound();
 
                 for (int i = 0; i < nbt.size(); i++) {
-                    nbtCompound.putString(nbtList3.getString(i), toNbtProviderFormattedPalette(nbt.getCompound(i)));
+                    nbtCompound.putString(nbtList3.getString(i).orElseThrow(), toNbtProviderFormattedPalette(nbt.getCompound(i).orElseThrow()));
                 }
 
                 nbtList4.add(nbtCompound);
@@ -538,43 +520,42 @@ public final class NbtHelper {
             compound.put("palettes", nbtList4);
         }
 
-        if (compound.contains("entities", NbtElement.LIST_TYPE)) {
-            NbtList nbtList6 = compound.getList("entities", NbtElement.COMPOUND_TYPE);
-            NbtList nbtList7 = nbtList6.stream()
-                .map(NbtCompound.class::cast)
-                .sorted(Comparator.comparing(nbt -> nbt.getList("pos", NbtElement.DOUBLE_TYPE), ENTITY_POS_COMPARATOR))
+        Optional<NbtList> optional2 = compound.getList("entities");
+        if (optional2.isPresent()) {
+            NbtList nbtList5 = optional2.get()
+                .method_68589()
+                .sorted(Comparator.comparing(nbt -> nbt.getList("pos"), Comparators.emptiesLast(ENTITY_POS_COMPARATOR)))
                 .collect(Collectors.toCollection(NbtList::new));
-            compound.put("entities", nbtList7);
+            compound.put("entities", nbtList5);
         }
 
-        NbtList nbtList8 = compound.getList("blocks", NbtElement.COMPOUND_TYPE)
+        NbtList nbtList6 = compound.getList("blocks")
             .stream()
-            .map(NbtCompound.class::cast)
-            .sorted(Comparator.comparing(nbt -> nbt.getList("pos", NbtElement.INT_TYPE), BLOCK_POS_COMPARATOR))
-            .peek(nbt -> nbt.putString("state", nbtList3.getString(nbt.getInt("state"))))
+            .flatMap(NbtList::method_68589)
+            .sorted(Comparator.comparing(nbt -> nbt.getList("pos"), Comparators.emptiesLast(BLOCK_POS_COMPARATOR)))
+            .peek(nbt -> nbt.putString("state", nbtList3.getString(nbt.getInt("state", 0)).orElseThrow()))
             .collect(Collectors.toCollection(NbtList::new));
-        compound.put("data", nbtList8);
+        compound.put("data", nbtList6);
         compound.remove("blocks");
         return compound;
     }
 
     @VisibleForTesting
     static NbtCompound fromNbtProviderFormat(NbtCompound compound) {
-        NbtList nbtList = compound.getList("palette", NbtElement.STRING_TYPE);
+        NbtList nbtList = compound.method_68569("palette");
         Map<String, NbtElement> map = nbtList.stream()
-            .map(NbtString.class::cast)
-            .map(NbtString::asString)
+            .flatMap(nbtElement -> nbtElement.method_68658().stream())
             .collect(ImmutableMap.toImmutableMap(Function.identity(), NbtHelper::fromNbtProviderFormattedPalette));
-        if (compound.contains("palettes", NbtElement.LIST_TYPE)) {
+        Optional<NbtList> optional = compound.getList("palettes");
+        if (optional.isPresent()) {
             compound.put(
                 "palettes",
-                compound.getList("palettes", NbtElement.COMPOUND_TYPE)
-                    .stream()
-                    .map(NbtCompound.class::cast)
+                optional.get()
+                    .method_68589()
                     .map(
                         nbt -> map.keySet()
                             .stream()
-                            .map(nbt::getString)
+                            .map(stringx -> nbt.getString(stringx).orElseThrow())
                             .map(NbtHelper::fromNbtProviderFormattedPalette)
                             .collect(Collectors.toCollection(NbtList::new))
                     )
@@ -585,19 +566,20 @@ public final class NbtHelper {
             compound.put("palette", map.values().stream().collect(Collectors.toCollection(NbtList::new)));
         }
 
-        if (compound.contains("data", NbtElement.LIST_TYPE)) {
+        Optional<NbtList> optional2 = compound.getList("data");
+        if (optional2.isPresent()) {
             Object2IntMap<String> object2IntMap = new Object2IntOpenHashMap<>();
             object2IntMap.defaultReturnValue(-1);
 
             for (int i = 0; i < nbtList.size(); i++) {
-                object2IntMap.put(nbtList.getString(i), i);
+                object2IntMap.put(nbtList.getString(i).orElseThrow(), i);
             }
 
-            NbtList nbtList2 = compound.getList("data", NbtElement.COMPOUND_TYPE);
+            NbtList nbtList2 = optional2.get();
 
             for (int j = 0; j < nbtList2.size(); j++) {
-                NbtCompound nbtCompound = nbtList2.getCompound(j);
-                String string = nbtCompound.getString("state");
+                NbtCompound nbtCompound = nbtList2.getCompound(j).orElseThrow();
+                String string = nbtCompound.getString("state").orElseThrow();
                 int k = object2IntMap.getInt(string);
                 if (k == -1) {
                     throw new IllegalStateException("Entry " + string + " missing from palette");
@@ -615,13 +597,18 @@ public final class NbtHelper {
 
     @VisibleForTesting
     static String toNbtProviderFormattedPalette(NbtCompound compound) {
-        StringBuilder stringBuilder = new StringBuilder(compound.getString("Name"));
-        if (compound.contains("Properties", NbtElement.COMPOUND_TYPE)) {
-            NbtCompound nbtCompound = compound.getCompound("Properties");
-            String string = nbtCompound.getKeys().stream().sorted().map(key -> key + ":" + nbtCompound.get(key).asString()).collect(Collectors.joining(","));
-            stringBuilder.append('{').append(string).append('}');
-        }
-
+        StringBuilder stringBuilder = new StringBuilder(compound.getString("Name").orElseThrow());
+        compound.getCompound("Properties")
+            .ifPresent(
+                nbtCompound -> {
+                    String string = nbtCompound.entrySet()
+                        .stream()
+                        .sorted(Entry.comparingByKey())
+                        .map(entry -> entry.getKey() + ":" + entry.getValue().method_68658().orElseThrow())
+                        .collect(Collectors.joining(","));
+                    stringBuilder.append('{').append(string).append('}');
+                }
+            );
         return stringBuilder.toString();
     }
 
@@ -664,7 +651,7 @@ public final class NbtHelper {
     }
 
     public static int getDataVersion(NbtCompound nbt, int fallback) {
-        return nbt.contains("DataVersion", NbtElement.NUMBER_TYPE) ? nbt.getInt("DataVersion") : fallback;
+        return nbt.getInt("DataVersion", fallback);
     }
 
     public static int getDataVersion(Dynamic<?> dynamic, int fallback) {

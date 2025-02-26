@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.collection.DefaultedList;
@@ -104,11 +103,11 @@ public class Inventories {
      * @see #writeNbt(NbtCompound, DefaultedList, boolean, RegistryWrapper.WrapperLookup)
      */
     public static void readNbt(NbtCompound nbt, DefaultedList<ItemStack> stacks, RegistryWrapper.WrapperLookup registries) {
-        NbtList nbtList = nbt.getList("Items", NbtElement.COMPOUND_TYPE);
+        NbtList nbtList = nbt.method_68569("Items");
 
         for (int i = 0; i < nbtList.size(); i++) {
-            NbtCompound nbtCompound = nbtList.getCompound(i);
-            int j = nbtCompound.getByte("Slot") & 255;
+            NbtCompound nbtCompound = nbtList.method_68582(i);
+            int j = nbtCompound.method_68562("Slot", (byte)0) & 255;
             if (j >= 0 && j < stacks.size()) {
                 stacks.set(j, ItemStack.fromNbt(registries, nbtCompound).orElse(ItemStack.EMPTY));
             }

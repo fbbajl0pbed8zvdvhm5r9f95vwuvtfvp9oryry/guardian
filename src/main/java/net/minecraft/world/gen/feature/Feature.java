@@ -5,6 +5,8 @@ import com.mojang.serialization.MapCodec;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import net.minecraft.class_10853;
+import net.minecraft.class_10854;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -26,6 +28,7 @@ import net.minecraft.world.gen.feature.util.FeatureContext;
 public abstract class Feature<FC extends FeatureConfig> {
     public static final Feature<DefaultFeatureConfig> NO_OP = register("no_op", new NoOpFeature(DefaultFeatureConfig.CODEC));
     public static final Feature<TreeFeatureConfig> TREE = register("tree", new TreeFeature(TreeFeatureConfig.CODEC));
+    public static final Feature<class_10854> FALLEN_TREE = register("fallen_tree", new class_10853(class_10854.field_57815));
     public static final Feature<RandomPatchFeatureConfig> FLOWER = register("flower", new RandomPatchFeature(RandomPatchFeatureConfig.CODEC));
     public static final Feature<RandomPatchFeatureConfig> NO_BONEMEAL_FLOWER = register(
         "no_bonemeal_flower", new RandomPatchFeature(RandomPatchFeatureConfig.CODEC)

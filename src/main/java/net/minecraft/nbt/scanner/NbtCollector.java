@@ -2,8 +2,11 @@ package net.minecraft.nbt.scanner;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.function.Consumer;
 import javax.annotation.Nullable;
+import net.minecraft.class_6844$class_10910;
+import net.minecraft.class_6844$class_10911;
+import net.minecraft.class_6844$class_10912;
+import net.minecraft.class_6844$class_10913;
 import net.minecraft.nbt.NbtByte;
 import net.minecraft.nbt.NbtByteArray;
 import net.minecraft.nbt.NbtCompound;
@@ -25,22 +28,23 @@ import net.minecraft.nbt.NbtType;
  * representation out of it.
  */
 public class NbtCollector implements NbtScanner {
-    private String currentKey = "";
-    @Nullable
-    private NbtElement root;
-    private final Deque<Consumer<NbtElement>> stack = new ArrayDeque<>();
+    private final Deque<class_6844$class_10911> field_58030 = new ArrayDeque<>();
+
+    public NbtCollector() {
+        this.field_58030.addLast(new class_6844$class_10913());
+    }
 
     @Nullable
     public NbtElement getRoot() {
-        return this.root;
+        return this.field_58030.getFirst().method_68664();
     }
 
     protected int getDepth() {
-        return this.stack.size();
+        return this.field_58030.size() - 1;
     }
 
     private void append(NbtElement nbt) {
-        this.stack.getLast().accept(nbt);
+        this.field_58030.getLast().method_68666(nbt);
     }
 
     @Override
@@ -127,43 +131,33 @@ public class NbtCollector implements NbtScanner {
 
     @Override
     public NbtScanner.NestedResult startSubNbt(NbtType<?> type, String key) {
-        this.currentKey = key;
+        this.field_58030.getLast().method_68665(key);
         this.pushStack(type);
         return NbtScanner.NestedResult.ENTER;
     }
 
     private void pushStack(NbtType<?> type) {
         if (type == NbtList.TYPE) {
-            NbtList nbtList = new NbtList();
-            this.append(nbtList);
-            this.stack.addLast(nbtList::add);
+            this.field_58030.addLast(new class_6844$class_10912());
         } else if (type == NbtCompound.TYPE) {
-            NbtCompound nbtCompound = new NbtCompound();
-            this.append(nbtCompound);
-            this.stack.addLast(nbt -> nbtCompound.put(this.currentKey, nbt));
+            this.field_58030.addLast(new class_6844$class_10910());
         }
     }
 
     @Override
     public NbtScanner.Result endNested() {
-        this.stack.removeLast();
+        class_6844$class_10911 lvt1 = this.field_58030.removeLast();
+        NbtElement nbtElement = lvt1.method_68664();
+        if (nbtElement != null) {
+            this.field_58030.getLast().method_68666(nbtElement);
+        }
+
         return NbtScanner.Result.CONTINUE;
     }
 
     @Override
     public NbtScanner.Result start(NbtType<?> rootType) {
-        if (rootType == NbtList.TYPE) {
-            NbtList nbtList = new NbtList();
-            this.root = nbtList;
-            this.stack.addLast(nbtList::add);
-        } else if (rootType == NbtCompound.TYPE) {
-            NbtCompound nbtCompound = new NbtCompound();
-            this.root = nbtCompound;
-            this.stack.addLast(nbt -> nbtCompound.put(this.currentKey, nbt));
-        } else {
-            this.stack.addLast(nbt -> this.root = nbt);
-        }
-
+        this.pushStack(rootType);
         return NbtScanner.Result.CONTINUE;
     }
 }

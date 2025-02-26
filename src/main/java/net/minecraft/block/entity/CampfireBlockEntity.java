@@ -1,5 +1,6 @@
 package net.minecraft.block.entity;
 
+import java.util.Arrays;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
@@ -13,7 +14,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.recipe.CampfireCookingRecipe;
@@ -127,15 +127,16 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
         super.readNbt(nbt, registries);
         this.itemsBeingCooked.clear();
         Inventories.readNbt(nbt, this.itemsBeingCooked, registries);
-        if (nbt.contains("CookingTimes", NbtElement.INT_ARRAY_TYPE)) {
-            int[] is = nbt.getIntArray("CookingTimes");
-            System.arraycopy(is, 0, this.cookingTimes, 0, Math.min(this.cookingTotalTimes.length, is.length));
-        }
-
-        if (nbt.contains("CookingTotalTimes", NbtElement.INT_ARRAY_TYPE)) {
-            int[] js = nbt.getIntArray("CookingTotalTimes");
-            System.arraycopy(js, 0, this.cookingTotalTimes, 0, Math.min(this.cookingTotalTimes.length, js.length));
-        }
+        nbt.getIntArray("CookingTimes")
+            .ifPresentOrElse(
+                is -> System.arraycopy(is, 0, this.cookingTimes, 0, Math.min(this.cookingTotalTimes.length, is.length)),
+                () -> Arrays.fill(this.cookingTimes, 0)
+            );
+        nbt.getIntArray("CookingTotalTimes")
+            .ifPresentOrElse(
+                is -> System.arraycopy(is, 0, this.cookingTotalTimes, 0, Math.min(this.cookingTotalTimes.length, is.length)),
+                () -> Arrays.fill(this.cookingTotalTimes, 0)
+            );
     }
 
     @Override

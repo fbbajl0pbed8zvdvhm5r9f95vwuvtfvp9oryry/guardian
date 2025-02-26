@@ -1,8 +1,11 @@
 package net.minecraft.client.render.block;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_10889;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.color.block.BlockColors;
@@ -31,10 +34,11 @@ public class BlockRenderManager implements SynchronousResourceReloader {
     private final Supplier<LoadedBlockEntityModels> blockEntityModelsGetter;
     private final FluidRenderer fluidRenderer;
     private final Random random = Random.create();
+    private final List<class_10889> field_57937 = new ArrayList<>();
     private final BlockColors blockColors;
 
-    public BlockRenderManager(BlockModels models, Supplier<LoadedBlockEntityModels> blockEntityModelsGetter, BlockColors blockColors) {
-        this.models = models;
+    public BlockRenderManager(BlockModels blockModels, Supplier<LoadedBlockEntityModels> blockEntityModelsGetter, BlockColors blockColors) {
+        this.models = blockModels;
         this.blockEntityModelsGetter = blockEntityModelsGetter;
         this.blockColors = blockColors;
         this.blockModelRenderer = new BlockModelRenderer(this.blockColors);
@@ -45,20 +49,21 @@ public class BlockRenderManager implements SynchronousResourceReloader {
         return this.models;
     }
 
-    public void renderDamage(BlockState state, BlockPos pos, BlockRenderView world, MatrixStack matrices, VertexConsumer vertexConsumer) {
-        if (state.getRenderType() == BlockRenderType.MODEL) {
-            BakedModel bakedModel = this.models.getModel(state);
-            long l = state.getRenderingSeed(pos);
-            this.blockModelRenderer.render(world, bakedModel, state, pos, matrices, vertexConsumer, true, this.random, l, OverlayTexture.DEFAULT_UV);
+    public void renderDamage(BlockState blockState, BlockPos blockPos, BlockRenderView world, MatrixStack matrixStack, VertexConsumer vertexConsumer) {
+        if (blockState.getRenderType() == BlockRenderType.MODEL) {
+            BakedModel bakedModel = this.models.getModel(blockState);
+            this.random.setSeed(blockState.getRenderingSeed(blockPos));
+            this.field_57937.clear();
+            bakedModel.method_68513(this.random, this.field_57937);
+            this.blockModelRenderer.render(world, this.field_57937, blockState, blockPos, matrixStack, vertexConsumer, true, OverlayTexture.DEFAULT_UV);
         }
     }
 
     public void renderBlock(
-        BlockState state, BlockPos pos, BlockRenderView world, MatrixStack matrices, VertexConsumer vertexConsumer, boolean cull, Random random
+        BlockState state, BlockPos pos, BlockRenderView world, MatrixStack matrices, VertexConsumer vertexConsumer, boolean cull, List<class_10889> list
     ) {
         try {
-            this.blockModelRenderer
-                .render(world, this.getModel(state), state, pos, matrices, vertexConsumer, cull, random, state.getRenderingSeed(pos), OverlayTexture.DEFAULT_UV);
+            this.blockModelRenderer.render(world, list, state, pos, matrices, vertexConsumer, cull, OverlayTexture.DEFAULT_UV);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Tesselating block in world");
             CrashReportSection crashReportSection = crashReport.addElement("Block being tesselated");
@@ -95,7 +100,7 @@ public class BlockRenderManager implements SynchronousResourceReloader {
             float g = (i >> 8 & 0xFF) / 255.0F;
             float h = (i & 0xFF) / 255.0F;
             this.blockModelRenderer
-                .render(matrices.peek(), vertexConsumers.getBuffer(RenderLayers.getEntityBlockLayer(state)), state, bakedModel, f, g, h, light, overlay);
+                .render(matrices.peek(), vertexConsumers.getBuffer(RenderLayers.getEntityBlockLayer(state)), bakedModel, f, g, h, light, overlay);
             this.blockEntityModelsGetter.get().render(state.getBlock(), ItemDisplayContext.NONE, matrices, vertexConsumers, light, overlay);
         }
     }

@@ -7,6 +7,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_10889;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
@@ -40,101 +41,73 @@ public class BlockModelRenderer {
     }
 
     public void render(
-        BlockRenderView world,
-        BakedModel model,
-        BlockState state,
-        BlockPos pos,
-        MatrixStack matrices,
-        VertexConsumer vertexConsumer,
-        boolean cull,
-        Random random,
-        long seed,
-        int overlay
+        BlockRenderView world, List<class_10889> list, BlockState state, BlockPos pos, MatrixStack matrices, VertexConsumer vertexConsumer, boolean cull, int i
     ) {
-        boolean bl = MinecraftClient.isAmbientOcclusionEnabled() && state.getLuminance() == 0 && model.useAmbientOcclusion();
-        matrices.translate(state.getModelOffset(pos));
+        if (!list.isEmpty()) {
+            boolean bl = MinecraftClient.isAmbientOcclusionEnabled() && state.getLuminance() == 0 && list.getFirst().useAmbientOcclusion();
+            matrices.translate(state.getModelOffset(pos));
 
-        try {
-            if (bl) {
-                this.renderSmooth(world, model, state, pos, matrices, vertexConsumer, cull, random, seed, overlay);
-            } else {
-                this.renderFlat(world, model, state, pos, matrices, vertexConsumer, cull, random, seed, overlay);
+            try {
+                if (bl) {
+                    this.renderSmooth(world, list, state, pos, matrices, vertexConsumer, cull, i);
+                } else {
+                    this.renderFlat(world, list, state, pos, matrices, vertexConsumer, cull, i);
+                }
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.create(throwable, "Tesselating block model");
+                CrashReportSection crashReportSection = crashReport.addElement("Block model being tesselated");
+                CrashReportSection.addBlockInfo(crashReportSection, world, pos, state);
+                crashReportSection.add("Using AO", bl);
+                throw new CrashException(crashReport);
             }
-        } catch (Throwable throwable) {
-            CrashReport crashReport = CrashReport.create(throwable, "Tesselating block model");
-            CrashReportSection crashReportSection = crashReport.addElement("Block model being tesselated");
-            CrashReportSection.addBlockInfo(crashReportSection, world, pos, state);
-            crashReportSection.add("Using AO", bl);
-            throw new CrashException(crashReport);
         }
     }
 
     public void renderSmooth(
-        BlockRenderView world,
-        BakedModel model,
-        BlockState state,
-        BlockPos pos,
-        MatrixStack matrices,
-        VertexConsumer vertexConsumer,
-        boolean cull,
-        Random random,
-        long seed,
-        int overlay
+        BlockRenderView world, List<class_10889> list, BlockState state, BlockPos pos, MatrixStack matrices, VertexConsumer vertexConsumer, boolean cull, int i
     ) {
         float[] fs = new float[DIRECTIONS.length * 2];
         BitSet bitSet = new BitSet(3);
         BlockModelRenderer.AmbientOcclusionCalculator ambientOcclusionCalculator = new BlockModelRenderer.AmbientOcclusionCalculator();
-        BlockPos.Mutable mutable = pos.mutableCopy();
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (Direction direction : DIRECTIONS) {
-            random.setSeed(seed);
-            List<BakedQuad> list = model.getQuads(state, direction, random);
-            if (!list.isEmpty()) {
-                mutable.set(pos, direction);
-                if (!cull || Block.shouldDrawSide(state, world.getBlockState(mutable), direction)) {
-                    this.renderQuadsSmooth(world, state, pos, matrices, vertexConsumer, list, fs, bitSet, ambientOcclusionCalculator, overlay);
+        for (class_10889 lvt14 : list) {
+            for (Direction direction : DIRECTIONS) {
+                List<BakedQuad> list2 = lvt14.method_68509(direction);
+                if (!list2.isEmpty() && (!cull || Block.shouldDrawSide(state, world.getBlockState(mutable.set(pos, direction)), direction))) {
+                    this.renderQuadsSmooth(world, state, pos, matrices, vertexConsumer, list2, fs, bitSet, ambientOcclusionCalculator, i);
                 }
             }
-        }
 
-        random.setSeed(seed);
-        List<BakedQuad> list2 = model.getQuads(state, null, random);
-        if (!list2.isEmpty()) {
-            this.renderQuadsSmooth(world, state, pos, matrices, vertexConsumer, list2, fs, bitSet, ambientOcclusionCalculator, overlay);
+            List<BakedQuad> list3 = lvt14.method_68509(null);
+            if (!list3.isEmpty()) {
+                this.renderQuadsSmooth(world, state, pos, matrices, vertexConsumer, list3, fs, bitSet, ambientOcclusionCalculator, i);
+            }
         }
     }
 
     public void renderFlat(
-        BlockRenderView world,
-        BakedModel model,
-        BlockState state,
-        BlockPos pos,
-        MatrixStack matrices,
-        VertexConsumer vertexConsumer,
-        boolean cull,
-        Random random,
-        long seed,
-        int overlay
+        BlockRenderView world, List<class_10889> list, BlockState state, BlockPos pos, MatrixStack matrices, VertexConsumer vertexConsumer, boolean cull, int i
     ) {
         BitSet bitSet = new BitSet(3);
         BlockPos.Mutable mutable = pos.mutableCopy();
 
-        for (Direction direction : DIRECTIONS) {
-            random.setSeed(seed);
-            List<BakedQuad> list = model.getQuads(state, direction, random);
-            if (!list.isEmpty()) {
-                mutable.set(pos, direction);
-                if (!cull || Block.shouldDrawSide(state, world.getBlockState(mutable), direction)) {
-                    int i = WorldRenderer.getLightmapCoordinates(world, state, mutable);
-                    this.renderQuadsFlat(world, state, pos, i, overlay, false, matrices, vertexConsumer, list, bitSet);
+        for (class_10889 lvt12 : list) {
+            for (Direction direction : DIRECTIONS) {
+                List<BakedQuad> list2 = lvt12.method_68509(direction);
+                if (!list2.isEmpty()) {
+                    mutable.set(pos, direction);
+                    if (!cull || Block.shouldDrawSide(state, world.getBlockState(mutable), direction)) {
+                        int j = WorldRenderer.getLightmapCoordinates(world, state, mutable);
+                        this.renderQuadsFlat(world, state, pos, j, i, false, matrices, vertexConsumer, list2, bitSet);
+                    }
                 }
             }
-        }
 
-        random.setSeed(seed);
-        List<BakedQuad> list2 = model.getQuads(state, null, random);
-        if (!list2.isEmpty()) {
-            this.renderQuadsFlat(world, state, pos, -1, overlay, true, matrices, vertexConsumer, list2, bitSet);
+            List<BakedQuad> list3 = lvt12.method_68509(null);
+            if (!list3.isEmpty()) {
+                this.renderQuadsFlat(world, state, pos, -1, i, true, matrices, vertexConsumer, list3, bitSet);
+            }
         }
     }
 
@@ -278,27 +251,14 @@ public class BlockModelRenderer {
         }
     }
 
-    public void render(
-        MatrixStack.Entry entry,
-        VertexConsumer vertexConsumer,
-        BlockState state,
-        BakedModel bakedModel,
-        float red,
-        float green,
-        float blue,
-        int light,
-        int overlay
-    ) {
-        Random random = Random.create();
-        long l = 42L;
+    public void render(MatrixStack.Entry entry, VertexConsumer vertexConsumer, BakedModel bakedModel, float f, float g, float h, int i, int j) {
+        for (class_10889 lvt10 : bakedModel.method_68512(Random.create(42L))) {
+            for (Direction direction : DIRECTIONS) {
+                renderQuads(entry, vertexConsumer, f, g, h, lvt10.method_68509(direction), i, j);
+            }
 
-        for (Direction direction : DIRECTIONS) {
-            random.setSeed(42L);
-            renderQuads(entry, vertexConsumer, red, green, blue, bakedModel.getQuads(state, direction, random), light, overlay);
+            renderQuads(entry, vertexConsumer, f, g, h, lvt10.method_68509(null), i, j);
         }
-
-        random.setSeed(42L);
-        renderQuads(entry, vertexConsumer, red, green, blue, bakedModel.getQuads(state, null, random), light, overlay);
     }
 
     private static void renderQuads(

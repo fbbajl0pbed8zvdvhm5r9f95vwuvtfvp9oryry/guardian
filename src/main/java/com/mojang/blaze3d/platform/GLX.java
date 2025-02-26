@@ -9,9 +9,9 @@ import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gl.GlDebug;
 import net.minecraft.client.util.Window;
 import net.minecraft.util.annotation.DeobfuscateClass;
 import org.lwjgl.Version;
@@ -19,7 +19,6 @@ import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWErrorCallback;
 import org.lwjgl.glfw.GLFWErrorCallbackI;
 import org.lwjgl.glfw.GLFWVidMode;
-import org.lwjgl.opengl.GL11;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 import oshi.SystemInfo;
@@ -29,18 +28,8 @@ import oshi.hardware.CentralProcessor;
 @DeobfuscateClass
 public class GLX {
     private static final Logger LOGGER = LogUtils.getLogger();
+    @Nullable
     private static String cpuInfo;
-
-    public static String getOpenGLVersionString() {
-        RenderSystem.assertOnRenderThread();
-        return GLFW.glfwGetCurrentContext() == 0L
-            ? "NO CONTEXT"
-            : GlStateManager._getString(GL11.GL_RENDERER)
-                + " GL version "
-                + GlStateManager._getString(GL11.GL_VERSION)
-                + ", "
-                + GlStateManager._getString(GL11.GL_VENDOR);
-    }
 
     public static int _getRefreshRate(Window window) {
         RenderSystem.assertOnRenderThread();
@@ -91,19 +80,19 @@ public class GLX {
         return GLFW.glfwWindowShouldClose(window.getHandle());
     }
 
-    public static void _init(int debugVerbosity, boolean debugSync) {
-        try {
-            CentralProcessor centralProcessor = new SystemInfo().getHardware().getProcessor();
-            cpuInfo = String.format(Locale.ROOT, "%dx %s", centralProcessor.getLogicalProcessorCount(), centralProcessor.getProcessorIdentifier().getName())
-                .replaceAll("\\s+", " ");
-        } catch (Throwable var3) {
+    public static String _getCpuInfo() {
+        if (cpuInfo == null) {
+            cpuInfo = "<unknown>";
+
+            try {
+                CentralProcessor centralProcessor = new SystemInfo().getHardware().getProcessor();
+                cpuInfo = String.format(Locale.ROOT, "%dx %s", centralProcessor.getLogicalProcessorCount(), centralProcessor.getProcessorIdentifier().getName())
+                    .replaceAll("\\s+", " ");
+            } catch (Throwable var1) {
+            }
         }
 
-        GlDebug.enableDebug(debugVerbosity, debugSync);
-    }
-
-    public static String _getCpuInfo() {
-        return cpuInfo == null ? "<unknown>" : cpuInfo;
+        return cpuInfo;
     }
 
     public static <T> T make(Supplier<T> factory) {

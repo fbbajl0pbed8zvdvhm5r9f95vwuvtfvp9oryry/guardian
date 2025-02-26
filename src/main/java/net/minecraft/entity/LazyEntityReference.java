@@ -94,13 +94,9 @@ public class LazyEntityReference<StoredEntityType extends UniquelyIdentifiable> 
         NbtCompound nbt, String key, World world
     ) {
         Optional<UUID> optional = nbt.get(key, Uuids.INT_STREAM_CODEC);
-        if (optional.isPresent()) {
-            return new LazyEntityReference<>(optional.get());
-        }
-
-        String string = nbt.getString(key);
-        UUID uUID = ServerConfigHandler.getPlayerUuidByName(world.getServer(), string);
-        return uUID != null ? new LazyEntityReference<>(uUID) : null;
+        return optional.isPresent()
+            ? new LazyEntityReference<>(optional.get())
+            : nbt.getString(key).map(string -> ServerConfigHandler.getPlayerUuidByName(world.getServer(), string)).map(LazyEntityReference::new).orElse(null);
     }
 }
 

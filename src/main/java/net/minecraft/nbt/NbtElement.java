@@ -2,14 +2,15 @@ package net.minecraft.nbt;
 
 import java.io.DataOutput;
 import java.io.IOException;
+import java.util.Optional;
+import net.minecraft.class_10899;
 import net.minecraft.nbt.scanner.NbtScanner;
 import net.minecraft.nbt.visitor.NbtElementVisitor;
-import net.minecraft.nbt.visitor.StringNbtWriter;
 
 /**
  * Represents an NBT element.
  */
-public interface NbtElement {
+public sealed interface NbtElement permits NbtCompound, AbstractNbtList, class_10899, NbtEnd {
     int field_33246 = 8;
     int field_33247 = 12;
     int field_33248 = 4;
@@ -92,13 +93,6 @@ public interface NbtElement {
      * @see NbtLongArray
      */
     byte LONG_ARRAY_TYPE = 12;
-    /**
-     * A wildcard NBT numeric ID that can be used for <i>checking</i> whether an NBT element is an {@link AbstractNbtNumber}. Is {@value}.
-     * 
-     * @see NbtCompound#getType(String)
-     * @see NbtCompound#contains(String, int)
-     */
-    byte NUMBER_TYPE = 99;
     int MAX_DEPTH = 512;
 
     /**
@@ -130,17 +124,6 @@ public interface NbtElement {
 
     int getSizeInBytes();
 
-    /**
-     * {@return the NBT's string representation}
-     * 
-     * @implNote By default, this returns the same result as {@link
-     * net.minecraft.nbt.visitor.StringNbtWriter}. {@link NbtString} will return its
-     * string value instead.
-     */
-    default String asString() {
-        return new StringNbtWriter().apply(this);
-    }
-
     void accept(NbtElementVisitor visitor);
 
     NbtScanner.Result doAccept(NbtScanner visitor);
@@ -150,6 +133,62 @@ public interface NbtElement {
         if (result == NbtScanner.Result.CONTINUE) {
             this.doAccept(visitor);
         }
+    }
+
+    default Optional<String> method_68658() {
+        return Optional.empty();
+    }
+
+    default Optional<Number> method_68599() {
+        return Optional.empty();
+    }
+
+    default Optional<Byte> method_68600() {
+        return this.method_68599().map(Number::byteValue);
+    }
+
+    default Optional<Short> method_68601() {
+        return this.method_68599().map(Number::shortValue);
+    }
+
+    default Optional<Integer> method_68602() {
+        return this.method_68599().map(Number::intValue);
+    }
+
+    default Optional<Long> method_68603() {
+        return this.method_68599().map(Number::longValue);
+    }
+
+    default Optional<Float> method_68604() {
+        return this.method_68599().map(Number::floatValue);
+    }
+
+    default Optional<Double> method_68605() {
+        return this.method_68599().map(Number::doubleValue);
+    }
+
+    default Optional<Boolean> method_68606() {
+        return this.method_68600().map(byte_ -> byte_ != 0);
+    }
+
+    default Optional<byte[]> method_68559() {
+        return Optional.empty();
+    }
+
+    default Optional<int[]> method_68572() {
+        return Optional.empty();
+    }
+
+    default Optional<long[]> method_68593() {
+        return Optional.empty();
+    }
+
+    default Optional<NbtCompound> method_68571() {
+        return Optional.empty();
+    }
+
+    default Optional<NbtList> method_68592() {
+        return Optional.empty();
     }
 }
 

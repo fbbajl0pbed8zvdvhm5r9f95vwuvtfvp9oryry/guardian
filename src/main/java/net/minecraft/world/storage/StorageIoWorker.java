@@ -15,7 +15,6 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtInt;
 import net.minecraft.nbt.scanner.NbtScanQuery;
 import net.minecraft.nbt.scanner.NbtScanner;
@@ -121,9 +120,7 @@ public class StorageIoWorker implements NbtScannable, AutoCloseable {
     }
 
     private boolean needsBlending(NbtCompound nbt) {
-        return nbt.contains("DataVersion", NbtElement.NUMBER_TYPE) && nbt.getInt("DataVersion") >= 4295
-            ? nbt.contains("blending_data", NbtElement.COMPOUND_TYPE)
-            : true;
+        return nbt.getInt("DataVersion", 0) < 4295 ? true : nbt.getCompound("blending_data").isPresent();
     }
 
     public CompletableFuture<Void> setResult(ChunkPos pos, @Nullable NbtCompound nbt) {

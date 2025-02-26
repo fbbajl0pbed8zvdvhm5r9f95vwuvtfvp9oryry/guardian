@@ -1,5 +1,6 @@
 package net.minecraft.client.font;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import it.unimi.dsi.fastutil.ints.IntArraySet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.nio.ByteBuffer;
@@ -166,48 +167,52 @@ public class TrueTypeFont implements Font {
 
         @Override
         public BakedGlyph bake(Function<RenderableGlyph, BakedGlyph> glyphRendererGetter) {
-            return glyphRendererGetter.apply(new RenderableGlyph() {
-                @Override
-                public int getWidth() {
-                    return TtfGlyph.this.width;
-                }
+            return glyphRendererGetter.apply(
+                new RenderableGlyph() {
+                    @Override
+                    public int getWidth() {
+                        return TtfGlyph.this.width;
+                    }
 
-                @Override
-                public int getHeight() {
-                    return TtfGlyph.this.height;
-                }
+                    @Override
+                    public int getHeight() {
+                        return TtfGlyph.this.height;
+                    }
 
-                @Override
-                public float getOversample() {
-                    return TrueTypeFont.this.oversample;
-                }
+                    @Override
+                    public float getOversample() {
+                        return TrueTypeFont.this.oversample;
+                    }
 
-                @Override
-                public float getBearingX() {
-                    return TtfGlyph.this.bearingX;
-                }
+                    @Override
+                    public float getBearingX() {
+                        return TtfGlyph.this.bearingX;
+                    }
 
-                @Override
-                public float getAscent() {
-                    return TtfGlyph.this.ascent;
-                }
+                    @Override
+                    public float getAscent() {
+                        return TtfGlyph.this.ascent;
+                    }
 
-                @Override
-                public void upload(int x, int y, DrawableTexture texture) {
-                    FT_Face fT_Face = TrueTypeFont.this.getInfo();
+                    @Override
+                    public void upload(int x, int y, DrawableTexture texture) {
+                        FT_Face fT_Face = TrueTypeFont.this.getInfo();
 
-                    try (NativeImage nativeImage = new NativeImage(NativeImage.Format.LUMINANCE, TtfGlyph.this.width, TtfGlyph.this.height, false)) {
-                        if (nativeImage.makeGlyphBitmapSubpixel(fT_Face, TtfGlyph.this.glyphIndex)) {
-                            texture.replaceWith(nativeImage, 0, x, y, TtfGlyph.this.width, TtfGlyph.this.height, 0, 0);
+                        try (NativeImage nativeImage = new NativeImage(NativeImage.Format.LUMINANCE, TtfGlyph.this.width, TtfGlyph.this.height, false)) {
+                            if (nativeImage.makeGlyphBitmapSubpixel(fT_Face, TtfGlyph.this.glyphIndex)) {
+                                RenderSystem.getDevice()
+                                    .method_68389()
+                                    .method_68364(texture, nativeImage, 0, x, y, TtfGlyph.this.width, TtfGlyph.this.height, 0, 0);
+                            }
                         }
                     }
-                }
 
-                @Override
-                public boolean hasColor() {
-                    return false;
+                    @Override
+                    public boolean hasColor() {
+                        return false;
+                    }
                 }
-            });
+            );
         }
     }
 }

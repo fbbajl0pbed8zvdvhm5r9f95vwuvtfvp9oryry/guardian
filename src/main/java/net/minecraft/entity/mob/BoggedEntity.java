@@ -31,7 +31,8 @@ public class BoggedEntity extends AbstractSkeletonEntity implements Shearable {
     private static final int HARD_ATTACK_INTERVAL = 50;
     private static final int REGULAR_ATTACK_INTERVAL = 70;
     private static final TrackedData<Boolean> SHEARED = DataTracker.registerData(BoggedEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    public static final String SHEARED_KEY = "sheared";
+    private static final String SHEARED_KEY = "sheared";
+    private static final boolean field_57664 = false;
 
     public static DefaultAttributeContainer.Builder createBoggedAttributes() {
         return AbstractSkeletonEntity.createAbstractSkeletonAttributes().add(EntityAttributes.MAX_HEALTH, 16.0);
@@ -56,7 +57,7 @@ public class BoggedEntity extends AbstractSkeletonEntity implements Shearable {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setSheared(nbt.getBoolean("sheared"));
+        this.setSheared(nbt.method_68566("sheared", false));
     }
 
     public boolean isSheared() {

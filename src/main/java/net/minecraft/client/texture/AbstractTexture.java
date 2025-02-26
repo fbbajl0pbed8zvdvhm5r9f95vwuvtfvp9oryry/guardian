@@ -31,14 +31,6 @@ public abstract class AbstractTexture implements AutoCloseable {
         this.glTexture.setFilter(bilinear ? FilteredTexture.LINEAR : FilteredTexture.NEAREST, mipmap);
     }
 
-    public void bindTexture() {
-        if (this.glTexture == null) {
-            throw new IllegalStateException("Texture does not exist, can't bind it before something initializes it");
-        }
-
-        this.glTexture.bindTexture();
-    }
-
     @Override
     public void close() {
         if (this.glTexture != null) {

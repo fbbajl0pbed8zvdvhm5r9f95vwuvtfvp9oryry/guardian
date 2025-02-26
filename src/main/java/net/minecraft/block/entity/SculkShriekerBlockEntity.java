@@ -54,7 +54,8 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
         warningSounds.put(3, SoundEvents.ENTITY_WARDEN_NEARBY_CLOSEST);
         warningSounds.put(4, SoundEvents.ENTITY_WARDEN_LISTENING_ANGRY);
     });
-    private int warningLevel;
+    private static final int field_57785 = 0;
+    private int warningLevel = 0;
     private final Vibrations.Callback vibrationCallback = new SculkShriekerBlockEntity.VibrationCallback();
     private Vibrations.ListenerData vibrationListenerData = new Vibrations.ListenerData();
     private final Vibrations.VibrationListener vibrationListener = new Vibrations.VibrationListener(this);
@@ -76,10 +77,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
     @Override
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
-        if (nbt.contains("warning_level", NbtElement.NUMBER_TYPE)) {
-            this.warningLevel = nbt.getInt("warning_level");
-        }
-
+        this.warningLevel = nbt.getInt("warning_level", 0);
         RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
         this.vibrationListenerData = nbt.get("listener", Vibrations.ListenerData.CODEC, registryOps).orElseGet(Vibrations.ListenerData::new);
     }

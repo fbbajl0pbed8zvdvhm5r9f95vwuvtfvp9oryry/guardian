@@ -116,7 +116,7 @@ public class OminousItemSpawnerEntity extends Entity {
     protected void readCustomDataFromNbt(NbtCompound nbt) {
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
         this.setItem(nbt.get("item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY));
-        this.spawnItemAfterTicks = nbt.getLong("spawn_item_after_ticks");
+        this.spawnItemAfterTicks = nbt.getLong("spawn_item_after_ticks", 0L);
     }
 
     @Override

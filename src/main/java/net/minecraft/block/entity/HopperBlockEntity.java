@@ -32,6 +32,7 @@ public class HopperBlockEntity extends LootableContainerBlockEntity implements H
     public static final int TRANSFER_COOLDOWN = 8;
     public static final int INVENTORY_SIZE = 5;
     private static final int[][] AVAILABLE_SLOTS_CACHE = new int[54][];
+    private static final int field_57778 = -1;
     private DefaultedList<ItemStack> inventory = DefaultedList.ofSize(5, ItemStack.EMPTY);
     private int transferCooldown = -1;
     private long lastTickTime;
@@ -50,7 +51,7 @@ public class HopperBlockEntity extends LootableContainerBlockEntity implements H
             Inventories.readNbt(nbt, this.inventory, registries);
         }
 
-        this.transferCooldown = nbt.getInt("TransferCooldown");
+        this.transferCooldown = nbt.getInt("TransferCooldown", -1);
     }
 
     @Override

@@ -50,14 +50,14 @@ public class PoolStructurePiece extends StructurePiece {
     public PoolStructurePiece(StructureContext context, NbtCompound nbt) {
         super(StructurePieceType.JIGSAW, nbt);
         this.structureTemplateManager = context.structureTemplateManager();
-        this.pos = new BlockPos(nbt.getInt("PosX"), nbt.getInt("PosY"), nbt.getInt("PosZ"));
-        this.groundLevelDelta = nbt.getInt("ground_level_delta");
+        this.pos = new BlockPos(nbt.getInt("PosX", 0), nbt.getInt("PosY", 0), nbt.getInt("PosZ", 0));
+        this.groundLevelDelta = nbt.getInt("ground_level_delta", 0);
         DynamicOps<NbtElement> dynamicOps = context.registryManager().getOps(NbtOps.INSTANCE);
         this.poolElement = nbt.get("pool_element", StructurePoolElement.CODEC, dynamicOps)
             .orElseThrow(() -> new IllegalStateException("Invalid pool element found"));
         this.rotation = nbt.get("rotation", BlockRotation.ENUM_NAME_CODEC).orElseThrow();
         this.boundingBox = this.poolElement.getBoundingBox(this.structureTemplateManager, this.pos, this.rotation);
-        NbtList nbtList = nbt.getList("junctions", NbtElement.COMPOUND_TYPE);
+        NbtList nbtList = nbt.method_68569("junctions");
         this.junctions.clear();
         nbtList.forEach(junctionTag -> this.junctions.add(JigsawJunction.deserialize(new Dynamic<>(dynamicOps, junctionTag))));
         this.liquidSettings = nbt.get("liquid_settings", StructureLiquidSettings.codec).orElse(JigsawStructure.DEFAULT_LIQUID_SETTINGS);

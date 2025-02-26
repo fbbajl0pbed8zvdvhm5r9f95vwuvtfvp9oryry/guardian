@@ -13,7 +13,7 @@ import com.mojang.authlib.minecraft.UserApiService.UserProperties;
 import com.mojang.authlib.yggdrasil.ProfileActionType;
 import com.mojang.authlib.yggdrasil.ServicesKeyType;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
-import com.mojang.blaze3d.platform.GlDebugInfo;
+import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.jtracy.DiscontinuousFrame;
@@ -49,6 +49,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_10882;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
@@ -58,7 +59,6 @@ import net.minecraft.client.font.FontManager;
 import net.minecraft.client.font.FreeTypeUtil;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gl.GlDebug;
 import net.minecraft.client.gl.GlTimer;
 import net.minecraft.client.gl.ShaderLoader;
 import net.minecraft.client.gl.WindowFramebuffer;
@@ -570,10 +570,14 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.mouse.setup(this.window.getHandle());
         this.keyboard = new Keyboard(this);
         this.keyboard.setup(this.window.getHandle());
-        RenderSystem.initRenderer(this.options.glDebugVerbosity, false);
+        RenderSystem.initRenderer(
+            this.window.getHandle(),
+            this.options.glDebugVerbosity,
+            false,
+            (identifier, type) -> this.getShaderLoader().method_68496(identifier, type),
+            args.game.field_57923
+        );
         this.framebuffer = new WindowFramebuffer(this.window.getFramebufferWidth(), this.window.getFramebufferHeight());
-        this.framebuffer.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-        this.framebuffer.clear();
         this.resourceManager = new ReloadableResourceManagerImpl(ResourceType.CLIENT_RESOURCES);
         this.resourcePackManager.scanPacks();
         this.options.addResourcePackProfilesToManager(this.resourcePackManager);
@@ -604,7 +608,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.resourceManager.registerReloader(new FoliageColormapResourceSupplier());
         this.resourceManager.registerReloader(new DryFoliageColormapResourceSupplier());
         this.window.setPhase("Startup");
-        RenderSystem.setupDefaultState(0, 0, this.window.getFramebufferWidth(), this.window.getFramebufferHeight());
+        RenderSystem.setupDefaultState();
         this.window.setPhase("Post startup");
         this.blockColors = BlockColors.create();
         this.bakedModelManager = new BakedModelManager(this.textureManager, this.blockColors, this.options.getMipmapLevels().getValue());
@@ -689,8 +693,14 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                     + this.window.getFramebufferHeight()
                     + ").\nPlease make sure you have up-to-date drivers (see aka.ms/mcdriver for instructions)."
             );
-            if (GlDebug.isDebugMessageEnabled()) {
-                stringBuilder.append("\n\nReported GL debug messages:\n").append(String.join("\n", GlDebug.collectDebugMessages()));
+
+            try {
+                class_10882 lvt11 = RenderSystem.getDevice();
+                List<String> list = lvt11.method_68393();
+                if (!list.isEmpty()) {
+                    stringBuilder.append("\n\nReported GL debug messages:\n").append(String.join("\n", list));
+                }
+            } catch (Throwable var13) {
             }
 
             this.window.setWindowedSize(this.framebuffer.textureWidth, this.framebuffer.textureHeight);
@@ -719,9 +729,9 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         TitleScreen.registerTextures(this.textureManager);
         SplashOverlay.init(this.textureManager);
         this.setScreen(new MessageScreen(Text.translatable("gui.loadingMinecraft")));
-        List<ResourcePack> list = this.resourcePackManager.createResourcePacks();
-        this.resourceReloadLogger.reload(ResourceReloadLogger.ReloadReason.INITIAL, list);
-        ResourceReload resourceReload = this.resourceManager.reload(Util.getMainWorkerExecutor().named("resourceLoad"), this, COMPLETED_UNIT_FUTURE, list);
+        List<ResourcePack> list2 = this.resourcePackManager.createResourcePacks();
+        this.resourceReloadLogger.reload(ResourceReloadLogger.ReloadReason.INITIAL, list2);
+        ResourceReload resourceReload = this.resourceManager.reload(Util.getMainWorkerExecutor().named("resourceLoad"), this, COMPLETED_UNIT_FUTURE, list2);
         GameLoadTimeEvent.INSTANCE.startTimer(TelemetryEventProperty.LOAD_TIME_LOADING_OVERLAY_MS);
         MinecraftClient.LoadingContext loadingContext = new MinecraftClient.LoadingContext(realmsClient, args.quickPlay);
         this.setOverlay(
@@ -1329,12 +1339,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             }
         }
 
-        RenderSystem.clear(16640);
-        this.framebuffer.beginWrite(true);
+        Framebuffer framebuffer = this.getFramebuffer();
+        RenderSystem.getDevice().method_68389().method_68360(framebuffer.getColorAttachment(), 0, framebuffer.getDepthAttachment(), 1.0);
         RenderSystem.setShaderFog(Fog.DUMMY);
-        profiler.push("display");
-        RenderSystem.enableCull();
-        profiler.swap("mouse");
+        profiler.push("mouse");
         this.mouse.tick();
         profiler.pop();
         if (!this.skipGameRender) {
@@ -1344,9 +1352,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         profiler.push("blit");
-        this.framebuffer.endWrite();
         if (!this.window.hasZeroWidthOrHeight()) {
-            this.framebuffer.draw(this.window.getFramebufferWidth(), this.window.getFramebufferHeight());
+            framebuffer.draw();
         }
 
         this.renderTime = Util.getMeasuringTimeNano() - l;
@@ -1357,7 +1364,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         profiler.swap("updateDisplay");
         if (this.tracyFrameCapturer != null) {
             this.tracyFrameCapturer.upload();
-            this.tracyFrameCapturer.capture(this.framebuffer);
+            this.tracyFrameCapturer.capture(framebuffer);
         }
 
         this.window.swapBuffers(this.tracyFrameCapturer);
@@ -2401,7 +2408,14 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         );
         systemDetails.addSection("GFLW Platform", Window::getGlfwPlatform);
         systemDetails.addSection("GL Caps", RenderSystem::getCapsString);
-        systemDetails.addSection("GL debug messages", () -> GlDebug.isDebugMessageEnabled() ? String.join("\n", GlDebug.collectDebugMessages()) : "<disabled>");
+        systemDetails.addSection("GL debug messages", () -> {
+            class_10882 lvt0 = RenderSystem.tryGetDevice();
+            if (lvt0 == null) {
+                return "<no renderer available>";
+            } else {
+                return lvt0.method_68394() ? String.join("\n", lvt0.method_68393()) : "<debugging unavailable>";
+            }
+        });
         systemDetails.addSection("Is Modded", () -> getModStatus().getMessage());
         systemDetails.addSection("Universe", () -> client != null ? Long.toHexString(client.UNIVERSE) : "404");
         systemDetails.addSection("Type", "Client (map_client.txt)");
@@ -2428,7 +2442,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         systemDetails.addSection("Locale", String.valueOf(Locale.getDefault()));
         systemDetails.addSection("System encoding", () -> System.getProperty("sun.jnu.encoding", "<not set>"));
         systemDetails.addSection("File encoding", () -> System.getProperty("file.encoding", "<not set>"));
-        systemDetails.addSection("CPU", GlDebugInfo::getCpuInfo);
+        systemDetails.addSection("CPU", GLX::_getCpuInfo);
         return systemDetails;
     }
 
@@ -2752,7 +2766,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
                 this.player.lastYaw = this.player.getYaw();
                 this.player.lastPitch = this.player.getPitch();
-                framebuffer.beginWrite(true);
                 this.gameRenderer.renderWorld(RenderTickCounter.ONE);
 
                 try {
@@ -2780,7 +2793,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.window.setFramebufferHeight(j);
             framebuffer.resize(i, j);
             this.gameRenderer.setRenderingPanorama(false);
-            this.getFramebuffer().beginWrite(true);
         }
     }
 

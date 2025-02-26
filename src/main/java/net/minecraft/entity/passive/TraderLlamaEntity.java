@@ -16,12 +16,12 @@ import net.minecraft.entity.mob.IllagerEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 
 public class TraderLlamaEntity extends LlamaEntity {
+    private static final int field_57638 = 47999;
     private int despawnDelay = 47999;
 
     public TraderLlamaEntity(EntityType<? extends TraderLlamaEntity> entityType, World world) {
@@ -48,9 +48,7 @@ public class TraderLlamaEntity extends LlamaEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        if (nbt.contains("DespawnDelay", NbtElement.NUMBER_TYPE)) {
-            this.despawnDelay = nbt.getInt("DespawnDelay");
-        }
+        this.despawnDelay = nbt.getInt("DespawnDelay", 47999);
     }
 
     @Override

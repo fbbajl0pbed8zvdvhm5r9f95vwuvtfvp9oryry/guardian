@@ -465,11 +465,11 @@ public class ServerPlayNetworkHandler
                 if (bl && (bl3 || !bl4)) {
                     entity.updatePositionAndAngles(d, e, f, j, k);
                     this.sendPacket(VehicleMoveS2CPacket.fromVehicle(entity));
+                    entity.method_68259();
                     return;
                 }
 
                 this.player.getServerWorld().getChunkManager().updatePosition(this.player);
-                entity.queueBlockCollisionCheck(new Vec3d(d, e, f), entity.getPos());
                 Vec3d vec3d = new Vec3d(entity.getX() - d, entity.getY() - e, entity.getZ() - f);
                 this.handleMovement(vec3d);
                 entity.setMovement(packet.onGround(), vec3d);
@@ -1080,7 +1080,6 @@ public class ServerPlayNetworkHandler
                                     Vec3d vec3d = new Vec3d(this.player.getX() - i, this.player.getY() - j, this.player.getZ() - k);
                                     this.player.setMovement(packet.isOnGround(), packet.horizontalCollision(), vec3d);
                                     this.player.handleFall(vec3d.x, vec3d.y, vec3d.z, packet.isOnGround());
-                                    this.player.queueBlockCollisionCheck(new Vec3d(i, j, k), this.player.getPos());
                                     this.handleMovement(vec3d);
                                     if (bl2) {
                                         this.player.onLanding();
@@ -1102,6 +1101,7 @@ public class ServerPlayNetworkHandler
                                 } else {
                                     this.requestTeleport(i, j, k, f, g);
                                     this.player.handleFall(this.player.getX() - i, this.player.getY() - j, this.player.getZ() - k, packet.isOnGround());
+                                    this.player.method_68259();
                                 }
                             }
                         }

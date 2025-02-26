@@ -429,7 +429,7 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
-        builder.add(VARIANT, 0);
+        builder.add(VARIANT, ParrotEntity.Variant.field_57614.index);
     }
 
     @Override
@@ -441,7 +441,7 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setVariant(nbt.get("Variant", ParrotEntity.Variant.INDEX_CODEC).orElse(ParrotEntity.Variant.RED_BLUE));
+        this.setVariant(nbt.get("Variant", ParrotEntity.Variant.INDEX_CODEC).orElse(ParrotEntity.Variant.field_57614));
     }
 
     @Override
@@ -513,6 +513,7 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
         YELLOW_BLUE(3, "yellow_blue"),
         GRAY(4, "gray");
 
+        public static final ParrotEntity.Variant field_57614 = RED_BLUE;
         private static final IntFunction<ParrotEntity.Variant> INDEX_MAPPER = ValueLists.createIndexToValueFunction(
             ParrotEntity.Variant::getIndex, values(), ValueLists.OutOfBoundsHandling.CLAMP
         );

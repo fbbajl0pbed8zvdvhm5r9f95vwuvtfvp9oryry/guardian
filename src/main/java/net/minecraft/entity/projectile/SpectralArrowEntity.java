@@ -12,6 +12,7 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.world.World;
 
 public class SpectralArrowEntity extends PersistentProjectileEntity {
+    private static final int field_57744 = 200;
     private int duration = 200;
 
     public SpectralArrowEntity(EntityType<? extends SpectralArrowEntity> entityType, World world) {
@@ -44,9 +45,7 @@ public class SpectralArrowEntity extends PersistentProjectileEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        if (nbt.contains("Duration")) {
-            this.duration = nbt.getInt("Duration");
-        }
+        this.duration = nbt.getInt("Duration", 200);
     }
 
     @Override

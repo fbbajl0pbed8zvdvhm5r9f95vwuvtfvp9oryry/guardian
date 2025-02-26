@@ -5,11 +5,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_10893;
+import net.minecraft.class_7775$class_10897;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.item.ItemAsset;
 import net.minecraft.client.render.RenderLayer;
@@ -78,7 +82,7 @@ public class ModelBaker {
         ModelBaker.BakerImpl bakerImpl = new ModelBaker.BakerImpl(spriteGetter);
         CompletableFuture<Map<BlockState, BakedModel>> completableFuture = FutureModel.newTask(this.blockModels, (blockState, groupableModel) -> {
             try {
-                return groupableModel.bake(bakerImpl);
+                return groupableModel.bake(blockState, bakerImpl);
             } catch (Exception exception) {
                 LOGGER.warn("Unable to bake model: '{}': {}", blockState, exception);
                 return null;
@@ -117,9 +121,11 @@ public class ModelBaker {
     @Environment(EnvType.CLIENT)
     class BakerImpl implements Baker {
         private final ErrorCollectingSpriteGetter spriteGetter;
+        private final Map<class_7775$class_10897<Object>, Object> field_57959 = new ConcurrentHashMap<>();
+        private final Function<class_7775$class_10897<Object>, Object> field_57960 = lvt1 -> lvt1.compute(this);
 
-        BakerImpl(final ErrorCollectingSpriteGetter spriteGetter) {
-            this.spriteGetter = spriteGetter;
+        BakerImpl(final ErrorCollectingSpriteGetter errorCollectingSpriteGetter) {
+            this.spriteGetter = errorCollectingSpriteGetter;
         }
 
         @Override
@@ -137,6 +143,11 @@ public class ModelBaker {
                 return bakedSimpleModel;
             }
         }
+
+        @Override
+        public <T> T method_68549(class_7775$class_10897<T> lvt1) {
+            return (T)this.field_57959.computeIfAbsent(lvt1, this.field_57960);
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -146,6 +157,11 @@ public class ModelBaker {
                 @Override
                 public BakedSimpleModel getModel(Identifier id) {
                     throw new IllegalStateException("Missing model can't have dependencies, but asked for " + id);
+                }
+
+                @Override
+                public <T> T method_68549(class_7775$class_10897<T> lvt1) {
+                    return lvt1.compute(this);
                 }
 
                 @Override
@@ -159,7 +175,7 @@ public class ModelBaker {
             ModelTransformation modelTransformation = model.getTransformations();
             BakedGeometry bakedGeometry = model.bakeGeometry(modelTextures, baker, ModelRotation.X0_Y0);
             Sprite sprite = model.getParticleTexture(modelTextures, baker);
-            BakedModel bakedModel = new GeometryBakedModel(bakedGeometry, bl, sprite);
+            BakedModel bakedModel = new class_10893(new GeometryBakedModel(bakedGeometry, bl, sprite));
             ItemModel itemModel = new MissingItemModel(bakedGeometry.getAllQuads(), new ModelSettings(bl2, sprite, modelTransformation));
             return new ModelBaker.BlockItemModels(bakedModel, itemModel);
         }

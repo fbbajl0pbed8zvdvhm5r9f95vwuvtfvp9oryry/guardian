@@ -37,14 +37,14 @@ public class EnderChestInventory extends SimpleInventory {
     }
 
     @Override
-    public void readNbtList(NbtList list, RegistryWrapper.WrapperLookup registries) {
+    public void readNbtList(NbtList nbtList, RegistryWrapper.WrapperLookup registries) {
         for (int i = 0; i < this.size(); i++) {
             this.setStack(i, ItemStack.EMPTY);
         }
 
-        for (int j = 0; j < list.size(); j++) {
-            NbtCompound nbtCompound = list.getCompound(j);
-            int k = nbtCompound.getByte("Slot") & 255;
+        for (int j = 0; j < nbtList.size(); j++) {
+            NbtCompound nbtCompound = nbtList.method_68582(j);
+            int k = nbtCompound.method_68562("Slot", (byte)0) & 255;
             if (k >= 0 && k < this.size()) {
                 this.setStack(k, ItemStack.fromNbt(registries, nbtCompound).orElse(ItemStack.EMPTY));
             }

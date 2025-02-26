@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -13,6 +14,7 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_10883;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.dynamic.Codecs;
 
@@ -155,6 +157,27 @@ public record PostEffectPipeline(Map<Identifier, PostEffectPipeline.Targets> int
                 )
                 .apply(instance, PostEffectPipeline.Uniform::new)
         );
+
+        public void method_68482(class_10883 autoCloseable) {
+            UniformType uniformType = UniformType.CODEC.byId(this.type);
+            if (!this.values.isEmpty() && uniformType != null && !this.values.get().isEmpty()) {
+                List<Float> list = this.values.get();
+                if (uniformType.isIntegerData()) {
+                    autoCloseable.method_68417(this.name, (int)list.getFirst().floatValue());
+                } else {
+                    float[] fs = new float[uniformType.method_68450()];
+                    if (list.size() == 1) {
+                        Arrays.fill(fs, list.getFirst().floatValue());
+                    } else {
+                        for (int i = 0; i < Math.min(list.size(), uniformType.method_68450()); i++) {
+                            fs[i] = list.get(i);
+                        }
+                    }
+
+                    autoCloseable.method_68416(this.name, fs);
+                }
+            }
+        }
     }
 }
 

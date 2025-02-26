@@ -1,5 +1,6 @@
 package net.minecraft.client.font;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
@@ -64,9 +65,19 @@ public enum BuiltinEmptyGlyph implements Glyph {
 
                 @Override
                 public void upload(int x, int y, DrawableTexture texture) {
-                    texture.replaceWith(
-                        BuiltinEmptyGlyph.this.image, 0, x, y, BuiltinEmptyGlyph.this.image.getWidth(), BuiltinEmptyGlyph.this.image.getHeight(), 0, 0
-                    );
+                    RenderSystem.getDevice()
+                        .method_68389()
+                        .method_68364(
+                            texture,
+                            BuiltinEmptyGlyph.this.image,
+                            0,
+                            x,
+                            y,
+                            BuiltinEmptyGlyph.this.image.getWidth(),
+                            BuiltinEmptyGlyph.this.image.getHeight(),
+                            0,
+                            0
+                        );
                 }
 
                 @Override

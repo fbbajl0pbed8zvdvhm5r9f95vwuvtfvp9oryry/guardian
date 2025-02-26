@@ -274,9 +274,9 @@ public class OceanRuinGenerator {
 
         public static OceanRuinGenerator.Piece fromNbt(StructureTemplateManager structureTemplateManager, NbtCompound nbt) {
             BlockRotation blockRotation = nbt.get("Rot", BlockRotation.ENUM_NAME_CODEC).orElseThrow();
-            float f = nbt.getFloat("Integrity");
+            float f = nbt.getFloat("Integrity", 0.0F);
             OceanRuinStructure.BiomeTemperature biomeTemperature = nbt.get("BiomeType", OceanRuinStructure.BiomeTemperature.ENUM_NAME_CODEC).orElseThrow();
-            boolean bl = nbt.getBoolean("IsLarge");
+            boolean bl = nbt.method_68566("IsLarge", false);
             return new OceanRuinGenerator.Piece(structureTemplateManager, nbt, blockRotation, f, biomeTemperature, bl);
         }
 

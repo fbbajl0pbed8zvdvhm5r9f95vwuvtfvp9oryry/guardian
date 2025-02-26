@@ -85,10 +85,11 @@ public class JukeboxBlockEntity extends BlockEntity implements SingleStackInvent
         }
 
         this.recordStack = itemStack;
-        if (nbt.contains("ticks_since_song_started", NbtElement.LONG_TYPE)) {
-            JukeboxSong.getSongEntryFromStack(registries, this.recordStack)
-                .ifPresent(song -> this.manager.setValues((RegistryEntry<JukeboxSong>)song, nbt.getLong("ticks_since_song_started")));
-        }
+        nbt.getLong("ticks_since_song_started")
+            .ifPresent(
+                long_ -> JukeboxSong.getSongEntryFromStack(registries, this.recordStack)
+                    .ifPresent(registryEntry -> this.manager.setValues((RegistryEntry<JukeboxSong>)registryEntry, long_))
+            );
     }
 
     @Override

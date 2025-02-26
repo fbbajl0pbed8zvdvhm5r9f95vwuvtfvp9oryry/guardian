@@ -82,10 +82,10 @@ public class ShulkerBulletEntity extends ProjectileEntity {
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.stepCount = nbt.getInt("Steps");
-        this.targetX = nbt.getDouble("TXD");
-        this.targetY = nbt.getDouble("TYD");
-        this.targetZ = nbt.getDouble("TZD");
+        this.stepCount = nbt.getInt("Steps", 0);
+        this.targetX = nbt.method_68563("TXD", 0.0);
+        this.targetY = nbt.method_68563("TYD", 0.0);
+        this.targetZ = nbt.method_68563("TZD", 0.0);
         this.direction = nbt.get("Dir", Direction.INDEX_CODEC).orElse(null);
         this.targetUuid = nbt.get("Target", Uuids.INT_STREAM_CODEC).orElse(null);
     }

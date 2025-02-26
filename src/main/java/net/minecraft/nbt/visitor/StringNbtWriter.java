@@ -1,8 +1,8 @@
 package net.minecraft.nbt.visitor;
 
-import com.google.common.collect.Lists;
-import java.util.Collections;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map.Entry;
 import java.util.regex.Pattern;
 import net.minecraft.nbt.NbtByte;
 import net.minecraft.nbt.NbtByteArray;
@@ -23,50 +23,46 @@ import net.minecraft.nbt.NbtString;
  * A simple converter to turn NBT into single-line SNBT. The output may be parsed back into binary NBT.
  */
 public class StringNbtWriter implements NbtElementVisitor {
-    private static final Pattern SIMPLE_NAME = Pattern.compile("[A-Za-z0-9._+-]+");
+    private static final Pattern field_58027 = Pattern.compile("[A-Za-z._]+[A-Za-z0-9._+-]*");
     private final StringBuilder result = new StringBuilder();
 
-    /**
-     * {@return the stringified NBT {@code element}}
-     */
-    public String apply(NbtElement element) {
-        element.accept(this);
+    public String method_68659() {
         return this.result.toString();
     }
 
     @Override
     public void visitString(NbtString element) {
-        this.result.append(NbtString.escape(element.asString()));
+        this.result.append(NbtString.escape(element.value()));
     }
 
     @Override
     public void visitByte(NbtByte element) {
-        this.result.append(element.numberValue()).append('b');
+        this.result.append(element.value()).append('b');
     }
 
     @Override
     public void visitShort(NbtShort element) {
-        this.result.append(element.numberValue()).append('s');
+        this.result.append(element.value()).append('s');
     }
 
     @Override
     public void visitInt(NbtInt element) {
-        this.result.append(element.numberValue());
+        this.result.append(element.value());
     }
 
     @Override
     public void visitLong(NbtLong element) {
-        this.result.append(element.numberValue()).append('L');
+        this.result.append(element.value()).append('L');
     }
 
     @Override
     public void visitFloat(NbtFloat element) {
-        this.result.append(element.floatValue()).append('f');
+        this.result.append(element.value()).append('f');
     }
 
     @Override
     public void visitDouble(NbtDouble element) {
-        this.result.append(element.doubleValue()).append('d');
+        this.result.append(element.value()).append('d');
     }
 
     @Override
@@ -126,7 +122,7 @@ public class StringNbtWriter implements NbtElementVisitor {
                 this.result.append(',');
             }
 
-            this.result.append(new StringNbtWriter().apply(element.get(i)));
+            element.get(i).accept(this);
         }
 
         this.result.append(']');
@@ -135,22 +131,29 @@ public class StringNbtWriter implements NbtElementVisitor {
     @Override
     public void visitCompound(NbtCompound compound) {
         this.result.append('{');
-        List<String> list = Lists.newArrayList(compound.getKeys());
-        Collections.sort(list);
+        List<Entry<String, NbtElement>> list = new ArrayList<>(compound.entrySet());
+        list.sort(Entry.comparingByKey());
 
-        for (String string : list) {
-            if (this.result.length() != 1) {
+        for (int i = 0; i < list.size(); i++) {
+            Entry<String, NbtElement> entry = list.get(i);
+            if (i != 0) {
                 this.result.append(',');
             }
 
-            this.result.append(escapeName(string)).append(':').append(new StringNbtWriter().apply(compound.get(string)));
+            this.method_68660(entry.getKey());
+            this.result.append(':');
+            entry.getValue().accept(this);
         }
 
         this.result.append('}');
     }
 
-    protected static String escapeName(String name) {
-        return SIMPLE_NAME.matcher(name).matches() ? name : NbtString.escape(name);
+    private void method_68660(String string) {
+        if (!string.equalsIgnoreCase("true") && !string.equalsIgnoreCase("false") && field_58027.matcher(string).matches()) {
+            this.result.append(string);
+        } else {
+            NbtString.method_68657(string, this.result);
+        }
     }
 
     @Override

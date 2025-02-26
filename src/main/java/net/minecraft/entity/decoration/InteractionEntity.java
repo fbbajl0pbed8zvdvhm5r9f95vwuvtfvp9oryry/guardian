@@ -19,7 +19,6 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
@@ -38,6 +37,9 @@ public class InteractionEntity extends Entity implements Attackable, Targeter {
     private static final String ATTACK_KEY = "attack";
     private static final String INTERACTION_KEY = "interaction";
     private static final String RESPONSE_KEY = "response";
+    private static final float field_57588 = 1.0F;
+    private static final float field_57589 = 1.0F;
+    private static final boolean field_57590 = false;
     @Nullable
     private InteractionEntity.Interaction attack;
     @Nullable
@@ -57,17 +59,11 @@ public class InteractionEntity extends Entity implements Attackable, Targeter {
 
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
-        if (nbt.contains("width", NbtElement.NUMBER_TYPE)) {
-            this.setInteractionWidth(nbt.getFloat("width"));
-        }
-
-        if (nbt.contains("height", NbtElement.NUMBER_TYPE)) {
-            this.setInteractionHeight(nbt.getFloat("height"));
-        }
-
+        this.setInteractionWidth(nbt.getFloat("width", 1.0F));
+        this.setInteractionHeight(nbt.getFloat("height", 1.0F));
         this.attack = nbt.get("attack", InteractionEntity.Interaction.CODEC).orElse(null);
         this.interaction = nbt.get("interaction", InteractionEntity.Interaction.CODEC).orElse(null);
-        this.setResponse(nbt.getBoolean("response"));
+        this.setResponse(nbt.method_68566("response", false));
         this.setBoundingBox(this.calculateBoundingBox());
     }
 

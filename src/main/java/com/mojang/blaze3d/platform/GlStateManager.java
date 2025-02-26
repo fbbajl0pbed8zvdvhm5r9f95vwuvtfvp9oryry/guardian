@@ -44,8 +44,6 @@ public class GlStateManager {
     private static final GlStateManager.PolygonOffsetState POLY_OFFSET = new GlStateManager.PolygonOffsetState();
     private static final GlStateManager.LogicOpState COLOR_LOGIC = new GlStateManager.LogicOpState();
     private static final GlStateManager.ScissorTestState SCISSOR = new GlStateManager.ScissorTestState();
-    private static final GlStateManager.FramebufferState READ_FRAMEBUFFER = new GlStateManager.FramebufferState();
-    private static final GlStateManager.FramebufferState DRAW_FRAMEBUFFER = new GlStateManager.FramebufferState();
     private static int activeTexture;
     private static final GlStateManager.Texture2DState[] TEXTURES = IntStream.range(0, 12)
         .mapToObj(i -> new GlStateManager.Texture2DState())
@@ -295,23 +293,8 @@ public class GlStateManager {
         GL15.glDeleteBuffers(buffer);
     }
 
-    public static void _glDeleteVertexArrays(int array) {
-        RenderSystem.assertOnRenderThread();
-        GL30.glDeleteVertexArrays(array);
-    }
-
     public static void _glBindFramebuffer(int target, int framebuffer) {
-        RenderSystem.assertOnRenderThread();
-
-        boolean bl = switch (target) {
-            case 36008 -> READ_FRAMEBUFFER.setBoundFramebuffer(framebuffer);
-            case 36009 -> DRAW_FRAMEBUFFER.setBoundFramebuffer(framebuffer);
-            case 36160 -> READ_FRAMEBUFFER.setBoundFramebuffer(framebuffer) | DRAW_FRAMEBUFFER.setBoundFramebuffer(framebuffer);
-            default -> true;
-        };
-        if (bl) {
-            GL30.glBindFramebuffer(target, framebuffer);
-        }
+        GL30.glBindFramebuffer(target, framebuffer);
     }
 
     public static void _glBlitFrameBuffer(int srcX0, int srcY0, int srcX1, int srcY1, int dstX0, int dstY0, int dstX1, int dstY1, int mask, int filter) {
@@ -327,11 +310,6 @@ public class GlStateManager {
     public static int glGenFramebuffers() {
         RenderSystem.assertOnRenderThread();
         return GL30.glGenFramebuffers();
-    }
-
-    public static int glCheckFramebufferStatus(int target) {
-        RenderSystem.assertOnRenderThread();
-        return GL30.glCheckFramebufferStatus(target);
     }
 
     public static void _glFramebufferTexture2D(int target, int attachment, int textureTarget, int texture, int level) {
@@ -499,11 +477,6 @@ public class GlStateManager {
     }
 
     public static void _viewport(int x, int y, int width, int height) {
-        RenderSystem.assertOnRenderThread();
-        GlStateManager.Viewport.INSTANCE.x = x;
-        GlStateManager.Viewport.INSTANCE.y = y;
-        GlStateManager.Viewport.INSTANCE.width = width;
-        GlStateManager.Viewport.INSTANCE.height = height;
         GL11.glViewport(x, y, width, height);
     }
 
@@ -516,16 +489,6 @@ public class GlStateManager {
             COLOR_MASK.alpha = alpha;
             GL11.glColorMask(red, green, blue, alpha);
         }
-    }
-
-    public static void _clearDepth(double depth) {
-        RenderSystem.assertOnRenderThread();
-        GL11.glClearDepth(depth);
-    }
-
-    public static void _clearColor(float red, float green, float blue, float alpha) {
-        RenderSystem.assertOnRenderThread();
-        GL11.glClearColor(red, green, blue, alpha);
     }
 
     public static void _clear(int mask) {
@@ -551,14 +514,14 @@ public class GlStateManager {
         GL20.glEnableVertexAttribArray(index);
     }
 
-    public static void _disableVertexAttribArray(int index) {
-        RenderSystem.assertOnRenderThread();
-        GL20.glDisableVertexAttribArray(index);
-    }
-
     public static void _drawElements(int mode, int count, int type, long indices) {
         RenderSystem.assertOnRenderThread();
         GL11.glDrawElements(mode, count, type, indices);
+    }
+
+    public static void _drawArrays(int i, int j, int k) {
+        RenderSystem.assertOnRenderThread();
+        GL11.glDrawArrays(i, j, k);
     }
 
     public static void _pixelStore(int pname, int param) {
@@ -574,6 +537,13 @@ public class GlStateManager {
     public static int _getError() {
         RenderSystem.assertOnRenderThread();
         return GL11.glGetError();
+    }
+
+    public static void clearGlErrors() {
+        RenderSystem.assertOnRenderThread();
+
+        while (GL11.glGetError() != 0) {
+        }
     }
 
     public static String _getString(int name) {
@@ -661,72 +631,6 @@ public class GlStateManager {
     }
 
     @Environment(EnvType.CLIENT)
-    @DeobfuscateClass
-    public enum DstFactor {
-        CONSTANT_ALPHA(GL14.GL_CONSTANT_ALPHA),
-        CONSTANT_COLOR(GL14.GL_CONSTANT_COLOR),
-        DST_ALPHA(GlConst.GL_DST_ALPHA),
-        DST_COLOR(GlConst.GL_DST_COLOR),
-        ONE(1),
-        ONE_MINUS_CONSTANT_ALPHA(GL14.GL_ONE_MINUS_CONSTANT_ALPHA),
-        ONE_MINUS_CONSTANT_COLOR(GL14.GL_ONE_MINUS_CONSTANT_COLOR),
-        ONE_MINUS_DST_ALPHA(GlConst.GL_ONE_MINUS_DST_ALPHA),
-        ONE_MINUS_DST_COLOR(GlConst.GL_ONE_MINUS_DST_COLOR),
-        ONE_MINUS_SRC_ALPHA(GlConst.GL_ONE_MINUS_SRC_ALPHA),
-        ONE_MINUS_SRC_COLOR(GlConst.GL_ONE_MINUS_SRC_COLOR),
-        SRC_ALPHA(GlConst.GL_SRC_ALPHA),
-        SRC_COLOR(GlConst.GL_SRC_COLOR),
-        ZERO(0);
-
-        public final int value;
-
-        DstFactor(final int value) {
-            this.value = value;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class FramebufferState {
-        public int boundFramebuffer;
-
-        public boolean setBoundFramebuffer(int boundFramebuffer) {
-            if (boundFramebuffer != this.boundFramebuffer) {
-                this.boundFramebuffer = boundFramebuffer;
-                return true;
-            } else {
-                return false;
-            }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public enum LogicOp {
-        NONE(-1),
-        AND(5377),
-        AND_INVERTED(5380),
-        AND_REVERSE(5378),
-        CLEAR(5376),
-        COPY(5379),
-        COPY_INVERTED(5388),
-        EQUIV(5385),
-        INVERT(5386),
-        NAND(5390),
-        NOOP(5381),
-        NOR(5384),
-        OR(5383),
-        OR_INVERTED(5389),
-        OR_REVERSE(5387),
-        SET(5391),
-        XOR(5382);
-
-        public final int value;
-
-        LogicOp(final int value) {
-            this.value = value;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
     static class LogicOpState {
         public final GlStateManager.CapabilityTracker capState = new GlStateManager.CapabilityTracker(GL11.GL_COLOR_LOGIC_OP);
         public int op = 5379;
@@ -745,60 +649,8 @@ public class GlStateManager {
     }
 
     @Environment(EnvType.CLIENT)
-    @DeobfuscateClass
-    public enum SrcFactor {
-        CONSTANT_ALPHA(32771),
-        CONSTANT_COLOR(32769),
-        DST_ALPHA(772),
-        DST_COLOR(774),
-        ONE(1),
-        ONE_MINUS_CONSTANT_ALPHA(32772),
-        ONE_MINUS_CONSTANT_COLOR(32770),
-        ONE_MINUS_DST_ALPHA(773),
-        ONE_MINUS_DST_COLOR(775),
-        ONE_MINUS_SRC_ALPHA(771),
-        ONE_MINUS_SRC_COLOR(769),
-        SRC_ALPHA(770),
-        SRC_ALPHA_SATURATE(776),
-        SRC_COLOR(768),
-        ZERO(0);
-
-        public final int value;
-
-        SrcFactor(final int value) {
-            this.value = value;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
     static class Texture2DState {
         public int boundTexture;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public enum Viewport {
-        INSTANCE;
-
-        int x;
-        int y;
-        int width;
-        int height;
-
-        public static int getX() {
-            return INSTANCE.x;
-        }
-
-        public static int getY() {
-            return INSTANCE.y;
-        }
-
-        public static int getWidth() {
-            return INSTANCE.width;
-        }
-
-        public static int getHeight() {
-            return INSTANCE.height;
-        }
     }
 }
 

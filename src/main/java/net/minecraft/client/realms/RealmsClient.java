@@ -1,6 +1,8 @@
 package net.minecraft.client.realms;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.util.UndashedUuid;
 import java.net.URI;
@@ -10,6 +12,8 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.minecraft.SharedConstants;
@@ -39,6 +43,7 @@ import net.minecraft.client.realms.exception.RealmsServiceException;
 import net.minecraft.client.realms.exception.RetryCallException;
 import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
 import net.minecraft.client.realms.util.UploadTokenCache;
+import net.minecraft.util.Util;
 import org.slf4j.Logger;
 
 @net.fabricmc.api.Environment(EnvType.CLIENT)
@@ -48,6 +53,9 @@ public class RealmsClient {
         .flatMap(RealmsClient.Environment::fromName)
         .orElse(RealmsClient.Environment.PRODUCTION);
     private static final Logger LOGGER = LogUtils.getLogger();
+    @Nullable
+    private static volatile RealmsClient field_57916 = null;
+    private final CompletableFuture<Set<String>> field_57917;
     private final String sessionId;
     private final String username;
     private final MinecraftClient client;
@@ -60,6 +68,7 @@ public class RealmsClient {
     private static final String PING_STAT_ENDPOINT = "regions/ping/stat";
     private static final String TRIAL_ENDPOINT = "trial";
     private static final String NOTIFICATIONS_ENDPOINT = "notifications";
+    private static final String field_57918 = "feature/v1";
     private static final String LIST_USER_WORLDS_OF_TYPE_ANY_ENDPOINT = "/listUserWorldsOfType/any";
     private static final String CREATE_PRERELEASE_REALM_ENDPOINT = "/$PARENT_WORLD_ID/createPrereleaseRealm";
     private static final String LIST_PRERELEASE_ELIGIBLE_WORLDS_ENDPOINT = "/listPrereleaseEligibleWorlds";
@@ -104,14 +113,51 @@ public class RealmsClient {
     public static RealmsClient createRealmsClient(MinecraftClient client) {
         String string = client.getSession().getUsername();
         String string2 = client.getSession().getSessionId();
-        return new RealmsClient(string2, string, client);
+        RealmsClient realmsClient = field_57916;
+        if (realmsClient != null) {
+            return realmsClient;
+        }
+
+        synchronized (RealmsClient.class) {
+            RealmsClient realmsClient2 = field_57916;
+            if (realmsClient2 != null) {
+                return realmsClient2;
+            }
+
+            realmsClient2 = new RealmsClient(string2, string, client);
+            field_57916 = realmsClient2;
+            return realmsClient2;
+        }
     }
 
-    public RealmsClient(String sessionId, String username, MinecraftClient client) {
+    private RealmsClient(String sessionId, String username, MinecraftClient client) {
         this.sessionId = sessionId;
         this.username = username;
         this.client = client;
         RealmsClientConfig.setProxy(client.getNetworkProxy());
+        this.field_57917 = CompletableFuture.supplyAsync(this::method_68466, Util.getDownloadWorkerExecutor());
+    }
+
+    public Set<String> method_68465() {
+        return this.field_57917.join();
+    }
+
+    private Set<String> method_68466() {
+        String string = url("feature/v1", null, false);
+
+        try {
+            String string2 = this.execute(Request.get(string, 5000, 10000));
+            JsonArray jsonArray = JsonParser.parseString(string2).getAsJsonArray();
+            Set<String> set = jsonArray.asList().stream().map(JsonElement::getAsString).collect(Collectors.toSet());
+            LOGGER.debug("Fetched Realms feature flags: {}", set);
+            return set;
+        } catch (RealmsServiceException realmsServiceException) {
+            LOGGER.error("Failed to fetch Realms feature flags", realmsServiceException);
+        } catch (Exception exception) {
+            LOGGER.error("Could not parse Realms feature flags", exception);
+        }
+
+        return Set.of();
     }
 
     public RealmsServerList listWorlds() throws RealmsServiceException {
@@ -257,12 +303,12 @@ public class RealmsClient {
     }
 
     public void restoreWorld(long worldId, String backupId) throws RealmsServiceException {
-        String string = this.url("worlds" + "/$WORLD_ID/backups".replace("$WORLD_ID", String.valueOf(worldId)), "backupId=" + backupId);
+        String string = this.method_68464("worlds" + "/$WORLD_ID/backups".replace("$WORLD_ID", String.valueOf(worldId)), "backupId=" + backupId);
         this.execute(Request.put(string, "", 40000, 600000));
     }
 
     public WorldTemplatePaginatedList fetchWorldTemplates(int page, int pageSize, RealmsServer.WorldType type) throws RealmsServiceException {
-        String string = this.url(
+        String string = this.method_68464(
             "worlds" + "/templates/$WORLD_TYPE".replace("$WORLD_TYPE", type.toString()), String.format(Locale.ROOT, "page=%d&pageSize=%d", page, pageSize)
         );
         String string2 = this.execute(Request.get(string));
@@ -385,15 +431,19 @@ public class RealmsClient {
         this.execute(Request.delete(string));
     }
 
-    private String url(String path) {
-        return this.url(path, null);
+    private String url(String path) throws RealmsServiceException {
+        return this.method_68464(path, null);
     }
 
-    private String url(String path, @Nullable String queryString) {
+    private String method_68464(String string, @Nullable String string2) throws RealmsServiceException {
+        return url(string, string2, this.method_68465().contains("realms_in_aks"));
+    }
+
+    private static String url(String string, @Nullable String string2, boolean bl) {
         try {
-            return new URI(ENVIRONMENT.protocol, ENVIRONMENT.baseUrl, "/" + path, queryString, null).toASCIIString();
+            return new URI(ENVIRONMENT.protocol, bl ? ENVIRONMENT.field_57919 : ENVIRONMENT.baseUrl, "/" + string, string2, null).toASCIIString();
         } catch (URISyntaxException uRISyntaxException) {
-            throw new IllegalArgumentException(path, uRISyntaxException);
+            throw new IllegalArgumentException(string, uRISyntaxException);
         }
     }
 
@@ -435,16 +485,18 @@ public class RealmsClient {
 
     @net.fabricmc.api.Environment(EnvType.CLIENT)
     public enum Environment {
-        PRODUCTION("pc.realms.minecraft.net", "https"),
-        STAGE("pc-stage.realms.minecraft.net", "https"),
-        LOCAL("localhost:8080", "http");
+        PRODUCTION("pc.realms.minecraft.net", "java.frontendlegacy.realms.minecraft-services.net", "https"),
+        STAGE("pc-stage.realms.minecraft.net", "java.frontendlegacy.stage-c2a40e62.realms.minecraft-services.net", "https"),
+        LOCAL("localhost:8080", "localhost:8080", "http");
 
         public final String baseUrl;
+        public final String field_57919;
         public final String protocol;
 
-        Environment(final String baseUrl, final String protocol) {
+        Environment(final String baseUrl, final String protocol, final String string) {
             this.baseUrl = baseUrl;
-            this.protocol = protocol;
+            this.field_57919 = protocol;
+            this.protocol = string;
         }
 
         public static Optional<RealmsClient.Environment> fromName(String name) {

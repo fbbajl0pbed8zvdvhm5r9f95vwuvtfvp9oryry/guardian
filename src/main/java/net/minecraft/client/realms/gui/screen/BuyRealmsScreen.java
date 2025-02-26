@@ -6,6 +6,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.gui.screen.ConfirmLinkScreen;
@@ -122,7 +123,8 @@ public class BuyRealmsScreen extends RealmsScreen {
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         this.parent.render(context, -1, -1, deltaTicks);
         context.draw();
-        RenderSystem.clear(256);
+        Framebuffer framebuffer = this.client.getFramebuffer();
+        RenderSystem.getDevice().method_68389().method_68358(framebuffer.getDepthAttachment(), 1.0);
         this.clearTooltip();
         this.renderInGameBackground(context);
         context.drawGuiTexture(RenderLayer::getGuiTextured, POPUP_BACKGROUND_TEXTURE, this.getLeft(), this.getTop(), 320, 172);

@@ -56,9 +56,12 @@ public class RavagerEntity extends RaiderEntity {
     private static final float STUNNED_PARTICLE_RED = 0.49803922F;
     public static final int field_30486 = 10;
     public static final int field_30479 = 40;
-    private int attackTick;
-    private int stunTick;
-    private int roarTick;
+    private static final int field_57686 = 0;
+    private static final int field_57687 = 0;
+    private static final int field_57688 = 0;
+    private int attackTick = 0;
+    private int stunTick = 0;
+    private int roarTick = 0;
 
     public RavagerEntity(EntityType<? extends RavagerEntity> entityType, World world) {
         super(entityType, world);
@@ -112,9 +115,9 @@ public class RavagerEntity extends RaiderEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.attackTick = nbt.getInt("AttackTick");
-        this.stunTick = nbt.getInt("StunTick");
-        this.roarTick = nbt.getInt("RoarTick");
+        this.attackTick = nbt.getInt("AttackTick", 0);
+        this.stunTick = nbt.getInt("StunTick", 0);
+        this.roarTick = nbt.getInt("RoarTick", 0);
     }
 
     @Override

@@ -335,7 +335,7 @@ public class BeehiveBlockEntity extends BlockEntity {
         }
 
         public boolean hasNectar() {
-            return this.data.entityData.getNbt().getBoolean("HasNectar");
+            return this.data.entityData.getNbt().method_68566("HasNectar", false);
         }
     }
 
@@ -363,7 +363,7 @@ public class BeehiveBlockEntity extends BlockEntity {
             NbtCompound nbtCompound = new NbtCompound();
             entity.saveNbt(nbtCompound);
             BeehiveBlockEntity.IRRELEVANT_BEE_NBT_KEYS.forEach(nbtCompound::remove);
-            boolean bl = nbtCompound.getBoolean("HasNectar");
+            boolean bl = nbtCompound.method_68566("HasNectar", false);
             return new BeehiveBlockEntity.BeeData(NbtComponent.of(nbtCompound), 0, bl ? 2400 : 600);
         }
 

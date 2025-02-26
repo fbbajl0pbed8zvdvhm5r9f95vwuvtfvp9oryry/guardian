@@ -81,7 +81,7 @@ public class ServerInfo {
     }
 
     public static ServerInfo fromNbt(NbtCompound root) {
-        ServerInfo serverInfo = new ServerInfo(root.getString("name"), root.getString("ip"), ServerInfo.ServerType.OTHER);
+        ServerInfo serverInfo = new ServerInfo(root.method_68564("name", ""), root.method_68564("ip", ""), ServerInfo.ServerType.OTHER);
         serverInfo.setFavicon(root.get("icon", Codecs.BASE_64).orElse(null));
         serverInfo.setResourcePackPolicy(root.decode(ServerInfo.ResourcePackPolicy.CODEC).orElse(ServerInfo.ResourcePackPolicy.PROMPT));
         return serverInfo;

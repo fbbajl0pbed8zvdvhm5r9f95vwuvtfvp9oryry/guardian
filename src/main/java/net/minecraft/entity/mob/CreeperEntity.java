@@ -30,7 +30,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
@@ -45,6 +44,10 @@ public class CreeperEntity extends HostileEntity {
     private static final TrackedData<Integer> FUSE_SPEED = DataTracker.registerData(CreeperEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Boolean> CHARGED = DataTracker.registerData(CreeperEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Boolean> IGNITED = DataTracker.registerData(CreeperEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final boolean field_57666 = false;
+    private static final boolean field_57667 = false;
+    private static final short field_57668 = 30;
+    private static final byte field_57665 = 3;
     private int lastFuseTime;
     private int currentFuseTime;
     private int fuseTime = 30;
@@ -100,10 +103,7 @@ public class CreeperEntity extends HostileEntity {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        if (this.dataTracker.get(CHARGED)) {
-            nbt.putBoolean("powered", true);
-        }
-
+        nbt.putBoolean("powered", this.isCharged());
         nbt.putShort("Fuse", (short)this.fuseTime);
         nbt.putByte("ExplosionRadius", (byte)this.explosionRadius);
         nbt.putBoolean("ignited", this.isIgnited());
@@ -112,16 +112,10 @@ public class CreeperEntity extends HostileEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.dataTracker.set(CHARGED, nbt.getBoolean("powered"));
-        if (nbt.contains("Fuse", NbtElement.NUMBER_TYPE)) {
-            this.fuseTime = nbt.getShort("Fuse");
-        }
-
-        if (nbt.contains("ExplosionRadius", NbtElement.NUMBER_TYPE)) {
-            this.explosionRadius = nbt.getByte("ExplosionRadius");
-        }
-
-        if (nbt.getBoolean("ignited")) {
+        this.dataTracker.set(CHARGED, nbt.method_68566("powered", false));
+        this.fuseTime = nbt.method_68565("Fuse", (short)30);
+        this.explosionRadius = nbt.method_68562("ExplosionRadius", (byte)3);
+        if (nbt.method_68566("ignited", false)) {
             this.ignite();
         }
     }
@@ -248,7 +242,7 @@ public class CreeperEntity extends HostileEntity {
             areaEffectCloudEntity.setRadius(2.5F);
             areaEffectCloudEntity.setRadiusOnUse(-0.5F);
             areaEffectCloudEntity.setWaitTime(10);
-            areaEffectCloudEntity.setDuration(areaEffectCloudEntity.getDuration() / 2);
+            areaEffectCloudEntity.setDuration(300);
             areaEffectCloudEntity.setPotionDurationScale(0.25F);
             areaEffectCloudEntity.setRadiusGrowth(-areaEffectCloudEntity.getRadius() / areaEffectCloudEntity.getDuration());
 

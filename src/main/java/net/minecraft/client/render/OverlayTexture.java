@@ -1,6 +1,5 @@
 package net.minecraft.client.render;
 
-import com.mojang.blaze3d.platform.GlConst;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -32,12 +31,9 @@ public class OverlayTexture implements AutoCloseable {
             }
         }
 
-        RenderSystem.activeTexture(GlConst.GL_TEXTURE1);
-        this.texture.bindTexture();
         this.texture.setFilter(false, false);
         this.texture.setClamp(true);
         this.texture.upload();
-        RenderSystem.activeTexture(GlConst.GL_TEXTURE0);
     }
 
     @Override

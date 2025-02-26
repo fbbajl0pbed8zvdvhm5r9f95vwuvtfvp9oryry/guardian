@@ -1,15 +1,11 @@
 package net.minecraft.command.argument.packrat;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-import org.apache.commons.lang3.mutable.MutableBoolean;
+import net.minecraft.class_10842;
 
 public interface Term<S> {
     boolean matches(ParsingState<S> state, ParseResults results, Cut cut);
-
-    static <S> Term<S> symbol(Symbol<?> symbol) {
-        return new Term.SymbolTerm<>(symbol);
-    }
 
     static <S, T> Term<S> always(Symbol<T> symbol, T value) {
         return new Term.AlwaysTerm<>(symbol, value);
@@ -17,16 +13,48 @@ public interface Term<S> {
 
     @SafeVarargs
     static <S> Term<S> sequence(Term<S>... terms) {
-        return new Term.SequenceTerm<>(List.of(terms));
+        return new Term.SequenceTerm<>(terms);
     }
 
     @SafeVarargs
     static <S> Term<S> anyOf(Term<S>... terms) {
-        return new Term.AnyOfTerm<>(List.of(terms));
+        return new Term.AnyOfTerm<>(terms);
     }
 
     static <S> Term<S> optional(Term<S> term) {
         return new Term.OptionalTerm<>(term);
+    }
+
+    static <S, T> Term<S> method_68230(class_10842<S, T> lvt0, Symbol<List<T>> symbol) {
+        return method_68231(lvt0, symbol, 0);
+    }
+
+    static <S, T> Term<S> method_68231(class_10842<S, T> lvt0, Symbol<List<T>> symbol, int i) {
+        return new Term.class_10844<>(lvt0, symbol, i);
+    }
+
+    static <S, T> Term<S> method_68232(class_10842<S, T> lvt0, Symbol<List<T>> symbol, Term<S> term) {
+        return method_68233(lvt0, symbol, term, 0);
+    }
+
+    static <S, T> Term<S> method_68233(class_10842<S, T> lvt0, Symbol<List<T>> symbol, Term<S> term, int i) {
+        return new Term.class_10845<>(lvt0, symbol, term, i, true);
+    }
+
+    static <S, T> Term<S> method_68235(class_10842<S, T> lvt0, Symbol<List<T>> symbol, Term<S> term) {
+        return method_68236(lvt0, symbol, term, 0);
+    }
+
+    static <S, T> Term<S> method_68236(class_10842<S, T> lvt0, Symbol<List<T>> symbol, Term<S> term, int i) {
+        return new Term.class_10845<>(lvt0, symbol, term, i, false);
+    }
+
+    static <S> Term<S> method_68237(Term<S> term) {
+        return new Term.class_10843<>(term, true);
+    }
+
+    static <S> Term<S> method_68238(Term<S> term) {
+        return new Term.class_10843<>(term, false);
     }
 
     static <S> Term<S> cutting() {
@@ -58,6 +86,21 @@ public interface Term<S> {
         };
     }
 
+    static <S> Term<S> method_68234(final Object object) {
+        return new Term<S>() {
+            @Override
+            public boolean matches(ParsingState<S> state, ParseResults results, Cut cut) {
+                state.getErrors().add(state.getCursor(), object);
+                return false;
+            }
+
+            @Override
+            public String toString() {
+                return "fail";
+            }
+        };
+    }
+
     record AlwaysTerm<S, T>(Symbol<T> name, T value) implements Term<S> {
         @Override
         public boolean matches(ParsingState<S> state, ParseResults results, Cut cut) {
@@ -66,28 +109,33 @@ public interface Term<S> {
         }
     }
 
-    record AnyOfTerm<S>(List<Term<S>> elements) implements Term<S> {
+    record AnyOfTerm<S>(Term<S>[] elements) implements Term<S> {
         @Override
         public boolean matches(ParsingState<S> state, ParseResults results, Cut cut) {
-            MutableBoolean mutableBoolean = new MutableBoolean();
-            Cut cut2 = mutableBoolean::setTrue;
-            int i = state.getCursor();
+            Cut cut2 = state.method_68190();
 
-            for (Term<S> term : this.elements) {
-                if (mutableBoolean.isTrue()) {
-                    break;
+            try {
+                int i = state.getCursor();
+                results.method_68222();
+
+                for (Term<S> term : this.elements) {
+                    if (term.matches(state, results, cut2)) {
+                        results.method_68225();
+                        return true;
+                    }
+
+                    results.method_68224();
+                    state.setCursor(i);
+                    if (cut2.method_68199()) {
+                        break;
+                    }
                 }
 
-                ParseResults parseResults = new ParseResults();
-                if (term.matches(state, parseResults, cut2)) {
-                    results.putAll(parseResults);
-                    return true;
-                }
-
-                state.setCursor(i);
+                results.method_68220();
+                return false;
+            } finally {
+                state.method_68191();
             }
-
-            return false;
         }
     }
 
@@ -103,7 +151,7 @@ public interface Term<S> {
         }
     }
 
-    record SequenceTerm<S>(List<Term<S>> elements) implements Term<S> {
+    record SequenceTerm<S>(Term<S>[] elements) implements Term<S> {
         @Override
         public boolean matches(ParsingState<S> state, ParseResults results, Cut cut) {
             int i = state.getCursor();
@@ -119,16 +167,83 @@ public interface Term<S> {
         }
     }
 
-    record SymbolTerm<S, T>(Symbol<T> name) implements Term<S> {
+    record class_10843<S>(Term<S> term, boolean positive) implements Term<S> {
         @Override
         public boolean matches(ParsingState<S> state, ParseResults results, Cut cut) {
-            Optional<T> optional = state.parse(this.name);
-            if (optional.isEmpty()) {
-                return false;
+            int i = state.getCursor();
+            boolean bl = this.term.matches(state.method_68192(), results, cut);
+            state.setCursor(i);
+            return this.positive == bl;
+        }
+    }
+
+    record class_10844<S, T>(class_10842<S, T> element, Symbol<List<T>> listName, int minRepetitions) implements Term<S> {
+        @Override
+        public boolean matches(ParsingState<S> state, ParseResults results, Cut cut) {
+            int i = state.getCursor();
+            List<T> list = new ArrayList<>(this.minRepetitions);
+
+            while (true) {
+                int j = state.getCursor();
+                T object = state.method_68188(this.element);
+                if (object == null) {
+                    state.setCursor(j);
+                    if (list.size() < this.minRepetitions) {
+                        state.setCursor(i);
+                        return false;
+                    } else {
+                        results.put(this.listName, list);
+                        return true;
+                    }
+                }
+
+                list.add(object);
+            }
+        }
+    }
+
+    record class_10845<S, T>(class_10842<S, T> element, Symbol<List<T>> listName, Term<S> separator, int minRepetitions, boolean allowTrailingSeparator)
+        implements Term<S> {
+        @Override
+        public boolean matches(ParsingState<S> state, ParseResults results, Cut cut) {
+            int i = state.getCursor();
+            List<T> list = new ArrayList<>(this.minRepetitions);
+            boolean bl = true;
+
+            while (true) {
+                int j = state.getCursor();
+                if (!bl && !this.separator.matches(state, results, cut)) {
+                    state.setCursor(j);
+                    break;
+                }
+
+                int k = state.getCursor();
+                T object = state.method_68188(this.element);
+                if (object == null) {
+                    if (bl) {
+                        state.setCursor(k);
+                    } else {
+                        if (!this.allowTrailingSeparator) {
+                            state.setCursor(i);
+                            return false;
+                        }
+
+                        state.setCursor(k);
+                    }
+                    break;
+                }
+
+                list.add(object);
+                bl = false;
             }
 
-            results.put(this.name, optional.get());
-            return true;
+            if (list.size() < this.minRepetitions) {
+                state.setCursor(i);
+                return false;
+            } else {
+                results.put(this.listName, list);
+                return true;
+            }
         }
     }
 }

@@ -21,7 +21,8 @@ public class EvokerFangsEntity extends Entity implements Ownable {
     public static final int field_30662 = 20;
     public static final int field_30663 = 2;
     public static final int field_30664 = 14;
-    private int warmup;
+    private static final int field_57737 = 0;
+    private int warmup = 0;
     private boolean startedAttack;
     private int ticksLeft = 22;
     private boolean playingAnimation;
@@ -65,7 +66,7 @@ public class EvokerFangsEntity extends Entity implements Ownable {
 
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
-        this.warmup = nbt.getInt("Warmup");
+        this.warmup = nbt.getInt("Warmup", 0);
         this.ownerUuid = nbt.get("Owner", Uuids.INT_STREAM_CODEC).orElse(null);
     }
 

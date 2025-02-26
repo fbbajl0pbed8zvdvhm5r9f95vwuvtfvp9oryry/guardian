@@ -30,7 +30,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.potion.Potions;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
@@ -47,9 +46,10 @@ import net.minecraft.world.World;
 import org.apache.commons.lang3.tuple.Pair;
 
 public class WanderingTraderEntity extends MerchantEntity implements ConsumableComponent.ConsumableSoundProvider {
+    private static final int field_57715 = 0;
     @Nullable
     private BlockPos wanderTarget;
-    private int despawnDelay;
+    private int despawnDelay = 0;
 
     public WanderingTraderEntity(EntityType<? extends WanderingTraderEntity> entityType, World world) {
         super(entityType, world);
@@ -149,10 +149,7 @@ public class WanderingTraderEntity extends MerchantEntity implements ConsumableC
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        if (nbt.contains("DespawnDelay", NbtElement.NUMBER_TYPE)) {
-            this.despawnDelay = nbt.getInt("DespawnDelay");
-        }
-
+        this.despawnDelay = nbt.getInt("DespawnDelay", 0);
         this.wanderTarget = nbt.get("wander_target", BlockPos.CODEC).orElse(null);
         this.setBreedingAge(Math.max(0, this.getBreedingAge()));
     }

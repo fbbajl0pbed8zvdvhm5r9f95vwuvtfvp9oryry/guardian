@@ -1,16 +1,15 @@
 package net.minecraft.nbt;
 
-import java.util.AbstractList;
+import java.util.Iterator;
+import java.util.NoSuchElementException;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 /**
  * Represents an abstraction of a mutable NBT list which holds elements of the same type.
  */
-public abstract class AbstractNbtList<T extends NbtElement> extends AbstractList<T> implements NbtElement {
-    public abstract T set(int i, T nbtElement);
-
-    public abstract void add(int i, T nbtElement);
-
-    public abstract T remove(int i);
+public sealed interface AbstractNbtList extends Iterable<NbtElement>, NbtElement permits NbtList, NbtByteArray, NbtIntArray, NbtLongArray {
+    void clear();
 
     /**
      * Sets the element at {@code index} to {@code element}. Does nothing if
@@ -18,7 +17,7 @@ public abstract class AbstractNbtList<T extends NbtElement> extends AbstractList
      * 
      * @return whether the element was actually set
      */
-    public abstract boolean setElement(int index, NbtElement element);
+    boolean setElement(int index, NbtElement element);
 
     /**
      * Inserts {@code element} at {@code index}. Does nothing if the
@@ -26,13 +25,40 @@ public abstract class AbstractNbtList<T extends NbtElement> extends AbstractList
      * 
      * @return whether the element was actually added
      */
-    public abstract boolean addElement(int index, NbtElement element);
+    boolean addElement(int index, NbtElement element);
 
-    /**
-     * Gets the {@linkplain NbtElement#getType type} of element that this list holds.
-     * 
-     * @return the type of element that this list holds
-     */
-    public abstract byte getHeldType();
+    NbtElement method_10536(int i);
+
+    NbtElement method_10534(int i);
+
+    int size();
+
+    default boolean isEmpty() {
+        return this.size() == 0;
+    }
+
+    @Override
+    default Iterator<NbtElement> iterator() {
+        return new Iterator<NbtElement>() {
+            private int field_57976;
+
+            @Override
+            public boolean hasNext() {
+                return this.field_57976 < AbstractNbtList.this.size();
+            }
+
+            public NbtElement next() {
+                if (!this.hasNext()) {
+                    throw new NoSuchElementException();
+                } else {
+                    return AbstractNbtList.this.method_10534(this.field_57976++);
+                }
+            }
+        };
+    }
+
+    default Stream<NbtElement> stream() {
+        return StreamSupport.stream(this.spliterator(), false);
+    }
 }
 

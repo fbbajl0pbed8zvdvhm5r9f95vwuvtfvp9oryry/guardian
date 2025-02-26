@@ -230,7 +230,11 @@ public class WolfEntity extends TameableEntity implements Angerable {
         nbt.put("CollarColor", DyeColor.INDEX_CODEC, this.getCollarColor());
         Variants.writeVariantToNbt(nbt, this.getVariant());
         this.writeAngerToNbt(nbt);
-        this.getSoundVariant().getKey().ifPresent(soundVariant -> nbt.putString("sound_variant", soundVariant.getValue().toString()));
+        this.getSoundVariant()
+            .getKey()
+            .ifPresent(
+                soundVariant -> nbt.put("sound_variant", RegistryKey.createCodec(RegistryKeys.WOLF_SOUND_VARIANT), (RegistryKey<WolfSoundVariant>)soundVariant)
+            );
     }
 
     @Override
@@ -239,8 +243,7 @@ public class WolfEntity extends TameableEntity implements Angerable {
         Variants.readVariantFromNbt(nbt, this.getRegistryManager(), RegistryKeys.WOLF_VARIANT).ifPresent(this::setVariant);
         this.setCollarColor(nbt.get("CollarColor", DyeColor.INDEX_CODEC).orElse(DEFAULT_COLLAR_COLOR));
         this.readAngerFromNbt(this.getWorld(), nbt);
-        Optional.ofNullable(Identifier.tryParse(nbt.getString("sound_variant")))
-            .map(soundVariantId -> RegistryKey.of(RegistryKeys.WOLF_SOUND_VARIANT, soundVariantId))
+        nbt.get("sound_variant", RegistryKey.createCodec(RegistryKeys.WOLF_SOUND_VARIANT))
             .flatMap(
                 soundVariantKey -> this.getRegistryManager()
                     .getOrThrow(RegistryKeys.WOLF_SOUND_VARIANT)

@@ -24,7 +24,6 @@ import net.minecraft.block.enums.ChestType;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.registry.Registries;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
@@ -59,21 +58,15 @@ public class UpgradeData {
 
     public UpgradeData(NbtCompound nbt, HeightLimitView world) {
         this(world);
-        if (nbt.contains("Indices", NbtElement.COMPOUND_TYPE)) {
-            NbtCompound nbtCompound = nbt.getCompound("Indices");
-
-            for (int i = 0; i < this.centerIndicesToUpgrade.length; i++) {
-                String string = String.valueOf(i);
-                if (nbtCompound.contains(string, NbtElement.INT_ARRAY_TYPE)) {
-                    this.centerIndicesToUpgrade[i] = nbtCompound.getIntArray(string);
-                }
+        nbt.getCompound("Indices").ifPresent(nbtCompound -> {
+            for (int ix = 0; ix < this.centerIndicesToUpgrade.length; ix++) {
+                this.centerIndicesToUpgrade[ix] = nbtCompound.getIntArray(String.valueOf(ix)).orElse(null);
             }
-        }
-
-        int j = nbt.getInt("Sides");
+        });
+        int i = nbt.getInt("Sides", 0);
 
         for (EightWayDirection eightWayDirection : EightWayDirection.values()) {
-            if ((j & 1 << eightWayDirection.ordinal()) != 0) {
+            if ((i & 1 << eightWayDirection.ordinal()) != 0) {
                 this.sidesToUpgrade.add(eightWayDirection);
             }
         }

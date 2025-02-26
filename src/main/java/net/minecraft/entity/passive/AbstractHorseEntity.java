@@ -97,6 +97,10 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
     private static final int ANGRY_FLAG = 32;
     private static final int EATING_FLAG = 64;
     public static final int field_52488 = 3;
+    private static final int field_57630 = 0;
+    private static final boolean field_57631 = false;
+    private static final boolean field_57632 = false;
+    private static final boolean field_57633 = false;
     private int eatingGrassTicks;
     private int eatingTicks;
     private int angryTicks;
@@ -104,7 +108,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
     public int field_6958;
     protected boolean inAir;
     protected SimpleInventory items;
-    protected int temper;
+    protected int temper = 0;
     protected float jumpStrength;
     protected boolean jumping;
     private float eatingGrassAnimationProgress;
@@ -792,10 +796,10 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setEatingGrass(nbt.getBoolean("EatingHaystack"));
-        this.setBred(nbt.getBoolean("Bred"));
-        this.setTemper(nbt.getInt("Temper"));
-        this.setTame(nbt.getBoolean("Tame"));
+        this.setEatingGrass(nbt.method_68566("EatingHaystack", false));
+        this.setBred(nbt.method_68566("Bred", false));
+        this.setTemper(nbt.getInt("Temper", 0));
+        this.setTame(nbt.method_68566("Tame", false));
         this.ownerReference = LazyEntityReference.fromNbtOrPlayerName(nbt, "Owner", this.getWorld());
     }
 

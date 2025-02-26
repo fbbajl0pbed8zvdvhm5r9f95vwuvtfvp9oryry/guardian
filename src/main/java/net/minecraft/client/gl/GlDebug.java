@@ -25,12 +25,11 @@ import org.slf4j.Logger;
 public class GlDebug {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int DEBUG_MESSAGE_QUEUE_SIZE = 10;
-    private static final Queue<GlDebug.DebugMessage> DEBUG_MESSAGES = EvictingQueue.create(10);
+    private final Queue<GlDebug.DebugMessage> DEBUG_MESSAGES = EvictingQueue.create(10);
     @Nullable
-    private static volatile GlDebug.DebugMessage lastDebugMessage;
+    private volatile GlDebug.DebugMessage lastDebugMessage;
     private static final List<Integer> KHR_VERBOSITY_LEVELS = ImmutableList.of(37190, 37191, 37192, 33387);
     private static final List<Integer> ARB_VERBOSITY_LEVELS = ImmutableList.of(37190, 37191, 37192);
-    private static boolean debugMessageEnabled;
 
     private static String unknown(int opcode) {
         return "Unknown (0x" + Integer.toHexString(opcode).toUpperCase() + ")";
@@ -91,28 +90,28 @@ public class GlDebug {
         }
     }
 
-    private static void info(int source, int type, int id, int severity, int messageLength, long message, long l) {
-        String string = GLDebugMessageCallback.getMessage(messageLength, message);
+    private void info(int i, int j, int k, int l, int m, long n, long o) {
+        String string = GLDebugMessageCallback.getMessage(m, n);
         GlDebug.DebugMessage debugMessage;
-        synchronized (DEBUG_MESSAGES) {
-            debugMessage = lastDebugMessage;
-            if (debugMessage != null && debugMessage.equals(source, type, id, severity, string)) {
+        synchronized (this.DEBUG_MESSAGES) {
+            debugMessage = this.lastDebugMessage;
+            if (debugMessage != null && debugMessage.equals(i, j, k, l, string)) {
                 debugMessage.count++;
             } else {
-                debugMessage = new GlDebug.DebugMessage(source, type, id, severity, string);
-                DEBUG_MESSAGES.add(debugMessage);
-                lastDebugMessage = debugMessage;
+                debugMessage = new GlDebug.DebugMessage(i, j, k, l, string);
+                this.DEBUG_MESSAGES.add(debugMessage);
+                this.lastDebugMessage = debugMessage;
             }
         }
 
         LOGGER.info("OpenGL debug message: {}", debugMessage);
     }
 
-    public static List<String> collectDebugMessages() {
-        synchronized (DEBUG_MESSAGES) {
-            List<String> list = Lists.newArrayListWithCapacity(DEBUG_MESSAGES.size());
+    public List<String> collectDebugMessages() {
+        synchronized (this.DEBUG_MESSAGES) {
+            List<String> list = Lists.newArrayListWithCapacity(this.DEBUG_MESSAGES.size());
 
-            for (GlDebug.DebugMessage debugMessage : DEBUG_MESSAGES) {
+            for (GlDebug.DebugMessage debugMessage : this.DEBUG_MESSAGES) {
                 list.add(debugMessage + " x " + debugMessage.count);
             }
 
@@ -120,39 +119,42 @@ public class GlDebug {
         }
     }
 
-    public static boolean isDebugMessageEnabled() {
-        return debugMessageEnabled;
-    }
+    @Nullable
+    public static GlDebug enableDebug(int verbosity, boolean sync) {
+        if (verbosity <= 0) {
+            return null;
+        }
 
-    public static void enableDebug(int verbosity, boolean sync) {
-        if (verbosity > 0) {
-            GLCapabilities gLCapabilities = GL.getCapabilities();
-            if (gLCapabilities.GL_KHR_debug) {
-                debugMessageEnabled = true;
-                GL11.glEnable(GL43.GL_DEBUG_OUTPUT);
-                if (sync) {
-                    GL11.glEnable(GL43.GL_DEBUG_OUTPUT_SYNCHRONOUS);
-                }
-
-                for (int i = 0; i < KHR_VERBOSITY_LEVELS.size(); i++) {
-                    boolean bl = i < verbosity;
-                    KHRDebug.glDebugMessageControl(GL11.GL_DONT_CARE, GL11.GL_DONT_CARE, KHR_VERBOSITY_LEVELS.get(i), (int[])null, bl);
-                }
-
-                KHRDebug.glDebugMessageCallback(GLX.make(GLDebugMessageCallback.create(GlDebug::info), Untracker::untrack), 0L);
-            } else if (gLCapabilities.GL_ARB_debug_output) {
-                debugMessageEnabled = true;
-                if (sync) {
-                    GL11.glEnable(GL43.GL_DEBUG_OUTPUT_SYNCHRONOUS);
-                }
-
-                for (int j = 0; j < ARB_VERBOSITY_LEVELS.size(); j++) {
-                    boolean bl2 = j < verbosity;
-                    ARBDebugOutput.glDebugMessageControlARB(GL11.GL_DONT_CARE, GL11.GL_DONT_CARE, ARB_VERBOSITY_LEVELS.get(j), (int[])null, bl2);
-                }
-
-                ARBDebugOutput.glDebugMessageCallbackARB(GLX.make(GLDebugMessageARBCallback.create(GlDebug::info), Untracker::untrack), 0L);
+        GLCapabilities gLCapabilities = GL.getCapabilities();
+        if (gLCapabilities.GL_KHR_debug) {
+            GlDebug glDebug = new GlDebug();
+            GL11.glEnable(GL43.GL_DEBUG_OUTPUT);
+            if (sync) {
+                GL11.glEnable(GL43.GL_DEBUG_OUTPUT_SYNCHRONOUS);
             }
+
+            for (int i = 0; i < KHR_VERBOSITY_LEVELS.size(); i++) {
+                boolean bl = i < verbosity;
+                KHRDebug.glDebugMessageControl(GL11.GL_DONT_CARE, GL11.GL_DONT_CARE, KHR_VERBOSITY_LEVELS.get(i), (int[])null, bl);
+            }
+
+            KHRDebug.glDebugMessageCallback(GLX.make(GLDebugMessageCallback.create(glDebug::info), Untracker::untrack), 0L);
+            return glDebug;
+        } else if (gLCapabilities.GL_ARB_debug_output) {
+            GlDebug glDebug2 = new GlDebug();
+            if (sync) {
+                GL11.glEnable(GL43.GL_DEBUG_OUTPUT_SYNCHRONOUS);
+            }
+
+            for (int j = 0; j < ARB_VERBOSITY_LEVELS.size(); j++) {
+                boolean bl2 = j < verbosity;
+                ARBDebugOutput.glDebugMessageControlARB(GL11.GL_DONT_CARE, GL11.GL_DONT_CARE, ARB_VERBOSITY_LEVELS.get(j), (int[])null, bl2);
+            }
+
+            ARBDebugOutput.glDebugMessageCallbackARB(GLX.make(GLDebugMessageARBCallback.create(glDebug2::info), Untracker::untrack), 0L);
+            return glDebug2;
+        } else {
+            return null;
         }
     }
 

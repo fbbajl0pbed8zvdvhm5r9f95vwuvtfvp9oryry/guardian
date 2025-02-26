@@ -1,7 +1,9 @@
 package net.minecraft.client.render.block.entity;
 
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_10889;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PistonBlock;
@@ -70,9 +72,8 @@ public class PistonBlockEntityRenderer implements BlockEntityRenderer<PistonBloc
     ) {
         RenderLayer renderLayer = RenderLayers.getMovingBlockLayer(state);
         VertexConsumer vertexConsumer = vertexConsumers.getBuffer(renderLayer);
-        this.manager
-            .getModelRenderer()
-            .render(world, this.manager.getModel(state), state, pos, matrices, vertexConsumer, cull, Random.create(), state.getRenderingSeed(pos), overlay);
+        List<class_10889> list = this.manager.getModel(state).method_68512(Random.create(state.getRenderingSeed(pos)));
+        this.manager.getModelRenderer().render(world, list, state, pos, matrices, vertexConsumer, cull, overlay);
     }
 
     @Override

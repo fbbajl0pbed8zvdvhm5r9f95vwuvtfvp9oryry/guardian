@@ -95,10 +95,10 @@ public class MineshaftGenerator {
 
         public MineshaftCorridor(NbtCompound nbt) {
             super(StructurePieceType.MINESHAFT_CORRIDOR, nbt);
-            this.hasRails = nbt.getBoolean("hr");
-            this.hasCobwebs = nbt.getBoolean("sc");
-            this.hasSpawner = nbt.getBoolean("hps");
-            this.length = nbt.getInt("Num");
+            this.hasRails = nbt.method_68566("hr", false);
+            this.hasCobwebs = nbt.method_68566("sc", false);
+            this.hasSpawner = nbt.method_68566("hps", false);
+            this.length = nbt.getInt("Num", 0);
         }
 
         @Override
@@ -574,7 +574,7 @@ public class MineshaftGenerator {
 
         public MineshaftCrossing(NbtCompound nbt) {
             super(StructurePieceType.MINESHAFT_CROSSING, nbt);
-            this.twoFloors = nbt.getBoolean("tf");
+            this.twoFloors = nbt.method_68566("tf", false);
             this.direction = nbt.get("D", Direction.HORIZONTAL_QUARTER_TURNS_CODEC).orElse(Direction.SOUTH);
         }
 
@@ -860,7 +860,7 @@ public class MineshaftGenerator {
 
         public MineshaftPart(StructurePieceType structurePieceType, NbtCompound nbtCompound) {
             super(structurePieceType, nbtCompound);
-            this.mineshaftType = MineshaftStructure.Type.byId(nbtCompound.getInt("MST"));
+            this.mineshaftType = MineshaftStructure.Type.byId(nbtCompound.getInt("MST", 0));
         }
 
         @Override

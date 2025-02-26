@@ -5,6 +5,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BeamEmitter;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
@@ -32,7 +34,8 @@ public class BeaconBlockEntityRenderer<T extends BlockEntity & BeamEmitter> impl
     public void render(T entity, float tickProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, Vec3d cameraPos) {
         long l = entity.getWorld().getTime();
         float f = (float)cameraPos.subtract(entity.getPos().toCenterPos()).horizontalLength();
-        float g = Math.max(1.0F, f / 96.0F);
+        ClientPlayerEntity clientPlayerEntity = MinecraftClient.getInstance().player;
+        float g = clientPlayerEntity != null && clientPlayerEntity.isUsingSpyglass() ? 1.0F : Math.max(1.0F, f / 96.0F);
         List<BeamEmitter.BeamSegment> list = entity.getBeamSegments();
         int i = 0;
 
@@ -199,7 +202,7 @@ public class BeaconBlockEntityRenderer<T extends BlockEntity & BeamEmitter> impl
 
     @Override
     public int getRenderDistance() {
-        return Integer.MAX_VALUE;
+        return MinecraftClient.getInstance().options.getClampedViewDistance() * 16;
     }
 
     @Override

@@ -1,6 +1,5 @@
 package net.minecraft.client.texture;
 
-import com.mojang.blaze3d.platform.GlConst;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.jtracy.MemoryPool;
 import com.mojang.jtracy.TracyClient;
@@ -482,21 +481,20 @@ public final class NativeImage implements AutoCloseable {
          * The format stores RGBA in little endian order, so it's ABGR from the biggest to
          * the smallest bits.
          */
-        RGBA(4, GlConst.GL_RGBA, true, true, true, false, true, 0, 8, 16, 255, 24, true),
+        RGBA(4, true, true, true, false, true, 0, 8, 16, 255, 24, true),
         /**
          * The format stores RGB in little endian order, so it's BGR from the biggest to
          * the smallest bits.
          */
-        RGB(3, GlConst.GL_RGB, true, true, true, false, false, 0, 8, 16, 255, 255, true),
+        RGB(3, true, true, true, false, false, 0, 8, 16, 255, 255, true),
         /**
          * The format stores luminance and alpha in little endian order, so it's alpha then
          * luminance from the biggest to the smallest bits.
          */
-        LUMINANCE_ALPHA(2, GlConst.GL_RG, false, false, false, true, true, 255, 255, 255, 0, 8, true),
-        LUMINANCE(1, GlConst.GL_RED, false, false, false, true, false, 0, 0, 0, 0, 255, true);
+        LUMINANCE_ALPHA(2, false, false, false, true, true, 255, 255, 255, 0, 8, true),
+        LUMINANCE(1, false, false, false, true, false, 0, 0, 0, 0, 255, true);
 
         final int channelCount;
-        private final int glFormat;
         private final boolean hasRed;
         private final boolean hasGreen;
         private final boolean hasBlue;
@@ -511,40 +509,34 @@ public final class NativeImage implements AutoCloseable {
 
         Format(
             final int channelCount,
-            final int glFormat,
+            final boolean bl,
             final boolean hasRed,
             final boolean hasGreen,
             final boolean hasBlue,
             final boolean hasLuminance,
-            final boolean hasAlpha,
-            final int redOffset,
-            final int greenOffset,
-            final int blueOffset,
-            final int luminanceOffset,
-            final int alphaOffset,
-            final boolean writeable
+            final int i,
+            final int j,
+            final int k,
+            final int l,
+            final int m,
+            final boolean bl2
         ) {
             this.channelCount = channelCount;
-            this.glFormat = glFormat;
-            this.hasRed = hasRed;
-            this.hasGreen = hasGreen;
-            this.hasBlue = hasBlue;
-            this.hasLuminance = hasLuminance;
-            this.hasAlpha = hasAlpha;
-            this.redOffset = redOffset;
-            this.greenOffset = greenOffset;
-            this.blueOffset = blueOffset;
-            this.luminanceOffset = luminanceOffset;
-            this.alphaOffset = alphaOffset;
-            this.writeable = writeable;
+            this.hasRed = bl;
+            this.hasGreen = hasRed;
+            this.hasBlue = hasGreen;
+            this.hasLuminance = hasBlue;
+            this.hasAlpha = hasLuminance;
+            this.redOffset = i;
+            this.greenOffset = j;
+            this.blueOffset = k;
+            this.luminanceOffset = l;
+            this.alphaOffset = m;
+            this.writeable = bl2;
         }
 
         public int getChannelCount() {
             return this.channelCount;
-        }
-
-        public int toGl() {
-            return this.glFormat;
         }
 
         public boolean hasRed() {

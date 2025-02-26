@@ -213,13 +213,11 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
         state.glidingTicks = player.getGlidingTicks() + tickProgress;
         Vec3d vec3d = player.getRotationVec(tickProgress);
         Vec3d vec3d2 = player.lerpVelocity(tickProgress);
-        double d = vec3d2.horizontalLengthSquared();
-        double e = vec3d.horizontalLengthSquared();
-        if (d > 0.0 && e > 0.0) {
+        if (vec3d2.horizontalLengthSquared() > 1.0E-5F && vec3d.horizontalLengthSquared() > 1.0E-5F) {
             state.applyFlyingRotation = true;
-            double f = Math.min(1.0, (vec3d2.x * vec3d.x + vec3d2.z * vec3d.z) / Math.sqrt(d * e));
-            double g = vec3d2.x * vec3d.z - vec3d2.z * vec3d.x;
-            state.flyingRotation = (float)(Math.signum(g) * Math.acos(f));
+            double d = vec3d2.getHorizontal().normalize().dotProduct(vec3d.getHorizontal().normalize());
+            double e = vec3d2.x * vec3d.z - vec3d2.z * vec3d.x;
+            state.flyingRotation = (float)(Math.signum(e) * Math.acos(Math.min(1.0, Math.abs(d))));
         } else {
             state.applyFlyingRotation = false;
             state.flyingRotation = 0.0F;
@@ -248,9 +246,12 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
     @Nullable
     private static ParrotEntity.Variant getShoulderParrotVariant(AbstractClientPlayerEntity player, boolean left) {
         NbtCompound nbtCompound = left ? player.getShoulderEntityLeft() : player.getShoulderEntityRight();
-        return EntityType.get(nbtCompound.getString("id")).filter(type -> type == EntityType.PARROT).isPresent()
-            ? nbtCompound.get("Variant", ParrotEntity.Variant.INDEX_CODEC).orElse(ParrotEntity.Variant.RED_BLUE)
-            : null;
+        if (nbtCompound.isEmpty()) {
+            return null;
+        }
+
+        EntityType<?> entityType = nbtCompound.get("id", EntityType.field_57582).orElse(null);
+        return entityType == EntityType.PARROT ? nbtCompound.get("Variant", ParrotEntity.Variant.INDEX_CODEC).orElse(ParrotEntity.Variant.RED_BLUE) : null;
     }
 
     public void renderRightArm(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, Identifier skinTexture, boolean sleeveVisible) {

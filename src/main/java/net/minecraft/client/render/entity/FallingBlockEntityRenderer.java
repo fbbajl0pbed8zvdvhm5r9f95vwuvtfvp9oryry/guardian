@@ -1,7 +1,9 @@
 package net.minecraft.client.render.entity;
 
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_10889;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.render.Frustum;
@@ -38,18 +40,19 @@ public class FallingBlockEntityRenderer extends EntityRenderer<FallingBlockEntit
         if (blockState.getRenderType() == BlockRenderType.MODEL) {
             matrixStack.push();
             matrixStack.translate(-0.5, 0.0, -0.5);
+            List<class_10889> list = this.blockRenderManager
+                .getModel(blockState)
+                .method_68512(Random.create(blockState.getRenderingSeed(fallingBlockEntityRenderState.fallingBlockPos)));
             this.blockRenderManager
                 .getModelRenderer()
                 .render(
                     fallingBlockEntityRenderState,
-                    this.blockRenderManager.getModel(blockState),
+                    list,
                     blockState,
                     fallingBlockEntityRenderState.currentPos,
                     matrixStack,
                     vertexConsumerProvider.getBuffer(RenderLayers.getMovingBlockLayer(blockState)),
                     false,
-                    Random.create(),
-                    blockState.getRenderingSeed(fallingBlockEntityRenderState.fallingBlockPos),
                     OverlayTexture.DEFAULT_UV
                 );
             matrixStack.pop();

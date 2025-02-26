@@ -4,7 +4,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import java.util.Optional;
 import net.minecraft.command.argument.NbtPathArgumentType;
 import net.minecraft.loot.context.LootContext;
 import net.minecraft.nbt.AbstractNbtNumber;
@@ -26,28 +25,28 @@ public record StorageLootNumberProvider(Identifier storage, NbtPathArgumentType.
         return LootNumberProviderTypes.STORAGE;
     }
 
-    private Optional<AbstractNbtNumber> getNumber(LootContext context) {
+    private Number getNumber(LootContext context, Number number) {
         NbtCompound nbtCompound = context.getWorld().getServer().getDataCommandStorage().get(this.storage);
 
         try {
             List<NbtElement> list = this.path.get(nbtCompound);
-            if (list.size() == 1 && list.get(0) instanceof AbstractNbtNumber abstractNbtNumber) {
-                return Optional.of(abstractNbtNumber);
+            if (list.size() == 1 && list.getFirst() instanceof AbstractNbtNumber abstractNbtNumber) {
+                return abstractNbtNumber.numberValue();
             }
-        } catch (CommandSyntaxException var6) {
+        } catch (CommandSyntaxException var7) {
         }
 
-        return Optional.empty();
+        return number;
     }
 
     @Override
     public float nextFloat(LootContext context) {
-        return this.getNumber(context).map(AbstractNbtNumber::floatValue).orElse(0.0F);
+        return this.getNumber(context, 0.0F).floatValue();
     }
 
     @Override
     public int nextInt(LootContext context) {
-        return this.getNumber(context).map(AbstractNbtNumber::intValue).orElse(0);
+        return this.getNumber(context, 0).intValue();
     }
 }
 

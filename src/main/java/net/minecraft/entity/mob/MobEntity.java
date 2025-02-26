@@ -134,6 +134,10 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     public static final float BASE_ENCHANTED_MAIN_HAND_EQUIPMENT_CHANCE = 0.25F;
     public static final int field_35039 = 2;
     private static final double ATTACK_RANGE = Math.sqrt(2.04F) - 0.6F;
+    private static final boolean field_57591 = false;
+    private static final boolean field_57592 = false;
+    private static final boolean field_57593 = false;
+    private static final boolean field_57594 = false;
     protected static final Identifier RANDOM_SPAWN_BONUS_MODIFIER_ID = Identifier.ofVanilla("random_spawn_bonus");
     public int ambientSoundChance;
     protected int experiencePoints;
@@ -157,8 +161,8 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     private LivingEntity target;
     private final MobVisibilityCache visibilityCache;
     private EquipmentDropChances equipmentDropChances = EquipmentDropChances.DEFAULT;
-    private boolean canPickUpLoot;
-    private boolean persistent;
+    private boolean canPickUpLoot = false;
+    private boolean persistent = false;
     private final Map<PathNodeType, Float> pathfindingPenalties = Maps.newEnumMap(PathNodeType.class);
     private Optional<RegistryKey<LootTable>> lootTable = Optional.empty();
     private long lootTableSeed;
@@ -406,15 +410,15 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setCanPickUpLoot(nbt.getBoolean("CanPickUpLoot"));
-        this.persistent = nbt.getBoolean("PersistenceRequired");
+        this.setCanPickUpLoot(nbt.method_68566("CanPickUpLoot", false));
+        this.persistent = nbt.method_68566("PersistenceRequired", false);
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
         this.equipmentDropChances = nbt.get("drop_chances", EquipmentDropChances.CODEC, registryOps).orElse(EquipmentDropChances.DEFAULT);
         this.readLeashDataFromNbt(nbt);
-        this.setLeftHanded(nbt.getBoolean("LeftHanded"));
+        this.setLeftHanded(nbt.method_68566("LeftHanded", false));
         this.lootTable = nbt.get("DeathLootTable", LootTable.TABLE_KEY);
         this.lootTableSeed = nbt.getLong("DeathLootTableSeed", 0L);
-        this.setAiDisabled(nbt.getBoolean("NoAI"));
+        this.setAiDisabled(nbt.method_68566("NoAI", false));
     }
 
     @Override

@@ -38,6 +38,7 @@ public class HorseEntity extends AbstractHorseEntity {
         .getDimensions()
         .withAttachments(EntityAttachments.builder().add(EntityAttachmentType.PASSENGER, 0.0F, EntityType.HORSE.getHeight() + 0.125F, 0.0F))
         .scaled(0.5F);
+    private static final int field_57634 = 0;
 
     public HorseEntity(EntityType<? extends HorseEntity> entityType, World world) {
         super(entityType, world);
@@ -65,7 +66,7 @@ public class HorseEntity extends AbstractHorseEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setHorseVariant(nbt.getInt("Variant"));
+        this.setHorseVariant(nbt.getInt("Variant", 0));
     }
 
     private void setHorseVariant(int variant) {

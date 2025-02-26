@@ -27,7 +27,8 @@ import net.minecraft.world.WorldAccess;
 
 public class EndermiteEntity extends HostileEntity {
     private static final int DESPAWN_TIME = 2400;
-    private int lifeTime;
+    private static final int field_57682 = 0;
+    private int lifeTime = 0;
 
     public EndermiteEntity(EntityType<? extends EndermiteEntity> entityType, World world) {
         super(entityType, world);
@@ -81,7 +82,7 @@ public class EndermiteEntity extends HostileEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.lifeTime = nbt.getInt("Lifetime");
+        this.lifeTime = nbt.getInt("Lifetime", 0);
     }
 
     @Override

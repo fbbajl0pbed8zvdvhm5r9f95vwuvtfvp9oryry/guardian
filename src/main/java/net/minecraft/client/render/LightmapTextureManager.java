@@ -1,13 +1,16 @@
 package net.minecraft.client.render;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_10882;
+import net.minecraft.class_10883;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.SimpleFramebuffer;
-import net.minecraft.client.gl.VertexBuffer;
+import net.minecraft.client.gl.ShaderPipelines;
 import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.FilteredTexture;
+import net.minecraft.client.texture.TextureType;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffects;
@@ -41,7 +44,7 @@ public class LightmapTextureManager implements AutoCloseable {
      */
     public static final int MAX_BLOCK_LIGHT_COORDINATE = 240;
     private static final int field_53098 = 16;
-    private final SimpleFramebuffer framebuffer;
+    private final DrawableTexture field_57927;
     private boolean dirty;
     private float flickerIntensity;
     private final GameRenderer renderer;
@@ -50,19 +53,19 @@ public class LightmapTextureManager implements AutoCloseable {
     public LightmapTextureManager(GameRenderer renderer, MinecraftClient client) {
         this.renderer = renderer;
         this.client = client;
-        this.framebuffer = new SimpleFramebuffer("Light Texture", 16, 16, false);
-        this.framebuffer.setTexFilter(FilteredTexture.LINEAR);
-        this.framebuffer.setClearColor(1.0F, 1.0F, 1.0F, 1.0F);
-        this.framebuffer.clear();
+        class_10882 lvt3 = RenderSystem.getDevice();
+        this.field_57927 = lvt3.method_68385("Light Texture", TextureType.RGBA8, 16, 16, 1);
+        this.field_57927.setFilter(FilteredTexture.LINEAR, false);
+        lvt3.method_68389().method_68359(this.field_57927, -1);
     }
 
-    public SimpleFramebuffer getFramebuffer() {
-        return this.framebuffer;
+    public DrawableTexture getFramebuffer() {
+        return this.field_57927;
     }
 
     @Override
     public void close() {
-        this.framebuffer.delete();
+        this.field_57927.close();
     }
 
     public void tick() {
@@ -72,11 +75,11 @@ public class LightmapTextureManager implements AutoCloseable {
     }
 
     public void disable() {
-        RenderSystem.setShaderTexture(2, (DrawableTexture)null);
+        RenderSystem.setShaderTexture(2, null);
     }
 
     public void enable() {
-        RenderSystem.setShaderTexture(2, this.framebuffer.getColorAttachment());
+        RenderSystem.setShaderTexture(2, this.field_57927);
     }
 
     private float getDarkness(LivingEntity entity, float factor, float tickProgress) {
@@ -117,18 +120,24 @@ public class LightmapTextureManager implements AutoCloseable {
                 float q = clientWorld.getDimension().ambientLight();
                 boolean bl = clientWorld.getDimensionEffects().shouldBrightenLighting();
                 float r = this.client.options.getGamma().getValue().floatValue();
-                VertexBuffer vertexBuffer = RenderSystem.getQuadVertices();
-                vertexBuffer.draw(RenderLayer.getLightmap(), program -> {
-                    program.getUniform("AmbientLightFactor").set(q);
-                    program.getUniform("SkyFactor").set(g);
-                    program.getUniform("BlockFactor").set(p);
-                    program.getUniform("UseBrightLightmap").set(bl ? 1 : 0);
-                    program.getUniform("SkyLightColor").set(vector3f);
-                    program.getUniform("NightVisionFactor").set(m);
-                    program.getUniform("DarknessScale").set(k);
-                    program.getUniform("DarkenWorldFactor").set(this.renderer.getSkyDarkness(tickProgress));
-                    program.getUniform("BrightnessFactor").set(Math.max(0.0F, r - j));
-                });
+
+                try (class_10883 autoCloseable = RenderSystem.getDevice().method_68389().method_68367(this.field_57927, OptionalInt.empty())) {
+                    autoCloseable.method_68412(ShaderPipelines.BILT_SCREEN_LIGHTMAP);
+                    autoCloseable.method_68416("AmbientLightFactor", q);
+                    autoCloseable.method_68416("SkyFactor", g);
+                    autoCloseable.method_68416("BlockFactor", p);
+                    autoCloseable.method_68417("UseBrightLightmap", bl ? 1 : 0);
+                    autoCloseable.method_68416("SkyLightColor", vector3f.x, vector3f.y, vector3f.z);
+                    autoCloseable.method_68416("NightVisionFactor", m);
+                    autoCloseable.method_68416("DarknessScale", k);
+                    autoCloseable.method_68416("DarkenWorldFactor", this.renderer.getSkyDarkness(tickProgress));
+                    autoCloseable.method_68416("BrightnessFactor", Math.max(0.0F, r - j));
+                    autoCloseable.method_68410(0, RenderSystem.getQuadVertexBuffer(() -> "Light texture vertex buffer"));
+                    RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
+                    autoCloseable.method_68411(shapeIndexBuffer.method_68274(6), shapeIndexBuffer.getIndexType());
+                    autoCloseable.method_68408(0, 6);
+                }
+
                 profiler.pop();
             }
         }

@@ -7,7 +7,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
-import com.mojang.blaze3d.platform.GlDebugInfo;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.Reader;
@@ -17,6 +17,7 @@ import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_10882;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.SinglePreparationResourceReloader;
 import net.minecraft.util.Identifier;
@@ -155,19 +156,22 @@ public class VideoWarningManager extends SinglePreparationResourceReloader<Video
 
         ImmutableMap<String, String> buildWarnings() {
             Builder<String, String> builder = new Builder<>();
-            String string = buildWarning(this.rendererPatterns, GlDebugInfo.getRenderer());
-            if (!string.isEmpty()) {
-                builder.put("renderer", string);
-            }
+            class_10882 lvt2 = RenderSystem.getDevice();
+            if (lvt2.method_68397().equals("OpenGL")) {
+                String string = buildWarning(this.rendererPatterns, lvt2.method_68395());
+                if (!string.isEmpty()) {
+                    builder.put("renderer", string);
+                }
 
-            String string2 = buildWarning(this.versionPatterns, GlDebugInfo.getVersion());
-            if (!string2.isEmpty()) {
-                builder.put("version", string2);
-            }
+                String string2 = buildWarning(this.versionPatterns, lvt2.method_68398());
+                if (!string2.isEmpty()) {
+                    builder.put("version", string2);
+                }
 
-            String string3 = buildWarning(this.vendorPatterns, GlDebugInfo.getVendor());
-            if (!string3.isEmpty()) {
-                builder.put("vendor", string3);
+                String string3 = buildWarning(this.vendorPatterns, lvt2.method_68396());
+                if (!string3.isEmpty()) {
+                    builder.put("vendor", string3);
+                }
             }
 
             return builder.build();

@@ -3,6 +3,7 @@ package net.minecraft.entity.attribute;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
+import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Collection;
@@ -12,7 +13,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 
@@ -23,6 +24,7 @@ public class EntityAttributeInstance {
     private static final String BASE_NBT_KEY = "base";
     private static final String MODIFIERS_NBT_KEY = "modifiers";
     public static final String ID_NBT_KEY = "id";
+    public static final Codec<RegistryEntry<EntityAttribute>> field_57596 = Registries.ATTRIBUTE.getEntryCodec();
     private final RegistryEntry<EntityAttribute> type;
     private final Map<EntityAttributeModifier.Operation, Map<Identifier, EntityAttributeModifier>> operationToModifiers = Maps.newEnumMap(
         EntityAttributeModifier.Operation.class
@@ -212,8 +214,7 @@ public class EntityAttributeInstance {
 
     public NbtCompound toNbt() {
         NbtCompound nbtCompound = new NbtCompound();
-        RegistryKey<EntityAttribute> registryKey = this.type.getKey().orElseThrow(() -> new IllegalStateException("Tried to serialize unregistered attribute"));
-        nbtCompound.putString("id", registryKey.getValue().toString());
+        nbtCompound.put("id", field_57596, this.type);
         nbtCompound.putDouble("base", this.baseValue);
         if (!this.persistentModifiers.isEmpty()) {
             nbtCompound.put("modifiers", EntityAttributeModifier.CODEC.listOf(), List.copyOf(this.persistentModifiers.values()));
@@ -223,7 +224,7 @@ public class EntityAttributeInstance {
     }
 
     public void readNbt(NbtCompound nbt) {
-        this.baseValue = nbt.getDouble("base");
+        this.baseValue = nbt.method_68563("base", 0.0);
 
         for (EntityAttributeModifier entityAttributeModifier : nbt.get("modifiers", EntityAttributeModifier.CODEC.listOf()).orElse(List.of())) {
             this.idToModifiers.put(entityAttributeModifier.id(), entityAttributeModifier);

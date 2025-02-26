@@ -21,8 +21,10 @@ public abstract class PassiveEntity extends PathAwareEntity {
     private static final TrackedData<Boolean> CHILD = DataTracker.registerData(PassiveEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     public static final int BABY_AGE = -24000;
     private static final int HAPPY_TICKS = 40;
-    protected int breedingAge;
-    protected int forcedAge;
+    protected static final int field_57562 = 0;
+    protected static final int field_57563 = 0;
+    protected int breedingAge = 0;
+    protected int forcedAge = 0;
     protected int happyTicksRemaining;
 
     protected PassiveEntity(EntityType<? extends PassiveEntity> entityType, World world) {
@@ -110,8 +112,8 @@ public abstract class PassiveEntity extends PathAwareEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setBreedingAge(nbt.getInt("Age"));
-        this.forcedAge = nbt.getInt("ForcedAge");
+        this.setBreedingAge(nbt.getInt("Age", 0));
+        this.forcedAge = nbt.getInt("ForcedAge", 0);
     }
 
     @Override

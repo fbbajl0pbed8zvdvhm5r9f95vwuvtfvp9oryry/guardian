@@ -184,7 +184,7 @@ public abstract class ChunkLevelManager {
         for (Entry entry : Long2ByteMaps.fastIterable(this.simulationDistanceLevelPropagator.levels)) {
             byte b = entry.getByteValue();
             long l = entry.getLongKey();
-            if (ChunkLevels.shouldTickBlocks(b)) {
+            if (ChunkLevels.shouldTickEntities(b)) {
                 chunkPosConsumer.accept(l);
             }
         }

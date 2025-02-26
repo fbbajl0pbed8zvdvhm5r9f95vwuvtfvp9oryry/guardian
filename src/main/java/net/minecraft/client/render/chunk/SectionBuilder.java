@@ -1,6 +1,7 @@
 package net.minecraft.client.render.chunk;
 
 import com.mojang.blaze3d.systems.VertexSorter;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,6 +10,7 @@ import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_10889;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
@@ -50,6 +52,7 @@ public class SectionBuilder {
         BlockModelRenderer.enableBrightnessCache();
         Map<RenderLayer, BufferBuilder> map = new Reference2ObjectArrayMap<>(RenderLayer.getBlockLayers().size());
         Random random = Random.create();
+        List<class_10889> list = new ObjectArrayList<>();
 
         for (BlockPos blockPos3 : BlockPos.iterate(blockPos, blockPos2)) {
             BlockState blockState = renderRegion.getBlockState(blockPos3);
@@ -74,14 +77,17 @@ public class SectionBuilder {
             if (blockState.getRenderType() == BlockRenderType.MODEL) {
                 RenderLayer renderLayer2 = RenderLayers.getBlockLayer(blockState);
                 BufferBuilder bufferBuilder2 = this.beginBufferBuilding(map, allocatorStorage, renderLayer2);
+                random.setSeed(blockState.getRenderingSeed(blockPos3));
+                this.blockRenderManager.getModel(blockState).method_68513(random, list);
                 matrixStack.push();
                 matrixStack.translate(
                     ChunkSectionPos.getLocalCoord(blockPos3.getX()),
                     ChunkSectionPos.getLocalCoord(blockPos3.getY()),
                     ChunkSectionPos.getLocalCoord(blockPos3.getZ())
                 );
-                this.blockRenderManager.renderBlock(blockState, blockPos3, renderRegion, matrixStack, bufferBuilder2, true, random);
+                this.blockRenderManager.renderBlock(blockState, blockPos3, renderRegion, matrixStack, bufferBuilder2, true, list);
                 matrixStack.pop();
+                list.clear();
             }
         }
 

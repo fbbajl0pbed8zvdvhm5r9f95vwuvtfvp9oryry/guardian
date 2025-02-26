@@ -55,8 +55,8 @@ public abstract class SimpleStructurePiece extends StructurePiece {
     ) {
         super(type, nbt);
         this.setOrientation(Direction.NORTH);
-        this.templateIdString = nbt.getString("Template");
-        this.pos = new BlockPos(nbt.getInt("TPX"), nbt.getInt("TPY"), nbt.getInt("TPZ"));
+        this.templateIdString = nbt.method_68564("Template", "");
+        this.pos = new BlockPos(nbt.getInt("TPX", 0), nbt.getInt("TPY", 0), nbt.getInt("TPZ", 0));
         Identifier identifier = this.getId();
         this.template = structureTemplateManager.getTemplateOrBlank(identifier);
         this.placementData = placementDataGetter.apply(identifier);
@@ -92,14 +92,14 @@ public abstract class SimpleStructurePiece extends StructurePiece {
                 if (structureBlockInfo.nbt() != null) {
                     StructureBlockMode structureBlockMode = structureBlockInfo.nbt().get("mode", StructureBlockMode.CODEC).orElseThrow();
                     if (structureBlockMode == StructureBlockMode.DATA) {
-                        this.handleMetadata(structureBlockInfo.nbt().getString("metadata"), structureBlockInfo.pos(), world, random, chunkBox);
+                        this.handleMetadata(structureBlockInfo.nbt().method_68564("metadata", ""), structureBlockInfo.pos(), world, random, chunkBox);
                     }
                 }
             }
 
             for (StructureTemplate.StructureBlockInfo structureBlockInfo2 : this.template.getInfosForBlock(this.pos, this.placementData, Blocks.JIGSAW)) {
                 if (structureBlockInfo2.nbt() != null) {
-                    String string = structureBlockInfo2.nbt().getString("final_state");
+                    String string = structureBlockInfo2.nbt().method_68564("final_state", "minecraft:air");
                     BlockState blockState = Blocks.AIR.getDefaultState();
 
                     try {

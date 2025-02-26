@@ -1,13 +1,13 @@
 package net.minecraft.nbt;
 
-import it.unimi.dsi.fastutil.longs.LongSet;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 import java.util.Arrays;
-import java.util.List;
+import java.util.Optional;
 import net.minecraft.nbt.scanner.NbtScanner;
 import net.minecraft.nbt.visitor.NbtElementVisitor;
+import net.minecraft.nbt.visitor.StringNbtWriter;
 import org.apache.commons.lang3.ArrayUtils;
 
 /**
@@ -16,7 +16,7 @@ import org.apache.commons.lang3.ArrayUtils;
  * accessing indices that are out of bounds will throw {@link ArrayIndexOutOfBoundsException}.
  * The backing array can be obtained via {@link #getLongArray()}.
  */
-public class NbtLongArray extends AbstractNbtList<NbtLong> {
+public final class NbtLongArray implements AbstractNbtList {
     private static final int SIZE = 24;
     public static final NbtType<NbtLongArray> TYPE = new NbtType.OfVariableSize<NbtLongArray>() {
         public NbtLongArray read(DataInput dataInput, NbtSizeTracker nbtSizeTracker) throws IOException {
@@ -58,27 +58,8 @@ public class NbtLongArray extends AbstractNbtList<NbtLong> {
     };
     private long[] value;
 
-    public NbtLongArray(long[] value) {
-        this.value = value;
-    }
-
-    public NbtLongArray(LongSet value) {
-        this.value = value.toLongArray();
-    }
-
-    public NbtLongArray(List<Long> value) {
-        this(toArray(value));
-    }
-
-    private static long[] toArray(List<Long> list) {
-        long[] ls = new long[list.size()];
-
-        for (int i = 0; i < list.size(); i++) {
-            Long long_ = list.get(i);
-            ls[i] = long_ == null ? 0L : long_;
-        }
-
-        return ls;
+    public NbtLongArray(long[] ls) {
+        this.value = ls;
     }
 
     @Override
@@ -107,7 +88,9 @@ public class NbtLongArray extends AbstractNbtList<NbtLong> {
 
     @Override
     public String toString() {
-        return this.asString();
+        StringNbtWriter stringNbtWriter = new StringNbtWriter();
+        stringNbtWriter.visitLongArray(this);
+        return stringNbtWriter.method_68659();
     }
 
     public NbtLongArray copy() {
@@ -146,24 +129,14 @@ public class NbtLongArray extends AbstractNbtList<NbtLong> {
         return this.value.length;
     }
 
-    public NbtLong get(int i) {
+    public NbtLong method_10534(int i) {
         return NbtLong.of(this.value[i]);
-    }
-
-    public NbtLong method_10606(int i, NbtLong nbtLong) {
-        long l = this.value[i];
-        this.value[i] = nbtLong.longValue();
-        return NbtLong.of(l);
-    }
-
-    public void add(int i, NbtLong nbtLong) {
-        this.value = ArrayUtils.add(this.value, i, nbtLong.longValue());
     }
 
     @Override
     public boolean setElement(int index, NbtElement element) {
-        if (element instanceof AbstractNbtNumber) {
-            this.value[index] = ((AbstractNbtNumber)element).longValue();
+        if (element instanceof AbstractNbtNumber abstractNbtNumber) {
+            this.value[index] = abstractNbtNumber.longValue();
             return true;
         } else {
             return false;
@@ -172,28 +145,28 @@ public class NbtLongArray extends AbstractNbtList<NbtLong> {
 
     @Override
     public boolean addElement(int index, NbtElement element) {
-        if (element instanceof AbstractNbtNumber) {
-            this.value = ArrayUtils.add(this.value, index, ((AbstractNbtNumber)element).longValue());
+        if (element instanceof AbstractNbtNumber abstractNbtNumber) {
+            this.value = ArrayUtils.add(this.value, index, abstractNbtNumber.longValue());
             return true;
         } else {
             return false;
         }
     }
 
-    public NbtLong remove(int i) {
+    public NbtLong method_10536(int i) {
         long l = this.value[i];
         this.value = ArrayUtils.remove(this.value, i);
         return NbtLong.of(l);
     }
 
     @Override
-    public byte getHeldType() {
-        return NbtElement.LONG_TYPE;
+    public void clear() {
+        this.value = new long[0];
     }
 
     @Override
-    public void clear() {
-        this.value = new long[0];
+    public Optional<long[]> method_68593() {
+        return Optional.of(this.value);
     }
 
     @Override

@@ -1385,12 +1385,9 @@ public class GameOptions {
             }
 
             final NbtCompound nbtCompound2 = this.update(nbtCompound);
-            if (!nbtCompound2.contains("graphicsMode") && nbtCompound2.contains("fancyGraphics")) {
-                if (isTrue(nbtCompound2.getString("fancyGraphics"))) {
-                    this.graphicsMode.setValue(GraphicsMode.FANCY);
-                } else {
-                    this.graphicsMode.setValue(GraphicsMode.FAST);
-                }
+            Optional<String> optional = nbtCompound2.getString("fancyGraphics");
+            if (optional.isPresent() && !nbtCompound2.contains("graphicsMode")) {
+                this.graphicsMode.setValue(isTrue(optional.get()) ? GraphicsMode.FANCY : GraphicsMode.FAST);
             }
 
             this.accept(
@@ -1400,8 +1397,8 @@ public class GameOptions {
                         NbtElement nbtElement = nbtCompound2.get(key);
                         if (nbtElement == null) {
                             return null;
-                        } else if (nbtElement instanceof NbtString nbtString) {
-                            return nbtString.asString();
+                        } else if (nbtElement instanceof NbtString(String var7)) {
+                            return var7;
                         } else {
                             throw new IllegalStateException("Cannot read field of wrong type, expected string: " + nbtElement);
                         }
@@ -1475,10 +1472,7 @@ public class GameOptions {
                     }
                 }
             );
-            if (nbtCompound2.contains("fullscreenResolution")) {
-                this.fullscreenResolution = nbtCompound2.getString("fullscreenResolution");
-            }
-
+            nbtCompound2.getString("fullscreenResolution").ifPresent(string -> this.fullscreenResolution = string);
             KeyBinding.updateKeysByCode();
         } catch (Exception exception) {
             LOGGER.error("Failed to load options", exception);
@@ -1497,7 +1491,7 @@ public class GameOptions {
         int i = 0;
 
         try {
-            i = Integer.parseInt(nbt.getString("version"));
+            i = nbt.getString("version").map(Integer::parseInt).orElse(0);
         } catch (RuntimeException var4) {
         }
 

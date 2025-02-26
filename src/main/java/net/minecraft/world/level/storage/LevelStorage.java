@@ -217,7 +217,7 @@ public class LevelStorage {
 
     static Dynamic<?> readLevelProperties(Path path, DataFixer dataFixer) throws IOException {
         NbtCompound nbtCompound = readLevelProperties(path);
-        NbtCompound nbtCompound2 = nbtCompound.getCompound("Data");
+        NbtCompound nbtCompound2 = nbtCompound.method_68568("Data");
         int i = NbtHelper.getDataVersion(nbtCompound2, -1);
         Dynamic<?> dynamic = DataFixTypes.LEVEL.update(dataFixer, new Dynamic<>(NbtOps.INSTANCE, nbtCompound2), i);
         dynamic = dynamic.update("Player", dynamicx -> DataFixTypes.PLAYER.update(dataFixer, dynamicx, i));
@@ -237,7 +237,7 @@ public class LevelStorage {
                 }
 
                 if (loadCompactLevelData(path) instanceof NbtCompound nbtCompound) {
-                    NbtCompound nbtCompound2 = nbtCompound.getCompound("Data");
+                    NbtCompound nbtCompound2 = nbtCompound.method_68568("Data");
                     int i = NbtHelper.getDataVersion(nbtCompound2, -1);
                     Dynamic<?> dynamic = DataFixTypes.LEVEL.update(this.dataFixer, new Dynamic<>(NbtOps.INSTANCE, nbtCompound2), i);
                     return this.parseSummary(dynamic, save, locked);
@@ -576,7 +576,7 @@ public class LevelStorage {
         private void save(Consumer<NbtCompound> nbtProcessor) throws IOException {
             this.checkValid();
             NbtCompound nbtCompound = LevelStorage.readLevelProperties(this.directory.getLevelDatPath());
-            nbtProcessor.accept(nbtCompound.getCompound("Data"));
+            nbtProcessor.accept(nbtCompound.method_68568("Data"));
             this.save(nbtCompound);
         }
 

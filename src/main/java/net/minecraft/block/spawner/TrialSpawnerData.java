@@ -28,7 +28,6 @@ import net.minecraft.loot.LootTable;
 import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.loot.context.LootWorldContext;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
@@ -108,7 +107,7 @@ public class TrialSpawnerData {
     }
 
     public boolean hasSpawnData(TrialSpawnerLogic logic, Random random) {
-        boolean bl = this.getSpawnData(logic, random).getNbt().contains("id", NbtElement.STRING_TYPE);
+        boolean bl = this.getSpawnData(logic, random).getNbt().getString("id").isPresent();
         return bl || !logic.getConfig().spawnPotentials().isEmpty();
     }
 
@@ -255,7 +254,7 @@ public class TrialSpawnerData {
 
         if (this.displayEntity == null) {
             NbtCompound nbtCompound = this.getSpawnData(logic, world.getRandom()).getNbt();
-            if (nbtCompound.contains("id", NbtElement.STRING_TYPE)) {
+            if (nbtCompound.getString("id").isPresent()) {
                 this.displayEntity = EntityType.loadEntityWithPassengers(nbtCompound, world, SpawnReason.TRIAL_SPAWNER, Function.identity());
             }
         }

@@ -33,6 +33,7 @@ import net.minecraft.world.World;
 
 public abstract class FishEntity extends WaterCreatureEntity implements Bucketable {
     private static final TrackedData<Boolean> FROM_BUCKET = DataTracker.registerData(FishEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final boolean field_57598 = false;
 
     public FishEntity(EntityType<? extends FishEntity> entityType, World world) {
         super(entityType, world);
@@ -83,7 +84,7 @@ public abstract class FishEntity extends WaterCreatureEntity implements Bucketab
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setFromBucket(nbt.getBoolean("FromBucket"));
+        this.setFromBucket(nbt.method_68566("FromBucket", false));
     }
 
     @Override

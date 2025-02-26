@@ -1,5 +1,6 @@
 package net.minecraft.client.texture;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
@@ -128,7 +129,9 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
 
     void upload(int x, int y, int unpackSkipPixels, int unpackSkipRows, NativeImage[] images, DrawableTexture texture) {
         for (int i = 0; i < this.mipmapLevelsImages.length; i++) {
-            texture.replaceWith(images[i], i, x >> i, y >> i, this.width >> i, this.height >> i, unpackSkipPixels >> i, unpackSkipRows >> i);
+            RenderSystem.getDevice()
+                .method_68389()
+                .method_68364(texture, images[i], i, x >> i, y >> i, this.width >> i, this.height >> i, unpackSkipPixels >> i, unpackSkipRows >> i);
         }
     }
 

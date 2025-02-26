@@ -5,19 +5,21 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.OptionalInt;
 import java.util.function.BiFunction;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_10883;
+import net.minecraft.client.gl.Framebuffer;
+import net.minecraft.client.gl.GpuBuffer;
 import net.minecraft.client.gl.ShaderPipeline;
 import net.minecraft.client.gl.ShaderPipelines;
-import net.minecraft.client.gl.ShaderProgram;
-import net.minecraft.client.gl.VertexBuffer;
 import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.client.gui.screen.SplashOverlay;
 import net.minecraft.client.render.block.entity.EndPortalBlockEntityRenderer;
 import net.minecraft.client.render.item.ItemRenderer;
+import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.TriState;
 import net.minecraft.util.Util;
@@ -191,6 +193,7 @@ public abstract class RenderLayer extends RenderPhase {
             RenderLayer.MultiPhaseParameters multiPhaseParameters = RenderLayer.MultiPhaseParameters.builder()
                 .texture(new RenderPhase.Texture(texture, TriState.FALSE, false))
                 .lightmap(ENABLE_LIGHTMAP)
+                .overlay(ENABLE_OVERLAY_COLOR)
                 .build(true);
             return of("entity_smooth_cutout", 1536, ShaderPipelines.ENTITY_SMOOTH_CUTOUT, multiPhaseParameters);
         }
@@ -301,12 +304,7 @@ public abstract class RenderLayer extends RenderPhase {
         texture -> {
             RenderPhase.Texture texture2 = new RenderPhase.Texture(texture, TriState.FALSE, false);
             return of(
-                "crumbling",
-                1536,
-                false,
-                true,
-                ShaderPipelines.RENDERTYPE_CRUMBLING,
-                RenderLayer.MultiPhaseParameters.builder().texture(texture2).layering(POLYGON_OFFSET_LAYERING).build(false)
+                "crumbling", 1536, false, true, ShaderPipelines.RENDERTYPE_CRUMBLING, RenderLayer.MultiPhaseParameters.builder().texture(texture2).build(false)
             );
         }
     );
@@ -345,11 +343,7 @@ public abstract class RenderLayer extends RenderPhase {
             false,
             true,
             ShaderPipelines.RENDERTYPE_TEXT_POLYGON_OFFSET,
-            RenderLayer.MultiPhaseParameters.builder()
-                .texture(new RenderPhase.Texture(texture, TriState.FALSE, false))
-                .lightmap(ENABLE_LIGHTMAP)
-                .layering(POLYGON_OFFSET_LAYERING)
-                .build(false)
+            RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(texture, TriState.FALSE, false)).lightmap(ENABLE_LIGHTMAP).build(false)
         )
     );
     private static final Function<Identifier, RenderLayer> TEXT_INTENSITY_POLYGON_OFFSET = Util.memoize(
@@ -359,11 +353,7 @@ public abstract class RenderLayer extends RenderPhase {
             false,
             true,
             ShaderPipelines.RENDERTYPE_TEXT_INTENSITY,
-            RenderLayer.MultiPhaseParameters.builder()
-                .texture(new RenderPhase.Texture(texture, TriState.FALSE, false))
-                .lightmap(ENABLE_LIGHTMAP)
-                .layering(POLYGON_OFFSET_LAYERING)
-                .build(false)
+            RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(texture, TriState.FALSE, false)).lightmap(ENABLE_LIGHTMAP).build(false)
         )
     );
     private static final Function<Identifier, RenderLayer> TEXT_SEE_THROUGH = Util.memoize(
@@ -441,9 +431,6 @@ public abstract class RenderLayer extends RenderPhase {
             )
             .build(false)
     );
-    private static final RenderLayer NO_CULLING_CLOUDS = getClouds(ShaderPipelines.FLAT_CLOUDS);
-    private static final RenderLayer FAST_CLOUDS = getClouds(ShaderPipelines.CLOUDS);
-    private static final RenderLayer FANCY_CLOUDS = getClouds(ShaderPipelines.CLOUDS_DEPTH_ONLY);
     public static final RenderLayer.MultiPhase LINES = of(
         "lines",
         1536,
@@ -515,19 +502,6 @@ public abstract class RenderLayer extends RenderPhase {
         ShaderPipelines.DEBUG_SECTION_QUADS,
         RenderLayer.MultiPhaseParameters.builder().layering(VIEW_OFFSET_Z_LAYERING).build(false)
     );
-    private static final RenderLayer WORLD_BORDER = of(
-        "world_border",
-        1536,
-        false,
-        false,
-        ShaderPipelines.RENDERTYPE_WORLD_BORDER,
-        RenderLayer.MultiPhaseParameters.builder()
-            .texture(new RenderPhase.Texture(WorldBorderRendering.FORCEFIELD, TriState.FALSE, false))
-            .lightmap(ENABLE_LIGHTMAP)
-            .target(WEATHER_TARGET)
-            .layering(WORLD_BORDER_LAYERING)
-            .build(false)
-    );
     private static final Function<Identifier, RenderLayer> OPAQUE_PARTICLE = Util.memoize(
         texture -> of(
             "opaque_particle",
@@ -554,20 +528,8 @@ public abstract class RenderLayer extends RenderPhase {
     );
     private static final Function<Identifier, RenderLayer> WEATHER_ALL_MASK = createWeather(ShaderPipelines.WEATHER_DEPTH);
     private static final Function<Identifier, RenderLayer> WEATHER_COLOR_MASK = createWeather(ShaderPipelines.WEATHER_NO_DEPTH);
-    private static final RenderLayer SKY = of("sky", 1536, false, false, ShaderPipelines.POSITION_SKY, RenderLayer.MultiPhaseParameters.builder().build(false));
-    private static final RenderLayer END_SKY = of(
-        "end_sky",
-        1536,
-        false,
-        false,
-        ShaderPipelines.POSITION_TEXT_COLOR_END_SKY,
-        RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(SkyRendering.END_SKY_TEXTURE, TriState.FALSE, false)).build(false)
-    );
     private static final RenderLayer SUNRISE_SUNSET = of(
         "sunrise_sunset", 1536, false, false, ShaderPipelines.POSITION_COLOR_SUNRISE_SUNSET, RenderLayer.MultiPhaseParameters.builder().build(false)
-    );
-    private static final RenderLayer STARS = of(
-        "stars", 1536, false, false, ShaderPipelines.POSITION_STARS, RenderLayer.MultiPhaseParameters.builder().build(false)
     );
     private static final Function<Identifier, RenderLayer> CELESTIAL = Util.memoize(
         texture -> of(
@@ -639,17 +601,6 @@ public abstract class RenderLayer extends RenderPhase {
             RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(texture, TriState.FALSE, false)).build(false)
         )
     );
-    private static final RenderLayer.MultiPhase OUTLINE_BLIT = of(
-        "outline_blit", 1536, ShaderPipelines.ENTITY_OUTLINE_BLIT, RenderLayer.MultiPhaseParameters.builder().build(false)
-    );
-    private static final Function<Identifier, RenderLayer> PANORAMA = Util.memoize(
-        texture -> of(
-            "panorama",
-            786432,
-            ShaderPipelines.POSITION_TEX_PANORAMA,
-            RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(texture, TriState.FALSE, false)).build(false)
-        )
-    );
     private static final Function<Identifier, RenderLayer> VIGNETTE = Util.memoize(
         texture -> of(
             "vignette",
@@ -671,12 +622,6 @@ public abstract class RenderLayer extends RenderPhase {
         786432,
         ShaderPipelines.MOJANG_LOGO,
         RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(SplashOverlay.LOGO, TriState.DEFAULT, false)).build(false)
-    );
-    private static final RenderLayer.MultiPhase LIGHTMAP = of(
-        "LIGHTMAP",
-        786432,
-        ShaderPipelines.BILT_SCREEN_LIGHTMAP,
-        RenderLayer.MultiPhaseParameters.builder().target(RenderPhase.LIGHT_TEXTURE_TARGET).build(false)
     );
     private static final ImmutableList<RenderLayer> BLOCK_LAYERS = ImmutableList.of(getSolid(), getCutoutMipped(), getCutout(), getTranslucent(), getTripwire());
     private final int expectedBufferSize;
@@ -921,22 +866,6 @@ public abstract class RenderLayer extends RenderPhase {
         return END_GATEWAY;
     }
 
-    private static RenderLayer.MultiPhase getClouds(ShaderPipeline shaderLayer) {
-        return of("clouds", 786432, false, false, shaderLayer, RenderLayer.MultiPhaseParameters.builder().target(CLOUDS_TARGET).build(true));
-    }
-
-    public static RenderLayer getNoCullingClouds() {
-        return NO_CULLING_CLOUDS;
-    }
-
-    public static RenderLayer getFastClouds() {
-        return FAST_CLOUDS;
-    }
-
-    public static RenderLayer getFancyClouds() {
-        return FANCY_CLOUDS;
-    }
-
     public static RenderLayer getLines() {
         return LINES;
     }
@@ -977,10 +906,6 @@ public abstract class RenderLayer extends RenderPhase {
         return DEBUG_SECTION_QUADS;
     }
 
-    public static RenderLayer getWorldBorder() {
-        return WORLD_BORDER;
-    }
-
     public static RenderLayer getOpaqueParticle(Identifier texture) {
         return OPAQUE_PARTICLE.apply(texture);
     }
@@ -1010,20 +935,8 @@ public abstract class RenderLayer extends RenderPhase {
         return (allMask ? WEATHER_ALL_MASK : WEATHER_COLOR_MASK).apply(texture);
     }
 
-    public static RenderLayer getSky() {
-        return SKY;
-    }
-
-    public static RenderLayer getEndSky() {
-        return END_SKY;
-    }
-
     public static RenderLayer getSunriseSunset() {
         return SUNRISE_SUNSET;
-    }
-
-    public static RenderLayer getStars() {
-        return STARS;
     }
 
     public static RenderLayer getCelestial(Identifier texture) {
@@ -1070,14 +983,6 @@ public abstract class RenderLayer extends RenderPhase {
         return GUI_TEXTURED.apply(texture);
     }
 
-    public static RenderLayer getEntityOutlines() {
-        return OUTLINE_BLIT;
-    }
-
-    public static RenderLayer getPanorama(Identifier id) {
-        return PANORAMA.apply(id);
-    }
-
     public static RenderLayer getVignette(Identifier texture) {
         return VIGNETTE.apply(texture);
     }
@@ -1088,10 +993,6 @@ public abstract class RenderLayer extends RenderPhase {
 
     public static RenderLayer getMojangLogo() {
         return MOJANG_LOGO;
-    }
-
-    public static RenderLayer getLightmap() {
-        return LIGHTMAP;
     }
 
     public RenderLayer(String name, int size, boolean hasCrumbling, boolean translucent, Runnable begin, Runnable end) {
@@ -1111,17 +1012,11 @@ public abstract class RenderLayer extends RenderPhase {
         return new RenderLayer.MultiPhase(name, size, hasCrumbling, translucent, shaderLayer, params);
     }
 
-    public void draw(BuiltBuffer buffer) {
-        this.startDrawing();
-        VertexBuffer vertexBuffer = buffer.getDrawParameters().format().getBuffer();
-        vertexBuffer.bind();
-        vertexBuffer.upload(buffer);
-        vertexBuffer.draw(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), this.getShaderProgram());
-        this.endDrawing();
-    }
+    public abstract void draw(BuiltBuffer buffer);
 
-    @Nullable
-    public abstract ShaderProgram getShaderProgram();
+    public abstract Framebuffer method_68494();
+
+    public abstract ShaderPipeline method_68495();
 
     public static List<RenderLayer> getBlockLayers() {
         return BLOCK_LAYERS;
@@ -1174,13 +1069,14 @@ public abstract class RenderLayer extends RenderPhase {
         private final boolean outline;
 
         MultiPhase(String name, int size, boolean hasCrumbling, boolean translucent, ShaderPipeline shaderLayer, RenderLayer.MultiPhaseParameters params) {
-            super(name, size, hasCrumbling, translucent, () -> {
-                params.phases.forEach(RenderPhase::startDrawing);
-                shaderLayer.begin();
-            }, () -> {
-                params.phases.forEach(RenderPhase::endDrawing);
-                shaderLayer.reset();
-            });
+            super(
+                name,
+                size,
+                hasCrumbling,
+                translucent,
+                () -> params.phases.forEach(RenderPhase::startDrawing),
+                () -> params.phases.forEach(RenderPhase::endDrawing)
+            );
             this.phases = params;
             this.shaderLayer = shaderLayer;
             this.affectedOutline = params.outlineMode == RenderLayer.OutlineMode.AFFECTS_OUTLINE
@@ -1200,22 +1096,8 @@ public abstract class RenderLayer extends RenderPhase {
         }
 
         @Override
-        public void draw(BuiltBuffer buffer) {
-            ShaderProgram shaderProgram = this.getShaderProgram();
-            if (shaderProgram != null) {
-                this.startDrawing();
-                VertexBuffer vertexBuffer = buffer.getDrawParameters().format().getBuffer();
-                vertexBuffer.bind();
-                vertexBuffer.upload(buffer);
-                vertexBuffer.draw(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), shaderProgram);
-                this.endDrawing();
-            }
-        }
-
-        @Nullable
-        @Override
-        public ShaderProgram getShaderProgram() {
-            return this.shaderLayer.getProgram();
+        public ShaderPipeline method_68495() {
+            return this.shaderLayer;
         }
 
         @Override
@@ -1229,6 +1111,56 @@ public abstract class RenderLayer extends RenderPhase {
         }
 
         @Override
+        public void draw(BuiltBuffer buffer) {
+            ShaderPipeline shaderPipeline = this.method_68495();
+            this.startDrawing();
+
+            try (buffer) {
+                GpuBuffer gpuBuffer = shaderPipeline.getFormat().method_68460(buffer.getBuffer());
+                GpuBuffer gpuBuffer2 = buffer.getSortedBuffer() == null ? null : shaderPipeline.getFormat().method_68461(buffer.getSortedBuffer());
+                Framebuffer framebuffer = this.phases.field_57931.method_68491();
+
+                try (class_10883 autoCloseable = RenderSystem.getDevice()
+                        .method_68389()
+                        .method_68368(
+                            framebuffer.getColorAttachment(),
+                            OptionalInt.empty(),
+                            framebuffer.useDepthAttachment ? framebuffer.getDepthAttachment() : null,
+                            OptionalDouble.empty()
+                        )) {
+                    autoCloseable.method_68412(shaderPipeline);
+                    autoCloseable.method_68410(0, gpuBuffer);
+                    if (RenderSystem.SCISSOR_STATE.method_68455()) {
+                        autoCloseable.method_68413(RenderSystem.SCISSOR_STATE);
+                    }
+
+                    for (int i = 0; i < 12; i++) {
+                        DrawableTexture drawableTexture = RenderSystem.getShaderTexture(i);
+                        if (drawableTexture != null) {
+                            autoCloseable.method_68414("Sampler" + i, drawableTexture);
+                        }
+                    }
+
+                    if (gpuBuffer2 != null) {
+                        autoCloseable.method_68411(gpuBuffer2, buffer.getDrawParameters().indexType());
+                    } else {
+                        RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(buffer.getDrawParameters().mode());
+                        autoCloseable.method_68411(shapeIndexBuffer.method_68274(buffer.getDrawParameters().indexCount()), shapeIndexBuffer.getIndexType());
+                    }
+
+                    autoCloseable.method_68408(0, buffer.getDrawParameters().indexCount());
+                }
+            }
+
+            this.endDrawing();
+        }
+
+        @Override
+        public Framebuffer method_68494() {
+            return this.phases.field_57931.method_68491();
+        }
+
+        @Override
         public String toString() {
             return "RenderType[" + this.name + ":" + this.phases + "]";
         }
@@ -1237,6 +1169,7 @@ public abstract class RenderLayer extends RenderPhase {
     @Environment(EnvType.CLIENT)
     protected static final class MultiPhaseParameters {
         final RenderPhase.TextureBase texture;
+        final RenderPhase.Target field_57931;
         final RenderLayer.OutlineMode outlineMode;
         final ImmutableList<RenderPhase> phases;
 
@@ -1251,6 +1184,7 @@ public abstract class RenderLayer extends RenderPhase {
             RenderLayer.OutlineMode outlineMode
         ) {
             this.texture = texture;
+            this.field_57931 = target;
             this.outlineMode = outlineMode;
             this.phases = ImmutableList.of(texture, lightMap, overlay, layering, target, texturing, lineWidth);
         }

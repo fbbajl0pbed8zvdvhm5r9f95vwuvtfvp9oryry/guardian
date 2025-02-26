@@ -83,9 +83,15 @@ public class ArmorStandEntity extends LivingEntity {
     );
     private static final Predicate<Entity> RIDEABLE_MINECART_PREDICATE = entity -> entity instanceof AbstractMinecartEntity abstractMinecartEntity
         && abstractMinecartEntity.isRideable();
-    private boolean invisible;
+    private static final boolean field_57644 = false;
+    private static final int field_57645 = 0;
+    private static final boolean field_57646 = false;
+    private static final boolean field_57647 = false;
+    private static final boolean field_57648 = false;
+    private static final boolean field_57649 = false;
+    private boolean invisible = false;
     public long lastHitTime;
-    private int disabledSlots;
+    private int disabledSlots = 0;
     private EulerAngle headRotation = DEFAULT_HEAD_ROTATION;
     private EulerAngle bodyRotation = DEFAULT_BODY_ROTATION;
     private EulerAngle leftArmRotation = DEFAULT_LEFT_ARM_ROTATION;
@@ -159,15 +165,14 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setInvisible(nbt.getBoolean("Invisible"));
-        this.setSmall(nbt.getBoolean("Small"));
-        this.setShowArms(nbt.getBoolean("ShowArms"));
-        this.disabledSlots = nbt.getInt("DisabledSlots");
-        this.setHideBasePlate(nbt.getBoolean("NoBasePlate"));
-        this.setMarker(nbt.getBoolean("Marker"));
+        this.setInvisible(nbt.method_68566("Invisible", false));
+        this.setSmall(nbt.method_68566("Small", false));
+        this.setShowArms(nbt.method_68566("ShowArms", false));
+        this.disabledSlots = nbt.getInt("DisabledSlots", 0);
+        this.setHideBasePlate(nbt.method_68566("NoBasePlate", false));
+        this.setMarker(nbt.method_68566("Marker", false));
         this.noClip = !this.canClip();
-        NbtCompound nbtCompound = nbt.getCompound("Pose");
-        this.readPoseNbt(nbtCompound);
+        this.readPoseNbt(nbt.method_68568("Pose"));
     }
 
     private void readPoseNbt(NbtCompound nbtCompound) {

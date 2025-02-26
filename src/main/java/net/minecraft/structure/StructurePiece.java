@@ -64,8 +64,8 @@ public abstract class StructurePiece {
     }
 
     public StructurePiece(StructurePieceType type, NbtCompound nbt) {
-        this(type, nbt.getInt("GD"), nbt.get("BB", BlockBox.CODEC).orElseThrow());
-        int i = nbt.getInt("O");
+        this(type, nbt.getInt("GD", 0), nbt.get("BB", BlockBox.CODEC).orElseThrow());
+        int i = nbt.getInt("O", 0);
         this.setOrientation(i == -1 ? null : Direction.fromHorizontalQuarterTurns(i));
     }
 

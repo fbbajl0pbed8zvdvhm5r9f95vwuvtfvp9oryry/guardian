@@ -13,7 +13,6 @@ public interface ModelVariantOperator extends UnaryOperator<ModelVariant> {
     ModelVariantOperator.Settings<AxisRotation> ROTATION_Y = ModelVariant::withRotationY;
     ModelVariantOperator.Settings<Identifier> MODEL = ModelVariant::withModel;
     ModelVariantOperator.Settings<Boolean> UV_LOCK = ModelVariant::withUVLock;
-    ModelVariantOperator.Settings<Integer> WEIGHT = ModelVariant::withWeight;
 
     default ModelVariantOperator then(ModelVariantOperator variant) {
         return variantx -> variant.apply(this.apply(variantx));

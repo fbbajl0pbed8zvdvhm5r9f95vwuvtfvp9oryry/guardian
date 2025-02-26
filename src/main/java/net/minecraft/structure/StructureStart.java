@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
@@ -54,7 +53,7 @@ public final class StructureStart {
 
     @Nullable
     public static StructureStart fromNbt(StructureContext context, NbtCompound nbt, long seed) {
-        String string = nbt.getString("id");
+        String string = nbt.method_68564("id", "");
         if ("INVALID".equals(string)) {
             return DEFAULT;
         }
@@ -66,9 +65,9 @@ public final class StructureStart {
             return null;
         }
 
-        ChunkPos chunkPos = new ChunkPos(nbt.getInt("ChunkX"), nbt.getInt("ChunkZ"));
-        int i = nbt.getInt("references");
-        NbtList nbtList = nbt.getList("Children", NbtElement.COMPOUND_TYPE);
+        ChunkPos chunkPos = new ChunkPos(nbt.getInt("ChunkX", 0), nbt.getInt("ChunkZ", 0));
+        int i = nbt.getInt("references", 0);
+        NbtList nbtList = nbt.method_68569("Children");
 
         try {
             StructurePiecesList structurePiecesList = StructurePiecesList.fromNbt(nbtList, context);

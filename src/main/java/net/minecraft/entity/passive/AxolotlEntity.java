@@ -137,6 +137,7 @@ public class AxolotlEntity extends AnimalEntity implements Bucketable {
     public static final String VARIANT_KEY = "Variant";
     private static final int HYDRATION_BY_POTION = 1800;
     private static final int MAX_REGENERATION_BUFF_DURATION = 2400;
+    private static final boolean field_57622 = false;
     public final InterpolatedFlipFlop playingDeadFf = new InterpolatedFlipFlop(10, MathHelper::easeInOutSine);
     public final InterpolatedFlipFlop inWaterFf = new InterpolatedFlipFlop(10, MathHelper::easeInOutSine);
     public final InterpolatedFlipFlop onGroundFf = new InterpolatedFlipFlop(10, MathHelper::easeInOutSine);
@@ -173,8 +174,8 @@ public class AxolotlEntity extends AnimalEntity implements Bucketable {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setVariant(nbt.get("Variant", AxolotlEntity.Variant.INDEX_CODEC).orElse(AxolotlEntity.Variant.LUCY));
-        this.setFromBucket(nbt.getBoolean("FromBucket"));
+        this.setVariant(nbt.get("Variant", AxolotlEntity.Variant.INDEX_CODEC).orElse(AxolotlEntity.Variant.field_57623));
+        this.setFromBucket(nbt.method_68566("FromBucket", false));
     }
 
     @Override
@@ -433,13 +434,12 @@ public class AxolotlEntity extends AnimalEntity implements Bucketable {
     @Override
     public void copyDataFromNbt(NbtCompound nbt) {
         Bucketable.copyDataFromNbt(this, nbt);
-        if (nbt.contains("Age")) {
-            this.setBreedingAge(nbt.getInt("Age"));
-        }
-
-        if (nbt.contains("HuntingCooldown")) {
-            this.getBrain().remember(MemoryModuleType.HAS_HUNTING_COOLDOWN, true, nbt.getLong("HuntingCooldown"));
-        }
+        this.setBreedingAge(nbt.getInt("Age", 0));
+        nbt.getLong("HuntingCooldown")
+            .ifPresentOrElse(
+                long_ -> this.getBrain().remember(MemoryModuleType.HAS_HUNTING_COOLDOWN, true, nbt.getLong("HuntingCooldown", 0L)),
+                () -> this.getBrain().remember(MemoryModuleType.HAS_HUNTING_COOLDOWN, Optional.empty())
+            );
     }
 
     @Override
@@ -628,6 +628,7 @@ public class AxolotlEntity extends AnimalEntity implements Bucketable {
         CYAN(3, "cyan", true),
         BLUE(4, "blue", false);
 
+        public static final AxolotlEntity.Variant field_57623 = LUCY;
         private static final IntFunction<AxolotlEntity.Variant> INDEX_MAPPER = ValueLists.createIndexToValueFunction(
             AxolotlEntity.Variant::getIndex, values(), ValueLists.OutOfBoundsHandling.ZERO
         );
