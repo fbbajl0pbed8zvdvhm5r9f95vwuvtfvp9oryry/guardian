@@ -1,4 +1,4 @@
-package com.mojang.blaze3d.shaders;
+package com.mojang.blaze3d.opengl;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -33,6 +33,9 @@ public class AbstractUniform {
     }
 
     public void set(float[] fs) {
+    }
+
+    public void set(int[] is) {
     }
 
     public void set(Vector3f vector3f) {

@@ -85,7 +85,7 @@ public class MushroomCow extends AbstractCow implements Shearable {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_TYPE, MushroomCow.Variant.RED.id);
+        builder.define(DATA_TYPE, MushroomCow.Variant.DEFAULT.id);
     }
 
     @Override
@@ -195,7 +195,7 @@ public class MushroomCow extends AbstractCow implements Shearable {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setVariant(compoundTag.read("Type", MushroomCow.Variant.CODEC).orElse(MushroomCow.Variant.RED));
+        this.setVariant(compoundTag.read("Type", MushroomCow.Variant.CODEC).orElse(MushroomCow.Variant.DEFAULT));
         this.stewEffects = compoundTag.read("stew_effects", SuspiciousStewEffects.CODEC).orElse(SuspiciousStewEffects.EMPTY);
     }
 
@@ -263,6 +263,7 @@ public class MushroomCow extends AbstractCow implements Shearable {
         RED("red", 0, Blocks.RED_MUSHROOM.defaultBlockState()),
         BROWN("brown", 1, Blocks.BROWN_MUSHROOM.defaultBlockState());
 
+        public static final MushroomCow.Variant DEFAULT = RED;
         public static final Codec<MushroomCow.Variant> CODEC = StringRepresentable.fromEnum(MushroomCow.Variant::values);
         private static final IntFunction<MushroomCow.Variant> BY_ID = ByIdMap.continuous(MushroomCow.Variant::id, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
         public static final StreamCodec<ByteBuf, MushroomCow.Variant> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, MushroomCow.Variant::id);

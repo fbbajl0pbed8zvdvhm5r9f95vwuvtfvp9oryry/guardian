@@ -21,11 +21,11 @@ public class VariantUtils {
     }
 
     public static <T> void writeVariant(CompoundTag compoundTag, Holder<T> holder) {
-        holder.unwrapKey().ifPresent(resourceKey -> compoundTag.putString("variant", resourceKey.location().toString()));
+        holder.unwrapKey().ifPresent(resourceKey -> compoundTag.store("variant", ResourceLocation.CODEC, resourceKey.location()));
     }
 
     public static <T> Optional<Holder<T>> readVariant(CompoundTag compoundTag, RegistryAccess registryAccess, ResourceKey<? extends Registry<T>> resourceKey) {
-        return Optional.ofNullable(ResourceLocation.tryParse(compoundTag.getString("variant")))
+        return compoundTag.read("variant", ResourceLocation.CODEC)
             .map(resourceLocation -> ResourceKey.create(resourceKey, resourceLocation))
             .flatMap(registryAccess::get);
     }

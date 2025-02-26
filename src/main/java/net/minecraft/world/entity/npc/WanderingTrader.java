@@ -46,9 +46,10 @@ import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.tuple.Pair;
 
 public class WanderingTrader extends AbstractVillager implements Consumable.OverrideConsumeSound {
+    private static final int DEFAULT_DESPAWN_DELAY = 0;
     @Nullable
     private BlockPos wanderTarget;
-    private int despawnDelay;
+    private int despawnDelay = 0;
 
     public WanderingTrader(EntityType<? extends WanderingTrader> entityType, Level level) {
         super(entityType, level);
@@ -148,10 +149,7 @@ public class WanderingTrader extends AbstractVillager implements Consumable.Over
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        if (compoundTag.contains("DespawnDelay", 99)) {
-            this.despawnDelay = compoundTag.getInt("DespawnDelay");
-        }
-
+        this.despawnDelay = compoundTag.getIntOr("DespawnDelay", 0);
         this.wanderTarget = compoundTag.read("wander_target", BlockPos.CODEC).orElse(null);
         this.setAge(Math.max(0, this.getAge()));
     }

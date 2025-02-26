@@ -25,8 +25,10 @@ public class MinecartFurnace extends AbstractMinecart {
     private static final EntityDataAccessor<Boolean> DATA_ID_FUEL = SynchedEntityData.defineId(MinecartFurnace.class, EntityDataSerializers.BOOLEAN);
     private static final int FUEL_TICKS_PER_ITEM = 3600;
     private static final int MAX_FUEL_TICKS = 32000;
-    private int fuel;
-    public Vec3 push = Vec3.ZERO;
+    private static final short DEFAULT_FUEL = 0;
+    private static final Vec3 DEFAULT_PUSH = Vec3.ZERO;
+    private int fuel = 0;
+    public Vec3 push = DEFAULT_PUSH;
 
     public MinecartFurnace(EntityType<? extends MinecartFurnace> entityType, Level level) {
         super(entityType, level);
@@ -128,10 +130,10 @@ public class MinecartFurnace extends AbstractMinecart {
     @Override
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        double d = compoundTag.getDouble("PushX");
-        double e = compoundTag.getDouble("PushZ");
+        double d = compoundTag.getDoubleOr("PushX", DEFAULT_PUSH.x);
+        double e = compoundTag.getDoubleOr("PushZ", DEFAULT_PUSH.z);
         this.push = new Vec3(d, 0.0, e);
-        this.fuel = compoundTag.getShort("Fuel");
+        this.fuel = compoundTag.getShortOr("Fuel", (short)0);
     }
 
     protected boolean hasFuel() {

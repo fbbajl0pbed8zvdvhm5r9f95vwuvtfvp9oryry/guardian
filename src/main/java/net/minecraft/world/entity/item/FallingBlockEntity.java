@@ -52,13 +52,19 @@ import org.slf4j.Logger;
 
 public class FallingBlockEntity extends Entity {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private BlockState blockState = Blocks.SAND.defaultBlockState();
-    public int time;
+    private static final BlockState DEFAULT_BLOCK_STATE = Blocks.SAND.defaultBlockState();
+    private static final int DEFAULT_TIME = 0;
+    private static final float DEFAULT_FALL_DAMAGE_PER_DISTANCE = 0.0F;
+    private static final int DEFAULT_MAX_FALL_DAMAGE = 40;
+    private static final boolean DEFAULT_DROP_ITEM = true;
+    private static final boolean DEFAULT_CANCEL_DROP = false;
+    private BlockState blockState = DEFAULT_BLOCK_STATE;
+    public int time = 0;
     public boolean dropItem = true;
-    private boolean cancelDrop;
+    private boolean cancelDrop = false;
     private boolean hurtEntities;
     private int fallDamageMax = 40;
-    private float fallDamagePerDistance;
+    private float fallDamagePerDistance = 0.0F;
     @Nullable
     public CompoundTag blockData;
     public boolean forceTickAfterTeleportToDuplicate;
@@ -202,10 +208,7 @@ public class FallingBlockEntity extends Entity {
                                         BlockEntity blockEntity = this.level().getBlockEntity(blockPos);
                                         if (blockEntity != null) {
                                             CompoundTag compoundTag = blockEntity.saveWithoutMetadata(this.level().registryAccess());
-
-                                            for (String string : this.blockData.getAllKeys()) {
-                                                compoundTag.put(string, this.blockData.get(string).copy());
-                                            }
+                                            this.blockData.forEach((string, tag) -> compoundTag.put(string, tag.copy()));
 
                                             try {
                                                 blockEntity.loadWithComponents(compoundTag, this.level().registryAccess());
@@ -295,25 +298,15 @@ public class FallingBlockEntity extends Entity {
     @Override
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        this.blockState = compoundTag.read("BlockState", BlockState.CODEC, registryOps).orElse(Blocks.SAND.defaultBlockState());
-        this.time = compoundTag.getInt("Time");
-        if (compoundTag.contains("HurtEntities", 99)) {
-            this.hurtEntities = compoundTag.getBoolean("HurtEntities");
-            this.fallDamagePerDistance = compoundTag.getFloat("FallHurtAmount");
-            this.fallDamageMax = compoundTag.getInt("FallHurtMax");
-        } else if (this.blockState.is(BlockTags.ANVIL)) {
-            this.hurtEntities = true;
-        }
-
-        if (compoundTag.contains("DropItem", 99)) {
-            this.dropItem = compoundTag.getBoolean("DropItem");
-        }
-
-        if (compoundTag.contains("TileEntityData", 10)) {
-            this.blockData = compoundTag.getCompound("TileEntityData").copy();
-        }
-
-        this.cancelDrop = compoundTag.getBoolean("CancelDrop");
+        this.blockState = compoundTag.read("BlockState", BlockState.CODEC, registryOps).orElse(DEFAULT_BLOCK_STATE);
+        this.time = compoundTag.getIntOr("Time", 0);
+        boolean bl = this.blockState.is(BlockTags.ANVIL);
+        this.hurtEntities = compoundTag.getBooleanOr("HurtEntities", bl);
+        this.fallDamagePerDistance = compoundTag.getFloatOr("FallHurtAmount", 0.0F);
+        this.fallDamageMax = compoundTag.getIntOr("FallHurtMax", 40);
+        this.dropItem = compoundTag.getBooleanOr("DropItem", true);
+        this.blockData = compoundTag.getCompound("TileEntityData").map(CompoundTag::copy).orElse(null);
+        this.cancelDrop = compoundTag.getBooleanOr("CancelDrop", false);
     }
 
     public void setHurtsEntities(float f, int i) {

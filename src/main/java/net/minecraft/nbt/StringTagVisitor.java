@@ -1,52 +1,51 @@
 package net.minecraft.nbt;
 
-import com.google.common.collect.Lists;
-import java.util.Collections;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map.Entry;
 import java.util.regex.Pattern;
 
 public class StringTagVisitor implements TagVisitor {
-    private static final Pattern SIMPLE_VALUE = Pattern.compile("[A-Za-z0-9._+-]+");
+    private static final Pattern UNQUOTED_KEY_MATCH = Pattern.compile("[A-Za-z._]+[A-Za-z0-9._+-]*");
     private final StringBuilder builder = new StringBuilder();
 
-    public String visit(Tag tag) {
-        tag.accept(this);
+    public String build() {
         return this.builder.toString();
     }
 
     @Override
     public void visitString(StringTag stringTag) {
-        this.builder.append(StringTag.quoteAndEscape(stringTag.getAsString()));
+        this.builder.append(StringTag.quoteAndEscape(stringTag.value()));
     }
 
     @Override
     public void visitByte(ByteTag byteTag) {
-        this.builder.append(byteTag.getAsNumber()).append('b');
+        this.builder.append(byteTag.value()).append('b');
     }
 
     @Override
     public void visitShort(ShortTag shortTag) {
-        this.builder.append(shortTag.getAsNumber()).append('s');
+        this.builder.append(shortTag.value()).append('s');
     }
 
     @Override
     public void visitInt(IntTag intTag) {
-        this.builder.append(intTag.getAsNumber());
+        this.builder.append(intTag.value());
     }
 
     @Override
     public void visitLong(LongTag longTag) {
-        this.builder.append(longTag.getAsNumber()).append('L');
+        this.builder.append(longTag.value()).append('L');
     }
 
     @Override
     public void visitFloat(FloatTag floatTag) {
-        this.builder.append(floatTag.getAsFloat()).append('f');
+        this.builder.append(floatTag.value()).append('f');
     }
 
     @Override
     public void visitDouble(DoubleTag doubleTag) {
-        this.builder.append(doubleTag.getAsDouble()).append('d');
+        this.builder.append(doubleTag.value()).append('d');
     }
 
     @Override
@@ -106,7 +105,7 @@ public class StringTagVisitor implements TagVisitor {
                 this.builder.append(',');
             }
 
-            this.builder.append(new StringTagVisitor().visit(listTag.get(i)));
+            listTag.get(i).accept(this);
         }
 
         this.builder.append(']');
@@ -115,22 +114,29 @@ public class StringTagVisitor implements TagVisitor {
     @Override
     public void visitCompound(CompoundTag compoundTag) {
         this.builder.append('{');
-        List<String> list = Lists.newArrayList(compoundTag.getAllKeys());
-        Collections.sort(list);
+        List<Entry<String, Tag>> list = new ArrayList<>(compoundTag.entrySet());
+        list.sort(Entry.comparingByKey());
 
-        for (String string : list) {
-            if (this.builder.length() != 1) {
+        for (int i = 0; i < list.size(); i++) {
+            Entry<String, Tag> entry = list.get(i);
+            if (i != 0) {
                 this.builder.append(',');
             }
 
-            this.builder.append(handleEscape(string)).append(':').append(new StringTagVisitor().visit(compoundTag.get(string)));
+            this.handleKeyEscape(entry.getKey());
+            this.builder.append(':');
+            entry.getValue().accept(this);
         }
 
         this.builder.append('}');
     }
 
-    protected static String handleEscape(String string) {
-        return SIMPLE_VALUE.matcher(string).matches() ? string : StringTag.quoteAndEscape(string);
+    private void handleKeyEscape(String string) {
+        if (!string.equalsIgnoreCase("true") && !string.equalsIgnoreCase("false") && UNQUOTED_KEY_MATCH.matcher(string).matches()) {
+            this.builder.append(string);
+        } else {
+            StringTag.quoteAndEscape(string, this.builder);
+        }
     }
 
     @Override

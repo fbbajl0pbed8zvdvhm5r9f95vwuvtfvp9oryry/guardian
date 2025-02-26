@@ -20,7 +20,8 @@ public class EvokerFangs extends Entity implements TraceableEntity {
     public static final int ATTACK_DURATION = 20;
     public static final int LIFE_OFFSET = 2;
     public static final int ATTACK_TRIGGER_TICKS = 14;
-    private int warmupDelayTicks;
+    private static final int DEFAULT_WARMUP_DELAY = 0;
+    private int warmupDelayTicks = 0;
     private boolean sentSpikeEvent;
     private int lifeTicks = 22;
     private boolean clientSideAttackStarted;
@@ -64,7 +65,7 @@ public class EvokerFangs extends Entity implements TraceableEntity {
 
     @Override
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        this.warmupDelayTicks = compoundTag.getInt("Warmup");
+        this.warmupDelayTicks = compoundTag.getIntOr("Warmup", 0);
         this.ownerUUID = compoundTag.read("Owner", UUIDUtil.CODEC).orElse(null);
     }
 

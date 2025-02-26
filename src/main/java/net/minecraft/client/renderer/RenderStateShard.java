@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -46,15 +47,6 @@ public abstract class RenderStateShard {
     protected static final RenderStateShard.OverlayStateShard OVERLAY = new RenderStateShard.OverlayStateShard(true);
     protected static final RenderStateShard.OverlayStateShard NO_OVERLAY = new RenderStateShard.OverlayStateShard(false);
     protected static final RenderStateShard.LayeringStateShard NO_LAYERING = new RenderStateShard.LayeringStateShard("no_layering", () -> {}, () -> {});
-    protected static final RenderStateShard.LayeringStateShard POLYGON_OFFSET_LAYERING = new RenderStateShard.LayeringStateShard(
-        "polygon_offset_layering", () -> {
-            RenderSystem.polygonOffset(-1.0F, -10.0F);
-            RenderSystem.enablePolygonOffset();
-        }, () -> {
-            RenderSystem.polygonOffset(0.0F, 0.0F);
-            RenderSystem.disablePolygonOffset();
-        }
-    );
     protected static final RenderStateShard.LayeringStateShard VIEW_OFFSET_Z_LAYERING = new RenderStateShard.LayeringStateShard(
         "view_offset_z_layering", () -> {
             Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
@@ -75,69 +67,29 @@ public abstract class RenderStateShard {
             matrix4fStack.popMatrix();
         }
     );
-    protected static final RenderStateShard.LayeringStateShard WORLD_BORDER_LAYERING = new RenderStateShard.LayeringStateShard("world_border_layering", () -> {
-        RenderSystem.polygonOffset(-3.0F, -3.0F);
-        RenderSystem.enablePolygonOffset();
-    }, () -> {
-        RenderSystem.polygonOffset(0.0F, 0.0F);
-        RenderSystem.disablePolygonOffset();
-    });
     protected static final RenderStateShard.OutputStateShard MAIN_TARGET = new RenderStateShard.OutputStateShard(
-        "main_target", () -> Minecraft.getInstance().getMainRenderTarget().bindWrite(false), () -> {}
-    );
-    protected static final RenderStateShard.OutputStateShard LIGHT_TEXTURE_TARGET = new RenderStateShard.OutputStateShard(
-        "light_texture_target",
-        () -> Minecraft.getInstance().gameRenderer.lightTexture().getTarget().bindWrite(true),
-        () -> Minecraft.getInstance().getMainRenderTarget().bindWrite(true)
+        "main_target", () -> Minecraft.getInstance().getMainRenderTarget()
     );
     protected static final RenderStateShard.OutputStateShard OUTLINE_TARGET = new RenderStateShard.OutputStateShard("outline_target", () -> {
         RenderTarget renderTarget = Minecraft.getInstance().levelRenderer.entityOutlineTarget();
-        if (renderTarget != null) {
-            renderTarget.bindWrite(false);
-        } else {
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
-        }
-    }, () -> Minecraft.getInstance().getMainRenderTarget().bindWrite(false));
+        return renderTarget != null ? renderTarget : Minecraft.getInstance().getMainRenderTarget();
+    });
     protected static final RenderStateShard.OutputStateShard TRANSLUCENT_TARGET = new RenderStateShard.OutputStateShard("translucent_target", () -> {
         RenderTarget renderTarget = Minecraft.getInstance().levelRenderer.getTranslucentTarget();
-        if (renderTarget != null) {
-            renderTarget.bindWrite(false);
-        } else {
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
-        }
-    }, () -> Minecraft.getInstance().getMainRenderTarget().bindWrite(false));
+        return renderTarget != null ? renderTarget : Minecraft.getInstance().getMainRenderTarget();
+    });
     protected static final RenderStateShard.OutputStateShard PARTICLES_TARGET = new RenderStateShard.OutputStateShard("particles_target", () -> {
         RenderTarget renderTarget = Minecraft.getInstance().levelRenderer.getParticlesTarget();
-        if (renderTarget != null) {
-            renderTarget.bindWrite(false);
-        } else {
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
-        }
-    }, () -> Minecraft.getInstance().getMainRenderTarget().bindWrite(false));
+        return renderTarget != null ? renderTarget : Minecraft.getInstance().getMainRenderTarget();
+    });
     protected static final RenderStateShard.OutputStateShard WEATHER_TARGET = new RenderStateShard.OutputStateShard("weather_target", () -> {
         RenderTarget renderTarget = Minecraft.getInstance().levelRenderer.getWeatherTarget();
-        if (renderTarget != null) {
-            renderTarget.bindWrite(false);
-        } else {
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
-        }
-    }, () -> Minecraft.getInstance().getMainRenderTarget().bindWrite(false));
-    protected static final RenderStateShard.OutputStateShard CLOUDS_TARGET = new RenderStateShard.OutputStateShard("clouds_target", () -> {
-        RenderTarget renderTarget = Minecraft.getInstance().levelRenderer.getCloudsTarget();
-        if (renderTarget != null) {
-            renderTarget.bindWrite(false);
-        } else {
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
-        }
-    }, () -> Minecraft.getInstance().getMainRenderTarget().bindWrite(false));
+        return renderTarget != null ? renderTarget : Minecraft.getInstance().getMainRenderTarget();
+    });
     protected static final RenderStateShard.OutputStateShard ITEM_ENTITY_TARGET = new RenderStateShard.OutputStateShard("item_entity_target", () -> {
         RenderTarget renderTarget = Minecraft.getInstance().levelRenderer.getItemEntityTarget();
-        if (renderTarget != null) {
-            renderTarget.bindWrite(false);
-        } else {
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
-        }
-    }, () -> Minecraft.getInstance().getMainRenderTarget().bindWrite(false));
+        return renderTarget != null ? renderTarget : Minecraft.getInstance().getMainRenderTarget();
+    });
     protected static final RenderStateShard.LineStateShard DEFAULT_LINE = new RenderStateShard.LineStateShard(OptionalDouble.of(1.0));
 
     public RenderStateShard(String string, Runnable runnable, Runnable runnable2) {
@@ -156,6 +108,10 @@ public abstract class RenderStateShard {
 
     @Override
     public String toString() {
+        return this.name;
+    }
+
+    public String getName() {
         return this.name;
     }
 
@@ -301,8 +257,15 @@ public abstract class RenderStateShard {
 
     @Environment(EnvType.CLIENT)
     protected static class OutputStateShard extends RenderStateShard {
-        public OutputStateShard(String string, Runnable runnable, Runnable runnable2) {
-            super(string, runnable, runnable2);
+        private final Supplier<RenderTarget> renderTargetSupplier;
+
+        public OutputStateShard(String string, Supplier<RenderTarget> supplier) {
+            super(string, () -> {}, () -> {});
+            this.renderTargetSupplier = supplier;
+        }
+
+        public RenderTarget getRenderTarget() {
+            return this.renderTargetSupplier.get();
         }
     }
 

@@ -14,6 +14,7 @@ import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentContents;
@@ -129,7 +130,7 @@ public class NbtContents implements ComponentContents {
                     }
                 }).reduce((mutableComponent, mutableComponent2) -> mutableComponent.append(component).append(mutableComponent2)).orElseGet(Component::empty);
             } else {
-                Stream<String> stream2 = stream.map(Tag::getAsString);
+                Stream<String> stream2 = stream.map(NbtContents::asString);
                 return ComponentUtils.updateForEntity(commandSourceStack, this.separator, entity, i)
                     .map(
                         mutableComponent -> stream2.map(Component::literal)
@@ -141,6 +142,10 @@ public class NbtContents implements ComponentContents {
         } else {
             return Component.empty();
         }
+    }
+
+    private static String asString(Tag tag) {
+        return tag instanceof StringTag(String var5) ? var5 : tag.toString();
     }
 
     @Override

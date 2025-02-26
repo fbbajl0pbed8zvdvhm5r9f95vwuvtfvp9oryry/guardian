@@ -1,8 +1,10 @@
-package com.mojang.blaze3d.platform;
+package com.mojang.blaze3d.opengl;
 
 import com.google.common.collect.EvictingQueue;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.DebugMemoryUntracker;
+import com.mojang.blaze3d.platform.GLX;
 import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Queue;
@@ -22,12 +24,11 @@ import org.slf4j.Logger;
 public class GlDebug {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int CIRCULAR_LOG_SIZE = 10;
-    private static final Queue<GlDebug.LogEntry> MESSAGE_BUFFER = EvictingQueue.create(10);
+    private final Queue<GlDebug.LogEntry> MESSAGE_BUFFER = EvictingQueue.create(10);
     @Nullable
-    private static volatile GlDebug.LogEntry lastEntry;
+    private volatile GlDebug.LogEntry lastEntry;
     private static final List<Integer> DEBUG_LEVELS = ImmutableList.of(37190, 37191, 37192, 33387);
     private static final List<Integer> DEBUG_LEVELS_ARB = ImmutableList.of(37190, 37191, 37192);
-    private static boolean debugEnabled;
 
     private static String printUnknownToken(int i) {
         return "Unknown (0x" + Integer.toHexString(i).toUpperCase() + ")";
@@ -88,28 +89,28 @@ public class GlDebug {
         }
     }
 
-    private static void printDebugLog(int i, int j, int k, int l, int m, long n, long o) {
+    private void printDebugLog(int i, int j, int k, int l, int m, long n, long o) {
         String string = GLDebugMessageCallback.getMessage(m, n);
         GlDebug.LogEntry logEntry;
-        synchronized (MESSAGE_BUFFER) {
-            logEntry = lastEntry;
+        synchronized (this.MESSAGE_BUFFER) {
+            logEntry = this.lastEntry;
             if (logEntry != null && logEntry.isSame(i, j, k, l, string)) {
                 logEntry.count++;
             } else {
                 logEntry = new GlDebug.LogEntry(i, j, k, l, string);
-                MESSAGE_BUFFER.add(logEntry);
-                lastEntry = logEntry;
+                this.MESSAGE_BUFFER.add(logEntry);
+                this.lastEntry = logEntry;
             }
         }
 
         LOGGER.info("OpenGL debug message: {}", logEntry);
     }
 
-    public static List<String> getLastOpenGlDebugMessages() {
-        synchronized (MESSAGE_BUFFER) {
-            List<String> list = Lists.newArrayListWithCapacity(MESSAGE_BUFFER.size());
+    public List<String> getLastOpenGlDebugMessages() {
+        synchronized (this.MESSAGE_BUFFER) {
+            List<String> list = Lists.newArrayListWithCapacity(this.MESSAGE_BUFFER.size());
 
-            for (GlDebug.LogEntry logEntry : MESSAGE_BUFFER) {
+            for (GlDebug.LogEntry logEntry : this.MESSAGE_BUFFER) {
                 list.add(logEntry + " x " + logEntry.count);
             }
 
@@ -117,39 +118,42 @@ public class GlDebug {
         }
     }
 
-    public static boolean isDebugEnabled() {
-        return debugEnabled;
-    }
+    @Nullable
+    public static GlDebug enableDebugCallback(int i, boolean bl) {
+        if (i <= 0) {
+            return null;
+        }
 
-    public static void enableDebugCallback(int i, boolean bl) {
-        if (i > 0) {
-            GLCapabilities gLCapabilities = GL.getCapabilities();
-            if (gLCapabilities.GL_KHR_debug) {
-                debugEnabled = true;
-                GL11.glEnable(37600);
-                if (bl) {
-                    GL11.glEnable(33346);
-                }
-
-                for (int j = 0; j < DEBUG_LEVELS.size(); j++) {
-                    boolean bl2 = j < i;
-                    KHRDebug.glDebugMessageControl(4352, 4352, DEBUG_LEVELS.get(j), (int[])null, bl2);
-                }
-
-                KHRDebug.glDebugMessageCallback(GLX.make(GLDebugMessageCallback.create(GlDebug::printDebugLog), DebugMemoryUntracker::untrack), 0L);
-            } else if (gLCapabilities.GL_ARB_debug_output) {
-                debugEnabled = true;
-                if (bl) {
-                    GL11.glEnable(33346);
-                }
-
-                for (int k = 0; k < DEBUG_LEVELS_ARB.size(); k++) {
-                    boolean bl3 = k < i;
-                    ARBDebugOutput.glDebugMessageControlARB(4352, 4352, DEBUG_LEVELS_ARB.get(k), (int[])null, bl3);
-                }
-
-                ARBDebugOutput.glDebugMessageCallbackARB(GLX.make(GLDebugMessageARBCallback.create(GlDebug::printDebugLog), DebugMemoryUntracker::untrack), 0L);
+        GLCapabilities gLCapabilities = GL.getCapabilities();
+        if (gLCapabilities.GL_KHR_debug) {
+            GlDebug glDebug = new GlDebug();
+            GL11.glEnable(37600);
+            if (bl) {
+                GL11.glEnable(33346);
             }
+
+            for (int j = 0; j < DEBUG_LEVELS.size(); j++) {
+                boolean bl2 = j < i;
+                KHRDebug.glDebugMessageControl(4352, 4352, DEBUG_LEVELS.get(j), (int[])null, bl2);
+            }
+
+            KHRDebug.glDebugMessageCallback(GLX.make(GLDebugMessageCallback.create(glDebug::printDebugLog), DebugMemoryUntracker::untrack), 0L);
+            return glDebug;
+        } else if (gLCapabilities.GL_ARB_debug_output) {
+            GlDebug glDebug2 = new GlDebug();
+            if (bl) {
+                GL11.glEnable(33346);
+            }
+
+            for (int k = 0; k < DEBUG_LEVELS_ARB.size(); k++) {
+                boolean bl3 = k < i;
+                ARBDebugOutput.glDebugMessageControlARB(4352, 4352, DEBUG_LEVELS_ARB.get(k), (int[])null, bl3);
+            }
+
+            ARBDebugOutput.glDebugMessageCallbackARB(GLX.make(GLDebugMessageARBCallback.create(glDebug2::printDebugLog), DebugMemoryUntracker::untrack), 0L);
+            return glDebug2;
+        } else {
+            return null;
         }
     }
 

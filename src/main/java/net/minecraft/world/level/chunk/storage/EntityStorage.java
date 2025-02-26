@@ -64,7 +64,7 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
             }
 
             CompoundTag compoundTag = this.simpleRegionStorage.upgradeChunkTag(optional.get(), -1);
-            ListTag listTag = compoundTag.getList("Entities", 10);
+            ListTag listTag = compoundTag.getListOrEmpty("Entities");
             List<Entity> list = EntityType.loadEntitiesRecursive(listTag, this.level, EntitySpawnReason.LOAD).collect(ImmutableList.toImmutableList());
             return new ChunkEntities<>(chunkPos, list);
         }, this.entityDeserializerQueue::schedule);

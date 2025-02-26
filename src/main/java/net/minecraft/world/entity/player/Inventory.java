@@ -393,8 +393,8 @@ public class Inventory implements Container, Nameable {
         this.items.clear();
 
         for (int i = 0; i < listTag.size(); i++) {
-            CompoundTag compoundTag = listTag.getCompound(i);
-            int j = compoundTag.getByte("Slot") & 255;
+            CompoundTag compoundTag = listTag.getCompoundOrEmpty(i);
+            int j = compoundTag.getByteOr("Slot", (byte)0) & 255;
             ItemStack itemStack = ItemStack.parse(this.player.registryAccess(), compoundTag).orElse(ItemStack.EMPTY);
             if (j < this.items.size()) {
                 this.setItem(j, itemStack);

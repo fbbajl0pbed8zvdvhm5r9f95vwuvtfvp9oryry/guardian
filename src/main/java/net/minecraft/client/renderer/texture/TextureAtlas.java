@@ -2,7 +2,6 @@ package net.minecraft.client.renderer.texture;
 
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
@@ -43,12 +42,13 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable 
 
     public TextureAtlas(ResourceLocation resourceLocation) {
         this.location = resourceLocation;
-        this.maxSupportedTextureSize = RenderSystem.maxSupportedTextureSize();
+        this.maxSupportedTextureSize = RenderSystem.getDevice().getMaxTextureSize();
     }
 
     public void upload(SpriteLoader.Preparations preparations) {
         LOGGER.info("Created: {}x{}x{} {}-atlas", preparations.width(), preparations.height(), preparations.mipLevel(), this.location);
-        this.texture = new GpuTexture(this.location::toString, TextureFormat.RGBA8, preparations.width(), preparations.height(), preparations.mipLevel() + 1);
+        this.texture = RenderSystem.getDevice()
+            .createTexture(this.location::toString, TextureFormat.RGBA8, preparations.width(), preparations.height(), preparations.mipLevel() + 1);
         this.width = preparations.width();
         this.height = preparations.height();
         this.mipLevel = preparations.mipLevel();

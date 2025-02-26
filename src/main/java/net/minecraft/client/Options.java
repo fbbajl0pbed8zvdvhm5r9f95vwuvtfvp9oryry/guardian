@@ -1275,12 +1275,9 @@ public class Options {
             }
 
             final CompoundTag compoundTag2 = this.dataFix(compoundTag);
-            if (!compoundTag2.contains("graphicsMode") && compoundTag2.contains("fancyGraphics")) {
-                if (isTrue(compoundTag2.getString("fancyGraphics"))) {
-                    this.graphicsMode.set(GraphicsStatus.FANCY);
-                } else {
-                    this.graphicsMode.set(GraphicsStatus.FAST);
-                }
+            Optional<String> optional = compoundTag2.getString("fancyGraphics");
+            if (optional.isPresent() && !compoundTag2.contains("graphicsMode")) {
+                this.graphicsMode.set(isTrue(optional.get()) ? GraphicsStatus.FANCY : GraphicsStatus.FAST);
             }
 
             this.processOptions(
@@ -1290,8 +1287,8 @@ public class Options {
                         Tag tag = compoundTag2.get(string);
                         if (tag == null) {
                             return null;
-                        } else if (tag instanceof StringTag stringTag) {
-                            return stringTag.getAsString();
+                        } else if (tag instanceof StringTag(String var7)) {
+                            return var7;
                         } else {
                             throw new IllegalStateException("Cannot read field of wrong type, expected string: " + tag);
                         }
@@ -1367,10 +1364,7 @@ public class Options {
                     }
                 }
             );
-            if (compoundTag2.contains("fullscreenResolution")) {
-                this.fullscreenVideoModeString = compoundTag2.getString("fullscreenResolution");
-            }
-
+            compoundTag2.getString("fullscreenResolution").ifPresent(string -> this.fullscreenVideoModeString = string);
             KeyMapping.resetMapping();
         } catch (Exception exception) {
             LOGGER.error("Failed to load options", exception);
@@ -1389,7 +1383,7 @@ public class Options {
         int i = 0;
 
         try {
-            i = Integer.parseInt(compoundTag.getString("version"));
+            i = compoundTag.getString("version").map(Integer::parseInt).orElse(0);
         } catch (RuntimeException var4) {
         }
 

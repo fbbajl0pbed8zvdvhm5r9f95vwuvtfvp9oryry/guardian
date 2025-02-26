@@ -31,6 +31,7 @@ import net.minecraft.world.phys.Vec3;
 
 public abstract class AbstractFish extends WaterAnimal implements Bucketable {
     private static final EntityDataAccessor<Boolean> FROM_BUCKET = SynchedEntityData.defineId(AbstractFish.class, EntityDataSerializers.BOOLEAN);
+    private static final boolean DEFAULT_FROM_BUCKET = false;
 
     public AbstractFish(EntityType<? extends AbstractFish> entityType, Level level) {
         super(entityType, level);
@@ -81,7 +82,7 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setFromBucket(compoundTag.getBoolean("FromBucket"));
+        this.setFromBucket(compoundTag.getBooleanOr("FromBucket", false));
     }
 
     @Override

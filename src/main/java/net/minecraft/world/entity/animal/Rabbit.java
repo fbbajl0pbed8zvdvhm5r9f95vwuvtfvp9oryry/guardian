@@ -78,6 +78,7 @@ public class Rabbit extends Animal {
     public static final double FLEE_SPEED_MOD = 2.2;
     public static final double ATTACK_SPEED_MOD = 1.4;
     private static final EntityDataAccessor<Integer> DATA_TYPE_ID = SynchedEntityData.defineId(Rabbit.class, EntityDataSerializers.INT);
+    private static final int DEFAULT_MORE_CARROT_TICKS = 0;
     private static final ResourceLocation KILLER_BUNNY = ResourceLocation.withDefaultNamespace("killer_bunny");
     private static final int DEFAULT_ATTACK_POWER = 3;
     private static final int EVIL_ATTACK_POWER_INCREMENT = 5;
@@ -88,7 +89,7 @@ public class Rabbit extends Animal {
     private int jumpDuration;
     private boolean wasOnGround;
     private int jumpDelayTicks;
-    int moreCarrotTicks;
+    int moreCarrotTicks = 0;
 
     public Rabbit(EntityType<? extends Rabbit> entityType, Level level) {
         super(entityType, level);
@@ -176,7 +177,7 @@ public class Rabbit extends Animal {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_TYPE_ID, Rabbit.Variant.BROWN.id);
+        builder.define(DATA_TYPE_ID, Rabbit.Variant.DEFAULT.id);
     }
 
     @Override
@@ -284,8 +285,8 @@ public class Rabbit extends Animal {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setVariant(compoundTag.read("RabbitType", Rabbit.Variant.LEGACY_CODEC).orElse(Rabbit.Variant.BROWN));
-        this.moreCarrotTicks = compoundTag.getInt("MoreCarrotTicks");
+        this.setVariant(compoundTag.read("RabbitType", Rabbit.Variant.LEGACY_CODEC).orElse(Rabbit.Variant.DEFAULT));
+        this.moreCarrotTicks = compoundTag.getIntOr("MoreCarrotTicks", 0);
     }
 
     protected SoundEvent getJumpSound() {
@@ -631,7 +632,8 @@ public class Rabbit extends Animal {
         SALT(5, "salt"),
         EVIL(99, "evil");
 
-        private static final IntFunction<Rabbit.Variant> BY_ID = ByIdMap.sparse(Rabbit.Variant::id, values(), BROWN);
+        public static final Rabbit.Variant DEFAULT = BROWN;
+        private static final IntFunction<Rabbit.Variant> BY_ID = ByIdMap.sparse(Rabbit.Variant::id, values(), DEFAULT);
         public static final Codec<Rabbit.Variant> CODEC = StringRepresentable.fromEnum(Rabbit.Variant::values);
         @Deprecated
         public static final Codec<Rabbit.Variant> LEGACY_CODEC = Codec.INT.xmap(BY_ID::apply, Rabbit.Variant::id);

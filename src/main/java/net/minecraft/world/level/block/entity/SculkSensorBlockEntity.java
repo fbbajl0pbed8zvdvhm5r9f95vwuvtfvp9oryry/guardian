@@ -19,13 +19,15 @@ import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 
 public class SculkSensorBlockEntity extends BlockEntity implements GameEventListener.Provider<VibrationSystem.Listener>, VibrationSystem {
+    private static final int DEFAULT_LAST_VIBRATION_FREQUENCY = 0;
     private VibrationSystem.Data vibrationData;
     private final VibrationSystem.Listener vibrationListener;
-    private final VibrationSystem.User vibrationUser = this.createVibrationUser();
-    private int lastVibrationFrequency;
+    private final VibrationSystem.User vibrationUser;
+    private int lastVibrationFrequency = 0;
 
     protected SculkSensorBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
         super(blockEntityType, blockPos, blockState);
+        this.vibrationUser = this.createVibrationUser();
         this.vibrationData = new VibrationSystem.Data();
         this.vibrationListener = new VibrationSystem.Listener(this);
     }
@@ -41,7 +43,7 @@ public class SculkSensorBlockEntity extends BlockEntity implements GameEventList
     @Override
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
-        this.lastVibrationFrequency = compoundTag.getInt("last_vibration_frequency");
+        this.lastVibrationFrequency = compoundTag.getIntOr("last_vibration_frequency", 0);
         RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
         this.vibrationData = compoundTag.read("listener", VibrationSystem.Data.CODEC, registryOps).orElseGet(VibrationSystem.Data::new);
     }

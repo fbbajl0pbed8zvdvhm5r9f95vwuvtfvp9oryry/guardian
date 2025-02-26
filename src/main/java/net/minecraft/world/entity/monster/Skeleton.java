@@ -18,6 +18,7 @@ public class Skeleton extends AbstractSkeleton {
     private static final int TOTAL_CONVERSION_TIME = 300;
     private static final EntityDataAccessor<Boolean> DATA_STRAY_CONVERSION_ID = SynchedEntityData.defineId(Skeleton.class, EntityDataSerializers.BOOLEAN);
     public static final String CONVERSION_TAG = "StrayConversionTime";
+    private static final int NOT_CONVERTING = -1;
     private int inPowderSnowTime;
     private int conversionTime;
 
@@ -77,8 +78,11 @@ public class Skeleton extends AbstractSkeleton {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        if (compoundTag.contains("StrayConversionTime", 99) && compoundTag.getInt("StrayConversionTime") > -1) {
-            this.startFreezeConversion(compoundTag.getInt("StrayConversionTime"));
+        int i = compoundTag.getIntOr("StrayConversionTime", -1);
+        if (i != -1) {
+            this.startFreezeConversion(i);
+        } else {
+            this.setFreezeConverting(false);
         }
     }
 

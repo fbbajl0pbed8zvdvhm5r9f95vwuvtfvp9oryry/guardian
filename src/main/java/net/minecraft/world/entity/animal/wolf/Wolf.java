@@ -235,7 +235,11 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         compoundTag.store("CollarColor", DyeColor.LEGACY_ID_CODEC, this.getCollarColor());
         VariantUtils.writeVariant(compoundTag, this.getVariant());
         this.addPersistentAngerSaveData(compoundTag);
-        this.getSoundVariant().unwrapKey().ifPresent(resourceKey -> compoundTag.putString("sound_variant", resourceKey.location().toString()));
+        this.getSoundVariant()
+            .unwrapKey()
+            .ifPresent(
+                resourceKey -> compoundTag.store("sound_variant", ResourceKey.codec(Registries.WOLF_SOUND_VARIANT), (ResourceKey<WolfSoundVariant>)resourceKey)
+            );
     }
 
     @Override
@@ -244,8 +248,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         VariantUtils.readVariant(compoundTag, this.registryAccess(), Registries.WOLF_VARIANT).ifPresent(this::setVariant);
         this.setCollarColor(compoundTag.read("CollarColor", DyeColor.LEGACY_ID_CODEC).orElse(DEFAULT_COLLAR_COLOR));
         this.readPersistentAngerSaveData(this.level(), compoundTag);
-        Optional.ofNullable(ResourceLocation.tryParse(compoundTag.getString("sound_variant")))
-            .map(resourceLocation -> ResourceKey.create(Registries.WOLF_SOUND_VARIANT, resourceLocation))
+        compoundTag.read("sound_variant", ResourceKey.codec(Registries.WOLF_SOUND_VARIANT))
             .flatMap(resourceKey -> this.registryAccess().lookupOrThrow(Registries.WOLF_SOUND_VARIANT).get((ResourceKey<WolfSoundVariant>)resourceKey))
             .ifPresent(this::setSoundVariant);
     }

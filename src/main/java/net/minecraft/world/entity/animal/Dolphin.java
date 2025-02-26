@@ -70,6 +70,7 @@ public class Dolphin extends AgeableWaterCreature {
     private static final int TOTAL_MOISTNESS_LEVEL = 2400;
     public static final Predicate<ItemEntity> ALLOWED_ITEMS = itemEntity -> !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.isInWater();
     public static final float BABY_SCALE = 0.65F;
+    private static final boolean DEFAULT_GOT_FISH = false;
     @Nullable
     BlockPos treasurePos;
 
@@ -141,8 +142,8 @@ public class Dolphin extends AgeableWaterCreature {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setGotFish(compoundTag.getBoolean("GotFish"));
-        this.setMoisntessLevel(compoundTag.getInt("Moistness"));
+        this.setGotFish(compoundTag.getBooleanOr("GotFish", false));
+        this.setMoisntessLevel(compoundTag.getIntOr("Moistness", 2400));
     }
 
     @Override

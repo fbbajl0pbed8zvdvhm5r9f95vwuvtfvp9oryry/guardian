@@ -4,10 +4,10 @@ import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 import java.util.Arrays;
-import java.util.List;
+import java.util.Optional;
 import org.apache.commons.lang3.ArrayUtils;
 
-public class ByteArrayTag extends CollectionTag<ByteTag> {
+public final class ByteArrayTag implements CollectionTag {
     private static final int SELF_SIZE_IN_BYTES = 24;
     public static final TagType<ByteArrayTag> TYPE = new TagType.VariableSize<ByteArrayTag>() {
         public ByteArrayTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
@@ -49,21 +49,6 @@ public class ByteArrayTag extends CollectionTag<ByteTag> {
         this.data = bs;
     }
 
-    public ByteArrayTag(List<Byte> list) {
-        this(toArray(list));
-    }
-
-    private static byte[] toArray(List<Byte> list) {
-        byte[] bs = new byte[list.size()];
-
-        for (int i = 0; i < list.size(); i++) {
-            Byte byte_ = list.get(i);
-            bs[i] = byte_ == null ? 0 : byte_;
-        }
-
-        return bs;
-    }
-
     @Override
     public void write(DataOutput dataOutput) throws IOException {
         dataOutput.writeInt(this.data.length);
@@ -87,7 +72,9 @@ public class ByteArrayTag extends CollectionTag<ByteTag> {
 
     @Override
     public String toString() {
-        return this.getAsString();
+        StringTagVisitor stringTagVisitor = new StringTagVisitor();
+        stringTagVisitor.visitByteArray(this);
+        return stringTagVisitor.build();
     }
 
     @Override
@@ -125,20 +112,10 @@ public class ByteArrayTag extends CollectionTag<ByteTag> {
         return ByteTag.valueOf(this.data[i]);
     }
 
-    public ByteTag set(int i, ByteTag byteTag) {
-        byte b = this.data[i];
-        this.data[i] = byteTag.getAsByte();
-        return ByteTag.valueOf(b);
-    }
-
-    public void add(int i, ByteTag byteTag) {
-        this.data = ArrayUtils.add(this.data, i, byteTag.getAsByte());
-    }
-
     @Override
     public boolean setTag(int i, Tag tag) {
-        if (tag instanceof NumericTag) {
-            this.data[i] = ((NumericTag)tag).getAsByte();
+        if (tag instanceof NumericTag numericTag) {
+            this.data[i] = numericTag.byteValue();
             return true;
         } else {
             return false;
@@ -147,8 +124,8 @@ public class ByteArrayTag extends CollectionTag<ByteTag> {
 
     @Override
     public boolean addTag(int i, Tag tag) {
-        if (tag instanceof NumericTag) {
-            this.data = ArrayUtils.add(this.data, i, ((NumericTag)tag).getAsByte());
+        if (tag instanceof NumericTag numericTag) {
+            this.data = ArrayUtils.add(this.data, i, numericTag.byteValue());
             return true;
         } else {
             return false;
@@ -162,13 +139,13 @@ public class ByteArrayTag extends CollectionTag<ByteTag> {
     }
 
     @Override
-    public byte getElementType() {
-        return 1;
+    public void clear() {
+        this.data = new byte[0];
     }
 
     @Override
-    public void clear() {
-        this.data = new byte[0];
+    public Optional<byte[]> asByteArray() {
+        return Optional.of(this.data);
     }
 
     @Override

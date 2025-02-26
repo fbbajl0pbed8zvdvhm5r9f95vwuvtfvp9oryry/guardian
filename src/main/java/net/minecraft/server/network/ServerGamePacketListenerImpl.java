@@ -462,11 +462,11 @@ public class ServerGamePacketListenerImpl
                 if (bl && (bl3 || !bl4)) {
                     entity.absSnapTo(d, e, f, j, k);
                     this.send(ClientboundMoveVehiclePacket.fromEntity(entity));
+                    entity.removeLatestMovementRecordingBatch();
                     return;
                 }
 
                 this.player.serverLevel().getChunkSource().move(this.player);
-                entity.recordMovementThroughBlocks(new Vec3(d, e, f), entity.position());
                 Vec3 vec3 = new Vec3(entity.getX() - d, entity.getY() - e, entity.getZ() - f);
                 this.handlePlayerKnownMovement(vec3);
                 entity.setOnGroundWithMovement(serverboundMoveVehiclePacket.onGround(), vec3);
@@ -1099,7 +1099,6 @@ public class ServerGamePacketListenerImpl
                                             serverboundMovePlayerPacket.isOnGround(), serverboundMovePlayerPacket.horizontalCollision(), vec3
                                         );
                                     this.player.doCheckFallDamage(vec3.x, vec3.y, vec3.z, serverboundMovePlayerPacket.isOnGround());
-                                    this.player.recordMovementThroughBlocks(new Vec3(i, j, k), this.player.position());
                                     this.handlePlayerKnownMovement(vec3);
                                     if (bl2) {
                                         this.player.resetFallDistance();
@@ -1124,6 +1123,7 @@ public class ServerGamePacketListenerImpl
                                         .doCheckFallDamage(
                                             this.player.getX() - i, this.player.getY() - j, this.player.getZ() - k, serverboundMovePlayerPacket.isOnGround()
                                         );
+                                    this.player.removeLatestMovementRecordingBatch();
                                 }
                             }
                         }

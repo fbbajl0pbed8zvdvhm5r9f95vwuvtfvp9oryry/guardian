@@ -2,21 +2,19 @@ package net.minecraft.client.data.models.blockstates;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.renderer.block.model.BlockModelDefinition;
-import net.minecraft.client.renderer.block.model.MultiVariant;
 import net.minecraft.client.renderer.block.model.multipart.Condition;
-import net.minecraft.client.renderer.block.model.multipart.MultiPart;
 import net.minecraft.client.renderer.block.model.multipart.Selector;
 import net.minecraft.world.level.block.Block;
 
 @Environment(EnvType.CLIENT)
 public class MultiPartGenerator implements BlockModelDefinitionGenerator {
     private final Block block;
-    private final List<Selector> parts = new ArrayList<>();
+    private final List<MultiPartGenerator.Entry> parts = new ArrayList<>();
 
     private MultiPartGenerator(Block block) {
         this.block = block;
@@ -32,7 +30,7 @@ public class MultiPartGenerator implements BlockModelDefinitionGenerator {
     }
 
     public MultiPartGenerator with(MultiVariant multiVariant) {
-        this.parts.add(new Selector(Optional.empty(), multiVariant));
+        this.parts.add(new MultiPartGenerator.Entry(Optional.empty(), multiVariant));
         return this;
     }
 
@@ -42,7 +40,7 @@ public class MultiPartGenerator implements BlockModelDefinitionGenerator {
 
     public MultiPartGenerator with(Condition condition, MultiVariant multiVariant) {
         this.validateCondition(condition);
-        this.parts.add(new Selector(Optional.of(condition), multiVariant));
+        this.parts.add(new MultiPartGenerator.Entry(Optional.of(condition), multiVariant));
         return this;
     }
 
@@ -52,7 +50,16 @@ public class MultiPartGenerator implements BlockModelDefinitionGenerator {
 
     @Override
     public BlockModelDefinition create() {
-        return new BlockModelDefinition(Map.of(), Optional.of(new MultiPart.Definition(List.copyOf(this.parts))));
+        return new BlockModelDefinition(
+            Optional.empty(), Optional.of(new BlockModelDefinition.MultiPartDefinition(this.parts.stream().map(MultiPartGenerator.Entry::toUnbaked).toList()))
+        );
+    }
+
+    @Environment(EnvType.CLIENT)
+    record Entry(Optional<Condition> condition, MultiVariant variants) {
+        public Selector toUnbaked() {
+            return new Selector(this.condition, this.variants.toUnbaked());
+        }
     }
 }
 

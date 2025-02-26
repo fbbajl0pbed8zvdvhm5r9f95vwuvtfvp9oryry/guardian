@@ -34,6 +34,8 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
     public static final int DATA_BREW_TIME = 0;
     public static final int DATA_FUEL_USES = 1;
     public static final int NUM_DATA_VALUES = 2;
+    private static final short DEFAULT_BREW_TIME = 0;
+    private static final byte DEFAULT_FUEL = 0;
     private NonNullList<ItemStack> items = NonNullList.withSize(5, ItemStack.EMPTY);
     int brewTime;
     private boolean[] lastPotionCount;
@@ -193,12 +195,12 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
         super.loadAdditional(compoundTag, provider);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
         ContainerHelper.loadAllItems(compoundTag, this.items, provider);
-        this.brewTime = compoundTag.getShort("BrewTime");
+        this.brewTime = compoundTag.getShortOr("BrewTime", (short)0);
         if (this.brewTime > 0) {
             this.ingredient = this.items.get(3).getItem();
         }
 
-        this.fuel = compoundTag.getByte("Fuel");
+        this.fuel = compoundTag.getByteOr("Fuel", (byte)0);
     }
 
     @Override

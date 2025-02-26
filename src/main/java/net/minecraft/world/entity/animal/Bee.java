@@ -117,15 +117,20 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     public static final String TAG_HAS_NECTAR = "HasNectar";
     public static final String TAG_FLOWER_POS = "flower_pos";
     public static final String TAG_HIVE_POS = "hive_pos";
+    public static final boolean DEFAULT_HAS_NECTAR = false;
+    private static final boolean DEFAULT_HAS_STUNG = false;
+    private static final int DEFAULT_TICKS_SINCE_POLLINATION = 0;
+    private static final int DEFAULT_CANNOT_ENTER_HIVE_TICKS = 0;
+    private static final int DEFAULT_CROPS_GROWN_SINCE_POLLINATION = 0;
     private static final UniformInt PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
     @Nullable
     private UUID persistentAngerTarget;
     private float rollAmount;
     private float rollAmountO;
     private int timeSinceSting;
-    int ticksWithoutNectarSinceExitingHive;
-    private int stayOutOfHiveCountdown;
-    private int numCropsGrownSincePollination;
+    int ticksWithoutNectarSinceExitingHive = 0;
+    private int stayOutOfHiveCountdown = 0;
+    private int numCropsGrownSincePollination = 0;
     private static final int COOLDOWN_BEFORE_LOCATING_NEW_HIVE = 200;
     int remainingCooldownBeforeLocatingNewHive;
     private static final int COOLDOWN_BEFORE_LOCATING_NEW_FLOWER = 200;
@@ -204,11 +209,11 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setHasNectar(compoundTag.getBoolean("HasNectar"));
-        this.setHasStung(compoundTag.getBoolean("HasStung"));
-        this.ticksWithoutNectarSinceExitingHive = compoundTag.getInt("TicksSincePollination");
-        this.stayOutOfHiveCountdown = compoundTag.getInt("CannotEnterHiveTicks");
-        this.numCropsGrownSincePollination = compoundTag.getInt("CropsGrownSincePollination");
+        this.setHasNectar(compoundTag.getBooleanOr("HasNectar", false));
+        this.setHasStung(compoundTag.getBooleanOr("HasStung", false));
+        this.ticksWithoutNectarSinceExitingHive = compoundTag.getIntOr("TicksSincePollination", 0);
+        this.stayOutOfHiveCountdown = compoundTag.getIntOr("CannotEnterHiveTicks", 0);
+        this.numCropsGrownSincePollination = compoundTag.getIntOr("CropsGrownSincePollination", 0);
         this.hivePos = compoundTag.read("hive_pos", BlockPos.CODEC).orElse(null);
         this.savedFlowerPos = compoundTag.read("flower_pos", BlockPos.CODEC).orElse(null);
         this.readPersistentAngerSaveData(this.level(), compoundTag);

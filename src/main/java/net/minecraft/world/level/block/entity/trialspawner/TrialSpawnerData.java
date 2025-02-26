@@ -102,7 +102,7 @@ public class TrialSpawnerData {
     }
 
     public boolean hasMobToSpawn(TrialSpawner trialSpawner, RandomSource randomSource) {
-        boolean bl = this.getOrCreateNextSpawnData(trialSpawner, randomSource).getEntityToSpawn().contains("id", 8);
+        boolean bl = this.getOrCreateNextSpawnData(trialSpawner, randomSource).getEntityToSpawn().getString("id").isPresent();
         return bl || !trialSpawner.getConfig().spawnPotentialsDefinition().isEmpty();
     }
 
@@ -253,7 +253,7 @@ public class TrialSpawnerData {
 
         if (this.displayEntity == null) {
             CompoundTag compoundTag = this.getOrCreateNextSpawnData(trialSpawner, level.getRandom()).getEntityToSpawn();
-            if (compoundTag.contains("id", 8)) {
+            if (compoundTag.getString("id").isPresent()) {
                 this.displayEntity = EntityType.loadEntityRecursive(compoundTag, level, EntitySpawnReason.TRIAL_SPAWNER, Function.identity());
             }
         }

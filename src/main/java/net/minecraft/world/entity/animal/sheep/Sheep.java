@@ -56,6 +56,8 @@ public class Sheep extends Animal implements Shearable {
     private static final int EAT_ANIMATION_TICKS = 40;
     private static final EntityDataAccessor<Byte> DATA_WOOL_ID = SynchedEntityData.defineId(Sheep.class, EntityDataSerializers.BYTE);
     private static final Map<DyeColor, Integer> COLOR_BY_DYE = Util.makeEnumMap(DyeColor.class, Sheep::createSheepColor);
+    private static final DyeColor DEFAULT_COLOR = DyeColor.WHITE;
+    private static final boolean DEFAULT_SHEARED = false;
     private int eatAnimationTick;
     private EatBlockGoal eatBlockGoal;
 
@@ -207,8 +209,8 @@ public class Sheep extends Animal implements Shearable {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setSheared(compoundTag.getBoolean("Sheared"));
-        this.setColor(compoundTag.read("Color", DyeColor.LEGACY_ID_CODEC).orElse(DyeColor.WHITE));
+        this.setSheared(compoundTag.getBooleanOr("Sheared", false));
+        this.setColor(compoundTag.read("Color", DyeColor.LEGACY_ID_CODEC).orElse(DEFAULT_COLOR));
     }
 
     @Override

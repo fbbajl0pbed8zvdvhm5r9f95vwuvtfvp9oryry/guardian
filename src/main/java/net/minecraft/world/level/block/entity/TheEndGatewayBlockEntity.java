@@ -31,11 +31,13 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     private static final int ATTENTION_INTERVAL = 2400;
     private static final int EVENT_COOLDOWN = 1;
     private static final int GATEWAY_HEIGHT_ABOVE_SURFACE = 10;
-    private long age;
+    private static final long DEFAULT_AGE = 0L;
+    private static final boolean DEFAULT_EXACT_TELEPORT = false;
+    private long age = 0L;
     private int teleportCooldown;
     @Nullable
     private BlockPos exitPortal;
-    private boolean exactTeleport;
+    private boolean exactTeleport = false;
 
     public TheEndGatewayBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(BlockEntityType.END_GATEWAY, blockPos, blockState);
@@ -54,9 +56,9 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     @Override
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
-        this.age = compoundTag.getLong("Age");
+        this.age = compoundTag.getLongOr("Age", 0L);
         this.exitPortal = compoundTag.read("exit_portal", BlockPos.CODEC).filter(Level::isInSpawnableBounds).orElse(null);
-        this.exactTeleport = compoundTag.getBoolean("ExactTeleport");
+        this.exactTeleport = compoundTag.getBooleanOr("ExactTeleport", false);
     }
 
     public static void beamAnimationTick(Level level, BlockPos blockPos, BlockState blockState, TheEndGatewayBlockEntity theEndGatewayBlockEntity) {

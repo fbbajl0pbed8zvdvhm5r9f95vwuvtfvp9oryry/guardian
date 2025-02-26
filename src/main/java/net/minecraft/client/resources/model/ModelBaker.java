@@ -9,5 +9,13 @@ public interface ModelBaker {
     ResolvedModel getModel(ResourceLocation resourceLocation);
 
     SpriteGetter sprites();
+
+    <T> T compute(ModelBaker.SharedOperationKey<T> sharedOperationKey);
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    interface SharedOperationKey<T> {
+        T compute(ModelBaker modelBaker);
+    }
 }
 

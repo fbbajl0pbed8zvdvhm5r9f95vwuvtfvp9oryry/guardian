@@ -39,17 +39,14 @@ public class ServerList {
                 return;
             }
 
-            ListTag listTag = compoundTag.getList("servers", 10);
-
-            for (int i = 0; i < listTag.size(); i++) {
-                CompoundTag compoundTag2 = listTag.getCompound(i);
-                ServerData serverData = ServerData.read(compoundTag2);
-                if (compoundTag2.getBoolean("hidden")) {
+            compoundTag.getListOrEmpty("servers").compoundStream().forEach(compoundTagx -> {
+                ServerData serverData = ServerData.read(compoundTagx);
+                if (compoundTagx.getBooleanOr("hidden", false)) {
                     this.hiddenServerList.add(serverData);
                 } else {
                     this.serverList.add(serverData);
                 }
-            }
+            });
         } catch (Exception exception) {
             LOGGER.error("Couldn't load server list", exception);
         }

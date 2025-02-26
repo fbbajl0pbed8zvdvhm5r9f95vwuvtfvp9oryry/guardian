@@ -591,7 +591,7 @@ public class LevelChunk extends ChunkAccess {
     private BlockEntity promotePendingBlockEntity(BlockPos blockPos, CompoundTag compoundTag) {
         BlockState blockState = this.getBlockState(blockPos);
         BlockEntity blockEntity;
-        if ("DUMMY".equals(compoundTag.getString("id"))) {
+        if ("DUMMY".equals(compoundTag.getStringOr("id", ""))) {
             if (blockState.hasBlockEntity()) {
                 blockEntity = ((EntityBlock)blockState.getBlock()).newBlockEntity(blockPos, blockState);
             } else {

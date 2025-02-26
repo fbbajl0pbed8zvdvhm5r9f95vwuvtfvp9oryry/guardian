@@ -52,6 +52,7 @@ public class Ocelot extends Animal {
     public static final double WALK_SPEED_MOD = 0.8;
     public static final double SPRINT_SPEED_MOD = 1.33;
     private static final EntityDataAccessor<Boolean> DATA_TRUSTING = SynchedEntityData.defineId(Ocelot.class, EntityDataSerializers.BOOLEAN);
+    private static final boolean DEFAULT_TRUSTING = false;
     @Nullable
     private Ocelot.OcelotAvoidEntityGoal<Player> ocelotAvoidPlayersGoal;
     @Nullable
@@ -80,7 +81,7 @@ public class Ocelot extends Animal {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setTrusting(compoundTag.getBoolean("Trusting"));
+        this.setTrusting(compoundTag.getBooleanOr("Trusting", false));
     }
 
     @Override

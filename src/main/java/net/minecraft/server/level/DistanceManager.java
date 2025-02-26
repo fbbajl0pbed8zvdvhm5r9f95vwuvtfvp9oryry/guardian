@@ -170,11 +170,11 @@ public abstract class DistanceManager {
         }
     }
 
-    public void forEachBlockTickingChunks(LongConsumer longConsumer) {
+    public void forEachEntityTickingChunk(LongConsumer longConsumer) {
         for (Entry entry : Long2ByteMaps.fastIterable(this.simulationChunkTracker.chunks)) {
             byte b = entry.getByteValue();
             long l = entry.getLongKey();
-            if (ChunkLevel.isBlockTicking(b)) {
+            if (ChunkLevel.isEntityTicking(b)) {
                 longConsumer.accept(l);
             }
         }

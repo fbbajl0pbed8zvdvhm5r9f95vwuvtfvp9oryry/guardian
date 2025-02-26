@@ -666,7 +666,7 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addDefaultOres(builder2);
         BiomeDefaultFeatures.addMangroveSwampDisks(builder2);
         BiomeDefaultFeatures.addMangroveSwampVegetation(builder2);
-        builder2.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, AquaticPlacements.SEAGRASS_SWAMP);
+        BiomeDefaultFeatures.addMangroveSwampExtraVegetation(builder2);
         Music music = Musics.createGameMusic(SoundEvents.MUSIC_BIOME_SWAMP);
         return new Biome.BiomeBuilder()
             .hasPrecipitation(true)

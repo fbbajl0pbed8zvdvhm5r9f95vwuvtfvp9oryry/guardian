@@ -53,7 +53,8 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
         int2ObjectOpenHashMap.put(3, SoundEvents.WARDEN_NEARBY_CLOSEST);
         int2ObjectOpenHashMap.put(4, SoundEvents.WARDEN_LISTENING_ANGRY);
     });
-    private int warningLevel;
+    private static final int DEFAULT_WARNING_LEVEL = 0;
+    private int warningLevel = 0;
     private final VibrationSystem.User vibrationUser = new SculkShriekerBlockEntity.VibrationUser();
     private VibrationSystem.Data vibrationData = new VibrationSystem.Data();
     private final VibrationSystem.Listener vibrationListener = new VibrationSystem.Listener(this);
@@ -75,10 +76,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
     @Override
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
-        if (compoundTag.contains("warning_level", 99)) {
-            this.warningLevel = compoundTag.getInt("warning_level");
-        }
-
+        this.warningLevel = compoundTag.getIntOr("warning_level", 0);
         RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
         this.vibrationData = compoundTag.read("listener", VibrationSystem.Data.CODEC, registryOps).orElseGet(VibrationSystem.Data::new);
     }

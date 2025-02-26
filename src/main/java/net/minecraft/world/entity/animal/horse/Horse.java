@@ -40,6 +40,7 @@ public class Horse extends AbstractHorse {
         .getDimensions()
         .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, EntityType.HORSE.getHeight() + 0.125F, 0.0F))
         .scale(0.5F);
+    private static final int DEFAULT_VARIANT = 0;
 
     public Horse(EntityType<? extends Horse> entityType, Level level) {
         super(entityType, level);
@@ -67,7 +68,7 @@ public class Horse extends AbstractHorse {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setTypeVariant(compoundTag.getInt("Variant"));
+        this.setTypeVariant(compoundTag.getIntOr("Variant", 0));
     }
 
     private void setTypeVariant(int i) {

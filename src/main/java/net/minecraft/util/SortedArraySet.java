@@ -7,6 +7,7 @@ import java.util.Comparator;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 
 public class SortedArraySet<T> extends AbstractSet<T> {
     private static final int DEFAULT_INITIAL_CAPACITY = 10;
@@ -66,7 +67,7 @@ public class SortedArraySet<T> extends AbstractSet<T> {
     private void grow(int i) {
         if (i > this.contents.length) {
             if (this.contents != ObjectArrays.DEFAULT_EMPTY_ARRAY) {
-                i = (int)Math.max(Math.min((long)this.contents.length + (this.contents.length >> 1), 2147483639L), i);
+                i = Util.growByHalf(this.contents.length, i);
             } else if (i < 10) {
                 i = 10;
             }

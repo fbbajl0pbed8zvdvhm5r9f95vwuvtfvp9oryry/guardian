@@ -6,6 +6,7 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.math.Quadrant;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -37,7 +38,6 @@ import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
 import net.minecraft.client.data.models.model.TexturedModel;
-import net.minecraft.client.renderer.block.model.MultiVariant;
 import net.minecraft.client.renderer.block.model.Variant;
 import net.minecraft.client.renderer.block.model.VariantMutator;
 import net.minecraft.client.renderer.block.model.multipart.CombinedCondition;
@@ -56,6 +56,8 @@ import net.minecraft.core.FrontAndTop;
 import net.minecraft.data.BlockFamilies;
 import net.minecraft.data.BlockFamily;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.random.Weighted;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -113,7 +115,6 @@ public class BlockModelGenerators {
     public static final VariantMutator Y_ROT_90 = VariantMutator.Y_ROT.withValue(Quadrant.R90);
     public static final VariantMutator Y_ROT_180 = VariantMutator.Y_ROT.withValue(Quadrant.R180);
     public static final VariantMutator Y_ROT_270 = VariantMutator.Y_ROT.withValue(Quadrant.R270);
-    public static final VariantMutator WEIGHT_2 = VariantMutator.WEIGHT.withValue(2);
     static final Map<Block, BlockModelGenerators.BlockStateGeneratorSupplier> FULL_BLOCK_MODEL_CUSTOM_GENERATORS = Map.of(
         Blocks.STONE,
         BlockModelGenerators::createMirroredCubeGenerator,
@@ -226,11 +227,11 @@ public class BlockModelGenerators {
     }
 
     static MultiVariant variant(Variant variant) {
-        return new MultiVariant(List.of(variant));
+        return new MultiVariant(WeightedList.of(variant));
     }
 
     private static MultiVariant variants(Variant... variants) {
-        return new MultiVariant(List.of(variants));
+        return new MultiVariant(WeightedList.of(Arrays.stream(variants).map(variant -> new Weighted<>(variant, 1)).toList()));
     }
 
     static MultiVariant plainVariant(ResourceLocation resourceLocation) {
@@ -1197,7 +1198,11 @@ public class BlockModelGenerators {
     private static MultiVariant createBambooModels(int i) {
         String string = "_age" + i;
         return new MultiVariant(
-            IntStream.range(1, 5).mapToObj(ix -> plainModel(ModelLocationUtils.getModelLocation(Blocks.BAMBOO, ix + string))).collect(Collectors.toList())
+            WeightedList.of(
+                IntStream.range(1, 5)
+                    .mapToObj(ix -> new Weighted<>(plainModel(ModelLocationUtils.getModelLocation(Blocks.BAMBOO, ix + string)), 1))
+                    .collect(Collectors.toList())
+            )
         );
     }
 
@@ -1806,6 +1811,10 @@ public class BlockModelGenerators {
         Variant variant2 = plainModel(ModelLocationUtils.getModelLocation(Blocks.CHORUS_PLANT, "_noside1"));
         Variant variant3 = plainModel(ModelLocationUtils.getModelLocation(Blocks.CHORUS_PLANT, "_noside2"));
         Variant variant4 = plainModel(ModelLocationUtils.getModelLocation(Blocks.CHORUS_PLANT, "_noside3"));
+        Variant variant5 = variant.with(UV_LOCK);
+        Variant variant6 = variant2.with(UV_LOCK);
+        Variant variant7 = variant3.with(UV_LOCK);
+        Variant variant8 = variant4.with(UV_LOCK);
         this.blockStateOutput
             .accept(
                 MultiPartGenerator.multiPart(Blocks.CHORUS_PLANT)
@@ -1815,50 +1824,65 @@ public class BlockModelGenerators {
                     .with(condition().term(BlockStateProperties.WEST, true), multiVariant.with(Y_ROT_270).with(UV_LOCK))
                     .with(condition().term(BlockStateProperties.UP, true), multiVariant.with(X_ROT_270).with(UV_LOCK))
                     .with(condition().term(BlockStateProperties.DOWN, true), multiVariant.with(X_ROT_90).with(UV_LOCK))
-                    .with(condition().term(BlockStateProperties.NORTH, false), variants(variant.with(WEIGHT_2), variant2, variant3, variant4))
+                    .with(
+                        condition().term(BlockStateProperties.NORTH, false),
+                        new MultiVariant(
+                            WeightedList.of(new Weighted<>(variant, 2), new Weighted<>(variant2, 1), new Weighted<>(variant3, 1), new Weighted<>(variant4, 1))
+                        )
+                    )
                     .with(
                         condition().term(BlockStateProperties.EAST, false),
-                        variants(
-                            variant2.with(Y_ROT_90).with(UV_LOCK),
-                            variant3.with(Y_ROT_90).with(UV_LOCK),
-                            variant4.with(Y_ROT_90).with(UV_LOCK),
-                            variant.with(WEIGHT_2).with(Y_ROT_90).with(UV_LOCK)
+                        new MultiVariant(
+                            WeightedList.of(
+                                new Weighted<>(variant6.with(Y_ROT_90), 1),
+                                new Weighted<>(variant7.with(Y_ROT_90), 1),
+                                new Weighted<>(variant8.with(Y_ROT_90), 1),
+                                new Weighted<>(variant5.with(Y_ROT_90), 2)
+                            )
                         )
                     )
                     .with(
                         condition().term(BlockStateProperties.SOUTH, false),
-                        variants(
-                            variant3.with(Y_ROT_180).with(UV_LOCK),
-                            variant4.with(Y_ROT_180).with(UV_LOCK),
-                            variant.with(WEIGHT_2).with(Y_ROT_180).with(UV_LOCK),
-                            variant2.with(Y_ROT_180).with(UV_LOCK)
+                        new MultiVariant(
+                            WeightedList.of(
+                                new Weighted<>(variant7.with(Y_ROT_180), 1),
+                                new Weighted<>(variant8.with(Y_ROT_180), 1),
+                                new Weighted<>(variant5.with(Y_ROT_180), 2),
+                                new Weighted<>(variant6.with(Y_ROT_180), 1)
+                            )
                         )
                     )
                     .with(
                         condition().term(BlockStateProperties.WEST, false),
-                        variants(
-                            variant4.with(Y_ROT_270).with(UV_LOCK),
-                            variant.with(WEIGHT_2).with(Y_ROT_270).with(UV_LOCK),
-                            variant2.with(Y_ROT_270).with(UV_LOCK),
-                            variant3.with(Y_ROT_270).with(UV_LOCK)
+                        new MultiVariant(
+                            WeightedList.of(
+                                new Weighted<>(variant8.with(Y_ROT_270), 1),
+                                new Weighted<>(variant5.with(Y_ROT_270), 2),
+                                new Weighted<>(variant6.with(Y_ROT_270), 1),
+                                new Weighted<>(variant7.with(Y_ROT_270), 1)
+                            )
                         )
                     )
                     .with(
                         condition().term(BlockStateProperties.UP, false),
-                        variants(
-                            variant.with(WEIGHT_2).with(X_ROT_270).with(UV_LOCK),
-                            variant4.with(X_ROT_270).with(UV_LOCK),
-                            variant2.with(X_ROT_270).with(UV_LOCK),
-                            variant3.with(X_ROT_270).with(UV_LOCK)
+                        new MultiVariant(
+                            WeightedList.of(
+                                new Weighted<>(variant5.with(X_ROT_270), 2),
+                                new Weighted<>(variant8.with(X_ROT_270), 1),
+                                new Weighted<>(variant6.with(X_ROT_270), 1),
+                                new Weighted<>(variant7.with(X_ROT_270), 1)
+                            )
                         )
                     )
                     .with(
                         condition().term(BlockStateProperties.DOWN, false),
-                        variants(
-                            variant4.with(X_ROT_90).with(UV_LOCK),
-                            variant3.with(X_ROT_90).with(UV_LOCK),
-                            variant2.with(X_ROT_90).with(UV_LOCK),
-                            variant.with(WEIGHT_2).with(X_ROT_90).with(UV_LOCK)
+                        new MultiVariant(
+                            WeightedList.of(
+                                new Weighted<>(variant8.with(X_ROT_90), 1),
+                                new Weighted<>(variant7.with(X_ROT_90), 1),
+                                new Weighted<>(variant6.with(X_ROT_90), 1),
+                                new Weighted<>(variant5.with(X_ROT_90), 2)
+                            )
                         )
                     )
             );

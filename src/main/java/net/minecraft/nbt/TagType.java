@@ -24,10 +24,6 @@ public interface TagType<T extends Tag> {
 
     void skip(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException;
 
-    default boolean isValue() {
-        return false;
-    }
-
     String getName();
 
     String getPrettyName();

@@ -78,7 +78,6 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T, It
                 .renderModel(
                     poseStack.last(),
                     multiBufferSource.getBuffer(RenderType.entitySolidZOffsetForward(TextureAtlas.LOCATION_BLOCKS)),
-                    blockState,
                     blockStateModel,
                     1.0F,
                     1.0F,

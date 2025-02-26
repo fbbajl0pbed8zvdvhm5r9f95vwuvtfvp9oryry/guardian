@@ -60,6 +60,7 @@ public class EnderDragon extends Mob implements Enemy {
     private static final float SITTING_ALLOWED_DAMAGE_PERCENTAGE = 0.25F;
     private static final String DRAGON_DEATH_TIME_KEY = "DragonDeathTime";
     private static final String DRAGON_PHASE_KEY = "DragonPhase";
+    private static final int DEFAULT_DEATH_TIME = 0;
     public final DragonFlightHistory flightHistory = new DragonFlightHistory();
     private final EnderDragonPart[] subEntities;
     public final EnderDragonPart head;
@@ -73,7 +74,7 @@ public class EnderDragon extends Mob implements Enemy {
     public float oFlapTime;
     public float flapTime;
     public boolean inWall;
-    public int dragonDeathTime;
+    public int dragonDeathTime = 0;
     public float yRotA;
     @Nullable
     public EndCrystal nearestCrystal;
@@ -738,13 +739,8 @@ public class EnderDragon extends Mob implements Enemy {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        if (compoundTag.contains("DragonPhase")) {
-            this.phaseManager.setPhase(EnderDragonPhase.getById(compoundTag.getInt("DragonPhase")));
-        }
-
-        if (compoundTag.contains("DragonDeathTime")) {
-            this.dragonDeathTime = compoundTag.getInt("DragonDeathTime");
-        }
+        compoundTag.getInt("DragonPhase").ifPresent(integer -> this.phaseManager.setPhase(EnderDragonPhase.getById(integer)));
+        this.dragonDeathTime = compoundTag.getIntOr("DragonDeathTime", 0);
     }
 
     @Override

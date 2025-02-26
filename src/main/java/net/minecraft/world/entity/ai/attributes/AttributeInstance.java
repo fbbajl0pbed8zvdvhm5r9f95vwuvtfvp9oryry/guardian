@@ -3,6 +3,7 @@ package net.minecraft.world.entity.ai.attributes;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
+import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Collection;
@@ -12,14 +13,15 @@ import java.util.Set;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
 public class AttributeInstance {
     private static final String BASE_FIELD = "base";
     private static final String MODIFIERS_FIELD = "modifiers";
     public static final String ID_FIELD = "id";
+    public static final Codec<Holder<Attribute>> TYPE_CODEC = BuiltInRegistries.ATTRIBUTE.holderByNameCodec();
     private final Holder<Attribute> attribute;
     private final Map<AttributeModifier.Operation, Map<ResourceLocation, AttributeModifier>> modifiersByOperation = Maps.newEnumMap(
         AttributeModifier.Operation.class
@@ -187,10 +189,7 @@ public class AttributeInstance {
 
     public CompoundTag save() {
         CompoundTag compoundTag = new CompoundTag();
-        ResourceKey<Attribute> resourceKey = this.attribute
-            .unwrapKey()
-            .orElseThrow(() -> new IllegalStateException("Tried to serialize unregistered attribute"));
-        compoundTag.putString("id", resourceKey.location().toString());
+        compoundTag.store("id", TYPE_CODEC, this.attribute);
         compoundTag.putDouble("base", this.baseValue);
         if (!this.permanentModifiers.isEmpty()) {
             compoundTag.store("modifiers", AttributeModifier.CODEC.listOf(), List.copyOf(this.permanentModifiers.values()));
@@ -200,7 +199,7 @@ public class AttributeInstance {
     }
 
     public void load(CompoundTag compoundTag) {
-        this.baseValue = compoundTag.getDouble("base");
+        this.baseValue = compoundTag.getDoubleOr("base", 0.0);
 
         for (AttributeModifier attributeModifier : compoundTag.read("modifiers", AttributeModifier.CODEC.listOf()).orElse(List.of())) {
             this.modifierById.put(attributeModifier.id(), attributeModifier);

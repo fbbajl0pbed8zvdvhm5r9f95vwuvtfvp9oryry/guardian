@@ -250,13 +250,9 @@ public class LocalPlayer extends AbstractClientPlayer {
             boolean bl2 = g != 0.0 || h != 0.0;
             if (bl && bl2) {
                 this.connection
-                    .send(
-                        new ServerboundMovePlayerPacket.PosRot(
-                            this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot(), this.onGround(), this.horizontalCollision
-                        )
-                    );
+                    .send(new ServerboundMovePlayerPacket.PosRot(this.position(), this.getYRot(), this.getXRot(), this.onGround(), this.horizontalCollision));
             } else if (bl) {
-                this.connection.send(new ServerboundMovePlayerPacket.Pos(this.getX(), this.getY(), this.getZ(), this.onGround(), this.horizontalCollision));
+                this.connection.send(new ServerboundMovePlayerPacket.Pos(this.position(), this.onGround(), this.horizontalCollision));
             } else if (bl2) {
                 this.connection.send(new ServerboundMovePlayerPacket.Rot(this.getYRot(), this.getXRot(), this.onGround(), this.horizontalCollision));
             } else if (this.lastOnGround != this.onGround() || this.lastHorizontalCollision != this.horizontalCollision) {
@@ -732,7 +728,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             this.moveTowardsClosestSpace(this.getX() + this.getBbWidth() * 0.35, this.getZ() + this.getBbWidth() * 0.35);
         }
 
-        if (bl2 || this.isUsingItem() && !this.isPassenger()) {
+        if (bl2 || this.isUsingItem() && !this.isPassenger() || this.input.keyPresses.backward()) {
             this.sprintTriggerTime = 0;
         }
 

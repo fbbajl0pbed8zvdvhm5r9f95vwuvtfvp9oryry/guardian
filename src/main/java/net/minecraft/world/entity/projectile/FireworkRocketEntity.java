@@ -43,8 +43,11 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
         FireworkRocketEntity.class, EntityDataSerializers.OPTIONAL_UNSIGNED_INT
     );
     private static final EntityDataAccessor<Boolean> DATA_SHOT_AT_ANGLE = SynchedEntityData.defineId(FireworkRocketEntity.class, EntityDataSerializers.BOOLEAN);
-    private int life;
-    private int lifetime;
+    private static final int DEFAULT_LIFE = 0;
+    private static final int DEFAULT_LIFE_TIME = 0;
+    private static final boolean DEFAULT_SHOT_AT_ANGLE = false;
+    private int life = 0;
+    private int lifetime = 0;
     @Nullable
     private LivingEntity attachedToEntity;
 
@@ -284,13 +287,11 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.life = compoundTag.getInt("Life");
-        this.lifetime = compoundTag.getInt("LifeTime");
+        this.life = compoundTag.getIntOr("Life", 0);
+        this.lifetime = compoundTag.getIntOr("LifeTime", 0);
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         this.entityData.set(DATA_ID_FIREWORKS_ITEM, compoundTag.read("FireworksItem", ItemStack.CODEC, registryOps).orElse(getDefaultItem()));
-        if (compoundTag.contains("ShotAtAngle")) {
-            this.entityData.set(DATA_SHOT_AT_ANGLE, compoundTag.getBoolean("ShotAtAngle"));
-        }
+        this.entityData.set(DATA_SHOT_AT_ANGLE, compoundTag.getBooleanOr("ShotAtAngle", false));
     }
 
     private List<FireworkExplosion> getExplosions() {

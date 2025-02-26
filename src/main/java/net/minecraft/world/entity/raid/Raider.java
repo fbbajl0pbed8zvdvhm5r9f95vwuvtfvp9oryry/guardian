@@ -45,10 +45,12 @@ public abstract class Raider extends PatrollingMonster {
     static final Predicate<ItemEntity> ALLOWED_ITEMS = itemEntity -> !itemEntity.hasPickUpDelay()
         && itemEntity.isAlive()
         && ItemStack.matches(itemEntity.getItem(), Raid.getOminousBannerInstance(itemEntity.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)));
+    private static final int DEFAULT_WAVE = 0;
+    private static final boolean DEFAULT_CAN_JOIN_RAID = false;
     @Nullable
     protected Raid raid;
-    private int wave;
-    private boolean canJoinRaid;
+    private int wave = 0;
+    private boolean canJoinRaid = false;
     private int ticksOutsideRaid;
 
     protected Raider(EntityType<? extends Raider> entityType, Level level) {
@@ -191,16 +193,18 @@ public abstract class Raider extends PatrollingMonster {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.wave = compoundTag.getInt("Wave");
-        this.canJoinRaid = compoundTag.getBoolean("CanJoinRaid");
-        if (compoundTag.contains("RaidId", 3) && this.level() instanceof ServerLevel serverLevel) {
-            this.raid = serverLevel.getRaids().get(compoundTag.getInt("RaidId"));
-            if (this.raid != null) {
-                this.raid.addWaveMob(serverLevel, this.wave, this, false);
-                if (this.isPatrolLeader()) {
-                    this.raid.setLeader(this.wave, this);
+        this.wave = compoundTag.getIntOr("Wave", 0);
+        this.canJoinRaid = compoundTag.getBooleanOr("CanJoinRaid", false);
+        if (this.level() instanceof ServerLevel serverLevel) {
+            compoundTag.getInt("RaidId").ifPresent(integer -> {
+                this.raid = serverLevel.getRaids().get(integer);
+                if (this.raid != null) {
+                    this.raid.addWaveMob(serverLevel, this.wave, this, false);
+                    if (this.isPatrolLeader()) {
+                        this.raid.setLeader(this.wave, this);
+                    }
                 }
-            }
+            });
         }
     }
 

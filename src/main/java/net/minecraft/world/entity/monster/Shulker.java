@@ -73,6 +73,8 @@ public class Shulker extends AbstractGolem implements Enemy {
     private static final int OTHER_SHULKER_SCAN_RADIUS = 8;
     private static final int OTHER_SHULKER_LIMIT = 5;
     private static final float PEEK_PER_TICK = 0.05F;
+    private static final byte DEFAULT_PEEK = 0;
+    private static final Direction DEFAULT_ATTACH_FACE = Direction.DOWN;
     static final Vector3f FORWARD = Util.make(() -> {
         Vec3i vec3i = Direction.SOUTH.getUnitVec3i();
         return new Vector3f(vec3i.getX(), vec3i.getY(), vec3i.getZ());
@@ -137,7 +139,7 @@ public class Shulker extends AbstractGolem implements Enemy {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_ATTACH_FACE_ID, Direction.DOWN);
+        builder.define(DATA_ATTACH_FACE_ID, DEFAULT_ATTACH_FACE);
         builder.define(DATA_PEEK_ID, (byte)0);
         builder.define(DATA_COLOR_ID, (byte)16);
     }
@@ -154,11 +156,9 @@ public class Shulker extends AbstractGolem implements Enemy {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setAttachFace(compoundTag.read("AttachFace", Direction.LEGACY_ID_CODEC).orElse(Direction.DOWN));
-        this.entityData.set(DATA_PEEK_ID, compoundTag.getByte("Peek"));
-        if (compoundTag.contains("Color", 99)) {
-            this.entityData.set(DATA_COLOR_ID, compoundTag.getByte("Color"));
-        }
+        this.setAttachFace(compoundTag.read("AttachFace", Direction.LEGACY_ID_CODEC).orElse(DEFAULT_ATTACH_FACE));
+        this.entityData.set(DATA_PEEK_ID, compoundTag.getByteOr("Peek", (byte)0));
+        this.entityData.set(DATA_COLOR_ID, compoundTag.getByteOr("Color", (byte)16));
     }
 
     @Override

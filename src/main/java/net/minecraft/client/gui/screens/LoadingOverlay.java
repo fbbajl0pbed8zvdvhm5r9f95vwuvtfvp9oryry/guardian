@@ -1,7 +1,7 @@
 package net.minecraft.client.gui.screens;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Optional;
@@ -93,30 +93,26 @@ public class LoadingOverlay extends Overlay {
             o = Mth.clamp(h, 0.0F, 1.0F);
         } else {
             int r = BRAND_BACKGROUND.getAsInt();
-            float s = (r >> 16 & 0xFF) / 255.0F;
-            float t = (r >> 8 & 0xFF) / 255.0F;
-            float u = (r & 0xFF) / 255.0F;
-            GlStateManager._clearColor(s, t, u, 1.0F);
-            GlStateManager._clear(16384);
+            RenderSystem.getDevice().createCommandEncoder().clearColorTexture(this.minecraft.getMainRenderTarget().getColorTexture(), r);
             o = 1.0F;
         }
 
-        int w = (int)(guiGraphics.guiWidth() * 0.5);
-        int x = (int)(guiGraphics.guiHeight() * 0.5);
+        int t = (int)(guiGraphics.guiWidth() * 0.5);
+        int u = (int)(guiGraphics.guiHeight() * 0.5);
         double d = Math.min(guiGraphics.guiWidth() * 0.75, guiGraphics.guiHeight()) * 0.25;
-        int y = (int)(d * 0.5);
+        int v = (int)(d * 0.5);
         double e = d * 4.0;
-        int z = (int)(e * 0.5);
-        int ab = ARGB.white(o);
+        int w = (int)(e * 0.5);
+        int x = ARGB.white(o);
         guiGraphics.blit(
-            resourceLocation -> RenderType.mojangLogo(), MOJANG_STUDIOS_LOGO_LOCATION, w - z, x - y, -0.0625F, 0.0F, z, (int)d, 120, 60, 120, 120, ab
+            resourceLocation -> RenderType.mojangLogo(), MOJANG_STUDIOS_LOGO_LOCATION, t - w, u - v, -0.0625F, 0.0F, w, (int)d, 120, 60, 120, 120, x
         );
-        guiGraphics.blit(resourceLocation -> RenderType.mojangLogo(), MOJANG_STUDIOS_LOGO_LOCATION, w, x - y, 0.0625F, 60.0F, z, (int)d, 120, 60, 120, 120, ab);
-        int bb = (int)(guiGraphics.guiHeight() * 0.8325);
-        float cb = this.reload.getActualProgress();
-        this.currentProgress = Mth.clamp(this.currentProgress * 0.95F + cb * 0.050000012F, 0.0F, 1.0F);
+        guiGraphics.blit(resourceLocation -> RenderType.mojangLogo(), MOJANG_STUDIOS_LOGO_LOCATION, t, u - v, 0.0625F, 60.0F, w, (int)d, 120, 60, 120, 120, x);
+        int y = (int)(guiGraphics.guiHeight() * 0.8325);
+        float z = this.reload.getActualProgress();
+        this.currentProgress = Mth.clamp(this.currentProgress * 0.95F + z * 0.050000012F, 0.0F, 1.0F);
         if (g < 1.0F) {
-            this.drawProgressBar(guiGraphics, k / 2 - z, bb - 5, k / 2 + z, bb + 5, 1.0F - Mth.clamp(g, 0.0F, 1.0F));
+            this.drawProgressBar(guiGraphics, k / 2 - w, y - 5, k / 2 + w, y + 5, 1.0F - Mth.clamp(g, 0.0F, 1.0F));
         }
 
         if (g >= 2.0F) {

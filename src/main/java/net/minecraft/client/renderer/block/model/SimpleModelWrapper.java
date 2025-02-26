@@ -11,11 +11,9 @@ import net.minecraft.client.resources.model.QuadCollection;
 import net.minecraft.client.resources.model.ResolvedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
-public record SimpleModelWrapper(QuadCollection quads, boolean useAmbientOcclusion, TextureAtlasSprite particleIcon) implements BlockStateModel {
+public record SimpleModelWrapper(QuadCollection quads, boolean useAmbientOcclusion, TextureAtlasSprite particleIcon) implements BlockModelPart {
     public static SimpleModelWrapper bake(ModelBaker modelBaker, ResourceLocation resourceLocation, ModelState modelState) {
         ResolvedModel resolvedModel = modelBaker.getModel(resourceLocation);
         TextureSlots textureSlots = resolvedModel.getTopTextureSlots();
@@ -26,7 +24,7 @@ public record SimpleModelWrapper(QuadCollection quads, boolean useAmbientOcclusi
     }
 
     @Override
-    public List<BakedQuad> getQuads(@Nullable BlockState blockState, @Nullable Direction direction, RandomSource randomSource) {
+    public List<BakedQuad> getQuads(@Nullable Direction direction) {
         return this.quads.getQuads(direction);
     }
 }

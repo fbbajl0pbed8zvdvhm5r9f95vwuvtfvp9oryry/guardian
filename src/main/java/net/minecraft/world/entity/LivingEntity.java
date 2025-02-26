@@ -753,9 +753,9 @@ public abstract class LivingEntity extends Entity implements Attackable {
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
-        this.internalSetAbsorptionAmount(compoundTag.getFloat("AbsorptionAmount"));
-        if (compoundTag.contains("attributes", 9) && this.level() != null && !this.level().isClientSide) {
-            this.getAttributes().load(compoundTag.getList("attributes", 10));
+        this.internalSetAbsorptionAmount(compoundTag.getFloatOr("AbsorptionAmount", 0.0F));
+        if (this.level() != null && !this.level().isClientSide) {
+            compoundTag.getList("attributes").ifPresent(this.getAttributes()::load);
         }
 
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
@@ -766,27 +766,19 @@ public abstract class LivingEntity extends Entity implements Attackable {
             this.activeEffects.put(mobEffectInstance.getEffect(), mobEffectInstance);
         }
 
-        if (compoundTag.contains("Health", 99)) {
-            this.setHealth(compoundTag.getFloat("Health"));
-        }
-
-        this.hurtTime = compoundTag.getShort("HurtTime");
-        this.deathTime = compoundTag.getShort("DeathTime");
-        this.lastHurtByMobTimestamp = compoundTag.getInt("HurtByTimestamp");
-        if (compoundTag.contains("Team", 8)) {
-            String string = compoundTag.getString("Team");
+        this.setHealth(compoundTag.getFloatOr("Health", this.getMaxHealth()));
+        this.hurtTime = compoundTag.getShortOr("HurtTime", (short)0);
+        this.deathTime = compoundTag.getShortOr("DeathTime", (short)0);
+        this.lastHurtByMobTimestamp = compoundTag.getIntOr("HurtByTimestamp", 0);
+        compoundTag.getString("Team").ifPresent(string -> {
             Scoreboard scoreboard = this.level().getScoreboard();
             PlayerTeam playerTeam = scoreboard.getPlayerTeam(string);
             boolean bl = playerTeam != null && scoreboard.addPlayerToTeam(this.getStringUUID(), playerTeam);
             if (!bl) {
                 LOGGER.warn("Unable to add mob to team \"{}\" (that team probably doesn't exist)", string);
             }
-        }
-
-        if (compoundTag.getBoolean("FallFlying")) {
-            this.setSharedFlag(7, true);
-        }
-
+        });
+        this.setSharedFlag(7, compoundTag.getBooleanOr("FallFlying", false));
         compoundTag.read("sleeping_pos", BlockPos.CODEC).ifPresentOrElse(blockPos -> {
             this.setSleepingPos(blockPos);
             this.entityData.set(DATA_POSE, Pose.SLEEPING);
@@ -794,14 +786,11 @@ public abstract class LivingEntity extends Entity implements Attackable {
                 this.setPosToBed(blockPos);
             }
         }, this::clearSleepingPos);
-        if (compoundTag.contains("Brain", 10)) {
-            this.brain = this.makeBrain(new Dynamic<>(NbtOps.INSTANCE, compoundTag.get("Brain")));
-        }
-
+        compoundTag.getCompound("Brain").ifPresent(compoundTagx -> this.brain = this.makeBrain(new Dynamic<>(NbtOps.INSTANCE, compoundTagx)));
         this.lastHurtByPlayer = EntityReference.read(compoundTag, "last_hurt_by_player");
-        this.lastHurtByPlayerMemoryTime = compoundTag.getInt("last_hurt_by_player_memory_time");
+        this.lastHurtByPlayerMemoryTime = compoundTag.getIntOr("last_hurt_by_player_memory_time", 0);
         this.lastHurtByMob = EntityReference.read(compoundTag, "last_hurt_by_mob");
-        this.lastHurtByMobTimestamp = compoundTag.getInt("ticks_since_last_hurt_by_mob") + this.tickCount;
+        this.lastHurtByMobTimestamp = compoundTag.getIntOr("ticks_since_last_hurt_by_mob", 0) + this.tickCount;
         this.equipment.setAll(compoundTag.read("equipment", EntityEquipment.CODEC, registryOps).orElseGet(EntityEquipment::new));
     }
 

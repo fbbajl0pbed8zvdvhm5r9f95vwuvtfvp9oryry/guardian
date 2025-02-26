@@ -778,6 +778,7 @@ public class Blocks {
             .instabreak()
             .sound(SoundType.GRASS)
             .ignitedByLava()
+            .offsetType(BlockBehaviour.OffsetType.XYZ)
             .pushReaction(PushReaction.DESTROY)
     );
     public static final Block TALL_DRY_GRASS = register(
@@ -790,6 +791,7 @@ public class Blocks {
             .instabreak()
             .sound(SoundType.GRASS)
             .ignitedByLava()
+            .offsetType(BlockBehaviour.OffsetType.XYZ)
             .pushReaction(PushReaction.DESTROY)
     );
     public static final Block SEAGRASS = register(
@@ -6616,7 +6618,12 @@ public class Blocks {
     public static final Block LEAF_LITTER = register(
         "leaf_litter",
         LeafLitterBlock::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).noCollission().sound(SoundType.LEAF_LITTER).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_BROWN)
+            .replaceable()
+            .noCollission()
+            .sound(SoundType.LEAF_LITTER)
+            .pushReaction(PushReaction.DESTROY)
     );
     public static final Block MOSS_BLOCK = register(
         "moss_block",

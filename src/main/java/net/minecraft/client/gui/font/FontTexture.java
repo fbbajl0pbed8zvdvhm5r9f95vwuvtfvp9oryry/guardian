@@ -2,8 +2,8 @@ package net.minecraft.client.gui.font;
 
 import com.mojang.blaze3d.font.SheetGlyphInfo;
 import com.mojang.blaze3d.platform.TextureUtil;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.TextureFormat;
 import java.nio.file.Path;
 import java.util.function.Supplier;
@@ -25,7 +25,7 @@ public class FontTexture extends AbstractTexture implements Dumpable {
     public FontTexture(Supplier<String> supplier, GlyphRenderTypes glyphRenderTypes, boolean bl) {
         this.colored = bl;
         this.root = new FontTexture.Node(0, 0, 256, 256);
-        this.texture = new GpuTexture(supplier, bl ? TextureFormat.RGBA8 : TextureFormat.RED8, 256, 256, 1);
+        this.texture = RenderSystem.getDevice().createTexture(supplier, bl ? TextureFormat.RGBA8 : TextureFormat.RED8, 256, 256, 1);
         this.texture.setTextureFilter(FilterMode.NEAREST, false);
         this.renderTypes = glyphRenderTypes;
     }
@@ -37,7 +37,6 @@ public class FontTexture extends AbstractTexture implements Dumpable {
         } else {
             FontTexture.Node node = this.root.insert(sheetGlyphInfo);
             if (node != null && this.texture != null) {
-                this.texture.bind();
                 sheetGlyphInfo.upload(node.x, node.y, this.texture);
                 float f = 256.0F;
                 float g = 256.0F;

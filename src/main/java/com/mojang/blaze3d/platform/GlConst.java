@@ -1,6 +1,13 @@
 package com.mojang.blaze3d.platform;
 
 import com.mojang.blaze3d.DontObfuscate;
+import com.mojang.blaze3d.buffers.BufferType;
+import com.mojang.blaze3d.buffers.BufferUsage;
+import com.mojang.blaze3d.shaders.ShaderType;
+import com.mojang.blaze3d.textures.AddressMode;
+import com.mojang.blaze3d.textures.TextureFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -22,6 +29,7 @@ public class GlConst {
     public static final int GL_MAP_READ_BIT = 1;
     public static final int GL_EQUAL = 514;
     public static final int GL_LEQUAL = 515;
+    public static final int GL_LESS = 513;
     public static final int GL_GREATER = 516;
     public static final int GL_GEQUAL = 518;
     public static final int GL_ALWAYS = 519;
@@ -126,5 +134,166 @@ public class GlConst {
     public static final int GL_R8 = 33321;
     public static final int GL_RED = 6403;
     public static final int GL_OUT_OF_MEMORY = 1285;
+
+    public static int toGl(DepthTestFunction depthTestFunction) {
+        return switch (depthTestFunction) {
+            case NO_DEPTH_TEST -> 519;
+            case EQUAL_DEPTH_TEST -> 514;
+            case LESS_DEPTH_TEST -> 513;
+            case GREATER_DEPTH_TEST -> 516;
+            default -> 515;
+        };
+    }
+
+    public static int toGl(PolygonMode polygonMode) {
+        return switch (polygonMode) {
+            case WIREFRAME -> 6913;
+            default -> 6914;
+        };
+    }
+
+    public static int toGl(DestFactor destFactor) {
+        return switch (destFactor) {
+            case CONSTANT_ALPHA -> 32771;
+            case CONSTANT_COLOR -> 32769;
+            case DST_ALPHA -> 772;
+            case DST_COLOR -> 774;
+            case ONE -> 1;
+            case ONE_MINUS_CONSTANT_ALPHA -> 32772;
+            case ONE_MINUS_CONSTANT_COLOR -> 32770;
+            case ONE_MINUS_DST_ALPHA -> 773;
+            case ONE_MINUS_DST_COLOR -> 775;
+            case ONE_MINUS_SRC_ALPHA -> 771;
+            case ONE_MINUS_SRC_COLOR -> 769;
+            case SRC_ALPHA -> 770;
+            case SRC_COLOR -> 768;
+            case ZERO -> 0;
+        };
+    }
+
+    public static int toGl(SourceFactor sourceFactor) {
+        return switch (sourceFactor) {
+            case CONSTANT_ALPHA -> 32771;
+            case CONSTANT_COLOR -> 32769;
+            case DST_ALPHA -> 772;
+            case DST_COLOR -> 774;
+            case ONE -> 1;
+            case ONE_MINUS_CONSTANT_ALPHA -> 32772;
+            case ONE_MINUS_CONSTANT_COLOR -> 32770;
+            case ONE_MINUS_DST_ALPHA -> 773;
+            case ONE_MINUS_DST_COLOR -> 775;
+            case ONE_MINUS_SRC_ALPHA -> 771;
+            case ONE_MINUS_SRC_COLOR -> 769;
+            case SRC_ALPHA -> 770;
+            case SRC_ALPHA_SATURATE -> 776;
+            case SRC_COLOR -> 768;
+            case ZERO -> 0;
+        };
+    }
+
+    public static int toGl(BufferType bufferType) {
+        return switch (bufferType) {
+            case VERTICES -> 34962;
+            case INDICES -> 34963;
+            case PIXEL_PACK -> 35051;
+            case COPY_READ -> 36662;
+            case COPY_WRITE -> 36663;
+            case PIXEL_UNPACK -> 35052;
+            case UNIFORM -> 35345;
+        };
+    }
+
+    public static int toGl(VertexFormat.Mode mode) {
+        return switch (mode) {
+            case LINES -> 4;
+            case LINE_STRIP -> 5;
+            case DEBUG_LINES -> 1;
+            case DEBUG_LINE_STRIP -> 3;
+            case TRIANGLES -> 4;
+            case TRIANGLE_STRIP -> 5;
+            case TRIANGLE_FAN -> 6;
+            case QUADS -> 4;
+        };
+    }
+
+    public static int toGl(VertexFormat.IndexType indexType) {
+        return switch (indexType) {
+            case SHORT -> 5123;
+            case INT -> 5125;
+        };
+    }
+
+    public static int toGl(NativeImage.Format format) {
+        return switch (format) {
+            case RGBA -> 6408;
+            case RGB -> 6407;
+            case LUMINANCE_ALPHA -> 33319;
+            case LUMINANCE -> 6403;
+        };
+    }
+
+    public static int toGl(BufferUsage bufferUsage) {
+        return switch (bufferUsage) {
+            case DYNAMIC_WRITE -> 35048;
+            case STATIC_WRITE -> 35044;
+            case STREAM_WRITE -> 35040;
+            case STATIC_READ -> 35045;
+            case DYNAMIC_READ -> 35049;
+            case STREAM_READ -> 35041;
+            case DYNAMIC_COPY -> 35050;
+            case STATIC_COPY -> 35046;
+            case STREAM_COPY -> 35042;
+        };
+    }
+
+    public static int toGl(AddressMode addressMode) {
+        return switch (addressMode) {
+            case REPEAT -> 10497;
+            case CLAMP_TO_EDGE -> 33071;
+        };
+    }
+
+    public static int toGl(VertexFormatElement.Type type) {
+        return switch (type) {
+            case FLOAT -> 5126;
+            case UBYTE -> 5121;
+            case BYTE -> 5120;
+            case USHORT -> 5123;
+            case SHORT -> 5122;
+            case UINT -> 5125;
+            case INT -> 5124;
+        };
+    }
+
+    public static int toGlInternalId(TextureFormat textureFormat) {
+        return switch (textureFormat) {
+            case RGBA8 -> 32856;
+            case RED8 -> 33321;
+            case DEPTH32 -> 33191;
+        };
+    }
+
+    public static int toGlExternalId(TextureFormat textureFormat) {
+        return switch (textureFormat) {
+            case RGBA8 -> 6408;
+            case RED8 -> 6403;
+            case DEPTH32 -> 6402;
+        };
+    }
+
+    public static int toGlType(TextureFormat textureFormat) {
+        return switch (textureFormat) {
+            case RGBA8 -> 5121;
+            case RED8 -> 5121;
+            case DEPTH32 -> 5126;
+        };
+    }
+
+    public static int toGl(ShaderType shaderType) {
+        return switch (shaderType) {
+            case VERTEX -> 35633;
+            case FRAGMENT -> 35632;
+        };
+    }
 }
 

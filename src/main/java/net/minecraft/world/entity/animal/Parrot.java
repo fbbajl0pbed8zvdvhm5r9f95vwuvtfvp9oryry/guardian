@@ -436,7 +436,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_VARIANT_ID, 0);
+        builder.define(DATA_VARIANT_ID, Parrot.Variant.DEFAULT.id);
     }
 
     @Override
@@ -448,7 +448,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setVariant(compoundTag.read("Variant", Parrot.Variant.LEGACY_CODEC).orElse(Parrot.Variant.RED_BLUE));
+        this.setVariant(compoundTag.read("Variant", Parrot.Variant.LEGACY_CODEC).orElse(Parrot.Variant.DEFAULT));
     }
 
     @Override
@@ -522,6 +522,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         YELLOW_BLUE(3, "yellow_blue"),
         GRAY(4, "gray");
 
+        public static final Parrot.Variant DEFAULT = RED_BLUE;
         private static final IntFunction<Parrot.Variant> BY_ID = ByIdMap.continuous(Parrot.Variant::getId, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
         public static final Codec<Parrot.Variant> CODEC = StringRepresentable.fromEnum(Parrot.Variant::values);
         @Deprecated

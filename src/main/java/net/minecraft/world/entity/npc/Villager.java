@@ -105,20 +105,26 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     private static final long TIME_SINCE_SLEEPING_FOR_GOLEM_SPAWNING = 24000L;
     @VisibleForTesting
     public static final float SPEED_MODIFIER = 0.5F;
+    private static final int DEFAULT_XP = 0;
+    private static final byte DEFAULT_FOOD_LEVEL = 0;
+    private static final int DEFAULT_LAST_RESTOCK = 0;
+    private static final int DEFAULT_LAST_GOSSIP_DECAY = 0;
+    private static final int DEFAULT_RESTOCKS_TODAY = 0;
+    private static final boolean DEFAULT_ASSIGN_PROFESSION_WHEN_SPAWNED = false;
     private int updateMerchantTimer;
     private boolean increaseProfessionLevelOnUpdate;
     @Nullable
     private Player lastTradedPlayer;
     private boolean chasing;
-    private int foodLevel;
+    private int foodLevel = 0;
     private final GossipContainer gossips = new GossipContainer();
     private long lastGossipTime;
-    private long lastGossipDecayTime;
-    private int villagerXp;
-    private long lastRestockGameTime;
-    private int numberOfRestocksToday;
+    private long lastGossipDecayTime = 0L;
+    private int villagerXp = 0;
+    private long lastRestockGameTime = 0L;
+    private int numberOfRestocksToday = 0;
     private long lastRestockCheckDayTime;
-    private boolean assignProfessionWhenSpawned;
+    private boolean assignProfessionWhenSpawned = false;
     private static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
         MemoryModuleType.HOME,
         MemoryModuleType.JOB_SITE,
@@ -520,26 +526,18 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
         this.entityData.set(DATA_VILLAGER_DATA, compoundTag.read("VillagerData", VillagerData.CODEC).orElseGet(Villager::createDefaultVillagerData));
-        if (compoundTag.contains("FoodLevel", 1)) {
-            this.foodLevel = compoundTag.getByte("FoodLevel");
-        }
-
+        this.foodLevel = compoundTag.getByteOr("FoodLevel", (byte)0);
         this.gossips.clear();
         compoundTag.read("Gossips", GossipContainer.CODEC).ifPresent(this.gossips::putAll);
-        if (compoundTag.contains("Xp", 3)) {
-            this.villagerXp = compoundTag.getInt("Xp");
-        }
-
-        this.lastRestockGameTime = compoundTag.getLong("LastRestock");
-        this.lastGossipDecayTime = compoundTag.getLong("LastGossipDecay");
+        this.villagerXp = compoundTag.getIntOr("Xp", 0);
+        this.lastRestockGameTime = compoundTag.getLongOr("LastRestock", 0L);
+        this.lastGossipDecayTime = compoundTag.getLongOr("LastGossipDecay", 0L);
         if (this.level() instanceof ServerLevel) {
             this.refreshBrain((ServerLevel)this.level());
         }
 
-        this.numberOfRestocksToday = compoundTag.getInt("RestocksToday");
-        if (compoundTag.contains("AssignProfessionWhenSpawned")) {
-            this.assignProfessionWhenSpawned = compoundTag.getBoolean("AssignProfessionWhenSpawned");
-        }
+        this.numberOfRestocksToday = compoundTag.getIntOr("RestocksToday", 0);
+        this.assignProfessionWhenSpawned = compoundTag.getBooleanOr("AssignProfessionWhenSpawned", false);
     }
 
     @Override

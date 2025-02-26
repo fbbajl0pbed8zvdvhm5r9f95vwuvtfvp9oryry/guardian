@@ -37,7 +37,8 @@ import net.minecraft.world.level.pathfinder.PathType;
 
 public abstract class Animal extends AgeableMob {
     protected static final int PARENT_AGE_AFTER_BREEDING = 6000;
-    private int inLove;
+    private static final int DEFAULT_IN_LOVE_TIME = 0;
+    private int inLove = 0;
     @Nullable
     private UUID loveCause;
 
@@ -99,7 +100,7 @@ public abstract class Animal extends AgeableMob {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.inLove = compoundTag.getInt("InLove");
+        this.inLove = compoundTag.getIntOr("InLove", 0);
         this.loveCause = compoundTag.read("LoveCause", UUIDUtil.CODEC).orElse(null);
     }
 

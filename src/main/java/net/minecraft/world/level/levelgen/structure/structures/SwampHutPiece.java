@@ -32,8 +32,8 @@ public class SwampHutPiece extends ScatteredFeaturePiece {
 
     public SwampHutPiece(CompoundTag compoundTag) {
         super(StructurePieceType.SWAMPLAND_HUT, compoundTag);
-        this.spawnedWitch = compoundTag.getBoolean("Witch");
-        this.spawnedCat = compoundTag.getBoolean("Cat");
+        this.spawnedWitch = compoundTag.getBooleanOr("Witch", false);
+        this.spawnedCat = compoundTag.getBooleanOr("Cat", false);
     }
 
     @Override

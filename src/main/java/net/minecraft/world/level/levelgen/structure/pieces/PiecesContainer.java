@@ -58,8 +58,8 @@ public record PiecesContainer(List<StructurePiece> pieces) {
         List<StructurePiece> list = Lists.newArrayList();
 
         for (int i = 0; i < listTag.size(); i++) {
-            CompoundTag compoundTag = listTag.getCompound(i);
-            String string = compoundTag.getString("id").toLowerCase(Locale.ROOT);
+            CompoundTag compoundTag = listTag.getCompoundOrEmpty(i);
+            String string = compoundTag.getStringOr("id", "").toLowerCase(Locale.ROOT);
             ResourceLocation resourceLocation = ResourceLocation.parse(string);
             ResourceLocation resourceLocation2 = RENAMES.getOrDefault(resourceLocation, resourceLocation);
             StructurePieceType structurePieceType = BuiltInRegistries.STRUCTURE_PIECE.getValue(resourceLocation2);

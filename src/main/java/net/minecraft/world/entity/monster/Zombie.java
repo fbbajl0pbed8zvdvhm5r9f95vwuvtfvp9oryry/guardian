@@ -84,12 +84,16 @@ public class Zombie extends Monster {
     public static final int REINFORCEMENT_ATTEMPTS = 50;
     public static final int REINFORCEMENT_RANGE_MAX = 40;
     public static final int REINFORCEMENT_RANGE_MIN = 7;
+    private static final int NOT_CONVERTING = -1;
     private static final EntityDimensions BABY_DIMENSIONS = EntityType.ZOMBIE.getDimensions().scale(0.5F).withEyeHeight(0.93F);
     private static final float BREAK_DOOR_CHANCE = 0.1F;
     private static final Predicate<Difficulty> DOOR_BREAKING_PREDICATE = difficulty -> difficulty == Difficulty.HARD;
+    private static final boolean DEFAULT_BABY = false;
+    private static final boolean DEFAULT_CAN_BREAK_DOORS = false;
+    private static final int DEFAULT_IN_WATER_TIME = 0;
     private final BreakDoorGoal breakDoorGoal = new BreakDoorGoal(this, DOOR_BREAKING_PREDICATE);
-    private boolean canBreakDoors;
-    private int inWaterTime;
+    private boolean canBreakDoors = false;
+    private int inWaterTime = 0;
     private int conversionTime;
 
     public Zombie(EntityType<? extends Zombie> entityType, Level level) {
@@ -426,11 +430,14 @@ public class Zombie extends Monster {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setBaby(compoundTag.getBoolean("IsBaby"));
-        this.setCanBreakDoors(compoundTag.getBoolean("CanBreakDoors"));
-        this.inWaterTime = compoundTag.getInt("InWaterTime");
-        if (compoundTag.contains("DrownedConversionTime", 99) && compoundTag.getInt("DrownedConversionTime") > -1) {
-            this.startUnderWaterConversion(compoundTag.getInt("DrownedConversionTime"));
+        this.setBaby(compoundTag.getBooleanOr("IsBaby", false));
+        this.setCanBreakDoors(compoundTag.getBooleanOr("CanBreakDoors", false));
+        this.inWaterTime = compoundTag.getIntOr("InWaterTime", 0);
+        int i = compoundTag.getIntOr("DrownedConversionTime", -1);
+        if (i != -1) {
+            this.startUnderWaterConversion(i);
+        } else {
+            this.getEntityData().set(DATA_DROWNED_CONVERSION_ID, false);
         }
     }
 

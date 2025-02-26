@@ -30,6 +30,8 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
     public static final int SLOT_ENABLED = 0;
     public static final int DATA_TRIGGERED = 9;
     public static final int NUM_DATA = 10;
+    private static final int DEFAULT_CRAFTING_TICKS_REMAINING = 0;
+    private static final int DEFAULT_TRIGGERED = 0;
     private NonNullList<ItemStack> items = NonNullList.withSize(9, ItemStack.EMPTY);
     private int craftingTicksRemaining = 0;
     protected final ContainerData containerData = new ContainerData() {
@@ -112,25 +114,24 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
     @Override
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
-        this.craftingTicksRemaining = compoundTag.getInt("crafting_ticks_remaining");
+        this.craftingTicksRemaining = compoundTag.getIntOr("crafting_ticks_remaining", 0);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
         if (!this.tryLoadLootTable(compoundTag)) {
             ContainerHelper.loadAllItems(compoundTag, this.items, provider);
         }
 
-        int[] is = compoundTag.getIntArray("disabled_slots");
-
         for (int i = 0; i < 9; i++) {
             this.containerData.set(i, 0);
         }
 
-        for (int j : is) {
-            if (this.slotCanBeDisabled(j)) {
-                this.containerData.set(j, 1);
+        compoundTag.getIntArray("disabled_slots").ifPresent(is -> {
+            for (int ix : is) {
+                if (this.slotCanBeDisabled(ix)) {
+                    this.containerData.set(ix, 1);
+                }
             }
-        }
-
-        this.containerData.set(9, compoundTag.getInt("triggered"));
+        });
+        this.containerData.set(9, compoundTag.getIntOr("triggered", 0));
     }
 
     @Override
@@ -216,7 +217,7 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
             }
         }
 
-        compoundTag.putIntArray("disabled_slots", intList);
+        compoundTag.putIntArray("disabled_slots", intList.toIntArray());
     }
 
     private void addTriggered(CompoundTag compoundTag) {

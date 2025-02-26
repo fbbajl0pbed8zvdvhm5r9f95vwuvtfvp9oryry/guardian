@@ -1,16 +1,21 @@
 package net.minecraft.nbt;
 
-import com.google.common.collect.Iterables;
-import com.google.common.collect.Lists;
+import com.google.common.annotations.VisibleForTesting;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
+import java.util.AbstractList;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Stream;
+import javax.annotation.Nullable;
 
-public class ListTag extends CollectionTag<Tag> {
-    private static final int SELF_SIZE_IN_BYTES = 37;
+public final class ListTag extends AbstractList<Tag> implements CollectionTag {
+    private static final String WRAPPER_MARKER = "";
+    private static final int SELF_SIZE_IN_BYTES = 36;
     public static final TagType<ListTag> TYPE = new TagType.VariableSize<ListTag>() {
         public ListTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
             nbtAccounter.pushDepth();
@@ -23,7 +28,7 @@ public class ListTag extends CollectionTag<Tag> {
         }
 
         private static ListTag loadList(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBytes(37L);
+            nbtAccounter.accountBytes(36L);
             byte b = dataInput.readByte();
             int i = dataInput.readInt();
             if (b == 0 && i > 0) {
@@ -32,13 +37,13 @@ public class ListTag extends CollectionTag<Tag> {
 
             nbtAccounter.accountBytes(4L, i);
             TagType<?> tagType = TagTypes.getType(b);
-            List<Tag> list = Lists.newArrayListWithCapacity(i);
+            ListTag listTag = new ListTag(new ArrayList<>(i));
 
             for (int j = 0; j < i; j++) {
-                list.add(tagType.load(dataInput, nbtAccounter));
+                listTag.addAndUnwrap(tagType.load(dataInput, nbtAccounter));
             }
 
-            return new ListTag(list, b);
+            return listTag;
         }
 
         @Override
@@ -53,7 +58,7 @@ public class ListTag extends CollectionTag<Tag> {
         }
 
         private static StreamTagVisitor.ValueResult parseList(DataInput dataInput, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBytes(37L);
+            nbtAccounter.accountBytes(36L);
             TagType<?> tagType = TagTypes.getType(dataInput.readByte());
             int i = dataInput.readInt();
             switch (streamTagVisitor.visitList(tagType, i)) {
@@ -127,36 +132,80 @@ public class ListTag extends CollectionTag<Tag> {
         }
     };
     private final List<Tag> list;
-    private byte type;
-
-    ListTag(List<Tag> list, byte b) {
-        this.list = list;
-        this.type = b;
-    }
 
     public ListTag() {
-        this(Lists.newArrayList(), (byte)0);
+        this(new ArrayList<>());
+    }
+
+    ListTag(List<Tag> list) {
+        this.list = list;
+    }
+
+    private static Tag tryUnwrap(CompoundTag compoundTag) {
+        if (compoundTag.size() == 1) {
+            Tag tag = compoundTag.get("");
+            if (tag != null) {
+                return tag;
+            }
+        }
+
+        return compoundTag;
+    }
+
+    private static boolean isWrapper(CompoundTag compoundTag) {
+        return compoundTag.size() == 1 && compoundTag.contains("");
+    }
+
+    private static Tag wrapIfNeeded(byte b, Tag tag) {
+        if (b != 10) {
+            return tag;
+        } else {
+            return tag instanceof CompoundTag compoundTag && !isWrapper(compoundTag) ? compoundTag : wrapElement(tag);
+        }
+    }
+
+    private static CompoundTag wrapElement(Tag tag) {
+        return new CompoundTag(Map.of("", tag));
     }
 
     @Override
     public void write(DataOutput dataOutput) throws IOException {
-        if (this.list.isEmpty()) {
-            this.type = 0;
-        } else {
-            this.type = this.list.get(0).getId();
-        }
-
-        dataOutput.writeByte(this.type);
+        byte b = this.identifyRawElementType();
+        dataOutput.writeByte(b);
         dataOutput.writeInt(this.list.size());
 
         for (Tag tag : this.list) {
-            tag.write(dataOutput);
+            wrapIfNeeded(b, tag).write(dataOutput);
+        }
+    }
+
+    @VisibleForTesting
+    byte identifyRawElementType() {
+        byte b = 0;
+
+        for (Tag tag : this.list) {
+            byte c = tag.getId();
+            if (b == 0) {
+                b = c;
+            } else if (b != c) {
+                return 10;
+            }
+        }
+
+        return b;
+    }
+
+    public void addAndUnwrap(Tag tag) {
+        if (tag instanceof CompoundTag compoundTag) {
+            this.add(tryUnwrap(compoundTag));
+        } else {
+            this.add(tag);
         }
     }
 
     @Override
     public int sizeInBytes() {
-        int i = 37;
+        int i = 36;
         i += 4 * this.list.size();
 
         for (Tag tag : this.list) {
@@ -178,20 +227,14 @@ public class ListTag extends CollectionTag<Tag> {
 
     @Override
     public String toString() {
-        return this.getAsString();
-    }
-
-    private void updateTypeAfterRemove() {
-        if (this.list.isEmpty()) {
-            this.type = 0;
-        }
+        StringTagVisitor stringTagVisitor = new StringTagVisitor();
+        stringTagVisitor.visitList(this);
+        return stringTagVisitor.build();
     }
 
     @Override
     public Tag remove(int i) {
-        Tag tag = this.list.remove(i);
-        this.updateTypeAfterRemove();
-        return tag;
+        return this.list.remove(i);
     }
 
     @Override
@@ -199,101 +242,77 @@ public class ListTag extends CollectionTag<Tag> {
         return this.list.isEmpty();
     }
 
-    public CompoundTag getCompound(int i) {
-        if (i >= 0 && i < this.list.size()) {
-            Tag tag = this.list.get(i);
-            if (tag.getId() == 10) {
-                return (CompoundTag)tag;
-            }
-        }
-
-        return new CompoundTag();
+    public Optional<CompoundTag> getCompound(int i) {
+        return this.getNullable(i) instanceof CompoundTag compoundTag ? Optional.of(compoundTag) : Optional.empty();
     }
 
-    public ListTag getList(int i) {
-        if (i >= 0 && i < this.list.size()) {
-            Tag tag = this.list.get(i);
-            if (tag.getId() == 9) {
-                return (ListTag)tag;
-            }
-        }
-
-        return new ListTag();
+    public CompoundTag getCompoundOrEmpty(int i) {
+        return this.getCompound(i).orElseGet(CompoundTag::new);
     }
 
-    public short getShort(int i) {
-        if (i >= 0 && i < this.list.size()) {
-            Tag tag = this.list.get(i);
-            if (tag.getId() == 2) {
-                return ((ShortTag)tag).getAsShort();
-            }
-        }
-
-        return 0;
+    public Optional<ListTag> getList(int i) {
+        return this.getNullable(i) instanceof ListTag listTag ? Optional.of(listTag) : Optional.empty();
     }
 
-    public int getInt(int i) {
-        if (i >= 0 && i < this.list.size()) {
-            Tag tag = this.list.get(i);
-            if (tag.getId() == 3) {
-                return ((IntTag)tag).getAsInt();
-            }
-        }
-
-        return 0;
+    public ListTag getListOrEmpty(int i) {
+        return this.getList(i).orElseGet(ListTag::new);
     }
 
-    public int[] getIntArray(int i) {
-        if (i >= 0 && i < this.list.size()) {
-            Tag tag = this.list.get(i);
-            if (tag.getId() == 11) {
-                return ((IntArrayTag)tag).getAsIntArray();
-            }
-        }
-
-        return new int[0];
+    public Optional<Short> getShort(int i) {
+        return this.getOptional(i).flatMap(Tag::asShort);
     }
 
-    public long[] getLongArray(int i) {
-        if (i >= 0 && i < this.list.size()) {
-            Tag tag = this.list.get(i);
-            if (tag.getId() == 12) {
-                return ((LongArrayTag)tag).getAsLongArray();
-            }
-        }
-
-        return new long[0];
+    public short getShortOr(int i, short s) {
+        return this.getNullable(i) instanceof NumericTag numericTag ? numericTag.shortValue() : s;
     }
 
-    public double getDouble(int i) {
-        if (i >= 0 && i < this.list.size()) {
-            Tag tag = this.list.get(i);
-            if (tag.getId() == 6) {
-                return ((DoubleTag)tag).getAsDouble();
-            }
-        }
-
-        return 0.0;
+    public Optional<Integer> getInt(int i) {
+        return this.getOptional(i).flatMap(Tag::asInt);
     }
 
-    public float getFloat(int i) {
-        if (i >= 0 && i < this.list.size()) {
-            Tag tag = this.list.get(i);
-            if (tag.getId() == 5) {
-                return ((FloatTag)tag).getAsFloat();
-            }
-        }
-
-        return 0.0F;
+    public int getIntOr(int i, int j) {
+        return this.getNullable(i) instanceof NumericTag numericTag ? numericTag.intValue() : j;
     }
 
-    public String getString(int i) {
-        if (i >= 0 && i < this.list.size()) {
-            Tag tag = this.list.get(i);
-            return tag.getId() == 8 ? tag.getAsString() : tag.toString();
-        } else {
-            return "";
-        }
+    public Optional<int[]> getIntArray(int i) {
+        return this.getNullable(i) instanceof IntArrayTag intArrayTag ? Optional.of(intArrayTag.getAsIntArray()) : Optional.empty();
+    }
+
+    public Optional<long[]> getLongArray(int i) {
+        return this.getNullable(i) instanceof LongArrayTag longArrayTag ? Optional.of(longArrayTag.getAsLongArray()) : Optional.empty();
+    }
+
+    public Optional<Double> getDouble(int i) {
+        return this.getOptional(i).flatMap(Tag::asDouble);
+    }
+
+    public double getDoubleOr(int i, double d) {
+        return this.getNullable(i) instanceof NumericTag numericTag ? numericTag.doubleValue() : d;
+    }
+
+    public Optional<Float> getFloat(int i) {
+        return this.getOptional(i).flatMap(Tag::asFloat);
+    }
+
+    public float getFloatOr(int i, float f) {
+        return this.getNullable(i) instanceof NumericTag numericTag ? numericTag.floatValue() : f;
+    }
+
+    public Optional<String> getString(int i) {
+        return this.getOptional(i).flatMap(Tag::asString);
+    }
+
+    public String getStringOr(int i, String string) {
+        return this.getNullable(i) instanceof StringTag(String var8) ? var8 : string;
+    }
+
+    @Nullable
+    private Tag getNullable(int i) {
+        return i >= 0 && i < this.list.size() ? this.list.get(i) : null;
+    }
+
+    private Optional<Tag> getOptional(int i) {
+        return Optional.ofNullable(this.getNullable(i));
     }
 
     @Override
@@ -301,62 +320,44 @@ public class ListTag extends CollectionTag<Tag> {
         return this.list.size();
     }
 
+    @Override
     public Tag get(int i) {
         return this.list.get(i);
     }
 
-    @Override
     public Tag set(int i, Tag tag) {
-        Tag tag2 = this.get(i);
-        if (!this.setTag(i, tag)) {
-            throw new UnsupportedOperationException(String.format(Locale.ROOT, "Trying to add tag of type %d to list of %d", tag.getId(), this.type));
-        } else {
-            return tag2;
-        }
+        return this.list.set(i, tag);
     }
 
-    @Override
     public void add(int i, Tag tag) {
-        if (!this.addTag(i, tag)) {
-            throw new UnsupportedOperationException(String.format(Locale.ROOT, "Trying to add tag of type %d to list of %d", tag.getId(), this.type));
-        }
+        this.list.add(i, tag);
     }
 
     @Override
     public boolean setTag(int i, Tag tag) {
-        if (this.updateType(tag)) {
-            this.list.set(i, tag);
-            return true;
-        } else {
-            return false;
-        }
+        this.list.set(i, tag);
+        return true;
     }
 
     @Override
     public boolean addTag(int i, Tag tag) {
-        if (this.updateType(tag)) {
-            this.list.add(i, tag);
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    private boolean updateType(Tag tag) {
-        if (tag.getId() == 0) {
-            return false;
-        } else if (this.type == 0) {
-            this.type = tag.getId();
-            return true;
-        } else {
-            return this.type == tag.getId();
-        }
+        this.list.add(i, tag);
+        return true;
     }
 
     public ListTag copy() {
-        Iterable<Tag> iterable = TagTypes.getType(this.type).isValue() ? this.list : Iterables.transform(this.list, Tag::copy);
-        List<Tag> list = Lists.newArrayList(iterable);
-        return new ListTag(list, this.type);
+        List<Tag> list = new ArrayList<>(this.list.size());
+
+        for (Tag tag : this.list) {
+            list.add(tag.copy());
+        }
+
+        return new ListTag(list);
+    }
+
+    @Override
+    public Optional<ListTag> asList() {
+        return Optional.of(this);
     }
 
     @Override
@@ -370,24 +371,32 @@ public class ListTag extends CollectionTag<Tag> {
     }
 
     @Override
+    public Stream<Tag> stream() {
+        return super.stream();
+    }
+
+    public Stream<CompoundTag> compoundStream() {
+        return this.stream().mapMulti((tag, consumer) -> {
+            if (tag instanceof CompoundTag compoundTag) {
+                consumer.accept(compoundTag);
+            }
+        });
+    }
+
+    @Override
     public void accept(TagVisitor tagVisitor) {
         tagVisitor.visitList(this);
     }
 
     @Override
-    public byte getElementType() {
-        return this.type;
-    }
-
-    @Override
     public void clear() {
         this.list.clear();
-        this.type = 0;
     }
 
     @Override
     public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
-        switch (streamTagVisitor.visitList(TagTypes.getType(this.type), this.list.size())) {
+        byte b = this.identifyRawElementType();
+        switch (streamTagVisitor.visitList(TagTypes.getType(b), this.list.size())) {
             case HALT:
                 return StreamTagVisitor.ValueResult.HALT;
             case BREAK:
@@ -396,7 +405,7 @@ public class ListTag extends CollectionTag<Tag> {
                 int i = 0;
 
                 while (i < this.list.size()) {
-                    Tag tag = this.list.get(i);
+                    Tag tag = wrapIfNeeded(b, this.list.get(i));
                     switch (streamTagVisitor.visitElement(tag.getType(), i)) {
                         case HALT:
                             return StreamTagVisitor.ValueResult.HALT;

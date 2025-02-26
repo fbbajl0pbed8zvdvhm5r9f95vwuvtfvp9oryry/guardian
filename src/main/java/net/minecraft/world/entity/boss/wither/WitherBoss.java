@@ -62,6 +62,7 @@ public class WitherBoss extends Monster implements RangedAttackMob {
     private static final List<EntityDataAccessor<Integer>> DATA_TARGETS = ImmutableList.of(DATA_TARGET_A, DATA_TARGET_B, DATA_TARGET_C);
     private static final EntityDataAccessor<Integer> DATA_ID_INV = SynchedEntityData.defineId(WitherBoss.class, EntityDataSerializers.INT);
     private static final int INVULNERABLE_TICKS = 220;
+    private static final int DEFAULT_INVULNERABLE_TICKS = 0;
     private final float[] xRotHeads = new float[2];
     private final float[] yRotHeads = new float[2];
     private final float[] xRotOHeads = new float[2];
@@ -122,7 +123,7 @@ public class WitherBoss extends Monster implements RangedAttackMob {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setInvulnerableTicks(compoundTag.getInt("Invul"));
+        this.setInvulnerableTicks(compoundTag.getIntOr("Invul", 0));
         if (this.hasCustomName()) {
             this.bossEvent.setName(this.getDisplayName());
         }

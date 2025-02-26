@@ -101,7 +101,7 @@ public class RealmsCreateRealmScreen extends RealmsScreen {
     }
 
     private static RealmsServer createSnapshotRealm(RealmsServer realmsServer) {
-        RealmsClient realmsClient = RealmsClient.create();
+        RealmsClient realmsClient = RealmsClient.getOrCreate();
 
         try {
             return realmsClient.createSnapshotRealm(realmsServer.id);

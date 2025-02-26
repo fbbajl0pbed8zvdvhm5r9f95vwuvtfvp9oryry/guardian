@@ -94,13 +94,12 @@ public class EntityReference<StoredEntityType extends UniquelyIdentifyable> {
         CompoundTag compoundTag, String string, Level level
     ) {
         Optional<UUID> optional = compoundTag.read(string, UUIDUtil.CODEC);
-        if (optional.isPresent()) {
-            return new EntityReference<>(optional.get());
-        }
-
-        String string2 = compoundTag.getString(string);
-        UUID uUID = OldUsersConverter.convertMobOwnerIfNecessary(level.getServer(), string2);
-        return uUID != null ? new EntityReference<>(uUID) : null;
+        return optional.isPresent()
+            ? new EntityReference<>(optional.get())
+            : compoundTag.getString(string)
+                .map(stringx -> OldUsersConverter.convertMobOwnerIfNecessary(level.getServer(), stringx))
+                .map(EntityReference::new)
+                .orElse(null);
     }
 }
 

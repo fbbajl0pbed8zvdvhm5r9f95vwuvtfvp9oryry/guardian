@@ -36,6 +36,7 @@ public class ResourceOrIdArgument<T> implements ArgumentType<Holder<T>> {
         object -> Component.translatableEscape("argument.resource_or_id.failed_to_parse", object)
     );
     private static final SimpleCommandExceptionType ERROR_INVALID = new SimpleCommandExceptionType(Component.translatable("argument.resource_or_id.invalid"));
+    private static final TagParser<Object> JAVA_OPS_PARSER = TagParser.create(JavaOps.INSTANCE);
     private final HolderLookup.Provider registryLookup;
     private final boolean hasRegistry;
     private final Codec<Holder<T>> codec;
@@ -76,15 +77,15 @@ public class ResourceOrIdArgument<T> implements ArgumentType<Holder<T>> {
 
     @Nullable
     public Holder<T> parse(StringReader stringReader) throws CommandSyntaxException {
-        RegistryOps<?> registryOps = this.registryLookup.createSerializationContext(JavaOps.INSTANCE);
-        Dynamic<?> dynamic = parseInlineOrId((DynamicOps<T>)registryOps, stringReader);
+        RegistryOps<Object> registryOps = this.registryLookup.createSerializationContext(JavaOps.INSTANCE);
+        Dynamic<?> dynamic = parseInlineOrId(registryOps, JAVA_OPS_PARSER, stringReader);
         return !this.hasRegistry ? null : this.codec.parse(dynamic).getOrThrow(string -> ERROR_FAILED_TO_PARSE.createWithContext(stringReader, string));
     }
 
     @VisibleForTesting
-    static <T> Dynamic<T> parseInlineOrId(DynamicOps<T> dynamicOps, StringReader stringReader) throws CommandSyntaxException {
+    static <T> Dynamic<T> parseInlineOrId(DynamicOps<T> dynamicOps, TagParser<T> tagParser, StringReader stringReader) throws CommandSyntaxException {
         int i = stringReader.getCursor();
-        T object = TagParser.parseAsArgument(dynamicOps, stringReader);
+        T object = tagParser.parseAsArgument(stringReader);
         if (hasConsumedWholeArg(stringReader)) {
             return new Dynamic<>(dynamicOps, object);
         }

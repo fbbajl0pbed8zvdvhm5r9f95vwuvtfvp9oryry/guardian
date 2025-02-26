@@ -956,7 +956,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     }
 
     void forEachBlockTickingChunk(Consumer<LevelChunk> consumer) {
-        this.distanceManager.forEachBlockTickingChunks(l -> {
+        this.distanceManager.forEachEntityTickingChunk(l -> {
             ChunkHolder chunkHolder = this.visibleChunkMap.get(l);
             if (chunkHolder != null) {
                 LevelChunk levelChunk = chunkHolder.getTickingChunk();

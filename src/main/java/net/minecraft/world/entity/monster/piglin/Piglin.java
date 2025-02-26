@@ -76,8 +76,10 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     private static final float PROBABILITY_OF_SPAWNING_AS_BABY = 0.2F;
     private static final EntityDimensions BABY_DIMENSIONS = EntityType.PIGLIN.getDimensions().scale(0.5F).withEyeHeight(0.97F);
     private static final double PROBABILITY_OF_SPAWNING_WITH_CROSSBOW_INSTEAD_OF_SWORD = 0.5;
+    private static final boolean DEFAULT_IS_BABY = false;
+    private static final boolean DEFAULT_CANNOT_HUNT = false;
     private final SimpleContainer inventory = new SimpleContainer(8);
-    private boolean cannotHunt;
+    private boolean cannotHunt = false;
     protected static final ImmutableList<SensorType<? extends Sensor<? super Piglin>>> SENSOR_TYPES = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.NEAREST_ITEMS, SensorType.HURT_BY, SensorType.PIGLIN_SPECIFIC_SENSOR
     );
@@ -131,22 +133,16 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        if (this.isBaby()) {
-            compoundTag.putBoolean("IsBaby", true);
-        }
-
-        if (this.cannotHunt) {
-            compoundTag.putBoolean("CannotHunt", true);
-        }
-
+        compoundTag.putBoolean("IsBaby", this.isBaby());
+        compoundTag.putBoolean("CannotHunt", this.cannotHunt);
         this.writeInventoryToTag(compoundTag, this.registryAccess());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setBaby(compoundTag.getBoolean("IsBaby"));
-        this.setCannotHunt(compoundTag.getBoolean("CannotHunt"));
+        this.setBaby(compoundTag.getBooleanOr("IsBaby", false));
+        this.setCannotHunt(compoundTag.getBooleanOr("CannotHunt", false));
         this.readInventoryFromTag(compoundTag, this.registryAccess());
     }
 

@@ -7,23 +7,23 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.model.BlockModelRotation;
+import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.ExtraCodecs;
 
 @Environment(EnvType.CLIENT)
-public record Variant(ResourceLocation modelLocation, Variant.SimpleModelState modelState, int weight) {
-    public static final Codec<Variant> CODEC = RecordCodecBuilder.create(
+public record Variant(ResourceLocation modelLocation, Variant.SimpleModelState modelState) implements BlockModelPart.Unbaked {
+    public static final MapCodec<Variant> MAP_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("model").forGetter(Variant::modelLocation),
-                Variant.SimpleModelState.MAP_CODEC.forGetter(Variant::modelState),
-                ExtraCodecs.POSITIVE_INT.optionalFieldOf("weight", 1).forGetter(Variant::weight)
+                ResourceLocation.CODEC.fieldOf("model").forGetter(Variant::modelLocation), Variant.SimpleModelState.MAP_CODEC.forGetter(Variant::modelState)
             )
             .apply(instance, Variant::new)
     );
+    public static final Codec<Variant> CODEC = MAP_CODEC.codec();
 
     public Variant(ResourceLocation resourceLocation) {
-        this(resourceLocation, Variant.SimpleModelState.DEFAULT, 1);
+        this(resourceLocation, Variant.SimpleModelState.DEFAULT);
     }
 
     public Variant withXRot(Quadrant quadrant) {
@@ -39,19 +39,25 @@ public record Variant(ResourceLocation modelLocation, Variant.SimpleModelState m
     }
 
     public Variant withModel(ResourceLocation resourceLocation) {
-        return new Variant(resourceLocation, this.modelState, this.weight);
+        return new Variant(resourceLocation, this.modelState);
     }
 
     public Variant withState(Variant.SimpleModelState simpleModelState) {
-        return new Variant(this.modelLocation, simpleModelState, this.weight);
-    }
-
-    public Variant withWeight(int i) {
-        return new Variant(this.modelLocation, this.modelState, i);
+        return new Variant(this.modelLocation, simpleModelState);
     }
 
     public Variant with(VariantMutator variantMutator) {
         return variantMutator.apply(this);
+    }
+
+    @Override
+    public BlockModelPart bake(ModelBaker modelBaker) {
+        return SimpleModelWrapper.bake(modelBaker, this.modelLocation, this.modelState.asModelState());
+    }
+
+    @Override
+    public void resolveDependencies(ResolvableModel.Resolver resolver) {
+        resolver.markDependency(this.modelLocation);
     }
 
     @Environment(EnvType.CLIENT)

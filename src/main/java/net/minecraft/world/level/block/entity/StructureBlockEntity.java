@@ -36,22 +36,35 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
     public static final int MAX_OFFSET_PER_AXIS = 48;
     public static final int MAX_SIZE_PER_AXIS = 48;
     public static final String AUTHOR_TAG = "author";
+    private static final String DEFAULT_AUTHOR = "";
+    private static final String DEFAULT_METADATA = "";
+    private static final BlockPos DEFAULT_POS = new BlockPos(0, 1, 0);
+    private static final Vec3i DEFAULT_SIZE = Vec3i.ZERO;
+    private static final Rotation DEFAULT_ROTATION = Rotation.NONE;
+    private static final Mirror DEFAULT_MIRROR = Mirror.NONE;
+    private static final boolean DEFAULT_IGNORE_ENTITIES = true;
+    private static final boolean DEFAULT_STRICT = false;
+    private static final boolean DEFAULT_POWERED = false;
+    private static final boolean DEFAULT_SHOW_AIR = false;
+    private static final boolean DEFAULT_SHOW_BOUNDING_BOX = true;
+    private static final float DEFAULT_INTEGRITY = 1.0F;
+    private static final long DEFAULT_SEED = 0L;
     @Nullable
     private ResourceLocation structureName;
     private String author = "";
     private String metaData = "";
-    private BlockPos structurePos = new BlockPos(0, 1, 0);
-    private Vec3i structureSize = Vec3i.ZERO;
+    private BlockPos structurePos = DEFAULT_POS;
+    private Vec3i structureSize = DEFAULT_SIZE;
     private Mirror mirror = Mirror.NONE;
     private Rotation rotation = Rotation.NONE;
     private StructureMode mode;
     private boolean ignoreEntities = true;
     private boolean strict = false;
-    private boolean powered;
-    private boolean showAir;
+    private boolean powered = false;
+    private boolean showAir = false;
     private boolean showBoundingBox = true;
     private float integrity = 1.0F;
-    private long seed;
+    private long seed = 0L;
 
     public StructureBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(BlockEntityType.STRUCTURE_BLOCK, blockPos, blockState);
@@ -85,32 +98,27 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
     @Override
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
-        this.setStructureName(compoundTag.getString("name"));
-        this.author = compoundTag.getString("author");
-        this.metaData = compoundTag.getString("metadata");
-        int i = Mth.clamp(compoundTag.getInt("posX"), -48, 48);
-        int j = Mth.clamp(compoundTag.getInt("posY"), -48, 48);
-        int k = Mth.clamp(compoundTag.getInt("posZ"), -48, 48);
+        this.setStructureName(compoundTag.getStringOr("name", ""));
+        this.author = compoundTag.getStringOr("author", "");
+        this.metaData = compoundTag.getStringOr("metadata", "");
+        int i = Mth.clamp(compoundTag.getIntOr("posX", DEFAULT_POS.getX()), -48, 48);
+        int j = Mth.clamp(compoundTag.getIntOr("posY", DEFAULT_POS.getY()), -48, 48);
+        int k = Mth.clamp(compoundTag.getIntOr("posZ", DEFAULT_POS.getZ()), -48, 48);
         this.structurePos = new BlockPos(i, j, k);
-        int l = Mth.clamp(compoundTag.getInt("sizeX"), 0, 48);
-        int m = Mth.clamp(compoundTag.getInt("sizeY"), 0, 48);
-        int n = Mth.clamp(compoundTag.getInt("sizeZ"), 0, 48);
+        int l = Mth.clamp(compoundTag.getIntOr("sizeX", DEFAULT_SIZE.getX()), 0, 48);
+        int m = Mth.clamp(compoundTag.getIntOr("sizeY", DEFAULT_SIZE.getY()), 0, 48);
+        int n = Mth.clamp(compoundTag.getIntOr("sizeZ", DEFAULT_SIZE.getZ()), 0, 48);
         this.structureSize = new Vec3i(l, m, n);
-        this.rotation = compoundTag.read("rotation", Rotation.LEGACY_CODEC).orElse(Rotation.NONE);
-        this.mirror = compoundTag.read("mirror", Mirror.LEGACY_CODEC).orElse(Mirror.NONE);
+        this.rotation = compoundTag.read("rotation", Rotation.LEGACY_CODEC).orElse(DEFAULT_ROTATION);
+        this.mirror = compoundTag.read("mirror", Mirror.LEGACY_CODEC).orElse(DEFAULT_MIRROR);
         this.mode = compoundTag.read("mode", StructureMode.LEGACY_CODEC).orElse(StructureMode.DATA);
-        this.ignoreEntities = compoundTag.getBoolean("ignoreEntities");
-        this.strict = compoundTag.getBoolean("strict");
-        this.powered = compoundTag.getBoolean("powered");
-        this.showAir = compoundTag.getBoolean("showair");
-        this.showBoundingBox = compoundTag.getBoolean("showboundingbox");
-        if (compoundTag.contains("integrity")) {
-            this.integrity = compoundTag.getFloat("integrity");
-        } else {
-            this.integrity = 1.0F;
-        }
-
-        this.seed = compoundTag.getLong("seed");
+        this.ignoreEntities = compoundTag.getBooleanOr("ignoreEntities", true);
+        this.strict = compoundTag.getBooleanOr("strict", false);
+        this.powered = compoundTag.getBooleanOr("powered", false);
+        this.showAir = compoundTag.getBooleanOr("showair", false);
+        this.showBoundingBox = compoundTag.getBooleanOr("showboundingbox", true);
+        this.integrity = compoundTag.getFloatOr("integrity", 1.0F);
+        this.seed = compoundTag.getLongOr("seed", 0L);
         this.updateBlockState();
     }
 

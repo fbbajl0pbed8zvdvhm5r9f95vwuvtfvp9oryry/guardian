@@ -10,6 +10,7 @@ import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.lwjgl.Version;
@@ -26,14 +27,8 @@ import oshi.hardware.CentralProcessor;
 @DontObfuscate
 public class GLX {
     private static final Logger LOGGER = LogUtils.getLogger();
+    @Nullable
     private static String cpuInfo;
-
-    public static String getOpenGLVersionString() {
-        RenderSystem.assertOnRenderThread();
-        return GLFW.glfwGetCurrentContext() == 0L
-            ? "NO CONTEXT"
-            : GlStateManager._getString(7937) + " GL version " + GlStateManager._getString(7938) + ", " + GlStateManager._getString(7936);
-    }
 
     public static int _getRefreshRate(Window window) {
         RenderSystem.assertOnRenderThread();
@@ -84,19 +79,19 @@ public class GLX {
         return GLFW.glfwWindowShouldClose(window.getWindow());
     }
 
-    public static void _init(int i, boolean bl) {
-        try {
-            CentralProcessor centralProcessor = new SystemInfo().getHardware().getProcessor();
-            cpuInfo = String.format(Locale.ROOT, "%dx %s", centralProcessor.getLogicalProcessorCount(), centralProcessor.getProcessorIdentifier().getName())
-                .replaceAll("\\s+", " ");
-        } catch (Throwable var3) {
+    public static String _getCpuInfo() {
+        if (cpuInfo == null) {
+            cpuInfo = "<unknown>";
+
+            try {
+                CentralProcessor centralProcessor = new SystemInfo().getHardware().getProcessor();
+                cpuInfo = String.format(Locale.ROOT, "%dx %s", centralProcessor.getLogicalProcessorCount(), centralProcessor.getProcessorIdentifier().getName())
+                    .replaceAll("\\s+", " ");
+            } catch (Throwable var1) {
+            }
         }
 
-        GlDebug.enableDebugCallback(i, bl);
-    }
-
-    public static String _getCpuInfo() {
-        return cpuInfo == null ? "<unknown>" : cpuInfo;
+        return cpuInfo;
     }
 
     public static <T> T make(Supplier<T> supplier) {

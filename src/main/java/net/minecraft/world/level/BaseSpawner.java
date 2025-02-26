@@ -25,6 +25,13 @@ import net.minecraft.world.phys.Vec3;
 public abstract class BaseSpawner {
     public static final String SPAWN_DATA_TAG = "SpawnData";
     private static final int EVENT_SPAWN = 1;
+    private static final int DEFAULT_SPAWN_DELAY = 20;
+    private static final int DEFAULT_MIN_SPAWN_DELAY = 200;
+    private static final int DEFAULT_MAX_SPAWN_DELAY = 800;
+    private static final int DEFAULT_SPAWN_COUNT = 4;
+    private static final int DEFAULT_MAX_NEARBY_ENTITIES = 6;
+    private static final int DEFAULT_REQUIRED_PLAYER_RANGE = 16;
+    private static final int DEFAULT_SPAWN_RANGE = 4;
     private int spawnDelay = 20;
     private WeightedList<SpawnData> spawnPotentials = WeightedList.of();
     @Nullable
@@ -143,7 +150,7 @@ public abstract class BaseSpawner {
                                 continue;
                             }
 
-                            boolean bl2 = spawnData.getEntityToSpawn().size() == 1 && spawnData.getEntityToSpawn().contains("id", 8);
+                            boolean bl2 = spawnData.getEntityToSpawn().size() == 1 && spawnData.getEntityToSpawn().getString("id").isPresent();
                             if (bl2) {
                                 ((Mob)entity)
                                     .finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(entity.blockPosition()), EntitySpawnReason.SPAWNER, null);
@@ -187,25 +194,16 @@ public abstract class BaseSpawner {
     }
 
     public void load(@Nullable Level level, BlockPos blockPos, CompoundTag compoundTag) {
-        this.spawnDelay = compoundTag.getShort("Delay");
+        this.spawnDelay = compoundTag.getShortOr("Delay", (short)20);
         compoundTag.read("SpawnData", SpawnData.CODEC).ifPresent(spawnData -> this.setNextSpawnData(level, blockPos, spawnData));
         this.spawnPotentials = compoundTag.read("SpawnPotentials", SpawnData.LIST_CODEC)
             .orElseGet(() -> WeightedList.of(this.nextSpawnData != null ? this.nextSpawnData : new SpawnData()));
-        if (compoundTag.contains("MinSpawnDelay", 99)) {
-            this.minSpawnDelay = compoundTag.getShort("MinSpawnDelay");
-            this.maxSpawnDelay = compoundTag.getShort("MaxSpawnDelay");
-            this.spawnCount = compoundTag.getShort("SpawnCount");
-        }
-
-        if (compoundTag.contains("MaxNearbyEntities", 99)) {
-            this.maxNearbyEntities = compoundTag.getShort("MaxNearbyEntities");
-            this.requiredPlayerRange = compoundTag.getShort("RequiredPlayerRange");
-        }
-
-        if (compoundTag.contains("SpawnRange", 99)) {
-            this.spawnRange = compoundTag.getShort("SpawnRange");
-        }
-
+        this.minSpawnDelay = compoundTag.getIntOr("MinSpawnDelay", 200);
+        this.maxSpawnDelay = compoundTag.getIntOr("MaxSpawnDelay", 800);
+        this.spawnCount = compoundTag.getIntOr("SpawnCount", 4);
+        this.maxNearbyEntities = compoundTag.getIntOr("MaxNearbyEntities", 6);
+        this.requiredPlayerRange = compoundTag.getIntOr("RequiredPlayerRange", 16);
+        this.spawnRange = compoundTag.getIntOr("SpawnRange", 4);
         this.displayEntity = null;
     }
 
@@ -226,7 +224,7 @@ public abstract class BaseSpawner {
     public Entity getOrCreateDisplayEntity(Level level, BlockPos blockPos) {
         if (this.displayEntity == null) {
             CompoundTag compoundTag = this.getOrCreateNextSpawnData(level, level.getRandom(), blockPos).getEntityToSpawn();
-            if (!compoundTag.contains("id", 8)) {
+            if (compoundTag.getString("id").isEmpty()) {
                 return null;
             }
 

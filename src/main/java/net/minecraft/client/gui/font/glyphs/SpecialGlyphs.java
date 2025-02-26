@@ -3,6 +3,7 @@ package net.minecraft.client.gui.font.glyphs;
 import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.SheetGlyphInfo;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -47,32 +48,38 @@ public enum SpecialGlyphs implements GlyphInfo {
 
     @Override
     public BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> function) {
-        return function.apply(new SheetGlyphInfo() {
-            @Override
-            public int getPixelWidth() {
-                return SpecialGlyphs.this.image.getWidth();
-            }
+        return function.apply(
+            new SheetGlyphInfo() {
+                @Override
+                public int getPixelWidth() {
+                    return SpecialGlyphs.this.image.getWidth();
+                }
 
-            @Override
-            public int getPixelHeight() {
-                return SpecialGlyphs.this.image.getHeight();
-            }
+                @Override
+                public int getPixelHeight() {
+                    return SpecialGlyphs.this.image.getHeight();
+                }
 
-            @Override
-            public float getOversample() {
-                return 1.0F;
-            }
+                @Override
+                public float getOversample() {
+                    return 1.0F;
+                }
 
-            @Override
-            public void upload(int i, int j, GpuTexture gpuTexture) {
-                gpuTexture.write(SpecialGlyphs.this.image, 0, i, j, SpecialGlyphs.this.image.getWidth(), SpecialGlyphs.this.image.getHeight(), 0, 0);
-            }
+                @Override
+                public void upload(int i, int j, GpuTexture gpuTexture) {
+                    RenderSystem.getDevice()
+                        .createCommandEncoder()
+                        .writeToTexture(
+                            gpuTexture, SpecialGlyphs.this.image, 0, i, j, SpecialGlyphs.this.image.getWidth(), SpecialGlyphs.this.image.getHeight(), 0, 0
+                        );
+                }
 
-            @Override
-            public boolean isColored() {
-                return true;
+                @Override
+                public boolean isColored() {
+                    return true;
+                }
             }
-        });
+        );
     }
 
     @FunctionalInterface

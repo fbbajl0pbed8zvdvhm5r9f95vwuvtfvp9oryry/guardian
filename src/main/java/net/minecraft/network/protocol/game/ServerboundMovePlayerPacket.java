@@ -4,6 +4,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
+import net.minecraft.world.phys.Vec3;
 
 public abstract class ServerboundMovePlayerPacket implements Packet<ServerGamePacketListener> {
     private static final int FLAG_ON_GROUND = 1;
@@ -99,6 +100,10 @@ public abstract class ServerboundMovePlayerPacket implements Packet<ServerGamePa
             ServerboundMovePlayerPacket.Pos::write, ServerboundMovePlayerPacket.Pos::read
         );
 
+        public Pos(Vec3 vec3, boolean bl, boolean bl2) {
+            super(vec3.x, vec3.y, vec3.z, 0.0F, 0.0F, bl, bl2, true, false);
+        }
+
         public Pos(double d, double e, double f, boolean bl, boolean bl2) {
             super(d, e, f, 0.0F, 0.0F, bl, bl2, true, false);
         }
@@ -130,6 +135,10 @@ public abstract class ServerboundMovePlayerPacket implements Packet<ServerGamePa
         public static final StreamCodec<FriendlyByteBuf, ServerboundMovePlayerPacket.PosRot> STREAM_CODEC = Packet.codec(
             ServerboundMovePlayerPacket.PosRot::write, ServerboundMovePlayerPacket.PosRot::read
         );
+
+        public PosRot(Vec3 vec3, float f, float g, boolean bl, boolean bl2) {
+            super(vec3.x, vec3.y, vec3.z, f, g, bl, bl2, true, true);
+        }
 
         public PosRot(double d, double e, double f, float g, float h, boolean bl, boolean bl2) {
             super(d, e, f, g, h, bl, bl2, true, true);

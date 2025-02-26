@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block.entity;
 
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import java.util.HashSet;
 import java.util.Set;
@@ -22,7 +23,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.slf4j.Logger;
 
 public abstract class BlockEntity {
+    private static final Codec<BlockEntityType<?>> TYPE_CODEC = BuiltInRegistries.BLOCK_ENTITY_TYPE.byNameCodec();
     private static final Logger LOGGER = LogUtils.getLogger();
     private final BlockEntityType<?> type;
     @Nullable
@@ -58,7 +59,7 @@ public abstract class BlockEntity {
     }
 
     public static BlockPos getPosFromTag(CompoundTag compoundTag) {
-        return new BlockPos(compoundTag.getInt("x"), compoundTag.getInt("y"), compoundTag.getInt("z"));
+        return new BlockPos(compoundTag.getIntOr("x", 0), compoundTag.getIntOr("y", 0), compoundTag.getIntOr("z", 0));
     }
 
     @Nullable
@@ -122,16 +123,11 @@ public abstract class BlockEntity {
     }
 
     private void saveId(CompoundTag compoundTag) {
-        ResourceLocation resourceLocation = BlockEntityType.getKey(this.getType());
-        if (resourceLocation == null) {
-            throw new RuntimeException(this.getClass() + " is missing a mapping! This is a bug!");
-        }
-
-        compoundTag.putString("id", resourceLocation.toString());
+        addEntityType(compoundTag, this.getType());
     }
 
     public static void addEntityType(CompoundTag compoundTag, BlockEntityType<?> blockEntityType) {
-        compoundTag.putString("id", BlockEntityType.getKey(blockEntityType).toString());
+        compoundTag.store("id", TYPE_CODEC, blockEntityType);
     }
 
     private void saveMetadata(CompoundTag compoundTag) {
@@ -143,31 +139,30 @@ public abstract class BlockEntity {
 
     @Nullable
     public static BlockEntity loadStatic(BlockPos blockPos, BlockState blockState, CompoundTag compoundTag, HolderLookup.Provider provider) {
-        String string = compoundTag.getString("id");
-        ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
-        if (resourceLocation == null) {
-            LOGGER.error("Block entity has invalid type: {}", string);
+        BlockEntityType<?> blockEntityType = compoundTag.read("id", TYPE_CODEC).orElse(null);
+        if (blockEntityType == null) {
+            LOGGER.error("Skipping block entity with invalid type: {}", compoundTag.get("id"));
             return null;
-        } else {
-            return BuiltInRegistries.BLOCK_ENTITY_TYPE.getOptional(resourceLocation).map(blockEntityType -> {
-                try {
-                    return blockEntityType.create(blockPos, blockState);
-                } catch (Throwable throwable) {
-                    LOGGER.error("Failed to create block entity {}", string, throwable);
-                    return null;
-                }
-            }).map(blockEntity -> {
-                try {
-                    blockEntity.loadWithComponents(compoundTag, provider);
-                    return (BlockEntity)blockEntity;
-                } catch (Throwable throwable) {
-                    LOGGER.error("Failed to load data for block entity {}", string, throwable);
-                    return null;
-                }
-            }).orElseGet(() -> {
-                LOGGER.warn("Skipping BlockEntity with id {}", string);
-                return null;
-            });
+        }
+
+        BlockEntity blockEntity;
+        try {
+            blockEntity = blockEntityType.create(blockPos, blockState);
+        } catch (Throwable throwable) {
+            LOGGER.error("Failed to create block entity {}", blockEntityType, throwable);
+            return null;
+        }
+
+        if (blockEntity == null) {
+            return null;
+        }
+
+        try {
+            blockEntity.loadWithComponents(compoundTag, provider);
+            return blockEntity;
+        } catch (Throwable throwable2) {
+            LOGGER.error("Failed to load data for block entity {}", blockEntityType, throwable2);
+            return null;
         }
     }
 

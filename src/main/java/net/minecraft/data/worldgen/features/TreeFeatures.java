@@ -25,6 +25,7 @@ import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.HugeFungusConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.FallenTreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.HugeMushroomFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.featuresize.ThreeLayersFeatureSize;
@@ -48,6 +49,7 @@ import net.minecraft.world.level.levelgen.feature.stateproviders.RandomizedIntSt
 import net.minecraft.world.level.levelgen.feature.stateproviders.WeightedStateProvider;
 import net.minecraft.world.level.levelgen.feature.treedecorators.AlterGroundDecorator;
 import net.minecraft.world.level.levelgen.feature.treedecorators.AttachedToLeavesDecorator;
+import net.minecraft.world.level.levelgen.feature.treedecorators.AttachedToLogsDecorator;
 import net.minecraft.world.level.levelgen.feature.treedecorators.BeehiveDecorator;
 import net.minecraft.world.level.levelgen.feature.treedecorators.CocoaDecorator;
 import net.minecraft.world.level.levelgen.feature.treedecorators.CreakingHeartDecorator;
@@ -111,6 +113,11 @@ public class TreeFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> DARK_OAK_LEAF_LITTER = FeatureUtils.createKey("dark_oak_leaf_litter");
     public static final ResourceKey<ConfiguredFeature<?, ?>> BIRCH_LEAF_LITTER = FeatureUtils.createKey("birch_leaf_litter");
     public static final ResourceKey<ConfiguredFeature<?, ?>> FANCY_OAK_LEAF_LITTER = FeatureUtils.createKey("fancy_oak_leaf_litter");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> FALLEN_OAK_TREE = FeatureUtils.createKey("fallen_oak_tree");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> FALLEN_JUNGLE_TREE = FeatureUtils.createKey("fallen_jungle_tree");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> FALLEN_SPRUCE_TREE = FeatureUtils.createKey("fallen_spruce_tree");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> FALLEN_BIRCH_TREE = FeatureUtils.createKey("fallen_birch_tree");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> FALLEN_SUPER_BIRCH_TREE = FeatureUtils.createKey("fallen_super_birch_tree");
 
     private static TreeConfiguration.TreeConfigurationBuilder createStraightBlobTree(Block block, Block block2, int i, int j, int k, int l) {
         return new TreeConfiguration.TreeConfigurationBuilder(
@@ -134,6 +141,39 @@ public class TreeFeatures {
             new DarkOakFoliagePlacer(ConstantInt.of(0), ConstantInt.of(0)),
             new ThreeLayersFeatureSize(1, 1, 0, 1, 2, OptionalInt.empty())
         );
+    }
+
+    private static FallenTreeConfiguration.FallenTreeConfigurationBuilder createFallenOak() {
+        return createFallenTrees(Blocks.OAK_LOG, 4, 7).stumpDecorators(ImmutableList.of(TrunkVineDecorator.INSTANCE));
+    }
+
+    private static FallenTreeConfiguration.FallenTreeConfigurationBuilder createFallenBirch(int i) {
+        return createFallenTrees(Blocks.BIRCH_LOG, 5, i);
+    }
+
+    private static FallenTreeConfiguration.FallenTreeConfigurationBuilder createFallenJungle() {
+        return createFallenTrees(Blocks.JUNGLE_LOG, 4, 11).stumpDecorators(ImmutableList.of(TrunkVineDecorator.INSTANCE));
+    }
+
+    private static FallenTreeConfiguration.FallenTreeConfigurationBuilder createFallenSpruce() {
+        return createFallenTrees(Blocks.SPRUCE_LOG, 6, 10);
+    }
+
+    private static FallenTreeConfiguration.FallenTreeConfigurationBuilder createFallenTrees(Block block, int i, int j) {
+        return new FallenTreeConfiguration.FallenTreeConfigurationBuilder(BlockStateProvider.simple(block), UniformInt.of(i, j))
+            .logDecorators(
+                ImmutableList.of(
+                    new AttachedToLogsDecorator(
+                        0.1F,
+                        new WeightedStateProvider(
+                            WeightedList.<BlockState>builder()
+                                .add(Blocks.RED_MUSHROOM.defaultBlockState(), 2)
+                                .add(Blocks.BROWN_MUSHROOM.defaultBlockState(), 1)
+                        ),
+                        List.of(Direction.UP)
+                    )
+                )
+            );
     }
 
     private static TreeConfiguration.TreeConfigurationBuilder createBirch() {
@@ -661,6 +701,11 @@ public class TreeFeatures {
             Feature.TREE,
             createFancyOak().decorators(List.of(placeOnGroundDecorator, placeOnGroundDecorator2)).build()
         );
+        FeatureUtils.register(bootstrapContext, FALLEN_OAK_TREE, Feature.FALLEN_TREE, createFallenOak().build());
+        FeatureUtils.register(bootstrapContext, FALLEN_BIRCH_TREE, Feature.FALLEN_TREE, createFallenBirch(8).build());
+        FeatureUtils.register(bootstrapContext, FALLEN_SUPER_BIRCH_TREE, Feature.FALLEN_TREE, createFallenBirch(15).build());
+        FeatureUtils.register(bootstrapContext, FALLEN_JUNGLE_TREE, Feature.FALLEN_TREE, createFallenJungle().build());
+        FeatureUtils.register(bootstrapContext, FALLEN_SPRUCE_TREE, Feature.FALLEN_TREE, createFallenSpruce().build());
     }
 }
 

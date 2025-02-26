@@ -31,11 +31,12 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
     private static final int MIN_HORIZONTAL_DISTANCE_FROM_TARGET_AFTER_TELEPORTING = 2;
     private static final int MAX_HORIZONTAL_DISTANCE_FROM_TARGET_AFTER_TELEPORTING = 3;
     private static final int MAX_VERTICAL_DISTANCE_FROM_TARGET_AFTER_TELEPORTING = 1;
+    private static final boolean DEFAULT_ORDERED_TO_SIT = false;
     protected static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(TamableAnimal.class, EntityDataSerializers.BYTE);
     protected static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> DATA_OWNERUUID_ID = SynchedEntityData.defineId(
         TamableAnimal.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE
     );
-    private boolean orderedToSit;
+    private boolean orderedToSit = false;
 
     protected TamableAnimal(EntityType<? extends TamableAnimal> entityType, Level level) {
         super(entityType, level);
@@ -75,7 +76,7 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
             this.setTame(false, true);
         }
 
-        this.orderedToSit = compoundTag.getBoolean("Sitting");
+        this.orderedToSit = compoundTag.getBooleanOr("Sitting", false);
         this.setInSittingPose(this.orderedToSit);
     }
 

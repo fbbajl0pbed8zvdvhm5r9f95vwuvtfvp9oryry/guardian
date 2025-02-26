@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block.entity;
 
+import java.util.Arrays;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -125,15 +126,15 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
         super.loadAdditional(compoundTag, provider);
         this.items.clear();
         ContainerHelper.loadAllItems(compoundTag, this.items, provider);
-        if (compoundTag.contains("CookingTimes", 11)) {
-            int[] is = compoundTag.getIntArray("CookingTimes");
-            System.arraycopy(is, 0, this.cookingProgress, 0, Math.min(this.cookingTime.length, is.length));
-        }
-
-        if (compoundTag.contains("CookingTotalTimes", 11)) {
-            int[] js = compoundTag.getIntArray("CookingTotalTimes");
-            System.arraycopy(js, 0, this.cookingTime, 0, Math.min(this.cookingTime.length, js.length));
-        }
+        compoundTag.getIntArray("CookingTimes")
+            .ifPresentOrElse(
+                is -> System.arraycopy(is, 0, this.cookingProgress, 0, Math.min(this.cookingTime.length, is.length)),
+                () -> Arrays.fill(this.cookingProgress, 0)
+            );
+        compoundTag.getIntArray("CookingTotalTimes")
+            .ifPresentOrElse(
+                is -> System.arraycopy(is, 0, this.cookingTime, 0, Math.min(this.cookingTime.length, is.length)), () -> Arrays.fill(this.cookingTime, 0)
+            );
     }
 
     @Override

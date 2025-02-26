@@ -99,6 +99,10 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     public static final float MAX_ENCHANTED_WEAPON_CHANCE = 0.25F;
     public static final int UPDATE_GOAL_SELECTOR_EVERY_N_TICKS = 2;
     private static final double DEFAULT_ATTACK_REACH = Math.sqrt(2.04F) - 0.6F;
+    private static final boolean DEFAULT_CAN_PICK_UP_LOOT = false;
+    private static final boolean DEFAULT_PERSISTENCE_REQUIRED = false;
+    private static final boolean DEFAULT_LEFT_HANDED = false;
+    private static final boolean DEFAULT_NO_AI = false;
     protected static final ResourceLocation RANDOM_SPAWN_BONUS_ID = ResourceLocation.withDefaultNamespace("random_spawn_bonus");
     public int ambientSoundTime;
     protected int xpReward;
@@ -113,8 +117,8 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     private LivingEntity target;
     private final Sensing sensing;
     private DropChances dropChances = DropChances.DEFAULT;
-    private boolean canPickUpLoot;
-    private boolean persistenceRequired;
+    private boolean canPickUpLoot = false;
+    private boolean persistenceRequired = false;
     private final Map<PathType, Float> pathfindingMalus = Maps.newEnumMap(PathType.class);
     private Optional<ResourceKey<LootTable>> lootTable = Optional.empty();
     private long lootTableSeed;
@@ -359,15 +363,15 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setCanPickUpLoot(compoundTag.getBoolean("CanPickUpLoot"));
-        this.persistenceRequired = compoundTag.getBoolean("PersistenceRequired");
+        this.setCanPickUpLoot(compoundTag.getBooleanOr("CanPickUpLoot", false));
+        this.persistenceRequired = compoundTag.getBooleanOr("PersistenceRequired", false);
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         this.dropChances = compoundTag.read("drop_chances", DropChances.CODEC, registryOps).orElse(DropChances.DEFAULT);
         this.readLeashData(compoundTag);
-        this.setLeftHanded(compoundTag.getBoolean("LeftHanded"));
+        this.setLeftHanded(compoundTag.getBooleanOr("LeftHanded", false));
         this.lootTable = compoundTag.read("DeathLootTable", LootTable.KEY_CODEC);
-        this.lootTableSeed = compoundTag.getLongOrDefault("DeathLootTableSeed", 0L);
-        this.setNoAi(compoundTag.getBoolean("NoAI"));
+        this.lootTableSeed = compoundTag.getLongOr("DeathLootTableSeed", 0L);
+        this.setNoAi(compoundTag.getBooleanOr("NoAI", false));
     }
 
     @Override

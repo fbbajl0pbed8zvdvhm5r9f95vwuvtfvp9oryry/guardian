@@ -339,7 +339,7 @@ public class BeehiveBlockEntity extends BlockEntity {
         }
 
         public boolean hasNectar() {
-            return this.occupant.entityData.getUnsafe().getBoolean("HasNectar");
+            return this.occupant.entityData.getUnsafe().getBooleanOr("HasNectar", false);
         }
     }
 
@@ -373,7 +373,7 @@ public class BeehiveBlockEntity extends BlockEntity {
             CompoundTag compoundTag = new CompoundTag();
             entity.save(compoundTag);
             BeehiveBlockEntity.IGNORED_BEE_TAGS.forEach(compoundTag::remove);
-            boolean bl = compoundTag.getBoolean("HasNectar");
+            boolean bl = compoundTag.getBooleanOr("HasNectar", false);
             return new BeehiveBlockEntity.Occupant(CustomData.of(compoundTag), 0, bl ? 2400 : 600);
         }
 

@@ -41,11 +41,12 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 
 public class Tadpole extends AbstractFish {
+    private static final int DEFAULT_AGE = 0;
     @VisibleForTesting
     public static int ticksToBeFrog = Math.abs(-24000);
     public static final float HITBOX_WIDTH = 0.4F;
     public static final float HITBOX_HEIGHT = 0.3F;
-    private int age;
+    private int age = 0;
     protected static final ImmutableList<SensorType<? extends Sensor<? super Tadpole>>> SENSOR_TYPES = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.HURT_BY, SensorType.FROG_TEMPTATIONS
     );
@@ -127,7 +128,7 @@ public class Tadpole extends AbstractFish {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setAge(compoundTag.getInt("Age"));
+        this.setAge(compoundTag.getIntOr("Age", 0));
     }
 
     @Nullable
@@ -183,9 +184,7 @@ public class Tadpole extends AbstractFish {
     @Override
     public void loadFromBucketTag(CompoundTag compoundTag) {
         Bucketable.loadDefaultDataFromBucketTag(this, compoundTag);
-        if (compoundTag.contains("Age")) {
-            this.setAge(compoundTag.getInt("Age"));
-        }
+        compoundTag.getInt("Age").ifPresent(this::setAge);
     }
 
     @Override

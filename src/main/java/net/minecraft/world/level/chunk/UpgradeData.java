@@ -58,21 +58,15 @@ public class UpgradeData {
 
     public UpgradeData(CompoundTag compoundTag, LevelHeightAccessor levelHeightAccessor) {
         this(levelHeightAccessor);
-        if (compoundTag.contains("Indices", 10)) {
-            CompoundTag compoundTag2 = compoundTag.getCompound("Indices");
-
-            for (int i = 0; i < this.index.length; i++) {
-                String string = String.valueOf(i);
-                if (compoundTag2.contains(string, 11)) {
-                    this.index[i] = compoundTag2.getIntArray(string);
-                }
+        compoundTag.getCompound("Indices").ifPresent(compoundTagx -> {
+            for (int ix = 0; ix < this.index.length; ix++) {
+                this.index[ix] = compoundTagx.getIntArray(String.valueOf(ix)).orElse(null);
             }
-        }
-
-        int j = compoundTag.getInt("Sides");
+        });
+        int i = compoundTag.getIntOr("Sides", 0);
 
         for (Direction8 direction8 : Direction8.values()) {
-            if ((j & 1 << direction8.ordinal()) != 0) {
+            if ((i & 1 << direction8.ordinal()) != 0) {
                 this.sides.add(direction8);
             }
         }

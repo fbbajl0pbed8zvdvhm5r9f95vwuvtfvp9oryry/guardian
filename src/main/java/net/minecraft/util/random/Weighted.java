@@ -36,5 +36,9 @@ public record Weighted<T>(T value, int weight) {
                 .apply(instance, (BiFunction<E, Integer, Weighted<E>>)(Weighted::new))
         );
     }
+
+    public <U> Weighted<U> map(Function<T, U> function) {
+        return new Weighted<>(function.apply(this.value()), this.weight);
+    }
 }
 

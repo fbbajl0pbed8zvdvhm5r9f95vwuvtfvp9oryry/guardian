@@ -39,7 +39,7 @@ public final class StructureStart {
 
     @Nullable
     public static StructureStart loadStaticStart(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag, long l) {
-        String string = compoundTag.getString("id");
+        String string = compoundTag.getStringOr("id", "");
         if ("INVALID".equals(string)) {
             return INVALID_START;
         }
@@ -51,9 +51,9 @@ public final class StructureStart {
             return null;
         }
 
-        ChunkPos chunkPos = new ChunkPos(compoundTag.getInt("ChunkX"), compoundTag.getInt("ChunkZ"));
-        int i = compoundTag.getInt("references");
-        ListTag listTag = compoundTag.getList("Children", 10);
+        ChunkPos chunkPos = new ChunkPos(compoundTag.getIntOr("ChunkX", 0), compoundTag.getIntOr("ChunkZ", 0));
+        int i = compoundTag.getIntOr("references", 0);
+        ListTag listTag = compoundTag.getListOrEmpty("Children");
 
         try {
             PiecesContainer piecesContainer = PiecesContainer.load(listTag, structurePieceSerializationContext);

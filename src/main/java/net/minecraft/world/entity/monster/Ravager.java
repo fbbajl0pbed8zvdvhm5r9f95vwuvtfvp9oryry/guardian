@@ -56,9 +56,12 @@ public class Ravager extends Raider {
     private static final float STUNNED_COLOR_RED = 0.49803922F;
     public static final int ATTACK_DURATION = 10;
     public static final int STUN_DURATION = 40;
-    private int attackTick;
-    private int stunnedTick;
-    private int roarTick;
+    private static final int DEFAULT_ATTACK_TICK = 0;
+    private static final int DEFAULT_STUN_TICK = 0;
+    private static final int DEFAULT_ROAR_TICK = 0;
+    private int attackTick = 0;
+    private int stunnedTick = 0;
+    private int roarTick = 0;
 
     public Ravager(EntityType<? extends Ravager> entityType, Level level) {
         super(entityType, level);
@@ -113,9 +116,9 @@ public class Ravager extends Raider {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.attackTick = compoundTag.getInt("AttackTick");
-        this.stunnedTick = compoundTag.getInt("StunTick");
-        this.roarTick = compoundTag.getInt("RoarTick");
+        this.attackTick = compoundTag.getIntOr("AttackTick", 0);
+        this.stunnedTick = compoundTag.getIntOr("StunTick", 0);
+        this.roarTick = compoundTag.getIntOr("RoarTick", 0);
     }
 
     @Override

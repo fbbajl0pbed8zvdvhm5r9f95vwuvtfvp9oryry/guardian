@@ -31,7 +31,7 @@ public interface NeutralMob {
     }
 
     default void readPersistentAngerSaveData(Level level, CompoundTag compoundTag) {
-        this.setRemainingPersistentAngerTime(compoundTag.getInt("AngerTime"));
+        this.setRemainingPersistentAngerTime(compoundTag.getIntOr("AngerTime", 0));
         if (level instanceof ServerLevel serverLevel) {
             UUID uUID = compoundTag.read("AngryAt", UUIDUtil.CODEC).orElse(null);
             this.setPersistentAngerTarget(uUID);

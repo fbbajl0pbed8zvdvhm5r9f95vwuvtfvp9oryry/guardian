@@ -119,6 +119,9 @@ public class Fox extends Animal {
     private static final int MIN_TICKS_BEFORE_EAT = 600;
     private static final EntityDimensions BABY_DIMENSIONS = EntityType.FOX.getDimensions().scale(0.5F).withEyeHeight(0.2975F);
     private static final Codec<List<EntityReference<LivingEntity>>> TRUSTED_LIST_CODEC = EntityReference.<LivingEntity>codec().listOf();
+    private static final boolean DEFAULT_SLEEPING = false;
+    private static final boolean DEFAULT_SITTING = false;
+    private static final boolean DEFAULT_CROUCHING = false;
     private Goal landTargetGoal;
     private Goal turtleEggTargetGoal;
     private Goal fishTargetGoal;
@@ -143,7 +146,7 @@ public class Fox extends Animal {
         super.defineSynchedData(builder);
         builder.define(DATA_TRUSTED_ID_0, Optional.empty());
         builder.define(DATA_TRUSTED_ID_1, Optional.empty());
-        builder.define(DATA_TYPE_ID, 0);
+        builder.define(DATA_TYPE_ID, Fox.Variant.DEFAULT.getId());
         builder.define(DATA_FLAGS_ID, (byte)0);
     }
 
@@ -432,10 +435,10 @@ public class Fox extends Animal {
         super.readAdditionalSaveData(compoundTag);
         this.clearTrusted();
         compoundTag.read("Trusted", TRUSTED_LIST_CODEC).orElse(List.of()).forEach(this::addTrustedEntity);
-        this.setSleeping(compoundTag.getBoolean("Sleeping"));
-        this.setVariant(compoundTag.read("Type", Fox.Variant.CODEC).orElse(Fox.Variant.RED));
-        this.setSitting(compoundTag.getBoolean("Sitting"));
-        this.setIsCrouching(compoundTag.getBoolean("Crouching"));
+        this.setSleeping(compoundTag.getBooleanOr("Sleeping", false));
+        this.setVariant(compoundTag.read("Type", Fox.Variant.CODEC).orElse(Fox.Variant.DEFAULT));
+        this.setSitting(compoundTag.getBooleanOr("Sitting", false));
+        this.setIsCrouching(compoundTag.getBooleanOr("Crouching", false));
         if (this.level() instanceof ServerLevel) {
             this.setTargetGoals();
         }
@@ -1493,6 +1496,7 @@ public class Fox extends Animal {
         RED(0, "red"),
         SNOW(1, "snow");
 
+        public static final Fox.Variant DEFAULT = RED;
         public static final StringRepresentable.EnumCodec<Fox.Variant> CODEC = StringRepresentable.fromEnum(Fox.Variant::values);
         private static final IntFunction<Fox.Variant> BY_ID = ByIdMap.continuous(Fox.Variant::getId, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
         public static final StreamCodec<ByteBuf, Fox.Variant> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Fox.Variant::getId);
