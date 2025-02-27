@@ -7,6 +7,6 @@ import net.fabricmc.api.Environment;
 public interface DirectStateAccess {
     int createFrameBufferObject();
 
-    void bindFrameBufferTextures(int i, int j, int k, int l);
+    void bindFrameBufferTextures(int i, int j, int k, int l, boolean bl);
 }
 

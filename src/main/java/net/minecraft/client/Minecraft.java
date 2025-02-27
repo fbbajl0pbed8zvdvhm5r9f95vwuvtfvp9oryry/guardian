@@ -489,6 +489,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             (resourceLocation, shaderType) -> this.getShaderManager().getShader(resourceLocation, shaderType),
             gameConfig.game.renderDebugLabels
         );
+        LOGGER.info("Using optional rendering extensions: {}", String.join(", ", RenderSystem.getDevice().getEnabledExtensions()));
         this.mainRenderTarget = new MainTarget(this.window.getWidth(), this.window.getHeight());
         this.resourceManager = new ReloadableResourceManager(PackType.CLIENT_RESOURCES);
         this.resourcePackRepository.reload();
@@ -2275,7 +2276,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         systemReport.setDetail("Backend API", RenderSystem::getApiDescription);
         systemReport.setDetail("Window size", () -> minecraft != null ? minecraft.window.getWidth() + "x" + minecraft.window.getHeight() : "<not initialized>");
         systemReport.setDetail("GFLW Platform", Window::getPlatform);
-        systemReport.setDetail("GL Caps", RenderSystem::getCapsString);
+        systemReport.setDetail("Render Extensions", () -> String.join(", ", RenderSystem.getDevice().getEnabledExtensions()));
         systemReport.setDetail("GL debug messages", () -> {
             GpuDevice gpuDevice = RenderSystem.tryGetDevice();
             if (gpuDevice == null) {

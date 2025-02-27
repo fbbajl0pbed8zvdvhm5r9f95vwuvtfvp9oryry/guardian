@@ -196,7 +196,7 @@ public class MushroomCow extends AbstractCow implements Shearable {
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
         this.setVariant(compoundTag.read("Type", MushroomCow.Variant.CODEC).orElse(MushroomCow.Variant.DEFAULT));
-        this.stewEffects = compoundTag.read("stew_effects", SuspiciousStewEffects.CODEC).orElse(SuspiciousStewEffects.EMPTY);
+        this.stewEffects = compoundTag.read("stew_effects", SuspiciousStewEffects.CODEC).orElse(null);
     }
 
     private Optional<SuspiciousStewEffects> getEffectsFromItemStack(ItemStack itemStack) {

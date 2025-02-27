@@ -99,8 +99,7 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalStateException("Trying to clear a depth texture as a color texture!");
         }
 
-        GlStateManager._glBindFramebuffer(36160, this.drawFbo);
-        this.device.directStateAccess().bindFrameBufferTextures(this.drawFbo, ((GlTexture)gpuTexture).id, 0, 0);
+        this.device.directStateAccess().bindFrameBufferTextures(this.drawFbo, ((GlTexture)gpuTexture).id, 0, 0, true);
         GL11.glClearColor(ARGB.redFloat(i), ARGB.greenFloat(i), ARGB.blueFloat(i), ARGB.alphaFloat(i));
         GlStateManager._colorMask(true, true, true, true);
         GlStateManager._clear(16384);
@@ -141,9 +140,8 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalStateException("Trying to clear a color texture as a depth texture!");
         }
 
-        GlStateManager._glBindFramebuffer(36160, this.drawFbo);
+        this.device.directStateAccess().bindFrameBufferTextures(this.drawFbo, 0, ((GlTexture)gpuTexture).id, 0, true);
         GL11.glDrawBuffer(0);
-        this.device.directStateAccess().bindFrameBufferTextures(this.drawFbo, 0, ((GlTexture)gpuTexture).id, 0);
         GL11.glClearDepth(d);
         GlStateManager._depthMask(true);
         GlStateManager._clear(256);
@@ -444,6 +442,7 @@ public class GlCommandEncoder implements CommandEncoder {
             }
 
             if (l + n <= gpuTexture.getWidth(i) && m + o <= gpuTexture.getHeight(i)) {
+                GlStateManager._disableScissorTest();
                 GlStateManager._glBindFramebuffer(36008, this.readFbo);
                 GlStateManager._glBindFramebuffer(36009, this.drawFbo);
                 boolean bl = gpuTexture.getFormat() == TextureFormat.DEPTH32;
@@ -487,6 +486,7 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalStateException("Close the existing render pass before performing additional commands");
         }
 
+        GlStateManager._disableScissorTest();
         GlStateManager._glBindFramebuffer(36008, this.drawFbo);
         GlStateManager._glFramebufferTexture2D(36008, 36064, 3553, ((GlTexture)gpuTexture).glId(), 0);
         GlStateManager._glBlitFrameBuffer(
@@ -569,7 +569,7 @@ public class GlCommandEncoder implements CommandEncoder {
                 }
             }
 
-            for (String string : glRenderPass.pipeline.info().getSamplers()) {
+            for (String string : glRenderPass.pipeline.program().getSamplers()) {
                 if (!glRenderPass.samplers.containsKey(string)) {
                     throw new IllegalStateException("Missing sampler " + string);
                 }
@@ -610,8 +610,8 @@ public class GlCommandEncoder implements CommandEncoder {
 
         IntList intList = glProgram.getSamplerLocations();
 
-        for (int i = 0; i < renderPipeline.getSamplers().size(); i++) {
-            String string2 = renderPipeline.getSamplers().get(i);
+        for (int i = 0; i < glProgram.getSamplers().size(); i++) {
+            String string2 = glProgram.getSamplers().get(i);
             GlTexture glTexture = (GlTexture)glRenderPass.samplers.get(string2);
             if (glTexture != null) {
                 if (bl || glRenderPass.dirtySamplers.contains(string2)) {

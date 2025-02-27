@@ -52,5 +52,7 @@ public interface GpuDevice {
     CompiledRenderPipeline precompilePipeline(RenderPipeline renderPipeline, @Nullable BiFunction<ResourceLocation, ShaderType, String> biFunction);
 
     void clearPipelineCache();
+
+    List<String> getEnabledExtensions();
 }
 

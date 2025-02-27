@@ -6,6 +6,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
@@ -23,9 +24,11 @@ import net.minecraft.client.renderer.ShaderManager;
 import org.jetbrains.annotations.VisibleForTesting;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class GlProgram implements AutoCloseable {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static Set<String> BUILT_IN_UNIFORMS = Sets.newHashSet(
         "ModelViewMat",
         "ProjMat",
@@ -136,7 +139,9 @@ public class GlProgram implements AutoCloseable {
 
         for (String string2 : list2) {
             int j = Uniform.glGetUniformLocation(this.programId, string2);
-            if (j != -1) {
+            if (j == -1) {
+                LOGGER.warn("{} shader program does not use sampler {} defined in the pipeline. This might be a bug.", this.debugLabel, string2);
+            } else {
                 this.samplers.add(string2);
                 this.samplerLocations.add(j);
             }
@@ -285,6 +290,10 @@ public class GlProgram implements AutoCloseable {
 
     public IntList getSamplerLocations() {
         return this.samplerLocations;
+    }
+
+    public List<String> getSamplers() {
+        return this.samplers;
     }
 
     public List<Uniform> getUniforms() {

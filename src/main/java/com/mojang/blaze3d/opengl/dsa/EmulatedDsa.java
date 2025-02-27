@@ -12,11 +12,13 @@ public class EmulatedDsa implements DirectStateAccess {
     }
 
     @Override
-    public void bindFrameBufferTextures(int i, int j, int k, int l) {
+    public void bindFrameBufferTextures(int i, int j, int k, int l, boolean bl) {
         GlStateManager._glBindFramebuffer(36160, i);
         GlStateManager._glFramebufferTexture2D(36160, 36064, 3553, j, l);
         GlStateManager._glFramebufferTexture2D(36160, 36096, 3553, k, l);
-        GlStateManager._glBindFramebuffer(36160, 0);
+        if (!bl) {
+            GlStateManager._glBindFramebuffer(36160, 0);
+        }
     }
 }
 

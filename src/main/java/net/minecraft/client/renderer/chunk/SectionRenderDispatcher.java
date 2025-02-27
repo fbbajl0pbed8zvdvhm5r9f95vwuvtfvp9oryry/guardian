@@ -309,13 +309,15 @@ public class SectionRenderDispatcher {
                                                 meshData.vertexBuffer()
                                             )
                                     );
-                                } else {
+                                } else if (!sectionBuffers.vertexBuffer.isClosed()) {
                                     commandEncoder.writeToBuffer(sectionBuffers.vertexBuffer, meshData.vertexBuffer(), 0);
                                 }
 
                                 if (meshData.indexBuffer() != null) {
                                     if (sectionBuffers.indexBuffer != null && sectionBuffers.indexBuffer.size() >= meshData.indexBuffer().remaining()) {
-                                        commandEncoder.writeToBuffer(sectionBuffers.indexBuffer, meshData.indexBuffer(), 0);
+                                        if (!sectionBuffers.indexBuffer.isClosed()) {
+                                            commandEncoder.writeToBuffer(sectionBuffers.indexBuffer, meshData.indexBuffer(), 0);
+                                        }
                                     } else {
                                         if (sectionBuffers.indexBuffer != null) {
                                             sectionBuffers.indexBuffer.close();
@@ -418,7 +420,9 @@ public class SectionRenderDispatcher {
                                 );
                             } else {
                                 CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
-                                commandEncoder.writeToBuffer(sectionBuffers.indexBuffer, result.byteBuffer(), 0);
+                                if (!sectionBuffers.indexBuffer.isClosed()) {
+                                    commandEncoder.writeToBuffer(sectionBuffers.indexBuffer, result.byteBuffer(), 0);
+                                }
                             }
 
                             result.close();

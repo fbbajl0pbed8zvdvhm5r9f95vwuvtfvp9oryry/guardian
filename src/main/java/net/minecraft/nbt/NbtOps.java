@@ -22,6 +22,7 @@ import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 
 public class NbtOps implements DynamicOps<Tag> {
     public static final NbtOps INSTANCE = new NbtOps();
@@ -254,7 +255,7 @@ public class NbtOps implements DynamicOps<Tag> {
     }
 
     public Tag createList(Stream<Tag> stream) {
-        return new ListTag(stream.toList());
+        return new ListTag(stream.collect(Util.toMutableList()));
     }
 
     public Tag remove(Tag tag, String string) {
