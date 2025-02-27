@@ -62,8 +62,8 @@ public abstract class DisplayEntity extends Entity {
     private static final IntSet RENDERING_DATA_IDS = IntSet.of(
         TRANSLATION.id(), SCALE.id(), LEFT_ROTATION.id(), RIGHT_ROTATION.id(), BILLBOARD.id(), BRIGHTNESS.id(), SHADOW_RADIUS.id(), SHADOW_STRENGTH.id()
     );
-    private static final int field_57573 = 0;
-    private static final int field_57574 = 0;
+    private static final int DEFAULT_INTERPOLATION_DURATION = 0;
+    private static final int DEFAULT_START_INTERPOLATION = 0;
     private static final int field_56423 = 0;
     private static final float field_42376 = 0.0F;
     private static final float field_42377 = 1.0F;
@@ -677,7 +677,7 @@ public abstract class DisplayEntity extends Entity {
         public static final byte RIGHT_ALIGNMENT_FLAG = 16;
         private static final byte INITIAL_TEXT_OPACITY = -1;
         public static final int INITIAL_BACKGROUND = 1073741824;
-        private static final int field_57578 = 200;
+        private static final int DEFAULT_LINE_WIDTH = 200;
         private static final TrackedData<Text> TEXT = DataTracker.registerData(DisplayEntity.TextDisplayEntity.class, TrackedDataHandlerRegistry.TEXT_COMPONENT);
         private static final TrackedData<Integer> LINE_WIDTH = DataTracker.registerData(
             DisplayEntity.TextDisplayEntity.class, TrackedDataHandlerRegistry.INTEGER
@@ -758,14 +758,14 @@ public abstract class DisplayEntity extends Entity {
         }
 
         private static byte readFlag(byte flags, NbtCompound nbt, String nbtKey, byte flag) {
-            return nbt.method_68566(nbtKey, false) ? (byte)(flags | flag) : flags;
+            return nbt.getBoolean(nbtKey, false) ? (byte)(flags | flag) : flags;
         }
 
         @Override
         protected void readCustomDataFromNbt(NbtCompound nbt) {
             super.readCustomDataFromNbt(nbt);
             this.setLineWidth(nbt.getInt("line_width", 200));
-            this.setTextOpacity(nbt.method_68562("text_opacity", (byte)-1));
+            this.setTextOpacity(nbt.getByte("text_opacity", (byte)-1));
             this.setBackground(nbt.getInt("background", 1073741824));
             byte b = readFlag((byte)0, nbt, "shadow", SHADOW_FLAG);
             b = readFlag(b, nbt, "see_through", SEE_THROUGH_FLAG);

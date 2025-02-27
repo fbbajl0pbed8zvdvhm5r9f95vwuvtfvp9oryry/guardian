@@ -26,7 +26,7 @@ import net.minecraft.world.World;
 
 public abstract class AbstractDonkeyEntity extends AbstractHorseEntity {
     private static final TrackedData<Boolean> CHEST = DataTracker.registerData(AbstractDonkeyEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final boolean field_57629 = false;
+    private static final boolean DEFAULT_HAS_CHEST = false;
     private final EntityDimensions babyBaseDimensions;
 
     protected AbstractDonkeyEntity(EntityType<? extends AbstractDonkeyEntity> entityType, World world) {
@@ -97,14 +97,14 @@ public abstract class AbstractDonkeyEntity extends AbstractHorseEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setHasChest(nbt.method_68566("ChestedHorse", false));
+        this.setHasChest(nbt.getBoolean("ChestedHorse", false));
         this.onChestedStatusChanged();
         if (this.hasChest()) {
-            NbtList nbtList = nbt.method_68569("Items");
+            NbtList nbtList = nbt.getListOrEmpty("Items");
 
             for (int i = 0; i < nbtList.size(); i++) {
-                NbtCompound nbtCompound = nbtList.method_68582(i);
-                int j = nbtCompound.method_68562("Slot", (byte)0) & 255;
+                NbtCompound nbtCompound = nbtList.getOrCreateCompound(i);
+                int j = nbtCompound.getByte("Slot", (byte)0) & 255;
                 if (j < this.items.size()) {
                     this.items.setStack(j, ItemStack.fromNbt(this.getRegistryManager(), nbtCompound).orElse(ItemStack.EMPTY));
                 }

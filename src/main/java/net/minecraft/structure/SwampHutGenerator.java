@@ -29,8 +29,8 @@ public class SwampHutGenerator extends ShiftableStructurePiece {
 
     public SwampHutGenerator(NbtCompound nbt) {
         super(StructurePieceType.SWAMP_HUT, nbt);
-        this.hasWitch = nbt.method_68566("Witch", false);
-        this.hasCat = nbt.method_68566("Cat", false);
+        this.hasWitch = nbt.getBoolean("Witch", false);
+        this.hasCat = nbt.getBoolean("Cat", false);
     }
 
     @Override

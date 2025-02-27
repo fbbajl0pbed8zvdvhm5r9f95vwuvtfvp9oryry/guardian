@@ -80,15 +80,15 @@ public class Macro<T extends AbstractServerCommandSource<T>> implements CommandF
         return procedure2;
     }
 
-    private static String toString(NbtElement nbtElement) {
-        return switch (nbtElement) {
+    private static String toString(NbtElement nbt) {
+        return switch (nbt) {
             case NbtFloat(float f) -> DECIMAL_FORMAT.format(f);
             case NbtDouble(double d) -> DECIMAL_FORMAT.format(d);
             case NbtByte(byte b) -> String.valueOf(b);
             case NbtShort(short s) -> String.valueOf(s);
             case NbtLong(long l) -> String.valueOf(l);
             case NbtString(String string) -> string;
-            default -> nbtElement.toString();
+            default -> nbt.toString();
         };
     }
 

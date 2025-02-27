@@ -39,12 +39,12 @@ public class RavagerEntityModel extends EntityModel<RavagerEntityRenderState> {
         ModelPartData modelPartData2 = modelPartData.addChild(
             EntityModelPartNames.NECK,
             ModelPartBuilder.create().uv(68, 73).cuboid(-5.0F, -1.0F, -18.0F, 10.0F, 10.0F, 18.0F),
-            ModelTransform.pivot(0.0F, -7.0F, 5.5F)
+            ModelTransform.origin(0.0F, -7.0F, 5.5F)
         );
         ModelPartData modelPartData3 = modelPartData2.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create().uv(0, 0).cuboid(-8.0F, -20.0F, -14.0F, 16.0F, 20.0F, 16.0F).uv(0, 0).cuboid(-2.0F, -6.0F, -18.0F, 4.0F, 8.0F, 4.0F),
-            ModelTransform.pivot(0.0F, 16.0F, -17.0F)
+            ModelTransform.origin(0.0F, 16.0F, -17.0F)
         );
         modelPartData3.addChild(
             EntityModelPartNames.RIGHT_HORN,
@@ -59,7 +59,7 @@ public class RavagerEntityModel extends EntityModel<RavagerEntityRenderState> {
         modelPartData3.addChild(
             EntityModelPartNames.MOUTH,
             ModelPartBuilder.create().uv(0, 36).cuboid(-8.0F, 0.0F, -16.0F, 16.0F, 3.0F, 16.0F),
-            ModelTransform.pivot(0.0F, -2.0F, 2.0F)
+            ModelTransform.origin(0.0F, -2.0F, 2.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.BODY,
@@ -69,22 +69,22 @@ public class RavagerEntityModel extends EntityModel<RavagerEntityRenderState> {
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_HIND_LEG,
             ModelPartBuilder.create().uv(96, 0).cuboid(-4.0F, 0.0F, -4.0F, 8.0F, 37.0F, 8.0F),
-            ModelTransform.pivot(-8.0F, -13.0F, 18.0F)
+            ModelTransform.origin(-8.0F, -13.0F, 18.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_HIND_LEG,
             ModelPartBuilder.create().uv(96, 0).mirrored().cuboid(-4.0F, 0.0F, -4.0F, 8.0F, 37.0F, 8.0F),
-            ModelTransform.pivot(8.0F, -13.0F, 18.0F)
+            ModelTransform.origin(8.0F, -13.0F, 18.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_FRONT_LEG,
             ModelPartBuilder.create().uv(64, 0).cuboid(-4.0F, 0.0F, -4.0F, 8.0F, 37.0F, 8.0F),
-            ModelTransform.pivot(-8.0F, -13.0F, -5.0F)
+            ModelTransform.origin(-8.0F, -13.0F, -5.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_FRONT_LEG,
             ModelPartBuilder.create().uv(64, 0).mirrored().cuboid(-4.0F, 0.0F, -4.0F, 8.0F, 37.0F, 8.0F),
-            ModelTransform.pivot(8.0F, -13.0F, -5.0F)
+            ModelTransform.origin(8.0F, -13.0F, -5.0F)
         );
         return TexturedModelData.of(modelData, 128, 128);
     }
@@ -99,8 +99,8 @@ public class RavagerEntityModel extends EntityModel<RavagerEntityRenderState> {
             float j = (1.0F + h) * 0.5F;
             float k = j * j * j * 12.0F;
             float l = k * MathHelper.sin(this.neck.pitch);
-            this.neck.pivotZ = -6.5F + k;
-            this.neck.pivotY = -7.0F - l;
+            this.neck.originZ = -6.5F + k;
+            this.neck.originY = -7.0F - l;
             if (g > 5.0F) {
                 this.jaw.pitch = MathHelper.sin((-4.0F + g) / 4.0F) * (float) Math.PI * 0.4F;
             } else {
@@ -109,15 +109,15 @@ public class RavagerEntityModel extends EntityModel<RavagerEntityRenderState> {
         } else {
             float m = -1.0F;
             float n = -1.0F * MathHelper.sin(this.neck.pitch);
-            this.neck.pivotX = 0.0F;
-            this.neck.pivotY = -7.0F - n;
-            this.neck.pivotZ = 5.5F;
+            this.neck.originX = 0.0F;
+            this.neck.originY = -7.0F - n;
+            this.neck.originZ = 5.5F;
             boolean bl = f > 0.0F;
             this.neck.pitch = bl ? 0.21991149F : 0.0F;
             this.jaw.pitch = (float) Math.PI * (bl ? 0.05F : 0.01F);
             if (bl) {
                 double d = f / 40.0;
-                this.neck.pivotX = (float)Math.sin(d * 10.0) * 3.0F;
+                this.neck.originX = (float)Math.sin(d * 10.0) * 3.0F;
             } else if (ravagerEntityRenderState.roarTick > 0.0) {
                 float o = MathHelper.sin(ravagerEntityRenderState.roarTick * (float) Math.PI * 0.25F);
                 this.jaw.pitch = (float) (Math.PI / 2) * o;
@@ -125,9 +125,9 @@ public class RavagerEntityModel extends EntityModel<RavagerEntityRenderState> {
         }
 
         this.head.pitch = ravagerEntityRenderState.pitch * (float) (Math.PI / 180.0);
-        this.head.yaw = ravagerEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
-        float p = ravagerEntityRenderState.limbFrequency;
-        float q = 0.4F * ravagerEntityRenderState.limbAmplitudeMultiplier;
+        this.head.yaw = ravagerEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
+        float p = ravagerEntityRenderState.limbSwingAnimationProgress;
+        float q = 0.4F * ravagerEntityRenderState.limbSwingAmplitude;
         this.rightHindLeg.pitch = MathHelper.cos(p * 0.6662F) * q;
         this.leftHindLeg.pitch = MathHelper.cos(p * 0.6662F + (float) Math.PI) * q;
         this.rightFrontLeg.pitch = MathHelper.cos(p * 0.6662F + (float) Math.PI) * q;

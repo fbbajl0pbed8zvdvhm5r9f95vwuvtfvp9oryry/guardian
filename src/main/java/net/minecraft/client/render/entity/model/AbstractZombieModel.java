@@ -14,7 +14,7 @@ public abstract class AbstractZombieModel<S extends ZombieEntityRenderState> ext
     public void setAngles(S zombieEntityRenderState) {
         super.setAngles(zombieEntityRenderState);
         float f = zombieEntityRenderState.handSwingProgress;
-        CrossbowPosing.meleeAttack(this.leftArm, this.rightArm, zombieEntityRenderState.attacking, f, zombieEntityRenderState.age);
+        ArmPosing.zombieArms(this.leftArm, this.rightArm, zombieEntityRenderState.attacking, f, zombieEntityRenderState.age);
     }
 }
 

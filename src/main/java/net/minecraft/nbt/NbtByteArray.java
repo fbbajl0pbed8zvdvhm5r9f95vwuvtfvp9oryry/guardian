@@ -54,8 +54,8 @@ public final class NbtByteArray implements AbstractNbtList {
     };
     private byte[] value;
 
-    public NbtByteArray(byte[] bs) {
-        this.value = bs;
+    public NbtByteArray(byte[] value) {
+        this.value = value;
     }
 
     @Override
@@ -159,7 +159,7 @@ public final class NbtByteArray implements AbstractNbtList {
     }
 
     @Override
-    public Optional<byte[]> method_68559() {
+    public Optional<byte[]> asByteArray() {
         return Optional.of(this.value);
     }
 

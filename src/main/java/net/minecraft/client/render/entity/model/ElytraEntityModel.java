@@ -60,12 +60,12 @@ public class ElytraEntityModel extends EntityModel<BipedEntityRenderState> {
 
     public void setAngles(BipedEntityRenderState bipedEntityRenderState) {
         super.setAngles(bipedEntityRenderState);
-        this.leftWing.pivotY = bipedEntityRenderState.isInSneakingPose ? 3.0F : 0.0F;
+        this.leftWing.originY = bipedEntityRenderState.isInSneakingPose ? 3.0F : 0.0F;
         this.leftWing.pitch = bipedEntityRenderState.leftWingPitch;
         this.leftWing.roll = bipedEntityRenderState.leftWingRoll;
         this.leftWing.yaw = bipedEntityRenderState.leftWingYaw;
         this.rightWing.yaw = -this.leftWing.yaw;
-        this.rightWing.pivotY = this.leftWing.pivotY;
+        this.rightWing.originY = this.leftWing.originY;
         this.rightWing.pitch = this.leftWing.pitch;
         this.rightWing.roll = -this.leftWing.roll;
     }

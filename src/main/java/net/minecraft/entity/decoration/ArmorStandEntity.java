@@ -84,7 +84,7 @@ public class ArmorStandEntity extends LivingEntity {
     private static final Predicate<Entity> RIDEABLE_MINECART_PREDICATE = entity -> entity instanceof AbstractMinecartEntity abstractMinecartEntity
         && abstractMinecartEntity.isRideable();
     private static final boolean field_57644 = false;
-    private static final int field_57645 = 0;
+    private static final int DEFAULT_DISABLED_SLOTS = 0;
     private static final boolean field_57646 = false;
     private static final boolean field_57647 = false;
     private static final boolean field_57648 = false;
@@ -165,14 +165,14 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setInvisible(nbt.method_68566("Invisible", false));
-        this.setSmall(nbt.method_68566("Small", false));
-        this.setShowArms(nbt.method_68566("ShowArms", false));
+        this.setInvisible(nbt.getBoolean("Invisible", false));
+        this.setSmall(nbt.getBoolean("Small", false));
+        this.setShowArms(nbt.getBoolean("ShowArms", false));
         this.disabledSlots = nbt.getInt("DisabledSlots", 0);
-        this.setHideBasePlate(nbt.method_68566("NoBasePlate", false));
-        this.setMarker(nbt.method_68566("Marker", false));
+        this.setHideBasePlate(nbt.getBoolean("NoBasePlate", false));
+        this.setMarker(nbt.getBoolean("Marker", false));
         this.noClip = !this.canClip();
-        this.readPoseNbt(nbt.method_68568("Pose"));
+        this.readPoseNbt(nbt.getCompoundOrEmpty("Pose"));
     }
 
     private void readPoseNbt(NbtCompound nbtCompound) {

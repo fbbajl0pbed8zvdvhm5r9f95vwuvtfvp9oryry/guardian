@@ -86,12 +86,12 @@ public class BookModel extends Model {
         modelPartData.addChild(
             EntityModelPartNames.LEFT_LID,
             ModelPartBuilder.create().uv(0, 0).cuboid(-6.0F, -5.0F, -0.005F, 6.0F, 10.0F, 0.005F),
-            ModelTransform.pivot(0.0F, 0.0F, -1.0F)
+            ModelTransform.origin(0.0F, 0.0F, -1.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_LID,
             ModelPartBuilder.create().uv(16, 0).cuboid(0.0F, -5.0F, -0.005F, 6.0F, 10.0F, 0.005F),
-            ModelTransform.pivot(0.0F, 0.0F, 1.0F)
+            ModelTransform.origin(0.0F, 0.0F, 1.0F)
         );
         modelPartData.addChild(
             "seam",
@@ -114,10 +114,10 @@ public class BookModel extends Model {
         this.rightPages.yaw = -f;
         this.leftFlippingPage.yaw = f - f * 2.0F * leftFlipAmount;
         this.rightFlippingPage.yaw = f - f * 2.0F * rightFlipAmount;
-        this.leftPages.pivotX = MathHelper.sin(f);
-        this.rightPages.pivotX = MathHelper.sin(f);
-        this.leftFlippingPage.pivotX = MathHelper.sin(f);
-        this.rightFlippingPage.pivotX = MathHelper.sin(f);
+        this.leftPages.originX = MathHelper.sin(f);
+        this.rightPages.originX = MathHelper.sin(f);
+        this.leftFlippingPage.originX = MathHelper.sin(f);
+        this.rightFlippingPage.originX = MathHelper.sin(f);
     }
 }
 

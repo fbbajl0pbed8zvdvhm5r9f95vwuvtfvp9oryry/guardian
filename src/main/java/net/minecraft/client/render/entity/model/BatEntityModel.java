@@ -73,45 +73,49 @@ public class BatEntityModel extends EntityModel<BatEntityRenderState> {
         ModelData modelData = new ModelData();
         ModelPartData modelPartData = modelData.getRoot();
         ModelPartData modelPartData2 = modelPartData.addChild(
-            EntityModelPartNames.BODY, ModelPartBuilder.create().uv(0, 0).cuboid(-1.5F, 0.0F, -1.0F, 3.0F, 5.0F, 2.0F), ModelTransform.pivot(0.0F, 17.0F, 0.0F)
+            EntityModelPartNames.BODY,
+            ModelPartBuilder.create().uv(0, 0).cuboid(-1.5F, 0.0F, -1.0F, 3.0F, 5.0F, 2.0F),
+            ModelTransform.origin(0.0F, 17.0F, 0.0F)
         );
         ModelPartData modelPartData3 = modelPartData.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create().uv(0, 7).cuboid(-2.0F, -3.0F, -1.0F, 4.0F, 3.0F, 2.0F),
-            ModelTransform.pivot(0.0F, 17.0F, 0.0F)
+            ModelTransform.origin(0.0F, 17.0F, 0.0F)
         );
         modelPartData3.addChild(
             EntityModelPartNames.RIGHT_EAR,
             ModelPartBuilder.create().uv(1, 15).cuboid(-2.5F, -4.0F, 0.0F, 3.0F, 5.0F, 0.0F),
-            ModelTransform.pivot(-1.5F, -2.0F, 0.0F)
+            ModelTransform.origin(-1.5F, -2.0F, 0.0F)
         );
         modelPartData3.addChild(
             EntityModelPartNames.LEFT_EAR,
             ModelPartBuilder.create().uv(8, 15).cuboid(-0.1F, -3.0F, 0.0F, 3.0F, 5.0F, 0.0F),
-            ModelTransform.pivot(1.1F, -3.0F, 0.0F)
+            ModelTransform.origin(1.1F, -3.0F, 0.0F)
         );
         ModelPartData modelPartData4 = modelPartData2.addChild(
             EntityModelPartNames.RIGHT_WING,
             ModelPartBuilder.create().uv(12, 0).cuboid(-2.0F, -2.0F, 0.0F, 2.0F, 7.0F, 0.0F),
-            ModelTransform.pivot(-1.5F, 0.0F, 0.0F)
+            ModelTransform.origin(-1.5F, 0.0F, 0.0F)
         );
         modelPartData4.addChild(
             EntityModelPartNames.RIGHT_WING_TIP,
             ModelPartBuilder.create().uv(16, 0).cuboid(-6.0F, -2.0F, 0.0F, 6.0F, 8.0F, 0.0F),
-            ModelTransform.pivot(-2.0F, 0.0F, 0.0F)
+            ModelTransform.origin(-2.0F, 0.0F, 0.0F)
         );
         ModelPartData modelPartData5 = modelPartData2.addChild(
             EntityModelPartNames.LEFT_WING,
             ModelPartBuilder.create().uv(12, 7).cuboid(0.0F, -2.0F, 0.0F, 2.0F, 7.0F, 0.0F),
-            ModelTransform.pivot(1.5F, 0.0F, 0.0F)
+            ModelTransform.origin(1.5F, 0.0F, 0.0F)
         );
         modelPartData5.addChild(
             EntityModelPartNames.LEFT_WING_TIP,
             ModelPartBuilder.create().uv(16, 8).cuboid(0.0F, -2.0F, 0.0F, 6.0F, 8.0F, 0.0F),
-            ModelTransform.pivot(2.0F, 0.0F, 0.0F)
+            ModelTransform.origin(2.0F, 0.0F, 0.0F)
         );
         modelPartData2.addChild(
-            EntityModelPartNames.FEET, ModelPartBuilder.create().uv(16, 16).cuboid(-1.5F, 0.0F, 0.0F, 3.0F, 2.0F, 0.0F), ModelTransform.pivot(0.0F, 5.0F, 0.0F)
+            EntityModelPartNames.FEET,
+            ModelPartBuilder.create().uv(16, 16).cuboid(-1.5F, 0.0F, 0.0F, 3.0F, 2.0F, 0.0F),
+            ModelTransform.origin(0.0F, 5.0F, 0.0F)
         );
         return TexturedModelData.of(modelData, 32, 32);
     }
@@ -119,7 +123,7 @@ public class BatEntityModel extends EntityModel<BatEntityRenderState> {
     public void setAngles(BatEntityRenderState batEntityRenderState) {
         super.setAngles(batEntityRenderState);
         if (batEntityRenderState.roosting) {
-            this.setRoostingHeadAngles(batEntityRenderState.yawDegrees);
+            this.setRoostingHeadAngles(batEntityRenderState.relativeHeadYaw);
         }
 
         this.animate(batEntityRenderState.flyingAnimationState, BatAnimations.FLYING, batEntityRenderState.age, 1.0F);

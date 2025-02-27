@@ -104,8 +104,8 @@ public abstract class PlayerMoveC2SPacket implements Packet<ServerPlayPacketList
             PlayerMoveC2SPacket.Full::write, PlayerMoveC2SPacket.Full::read
         );
 
-        public Full(Vec3d vec3d, float f, float g, boolean bl, boolean bl2) {
-            super(vec3d.x, vec3d.y, vec3d.z, f, g, bl, bl2, true, true);
+        public Full(Vec3d pos, float yaw, float pitch, boolean onGround, boolean horizontalCollision) {
+            super(pos.x, pos.y, pos.z, yaw, pitch, onGround, horizontalCollision, true, true);
         }
 
         public Full(double x, double y, double z, float yaw, float pitch, boolean onGround, boolean horizontalCollision) {
@@ -200,8 +200,8 @@ public abstract class PlayerMoveC2SPacket implements Packet<ServerPlayPacketList
             PlayerMoveC2SPacket.PositionAndOnGround::write, PlayerMoveC2SPacket.PositionAndOnGround::read
         );
 
-        public PositionAndOnGround(Vec3d vec3d, boolean bl, boolean bl2) {
-            super(vec3d.x, vec3d.y, vec3d.z, 0.0F, 0.0F, bl, bl2, true, false);
+        public PositionAndOnGround(Vec3d pos, boolean onGround, boolean horizontalCollision) {
+            super(pos.x, pos.y, pos.z, 0.0F, 0.0F, onGround, horizontalCollision, true, false);
         }
 
         public PositionAndOnGround(double x, double y, double z, boolean onGround, boolean horizontalCollision) {

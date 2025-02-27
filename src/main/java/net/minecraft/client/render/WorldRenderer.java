@@ -23,7 +23,6 @@ import java.util.SortedSet;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10883;
 import net.minecraft.class_846$class_10896;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
@@ -468,14 +467,14 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             this.framebufferSet.entityOutlineFramebuffer = frameGraphBuilder.createObjectNode("entity_outline", this.entityOutlineFramebuffer);
         }
 
-        RenderPass renderPass = frameGraphBuilder.createPass("clear");
-        this.framebufferSet.mainFramebuffer = renderPass.transfer(this.framebufferSet.mainFramebuffer);
-        renderPass.setRenderer(
+        FramePass framePass = frameGraphBuilder.createPass("clear");
+        this.framebufferSet.mainFramebuffer = framePass.transfer(this.framebufferSet.mainFramebuffer);
+        framePass.setRenderer(
             () -> {
                 Framebuffer framebuffer = this.client.getFramebuffer();
                 RenderSystem.getDevice()
-                    .method_68389()
-                    .method_68360(
+                    .getResourceManager()
+                    .clearFramebuffer(
                         framebuffer.getColorAttachment(),
                         ColorHelper.fromFloats(0.0F, vector4f.x, vector4f.y, vector4f.z),
                         framebuffer.getDepthAttachment(),
@@ -540,29 +539,29 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         RenderTickCounter renderTickCounter,
         Profiler profiler
     ) {
-        RenderPass renderPass = frameGraphBuilder.createPass("main");
-        this.framebufferSet.mainFramebuffer = renderPass.transfer(this.framebufferSet.mainFramebuffer);
+        FramePass framePass = frameGraphBuilder.createPass("main");
+        this.framebufferSet.mainFramebuffer = framePass.transfer(this.framebufferSet.mainFramebuffer);
         if (this.framebufferSet.translucentFramebuffer != null) {
-            this.framebufferSet.translucentFramebuffer = renderPass.transfer(this.framebufferSet.translucentFramebuffer);
+            this.framebufferSet.translucentFramebuffer = framePass.transfer(this.framebufferSet.translucentFramebuffer);
         }
 
         if (this.framebufferSet.itemEntityFramebuffer != null) {
-            this.framebufferSet.itemEntityFramebuffer = renderPass.transfer(this.framebufferSet.itemEntityFramebuffer);
+            this.framebufferSet.itemEntityFramebuffer = framePass.transfer(this.framebufferSet.itemEntityFramebuffer);
         }
 
         if (this.framebufferSet.weatherFramebuffer != null) {
-            this.framebufferSet.weatherFramebuffer = renderPass.transfer(this.framebufferSet.weatherFramebuffer);
+            this.framebufferSet.weatherFramebuffer = framePass.transfer(this.framebufferSet.weatherFramebuffer);
         }
 
         if (renderEntityOutlines && this.framebufferSet.entityOutlineFramebuffer != null) {
-            this.framebufferSet.entityOutlineFramebuffer = renderPass.transfer(this.framebufferSet.entityOutlineFramebuffer);
+            this.framebufferSet.entityOutlineFramebuffer = framePass.transfer(this.framebufferSet.entityOutlineFramebuffer);
         }
 
         Handle<Framebuffer> handle = this.framebufferSet.mainFramebuffer;
         Handle<Framebuffer> handle2 = this.framebufferSet.translucentFramebuffer;
         Handle<Framebuffer> handle3 = this.framebufferSet.itemEntityFramebuffer;
         Handle<Framebuffer> handle4 = this.framebufferSet.entityOutlineFramebuffer;
-        renderPass.setRenderer(() -> {
+        framePass.setRenderer(() -> {
             RenderSystem.setShaderFog(fog);
             float f = renderTickCounter.getTickProgress(false);
             Vec3d vec3d = camera.getPos();
@@ -585,7 +584,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
 
             if (this.canDrawEntityOutlines() && handle4 != null) {
                 Framebuffer framebuffer = handle4.get();
-                RenderSystem.getDevice().method_68389().method_68360(framebuffer.getColorAttachment(), 0, framebuffer.getDepthAttachment(), 1.0);
+                RenderSystem.getDevice().getResourceManager().clearFramebuffer(framebuffer.getColorAttachment(), 0, framebuffer.getDepthAttachment(), 1.0);
             }
 
             MatrixStack matrixStack = new MatrixStack();
@@ -649,17 +648,17 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     }
 
     private void renderParticles(FrameGraphBuilder frameGraphBuilder, Camera camera, float tickProgress, Fog fog) {
-        RenderPass renderPass = frameGraphBuilder.createPass("particles");
+        FramePass framePass = frameGraphBuilder.createPass("particles");
         if (this.framebufferSet.particlesFramebuffer != null) {
-            this.framebufferSet.particlesFramebuffer = renderPass.transfer(this.framebufferSet.particlesFramebuffer);
-            renderPass.dependsOn(this.framebufferSet.mainFramebuffer);
+            this.framebufferSet.particlesFramebuffer = framePass.transfer(this.framebufferSet.particlesFramebuffer);
+            framePass.dependsOn(this.framebufferSet.mainFramebuffer);
         } else {
-            this.framebufferSet.mainFramebuffer = renderPass.transfer(this.framebufferSet.mainFramebuffer);
+            this.framebufferSet.mainFramebuffer = framePass.transfer(this.framebufferSet.mainFramebuffer);
         }
 
         Handle<Framebuffer> handle = this.framebufferSet.mainFramebuffer;
         Handle<Framebuffer> handle2 = this.framebufferSet.particlesFramebuffer;
-        renderPass.setRenderer(() -> {
+        framePass.setRenderer(() -> {
             RenderSystem.setShaderFog(fog);
             if (handle2 != null) {
                 handle2.get().copyDepthFrom(handle.get());
@@ -670,27 +669,27 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     }
 
     private void renderClouds(FrameGraphBuilder frameGraphBuilder, CloudRenderMode mode, Vec3d cameraPos, float f, int color, float cloudHeight) {
-        RenderPass renderPass = frameGraphBuilder.createPass("clouds");
+        FramePass framePass = frameGraphBuilder.createPass("clouds");
         if (this.framebufferSet.cloudsFramebuffer != null) {
-            this.framebufferSet.cloudsFramebuffer = renderPass.transfer(this.framebufferSet.cloudsFramebuffer);
+            this.framebufferSet.cloudsFramebuffer = framePass.transfer(this.framebufferSet.cloudsFramebuffer);
         } else {
-            this.framebufferSet.mainFramebuffer = renderPass.transfer(this.framebufferSet.mainFramebuffer);
+            this.framebufferSet.mainFramebuffer = framePass.transfer(this.framebufferSet.mainFramebuffer);
         }
 
-        renderPass.setRenderer(() -> this.cloudRenderer.renderClouds(color, mode, cloudHeight, cameraPos, f));
+        framePass.setRenderer(() -> this.cloudRenderer.renderClouds(color, mode, cloudHeight, cameraPos, f));
     }
 
     private void renderWeather(FrameGraphBuilder frameGraphBuilder, Vec3d cameraPos, float tickProgress, Fog fog) {
         int i = this.client.options.getClampedViewDistance() * 16;
         float f = this.client.gameRenderer.getFarPlaneDistance();
-        RenderPass renderPass = frameGraphBuilder.createPass("weather");
+        FramePass framePass = frameGraphBuilder.createPass("weather");
         if (this.framebufferSet.weatherFramebuffer != null) {
-            this.framebufferSet.weatherFramebuffer = renderPass.transfer(this.framebufferSet.weatherFramebuffer);
+            this.framebufferSet.weatherFramebuffer = framePass.transfer(this.framebufferSet.weatherFramebuffer);
         } else {
-            this.framebufferSet.mainFramebuffer = renderPass.transfer(this.framebufferSet.mainFramebuffer);
+            this.framebufferSet.mainFramebuffer = framePass.transfer(this.framebufferSet.mainFramebuffer);
         }
 
-        renderPass.setRenderer(() -> {
+        framePass.setRenderer(() -> {
             RenderSystem.setShaderFog(fog);
             VertexConsumerProvider.Immediate immediate = this.bufferBuilders.getEntityVertexConsumers();
             this.weatherRendering.renderPrecipitation(this.client.world, immediate, this.ticks, tickProgress, cameraPos);
@@ -700,14 +699,14 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     }
 
     private void renderLateDebug(FrameGraphBuilder frameGraphBuilder, Vec3d pos, Fog fog) {
-        RenderPass renderPass = frameGraphBuilder.createPass("late_debug");
-        this.framebufferSet.mainFramebuffer = renderPass.transfer(this.framebufferSet.mainFramebuffer);
+        FramePass framePass = frameGraphBuilder.createPass("late_debug");
+        this.framebufferSet.mainFramebuffer = framePass.transfer(this.framebufferSet.mainFramebuffer);
         if (this.framebufferSet.itemEntityFramebuffer != null) {
-            this.framebufferSet.itemEntityFramebuffer = renderPass.transfer(this.framebufferSet.itemEntityFramebuffer);
+            this.framebufferSet.itemEntityFramebuffer = framePass.transfer(this.framebufferSet.itemEntityFramebuffer);
         }
 
         Handle<Framebuffer> handle = this.framebufferSet.mainFramebuffer;
-        renderPass.setRenderer(() -> {
+        framePass.setRenderer(() -> {
             RenderSystem.setShaderFog(fog);
             MatrixStack matrixStack = new MatrixStack();
             VertexConsumerProvider.Immediate immediate = this.bufferBuilders.getEntityVertexConsumers();
@@ -954,56 +953,58 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         renderLayer.startDrawing();
         ShaderPipeline shaderPipeline = renderLayer.method_68495();
 
-        try (class_10883 autoCloseable = RenderSystem.getDevice()
-                .method_68389()
-                .method_68368(
+        try (RenderPass renderPass = RenderSystem.getDevice()
+                .getResourceManager()
+                .newRenderPass(
                     renderLayer.method_68494().getColorAttachment(),
                     OptionalInt.empty(),
                     renderLayer.method_68494().getDepthAttachment(),
                     OptionalDouble.empty()
                 )) {
-            autoCloseable.method_68412(shaderPipeline);
+            renderPass.bindShader(shaderPipeline);
 
             for (int i = 0; i < 12; i++) {
                 DrawableTexture drawableTexture = RenderSystem.getShaderTexture(i);
                 if (drawableTexture != null) {
-                    autoCloseable.method_68414("Sampler" + i, drawableTexture);
+                    renderPass.setSamplerUniform("Sampler" + i, drawableTexture);
                 }
             }
 
-            ArrayList<class_10883.class_10884> arrayList = new ArrayList<>();
+            ArrayList<RenderPass.BakedObject> arrayList = new ArrayList<>();
 
             while (bl ? objectListIterator.hasNext() : objectListIterator.hasPrevious()) {
                 ChunkBuilder.BuiltChunk builtChunk = bl ? objectListIterator.next() : objectListIterator.previous();
-                class_846$class_10896 autoCloseable2 = builtChunk.getBuffer(renderLayer);
-                if (!builtChunk.getData().isEmpty(renderLayer) && autoCloseable2 != null) {
+                class_846$class_10896 autoCloseable = builtChunk.getBuffer(renderLayer);
+                if (!builtChunk.getData().isEmpty(renderLayer) && autoCloseable != null) {
                     GpuBuffer gpuBuffer;
                     VertexFormat.IndexType indexType;
-                    if (autoCloseable2.method_68544() == null) {
+                    if (autoCloseable.method_68544() == null) {
                         RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(renderLayer.getDrawMode());
-                        gpuBuffer = shapeIndexBuffer.method_68274(autoCloseable2.method_68546());
+                        gpuBuffer = shapeIndexBuffer.method_68274(autoCloseable.method_68546());
                         indexType = shapeIndexBuffer.getIndexType();
                     } else {
-                        gpuBuffer = autoCloseable2.method_68544();
-                        indexType = autoCloseable2.method_68547();
+                        gpuBuffer = autoCloseable.method_68544();
+                        indexType = autoCloseable.method_68547();
                     }
 
                     BlockPos blockPos = builtChunk.getOrigin();
                     arrayList.add(
-                        new class_10883.class_10884(
+                        new RenderPass.BakedObject(
                             0,
-                            autoCloseable2.method_68540(),
+                            autoCloseable.method_68540(),
                             gpuBuffer,
                             indexType,
                             0,
-                            autoCloseable2.method_68546(),
-                            lvt7 -> lvt7.upload("ModelOffset", (float)(blockPos.getX() - x), (float)(blockPos.getY() - y), (float)(blockPos.getZ() - z))
+                            autoCloseable.method_68546(),
+                            uniformUploader -> uniformUploader.upload(
+                                "ModelOffset", (float)(blockPos.getX() - x), (float)(blockPos.getY() - y), (float)(blockPos.getZ() - z)
+                            )
                         )
                     );
                 }
             }
 
-            autoCloseable.method_68418(arrayList);
+            renderPass.drawObjects(arrayList);
         }
 
         scopedProfiler.close();
@@ -1054,9 +1055,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             DimensionEffects dimensionEffects = this.world.getDimensionEffects();
             DimensionEffects.SkyType skyType = dimensionEffects.getSkyType();
             if (skyType != DimensionEffects.SkyType.NONE) {
-                RenderPass renderPass = frameGraphBuilder.createPass("sky");
-                this.framebufferSet.mainFramebuffer = renderPass.transfer(this.framebufferSet.mainFramebuffer);
-                renderPass.setRenderer(() -> {
+                FramePass framePass = frameGraphBuilder.createPass("sky");
+                this.framebufferSet.mainFramebuffer = framePass.transfer(this.framebufferSet.mainFramebuffer);
+                framePass.setRenderer(() -> {
                     RenderSystem.setShaderFog(fog);
                     if (skyType == DimensionEffects.SkyType.END) {
                         this.skyRendering.renderEndSky();

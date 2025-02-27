@@ -29,7 +29,7 @@ public class FeaturePoolElement extends StructurePoolElement {
         instance -> instance.group(PlacedFeature.REGISTRY_CODEC.fieldOf("feature").forGetter(pool -> pool.feature), projectionGetter())
             .apply(instance, FeaturePoolElement::new)
     );
-    private static final Identifier field_57830 = Identifier.ofVanilla("bottom");
+    private static final Identifier DEFAULT_NAME = Identifier.ofVanilla("bottom");
     private final RegistryEntry<PlacedFeature> feature;
     private final NbtCompound nbt;
 
@@ -41,10 +41,10 @@ public class FeaturePoolElement extends StructurePoolElement {
 
     private NbtCompound createDefaultJigsawNbt() {
         NbtCompound nbtCompound = new NbtCompound();
-        nbtCompound.put("name", Identifier.CODEC, field_57830);
+        nbtCompound.put("name", Identifier.CODEC, DEFAULT_NAME);
         nbtCompound.putString("final_state", "minecraft:air");
-        nbtCompound.put("pool", JigsawBlockEntity.field_57779, StructurePools.EMPTY);
-        nbtCompound.put("target", Identifier.CODEC, JigsawBlockEntity.field_57780);
+        nbtCompound.put("pool", JigsawBlockEntity.STRUCTURE_POOL_KEY_CODEC, StructurePools.EMPTY);
+        nbtCompound.put("target", Identifier.CODEC, JigsawBlockEntity.DEFAULT_NAME);
         nbtCompound.put("joint", JigsawBlockEntity.Joint.CODEC, JigsawBlockEntity.Joint.ROLLABLE);
         return nbtCompound;
     }

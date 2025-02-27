@@ -31,22 +31,22 @@ public class SkeletonEntityModel<S extends SkeletonEntityRenderState> extends Bi
         data.addChild(
             EntityModelPartNames.RIGHT_ARM,
             ModelPartBuilder.create().uv(40, 16).cuboid(-1.0F, -2.0F, -1.0F, 2.0F, 12.0F, 2.0F),
-            ModelTransform.pivot(-5.0F, 2.0F, 0.0F)
+            ModelTransform.origin(-5.0F, 2.0F, 0.0F)
         );
         data.addChild(
             EntityModelPartNames.LEFT_ARM,
             ModelPartBuilder.create().uv(40, 16).mirrored().cuboid(-1.0F, -2.0F, -1.0F, 2.0F, 12.0F, 2.0F),
-            ModelTransform.pivot(5.0F, 2.0F, 0.0F)
+            ModelTransform.origin(5.0F, 2.0F, 0.0F)
         );
         data.addChild(
             EntityModelPartNames.RIGHT_LEG,
             ModelPartBuilder.create().uv(0, 16).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 12.0F, 2.0F),
-            ModelTransform.pivot(-2.0F, 12.0F, 0.0F)
+            ModelTransform.origin(-2.0F, 12.0F, 0.0F)
         );
         data.addChild(
             EntityModelPartNames.LEFT_LEG,
             ModelPartBuilder.create().uv(0, 16).mirrored().cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 12.0F, 2.0F),
-            ModelTransform.pivot(2.0F, 12.0F, 0.0F)
+            ModelTransform.origin(2.0F, 12.0F, 0.0F)
         );
     }
 
@@ -64,18 +64,18 @@ public class SkeletonEntityModel<S extends SkeletonEntityRenderState> extends Bi
             this.leftArm.pitch = (float) (-Math.PI / 2);
             this.rightArm.pitch -= g * 1.2F - h * 0.4F;
             this.leftArm.pitch -= g * 1.2F - h * 0.4F;
-            CrossbowPosing.swingArms(this.rightArm, this.leftArm, skeletonEntityRenderState.age);
+            ArmPosing.swingArms(this.rightArm, this.leftArm, skeletonEntityRenderState.age);
         }
     }
 
     @Override
     public void setArmAngle(Arm arm, MatrixStack matrices) {
-        this.getRootPart().rotate(matrices);
+        this.getRootPart().applyTransform(matrices);
         float f = arm == Arm.RIGHT ? 1.0F : -1.0F;
         ModelPart modelPart = this.getArm(arm);
-        modelPart.pivotX += f;
-        modelPart.rotate(matrices);
-        modelPart.pivotX -= f;
+        modelPart.originX += f;
+        modelPart.applyTransform(matrices);
+        modelPart.originX -= f;
     }
 }
 

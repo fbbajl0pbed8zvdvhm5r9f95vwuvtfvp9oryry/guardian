@@ -4,8 +4,6 @@ import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
-import net.minecraft.class_10854;
-import net.minecraft.class_10856;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -45,6 +43,7 @@ import net.minecraft.world.gen.stateprovider.RandomizedIntBlockStateProvider;
 import net.minecraft.world.gen.stateprovider.WeightedBlockStateProvider;
 import net.minecraft.world.gen.treedecorator.AlterGroundTreeDecorator;
 import net.minecraft.world.gen.treedecorator.AttachedToLeavesTreeDecorator;
+import net.minecraft.world.gen.treedecorator.AttachedToLogsTreeDecorator;
 import net.minecraft.world.gen.treedecorator.BeehiveTreeDecorator;
 import net.minecraft.world.gen.treedecorator.CocoaTreeDecorator;
 import net.minecraft.world.gen.treedecorator.CreakingHeartTreeDecorator;
@@ -108,11 +107,11 @@ public class TreeConfiguredFeatures {
     public static final RegistryKey<ConfiguredFeature<?, ?>> DARK_OAK_LEAF_LITTER = ConfiguredFeatures.of("dark_oak_leaf_litter");
     public static final RegistryKey<ConfiguredFeature<?, ?>> BIRCH_LEAF_LITTER = ConfiguredFeatures.of("birch_leaf_litter");
     public static final RegistryKey<ConfiguredFeature<?, ?>> FANCY_OAK_LEAF_LITTER = ConfiguredFeatures.of("fancy_oak_leaf_litter");
-    public static final RegistryKey<ConfiguredFeature<?, ?>> field_57961 = ConfiguredFeatures.of("fallen_oak_tree");
-    public static final RegistryKey<ConfiguredFeature<?, ?>> field_57962 = ConfiguredFeatures.of("fallen_jungle_tree");
-    public static final RegistryKey<ConfiguredFeature<?, ?>> field_57963 = ConfiguredFeatures.of("fallen_spruce_tree");
-    public static final RegistryKey<ConfiguredFeature<?, ?>> field_57964 = ConfiguredFeatures.of("fallen_birch_tree");
-    public static final RegistryKey<ConfiguredFeature<?, ?>> field_57965 = ConfiguredFeatures.of("fallen_super_birch_tree");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> FALLEN_OAK_TREE = ConfiguredFeatures.of("fallen_oak_tree");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> FALLEN_JUNGLE_TREE = ConfiguredFeatures.of("fallen_jungle_tree");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> FALLEN_SPRUCE_TREE = ConfiguredFeatures.of("fallen_spruce_tree");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> FALLEN_BIRCH_TREE = ConfiguredFeatures.of("fallen_birch_tree");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> FALLEN_SUPER_BIRCH_TREE = ConfiguredFeatures.of("fallen_super_birch_tree");
 
     private static TreeFeatureConfig.Builder builder(Block log, Block leaves, int baseHeight, int firstRandomHeight, int secondRandomHeight, int radius) {
         return new TreeFeatureConfig.Builder(
@@ -138,27 +137,27 @@ public class TreeConfiguredFeatures {
         );
     }
 
-    private static class_10854.class_10855 method_68556() {
-        return method_68555(Blocks.OAK_LOG, 4, 7).method_68320(ImmutableList.of(TrunkVineTreeDecorator.INSTANCE));
+    private static FallenTreeFeatureConfig.Builder fallenOak() {
+        return fallen(Blocks.OAK_LOG, 4, 7).stumpDecorators(ImmutableList.of(TrunkVineTreeDecorator.INSTANCE));
     }
 
-    private static class_10854.class_10855 method_68554(int i) {
-        return method_68555(Blocks.BIRCH_LOG, 5, i);
+    private static FallenTreeFeatureConfig.Builder fallenBirch(int maxLength) {
+        return fallen(Blocks.BIRCH_LOG, 5, maxLength);
     }
 
-    private static class_10854.class_10855 method_68557() {
-        return method_68555(Blocks.JUNGLE_LOG, 4, 11).method_68320(ImmutableList.of(TrunkVineTreeDecorator.INSTANCE));
+    private static FallenTreeFeatureConfig.Builder fallenJungle() {
+        return fallen(Blocks.JUNGLE_LOG, 4, 11).stumpDecorators(ImmutableList.of(TrunkVineTreeDecorator.INSTANCE));
     }
 
-    private static class_10854.class_10855 method_68558() {
-        return method_68555(Blocks.SPRUCE_LOG, 6, 10);
+    private static FallenTreeFeatureConfig.Builder fallenSpruce() {
+        return fallen(Blocks.SPRUCE_LOG, 6, 10);
     }
 
-    private static class_10854.class_10855 method_68555(Block block, int i, int j) {
-        return new class_10854.class_10855(BlockStateProvider.of(block), UniformIntProvider.create(i, j))
-            .method_68321(
+    private static FallenTreeFeatureConfig.Builder fallen(Block log, int minLength, int maxLength) {
+        return new FallenTreeFeatureConfig.Builder(BlockStateProvider.of(log), UniformIntProvider.create(minLength, maxLength))
+            .logDecorators(
                 ImmutableList.of(
-                    new class_10856(
+                    new AttachedToLogsTreeDecorator(
                         0.1F,
                         new WeightedBlockStateProvider(
                             Pool.<BlockState>builder().add(Blocks.RED_MUSHROOM.getDefaultState(), 2).add(Blocks.BROWN_MUSHROOM.getDefaultState(), 1)
@@ -711,11 +710,11 @@ public class TreeConfiguredFeatures {
             Feature.TREE,
             fancyOak().decorators(List.of(placeOnGroundTreeDecorator, placeOnGroundTreeDecorator2)).build()
         );
-        ConfiguredFeatures.register(featureRegisterable, field_57961, Feature.FALLEN_TREE, method_68556().method_68319());
-        ConfiguredFeatures.register(featureRegisterable, field_57964, Feature.FALLEN_TREE, method_68554(8).method_68319());
-        ConfiguredFeatures.register(featureRegisterable, field_57965, Feature.FALLEN_TREE, method_68554(15).method_68319());
-        ConfiguredFeatures.register(featureRegisterable, field_57962, Feature.FALLEN_TREE, method_68557().method_68319());
-        ConfiguredFeatures.register(featureRegisterable, field_57963, Feature.FALLEN_TREE, method_68558().method_68319());
+        ConfiguredFeatures.register(featureRegisterable, FALLEN_OAK_TREE, Feature.FALLEN_TREE, fallenOak().build());
+        ConfiguredFeatures.register(featureRegisterable, FALLEN_BIRCH_TREE, Feature.FALLEN_TREE, fallenBirch(8).build());
+        ConfiguredFeatures.register(featureRegisterable, FALLEN_SUPER_BIRCH_TREE, Feature.FALLEN_TREE, fallenBirch(15).build());
+        ConfiguredFeatures.register(featureRegisterable, FALLEN_JUNGLE_TREE, Feature.FALLEN_TREE, fallenJungle().build());
+        ConfiguredFeatures.register(featureRegisterable, FALLEN_SPRUCE_TREE, Feature.FALLEN_TREE, fallenSpruce().build());
     }
 }
 

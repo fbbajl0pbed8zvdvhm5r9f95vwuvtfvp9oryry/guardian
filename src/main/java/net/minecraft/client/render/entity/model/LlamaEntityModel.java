@@ -86,7 +86,7 @@ public class LlamaEntityModel extends EntityModel<LlamaEntityRenderState> {
                 .cuboid("ear", -4.0F, -19.0F, -4.0F, 3.0F, 3.0F, 2.0F, dilation)
                 .uv(17, 0)
                 .cuboid("ear", 1.0F, -19.0F, -4.0F, 3.0F, 3.0F, 2.0F, dilation),
-            ModelTransform.pivot(0.0F, 7.0F, -6.0F)
+            ModelTransform.origin(0.0F, 7.0F, -6.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.BODY,
@@ -106,10 +106,10 @@ public class LlamaEntityModel extends EntityModel<LlamaEntityRenderState> {
         int i = 4;
         int j = 14;
         ModelPartBuilder modelPartBuilder = ModelPartBuilder.create().uv(29, 29).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 14.0F, 4.0F, dilation);
-        modelPartData.addChild(EntityModelPartNames.RIGHT_HIND_LEG, modelPartBuilder, ModelTransform.pivot(-3.5F, 10.0F, 6.0F));
-        modelPartData.addChild(EntityModelPartNames.LEFT_HIND_LEG, modelPartBuilder, ModelTransform.pivot(3.5F, 10.0F, 6.0F));
-        modelPartData.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder, ModelTransform.pivot(-3.5F, 10.0F, -5.0F));
-        modelPartData.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder, ModelTransform.pivot(3.5F, 10.0F, -5.0F));
+        modelPartData.addChild(EntityModelPartNames.RIGHT_HIND_LEG, modelPartBuilder, ModelTransform.origin(-3.5F, 10.0F, 6.0F));
+        modelPartData.addChild(EntityModelPartNames.LEFT_HIND_LEG, modelPartBuilder, ModelTransform.origin(3.5F, 10.0F, 6.0F));
+        modelPartData.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder, ModelTransform.origin(-3.5F, 10.0F, -5.0F));
+        modelPartData.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder, ModelTransform.origin(3.5F, 10.0F, -5.0F));
         return TexturedModelData.of(modelData, 128, 64);
     }
 
@@ -117,10 +117,10 @@ public class LlamaEntityModel extends EntityModel<LlamaEntityRenderState> {
         float f = 2.0F;
         float g = 0.7F;
         float h = 1.1F;
-        UnaryOperator<ModelTransform> unaryOperator = modelTransform -> modelTransform.addPivot(0.0F, 21.0F, 3.52F)
+        UnaryOperator<ModelTransform> unaryOperator = modelTransform -> modelTransform.moveOrigin(0.0F, 21.0F, 3.52F)
             .scaled(0.71428573F, 0.64935064F, 0.7936508F);
-        UnaryOperator<ModelTransform> unaryOperator2 = modelTransform -> modelTransform.addPivot(0.0F, 33.0F, 0.0F).scaled(0.625F, 0.45454544F, 0.45454544F);
-        UnaryOperator<ModelTransform> unaryOperator3 = modelTransform -> modelTransform.addPivot(0.0F, 33.0F, 0.0F)
+        UnaryOperator<ModelTransform> unaryOperator2 = modelTransform -> modelTransform.moveOrigin(0.0F, 33.0F, 0.0F).scaled(0.625F, 0.45454544F, 0.45454544F);
+        UnaryOperator<ModelTransform> unaryOperator3 = modelTransform -> modelTransform.moveOrigin(0.0F, 33.0F, 0.0F)
             .scaled(0.45454544F, 0.41322312F, 0.45454544F);
         ModelData modelData2 = new ModelData();
 
@@ -142,9 +142,9 @@ public class LlamaEntityModel extends EntityModel<LlamaEntityRenderState> {
     public void setAngles(LlamaEntityRenderState llamaEntityRenderState) {
         super.setAngles(llamaEntityRenderState);
         this.head.pitch = llamaEntityRenderState.pitch * (float) (Math.PI / 180.0);
-        this.head.yaw = llamaEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
-        float f = llamaEntityRenderState.limbAmplitudeMultiplier;
-        float g = llamaEntityRenderState.limbFrequency;
+        this.head.yaw = llamaEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
+        float f = llamaEntityRenderState.limbSwingAmplitude;
+        float g = llamaEntityRenderState.limbSwingAnimationProgress;
         this.rightHindLeg.pitch = MathHelper.cos(g * 0.6662F) * 1.4F * f;
         this.leftHindLeg.pitch = MathHelper.cos(g * 0.6662F + (float) Math.PI) * 1.4F * f;
         this.rightFrontLeg.pitch = MathHelper.cos(g * 0.6662F + (float) Math.PI) * 1.4F * f;

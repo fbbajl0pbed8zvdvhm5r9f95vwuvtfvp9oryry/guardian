@@ -23,7 +23,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_10899;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -45,12 +44,12 @@ import org.slf4j.Logger;
  * Helper methods for handling NBT.
  */
 public final class NbtHelper {
-    private static final Comparator<NbtList> BLOCK_POS_COMPARATOR = Comparator.<NbtList>comparingInt(nbt -> nbt.method_68576(1, 0))
-        .thenComparingInt(nbt -> nbt.method_68576(0, 0))
-        .thenComparingInt(nbt -> nbt.method_68576(2, 0));
-    private static final Comparator<NbtList> ENTITY_POS_COMPARATOR = Comparator.<NbtList>comparingDouble(nbt -> nbt.method_68574(1, 0.0))
-        .thenComparingDouble(nbt -> nbt.method_68574(0, 0.0))
-        .thenComparingDouble(nbt -> nbt.method_68574(2, 0.0));
+    private static final Comparator<NbtList> BLOCK_POS_COMPARATOR = Comparator.<NbtList>comparingInt(nbt -> nbt.getInt(1, 0))
+        .thenComparingInt(nbt -> nbt.getInt(0, 0))
+        .thenComparingInt(nbt -> nbt.getInt(2, 0));
+    private static final Comparator<NbtList> ENTITY_POS_COMPARATOR = Comparator.<NbtList>comparingDouble(nbt -> nbt.getDouble(1, 0.0))
+        .thenComparingDouble(nbt -> nbt.getDouble(0, 0.0))
+        .thenComparingDouble(nbt -> nbt.getDouble(2, 0.0));
     private static final Codec<RegistryKey<Block>> field_57978 = RegistryKey.createCodec(RegistryKeys.BLOCK);
     public static final String DATA_KEY = "data";
     private static final char LEFT_CURLY_BRACKET = '{';
@@ -271,7 +270,7 @@ public final class NbtHelper {
 
     public static StringBuilder appendFormattedString(StringBuilder stringBuilder, NbtElement nbtElement, int depth, boolean withArrayContents) {
         return switch (nbtElement) {
-            case class_10899 nbtElement2 -> stringBuilder.append(nbtElement2);
+            case NbtPrimitive nbtPrimitive -> stringBuilder.append(nbtPrimitive);
             case NbtEnd nbtEnd -> stringBuilder;
             case NbtByteArray nbtByteArray -> {
                 byte[] bs = nbtByteArray.getByteArray();
@@ -496,19 +495,19 @@ public final class NbtHelper {
         Optional<NbtList> optional = compound.getList("palettes");
         NbtList nbtList;
         if (optional.isPresent()) {
-            nbtList = optional.get().method_68588(0);
+            nbtList = optional.get().getOrCreateList(0);
         } else {
-            nbtList = compound.method_68569("palette");
+            nbtList = compound.getListOrEmpty("palette");
         }
 
-        NbtList nbtList3 = nbtList.method_68589()
+        NbtList nbtList3 = nbtList.streamCompounds()
             .map(NbtHelper::toNbtProviderFormattedPalette)
             .map(NbtString::of)
             .collect(Collectors.toCollection(NbtList::new));
         compound.put("palette", nbtList3);
         if (optional.isPresent()) {
             NbtList nbtList4 = new NbtList();
-            optional.get().stream().flatMap(nbtElement -> nbtElement.method_68592().stream()).forEach(nbt -> {
+            optional.get().stream().flatMap(nbtElement -> nbtElement.asNbtList().stream()).forEach(nbt -> {
                 NbtCompound nbtCompound = new NbtCompound();
 
                 for (int i = 0; i < nbt.size(); i++) {
@@ -523,7 +522,7 @@ public final class NbtHelper {
         Optional<NbtList> optional2 = compound.getList("entities");
         if (optional2.isPresent()) {
             NbtList nbtList5 = optional2.get()
-                .method_68589()
+                .streamCompounds()
                 .sorted(Comparator.comparing(nbt -> nbt.getList("pos"), Comparators.emptiesLast(ENTITY_POS_COMPARATOR)))
                 .collect(Collectors.toCollection(NbtList::new));
             compound.put("entities", nbtList5);
@@ -531,7 +530,7 @@ public final class NbtHelper {
 
         NbtList nbtList6 = compound.getList("blocks")
             .stream()
-            .flatMap(NbtList::method_68589)
+            .flatMap(NbtList::streamCompounds)
             .sorted(Comparator.comparing(nbt -> nbt.getList("pos"), Comparators.emptiesLast(BLOCK_POS_COMPARATOR)))
             .peek(nbt -> nbt.putString("state", nbtList3.getString(nbt.getInt("state", 0)).orElseThrow()))
             .collect(Collectors.toCollection(NbtList::new));
@@ -542,16 +541,16 @@ public final class NbtHelper {
 
     @VisibleForTesting
     static NbtCompound fromNbtProviderFormat(NbtCompound compound) {
-        NbtList nbtList = compound.method_68569("palette");
+        NbtList nbtList = compound.getListOrEmpty("palette");
         Map<String, NbtElement> map = nbtList.stream()
-            .flatMap(nbtElement -> nbtElement.method_68658().stream())
+            .flatMap(nbtElement -> nbtElement.asString().stream())
             .collect(ImmutableMap.toImmutableMap(Function.identity(), NbtHelper::fromNbtProviderFormattedPalette));
         Optional<NbtList> optional = compound.getList("palettes");
         if (optional.isPresent()) {
             compound.put(
                 "palettes",
                 optional.get()
-                    .method_68589()
+                    .streamCompounds()
                     .map(
                         nbt -> map.keySet()
                             .stream()
@@ -604,7 +603,7 @@ public final class NbtHelper {
                     String string = nbtCompound.entrySet()
                         .stream()
                         .sorted(Entry.comparingByKey())
-                        .map(entry -> entry.getKey() + ":" + entry.getValue().method_68658().orElseThrow())
+                        .map(entry -> entry.getKey() + ":" + entry.getValue().asString().orElseThrow())
                         .collect(Collectors.joining(","));
                     stringBuilder.append('{').append(string).append('}');
                 }

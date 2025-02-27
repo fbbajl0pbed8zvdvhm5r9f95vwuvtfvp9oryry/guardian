@@ -37,9 +37,9 @@ public class InteractionEntity extends Entity implements Attackable, Targeter {
     private static final String ATTACK_KEY = "attack";
     private static final String INTERACTION_KEY = "interaction";
     private static final String RESPONSE_KEY = "response";
-    private static final float field_57588 = 1.0F;
-    private static final float field_57589 = 1.0F;
-    private static final boolean field_57590 = false;
+    private static final float DEFAULT_WIDTH = 1.0F;
+    private static final float DEFAULT_HEIGHT = 1.0F;
+    private static final boolean DEFAULT_RESPONSE = false;
     @Nullable
     private InteractionEntity.Interaction attack;
     @Nullable
@@ -63,7 +63,7 @@ public class InteractionEntity extends Entity implements Attackable, Targeter {
         this.setInteractionHeight(nbt.getFloat("height", 1.0F));
         this.attack = nbt.get("attack", InteractionEntity.Interaction.CODEC).orElse(null);
         this.interaction = nbt.get("interaction", InteractionEntity.Interaction.CODEC).orElse(null);
-        this.setResponse(nbt.method_68566("response", false));
+        this.setResponse(nbt.getBoolean("response", false));
         this.setBoundingBox(this.calculateBoundingBox());
     }
 

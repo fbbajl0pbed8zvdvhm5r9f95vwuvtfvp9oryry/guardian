@@ -211,7 +211,7 @@ public class StrongholdGenerator {
 
         public ChestCorridor(NbtCompound nbt) {
             super(StructurePieceType.STRONGHOLD_CHEST_CORRIDOR, nbt);
-            this.chestGenerated = nbt.method_68566("Chest", false);
+            this.chestGenerated = nbt.getBoolean("Chest", false);
         }
 
         @Override
@@ -281,8 +281,8 @@ public class StrongholdGenerator {
 
         public Corridor(NbtCompound nbt) {
             super(StructurePieceType.STRONGHOLD_CORRIDOR, nbt);
-            this.leftExitExists = nbt.method_68566("Left", false);
-            this.rightExitExists = nbt.method_68566("Right", false);
+            this.leftExitExists = nbt.getBoolean("Left", false);
+            this.rightExitExists = nbt.getBoolean("Right", false);
         }
 
         @Override
@@ -363,10 +363,10 @@ public class StrongholdGenerator {
 
         public FiveWayCrossing(NbtCompound nbt) {
             super(StructurePieceType.STRONGHOLD_FIVE_WAY_CROSSING, nbt);
-            this.lowerLeftExists = nbt.method_68566("leftLow", false);
-            this.upperLeftExists = nbt.method_68566("leftHigh", false);
-            this.lowerRightExists = nbt.method_68566("rightLow", false);
-            this.upperRightExists = nbt.method_68566("rightHigh", false);
+            this.lowerLeftExists = nbt.getBoolean("leftLow", false);
+            this.upperLeftExists = nbt.getBoolean("leftHigh", false);
+            this.lowerRightExists = nbt.getBoolean("rightLow", false);
+            this.upperRightExists = nbt.getBoolean("rightHigh", false);
         }
 
         @Override
@@ -552,7 +552,7 @@ public class StrongholdGenerator {
 
         public Library(NbtCompound nbt) {
             super(StructurePieceType.STRONGHOLD_LIBRARY, nbt);
-            this.tall = nbt.method_68566("Tall", false);
+            this.tall = nbt.getBoolean("Tall", false);
         }
 
         @Override
@@ -994,7 +994,7 @@ public class StrongholdGenerator {
 
         public PortalRoom(NbtCompound nbt) {
             super(StructurePieceType.STRONGHOLD_PORTAL_ROOM, nbt);
-            this.spawnerPlaced = nbt.method_68566("Mob", false);
+            this.spawnerPlaced = nbt.getBoolean("Mob", false);
         }
 
         @Override
@@ -1334,7 +1334,7 @@ public class StrongholdGenerator {
 
         public SpiralStaircase(StructurePieceType structurePieceType, NbtCompound nbtCompound) {
             super(structurePieceType, nbtCompound);
-            this.isStructureStart = nbtCompound.method_68566("Source", false);
+            this.isStructureStart = nbtCompound.getBoolean("Source", false);
         }
 
         public SpiralStaircase(NbtCompound nbt) {

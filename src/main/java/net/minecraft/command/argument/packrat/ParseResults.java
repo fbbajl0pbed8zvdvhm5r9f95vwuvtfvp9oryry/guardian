@@ -57,7 +57,7 @@ public final class ParseResults {
         int k = this.field_57533 + 1;
         int l = k + i * 2;
         if (l >= j) {
-            int m = Util.method_68172(j, l + 1);
+            int m = Util.nextCapacity(j, l + 1);
             Object[] objects = new Object[m];
             System.arraycopy(this.field_57532, 0, objects, 0, j);
             this.field_57532 = objects;

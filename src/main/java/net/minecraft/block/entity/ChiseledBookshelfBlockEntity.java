@@ -26,7 +26,7 @@ import org.slf4j.Logger;
 public class ChiseledBookshelfBlockEntity extends BlockEntity implements Inventory {
     public static final int MAX_BOOKS = 6;
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final int field_57771 = -1;
+    private static final int DEFAULT_LAST_INTERACTED_SLOT = -1;
     private final DefaultedList<ItemStack> inventory = DefaultedList.ofSize(6, ItemStack.EMPTY);
     private int lastInteractedSlot = -1;
 

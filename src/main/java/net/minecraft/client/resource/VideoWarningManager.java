@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10882;
+import net.minecraft.client.gl.RenderBackend;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.SinglePreparationResourceReloader;
 import net.minecraft.util.Identifier;
@@ -156,19 +156,19 @@ public class VideoWarningManager extends SinglePreparationResourceReloader<Video
 
         ImmutableMap<String, String> buildWarnings() {
             Builder<String, String> builder = new Builder<>();
-            class_10882 lvt2 = RenderSystem.getDevice();
-            if (lvt2.method_68397().equals("OpenGL")) {
-                String string = buildWarning(this.rendererPatterns, lvt2.method_68395());
+            RenderBackend renderBackend = RenderSystem.getDevice();
+            if (renderBackend.getBackendName().equals("OpenGL")) {
+                String string = buildWarning(this.rendererPatterns, renderBackend.getBackendRenderer());
                 if (!string.isEmpty()) {
                     builder.put("renderer", string);
                 }
 
-                String string2 = buildWarning(this.versionPatterns, lvt2.method_68398());
+                String string2 = buildWarning(this.versionPatterns, renderBackend.getBackendVersion());
                 if (!string2.isEmpty()) {
                     builder.put("version", string2);
                 }
 
-                String string3 = buildWarning(this.vendorPatterns, lvt2.method_68396());
+                String string3 = buildWarning(this.vendorPatterns, renderBackend.getBackendVendor());
                 if (!string3.isEmpty()) {
                     builder.put("vendor", string3);
                 }

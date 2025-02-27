@@ -13,9 +13,11 @@ public record SimpleFramebufferFactory(int width, int height, boolean useDepth, 
 
     public void prepare(Framebuffer framebuffer) {
         if (this.useDepth) {
-            RenderSystem.getDevice().method_68389().method_68360(framebuffer.getColorAttachment(), this.clearColor, framebuffer.getDepthAttachment(), 1.0);
+            RenderSystem.getDevice()
+                .getResourceManager()
+                .clearFramebuffer(framebuffer.getColorAttachment(), this.clearColor, framebuffer.getDepthAttachment(), 1.0);
         } else {
-            RenderSystem.getDevice().method_68389().method_68359(framebuffer.getColorAttachment(), this.clearColor);
+            RenderSystem.getDevice().getResourceManager().clearTexture(framebuffer.getColorAttachment(), this.clearColor);
         }
     }
 

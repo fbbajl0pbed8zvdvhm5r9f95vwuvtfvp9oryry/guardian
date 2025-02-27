@@ -23,7 +23,6 @@ import java.util.concurrent.atomic.AtomicReference;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10881;
 import net.minecraft.class_846$class_10896;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.MinecraftClient;
@@ -34,6 +33,7 @@ import net.minecraft.client.render.BufferBuilderStorage;
 import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderResourceManager;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
@@ -249,14 +249,14 @@ public class ChunkBuilder {
                 return CompletableFuture.runAsync(
                     () -> {
                         try (ScopedProfiler scopedProfiler = Profilers.get().scoped("Upload Section Layer")) {
-                            class_10881 lvt4 = RenderSystem.getDevice().method_68389();
+                            RenderResourceManager renderResourceManager = RenderSystem.getDevice().getResourceManager();
                             if (this.buffers.containsKey(renderLayer)) {
                                 class_846$class_10896 autoCloseable = this.buffers.get(renderLayer);
                                 if (autoCloseable.field_57955.getSize() < builtBuffer.getBuffer().remaining()) {
                                     autoCloseable.field_57955.close();
                                     autoCloseable.method_68545(
                                         RenderSystem.getDevice()
-                                            .method_68387(
+                                            .createBuffer(
                                                 () -> "Section vertex buffer - layer: "
                                                     + renderLayer.method_68484()
                                                     + "; cords: "
@@ -270,13 +270,15 @@ public class ChunkBuilder {
                                                 builtBuffer.getBuffer()
                                             )
                                     );
-                                } else {
-                                    lvt4.method_68350(autoCloseable.field_57955, builtBuffer.getBuffer(), 0);
+                                } else if (!autoCloseable.field_57955.method_68668()) {
+                                    renderResourceManager.copyDataInto(autoCloseable.field_57955, builtBuffer.getBuffer(), 0);
                                 }
 
                                 if (builtBuffer.getSortedBuffer() != null) {
                                     if (autoCloseable.field_57956 != null && autoCloseable.field_57956.getSize() >= builtBuffer.getSortedBuffer().remaining()) {
-                                        lvt4.method_68350(autoCloseable.field_57956, builtBuffer.getSortedBuffer(), 0);
+                                        if (!autoCloseable.field_57956.method_68668()) {
+                                            renderResourceManager.copyDataInto(autoCloseable.field_57956, builtBuffer.getSortedBuffer(), 0);
+                                        }
                                     } else {
                                         if (autoCloseable.field_57956 != null) {
                                             autoCloseable.field_57956.close();
@@ -284,7 +286,7 @@ public class ChunkBuilder {
 
                                         autoCloseable.method_68542(
                                             RenderSystem.getDevice()
-                                                .method_68387(
+                                                .createBuffer(
                                                     () -> "Section index buffer - layer: "
                                                         + renderLayer.method_68484()
                                                         + "; cords: "
@@ -308,7 +310,7 @@ public class ChunkBuilder {
                                 autoCloseable.method_68543(builtBuffer.getDrawParameters().indexType());
                             } else {
                                 GpuBuffer gpuBuffer = RenderSystem.getDevice()
-                                    .method_68387(
+                                    .createBuffer(
                                         () -> "Section vertex buffer - layer: "
                                             + renderLayer.method_68484()
                                             + "; cords: "
@@ -323,7 +325,7 @@ public class ChunkBuilder {
                                     );
                                 GpuBuffer gpuBuffer2 = builtBuffer.getSortedBuffer() != null
                                     ? RenderSystem.getDevice()
-                                        .method_68387(
+                                        .createBuffer(
                                             () -> "Section index buffer - layer: "
                                                 + renderLayer.method_68484()
                                                 + "; cords: "
@@ -363,7 +365,7 @@ public class ChunkBuilder {
                             if (autoCloseable.field_57956 == null) {
                                 autoCloseable.method_68542(
                                     RenderSystem.getDevice()
-                                        .method_68387(
+                                        .createBuffer(
                                             () -> "Section index buffer - layer: "
                                                 + renderLayer.method_68484()
                                                 + "; cords: "
@@ -378,8 +380,10 @@ public class ChunkBuilder {
                                         )
                                 );
                             } else {
-                                class_10881 lvt5 = RenderSystem.getDevice().method_68389();
-                                lvt5.method_68350(autoCloseable.field_57956, closeableBuffer.getBuffer(), 0);
+                                RenderResourceManager renderResourceManager = RenderSystem.getDevice().getResourceManager();
+                                if (!autoCloseable.field_57956.method_68668()) {
+                                    renderResourceManager.copyDataInto(autoCloseable.field_57956, closeableBuffer.getBuffer(), 0);
+                                }
                             }
 
                             closeableBuffer.close();

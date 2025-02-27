@@ -95,7 +95,7 @@ public class BakedModelManager implements ResourceReloader, AutoCloseable {
         this.atlasManager = new SpriteAtlasManager(LAYERS_TO_LOADERS, textureManager);
     }
 
-    public BakedModel getMissingModel() {
+    public BlockStateModel getMissingModel() {
         return this.missingModels.block();
     }
 
@@ -255,15 +255,15 @@ public class BakedModelManager implements ResourceReloader, AutoCloseable {
                                 textureIds.stream().sorted().map(string -> "    " + string).collect(Collectors.joining("\n"))
                             )
                         );
-                    Map<BlockState, BakedModel> map2 = toStateMap(models.blockStateModels(), models.missingModels().block());
+                    Map<BlockState, BlockStateModel> map2 = toStateMap(models.blockStateModels(), models.missingModels().block());
                     return new BakedModelManager.BakingResult(models, blockStates, map2, atlasMap, entityModels, blockEntityModels, completableFuture);
                 }
             );
     }
 
-    private static Map<BlockState, BakedModel> toStateMap(Map<BlockState, BakedModel> blockStateModels, BakedModel missingModel) {
+    private static Map<BlockState, BlockStateModel> toStateMap(Map<BlockState, BlockStateModel> blockStateModels, BlockStateModel missingModel) {
         try (ScopedProfiler scopedProfiler = Profilers.get().scoped("block state dispatch")) {
-            Map<BlockState, BakedModel> map = new IdentityHashMap<>(blockStateModels);
+            Map<BlockState, BlockStateModel> map = new IdentityHashMap<>(blockStateModels);
 
             for (Block block : Registries.BLOCK) {
                 block.getStateManager().getStates().forEach(state -> {
@@ -341,7 +341,7 @@ public class BakedModelManager implements ResourceReloader, AutoCloseable {
     record BakingResult(
         ModelBaker.BakedModels bakedModels,
         Object2IntMap<BlockState> modelGroups,
-        Map<BlockState, BakedModel> modelCache,
+        Map<BlockState, BlockStateModel> modelCache,
         Map<Identifier, SpriteAtlasManager.AtlasPreparation> atlasPreparations,
         LoadedEntityModels entityModelSet,
         LoadedBlockEntityModels specialBlockModelRenderer,

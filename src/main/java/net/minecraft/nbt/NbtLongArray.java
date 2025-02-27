@@ -58,8 +58,8 @@ public final class NbtLongArray implements AbstractNbtList {
     };
     private long[] value;
 
-    public NbtLongArray(long[] ls) {
-        this.value = ls;
+    public NbtLongArray(long[] value) {
+        this.value = value;
     }
 
     @Override
@@ -165,7 +165,7 @@ public final class NbtLongArray implements AbstractNbtList {
     }
 
     @Override
-    public Optional<long[]> method_68593() {
+    public Optional<long[]> asLongArray() {
         return Optional.of(this.value);
     }
 

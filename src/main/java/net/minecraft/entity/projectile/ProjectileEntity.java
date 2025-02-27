@@ -38,8 +38,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 
 public abstract class ProjectileEntity extends Entity implements Ownable {
-    private static final boolean field_57742 = false;
-    private static final boolean field_57743 = false;
+    private static final boolean DEFAULT_LEFT_OWNER = false;
+    private static final boolean DEFAULT_SHOT = false;
     @Nullable
     private UUID ownerUuid;
     @Nullable
@@ -104,8 +104,8 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
         this.setOwner(nbt.get("Owner", Uuids.INT_STREAM_CODEC).orElse(null));
-        this.leftOwner = nbt.method_68566("LeftOwner", false);
-        this.shot = nbt.method_68566("HasBeenShot", false);
+        this.leftOwner = nbt.getBoolean("LeftOwner", false);
+        this.shot = nbt.getBoolean("HasBeenShot", false);
     }
 
     protected void setOwner(@Nullable UUID ownerUuid) {

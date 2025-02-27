@@ -107,38 +107,38 @@ public record SerializedChunk(
         long l = nbt.getLong("LastUpdate", 0L);
         long m = nbt.getLong("InhabitedTime", 0L);
         ChunkStatus chunkStatus = nbt.get("Status", ChunkStatus.CODEC).orElse(ChunkStatus.EMPTY);
-        UpgradeData upgradeData = nbt.getCompound("UpgradeData").map(nbtCompoundx -> new UpgradeData(nbtCompoundx, world)).orElse(UpgradeData.NO_UPGRADE_DATA);
-        boolean bl = nbt.method_68566("isLightOn", false);
+        UpgradeData upgradeData = nbt.getCompound("UpgradeData").map(upgradeDatax -> new UpgradeData(upgradeDatax, world)).orElse(UpgradeData.NO_UPGRADE_DATA);
+        boolean bl = nbt.getBoolean("isLightOn", false);
         BlendingData.Serialized serialized = nbt.get("blending_data", BlendingData.Serialized.CODEC).orElse(null);
         BelowZeroRetrogen belowZeroRetrogen = nbt.get("below_zero_retrogen", BelowZeroRetrogen.CODEC).orElse(null);
         long[] ls = nbt.getLongArray("carving_mask").orElse(null);
         Map<Heightmap.Type, long[]> map = new EnumMap<>(Heightmap.Type.class);
-        nbt.getCompound("Heightmaps").ifPresent(nbtCompoundx -> {
+        nbt.getCompound("Heightmaps").ifPresent(heightmaps -> {
             for (Heightmap.Type type : chunkStatus.getHeightmapTypes()) {
-                nbtCompoundx.getLongArray(type.getId()).ifPresent(lsx -> map.put(type, lsx));
+                heightmaps.getLongArray(type.getId()).ifPresent(heightmapType -> map.put(type, heightmapType));
             }
         });
         List<Tick<Block>> list = Tick.filter(nbt.get("block_ticks", BLOCK_TICKS_CODEC).orElse(List.of()), chunkPos);
         List<Tick<Fluid>> list2 = Tick.filter(nbt.get("fluid_ticks", FLUID_TICKS_CODEC).orElse(List.of()), chunkPos);
         Chunk.TickSchedulers tickSchedulers = new Chunk.TickSchedulers(list, list2);
-        NbtList nbtList = nbt.method_68569("PostProcessing");
+        NbtList nbtList = nbt.getListOrEmpty("PostProcessing");
         ShortList[] shortLists = new ShortList[nbtList.size()];
 
         for (int i = 0; i < nbtList.size(); i++) {
-            NbtList nbtList2 = nbtList.method_68588(i);
+            NbtList nbtList2 = nbtList.getOrCreateList(i);
             ShortList shortList = new ShortArrayList(nbtList2.size());
 
             for (int j = 0; j < nbtList2.size(); j++) {
-                shortList.add(nbtList2.method_68578(j, (short)0));
+                shortList.add(nbtList2.getShort(j, (short)0));
             }
 
             shortLists[i] = shortList;
         }
 
-        List<NbtCompound> list3 = nbt.getList("entities").stream().flatMap(NbtList::method_68589).toList();
-        List<NbtCompound> list4 = nbt.getList("block_entities").stream().flatMap(NbtList::method_68589).toList();
-        NbtCompound nbtCompound = nbt.method_68568("structures");
-        NbtList nbtList3 = nbt.method_68569("sections");
+        List<NbtCompound> list3 = nbt.getList("entities").stream().flatMap(NbtList::streamCompounds).toList();
+        List<NbtCompound> list4 = nbt.getList("block_entities").stream().flatMap(NbtList::streamCompounds).toList();
+        NbtCompound nbtCompound = nbt.getCompoundOrEmpty("structures");
+        NbtList nbtList3 = nbt.getListOrEmpty("sections");
         List<SerializedChunk.SectionData> list5 = new ArrayList<>(nbtList3.size());
         Registry<Biome> registry = registryManager.getOrThrow(RegistryKeys.BIOME);
         Codec<ReadableContainer<RegistryEntry<Biome>>> codec = createCodec(registry);
@@ -147,20 +147,20 @@ public record SerializedChunk(
             Optional<NbtCompound> optional = nbtList3.getCompound(k);
             if (!optional.isEmpty()) {
                 NbtCompound nbtCompound2 = optional.get();
-                int n = nbtCompound2.method_68562("Y", (byte)0);
+                int n = nbtCompound2.getByte("Y", (byte)0);
                 ChunkSection chunkSection;
                 if (n >= world.getBottomSectionCoord() && n <= world.getTopSectionCoord()) {
                     PalettedContainer<BlockState> palettedContainer = nbtCompound2.getCompound("block_states")
                         .map(
-                            nbtCompoundx -> CODEC.parse(NbtOps.INSTANCE, nbtCompoundx)
-                                .promotePartial(string -> logRecoverableError(chunkPos, n, string))
+                            blockStates -> CODEC.parse(NbtOps.INSTANCE, blockStates)
+                                .promotePartial(error -> logRecoverableError(chunkPos, n, error))
                                 .getOrThrow(SerializedChunk.ChunkLoadingException::new)
                         )
                         .orElseGet(() -> new PalettedContainer<>(Block.STATE_IDS, Blocks.AIR.getDefaultState(), PalettedContainer.PaletteProvider.BLOCK_STATE));
                     ReadableContainer<RegistryEntry<Biome>> readableContainer = nbtCompound2.getCompound("biomes")
                         .map(
-                            nbtCompoundx -> codec.parse(NbtOps.INSTANCE, nbtCompoundx)
-                                .promotePartial(string -> logRecoverableError(chunkPos, n, string))
+                            biomes -> codec.parse(NbtOps.INSTANCE, biomes)
+                                .promotePartial(error -> logRecoverableError(chunkPos, n, error))
                                 .getOrThrow(SerializedChunk.ChunkLoadingException::new)
                         )
                         .orElseGet(
@@ -496,7 +496,7 @@ public record SerializedChunk(
             }
 
             for (NbtCompound nbtCompound : blockEntities) {
-                boolean bl = nbtCompound.method_68566("keepPacked", false);
+                boolean bl = nbtCompound.getBoolean("keepPacked", false);
                 if (bl) {
                     chunk.addPendingBlockEntityNbt(nbtCompound);
                 } else {
@@ -539,7 +539,7 @@ public record SerializedChunk(
     private static Map<Structure, StructureStart> readStructureStarts(StructureContext context, NbtCompound nbt, long worldSeed) {
         Map<Structure, StructureStart> map = Maps.newHashMap();
         Registry<Structure> registry = context.registryManager().getOrThrow(RegistryKeys.STRUCTURE);
-        NbtCompound nbtCompound = nbt.method_68568("starts");
+        NbtCompound nbtCompound = nbt.getCompoundOrEmpty("starts");
 
         for (String string : nbtCompound.getKeys()) {
             Identifier identifier = Identifier.tryParse(string);
@@ -547,7 +547,7 @@ public record SerializedChunk(
             if (structure == null) {
                 LOGGER.error("Unknown structure start: {}", identifier);
             } else {
-                StructureStart structureStart = StructureStart.fromNbt(context, nbtCompound.method_68568(string), worldSeed);
+                StructureStart structureStart = StructureStart.fromNbt(context, nbtCompound.getCompoundOrEmpty(string), worldSeed);
                 if (structureStart != null) {
                     map.put(structure, structureStart);
                 }
@@ -560,14 +560,14 @@ public record SerializedChunk(
     private static Map<Structure, LongSet> readStructureReferences(DynamicRegistryManager registryManager, ChunkPos pos, NbtCompound nbt) {
         Map<Structure, LongSet> map = Maps.newHashMap();
         Registry<Structure> registry = registryManager.getOrThrow(RegistryKeys.STRUCTURE);
-        NbtCompound nbtCompound = nbt.method_68568("References");
-        nbtCompound.method_68561((string, nbtElement) -> {
-            Identifier identifier = Identifier.tryParse(string);
+        NbtCompound nbtCompound = nbt.getCompoundOrEmpty("References");
+        nbtCompound.forEach((id, chunkPos) -> {
+            Identifier identifier = Identifier.tryParse(id);
             Structure structure = registry.get(identifier);
             if (structure == null) {
                 LOGGER.warn("Found reference to unknown structure '{}' in chunk {}, discarding", identifier, pos);
             } else {
-                Optional<long[]> optional = nbtElement.method_68593();
+                Optional<long[]> optional = chunkPos.asLongArray();
                 if (!optional.isEmpty()) {
                     map.put(structure, new LongOpenHashSet(Arrays.stream(optional.get()).filter(packedPos -> {
                         ChunkPos chunkPos2 = new ChunkPos(packedPos);

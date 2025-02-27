@@ -60,7 +60,7 @@ public class EndermanEntityModel<T extends EndermanEntityRenderState> extends Bi
         ModelPartData modelPartData2 = modelPartData.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create().uv(0, 0).cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F),
-            ModelTransform.pivot(0.0F, -13.0F, 0.0F)
+            ModelTransform.origin(0.0F, -13.0F, 0.0F)
         );
         modelPartData2.addChild(
             EntityModelPartNames.HAT,
@@ -70,27 +70,27 @@ public class EndermanEntityModel<T extends EndermanEntityRenderState> extends Bi
         modelPartData.addChild(
             EntityModelPartNames.BODY,
             ModelPartBuilder.create().uv(32, 16).cuboid(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F),
-            ModelTransform.pivot(0.0F, -14.0F, 0.0F)
+            ModelTransform.origin(0.0F, -14.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_ARM,
             ModelPartBuilder.create().uv(56, 0).cuboid(-1.0F, -2.0F, -1.0F, 2.0F, 30.0F, 2.0F),
-            ModelTransform.pivot(-5.0F, -12.0F, 0.0F)
+            ModelTransform.origin(-5.0F, -12.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_ARM,
             ModelPartBuilder.create().uv(56, 0).mirrored().cuboid(-1.0F, -2.0F, -1.0F, 2.0F, 30.0F, 2.0F),
-            ModelTransform.pivot(5.0F, -12.0F, 0.0F)
+            ModelTransform.origin(5.0F, -12.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_LEG,
             ModelPartBuilder.create().uv(56, 0).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 30.0F, 2.0F),
-            ModelTransform.pivot(-2.0F, -5.0F, 0.0F)
+            ModelTransform.origin(-2.0F, -5.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_LEG,
             ModelPartBuilder.create().uv(56, 0).mirrored().cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 30.0F, 2.0F),
-            ModelTransform.pivot(2.0F, -5.0F, 0.0F)
+            ModelTransform.origin(2.0F, -5.0F, 0.0F)
         );
         return TexturedModelData.of(modelData, 64, 32);
     }
@@ -116,8 +116,8 @@ public class EndermanEntityModel<T extends EndermanEntityRenderState> extends Bi
 
         if (endermanEntityRenderState.angry) {
             float g = 5.0F;
-            this.head.pivotY -= 5.0F;
-            this.hat.pivotY += 5.0F;
+            this.head.originY -= 5.0F;
+            this.hat.originY += 5.0F;
         }
     }
 }

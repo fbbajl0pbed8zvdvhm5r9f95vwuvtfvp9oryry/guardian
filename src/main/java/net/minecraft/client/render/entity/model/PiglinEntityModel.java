@@ -83,19 +83,19 @@ public class PiglinEntityModel extends PiglinBaseEntityModel<PiglinEntityRenderS
             float h = piglinEntityRenderState.age / 60.0F;
             this.rightEar.roll = (float) (Math.PI / 6) + (float) (Math.PI / 180.0) * MathHelper.sin(h * 30.0F) * 10.0F;
             this.leftEar.roll = (float) (-Math.PI / 6) - (float) (Math.PI / 180.0) * MathHelper.cos(h * 30.0F) * 10.0F;
-            this.head.pivotX = this.head.pivotX + MathHelper.sin(h * 10.0F);
-            this.head.pivotY = this.head.pivotY + (MathHelper.sin(h * 40.0F) + 0.4F);
+            this.head.originX = this.head.originX + MathHelper.sin(h * 10.0F);
+            this.head.originY = this.head.originY + (MathHelper.sin(h * 40.0F) + 0.4F);
             this.rightArm.roll = (float) (Math.PI / 180.0) * (70.0F + MathHelper.cos(h * 40.0F) * 10.0F);
             this.leftArm.roll = this.rightArm.roll * -1.0F;
-            this.rightArm.pivotY = this.rightArm.pivotY + (MathHelper.sin(h * 40.0F) * 0.5F - 0.5F);
-            this.leftArm.pivotY = this.leftArm.pivotY + (MathHelper.sin(h * 40.0F) * 0.5F + 0.5F);
-            this.body.pivotY = this.body.pivotY + MathHelper.sin(h * 40.0F) * 0.35F;
+            this.rightArm.originY = this.rightArm.originY + (MathHelper.sin(h * 40.0F) * 0.5F - 0.5F);
+            this.leftArm.originY = this.leftArm.originY + (MathHelper.sin(h * 40.0F) * 0.5F + 0.5F);
+            this.body.originY = this.body.originY + MathHelper.sin(h * 40.0F) * 0.35F;
         } else if (piglinActivity == PiglinActivity.ATTACKING_WITH_MELEE_WEAPON && g == 0.0F) {
             this.rotateMainArm(piglinEntityRenderState);
         } else if (piglinActivity == PiglinActivity.CROSSBOW_HOLD) {
-            CrossbowPosing.hold(this.rightArm, this.leftArm, this.head, piglinEntityRenderState.mainArm == Arm.RIGHT);
+            ArmPosing.hold(this.rightArm, this.leftArm, this.head, piglinEntityRenderState.mainArm == Arm.RIGHT);
         } else if (piglinActivity == PiglinActivity.CROSSBOW_CHARGE) {
-            CrossbowPosing.charge(
+            ArmPosing.charge(
                 this.rightArm,
                 this.leftArm,
                 piglinEntityRenderState.piglinCrossbowPullTime,
@@ -118,7 +118,7 @@ public class PiglinEntityModel extends PiglinBaseEntityModel<PiglinEntityRenderS
     protected void animateArms(PiglinEntityRenderState piglinEntityRenderState, float f) {
         float g = piglinEntityRenderState.handSwingProgress;
         if (g > 0.0F && piglinEntityRenderState.activity == PiglinActivity.ATTACKING_WITH_MELEE_WEAPON) {
-            CrossbowPosing.meleeAttack(this.rightArm, this.leftArm, piglinEntityRenderState.mainArm, g, piglinEntityRenderState.age);
+            ArmPosing.meleeAttack(this.rightArm, this.leftArm, piglinEntityRenderState.mainArm, g, piglinEntityRenderState.age);
         } else {
             super.animateArms(piglinEntityRenderState, f);
         }

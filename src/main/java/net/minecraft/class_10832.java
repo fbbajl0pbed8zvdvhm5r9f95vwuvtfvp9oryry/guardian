@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.minecraft.command.argument.packrat.Cut;
 import net.minecraft.command.argument.packrat.ParseErrorList;
 import net.minecraft.command.argument.packrat.ParseResults;
+import net.minecraft.command.argument.packrat.ParsingRuleEntry;
 import net.minecraft.command.argument.packrat.ParsingState;
 import net.minecraft.command.argument.packrat.Symbol;
 import net.minecraft.util.Util;
@@ -21,7 +22,7 @@ public abstract class class_10832<S> implements ParsingState<S> {
     }
 
     @Override
-    public ParseResults method_68187() {
+    public ParseResults getResults() {
         return this.field_57511;
     }
 
@@ -32,10 +33,10 @@ public abstract class class_10832<S> implements ParsingState<S> {
 
     @Nullable
     @Override
-    public <T> T method_68188(class_10842<S, T> lvt1) {
+    public <T> T method_68188(ParsingRuleEntry<S, T> parsingRuleEntry) {
         int i = this.getCursor();
         class_10832.class_10834 lvt3 = this.method_68189(i);
-        int j = lvt3.method_68196(lvt1.method_68213());
+        int j = lvt3.method_68196(parsingRuleEntry.getSymbol());
         if (j != -1) {
             class_10832.class_10833<T> record = lvt3.method_68194(j);
             if (record != null) {
@@ -47,10 +48,10 @@ public abstract class class_10832<S> implements ParsingState<S> {
                 return record.value;
             }
         } else {
-            j = lvt3.method_68197(lvt1.method_68213());
+            j = lvt3.method_68197(parsingRuleEntry.getSymbol());
         }
 
-        T object = lvt1.method_68214().parse(this);
+        T object = parsingRuleEntry.getRule().parse(this);
         class_10832.class_10833<T> record2;
         if (object == null) {
             record2 = class_10832.class_10833.method_68193();
@@ -66,7 +67,7 @@ public abstract class class_10832<S> implements ParsingState<S> {
     private class_10832.class_10834 method_68189(int i) {
         int j = this.field_57509.length;
         if (i >= j) {
-            int k = Util.method_68172(j, i + 1);
+            int k = Util.nextCapacity(j, i + 1);
             class_10832.class_10834[] lvt4 = new class_10832.class_10834[k];
             System.arraycopy(this.field_57509, 0, lvt4, 0, j);
             this.field_57509 = lvt4;
@@ -85,7 +86,7 @@ public abstract class class_10832<S> implements ParsingState<S> {
     public Cut method_68190() {
         int i = this.field_57512.length;
         if (this.field_57513 >= i) {
-            int j = Util.method_68172(i, this.field_57513 + 1);
+            int j = Util.nextCapacity(i, this.field_57513 + 1);
             class_10832.class_10836[] cuts = new class_10832.class_10836[j];
             System.arraycopy(this.field_57512, 0, cuts, 0, i);
             this.field_57512 = cuts;
@@ -143,7 +144,7 @@ public abstract class class_10832<S> implements ParsingState<S> {
             int j = i + 1;
             int k = this.field_57518.length;
             if (j >= k) {
-                int l = Util.method_68172(k, j + 1);
+                int l = Util.nextCapacity(k, j + 1);
                 Object[] objects = new Object[l];
                 System.arraycopy(this.field_57518, 0, objects, 0, k);
                 this.field_57518 = objects;
@@ -172,14 +173,14 @@ public abstract class class_10832<S> implements ParsingState<S> {
         }
 
         @Override
-        public ParseResults method_68187() {
-            return class_10832.this.method_68187();
+        public ParseResults getResults() {
+            return class_10832.this.getResults();
         }
 
         @Nullable
         @Override
-        public <T> T method_68188(class_10842<S, T> lvt1) {
-            return class_10832.this.method_68188(lvt1);
+        public <T> T method_68188(ParsingRuleEntry<S, T> parsingRuleEntry) {
+            return class_10832.this.method_68188(parsingRuleEntry);
         }
 
         @Override

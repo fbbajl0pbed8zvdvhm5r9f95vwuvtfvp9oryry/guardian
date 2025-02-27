@@ -37,7 +37,7 @@ public class EndCrystalEntityModel extends EntityModel<EndCrystalEntityRenderSta
         ModelPartData modelPartData = modelData.getRoot();
         float f = 0.875F;
         ModelPartBuilder modelPartBuilder = ModelPartBuilder.create().uv(0, 0).cuboid(-4.0F, -4.0F, -4.0F, 8.0F, 8.0F, 8.0F);
-        ModelPartData modelPartData2 = modelPartData.addChild("outer_glass", modelPartBuilder, ModelTransform.pivot(0.0F, 24.0F, 0.0F));
+        ModelPartData modelPartData2 = modelPartData.addChild("outer_glass", modelPartBuilder, ModelTransform.origin(0.0F, 24.0F, 0.0F));
         ModelPartData modelPartData3 = modelPartData2.addChild("inner_glass", modelPartBuilder, ModelTransform.NONE.withScale(0.875F));
         modelPartData3.addChild(
             EntityModelPartNames.CUBE,
@@ -53,7 +53,7 @@ public class EndCrystalEntityModel extends EntityModel<EndCrystalEntityRenderSta
         this.base.visible = endCrystalEntityRenderState.baseVisible;
         float f = endCrystalEntityRenderState.age * 3.0F;
         float g = EndCrystalEntityRenderer.getYOffset(endCrystalEntityRenderState.age) * 16.0F;
-        this.outerGlass.pivotY += g / 2.0F;
+        this.outerGlass.originY += g / 2.0F;
         this.outerGlass.rotate(RotationAxis.POSITIVE_Y.rotationDegrees(f).rotateAxis((float) (Math.PI / 3), field_52906, 0.0F, field_52906));
         this.innerGlass.rotate(new Quaternionf().setAngleAxis((float) (Math.PI / 3), field_52906, 0.0F, field_52906).rotateY(f * (float) (Math.PI / 180.0)));
         this.cube.rotate(new Quaternionf().setAngleAxis((float) (Math.PI / 3), field_52906, 0.0F, field_52906).rotateY(f * (float) (Math.PI / 180.0)));

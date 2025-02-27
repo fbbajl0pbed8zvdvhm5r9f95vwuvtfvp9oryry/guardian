@@ -58,9 +58,9 @@ public class UpgradeData {
 
     public UpgradeData(NbtCompound nbt, HeightLimitView world) {
         this(world);
-        nbt.getCompound("Indices").ifPresent(nbtCompound -> {
+        nbt.getCompound("Indices").ifPresent(indices -> {
             for (int ix = 0; ix < this.centerIndicesToUpgrade.length; ix++) {
-                this.centerIndicesToUpgrade[ix] = nbtCompound.getIntArray(String.valueOf(ix)).orElse(null);
+                this.centerIndicesToUpgrade[ix] = indices.getIntArray(String.valueOf(ix)).orElse(null);
             }
         });
         int i = nbt.getInt("Sides", 0);

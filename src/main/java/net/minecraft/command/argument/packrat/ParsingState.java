@@ -2,28 +2,27 @@ package net.minecraft.command.argument.packrat;
 
 import java.util.Optional;
 import javax.annotation.Nullable;
-import net.minecraft.class_10842;
 
 public interface ParsingState<S> {
-    ParseResults method_68187();
+    ParseResults getResults();
 
     ParseErrorList<S> getErrors();
 
-    default <T> Optional<T> startParsing(class_10842<S, T> lvt1) {
-        T object = this.method_68188(lvt1);
+    default <T> Optional<T> startParsing(ParsingRuleEntry<S, T> rule) {
+        T object = this.method_68188(rule);
         if (object != null) {
             this.getErrors().setCursor(this.getCursor());
         }
 
-        if (!this.method_68187().method_68227()) {
-            throw new IllegalStateException("Malformed scope: " + this.method_68187());
+        if (!this.getResults().method_68227()) {
+            throw new IllegalStateException("Malformed scope: " + this.getResults());
         } else {
             return Optional.ofNullable(object);
         }
     }
 
     @Nullable
-    <T> T method_68188(class_10842<S, T> var1);
+    <T> T method_68188(ParsingRuleEntry<S, T> parsingRuleEntry);
 
     S getReader();
 

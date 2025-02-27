@@ -25,8 +25,6 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10878;
-import net.minecraft.class_10882;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceFinder;
@@ -142,18 +140,18 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
         ShaderLoader.Cache cache = new ShaderLoader.Cache(definitions);
         Set<ShaderPipeline> set = new HashSet<>(ShaderPipelines.getAll());
         List<Identifier> list = new ArrayList<>();
-        class_10882 lvt7 = RenderSystem.getDevice();
-        lvt7.method_68400();
+        RenderBackend renderBackend = RenderSystem.getDevice();
+        renderBackend.release();
 
         for (ShaderPipeline shaderPipeline : set) {
-            class_10878 lvt10 = lvt7.method_68390(shaderPipeline, cache::method_68498);
-            if (!lvt10.method_68421()) {
+            UniformContainer uniformContainer = renderBackend.compileShaderPipelineCached(shaderPipeline, cache::method_68498);
+            if (!uniformContainer.isValid()) {
                 list.add(shaderPipeline.getId());
             }
         }
 
         if (!list.isEmpty()) {
-            lvt7.method_68400();
+            renderBackend.release();
             throw new RuntimeException(
                 "Failed to load required shader programs:\n" + list.stream().map(identifier -> " - " + identifier).collect(Collectors.joining("\n"))
             );

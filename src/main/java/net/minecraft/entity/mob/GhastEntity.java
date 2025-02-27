@@ -33,7 +33,7 @@ import net.minecraft.world.WorldEvents;
 
 public class GhastEntity extends FlyingEntity implements Monster {
     private static final TrackedData<Boolean> SHOOTING = DataTracker.registerData(GhastEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final byte field_57683 = 1;
+    private static final byte DEFAULT_FIREBALL_STRENGTH = 1;
     private int fireballStrength = 1;
 
     public GhastEntity(EntityType<? extends GhastEntity> entityType, World world) {
@@ -147,7 +147,7 @@ public class GhastEntity extends FlyingEntity implements Monster {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.fireballStrength = nbt.method_68562("ExplosionPower", (byte)1);
+        this.fireballStrength = nbt.getByte("ExplosionPower", (byte)1);
     }
 
     static class FlyRandomlyGoal extends Goal {

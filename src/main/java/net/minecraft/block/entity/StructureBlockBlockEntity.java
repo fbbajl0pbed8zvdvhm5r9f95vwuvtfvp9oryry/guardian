@@ -37,25 +37,25 @@ public class StructureBlockBlockEntity extends BlockEntity implements StructureB
     public static final int field_31364 = 48;
     public static final int field_31365 = 48;
     public static final String AUTHOR_KEY = "author";
-    private static final String field_57787 = "";
-    private static final String field_57788 = "";
-    private static final BlockPos field_57789 = new BlockPos(0, 1, 0);
-    private static final Vec3i field_57790 = Vec3i.ZERO;
-    private static final BlockRotation field_57791 = BlockRotation.NONE;
-    private static final BlockMirror field_57792 = BlockMirror.NONE;
-    private static final boolean field_57793 = true;
-    private static final boolean field_57794 = false;
-    private static final boolean field_57795 = false;
-    private static final boolean field_57796 = false;
-    private static final boolean field_57797 = true;
-    private static final float field_57798 = 1.0F;
-    private static final long field_57799 = 0L;
+    private static final String DEFAULT_AUTHOR = "";
+    private static final String DEFAULT_METADATA = "";
+    private static final BlockPos DEFAULT_OFFSET = new BlockPos(0, 1, 0);
+    private static final Vec3i DEFAULT_SIZE = Vec3i.ZERO;
+    private static final BlockRotation DEFAULT_ROTATION = BlockRotation.NONE;
+    private static final BlockMirror DEFAULT_MIRROR = BlockMirror.NONE;
+    private static final boolean DEFAULT_IGNORE_ENTITIES = true;
+    private static final boolean DEFAULT_STRICT = false;
+    private static final boolean DEFAULT_POWERED = false;
+    private static final boolean DEFAULT_SHOW_AIR = false;
+    private static final boolean DEFAULT_SHOW_BOUNDING_BOX = true;
+    private static final float DEFAULT_INTEGRITY = 1.0F;
+    private static final long DEFAULT_SEED = 0L;
     @Nullable
     private Identifier templateName;
     private String author = "";
     private String metadata = "";
-    private BlockPos offset = field_57789;
-    private Vec3i size = field_57790;
+    private BlockPos offset = DEFAULT_OFFSET;
+    private Vec3i size = DEFAULT_SIZE;
     private BlockMirror mirror = BlockMirror.NONE;
     private BlockRotation rotation = BlockRotation.NONE;
     private StructureBlockMode mode;
@@ -67,9 +67,9 @@ public class StructureBlockBlockEntity extends BlockEntity implements StructureB
     private float integrity = 1.0F;
     private long seed = 0L;
 
-    public StructureBlockBlockEntity(BlockPos pos, BlockState blockState) {
-        super(BlockEntityType.STRUCTURE_BLOCK, pos, blockState);
-        this.mode = blockState.get(StructureBlock.MODE);
+    public StructureBlockBlockEntity(BlockPos pos, BlockState state) {
+        super(BlockEntityType.STRUCTURE_BLOCK, pos, state);
+        this.mode = state.get(StructureBlock.MODE);
     }
 
     @Override
@@ -99,25 +99,25 @@ public class StructureBlockBlockEntity extends BlockEntity implements StructureB
     @Override
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
-        this.setTemplateName(nbt.method_68564("name", ""));
-        this.author = nbt.method_68564("author", "");
-        this.metadata = nbt.method_68564("metadata", "");
-        int i = MathHelper.clamp(nbt.getInt("posX", field_57789.getX()), -48, 48);
-        int j = MathHelper.clamp(nbt.getInt("posY", field_57789.getY()), -48, 48);
-        int k = MathHelper.clamp(nbt.getInt("posZ", field_57789.getZ()), -48, 48);
+        this.setTemplateName(nbt.getString("name", ""));
+        this.author = nbt.getString("author", "");
+        this.metadata = nbt.getString("metadata", "");
+        int i = MathHelper.clamp(nbt.getInt("posX", DEFAULT_OFFSET.getX()), -48, 48);
+        int j = MathHelper.clamp(nbt.getInt("posY", DEFAULT_OFFSET.getY()), -48, 48);
+        int k = MathHelper.clamp(nbt.getInt("posZ", DEFAULT_OFFSET.getZ()), -48, 48);
         this.offset = new BlockPos(i, j, k);
-        int l = MathHelper.clamp(nbt.getInt("sizeX", field_57790.getX()), 0, 48);
-        int m = MathHelper.clamp(nbt.getInt("sizeY", field_57790.getY()), 0, 48);
-        int n = MathHelper.clamp(nbt.getInt("sizeZ", field_57790.getZ()), 0, 48);
+        int l = MathHelper.clamp(nbt.getInt("sizeX", DEFAULT_SIZE.getX()), 0, 48);
+        int m = MathHelper.clamp(nbt.getInt("sizeY", DEFAULT_SIZE.getY()), 0, 48);
+        int n = MathHelper.clamp(nbt.getInt("sizeZ", DEFAULT_SIZE.getZ()), 0, 48);
         this.size = new Vec3i(l, m, n);
-        this.rotation = nbt.get("rotation", BlockRotation.ENUM_NAME_CODEC).orElse(field_57791);
-        this.mirror = nbt.get("mirror", BlockMirror.ENUM_NAME_CODEC).orElse(field_57792);
+        this.rotation = nbt.get("rotation", BlockRotation.ENUM_NAME_CODEC).orElse(DEFAULT_ROTATION);
+        this.mirror = nbt.get("mirror", BlockMirror.ENUM_NAME_CODEC).orElse(DEFAULT_MIRROR);
         this.mode = nbt.get("mode", StructureBlockMode.CODEC).orElse(StructureBlockMode.DATA);
-        this.ignoreEntities = nbt.method_68566("ignoreEntities", true);
-        this.strict = nbt.method_68566("strict", false);
-        this.powered = nbt.method_68566("powered", false);
-        this.showAir = nbt.method_68566("showair", false);
-        this.showBoundingBox = nbt.method_68566("showboundingbox", true);
+        this.ignoreEntities = nbt.getBoolean("ignoreEntities", true);
+        this.strict = nbt.getBoolean("strict", false);
+        this.powered = nbt.getBoolean("powered", false);
+        this.showAir = nbt.getBoolean("showair", false);
+        this.showBoundingBox = nbt.getBoolean("showboundingbox", true);
         this.integrity = nbt.getFloat("integrity", 1.0F);
         this.seed = nbt.getLong("seed", 0L);
         this.updateBlockMode();

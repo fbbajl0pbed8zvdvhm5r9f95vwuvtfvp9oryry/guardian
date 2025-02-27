@@ -613,7 +613,7 @@ public class NbtPathArgumentType implements ArgumentType<NbtPathArgumentType.Nbt
             }
 
             if (element instanceof NbtCompound nbtCompound) {
-                for (NbtElement nbtElement : nbtCompound.method_68567()) {
+                for (NbtElement nbtElement : nbtCompound.values()) {
                     if (isTooDeep(nbtElement, depth + 1)) {
                         return true;
                     }

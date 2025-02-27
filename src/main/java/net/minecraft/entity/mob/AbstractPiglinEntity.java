@@ -24,8 +24,8 @@ public abstract class AbstractPiglinEntity extends HostileEntity {
         AbstractPiglinEntity.class, TrackedDataHandlerRegistry.BOOLEAN
     );
     public static final int TIME_TO_ZOMBIFY = 300;
-    private static final boolean field_57705 = false;
-    private static final int field_57706 = 0;
+    private static final boolean DEFAULT_IS_IMMUNE_TO_ZOMBIFICATION = false;
+    private static final int DEFAULT_TIME_IN_OVERWORLD = 0;
     protected int timeInOverworld = 0;
 
     public AbstractPiglinEntity(EntityType<? extends AbstractPiglinEntity> entityType, World world) {
@@ -72,7 +72,7 @@ public abstract class AbstractPiglinEntity extends HostileEntity {
             this.setCanPickUpLoot(true);
         }
 
-        this.setImmuneToZombification(nbt.method_68566("IsImmuneToZombification", false));
+        this.setImmuneToZombification(nbt.getBoolean("IsImmuneToZombification", false));
         this.timeInOverworld = nbt.getInt("TimeInOverworld", 0);
     }
 

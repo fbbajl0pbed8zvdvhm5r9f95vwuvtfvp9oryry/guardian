@@ -67,13 +67,13 @@ public class SpiderEntityModel extends EntityModel<LivingEntityRenderState> {
         modelPartData.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create().uv(32, 4).cuboid(-4.0F, -4.0F, -8.0F, 8.0F, 8.0F, 8.0F),
-            ModelTransform.pivot(0.0F, 15.0F, -3.0F)
+            ModelTransform.origin(0.0F, 15.0F, -3.0F)
         );
         modelPartData.addChild(
-            "body0", ModelPartBuilder.create().uv(0, 0).cuboid(-3.0F, -3.0F, -3.0F, 6.0F, 6.0F, 6.0F), ModelTransform.pivot(0.0F, 15.0F, 0.0F)
+            "body0", ModelPartBuilder.create().uv(0, 0).cuboid(-3.0F, -3.0F, -3.0F, 6.0F, 6.0F, 6.0F), ModelTransform.origin(0.0F, 15.0F, 0.0F)
         );
         modelPartData.addChild(
-            "body1", ModelPartBuilder.create().uv(0, 12).cuboid(-5.0F, -4.0F, -6.0F, 10.0F, 8.0F, 12.0F), ModelTransform.pivot(0.0F, 15.0F, 9.0F)
+            "body1", ModelPartBuilder.create().uv(0, 12).cuboid(-5.0F, -4.0F, -6.0F, 10.0F, 8.0F, 12.0F), ModelTransform.origin(0.0F, 15.0F, 9.0F)
         );
         ModelPartBuilder modelPartBuilder = ModelPartBuilder.create().uv(18, 0).cuboid(-15.0F, -1.0F, -1.0F, 16.0F, 2.0F, 2.0F);
         ModelPartBuilder modelPartBuilder2 = ModelPartBuilder.create().uv(18, 0).mirrored().cuboid(-1.0F, -1.0F, -1.0F, 16.0F, 2.0F, 2.0F);
@@ -102,10 +102,10 @@ public class SpiderEntityModel extends EntityModel<LivingEntityRenderState> {
 
     public void setAngles(LivingEntityRenderState livingEntityRenderState) {
         super.setAngles(livingEntityRenderState);
-        this.head.yaw = livingEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
+        this.head.yaw = livingEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
         this.head.pitch = livingEntityRenderState.pitch * (float) (Math.PI / 180.0);
-        float f = livingEntityRenderState.limbFrequency * 0.6662F;
-        float g = livingEntityRenderState.limbAmplitudeMultiplier;
+        float f = livingEntityRenderState.limbSwingAnimationProgress * 0.6662F;
+        float g = livingEntityRenderState.limbSwingAmplitude;
         float h = -(MathHelper.cos(f * 2.0F + 0.0F) * 0.4F) * g;
         float i = -(MathHelper.cos(f * 2.0F + (float) Math.PI) * 0.4F) * g;
         float j = -(MathHelper.cos(f * 2.0F + (float) (Math.PI / 2)) * 0.4F) * g;

@@ -1,7 +1,6 @@
 package net.minecraft.nbt;
 
 import java.util.Optional;
-import net.minecraft.class_10899;
 
 /**
  * Represents an NBT number.
@@ -9,7 +8,7 @@ import net.minecraft.class_10899;
  * The type {@link NbtElement#NUMBER_TYPE NUMBER_TYPE} can be used to
  * {@linkplain NbtCompound#contains check for the existence of any numeric element in a NBT compound object}.
  */
-public sealed interface AbstractNbtNumber extends class_10899 permits NbtByte, NbtShort, NbtInt, NbtLong, NbtFloat, NbtDouble {
+public sealed interface AbstractNbtNumber extends NbtPrimitive permits NbtByte, NbtShort, NbtInt, NbtLong, NbtFloat, NbtDouble {
     /**
      * Gets the value as an 8-bit integer.
      * 
@@ -60,42 +59,42 @@ public sealed interface AbstractNbtNumber extends class_10899 permits NbtByte, N
     Number numberValue();
 
     @Override
-    default Optional<Number> method_68599() {
+    default Optional<Number> asNumber() {
         return Optional.of(this.numberValue());
     }
 
     @Override
-    default Optional<Byte> method_68600() {
+    default Optional<Byte> asByte() {
         return Optional.of(this.byteValue());
     }
 
     @Override
-    default Optional<Short> method_68601() {
+    default Optional<Short> asShort() {
         return Optional.of(this.shortValue());
     }
 
     @Override
-    default Optional<Integer> method_68602() {
+    default Optional<Integer> asInt() {
         return Optional.of(this.intValue());
     }
 
     @Override
-    default Optional<Long> method_68603() {
+    default Optional<Long> asLong() {
         return Optional.of(this.longValue());
     }
 
     @Override
-    default Optional<Float> method_68604() {
+    default Optional<Float> asFloat() {
         return Optional.of(this.floatValue());
     }
 
     @Override
-    default Optional<Double> method_68605() {
+    default Optional<Double> asDouble() {
         return Optional.of(this.doubleValue());
     }
 
     @Override
-    default Optional<Boolean> method_68606() {
+    default Optional<Boolean> asBoolean() {
         return Optional.of(this.byteValue() != 0);
     }
 }

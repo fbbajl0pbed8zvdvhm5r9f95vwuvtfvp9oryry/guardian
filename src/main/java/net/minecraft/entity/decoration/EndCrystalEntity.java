@@ -24,7 +24,7 @@ public class EndCrystalEntity extends Entity {
         EndCrystalEntity.class, TrackedDataHandlerRegistry.OPTIONAL_BLOCK_POS
     );
     private static final TrackedData<Boolean> SHOW_BOTTOM = DataTracker.registerData(EndCrystalEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final boolean field_57641 = true;
+    private static final boolean DEFAULT_SHOW_BOTTOM = true;
     public int endCrystalAge;
 
     public EndCrystalEntity(EntityType<? extends EndCrystalEntity> entityType, World world) {
@@ -71,7 +71,7 @@ public class EndCrystalEntity extends Entity {
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
         this.setBeamTarget(nbt.get("beam_target", BlockPos.CODEC).orElse(null));
-        this.setShowBottom(nbt.method_68566("ShowBottom", true));
+        this.setShowBottom(nbt.getBoolean("ShowBottom", true));
     }
 
     @Override

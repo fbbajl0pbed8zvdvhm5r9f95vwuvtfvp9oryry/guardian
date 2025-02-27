@@ -3,7 +3,6 @@ package net.minecraft.client.render.entity;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10889;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.render.Frustum;
@@ -12,6 +11,7 @@ import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.entity.state.FallingBlockEntityRenderState;
+import net.minecraft.client.render.model.BlockModelPart;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.util.math.BlockPos;
@@ -40,9 +40,9 @@ public class FallingBlockEntityRenderer extends EntityRenderer<FallingBlockEntit
         if (blockState.getRenderType() == BlockRenderType.MODEL) {
             matrixStack.push();
             matrixStack.translate(-0.5, 0.0, -0.5);
-            List<class_10889> list = this.blockRenderManager
+            List<BlockModelPart> list = this.blockRenderManager
                 .getModel(blockState)
-                .method_68512(Random.create(blockState.getRenderingSeed(fallingBlockEntityRenderState.fallingBlockPos)));
+                .getParts(Random.create(blockState.getRenderingSeed(fallingBlockEntityRenderState.fallingBlockPos)));
             this.blockRenderManager
                 .getModelRenderer()
                 .render(

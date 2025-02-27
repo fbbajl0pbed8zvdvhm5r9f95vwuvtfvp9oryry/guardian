@@ -11,7 +11,7 @@ public interface ModelTransformer {
 
     static ModelTransformer scaling(float scale) {
         float f = 24.016F * (1.0F - scale);
-        return data -> data.transform(transform -> transform.scaled(scale).addPivot(0.0F, f, 0.0F));
+        return data -> data.transform(transform -> transform.scaled(scale).moveOrigin(0.0F, f, 0.0F));
     }
 
     ModelData apply(ModelData modelData);

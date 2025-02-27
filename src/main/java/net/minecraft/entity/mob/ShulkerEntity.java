@@ -72,8 +72,8 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     private static final int field_30491 = 8;
     private static final int field_30492 = 5;
     private static final float field_30493 = 0.05F;
-    private static final byte field_57689 = 0;
-    private static final Direction field_57690 = Direction.DOWN;
+    private static final byte DEFAULT_PEEK = 0;
+    private static final Direction DEFAULT_ATTACHED_FACE = Direction.DOWN;
     static final Vector3f SOUTH_VECTOR = Util.make(() -> {
         Vec3i vec3i = Direction.SOUTH.getVector();
         return new Vector3f(vec3i.getX(), vec3i.getY(), vec3i.getZ());
@@ -138,7 +138,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
-        builder.add(ATTACHED_FACE, field_57690);
+        builder.add(ATTACHED_FACE, DEFAULT_ATTACHED_FACE);
         builder.add(PEEK_AMOUNT, (byte)0);
         builder.add(COLOR, (byte)16);
     }
@@ -155,9 +155,9 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setAttachedFace(nbt.get("AttachFace", Direction.INDEX_CODEC).orElse(field_57690));
-        this.dataTracker.set(PEEK_AMOUNT, nbt.method_68562("Peek", (byte)0));
-        this.dataTracker.set(COLOR, nbt.method_68562("Color", (byte)16));
+        this.setAttachedFace(nbt.get("AttachFace", Direction.INDEX_CODEC).orElse(DEFAULT_ATTACHED_FACE));
+        this.dataTracker.set(PEEK_AMOUNT, nbt.getByte("Peek", (byte)0));
+        this.dataTracker.set(COLOR, nbt.getByte("Color", (byte)16));
     }
 
     @Override

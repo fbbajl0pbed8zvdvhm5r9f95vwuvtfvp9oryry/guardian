@@ -7,7 +7,7 @@ import net.minecraft.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class LlamaEntityRenderState extends LivingEntityRenderState {
-    public LlamaEntity.Variant variant = LlamaEntity.Variant.field_57635;
+    public LlamaEntity.Variant variant = LlamaEntity.Variant.DEFAULT;
     public boolean hasChest;
     public ItemStack bodyArmor = ItemStack.EMPTY;
     public boolean trader;

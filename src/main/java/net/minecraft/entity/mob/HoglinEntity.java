@@ -56,9 +56,9 @@ public class HoglinEntity extends AnimalEntity implements Monster, Hoglin {
     private static final float KNOCKBACK_RESISTANCE = 0.6F;
     private static final int ATTACK_DAMAGE = 6;
     private static final float BABY_ATTACK_DAMAGE = 0.5F;
-    private static final boolean field_57702 = false;
-    private static final int field_57703 = 0;
-    private static final boolean field_57704 = false;
+    private static final boolean DEFAULT_IS_IMMUNE_TO_ZOMBIFICATION = false;
+    private static final int DEFAULT_TIME_IN_OVERWORLD = 0;
+    private static final boolean DEFAULT_CANNOT_BE_HUNTED = false;
     public static final int CONVERSION_TIME = 300;
     private int movementCooldownTicks;
     private int timeInOverworld = 0;
@@ -293,9 +293,9 @@ public class HoglinEntity extends AnimalEntity implements Monster, Hoglin {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setImmuneToZombification(nbt.method_68566("IsImmuneToZombification", false));
+        this.setImmuneToZombification(nbt.getBoolean("IsImmuneToZombification", false));
         this.timeInOverworld = nbt.getInt("TimeInOverworld", 0);
-        this.setCannotBeHunted(nbt.method_68566("CannotBeHunted", false));
+        this.setCannotBeHunted(nbt.getBoolean("CannotBeHunted", false));
     }
 
     public void setImmuneToZombification(boolean immuneToZombification) {

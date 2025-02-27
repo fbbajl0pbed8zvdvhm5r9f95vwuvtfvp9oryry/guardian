@@ -6,7 +6,7 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.math.BlockPos;
 
 public class ComparatorBlockEntity extends BlockEntity {
-    private static final int field_57775 = 0;
+    private static final int DEFAULT_OUTPUT_SIGNAL = 0;
     private int outputSignal = 0;
 
     public ComparatorBlockEntity(BlockPos pos, BlockState state) {

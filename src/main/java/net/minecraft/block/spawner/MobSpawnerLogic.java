@@ -28,12 +28,12 @@ public abstract class MobSpawnerLogic {
     public static final String SPAWN_DATA_KEY = "SpawnData";
     private static final int field_30951 = 1;
     private static final int field_57757 = 20;
-    private static final int field_57758 = 200;
-    private static final int field_57759 = 800;
-    private static final int field_57760 = 4;
-    private static final int field_57761 = 6;
-    private static final int field_57762 = 16;
-    private static final int field_57763 = 4;
+    private static final int DEFAULT_MIN_SPAWN_DELAY = 200;
+    private static final int DEFAULT_MAX_SPAWN_DELAY = 800;
+    private static final int DEFAULT_SPAWN_COUNT = 4;
+    private static final int DEFAULT_MAX_NEARBY_ENTITIES = 6;
+    private static final int DEFAULT_REQUIRED_PLAYER_RANGE = 16;
+    private static final int DEFAULT_SPAWN_RANGE = 4;
     private int spawnDelay = 20;
     private Pool<MobSpawnerEntry> spawnPotentials = Pool.empty();
     @Nullable
@@ -190,7 +190,7 @@ public abstract class MobSpawnerLogic {
     }
 
     public void readNbt(@Nullable World world, BlockPos pos, NbtCompound nbt) {
-        this.spawnDelay = nbt.method_68565("Delay", (short)20);
+        this.spawnDelay = nbt.getShort("Delay", (short)20);
         nbt.get("SpawnData", MobSpawnerEntry.CODEC).ifPresent(mobSpawnerEntry -> this.setSpawnEntry(world, pos, mobSpawnerEntry));
         this.spawnPotentials = nbt.get("SpawnPotentials", MobSpawnerEntry.DATA_POOL_CODEC)
             .orElseGet(() -> Pool.of(this.spawnEntry != null ? this.spawnEntry : new MobSpawnerEntry()));

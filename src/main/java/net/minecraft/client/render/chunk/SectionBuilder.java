@@ -10,7 +10,6 @@ import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10889;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
@@ -24,6 +23,7 @@ import net.minecraft.client.render.block.BlockModelRenderer;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
+import net.minecraft.client.render.model.BlockModelPart;
 import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.fluid.FluidState;
@@ -52,7 +52,7 @@ public class SectionBuilder {
         BlockModelRenderer.enableBrightnessCache();
         Map<RenderLayer, BufferBuilder> map = new Reference2ObjectArrayMap<>(RenderLayer.getBlockLayers().size());
         Random random = Random.create();
-        List<class_10889> list = new ObjectArrayList<>();
+        List<BlockModelPart> list = new ObjectArrayList<>();
 
         for (BlockPos blockPos3 : BlockPos.iterate(blockPos, blockPos2)) {
             BlockState blockState = renderRegion.getBlockState(blockPos3);
@@ -78,7 +78,7 @@ public class SectionBuilder {
                 RenderLayer renderLayer2 = RenderLayers.getBlockLayer(blockState);
                 BufferBuilder bufferBuilder2 = this.beginBufferBuilding(map, allocatorStorage, renderLayer2);
                 random.setSeed(blockState.getRenderingSeed(blockPos3));
-                this.blockRenderManager.getModel(blockState).method_68513(random, list);
+                this.blockRenderManager.getModel(blockState).addParts(random, list);
                 matrixStack.push();
                 matrixStack.translate(
                     ChunkSectionPos.getLocalCoord(blockPos3.getX()),

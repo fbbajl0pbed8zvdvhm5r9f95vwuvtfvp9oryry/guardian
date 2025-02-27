@@ -55,7 +55,7 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
         EntityPose.STANDING, ImmutableList.of(0, 1, -1), EntityPose.CROUCHING, ImmutableList.of(0, 1, -1), EntityPose.SWIMMING, ImmutableList.of(0, 1)
     );
     protected static final float VELOCITY_SLOWDOWN_MULTIPLIER = 0.95F;
-    private static final boolean field_57749 = false;
+    private static final boolean DEFAULT_YAW_FLIPPED = false;
     private boolean onRail;
     private boolean yawFlipped = false;
     private final MinecartController controller;
@@ -455,8 +455,8 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
         this.setCustomBlockState(nbt.get("DisplayState", BlockState.CODEC, registryOps));
         this.setBlockOffset(nbt.getInt("DisplayOffset", this.getDefaultBlockOffset()));
-        this.yawFlipped = nbt.method_68566("FlippedRotation", false);
-        this.firstUpdate = nbt.method_68566("HasTicked", false);
+        this.yawFlipped = nbt.getBoolean("FlippedRotation", false);
+        this.firstUpdate = nbt.getBoolean("HasTicked", false);
     }
 
     @Override

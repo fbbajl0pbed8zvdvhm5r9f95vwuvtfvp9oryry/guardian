@@ -25,7 +25,7 @@ public record StorageLootNumberProvider(Identifier storage, NbtPathArgumentType.
         return LootNumberProviderTypes.STORAGE;
     }
 
-    private Number getNumber(LootContext context, Number number) {
+    private Number getNumber(LootContext context, Number fallback) {
         NbtCompound nbtCompound = context.getWorld().getServer().getDataCommandStorage().get(this.storage);
 
         try {
@@ -36,7 +36,7 @@ public record StorageLootNumberProvider(Identifier storage, NbtPathArgumentType.
         } catch (CommandSyntaxException var7) {
         }
 
-        return number;
+        return fallback;
     }
 
     @Override

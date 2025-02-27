@@ -22,6 +22,7 @@ import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.util.Util;
 
 /**
  * Used to handle Minecraft NBTs within {@link com.mojang.serialization.Dynamic
@@ -75,7 +76,7 @@ public class NbtOps implements DynamicOps<NbtElement> {
     }
 
     public DataResult<Number> getNumberValue(NbtElement nbtElement) {
-        return nbtElement.method_68599().map(DataResult::success).orElseGet(() -> DataResult.error(() -> "Not a number"));
+        return nbtElement.asNumber().map(DataResult::success).orElseGet(() -> DataResult.error(() -> "Not a number"));
     }
 
     public NbtElement createNumeric(Number number) {
@@ -280,7 +281,7 @@ public class NbtOps implements DynamicOps<NbtElement> {
     }
 
     public NbtElement createList(Stream<NbtElement> stream) {
-        return new NbtList(stream.toList());
+        return new NbtList(stream.collect(Util.toArrayList()));
     }
 
     public NbtElement remove(NbtElement nbtElement, String string) {

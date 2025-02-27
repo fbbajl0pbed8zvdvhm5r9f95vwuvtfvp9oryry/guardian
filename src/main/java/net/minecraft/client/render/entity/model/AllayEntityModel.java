@@ -35,11 +35,11 @@ public class AllayEntityModel extends EntityModel<AllayEntityRenderState> implem
     public static TexturedModelData getTexturedModelData() {
         ModelData modelData = new ModelData();
         ModelPartData modelPartData = modelData.getRoot();
-        ModelPartData modelPartData2 = modelPartData.addChild(EntityModelPartNames.ROOT, ModelPartBuilder.create(), ModelTransform.pivot(0.0F, 23.5F, 0.0F));
+        ModelPartData modelPartData2 = modelPartData.addChild(EntityModelPartNames.ROOT, ModelPartBuilder.create(), ModelTransform.origin(0.0F, 23.5F, 0.0F));
         modelPartData2.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create().uv(0, 0).cuboid(-2.5F, -5.0F, -2.5F, 5.0F, 5.0F, 5.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(0.0F, -3.99F, 0.0F)
+            ModelTransform.origin(0.0F, -3.99F, 0.0F)
         );
         ModelPartData modelPartData3 = modelPartData2.addChild(
             EntityModelPartNames.BODY,
@@ -48,35 +48,35 @@ public class AllayEntityModel extends EntityModel<AllayEntityRenderState> implem
                 .cuboid(-1.5F, 0.0F, -1.0F, 3.0F, 4.0F, 2.0F, new Dilation(0.0F))
                 .uv(0, 16)
                 .cuboid(-1.5F, 0.0F, -1.0F, 3.0F, 5.0F, 2.0F, new Dilation(-0.2F)),
-            ModelTransform.pivot(0.0F, -4.0F, 0.0F)
+            ModelTransform.origin(0.0F, -4.0F, 0.0F)
         );
         modelPartData3.addChild(
             EntityModelPartNames.RIGHT_ARM,
             ModelPartBuilder.create().uv(23, 0).cuboid(-0.75F, -0.5F, -1.0F, 1.0F, 4.0F, 2.0F, new Dilation(-0.01F)),
-            ModelTransform.pivot(-1.75F, 0.5F, 0.0F)
+            ModelTransform.origin(-1.75F, 0.5F, 0.0F)
         );
         modelPartData3.addChild(
             EntityModelPartNames.LEFT_ARM,
             ModelPartBuilder.create().uv(23, 6).cuboid(-0.25F, -0.5F, -1.0F, 1.0F, 4.0F, 2.0F, new Dilation(-0.01F)),
-            ModelTransform.pivot(1.75F, 0.5F, 0.0F)
+            ModelTransform.origin(1.75F, 0.5F, 0.0F)
         );
         modelPartData3.addChild(
             EntityModelPartNames.RIGHT_WING,
             ModelPartBuilder.create().uv(16, 14).cuboid(0.0F, 1.0F, 0.0F, 0.0F, 5.0F, 8.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(-0.5F, 0.0F, 0.6F)
+            ModelTransform.origin(-0.5F, 0.0F, 0.6F)
         );
         modelPartData3.addChild(
             EntityModelPartNames.LEFT_WING,
             ModelPartBuilder.create().uv(16, 14).cuboid(0.0F, 1.0F, 0.0F, 0.0F, 5.0F, 8.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(0.5F, 0.0F, 0.6F)
+            ModelTransform.origin(0.5F, 0.0F, 0.6F)
         );
         return TexturedModelData.of(modelData, 32, 32);
     }
 
     public void setAngles(AllayEntityRenderState allayEntityRenderState) {
         super.setAngles(allayEntityRenderState);
-        float f = allayEntityRenderState.limbAmplitudeMultiplier;
-        float g = allayEntityRenderState.limbFrequency;
+        float f = allayEntityRenderState.limbSwingAmplitude;
+        float g = allayEntityRenderState.limbSwingAnimationProgress;
         float h = allayEntityRenderState.age * 20.0F * (float) (Math.PI / 180.0) + g;
         float i = MathHelper.cos(h) * (float) Math.PI * 0.15F + f;
         float j = allayEntityRenderState.age * 9.0F * (float) (Math.PI / 180.0);
@@ -95,7 +95,7 @@ public class AllayEntityModel extends EntityModel<AllayEntityRenderState> implem
             this.head.roll = q * (1.0F - p);
         } else {
             this.head.pitch = allayEntityRenderState.pitch * (float) (Math.PI / 180.0);
-            this.head.yaw = allayEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
+            this.head.yaw = allayEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
         }
 
         this.rightWing.pitch = 0.43633232F * (1.0F - k);
@@ -104,7 +104,7 @@ public class AllayEntityModel extends EntityModel<AllayEntityRenderState> implem
         this.leftWing.yaw = (float) (Math.PI / 4) - i;
         this.body.pitch = k * (float) (Math.PI / 4);
         float s = m * MathHelper.lerp(k, (float) (-Math.PI / 3), -1.134464F);
-        this.root.pivotY = this.root.pivotY + (float)Math.cos(j) * 0.25F * l;
+        this.root.originY = this.root.originY + (float)Math.cos(j) * 0.25F * l;
         this.rightArm.pitch = s;
         this.leftArm.pitch = s;
         float t = l * (1.0F - m);
@@ -119,8 +119,8 @@ public class AllayEntityModel extends EntityModel<AllayEntityRenderState> implem
     public void setArmAngle(Arm arm, MatrixStack matrices) {
         float f = 1.0F;
         float g = 3.0F;
-        this.root.rotate(matrices);
-        this.body.rotate(matrices);
+        this.root.applyTransform(matrices);
+        this.body.applyTransform(matrices);
         matrices.translate(0.0F, 0.0625F, 0.1875F);
         matrices.multiply(RotationAxis.POSITIVE_X.rotation(this.rightArm.pitch));
         matrices.scale(0.7F, 0.7F, 0.7F);

@@ -116,7 +116,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     private static final int field_57711 = 0;
     private static final int field_57712 = 0;
     private static final int field_57713 = 0;
-    private static final boolean field_57714 = false;
+    private static final boolean DEFAULT_NATURAL = false;
     private int levelUpTimer;
     private boolean levelingUp;
     @Nullable
@@ -541,7 +541,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         this.dataTracker.set(VILLAGER_DATA, nbt.get("VillagerData", VillagerData.CODEC).orElseGet(VillagerEntity::createVillagerData));
-        this.foodLevel = nbt.method_68562("FoodLevel", (byte)0);
+        this.foodLevel = nbt.getByte("FoodLevel", (byte)0);
         this.gossip.clear();
         nbt.get("Gossips", VillagerGossips.CODEC).ifPresent(this.gossip::add);
         this.experience = nbt.getInt("Xp", 0);
@@ -552,7 +552,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
         }
 
         this.restocksToday = nbt.getInt("RestocksToday", 0);
-        this.natural = nbt.method_68566("AssignProfessionWhenSpawned", false);
+        this.natural = nbt.getBoolean("AssignProfessionWhenSpawned", false);
     }
 
     @Override

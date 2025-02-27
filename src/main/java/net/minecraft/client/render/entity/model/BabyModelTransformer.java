@@ -25,8 +25,8 @@ public record BabyModelTransformer(
     public ModelData apply(ModelData modelData) {
         float f = this.scaleHead ? 1.5F / this.babyHeadScale : 1.0F;
         float g = 1.0F / this.babyBodyScale;
-        UnaryOperator<ModelTransform> unaryOperator = modelTransform -> modelTransform.addPivot(0.0F, this.babyYHeadOffset, this.babyZHeadOffset).scaled(f);
-        UnaryOperator<ModelTransform> unaryOperator2 = modelTransform -> modelTransform.addPivot(0.0F, this.bodyYOffset, 0.0F).scaled(g);
+        UnaryOperator<ModelTransform> unaryOperator = modelTransform -> modelTransform.moveOrigin(0.0F, this.babyYHeadOffset, this.babyZHeadOffset).scaled(f);
+        UnaryOperator<ModelTransform> unaryOperator2 = modelTransform -> modelTransform.moveOrigin(0.0F, this.bodyYOffset, 0.0F).scaled(g);
         ModelData modelData2 = new ModelData();
 
         for (Entry<String, ModelPartData> entry : modelData.getRoot().getChildren()) {

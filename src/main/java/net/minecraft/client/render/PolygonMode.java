@@ -1,11 +1,11 @@
-package net.minecraft;
+package net.minecraft.client.render;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public enum class_10879 {
-    NONE,
-    OR_REVERSE;
+public enum PolygonMode {
+    FILL,
+    WIREFRAME;
 }
 

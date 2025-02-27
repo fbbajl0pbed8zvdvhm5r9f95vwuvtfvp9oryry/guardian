@@ -73,7 +73,7 @@ public class SquidEntityModel extends EntityModel<SquidEntityRenderState> {
         modelPartData.addChild(
             EntityModelPartNames.BODY,
             ModelPartBuilder.create().uv(0, 0).cuboid(-6.0F, -8.0F, -6.0F, 12.0F, 16.0F, 12.0F, dilation),
-            ModelTransform.pivot(0.0F, 8.0F, 0.0F)
+            ModelTransform.origin(0.0F, 8.0F, 0.0F)
         );
         int j = 8;
         ModelPartBuilder modelPartBuilder = ModelPartBuilder.create().uv(48, 0).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 18.0F, 2.0F);

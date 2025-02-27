@@ -43,9 +43,9 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
         FireworkRocketEntity.class, TrackedDataHandlerRegistry.OPTIONAL_INT
     );
     private static final TrackedData<Boolean> SHOT_AT_ANGLE = DataTracker.registerData(FireworkRocketEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final int field_57738 = 0;
-    private static final int field_57739 = 0;
-    private static final boolean field_57740 = false;
+    private static final int DEFAULT_LIFE = 0;
+    private static final int DEFAULT_LIFE_TIME = 0;
+    private static final boolean DEFAULT_SHOT_AT_ANGLE = false;
     private int life = 0;
     private int lifeTime = 0;
     @Nullable
@@ -293,7 +293,7 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
         this.lifeTime = nbt.getInt("LifeTime", 0);
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
         this.dataTracker.set(ITEM, nbt.get("FireworksItem", ItemStack.CODEC, registryOps).orElse(getDefaultStack()));
-        this.dataTracker.set(SHOT_AT_ANGLE, nbt.method_68566("ShotAtAngle", false));
+        this.dataTracker.set(SHOT_AT_ANGLE, nbt.getBoolean("ShotAtAngle", false));
     }
 
     private List<FireworkExplosionComponent> getExplosions() {

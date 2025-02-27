@@ -5,16 +5,15 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import javax.annotation.Nullable;
 import net.minecraft.class_10837;
-import net.minecraft.class_10842;
 import net.minecraft.util.Identifier;
 
 public abstract class IdentifiableParsingRule<C, V> implements ParsingRule<StringReader, V>, IdentifierSuggestable {
-    private final class_10842<StringReader, Identifier> symbol;
+    private final ParsingRuleEntry<StringReader, Identifier> symbol;
     protected final C callbacks;
     private final class_10837<CommandSyntaxException> field_57550;
 
-    protected IdentifiableParsingRule(class_10842<StringReader, Identifier> lvt1, C callbacks) {
-        this.symbol = lvt1;
+    protected IdentifiableParsingRule(ParsingRuleEntry<StringReader, Identifier> parsingRuleEntry, C callbacks) {
+        this.symbol = parsingRuleEntry;
         this.callbacks = callbacks;
         this.field_57550 = class_10837.method_68203(Identifier.COMMAND_EXCEPTION);
     }

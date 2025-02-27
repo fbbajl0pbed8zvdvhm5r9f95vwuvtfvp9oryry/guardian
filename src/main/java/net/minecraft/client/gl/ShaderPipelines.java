@@ -7,9 +7,9 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10879;
-import net.minecraft.class_10880;
+import net.minecraft.client.render.ColorLogic;
 import net.minecraft.client.render.DepthTestState;
+import net.minecraft.client.render.PolygonMode;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.util.Identifier;
@@ -125,7 +125,7 @@ public class ShaderPipelines {
         .build();
     public static final ShaderPipeline SOLID = register(ShaderPipeline.builder(TERRAIN).id("pipeline/solid").create());
     public static final ShaderPipeline field_57929 = register(
-        ShaderPipeline.builder(TERRAIN).id("pipeline/wireframe").method_68444(class_10880.WIREFRAME).create()
+        ShaderPipeline.builder(TERRAIN).id("pipeline/wireframe").polygonMode(PolygonMode.WIREFRAME).create()
     );
     public static final ShaderPipeline CUTOUT_MIPPED = register(
         ShaderPipeline.builder(TERRAIN).id("pipeline/cutout_mipped").defines("ALPHA_CUTOUT", 0.5F).create()
@@ -349,7 +349,7 @@ public class ShaderPipelines {
             .blender(new BlendPrograms(SourceFactor.DST_COLOR, DestFactor.SRC_COLOR, SourceFactor.ONE, DestFactor.ZERO))
             .depth(false)
             .format(VertexFormats.POSITION_COLOR_TEXTURE_LIGHT_NORMAL, VertexFormat.DrawMode.QUADS)
-            .method_68443(-1.0F, -10.0F)
+            .polygonOffset(-1.0F, -10.0F)
             .create()
     );
     public static final ShaderPipeline RENDERTYPE_TEXT = register(
@@ -377,7 +377,7 @@ public class ShaderPipelines {
             .pass("core/rendertype_text_intensity")
             .samples("Sampler0")
             .samples("Sampler2")
-            .method_68443(-1.0F, -10.0F)
+            .polygonOffset(-1.0F, -10.0F)
             .create()
     );
     public static final ShaderPipeline RENDERTYPE_TEXT_POLYGON_OFFSET = register(
@@ -387,7 +387,7 @@ public class ShaderPipelines {
             .pass("core/rendertype_text")
             .samples("Sampler0")
             .samples("Sampler2")
-            .method_68443(-1.0F, -10.0F)
+            .polygonOffset(-1.0F, -10.0F)
             .create()
     );
     public static final ShaderPipeline RENDERTYPE_TEXT_SEETHROUGH = register(
@@ -504,7 +504,7 @@ public class ShaderPipelines {
             .blender(BlendPrograms.POSITION_OVERLAY)
             .culling(false)
             .format(VertexFormats.POSITION_TEXTURE, VertexFormat.DrawMode.QUADS)
-            .method_68443(-3.0F, -3.0F)
+            .polygonOffset(-3.0F, -3.0F)
             .create()
     );
     public static final ShaderPipeline OPAQUE_PARTICLE = register(ShaderPipeline.builder(PARTICLE_TEX).id("pipeline/opaque_particle").create());
@@ -569,7 +569,7 @@ public class ShaderPipelines {
         ShaderPipeline.builder(CORE_GUI).id("pipeline/gui_overlay").depthTest(DepthTestState.NO_DEPTH_TEST).depth(false).create()
     );
     public static final ShaderPipeline GUI_TEXT_HIGHLIGHT = register(
-        ShaderPipeline.builder(CORE_GUI).id("pipeline/gui_text_highlight").depthTest(DepthTestState.NO_DEPTH_TEST).colorLogic(class_10879.OR_REVERSE).create()
+        ShaderPipeline.builder(CORE_GUI).id("pipeline/gui_text_highlight").depthTest(DepthTestState.NO_DEPTH_TEST).colorLogic(ColorLogic.OR_REVERSE).create()
     );
     public static final ShaderPipeline GUI_GHOST_RECIPE_OVERLAY = register(
         ShaderPipeline.builder(CORE_GUI).id("pipeline/gui_ghost_recipe_overlay").depthTest(DepthTestState.GREATER_DEPTH_TEST).depth(false).create()

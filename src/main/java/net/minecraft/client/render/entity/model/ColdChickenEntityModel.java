@@ -26,7 +26,7 @@ public class ColdChickenEntityModel extends ChickenEntityModel {
             .addChild(
                 EntityModelPartNames.HEAD,
                 ModelPartBuilder.create().uv(0, 0).cuboid(-2.0F, -6.0F, -2.0F, 4.0F, 6.0F, 3.0F).uv(44, 0).cuboid(-3.0F, -7.0F, -2.015F, 6.0F, 3.0F, 4.0F),
-                ModelTransform.pivot(0.0F, 15.0F, -4.0F)
+                ModelTransform.origin(0.0F, 15.0F, -4.0F)
             );
         return TexturedModelData.of(modelData, 64, 32);
     }

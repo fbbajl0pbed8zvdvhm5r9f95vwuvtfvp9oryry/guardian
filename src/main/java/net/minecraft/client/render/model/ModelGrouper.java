@@ -55,7 +55,7 @@ public class ModelGrouper {
 
     @Environment(EnvType.CLIENT)
     record GroupKey(Object equalityGroup, List<Object> coloringValues) {
-        public static ModelGrouper.GroupKey of(BlockState state, BakedModel.GroupableModel model, List<Property<?>> properties) {
+        public static ModelGrouper.GroupKey of(BlockState state, BlockStateModel.UnbakedGrouped model, List<Property<?>> properties) {
             List<Object> list = getColoringValues(state, properties);
             Object object = model.getEqualityGroup(state);
             return new ModelGrouper.GroupKey(object, list);

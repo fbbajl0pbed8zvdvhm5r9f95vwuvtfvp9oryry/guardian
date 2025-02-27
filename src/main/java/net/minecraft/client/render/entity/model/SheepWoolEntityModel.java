@@ -23,7 +23,7 @@ public class SheepWoolEntityModel extends QuadrupedEntityModel<SheepEntityRender
         modelPartData.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create().uv(0, 0).cuboid(-3.0F, -4.0F, -4.0F, 6.0F, 6.0F, 6.0F, new Dilation(0.6F)),
-            ModelTransform.pivot(0.0F, 6.0F, -8.0F)
+            ModelTransform.origin(0.0F, 6.0F, -8.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.BODY,
@@ -31,16 +31,16 @@ public class SheepWoolEntityModel extends QuadrupedEntityModel<SheepEntityRender
             ModelTransform.of(0.0F, 5.0F, 2.0F, (float) (Math.PI / 2), 0.0F, 0.0F)
         );
         ModelPartBuilder modelPartBuilder = ModelPartBuilder.create().uv(0, 16).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 6.0F, 4.0F, new Dilation(0.5F));
-        modelPartData.addChild(EntityModelPartNames.RIGHT_HIND_LEG, modelPartBuilder, ModelTransform.pivot(-3.0F, 12.0F, 7.0F));
-        modelPartData.addChild(EntityModelPartNames.LEFT_HIND_LEG, modelPartBuilder, ModelTransform.pivot(3.0F, 12.0F, 7.0F));
-        modelPartData.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder, ModelTransform.pivot(-3.0F, 12.0F, -5.0F));
-        modelPartData.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder, ModelTransform.pivot(3.0F, 12.0F, -5.0F));
+        modelPartData.addChild(EntityModelPartNames.RIGHT_HIND_LEG, modelPartBuilder, ModelTransform.origin(-3.0F, 12.0F, 7.0F));
+        modelPartData.addChild(EntityModelPartNames.LEFT_HIND_LEG, modelPartBuilder, ModelTransform.origin(3.0F, 12.0F, 7.0F));
+        modelPartData.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder, ModelTransform.origin(-3.0F, 12.0F, -5.0F));
+        modelPartData.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder, ModelTransform.origin(3.0F, 12.0F, -5.0F));
         return TexturedModelData.of(modelData, 64, 32);
     }
 
     public void setAngles(SheepEntityRenderState sheepEntityRenderState) {
         super.setAngles(sheepEntityRenderState);
-        this.head.pivotY = this.head.pivotY + sheepEntityRenderState.neckAngle * 9.0F * sheepEntityRenderState.ageScale;
+        this.head.originY = this.head.originY + sheepEntityRenderState.neckAngle * 9.0F * sheepEntityRenderState.ageScale;
         this.head.pitch = sheepEntityRenderState.headAngle;
     }
 }

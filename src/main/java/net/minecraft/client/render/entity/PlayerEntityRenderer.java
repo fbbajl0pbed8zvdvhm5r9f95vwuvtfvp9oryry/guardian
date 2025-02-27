@@ -250,7 +250,7 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
             return null;
         }
 
-        EntityType<?> entityType = nbtCompound.get("id", EntityType.field_57582).orElse(null);
+        EntityType<?> entityType = nbtCompound.get("id", EntityType.CODEC).orElse(null);
         return entityType == EntityType.PARROT ? nbtCompound.get("Variant", ParrotEntity.Variant.INDEX_CODEC).orElse(ParrotEntity.Variant.RED_BLUE) : null;
     }
 

@@ -37,7 +37,7 @@ public class SignBlockEntity extends BlockEntity {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_TEXT_WIDTH = 90;
     private static final int TEXT_LINE_HEIGHT = 10;
-    private static final boolean field_57786 = false;
+    private static final boolean DEFAULT_WAXED = false;
     @Nullable
     private UUID editor;
     private SignText frontText;
@@ -106,7 +106,7 @@ public class SignBlockEntity extends BlockEntity {
         DynamicOps<NbtElement> dynamicOps = registries.getOps(NbtOps.INSTANCE);
         this.frontText = nbt.get("front_text", SignText.CODEC, dynamicOps).map(this::parseLines).orElseGet(SignText::new);
         this.backText = nbt.get("back_text", SignText.CODEC, dynamicOps).map(this::parseLines).orElseGet(SignText::new);
-        this.waxed = nbt.method_68566("is_waxed", false);
+        this.waxed = nbt.getBoolean("is_waxed", false);
     }
 
     private SignText parseLines(SignText signText) {

@@ -69,7 +69,7 @@ public class DolphinEntityModel extends EntityModel<DolphinEntityRenderState> {
         ModelPartData modelPartData2 = modelPartData.addChild(
             EntityModelPartNames.BODY,
             ModelPartBuilder.create().uv(22, 0).cuboid(-4.0F, -7.0F, 0.0F, 8.0F, 7.0F, 13.0F),
-            ModelTransform.pivot(0.0F, 22.0F, -5.0F)
+            ModelTransform.origin(0.0F, 22.0F, -5.0F)
         );
         modelPartData2.addChild(
             EntityModelPartNames.BACK_FIN,
@@ -94,12 +94,12 @@ public class DolphinEntityModel extends EntityModel<DolphinEntityRenderState> {
         modelPartData3.addChild(
             EntityModelPartNames.TAIL_FIN,
             ModelPartBuilder.create().uv(19, 20).cuboid(-5.0F, -0.5F, 0.0F, 10.0F, 1.0F, 6.0F),
-            ModelTransform.pivot(0.0F, 0.0F, 9.0F)
+            ModelTransform.origin(0.0F, 0.0F, 9.0F)
         );
         ModelPartData modelPartData4 = modelPartData2.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create().uv(0, 0).cuboid(-4.0F, -3.0F, -3.0F, 8.0F, 7.0F, 6.0F),
-            ModelTransform.pivot(0.0F, -4.0F, -3.0F)
+            ModelTransform.origin(0.0F, -4.0F, -3.0F)
         );
         modelPartData4.addChild(
             EntityModelPartNames.NOSE, ModelPartBuilder.create().uv(0, 13).cuboid(-1.0F, 2.0F, -7.0F, 2.0F, 2.0F, 4.0F), ModelTransform.NONE
@@ -110,7 +110,7 @@ public class DolphinEntityModel extends EntityModel<DolphinEntityRenderState> {
     public void setAngles(DolphinEntityRenderState dolphinEntityRenderState) {
         super.setAngles(dolphinEntityRenderState);
         this.body.pitch = dolphinEntityRenderState.pitch * (float) (Math.PI / 180.0);
-        this.body.yaw = dolphinEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
+        this.body.yaw = dolphinEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
         if (dolphinEntityRenderState.moving) {
             this.body.pitch = this.body.pitch + (-0.05F - 0.05F * MathHelper.cos(dolphinEntityRenderState.age * 0.3F));
             this.tail.pitch = -0.1F * MathHelper.cos(dolphinEntityRenderState.age * 0.3F);

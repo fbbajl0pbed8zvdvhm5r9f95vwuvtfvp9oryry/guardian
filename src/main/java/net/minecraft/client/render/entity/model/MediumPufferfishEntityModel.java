@@ -29,17 +29,17 @@ public class MediumPufferfishEntityModel extends EntityModel<EntityRenderState> 
         modelPartData.addChild(
             EntityModelPartNames.BODY,
             ModelPartBuilder.create().uv(12, 22).cuboid(-2.5F, -5.0F, -2.5F, 5.0F, 5.0F, 5.0F),
-            ModelTransform.pivot(0.0F, 22.0F, 0.0F)
+            ModelTransform.origin(0.0F, 22.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_BLUE_FIN,
             ModelPartBuilder.create().uv(24, 0).cuboid(-2.0F, 0.0F, 0.0F, 2.0F, 0.0F, 2.0F),
-            ModelTransform.pivot(-2.5F, 18.0F, -1.5F)
+            ModelTransform.origin(-2.5F, 18.0F, -1.5F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_BLUE_FIN,
             ModelPartBuilder.create().uv(24, 3).cuboid(0.0F, 0.0F, 0.0F, 2.0F, 0.0F, 2.0F),
-            ModelTransform.pivot(2.5F, 18.0F, -1.5F)
+            ModelTransform.origin(2.5F, 18.0F, -1.5F)
         );
         modelPartData.addChild(
             "top_front_fin",

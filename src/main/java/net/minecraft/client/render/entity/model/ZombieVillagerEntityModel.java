@@ -51,22 +51,22 @@ public class ZombieVillagerEntityModel<S extends ZombieVillagerRenderState> exte
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_ARM,
             ModelPartBuilder.create().uv(44, 22).cuboid(-3.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F),
-            ModelTransform.pivot(-5.0F, 2.0F, 0.0F)
+            ModelTransform.origin(-5.0F, 2.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_ARM,
             ModelPartBuilder.create().uv(44, 22).mirrored().cuboid(-1.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F),
-            ModelTransform.pivot(5.0F, 2.0F, 0.0F)
+            ModelTransform.origin(5.0F, 2.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_LEG,
             ModelPartBuilder.create().uv(0, 22).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
-            ModelTransform.pivot(-2.0F, 12.0F, 0.0F)
+            ModelTransform.origin(-2.0F, 12.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_LEG,
             ModelPartBuilder.create().uv(0, 22).mirrored().cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
-            ModelTransform.pivot(2.0F, 12.0F, 0.0F)
+            ModelTransform.origin(2.0F, 12.0F, 0.0F)
         );
         return TexturedModelData.of(modelData, 64, 64);
     }
@@ -85,12 +85,12 @@ public class ZombieVillagerEntityModel<S extends ZombieVillagerRenderState> exte
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_LEG,
             ModelPartBuilder.create().uv(0, 16).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, dilation.add(0.1F)),
-            ModelTransform.pivot(-2.0F, 12.0F, 0.0F)
+            ModelTransform.origin(-2.0F, 12.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_LEG,
             ModelPartBuilder.create().uv(0, 16).mirrored().cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, dilation.add(0.1F)),
-            ModelTransform.pivot(2.0F, 12.0F, 0.0F)
+            ModelTransform.origin(2.0F, 12.0F, 0.0F)
         );
         modelPartData2.getChild(EntityModelPartNames.HAT).addChild(EntityModelPartNames.HAT_RIM, ModelPartBuilder.create(), ModelTransform.NONE);
         return TexturedModelData.of(modelData, 64, 32);
@@ -99,7 +99,7 @@ public class ZombieVillagerEntityModel<S extends ZombieVillagerRenderState> exte
     public void setAngles(S zombieVillagerRenderState) {
         super.setAngles(zombieVillagerRenderState);
         float f = zombieVillagerRenderState.handSwingProgress;
-        CrossbowPosing.meleeAttack(this.leftArm, this.rightArm, zombieVillagerRenderState.attacking, f, zombieVillagerRenderState.age);
+        ArmPosing.zombieArms(this.leftArm, this.rightArm, zombieVillagerRenderState.attacking, f, zombieVillagerRenderState.age);
     }
 
     @Override

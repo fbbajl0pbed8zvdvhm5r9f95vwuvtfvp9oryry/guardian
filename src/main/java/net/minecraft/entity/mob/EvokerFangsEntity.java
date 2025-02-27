@@ -21,7 +21,7 @@ public class EvokerFangsEntity extends Entity implements Ownable {
     public static final int field_30662 = 20;
     public static final int field_30663 = 2;
     public static final int field_30664 = 14;
-    private static final int field_57737 = 0;
+    private static final int DEFAULT_WARMUP = 0;
     private int warmup = 0;
     private boolean startedAttack;
     private int ticksLeft = 22;

@@ -30,8 +30,8 @@ import net.minecraft.world.WorldAccess;
 public class SkeletonHorseEntity extends AbstractHorseEntity {
     private final SkeletonHorseTrapTriggerGoal trapTriggerGoal = new SkeletonHorseTrapTriggerGoal(this);
     private static final int DESPAWN_AGE = 18000;
-    private static final boolean field_57636 = false;
-    private static final int field_57637 = 0;
+    private static final boolean DEFAULT_TRAPPED = false;
+    private static final int DEFAULT_TRAP_TIME = 0;
     private static final EntityDimensions BABY_BASE_DIMENSIONS = EntityType.SKELETON_HORSE
         .getDimensions()
         .withAttachments(EntityAttachments.builder().add(EntityAttachmentType.PASSENGER, 0.0F, EntityType.SKELETON_HORSE.getHeight() - 0.03125F, 0.0F))
@@ -138,7 +138,7 @@ public class SkeletonHorseEntity extends AbstractHorseEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setTrapped(nbt.method_68566("SkeletonTrap", false));
+        this.setTrapped(nbt.getBoolean("SkeletonTrap", false));
         this.trapTime = nbt.getInt("SkeletonTrapTime", 0);
     }
 

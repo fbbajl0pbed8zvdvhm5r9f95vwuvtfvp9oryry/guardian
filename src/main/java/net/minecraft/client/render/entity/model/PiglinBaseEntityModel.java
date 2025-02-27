@@ -72,8 +72,8 @@ public class PiglinBaseEntityModel<S extends BipedEntityRenderState> extends Bip
     @Override
     public void setAngles(S bipedEntityRenderState) {
         super.setAngles(bipedEntityRenderState);
-        float f = bipedEntityRenderState.limbFrequency;
-        float g = bipedEntityRenderState.limbAmplitudeMultiplier;
+        float f = bipedEntityRenderState.limbSwingAnimationProgress;
+        float g = bipedEntityRenderState.limbSwingAmplitude;
         float h = (float) (Math.PI / 6);
         float i = bipedEntityRenderState.age * 0.1F + f * 0.5F;
         float j = 0.08F + g * 0.4F;

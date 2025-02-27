@@ -61,7 +61,7 @@ public class EvokerFangsEntityModel extends EntityModel<EvokerFangsEntityRenderS
         ModelData modelData = new ModelData();
         ModelPartData modelPartData = modelData.getRoot();
         ModelPartData modelPartData2 = modelPartData.addChild(
-            "base", ModelPartBuilder.create().uv(0, 0).cuboid(0.0F, 0.0F, 0.0F, 10.0F, 12.0F, 10.0F), ModelTransform.pivot(-5.0F, 24.0F, -5.0F)
+            "base", ModelPartBuilder.create().uv(0, 0).cuboid(0.0F, 0.0F, 0.0F, 10.0F, 12.0F, 10.0F), ModelTransform.origin(-5.0F, 24.0F, -5.0F)
         );
         ModelPartBuilder modelPartBuilder = ModelPartBuilder.create().uv(40, 0).cuboid(0.0F, 0.0F, 0.0F, 4.0F, 14.0F, 8.0F);
         modelPartData2.addChild("upper_jaw", modelPartBuilder, ModelTransform.of(6.5F, 0.0F, 1.0F, 0.0F, 0.0F, 2.042035F));
@@ -76,13 +76,13 @@ public class EvokerFangsEntityModel extends EntityModel<EvokerFangsEntityRenderS
         g = 1.0F - g * g * g;
         this.upperJaw.roll = (float) Math.PI - g * 0.35F * (float) Math.PI;
         this.lowerJaw.roll = (float) Math.PI + g * 0.35F * (float) Math.PI;
-        this.base.pivotY = this.base.pivotY - (f + MathHelper.sin(f * 2.7F)) * 7.2F;
+        this.base.originY = this.base.originY - (f + MathHelper.sin(f * 2.7F)) * 7.2F;
         float h = 1.0F;
         if (f > 0.9F) {
             h *= (1.0F - f) / 0.1F;
         }
 
-        this.root.pivotY = 24.0F - 20.0F * h;
+        this.root.originY = 24.0F - 20.0F * h;
         this.root.xScale = h;
         this.root.yScale = h;
         this.root.zScale = h;

@@ -21,8 +21,8 @@ public abstract class PassiveEntity extends PathAwareEntity {
     private static final TrackedData<Boolean> CHILD = DataTracker.registerData(PassiveEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     public static final int BABY_AGE = -24000;
     private static final int HAPPY_TICKS = 40;
-    protected static final int field_57562 = 0;
-    protected static final int field_57563 = 0;
+    protected static final int DEFAULT_AGE = 0;
+    protected static final int DEFAULT_FORCED_AGE = 0;
     protected int breedingAge = 0;
     protected int forcedAge = 0;
     protected int happyTicksRemaining;

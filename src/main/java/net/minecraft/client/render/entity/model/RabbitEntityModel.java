@@ -133,7 +133,7 @@ public class RabbitEntityModel extends EntityModel<RabbitEntityRenderState> {
         ModelPartData modelPartData4 = modelPartData.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create().uv(32, 0).cuboid(-2.5F, -4.0F, -5.0F, 5.0F, 4.0F, 5.0F),
-            ModelTransform.pivot(0.0F, 16.0F, -1.0F)
+            ModelTransform.origin(0.0F, 16.0F, -1.0F)
         );
         modelPartData4.addChild(
             EntityModelPartNames.RIGHT_EAR,
@@ -159,7 +159,7 @@ public class RabbitEntityModel extends EntityModel<RabbitEntityRenderState> {
     public void setAngles(RabbitEntityRenderState rabbitEntityRenderState) {
         super.setAngles(rabbitEntityRenderState);
         this.head.pitch = rabbitEntityRenderState.pitch * (float) (Math.PI / 180.0);
-        this.head.yaw = rabbitEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
+        this.head.yaw = rabbitEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
         float f = MathHelper.sin(rabbitEntityRenderState.jumpProgress * (float) Math.PI);
         this.leftHaunch.pitch += f * 50.0F * (float) (Math.PI / 180.0);
         this.rightHaunch.pitch += f * 50.0F * (float) (Math.PI / 180.0);

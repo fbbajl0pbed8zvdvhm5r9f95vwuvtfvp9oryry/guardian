@@ -95,7 +95,7 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
         ModelPartData modelPartData2 = modelPartData.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create().uv(0, 0).cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, dilation),
-            ModelTransform.pivot(0.0F, 0.0F + pivotOffsetY, 0.0F)
+            ModelTransform.origin(0.0F, 0.0F + pivotOffsetY, 0.0F)
         );
         modelPartData2.addChild(
             EntityModelPartNames.HAT,
@@ -105,27 +105,27 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
         modelPartData.addChild(
             EntityModelPartNames.BODY,
             ModelPartBuilder.create().uv(16, 16).cuboid(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, dilation),
-            ModelTransform.pivot(0.0F, 0.0F + pivotOffsetY, 0.0F)
+            ModelTransform.origin(0.0F, 0.0F + pivotOffsetY, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_ARM,
             ModelPartBuilder.create().uv(40, 16).cuboid(-3.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, dilation),
-            ModelTransform.pivot(-5.0F, 2.0F + pivotOffsetY, 0.0F)
+            ModelTransform.origin(-5.0F, 2.0F + pivotOffsetY, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_ARM,
             ModelPartBuilder.create().uv(40, 16).mirrored().cuboid(-1.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, dilation),
-            ModelTransform.pivot(5.0F, 2.0F + pivotOffsetY, 0.0F)
+            ModelTransform.origin(5.0F, 2.0F + pivotOffsetY, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_LEG,
             ModelPartBuilder.create().uv(0, 16).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, dilation),
-            ModelTransform.pivot(-1.9F, 12.0F + pivotOffsetY, 0.0F)
+            ModelTransform.origin(-1.9F, 12.0F + pivotOffsetY, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_LEG,
             ModelPartBuilder.create().uv(0, 16).mirrored().cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, dilation),
-            ModelTransform.pivot(1.9F, 12.0F + pivotOffsetY, 0.0F)
+            ModelTransform.origin(1.9F, 12.0F + pivotOffsetY, 0.0F)
         );
         return modelData;
     }
@@ -137,15 +137,15 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
         float f = bipedEntityRenderState.leaningPitch;
         boolean bl = bipedEntityRenderState.isGliding;
         this.head.pitch = bipedEntityRenderState.pitch * (float) (Math.PI / 180.0);
-        this.head.yaw = bipedEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
+        this.head.yaw = bipedEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
         if (bl) {
             this.head.pitch = (float) (-Math.PI / 4);
         } else if (f > 0.0F) {
             this.head.pitch = MathHelper.lerpAngleRadians(f, this.head.pitch, (float) (-Math.PI / 4));
         }
 
-        float g = bipedEntityRenderState.limbFrequency;
-        float h = bipedEntityRenderState.limbAmplitudeMultiplier;
+        float g = bipedEntityRenderState.limbSwingAnimationProgress;
+        float h = bipedEntityRenderState.limbSwingAmplitude;
         this.rightArm.pitch = MathHelper.cos(g * 0.6662F + (float) Math.PI) * 2.0F * h * 0.5F / bipedEntityRenderState.limbAmplitudeInverse;
         this.leftArm.pitch = MathHelper.cos(g * 0.6662F) * 2.0F * h * 0.5F / bipedEntityRenderState.limbAmplitudeInverse;
         this.rightLeg.pitch = MathHelper.cos(g * 0.6662F) * 1.4F * h / bipedEntityRenderState.limbAmplitudeInverse;
@@ -189,20 +189,20 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
             this.body.pitch = 0.5F;
             this.rightArm.pitch += 0.4F;
             this.leftArm.pitch += 0.4F;
-            this.rightLeg.pivotZ += 4.0F;
-            this.leftLeg.pivotZ += 4.0F;
-            this.head.pivotY += 4.2F;
-            this.body.pivotY += 3.2F;
-            this.leftArm.pivotY += 3.2F;
-            this.rightArm.pivotY += 3.2F;
+            this.rightLeg.originZ += 4.0F;
+            this.leftLeg.originZ += 4.0F;
+            this.head.originY += 4.2F;
+            this.body.originY += 3.2F;
+            this.leftArm.originY += 3.2F;
+            this.rightArm.originY += 3.2F;
         }
 
         if (armPose2 != BipedEntityModel.ArmPose.SPYGLASS) {
-            CrossbowPosing.swingArm(this.rightArm, bipedEntityRenderState.age, 1.0F);
+            ArmPosing.swingArm(this.rightArm, bipedEntityRenderState.age, 1.0F);
         }
 
         if (armPose != BipedEntityModel.ArmPose.SPYGLASS) {
-            CrossbowPosing.swingArm(this.leftArm, bipedEntityRenderState.age, -1.0F);
+            ArmPosing.swingArm(this.leftArm, bipedEntityRenderState.age, -1.0F);
         }
 
         if (f > 0.0F) {
@@ -269,10 +269,10 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
                 this.rightArm.yaw = 0.0F;
                 break;
             case CROSSBOW_CHARGE:
-                CrossbowPosing.charge(this.rightArm, this.leftArm, state.crossbowPullTime, state.itemUseTime, true);
+                ArmPosing.charge(this.rightArm, this.leftArm, state.crossbowPullTime, state.itemUseTime, true);
                 break;
             case CROSSBOW_HOLD:
-                CrossbowPosing.hold(this.rightArm, this.leftArm, this.head, true);
+                ArmPosing.hold(this.rightArm, this.leftArm, this.head, true);
                 break;
             case SPYGLASS:
                 this.rightArm.pitch = MathHelper.clamp(this.head.pitch - 1.9198622F - (state.isInSneakingPose ? (float) (Math.PI / 12) : 0.0F), -2.4F, 3.3F);
@@ -311,10 +311,10 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
                 this.leftArm.yaw = 0.0F;
                 break;
             case CROSSBOW_CHARGE:
-                CrossbowPosing.charge(this.rightArm, this.leftArm, state.crossbowPullTime, state.itemUseTime, false);
+                ArmPosing.charge(this.rightArm, this.leftArm, state.crossbowPullTime, state.itemUseTime, false);
                 break;
             case CROSSBOW_HOLD:
-                CrossbowPosing.hold(this.rightArm, this.leftArm, this.head, false);
+                ArmPosing.hold(this.rightArm, this.leftArm, this.head, false);
                 break;
             case SPYGLASS:
                 this.leftArm.pitch = MathHelper.clamp(this.head.pitch - 1.9198622F - (state.isInSneakingPose ? (float) (Math.PI / 12) : 0.0F), -2.4F, 3.3F);
@@ -347,10 +347,10 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
             }
 
             float h = state.ageScale;
-            this.rightArm.pivotZ = MathHelper.sin(this.body.yaw) * 5.0F * h;
-            this.rightArm.pivotX = -MathHelper.cos(this.body.yaw) * 5.0F * h;
-            this.leftArm.pivotZ = -MathHelper.sin(this.body.yaw) * 5.0F * h;
-            this.leftArm.pivotX = MathHelper.cos(this.body.yaw) * 5.0F * h;
+            this.rightArm.originZ = MathHelper.sin(this.body.yaw) * 5.0F * h;
+            this.rightArm.originX = -MathHelper.cos(this.body.yaw) * 5.0F * h;
+            this.leftArm.originZ = -MathHelper.sin(this.body.yaw) * 5.0F * h;
+            this.leftArm.originX = MathHelper.cos(this.body.yaw) * 5.0F * h;
             this.rightArm.yaw = this.rightArm.yaw + this.body.yaw;
             this.leftArm.yaw = this.leftArm.yaw + this.body.yaw;
             this.leftArm.pitch = this.leftArm.pitch + this.body.yaw;
@@ -391,8 +391,8 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
 
     @Override
     public void setArmAngle(Arm arm, MatrixStack matrices) {
-        this.root.rotate(matrices);
-        this.getArm(arm).rotate(matrices);
+        this.root.applyTransform(matrices);
+        this.getArm(arm).applyTransform(matrices);
     }
 
     protected ModelPart getArm(Arm arm) {

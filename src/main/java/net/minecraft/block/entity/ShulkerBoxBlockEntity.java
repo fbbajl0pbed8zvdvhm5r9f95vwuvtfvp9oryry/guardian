@@ -212,10 +212,10 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
         }
     }
 
-    public void readInventoryNbt(NbtCompound nbtCompound, RegistryWrapper.WrapperLookup registries) {
+    public void readInventoryNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         this.inventory = DefaultedList.ofSize(this.size(), ItemStack.EMPTY);
-        if (!this.readLootTable(nbtCompound)) {
-            Inventories.readNbt(nbtCompound, this.inventory, registries);
+        if (!this.readLootTable(nbt)) {
+            Inventories.readNbt(nbt, this.inventory, registries);
         }
     }
 

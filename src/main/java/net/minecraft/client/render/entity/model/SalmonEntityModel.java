@@ -36,26 +36,26 @@ public class SalmonEntityModel extends EntityModel<SalmonEntityRenderState> {
         ModelPartData modelPartData = modelData.getRoot();
         int i = 20;
         ModelPartData modelPartData2 = modelPartData.addChild(
-            "body_front", ModelPartBuilder.create().uv(0, 0).cuboid(-1.5F, -2.5F, 0.0F, 3.0F, 5.0F, 8.0F), ModelTransform.pivot(0.0F, 20.0F, -7.2F)
+            "body_front", ModelPartBuilder.create().uv(0, 0).cuboid(-1.5F, -2.5F, 0.0F, 3.0F, 5.0F, 8.0F), ModelTransform.origin(0.0F, 20.0F, -7.2F)
         );
         ModelPartData modelPartData3 = modelPartData.addChild(
-            "body_back", ModelPartBuilder.create().uv(0, 13).cuboid(-1.5F, -2.5F, 0.0F, 3.0F, 5.0F, 8.0F), ModelTransform.pivot(0.0F, 20.0F, 0.8000002F)
+            "body_back", ModelPartBuilder.create().uv(0, 13).cuboid(-1.5F, -2.5F, 0.0F, 3.0F, 5.0F, 8.0F), ModelTransform.origin(0.0F, 20.0F, 0.8000002F)
         );
         modelPartData.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create().uv(22, 0).cuboid(-1.0F, -2.0F, -3.0F, 2.0F, 4.0F, 3.0F),
-            ModelTransform.pivot(0.0F, 20.0F, -7.2F)
+            ModelTransform.origin(0.0F, 20.0F, -7.2F)
         );
         modelPartData3.addChild(
             EntityModelPartNames.BACK_FIN,
             ModelPartBuilder.create().uv(20, 10).cuboid(0.0F, -2.5F, 0.0F, 0.0F, 5.0F, 6.0F),
-            ModelTransform.pivot(0.0F, 0.0F, 8.0F)
+            ModelTransform.origin(0.0F, 0.0F, 8.0F)
         );
         modelPartData2.addChild(
-            "top_front_fin", ModelPartBuilder.create().uv(2, 1).cuboid(0.0F, 0.0F, 0.0F, 0.0F, 2.0F, 3.0F), ModelTransform.pivot(0.0F, -4.5F, 5.0F)
+            "top_front_fin", ModelPartBuilder.create().uv(2, 1).cuboid(0.0F, 0.0F, 0.0F, 0.0F, 2.0F, 3.0F), ModelTransform.origin(0.0F, -4.5F, 5.0F)
         );
         modelPartData3.addChild(
-            "top_back_fin", ModelPartBuilder.create().uv(0, 2).cuboid(0.0F, 0.0F, 0.0F, 0.0F, 2.0F, 4.0F), ModelTransform.pivot(0.0F, -4.5F, -1.0F)
+            "top_back_fin", ModelPartBuilder.create().uv(0, 2).cuboid(0.0F, 0.0F, 0.0F, 0.0F, 2.0F, 4.0F), ModelTransform.origin(0.0F, -4.5F, -1.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_FIN,

@@ -803,18 +803,18 @@ public abstract class LivingEntity extends Entity implements Attackable {
         }
 
         this.setHealth(nbt.getFloat("Health", this.getMaxHealth()));
-        this.hurtTime = nbt.method_68565("HurtTime", (short)0);
-        this.deathTime = nbt.method_68565("DeathTime", (short)0);
+        this.hurtTime = nbt.getShort("HurtTime", (short)0);
+        this.deathTime = nbt.getShort("DeathTime", (short)0);
         this.lastAttackedTime = nbt.getInt("HurtByTimestamp", 0);
-        nbt.getString("Team").ifPresent(string -> {
+        nbt.getString("Team").ifPresent(team -> {
             Scoreboard scoreboard = this.getWorld().getScoreboard();
-            Team team = scoreboard.getTeam(string);
-            boolean bl = team != null && scoreboard.addScoreHolderToTeam(this.getUuidAsString(), team);
+            Team team2 = scoreboard.getTeam(team);
+            boolean bl = team2 != null && scoreboard.addScoreHolderToTeam(this.getUuidAsString(), team2);
             if (!bl) {
-                LOGGER.warn("Unable to add mob to team \"{}\" (that team probably doesn't exist)", string);
+                LOGGER.warn("Unable to add mob to team \"{}\" (that team probably doesn't exist)", team);
             }
         });
-        this.setFlag(Entity.GLIDING_FLAG_INDEX, nbt.method_68566("FallFlying", false));
+        this.setFlag(Entity.GLIDING_FLAG_INDEX, nbt.getBoolean("FallFlying", false));
         nbt.get("sleeping_pos", BlockPos.CODEC).ifPresentOrElse(pos -> {
             this.setSleepingPosition(pos);
             this.dataTracker.set(POSE, EntityPose.SLEEPING);
@@ -822,7 +822,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
                 this.setPositionInBed(pos);
             }
         }, this::clearSleepingPosition);
-        nbt.getCompound("Brain").ifPresent(nbtCompound -> this.brain = this.deserializeBrain(new Dynamic<>(NbtOps.INSTANCE, nbtCompound)));
+        nbt.getCompound("Brain").ifPresent(brain -> this.brain = this.deserializeBrain(new Dynamic<>(NbtOps.INSTANCE, brain)));
         this.attackingPlayer = LazyEntityReference.fromNbt(nbt, "last_hurt_by_player");
         this.playerHitTimer = nbt.getInt("last_hurt_by_player_memory_time", 0);
         this.attackerReference = LazyEntityReference.fromNbt(nbt, "last_hurt_by_mob");

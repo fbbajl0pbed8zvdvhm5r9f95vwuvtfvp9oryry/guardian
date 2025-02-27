@@ -53,7 +53,7 @@ public final class StructureStart {
 
     @Nullable
     public static StructureStart fromNbt(StructureContext context, NbtCompound nbt, long seed) {
-        String string = nbt.method_68564("id", "");
+        String string = nbt.getString("id", "");
         if ("INVALID".equals(string)) {
             return DEFAULT;
         }
@@ -67,7 +67,7 @@ public final class StructureStart {
 
         ChunkPos chunkPos = new ChunkPos(nbt.getInt("ChunkX", 0), nbt.getInt("ChunkZ", 0));
         int i = nbt.getInt("references", 0);
-        NbtList nbtList = nbt.method_68569("Children");
+        NbtList nbtList = nbt.getListOrEmpty("Children");
 
         try {
             StructurePiecesList structurePiecesList = StructurePiecesList.fromNbt(nbtList, context);

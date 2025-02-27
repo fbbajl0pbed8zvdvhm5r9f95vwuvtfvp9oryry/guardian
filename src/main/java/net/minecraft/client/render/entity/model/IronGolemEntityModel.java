@@ -35,7 +35,7 @@ public class IronGolemEntityModel extends EntityModel<IronGolemEntityRenderState
         modelPartData.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create().uv(0, 0).cuboid(-4.0F, -12.0F, -5.5F, 8.0F, 10.0F, 8.0F).uv(24, 0).cuboid(-1.0F, -5.0F, -7.5F, 2.0F, 4.0F, 2.0F),
-            ModelTransform.pivot(0.0F, -7.0F, -2.0F)
+            ModelTransform.origin(0.0F, -7.0F, -2.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.BODY,
@@ -44,27 +44,27 @@ public class IronGolemEntityModel extends EntityModel<IronGolemEntityRenderState
                 .cuboid(-9.0F, -2.0F, -6.0F, 18.0F, 12.0F, 11.0F)
                 .uv(0, 70)
                 .cuboid(-4.5F, 10.0F, -3.0F, 9.0F, 5.0F, 6.0F, new Dilation(0.5F)),
-            ModelTransform.pivot(0.0F, -7.0F, 0.0F)
+            ModelTransform.origin(0.0F, -7.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_ARM,
             ModelPartBuilder.create().uv(60, 21).cuboid(-13.0F, -2.5F, -3.0F, 4.0F, 30.0F, 6.0F),
-            ModelTransform.pivot(0.0F, -7.0F, 0.0F)
+            ModelTransform.origin(0.0F, -7.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_ARM,
             ModelPartBuilder.create().uv(60, 58).cuboid(9.0F, -2.5F, -3.0F, 4.0F, 30.0F, 6.0F),
-            ModelTransform.pivot(0.0F, -7.0F, 0.0F)
+            ModelTransform.origin(0.0F, -7.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_LEG,
             ModelPartBuilder.create().uv(37, 0).cuboid(-3.5F, -3.0F, -3.0F, 6.0F, 16.0F, 5.0F),
-            ModelTransform.pivot(-4.0F, 11.0F, 0.0F)
+            ModelTransform.origin(-4.0F, 11.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_LEG,
             ModelPartBuilder.create().uv(60, 0).mirrored().cuboid(-3.5F, -3.0F, -3.0F, 6.0F, 16.0F, 5.0F),
-            ModelTransform.pivot(5.0F, 11.0F, 0.0F)
+            ModelTransform.origin(5.0F, 11.0F, 0.0F)
         );
         return TexturedModelData.of(modelData, 128, 128);
     }
@@ -72,8 +72,8 @@ public class IronGolemEntityModel extends EntityModel<IronGolemEntityRenderState
     public void setAngles(IronGolemEntityRenderState ironGolemEntityRenderState) {
         super.setAngles(ironGolemEntityRenderState);
         float f = ironGolemEntityRenderState.attackTicksLeft;
-        float g = ironGolemEntityRenderState.limbAmplitudeMultiplier;
-        float h = ironGolemEntityRenderState.limbFrequency;
+        float g = ironGolemEntityRenderState.limbSwingAmplitude;
+        float h = ironGolemEntityRenderState.limbSwingAnimationProgress;
         if (f > 0.0F) {
             this.rightArm.pitch = -2.0F + 1.5F * MathHelper.wrap(f, 10.0F);
             this.leftArm.pitch = -2.0F + 1.5F * MathHelper.wrap(f, 10.0F);
@@ -88,7 +88,7 @@ public class IronGolemEntityModel extends EntityModel<IronGolemEntityRenderState
             }
         }
 
-        this.head.yaw = ironGolemEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
+        this.head.yaw = ironGolemEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
         this.head.pitch = ironGolemEntityRenderState.pitch * (float) (Math.PI / 180.0);
         this.rightLeg.pitch = -1.5F * MathHelper.wrap(h, 13.0F) * g;
         this.leftLeg.pitch = 1.5F * MathHelper.wrap(h, 13.0F) * g;

@@ -201,8 +201,8 @@ public class TrueTypeFont implements Font {
                         try (NativeImage nativeImage = new NativeImage(NativeImage.Format.LUMINANCE, TtfGlyph.this.width, TtfGlyph.this.height, false)) {
                             if (nativeImage.makeGlyphBitmapSubpixel(fT_Face, TtfGlyph.this.glyphIndex)) {
                                 RenderSystem.getDevice()
-                                    .method_68389()
-                                    .method_68364(texture, nativeImage, 0, x, y, TtfGlyph.this.width, TtfGlyph.this.height, 0, 0);
+                                    .getResourceManager()
+                                    .copyImageRegion(texture, nativeImage, 0, x, y, TtfGlyph.this.width, TtfGlyph.this.height, 0, 0);
                             }
                         }
                     }

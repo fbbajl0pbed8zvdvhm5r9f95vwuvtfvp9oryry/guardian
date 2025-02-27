@@ -57,10 +57,10 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
     public static final int DEFAULT_COOK_TIME = 200;
     public static final int field_31295 = 2;
     private static final Codec<Map<RegistryKey<Recipe<?>>, Integer>> CODEC = Codec.unboundedMap(Recipe.KEY_CODEC, Codec.INT);
-    private static final short field_57764 = 0;
-    private static final short field_57765 = 0;
-    private static final short field_57766 = 0;
-    private static final short field_57767 = 0;
+    private static final short DEFAULT_LIT_TIME_REMAINING = 0;
+    private static final short DEFAULT_LIT_TOTAL_TIME = 0;
+    private static final short DEFAULT_COOKING_TIME_SPENT = 0;
+    private static final short DEFAULT_COOKING_TOTAL_TIME = 0;
     protected DefaultedList<ItemStack> inventory = DefaultedList.ofSize(3, ItemStack.EMPTY);
     int litTimeRemaining;
     int litTotalTime;
@@ -124,10 +124,10 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
         super.readNbt(nbt, registries);
         this.inventory = DefaultedList.ofSize(this.size(), ItemStack.EMPTY);
         Inventories.readNbt(nbt, this.inventory, registries);
-        this.cookingTimeSpent = nbt.method_68565("cooking_time_spent", (short)0);
-        this.cookingTotalTime = nbt.method_68565("cooking_total_time", (short)0);
-        this.litTimeRemaining = nbt.method_68565("lit_time_remaining", (short)0);
-        this.litTotalTime = nbt.method_68565("lit_total_time", (short)0);
+        this.cookingTimeSpent = nbt.getShort("cooking_time_spent", (short)0);
+        this.cookingTotalTime = nbt.getShort("cooking_total_time", (short)0);
+        this.litTimeRemaining = nbt.getShort("lit_time_remaining", (short)0);
+        this.litTotalTime = nbt.getShort("lit_total_time", (short)0);
         this.recipesUsed.clear();
         this.recipesUsed.putAll(nbt.get("RecipesUsed", CODEC).orElse(Map.of()));
     }

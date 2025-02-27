@@ -62,7 +62,7 @@ public class EntityChunkDataAccess implements ChunkDataAccess<Entity> {
             }
 
             NbtCompound nbtCompound = this.storage.update(nbt.get(), -1);
-            NbtList nbtList = nbtCompound.method_68569("Entities");
+            NbtList nbtList = nbtCompound.getListOrEmpty("Entities");
             List<Entity> list = EntityType.streamFromNbt(nbtList, this.world, SpawnReason.LOAD).collect(ImmutableList.toImmutableList());
             return new ChunkDataList<>(pos, list);
         }, this.taskExecutor::send);

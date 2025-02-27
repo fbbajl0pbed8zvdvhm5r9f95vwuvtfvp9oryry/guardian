@@ -19,9 +19,9 @@ import org.joml.Vector3f;
 @Environment(EnvType.CLIENT)
 public final class ModelPart {
     public static final float field_37937 = 1.0F;
-    public float pivotX;
-    public float pivotY;
-    public float pivotZ;
+    public float originX;
+    public float originY;
+    public float originZ;
     public float pitch;
     public float yaw;
     public float roll;
@@ -40,7 +40,7 @@ public final class ModelPart {
     }
 
     public ModelTransform getTransform() {
-        return ModelTransform.of(this.pivotX, this.pivotY, this.pivotZ, this.pitch, this.yaw, this.roll);
+        return ModelTransform.of(this.originX, this.originY, this.originZ, this.pitch, this.yaw, this.roll);
     }
 
     public ModelTransform getDefaultTransform() {
@@ -55,16 +55,16 @@ public final class ModelPart {
         this.setTransform(this.defaultTransform);
     }
 
-    public void setTransform(ModelTransform rotationData) {
-        this.pivotX = rotationData.pivotX();
-        this.pivotY = rotationData.pivotY();
-        this.pivotZ = rotationData.pivotZ();
-        this.pitch = rotationData.pitch();
-        this.yaw = rotationData.yaw();
-        this.roll = rotationData.roll();
-        this.xScale = rotationData.xScale();
-        this.yScale = rotationData.yScale();
-        this.zScale = rotationData.zScale();
+    public void setTransform(ModelTransform transform) {
+        this.originX = transform.x();
+        this.originY = transform.y();
+        this.originZ = transform.z();
+        this.pitch = transform.pitch();
+        this.yaw = transform.yaw();
+        this.roll = transform.roll();
+        this.xScale = transform.xScale();
+        this.yScale = transform.yScale();
+        this.zScale = transform.zScale();
     }
 
     public void copyTransform(ModelPart part) {
@@ -74,9 +74,9 @@ public final class ModelPart {
         this.pitch = part.pitch;
         this.yaw = part.yaw;
         this.roll = part.roll;
-        this.pivotX = part.pivotX;
-        this.pivotY = part.pivotY;
-        this.pivotZ = part.pivotZ;
+        this.originX = part.originX;
+        this.originY = part.originY;
+        this.originZ = part.originZ;
     }
 
     public boolean hasChild(String child) {
@@ -92,10 +92,10 @@ public final class ModelPart {
         }
     }
 
-    public void setPivot(float x, float y, float z) {
-        this.pivotX = x;
-        this.pivotY = y;
-        this.pivotZ = z;
+    public void setOrigin(float x, float y, float z) {
+        this.originX = x;
+        this.originY = y;
+        this.originZ = z;
     }
 
     public void setAngles(float pitch, float yaw, float roll) {
@@ -112,7 +112,7 @@ public final class ModelPart {
         if (this.visible) {
             if (!this.cuboids.isEmpty() || !this.children.isEmpty()) {
                 matrices.push();
-                this.rotate(matrices);
+                this.applyTransform(matrices);
                 if (!this.hidden) {
                     this.renderCuboids(matrices.peek(), vertices, light, overlay, color);
                 }
@@ -140,7 +140,7 @@ public final class ModelPart {
     private void forEachCuboid(MatrixStack matrices, ModelPart.CuboidConsumer consumer, String path) {
         if (!this.cuboids.isEmpty() || !this.children.isEmpty()) {
             matrices.push();
-            this.rotate(matrices);
+            this.applyTransform(matrices);
             MatrixStack.Entry entry = matrices.peek();
 
             for (int i = 0; i < this.cuboids.size(); i++) {
@@ -153,8 +153,8 @@ public final class ModelPart {
         }
     }
 
-    public void rotate(MatrixStack matrices) {
-        matrices.translate(this.pivotX / 16.0F, this.pivotY / 16.0F, this.pivotZ / 16.0F);
+    public void applyTransform(MatrixStack matrices) {
+        matrices.translate(this.originX / 16.0F, this.originY / 16.0F, this.originZ / 16.0F);
         if (this.pitch != 0.0F || this.yaw != 0.0F || this.roll != 0.0F) {
             matrices.multiply(new Quaternionf().rotationZYX(this.roll, this.yaw, this.pitch));
         }
@@ -178,10 +178,10 @@ public final class ModelPart {
         return this.cuboids.isEmpty();
     }
 
-    public void translate(Vector3f vec3f) {
-        this.pivotX = this.pivotX + vec3f.x();
-        this.pivotY = this.pivotY + vec3f.y();
-        this.pivotZ = this.pivotZ + vec3f.z();
+    public void moveOrigin(Vector3f vec3f) {
+        this.originX = this.originX + vec3f.x();
+        this.originY = this.originY + vec3f.y();
+        this.originZ = this.originZ + vec3f.z();
     }
 
     public void rotate(Vector3f vec3f) {

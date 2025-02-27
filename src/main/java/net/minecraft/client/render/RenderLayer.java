@@ -10,7 +10,6 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10883;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.GpuBuffer;
 import net.minecraft.client.gl.ShaderPipeline;
@@ -1120,35 +1119,35 @@ public abstract class RenderLayer extends RenderPhase {
                 GpuBuffer gpuBuffer2 = buffer.getSortedBuffer() == null ? null : shaderPipeline.getFormat().method_68461(buffer.getSortedBuffer());
                 Framebuffer framebuffer = this.phases.field_57931.method_68491();
 
-                try (class_10883 autoCloseable = RenderSystem.getDevice()
-                        .method_68389()
-                        .method_68368(
+                try (RenderPass renderPass = RenderSystem.getDevice()
+                        .getResourceManager()
+                        .newRenderPass(
                             framebuffer.getColorAttachment(),
                             OptionalInt.empty(),
                             framebuffer.useDepthAttachment ? framebuffer.getDepthAttachment() : null,
                             OptionalDouble.empty()
                         )) {
-                    autoCloseable.method_68412(shaderPipeline);
-                    autoCloseable.method_68410(0, gpuBuffer);
-                    if (RenderSystem.SCISSOR_STATE.method_68455()) {
-                        autoCloseable.method_68413(RenderSystem.SCISSOR_STATE);
+                    renderPass.bindShader(shaderPipeline);
+                    renderPass.setVertexBuffer(0, gpuBuffer);
+                    if (RenderSystem.SCISSOR_STATE.isActive()) {
+                        renderPass.applyScissor(RenderSystem.SCISSOR_STATE);
                     }
 
                     for (int i = 0; i < 12; i++) {
                         DrawableTexture drawableTexture = RenderSystem.getShaderTexture(i);
                         if (drawableTexture != null) {
-                            autoCloseable.method_68414("Sampler" + i, drawableTexture);
+                            renderPass.setSamplerUniform("Sampler" + i, drawableTexture);
                         }
                     }
 
                     if (gpuBuffer2 != null) {
-                        autoCloseable.method_68411(gpuBuffer2, buffer.getDrawParameters().indexType());
+                        renderPass.setIndexBuffer(gpuBuffer2, buffer.getDrawParameters().indexType());
                     } else {
                         RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(buffer.getDrawParameters().mode());
-                        autoCloseable.method_68411(shapeIndexBuffer.method_68274(buffer.getDrawParameters().indexCount()), shapeIndexBuffer.getIndexType());
+                        renderPass.setIndexBuffer(shapeIndexBuffer.method_68274(buffer.getDrawParameters().indexCount()), shapeIndexBuffer.getIndexType());
                     }
 
-                    autoCloseable.method_68408(0, buffer.getDrawParameters().indexCount());
+                    renderPass.drawObjects(0, buffer.getDrawParameters().indexCount());
                 }
             }
 

@@ -39,9 +39,9 @@ public class ItemEntity extends Entity implements Ownable {
     private static final int DESPAWN_AGE = 6000;
     private static final int CANNOT_PICK_UP_DELAY = 32767;
     private static final int NEVER_DESPAWN_AGE = -32768;
-    private static final int field_57660 = 5;
-    private static final short field_57661 = 0;
-    private static final short field_57662 = 0;
+    private static final int DEFAULT_HEALTH = 5;
+    private static final short DEFAULT_AGE = 0;
+    private static final short DEFAULT_PICKUP_DELAY = 0;
     /**
      * The number of ticks since this item entity has been created.
      * It is a short value with key {@code Age} in the NBT structure.
@@ -335,9 +335,9 @@ public class ItemEntity extends Entity implements Ownable {
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
-        this.health = nbt.method_68565("Health", (short)5);
-        this.itemAge = nbt.method_68565("Age", (short)0);
-        this.pickupDelay = nbt.method_68565("PickupDelay", (short)0);
+        this.health = nbt.getShort("Health", (short)5);
+        this.itemAge = nbt.getShort("Age", (short)0);
+        this.pickupDelay = nbt.getShort("PickupDelay", (short)0);
         this.owner = nbt.get("Owner", Uuids.INT_STREAM_CODEC).orElse(null);
         this.throwerUuid = nbt.get("Thrower", Uuids.INT_STREAM_CODEC).orElse(null);
         this.thrower = null;

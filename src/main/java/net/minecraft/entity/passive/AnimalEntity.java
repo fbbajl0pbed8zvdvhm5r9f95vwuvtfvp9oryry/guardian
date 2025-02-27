@@ -37,7 +37,7 @@ import net.minecraft.world.WorldView;
 
 public abstract class AnimalEntity extends PassiveEntity {
     protected static final int BREEDING_COOLDOWN = 6000;
-    private static final int field_57599 = 0;
+    private static final int DEFAULT_LOVE_TICKS = 0;
     private int loveTicks = 0;
     @Nullable
     private UUID lovingPlayer;

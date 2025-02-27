@@ -14,7 +14,7 @@ import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 
 public class FireballEntity extends AbstractFireballEntity {
-    private static final byte field_57741 = 1;
+    private static final byte DEFAULT_EXPLOSION_POWER = 1;
     private int explosionPower = 1;
 
     public FireballEntity(EntityType<? extends FireballEntity> entityType, World world) {
@@ -57,7 +57,7 @@ public class FireballEntity extends AbstractFireballEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.explosionPower = nbt.method_68562("ExplosionPower", (byte)1);
+        this.explosionPower = nbt.getByte("ExplosionPower", (byte)1);
     }
 }
 

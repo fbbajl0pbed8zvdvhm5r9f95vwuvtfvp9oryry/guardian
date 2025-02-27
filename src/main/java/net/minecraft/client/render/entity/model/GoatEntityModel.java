@@ -71,17 +71,17 @@ public class GoatEntityModel extends QuadrupedEntityModel<GoatEntityRenderState>
                 .cuboid("left ear", 2.0F, -11.0F, -10.0F, 3.0F, 2.0F, 1.0F)
                 .uv(23, 52)
                 .cuboid("goatee", -0.5F, -3.0F, -14.0F, 0.0F, 7.0F, 5.0F),
-            ModelTransform.pivot(1.0F, 14.0F, 0.0F)
+            ModelTransform.origin(1.0F, 14.0F, 0.0F)
         );
         modelPartData2.addChild(
             EntityModelPartNames.LEFT_HORN,
             ModelPartBuilder.create().uv(12, 55).cuboid(-0.01F, -16.0F, -10.0F, 2.0F, 7.0F, 2.0F),
-            ModelTransform.pivot(0.0F, 0.0F, 0.0F)
+            ModelTransform.origin(0.0F, 0.0F, 0.0F)
         );
         modelPartData2.addChild(
             EntityModelPartNames.RIGHT_HORN,
             ModelPartBuilder.create().uv(12, 55).cuboid(-2.99F, -16.0F, -10.0F, 2.0F, 7.0F, 2.0F),
-            ModelTransform.pivot(0.0F, 0.0F, 0.0F)
+            ModelTransform.origin(0.0F, 0.0F, 0.0F)
         );
         modelPartData2.addChild(
             EntityModelPartNames.NOSE,
@@ -91,27 +91,27 @@ public class GoatEntityModel extends QuadrupedEntityModel<GoatEntityRenderState>
         modelPartData.addChild(
             EntityModelPartNames.BODY,
             ModelPartBuilder.create().uv(1, 1).cuboid(-4.0F, -17.0F, -7.0F, 9.0F, 11.0F, 16.0F).uv(0, 28).cuboid(-5.0F, -18.0F, -8.0F, 11.0F, 14.0F, 11.0F),
-            ModelTransform.pivot(0.0F, 24.0F, 0.0F)
+            ModelTransform.origin(0.0F, 24.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_HIND_LEG,
             ModelPartBuilder.create().uv(36, 29).cuboid(0.0F, 4.0F, 0.0F, 3.0F, 6.0F, 3.0F),
-            ModelTransform.pivot(1.0F, 14.0F, 4.0F)
+            ModelTransform.origin(1.0F, 14.0F, 4.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_HIND_LEG,
             ModelPartBuilder.create().uv(49, 29).cuboid(0.0F, 4.0F, 0.0F, 3.0F, 6.0F, 3.0F),
-            ModelTransform.pivot(-3.0F, 14.0F, 4.0F)
+            ModelTransform.origin(-3.0F, 14.0F, 4.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_FRONT_LEG,
             ModelPartBuilder.create().uv(49, 2).cuboid(0.0F, 0.0F, 0.0F, 3.0F, 10.0F, 3.0F),
-            ModelTransform.pivot(1.0F, 14.0F, -6.0F)
+            ModelTransform.origin(1.0F, 14.0F, -6.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_FRONT_LEG,
             ModelPartBuilder.create().uv(35, 2).cuboid(0.0F, 0.0F, 0.0F, 3.0F, 10.0F, 3.0F),
-            ModelTransform.pivot(-3.0F, 14.0F, -6.0F)
+            ModelTransform.origin(-3.0F, 14.0F, -6.0F)
         );
         return TexturedModelData.of(modelData, 64, 64);
     }

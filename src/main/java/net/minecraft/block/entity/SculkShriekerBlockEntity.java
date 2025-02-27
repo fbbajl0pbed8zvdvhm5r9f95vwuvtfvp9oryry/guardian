@@ -54,7 +54,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
         warningSounds.put(3, SoundEvents.ENTITY_WARDEN_NEARBY_CLOSEST);
         warningSounds.put(4, SoundEvents.ENTITY_WARDEN_LISTENING_ANGRY);
     });
-    private static final int field_57785 = 0;
+    private static final int DEFAULT_WARNING_LEVEL = 0;
     private int warningLevel = 0;
     private final Vibrations.Callback vibrationCallback = new SculkShriekerBlockEntity.VibrationCallback();
     private Vibrations.ListenerData vibrationListenerData = new Vibrations.ListenerData();

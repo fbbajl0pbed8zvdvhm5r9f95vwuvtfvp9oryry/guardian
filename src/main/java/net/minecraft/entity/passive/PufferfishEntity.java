@@ -41,7 +41,7 @@ public class PufferfishEntity extends FishEntity {
     public static final int NOT_PUFFED = 0;
     public static final int SEMI_PUFFED = 1;
     public static final int FULLY_PUFFED = 2;
-    private static final int field_57615 = 0;
+    private static final int DEFAULT_PUFF_STATE = 0;
 
     public PufferfishEntity(EntityType<? extends PufferfishEntity> entityType, World world) {
         super(entityType, world);

@@ -19,7 +19,7 @@ import net.minecraft.world.event.Vibrations;
 import net.minecraft.world.event.listener.GameEventListener;
 
 public class SculkSensorBlockEntity extends BlockEntity implements GameEventListener.Holder<Vibrations.VibrationListener>, Vibrations {
-    private static final int field_57784 = 0;
+    private static final int DEFAULT_LAST_VIBRATION_FREQUENCY = 0;
     private Vibrations.ListenerData listenerData;
     private final Vibrations.VibrationListener listener;
     private final Vibrations.Callback callback;

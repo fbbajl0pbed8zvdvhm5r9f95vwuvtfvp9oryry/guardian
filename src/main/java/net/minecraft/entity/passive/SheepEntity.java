@@ -55,8 +55,8 @@ public class SheepEntity extends AnimalEntity implements Shearable {
     private static final int MAX_GRASS_TIMER = 40;
     private static final TrackedData<Byte> COLOR = DataTracker.registerData(SheepEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final Map<DyeColor, Integer> COLORS = Util.mapEnum(DyeColor.class, SheepEntity::getDyedColor);
-    private static final DyeColor field_57639 = DyeColor.WHITE;
-    private static final boolean field_57640 = false;
+    private static final DyeColor DEFAULT_COLOR = DyeColor.WHITE;
+    private static final boolean DEFAULT_SHEARED = false;
     private int eatGrassTimer;
     private EatGrassGoal eatGrassGoal;
 
@@ -179,9 +179,9 @@ public class SheepEntity extends AnimalEntity implements Shearable {
             world,
             LootTables.SHEEP_SHEARING,
             shears,
-            (serverWorld, itemStack) -> {
-                for (int i = 0; i < itemStack.getCount(); i++) {
-                    ItemEntity itemEntity = this.dropStack(serverWorld, itemStack.copyWithCount(1), 1.0F);
+            (worldx, stack) -> {
+                for (int i = 0; i < stack.getCount(); i++) {
+                    ItemEntity itemEntity = this.dropStack(worldx, stack.copyWithCount(1), 1.0F);
                     if (itemEntity != null) {
                         itemEntity.setVelocity(
                             itemEntity.getVelocity()
@@ -213,8 +213,8 @@ public class SheepEntity extends AnimalEntity implements Shearable {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setSheared(nbt.method_68566("Sheared", false));
-        this.setColor(nbt.get("Color", DyeColor.INDEX_CODEC).orElse(field_57639));
+        this.setSheared(nbt.getBoolean("Sheared", false));
+        this.setColor(nbt.get("Color", DyeColor.INDEX_CODEC).orElse(DEFAULT_COLOR));
     }
 
     @Override

@@ -69,7 +69,7 @@ import org.slf4j.Logger;
  * {@code serverWorld.getChunkManager().markForUpdate(this.getPos());}.
  */
 public abstract class BlockEntity {
-    private static final Codec<BlockEntityType<?>> field_57768 = Registries.BLOCK_ENTITY_TYPE.getCodec();
+    private static final Codec<BlockEntityType<?>> TYPE_CODEC = Registries.BLOCK_ENTITY_TYPE.getCodec();
     private static final Logger LOGGER = LogUtils.getLogger();
     private final BlockEntityType<?> type;
     @Nullable
@@ -245,7 +245,7 @@ public abstract class BlockEntity {
      * Writes the ID of {@code type} to {@code nbt} under the {@code id} key.
      */
     public static void writeIdToNbt(NbtCompound nbt, BlockEntityType<?> type) {
-        nbt.put("id", field_57768, type);
+        nbt.put("id", TYPE_CODEC, type);
     }
 
     /**
@@ -271,7 +271,7 @@ public abstract class BlockEntity {
      */
     @Nullable
     public static BlockEntity createFromNbt(BlockPos pos, BlockState state, NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        BlockEntityType<?> blockEntityType = nbt.get("id", field_57768).orElse(null);
+        BlockEntityType<?> blockEntityType = nbt.get("id", TYPE_CODEC).orElse(null);
         if (blockEntityType == null) {
             LOGGER.error("Skipping block entity with invalid type: {}", nbt.get("id"));
             return null;

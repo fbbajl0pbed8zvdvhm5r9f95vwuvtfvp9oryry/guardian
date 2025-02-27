@@ -48,10 +48,10 @@ public class PhantomEntityModel extends EntityModel<PhantomEntityRenderState> {
             ModelTransform.rotation(-0.1F, 0.0F, 0.0F)
         );
         ModelPartData modelPartData3 = modelPartData2.addChild(
-            "tail_base", ModelPartBuilder.create().uv(3, 20).cuboid(-2.0F, 0.0F, 0.0F, 3.0F, 2.0F, 6.0F), ModelTransform.pivot(0.0F, -2.0F, 1.0F)
+            "tail_base", ModelPartBuilder.create().uv(3, 20).cuboid(-2.0F, 0.0F, 0.0F, 3.0F, 2.0F, 6.0F), ModelTransform.origin(0.0F, -2.0F, 1.0F)
         );
         modelPartData3.addChild(
-            "tail_tip", ModelPartBuilder.create().uv(4, 29).cuboid(-1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 6.0F), ModelTransform.pivot(0.0F, 0.5F, 6.0F)
+            "tail_tip", ModelPartBuilder.create().uv(4, 29).cuboid(-1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 6.0F), ModelTransform.origin(0.0F, 0.5F, 6.0F)
         );
         ModelPartData modelPartData4 = modelPartData2.addChild(
             EntityModelPartNames.LEFT_WING_BASE,

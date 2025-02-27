@@ -88,7 +88,7 @@ public class Timer<T> {
     private void addEvent(NbtCompound nbt) {
         TimerCallback<T> timerCallback = nbt.get("Callback", this.callback.getCodec()).orElse(null);
         if (timerCallback != null) {
-            String string = nbt.method_68564("Name", "");
+            String string = nbt.getString("Name", "");
             long l = nbt.getLong("TriggerTime", 0L);
             this.setEvent(string, l, timerCallback);
         }

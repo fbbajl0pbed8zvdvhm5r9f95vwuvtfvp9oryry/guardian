@@ -1,11 +1,11 @@
-package net.minecraft;
+package net.minecraft.client.render;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public enum class_10880 {
-    FILL,
-    WIREFRAME;
+public enum ColorLogic {
+    NONE,
+    OR_REVERSE;
 }
 

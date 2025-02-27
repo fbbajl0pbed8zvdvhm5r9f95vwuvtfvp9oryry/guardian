@@ -33,7 +33,7 @@ import net.minecraft.util.math.Vec3d;
 public abstract class CommandBlockExecutor implements CommandOutput {
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("HH:mm:ss");
     private static final Text DEFAULT_NAME = Text.literal("@");
-    private static final int field_57756 = -1;
+    private static final int DEFAULT_LAST_EXECUTION = -1;
     private long lastExecution = -1L;
     private boolean updateLastExecution = true;
     private int successCount;
@@ -74,20 +74,20 @@ public abstract class CommandBlockExecutor implements CommandOutput {
         return nbt;
     }
 
-    public void readNbt(NbtCompound nbtCompound, RegistryWrapper.WrapperLookup registries) {
-        this.command = nbtCompound.method_68564("Command", "");
-        this.successCount = nbtCompound.getInt("SuccessCount", 0);
-        this.setCustomName(BlockEntity.tryParseCustomName(nbtCompound.get("CustomName"), registries));
-        this.trackOutput = nbtCompound.method_68566("TrackOutput", true);
+    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        this.command = nbt.getString("Command", "");
+        this.successCount = nbt.getInt("SuccessCount", 0);
+        this.setCustomName(BlockEntity.tryParseCustomName(nbt.get("CustomName"), registries));
+        this.trackOutput = nbt.getBoolean("TrackOutput", true);
         if (this.trackOutput) {
-            this.lastOutput = BlockEntity.tryParseCustomName(nbtCompound.get("LastOutput"), registries);
+            this.lastOutput = BlockEntity.tryParseCustomName(nbt.get("LastOutput"), registries);
         } else {
             this.lastOutput = null;
         }
 
-        this.updateLastExecution = nbtCompound.method_68566("UpdateLastExecution", true);
+        this.updateLastExecution = nbt.getBoolean("UpdateLastExecution", true);
         if (this.updateLastExecution) {
-            this.lastExecution = nbtCompound.getLong("LastExecution", -1L);
+            this.lastExecution = nbt.getLong("LastExecution", -1L);
         } else {
             this.lastExecution = -1L;
         }

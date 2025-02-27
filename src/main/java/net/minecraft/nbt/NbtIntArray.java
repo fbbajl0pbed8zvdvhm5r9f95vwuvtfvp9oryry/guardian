@@ -58,8 +58,8 @@ public final class NbtIntArray implements AbstractNbtList {
     };
     private int[] value;
 
-    public NbtIntArray(int[] is) {
-        this.value = is;
+    public NbtIntArray(int[] value) {
+        this.value = value;
     }
 
     @Override
@@ -165,7 +165,7 @@ public final class NbtIntArray implements AbstractNbtList {
     }
 
     @Override
-    public Optional<int[]> method_68572() {
+    public Optional<int[]> asIntArray() {
         return Optional.of(this.value);
     }
 

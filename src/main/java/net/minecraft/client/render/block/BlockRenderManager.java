@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10889;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.color.block.BlockColors;
@@ -14,7 +13,8 @@ import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.LoadedBlockEntityModels;
-import net.minecraft.client.render.model.BakedModel;
+import net.minecraft.client.render.model.BlockModelPart;
+import net.minecraft.client.render.model.BlockStateModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.item.ItemDisplayContext;
@@ -34,7 +34,7 @@ public class BlockRenderManager implements SynchronousResourceReloader {
     private final Supplier<LoadedBlockEntityModels> blockEntityModelsGetter;
     private final FluidRenderer fluidRenderer;
     private final Random random = Random.create();
-    private final List<class_10889> field_57937 = new ArrayList<>();
+    private final List<BlockModelPart> field_57937 = new ArrayList<>();
     private final BlockColors blockColors;
 
     public BlockRenderManager(BlockModels blockModels, Supplier<LoadedBlockEntityModels> blockEntityModelsGetter, BlockColors blockColors) {
@@ -51,16 +51,16 @@ public class BlockRenderManager implements SynchronousResourceReloader {
 
     public void renderDamage(BlockState blockState, BlockPos blockPos, BlockRenderView world, MatrixStack matrixStack, VertexConsumer vertexConsumer) {
         if (blockState.getRenderType() == BlockRenderType.MODEL) {
-            BakedModel bakedModel = this.models.getModel(blockState);
+            BlockStateModel blockStateModel = this.models.getModel(blockState);
             this.random.setSeed(blockState.getRenderingSeed(blockPos));
             this.field_57937.clear();
-            bakedModel.method_68513(this.random, this.field_57937);
+            blockStateModel.addParts(this.random, this.field_57937);
             this.blockModelRenderer.render(world, this.field_57937, blockState, blockPos, matrixStack, vertexConsumer, true, OverlayTexture.DEFAULT_UV);
         }
     }
 
     public void renderBlock(
-        BlockState state, BlockPos pos, BlockRenderView world, MatrixStack matrices, VertexConsumer vertexConsumer, boolean cull, List<class_10889> list
+        BlockState state, BlockPos pos, BlockRenderView world, MatrixStack matrices, VertexConsumer vertexConsumer, boolean cull, List<BlockModelPart> list
     ) {
         try {
             this.blockModelRenderer.render(world, list, state, pos, matrices, vertexConsumer, cull, OverlayTexture.DEFAULT_UV);
@@ -87,20 +87,20 @@ public class BlockRenderManager implements SynchronousResourceReloader {
         return this.blockModelRenderer;
     }
 
-    public BakedModel getModel(BlockState state) {
+    public BlockStateModel getModel(BlockState state) {
         return this.models.getModel(state);
     }
 
     public void renderBlockAsEntity(BlockState state, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
         BlockRenderType blockRenderType = state.getRenderType();
         if (blockRenderType != BlockRenderType.INVISIBLE) {
-            BakedModel bakedModel = this.getModel(state);
+            BlockStateModel blockStateModel = this.getModel(state);
             int i = this.blockColors.getColor(state, null, null, 0);
             float f = (i >> 16 & 0xFF) / 255.0F;
             float g = (i >> 8 & 0xFF) / 255.0F;
             float h = (i & 0xFF) / 255.0F;
             this.blockModelRenderer
-                .render(matrices.peek(), vertexConsumers.getBuffer(RenderLayers.getEntityBlockLayer(state)), bakedModel, f, g, h, light, overlay);
+                .render(matrices.peek(), vertexConsumers.getBuffer(RenderLayers.getEntityBlockLayer(state)), blockStateModel, f, g, h, light, overlay);
             this.blockEntityModelsGetter.get().render(state.getBlock(), ItemDisplayContext.NONE, matrices, vertexConsumers, light, overlay);
         }
     }

@@ -5,8 +5,8 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10889;
 import net.minecraft.client.render.model.Baker;
+import net.minecraft.client.render.model.BlockModelPart;
 import net.minecraft.client.render.model.GeometryBakedModel;
 import net.minecraft.client.render.model.ModelBakeSettings;
 import net.minecraft.client.render.model.ResolvableModel;
@@ -14,14 +14,14 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.AxisRotation;
 
 @Environment(EnvType.CLIENT)
-public record ModelVariant(Identifier modelId, ModelVariant.ModelState modelState) implements class_10889.class_10890 {
-    public static final MapCodec<ModelVariant> field_57947 = RecordCodecBuilder.mapCodec(
+public record ModelVariant(Identifier modelId, ModelVariant.ModelState modelState) implements BlockModelPart.Unbaked {
+    public static final MapCodec<ModelVariant> MAP_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 Identifier.CODEC.fieldOf("model").forGetter(ModelVariant::modelId), ModelVariant.ModelState.CODEC.forGetter(ModelVariant::modelState)
             )
             .apply(instance, ModelVariant::new)
     );
-    public static final Codec<ModelVariant> CODEC = field_57947.codec();
+    public static final Codec<ModelVariant> CODEC = MAP_CODEC.codec();
 
     public ModelVariant(Identifier model) {
         this(model, ModelVariant.ModelState.variantType);
@@ -52,7 +52,7 @@ public record ModelVariant(Identifier modelId, ModelVariant.ModelState modelStat
     }
 
     @Override
-    public class_10889 method_68510(Baker baker) {
+    public BlockModelPart bake(Baker baker) {
         return GeometryBakedModel.create(baker, this.modelId, this.modelState.asModelBakeSettings());
     }
 

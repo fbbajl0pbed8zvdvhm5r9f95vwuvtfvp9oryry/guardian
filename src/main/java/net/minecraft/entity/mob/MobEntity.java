@@ -134,10 +134,10 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     public static final float BASE_ENCHANTED_MAIN_HAND_EQUIPMENT_CHANCE = 0.25F;
     public static final int field_35039 = 2;
     private static final double ATTACK_RANGE = Math.sqrt(2.04F) - 0.6F;
-    private static final boolean field_57591 = false;
-    private static final boolean field_57592 = false;
-    private static final boolean field_57593 = false;
-    private static final boolean field_57594 = false;
+    private static final boolean DEFAULT_CAN_PICK_UP_LOOT = false;
+    private static final boolean DEFAULT_PERSISTENCE_REQUIRED = false;
+    private static final boolean DEFAULT_LEFT_HANDED = false;
+    private static final boolean DEFAULT_NO_AI = false;
     protected static final Identifier RANDOM_SPAWN_BONUS_MODIFIER_ID = Identifier.ofVanilla("random_spawn_bonus");
     public int ambientSoundChance;
     protected int experiencePoints;
@@ -410,15 +410,15 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setCanPickUpLoot(nbt.method_68566("CanPickUpLoot", false));
-        this.persistent = nbt.method_68566("PersistenceRequired", false);
+        this.setCanPickUpLoot(nbt.getBoolean("CanPickUpLoot", false));
+        this.persistent = nbt.getBoolean("PersistenceRequired", false);
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
         this.equipmentDropChances = nbt.get("drop_chances", EquipmentDropChances.CODEC, registryOps).orElse(EquipmentDropChances.DEFAULT);
         this.readLeashDataFromNbt(nbt);
-        this.setLeftHanded(nbt.method_68566("LeftHanded", false));
+        this.setLeftHanded(nbt.getBoolean("LeftHanded", false));
         this.lootTable = nbt.get("DeathLootTable", LootTable.TABLE_KEY);
         this.lootTableSeed = nbt.getLong("DeathLootTableSeed", 0L);
-        this.setAiDisabled(nbt.method_68566("NoAI", false));
+        this.setAiDisabled(nbt.getBoolean("NoAI", false));
     }
 
     @Override

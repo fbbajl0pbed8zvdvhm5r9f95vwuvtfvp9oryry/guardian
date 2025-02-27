@@ -20,7 +20,7 @@ import net.minecraft.world.World;
 
 public abstract class SpellcastingIllagerEntity extends IllagerEntity {
     private static final TrackedData<Byte> SPELL = DataTracker.registerData(SpellcastingIllagerEntity.class, TrackedDataHandlerRegistry.BYTE);
-    private static final int field_57693 = 0;
+    private static final int DEFAULT_SPELL_TICKS = 0;
     protected int spellTicks = 0;
     private SpellcastingIllagerEntity.Spell spell = SpellcastingIllagerEntity.Spell.NONE;
 

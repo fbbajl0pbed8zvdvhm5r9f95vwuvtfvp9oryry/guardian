@@ -82,7 +82,7 @@ public class MooshroomEntity extends AbstractCowEntity implements Shearable {
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
-        builder.add(VARIANT, MooshroomEntity.Variant.field_57612.index);
+        builder.add(VARIANT, MooshroomEntity.Variant.DEFAULT.index);
     }
 
     @Override
@@ -192,8 +192,8 @@ public class MooshroomEntity extends AbstractCowEntity implements Shearable {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setVariant(nbt.get("Type", MooshroomEntity.Variant.CODEC).orElse(MooshroomEntity.Variant.field_57612));
-        this.stewEffects = nbt.get("stew_effects", SuspiciousStewEffectsComponent.CODEC).orElse(SuspiciousStewEffectsComponent.DEFAULT);
+        this.setVariant(nbt.get("Type", MooshroomEntity.Variant.CODEC).orElse(MooshroomEntity.Variant.DEFAULT));
+        this.stewEffects = nbt.get("stew_effects", SuspiciousStewEffectsComponent.CODEC).orElse(null);
     }
 
     private Optional<SuspiciousStewEffectsComponent> getStewEffectFrom(ItemStack flower) {
@@ -258,7 +258,7 @@ public class MooshroomEntity extends AbstractCowEntity implements Shearable {
         RED("red", 0, Blocks.RED_MUSHROOM.getDefaultState()),
         BROWN("brown", 1, Blocks.BROWN_MUSHROOM.getDefaultState());
 
-        public static final MooshroomEntity.Variant field_57612 = RED;
+        public static final MooshroomEntity.Variant DEFAULT = RED;
         public static final Codec<MooshroomEntity.Variant> CODEC = StringIdentifiable.createCodec(MooshroomEntity.Variant::values);
         private static final IntFunction<MooshroomEntity.Variant> INDEX_MAPPER = ValueLists.createIndexToValueFunction(
             MooshroomEntity.Variant::getIndex, values(), ValueLists.OutOfBoundsHandling.CLAMP

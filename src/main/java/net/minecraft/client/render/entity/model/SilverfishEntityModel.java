@@ -53,7 +53,7 @@ public class SilverfishEntityModel extends EntityModel<EntityRenderState> {
                         SEGMENT_LOCATIONS[i][1],
                         SEGMENT_LOCATIONS[i][2]
                     ),
-                ModelTransform.pivot(0.0F, 24 - SEGMENT_LOCATIONS[i][1], f)
+                ModelTransform.origin(0.0F, 24 - SEGMENT_LOCATIONS[i][1], f)
             );
             fs[i] = f;
             if (i < 6) {
@@ -64,17 +64,17 @@ public class SilverfishEntityModel extends EntityModel<EntityRenderState> {
         modelPartData.addChild(
             getLayerName(0),
             ModelPartBuilder.create().uv(20, 0).cuboid(-5.0F, 0.0F, SEGMENT_LOCATIONS[2][2] * -0.5F, 10.0F, 8.0F, SEGMENT_LOCATIONS[2][2]),
-            ModelTransform.pivot(0.0F, 16.0F, fs[2])
+            ModelTransform.origin(0.0F, 16.0F, fs[2])
         );
         modelPartData.addChild(
             getLayerName(1),
             ModelPartBuilder.create().uv(20, 11).cuboid(-3.0F, 0.0F, SEGMENT_LOCATIONS[4][2] * -0.5F, 6.0F, 4.0F, SEGMENT_LOCATIONS[4][2]),
-            ModelTransform.pivot(0.0F, 20.0F, fs[4])
+            ModelTransform.origin(0.0F, 20.0F, fs[4])
         );
         modelPartData.addChild(
             getLayerName(2),
             ModelPartBuilder.create().uv(20, 18).cuboid(-3.0F, 0.0F, SEGMENT_LOCATIONS[4][2] * -0.5F, 6.0F, 5.0F, SEGMENT_LOCATIONS[1][2]),
-            ModelTransform.pivot(0.0F, 19.0F, fs[1])
+            ModelTransform.origin(0.0F, 19.0F, fs[1])
         );
         return TexturedModelData.of(modelData, 64, 32);
     }
@@ -85,14 +85,14 @@ public class SilverfishEntityModel extends EntityModel<EntityRenderState> {
 
         for (int i = 0; i < this.body.length; i++) {
             this.body[i].yaw = MathHelper.cos(state.age * 0.9F + i * 0.15F * (float) Math.PI) * (float) Math.PI * 0.05F * (1 + Math.abs(i - 2));
-            this.body[i].pivotX = MathHelper.sin(state.age * 0.9F + i * 0.15F * (float) Math.PI) * (float) Math.PI * 0.2F * Math.abs(i - 2);
+            this.body[i].originX = MathHelper.sin(state.age * 0.9F + i * 0.15F * (float) Math.PI) * (float) Math.PI * 0.2F * Math.abs(i - 2);
         }
 
         this.scales[0].yaw = this.body[2].yaw;
         this.scales[1].yaw = this.body[4].yaw;
-        this.scales[1].pivotX = this.body[4].pivotX;
+        this.scales[1].originX = this.body[4].originX;
         this.scales[2].yaw = this.body[1].yaw;
-        this.scales[2].pivotX = this.body[1].pivotX;
+        this.scales[2].originX = this.body[1].originX;
     }
 }
 

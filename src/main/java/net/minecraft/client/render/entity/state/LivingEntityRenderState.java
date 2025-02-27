@@ -13,11 +13,14 @@ import net.minecraft.util.math.Direction;
 @Environment(EnvType.CLIENT)
 public class LivingEntityRenderState extends EntityRenderState {
     public float bodyYaw;
-    public float yawDegrees;
+    /**
+     * The entity's head yaw relative to its body yaw. For example, if the entity is facing straight ahead, this value is 0.
+     */
+    public float relativeHeadYaw;
     public float pitch;
     public float deathTime;
-    public float limbFrequency;
-    public float limbAmplitudeMultiplier;
+    public float limbSwingAnimationProgress;
+    public float limbSwingAmplitude;
     public float baseScale = 1.0F;
     public float ageScale = 1.0F;
     public boolean flipUpsideDown;

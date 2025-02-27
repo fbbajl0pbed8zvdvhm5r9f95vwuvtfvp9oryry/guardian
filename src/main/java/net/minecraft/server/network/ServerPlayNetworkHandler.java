@@ -465,7 +465,7 @@ public class ServerPlayNetworkHandler
                 if (bl && (bl3 || !bl4)) {
                     entity.updatePositionAndAngles(d, e, f, j, k);
                     this.sendPacket(VehicleMoveS2CPacket.fromVehicle(entity));
-                    entity.method_68259();
+                    entity.popQueuedCollisionCheck();
                     return;
                 }
 
@@ -1101,7 +1101,7 @@ public class ServerPlayNetworkHandler
                                 } else {
                                     this.requestTeleport(i, j, k, f, g);
                                     this.player.handleFall(this.player.getX() - i, this.player.getY() - j, this.player.getZ() - k, packet.isOnGround());
-                                    this.player.method_68259();
+                                    this.player.popQueuedCollisionCheck();
                                 }
                             }
                         }

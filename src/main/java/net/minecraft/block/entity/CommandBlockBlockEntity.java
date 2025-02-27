@@ -18,9 +18,9 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.CommandBlockExecutor;
 
 public class CommandBlockBlockEntity extends BlockEntity {
-    private static final boolean field_57772 = false;
-    private static final boolean field_57773 = false;
-    private static final boolean field_57774 = false;
+    private static final boolean DEFAULT_POWERED = false;
+    private static final boolean DEFAULT_AUTO = false;
+    private static final boolean DEFAULT_CONDITION_MET = false;
     private boolean powered = false;
     private boolean auto = false;
     private boolean conditionMet = false;
@@ -86,9 +86,9 @@ public class CommandBlockBlockEntity extends BlockEntity {
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
         this.commandExecutor.readNbt(nbt, registries);
-        this.powered = nbt.method_68566("powered", false);
-        this.conditionMet = nbt.method_68566("conditionMet", false);
-        this.setAuto(nbt.method_68566("auto", false));
+        this.powered = nbt.getBoolean("powered", false);
+        this.conditionMet = nbt.getBoolean("conditionMet", false);
+        this.setAuto(nbt.getBoolean("auto", false));
     }
 
     public CommandBlockExecutor getCommandExecutor() {

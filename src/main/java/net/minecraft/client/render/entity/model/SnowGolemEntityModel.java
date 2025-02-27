@@ -39,7 +39,7 @@ public class SnowGolemEntityModel extends EntityModel<LivingEntityRenderState> {
         modelPartData.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create().uv(0, 0).cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, dilation),
-            ModelTransform.pivot(0.0F, 4.0F, 0.0F)
+            ModelTransform.origin(0.0F, 4.0F, 0.0F)
         );
         ModelPartBuilder modelPartBuilder = ModelPartBuilder.create().uv(32, 0).cuboid(-1.0F, 0.0F, -1.0F, 12.0F, 2.0F, 2.0F, dilation);
         modelPartData.addChild(EntityModelPartNames.LEFT_ARM, modelPartBuilder, ModelTransform.of(5.0F, 6.0F, 1.0F, 0.0F, 0.0F, 1.0F));
@@ -47,29 +47,29 @@ public class SnowGolemEntityModel extends EntityModel<LivingEntityRenderState> {
         modelPartData.addChild(
             EntityModelPartNames.UPPER_BODY,
             ModelPartBuilder.create().uv(0, 16).cuboid(-5.0F, -10.0F, -5.0F, 10.0F, 10.0F, 10.0F, dilation),
-            ModelTransform.pivot(0.0F, 13.0F, 0.0F)
+            ModelTransform.origin(0.0F, 13.0F, 0.0F)
         );
         modelPartData.addChild(
             "lower_body",
             ModelPartBuilder.create().uv(0, 36).cuboid(-6.0F, -12.0F, -6.0F, 12.0F, 12.0F, 12.0F, dilation),
-            ModelTransform.pivot(0.0F, 24.0F, 0.0F)
+            ModelTransform.origin(0.0F, 24.0F, 0.0F)
         );
         return TexturedModelData.of(modelData, 64, 64);
     }
 
     public void setAngles(LivingEntityRenderState livingEntityRenderState) {
         super.setAngles(livingEntityRenderState);
-        this.head.yaw = livingEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
+        this.head.yaw = livingEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
         this.head.pitch = livingEntityRenderState.pitch * (float) (Math.PI / 180.0);
-        this.upperBody.yaw = livingEntityRenderState.yawDegrees * (float) (Math.PI / 180.0) * 0.25F;
+        this.upperBody.yaw = livingEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0) * 0.25F;
         float f = MathHelper.sin(this.upperBody.yaw);
         float g = MathHelper.cos(this.upperBody.yaw);
         this.leftArm.yaw = this.upperBody.yaw;
         this.rightArm.yaw = this.upperBody.yaw + (float) Math.PI;
-        this.leftArm.pivotX = g * 5.0F;
-        this.leftArm.pivotZ = -f * 5.0F;
-        this.rightArm.pivotX = -g * 5.0F;
-        this.rightArm.pivotZ = f * 5.0F;
+        this.leftArm.originX = g * 5.0F;
+        this.leftArm.originZ = -f * 5.0F;
+        this.rightArm.originX = -g * 5.0F;
+        this.rightArm.originZ = f * 5.0F;
     }
 
     public ModelPart getHead() {

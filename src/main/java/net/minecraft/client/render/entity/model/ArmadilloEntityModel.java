@@ -50,21 +50,21 @@ public class ArmadilloEntityModel extends EntityModel<ArmadilloEntityRenderState
                 .cuboid(-4.0F, -7.0F, -10.0F, 8.0F, 8.0F, 12.0F, new Dilation(0.3F))
                 .uv(0, 40)
                 .cuboid(-4.0F, -7.0F, -10.0F, 8.0F, 8.0F, 12.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(0.0F, 21.0F, 4.0F)
+            ModelTransform.origin(0.0F, 21.0F, 4.0F)
         );
         modelPartData2.addChild(
             EntityModelPartNames.TAIL,
             ModelPartBuilder.create().uv(44, 53).cuboid(-0.5F, -0.0865F, 0.0933F, 1.0F, 6.0F, 1.0F, new Dilation(0.0F)),
             ModelTransform.of(0.0F, -3.0F, 1.0F, 0.5061F, 0.0F, 0.0F)
         );
-        ModelPartData modelPartData3 = modelPartData2.addChild(EntityModelPartNames.HEAD, ModelPartBuilder.create(), ModelTransform.pivot(0.0F, -2.0F, -11.0F));
+        ModelPartData modelPartData3 = modelPartData2.addChild(EntityModelPartNames.HEAD, ModelPartBuilder.create(), ModelTransform.origin(0.0F, -2.0F, -11.0F));
         modelPartData3.addChild(
             "head_cube",
             ModelPartBuilder.create().uv(43, 15).cuboid(-1.5F, -1.0F, -1.0F, 3.0F, 5.0F, 2.0F, new Dilation(0.0F)),
             ModelTransform.of(0.0F, 0.0F, 0.0F, -0.3927F, 0.0F, 0.0F)
         );
         ModelPartData modelPartData4 = modelPartData3.addChild(
-            EntityModelPartNames.RIGHT_EAR, ModelPartBuilder.create(), ModelTransform.pivot(-1.0F, -1.0F, 0.0F)
+            EntityModelPartNames.RIGHT_EAR, ModelPartBuilder.create(), ModelTransform.origin(-1.0F, -1.0F, 0.0F)
         );
         modelPartData4.addChild(
             "right_ear_cube",
@@ -72,7 +72,7 @@ public class ArmadilloEntityModel extends EntityModel<ArmadilloEntityRenderState
             ModelTransform.of(-0.5F, 0.0F, -0.6F, 0.1886F, -0.3864F, -0.0718F)
         );
         ModelPartData modelPartData5 = modelPartData3.addChild(
-            EntityModelPartNames.LEFT_EAR, ModelPartBuilder.create(), ModelTransform.pivot(1.0F, -2.0F, 0.0F)
+            EntityModelPartNames.LEFT_EAR, ModelPartBuilder.create(), ModelTransform.origin(1.0F, -2.0F, 0.0F)
         );
         modelPartData5.addChild(
             "left_ear_cube",
@@ -82,27 +82,27 @@ public class ArmadilloEntityModel extends EntityModel<ArmadilloEntityRenderState
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_HIND_LEG,
             ModelPartBuilder.create().uv(51, 31).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 3.0F, 2.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(-2.0F, 21.0F, 4.0F)
+            ModelTransform.origin(-2.0F, 21.0F, 4.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_HIND_LEG,
             ModelPartBuilder.create().uv(42, 31).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 3.0F, 2.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(2.0F, 21.0F, 4.0F)
+            ModelTransform.origin(2.0F, 21.0F, 4.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_FRONT_LEG,
             ModelPartBuilder.create().uv(51, 43).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 3.0F, 2.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(-2.0F, 21.0F, -4.0F)
+            ModelTransform.origin(-2.0F, 21.0F, -4.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_FRONT_LEG,
             ModelPartBuilder.create().uv(42, 43).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 3.0F, 2.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(2.0F, 21.0F, -4.0F)
+            ModelTransform.origin(2.0F, 21.0F, -4.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.CUBE,
             ModelPartBuilder.create().uv(0, 0).cuboid(-5.0F, -10.0F, -6.0F, 10.0F, 10.0F, 10.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(0.0F, 24.0F, 0.0F)
+            ModelTransform.origin(0.0F, 24.0F, 0.0F)
         );
         return TexturedModelData.of(modelData, 64, 64);
     }
@@ -122,10 +122,12 @@ public class ArmadilloEntityModel extends EntityModel<ArmadilloEntityRenderState
             this.tail.visible = true;
             this.cube.visible = false;
             this.head.pitch = MathHelper.clamp(armadilloEntityRenderState.pitch, -22.5F, 25.0F) * (float) (Math.PI / 180.0);
-            this.head.yaw = MathHelper.clamp(armadilloEntityRenderState.yawDegrees, -32.5F, 32.5F) * (float) (Math.PI / 180.0);
+            this.head.yaw = MathHelper.clamp(armadilloEntityRenderState.relativeHeadYaw, -32.5F, 32.5F) * (float) (Math.PI / 180.0);
         }
 
-        this.animateWalking(ArmadilloAnimations.IDLE, armadilloEntityRenderState.limbFrequency, armadilloEntityRenderState.limbAmplitudeMultiplier, 16.5F, 2.5F);
+        this.animateWalking(
+            ArmadilloAnimations.IDLE, armadilloEntityRenderState.limbSwingAnimationProgress, armadilloEntityRenderState.limbSwingAmplitude, 16.5F, 2.5F
+        );
         this.animate(armadilloEntityRenderState.unrollingAnimationState, ArmadilloAnimations.UNROLLING, armadilloEntityRenderState.age, 1.0F);
         this.animate(armadilloEntityRenderState.rollingAnimationState, ArmadilloAnimations.ROLLING, armadilloEntityRenderState.age, 1.0F);
         this.animate(armadilloEntityRenderState.scaredAnimationState, ArmadilloAnimations.SCARED, armadilloEntityRenderState.age, 1.0F);

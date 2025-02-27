@@ -9,13 +9,12 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import net.minecraft.class_10837;
-import net.minecraft.class_10842;
 import net.minecraft.class_10846;
 import net.minecraft.command.CommandSource;
 
-public record ArgumentParser<T>(ParsingRules<StringReader> rules, class_10842<StringReader, T> top) implements class_10846<T> {
+public record ArgumentParser<T>(ParsingRules<StringReader> rules, ParsingRuleEntry<StringReader, T> top) implements class_10846<T> {
     public ArgumentParser {
-        rules.method_68205();
+        rules.ensureBound();
     }
 
     public Optional<T> startParsing(ParsingState<StringReader> state) {

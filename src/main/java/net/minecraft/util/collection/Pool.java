@@ -57,8 +57,8 @@ public final class Pool<E> {
         return this.entries.isEmpty();
     }
 
-    public <T> Pool<T> method_68256(Function<E, T> function) {
-        return new Pool(Lists.transform(this.entries, weighted -> weighted.method_68255((Function<E, E>)function)));
+    public <T> Pool<T> transform(Function<E, T> function) {
+        return new Pool(Lists.transform(this.entries, entry -> entry.transform((Function<E, E>)function)));
     }
 
     public Optional<E> getOrEmpty(Random random) {

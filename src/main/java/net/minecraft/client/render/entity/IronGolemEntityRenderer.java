@@ -39,9 +39,9 @@ public class IronGolemEntityRenderer extends MobEntityRenderer<IronGolemEntity, 
 
     protected void setupTransforms(IronGolemEntityRenderState ironGolemEntityRenderState, MatrixStack matrixStack, float f, float g) {
         super.setupTransforms(ironGolemEntityRenderState, matrixStack, f, g);
-        if (!(ironGolemEntityRenderState.limbAmplitudeMultiplier < 0.01)) {
+        if (!(ironGolemEntityRenderState.limbSwingAmplitude < 0.01)) {
             float h = 13.0F;
-            float i = ironGolemEntityRenderState.limbFrequency + 6.0F;
+            float i = ironGolemEntityRenderState.limbSwingAnimationProgress + 6.0F;
             float j = (Math.abs(i % 13.0F - 6.5F) - 3.25F) / 3.25F;
             matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(6.5F * j));
         }

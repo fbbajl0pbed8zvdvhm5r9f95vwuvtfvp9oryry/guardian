@@ -11,11 +11,10 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10881;
-import net.minecraft.class_10882;
 import net.minecraft.client.gl.GlBufferTarget;
 import net.minecraft.client.gl.GlUsage;
 import net.minecraft.client.gl.GpuBuffer;
+import net.minecraft.client.gl.RenderBackend;
 
 /**
  * Defines what {@link VertexFormatElement elements} a vertex has.
@@ -109,33 +108,33 @@ public class VertexFormat {
     }
 
     public GpuBuffer method_68460(ByteBuffer byteBuffer) {
-        class_10882 lvt2 = RenderSystem.getDevice();
+        RenderBackend renderBackend = RenderSystem.getDevice();
         if (this.buffer == null) {
-            this.buffer = lvt2.method_68387(() -> "Immediate vertex buffer for " + this, GlBufferTarget.VERTICES, GlUsage.DYNAMIC_WRITE, byteBuffer);
+            this.buffer = renderBackend.createBuffer(() -> "Immediate vertex buffer for " + this, GlBufferTarget.VERTICES, GlUsage.DYNAMIC_WRITE, byteBuffer);
         } else {
-            class_10881 lvt3 = lvt2.method_68389();
+            RenderResourceManager renderResourceManager = renderBackend.getResourceManager();
             if (this.buffer.getSize() < byteBuffer.remaining()) {
-                lvt3.method_68348(this.buffer, byteBuffer.remaining());
+                renderResourceManager.clearAndResizeBuffer(this.buffer, byteBuffer.remaining());
             }
 
-            lvt3.method_68350(this.buffer, byteBuffer, 0);
+            renderResourceManager.copyDataInto(this.buffer, byteBuffer, 0);
         }
 
         return this.buffer;
     }
 
     public GpuBuffer method_68461(ByteBuffer byteBuffer) {
-        class_10882 lvt2 = RenderSystem.getDevice();
+        RenderBackend renderBackend = RenderSystem.getDevice();
         if (this.field_57915 == null) {
             this.field_57915 = RenderSystem.getDevice()
-                .method_68387(() -> "Immediate index buffer for " + this, GlBufferTarget.INDICES, GlUsage.DYNAMIC_WRITE, byteBuffer);
+                .createBuffer(() -> "Immediate index buffer for " + this, GlBufferTarget.INDICES, GlUsage.DYNAMIC_WRITE, byteBuffer);
         } else {
-            class_10881 lvt3 = lvt2.method_68389();
+            RenderResourceManager renderResourceManager = renderBackend.getResourceManager();
             if (this.field_57915.getSize() < byteBuffer.remaining()) {
-                lvt3.method_68348(this.field_57915, byteBuffer.remaining());
+                renderResourceManager.clearAndResizeBuffer(this.field_57915, byteBuffer.remaining());
             }
 
-            lvt3.method_68350(this.field_57915, byteBuffer, 0);
+            renderResourceManager.copyDataInto(this.field_57915, byteBuffer, 0);
         }
 
         return this.field_57915;

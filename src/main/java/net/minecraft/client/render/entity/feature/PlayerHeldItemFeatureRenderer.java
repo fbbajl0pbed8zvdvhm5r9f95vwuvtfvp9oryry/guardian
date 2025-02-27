@@ -43,11 +43,11 @@ public class PlayerHeldItemFeatureRenderer<S extends PlayerEntityRenderState, M 
 
     private void renderSpyglass(ItemRenderState spyglassState, Arm arm, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
         matrices.push();
-        this.getContextModel().getRootPart().rotate(matrices);
+        this.getContextModel().getRootPart().applyTransform(matrices);
         ModelPart modelPart = this.getContextModel().getHead();
         float f = modelPart.pitch;
         modelPart.pitch = MathHelper.clamp(modelPart.pitch, (float) (-Math.PI / 6), (float) (Math.PI / 2));
-        modelPart.rotate(matrices);
+        modelPart.applyTransform(matrices);
         modelPart.pitch = f;
         HeadFeatureRenderer.translate(matrices, HeadFeatureRenderer.HeadTransformation.DEFAULT);
         boolean bl = arm == Arm.LEFT;

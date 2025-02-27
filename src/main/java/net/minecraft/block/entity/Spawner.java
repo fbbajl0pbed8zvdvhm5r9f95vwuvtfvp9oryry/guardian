@@ -27,8 +27,8 @@ public interface Spawner {
     static Text getSpawnedEntityText(NbtComponent nbtComponent, String spawnDataKey) {
         return nbtComponent.getNbt()
             .getCompound(spawnDataKey)
-            .flatMap(nbtCompound -> nbtCompound.getCompound("entity"))
-            .flatMap(nbtCompound -> nbtCompound.get("id", EntityType.field_57582))
+            .flatMap(spawnDataNbt -> spawnDataNbt.getCompound("entity"))
+            .flatMap(entityNbt -> entityNbt.get("id", EntityType.CODEC))
             .map(entityType -> Text.translatable(entityType.getTranslationKey()).formatted(Formatting.GRAY))
             .orElse(null);
     }

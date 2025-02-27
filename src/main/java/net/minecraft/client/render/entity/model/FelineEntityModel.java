@@ -98,7 +98,7 @@ public class FelineEntityModel<T extends FelineEntityRenderState> extends Entity
                 .cuboid(EntityModelPartNames.NOSE, -1.5F, -0.001F, -4.0F, 3, 2, 2, dilation, 0, 24)
                 .cuboid("ear1", -2.0F, -3.0F, 0.0F, 1, 1, 2, dilation, 0, 10)
                 .cuboid("ear2", 1.0F, -3.0F, 0.0F, 1, 1, 2, dilation, 6, 10),
-            ModelTransform.pivot(0.0F, 15.0F, -9.0F)
+            ModelTransform.origin(0.0F, 15.0F, -9.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.BODY,
@@ -111,14 +111,14 @@ public class FelineEntityModel<T extends FelineEntityRenderState> extends Entity
             ModelTransform.of(0.0F, 15.0F, 8.0F, 0.9F, 0.0F, 0.0F)
         );
         modelPartData.addChild(
-            "tail2", ModelPartBuilder.create().uv(4, 15).cuboid(-0.5F, 0.0F, 0.0F, 1.0F, 8.0F, 1.0F, dilation2), ModelTransform.pivot(0.0F, 20.0F, 14.0F)
+            "tail2", ModelPartBuilder.create().uv(4, 15).cuboid(-0.5F, 0.0F, 0.0F, 1.0F, 8.0F, 1.0F, dilation2), ModelTransform.origin(0.0F, 20.0F, 14.0F)
         );
         ModelPartBuilder modelPartBuilder = ModelPartBuilder.create().uv(8, 13).cuboid(-1.0F, 0.0F, 1.0F, 2.0F, 6.0F, 2.0F, dilation);
-        modelPartData.addChild(EntityModelPartNames.LEFT_HIND_LEG, modelPartBuilder, ModelTransform.pivot(1.1F, 18.0F, 5.0F));
-        modelPartData.addChild(EntityModelPartNames.RIGHT_HIND_LEG, modelPartBuilder, ModelTransform.pivot(-1.1F, 18.0F, 5.0F));
+        modelPartData.addChild(EntityModelPartNames.LEFT_HIND_LEG, modelPartBuilder, ModelTransform.origin(1.1F, 18.0F, 5.0F));
+        modelPartData.addChild(EntityModelPartNames.RIGHT_HIND_LEG, modelPartBuilder, ModelTransform.origin(-1.1F, 18.0F, 5.0F));
         ModelPartBuilder modelPartBuilder2 = ModelPartBuilder.create().uv(40, 0).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 10.0F, 2.0F, dilation);
-        modelPartData.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder2, ModelTransform.pivot(1.2F, 14.1F, -5.0F));
-        modelPartData.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder2, ModelTransform.pivot(-1.2F, 14.1F, -5.0F));
+        modelPartData.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder2, ModelTransform.origin(1.2F, 14.1F, -5.0F));
+        modelPartData.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder2, ModelTransform.origin(-1.2F, 14.1F, -5.0F));
         return modelData;
     }
 
@@ -126,26 +126,26 @@ public class FelineEntityModel<T extends FelineEntityRenderState> extends Entity
         super.setAngles(felineEntityRenderState);
         float f = felineEntityRenderState.ageScale;
         if (felineEntityRenderState.inSneakingPose) {
-            this.body.pivotY += 1.0F * f;
-            this.head.pivotY += 2.0F * f;
-            this.upperTail.pivotY += 1.0F * f;
-            this.lowerTail.pivotY += -4.0F * f;
-            this.lowerTail.pivotZ += 2.0F * f;
+            this.body.originY += 1.0F * f;
+            this.head.originY += 2.0F * f;
+            this.upperTail.originY += 1.0F * f;
+            this.lowerTail.originY += -4.0F * f;
+            this.lowerTail.originZ += 2.0F * f;
             this.upperTail.pitch = (float) (Math.PI / 2);
             this.lowerTail.pitch = (float) (Math.PI / 2);
         } else if (felineEntityRenderState.sprinting) {
-            this.lowerTail.pivotY = this.upperTail.pivotY;
-            this.lowerTail.pivotZ += 2.0F * f;
+            this.lowerTail.originY = this.upperTail.originY;
+            this.lowerTail.originZ += 2.0F * f;
             this.upperTail.pitch = (float) (Math.PI / 2);
             this.lowerTail.pitch = (float) (Math.PI / 2);
         }
 
         this.head.pitch = felineEntityRenderState.pitch * (float) (Math.PI / 180.0);
-        this.head.yaw = felineEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
+        this.head.yaw = felineEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
         if (!felineEntityRenderState.inSittingPose) {
             this.body.pitch = (float) (Math.PI / 2);
-            float g = felineEntityRenderState.limbAmplitudeMultiplier;
-            float h = felineEntityRenderState.limbFrequency;
+            float g = felineEntityRenderState.limbSwingAmplitude;
+            float h = felineEntityRenderState.limbSwingAnimationProgress;
             if (felineEntityRenderState.sprinting) {
                 this.leftHindLeg.pitch = MathHelper.cos(h * 0.6662F) * g;
                 this.rightHindLeg.pitch = MathHelper.cos(h * 0.6662F + 0.3F) * g;
@@ -167,28 +167,28 @@ public class FelineEntityModel<T extends FelineEntityRenderState> extends Entity
 
         if (felineEntityRenderState.inSittingPose) {
             this.body.pitch = (float) (Math.PI / 4);
-            this.body.pivotY += -4.0F * f;
-            this.body.pivotZ += 5.0F * f;
-            this.head.pivotY += -3.3F * f;
-            this.head.pivotZ += 1.0F * f;
-            this.upperTail.pivotY += 8.0F * f;
-            this.upperTail.pivotZ += -2.0F * f;
-            this.lowerTail.pivotY += 2.0F * f;
-            this.lowerTail.pivotZ += -0.8F * f;
+            this.body.originY += -4.0F * f;
+            this.body.originZ += 5.0F * f;
+            this.head.originY += -3.3F * f;
+            this.head.originZ += 1.0F * f;
+            this.upperTail.originY += 8.0F * f;
+            this.upperTail.originZ += -2.0F * f;
+            this.lowerTail.originY += 2.0F * f;
+            this.lowerTail.originZ += -0.8F * f;
             this.upperTail.pitch = 1.7278761F;
             this.lowerTail.pitch = 2.670354F;
             this.leftFrontLeg.pitch = (float) (-Math.PI / 20);
-            this.leftFrontLeg.pivotY += 2.0F * f;
-            this.leftFrontLeg.pivotZ -= 2.0F * f;
+            this.leftFrontLeg.originY += 2.0F * f;
+            this.leftFrontLeg.originZ -= 2.0F * f;
             this.rightFrontLeg.pitch = (float) (-Math.PI / 20);
-            this.rightFrontLeg.pivotY += 2.0F * f;
-            this.rightFrontLeg.pivotZ -= 2.0F * f;
+            this.rightFrontLeg.originY += 2.0F * f;
+            this.rightFrontLeg.originZ -= 2.0F * f;
             this.leftHindLeg.pitch = (float) (-Math.PI / 2);
-            this.leftHindLeg.pivotY += 3.0F * f;
-            this.leftHindLeg.pivotZ -= 4.0F * f;
+            this.leftHindLeg.originY += 3.0F * f;
+            this.leftHindLeg.originZ -= 4.0F * f;
             this.rightHindLeg.pitch = (float) (-Math.PI / 2);
-            this.rightHindLeg.pivotY += 3.0F * f;
-            this.rightHindLeg.pivotZ -= 4.0F * f;
+            this.rightHindLeg.originY += 3.0F * f;
+            this.rightHindLeg.originZ -= 4.0F * f;
         }
 
         if (felineEntityRenderState.sleepAnimationProgress > 0.0F) {
@@ -197,12 +197,12 @@ public class FelineEntityModel<T extends FelineEntityRenderState> extends Entity
             this.leftFrontLeg.pitch = -1.2707963F;
             this.rightFrontLeg.pitch = -0.47079635F;
             this.rightFrontLeg.roll = -0.2F;
-            this.rightFrontLeg.pivotX += f;
+            this.rightFrontLeg.originX += f;
             this.leftHindLeg.pitch = -0.4F;
             this.rightHindLeg.pitch = 0.5F;
             this.rightHindLeg.roll = -0.5F;
-            this.rightHindLeg.pivotX += 0.8F * f;
-            this.rightHindLeg.pivotY += 2.0F * f;
+            this.rightHindLeg.originX += 0.8F * f;
+            this.rightHindLeg.originY += 2.0F * f;
             this.upperTail.pitch = MathHelper.lerpAngleDegrees(felineEntityRenderState.tailCurlAnimationProgress, this.upperTail.pitch, 0.8F);
             this.lowerTail.pitch = MathHelper.lerpAngleDegrees(felineEntityRenderState.tailCurlAnimationProgress, this.lowerTail.pitch, -0.4F);
         }

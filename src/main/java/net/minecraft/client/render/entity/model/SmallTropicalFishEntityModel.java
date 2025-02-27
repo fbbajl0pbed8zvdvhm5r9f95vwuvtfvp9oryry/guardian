@@ -28,12 +28,12 @@ public class SmallTropicalFishEntityModel extends EntityModel<TropicalFishEntity
         modelPartData.addChild(
             EntityModelPartNames.BODY,
             ModelPartBuilder.create().uv(0, 0).cuboid(-1.0F, -1.5F, -3.0F, 2.0F, 3.0F, 6.0F, dilation),
-            ModelTransform.pivot(0.0F, 22.0F, 0.0F)
+            ModelTransform.origin(0.0F, 22.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.TAIL,
             ModelPartBuilder.create().uv(22, -6).cuboid(0.0F, -1.5F, 0.0F, 0.0F, 3.0F, 6.0F, dilation),
-            ModelTransform.pivot(0.0F, 22.0F, 3.0F)
+            ModelTransform.origin(0.0F, 22.0F, 3.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_FIN,
@@ -48,7 +48,7 @@ public class SmallTropicalFishEntityModel extends EntityModel<TropicalFishEntity
         modelPartData.addChild(
             EntityModelPartNames.TOP_FIN,
             ModelPartBuilder.create().uv(10, -5).cuboid(0.0F, -3.0F, 0.0F, 0.0F, 3.0F, 6.0F, dilation),
-            ModelTransform.pivot(0.0F, 20.5F, -3.0F)
+            ModelTransform.origin(0.0F, 20.5F, -3.0F)
         );
         return TexturedModelData.of(modelData, 32, 32);
     }

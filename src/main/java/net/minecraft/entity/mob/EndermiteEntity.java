@@ -27,7 +27,7 @@ import net.minecraft.world.WorldAccess;
 
 public class EndermiteEntity extends HostileEntity {
     private static final int DESPAWN_TIME = 2400;
-    private static final int field_57682 = 0;
+    private static final int DEFAULT_LIFETIME = 0;
     private int lifeTime = 0;
 
     public EndermiteEntity(EntityType<? extends EndermiteEntity> entityType, World world) {

@@ -13,18 +13,18 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10865;
-import net.minecraft.class_10881;
-import net.minecraft.class_10882;
-import net.minecraft.class_10886;
+import net.minecraft.client.gl.GlBackend;
 import net.minecraft.client.gl.GlBufferTarget;
 import net.minecraft.client.gl.GlFenceSync;
 import net.minecraft.client.gl.GlUsage;
 import net.minecraft.client.gl.GpuBuffer;
+import net.minecraft.client.gl.RenderBackend;
 import net.minecraft.client.gl.Type;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.Fog;
+import net.minecraft.client.render.RenderResourceManager;
+import net.minecraft.client.render.ScissorBox;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
@@ -48,13 +48,13 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 @DeobfuscateClass
 public class RenderSystem {
-    public static final class_10886 SCISSOR_STATE = new class_10886();
+    public static final ScissorBox SCISSOR_STATE = new ScissorBox();
     static final Logger LOGGER = LogUtils.getLogger();
     public static final int MINIMUM_ATLAS_TEXTURE_SIZE = 1024;
     @Nullable
     private static Thread renderThread;
     @Nullable
-    private static class_10882 DEVICE;
+    private static RenderBackend DEVICE;
     private static double lastDrawTime = Double.MIN_VALUE;
     private static final RenderSystem.ShapeIndexBuffer sharedSequential = new RenderSystem.ShapeIndexBuffer(1, 1, IntConsumer::accept);
     private static final RenderSystem.ShapeIndexBuffer sharedSequentialQuad = new RenderSystem.ShapeIndexBuffer(4, 6, (indexConsumer, firstVertexIndex) -> {
@@ -150,11 +150,11 @@ public class RenderSystem {
     }
 
     public static void enableScissor(int x, int y, int width, int height) {
-        SCISSOR_STATE.method_68453(x, y, width, height);
+        SCISSOR_STATE.activateAndSet(x, y, width, height);
     }
 
     public static void disableScissor() {
-        SCISSOR_STATE.method_68452();
+        SCISSOR_STATE.deactivate();
     }
 
     public static void activeTexture(int texture) {
@@ -231,18 +231,15 @@ public class RenderSystem {
         return GLX._initGlfw()::getAsLong;
     }
 
-    public static void initRenderer(long l, int i, boolean bl, BiFunction<Identifier, Type, String> biFunction, boolean bl2) {
-        DEVICE = new class_10865(l, i, bl, biFunction, bl2);
-        apiDescription = getDevice().method_68391();
+    public static void initRenderer(
+        long windowHandle, int debugVerbosity, boolean bl, BiFunction<Identifier, Type, String> biFunction, boolean renderDebugLabels
+    ) {
+        DEVICE = new GlBackend(windowHandle, debugVerbosity, bl, biFunction, renderDebugLabels);
+        apiDescription = getDevice().getDebugString();
     }
 
     public static void setErrorCallback(GLFWErrorCallbackI callback) {
         GLX._setGlfwErrorCallback(callback);
-    }
-
-    public static String getCapsString() {
-        assertOnRenderThread();
-        return "Using framebuffer using OpenGL 3.2";
     }
 
     public static void setupDefaultState() {
@@ -373,7 +370,7 @@ public class RenderSystem {
                 bufferBuilder.vertex(0.0F, 1.0F, 0.0F);
 
                 try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
-                    QUAD_VERTEX_BUFFER = getDevice().method_68387(supplier, GlBufferTarget.VERTICES, GlUsage.STATIC_WRITE, builtBuffer.getBuffer());
+                    QUAD_VERTEX_BUFFER = getDevice().createBuffer(supplier, GlBufferTarget.VERTICES, GlUsage.STATIC_WRITE, builtBuffer.getBuffer());
                 }
             }
         }
@@ -416,7 +413,7 @@ public class RenderSystem {
         }
     }
 
-    public static class_10882 getDevice() {
+    public static RenderBackend getDevice() {
         if (DEVICE == null) {
             throw new IllegalStateException("Can't getDevice() before it was initialized");
         } else {
@@ -425,7 +422,7 @@ public class RenderSystem {
     }
 
     @Nullable
-    public static class_10882 tryGetDevice() {
+    public static RenderBackend tryGetDevice() {
         return DEVICE;
     }
 
@@ -462,7 +459,7 @@ public class RenderSystem {
 
         public GpuBuffer method_68274(int i) {
             if (this.buffer == null) {
-                this.buffer = RenderSystem.getDevice().method_68386(() -> "Auto Storage index buffer", GlBufferTarget.INDICES, GlUsage.DYNAMIC_WRITE, 0);
+                this.buffer = RenderSystem.getDevice().createBuffer(() -> "Auto Storage index buffer", GlBufferTarget.INDICES, GlUsage.DYNAMIC_WRITE, 0);
             }
 
             this.grow(i);
@@ -488,9 +485,9 @@ public class RenderSystem {
                     }
 
                     byteBuffer.flip();
-                    class_10881 lvt8 = RenderSystem.getDevice().method_68389();
-                    lvt8.method_68348(this.buffer, k);
-                    lvt8.method_68350(this.buffer, byteBuffer, 0);
+                    RenderResourceManager renderResourceManager = RenderSystem.getDevice().getResourceManager();
+                    renderResourceManager.clearAndResizeBuffer(this.buffer, k);
+                    renderResourceManager.copyDataInto(this.buffer, byteBuffer, 0);
                 } finally {
                     MemoryUtil.memFree(byteBuffer);
                 }

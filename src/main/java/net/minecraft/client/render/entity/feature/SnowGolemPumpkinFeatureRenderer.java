@@ -12,7 +12,7 @@ import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.model.SnowGolemEntityModel;
 import net.minecraft.client.render.entity.state.SnowGolemEntityRenderState;
-import net.minecraft.client.render.model.BakedModel;
+import net.minecraft.client.render.model.BlockStateModel;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.RotationAxis;
@@ -34,19 +34,19 @@ public class SnowGolemPumpkinFeatureRenderer extends FeatureRenderer<SnowGolemEn
         if (snowGolemEntityRenderState.hasPumpkin) {
             if (!snowGolemEntityRenderState.invisible || snowGolemEntityRenderState.hasOutline) {
                 matrixStack.push();
-                this.getContextModel().getHead().rotate(matrixStack);
+                this.getContextModel().getHead().applyTransform(matrixStack);
                 float h = 0.625F;
                 matrixStack.translate(0.0F, -0.34375F, 0.0F);
                 matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
                 matrixStack.scale(0.625F, -0.625F, -0.625F);
                 BlockState blockState = Blocks.CARVED_PUMPKIN.getDefaultState();
-                BakedModel bakedModel = this.blockRenderManager.getModel(blockState);
+                BlockStateModel blockStateModel = this.blockRenderManager.getModel(blockState);
                 int j = LivingEntityRenderer.getOverlay(snowGolemEntityRenderState, 0.0F);
                 matrixStack.translate(-0.5F, -0.5F, -0.5F);
                 VertexConsumer vertexConsumer = snowGolemEntityRenderState.hasOutline && snowGolemEntityRenderState.invisible
                     ? vertexConsumerProvider.getBuffer(RenderLayer.getOutline(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE))
                     : vertexConsumerProvider.getBuffer(RenderLayers.getEntityBlockLayer(blockState));
-                this.blockRenderManager.getModelRenderer().render(matrixStack.peek(), vertexConsumer, bakedModel, 0.0F, 0.0F, 0.0F, i, j);
+                this.blockRenderManager.getModelRenderer().render(matrixStack.peek(), vertexConsumer, blockStateModel, 0.0F, 0.0F, 0.0F, i, j);
                 matrixStack.pop();
             }
         }

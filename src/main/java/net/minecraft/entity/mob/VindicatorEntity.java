@@ -47,7 +47,7 @@ public class VindicatorEntity extends IllagerEntity {
     private static final String JOHNNY_KEY = "Johnny";
     static final Predicate<Difficulty> DIFFICULTY_ALLOWS_DOOR_BREAKING_PREDICATE = difficulty -> difficulty == Difficulty.NORMAL
         || difficulty == Difficulty.HARD;
-    private static final boolean field_57694 = false;
+    private static final boolean DEFAULT_JOHNNY = false;
     boolean johnny = false;
 
     public VindicatorEntity(EntityType<? extends VindicatorEntity> entityType, World world) {
@@ -111,7 +111,7 @@ public class VindicatorEntity extends IllagerEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.johnny = nbt.method_68566("Johnny", false);
+        this.johnny = nbt.getBoolean("Johnny", false);
     }
 
     @Override

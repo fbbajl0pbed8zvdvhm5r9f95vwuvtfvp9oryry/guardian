@@ -10,8 +10,6 @@ import java.util.OptionalInt;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10881;
-import net.minecraft.class_10883;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.GlBufferTarget;
@@ -158,15 +156,15 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
                         this.field_57924 = 0;
                     } else {
                         if (this.buffer != null && this.buffer.size >= builtBuffer.getBuffer().remaining()) {
-                            class_10881 lvt24 = RenderSystem.getDevice().method_68389();
-                            lvt24.method_68350(this.buffer, builtBuffer.getBuffer(), 0);
+                            RenderResourceManager renderResourceManager = RenderSystem.getDevice().getResourceManager();
+                            renderResourceManager.copyDataInto(this.buffer, builtBuffer.getBuffer(), 0);
                         } else {
                             if (this.buffer != null) {
                                 this.buffer.close();
                             }
 
                             this.buffer = RenderSystem.getDevice()
-                                .method_68387(() -> "Cloud vertex buffer", GlBufferTarget.VERTICES, GlUsage.DYNAMIC_WRITE, builtBuffer.getBuffer());
+                                .createBuffer(() -> "Cloud vertex buffer", GlBufferTarget.VERTICES, GlUsage.DYNAMIC_WRITE, builtBuffer.getBuffer());
                         }
 
                         this.field_57924 = builtBuffer.getDrawParameters().indexCount();
@@ -200,13 +198,13 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
             drawableTexture2 = framebuffer.getDepthAttachment();
         }
 
-        try (class_10883 autoCloseable = RenderSystem.getDevice()
-                .method_68389()
-                .method_68368(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
-            autoCloseable.method_68412(shaderPipeline);
-            autoCloseable.method_68411(this.field_57925.method_68274(this.field_57924), this.field_57925.getIndexType());
-            autoCloseable.method_68410(0, this.buffer);
-            autoCloseable.method_68408(0, this.field_57924);
+        try (RenderPass renderPass = RenderSystem.getDevice()
+                .getResourceManager()
+                .newRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
+            renderPass.bindShader(shaderPipeline);
+            renderPass.setIndexBuffer(this.field_57925.method_68274(this.field_57924), this.field_57925.getIndexType());
+            renderPass.setVertexBuffer(0, this.buffer);
+            renderPass.drawObjects(0, this.field_57924);
         }
 
         RenderSystem.resetModelOffset();

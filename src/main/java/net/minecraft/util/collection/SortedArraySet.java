@@ -67,7 +67,7 @@ public class SortedArraySet<T> extends AbstractSet<T> {
     private void ensureCapacity(int minCapacity) {
         if (minCapacity > this.elements.length) {
             if (this.elements != ObjectArrays.DEFAULT_EMPTY_ARRAY) {
-                minCapacity = Util.method_68172(this.elements.length, minCapacity);
+                minCapacity = Util.nextCapacity(this.elements.length, minCapacity);
             } else if (minCapacity < 10) {
                 minCapacity = 10;
             }

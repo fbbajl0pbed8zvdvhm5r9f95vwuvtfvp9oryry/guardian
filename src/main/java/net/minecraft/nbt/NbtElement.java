@@ -3,14 +3,13 @@ package net.minecraft.nbt;
 import java.io.DataOutput;
 import java.io.IOException;
 import java.util.Optional;
-import net.minecraft.class_10899;
 import net.minecraft.nbt.scanner.NbtScanner;
 import net.minecraft.nbt.visitor.NbtElementVisitor;
 
 /**
  * Represents an NBT element.
  */
-public sealed interface NbtElement permits NbtCompound, AbstractNbtList, class_10899, NbtEnd {
+public sealed interface NbtElement permits NbtCompound, AbstractNbtList, NbtPrimitive, NbtEnd {
     int field_33246 = 8;
     int field_33247 = 12;
     int field_33248 = 4;
@@ -135,59 +134,59 @@ public sealed interface NbtElement permits NbtCompound, AbstractNbtList, class_1
         }
     }
 
-    default Optional<String> method_68658() {
+    default Optional<String> asString() {
         return Optional.empty();
     }
 
-    default Optional<Number> method_68599() {
+    default Optional<Number> asNumber() {
         return Optional.empty();
     }
 
-    default Optional<Byte> method_68600() {
-        return this.method_68599().map(Number::byteValue);
+    default Optional<Byte> asByte() {
+        return this.asNumber().map(Number::byteValue);
     }
 
-    default Optional<Short> method_68601() {
-        return this.method_68599().map(Number::shortValue);
+    default Optional<Short> asShort() {
+        return this.asNumber().map(Number::shortValue);
     }
 
-    default Optional<Integer> method_68602() {
-        return this.method_68599().map(Number::intValue);
+    default Optional<Integer> asInt() {
+        return this.asNumber().map(Number::intValue);
     }
 
-    default Optional<Long> method_68603() {
-        return this.method_68599().map(Number::longValue);
+    default Optional<Long> asLong() {
+        return this.asNumber().map(Number::longValue);
     }
 
-    default Optional<Float> method_68604() {
-        return this.method_68599().map(Number::floatValue);
+    default Optional<Float> asFloat() {
+        return this.asNumber().map(Number::floatValue);
     }
 
-    default Optional<Double> method_68605() {
-        return this.method_68599().map(Number::doubleValue);
+    default Optional<Double> asDouble() {
+        return this.asNumber().map(Number::doubleValue);
     }
 
-    default Optional<Boolean> method_68606() {
-        return this.method_68600().map(byte_ -> byte_ != 0);
+    default Optional<Boolean> asBoolean() {
+        return this.asByte().map(b -> b != 0);
     }
 
-    default Optional<byte[]> method_68559() {
+    default Optional<byte[]> asByteArray() {
         return Optional.empty();
     }
 
-    default Optional<int[]> method_68572() {
+    default Optional<int[]> asIntArray() {
         return Optional.empty();
     }
 
-    default Optional<long[]> method_68593() {
+    default Optional<long[]> asLongArray() {
         return Optional.empty();
     }
 
-    default Optional<NbtCompound> method_68571() {
+    default Optional<NbtCompound> asCompound() {
         return Optional.empty();
     }
 
-    default Optional<NbtList> method_68592() {
+    default Optional<NbtList> asNbtList() {
         return Optional.empty();
     }
 }

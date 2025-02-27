@@ -63,16 +63,16 @@ public class ParrotEntityModel extends EntityModel<ParrotEntityRenderState> {
         ModelPartData modelPartData2 = modelPartData.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create().uv(2, 2).cuboid(-1.0F, -1.5F, -1.0F, 2.0F, 3.0F, 2.0F),
-            ModelTransform.pivot(0.0F, 15.69F, -2.76F)
+            ModelTransform.origin(0.0F, 15.69F, -2.76F)
         );
         modelPartData2.addChild(
-            "head2", ModelPartBuilder.create().uv(10, 0).cuboid(-1.0F, -0.5F, -2.0F, 2.0F, 1.0F, 4.0F), ModelTransform.pivot(0.0F, -2.0F, -1.0F)
+            "head2", ModelPartBuilder.create().uv(10, 0).cuboid(-1.0F, -0.5F, -2.0F, 2.0F, 1.0F, 4.0F), ModelTransform.origin(0.0F, -2.0F, -1.0F)
         );
         modelPartData2.addChild(
-            "beak1", ModelPartBuilder.create().uv(11, 7).cuboid(-0.5F, -1.0F, -0.5F, 1.0F, 2.0F, 1.0F), ModelTransform.pivot(0.0F, -0.5F, -1.5F)
+            "beak1", ModelPartBuilder.create().uv(11, 7).cuboid(-0.5F, -1.0F, -0.5F, 1.0F, 2.0F, 1.0F), ModelTransform.origin(0.0F, -0.5F, -1.5F)
         );
         modelPartData2.addChild(
-            "beak2", ModelPartBuilder.create().uv(16, 7).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F), ModelTransform.pivot(0.0F, -1.75F, -2.45F)
+            "beak2", ModelPartBuilder.create().uv(16, 7).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F), ModelTransform.origin(0.0F, -1.75F, -2.45F)
         );
         modelPartData2.addChild(
             "feather",
@@ -89,50 +89,50 @@ public class ParrotEntityModel extends EntityModel<ParrotEntityRenderState> {
         super.setAngles(parrotEntityRenderState);
         this.animateModel(parrotEntityRenderState.parrotPose);
         this.head.pitch = parrotEntityRenderState.pitch * (float) (Math.PI / 180.0);
-        this.head.yaw = parrotEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
+        this.head.yaw = parrotEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
         switch (parrotEntityRenderState.parrotPose) {
             case STANDING:
                 this.leftLeg.pitch = this.leftLeg.pitch
-                    + MathHelper.cos(parrotEntityRenderState.limbFrequency * 0.6662F) * 1.4F * parrotEntityRenderState.limbAmplitudeMultiplier;
+                    + MathHelper.cos(parrotEntityRenderState.limbSwingAnimationProgress * 0.6662F) * 1.4F * parrotEntityRenderState.limbSwingAmplitude;
                 this.rightLeg.pitch = this.rightLeg.pitch
-                    + MathHelper.cos(parrotEntityRenderState.limbFrequency * 0.6662F + (float) Math.PI)
+                    + MathHelper.cos(parrotEntityRenderState.limbSwingAnimationProgress * 0.6662F + (float) Math.PI)
                         * 1.4F
-                        * parrotEntityRenderState.limbAmplitudeMultiplier;
+                        * parrotEntityRenderState.limbSwingAmplitude;
             case FLYING:
             case ON_SHOULDER:
             default:
                 float h = parrotEntityRenderState.flapAngle * 0.3F;
-                this.head.pivotY += h;
+                this.head.originY += h;
                 this.tail.pitch = this.tail.pitch
-                    + MathHelper.cos(parrotEntityRenderState.limbFrequency * 0.6662F) * 0.3F * parrotEntityRenderState.limbAmplitudeMultiplier;
-                this.tail.pivotY += h;
-                this.body.pivotY += h;
+                    + MathHelper.cos(parrotEntityRenderState.limbSwingAnimationProgress * 0.6662F) * 0.3F * parrotEntityRenderState.limbSwingAmplitude;
+                this.tail.originY += h;
+                this.body.originY += h;
                 this.leftWing.roll = -0.0873F - parrotEntityRenderState.flapAngle;
-                this.leftWing.pivotY += h;
+                this.leftWing.originY += h;
                 this.rightWing.roll = 0.0873F + parrotEntityRenderState.flapAngle;
-                this.rightWing.pivotY += h;
-                this.leftLeg.pivotY += h;
-                this.rightLeg.pivotY += h;
+                this.rightWing.originY += h;
+                this.leftLeg.originY += h;
+                this.rightLeg.originY += h;
             case SITTING:
                 break;
             case PARTY:
                 float f = MathHelper.cos(parrotEntityRenderState.age);
                 float g = MathHelper.sin(parrotEntityRenderState.age);
-                this.head.pivotX += f;
-                this.head.pivotY += g;
+                this.head.originX += f;
+                this.head.originY += g;
                 this.head.pitch = 0.0F;
                 this.head.yaw = 0.0F;
                 this.head.roll = MathHelper.sin(parrotEntityRenderState.age) * 0.4F;
-                this.body.pivotX += f;
-                this.body.pivotY += g;
+                this.body.originX += f;
+                this.body.originY += g;
                 this.leftWing.roll = -0.0873F - parrotEntityRenderState.flapAngle;
-                this.leftWing.pivotX += f;
-                this.leftWing.pivotY += g;
+                this.leftWing.originX += f;
+                this.leftWing.originY += g;
                 this.rightWing.roll = 0.0873F + parrotEntityRenderState.flapAngle;
-                this.rightWing.pivotX += f;
-                this.rightWing.pivotY += g;
-                this.tail.pivotX += f;
-                this.tail.pivotY += g;
+                this.rightWing.originX += f;
+                this.rightWing.originY += g;
+                this.tail.originX += f;
+                this.tail.originY += g;
         }
     }
 
@@ -147,16 +147,16 @@ public class ParrotEntityModel extends EntityModel<ParrotEntityRenderState> {
                 break;
             case SITTING:
                 float f = 1.9F;
-                this.head.pivotY += 1.9F;
+                this.head.originY += 1.9F;
                 this.tail.pitch += (float) (Math.PI / 6);
-                this.tail.pivotY += 1.9F;
-                this.body.pivotY += 1.9F;
+                this.tail.originY += 1.9F;
+                this.body.originY += 1.9F;
                 this.leftWing.roll = -0.0873F;
-                this.leftWing.pivotY += 1.9F;
+                this.leftWing.originY += 1.9F;
                 this.rightWing.roll = 0.0873F;
-                this.rightWing.pivotY += 1.9F;
-                this.leftLeg.pivotY += 1.9F;
-                this.rightLeg.pivotY += 1.9F;
+                this.rightWing.originY += 1.9F;
+                this.leftLeg.originY += 1.9F;
+                this.rightLeg.originY += 1.9F;
                 this.leftLeg.pitch += (float) (Math.PI / 2);
                 this.rightLeg.pitch += (float) (Math.PI / 2);
                 break;

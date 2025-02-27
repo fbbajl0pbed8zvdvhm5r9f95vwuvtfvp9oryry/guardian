@@ -36,7 +36,7 @@ public class RegistryEntryArgumentType<T> implements ArgumentType<RegistryEntry<
         argument -> Text.stringifiedTranslatable("argument.resource_or_id.failed_to_parse", argument)
     );
     private static final SimpleCommandExceptionType INVALID_EXCEPTION = new SimpleCommandExceptionType(Text.translatable("argument.resource_or_id.invalid"));
-    private static final StringNbtReader<Object> field_57909 = StringNbtReader.method_68662(JavaOps.INSTANCE);
+    private static final StringNbtReader<Object> snbtReader = StringNbtReader.fromOps(JavaOps.INSTANCE);
     private final RegistryWrapper.WrapperLookup registries;
     private final boolean canLookupRegistry;
     private final Codec<RegistryEntry<T>> entryCodec;
@@ -78,28 +78,28 @@ public class RegistryEntryArgumentType<T> implements ArgumentType<RegistryEntry<
     @Nullable
     public RegistryEntry<T> parse(StringReader stringReader) throws CommandSyntaxException {
         RegistryOps<Object> registryOps = this.registries.getOps(JavaOps.INSTANCE);
-        Dynamic<?> dynamic = parseAsNbt(registryOps, field_57909, stringReader);
+        Dynamic<?> dynamic = parseAsNbt(registryOps, snbtReader, stringReader);
         return !this.canLookupRegistry
             ? null
             : this.entryCodec.parse(dynamic).getOrThrow(argument -> FAILED_TO_PARSE_EXCEPTION.createWithContext(stringReader, argument));
     }
 
     @VisibleForTesting
-    static <T> Dynamic<T> parseAsNbt(DynamicOps<T> dynamicOps, StringNbtReader<T> stringNbtReader, StringReader stringReader) throws CommandSyntaxException {
-        int i = stringReader.getCursor();
-        T object = stringNbtReader.readAsArgument(stringReader);
-        if (hasFinishedReading(stringReader)) {
-            return new Dynamic<>(dynamicOps, object);
+    static <T> Dynamic<T> parseAsNbt(DynamicOps<T> ops, StringNbtReader<T> snbtReader, StringReader reader) throws CommandSyntaxException {
+        int i = reader.getCursor();
+        T object = snbtReader.readAsArgument(reader);
+        if (hasFinishedReading(reader)) {
+            return new Dynamic<>(ops, object);
         }
 
-        stringReader.setCursor(i);
-        Identifier identifier = Identifier.fromCommandInput(stringReader);
-        if (hasFinishedReading(stringReader)) {
-            return new Dynamic<>(dynamicOps, dynamicOps.createString(identifier.toString()));
+        reader.setCursor(i);
+        Identifier identifier = Identifier.fromCommandInput(reader);
+        if (hasFinishedReading(reader)) {
+            return new Dynamic<>(ops, ops.createString(identifier.toString()));
         }
 
-        stringReader.setCursor(i);
-        throw INVALID_EXCEPTION.createWithContext(stringReader);
+        reader.setCursor(i);
+        throw INVALID_EXCEPTION.createWithContext(reader);
     }
 
     private static boolean hasFinishedReading(StringReader stringReader) {

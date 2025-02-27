@@ -19,7 +19,7 @@ public class SkeletonEntity extends AbstractSkeletonEntity {
     private static final int TOTAL_CONVERSION_TIME = 300;
     private static final TrackedData<Boolean> CONVERTING = DataTracker.registerData(SkeletonEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     public static final String STRAY_CONVERSION_TIME_KEY = "StrayConversionTime";
-    private static final int field_57691 = -1;
+    private static final int DEFAULT_STRAY_CONVERSION_TIME = -1;
     private int inPowderSnowTime;
     private int conversionTime;
 

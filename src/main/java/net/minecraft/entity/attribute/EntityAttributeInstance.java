@@ -24,7 +24,7 @@ public class EntityAttributeInstance {
     private static final String BASE_NBT_KEY = "base";
     private static final String MODIFIERS_NBT_KEY = "modifiers";
     public static final String ID_NBT_KEY = "id";
-    public static final Codec<RegistryEntry<EntityAttribute>> field_57596 = Registries.ATTRIBUTE.getEntryCodec();
+    public static final Codec<RegistryEntry<EntityAttribute>> ENTRY_CODEC = Registries.ATTRIBUTE.getEntryCodec();
     private final RegistryEntry<EntityAttribute> type;
     private final Map<EntityAttributeModifier.Operation, Map<Identifier, EntityAttributeModifier>> operationToModifiers = Maps.newEnumMap(
         EntityAttributeModifier.Operation.class
@@ -214,7 +214,7 @@ public class EntityAttributeInstance {
 
     public NbtCompound toNbt() {
         NbtCompound nbtCompound = new NbtCompound();
-        nbtCompound.put("id", field_57596, this.type);
+        nbtCompound.put("id", ENTRY_CODEC, this.type);
         nbtCompound.putDouble("base", this.baseValue);
         if (!this.persistentModifiers.isEmpty()) {
             nbtCompound.put("modifiers", EntityAttributeModifier.CODEC.listOf(), List.copyOf(this.persistentModifiers.values()));
@@ -224,7 +224,7 @@ public class EntityAttributeInstance {
     }
 
     public void readNbt(NbtCompound nbt) {
-        this.baseValue = nbt.method_68563("base", 0.0);
+        this.baseValue = nbt.getDouble("base", 0.0);
 
         for (EntityAttributeModifier entityAttributeModifier : nbt.get("modifiers", EntityAttributeModifier.CODEC.listOf()).orElse(List.of())) {
             this.idToModifiers.put(entityAttributeModifier.id(), entityAttributeModifier);

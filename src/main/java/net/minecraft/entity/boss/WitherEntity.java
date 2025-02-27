@@ -60,8 +60,8 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
     private static final TrackedData<Integer> TRACKED_ENTITY_ID_3 = DataTracker.registerData(WitherEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final List<TrackedData<Integer>> TRACKED_ENTITY_IDS = ImmutableList.of(TRACKED_ENTITY_ID_1, TRACKED_ENTITY_ID_2, TRACKED_ENTITY_ID_3);
     private static final TrackedData<Integer> INVUL_TIMER = DataTracker.registerData(WitherEntity.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final int DEFAULT_INVUL_TIMER = 220;
-    private static final int field_57643 = 0;
+    private static final int ON_SUMMONED_INVUL_TIMER = 220;
+    private static final int DEFAULT_INVUL_TIMER = 0;
     private final float[] sideHeadPitches = new float[2];
     private final float[] sideHeadYaws = new float[2];
     private final float[] lastSideHeadPitches = new float[2];

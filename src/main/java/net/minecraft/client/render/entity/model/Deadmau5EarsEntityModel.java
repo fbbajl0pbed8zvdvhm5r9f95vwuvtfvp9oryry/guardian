@@ -28,8 +28,8 @@ public class Deadmau5EarsEntityModel extends BipedEntityModel<PlayerEntityRender
         modelPartData.addChild("left_leg");
         modelPartData.addChild("right_leg");
         ModelPartBuilder modelPartBuilder = ModelPartBuilder.create().uv(24, 0).cuboid(-3.0F, -6.0F, -1.0F, 6.0F, 6.0F, 1.0F, new Dilation(1.0F));
-        modelPartData2.addChild(EntityModelPartNames.LEFT_EAR, modelPartBuilder, ModelTransform.pivot(-6.0F, -6.0F, 0.0F));
-        modelPartData2.addChild(EntityModelPartNames.RIGHT_EAR, modelPartBuilder, ModelTransform.pivot(6.0F, -6.0F, 0.0F));
+        modelPartData2.addChild(EntityModelPartNames.LEFT_EAR, modelPartBuilder, ModelTransform.origin(-6.0F, -6.0F, 0.0F));
+        modelPartData2.addChild(EntityModelPartNames.RIGHT_EAR, modelPartBuilder, ModelTransform.origin(6.0F, -6.0F, 0.0F));
         return TexturedModelData.of(modelData, 64, 64);
     }
 }

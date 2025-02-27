@@ -19,7 +19,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
-import net.minecraft.class_10899;
 import net.minecraft.command.BlockDataObject;
 import net.minecraft.command.DataCommandObject;
 import net.minecraft.command.EntityDataObject;
@@ -32,6 +31,7 @@ import net.minecraft.nbt.AbstractNbtNumber;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtEnd;
+import net.minecraft.nbt.NbtPrimitive;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
@@ -183,11 +183,11 @@ public class DataCommand {
         dispatcher.register(literalArgumentBuilder);
     }
 
-    private static String asString(NbtElement nbtElement) throws CommandSyntaxException {
-        return switch (nbtElement) {
+    private static String asString(NbtElement nbt) throws CommandSyntaxException {
+        return switch (nbt) {
             case NbtString(String string) -> string;
-            case class_10899 nbtElement2 -> nbtElement2.toString();
-            default -> throw MODIFY_EXPECTED_VALUE_EXCEPTION.create(nbtElement);
+            case NbtPrimitive nbtPrimitive -> nbtPrimitive.toString();
+            default -> throw MODIFY_EXPECTED_VALUE_EXCEPTION.create(nbt);
         };
     }
 

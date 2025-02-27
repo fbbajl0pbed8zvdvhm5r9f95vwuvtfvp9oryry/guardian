@@ -2,11 +2,11 @@ package com.mojang.blaze3d.platform;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10880;
 import net.minecraft.client.gl.GlBufferTarget;
 import net.minecraft.client.gl.GlUsage;
 import net.minecraft.client.gl.Type;
 import net.minecraft.client.render.DepthTestState;
+import net.minecraft.client.render.PolygonMode;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormatElement;
 import net.minecraft.client.texture.ClampedTexture;
@@ -148,8 +148,8 @@ public class GlConst {
         };
     }
 
-    public static int toGl(class_10880 enum_) {
-        return switch (enum_) {
+    public static int toGl(PolygonMode polygonMode) {
+        return switch (polygonMode) {
             case WIREFRAME -> 6913;
             default -> 6914;
         };

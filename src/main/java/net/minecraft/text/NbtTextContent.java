@@ -123,7 +123,7 @@ public class NbtTextContent implements TextContent {
                     }
                 }).reduce((accumulator, current) -> accumulator.append(text).append(current)).orElseGet(Text::empty);
             } else {
-                Stream<String> stream2 = stream.map(NbtTextContent::method_68667);
+                Stream<String> stream2 = stream.map(NbtTextContent::asString);
                 return Texts.parse(source, this.separator, sender, depth)
                     .map(textx -> stream2.map(Text::literal).reduce((accumulator, current) -> accumulator.append(textx).append(current)).orElseGet(Text::empty))
                     .orElseGet(() -> Text.literal(stream2.collect(Collectors.joining(", "))));
@@ -133,8 +133,8 @@ public class NbtTextContent implements TextContent {
         }
     }
 
-    private static String method_68667(NbtElement nbtElement) {
-        return nbtElement instanceof NbtString(String var5) ? var5 : nbtElement.toString();
+    private static String asString(NbtElement nbt) {
+        return nbt instanceof NbtString(String var5) ? var5 : nbt.toString();
     }
 
     @Override

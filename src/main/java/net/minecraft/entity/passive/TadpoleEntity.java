@@ -38,7 +38,7 @@ import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.World;
 
 public class TadpoleEntity extends FishEntity {
-    private static final int field_57625 = 0;
+    private static final int DEFAULT_TADPOLE_AGE = 0;
     @VisibleForTesting
     public static int MAX_TADPOLE_AGE = Math.abs(-24000);
     public static final float WIDTH = 0.4F;

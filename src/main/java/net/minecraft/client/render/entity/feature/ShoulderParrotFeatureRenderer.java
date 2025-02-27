@@ -52,9 +52,9 @@ public class ShoulderParrotFeatureRenderer extends FeatureRenderer<PlayerEntityR
         matrices.push();
         matrices.translate(left ? 0.4F : -0.4F, state.isInSneakingPose ? -1.3F : -1.5F, 0.0F);
         this.parrotState.age = state.age;
-        this.parrotState.limbFrequency = state.limbFrequency;
-        this.parrotState.limbAmplitudeMultiplier = state.limbAmplitudeMultiplier;
-        this.parrotState.yawDegrees = headYaw;
+        this.parrotState.limbSwingAnimationProgress = state.limbSwingAnimationProgress;
+        this.parrotState.limbSwingAmplitude = state.limbSwingAmplitude;
+        this.parrotState.relativeHeadYaw = headYaw;
         this.parrotState.pitch = headPitch;
         this.model.setAngles(this.parrotState);
         this.model

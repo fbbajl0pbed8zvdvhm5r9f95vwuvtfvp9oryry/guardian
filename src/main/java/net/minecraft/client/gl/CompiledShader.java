@@ -11,15 +11,15 @@ import org.apache.commons.lang3.StringUtils;
 @Environment(EnvType.CLIENT)
 public class CompiledShader implements AutoCloseable {
     private static final int CLOSED = -1;
-    public static final CompiledShader field_57880 = new CompiledShader(-1, Identifier.ofVanilla("invalid"), Type.VERTEX);
+    public static final CompiledShader INVALID_SHADER = new CompiledShader(-1, Identifier.ofVanilla("invalid"), Type.VERTEX);
     private final Identifier id;
     private int handle;
-    private final Type field_57881;
+    private final Type type;
 
     public CompiledShader(int handle, Identifier path, Type type) {
         this.id = path;
         this.handle = handle;
-        this.field_57881 = type;
+        this.type = type;
     }
 
     public static CompiledShader compile(Identifier id, Type type, String source) throws ShaderLoader.LoadException {
@@ -54,8 +54,8 @@ public class CompiledShader implements AutoCloseable {
         return this.handle;
     }
 
-    public String method_68423() {
-        return this.field_57881.createFinder().toResourcePath(this.id).toString();
+    public String getDebugLabel() {
+        return this.type.createFinder().toResourcePath(this.id).toString();
     }
 }
 

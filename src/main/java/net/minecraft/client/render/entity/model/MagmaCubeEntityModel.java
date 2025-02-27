@@ -51,7 +51,7 @@ public class MagmaCubeEntityModel extends EntityModel<SlimeEntityRenderState> {
         float f = Math.max(0.0F, slimeEntityRenderState.stretch);
 
         for (int i = 0; i < this.slices.length; i++) {
-            this.slices[i].pivotY = -(4 - i) * f * 1.7F;
+            this.slices[i].originY = -(4 - i) * f * 1.7F;
         }
     }
 }

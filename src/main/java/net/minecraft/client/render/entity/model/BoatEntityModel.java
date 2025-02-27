@@ -102,7 +102,7 @@ public class BoatEntityModel extends AbstractBoatEntityModel {
             ModelTransform.of(0.0F, 4.0F, -9.0F, 0.0F, (float) Math.PI, 0.0F)
         );
         modelPartData.addChild(
-            "left", ModelPartBuilder.create().uv(0, 43).cuboid(-14.0F, -7.0F, -1.0F, 28.0F, 6.0F, 2.0F), ModelTransform.pivot(0.0F, 4.0F, 9.0F)
+            "left", ModelPartBuilder.create().uv(0, 43).cuboid(-14.0F, -7.0F, -1.0F, 28.0F, 6.0F, 2.0F), ModelTransform.origin(0.0F, 4.0F, 9.0F)
         );
         int l = 20;
         int m = 7;

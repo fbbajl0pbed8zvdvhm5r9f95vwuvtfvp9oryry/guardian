@@ -21,7 +21,7 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 
 public class TraderLlamaEntity extends LlamaEntity {
-    private static final int field_57638 = 47999;
+    private static final int DEFAULT_DESPAWN_DELAY = 47999;
     private int despawnDelay = 47999;
 
     public TraderLlamaEntity(EntityType<? extends TraderLlamaEntity> entityType, World world) {

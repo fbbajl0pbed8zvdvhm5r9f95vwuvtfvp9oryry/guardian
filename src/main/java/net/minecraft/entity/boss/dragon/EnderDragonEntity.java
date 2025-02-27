@@ -63,7 +63,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
     private static final float TAKEOFF_THRESHOLD = 0.25F;
     private static final String DRAGON_DEATH_TIME_KEY = "DragonDeathTime";
     private static final String DRAGON_PHASE_KEY = "DragonPhase";
-    private static final int field_57642 = 0;
+    private static final int DEFAULT_TICKS_SINCE_DEATH = 0;
     public final EnderDragonFrameTracker frameTracker = new EnderDragonFrameTracker();
     private final EnderDragonPart[] parts;
     public final EnderDragonPart head;
@@ -764,7 +764,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        nbt.getInt("DragonPhase").ifPresent(integer -> this.phaseManager.setPhase(PhaseType.getFromId(integer)));
+        nbt.getInt("DragonPhase").ifPresent(phase -> this.phaseManager.setPhase(PhaseType.getFromId(phase)));
         this.ticksSinceDeath = nbt.getInt("DragonDeathTime", 0);
     }
 

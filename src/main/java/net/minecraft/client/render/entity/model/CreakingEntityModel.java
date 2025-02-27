@@ -29,9 +29,9 @@ public class CreakingEntityModel extends EntityModel<CreakingEntityRenderState> 
     private static ModelData getModelData() {
         ModelData modelData = new ModelData();
         ModelPartData modelPartData = modelData.getRoot();
-        ModelPartData modelPartData2 = modelPartData.addChild(EntityModelPartNames.ROOT, ModelPartBuilder.create(), ModelTransform.pivot(0.0F, 24.0F, 0.0F));
+        ModelPartData modelPartData2 = modelPartData.addChild(EntityModelPartNames.ROOT, ModelPartBuilder.create(), ModelTransform.origin(0.0F, 24.0F, 0.0F));
         ModelPartData modelPartData3 = modelPartData2.addChild(
-            EntityModelPartNames.UPPER_BODY, ModelPartBuilder.create(), ModelTransform.pivot(-1.0F, -19.0F, 0.0F)
+            EntityModelPartNames.UPPER_BODY, ModelPartBuilder.create(), ModelTransform.origin(-1.0F, -19.0F, 0.0F)
         );
         modelPartData3.addChild(
             EntityModelPartNames.HEAD,
@@ -44,17 +44,17 @@ public class CreakingEntityModel extends EntityModel<CreakingEntityRenderState> 
                 .cuboid(3.0F, -13.0F, 0.0F, 9.0F, 14.0F, 0.0F)
                 .uv(34, 12)
                 .cuboid(-12.0F, -14.0F, 0.0F, 9.0F, 14.0F, 0.0F),
-            ModelTransform.pivot(-3.0F, -11.0F, 0.0F)
+            ModelTransform.origin(-3.0F, -11.0F, 0.0F)
         );
         modelPartData3.addChild(
             EntityModelPartNames.BODY,
             ModelPartBuilder.create().uv(0, 16).cuboid(0.0F, -3.0F, -3.0F, 6.0F, 13.0F, 5.0F).uv(24, 0).cuboid(-6.0F, -4.0F, -3.0F, 6.0F, 7.0F, 5.0F),
-            ModelTransform.pivot(0.0F, -7.0F, 1.0F)
+            ModelTransform.origin(0.0F, -7.0F, 1.0F)
         );
         modelPartData3.addChild(
             EntityModelPartNames.RIGHT_ARM,
             ModelPartBuilder.create().uv(22, 13).cuboid(-2.0F, -1.5F, -1.5F, 3.0F, 21.0F, 3.0F).uv(46, 0).cuboid(-2.0F, 19.5F, -1.5F, 3.0F, 4.0F, 3.0F),
-            ModelTransform.pivot(-7.0F, -9.5F, 1.5F)
+            ModelTransform.origin(-7.0F, -9.5F, 1.5F)
         );
         modelPartData3.addChild(
             EntityModelPartNames.LEFT_ARM,
@@ -65,12 +65,12 @@ public class CreakingEntityModel extends EntityModel<CreakingEntityRenderState> 
                 .cuboid(0.0F, -5.0F, -1.5F, 3.0F, 4.0F, 3.0F)
                 .uv(52, 19)
                 .cuboid(0.0F, 15.0F, -1.5F, 3.0F, 4.0F, 3.0F),
-            ModelTransform.pivot(6.0F, -9.0F, 0.5F)
+            ModelTransform.origin(6.0F, -9.0F, 0.5F)
         );
         modelPartData2.addChild(
             EntityModelPartNames.LEFT_LEG,
             ModelPartBuilder.create().uv(42, 40).cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 16.0F, 3.0F).uv(45, 55).cuboid(-1.5F, 15.7F, -4.5F, 5.0F, 0.0F, 9.0F),
-            ModelTransform.pivot(1.5F, -16.0F, 0.5F)
+            ModelTransform.origin(1.5F, -16.0F, 0.5F)
         );
         modelPartData2.addChild(
             EntityModelPartNames.RIGHT_LEG,
@@ -81,7 +81,7 @@ public class CreakingEntityModel extends EntityModel<CreakingEntityRenderState> 
                 .cuboid(-5.0F, 17.2F, -4.5F, 5.0F, 0.0F, 9.0F)
                 .uv(12, 34)
                 .cuboid(-3.0F, -4.5F, -1.5F, 3.0F, 3.0F, 3.0F),
-            ModelTransform.pivot(-1.0F, -17.5F, 0.5F)
+            ModelTransform.origin(-1.0F, -17.5F, 0.5F)
         );
         return modelData;
     }
@@ -94,10 +94,10 @@ public class CreakingEntityModel extends EntityModel<CreakingEntityRenderState> 
     public void setAngles(CreakingEntityRenderState creakingEntityRenderState) {
         super.setAngles(creakingEntityRenderState);
         this.head.pitch = creakingEntityRenderState.pitch * (float) (Math.PI / 180.0);
-        this.head.yaw = creakingEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
+        this.head.yaw = creakingEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
         if (creakingEntityRenderState.unrooted) {
             this.animateWalking(
-                CreakingAnimations.WALKING, creakingEntityRenderState.limbFrequency, creakingEntityRenderState.limbAmplitudeMultiplier, 1.0F, 1.0F
+                CreakingAnimations.WALKING, creakingEntityRenderState.limbSwingAnimationProgress, creakingEntityRenderState.limbSwingAmplitude, 1.0F, 1.0F
             );
         }
 

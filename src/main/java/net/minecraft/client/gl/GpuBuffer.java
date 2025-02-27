@@ -10,10 +10,10 @@ public abstract class GpuBuffer implements AutoCloseable {
     private final GlUsage usage;
     public int size;
 
-    public GpuBuffer(GlBufferTarget glBufferTarget, GlUsage glUsage, int i) {
-        this.target = glBufferTarget;
-        this.size = i;
-        this.usage = glUsage;
+    public GpuBuffer(GlBufferTarget target, GlUsage usage, int size) {
+        this.target = target;
+        this.size = size;
+        this.usage = usage;
     }
 
     public int getSize() {
@@ -24,15 +24,17 @@ public abstract class GpuBuffer implements AutoCloseable {
         return this.target;
     }
 
-    public GlUsage method_68343() {
+    public GlUsage getUsage() {
         return this.usage;
     }
+
+    public abstract boolean method_68668();
 
     @Override
     public abstract void close();
 
     @Environment(EnvType.CLIENT)
-    public interface class_10858 extends AutoCloseable {
+    public interface ReadResult extends AutoCloseable {
         ByteBuffer getBuf();
 
         @Override

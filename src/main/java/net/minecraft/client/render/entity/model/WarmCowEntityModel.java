@@ -36,7 +36,7 @@ public class WarmCowEntityModel extends CowEntityModel {
                     .mirrored()
                     .cuboid(6.0F, -5.0F, -5.0F, 2.0F, 2.0F, 2.0F)
                     .mirrored(false),
-                ModelTransform.pivot(0.0F, 4.0F, -8.0F)
+                ModelTransform.origin(0.0F, 4.0F, -8.0F)
             );
         return TexturedModelData.of(modelData, 64, 64);
     }

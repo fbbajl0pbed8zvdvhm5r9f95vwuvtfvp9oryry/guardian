@@ -61,12 +61,12 @@ public class ItemStringReader {
     static final Function<SuggestionsBuilder, CompletableFuture<Suggestions>> SUGGEST_DEFAULT = SuggestionsBuilder::buildFuture;
     final RegistryWrapper.Impl<Item> itemRegistry;
     final RegistryOps<Object> ops;
-    final StringNbtReader<Object> field_57954;
+    final StringNbtReader<Object> snbtReader;
 
     public ItemStringReader(RegistryWrapper.WrapperLookup registries) {
         this.itemRegistry = registries.getOrThrow(RegistryKeys.ITEM);
         this.ops = registries.getOps(JavaOps.INSTANCE);
-        this.field_57954 = StringNbtReader.method_68662(this.ops);
+        this.snbtReader = StringNbtReader.fromOps(this.ops);
     }
 
     public ItemStringReader.ItemResult consume(StringReader reader) throws CommandSyntaxException {
@@ -199,7 +199,7 @@ public class ItemStringReader {
                     this.reader.expect('=');
                     this.callbacks.setSuggestor(ItemStringReader.SUGGEST_DEFAULT);
                     this.reader.skipWhitespace();
-                    this.readComponentValue(ItemStringReader.this.field_57954, ItemStringReader.this.ops, componentType2);
+                    this.readComponentValue(ItemStringReader.this.snbtReader, ItemStringReader.this.ops, componentType2);
                     this.reader.skipWhitespace();
                 }
 
@@ -236,13 +236,13 @@ public class ItemStringReader {
             throw ItemStringReader.UNKNOWN_COMPONENT_EXCEPTION.createWithContext(reader, identifier);
         }
 
-        private <T, O> void readComponentValue(StringNbtReader<O> stringNbtReader, RegistryOps<O> registryOps, ComponentType<T> componentType) throws CommandSyntaxException {
+        private <T, O> void readComponentValue(StringNbtReader<O> snbtReader, RegistryOps<O> ops, ComponentType<T> type) throws CommandSyntaxException {
             int i = this.reader.getCursor();
-            O object = stringNbtReader.readAsArgument(this.reader);
-            DataResult<T> dataResult = componentType.getCodecOrThrow().parse(registryOps, object);
-            this.callbacks.onComponentAdded(componentType, dataResult.getOrThrow(error -> {
+            O object = snbtReader.readAsArgument(this.reader);
+            DataResult<T> dataResult = type.getCodecOrThrow().parse(ops, object);
+            this.callbacks.onComponentAdded(type, dataResult.getOrThrow(error -> {
                 this.reader.setCursor(i);
-                return ItemStringReader.MALFORMED_COMPONENT_EXCEPTION.createWithContext(this.reader, componentType.toString(), error);
+                return ItemStringReader.MALFORMED_COMPONENT_EXCEPTION.createWithContext(this.reader, type.toString(), error);
             }));
         }
 

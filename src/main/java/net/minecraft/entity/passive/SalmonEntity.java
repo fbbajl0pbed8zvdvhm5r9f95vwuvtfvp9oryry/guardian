@@ -72,7 +72,7 @@ public class SalmonEntity extends SchoolingFishEntity {
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
-        builder.add(VARIANT, SalmonEntity.Variant.field_57618.getIndex());
+        builder.add(VARIANT, SalmonEntity.Variant.DEFAULT.getIndex());
     }
 
     @Override
@@ -92,7 +92,7 @@ public class SalmonEntity extends SchoolingFishEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setVariant(nbt.get("type", SalmonEntity.Variant.CODEC).orElse(SalmonEntity.Variant.field_57618));
+        this.setVariant(nbt.get("type", SalmonEntity.Variant.CODEC).orElse(SalmonEntity.Variant.DEFAULT));
     }
 
     @Override
@@ -156,7 +156,7 @@ public class SalmonEntity extends SchoolingFishEntity {
         MEDIUM("medium", 1, 1.0F),
         LARGE("large", 2, 1.5F);
 
-        public static final SalmonEntity.Variant field_57618 = MEDIUM;
+        public static final SalmonEntity.Variant DEFAULT = MEDIUM;
         public static final StringIdentifiable.EnumCodec<SalmonEntity.Variant> CODEC = StringIdentifiable.createCodec(SalmonEntity.Variant::values);
         static final IntFunction<SalmonEntity.Variant> FROM_INDEX = ValueLists.createIndexToValueFunction(
             SalmonEntity.Variant::getIndex, values(), ValueLists.OutOfBoundsHandling.CLAMP

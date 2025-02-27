@@ -7,15 +7,15 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10889;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.WorldRenderer;
-import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.BakedQuad;
+import net.minecraft.client.render.model.BlockModelPart;
+import net.minecraft.client.render.model.BlockStateModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashException;
@@ -41,7 +41,14 @@ public class BlockModelRenderer {
     }
 
     public void render(
-        BlockRenderView world, List<class_10889> list, BlockState state, BlockPos pos, MatrixStack matrices, VertexConsumer vertexConsumer, boolean cull, int i
+        BlockRenderView world,
+        List<BlockModelPart> list,
+        BlockState state,
+        BlockPos pos,
+        MatrixStack matrices,
+        VertexConsumer vertexConsumer,
+        boolean cull,
+        int i
     ) {
         if (!list.isEmpty()) {
             boolean bl = MinecraftClient.isAmbientOcclusionEnabled() && state.getLuminance() == 0 && list.getFirst().useAmbientOcclusion();
@@ -64,22 +71,29 @@ public class BlockModelRenderer {
     }
 
     public void renderSmooth(
-        BlockRenderView world, List<class_10889> list, BlockState state, BlockPos pos, MatrixStack matrices, VertexConsumer vertexConsumer, boolean cull, int i
+        BlockRenderView world,
+        List<BlockModelPart> list,
+        BlockState state,
+        BlockPos pos,
+        MatrixStack matrices,
+        VertexConsumer vertexConsumer,
+        boolean cull,
+        int i
     ) {
         float[] fs = new float[DIRECTIONS.length * 2];
         BitSet bitSet = new BitSet(3);
         BlockModelRenderer.AmbientOcclusionCalculator ambientOcclusionCalculator = new BlockModelRenderer.AmbientOcclusionCalculator();
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (class_10889 lvt14 : list) {
+        for (BlockModelPart blockModelPart : list) {
             for (Direction direction : DIRECTIONS) {
-                List<BakedQuad> list2 = lvt14.method_68509(direction);
+                List<BakedQuad> list2 = blockModelPart.getQuads(direction);
                 if (!list2.isEmpty() && (!cull || Block.shouldDrawSide(state, world.getBlockState(mutable.set(pos, direction)), direction))) {
                     this.renderQuadsSmooth(world, state, pos, matrices, vertexConsumer, list2, fs, bitSet, ambientOcclusionCalculator, i);
                 }
             }
 
-            List<BakedQuad> list3 = lvt14.method_68509(null);
+            List<BakedQuad> list3 = blockModelPart.getQuads(null);
             if (!list3.isEmpty()) {
                 this.renderQuadsSmooth(world, state, pos, matrices, vertexConsumer, list3, fs, bitSet, ambientOcclusionCalculator, i);
             }
@@ -87,14 +101,21 @@ public class BlockModelRenderer {
     }
 
     public void renderFlat(
-        BlockRenderView world, List<class_10889> list, BlockState state, BlockPos pos, MatrixStack matrices, VertexConsumer vertexConsumer, boolean cull, int i
+        BlockRenderView world,
+        List<BlockModelPart> list,
+        BlockState state,
+        BlockPos pos,
+        MatrixStack matrices,
+        VertexConsumer vertexConsumer,
+        boolean cull,
+        int i
     ) {
         BitSet bitSet = new BitSet(3);
         BlockPos.Mutable mutable = pos.mutableCopy();
 
-        for (class_10889 lvt12 : list) {
+        for (BlockModelPart blockModelPart : list) {
             for (Direction direction : DIRECTIONS) {
-                List<BakedQuad> list2 = lvt12.method_68509(direction);
+                List<BakedQuad> list2 = blockModelPart.getQuads(direction);
                 if (!list2.isEmpty()) {
                     mutable.set(pos, direction);
                     if (!cull || Block.shouldDrawSide(state, world.getBlockState(mutable), direction)) {
@@ -104,7 +125,7 @@ public class BlockModelRenderer {
                 }
             }
 
-            List<BakedQuad> list3 = lvt12.method_68509(null);
+            List<BakedQuad> list3 = blockModelPart.getQuads(null);
             if (!list3.isEmpty()) {
                 this.renderQuadsFlat(world, state, pos, -1, i, true, matrices, vertexConsumer, list3, bitSet);
             }
@@ -251,13 +272,13 @@ public class BlockModelRenderer {
         }
     }
 
-    public void render(MatrixStack.Entry entry, VertexConsumer vertexConsumer, BakedModel bakedModel, float f, float g, float h, int i, int j) {
-        for (class_10889 lvt10 : bakedModel.method_68512(Random.create(42L))) {
+    public void render(MatrixStack.Entry entry, VertexConsumer vertexConsumer, BlockStateModel blockStateModel, float f, float g, float h, int i, int j) {
+        for (BlockModelPart blockModelPart : blockStateModel.getParts(Random.create(42L))) {
             for (Direction direction : DIRECTIONS) {
-                renderQuads(entry, vertexConsumer, f, g, h, lvt10.method_68509(direction), i, j);
+                renderQuads(entry, vertexConsumer, f, g, h, blockModelPart.getQuads(direction), i, j);
             }
 
-            renderQuads(entry, vertexConsumer, f, g, h, lvt10.method_68509(null), i, j);
+            renderQuads(entry, vertexConsumer, f, g, h, blockModelPart.getQuads(null), i, j);
         }
     }
 

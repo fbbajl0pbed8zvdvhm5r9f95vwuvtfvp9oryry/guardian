@@ -24,7 +24,7 @@ public interface ParsingRule<S, T> {
         @Nullable
         @Override
         public T parse(ParsingState<S> state) {
-            ParseResults parseResults = state.method_68187();
+            ParseResults parseResults = state.getResults();
             parseResults.method_68217();
 
             try {
@@ -41,7 +41,7 @@ public interface ParsingRule<S, T> {
 
         @Override
         default T run(ParsingState<S> state) {
-            return this.run(state.method_68187());
+            return this.run(state.getResults());
         }
     }
 }

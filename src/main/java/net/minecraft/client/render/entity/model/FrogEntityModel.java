@@ -34,77 +34,77 @@ public class FrogEntityModel extends EntityModel<FrogEntityRenderState> {
     public static TexturedModelData getTexturedModelData() {
         ModelData modelData = new ModelData();
         ModelPartData modelPartData = modelData.getRoot();
-        ModelPartData modelPartData2 = modelPartData.addChild(EntityModelPartNames.ROOT, ModelPartBuilder.create(), ModelTransform.pivot(0.0F, 24.0F, 0.0F));
+        ModelPartData modelPartData2 = modelPartData.addChild(EntityModelPartNames.ROOT, ModelPartBuilder.create(), ModelTransform.origin(0.0F, 24.0F, 0.0F));
         ModelPartData modelPartData3 = modelPartData2.addChild(
             EntityModelPartNames.BODY,
             ModelPartBuilder.create().uv(3, 1).cuboid(-3.5F, -2.0F, -8.0F, 7.0F, 3.0F, 9.0F).uv(23, 22).cuboid(-3.5F, -1.0F, -8.0F, 7.0F, 0.0F, 9.0F),
-            ModelTransform.pivot(0.0F, -2.0F, 4.0F)
+            ModelTransform.origin(0.0F, -2.0F, 4.0F)
         );
         ModelPartData modelPartData4 = modelPartData3.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create().uv(23, 13).cuboid(-3.5F, -1.0F, -7.0F, 7.0F, 0.0F, 9.0F).uv(0, 13).cuboid(-3.5F, -2.0F, -7.0F, 7.0F, 3.0F, 9.0F),
-            ModelTransform.pivot(0.0F, -2.0F, -1.0F)
+            ModelTransform.origin(0.0F, -2.0F, -1.0F)
         );
-        ModelPartData modelPartData5 = modelPartData4.addChild(EntityModelPartNames.EYES, ModelPartBuilder.create(), ModelTransform.pivot(-0.5F, 0.0F, 2.0F));
+        ModelPartData modelPartData5 = modelPartData4.addChild(EntityModelPartNames.EYES, ModelPartBuilder.create(), ModelTransform.origin(-0.5F, 0.0F, 2.0F));
         modelPartData5.addChild(
             EntityModelPartNames.RIGHT_EYE,
             ModelPartBuilder.create().uv(0, 0).cuboid(-1.5F, -1.0F, -1.5F, 3.0F, 2.0F, 3.0F),
-            ModelTransform.pivot(-1.5F, -3.0F, -6.5F)
+            ModelTransform.origin(-1.5F, -3.0F, -6.5F)
         );
         modelPartData5.addChild(
             EntityModelPartNames.LEFT_EYE,
             ModelPartBuilder.create().uv(0, 5).cuboid(-1.5F, -1.0F, -1.5F, 3.0F, 2.0F, 3.0F),
-            ModelTransform.pivot(2.5F, -3.0F, -6.5F)
+            ModelTransform.origin(2.5F, -3.0F, -6.5F)
         );
         modelPartData3.addChild(
             EntityModelPartNames.CROAKING_BODY,
             ModelPartBuilder.create().uv(26, 5).cuboid(-3.5F, -0.1F, -2.9F, 7.0F, 2.0F, 3.0F, new Dilation(-0.1F)),
-            ModelTransform.pivot(0.0F, -1.0F, -5.0F)
+            ModelTransform.origin(0.0F, -1.0F, -5.0F)
         );
         ModelPartData modelPartData6 = modelPartData3.addChild(
             EntityModelPartNames.TONGUE,
             ModelPartBuilder.create().uv(17, 13).cuboid(-2.0F, 0.0F, -7.1F, 4.0F, 0.0F, 7.0F),
-            ModelTransform.pivot(0.0F, -1.01F, 1.0F)
+            ModelTransform.origin(0.0F, -1.01F, 1.0F)
         );
         ModelPartData modelPartData7 = modelPartData3.addChild(
             EntityModelPartNames.LEFT_ARM,
             ModelPartBuilder.create().uv(0, 32).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 3.0F, 3.0F),
-            ModelTransform.pivot(4.0F, -1.0F, -6.5F)
+            ModelTransform.origin(4.0F, -1.0F, -6.5F)
         );
         modelPartData7.addChild(
             EntityModelPartNames.LEFT_HAND,
             ModelPartBuilder.create().uv(18, 40).cuboid(-4.0F, 0.01F, -4.0F, 8.0F, 0.0F, 8.0F),
-            ModelTransform.pivot(0.0F, 3.0F, -1.0F)
+            ModelTransform.origin(0.0F, 3.0F, -1.0F)
         );
         ModelPartData modelPartData8 = modelPartData3.addChild(
             EntityModelPartNames.RIGHT_ARM,
             ModelPartBuilder.create().uv(0, 38).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 3.0F, 3.0F),
-            ModelTransform.pivot(-4.0F, -1.0F, -6.5F)
+            ModelTransform.origin(-4.0F, -1.0F, -6.5F)
         );
         modelPartData8.addChild(
             EntityModelPartNames.RIGHT_HAND,
             ModelPartBuilder.create().uv(2, 40).cuboid(-4.0F, 0.01F, -5.0F, 8.0F, 0.0F, 8.0F),
-            ModelTransform.pivot(0.0F, 3.0F, 0.0F)
+            ModelTransform.origin(0.0F, 3.0F, 0.0F)
         );
         ModelPartData modelPartData9 = modelPartData2.addChild(
             EntityModelPartNames.LEFT_LEG,
             ModelPartBuilder.create().uv(14, 25).cuboid(-1.0F, 0.0F, -2.0F, 3.0F, 3.0F, 4.0F),
-            ModelTransform.pivot(3.5F, -3.0F, 4.0F)
+            ModelTransform.origin(3.5F, -3.0F, 4.0F)
         );
         modelPartData9.addChild(
             EntityModelPartNames.LEFT_FOOT,
             ModelPartBuilder.create().uv(2, 32).cuboid(-4.0F, 0.01F, -4.0F, 8.0F, 0.0F, 8.0F),
-            ModelTransform.pivot(2.0F, 3.0F, 0.0F)
+            ModelTransform.origin(2.0F, 3.0F, 0.0F)
         );
         ModelPartData modelPartData10 = modelPartData2.addChild(
             EntityModelPartNames.RIGHT_LEG,
             ModelPartBuilder.create().uv(0, 25).cuboid(-2.0F, 0.0F, -2.0F, 3.0F, 3.0F, 4.0F),
-            ModelTransform.pivot(-3.5F, -3.0F, 4.0F)
+            ModelTransform.origin(-3.5F, -3.0F, 4.0F)
         );
         modelPartData10.addChild(
             EntityModelPartNames.RIGHT_FOOT,
             ModelPartBuilder.create().uv(18, 32).cuboid(-4.0F, 0.01F, -4.0F, 8.0F, 0.0F, 8.0F),
-            ModelTransform.pivot(-2.0F, 3.0F, 0.0F)
+            ModelTransform.origin(-2.0F, 3.0F, 0.0F)
         );
         return TexturedModelData.of(modelData, 48, 48);
     }
@@ -115,9 +115,9 @@ public class FrogEntityModel extends EntityModel<FrogEntityRenderState> {
         this.animate(frogEntityRenderState.croakingAnimationState, FrogAnimations.CROAKING, frogEntityRenderState.age);
         this.animate(frogEntityRenderState.usingTongueAnimationState, FrogAnimations.USING_TONGUE, frogEntityRenderState.age);
         if (frogEntityRenderState.insideWaterOrBubbleColumn) {
-            this.animateWalking(FrogAnimations.SWIMMING, frogEntityRenderState.limbFrequency, frogEntityRenderState.limbAmplitudeMultiplier, 1.0F, 2.5F);
+            this.animateWalking(FrogAnimations.SWIMMING, frogEntityRenderState.limbSwingAnimationProgress, frogEntityRenderState.limbSwingAmplitude, 1.0F, 2.5F);
         } else {
-            this.animateWalking(FrogAnimations.WALKING, frogEntityRenderState.limbFrequency, frogEntityRenderState.limbAmplitudeMultiplier, 1.5F, 2.5F);
+            this.animateWalking(FrogAnimations.WALKING, frogEntityRenderState.limbSwingAnimationProgress, frogEntityRenderState.limbSwingAmplitude, 1.5F, 2.5F);
         }
 
         this.animate(frogEntityRenderState.idlingInWaterAnimationState, FrogAnimations.IDLING_IN_WATER, frogEntityRenderState.age);

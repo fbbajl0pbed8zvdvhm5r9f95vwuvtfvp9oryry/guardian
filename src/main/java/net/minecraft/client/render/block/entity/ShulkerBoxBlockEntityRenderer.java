@@ -72,7 +72,7 @@ public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<Shulke
         }
 
         public void animateLid(float openness) {
-            this.lid.setPivot(0.0F, 24.0F - openness * 0.5F * 16.0F, 0.0F);
+            this.lid.setOrigin(0.0F, 24.0F - openness * 0.5F * 16.0F, 0.0F);
             this.lid.yaw = 270.0F * openness * (float) (Math.PI / 180.0);
         }
     }

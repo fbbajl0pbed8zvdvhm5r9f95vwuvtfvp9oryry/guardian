@@ -78,7 +78,7 @@ public class BlockStatesLoader {
                     }
 
                     return Util.combineSafe(list).thenApply(definitions -> {
-                        Map<BlockState, BakedModel.GroupableModel> map = new IdentityHashMap<>();
+                        Map<BlockState, BlockStateModel.UnbakedGrouped> map = new IdentityHashMap<>();
 
                         for (BlockStatesLoader.LoadedModels loadedModels : definitions) {
                             if (loadedModels != null) {
@@ -95,7 +95,7 @@ public class BlockStatesLoader {
     private static BlockStatesLoader.LoadedModels combine(
         Identifier id, StateManager<Block, BlockState> stateManager, List<BlockStatesLoader.LoadedBlockStateDefinition> definitions
     ) {
-        Map<BlockState, BakedModel.GroupableModel> map = new IdentityHashMap<>();
+        Map<BlockState, BlockStateModel.UnbakedGrouped> map = new IdentityHashMap<>();
 
         for (BlockStatesLoader.LoadedBlockStateDefinition loadedBlockStateDefinition : definitions) {
             map.putAll(loadedBlockStateDefinition.contents.parse(stateManager, () -> id + "/" + loadedBlockStateDefinition.source));
@@ -109,7 +109,7 @@ public class BlockStatesLoader {
     }
 
     @Environment(EnvType.CLIENT)
-    public record LoadedModels(Map<BlockState, BakedModel.GroupableModel> models) {
+    public record LoadedModels(Map<BlockState, BlockStateModel.UnbakedGrouped> models) {
     }
 }
 

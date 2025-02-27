@@ -63,7 +63,7 @@ public class WolfEntityModel extends EntityModel<WolfEntityRenderState> {
         ModelData modelData = new ModelData();
         ModelPartData modelPartData = modelData.getRoot();
         float f = 13.5F;
-        ModelPartData modelPartData2 = modelPartData.addChild(EntityModelPartNames.HEAD, ModelPartBuilder.create(), ModelTransform.pivot(-1.0F, 13.5F, -7.0F));
+        ModelPartData modelPartData2 = modelPartData.addChild(EntityModelPartNames.HEAD, ModelPartBuilder.create(), ModelTransform.origin(-1.0F, 13.5F, -7.0F));
         modelPartData2.addChild(
             "real_head",
             ModelPartBuilder.create()
@@ -88,10 +88,10 @@ public class WolfEntityModel extends EntityModel<WolfEntityRenderState> {
             ModelTransform.of(-1.0F, 14.0F, -3.0F, (float) (Math.PI / 2), 0.0F, 0.0F)
         );
         ModelPartBuilder modelPartBuilder = ModelPartBuilder.create().uv(0, 18).cuboid(0.0F, 0.0F, -1.0F, 2.0F, 8.0F, 2.0F, dilation);
-        modelPartData.addChild(EntityModelPartNames.RIGHT_HIND_LEG, modelPartBuilder, ModelTransform.pivot(-2.5F, 16.0F, 7.0F));
-        modelPartData.addChild(EntityModelPartNames.LEFT_HIND_LEG, modelPartBuilder, ModelTransform.pivot(0.5F, 16.0F, 7.0F));
-        modelPartData.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder, ModelTransform.pivot(-2.5F, 16.0F, -4.0F));
-        modelPartData.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder, ModelTransform.pivot(0.5F, 16.0F, -4.0F));
+        modelPartData.addChild(EntityModelPartNames.RIGHT_HIND_LEG, modelPartBuilder, ModelTransform.origin(-2.5F, 16.0F, 7.0F));
+        modelPartData.addChild(EntityModelPartNames.LEFT_HIND_LEG, modelPartBuilder, ModelTransform.origin(0.5F, 16.0F, 7.0F));
+        modelPartData.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder, ModelTransform.origin(-2.5F, 16.0F, -4.0F));
+        modelPartData.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder, ModelTransform.origin(0.5F, 16.0F, -4.0F));
         ModelPartData modelPartData3 = modelPartData.addChild(
             EntityModelPartNames.TAIL, ModelPartBuilder.create(), ModelTransform.of(-1.0F, 12.0F, 8.0F, (float) (Math.PI / 5), 0.0F, 0.0F)
         );
@@ -101,8 +101,8 @@ public class WolfEntityModel extends EntityModel<WolfEntityRenderState> {
 
     public void setAngles(WolfEntityRenderState wolfEntityRenderState) {
         super.setAngles(wolfEntityRenderState);
-        float f = wolfEntityRenderState.limbFrequency;
-        float g = wolfEntityRenderState.limbAmplitudeMultiplier;
+        float f = wolfEntityRenderState.limbSwingAnimationProgress;
+        float g = wolfEntityRenderState.limbSwingAmplitude;
         if (wolfEntityRenderState.angerTime) {
             this.tail.yaw = 0.0F;
         } else {
@@ -111,26 +111,26 @@ public class WolfEntityModel extends EntityModel<WolfEntityRenderState> {
 
         if (wolfEntityRenderState.inSittingPose) {
             float h = wolfEntityRenderState.ageScale;
-            this.neck.pivotY += 2.0F * h;
+            this.neck.originY += 2.0F * h;
             this.neck.pitch = (float) (Math.PI * 2.0 / 5.0);
             this.neck.yaw = 0.0F;
-            this.torso.pivotY += 4.0F * h;
-            this.torso.pivotZ -= 2.0F * h;
+            this.torso.originY += 4.0F * h;
+            this.torso.originZ -= 2.0F * h;
             this.torso.pitch = (float) (Math.PI / 4);
-            this.tail.pivotY += 9.0F * h;
-            this.tail.pivotZ -= 2.0F * h;
-            this.rightHindLeg.pivotY += 6.7F * h;
-            this.rightHindLeg.pivotZ -= 5.0F * h;
+            this.tail.originY += 9.0F * h;
+            this.tail.originZ -= 2.0F * h;
+            this.rightHindLeg.originY += 6.7F * h;
+            this.rightHindLeg.originZ -= 5.0F * h;
             this.rightHindLeg.pitch = (float) (Math.PI * 3.0 / 2.0);
-            this.leftHindLeg.pivotY += 6.7F * h;
-            this.leftHindLeg.pivotZ -= 5.0F * h;
+            this.leftHindLeg.originY += 6.7F * h;
+            this.leftHindLeg.originZ -= 5.0F * h;
             this.leftHindLeg.pitch = (float) (Math.PI * 3.0 / 2.0);
             this.rightFrontLeg.pitch = 5.811947F;
-            this.rightFrontLeg.pivotX += 0.01F * h;
-            this.rightFrontLeg.pivotY += 1.0F * h;
+            this.rightFrontLeg.originX += 0.01F * h;
+            this.rightFrontLeg.originY += 1.0F * h;
             this.leftFrontLeg.pitch = 5.811947F;
-            this.leftFrontLeg.pivotX -= 0.01F * h;
-            this.leftFrontLeg.pivotY += 1.0F * h;
+            this.leftFrontLeg.originX -= 0.01F * h;
+            this.leftFrontLeg.originY += 1.0F * h;
         } else {
             this.rightHindLeg.pitch = MathHelper.cos(f * 0.6662F) * 1.4F * g;
             this.leftHindLeg.pitch = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g;
@@ -143,7 +143,7 @@ public class WolfEntityModel extends EntityModel<WolfEntityRenderState> {
         this.torso.roll = wolfEntityRenderState.getRoll(-0.16F);
         this.realTail.roll = wolfEntityRenderState.getRoll(-0.2F);
         this.head.pitch = wolfEntityRenderState.pitch * (float) (Math.PI / 180.0);
-        this.head.yaw = wolfEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
+        this.head.yaw = wolfEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
         this.tail.pitch = wolfEntityRenderState.tailAngle;
     }
 }

@@ -81,11 +81,11 @@ public class VegetationConfiguredFeatures {
     public static final RegistryKey<ConfiguredFeature<?, ?>> TREES_FLOWER_FOREST = ConfiguredFeatures.of("trees_flower_forest");
     public static final RegistryKey<ConfiguredFeature<?, ?>> MEADOW_TREES = ConfiguredFeatures.of("meadow_trees");
     public static final RegistryKey<ConfiguredFeature<?, ?>> TREES_TAIGA = ConfiguredFeatures.of("trees_taiga");
-    public static final RegistryKey<ConfiguredFeature<?, ?>> field_57966 = ConfiguredFeatures.of("trees_badlands");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> TREES_BADLANDS = ConfiguredFeatures.of("trees_badlands");
     public static final RegistryKey<ConfiguredFeature<?, ?>> TREES_GROVE = ConfiguredFeatures.of("trees_grove");
     public static final RegistryKey<ConfiguredFeature<?, ?>> TREES_SAVANNA = ConfiguredFeatures.of("trees_savanna");
-    public static final RegistryKey<ConfiguredFeature<?, ?>> field_57967 = ConfiguredFeatures.of("trees_snowy");
-    public static final RegistryKey<ConfiguredFeature<?, ?>> field_57968 = ConfiguredFeatures.of("trees_birch");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> TREES_SNOWY = ConfiguredFeatures.of("trees_snowy");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> TREES_BIRCH = ConfiguredFeatures.of("trees_birch");
     public static final RegistryKey<ConfiguredFeature<?, ?>> BIRCH_TALL = ConfiguredFeatures.of("birch_tall");
     public static final RegistryKey<ConfiguredFeature<?, ?>> TREES_WINDSWEPT_HILLS = ConfiguredFeatures.of("trees_windswept_hills");
     public static final RegistryKey<ConfiguredFeature<?, ?>> TREES_WATER = ConfiguredFeatures.of("trees_water");
@@ -98,7 +98,7 @@ public class VegetationConfiguredFeatures {
     public static final RegistryKey<ConfiguredFeature<?, ?>> BAMBOO_VEGETATION = ConfiguredFeatures.of("bamboo_vegetation");
     public static final RegistryKey<ConfiguredFeature<?, ?>> MUSHROOM_ISLAND_VEGETATION = ConfiguredFeatures.of("mushroom_island_vegetation");
     public static final RegistryKey<ConfiguredFeature<?, ?>> MANGROVE_VEGETATION = ConfiguredFeatures.of("mangrove_vegetation");
-    private static final float field_57969 = 80.0F;
+    private static final float FALLEN_TREE_RARITY = 80.0F;
 
     private static RandomPatchFeatureConfig createRandomPatchFeatureConfig(BlockStateProvider block, int tries) {
         return ConfiguredFeatures.createRandomPatchFeatureConfig(tries, PlacedFeatures.createEntry(Feature.SIMPLE_BLOCK, new SimpleBlockFeatureConfig(block)));
@@ -142,11 +142,11 @@ public class VegetationConfiguredFeatures {
         RegistryEntry<PlacedFeature> registryEntry33 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.DARK_OAK_LEAF_LITTER);
         RegistryEntry<PlacedFeature> registryEntry34 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.BIRCH_LEAF_LITTER);
         RegistryEntry<PlacedFeature> registryEntry35 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.FANCY_OAK_LEAF_LITTER);
-        RegistryEntry<PlacedFeature> registryEntry36 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.field_57970);
-        RegistryEntry<PlacedFeature> registryEntry37 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.field_57971);
-        RegistryEntry<PlacedFeature> registryEntry38 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.field_57972);
-        RegistryEntry<PlacedFeature> registryEntry39 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.field_57974);
-        RegistryEntry<PlacedFeature> registryEntry40 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.field_57973);
+        RegistryEntry<PlacedFeature> registryEntry36 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.FALLEN_OAK_TREE);
+        RegistryEntry<PlacedFeature> registryEntry37 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.FALLEN_BIRCH_TREE);
+        RegistryEntry<PlacedFeature> registryEntry38 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.FALLEN_SUPER_BIRCH_TREE);
+        RegistryEntry<PlacedFeature> registryEntry39 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.FALLEN_JUNGLE_TREE);
+        RegistryEntry<PlacedFeature> registryEntry40 = registryEntryLookup2.getOrThrow(TreePlacedFeatures.FALLEN_SPRUCE_TREE);
         ConfiguredFeatures.register(featureRegisterable, BAMBOO_NO_PODZOL, Feature.BAMBOO, new ProbabilityConfig(0.0F));
         ConfiguredFeatures.register(featureRegisterable, BAMBOO_SOME_PODZOL, Feature.BAMBOO, new ProbabilityConfig(0.2F));
         ConfiguredFeatures.register(featureRegisterable, VINES, Feature.VINES);
@@ -643,7 +643,7 @@ public class VegetationConfiguredFeatures {
         );
         ConfiguredFeatures.register(
             featureRegisterable,
-            field_57966,
+            TREES_BADLANDS,
             Feature.RANDOM_SELECTOR,
             new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry36, 0.0125F)), registryEntry32)
         );
@@ -661,13 +661,13 @@ public class VegetationConfiguredFeatures {
         );
         ConfiguredFeatures.register(
             featureRegisterable,
-            field_57967,
+            TREES_SNOWY,
             Feature.RANDOM_SELECTOR,
             new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry40, 0.0125F)), registryEntry13)
         );
         ConfiguredFeatures.register(
             featureRegisterable,
-            field_57968,
+            TREES_BIRCH,
             Feature.RANDOM_SELECTOR,
             new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry37, 0.0125F)), registryEntry17)
         );

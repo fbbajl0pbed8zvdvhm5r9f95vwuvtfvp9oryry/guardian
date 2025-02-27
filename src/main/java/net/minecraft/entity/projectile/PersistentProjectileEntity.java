@@ -55,11 +55,11 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     private static final int field_54968 = 7;
     private static final float field_55017 = 0.6F;
     private static final float DEFAULT_DRAG = 0.99F;
-    private static final short field_57732 = 0;
-    private static final byte field_57733 = 0;
-    private static final boolean field_57734 = false;
-    private static final boolean field_57735 = false;
-    private static final byte field_57736 = 0;
+    private static final short DEFAULT_LIFE = 0;
+    private static final byte DEFAULT_SHAKE = 0;
+    private static final boolean DEFAULT_IN_GROUND = false;
+    private static final boolean DEFAULT_CRITICAL = false;
+    private static final byte DEFAULT_PIERCE_LEVEL = 0;
     private static final TrackedData<Byte> PROJECTILE_FLAGS = DataTracker.registerData(PersistentProjectileEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final TrackedData<Byte> PIERCE_LEVEL = DataTracker.registerData(PersistentProjectileEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final TrackedData<Boolean> IN_GROUND = DataTracker.registerData(PersistentProjectileEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -588,14 +588,14 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        this.life = nbt.method_68565("life", (short)0);
+        this.life = nbt.getShort("life", (short)0);
         this.inBlockState = nbt.get("inBlockState", BlockState.CODEC, registryOps).orElse(null);
-        this.shake = nbt.method_68562("shake", (byte)0) & 255;
-        this.setInGround(nbt.method_68566("inGround", false));
-        this.damage = nbt.method_68563("damage", 2.0);
+        this.shake = nbt.getByte("shake", (byte)0) & 255;
+        this.setInGround(nbt.getBoolean("inGround", false));
+        this.damage = nbt.getDouble("damage", 2.0);
         this.pickupType = nbt.get("pickup", PersistentProjectileEntity.PickupPermission.CODEC).orElse(PersistentProjectileEntity.PickupPermission.DISALLOWED);
-        this.setCritical(nbt.method_68566("crit", false));
-        this.setPierceLevel(nbt.method_68562("PierceLevel", (byte)0));
+        this.setCritical(nbt.getBoolean("crit", false));
+        this.setPierceLevel(nbt.getByte("PierceLevel", (byte)0));
         this.sound = nbt.get("SoundEvent", Registries.SOUND_EVENT.getCodec()).orElse(this.getHitSound());
         this.setStack(nbt.get("item", ItemStack.CODEC, registryOps).orElse(this.getDefaultItemStack()));
         this.weapon = nbt.get("weapon", ItemStack.CODEC, registryOps).orElse(null);

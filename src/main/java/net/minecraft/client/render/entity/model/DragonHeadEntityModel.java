@@ -54,12 +54,12 @@ public class DragonHeadEntityModel extends SkullBlockEntityModel {
                 .mirrored(false)
                 .cuboid("scale", 3.0F, -12.0F, -4.0F, 2, 4, 6, 0, 0)
                 .cuboid("nostril", 3.0F, -3.0F, -22.0F, 2, 2, 4, 112, 0),
-            ModelTransform.pivot(0.0F, -7.986666F, 0.0F).scaled(0.75F)
+            ModelTransform.origin(0.0F, -7.986666F, 0.0F).scaled(0.75F)
         );
         modelPartData2.addChild(
             EntityModelPartNames.JAW,
             ModelPartBuilder.create().uv(176, 65).cuboid(EntityModelPartNames.JAW, -6.0F, 0.0F, -16.0F, 12.0F, 4.0F, 16.0F),
-            ModelTransform.pivot(0.0F, 4.0F, -8.0F)
+            ModelTransform.origin(0.0F, 4.0F, -8.0F)
         );
         return TexturedModelData.of(modelData, 256, 256);
     }

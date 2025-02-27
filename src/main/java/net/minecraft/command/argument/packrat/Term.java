@@ -2,7 +2,6 @@ package net.minecraft.command.argument.packrat;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.class_10842;
 
 public interface Term<S> {
     boolean matches(ParsingState<S> state, ParseResults results, Cut cut);
@@ -25,28 +24,28 @@ public interface Term<S> {
         return new Term.OptionalTerm<>(term);
     }
 
-    static <S, T> Term<S> method_68230(class_10842<S, T> lvt0, Symbol<List<T>> symbol) {
-        return method_68231(lvt0, symbol, 0);
+    static <S, T> Term<S> method_68230(ParsingRuleEntry<S, T> parsingRuleEntry, Symbol<List<T>> symbol) {
+        return method_68231(parsingRuleEntry, symbol, 0);
     }
 
-    static <S, T> Term<S> method_68231(class_10842<S, T> lvt0, Symbol<List<T>> symbol, int i) {
-        return new Term.class_10844<>(lvt0, symbol, i);
+    static <S, T> Term<S> method_68231(ParsingRuleEntry<S, T> parsingRuleEntry, Symbol<List<T>> symbol, int i) {
+        return new Term.class_10844<>(parsingRuleEntry, symbol, i);
     }
 
-    static <S, T> Term<S> method_68232(class_10842<S, T> lvt0, Symbol<List<T>> symbol, Term<S> term) {
-        return method_68233(lvt0, symbol, term, 0);
+    static <S, T> Term<S> method_68232(ParsingRuleEntry<S, T> parsingRuleEntry, Symbol<List<T>> symbol, Term<S> term) {
+        return method_68233(parsingRuleEntry, symbol, term, 0);
     }
 
-    static <S, T> Term<S> method_68233(class_10842<S, T> lvt0, Symbol<List<T>> symbol, Term<S> term, int i) {
-        return new Term.class_10845<>(lvt0, symbol, term, i, true);
+    static <S, T> Term<S> method_68233(ParsingRuleEntry<S, T> parsingRuleEntry, Symbol<List<T>> symbol, Term<S> term, int i) {
+        return new Term.class_10845<>(parsingRuleEntry, symbol, term, i, true);
     }
 
-    static <S, T> Term<S> method_68235(class_10842<S, T> lvt0, Symbol<List<T>> symbol, Term<S> term) {
-        return method_68236(lvt0, symbol, term, 0);
+    static <S, T> Term<S> method_68235(ParsingRuleEntry<S, T> parsingRuleEntry, Symbol<List<T>> symbol, Term<S> term) {
+        return method_68236(parsingRuleEntry, symbol, term, 0);
     }
 
-    static <S, T> Term<S> method_68236(class_10842<S, T> lvt0, Symbol<List<T>> symbol, Term<S> term, int i) {
-        return new Term.class_10845<>(lvt0, symbol, term, i, false);
+    static <S, T> Term<S> method_68236(ParsingRuleEntry<S, T> parsingRuleEntry, Symbol<List<T>> symbol, Term<S> term, int i) {
+        return new Term.class_10845<>(parsingRuleEntry, symbol, term, i, false);
     }
 
     static <S> Term<S> method_68237(Term<S> term) {
@@ -177,7 +176,7 @@ public interface Term<S> {
         }
     }
 
-    record class_10844<S, T>(class_10842<S, T> element, Symbol<List<T>> listName, int minRepetitions) implements Term<S> {
+    record class_10844<S, T>(ParsingRuleEntry<S, T> element, Symbol<List<T>> listName, int minRepetitions) implements Term<S> {
         @Override
         public boolean matches(ParsingState<S> state, ParseResults results, Cut cut) {
             int i = state.getCursor();
@@ -202,7 +201,7 @@ public interface Term<S> {
         }
     }
 
-    record class_10845<S, T>(class_10842<S, T> element, Symbol<List<T>> listName, Term<S> separator, int minRepetitions, boolean allowTrailingSeparator)
+    record class_10845<S, T>(ParsingRuleEntry<S, T> element, Symbol<List<T>> listName, Term<S> separator, int minRepetitions, boolean allowTrailingSeparator)
         implements Term<S> {
         @Override
         public boolean matches(ParsingState<S> state, ParseResults results, Cut cut) {

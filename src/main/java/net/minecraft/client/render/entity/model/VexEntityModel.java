@@ -61,11 +61,11 @@ public class VexEntityModel extends EntityModel<VexEntityRenderState> implements
     public static TexturedModelData getTexturedModelData() {
         ModelData modelData = new ModelData();
         ModelPartData modelPartData = modelData.getRoot();
-        ModelPartData modelPartData2 = modelPartData.addChild(EntityModelPartNames.ROOT, ModelPartBuilder.create(), ModelTransform.pivot(0.0F, -2.5F, 0.0F));
+        ModelPartData modelPartData2 = modelPartData.addChild(EntityModelPartNames.ROOT, ModelPartBuilder.create(), ModelTransform.origin(0.0F, -2.5F, 0.0F));
         modelPartData2.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create().uv(0, 0).cuboid(-2.5F, -5.0F, -2.5F, 5.0F, 5.0F, 5.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(0.0F, 20.0F, 0.0F)
+            ModelTransform.origin(0.0F, 20.0F, 0.0F)
         );
         ModelPartData modelPartData3 = modelPartData2.addChild(
             EntityModelPartNames.BODY,
@@ -74,34 +74,34 @@ public class VexEntityModel extends EntityModel<VexEntityRenderState> implements
                 .cuboid(-1.5F, 0.0F, -1.0F, 3.0F, 4.0F, 2.0F, new Dilation(0.0F))
                 .uv(0, 16)
                 .cuboid(-1.5F, 1.0F, -1.0F, 3.0F, 5.0F, 2.0F, new Dilation(-0.2F)),
-            ModelTransform.pivot(0.0F, 20.0F, 0.0F)
+            ModelTransform.origin(0.0F, 20.0F, 0.0F)
         );
         modelPartData3.addChild(
             EntityModelPartNames.RIGHT_ARM,
             ModelPartBuilder.create().uv(23, 0).cuboid(-1.25F, -0.5F, -1.0F, 2.0F, 4.0F, 2.0F, new Dilation(-0.1F)),
-            ModelTransform.pivot(-1.75F, 0.25F, 0.0F)
+            ModelTransform.origin(-1.75F, 0.25F, 0.0F)
         );
         modelPartData3.addChild(
             EntityModelPartNames.LEFT_ARM,
             ModelPartBuilder.create().uv(23, 6).cuboid(-0.75F, -0.5F, -1.0F, 2.0F, 4.0F, 2.0F, new Dilation(-0.1F)),
-            ModelTransform.pivot(1.75F, 0.25F, 0.0F)
+            ModelTransform.origin(1.75F, 0.25F, 0.0F)
         );
         modelPartData3.addChild(
             EntityModelPartNames.LEFT_WING,
             ModelPartBuilder.create().uv(16, 14).mirrored().cuboid(0.0F, 0.0F, 0.0F, 0.0F, 5.0F, 8.0F, new Dilation(0.0F)).mirrored(false),
-            ModelTransform.pivot(0.5F, 1.0F, 1.0F)
+            ModelTransform.origin(0.5F, 1.0F, 1.0F)
         );
         modelPartData3.addChild(
             EntityModelPartNames.RIGHT_WING,
             ModelPartBuilder.create().uv(16, 14).cuboid(0.0F, 0.0F, 0.0F, 0.0F, 5.0F, 8.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(-0.5F, 1.0F, 1.0F)
+            ModelTransform.origin(-0.5F, 1.0F, 1.0F)
         );
         return TexturedModelData.of(modelData, 32, 32);
     }
 
     public void setAngles(VexEntityRenderState vexEntityRenderState) {
         super.setAngles(vexEntityRenderState);
-        this.head.yaw = vexEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
+        this.head.yaw = vexEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
         this.head.pitch = vexEntityRenderState.pitch * (float) (Math.PI / 180.0);
         float f = MathHelper.cos(vexEntityRenderState.age * 5.5F * (float) (Math.PI / 180.0)) * 0.1F;
         this.rightArm.roll = (float) (Math.PI / 5) + f;
@@ -148,9 +148,9 @@ public class VexEntityModel extends EntityModel<VexEntityRenderState> implements
     public void setArmAngle(Arm arm, MatrixStack matrices) {
         boolean bl = arm == Arm.RIGHT;
         ModelPart modelPart = bl ? this.rightArm : this.leftArm;
-        this.root.rotate(matrices);
-        this.body.rotate(matrices);
-        modelPart.rotate(matrices);
+        this.root.applyTransform(matrices);
+        this.body.applyTransform(matrices);
+        modelPart.applyTransform(matrices);
         matrices.scale(0.55F, 0.55F, 0.55F);
         this.translateForHand(matrices, bl);
     }

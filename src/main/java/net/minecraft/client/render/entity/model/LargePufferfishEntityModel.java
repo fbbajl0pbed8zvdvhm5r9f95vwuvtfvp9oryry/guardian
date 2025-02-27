@@ -29,17 +29,17 @@ public class LargePufferfishEntityModel extends EntityModel<EntityRenderState> {
         modelPartData.addChild(
             EntityModelPartNames.BODY,
             ModelPartBuilder.create().uv(0, 0).cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F),
-            ModelTransform.pivot(0.0F, 22.0F, 0.0F)
+            ModelTransform.origin(0.0F, 22.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_BLUE_FIN,
             ModelPartBuilder.create().uv(24, 0).cuboid(-2.0F, 0.0F, -1.0F, 2.0F, 1.0F, 2.0F),
-            ModelTransform.pivot(-4.0F, 15.0F, -2.0F)
+            ModelTransform.origin(-4.0F, 15.0F, -2.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_BLUE_FIN,
             ModelPartBuilder.create().uv(24, 3).cuboid(0.0F, 0.0F, -1.0F, 2.0F, 1.0F, 2.0F),
-            ModelTransform.pivot(4.0F, 15.0F, -2.0F)
+            ModelTransform.origin(4.0F, 15.0F, -2.0F)
         );
         modelPartData.addChild(
             "top_front_fin",
@@ -47,7 +47,7 @@ public class LargePufferfishEntityModel extends EntityModel<EntityRenderState> {
             ModelTransform.of(0.0F, 14.0F, -4.0F, (float) (Math.PI / 4), 0.0F, 0.0F)
         );
         modelPartData.addChild(
-            "top_middle_fin", ModelPartBuilder.create().uv(14, 16).cuboid(-4.0F, -1.0F, 0.0F, 8.0F, 1.0F, 1.0F), ModelTransform.pivot(0.0F, 14.0F, 0.0F)
+            "top_middle_fin", ModelPartBuilder.create().uv(14, 16).cuboid(-4.0F, -1.0F, 0.0F, 8.0F, 1.0F, 1.0F), ModelTransform.origin(0.0F, 14.0F, 0.0F)
         );
         modelPartData.addChild(
             "top_back_fin",
@@ -70,7 +70,7 @@ public class LargePufferfishEntityModel extends EntityModel<EntityRenderState> {
             ModelTransform.of(0.0F, 22.0F, -4.0F, (float) (-Math.PI / 4), 0.0F, 0.0F)
         );
         modelPartData.addChild(
-            "bottom_middle_fin", ModelPartBuilder.create().uv(15, 20).cuboid(-4.0F, 0.0F, 0.0F, 8.0F, 1.0F, 0.0F), ModelTransform.pivot(0.0F, 22.0F, 0.0F)
+            "bottom_middle_fin", ModelPartBuilder.create().uv(15, 20).cuboid(-4.0F, 0.0F, 0.0F, 8.0F, 1.0F, 0.0F), ModelTransform.origin(0.0F, 22.0F, 0.0F)
         );
         modelPartData.addChild(
             "bottom_back_fin",

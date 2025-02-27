@@ -64,7 +64,7 @@ public class CamelEntity extends AbstractHorseEntity {
     private static final int field_40133 = 52;
     private static final int field_40134 = 80;
     private static final float field_40135 = 1.43F;
-    private static final long field_57624 = 0L;
+    private static final long DEFAULT_LAST_POSE_TICK = 0L;
     public static final TrackedData<Boolean> DASHING = DataTracker.registerData(CamelEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     public static final TrackedData<Long> LAST_POSE_TICK = DataTracker.registerData(CamelEntity.class, TrackedDataHandlerRegistry.LONG);
     public final AnimationState sittingTransitionAnimationState = new AnimationState();

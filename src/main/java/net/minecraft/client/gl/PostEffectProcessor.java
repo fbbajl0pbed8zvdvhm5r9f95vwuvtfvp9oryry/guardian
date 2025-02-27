@@ -16,9 +16,8 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10878;
-import net.minecraft.class_10883;
 import net.minecraft.client.render.FrameGraphBuilder;
+import net.minecraft.client.render.RenderPass;
 import net.minecraft.client.texture.AbstractTexture;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.Handle;
@@ -73,11 +72,11 @@ public class PostEffectProcessor {
         }
 
         ShaderPipeline shaderPipeline = builder.create();
-        class_10878 lvt5 = RenderSystem.getDevice().method_68451(shaderPipeline);
+        UniformContainer uniformContainer = RenderSystem.getDevice().compileShaderPipelineCachedNoLabel(shaderPipeline);
 
         for (PostEffectPipeline.Uniform uniform2 : pass.uniforms()) {
             String string = uniform2.name();
-            if (!lvt5.method_68422(string)) {
+            if (!uniformContainer.hasUniform(string)) {
                 throw new ShaderLoader.LoadException("Uniform '" + string + "' does not exist for " + identifier);
             }
         }
@@ -107,7 +106,7 @@ public class PostEffectProcessor {
         int textureWidth,
         int textureHeight,
         PostEffectProcessor.FramebufferSet framebufferSet,
-        @Nullable Consumer<class_10883> consumer
+        @Nullable Consumer<RenderPass> consumer
     ) {
         Matrix4f matrix4f = new Matrix4f().setOrtho(0.0F, textureWidth, 0.0F, textureHeight, 0.1F, 1000.0F);
         Map<Identifier, Handle<Framebuffer>> map = new HashMap<>(this.internalTargets.size() + this.externalTargets.size());
@@ -137,7 +136,7 @@ public class PostEffectProcessor {
     }
 
     @Deprecated
-    public void render(Framebuffer framebuffer, ObjectAllocator objectAllocator, @Nullable Consumer<class_10883> consumer) {
+    public void render(Framebuffer framebuffer, ObjectAllocator objectAllocator, @Nullable Consumer<RenderPass> consumer) {
         FrameGraphBuilder frameGraphBuilder = new FrameGraphBuilder();
         PostEffectProcessor.FramebufferSet framebufferSet = PostEffectProcessor.FramebufferSet.singleton(
             MAIN, frameGraphBuilder.createObjectNode("main", framebuffer)

@@ -130,11 +130,11 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
     public static final String HAS_NECTAR_KEY = "HasNectar";
     public static final String FLOWER_POS_KEY = "flower_pos";
     public static final String HIVE_POS_KEY = "hive_pos";
-    public static final boolean field_57600 = false;
-    private static final boolean field_57601 = false;
-    private static final int field_57602 = 0;
-    private static final int field_57603 = 0;
-    private static final int field_57604 = 0;
+    public static final boolean DEFAULT_HAS_NECTAR = false;
+    private static final boolean DEFAULT_HAS_STUNG = false;
+    private static final int DEFAULT_TICKS_SINCE_POLLINATION = 0;
+    private static final int DEFAULT_CANNOT_ENTER_HIVE_TICKS = 0;
+    private static final int DEFAULT_CROPS_GROWN_SINCE_POLLINATION = 0;
     private static final UniformIntProvider ANGER_TIME_RANGE = TimeHelper.betweenSeconds(20, 39);
     @Nullable
     private UUID angryAt;
@@ -222,8 +222,8 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setHasNectar(nbt.method_68566("HasNectar", false));
-        this.setHasStung(nbt.method_68566("HasStung", false));
+        this.setHasNectar(nbt.getBoolean("HasNectar", false));
+        this.setHasStung(nbt.getBoolean("HasStung", false));
         this.ticksSincePollination = nbt.getInt("TicksSincePollination", 0);
         this.cannotEnterHiveTicks = nbt.getInt("CannotEnterHiveTicks", 0);
         this.cropsGrownSincePollination = nbt.getInt("CropsGrownSincePollination", 0);

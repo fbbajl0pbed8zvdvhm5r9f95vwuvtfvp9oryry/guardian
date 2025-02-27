@@ -22,7 +22,7 @@ public class StringNbtReader<T> {
     public static final SimpleCommandExceptionType EXPECTED_COMPOUND = new SimpleCommandExceptionType(Text.translatable("argument.nbt.expected.compound"));
     public static final char COMMA = ',';
     public static final char COLON = ':';
-    private static final StringNbtReader<NbtElement> field_58028 = method_68662(NbtOps.INSTANCE);
+    private static final StringNbtReader<NbtElement> field_58028 = fromOps(NbtOps.INSTANCE);
     public static final Codec<NbtCompound> STRINGIFIED_CODEC = Codec.STRING
         .comapFlatMap(
             snbt -> {
@@ -38,14 +38,14 @@ public class StringNbtReader<T> {
             NbtCompound::toString
         );
     public static final Codec<NbtCompound> NBT_COMPOUND_CODEC = Codec.withAlternative(STRINGIFIED_CODEC, NbtCompound.CODEC);
-    private final ArgumentParser<T> field_58029;
+    private final ArgumentParser<T> parser;
 
-    public StringNbtReader(ArgumentParser<T> argumentParser) {
-        this.field_58029 = argumentParser;
+    public StringNbtReader(ArgumentParser<T> parser) {
+        this.parser = parser;
     }
 
-    public static <T> StringNbtReader<T> method_68662(DynamicOps<T> dynamicOps) {
-        return new StringNbtReader<>(class_10900.method_68618(dynamicOps));
+    public static <T> StringNbtReader<T> fromOps(DynamicOps<T> ops) {
+        return new StringNbtReader<>(class_10900.method_68618(ops));
     }
 
     private static NbtCompound expectCompound(StringReader reader, NbtElement nbtElement) throws CommandSyntaxException {
@@ -66,7 +66,7 @@ public class StringNbtReader<T> {
     }
 
     public T read(StringReader reader) throws CommandSyntaxException {
-        T object = this.field_58029.parse(reader);
+        T object = this.parser.parse(reader);
         reader.skipWhitespace();
         if (reader.canRead()) {
             throw TRAILING.createWithContext(reader);
@@ -76,7 +76,7 @@ public class StringNbtReader<T> {
     }
 
     public T readAsArgument(StringReader reader) throws CommandSyntaxException {
-        return this.field_58029.parse(reader);
+        return this.parser.parse(reader);
     }
 
     public static NbtCompound readCompoundAsArgument(StringReader reader) throws CommandSyntaxException {

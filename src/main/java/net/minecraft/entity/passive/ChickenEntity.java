@@ -54,7 +54,7 @@ public class ChickenEntity extends AnimalEntity {
     private static final TrackedData<RegistryEntry<ChickenVariant>> VARIANT = DataTracker.registerData(
         ChickenEntity.class, TrackedDataHandlerRegistry.CHICKEN_VARIANT
     );
-    private static final boolean field_57605 = false;
+    private static final boolean DEFAULT_HAS_JOCKEY = false;
     public float flapProgress;
     public float maxWingDeviation;
     public float lastMaxWingDeviation;
@@ -184,8 +184,8 @@ public class ChickenEntity extends AnimalEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.hasJockey = nbt.method_68566("IsChickenJockey", false);
-        nbt.getInt("EggLayTime").ifPresent(integer -> this.eggLayTime = integer);
+        this.hasJockey = nbt.getBoolean("IsChickenJockey", false);
+        nbt.getInt("EggLayTime").ifPresent(eggLayTime -> this.eggLayTime = eggLayTime);
         Variants.readVariantFromNbt(nbt, this.getRegistryManager(), RegistryKeys.CHICKEN_VARIANT).ifPresent(this::setVariant);
     }
 

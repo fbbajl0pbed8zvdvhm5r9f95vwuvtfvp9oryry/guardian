@@ -34,7 +34,7 @@ public class PandaEntityModel extends QuadrupedEntityModel<PandaEntityRenderStat
                 .cuboid(EntityModelPartNames.LEFT_EAR, 3.5F, -8.0F, -1.0F, 5.0F, 4.0F, 1.0F)
                 .uv(52, 25)
                 .cuboid(EntityModelPartNames.RIGHT_EAR, -8.5F, -8.0F, -1.0F, 5.0F, 4.0F, 1.0F),
-            ModelTransform.pivot(0.0F, 11.5F, -17.0F)
+            ModelTransform.origin(0.0F, 11.5F, -17.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.BODY,
@@ -44,10 +44,10 @@ public class PandaEntityModel extends QuadrupedEntityModel<PandaEntityRenderStat
         int i = 9;
         int j = 6;
         ModelPartBuilder modelPartBuilder = ModelPartBuilder.create().uv(40, 0).cuboid(-3.0F, 0.0F, -3.0F, 6.0F, 9.0F, 6.0F);
-        modelPartData.addChild(EntityModelPartNames.RIGHT_HIND_LEG, modelPartBuilder, ModelTransform.pivot(-5.5F, 15.0F, 9.0F));
-        modelPartData.addChild(EntityModelPartNames.LEFT_HIND_LEG, modelPartBuilder, ModelTransform.pivot(5.5F, 15.0F, 9.0F));
-        modelPartData.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder, ModelTransform.pivot(-5.5F, 15.0F, -9.0F));
-        modelPartData.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder, ModelTransform.pivot(5.5F, 15.0F, -9.0F));
+        modelPartData.addChild(EntityModelPartNames.RIGHT_HIND_LEG, modelPartBuilder, ModelTransform.origin(-5.5F, 15.0F, 9.0F));
+        modelPartData.addChild(EntityModelPartNames.LEFT_HIND_LEG, modelPartBuilder, ModelTransform.origin(5.5F, 15.0F, 9.0F));
+        modelPartData.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder, ModelTransform.origin(-5.5F, 15.0F, -9.0F));
+        modelPartData.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder, ModelTransform.origin(5.5F, 15.0F, -9.0F));
         return TexturedModelData.of(modelData, 64, 64);
     }
 

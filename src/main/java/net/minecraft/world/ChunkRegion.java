@@ -212,7 +212,7 @@ public class ChunkRegion implements StructureWorldAccess {
         NbtCompound nbtCompound = chunk.getBlockEntityNbt(pos);
         BlockState blockState = chunk.getBlockState(pos);
         if (nbtCompound != null) {
-            if ("DUMMY".equals(nbtCompound.method_68564("id", ""))) {
+            if ("DUMMY".equals(nbtCompound.getString("id", ""))) {
                 if (!blockState.hasBlockEntity()) {
                     return null;
                 }

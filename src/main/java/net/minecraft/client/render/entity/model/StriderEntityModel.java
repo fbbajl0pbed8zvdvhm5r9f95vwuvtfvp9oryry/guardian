@@ -67,17 +67,17 @@ public class StriderEntityModel extends EntityModel<StriderEntityRenderState> {
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_LEG,
             ModelPartBuilder.create().uv(0, 32).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 16.0F, 4.0F),
-            ModelTransform.pivot(-4.0F, 8.0F, 0.0F)
+            ModelTransform.origin(-4.0F, 8.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_LEG,
             ModelPartBuilder.create().uv(0, 55).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 16.0F, 4.0F),
-            ModelTransform.pivot(4.0F, 8.0F, 0.0F)
+            ModelTransform.origin(4.0F, 8.0F, 0.0F)
         );
         ModelPartData modelPartData2 = modelPartData.addChild(
             EntityModelPartNames.BODY,
             ModelPartBuilder.create().uv(0, 0).cuboid(-8.0F, -6.0F, -8.0F, 16.0F, 14.0F, 16.0F),
-            ModelTransform.pivot(0.0F, 1.0F, 0.0F)
+            ModelTransform.origin(0.0F, 1.0F, 0.0F)
         );
         modelPartData2.addChild(
             "right_bottom_bristle",
@@ -114,11 +114,11 @@ public class StriderEntityModel extends EntityModel<StriderEntityRenderState> {
 
     public void setAngles(StriderEntityRenderState striderEntityRenderState) {
         super.setAngles(striderEntityRenderState);
-        float f = striderEntityRenderState.limbFrequency;
-        float g = Math.min(striderEntityRenderState.limbAmplitudeMultiplier, 0.25F);
+        float f = striderEntityRenderState.limbSwingAnimationProgress;
+        float g = Math.min(striderEntityRenderState.limbSwingAmplitude, 0.25F);
         if (!striderEntityRenderState.hasPassengers) {
             this.body.pitch = striderEntityRenderState.pitch * (float) (Math.PI / 180.0);
-            this.body.yaw = striderEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
+            this.body.yaw = striderEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
         } else {
             this.body.pitch = 0.0F;
             this.body.yaw = 0.0F;
@@ -126,14 +126,14 @@ public class StriderEntityModel extends EntityModel<StriderEntityRenderState> {
 
         float h = 1.5F;
         this.body.roll = 0.1F * MathHelper.sin(f * 1.5F) * 4.0F * g;
-        this.body.pivotY = 2.0F;
-        this.body.pivotY = this.body.pivotY - 2.0F * MathHelper.cos(f * 1.5F) * 2.0F * g;
+        this.body.originY = 2.0F;
+        this.body.originY = this.body.originY - 2.0F * MathHelper.cos(f * 1.5F) * 2.0F * g;
         this.leftLeg.pitch = MathHelper.sin(f * 1.5F * 0.5F) * 2.0F * g;
         this.rightLeg.pitch = MathHelper.sin(f * 1.5F * 0.5F + (float) Math.PI) * 2.0F * g;
         this.leftLeg.roll = (float) (Math.PI / 18) * MathHelper.cos(f * 1.5F * 0.5F) * g;
         this.rightLeg.roll = (float) (Math.PI / 18) * MathHelper.cos(f * 1.5F * 0.5F + (float) Math.PI) * g;
-        this.leftLeg.pivotY = 8.0F + 2.0F * MathHelper.sin(f * 1.5F * 0.5F + (float) Math.PI) * 2.0F * g;
-        this.rightLeg.pivotY = 8.0F + 2.0F * MathHelper.sin(f * 1.5F * 0.5F) * 2.0F * g;
+        this.leftLeg.originY = 8.0F + 2.0F * MathHelper.sin(f * 1.5F * 0.5F + (float) Math.PI) * 2.0F * g;
+        this.rightLeg.originY = 8.0F + 2.0F * MathHelper.sin(f * 1.5F * 0.5F) * 2.0F * g;
         this.rightBottomBristle.roll = -1.2217305F;
         this.rightMiddleBristle.roll = -1.134464F;
         this.rightTopBristle.roll = -0.87266463F;

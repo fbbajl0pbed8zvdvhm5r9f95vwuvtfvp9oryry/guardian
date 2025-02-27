@@ -20,7 +20,7 @@ public class FrameGraphBuilder {
     private final List<FrameGraphBuilder.ObjectNode<?>> objectNodes = new ArrayList<>();
     private final List<FrameGraphBuilder.FramePass> passes = new ArrayList<>();
 
-    public RenderPass createPass(String name) {
+    public net.minecraft.client.render.FramePass createPass(String name) {
         FrameGraphBuilder.FramePass framePass = new FrameGraphBuilder.FramePass(this.passes.size(), name);
         this.passes.add(framePass);
         return framePass;
@@ -158,7 +158,7 @@ public class FrameGraphBuilder {
     }
 
     @Environment(EnvType.CLIENT)
-    class FramePass implements RenderPass {
+    class FramePass implements net.minecraft.client.render.FramePass {
         final int id;
         final String name;
         final List<FrameGraphBuilder.Handle<?>> transferredHandles = new ArrayList<>();
@@ -211,7 +211,7 @@ public class FrameGraphBuilder {
         }
 
         @Override
-        public void addRequired(RenderPass pass) {
+        public void addRequired(net.minecraft.client.render.FramePass pass) {
             this.requiredPassIds.set(((FrameGraphBuilder.FramePass)pass).id);
         }
 

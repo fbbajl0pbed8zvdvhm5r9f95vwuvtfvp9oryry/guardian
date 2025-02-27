@@ -52,7 +52,7 @@ public class OcelotEntity extends AnimalEntity {
     public static final double NORMAL_SPEED = 0.8;
     public static final double SPRINTING_SPEED = 1.33;
     private static final TrackedData<Boolean> TRUSTING = DataTracker.registerData(OcelotEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final boolean field_57613 = false;
+    private static final boolean DEFAULT_TRUSTING = false;
     @Nullable
     private OcelotEntity.FleeGoal<PlayerEntity> fleeGoal;
     @Nullable
@@ -81,7 +81,7 @@ public class OcelotEntity extends AnimalEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setTrusting(nbt.method_68566("Trusting", false));
+        this.setTrusting(nbt.getBoolean("Trusting", false));
     }
 
     @Override

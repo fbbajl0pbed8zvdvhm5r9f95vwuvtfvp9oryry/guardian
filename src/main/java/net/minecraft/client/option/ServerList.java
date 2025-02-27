@@ -46,9 +46,9 @@ public class ServerList {
                 return;
             }
 
-            nbtCompound.method_68569("servers").method_68589().forEach(nbtCompoundx -> {
+            nbtCompound.getListOrEmpty("servers").streamCompounds().forEach(nbtCompoundx -> {
                 ServerInfo serverInfo = ServerInfo.fromNbt(nbtCompoundx);
-                if (nbtCompoundx.method_68566("hidden", false)) {
+                if (nbtCompoundx.getBoolean("hidden", false)) {
                     this.hiddenServers.add(serverInfo);
                 } else {
                     this.servers.add(serverInfo);

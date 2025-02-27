@@ -79,7 +79,7 @@ public class ParticleUnflatteningFix extends DataFix {
     @Nullable
     private static <T> Dynamic<T> tryParse(DynamicOps<T> dynamicOps, String string) {
         try {
-            return new Dynamic<>(dynamicOps, StringNbtReader.method_68662(dynamicOps).read(string));
+            return new Dynamic<>(dynamicOps, StringNbtReader.fromOps(dynamicOps).read(string));
         } catch (Exception exception) {
             LOGGER.warn("Failed to parse tag: {}", string, exception);
             return null;

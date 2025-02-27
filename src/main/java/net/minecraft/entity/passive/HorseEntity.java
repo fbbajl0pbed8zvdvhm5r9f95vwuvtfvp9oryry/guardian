@@ -38,7 +38,7 @@ public class HorseEntity extends AbstractHorseEntity {
         .getDimensions()
         .withAttachments(EntityAttachments.builder().add(EntityAttachmentType.PASSENGER, 0.0F, EntityType.HORSE.getHeight() + 0.125F, 0.0F))
         .scaled(0.5F);
-    private static final int field_57634 = 0;
+    private static final int DEFAULT_VARIANT = 0;
 
     public HorseEntity(EntityType<? extends HorseEntity> entityType, World world) {
         super(entityType, world);

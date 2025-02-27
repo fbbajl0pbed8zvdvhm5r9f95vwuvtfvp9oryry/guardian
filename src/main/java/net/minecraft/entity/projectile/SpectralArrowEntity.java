@@ -12,7 +12,7 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.world.World;
 
 public class SpectralArrowEntity extends PersistentProjectileEntity {
-    private static final int field_57744 = 200;
+    private static final int DEFAULT_DURATION = 200;
     private int duration = 200;
 
     public SpectralArrowEntity(EntityType<? extends SpectralArrowEntity> entityType, World world) {

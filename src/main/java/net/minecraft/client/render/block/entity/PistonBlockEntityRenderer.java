@@ -3,7 +3,6 @@ package net.minecraft.client.render.block.entity;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10889;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PistonBlock;
@@ -16,6 +15,7 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.BlockModelRenderer;
 import net.minecraft.client.render.block.BlockRenderManager;
+import net.minecraft.client.render.model.BlockModelPart;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -72,7 +72,7 @@ public class PistonBlockEntityRenderer implements BlockEntityRenderer<PistonBloc
     ) {
         RenderLayer renderLayer = RenderLayers.getMovingBlockLayer(state);
         VertexConsumer vertexConsumer = vertexConsumers.getBuffer(renderLayer);
-        List<class_10889> list = this.manager.getModel(state).method_68512(Random.create(state.getRenderingSeed(pos)));
+        List<BlockModelPart> list = this.manager.getModel(state).getParts(Random.create(state.getRenderingSeed(pos)));
         this.manager.getModelRenderer().render(world, list, state, pos, matrices, vertexConsumer, cull, overlay);
     }
 

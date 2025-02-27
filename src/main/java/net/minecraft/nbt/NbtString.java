@@ -4,7 +4,6 @@ import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 import java.util.Optional;
-import net.minecraft.class_10899;
 import net.minecraft.class_10900;
 import net.minecraft.nbt.scanner.NbtScanner;
 import net.minecraft.nbt.visitor.NbtElementVisitor;
@@ -14,7 +13,7 @@ import net.minecraft.nbt.visitor.StringNbtWriter;
  * Represents an NBT string. Its type is {@value NbtElement#STRING_TYPE}.
  * Instances are immutable.
  */
-public record NbtString(String value) implements class_10899 {
+public record NbtString(String value) implements NbtPrimitive {
     private static final int SIZE = 36;
     public static final NbtType<NbtString> TYPE = new NbtType.OfVariableSize<NbtString>() {
         public NbtString read(DataInput dataInput, NbtSizeTracker nbtSizeTracker) throws IOException {
@@ -101,7 +100,7 @@ public record NbtString(String value) implements class_10899 {
     }
 
     @Override
-    public Optional<String> method_68658() {
+    public Optional<String> asString() {
         return Optional.of(this.value);
     }
 

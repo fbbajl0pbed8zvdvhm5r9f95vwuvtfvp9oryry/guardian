@@ -12,7 +12,7 @@ public class NbtParsingRule<T> implements ParsingRule<StringReader, Dynamic<? ex
 
     public NbtParsingRule(DynamicOps<T> ops) {
         this.ops = ops;
-        this.field_57559 = StringNbtReader.method_68662(ops);
+        this.field_57559 = StringNbtReader.fromOps(ops);
     }
 
     @Nullable

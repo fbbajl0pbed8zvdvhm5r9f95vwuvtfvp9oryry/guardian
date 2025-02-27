@@ -221,12 +221,12 @@ public final class NbtCompound implements NbtElement {
         return this.entries.entrySet();
     }
 
-    public Collection<NbtElement> method_68567() {
+    public Collection<NbtElement> values() {
         return this.entries.values();
     }
 
-    public void method_68561(BiConsumer<String, NbtElement> biConsumer) {
-        this.entries.forEach(biConsumer);
+    public void forEach(BiConsumer<String, NbtElement> entryConsumer) {
+        this.entries.forEach(entryConsumer);
     }
 
     @Override
@@ -382,8 +382,8 @@ public final class NbtCompound implements NbtElement {
         return this.entries.containsKey(key);
     }
 
-    private Optional<NbtElement> method_68570(String string) {
-        return Optional.ofNullable(this.entries.get(string));
+    private Optional<NbtElement> getOptional(String key) {
+        return Optional.ofNullable(this.entries.get(key));
     }
 
     /**
@@ -396,11 +396,20 @@ public final class NbtCompound implements NbtElement {
      * @see AbstractNbtNumber#byteValue()
      */
     public Optional<Byte> getByte(String key) {
-        return this.method_68570(key).flatMap(NbtElement::method_68600);
+        return this.getOptional(key).flatMap(NbtElement::asByte);
     }
 
-    public byte method_68562(String string, byte b) {
-        return this.entries.get(string) instanceof AbstractNbtNumber abstractNbtNumber ? abstractNbtNumber.byteValue() : b;
+    /**
+     * {@return the {@code byte} associated with {@code key}, or {@code fallback} if there is
+     * no number stored with the key}
+     * 
+     * <p>If a non-byte numeric value is stored, this will cast the value.
+     * 
+     * @see #putByte(String, byte)
+     * @see AbstractNbtNumber#byteValue()
+     */
+    public byte getByte(String key, byte fallback) {
+        return this.entries.get(key) instanceof AbstractNbtNumber abstractNbtNumber ? abstractNbtNumber.byteValue() : fallback;
     }
 
     /**
@@ -413,11 +422,20 @@ public final class NbtCompound implements NbtElement {
      * @see AbstractNbtNumber#shortValue()
      */
     public Optional<Short> getShort(String key) {
-        return this.method_68570(key).flatMap(NbtElement::method_68601);
+        return this.getOptional(key).flatMap(NbtElement::asShort);
     }
 
-    public short method_68565(String string, short s) {
-        return this.entries.get(string) instanceof AbstractNbtNumber abstractNbtNumber ? abstractNbtNumber.shortValue() : s;
+    /**
+     * {@return the {@code short} associated with {@code key}, or {@code fallback} if there is
+     * no number stored with the key}
+     * 
+     * <p>If a non-short numeric value is stored, this will cast the value.
+     * 
+     * @see #putShort(String, short)
+     * @see AbstractNbtNumber#shortValue()
+     */
+    public short getShort(String key, short fallback) {
+        return this.entries.get(key) instanceof AbstractNbtNumber abstractNbtNumber ? abstractNbtNumber.shortValue() : fallback;
     }
 
     /**
@@ -430,7 +448,7 @@ public final class NbtCompound implements NbtElement {
      * @see AbstractNbtNumber#intValue()
      */
     public Optional<Integer> getInt(String key) {
-        return this.method_68570(key).flatMap(NbtElement::method_68602);
+        return this.getOptional(key).flatMap(NbtElement::asInt);
     }
 
     /**
@@ -456,7 +474,7 @@ public final class NbtCompound implements NbtElement {
      * @see AbstractNbtNumber#longValue()
      */
     public Optional<Long> getLong(String key) {
-        return this.method_68570(key).flatMap(NbtElement::method_68603);
+        return this.getOptional(key).flatMap(NbtElement::asLong);
     }
 
     /**
@@ -482,7 +500,7 @@ public final class NbtCompound implements NbtElement {
      * @see AbstractNbtNumber#floatValue()
      */
     public Optional<Float> getFloat(String key) {
-        return this.method_68570(key).flatMap(NbtElement::method_68604);
+        return this.getOptional(key).flatMap(NbtElement::asFloat);
     }
 
     /**
@@ -508,26 +526,42 @@ public final class NbtCompound implements NbtElement {
      * @see AbstractNbtNumber#doubleValue()
      */
     public Optional<Double> getDouble(String key) {
-        return this.method_68570(key).flatMap(NbtElement::method_68605);
-    }
-
-    public double method_68563(String string, double d) {
-        return this.entries.get(string) instanceof AbstractNbtNumber abstractNbtNumber ? abstractNbtNumber.doubleValue() : d;
+        return this.getOptional(key).flatMap(NbtElement::asDouble);
     }
 
     /**
-     * {@return the {@link String} associated with {@code key}, or an empty string if there is no
-     * string stored with the key}
+     * {@return the {@code double} associated with {@code key}, or {@code fallback} if there
+     * is no number stored with the key}
+     * 
+     * <p>If a non-double numeric value is stored, this will cast the value.
+     * 
+     * @see #putDouble(String, double)
+     * @see AbstractNbtNumber#doubleValue()
+     */
+    public double getDouble(String key, double fallback) {
+        return this.entries.get(key) instanceof AbstractNbtNumber abstractNbtNumber ? abstractNbtNumber.doubleValue() : fallback;
+    }
+
+    /**
+     * {@return the {@link String} associated with {@code key}, or an empty string if there
+     * is no string stored with the key}
      * 
      * @see #putString(String, String)
      * @see NbtElement#asString()
      */
     public Optional<String> getString(String key) {
-        return this.method_68570(key).flatMap(NbtElement::method_68658);
+        return this.getOptional(key).flatMap(NbtElement::asString);
     }
 
-    public String method_68564(String string, String string2) {
-        return this.entries.get(string) instanceof NbtString(String var8) ? var8 : string2;
+    /**
+     * {@return the {@link String} associated with {@code key}, or {@code fallback} if there
+     * is no string stored with the key}
+     * 
+     * @see #putString(String, String)
+     * @see NbtElement#asString()
+     */
+    public String getString(String key, String fallback) {
+        return this.entries.get(key) instanceof NbtString(String var8) ? var8 : fallback;
     }
 
     /**
@@ -579,8 +613,8 @@ public final class NbtCompound implements NbtElement {
         return this.entries.get(key) instanceof NbtCompound nbtCompound ? Optional.of(nbtCompound) : Optional.empty();
     }
 
-    public NbtCompound method_68568(String string) {
-        return this.getCompound(string).orElseGet(NbtCompound::new);
+    public NbtCompound getCompoundOrEmpty(String key) {
+        return this.getCompound(key).orElseGet(NbtCompound::new);
     }
 
     /**
@@ -593,8 +627,8 @@ public final class NbtCompound implements NbtElement {
         return this.entries.get(key) instanceof NbtList nbtList ? Optional.of(nbtList) : Optional.empty();
     }
 
-    public NbtList method_68569(String string) {
-        return this.getList(string).orElseGet(NbtList::new);
+    public NbtList getListOrEmpty(String key) {
+        return this.getList(key).orElseGet(NbtList::new);
     }
 
     /**
@@ -608,11 +642,11 @@ public final class NbtCompound implements NbtElement {
      * non-empty string or list.
      */
     public Optional<Boolean> getBoolean(String key) {
-        return this.method_68570(key).flatMap(NbtElement::method_68606);
+        return this.getOptional(key).flatMap(NbtElement::asBoolean);
     }
 
-    public boolean method_68566(String string, boolean bl) {
-        return this.method_68562(string, (byte)(bl ? 1 : 0)) != 0;
+    public boolean getBoolean(String key, boolean fallback) {
+        return this.getByte(key, (byte)(fallback ? 1 : 0)) != 0;
     }
 
     /**
@@ -645,7 +679,7 @@ public final class NbtCompound implements NbtElement {
     }
 
     @Override
-    public Optional<NbtCompound> method_68571() {
+    public Optional<NbtCompound> asCompound() {
         return Optional.of(this);
     }
 

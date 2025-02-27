@@ -7,11 +7,11 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10881;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.GlBufferTarget;
 import net.minecraft.client.gl.GlUsage;
 import net.minecraft.client.gl.GpuBuffer;
+import net.minecraft.client.render.RenderResourceManager;
 import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.text.ClickEvent;
@@ -74,15 +74,15 @@ public class ScreenshotRecorder {
         }
 
         GpuBuffer gpuBuffer = RenderSystem.getDevice()
-            .method_68386(() -> "Screenshot buffer", GlBufferTarget.PIXEL_PACK, GlUsage.STATIC_READ, i * j * drawableTexture.getType().getPixelSize());
-        class_10881 lvt6 = RenderSystem.getDevice().method_68389();
-        RenderSystem.getDevice().method_68389().method_68361(drawableTexture, gpuBuffer, 0, () -> {
-            try (GpuBuffer.class_10858 autoCloseable = lvt6.method_68347(gpuBuffer)) {
+            .createBuffer(() -> "Screenshot buffer", GlBufferTarget.PIXEL_PACK, GlUsage.STATIC_READ, i * j * drawableTexture.getType().getPixelSize());
+        RenderResourceManager renderResourceManager = RenderSystem.getDevice().getResourceManager();
+        RenderSystem.getDevice().getResourceManager().setImageBufferFull(drawableTexture, gpuBuffer, 0, () -> {
+            try (GpuBuffer.ReadResult readResult = renderResourceManager.readBufferFully(gpuBuffer)) {
                 NativeImage nativeImage = new NativeImage(i, j, false);
 
                 for (int k = 0; k < j; k++) {
                     for (int l = 0; l < i; l++) {
-                        int m = autoCloseable.getBuf().getInt((l + k * i) * drawableTexture.getType().getPixelSize());
+                        int m = readResult.getBuf().getInt((l + k * i) * drawableTexture.getType().getPixelSize());
                         nativeImage.setColor(l, j - k - 1, m | 0xFF000000);
                     }
                 }

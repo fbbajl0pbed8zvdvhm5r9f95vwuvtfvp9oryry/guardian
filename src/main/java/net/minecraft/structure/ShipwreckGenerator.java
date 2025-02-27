@@ -83,7 +83,7 @@ public class ShipwreckGenerator {
 
         public Piece(StructureTemplateManager manager, NbtCompound nbt) {
             super(StructurePieceType.SHIPWRECK, nbt, manager, id -> createPlacementData(nbt.get("Rot", BlockRotation.ENUM_NAME_CODEC).orElseThrow()));
-            this.grounded = nbt.method_68566("isBeached", false);
+            this.grounded = nbt.getBoolean("isBeached", false);
         }
 
         @Override

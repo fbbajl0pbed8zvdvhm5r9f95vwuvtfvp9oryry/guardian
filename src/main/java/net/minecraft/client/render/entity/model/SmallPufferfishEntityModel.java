@@ -29,32 +29,32 @@ public class SmallPufferfishEntityModel extends EntityModel<EntityRenderState> {
         modelPartData.addChild(
             EntityModelPartNames.BODY,
             ModelPartBuilder.create().uv(0, 27).cuboid(-1.5F, -2.0F, -1.5F, 3.0F, 2.0F, 3.0F),
-            ModelTransform.pivot(0.0F, 23.0F, 0.0F)
+            ModelTransform.origin(0.0F, 23.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_EYE,
             ModelPartBuilder.create().uv(24, 6).cuboid(-1.5F, 0.0F, -1.5F, 1.0F, 1.0F, 1.0F),
-            ModelTransform.pivot(0.0F, 20.0F, 0.0F)
+            ModelTransform.origin(0.0F, 20.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_EYE,
             ModelPartBuilder.create().uv(28, 6).cuboid(0.5F, 0.0F, -1.5F, 1.0F, 1.0F, 1.0F),
-            ModelTransform.pivot(0.0F, 20.0F, 0.0F)
+            ModelTransform.origin(0.0F, 20.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.BACK_FIN,
             ModelPartBuilder.create().uv(-3, 0).cuboid(-1.5F, 0.0F, 0.0F, 3.0F, 0.0F, 3.0F),
-            ModelTransform.pivot(0.0F, 22.0F, 1.5F)
+            ModelTransform.origin(0.0F, 22.0F, 1.5F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_FIN,
             ModelPartBuilder.create().uv(25, 0).cuboid(-1.0F, 0.0F, 0.0F, 1.0F, 0.0F, 2.0F),
-            ModelTransform.pivot(-1.5F, 22.0F, -1.5F)
+            ModelTransform.origin(-1.5F, 22.0F, -1.5F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_FIN,
             ModelPartBuilder.create().uv(25, 0).cuboid(0.0F, 0.0F, 0.0F, 1.0F, 0.0F, 2.0F),
-            ModelTransform.pivot(1.5F, 22.0F, -1.5F)
+            ModelTransform.origin(1.5F, 22.0F, -1.5F)
         );
         return TexturedModelData.of(modelData, 32, 32);
     }

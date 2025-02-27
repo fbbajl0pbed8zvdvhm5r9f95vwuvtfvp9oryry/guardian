@@ -40,7 +40,9 @@ public class ArmorStandEntityModel extends ArmorStandArmorEntityModel {
         ModelData modelData = BipedEntityModel.getModelData(Dilation.NONE, 0.0F);
         ModelPartData modelPartData = modelData.getRoot();
         modelPartData.addChild(
-            EntityModelPartNames.HEAD, ModelPartBuilder.create().uv(0, 0).cuboid(-1.0F, -7.0F, -1.0F, 2.0F, 7.0F, 2.0F), ModelTransform.pivot(0.0F, 1.0F, 0.0F)
+            EntityModelPartNames.HEAD,
+            ModelPartBuilder.create().uv(0, 0).cuboid(-1.0F, -7.0F, -1.0F, 2.0F, 7.0F, 2.0F),
+            ModelTransform.origin(0.0F, 1.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.BODY, ModelPartBuilder.create().uv(0, 26).cuboid(-6.0F, 0.0F, -1.5F, 12.0F, 3.0F, 3.0F), ModelTransform.NONE
@@ -48,28 +50,28 @@ public class ArmorStandEntityModel extends ArmorStandArmorEntityModel {
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_ARM,
             ModelPartBuilder.create().uv(24, 0).cuboid(-2.0F, -2.0F, -1.0F, 2.0F, 12.0F, 2.0F),
-            ModelTransform.pivot(-5.0F, 2.0F, 0.0F)
+            ModelTransform.origin(-5.0F, 2.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_ARM,
             ModelPartBuilder.create().uv(32, 16).mirrored().cuboid(0.0F, -2.0F, -1.0F, 2.0F, 12.0F, 2.0F),
-            ModelTransform.pivot(5.0F, 2.0F, 0.0F)
+            ModelTransform.origin(5.0F, 2.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_LEG,
             ModelPartBuilder.create().uv(8, 0).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 11.0F, 2.0F),
-            ModelTransform.pivot(-1.9F, 12.0F, 0.0F)
+            ModelTransform.origin(-1.9F, 12.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_LEG,
             ModelPartBuilder.create().uv(40, 16).mirrored().cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 11.0F, 2.0F),
-            ModelTransform.pivot(1.9F, 12.0F, 0.0F)
+            ModelTransform.origin(1.9F, 12.0F, 0.0F)
         );
         modelPartData.addChild("right_body_stick", ModelPartBuilder.create().uv(16, 0).cuboid(-3.0F, 3.0F, -1.0F, 2.0F, 7.0F, 2.0F), ModelTransform.NONE);
         modelPartData.addChild("left_body_stick", ModelPartBuilder.create().uv(48, 16).cuboid(1.0F, 3.0F, -1.0F, 2.0F, 7.0F, 2.0F), ModelTransform.NONE);
         modelPartData.addChild("shoulder_stick", ModelPartBuilder.create().uv(0, 48).cuboid(-4.0F, 10.0F, -1.0F, 8.0F, 2.0F, 2.0F), ModelTransform.NONE);
         modelPartData.addChild(
-            "base_plate", ModelPartBuilder.create().uv(0, 32).cuboid(-6.0F, 11.0F, -6.0F, 12.0F, 1.0F, 12.0F), ModelTransform.pivot(0.0F, 12.0F, 0.0F)
+            "base_plate", ModelPartBuilder.create().uv(0, 32).cuboid(-6.0F, 11.0F, -6.0F, 12.0F, 1.0F, 12.0F), ModelTransform.origin(0.0F, 12.0F, 0.0F)
         );
         return TexturedModelData.of(modelData, 64, 64);
     }

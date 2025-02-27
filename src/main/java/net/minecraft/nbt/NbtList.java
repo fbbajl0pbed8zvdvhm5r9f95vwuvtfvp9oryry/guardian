@@ -157,50 +157,50 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
         this(new ArrayList<>());
     }
 
-    NbtList(List<NbtElement> list) {
-        this.value = list;
+    NbtList(List<NbtElement> value) {
+        this.value = value;
     }
 
-    private static NbtElement method_68579(NbtCompound nbtCompound) {
-        if (nbtCompound.getSize() == 1) {
-            NbtElement nbtElement = nbtCompound.get("");
+    private static NbtElement unwrap(NbtCompound nbt) {
+        if (nbt.getSize() == 1) {
+            NbtElement nbtElement = nbt.get("");
             if (nbtElement != null) {
                 return nbtElement;
             }
         }
 
-        return nbtCompound;
+        return nbt;
     }
 
-    private static boolean method_68583(NbtCompound nbtCompound) {
-        return nbtCompound.getSize() == 1 && nbtCompound.contains("");
+    private static boolean isConvertedEntry(NbtCompound nbt) {
+        return nbt.getSize() == 1 && nbt.contains("");
     }
 
-    private static NbtElement method_68573(byte b, NbtElement nbtElement) {
-        if (b != 10) {
-            return nbtElement;
+    private static NbtElement wrapIfNeeded(byte type, NbtElement value) {
+        if (type != 10) {
+            return value;
         } else {
-            return nbtElement instanceof NbtCompound nbtCompound && !method_68583(nbtCompound) ? nbtCompound : method_68584(nbtElement);
+            return value instanceof NbtCompound nbtCompound && !isConvertedEntry(nbtCompound) ? nbtCompound : convertToCompound(value);
         }
     }
 
-    private static NbtCompound method_68584(NbtElement nbtElement) {
-        return new NbtCompound(Map.of("", nbtElement));
+    private static NbtCompound convertToCompound(NbtElement nbt) {
+        return new NbtCompound(Map.of("", nbt));
     }
 
     @Override
     public void write(DataOutput output) throws IOException {
-        byte b = this.method_68587();
+        byte b = this.getValueType();
         output.writeByte(b);
         output.writeInt(this.value.size());
 
         for (NbtElement nbtElement : this.value) {
-            method_68573(b, nbtElement).write(output);
+            wrapIfNeeded(b, nbtElement).write(output);
         }
     }
 
     @VisibleForTesting
-    byte method_68587() {
+    byte getValueType() {
         byte b = NbtElement.END_TYPE;
 
         for (NbtElement nbtElement : this.value) {
@@ -217,7 +217,7 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
 
     public void method_68580(NbtElement nbtElement) {
         if (nbtElement instanceof NbtCompound nbtCompound) {
-            this.add(method_68579(nbtCompound));
+            this.add(unwrap(nbtCompound));
         } else {
             this.add(nbtElement);
         }
@@ -266,11 +266,11 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
      * of bounds or if this is not a list of compounds}
      */
     public Optional<NbtCompound> getCompound(int index) {
-        return this.method_68590(index) instanceof NbtCompound nbtCompound ? Optional.of(nbtCompound) : Optional.empty();
+        return this.getNullable(index) instanceof NbtCompound nbtCompound ? Optional.of(nbtCompound) : Optional.empty();
     }
 
-    public NbtCompound method_68582(int i) {
-        return this.getCompound(i).orElseGet(NbtCompound::new);
+    public NbtCompound getOrCreateCompound(int index) {
+        return this.getCompound(index).orElseGet(NbtCompound::new);
     }
 
     /**
@@ -278,11 +278,11 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
      * of bounds or if this is not a list of lists}
      */
     public Optional<NbtList> getList(int index) {
-        return this.method_68590(index) instanceof NbtList nbtList ? Optional.of(nbtList) : Optional.empty();
+        return this.getNullable(index) instanceof NbtList nbtList ? Optional.of(nbtList) : Optional.empty();
     }
 
-    public NbtList method_68588(int i) {
-        return this.getList(i).orElseGet(NbtList::new);
+    public NbtList getOrCreateList(int index) {
+        return this.getList(index).orElseGet(NbtList::new);
     }
 
     /**
@@ -290,11 +290,11 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
      * or if this is not a list of shorts}
      */
     public Optional<Short> getShort(int index) {
-        return this.method_68591(index).flatMap(NbtElement::method_68601);
+        return this.getOptional(index).flatMap(NbtElement::asShort);
     }
 
-    public short method_68578(int i, short s) {
-        return this.method_68590(i) instanceof AbstractNbtNumber abstractNbtNumber ? abstractNbtNumber.shortValue() : s;
+    public short getShort(int index, short fallback) {
+        return this.getNullable(index) instanceof AbstractNbtNumber abstractNbtNumber ? abstractNbtNumber.shortValue() : fallback;
     }
 
     /**
@@ -302,11 +302,11 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
      * or if this is not a list of integers}
      */
     public Optional<Integer> getInt(int index) {
-        return this.method_68591(index).flatMap(NbtElement::method_68602);
+        return this.getOptional(index).flatMap(NbtElement::asInt);
     }
 
-    public int method_68576(int i, int j) {
-        return this.method_68590(i) instanceof AbstractNbtNumber abstractNbtNumber ? abstractNbtNumber.intValue() : j;
+    public int getInt(int index, int fallback) {
+        return this.getNullable(index) instanceof AbstractNbtNumber abstractNbtNumber ? abstractNbtNumber.intValue() : fallback;
     }
 
     /**
@@ -316,7 +316,7 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
      * @apiNote Modifying the returned array also modifies the NBT int array.
      */
     public Optional<int[]> getIntArray(int index) {
-        return this.method_68590(index) instanceof NbtIntArray nbtIntArray ? Optional.of(nbtIntArray.getIntArray()) : Optional.empty();
+        return this.getNullable(index) instanceof NbtIntArray nbtIntArray ? Optional.of(nbtIntArray.getIntArray()) : Optional.empty();
     }
 
     /**
@@ -326,7 +326,7 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
      * @apiNote Modifying the returned array also modifies the NBT long array.
      */
     public Optional<long[]> getLongArray(int index) {
-        return this.method_68590(index) instanceof NbtLongArray nbtLongArray ? Optional.of(nbtLongArray.getLongArray()) : Optional.empty();
+        return this.getNullable(index) instanceof NbtLongArray nbtLongArray ? Optional.of(nbtLongArray.getLongArray()) : Optional.empty();
     }
 
     /**
@@ -334,11 +334,11 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
      * or if this is not a list of doubles}
      */
     public Optional<Double> getDouble(int index) {
-        return this.method_68591(index).flatMap(NbtElement::method_68605);
+        return this.getOptional(index).flatMap(NbtElement::asDouble);
     }
 
-    public double method_68574(int i, double d) {
-        return this.method_68590(i) instanceof AbstractNbtNumber abstractNbtNumber ? abstractNbtNumber.doubleValue() : d;
+    public double getDouble(int index, double fallback) {
+        return this.getNullable(index) instanceof AbstractNbtNumber abstractNbtNumber ? abstractNbtNumber.doubleValue() : fallback;
     }
 
     /**
@@ -346,11 +346,11 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
      * or if this is not a list of floats}
      */
     public Optional<Float> getFloat(int index) {
-        return this.method_68591(index).flatMap(NbtElement::method_68604);
+        return this.getOptional(index).flatMap(NbtElement::asFloat);
     }
 
-    public float method_68575(int i, float f) {
-        return this.method_68590(i) instanceof AbstractNbtNumber abstractNbtNumber ? abstractNbtNumber.floatValue() : f;
+    public float getFloat(int index, float fallback) {
+        return this.getNullable(index) instanceof AbstractNbtNumber abstractNbtNumber ? abstractNbtNumber.floatValue() : fallback;
     }
 
     /**
@@ -360,20 +360,20 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
      * <p>Unlike other getters, this works with any type, not just {@link NbtString}.
      */
     public Optional<String> getString(int index) {
-        return this.method_68591(index).flatMap(NbtElement::method_68658);
+        return this.getOptional(index).flatMap(NbtElement::asString);
     }
 
-    public String method_68577(int i, String string) {
-        return this.method_68590(i) instanceof NbtString(String var8) ? var8 : string;
+    public String getString(int index, String fallback) {
+        return this.getNullable(index) instanceof NbtString(String var8) ? var8 : fallback;
     }
 
     @Nullable
-    private NbtElement method_68590(int i) {
-        return i >= 0 && i < this.value.size() ? this.value.get(i) : null;
+    private NbtElement getNullable(int index) {
+        return index >= 0 && index < this.value.size() ? this.value.get(index) : null;
     }
 
-    private Optional<NbtElement> method_68591(int i) {
-        return Optional.ofNullable(this.method_68590(i));
+    private Optional<NbtElement> getOptional(int index) {
+        return Optional.ofNullable(this.getNullable(index));
     }
 
     @Override
@@ -416,7 +416,7 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
     }
 
     @Override
-    public Optional<NbtList> method_68592() {
+    public Optional<NbtList> asNbtList() {
         return Optional.of(this);
     }
 
@@ -435,10 +435,10 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
         return super.stream();
     }
 
-    public Stream<NbtCompound> method_68589() {
-        return this.stream().mapMulti((nbtElement, consumer) -> {
-            if (nbtElement instanceof NbtCompound nbtCompound) {
-                consumer.accept(nbtCompound);
+    public Stream<NbtCompound> streamCompounds() {
+        return this.stream().mapMulti((nbt, callback) -> {
+            if (nbt instanceof NbtCompound nbtCompound) {
+                callback.accept(nbtCompound);
             }
         });
     }
@@ -455,7 +455,7 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
 
     @Override
     public NbtScanner.Result doAccept(NbtScanner visitor) {
-        byte b = this.method_68587();
+        byte b = this.getValueType();
         switch (visitor.visitListMeta(NbtTypes.byId(b), this.value.size())) {
             case HALT:
                 return NbtScanner.Result.HALT;
@@ -465,7 +465,7 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
                 int i = 0;
 
                 while (i < this.value.size()) {
-                    NbtElement nbtElement = method_68573(b, this.value.get(i));
+                    NbtElement nbtElement = wrapIfNeeded(b, this.value.get(i));
                     switch (visitor.startListItem(nbtElement.getNbtType(), i)) {
                         case HALT:
                             return NbtScanner.Result.HALT;

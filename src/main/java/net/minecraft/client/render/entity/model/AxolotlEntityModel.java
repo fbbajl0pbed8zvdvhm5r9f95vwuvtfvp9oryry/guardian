@@ -92,28 +92,30 @@ public class AxolotlEntityModel extends EntityModel<AxolotlEntityRenderState> {
         ModelPartData modelPartData2 = modelPartData.addChild(
             EntityModelPartNames.BODY,
             ModelPartBuilder.create().uv(0, 11).cuboid(-4.0F, -2.0F, -9.0F, 8.0F, 4.0F, 10.0F).uv(2, 17).cuboid(0.0F, -3.0F, -8.0F, 0.0F, 5.0F, 9.0F),
-            ModelTransform.pivot(0.0F, 20.0F, 5.0F)
+            ModelTransform.origin(0.0F, 20.0F, 5.0F)
         );
         Dilation dilation = new Dilation(0.001F);
         ModelPartData modelPartData3 = modelPartData2.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create().uv(0, 1).cuboid(-4.0F, -3.0F, -5.0F, 8.0F, 5.0F, 5.0F, dilation),
-            ModelTransform.pivot(0.0F, 0.0F, -9.0F)
+            ModelTransform.origin(0.0F, 0.0F, -9.0F)
         );
         ModelPartBuilder modelPartBuilder = ModelPartBuilder.create().uv(3, 37).cuboid(-4.0F, -3.0F, 0.0F, 8.0F, 3.0F, 0.0F, dilation);
         ModelPartBuilder modelPartBuilder2 = ModelPartBuilder.create().uv(0, 40).cuboid(-3.0F, -5.0F, 0.0F, 3.0F, 7.0F, 0.0F, dilation);
         ModelPartBuilder modelPartBuilder3 = ModelPartBuilder.create().uv(11, 40).cuboid(0.0F, -5.0F, 0.0F, 3.0F, 7.0F, 0.0F, dilation);
-        modelPartData3.addChild(EntityModelPartNames.TOP_GILLS, modelPartBuilder, ModelTransform.pivot(0.0F, -3.0F, -1.0F));
-        modelPartData3.addChild(EntityModelPartNames.LEFT_GILLS, modelPartBuilder2, ModelTransform.pivot(-4.0F, 0.0F, -1.0F));
-        modelPartData3.addChild(EntityModelPartNames.RIGHT_GILLS, modelPartBuilder3, ModelTransform.pivot(4.0F, 0.0F, -1.0F));
+        modelPartData3.addChild(EntityModelPartNames.TOP_GILLS, modelPartBuilder, ModelTransform.origin(0.0F, -3.0F, -1.0F));
+        modelPartData3.addChild(EntityModelPartNames.LEFT_GILLS, modelPartBuilder2, ModelTransform.origin(-4.0F, 0.0F, -1.0F));
+        modelPartData3.addChild(EntityModelPartNames.RIGHT_GILLS, modelPartBuilder3, ModelTransform.origin(4.0F, 0.0F, -1.0F));
         ModelPartBuilder modelPartBuilder4 = ModelPartBuilder.create().uv(2, 13).cuboid(-1.0F, 0.0F, 0.0F, 3.0F, 5.0F, 0.0F, dilation);
         ModelPartBuilder modelPartBuilder5 = ModelPartBuilder.create().uv(2, 13).cuboid(-2.0F, 0.0F, 0.0F, 3.0F, 5.0F, 0.0F, dilation);
-        modelPartData2.addChild(EntityModelPartNames.RIGHT_HIND_LEG, modelPartBuilder5, ModelTransform.pivot(-3.5F, 1.0F, -1.0F));
-        modelPartData2.addChild(EntityModelPartNames.LEFT_HIND_LEG, modelPartBuilder4, ModelTransform.pivot(3.5F, 1.0F, -1.0F));
-        modelPartData2.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder5, ModelTransform.pivot(-3.5F, 1.0F, -8.0F));
-        modelPartData2.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder4, ModelTransform.pivot(3.5F, 1.0F, -8.0F));
+        modelPartData2.addChild(EntityModelPartNames.RIGHT_HIND_LEG, modelPartBuilder5, ModelTransform.origin(-3.5F, 1.0F, -1.0F));
+        modelPartData2.addChild(EntityModelPartNames.LEFT_HIND_LEG, modelPartBuilder4, ModelTransform.origin(3.5F, 1.0F, -1.0F));
+        modelPartData2.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder5, ModelTransform.origin(-3.5F, 1.0F, -8.0F));
+        modelPartData2.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder4, ModelTransform.origin(3.5F, 1.0F, -8.0F));
         modelPartData2.addChild(
-            EntityModelPartNames.TAIL, ModelPartBuilder.create().uv(2, 19).cuboid(0.0F, -3.0F, 0.0F, 0.0F, 5.0F, 12.0F), ModelTransform.pivot(0.0F, 0.0F, 1.0F)
+            EntityModelPartNames.TAIL,
+            ModelPartBuilder.create().uv(2, 19).cuboid(0.0F, -3.0F, 0.0F, 0.0F, 5.0F, 12.0F),
+            ModelTransform.origin(0.0F, 0.0F, 1.0F)
         );
         return TexturedModelData.of(modelData, 64, 64);
     }
@@ -126,7 +128,7 @@ public class AxolotlEntityModel extends EntityModel<AxolotlEntityRenderState> {
         float i = axolotlEntityRenderState.isMovingValue;
         float j = 1.0F - i;
         float k = 1.0F - Math.min(h, i);
-        this.body.yaw = this.body.yaw + axolotlEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
+        this.body.yaw = this.body.yaw + axolotlEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
         this.setMovingInWaterAngles(axolotlEntityRenderState.age, axolotlEntityRenderState.pitch, Math.min(i, g));
         this.setStandingInWaterAngles(axolotlEntityRenderState.age, Math.min(j, g));
         this.setMovingOnGroundAngles(axolotlEntityRenderState.age, Math.min(i, h));
@@ -191,7 +193,7 @@ public class AxolotlEntityModel extends EntityModel<AxolotlEntityRenderState> {
             float j = MathHelper.sin(h) * 0.15F;
             float k = (-0.15F + 0.075F * i) * g;
             this.body.pitch += k;
-            this.body.pivotY -= j * g;
+            this.body.originY -= j * g;
             this.head.pitch -= k;
             this.topGills.pitch += 0.2F * i * g;
             float l = (-0.3F * i - 0.19F) * g;
@@ -214,7 +216,7 @@ public class AxolotlEntityModel extends EntityModel<AxolotlEntityRenderState> {
             float k = 0.13F * i;
             this.body.pitch += (headPitch * (float) (Math.PI / 180.0) + k) * g;
             this.head.pitch -= k * 1.8F * g;
-            this.body.pivotY -= 0.45F * j * g;
+            this.body.originY -= 0.45F * j * g;
             this.topGills.pitch += (-0.5F * i - 0.8F) * g;
             float l = (0.3F * i + 0.9F) * g;
             this.leftGills.yaw += l;

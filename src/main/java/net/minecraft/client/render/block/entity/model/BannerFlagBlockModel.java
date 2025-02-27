@@ -27,7 +27,7 @@ public class BannerFlagBlockModel extends Model {
         modelPartData.addChild(
             "flag",
             ModelPartBuilder.create().uv(0, 0).cuboid(-10.0F, 0.0F, -2.0F, 20.0F, 40.0F, 1.0F),
-            ModelTransform.pivot(0.0F, standing ? -44.0F : -20.5F, standing ? 0.0F : 10.5F)
+            ModelTransform.origin(0.0F, standing ? -44.0F : -20.5F, standing ? 0.0F : 10.5F)
         );
         return TexturedModelData.of(modelData, 64, 64);
     }

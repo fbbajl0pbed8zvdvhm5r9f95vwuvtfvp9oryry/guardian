@@ -29,7 +29,7 @@ public class WindChargeEntityModel extends EntityModel<EntityRenderState> {
     public static TexturedModelData getTexturedModelData() {
         ModelData modelData = new ModelData();
         ModelPartData modelPartData = modelData.getRoot();
-        ModelPartData modelPartData2 = modelPartData.addChild(EntityModelPartNames.BONE, ModelPartBuilder.create(), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        ModelPartData modelPartData2 = modelPartData.addChild(EntityModelPartNames.BONE, ModelPartBuilder.create(), ModelTransform.origin(0.0F, 0.0F, 0.0F));
         modelPartData2.addChild(
             "wind",
             ModelPartBuilder.create()
@@ -42,7 +42,7 @@ public class WindChargeEntityModel extends EntityModel<EntityRenderState> {
         modelPartData2.addChild(
             "wind_charge",
             ModelPartBuilder.create().uv(0, 0).cuboid(-2.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(0.0F, 0.0F, 0.0F)
+            ModelTransform.origin(0.0F, 0.0F, 0.0F)
         );
         return TexturedModelData.of(modelData, 64, 32);
     }

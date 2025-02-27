@@ -10,7 +10,6 @@ import com.mojang.serialization.JavaOps;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
-import net.minecraft.class_10842;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Unit;
 import net.minecraft.util.Util;
@@ -32,8 +31,8 @@ public class PackratParsing {
         Symbol<Identifier> symbol13 = Symbol.of("id");
         Symbol<Dynamic<?>> symbol14 = Symbol.of("tag");
         ParsingRules<StringReader> parsingRules = new ParsingRules<>();
-        class_10842<StringReader, Identifier> lvt16 = parsingRules.set(symbol13, AnyIdParsingRule.INSTANCE);
-        class_10842<StringReader, List<T>> lvt17 = parsingRules.set(
+        ParsingRuleEntry<StringReader, Identifier> parsingRuleEntry = parsingRules.set(symbol13, AnyIdParsingRule.INSTANCE);
+        ParsingRuleEntry<StringReader, List<T>> parsingRuleEntry2 = parsingRules.set(
             symbol,
             Term.anyOf(
                 Term.sequence(
@@ -66,8 +65,8 @@ public class PackratParsing {
             results -> Optional.ofNullable(results.getAny(symbol4, symbol5))
         );
         parsingRules.set(symbol3, Literals.character('*'), results -> Unit.INSTANCE);
-        parsingRules.set(symbol4, new PackratParsing.ItemParsingRule<>(lvt16, callbacks));
-        parsingRules.set(symbol5, new PackratParsing.TagParsingRule<>(lvt16, callbacks));
+        parsingRules.set(symbol4, new PackratParsing.ItemParsingRule<>(parsingRuleEntry, callbacks));
+        parsingRules.set(symbol5, new PackratParsing.TagParsingRule<>(parsingRuleEntry, callbacks));
         parsingRules.set(
             symbol6,
             Term.sequence(parsingRules.method_68210(symbol7), Term.optional(Term.sequence(Literals.character(','), parsingRules.method_68210(symbol6)))),
@@ -90,7 +89,7 @@ public class PackratParsing {
             results -> results.getAnyOrThrow(symbol10, symbol9)
         );
         parsingRules.set(symbol9, parsingRules.method_68210(symbol10), results -> callbacks.negate(results.getOrThrow(symbol10)));
-        parsingRules.method_68207(
+        parsingRules.set(
             symbol10,
             Term.anyOf(
                 Term.sequence(parsingRules.method_68210(symbol11), Literals.character('='), Term.cutting(), parsingRules.method_68210(symbol14)),
@@ -98,7 +97,7 @@ public class PackratParsing {
                 parsingRules.method_68210(symbol11)
             ),
             state -> {
-                ParseResults parseResults = state.method_68187();
+                ParseResults parseResults = state.getResults();
                 P object = parseResults.get(symbol12);
 
                 try {
@@ -118,10 +117,10 @@ public class PackratParsing {
                 }
             }
         );
-        parsingRules.set(symbol11, new PackratParsing.ComponentParsingRule<>(lvt16, callbacks));
-        parsingRules.set(symbol12, new PackratParsing.SubPredicateParsingRule<>(lvt16, callbacks));
+        parsingRules.set(symbol11, new PackratParsing.ComponentParsingRule<>(parsingRuleEntry, callbacks));
+        parsingRules.set(symbol12, new PackratParsing.SubPredicateParsingRule<>(parsingRuleEntry, callbacks));
         parsingRules.set(symbol14, new NbtParsingRule<>(JavaOps.INSTANCE));
-        return new ArgumentParser<>(parsingRules, lvt17);
+        return new ArgumentParser<>(parsingRules, parsingRuleEntry2);
     }
 
     public interface Callbacks<T, C, P> {
@@ -153,8 +152,8 @@ public class PackratParsing {
     }
 
     static class ComponentParsingRule<T, C, P> extends IdentifiableParsingRule<PackratParsing.Callbacks<T, C, P>, C> {
-        ComponentParsingRule(class_10842<StringReader, Identifier> lvt1, PackratParsing.Callbacks<T, C, P> callbacks) {
-            super(lvt1, callbacks);
+        ComponentParsingRule(ParsingRuleEntry<StringReader, Identifier> parsingRuleEntry, PackratParsing.Callbacks<T, C, P> callbacks) {
+            super(parsingRuleEntry, callbacks);
         }
 
         @Override
@@ -169,8 +168,8 @@ public class PackratParsing {
     }
 
     static class ItemParsingRule<T, C, P> extends IdentifiableParsingRule<PackratParsing.Callbacks<T, C, P>, T> {
-        ItemParsingRule(class_10842<StringReader, Identifier> lvt1, PackratParsing.Callbacks<T, C, P> callbacks) {
-            super(lvt1, callbacks);
+        ItemParsingRule(ParsingRuleEntry<StringReader, Identifier> parsingRuleEntry, PackratParsing.Callbacks<T, C, P> callbacks) {
+            super(parsingRuleEntry, callbacks);
         }
 
         @Override
@@ -185,8 +184,8 @@ public class PackratParsing {
     }
 
     static class SubPredicateParsingRule<T, C, P> extends IdentifiableParsingRule<PackratParsing.Callbacks<T, C, P>, P> {
-        SubPredicateParsingRule(class_10842<StringReader, Identifier> lvt1, PackratParsing.Callbacks<T, C, P> callbacks) {
-            super(lvt1, callbacks);
+        SubPredicateParsingRule(ParsingRuleEntry<StringReader, Identifier> parsingRuleEntry, PackratParsing.Callbacks<T, C, P> callbacks) {
+            super(parsingRuleEntry, callbacks);
         }
 
         @Override
@@ -201,8 +200,8 @@ public class PackratParsing {
     }
 
     static class TagParsingRule<T, C, P> extends IdentifiableParsingRule<PackratParsing.Callbacks<T, C, P>, T> {
-        TagParsingRule(class_10842<StringReader, Identifier> lvt1, PackratParsing.Callbacks<T, C, P> callbacks) {
-            super(lvt1, callbacks);
+        TagParsingRule(ParsingRuleEntry<StringReader, Identifier> parsingRuleEntry, PackratParsing.Callbacks<T, C, P> callbacks) {
+            super(parsingRuleEntry, callbacks);
         }
 
         @Override

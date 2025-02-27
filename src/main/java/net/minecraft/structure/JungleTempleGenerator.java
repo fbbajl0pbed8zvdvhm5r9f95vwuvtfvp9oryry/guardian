@@ -38,10 +38,10 @@ public class JungleTempleGenerator extends ShiftableStructurePiece {
 
     public JungleTempleGenerator(NbtCompound nbt) {
         super(StructurePieceType.JUNGLE_TEMPLE, nbt);
-        this.placedMainChest = nbt.method_68566("placedMainChest", false);
-        this.placedHiddenChest = nbt.method_68566("placedHiddenChest", false);
-        this.placedTrap1 = nbt.method_68566("placedTrap1", false);
-        this.placedTrap2 = nbt.method_68566("placedTrap2", false);
+        this.placedMainChest = nbt.getBoolean("placedMainChest", false);
+        this.placedHiddenChest = nbt.getBoolean("placedHiddenChest", false);
+        this.placedTrap1 = nbt.getBoolean("placedTrap1", false);
+        this.placedTrap2 = nbt.getBoolean("placedTrap2", false);
     }
 
     @Override

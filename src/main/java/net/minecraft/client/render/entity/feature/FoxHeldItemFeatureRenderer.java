@@ -25,7 +25,7 @@ public class FoxHeldItemFeatureRenderer extends FeatureRenderer<FoxEntityRenderS
             boolean bl2 = foxEntityRenderState.baby;
             matrixStack.push();
             matrixStack.translate(
-                this.getContextModel().head.pivotX / 16.0F, this.getContextModel().head.pivotY / 16.0F, this.getContextModel().head.pivotZ / 16.0F
+                this.getContextModel().head.originX / 16.0F, this.getContextModel().head.originY / 16.0F, this.getContextModel().head.originZ / 16.0F
             );
             if (bl2) {
                 float h = 0.75F;

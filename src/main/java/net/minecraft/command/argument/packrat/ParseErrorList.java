@@ -42,7 +42,7 @@ public interface ParseErrorList<S> {
         private void method_68216(Suggestable<S> suggestable, Object object) {
             int i = this.errors.length;
             if (this.field_57525 >= i) {
-                int j = Util.method_68172(i, this.field_57525 + 1);
+                int j = Util.nextCapacity(i, this.field_57525 + 1);
                 class_9390$class_9391$class_10840<S>[] lvt5 = new class_9390$class_9391$class_10840[j];
                 System.arraycopy(this.errors, 0, lvt5, 0, i);
                 this.errors = lvt5;

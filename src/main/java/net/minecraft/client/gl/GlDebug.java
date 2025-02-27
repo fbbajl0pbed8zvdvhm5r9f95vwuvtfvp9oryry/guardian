@@ -7,6 +7,7 @@ import com.mojang.blaze3d.platform.GLX;
 import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Queue;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -120,14 +121,15 @@ public class GlDebug {
     }
 
     @Nullable
-    public static GlDebug enableDebug(int verbosity, boolean sync) {
+    public static GlDebug enableDebug(int verbosity, boolean sync, Set<String> usedGlCaps) {
         if (verbosity <= 0) {
             return null;
         }
 
         GLCapabilities gLCapabilities = GL.getCapabilities();
-        if (gLCapabilities.GL_KHR_debug) {
+        if (gLCapabilities.GL_KHR_debug && GlBackend.permitGlKhrDebug) {
             GlDebug glDebug = new GlDebug();
+            usedGlCaps.add("GL_KHR_debug");
             GL11.glEnable(GL43.GL_DEBUG_OUTPUT);
             if (sync) {
                 GL11.glEnable(GL43.GL_DEBUG_OUTPUT_SYNCHRONOUS);
@@ -140,8 +142,9 @@ public class GlDebug {
 
             KHRDebug.glDebugMessageCallback(GLX.make(GLDebugMessageCallback.create(glDebug::info), Untracker::untrack), 0L);
             return glDebug;
-        } else if (gLCapabilities.GL_ARB_debug_output) {
+        } else if (gLCapabilities.GL_ARB_debug_output && GlBackend.permitGlArbDebugOutput) {
             GlDebug glDebug2 = new GlDebug();
+            usedGlCaps.add("GL_ARB_debug_output");
             if (sync) {
                 GL11.glEnable(GL43.GL_DEBUG_OUTPUT_SYNCHRONOUS);
             }

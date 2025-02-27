@@ -261,7 +261,7 @@ public class WorldUpdater implements AutoCloseable {
                     nbtCompound2.remove("Heightmaps");
                     bl = bl || nbtCompound2.contains("isLightOn");
                     nbtCompound2.remove("isLightOn");
-                    NbtList nbtList = nbtCompound2.method_68569("sections");
+                    NbtList nbtList = nbtCompound2.getListOrEmpty("sections");
 
                     for (int j = 0; j < nbtList.size(); j++) {
                         Optional<NbtCompound> optional = nbtList.getCompound(j);

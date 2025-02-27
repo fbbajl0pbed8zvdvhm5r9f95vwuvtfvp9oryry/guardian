@@ -25,17 +25,17 @@ public class GlUniform extends Uniform implements AutoCloseable {
     private final IntBuffer intData;
     private final FloatBuffer floatData;
     private final String name;
-    private boolean field_57886;
+    private boolean dirty;
 
     public GlUniform(String name, UniformType type) {
         this.name = name;
         this.type = type;
         if (type.isIntegerData()) {
-            this.intData = MemoryUtil.memAllocInt(type.method_68449());
+            this.intData = MemoryUtil.memAllocInt(type.size());
             this.floatData = null;
         } else {
             this.intData = null;
-            this.floatData = MemoryUtil.memAllocFloat(type.method_68449());
+            this.floatData = MemoryUtil.memAllocFloat(type.size());
         }
 
         this.location = -1;
@@ -76,7 +76,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
     public final void set(float value1) {
         this.floatData.position(0);
         this.floatData.put(0, value1);
-        this.field_57886 = true;
+        this.dirty = true;
     }
 
     @Override
@@ -84,7 +84,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
         this.floatData.position(0);
         this.floatData.put(0, value1);
         this.floatData.put(1, value2);
-        this.field_57886 = true;
+        this.dirty = true;
     }
 
     @Override
@@ -93,14 +93,14 @@ public class GlUniform extends Uniform implements AutoCloseable {
         this.floatData.put(0, value1);
         this.floatData.put(1, value2);
         this.floatData.put(2, value3);
-        this.field_57886 = true;
+        this.dirty = true;
     }
 
     @Override
     public final void set(Vector3f vector) {
         this.floatData.position(0);
         vector.get(this.floatData);
-        this.field_57886 = true;
+        this.dirty = true;
     }
 
     @Override
@@ -111,14 +111,14 @@ public class GlUniform extends Uniform implements AutoCloseable {
         this.floatData.put(value3);
         this.floatData.put(value4);
         this.floatData.flip();
-        this.field_57886 = true;
+        this.dirty = true;
     }
 
     @Override
     public final void set(int value) {
         this.intData.position(0);
         this.intData.put(0, value);
-        this.field_57886 = true;
+        this.dirty = true;
     }
 
     @Override
@@ -127,30 +127,30 @@ public class GlUniform extends Uniform implements AutoCloseable {
         this.intData.put(0, value1);
         this.intData.put(1, value2);
         this.intData.put(2, value3);
-        this.field_57886 = true;
+        this.dirty = true;
     }
 
     @Override
     public final void set(float[] values) {
-        if (values.length < this.type.method_68449()) {
-            LOGGER.warn("Uniform.set called with a too-small value array (expected {}, got {}). Ignoring.", this.type.method_68449(), values.length);
+        if (values.length < this.type.size()) {
+            LOGGER.warn("Uniform.set called with a too-small value array (expected {}, got {}). Ignoring.", this.type.size(), values.length);
         } else {
             this.floatData.position(0);
             this.floatData.put(values);
             this.floatData.position(0);
-            this.field_57886 = true;
+            this.dirty = true;
         }
     }
 
     @Override
-    public final void method_68344(int[] is) {
-        if (is.length < this.type.method_68449()) {
-            LOGGER.warn("Uniform.set called with a too-small value array (expected {}, got {}). Ignoring.", this.type.method_68449(), is.length);
+    public final void set(int[] values) {
+        if (values.length < this.type.size()) {
+            LOGGER.warn("Uniform.set called with a too-small value array (expected {}, got {}). Ignoring.", this.type.size(), values.length);
         } else {
             this.intData.position(0);
-            this.intData.put(is);
+            this.intData.put(values);
             this.intData.position(0);
-            this.field_57886 = true;
+            this.dirty = true;
         }
     }
 
@@ -158,11 +158,11 @@ public class GlUniform extends Uniform implements AutoCloseable {
     public final void set(Matrix4f values) {
         this.floatData.position(0);
         values.get(this.floatData);
-        this.field_57886 = true;
+        this.dirty = true;
     }
 
     public void upload() {
-        if (this.field_57886) {
+        if (this.dirty) {
             if (this.type.isIntegerData()) {
                 switch (this.type) {
                     case INT:
@@ -190,7 +190,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
                 }
             }
 
-            this.field_57886 = false;
+            this.dirty = false;
         }
     }
 }

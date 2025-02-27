@@ -4,9 +4,8 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10882;
-import net.minecraft.class_10883;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderBackend;
 import net.minecraft.client.gl.ShaderPipelines;
 import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.FilteredTexture;
@@ -53,10 +52,10 @@ public class LightmapTextureManager implements AutoCloseable {
     public LightmapTextureManager(GameRenderer renderer, MinecraftClient client) {
         this.renderer = renderer;
         this.client = client;
-        class_10882 lvt3 = RenderSystem.getDevice();
-        this.field_57927 = lvt3.method_68385("Light Texture", TextureType.RGBA8, 16, 16, 1);
+        RenderBackend renderBackend = RenderSystem.getDevice();
+        this.field_57927 = renderBackend.createTexture("Light Texture", TextureType.RGBA8, 16, 16, 1);
         this.field_57927.setFilter(FilteredTexture.LINEAR, false);
-        lvt3.method_68389().method_68359(this.field_57927, -1);
+        renderBackend.getResourceManager().clearTexture(this.field_57927, -1);
     }
 
     public DrawableTexture getFramebuffer() {
@@ -121,21 +120,21 @@ public class LightmapTextureManager implements AutoCloseable {
                 boolean bl = clientWorld.getDimensionEffects().shouldBrightenLighting();
                 float r = this.client.options.getGamma().getValue().floatValue();
 
-                try (class_10883 autoCloseable = RenderSystem.getDevice().method_68389().method_68367(this.field_57927, OptionalInt.empty())) {
-                    autoCloseable.method_68412(ShaderPipelines.BILT_SCREEN_LIGHTMAP);
-                    autoCloseable.method_68416("AmbientLightFactor", q);
-                    autoCloseable.method_68416("SkyFactor", g);
-                    autoCloseable.method_68416("BlockFactor", p);
-                    autoCloseable.method_68417("UseBrightLightmap", bl ? 1 : 0);
-                    autoCloseable.method_68416("SkyLightColor", vector3f.x, vector3f.y, vector3f.z);
-                    autoCloseable.method_68416("NightVisionFactor", m);
-                    autoCloseable.method_68416("DarknessScale", k);
-                    autoCloseable.method_68416("DarkenWorldFactor", this.renderer.getSkyDarkness(tickProgress));
-                    autoCloseable.method_68416("BrightnessFactor", Math.max(0.0F, r - j));
-                    autoCloseable.method_68410(0, RenderSystem.getQuadVertexBuffer(() -> "Light texture vertex buffer"));
+                try (RenderPass renderPass = RenderSystem.getDevice().getResourceManager().newRenderPassNoDepth(this.field_57927, OptionalInt.empty())) {
+                    renderPass.bindShader(ShaderPipelines.BILT_SCREEN_LIGHTMAP);
+                    renderPass.setFloatUniform("AmbientLightFactor", q);
+                    renderPass.setFloatUniform("SkyFactor", g);
+                    renderPass.setFloatUniform("BlockFactor", p);
+                    renderPass.setIntUniform("UseBrightLightmap", bl ? 1 : 0);
+                    renderPass.setFloatUniform("SkyLightColor", vector3f.x, vector3f.y, vector3f.z);
+                    renderPass.setFloatUniform("NightVisionFactor", m);
+                    renderPass.setFloatUniform("DarknessScale", k);
+                    renderPass.setFloatUniform("DarkenWorldFactor", this.renderer.getSkyDarkness(tickProgress));
+                    renderPass.setFloatUniform("BrightnessFactor", Math.max(0.0F, r - j));
+                    renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer(() -> "Light texture vertex buffer"));
                     RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
-                    autoCloseable.method_68411(shapeIndexBuffer.method_68274(6), shapeIndexBuffer.getIndexType());
-                    autoCloseable.method_68408(0, 6);
+                    renderPass.setIndexBuffer(shapeIndexBuffer.method_68274(6), shapeIndexBuffer.getIndexType());
+                    renderPass.drawObjects(0, 6);
                 }
 
                 profiler.pop();

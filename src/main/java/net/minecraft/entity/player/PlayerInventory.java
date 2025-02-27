@@ -415,8 +415,8 @@ public class PlayerInventory implements Inventory, Nameable {
         this.main.clear();
 
         for (int i = 0; i < nbtList.size(); i++) {
-            NbtCompound nbtCompound = nbtList.method_68582(i);
-            int j = nbtCompound.method_68562("Slot", (byte)0) & 255;
+            NbtCompound nbtCompound = nbtList.getOrCreateCompound(i);
+            int j = nbtCompound.getByte("Slot", (byte)0) & 255;
             ItemStack itemStack = ItemStack.fromNbt(this.player.getRegistryManager(), nbtCompound).orElse(ItemStack.EMPTY);
             if (j < this.main.size()) {
                 this.setStack(j, itemStack);

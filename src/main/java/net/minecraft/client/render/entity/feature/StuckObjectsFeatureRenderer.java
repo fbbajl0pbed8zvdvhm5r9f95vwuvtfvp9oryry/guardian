@@ -55,7 +55,7 @@ public abstract class StuckObjectsFeatureRenderer<M extends PlayerEntityModel> e
                 matrixStack.push();
                 ModelPart modelPart = this.getContextModel().getRandomPart(random);
                 ModelPart.Cuboid cuboid = modelPart.getRandomCuboid(random);
-                modelPart.rotate(matrixStack);
+                modelPart.applyTransform(matrixStack);
                 float h = random.nextFloat();
                 float l = random.nextFloat();
                 float m = random.nextFloat();

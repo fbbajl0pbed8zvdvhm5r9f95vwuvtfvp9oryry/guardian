@@ -12,8 +12,6 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10893;
-import net.minecraft.class_7775$class_10897;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.item.ItemAsset;
 import net.minecraft.client.render.RenderLayer;
@@ -58,14 +56,14 @@ public class ModelBaker {
         .collect(Collectors.toList());
     static final Logger LOGGER = LogUtils.getLogger();
     private final LoadedEntityModels entityModels;
-    private final Map<BlockState, BakedModel.GroupableModel> blockModels;
+    private final Map<BlockState, BlockStateModel.UnbakedGrouped> blockModels;
     private final Map<Identifier, ItemAsset> itemAssets;
     final Map<Identifier, BakedSimpleModel> simpleModels;
     final BakedSimpleModel missingModel;
 
     public ModelBaker(
         LoadedEntityModels entityModels,
-        Map<BlockState, BakedModel.GroupableModel> blockModels,
+        Map<BlockState, BlockStateModel.UnbakedGrouped> blockModels,
         Map<Identifier, ItemAsset> itemModels,
         Map<Identifier, BakedSimpleModel> simpleModels,
         BakedSimpleModel missingModel
@@ -80,9 +78,9 @@ public class ModelBaker {
     public CompletableFuture<ModelBaker.BakedModels> bake(ErrorCollectingSpriteGetter spriteGetter, Executor executor) {
         ModelBaker.BlockItemModels blockItemModels = ModelBaker.BlockItemModels.bake(this.missingModel, spriteGetter);
         ModelBaker.BakerImpl bakerImpl = new ModelBaker.BakerImpl(spriteGetter);
-        CompletableFuture<Map<BlockState, BakedModel>> completableFuture = FutureModel.newTask(this.blockModels, (blockState, groupableModel) -> {
+        CompletableFuture<Map<BlockState, BlockStateModel>> completableFuture = FutureModel.newTask(this.blockModels, (blockState, unbakedGrouped) -> {
             try {
-                return groupableModel.bake(blockState, bakerImpl);
+                return unbakedGrouped.getModel(blockState, bakerImpl);
             } catch (Exception exception) {
                 LOGGER.warn("Unable to bake model: '{}': {}", blockState, exception);
                 return null;
@@ -105,14 +103,14 @@ public class ModelBaker {
         });
         return completableFuture.thenCombine(
             completableFuture2,
-            (map2, map3) -> new ModelBaker.BakedModels(blockItemModels, (Map<BlockState, BakedModel>)map2, (Map<Identifier, ItemModel>)map3, map)
+            (map2, map3) -> new ModelBaker.BakedModels(blockItemModels, (Map<BlockState, BlockStateModel>)map2, (Map<Identifier, ItemModel>)map3, map)
         );
     }
 
     @Environment(EnvType.CLIENT)
     public record BakedModels(
         ModelBaker.BlockItemModels missingModels,
-        Map<BlockState, BakedModel> blockStateModels,
+        Map<BlockState, BlockStateModel> blockStateModels,
         Map<Identifier, ItemModel> itemStackModels,
         Map<Identifier, ItemAsset.Properties> itemProperties
     ) {
@@ -121,8 +119,8 @@ public class ModelBaker {
     @Environment(EnvType.CLIENT)
     class BakerImpl implements Baker {
         private final ErrorCollectingSpriteGetter spriteGetter;
-        private final Map<class_7775$class_10897<Object>, Object> field_57959 = new ConcurrentHashMap<>();
-        private final Function<class_7775$class_10897<Object>, Object> field_57960 = lvt1 -> lvt1.compute(this);
+        private final Map<Baker.ResolvableCacheKey<Object>, Object> cache = new ConcurrentHashMap<>();
+        private final Function<Baker.ResolvableCacheKey<Object>, Object> cacheValueFunction = resolvableCacheKey -> resolvableCacheKey.compute(this);
 
         BakerImpl(final ErrorCollectingSpriteGetter errorCollectingSpriteGetter) {
             this.spriteGetter = errorCollectingSpriteGetter;
@@ -145,13 +143,13 @@ public class ModelBaker {
         }
 
         @Override
-        public <T> T method_68549(class_7775$class_10897<T> lvt1) {
-            return (T)this.field_57959.computeIfAbsent(lvt1, this.field_57960);
+        public <T> T compute(Baker.ResolvableCacheKey<T> resolvableCacheKey) {
+            return (T)this.cache.computeIfAbsent(resolvableCacheKey, this.cacheValueFunction);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public record BlockItemModels(BakedModel block, ItemModel item) {
+    public record BlockItemModels(BlockStateModel block, ItemModel item) {
         public static ModelBaker.BlockItemModels bake(BakedSimpleModel model, final ErrorCollectingSpriteGetter errorCollectingSpriteGetter) {
             Baker baker = new Baker() {
                 @Override
@@ -160,8 +158,8 @@ public class ModelBaker {
                 }
 
                 @Override
-                public <T> T method_68549(class_7775$class_10897<T> lvt1) {
-                    return lvt1.compute(this);
+                public <T> T compute(Baker.ResolvableCacheKey<T> resolvableCacheKey) {
+                    return resolvableCacheKey.compute(this);
                 }
 
                 @Override
@@ -175,9 +173,9 @@ public class ModelBaker {
             ModelTransformation modelTransformation = model.getTransformations();
             BakedGeometry bakedGeometry = model.bakeGeometry(modelTextures, baker, ModelRotation.X0_Y0);
             Sprite sprite = model.getParticleTexture(modelTextures, baker);
-            BakedModel bakedModel = new class_10893(new GeometryBakedModel(bakedGeometry, bl, sprite));
+            BlockStateModel blockStateModel = new SimpleBlockStateModel(new GeometryBakedModel(bakedGeometry, bl, sprite));
             ItemModel itemModel = new MissingItemModel(bakedGeometry.getAllQuads(), new ModelSettings(bl2, sprite, modelTransformation));
-            return new ModelBaker.BlockItemModels(bakedModel, itemModel);
+            return new ModelBaker.BlockItemModels(blockStateModel, itemModel);
         }
     }
 }

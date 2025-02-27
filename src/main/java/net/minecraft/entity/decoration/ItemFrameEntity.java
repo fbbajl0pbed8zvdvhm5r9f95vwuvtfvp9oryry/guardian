@@ -50,10 +50,10 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     private static final float field_51592 = 0.0625F;
     private static final float field_51593 = 0.75F;
     private static final float field_51594 = 0.75F;
-    private static final byte field_57650 = 0;
-    private static final float field_57651 = 1.0F;
-    private static final boolean field_57652 = false;
-    private static final boolean field_57653 = false;
+    private static final byte DEFAULT_ITEM_ROTATION = 0;
+    private static final float DEFAULT_ITEM_DROP_CHANCE = 1.0F;
+    private static final boolean DEFAULT_INVISIBLE = false;
+    private static final boolean DEFAULT_FIXED = false;
     private float itemDropChance = 1.0F;
     private boolean fixed = false;
 
@@ -66,9 +66,9 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
         this(EntityType.ITEM_FRAME, world, pos, facing);
     }
 
-    public ItemFrameEntity(EntityType<? extends ItemFrameEntity> type, World world, BlockPos pos, Direction direction) {
+    public ItemFrameEntity(EntityType<? extends ItemFrameEntity> type, World world, BlockPos pos, Direction facing) {
         super(type, world, pos);
-        this.setFacing(direction);
+        this.setFacing(facing);
         this.setInvisible(false);
     }
 
@@ -341,13 +341,13 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
 
         this.setHeldItemStack(itemStack, false);
         if (!itemStack.isEmpty()) {
-            this.setRotation(nbt.method_68562("ItemRotation", (byte)0), false);
+            this.setRotation(nbt.getByte("ItemRotation", (byte)0), false);
             this.itemDropChance = nbt.getFloat("ItemDropChance", 1.0F);
         }
 
         this.setFacing(nbt.get("Facing", Direction.INDEX_CODEC).orElse(Direction.DOWN));
-        this.setInvisible(nbt.method_68566("Invisible", false));
-        this.fixed = nbt.method_68566("Fixed", false);
+        this.setInvisible(nbt.getBoolean("Invisible", false));
+        this.fixed = nbt.getBoolean("Fixed", false);
     }
 
     @Override

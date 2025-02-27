@@ -6,7 +6,6 @@ import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10883;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.GlBufferTarget;
@@ -38,7 +37,7 @@ public class WorldBorderRendering {
     private double lastZMin;
     private double lastZMax;
     private final GpuBuffer directionBuffers = RenderSystem.getDevice()
-        .method_68386(
+        .createBuffer(
             () -> "World border vertex buffer", GlBufferTarget.VERTICES, GlUsage.DYNAMIC_WRITE, 16 * VertexFormats.POSITION_TEXTURE.getVertexSizeByte()
         );
     private final RenderSystem.ShapeIndexBuffer field_57936 = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
@@ -76,7 +75,7 @@ public class WorldBorderRendering {
             bufferBuilder.vertex((float)(e - n), farPlaneDistance, (float)(k - j)).texture(l, g);
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
-                RenderSystem.getDevice().method_68389().method_68350(this.directionBuffers, builtBuffer.getBuffer(), 0);
+                RenderSystem.getDevice().getResourceManager().copyDataInto(this.directionBuffers, builtBuffer.getBuffer(), 0);
             }
 
             this.lastXMin = d;
@@ -140,25 +139,25 @@ public class WorldBorderRendering {
                 drawableTexture2 = framebuffer.getDepthAttachment();
             }
 
-            try (class_10883 autoCloseable = RenderSystem.getDevice()
-                    .method_68389()
-                    .method_68368(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
-                autoCloseable.method_68412(shaderPipeline);
-                autoCloseable.method_68411(this.field_57936.method_68274(6), this.field_57936.getIndexType());
-                autoCloseable.method_68414("Sampler0", abstractTexture.getGlTexture());
-                autoCloseable.method_68410(0, this.directionBuffers);
-                ArrayList<class_10883.class_10884> arrayList = new ArrayList<>();
+            try (RenderPass renderPass = RenderSystem.getDevice()
+                    .getResourceManager()
+                    .newRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
+                renderPass.bindShader(shaderPipeline);
+                renderPass.setIndexBuffer(this.field_57936.method_68274(6), this.field_57936.getIndexType());
+                renderPass.setSamplerUniform("Sampler0", abstractTexture.getGlTexture());
+                renderPass.setVertexBuffer(0, this.directionBuffers);
+                ArrayList<RenderPass.BakedObject> arrayList = new ArrayList<>();
 
                 for (WorldBorder.DistanceFromCamera distanceFromCamera : border.calculateDistancesFromCamera(i, j)) {
                     if (distanceFromCamera.distance() < viewDistanceBlocks) {
                         int s = distanceFromCamera.direction().getHorizontalQuarterTurns();
                         arrayList.add(
-                            new class_10883.class_10884(0, this.directionBuffers, this.field_57936.method_68274(0), this.field_57936.getIndexType(), 6 * s, 6)
+                            new RenderPass.BakedObject(0, this.directionBuffers, this.field_57936.method_68274(0), this.field_57936.getIndexType(), 6 * s, 6)
                         );
                     }
                 }
 
-                autoCloseable.method_68418(arrayList);
+                renderPass.drawObjects(arrayList);
             }
 
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);

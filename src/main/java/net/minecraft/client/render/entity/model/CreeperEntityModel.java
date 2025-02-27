@@ -67,27 +67,27 @@ public class CreeperEntityModel extends EntityModel<CreeperEntityRenderState> {
         modelPartData.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create().uv(0, 0).cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, dilation),
-            ModelTransform.pivot(0.0F, 6.0F, 0.0F)
+            ModelTransform.origin(0.0F, 6.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.BODY,
             ModelPartBuilder.create().uv(16, 16).cuboid(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, dilation),
-            ModelTransform.pivot(0.0F, 6.0F, 0.0F)
+            ModelTransform.origin(0.0F, 6.0F, 0.0F)
         );
         ModelPartBuilder modelPartBuilder = ModelPartBuilder.create().uv(0, 16).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 6.0F, 4.0F, dilation);
-        modelPartData.addChild(EntityModelPartNames.RIGHT_HIND_LEG, modelPartBuilder, ModelTransform.pivot(-2.0F, 18.0F, 4.0F));
-        modelPartData.addChild(EntityModelPartNames.LEFT_HIND_LEG, modelPartBuilder, ModelTransform.pivot(2.0F, 18.0F, 4.0F));
-        modelPartData.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder, ModelTransform.pivot(-2.0F, 18.0F, -4.0F));
-        modelPartData.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder, ModelTransform.pivot(2.0F, 18.0F, -4.0F));
+        modelPartData.addChild(EntityModelPartNames.RIGHT_HIND_LEG, modelPartBuilder, ModelTransform.origin(-2.0F, 18.0F, 4.0F));
+        modelPartData.addChild(EntityModelPartNames.LEFT_HIND_LEG, modelPartBuilder, ModelTransform.origin(2.0F, 18.0F, 4.0F));
+        modelPartData.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder, ModelTransform.origin(-2.0F, 18.0F, -4.0F));
+        modelPartData.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder, ModelTransform.origin(2.0F, 18.0F, -4.0F));
         return TexturedModelData.of(modelData, 64, 32);
     }
 
     public void setAngles(CreeperEntityRenderState creeperEntityRenderState) {
         super.setAngles(creeperEntityRenderState);
-        this.head.yaw = creeperEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
+        this.head.yaw = creeperEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
         this.head.pitch = creeperEntityRenderState.pitch * (float) (Math.PI / 180.0);
-        float f = creeperEntityRenderState.limbAmplitudeMultiplier;
-        float g = creeperEntityRenderState.limbFrequency;
+        float f = creeperEntityRenderState.limbSwingAmplitude;
+        float g = creeperEntityRenderState.limbSwingAnimationProgress;
         this.leftHindLeg.pitch = MathHelper.cos(g * 0.6662F) * 1.4F * f;
         this.rightHindLeg.pitch = MathHelper.cos(g * 0.6662F + (float) Math.PI) * 1.4F * f;
         this.leftFrontLeg.pitch = MathHelper.cos(g * 0.6662F + (float) Math.PI) * 1.4F * f;

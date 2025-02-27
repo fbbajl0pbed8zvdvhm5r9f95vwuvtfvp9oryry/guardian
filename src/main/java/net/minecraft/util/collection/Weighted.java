@@ -41,7 +41,7 @@ public record Weighted<T>(T value, int weight) {
         );
     }
 
-    public <U> Weighted<U> method_68255(Function<T, U> function) {
+    public <U> Weighted<U> transform(Function<T, U> function) {
         return new Weighted<>(function.apply(this.value()), this.weight);
     }
 }

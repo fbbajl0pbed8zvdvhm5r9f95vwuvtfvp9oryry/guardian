@@ -124,7 +124,7 @@ public class BuyRealmsScreen extends RealmsScreen {
         this.parent.render(context, -1, -1, deltaTicks);
         context.draw();
         Framebuffer framebuffer = this.client.getFramebuffer();
-        RenderSystem.getDevice().method_68389().method_68358(framebuffer.getDepthAttachment(), 1.0);
+        RenderSystem.getDevice().getResourceManager().method_68358(framebuffer.getDepthAttachment(), 1.0);
         this.clearTooltip();
         this.renderInGameBackground(context);
         context.drawGuiTexture(RenderLayer::getGuiTextured, POPUP_BACKGROUND_TEXTURE, this.getLeft(), this.getTop(), 320, 172);

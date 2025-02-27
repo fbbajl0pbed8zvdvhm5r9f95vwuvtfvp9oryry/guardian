@@ -35,10 +35,10 @@ public class ShulkerEntityModel extends EntityModel<ShulkerEntityRenderState> {
         ModelData modelData = new ModelData();
         ModelPartData modelPartData = modelData.getRoot();
         modelPartData.addChild(
-            "lid", ModelPartBuilder.create().uv(0, 0).cuboid(-8.0F, -16.0F, -8.0F, 16.0F, 12.0F, 16.0F), ModelTransform.pivot(0.0F, 24.0F, 0.0F)
+            "lid", ModelPartBuilder.create().uv(0, 0).cuboid(-8.0F, -16.0F, -8.0F, 16.0F, 12.0F, 16.0F), ModelTransform.origin(0.0F, 24.0F, 0.0F)
         );
         modelPartData.addChild(
-            "base", ModelPartBuilder.create().uv(0, 28).cuboid(-8.0F, -8.0F, -8.0F, 16.0F, 8.0F, 16.0F), ModelTransform.pivot(0.0F, 24.0F, 0.0F)
+            "base", ModelPartBuilder.create().uv(0, 28).cuboid(-8.0F, -8.0F, -8.0F, 16.0F, 8.0F, 16.0F), ModelTransform.origin(0.0F, 24.0F, 0.0F)
         );
         return modelData;
     }
@@ -49,7 +49,7 @@ public class ShulkerEntityModel extends EntityModel<ShulkerEntityRenderState> {
             .addChild(
                 EntityModelPartNames.HEAD,
                 ModelPartBuilder.create().uv(0, 52).cuboid(-3.0F, 0.0F, -3.0F, 6.0F, 6.0F, 6.0F),
-                ModelTransform.pivot(0.0F, 12.0F, 0.0F)
+                ModelTransform.origin(0.0F, 12.0F, 0.0F)
             );
         return TexturedModelData.of(modelData, 64, 64);
     }
@@ -68,7 +68,7 @@ public class ShulkerEntityModel extends EntityModel<ShulkerEntityRenderState> {
             h = MathHelper.sin(shulkerEntityRenderState.age * 0.1F) * 0.7F;
         }
 
-        this.lid.setPivot(0.0F, 16.0F + MathHelper.sin(f) * 8.0F + h, 0.0F);
+        this.lid.setOrigin(0.0F, 16.0F + MathHelper.sin(f) * 8.0F + h, 0.0F);
         if (shulkerEntityRenderState.openProgress > 0.3F) {
             this.lid.yaw = g * g * g * g * (float) Math.PI * 0.125F;
         } else {

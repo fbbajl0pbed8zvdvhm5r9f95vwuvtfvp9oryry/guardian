@@ -40,18 +40,18 @@ public sealed interface AbstractNbtList extends Iterable<NbtElement>, NbtElement
     @Override
     default Iterator<NbtElement> iterator() {
         return new Iterator<NbtElement>() {
-            private int field_57976;
+            private int current;
 
             @Override
             public boolean hasNext() {
-                return this.field_57976 < AbstractNbtList.this.size();
+                return this.current < AbstractNbtList.this.size();
             }
 
             public NbtElement next() {
                 if (!this.hasNext()) {
                     throw new NoSuchElementException();
                 } else {
-                    return AbstractNbtList.this.method_10534(this.field_57976++);
+                    return AbstractNbtList.this.method_10534(this.current++);
                 }
             }
         };

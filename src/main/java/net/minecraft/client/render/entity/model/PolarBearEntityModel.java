@@ -35,7 +35,7 @@ public class PolarBearEntityModel extends QuadrupedEntityModel<PolarBearEntityRe
                 .uv(26, 0)
                 .mirrored()
                 .cuboid(EntityModelPartNames.LEFT_EAR, 2.5F, -4.0F, -1.0F, 2.0F, 2.0F, 1.0F),
-            ModelTransform.pivot(0.0F, 10.0F, -16.0F)
+            ModelTransform.origin(0.0F, 10.0F, -16.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.BODY,
@@ -44,11 +44,11 @@ public class PolarBearEntityModel extends QuadrupedEntityModel<PolarBearEntityRe
         );
         int i = 10;
         ModelPartBuilder modelPartBuilder = ModelPartBuilder.create().uv(50, 22).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 10.0F, 8.0F);
-        modelPartData.addChild(EntityModelPartNames.RIGHT_HIND_LEG, modelPartBuilder, ModelTransform.pivot(-4.5F, 14.0F, 6.0F));
-        modelPartData.addChild(EntityModelPartNames.LEFT_HIND_LEG, modelPartBuilder, ModelTransform.pivot(4.5F, 14.0F, 6.0F));
+        modelPartData.addChild(EntityModelPartNames.RIGHT_HIND_LEG, modelPartBuilder, ModelTransform.origin(-4.5F, 14.0F, 6.0F));
+        modelPartData.addChild(EntityModelPartNames.LEFT_HIND_LEG, modelPartBuilder, ModelTransform.origin(4.5F, 14.0F, 6.0F));
         ModelPartBuilder modelPartBuilder2 = ModelPartBuilder.create().uv(50, 40).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 10.0F, 6.0F);
-        modelPartData.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder2, ModelTransform.pivot(-3.5F, 14.0F, -8.0F));
-        modelPartData.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder2, ModelTransform.pivot(3.5F, 14.0F, -8.0F));
+        modelPartData.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder2, ModelTransform.origin(-3.5F, 14.0F, -8.0F));
+        modelPartData.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder2, ModelTransform.origin(3.5F, 14.0F, -8.0F));
         return TexturedModelData.of(modelData, 128, 64).transform(bl ? BABY_TRANSFORMER : ModelTransformer.NO_OP).transform(ModelTransformer.scaling(1.2F));
     }
 
@@ -58,15 +58,15 @@ public class PolarBearEntityModel extends QuadrupedEntityModel<PolarBearEntityRe
         float g = polarBearEntityRenderState.ageScale;
         float h = polarBearEntityRenderState.baby ? 0.44444445F : 1.0F;
         this.body.pitch -= f * (float) Math.PI * 0.35F;
-        this.body.pivotY += f * g * 2.0F;
-        this.rightFrontLeg.pivotY -= f * g * 20.0F;
-        this.rightFrontLeg.pivotZ += f * g * 4.0F;
+        this.body.originY += f * g * 2.0F;
+        this.rightFrontLeg.originY -= f * g * 20.0F;
+        this.rightFrontLeg.originZ += f * g * 4.0F;
         this.rightFrontLeg.pitch -= f * (float) Math.PI * 0.45F;
-        this.leftFrontLeg.pivotY = this.rightFrontLeg.pivotY;
-        this.leftFrontLeg.pivotZ = this.rightFrontLeg.pivotZ;
+        this.leftFrontLeg.originY = this.rightFrontLeg.originY;
+        this.leftFrontLeg.originZ = this.rightFrontLeg.originZ;
         this.leftFrontLeg.pitch -= f * (float) Math.PI * 0.45F;
-        this.head.pivotY -= f * h * 24.0F;
-        this.head.pivotZ += f * h * 13.0F;
+        this.head.originY -= f * h * 24.0F;
+        this.head.originZ += f * h * 13.0F;
         this.head.pitch += f * (float) Math.PI * 0.15F;
     }
 }

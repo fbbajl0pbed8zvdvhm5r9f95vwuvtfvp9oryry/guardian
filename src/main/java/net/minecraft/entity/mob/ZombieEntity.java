@@ -91,9 +91,9 @@ public class ZombieEntity extends HostileEntity {
     private static final EntityDimensions BABY_BASE_DIMENSIONS = EntityType.ZOMBIE.getDimensions().scaled(0.5F).withEyeHeight(0.93F);
     private static final float field_30518 = 0.1F;
     private static final Predicate<Difficulty> DOOR_BREAK_DIFFICULTY_CHECKER = difficulty -> difficulty == Difficulty.HARD;
-    private static final boolean field_57697 = false;
-    private static final boolean field_57698 = false;
-    private static final int field_57699 = 0;
+    private static final boolean DEFAULT_IS_BABY = false;
+    private static final boolean DEFAULT_CAN_BREAK_DOORS = false;
+    private static final int DEFAULT_IN_WATER_TIME = 0;
     private final BreakDoorGoal breakDoorsGoal = new BreakDoorGoal(this, DOOR_BREAK_DIFFICULTY_CHECKER);
     private boolean canBreakDoors = false;
     private int inWaterTime = 0;
@@ -431,8 +431,8 @@ public class ZombieEntity extends HostileEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setBaby(nbt.method_68566("IsBaby", false));
-        this.setCanBreakDoors(nbt.method_68566("CanBreakDoors", false));
+        this.setBaby(nbt.getBoolean("IsBaby", false));
+        this.setCanBreakDoors(nbt.getBoolean("CanBreakDoors", false));
         this.inWaterTime = nbt.getInt("InWaterTime", 0);
         int i = nbt.getInt("DrownedConversionTime", -1);
         if (i != -1) {

@@ -320,7 +320,7 @@ public class NetherFortressGenerator {
 
         public BridgePlatform(NbtCompound nbt) {
             super(StructurePieceType.NETHER_FORTRESS_BRIDGE_PLATFORM, nbt);
-            this.hasBlazeSpawner = nbt.method_68566("Mob", false);
+            this.hasBlazeSpawner = nbt.getBoolean("Mob", false);
         }
 
         @Override
@@ -788,7 +788,7 @@ public class NetherFortressGenerator {
 
         public CorridorLeftTurn(NbtCompound nbt) {
             super(StructurePieceType.NETHER_FORTRESS_CORRIDOR_LEFT_TURN, nbt);
-            this.containsChest = nbt.method_68566("Chest", false);
+            this.containsChest = nbt.getBoolean("Chest", false);
         }
 
         @Override
@@ -1017,7 +1017,7 @@ public class NetherFortressGenerator {
 
         public CorridorRightTurn(NbtCompound nbt) {
             super(StructurePieceType.NETHER_FORTRESS_CORRIDOR_RIGHT_TURN, nbt);
-            this.containsChest = nbt.method_68566("Chest", false);
+            this.containsChest = nbt.getBoolean("Chest", false);
         }
 
         @Override

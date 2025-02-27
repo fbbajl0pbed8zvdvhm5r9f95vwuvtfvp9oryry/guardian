@@ -91,7 +91,7 @@ public class WitchEntityModel extends EntityModel<WitchEntityRenderState> implem
         ModelPartData modelPartData3 = modelPartData2.addChild(
             EntityModelPartNames.HAT,
             ModelPartBuilder.create().uv(0, 64).cuboid(0.0F, 0.0F, 0.0F, 10.0F, 2.0F, 10.0F),
-            ModelTransform.pivot(-5.0F, -10.03125F, -5.0F)
+            ModelTransform.origin(-5.0F, -10.03125F, -5.0F)
         );
         ModelPartData modelPartData4 = modelPartData3.addChild(
             "hat2",
@@ -112,25 +112,28 @@ public class WitchEntityModel extends EntityModel<WitchEntityRenderState> implem
         modelPartData6.addChild(
             "mole",
             ModelPartBuilder.create().uv(0, 0).cuboid(0.0F, 3.0F, -6.75F, 1.0F, 1.0F, 1.0F, new Dilation(-0.25F)),
-            ModelTransform.pivot(0.0F, -2.0F, 0.0F)
+            ModelTransform.origin(0.0F, -2.0F, 0.0F)
         );
         return TexturedModelData.of(modelData, 64, 128);
     }
 
     public void setAngles(WitchEntityRenderState witchEntityRenderState) {
         super.setAngles(witchEntityRenderState);
-        this.head.yaw = witchEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
+        this.head.yaw = witchEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
         this.head.pitch = witchEntityRenderState.pitch * (float) (Math.PI / 180.0);
-        this.rightLeg.pitch = MathHelper.cos(witchEntityRenderState.limbFrequency * 0.6662F) * 1.4F * witchEntityRenderState.limbAmplitudeMultiplier * 0.5F;
-        this.leftLeg.pitch = MathHelper.cos(witchEntityRenderState.limbFrequency * 0.6662F + (float) Math.PI)
+        this.rightLeg.pitch = MathHelper.cos(witchEntityRenderState.limbSwingAnimationProgress * 0.6662F)
             * 1.4F
-            * witchEntityRenderState.limbAmplitudeMultiplier
+            * witchEntityRenderState.limbSwingAmplitude
+            * 0.5F;
+        this.leftLeg.pitch = MathHelper.cos(witchEntityRenderState.limbSwingAnimationProgress * 0.6662F + (float) Math.PI)
+            * 1.4F
+            * witchEntityRenderState.limbSwingAmplitude
             * 0.5F;
         float f = 0.01F * (witchEntityRenderState.id % 10);
         this.nose.pitch = MathHelper.sin(witchEntityRenderState.age * f) * 4.5F * (float) (Math.PI / 180.0);
         this.nose.roll = MathHelper.cos(witchEntityRenderState.age * f) * 2.5F * (float) (Math.PI / 180.0);
         if (witchEntityRenderState.holdingItem) {
-            this.nose.setPivot(0.0F, 1.0F, -1.5F);
+            this.nose.setOrigin(0.0F, 1.0F, -1.5F);
             this.nose.pitch = -0.9F;
         }
     }
@@ -153,8 +156,8 @@ public class WitchEntityModel extends EntityModel<WitchEntityRenderState> implem
 
     @Override
     public void rotateArms(MatrixStack stack) {
-        this.root.rotate(stack);
-        this.arms.rotate(stack);
+        this.root.applyTransform(stack);
+        this.arms.applyTransform(stack);
     }
 }
 

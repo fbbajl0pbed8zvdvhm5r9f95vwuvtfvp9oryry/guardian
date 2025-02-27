@@ -44,10 +44,10 @@ public class CreeperEntity extends HostileEntity {
     private static final TrackedData<Integer> FUSE_SPEED = DataTracker.registerData(CreeperEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Boolean> CHARGED = DataTracker.registerData(CreeperEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Boolean> IGNITED = DataTracker.registerData(CreeperEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final boolean field_57666 = false;
-    private static final boolean field_57667 = false;
-    private static final short field_57668 = 30;
-    private static final byte field_57665 = 3;
+    private static final boolean DEFAULT_CHARGED = false;
+    private static final boolean DEFAULT_IGNITED = false;
+    private static final short DEFAULT_FUSE = 30;
+    private static final byte DEFAULT_EXPLOSION_RADIUS = 3;
     private int lastFuseTime;
     private int currentFuseTime;
     private int fuseTime = 30;
@@ -112,10 +112,10 @@ public class CreeperEntity extends HostileEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.dataTracker.set(CHARGED, nbt.method_68566("powered", false));
-        this.fuseTime = nbt.method_68565("Fuse", (short)30);
-        this.explosionRadius = nbt.method_68562("ExplosionRadius", (byte)3);
-        if (nbt.method_68566("ignited", false)) {
+        this.dataTracker.set(CHARGED, nbt.getBoolean("powered", false));
+        this.fuseTime = nbt.getShort("Fuse", (short)30);
+        this.explosionRadius = nbt.getByte("ExplosionRadius", (byte)3);
+        if (nbt.getBoolean("ignited", false)) {
             this.ignite();
         }
     }

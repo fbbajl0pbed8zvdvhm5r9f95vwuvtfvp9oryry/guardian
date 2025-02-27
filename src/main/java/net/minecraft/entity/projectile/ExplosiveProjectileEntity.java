@@ -16,7 +16,7 @@ import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 
 public abstract class ExplosiveProjectileEntity extends ProjectileEntity {
-    public static final double field_51891 = 0.1;
+    public static final double DEFAULT_ACCELERATION_POWER = 0.1;
     public static final double field_51892 = 0.5;
     public double accelerationPower = 0.1;
 
@@ -157,7 +157,7 @@ public abstract class ExplosiveProjectileEntity extends ProjectileEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.accelerationPower = nbt.method_68563("acceleration_power", 0.1);
+        this.accelerationPower = nbt.getDouble("acceleration_power", 0.1);
     }
 
     @Override

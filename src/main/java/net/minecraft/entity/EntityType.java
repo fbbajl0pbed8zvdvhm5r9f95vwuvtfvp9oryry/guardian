@@ -181,7 +181,7 @@ import org.slf4j.Logger;
 public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilter<Entity, T> {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final RegistryEntry.Reference<EntityType<?>> registryEntry = Registries.ENTITY_TYPE.createEntry(this);
-    public static final Codec<EntityType<?>> field_57582 = Registries.ENTITY_TYPE.getCodec();
+    public static final Codec<EntityType<?>> CODEC = Registries.ENTITY_TYPE.getCodec();
     private static final float field_30054 = 1.3964844F;
     private static final int field_42459 = 10;
     public static final EntityType<BoatEntity> ACACIA_BOAT = register(
@@ -1507,7 +1507,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         return Util.ifPresentOrElse(
             fromNbt(nbt).map(type -> type.create(world, reason)),
             entity -> entity.readNbt(nbt),
-            () -> LOGGER.warn("Skipping Entity with id {}", nbt.method_68564("id", "[invalid]"))
+            () -> LOGGER.warn("Skipping Entity with id {}", nbt.getString("id", "[invalid]"))
         );
     }
 
@@ -1540,16 +1540,16 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
     }
 
     public static Optional<EntityType<?>> fromNbt(NbtCompound nbt) {
-        return nbt.get("id", field_57582);
+        return nbt.get("id", CODEC);
     }
 
     @Nullable
     public static Entity loadEntityWithPassengers(NbtCompound nbt, World world, SpawnReason reason, Function<Entity, Entity> entityProcessor) {
         return loadEntityFromNbt(nbt, world, reason).map(entityProcessor).map(entity -> {
-            NbtList nbtList = nbt.method_68569("Passengers");
+            NbtList nbtList = nbt.getListOrEmpty("Passengers");
 
             for (int i = 0; i < nbtList.size(); i++) {
-                Entity entity2 = loadEntityWithPassengers(nbtList.method_68582(i), world, reason, entityProcessor);
+                Entity entity2 = loadEntityWithPassengers(nbtList.getOrCreateCompound(i), world, reason, entityProcessor);
                 if (entity2 != null) {
                     entity2.startRiding(entity, true);
                 }
@@ -1561,8 +1561,8 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
 
     public static Stream<Entity> streamFromNbt(List<? extends NbtElement> entityNbtList, World world, SpawnReason reason) {
         return entityNbtList.stream()
-            .flatMap(nbtElement -> nbtElement.method_68571().stream())
-            .mapMulti((nbtCompound, callback) -> loadEntityWithPassengers(nbtCompound, world, reason, entity -> {
+            .flatMap(nbt -> nbt.asCompound().stream())
+            .mapMulti((nbt, callback) -> loadEntityWithPassengers(nbt, world, reason, entity -> {
                 callback.accept(entity);
                 return entity;
             }));

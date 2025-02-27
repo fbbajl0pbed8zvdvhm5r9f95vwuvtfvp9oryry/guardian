@@ -43,7 +43,7 @@ public class IllagerEntityModel<S extends IllagerEntityRenderState> extends Enti
         ModelPartData modelPartData2 = modelPartData.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create().uv(0, 0).cuboid(-4.0F, -10.0F, -4.0F, 8.0F, 10.0F, 8.0F),
-            ModelTransform.pivot(0.0F, 0.0F, 0.0F)
+            ModelTransform.origin(0.0F, 0.0F, 0.0F)
         );
         modelPartData2.addChild(
             EntityModelPartNames.HAT,
@@ -53,7 +53,7 @@ public class IllagerEntityModel<S extends IllagerEntityRenderState> extends Enti
         modelPartData2.addChild(
             EntityModelPartNames.NOSE,
             ModelPartBuilder.create().uv(24, 0).cuboid(-1.0F, -1.0F, -6.0F, 2.0F, 4.0F, 2.0F),
-            ModelTransform.pivot(0.0F, -2.0F, 0.0F)
+            ModelTransform.origin(0.0F, -2.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.BODY,
@@ -62,7 +62,7 @@ public class IllagerEntityModel<S extends IllagerEntityRenderState> extends Enti
                 .cuboid(-4.0F, 0.0F, -3.0F, 8.0F, 12.0F, 6.0F)
                 .uv(0, 38)
                 .cuboid(-4.0F, 0.0F, -3.0F, 8.0F, 20.0F, 6.0F, new Dilation(0.5F)),
-            ModelTransform.pivot(0.0F, 0.0F, 0.0F)
+            ModelTransform.origin(0.0F, 0.0F, 0.0F)
         );
         ModelPartData modelPartData3 = modelPartData.addChild(
             EntityModelPartNames.ARMS,
@@ -75,29 +75,29 @@ public class IllagerEntityModel<S extends IllagerEntityRenderState> extends Enti
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_LEG,
             ModelPartBuilder.create().uv(0, 22).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
-            ModelTransform.pivot(-2.0F, 12.0F, 0.0F)
+            ModelTransform.origin(-2.0F, 12.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_LEG,
             ModelPartBuilder.create().uv(0, 22).mirrored().cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
-            ModelTransform.pivot(2.0F, 12.0F, 0.0F)
+            ModelTransform.origin(2.0F, 12.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_ARM,
             ModelPartBuilder.create().uv(40, 46).cuboid(-3.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F),
-            ModelTransform.pivot(-5.0F, 2.0F, 0.0F)
+            ModelTransform.origin(-5.0F, 2.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_ARM,
             ModelPartBuilder.create().uv(40, 46).mirrored().cuboid(-1.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F),
-            ModelTransform.pivot(5.0F, 2.0F, 0.0F)
+            ModelTransform.origin(5.0F, 2.0F, 0.0F)
         );
         return TexturedModelData.of(modelData, 64, 64);
     }
 
     public void setAngles(S illagerEntityRenderState) {
         super.setAngles(illagerEntityRenderState);
-        this.head.yaw = illagerEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
+        this.head.yaw = illagerEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
         this.head.pitch = illagerEntityRenderState.pitch * (float) (Math.PI / 180.0);
         if (illagerEntityRenderState.hasVehicle) {
             this.rightArm.pitch = (float) (-Math.PI / 5);
@@ -113,8 +113,8 @@ public class IllagerEntityModel<S extends IllagerEntityRenderState> extends Enti
             this.leftLeg.yaw = (float) (-Math.PI / 10);
             this.leftLeg.roll = -0.07853982F;
         } else {
-            float f = illagerEntityRenderState.limbAmplitudeMultiplier;
-            float g = illagerEntityRenderState.limbFrequency;
+            float f = illagerEntityRenderState.limbSwingAmplitude;
+            float g = illagerEntityRenderState.limbSwingAnimationProgress;
             this.rightArm.pitch = MathHelper.cos(g * 0.6662F + (float) Math.PI) * 2.0F * f * 0.5F;
             this.rightArm.yaw = 0.0F;
             this.rightArm.roll = 0.0F;
@@ -132,9 +132,9 @@ public class IllagerEntityModel<S extends IllagerEntityRenderState> extends Enti
         IllagerEntity.State state = illagerEntityRenderState.illagerState;
         if (state == IllagerEntity.State.ATTACKING) {
             if (illagerEntityRenderState.getMainHandItemState().isEmpty()) {
-                CrossbowPosing.meleeAttack(this.leftArm, this.rightArm, true, illagerEntityRenderState.handSwingProgress, illagerEntityRenderState.age);
+                ArmPosing.zombieArms(this.leftArm, this.rightArm, true, illagerEntityRenderState.handSwingProgress, illagerEntityRenderState.age);
             } else {
-                CrossbowPosing.meleeAttack(
+                ArmPosing.meleeAttack(
                     this.rightArm,
                     this.leftArm,
                     illagerEntityRenderState.illagerMainArm,
@@ -143,10 +143,10 @@ public class IllagerEntityModel<S extends IllagerEntityRenderState> extends Enti
                 );
             }
         } else if (state == IllagerEntity.State.SPELLCASTING) {
-            this.rightArm.pivotZ = 0.0F;
-            this.rightArm.pivotX = -5.0F;
-            this.leftArm.pivotZ = 0.0F;
-            this.leftArm.pivotX = 5.0F;
+            this.rightArm.originZ = 0.0F;
+            this.rightArm.originX = -5.0F;
+            this.leftArm.originZ = 0.0F;
+            this.leftArm.originX = 5.0F;
             this.rightArm.pitch = MathHelper.cos(illagerEntityRenderState.age * 0.6662F) * 0.25F;
             this.leftArm.pitch = MathHelper.cos(illagerEntityRenderState.age * 0.6662F) * 0.25F;
             this.rightArm.roll = (float) (Math.PI * 3.0 / 4.0);
@@ -160,17 +160,17 @@ public class IllagerEntityModel<S extends IllagerEntityRenderState> extends Enti
             this.leftArm.yaw = this.head.yaw - 0.4F;
             this.leftArm.roll = (float) (Math.PI / 2);
         } else if (state == IllagerEntity.State.CROSSBOW_HOLD) {
-            CrossbowPosing.hold(this.rightArm, this.leftArm, this.head, true);
+            ArmPosing.hold(this.rightArm, this.leftArm, this.head, true);
         } else if (state == IllagerEntity.State.CROSSBOW_CHARGE) {
-            CrossbowPosing.charge(this.rightArm, this.leftArm, illagerEntityRenderState.crossbowPullTime, illagerEntityRenderState.itemUseTime, true);
+            ArmPosing.charge(this.rightArm, this.leftArm, illagerEntityRenderState.crossbowPullTime, illagerEntityRenderState.itemUseTime, true);
         } else if (state == IllagerEntity.State.CELEBRATING) {
-            this.rightArm.pivotZ = 0.0F;
-            this.rightArm.pivotX = -5.0F;
+            this.rightArm.originZ = 0.0F;
+            this.rightArm.originX = -5.0F;
             this.rightArm.pitch = MathHelper.cos(illagerEntityRenderState.age * 0.6662F) * 0.05F;
             this.rightArm.roll = 2.670354F;
             this.rightArm.yaw = 0.0F;
-            this.leftArm.pivotZ = 0.0F;
-            this.leftArm.pivotX = 5.0F;
+            this.leftArm.originZ = 0.0F;
+            this.leftArm.originX = 5.0F;
             this.leftArm.pitch = MathHelper.cos(illagerEntityRenderState.age * 0.6662F) * 0.05F;
             this.leftArm.roll = (float) (-Math.PI * 3.0 / 4.0);
             this.leftArm.yaw = 0.0F;
@@ -197,8 +197,8 @@ public class IllagerEntityModel<S extends IllagerEntityRenderState> extends Enti
 
     @Override
     public void setArmAngle(Arm arm, MatrixStack matrices) {
-        this.root.rotate(matrices);
-        this.getAttackingArm(arm).rotate(matrices);
+        this.root.applyTransform(matrices);
+        this.getAttackingArm(arm).applyTransform(matrices);
     }
 }
 

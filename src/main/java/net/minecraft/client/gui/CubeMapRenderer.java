@@ -9,8 +9,6 @@ import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10881;
-import net.minecraft.class_10883;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.GlBufferTarget;
@@ -20,6 +18,8 @@ import net.minecraft.client.gl.ShaderPipeline;
 import net.minecraft.client.gl.ShaderPipelines;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BuiltBuffer;
+import net.minecraft.client.render.RenderPass;
+import net.minecraft.client.render.RenderResourceManager;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.texture.DrawableTexture;
@@ -58,13 +58,13 @@ public class CubeMapRenderer {
         DrawableTexture drawableTexture = framebuffer.getColorAttachment();
         DrawableTexture drawableTexture2 = framebuffer.getDepthAttachment();
 
-        try (class_10883 autoCloseable = RenderSystem.getDevice()
-                .method_68389()
-                .method_68368(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
+        try (RenderPass renderPass = RenderSystem.getDevice()
+                .getResourceManager()
+                .newRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
             RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
-            autoCloseable.method_68412(shaderPipeline);
-            autoCloseable.method_68410(0, this.field_57926);
-            autoCloseable.method_68411(shapeIndexBuffer.method_68274(6), shapeIndexBuffer.getIndexType());
+            renderPass.bindShader(shaderPipeline);
+            renderPass.setVertexBuffer(0, this.field_57926);
+            renderPass.setIndexBuffer(shapeIndexBuffer.method_68274(6), shapeIndexBuffer.getIndexType());
 
             for (int j = 0; j < 4; j++) {
                 matrix4fStack.pushMatrix();
@@ -77,8 +77,8 @@ public class CubeMapRenderer {
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha / (j + 1));
 
                 for (int k = 0; k < 6; k++) {
-                    autoCloseable.method_68414("Sampler0", client.getTextureManager().getTexture(this.faces.get(k)).getGlTexture());
-                    autoCloseable.method_68408(6 * k, 6);
+                    renderPass.setSamplerUniform("Sampler0", client.getTextureManager().getTexture(this.faces.get(k)).getGlTexture());
+                    renderPass.drawObjects(6 * k, 6);
                 }
 
                 matrix4fStack.popMatrix();
@@ -92,7 +92,7 @@ public class CubeMapRenderer {
 
     private void upload() {
         this.field_57926 = RenderSystem.getDevice()
-            .method_68386(
+            .createBuffer(
                 () -> "Cube map vertex buffer", GlBufferTarget.VERTICES, GlUsage.DYNAMIC_WRITE, 24 * VertexFormats.POSITION_TEXTURE.getVertexSizeByte()
             );
 
@@ -124,8 +124,8 @@ public class CubeMapRenderer {
             bufferBuilder.vertex(1.0F, 1.0F, 1.0F).texture(1.0F, 0.0F);
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
-                class_10881 lvt4 = RenderSystem.getDevice().method_68389();
-                lvt4.method_68350(this.field_57926, builtBuffer.getBuffer(), 0);
+                RenderResourceManager renderResourceManager = RenderSystem.getDevice().getResourceManager();
+                renderResourceManager.copyDataInto(this.field_57926, builtBuffer.getBuffer(), 0);
             }
         }
     }

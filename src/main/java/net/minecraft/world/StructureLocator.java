@@ -176,13 +176,13 @@ public class StructureLocator {
 
         Object2IntMap<Structure> object2IntMap = new Object2IntOpenHashMap<>();
         Registry<Structure> registry = this.registryManager.getOrThrow(RegistryKeys.STRUCTURE);
-        nbtCompound.method_68561((string, nbtElement) -> {
+        nbtCompound.forEach((string, nbtElement) -> {
             Identifier identifier = Identifier.tryParse(string);
             if (identifier != null) {
                 Structure structure = registry.get(identifier);
                 if (structure != null) {
-                    nbtElement.method_68571().ifPresent(nbtCompoundx -> {
-                        String stringx = nbtCompoundx.method_68564("id", "");
+                    nbtElement.asCompound().ifPresent(nbtCompoundx -> {
+                        String stringx = nbtCompoundx.getString("id", "");
                         if (!"INVALID".equals(stringx)) {
                             int i = nbtCompoundx.getInt("references", 0);
                             object2IntMap.put(structure, i);

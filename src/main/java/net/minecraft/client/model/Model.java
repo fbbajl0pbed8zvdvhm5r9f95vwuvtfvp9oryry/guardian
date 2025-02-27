@@ -71,9 +71,9 @@ public abstract class Model {
         this.animate(animationState, animation, age, 1.0F);
     }
 
-    protected void animateWalking(Animation animation, float limbFrequency, float limbAmplitudeModifier, float f, float g) {
-        long l = (long)(limbFrequency * 50.0F * f);
-        float h = Math.min(limbAmplitudeModifier * g, 1.0F);
+    protected void animateWalking(Animation animation, float limbSwingAnimationProgress, float limbSwingAmplitude, float f, float g) {
+        long l = (long)(limbSwingAnimationProgress * 50.0F * f);
+        float h = Math.min(limbSwingAmplitude * g, 1.0F);
         AnimationHelper.animate(this, animation, l, h, ANIMATION_VEC);
     }
 

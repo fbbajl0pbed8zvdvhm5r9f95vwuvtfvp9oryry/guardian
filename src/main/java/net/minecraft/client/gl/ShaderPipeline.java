@@ -8,71 +8,71 @@ import java.util.Optional;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10879;
-import net.minecraft.class_10880;
+import net.minecraft.client.render.ColorLogic;
 import net.minecraft.client.render.DepthTestState;
+import net.minecraft.client.render.PolygonMode;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class ShaderPipeline {
     private final Identifier id;
-    private final Identifier vertices;
-    private final Identifier pass;
+    private final Identifier vertexShader;
+    private final Identifier fragmentShader;
     private final Defines defines;
     private final List<String> samples;
     private final List<ShaderPipeline.Uniform> glUniforms;
     private final DepthTestState depthTest;
-    private final class_10880 field_57896;
+    private final PolygonMode polygonMode;
     private final boolean hasCulling;
-    private final class_10879 colorLogic;
+    private final ColorLogic colorLogic;
     private final Optional<BlendPrograms> blender;
     private final boolean hasColor;
     private final boolean hasAlpha;
     private final boolean hasDepth;
     private final VertexFormat format;
     private final VertexFormat.DrawMode drawMode;
-    private final float field_57897;
-    private final float field_57898;
+    private final float polygonOffsetFactor;
+    private final float polygonOffsetUnits;
 
     protected ShaderPipeline(
         Identifier id,
-        Identifier vertices,
-        Identifier pass,
+        Identifier vertexShader,
+        Identifier fragmentShader,
         Defines defines,
         List<String> samples,
         List<ShaderPipeline.Uniform> glUniforms,
         Optional<BlendPrograms> blender,
         DepthTestState depthTest,
-        class_10880 enum_,
-        boolean bl,
-        boolean bl2,
-        boolean bl3,
-        boolean bl4,
-        class_10879 enum_2,
-        VertexFormat vertexFormat,
+        PolygonMode polygonMode,
+        boolean hasCulling,
+        boolean hasColor,
+        boolean hasAlpha,
+        boolean hasDepth,
+        ColorLogic colorLogic,
+        VertexFormat format,
         VertexFormat.DrawMode drawMode,
-        float f,
-        float g
+        float polygonOffsetFactor,
+        float polygonOffsetUnits
     ) {
         this.id = id;
-        this.vertices = vertices;
-        this.pass = pass;
+        this.vertexShader = vertexShader;
+        this.fragmentShader = fragmentShader;
         this.defines = defines;
         this.samples = samples;
         this.glUniforms = glUniforms;
         this.depthTest = depthTest;
-        this.field_57896 = enum_;
-        this.hasCulling = bl;
+        this.polygonMode = polygonMode;
+        this.hasCulling = hasCulling;
         this.blender = blender;
-        this.hasColor = bl2;
-        this.hasAlpha = bl3;
-        this.hasDepth = bl4;
-        this.colorLogic = enum_2;
-        this.format = vertexFormat;
+        this.hasColor = hasColor;
+        this.hasAlpha = hasAlpha;
+        this.hasDepth = hasDepth;
+        this.colorLogic = colorLogic;
+        this.format = format;
         this.drawMode = drawMode;
-        this.field_57897 = f;
-        this.field_57898 = g;
+        this.polygonOffsetFactor = polygonOffsetFactor;
+        this.polygonOffsetUnits = polygonOffsetUnits;
     }
 
     @Override
@@ -80,44 +80,44 @@ public class ShaderPipeline {
         return this.id.toString();
     }
 
-    public DepthTestState method_68433() {
+    public DepthTestState depthTestState() {
         return this.depthTest;
     }
 
-    public class_10880 method_68434() {
-        return this.field_57896;
+    public PolygonMode polygonMode() {
+        return this.polygonMode;
     }
 
     public boolean hasCulling() {
         return this.hasCulling;
     }
 
-    public class_10879 method_68435() {
+    public ColorLogic getColorLogic() {
         return this.colorLogic;
     }
 
-    public Optional<BlendPrograms> method_68436() {
+    public Optional<BlendPrograms> getBlender() {
         return this.blender;
     }
 
-    public boolean method_68437() {
+    public boolean hasColor() {
         return this.hasColor;
     }
 
-    public boolean method_68438() {
+    public boolean hasAlpha() {
         return this.hasAlpha;
     }
 
-    public boolean method_68439() {
+    public boolean hasDepth() {
         return this.hasDepth;
     }
 
-    public float method_68440() {
-        return this.field_57897;
+    public float polygonOffsetFactor() {
+        return this.polygonOffsetFactor;
     }
 
-    public float method_68441() {
-        return this.field_57898;
+    public float polygonOffsetUnits() {
+        return this.polygonOffsetUnits;
     }
 
     public Identifier getId() {
@@ -132,12 +132,12 @@ public class ShaderPipeline {
         return this.drawMode;
     }
 
-    public Identifier getVertices() {
-        return this.vertices;
+    public Identifier getVertexShader() {
+        return this.vertexShader;
     }
 
-    public Identifier getPass() {
-        return this.pass;
+    public Identifier getFragmentShader() {
+        return this.fragmentShader;
     }
 
     public Defines getDefines() {
@@ -152,8 +152,8 @@ public class ShaderPipeline {
         return this.glUniforms;
     }
 
-    public boolean method_68442() {
-        return this.depthTest != DepthTestState.NO_DEPTH_TEST || this.field_57898 != 0.0F || this.field_57897 != 0.0F || this.hasDepth;
+    public boolean needsDepthBuffer() {
+        return this.depthTest != DepthTestState.NO_DEPTH_TEST || this.polygonOffsetUnits != 0.0F || this.polygonOffsetFactor != 0.0F || this.hasDepth;
     }
 
     public static ShaderPipeline.Builder builder(ShaderPipeline.Stage... stages) {
@@ -169,23 +169,23 @@ public class ShaderPipeline {
     @Environment(EnvType.CLIENT)
     public static class Builder {
         private Optional<Identifier> id = Optional.empty();
-        private Optional<Identifier> pass = Optional.empty();
-        private Optional<Identifier> vertices = Optional.empty();
+        private Optional<Identifier> fragmentShader = Optional.empty();
+        private Optional<Identifier> vertexShader = Optional.empty();
         private Optional<Defines.Builder> defines = Optional.empty();
         private Optional<List<String>> samples = Optional.empty();
         private Optional<List<ShaderPipeline.Uniform>> glUniforms = Optional.empty();
         private Optional<DepthTestState> depthTest = Optional.empty();
-        private Optional<class_10880> field_57899 = Optional.empty();
+        private Optional<PolygonMode> polygonMode = Optional.empty();
         private Optional<Boolean> hasCulling = Optional.empty();
         private Optional<Boolean> hasColor = Optional.empty();
         private Optional<Boolean> hasAlpha = Optional.empty();
         private Optional<Boolean> hasDepth = Optional.empty();
-        private Optional<class_10879> colorLogic = Optional.empty();
+        private Optional<ColorLogic> colorLogic = Optional.empty();
         private Optional<BlendPrograms> blender = Optional.empty();
         private Optional<VertexFormat> format = Optional.empty();
         private Optional<VertexFormat.DrawMode> drawMode = Optional.empty();
-        private float field_57900;
-        private float field_57901;
+        private float polygonOffsetFactor;
+        private float polygonOffsetUnits;
 
         Builder() {
         }
@@ -201,22 +201,22 @@ public class ShaderPipeline {
         }
 
         public ShaderPipeline.Builder pass(String name) {
-            this.pass = Optional.of(Identifier.ofVanilla(name));
+            this.fragmentShader = Optional.of(Identifier.ofVanilla(name));
             return this;
         }
 
         public ShaderPipeline.Builder pass(Identifier pass) {
-            this.pass = Optional.of(pass);
+            this.fragmentShader = Optional.of(pass);
             return this;
         }
 
         public ShaderPipeline.Builder vertices(String name) {
-            this.vertices = Optional.of(Identifier.ofVanilla(name));
+            this.vertexShader = Optional.of(Identifier.ofVanilla(name));
             return this;
         }
 
         public ShaderPipeline.Builder vertices(Identifier vertices) {
-            this.vertices = Optional.of(vertices);
+            this.vertexShader = Optional.of(vertices);
             return this;
         }
 
@@ -270,8 +270,8 @@ public class ShaderPipeline {
             return this;
         }
 
-        public ShaderPipeline.Builder method_68444(class_10880 enum_) {
-            this.field_57899 = Optional.of(enum_);
+        public ShaderPipeline.Builder polygonMode(PolygonMode mode) {
+            this.polygonMode = Optional.of(mode);
             return this;
         }
 
@@ -307,7 +307,7 @@ public class ShaderPipeline {
             return this;
         }
 
-        public ShaderPipeline.Builder colorLogic(class_10879 logic) {
+        public ShaderPipeline.Builder colorLogic(ColorLogic logic) {
             this.colorLogic = Optional.of(logic);
             return this;
         }
@@ -318,19 +318,19 @@ public class ShaderPipeline {
             return this;
         }
 
-        public ShaderPipeline.Builder method_68443(float f, float g) {
-            this.field_57900 = f;
-            this.field_57901 = g;
+        public ShaderPipeline.Builder polygonOffset(float factor, float units) {
+            this.polygonOffsetFactor = factor;
+            this.polygonOffsetUnits = units;
             return this;
         }
 
         void addStage(ShaderPipeline.Stage stage) {
             if (stage.vertexShader.isPresent()) {
-                this.vertices = stage.vertexShader;
+                this.vertexShader = stage.vertexShader;
             }
 
             if (stage.fragmentShader.isPresent()) {
-                this.pass = stage.fragmentShader;
+                this.fragmentShader = stage.fragmentShader;
             }
 
             if (stage.shaderDefines.isPresent()) {
@@ -402,14 +402,14 @@ public class ShaderPipeline {
 
         public ShaderPipeline.Stage build() {
             return new ShaderPipeline.Stage(
-                this.vertices,
-                this.pass,
+                this.vertexShader,
+                this.fragmentShader,
                 this.defines.map(Defines.Builder::build),
                 this.samples.map(Collections::unmodifiableList),
                 this.glUniforms.map(Collections::unmodifiableList),
                 this.blender,
                 this.depthTest,
-                this.field_57899,
+                this.polygonMode,
                 this.hasCulling,
                 this.hasColor,
                 this.hasAlpha,
@@ -423,9 +423,9 @@ public class ShaderPipeline {
         public ShaderPipeline create() {
             if (this.id.isEmpty()) {
                 throw new IllegalStateException("Missing location");
-            } else if (this.vertices.isEmpty()) {
+            } else if (this.vertexShader.isEmpty()) {
                 throw new IllegalStateException("Missing vertex shader");
-            } else if (this.pass.isEmpty()) {
+            } else if (this.fragmentShader.isEmpty()) {
                 throw new IllegalStateException("Missing fragment shader");
             } else if (this.format.isEmpty()) {
                 throw new IllegalStateException("Missing vertex buffer format");
@@ -434,23 +434,23 @@ public class ShaderPipeline {
             } else {
                 return new ShaderPipeline(
                     this.id.get(),
-                    this.vertices.get(),
-                    this.pass.get(),
+                    this.vertexShader.get(),
+                    this.fragmentShader.get(),
                     this.defines.orElse(Defines.builder()).build(),
                     List.copyOf(this.samples.orElse(new ArrayList<>())),
                     this.glUniforms.orElse(Collections.emptyList()),
                     this.blender,
                     this.depthTest.orElse(DepthTestState.LEQUAL_DEPTH_TEST),
-                    this.field_57899.orElse(class_10880.FILL),
+                    this.polygonMode.orElse(PolygonMode.FILL),
                     this.hasCulling.orElse(true),
                     this.hasColor.orElse(true),
                     this.hasAlpha.orElse(true),
                     this.hasDepth.orElse(true),
-                    this.colorLogic.orElse(class_10879.NONE),
+                    this.colorLogic.orElse(ColorLogic.NONE),
                     this.format.get(),
                     this.drawMode.get(),
-                    this.field_57900,
-                    this.field_57901
+                    this.polygonOffsetFactor,
+                    this.polygonOffsetUnits
                 );
             }
         }
@@ -465,12 +465,12 @@ public class ShaderPipeline {
         Optional<List<ShaderPipeline.Uniform>> uniforms,
         Optional<BlendPrograms> blendFunction,
         Optional<DepthTestState> depthTestFunction,
-        Optional<class_10880> polygonMode,
+        Optional<PolygonMode> polygonMode,
         Optional<Boolean> cull,
         Optional<Boolean> writeColor,
         Optional<Boolean> writeAlpha,
         Optional<Boolean> writeDepth,
-        Optional<class_10879> colorLogic,
+        Optional<ColorLogic> colorLogic,
         Optional<VertexFormat> vertexFormat,
         Optional<VertexFormat.DrawMode> vertexFormatMode
     ) {

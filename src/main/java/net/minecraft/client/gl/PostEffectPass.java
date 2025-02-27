@@ -11,8 +11,8 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10883;
 import net.minecraft.client.render.FrameGraphBuilder;
+import net.minecraft.client.render.FramePass;
 import net.minecraft.client.render.RenderPass;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.texture.AbstractTexture;
@@ -41,19 +41,19 @@ public class PostEffectPass {
         this.samplers.add(sampler);
     }
 
-    public void render(FrameGraphBuilder builder, Map<Identifier, Handle<Framebuffer>> handles, Matrix4f viewMatrix, @Nullable Consumer<class_10883> consumer) {
-        RenderPass renderPass = builder.createPass(this.id);
+    public void render(FrameGraphBuilder builder, Map<Identifier, Handle<Framebuffer>> handles, Matrix4f viewMatrix, @Nullable Consumer<RenderPass> consumer) {
+        FramePass framePass = builder.createPass(this.id);
 
         for (PostEffectPass.Sampler sampler : this.samplers) {
-            sampler.preRender(renderPass, handles);
+            sampler.preRender(framePass, handles);
         }
 
-        Handle<Framebuffer> handle = handles.computeIfPresent(this.outputTargetId, (id, handlex) -> renderPass.transfer((Handle<Framebuffer>)handlex));
+        Handle<Framebuffer> handle = handles.computeIfPresent(this.outputTargetId, (id, handlex) -> framePass.transfer((Handle<Framebuffer>)handlex));
         if (handle == null) {
             throw new IllegalStateException("Missing handle for target " + this.outputTargetId);
         }
 
-        renderPass.setRenderer(
+        framePass.setRenderer(
             () -> {
                 Framebuffer framebuffer = handle.get();
                 RenderSystem.backupProjectionMatrix();
@@ -61,32 +61,32 @@ public class PostEffectPass {
                 GpuBuffer gpuBuffer = RenderSystem.getQuadVertexBuffer(() -> "Post pass vertex buffer");
                 RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
 
-                try (class_10883 autoCloseable = RenderSystem.getDevice()
-                        .method_68389()
-                        .method_68368(
+                try (RenderPass renderPass = RenderSystem.getDevice()
+                        .getResourceManager()
+                        .newRenderPass(
                             framebuffer.getColorAttachment(),
                             OptionalInt.empty(),
                             framebuffer.useDepthAttachment ? framebuffer.getDepthAttachment() : null,
                             OptionalDouble.empty()
                         )) {
-                    autoCloseable.method_68412(this.shaderLayer);
-                    autoCloseable.method_68416("OutSize", framebuffer.textureWidth, framebuffer.textureHeight);
-                    autoCloseable.method_68410(0, gpuBuffer);
-                    autoCloseable.method_68411(shapeIndexBuffer.method_68274(6), shapeIndexBuffer.getIndexType());
+                    renderPass.bindShader(this.shaderLayer);
+                    renderPass.setFloatUniform("OutSize", framebuffer.textureWidth, framebuffer.textureHeight);
+                    renderPass.setVertexBuffer(0, gpuBuffer);
+                    renderPass.setIndexBuffer(shapeIndexBuffer.method_68274(6), shapeIndexBuffer.getIndexType());
 
                     for (PostEffectPass.Sampler samplerx : this.samplers) {
-                        samplerx.bind(autoCloseable, handles);
+                        samplerx.bind(renderPass, handles);
                     }
 
                     if (consumer != null) {
-                        consumer.accept(autoCloseable);
+                        consumer.accept(renderPass);
                     }
 
                     for (PostEffectPipeline.Uniform uniform : this.uniforms) {
-                        uniform.method_68482(autoCloseable);
+                        uniform.method_68482(renderPass);
                     }
 
-                    autoCloseable.method_68408(0, 6);
+                    renderPass.drawObjects(0, 6);
                 }
 
                 RenderSystem.restoreProjectionMatrix();
@@ -100,9 +100,9 @@ public class PostEffectPass {
 
     @Environment(EnvType.CLIENT)
     public interface Sampler {
-        void preRender(RenderPass pass, Map<Identifier, Handle<Framebuffer>> internalTargets);
+        void preRender(FramePass pass, Map<Identifier, Handle<Framebuffer>> internalTargets);
 
-        void bind(class_10883 program, Map<Identifier, Handle<Framebuffer>> internalTargets);
+        void bind(RenderPass program, Map<Identifier, Handle<Framebuffer>> internalTargets);
 
         default void postRender(Map<Identifier, Handle<Framebuffer>> internalTargets) {
         }
@@ -120,12 +120,12 @@ public class PostEffectPass {
         }
 
         @Override
-        public void preRender(RenderPass pass, Map<Identifier, Handle<Framebuffer>> internalTargets) {
+        public void preRender(FramePass pass, Map<Identifier, Handle<Framebuffer>> internalTargets) {
             pass.dependsOn(this.getTarget(internalTargets));
         }
 
         @Override
-        public void bind(class_10883 program, Map<Identifier, Handle<Framebuffer>> internalTargets) {
+        public void bind(RenderPass program, Map<Identifier, Handle<Framebuffer>> internalTargets) {
             Handle<Framebuffer> handle = this.getTarget(internalTargets);
             Framebuffer framebuffer = handle.get();
             framebuffer.setTexFilter(this.bilinear ? FilteredTexture.LINEAR : FilteredTexture.NEAREST);
@@ -134,8 +134,8 @@ public class PostEffectPass {
                 throw new IllegalStateException("Missing " + (this.depthBuffer ? "depth" : "color") + "texture for target " + this.targetId);
             }
 
-            program.method_68414(this.samplerName + "Sampler", drawableTexture);
-            program.method_68416(this.samplerName + "Size", framebuffer.textureWidth, framebuffer.textureHeight);
+            program.setSamplerUniform(this.samplerName + "Sampler", drawableTexture);
+            program.setFloatUniform(this.samplerName + "Size", framebuffer.textureWidth, framebuffer.textureHeight);
         }
 
         @Override
@@ -149,13 +149,13 @@ public class PostEffectPass {
     @Environment(EnvType.CLIENT)
     public record TextureSampler(String samplerName, AbstractTexture texture, int width, int height) implements PostEffectPass.Sampler {
         @Override
-        public void preRender(RenderPass pass, Map<Identifier, Handle<Framebuffer>> internalTargets) {
+        public void preRender(FramePass pass, Map<Identifier, Handle<Framebuffer>> internalTargets) {
         }
 
         @Override
-        public void bind(class_10883 program, Map<Identifier, Handle<Framebuffer>> internalTargets) {
-            program.method_68414(this.samplerName + "Sampler", this.texture.getGlTexture());
-            program.method_68416(this.samplerName + "Size", this.width, this.height);
+        public void bind(RenderPass program, Map<Identifier, Handle<Framebuffer>> internalTargets) {
+            program.setSamplerUniform(this.samplerName + "Sampler", this.texture.getGlTexture());
+            program.setFloatUniform(this.samplerName + "Size", this.width, this.height);
         }
     }
 }

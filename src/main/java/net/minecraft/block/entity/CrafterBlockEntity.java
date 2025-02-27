@@ -31,8 +31,8 @@ public class CrafterBlockEntity extends LootableContainerBlockEntity implements 
     public static final int SLOT_ENABLED = 0;
     public static final int TRIGGERED_PROPERTY = 9;
     public static final int PROPERTIES_COUNT = 10;
-    private static final int field_57776 = 0;
-    private static final int field_57777 = 0;
+    private static final int DEFAULT_CRAFTING_TICKS_REMAINING = 0;
+    private static final int DEFAULT_TRIGGERED = 0;
     private DefaultedList<ItemStack> inputStacks = DefaultedList.ofSize(9, ItemStack.EMPTY);
     private int craftingTicksRemaining = 0;
     protected final PropertyDelegate propertyDelegate = new PropertyDelegate() {
@@ -125,8 +125,8 @@ public class CrafterBlockEntity extends LootableContainerBlockEntity implements 
             this.propertyDelegate.set(i, 0);
         }
 
-        nbt.getIntArray("disabled_slots").ifPresent(is -> {
-            for (int ix : is) {
+        nbt.getIntArray("disabled_slots").ifPresent(slots -> {
+            for (int ix : slots) {
                 if (this.canToggleSlot(ix)) {
                     this.propertyDelegate.set(ix, 1);
                 }

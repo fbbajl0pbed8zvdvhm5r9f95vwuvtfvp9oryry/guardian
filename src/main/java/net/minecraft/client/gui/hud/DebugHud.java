@@ -27,8 +27,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_10882;
-import net.minecraft.class_10883;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.MinecraftClient;
@@ -37,6 +35,7 @@ import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.GlBufferTarget;
 import net.minecraft.client.gl.GlUsage;
 import net.minecraft.client.gl.GpuBuffer;
+import net.minecraft.client.gl.RenderBackend;
 import net.minecraft.client.gl.ShaderPipeline;
 import net.minecraft.client.gl.ShaderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -48,6 +47,7 @@ import net.minecraft.client.gui.hud.debug.TickChart;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BuiltBuffer;
+import net.minecraft.client.render.RenderPass;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.texture.DrawableTexture;
@@ -167,7 +167,7 @@ public class DebugHud {
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
                 this.debugCrosshairBuffer = RenderSystem.getDevice()
-                    .method_68387(() -> "Crosshair vertex buffer", GlBufferTarget.VERTICES, GlUsage.STATIC_WRITE, builtBuffer.getBuffer());
+                    .createBuffer(() -> "Crosshair vertex buffer", GlBufferTarget.VERTICES, GlUsage.STATIC_WRITE, builtBuffer.getBuffer());
             }
         }
     }
@@ -553,7 +553,7 @@ public class DebugHud {
         long m = Runtime.getRuntime().totalMemory();
         long n = Runtime.getRuntime().freeMemory();
         long o = m - n;
-        class_10882 lvt9 = RenderSystem.getDevice();
+        RenderBackend renderBackend = RenderSystem.getDevice();
         List<String> list = Lists.newArrayList(
             String.format(Locale.ROOT, "Java: %s", System.getProperty("java.version")),
             String.format(Locale.ROOT, "Mem: %2d%% %03d/%03dMB", o * 100L / l, toMiB(o), toMiB(l)),
@@ -567,10 +567,10 @@ public class DebugHud {
                 "Display: %dx%d (%s)",
                 MinecraftClient.getInstance().getWindow().getFramebufferWidth(),
                 MinecraftClient.getInstance().getWindow().getFramebufferHeight(),
-                lvt9.method_68396()
+                renderBackend.getBackendVendor()
             ),
-            lvt9.method_68395(),
-            String.format(Locale.ROOT, "%s %s", lvt9.method_68397(), lvt9.method_68398())
+            renderBackend.getBackendRenderer(),
+            String.format(Locale.ROOT, "%s %s", renderBackend.getBackendName(), renderBackend.getBackendVersion())
         );
         if (this.client.hasReducedDebugInfo()) {
             return list;
@@ -715,17 +715,17 @@ public class DebugHud {
         DrawableTexture drawableTexture = framebuffer.getColorAttachment();
         DrawableTexture drawableTexture2 = framebuffer.getDepthAttachment();
 
-        try (class_10883 autoCloseable = RenderSystem.getDevice()
-                .method_68389()
-                .method_68368(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
-            autoCloseable.method_68412(shaderPipeline);
-            autoCloseable.method_68416("LineWidth", 4.0F);
-            autoCloseable.method_68410(0, this.debugCrosshairBuffer);
-            autoCloseable.method_68411(this.field_57921.method_68274(18), this.field_57921.getIndexType());
-            autoCloseable.method_68408(0, 18);
+        try (RenderPass renderPass = RenderSystem.getDevice()
+                .getResourceManager()
+                .newRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
+            renderPass.bindShader(shaderPipeline);
+            renderPass.setFloatUniform("LineWidth", 4.0F);
+            renderPass.setVertexBuffer(0, this.debugCrosshairBuffer);
+            renderPass.setIndexBuffer(this.field_57921.method_68274(18), this.field_57921.getIndexType());
+            renderPass.drawObjects(0, 18);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            autoCloseable.method_68416("LineWidth", 2.0F);
-            autoCloseable.method_68408(0, 18);
+            renderPass.setFloatUniform("LineWidth", 2.0F);
+            renderPass.drawObjects(0, 18);
         }
     }
 

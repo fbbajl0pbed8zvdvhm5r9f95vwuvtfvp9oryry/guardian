@@ -89,14 +89,14 @@ public class FeatureUpdater {
     }
 
     public NbtCompound getUpdatedReferences(NbtCompound nbt) {
-        NbtCompound nbtCompound = nbt.method_68568("Level");
+        NbtCompound nbtCompound = nbt.getCompoundOrEmpty("Level");
         ChunkPos chunkPos = new ChunkPos(nbtCompound.getInt("xPos", 0), nbtCompound.getInt("zPos", 0));
         if (this.needsUpdate(chunkPos.x, chunkPos.z)) {
             nbt = this.getUpdatedStarts(nbt, chunkPos);
         }
 
-        NbtCompound nbtCompound2 = nbtCompound.method_68568("Structures");
-        NbtCompound nbtCompound3 = nbtCompound2.method_68568("References");
+        NbtCompound nbtCompound2 = nbtCompound.getCompoundOrEmpty("Structures");
+        NbtCompound nbtCompound3 = nbtCompound2.getCompoundOrEmpty("References");
 
         for (String string : this.newNames) {
             boolean bl = NEW_STRUCTURE_NAMES.contains(string.toLowerCase(Locale.ROOT));
@@ -143,9 +143,9 @@ public class FeatureUpdater {
     }
 
     private NbtCompound getUpdatedStarts(NbtCompound nbt, ChunkPos pos) {
-        NbtCompound nbtCompound = nbt.method_68568("Level");
-        NbtCompound nbtCompound2 = nbtCompound.method_68568("Structures");
-        NbtCompound nbtCompound3 = nbtCompound2.method_68568("Starts");
+        NbtCompound nbtCompound = nbt.getCompoundOrEmpty("Level");
+        NbtCompound nbtCompound2 = nbtCompound.getCompoundOrEmpty("Structures");
+        NbtCompound nbtCompound3 = nbtCompound2.getCompoundOrEmpty("Starts");
 
         for (String string : this.newNames) {
             Long2ObjectMap<NbtCompound> long2ObjectMap = this.featureIdToChunkNbt.get(string);
@@ -173,30 +173,26 @@ public class FeatureUpdater {
 
                 try {
                     nbtCompound = persistentStateManager.readNbt(string, DataFixTypes.SAVED_DATA_STRUCTURE_FEATURE_INDICES, 1493)
-                        .method_68568("data")
-                        .method_68568("Features");
+                        .getCompoundOrEmpty("data")
+                        .getCompoundOrEmpty("Features");
                     if (nbtCompound.isEmpty()) {
                         continue;
                     }
                 } catch (IOException var8) {
                 }
 
-                nbtCompound.method_68561(
-                    (stringx, nbtElement) -> {
-                        if (nbtElement instanceof NbtCompound nbtCompoundx) {
+                nbtCompound.forEach(
+                    (key, nbt) -> {
+                        if (nbt instanceof NbtCompound nbtCompoundx) {
                             long l = ChunkPos.toLong(nbtCompoundx.getInt("ChunkX", 0), nbtCompoundx.getInt("ChunkZ", 0));
-                            NbtList nbtList = nbtCompoundx.method_68569("Children");
+                            NbtList nbtList = nbtCompoundx.getListOrEmpty("Children");
                             if (!nbtList.isEmpty()) {
-                                Optional<String> optional = nbtList.getCompound(0).flatMap(nbtCompoundxx -> nbtCompoundxx.getString("id"));
-                                optional.map(ANCIENT_TO_OLD::get).ifPresent(stringxx -> nbtCompoundx.putString("id", stringxx));
+                                Optional<String> optional = nbtList.getCompound(0).flatMap(child -> child.getString("id"));
+                                optional.map(ANCIENT_TO_OLD::get).ifPresent(id -> nbtCompoundx.putString("id", id));
                             }
 
                             nbtCompoundx.getString("id")
-                                .ifPresent(
-                                    stringxx -> this.featureIdToChunkNbt
-                                        .computeIfAbsent(stringxx, stringxxx -> new Long2ObjectOpenHashMap<>())
-                                        .put(l, nbtCompoundx)
-                                );
+                                .ifPresent(id -> this.featureIdToChunkNbt.computeIfAbsent(id, featureId -> new Long2ObjectOpenHashMap<>()).put(l, nbtCompoundx));
                         }
                     }
                 );
@@ -205,8 +201,8 @@ public class FeatureUpdater {
                 if (chunkUpdateState.getAll().isEmpty()) {
                     ChunkUpdateState chunkUpdateState2 = new ChunkUpdateState();
                     this.updateStates.put(string, chunkUpdateState2);
-                    nbtCompound.method_68561((stringx, nbtElement) -> {
-                        if (nbtElement instanceof NbtCompound nbtCompoundx) {
+                    nbtCompound.forEach((key, nbt) -> {
+                        if (nbt instanceof NbtCompound nbtCompoundx) {
                             chunkUpdateState2.add(ChunkPos.toLong(nbtCompoundx.getInt("ChunkX", 0), nbtCompoundx.getInt("ChunkZ", 0)));
                         }
                     });

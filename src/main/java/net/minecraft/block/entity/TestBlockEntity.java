@@ -15,16 +15,16 @@ import org.slf4j.Logger;
 
 public class TestBlockEntity extends BlockEntity {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final String field_57800 = "";
-    private static final boolean field_57801 = false;
+    private static final String DEFAULT_MESSAGE = "";
+    private static final boolean DEFAULT_POWERED = false;
     private TestBlockMode mode;
     private String message = "";
     private boolean powered = false;
     private boolean triggered;
 
-    public TestBlockEntity(BlockPos pos, BlockState blockState) {
-        super(BlockEntityType.TEST_BLOCK, pos, blockState);
-        this.mode = blockState.get(TestBlock.MODE);
+    public TestBlockEntity(BlockPos pos, BlockState state) {
+        super(BlockEntityType.TEST_BLOCK, pos, state);
+        this.mode = state.get(TestBlock.MODE);
     }
 
     @Override
@@ -37,8 +37,8 @@ public class TestBlockEntity extends BlockEntity {
     @Override
     public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         this.mode = nbt.get("mode", TestBlockMode.CODEC).orElse(TestBlockMode.FAIL);
-        this.message = nbt.method_68564("message", "");
-        this.powered = nbt.method_68566("powered", false);
+        this.message = nbt.getString("message", "");
+        this.powered = nbt.getBoolean("powered", false);
     }
 
     private void update() {

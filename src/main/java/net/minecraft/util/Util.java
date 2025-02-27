@@ -513,8 +513,11 @@ public class Util {
         return true;
     }
 
-    public static int method_68172(int i, int j) {
-        return (int)Math.max(Math.min((long)i + (i >> 1), 2147483639L), j);
+    /**
+     * {@return the optimal capacity of a collection given the current capacity}
+     */
+    public static int nextCapacity(int current, int min) {
+        return (int)Math.max(Math.min((long)current + (current >> 1), 2147483639L), min);
     }
 
     /**

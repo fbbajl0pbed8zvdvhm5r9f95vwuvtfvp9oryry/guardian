@@ -18,16 +18,16 @@ public enum GlUsage {
     final boolean readable;
     final boolean writable;
 
-    GlUsage(final boolean bl, final boolean readable) {
-        this.readable = bl;
-        this.writable = readable;
+    GlUsage(final boolean readable, final boolean writable) {
+        this.readable = readable;
+        this.writable = writable;
     }
 
-    public boolean method_68341() {
+    public boolean isReadable() {
         return this.readable;
     }
 
-    public boolean method_68342() {
+    public boolean isWritable() {
         return this.writable;
     }
 }

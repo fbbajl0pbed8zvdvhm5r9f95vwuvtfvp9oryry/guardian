@@ -13,7 +13,6 @@ import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10882;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.enums.CameraSubmersionType;
@@ -21,6 +20,7 @@ import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.PostEffectProcessor;
+import net.minecraft.client.gl.RenderBackend;
 import net.minecraft.client.gl.ShaderPipelines;
 import net.minecraft.client.gl.Type;
 import net.minecraft.client.gui.DrawContext;
@@ -187,13 +187,13 @@ public class GameRenderer implements AutoCloseable {
         if (!(f < 1.0F)) {
             PostEffectProcessor postEffectProcessor = this.client.getShaderLoader().loadPostEffect(BLUR_ID, DefaultFramebufferSet.MAIN_ONLY);
             if (postEffectProcessor != null) {
-                postEffectProcessor.render(this.client.getFramebuffer(), this.pool, autoCloseable -> autoCloseable.method_68416("Radius", f));
+                postEffectProcessor.render(this.client.getFramebuffer(), this.pool, renderPass -> renderPass.setFloatUniform("Radius", f));
             }
         }
     }
 
     public void preloadPrograms(ResourceFactory factory) {
-        class_10882 lvt2 = RenderSystem.getDevice();
+        RenderBackend renderBackend = RenderSystem.getDevice();
         BiFunction<Identifier, Type, String> biFunction = (identifier, type) -> {
             Identifier identifier2 = type.createFinder().toResourcePath(identifier);
 
@@ -204,11 +204,11 @@ public class GameRenderer implements AutoCloseable {
                 return null;
             }
         };
-        lvt2.method_68390(ShaderPipelines.GUI, biFunction);
-        lvt2.method_68390(ShaderPipelines.GUI_OVERLAY, biFunction);
-        lvt2.method_68390(ShaderPipelines.GUI_TEXTURED_OVERLAY, biFunction);
+        renderBackend.compileShaderPipelineCached(ShaderPipelines.GUI, biFunction);
+        renderBackend.compileShaderPipelineCached(ShaderPipelines.GUI_OVERLAY, biFunction);
+        renderBackend.compileShaderPipelineCached(ShaderPipelines.GUI_TEXTURED_OVERLAY, biFunction);
         if (TracyClient.isAvailable()) {
-            lvt2.method_68390(ShaderPipelines.field_57928, biFunction);
+            renderBackend.compileShaderPipelineCached(ShaderPipelines.field_57928, biFunction);
         }
     }
 
@@ -494,7 +494,7 @@ public class GameRenderer implements AutoCloseable {
 
             Window window = this.client.getWindow();
             Framebuffer framebuffer = this.client.getFramebuffer();
-            RenderSystem.getDevice().method_68389().method_68358(framebuffer.getDepthAttachment(), 1.0);
+            RenderSystem.getDevice().getResourceManager().method_68358(framebuffer.getDepthAttachment(), 1.0);
             Matrix4f matrix4f = new Matrix4f()
                 .setOrtho(
                     0.0F,
@@ -518,7 +518,7 @@ public class GameRenderer implements AutoCloseable {
 
                 this.client.inGameHud.render(drawContext, tickCounter);
                 drawContext.draw();
-                RenderSystem.getDevice().method_68389().method_68358(framebuffer.getDepthAttachment(), 1.0);
+                RenderSystem.getDevice().getResourceManager().method_68358(framebuffer.getDepthAttachment(), 1.0);
                 profiler.pop();
             }
 
@@ -707,7 +707,7 @@ public class GameRenderer implements AutoCloseable {
         this.client.worldRenderer.render(this.pool, renderTickCounter, bl, camera, this, matrix4f3, matrix4f);
         profiler.swap("hand");
         if (this.renderHand) {
-            RenderSystem.getDevice().method_68389().method_68358(this.client.getFramebuffer().getDepthAttachment(), 1.0);
+            RenderSystem.getDevice().getResourceManager().method_68358(this.client.getFramebuffer().getDepthAttachment(), 1.0);
             this.renderHand(camera, f, matrix4f3);
         }
 

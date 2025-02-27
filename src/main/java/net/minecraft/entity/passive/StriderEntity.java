@@ -174,7 +174,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable {
         }
 
         float f = Math.min(0.25F, this.limbAnimator.getSpeed());
-        float g = this.limbAnimator.getPos();
+        float g = this.limbAnimator.getAnimationProgress();
         float h = 0.12F * MathHelper.cos(g * 1.5F) * 2.0F * f;
         return super.getPassengerAttachmentPos(passenger, dimensions, scaleFactor).add(0.0, h * scaleFactor, 0.0);
     }

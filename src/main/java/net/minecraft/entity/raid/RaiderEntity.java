@@ -47,8 +47,8 @@ public abstract class RaiderEntity extends PatrolEntity {
     static final Predicate<ItemEntity> OBTAINABLE_OMINOUS_BANNER_PREDICATE = itemEntity -> !itemEntity.cannotPickup()
         && itemEntity.isAlive()
         && ItemStack.areEqual(itemEntity.getStack(), Raid.createOminousBanner(itemEntity.getRegistryManager().getOrThrow(RegistryKeys.BANNER_PATTERN)));
-    private static final int field_57747 = 0;
-    private static final boolean field_57748 = false;
+    private static final int DEFAULT_WAVE = 0;
+    private static final boolean DEFAULT_ABLE_TO_JOIN_RAID = false;
     @Nullable
     protected Raid raid;
     private int wave = 0;
@@ -186,7 +186,7 @@ public abstract class RaiderEntity extends PatrolEntity {
         nbt.putInt("Wave", this.wave);
         nbt.putBoolean("CanJoinRaid", this.ableToJoinRaid);
         if (this.raid != null && this.getWorld() instanceof ServerWorld serverWorld) {
-            serverWorld.getRaidManager().getRaidId(this.raid).ifPresent(i -> nbt.putInt("RaidId", i));
+            serverWorld.getRaidManager().getRaidId(this.raid).ifPresent(raidId -> nbt.putInt("RaidId", raidId));
         }
     }
 
@@ -194,10 +194,10 @@ public abstract class RaiderEntity extends PatrolEntity {
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         this.wave = nbt.getInt("Wave", 0);
-        this.ableToJoinRaid = nbt.method_68566("CanJoinRaid", false);
+        this.ableToJoinRaid = nbt.getBoolean("CanJoinRaid", false);
         if (this.getWorld() instanceof ServerWorld serverWorld) {
-            nbt.getInt("RaidId").ifPresent(integer -> {
-                this.raid = serverWorld.getRaidManager().getRaid(integer);
+            nbt.getInt("RaidId").ifPresent(raidId -> {
+                this.raid = serverWorld.getRaidManager().getRaid(raidId);
                 if (this.raid != null) {
                     this.raid.addToWave(serverWorld, this.wave, this, false);
                     if (this.isPatrolLeader()) {

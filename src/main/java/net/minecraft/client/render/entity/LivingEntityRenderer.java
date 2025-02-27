@@ -105,7 +105,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         if (this.shouldRenderFeatures(livingEntityRenderState)) {
             for (FeatureRenderer<S, M> featureRenderer : this.features) {
                 featureRenderer.render(
-                    matrixStack, vertexConsumerProvider, i, livingEntityRenderState, livingEntityRenderState.yawDegrees, livingEntityRenderState.pitch
+                    matrixStack, vertexConsumerProvider, i, livingEntityRenderState, livingEntityRenderState.relativeHeadYaw, livingEntityRenderState.pitch
                 );
             }
         }
@@ -269,27 +269,27 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         super.updateRenderState(livingEntity, livingEntityRenderState, f);
         float g = MathHelper.lerpAngleDegrees(f, livingEntity.lastHeadYaw, livingEntity.headYaw);
         livingEntityRenderState.bodyYaw = clampBodyYaw(livingEntity, g, f);
-        livingEntityRenderState.yawDegrees = MathHelper.wrapDegrees(g - livingEntityRenderState.bodyYaw);
+        livingEntityRenderState.relativeHeadYaw = MathHelper.wrapDegrees(g - livingEntityRenderState.bodyYaw);
         livingEntityRenderState.pitch = livingEntity.getLerpedPitch(f);
         livingEntityRenderState.customName = livingEntity.getCustomName();
         livingEntityRenderState.flipUpsideDown = shouldFlipUpsideDown(livingEntity);
         if (livingEntityRenderState.flipUpsideDown) {
             livingEntityRenderState.pitch *= -1.0F;
-            livingEntityRenderState.yawDegrees *= -1.0F;
+            livingEntityRenderState.relativeHeadYaw *= -1.0F;
         }
 
         if (!livingEntity.hasVehicle() && livingEntity.isAlive()) {
-            livingEntityRenderState.limbFrequency = livingEntity.limbAnimator.getPos(f);
-            livingEntityRenderState.limbAmplitudeMultiplier = livingEntity.limbAnimator.getSpeed(f);
+            livingEntityRenderState.limbSwingAnimationProgress = livingEntity.limbAnimator.getAnimationProgress(f);
+            livingEntityRenderState.limbSwingAmplitude = livingEntity.limbAnimator.getAmplitude(f);
         } else {
-            livingEntityRenderState.limbFrequency = 0.0F;
-            livingEntityRenderState.limbAmplitudeMultiplier = 0.0F;
+            livingEntityRenderState.limbSwingAnimationProgress = 0.0F;
+            livingEntityRenderState.limbSwingAmplitude = 0.0F;
         }
 
         if (livingEntity.getVehicle() instanceof LivingEntity livingEntity2) {
-            livingEntityRenderState.headItemAnimationProgress = livingEntity2.limbAnimator.getPos(f);
+            livingEntityRenderState.headItemAnimationProgress = livingEntity2.limbAnimator.getAnimationProgress(f);
         } else {
-            livingEntityRenderState.headItemAnimationProgress = livingEntityRenderState.limbFrequency;
+            livingEntityRenderState.headItemAnimationProgress = livingEntityRenderState.limbSwingAnimationProgress;
         }
 
         livingEntityRenderState.baseScale = livingEntity.getScale();

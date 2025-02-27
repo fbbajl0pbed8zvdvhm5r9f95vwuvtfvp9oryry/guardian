@@ -9,8 +9,8 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameRules;
 
 public class HungerManager {
-    private static final int field_57754 = 0;
-    private static final float field_57755 = 0.0F;
+    private static final int DEFAULT_FOOD_TICK_TIMER = 0;
+    private static final float DEFAULT_EXHAUSTION = 0.0F;
     private int foodLevel = 20;
     private float saturationLevel = 5.0F;
     private float exhaustion;
@@ -71,11 +71,11 @@ public class HungerManager {
         }
     }
 
-    public void readNbt(NbtCompound nbtCompound) {
-        this.foodLevel = nbtCompound.getInt("foodLevel", 20);
-        this.foodTickTimer = nbtCompound.getInt("foodTickTimer", 0);
-        this.saturationLevel = nbtCompound.getFloat("foodSaturationLevel", 5.0F);
-        this.exhaustion = nbtCompound.getFloat("foodExhaustionLevel", 0.0F);
+    public void readNbt(NbtCompound nbt) {
+        this.foodLevel = nbt.getInt("foodLevel", 20);
+        this.foodTickTimer = nbt.getInt("foodTickTimer", 0);
+        this.saturationLevel = nbt.getFloat("foodSaturationLevel", 5.0F);
+        this.exhaustion = nbt.getFloat("foodExhaustionLevel", 0.0F);
     }
 
     public void writeNbt(NbtCompound nbt) {

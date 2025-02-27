@@ -11,8 +11,8 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.entity.state.ItemFrameEntityRenderState;
-import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.BlockStateManagers;
+import net.minecraft.client.render.model.BlockStateModel;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.type.MapIdComponent;
@@ -70,7 +70,7 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(g));
         if (!itemFrameEntityRenderState.invisible) {
             BlockState blockState = BlockStateManagers.getStateForItemFrame(itemFrameEntityRenderState.glow, itemFrameEntityRenderState.mapId != null);
-            BakedModel bakedModel = this.blockRenderManager.getModel(blockState);
+            BlockStateModel blockStateModel = this.blockRenderManager.getModel(blockState);
             matrixStack.push();
             matrixStack.translate(-0.5F, -0.5F, -0.5F);
             this.blockRenderManager
@@ -78,7 +78,7 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
                 .render(
                     matrixStack.peek(),
                     vertexConsumerProvider.getBuffer(RenderLayer.getEntitySolidZOffsetForward(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)),
-                    bakedModel,
+                    blockStateModel,
                     1.0F,
                     1.0F,
                     1.0F,

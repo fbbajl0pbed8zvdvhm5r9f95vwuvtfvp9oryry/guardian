@@ -29,7 +29,7 @@ public class IronGolemFlowerFeatureRenderer extends FeatureRenderer<IronGolemEnt
         if (ironGolemEntityRenderState.lookingAtVillagerTicks != 0) {
             matrixStack.push();
             ModelPart modelPart = this.getContextModel().getRightArm();
-            modelPart.rotate(matrixStack);
+            modelPart.applyTransform(matrixStack);
             matrixStack.translate(-1.1875F, 1.0625F, -0.9375F);
             matrixStack.translate(0.5F, 0.5F, 0.5F);
             float h = 0.5F;

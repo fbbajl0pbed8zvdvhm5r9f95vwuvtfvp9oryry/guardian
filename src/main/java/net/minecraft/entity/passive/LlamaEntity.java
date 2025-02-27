@@ -108,7 +108,7 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
     public void readCustomDataFromNbt(NbtCompound nbt) {
         this.setStrength(nbt.getInt("Strength", 0));
         super.readCustomDataFromNbt(nbt);
-        this.setVariant(nbt.get("Variant", LlamaEntity.Variant.INDEX_CODEC).orElse(LlamaEntity.Variant.field_57635));
+        this.setVariant(nbt.get("Variant", LlamaEntity.Variant.INDEX_CODEC).orElse(LlamaEntity.Variant.DEFAULT));
     }
 
     @Override
@@ -491,7 +491,7 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
         BROWN(2, "brown"),
         GRAY(3, "gray");
 
-        public static final LlamaEntity.Variant field_57635 = CREAMY;
+        public static final LlamaEntity.Variant DEFAULT = CREAMY;
         private static final IntFunction<LlamaEntity.Variant> INDEX_MAPPER = ValueLists.createIndexToValueFunction(
             LlamaEntity.Variant::getIndex, values(), ValueLists.OutOfBoundsHandling.CLAMP
         );

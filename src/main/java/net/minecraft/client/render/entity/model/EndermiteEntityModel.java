@@ -72,7 +72,7 @@ public class EndermiteEntityModel extends EntityModel<EntityRenderState> {
                         SEGMENT_DIMENSIONS[i][1],
                         SEGMENT_DIMENSIONS[i][2]
                     ),
-                ModelTransform.pivot(0.0F, 24 - SEGMENT_DIMENSIONS[i][1], f)
+                ModelTransform.origin(0.0F, 24 - SEGMENT_DIMENSIONS[i][1], f)
             );
             if (i < 3) {
                 f += (SEGMENT_DIMENSIONS[i][2] + SEGMENT_DIMENSIONS[i + 1][2]) * 0.5F;
@@ -88,7 +88,7 @@ public class EndermiteEntityModel extends EntityModel<EntityRenderState> {
 
         for (int i = 0; i < this.bodySegments.length; i++) {
             this.bodySegments[i].yaw = MathHelper.cos(state.age * 0.9F + i * 0.15F * (float) Math.PI) * (float) Math.PI * 0.01F * (1 + Math.abs(i - 2));
-            this.bodySegments[i].pivotX = MathHelper.sin(state.age * 0.9F + i * 0.15F * (float) Math.PI) * (float) Math.PI * 0.1F * Math.abs(i - 2);
+            this.bodySegments[i].originX = MathHelper.sin(state.age * 0.9F + i * 0.15F * (float) Math.PI) * (float) Math.PI * 0.1F * Math.abs(i - 2);
         }
     }
 }

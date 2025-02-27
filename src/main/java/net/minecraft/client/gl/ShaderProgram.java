@@ -4,6 +4,7 @@ import com.google.common.collect.Sets;
 import com.mojang.blaze3d.platform.GlConst;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
@@ -22,6 +23,7 @@ import net.minecraft.client.texture.DrawableTexture;
 import org.jetbrains.annotations.VisibleForTesting;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.slf4j.Logger;
 
 /**
  * Represents a shader program. Also known as a program object that can be
@@ -37,7 +39,8 @@ import org.joml.Vector3f;
  */
 @Environment(EnvType.CLIENT)
 public class ShaderProgram implements AutoCloseable {
-    public static Set<String> field_57863 = Sets.newHashSet(
+    private static final Logger field_58041 = LogUtils.getLogger();
+    public static Set<String> PREDEFINED_UNIFORMS = Sets.newHashSet(
         "ModelViewMat",
         "ProjMat",
         "TextureMat",
@@ -62,7 +65,7 @@ public class ShaderProgram implements AutoCloseable {
     private final List<GlUniform> uniforms = new ArrayList<>();
     private final Map<String, GlUniform> uniformsByName = new HashMap<>();
     private final int glRef;
-    private final String field_57865;
+    private final String debugLabel;
     @Nullable
     public GlUniform modelViewMat;
     @Nullable
@@ -94,9 +97,9 @@ public class ShaderProgram implements AutoCloseable {
     @Nullable
     public GlUniform modelOffset;
 
-    private ShaderProgram(int glRef, String name) {
+    private ShaderProgram(int glRef, String label) {
         this.glRef = glRef;
-        this.field_57865 = name;
+        this.debugLabel = label;
     }
 
     public static ShaderProgram create(CompiledShader vertexShader, CompiledShader fragmentShader, VertexFormat format, String name) throws ShaderLoader.LoadException {
@@ -147,7 +150,9 @@ public class ShaderProgram implements AutoCloseable {
 
         for (String string2 : samplers) {
             int j = GlUniform.getUniformLocation(this.glRef, string2);
-            if (j != -1) {
+            if (j == -1) {
+                field_58041.warn("{} shader program does not use sampler {} defined in the pipeline. This might be a bug.", this.debugLabel, string2);
+            } else {
                 this.samplers.add(string2);
                 this.samplerLocations.add(j);
             }
@@ -287,18 +292,22 @@ public class ShaderProgram implements AutoCloseable {
 
     @Override
     public String toString() {
-        return this.field_57865;
+        return this.debugLabel;
     }
 
-    public String method_68404() {
-        return this.field_57865;
+    public String debugLabel() {
+        return this.debugLabel;
     }
 
-    public IntList method_68405() {
+    public IntList samplerLocations() {
         return this.samplerLocations;
     }
 
-    public List<GlUniform> method_68406() {
+    public List<String> method_68670() {
+        return this.samplers;
+    }
+
+    public List<GlUniform> uniforms() {
         return this.uniforms;
     }
 }

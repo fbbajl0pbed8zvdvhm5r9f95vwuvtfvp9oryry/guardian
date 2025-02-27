@@ -87,8 +87,8 @@ public class JukeboxBlockEntity extends BlockEntity implements SingleStackInvent
         this.recordStack = itemStack;
         nbt.getLong("ticks_since_song_started")
             .ifPresent(
-                long_ -> JukeboxSong.getSongEntryFromStack(registries, this.recordStack)
-                    .ifPresent(registryEntry -> this.manager.setValues((RegistryEntry<JukeboxSong>)registryEntry, long_))
+                ticksSinceSongStarted -> JukeboxSong.getSongEntryFromStack(registries, this.recordStack)
+                    .ifPresent(song -> this.manager.setValues((RegistryEntry<JukeboxSong>)song, ticksSinceSongStarted))
             );
     }
 

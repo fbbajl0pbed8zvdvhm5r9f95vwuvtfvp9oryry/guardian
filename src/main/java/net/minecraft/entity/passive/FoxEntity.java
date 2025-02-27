@@ -116,9 +116,9 @@ public class FoxEntity extends AnimalEntity {
     private static final int EATING_DURATION = 600;
     private static final EntityDimensions BABY_BASE_DIMENSIONS = EntityType.FOX.getDimensions().scaled(0.5F).withEyeHeight(0.2975F);
     private static final Codec<List<LazyEntityReference<LivingEntity>>> TRUSTED_ENTITIES_CODEC = LazyEntityReference.<LivingEntity>createCodec().listOf();
-    private static final boolean field_57607 = false;
-    private static final boolean field_57608 = false;
-    private static final boolean field_57609 = false;
+    private static final boolean DEFAULT_SLEEPING = false;
+    private static final boolean DEFAULT_SITTING = false;
+    private static final boolean DEFAULT_CROUCHING = false;
     private Goal followChickenAndRabbitGoal;
     private Goal followBabyTurtleGoal;
     private Goal followFishGoal;
@@ -143,7 +143,7 @@ public class FoxEntity extends AnimalEntity {
         super.initDataTracker(builder);
         builder.add(OWNER, Optional.empty());
         builder.add(OTHER_TRUSTED, Optional.empty());
-        builder.add(VARIANT, FoxEntity.Variant.field_57610.getIndex());
+        builder.add(VARIANT, FoxEntity.Variant.DEFAULT.getIndex());
         builder.add(FOX_FLAGS, (byte)0);
     }
 
@@ -426,10 +426,10 @@ public class FoxEntity extends AnimalEntity {
         super.readCustomDataFromNbt(nbt);
         this.clearTrusted();
         nbt.get("Trusted", TRUSTED_ENTITIES_CODEC).orElse(List.of()).forEach(this::trust);
-        this.setSleeping(nbt.method_68566("Sleeping", false));
-        this.setVariant(nbt.get("Type", FoxEntity.Variant.CODEC).orElse(FoxEntity.Variant.field_57610));
-        this.setSitting(nbt.method_68566("Sitting", false));
-        this.setCrouching(nbt.method_68566("Crouching", false));
+        this.setSleeping(nbt.getBoolean("Sleeping", false));
+        this.setVariant(nbt.get("Type", FoxEntity.Variant.CODEC).orElse(FoxEntity.Variant.DEFAULT));
+        this.setSitting(nbt.getBoolean("Sitting", false));
+        this.setCrouching(nbt.getBoolean("Crouching", false));
         if (this.getWorld() instanceof ServerWorld) {
             this.addTypeSpecificGoals();
         }
@@ -1493,7 +1493,7 @@ public class FoxEntity extends AnimalEntity {
         RED(0, "red"),
         SNOW(1, "snow");
 
-        public static final FoxEntity.Variant field_57610 = RED;
+        public static final FoxEntity.Variant DEFAULT = RED;
         public static final StringIdentifiable.EnumCodec<FoxEntity.Variant> CODEC = StringIdentifiable.createCodec(FoxEntity.Variant::values);
         private static final IntFunction<FoxEntity.Variant> INDEX_MAPPER = ValueLists.createIndexToValueFunction(
             FoxEntity.Variant::getIndex, values(), ValueLists.OutOfBoundsHandling.ZERO

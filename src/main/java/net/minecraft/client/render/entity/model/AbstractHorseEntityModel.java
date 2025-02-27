@@ -49,7 +49,7 @@ public abstract class AbstractHorseEntityModel<T extends LivingHorseEntityRender
         ModelPartData modelPartData2 = modelPartData.addChild(
             EntityModelPartNames.BODY,
             ModelPartBuilder.create().uv(0, 32).cuboid(-5.0F, -8.0F, -17.0F, 10.0F, 10.0F, 22.0F, new Dilation(0.05F)),
-            ModelTransform.pivot(0.0F, 11.0F, 5.0F)
+            ModelTransform.origin(0.0F, 11.0F, 5.0F)
         );
         ModelPartData modelPartData3 = modelPartData.addChild(
             "head_parts",
@@ -68,22 +68,22 @@ public abstract class AbstractHorseEntityModel<T extends LivingHorseEntityRender
         modelPartData.addChild(
             EntityModelPartNames.LEFT_HIND_LEG,
             ModelPartBuilder.create().uv(48, 21).mirrored().cuboid(-3.0F, -1.01F, -1.0F, 4.0F, 11.0F, 4.0F, dilation),
-            ModelTransform.pivot(4.0F, 14.0F, 7.0F)
+            ModelTransform.origin(4.0F, 14.0F, 7.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_HIND_LEG,
             ModelPartBuilder.create().uv(48, 21).cuboid(-1.0F, -1.01F, -1.0F, 4.0F, 11.0F, 4.0F, dilation),
-            ModelTransform.pivot(-4.0F, 14.0F, 7.0F)
+            ModelTransform.origin(-4.0F, 14.0F, 7.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_FRONT_LEG,
             ModelPartBuilder.create().uv(48, 21).mirrored().cuboid(-3.0F, -1.01F, -1.9F, 4.0F, 11.0F, 4.0F, dilation),
-            ModelTransform.pivot(4.0F, 14.0F, -10.0F)
+            ModelTransform.origin(4.0F, 14.0F, -10.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_FRONT_LEG,
             ModelPartBuilder.create().uv(48, 21).cuboid(-1.0F, -1.01F, -1.9F, 4.0F, 11.0F, 4.0F, dilation),
-            ModelTransform.pivot(-4.0F, 14.0F, -10.0F)
+            ModelTransform.origin(-4.0F, 14.0F, -10.0F)
         );
         modelPartData2.addChild(
             EntityModelPartNames.TAIL,
@@ -114,32 +114,32 @@ public abstract class AbstractHorseEntityModel<T extends LivingHorseEntityRender
         modelPartData.addChild(
             EntityModelPartNames.LEFT_HIND_LEG,
             ModelPartBuilder.create().uv(48, 21).mirrored().cuboid(-3.0F, -1.01F, -1.0F, 4.0F, 11.0F, 4.0F, dilation2),
-            ModelTransform.pivot(4.0F, 14.0F, 7.0F)
+            ModelTransform.origin(4.0F, 14.0F, 7.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_HIND_LEG,
             ModelPartBuilder.create().uv(48, 21).cuboid(-1.0F, -1.01F, -1.0F, 4.0F, 11.0F, 4.0F, dilation2),
-            ModelTransform.pivot(-4.0F, 14.0F, 7.0F)
+            ModelTransform.origin(-4.0F, 14.0F, 7.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_FRONT_LEG,
             ModelPartBuilder.create().uv(48, 21).mirrored().cuboid(-3.0F, -1.01F, -1.9F, 4.0F, 11.0F, 4.0F, dilation2),
-            ModelTransform.pivot(4.0F, 14.0F, -10.0F)
+            ModelTransform.origin(4.0F, 14.0F, -10.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_FRONT_LEG,
             ModelPartBuilder.create().uv(48, 21).cuboid(-1.0F, -1.01F, -1.9F, 4.0F, 11.0F, 4.0F, dilation2),
-            ModelTransform.pivot(-4.0F, 14.0F, -10.0F)
+            ModelTransform.origin(-4.0F, 14.0F, -10.0F)
         );
         return modelData;
     }
 
     public void setAngles(T livingHorseEntityRenderState) {
         super.setAngles(livingHorseEntityRenderState);
-        float f = MathHelper.clamp(livingHorseEntityRenderState.yawDegrees, -20.0F, 20.0F);
+        float f = MathHelper.clamp(livingHorseEntityRenderState.relativeHeadYaw, -20.0F, 20.0F);
         float g = livingHorseEntityRenderState.pitch * (float) (Math.PI / 180.0);
-        float h = livingHorseEntityRenderState.limbAmplitudeMultiplier;
-        float i = livingHorseEntityRenderState.limbFrequency;
+        float h = livingHorseEntityRenderState.limbSwingAmplitude;
+        float i = livingHorseEntityRenderState.limbSwingAnimationProgress;
         if (h > 0.2F) {
             g += MathHelper.cos(i * 0.8F) * 0.15F * h;
         }
@@ -158,15 +158,15 @@ public abstract class AbstractHorseEntityModel<T extends LivingHorseEntityRender
         this.head.pitch = k * ((float) (Math.PI / 12) + g) + j * (2.1816616F + MathHelper.sin(livingHorseEntityRenderState.age) * 0.05F) + q;
         this.head.yaw = k * f * (float) (Math.PI / 180.0) + (1.0F - Math.max(k, j)) * this.head.yaw;
         float r = livingHorseEntityRenderState.ageScale;
-        this.head.pivotY = this.head.pivotY + MathHelper.lerp(j, MathHelper.lerp(k, 0.0F, -8.0F * r), 7.0F * r);
-        this.head.pivotZ = MathHelper.lerp(k, this.head.pivotZ, -4.0F * r);
+        this.head.originY = this.head.originY + MathHelper.lerp(j, MathHelper.lerp(k, 0.0F, -8.0F * r), 7.0F * r);
+        this.head.originZ = MathHelper.lerp(k, this.head.originZ, -4.0F * r);
         this.body.pitch = k * (float) (-Math.PI / 4) + l * this.body.pitch;
         float s = (float) (Math.PI / 12) * k;
         float t = MathHelper.cos(livingHorseEntityRenderState.age * 0.6F + (float) Math.PI);
-        this.leftFrontLeg.pivotY -= 12.0F * r * k;
-        this.leftFrontLeg.pivotZ += 4.0F * r * k;
-        this.rightFrontLeg.pivotY = this.leftFrontLeg.pivotY;
-        this.rightFrontLeg.pivotZ = this.leftFrontLeg.pivotZ;
+        this.leftFrontLeg.originY -= 12.0F * r * k;
+        this.leftFrontLeg.originZ += 4.0F * r * k;
+        this.rightFrontLeg.originY = this.leftFrontLeg.originY;
+        this.rightFrontLeg.originZ = this.leftFrontLeg.originZ;
         float u = ((float) (-Math.PI / 3) + t) * k + p * l;
         float v = ((float) (-Math.PI / 3) - t) * k - p * l;
         this.leftHindLeg.pitch = s - o * 0.5F * h * l;
@@ -174,8 +174,8 @@ public abstract class AbstractHorseEntityModel<T extends LivingHorseEntityRender
         this.leftFrontLeg.pitch = u;
         this.rightFrontLeg.pitch = v;
         this.tail.pitch = (float) (Math.PI / 6) + h * 0.75F;
-        this.tail.pivotY += h * r;
-        this.tail.pivotZ += h * 2.0F * r;
+        this.tail.originY += h * r;
+        this.tail.originZ += h * 2.0F * r;
         if (bl) {
             this.tail.yaw = MathHelper.cos(livingHorseEntityRenderState.age * 0.7F);
         } else {

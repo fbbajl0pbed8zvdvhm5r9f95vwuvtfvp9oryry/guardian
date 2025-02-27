@@ -26,6 +26,7 @@ import javax.annotation.Nullable;
 import net.minecraft.command.argument.packrat.ArgumentParser;
 import net.minecraft.command.argument.packrat.Literals;
 import net.minecraft.command.argument.packrat.ParseResults;
+import net.minecraft.command.argument.packrat.ParsingRuleEntry;
 import net.minecraft.command.argument.packrat.ParsingRules;
 import net.minecraft.command.argument.packrat.ParsingState;
 import net.minecraft.command.argument.packrat.Symbol;
@@ -310,7 +311,7 @@ public class class_10900 {
         Symbol<String> symbol5 = Symbol.of("hex_numeral");
         parsingRules.set(symbol5, field_57998);
         Symbol<class_10900.class_10903> symbol6 = Symbol.of("integer_literal");
-        class_10842<StringReader, class_10900.class_10903> lvt12 = parsingRules.set(
+        ParsingRuleEntry<StringReader, class_10900.class_10903> parsingRuleEntry = parsingRules.set(
             symbol6,
             Term.sequence(
                 Term.optional(parsingRules.method_68210(symbol)),
@@ -364,7 +365,7 @@ public class class_10900 {
         Symbol<String> symbol9 = Symbol.of("float_whole_part");
         Symbol<String> symbol10 = Symbol.of("float_fraction_part");
         Symbol<T> symbol11 = Symbol.of("float_literal");
-        parsingRules.method_68207(
+        parsingRules.set(
             symbol11,
             Term.sequence(
                 Term.optional(parsingRules.method_68210(symbol)),
@@ -396,7 +397,7 @@ public class class_10900 {
                 )
             ),
             parsingState -> {
-                ParseResults parseResults = parsingState.method_68187();
+                ParseResults parseResults = parsingState.getResults();
                 class_10900.class_10905 enum_ = parseResults.getOrDefault(symbol, class_10900.class_10905.PLUS);
                 String string = parseResults.get(symbol9);
                 String string2 = parseResults.get(symbol10);
@@ -414,7 +415,7 @@ public class class_10900 {
         Symbol<String> symbol15 = Symbol.of("string_unicode_name");
         parsingRules.set(symbol15, new class_10847(field_58001, field_57984));
         Symbol<String> symbol16 = Symbol.of("string_escape_sequence");
-        parsingRules.method_68207(
+        parsingRules.set(
             symbol16,
             Term.anyOf(
                 Term.sequence(Literals.character('b'), Term.always(symbol16, "\b")),
@@ -432,7 +433,7 @@ public class class_10900 {
                 Term.sequence(Literals.character('N'), Literals.character('{'), parsingRules.method_68210(symbol15), Literals.character('}'))
             ),
             parsingState -> {
-                ParseResults parseResults = parsingState.method_68187();
+                ParseResults parseResults = parsingState.getResults();
                 String string = parseResults.getAny(symbol16);
                 if (string != null) {
                     return string;
@@ -461,7 +462,7 @@ public class class_10900 {
         Symbol<List<String>> symbol18 = Symbol.of("string_chunks");
         Symbol<String> symbol19 = Symbol.of("string_contents");
         Symbol<String> symbol20 = Symbol.of("single_quoted_string_chunk");
-        class_10842<StringReader, String> lvt27 = parsingRules.set(
+        ParsingRuleEntry<StringReader, String> parsingRuleEntry2 = parsingRules.set(
             symbol20,
             Term.anyOf(
                 parsingRules.method_68206(symbol17, symbol19),
@@ -471,9 +472,9 @@ public class class_10900 {
             parseResults -> parseResults.getOrThrow(symbol19)
         );
         Symbol<String> symbol21 = Symbol.of("single_quoted_string_contents");
-        parsingRules.set(symbol21, Term.method_68230(lvt27, symbol18), parseResults -> method_68626(parseResults.getOrThrow(symbol18)));
+        parsingRules.set(symbol21, Term.method_68230(parsingRuleEntry2, symbol18), parseResults -> method_68626(parseResults.getOrThrow(symbol18)));
         Symbol<String> symbol22 = Symbol.of("double_quoted_string_chunk");
-        class_10842<StringReader, String> lvt30 = parsingRules.set(
+        ParsingRuleEntry<StringReader, String> parsingRuleEntry3 = parsingRules.set(
             symbol22,
             Term.anyOf(
                 parsingRules.method_68206(symbol17, symbol19),
@@ -483,7 +484,7 @@ public class class_10900 {
             parseResults -> parseResults.getOrThrow(symbol19)
         );
         Symbol<String> symbol23 = Symbol.of("double_quoted_string_contents");
-        parsingRules.set(symbol23, Term.method_68230(lvt30, symbol18), parseResults -> method_68626(parseResults.getOrThrow(symbol18)));
+        parsingRules.set(symbol23, Term.method_68230(parsingRuleEntry3, symbol18), parseResults -> method_68626(parseResults.getOrThrow(symbol18)));
         Symbol<String> symbol24 = Symbol.of("quoted_string_literal");
         parsingRules.set(
             symbol24,
@@ -496,8 +497,8 @@ public class class_10900 {
         Symbol<String> symbol25 = Symbol.of("unquoted_string");
         parsingRules.set(symbol25, new class_10852(1, field_57987));
         Symbol<T> symbol26 = Symbol.of("unquoted_string_or_builtin");
-        parsingRules.method_68207(symbol26, parsingRules.method_68210(symbol25), parsingState -> {
-            ParseResults parseResults = parsingState.method_68187();
+        parsingRules.set(symbol26, parsingRules.method_68210(symbol25), parsingState -> {
+            ParseResults parseResults = parsingState.getResults();
             String string = parseResults.getOrThrow(symbol25);
             if (!string.isEmpty() && !method_68627(string.charAt(0))) {
                 parsingState.getErrors().add(parsingState.getCursor(), field_57986);
@@ -516,9 +517,9 @@ public class class_10900 {
             parseResults -> parseResults.getAnyOrThrow(symbol24, symbol25)
         );
         Symbol<Entry<String, T>> symbol29 = Symbol.of("map_entry");
-        class_10842<StringReader, Entry<String, T>> lvt38 = parsingRules.method_68207(
+        ParsingRuleEntry<StringReader, Entry<String, T>> parsingRuleEntry4 = parsingRules.set(
             symbol29, Term.sequence(parsingRules.method_68210(symbol28), Literals.character(':'), parsingRules.method_68210(symbol27)), parsingState -> {
-                ParseResults parseResults = parsingState.method_68187();
+                ParseResults parseResults = parsingState.getResults();
                 String string = parseResults.getOrThrow(symbol28);
                 if (string.isEmpty()) {
                     parsingState.getErrors().add(parsingState.getCursor(), field_57993);
@@ -530,7 +531,7 @@ public class class_10900 {
             }
         );
         Symbol<List<Entry<String, T>>> symbol30 = Symbol.of("map_entries");
-        parsingRules.set(symbol30, Term.method_68232(lvt38, symbol30, Literals.character(',')), parseResults -> parseResults.getOrThrow(symbol30));
+        parsingRules.set(symbol30, Term.method_68232(parsingRuleEntry4, symbol30, Literals.character(',')), parseResults -> parseResults.getOrThrow(symbol30));
         Symbol<T> symbol31 = Symbol.of("map_literal");
         parsingRules.set(symbol31, Term.sequence(Literals.character('{'), parsingRules.method_68210(symbol30), Literals.character('}')), parseResults -> {
             List<Entry<String, T>> list = parseResults.getOrThrow(symbol30);
@@ -549,7 +550,7 @@ public class class_10900 {
         Symbol<List<T>> symbol32 = Symbol.of("list_entries");
         parsingRules.set(
             symbol32,
-            Term.method_68232(parsingRules.method_68209(symbol27), symbol32, Literals.character(',')),
+            Term.method_68232(parsingRules.getOrCreate(symbol27), symbol32, Literals.character(',')),
             parseResults -> parseResults.getOrThrow(symbol32)
         );
         Symbol<class_10900.class_10901> symbol33 = Symbol.of("array_prefix");
@@ -563,9 +564,9 @@ public class class_10900 {
             parseResults -> parseResults.getOrThrow(symbol33)
         );
         Symbol<List<class_10900.class_10903>> symbol34 = Symbol.of("int_array_entries");
-        parsingRules.set(symbol34, Term.method_68232(lvt12, symbol34, Literals.character(',')), parseResults -> parseResults.getOrThrow(symbol34));
+        parsingRules.set(symbol34, Term.method_68232(parsingRuleEntry, symbol34, Literals.character(',')), parseResults -> parseResults.getOrThrow(symbol34));
         Symbol<T> symbol35 = Symbol.of("list_literal");
-        parsingRules.method_68207(
+        parsingRules.set(
             symbol35,
             Term.sequence(
                 Literals.character('['),
@@ -576,7 +577,7 @@ public class class_10900 {
                 Literals.character(']')
             ),
             parsingState -> {
-                ParseResults parseResults = parsingState.method_68187();
+                ParseResults parseResults = parsingState.getResults();
                 class_10900.class_10901 enum_ = parseResults.get(symbol33);
                 if (enum_ != null) {
                     List<class_10900.class_10903> list = parseResults.getOrThrow(symbol34);
@@ -587,7 +588,7 @@ public class class_10900 {
                 }
             }
         );
-        class_10842<StringReader, T> lvt45 = parsingRules.method_68207(
+        ParsingRuleEntry<StringReader, T> parsingRuleEntry5 = parsingRules.set(
             symbol27,
             Term.anyOf(
                 Term.sequence(Term.method_68237(field_58000), Term.anyOf(parsingRules.method_68206(symbol11, symbol27), parsingRules.method_68210(symbol6))),
@@ -597,7 +598,7 @@ public class class_10900 {
                 parsingRules.method_68206(symbol26, symbol27)
             ),
             parsingState -> {
-                ParseResults parseResults = parsingState.method_68187();
+                ParseResults parseResults = parsingState.getResults();
                 String string = parseResults.get(symbol24);
                 if (string != null) {
                     return dynamicOps.createString(string);
@@ -607,7 +608,7 @@ public class class_10900 {
                 return record != null ? record.method_68649(dynamicOps, parsingState) : parseResults.getOrThrow(symbol27);
             }
         );
-        return new ArgumentParser<>(parsingRules, lvt45);
+        return new ArgumentParser<>(parsingRules, parsingRuleEntry5);
     }
 
     enum class_10901 {

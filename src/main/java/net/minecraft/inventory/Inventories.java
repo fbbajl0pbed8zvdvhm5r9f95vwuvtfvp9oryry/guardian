@@ -103,11 +103,11 @@ public class Inventories {
      * @see #writeNbt(NbtCompound, DefaultedList, boolean, RegistryWrapper.WrapperLookup)
      */
     public static void readNbt(NbtCompound nbt, DefaultedList<ItemStack> stacks, RegistryWrapper.WrapperLookup registries) {
-        NbtList nbtList = nbt.method_68569("Items");
+        NbtList nbtList = nbt.getListOrEmpty("Items");
 
         for (int i = 0; i < nbtList.size(); i++) {
-            NbtCompound nbtCompound = nbtList.method_68582(i);
-            int j = nbtCompound.method_68562("Slot", (byte)0) & 255;
+            NbtCompound nbtCompound = nbtList.getOrCreateCompound(i);
+            int j = nbtCompound.getByte("Slot", (byte)0) & 255;
             if (j >= 0 && j < stacks.size()) {
                 stacks.set(j, ItemStack.fromNbt(registries, nbtCompound).orElse(ItemStack.EMPTY));
             }

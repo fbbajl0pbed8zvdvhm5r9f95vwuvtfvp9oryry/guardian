@@ -76,7 +76,7 @@ public class CowEntityModel extends QuadrupedEntityModel<LivingEntityRenderState
                 .cuboid(EntityModelPartNames.RIGHT_HORN, -5.0F, -5.0F, -4.0F, 1.0F, 3.0F, 1.0F)
                 .uv(22, 0)
                 .cuboid(EntityModelPartNames.LEFT_HORN, 4.0F, -5.0F, -4.0F, 1.0F, 3.0F, 1.0F),
-            ModelTransform.pivot(0.0F, 4.0F, -8.0F)
+            ModelTransform.origin(0.0F, 4.0F, -8.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.BODY,
@@ -85,10 +85,10 @@ public class CowEntityModel extends QuadrupedEntityModel<LivingEntityRenderState
         );
         ModelPartBuilder modelPartBuilder = ModelPartBuilder.create().mirrored().uv(0, 16).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F);
         ModelPartBuilder modelPartBuilder2 = ModelPartBuilder.create().uv(0, 16).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F);
-        modelPartData.addChild(EntityModelPartNames.RIGHT_HIND_LEG, modelPartBuilder2, ModelTransform.pivot(-4.0F, 12.0F, 7.0F));
-        modelPartData.addChild(EntityModelPartNames.LEFT_HIND_LEG, modelPartBuilder, ModelTransform.pivot(4.0F, 12.0F, 7.0F));
-        modelPartData.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder2, ModelTransform.pivot(-4.0F, 12.0F, -6.0F));
-        modelPartData.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder, ModelTransform.pivot(4.0F, 12.0F, -6.0F));
+        modelPartData.addChild(EntityModelPartNames.RIGHT_HIND_LEG, modelPartBuilder2, ModelTransform.origin(-4.0F, 12.0F, 7.0F));
+        modelPartData.addChild(EntityModelPartNames.LEFT_HIND_LEG, modelPartBuilder, ModelTransform.origin(4.0F, 12.0F, 7.0F));
+        modelPartData.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder2, ModelTransform.origin(-4.0F, 12.0F, -6.0F));
+        modelPartData.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder, ModelTransform.origin(4.0F, 12.0F, -6.0F));
         return modelData;
     }
 

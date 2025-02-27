@@ -49,7 +49,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_10882;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
@@ -60,6 +59,7 @@ import net.minecraft.client.font.FreeTypeUtil;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.GlTimer;
+import net.minecraft.client.gl.RenderBackend;
 import net.minecraft.client.gl.ShaderLoader;
 import net.minecraft.client.gl.WindowFramebuffer;
 import net.minecraft.client.gui.hud.DebugHud;
@@ -121,8 +121,8 @@ import net.minecraft.client.render.entity.EntityRenderers;
 import net.minecraft.client.render.entity.equipment.EquipmentModelLoader;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.item.ItemRenderer;
-import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.BakedModelManager;
+import net.minecraft.client.render.model.BlockStateModel;
 import net.minecraft.client.resource.DefaultClientResourcePackProvider;
 import net.minecraft.client.resource.DryFoliageColormapResourceSupplier;
 import net.minecraft.client.resource.FoliageColormapResourceSupplier;
@@ -575,8 +575,9 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.options.glDebugVerbosity,
             false,
             (identifier, type) -> this.getShaderLoader().method_68496(identifier, type),
-            args.game.field_57923
+            args.game.renderDebugLabels
         );
+        LOGGER.info("Using optional rendering extensions: {}", String.join(", ", RenderSystem.getDevice().getUsedGlCaps()));
         this.framebuffer = new WindowFramebuffer(this.window.getFramebufferWidth(), this.window.getFramebufferHeight());
         this.resourceManager = new ReloadableResourceManagerImpl(ResourceType.CLIENT_RESOURCES);
         this.resourcePackManager.scanPacks();
@@ -695,8 +696,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             );
 
             try {
-                class_10882 lvt11 = RenderSystem.getDevice();
-                List<String> list = lvt11.method_68393();
+                RenderBackend renderBackend = RenderSystem.getDevice();
+                List<String> list = renderBackend.getDebugMessages();
                 if (!list.isEmpty()) {
                     stringBuilder.append("\n\nReported GL debug messages:\n").append(String.join("\n", list));
                 }
@@ -1089,13 +1090,13 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private void checkGameData() {
         boolean bl = false;
         BlockModels blockModels = this.getBlockRenderManager().getModels();
-        BakedModel bakedModel = blockModels.getModelManager().getMissingModel();
+        BlockStateModel blockStateModel = blockModels.getModelManager().getMissingModel();
 
         for (Block block : Registries.BLOCK) {
             for (BlockState blockState : block.getStateManager().getStates()) {
                 if (blockState.getRenderType() == BlockRenderType.MODEL) {
-                    BakedModel bakedModel2 = blockModels.getModel(blockState);
-                    if (bakedModel2 == bakedModel) {
+                    BlockStateModel blockStateModel2 = blockModels.getModel(blockState);
+                    if (blockStateModel2 == blockStateModel) {
                         LOGGER.debug("Missing model for: {}", blockState);
                         bl = true;
                     }
@@ -1103,7 +1104,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             }
         }
 
-        Sprite sprite = bakedModel.particleSprite();
+        Sprite sprite = blockStateModel.particleSprite();
 
         for (Block block2 : Registries.BLOCK) {
             for (BlockState blockState2 : block2.getStateManager().getStates()) {
@@ -1340,7 +1341,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         Framebuffer framebuffer = this.getFramebuffer();
-        RenderSystem.getDevice().method_68389().method_68360(framebuffer.getColorAttachment(), 0, framebuffer.getDepthAttachment(), 1.0);
+        RenderSystem.getDevice().getResourceManager().clearFramebuffer(framebuffer.getColorAttachment(), 0, framebuffer.getDepthAttachment(), 1.0);
         RenderSystem.setShaderFog(Fog.DUMMY);
         profiler.push("mouse");
         this.mouse.tick();
@@ -2407,13 +2408,13 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             "Window size", () -> client != null ? client.window.getFramebufferWidth() + "x" + client.window.getFramebufferHeight() : "<not initialized>"
         );
         systemDetails.addSection("GFLW Platform", Window::getGlfwPlatform);
-        systemDetails.addSection("GL Caps", RenderSystem::getCapsString);
+        systemDetails.addSection("Render Extensions", () -> String.join(", ", RenderSystem.getDevice().getUsedGlCaps()));
         systemDetails.addSection("GL debug messages", () -> {
-            class_10882 lvt0 = RenderSystem.tryGetDevice();
-            if (lvt0 == null) {
+            RenderBackend renderBackend = RenderSystem.tryGetDevice();
+            if (renderBackend == null) {
                 return "<no renderer available>";
             } else {
-                return lvt0.method_68394() ? String.join("\n", lvt0.method_68393()) : "<debugging unavailable>";
+                return renderBackend.hasDebug() ? String.join("\n", renderBackend.getDebugMessages()) : "<debugging unavailable>";
             }
         });
         systemDetails.addSection("Is Modded", () -> getModStatus().getMessage());

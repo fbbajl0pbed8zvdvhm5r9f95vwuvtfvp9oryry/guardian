@@ -34,7 +34,7 @@ public interface InventoryOwner {
     }
 
     default void readInventory(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        nbt.getList("Inventory").ifPresent(nbtList -> this.getInventory().readNbtList(nbtList, registries));
+        nbt.getList("Inventory").ifPresent(inventory -> this.getInventory().readNbtList(inventory, registries));
     }
 
     default void writeInventory(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {

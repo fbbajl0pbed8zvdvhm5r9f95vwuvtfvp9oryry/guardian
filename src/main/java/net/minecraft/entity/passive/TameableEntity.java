@@ -36,7 +36,7 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     private static final int field_52003 = 2;
     private static final int field_52004 = 3;
     private static final int field_52005 = 1;
-    private static final boolean field_57595 = false;
+    private static final boolean DEFAULT_SITTING = false;
     /**
      * The tracked flags of tameable entities. Has the {@code 1} flag for {@linkplain
      * #isInSittingPose() sitting pose} and the {@code 4} flag for {@linkplain
@@ -86,7 +86,7 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
             this.setTamed(false, true);
         }
 
-        this.sitting = nbt.method_68566("Sitting", false);
+        this.sitting = nbt.getBoolean("Sitting", false);
         this.setInSittingPose(this.sitting);
     }
 

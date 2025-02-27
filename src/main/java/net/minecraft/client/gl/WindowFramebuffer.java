@@ -73,7 +73,7 @@ public class WindowFramebuffer extends Framebuffer {
     @Nullable
     private DrawableTexture createColorAttachment(WindowFramebuffer.Size size) {
         try {
-            return RenderSystem.getDevice().method_68388(() -> this.name + " / Color", TextureType.RGBA8, size.width, size.height, 1);
+            return RenderSystem.getDevice().createTexture(() -> this.name + " / Color", TextureType.RGBA8, size.width, size.height, 1);
         } catch (TextureAllocationException textureAllocationException) {
             return null;
         }
@@ -82,7 +82,7 @@ public class WindowFramebuffer extends Framebuffer {
     @Nullable
     private DrawableTexture createDepthAttachment(WindowFramebuffer.Size size) {
         try {
-            return RenderSystem.getDevice().method_68388(() -> this.name + " / Depth", TextureType.DEPTH32, size.width, size.height, 1);
+            return RenderSystem.getDevice().createTexture(() -> this.name + " / Depth", TextureType.DEPTH32, size.width, size.height, 1);
         } catch (TextureAllocationException textureAllocationException) {
             return null;
         }
@@ -100,7 +100,7 @@ public class WindowFramebuffer extends Framebuffer {
 
         static List<WindowFramebuffer.Size> findCompatible(int width, int height) {
             RenderSystem.assertOnRenderThread();
-            int i = RenderSystem.getDevice().method_68399();
+            int i = RenderSystem.getDevice().getMaxTexSize();
             return width > 0 && width <= i && height > 0 && height <= i
                 ? ImmutableList.of(new WindowFramebuffer.Size(width, height), WindowFramebuffer.DEFAULT)
                 : ImmutableList.of(WindowFramebuffer.DEFAULT);

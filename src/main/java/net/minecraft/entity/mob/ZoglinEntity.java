@@ -63,7 +63,7 @@ public class ZoglinEntity extends HostileEntity implements Hoglin {
     private static final int ATTACK_TARGET_DURATION = 200;
     private static final float DEFAULT_MOVEMENT_SPEED = 0.3F;
     private static final float field_30513 = 0.4F;
-    private static final boolean field_57695 = false;
+    private static final boolean DEFAULT_IS_BABY = false;
     private int movementCooldownTicks;
     protected static final ImmutableList<? extends SensorType<? extends Sensor<? super ZoglinEntity>>> USED_SENSORS = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS
@@ -338,7 +338,7 @@ public class ZoglinEntity extends HostileEntity implements Hoglin {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setBaby(nbt.method_68566("IsBaby", false));
+        this.setBaby(nbt.getBoolean("IsBaby", false));
     }
 }
 

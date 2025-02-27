@@ -102,8 +102,8 @@ public class WitherEntityModel extends EntityModel<WitherEntityRenderState> {
         );
         modelPartData.addChild("center_head", ModelPartBuilder.create().uv(0, 0).cuboid(-4.0F, -4.0F, -4.0F, 8.0F, 8.0F, 8.0F, dilation), ModelTransform.NONE);
         ModelPartBuilder modelPartBuilder = ModelPartBuilder.create().uv(32, 0).cuboid(-4.0F, -4.0F, -4.0F, 6.0F, 6.0F, 6.0F, dilation);
-        modelPartData.addChild("right_head", modelPartBuilder, ModelTransform.pivot(-8.0F, 4.0F, 0.0F));
-        modelPartData.addChild("left_head", modelPartBuilder, ModelTransform.pivot(10.0F, 4.0F, 0.0F));
+        modelPartData.addChild("right_head", modelPartBuilder, ModelTransform.origin(-8.0F, 4.0F, 0.0F));
+        modelPartData.addChild("left_head", modelPartBuilder, ModelTransform.origin(10.0F, 4.0F, 0.0F));
         return TexturedModelData.of(modelData, 64, 64);
     }
 
@@ -113,9 +113,9 @@ public class WitherEntityModel extends EntityModel<WitherEntityRenderState> {
         rotateHead(witherEntityRenderState, this.leftHead, 1);
         float f = MathHelper.cos(witherEntityRenderState.age * 0.1F);
         this.ribcage.pitch = (0.065F + 0.05F * f) * (float) Math.PI;
-        this.tail.setPivot(-2.0F, 6.9F + MathHelper.cos(this.ribcage.pitch) * 10.0F, -0.5F + MathHelper.sin(this.ribcage.pitch) * 10.0F);
+        this.tail.setOrigin(-2.0F, 6.9F + MathHelper.cos(this.ribcage.pitch) * 10.0F, -0.5F + MathHelper.sin(this.ribcage.pitch) * 10.0F);
         this.tail.pitch = (0.265F + 0.1F * f) * (float) Math.PI;
-        this.centerHead.yaw = witherEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
+        this.centerHead.yaw = witherEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
         this.centerHead.pitch = witherEntityRenderState.pitch * (float) (Math.PI / 180.0);
     }
 

@@ -26,7 +26,7 @@ public class SheepEntityModel extends QuadrupedEntityModel<SheepEntityRenderStat
         modelPartData.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create().uv(0, 0).cuboid(-3.0F, -4.0F, -6.0F, 6.0F, 6.0F, 8.0F),
-            ModelTransform.pivot(0.0F, 6.0F, -8.0F)
+            ModelTransform.origin(0.0F, 6.0F, -8.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.BODY,
@@ -38,7 +38,7 @@ public class SheepEntityModel extends QuadrupedEntityModel<SheepEntityRenderStat
 
     public void setAngles(SheepEntityRenderState sheepEntityRenderState) {
         super.setAngles(sheepEntityRenderState);
-        this.head.pivotY = this.head.pivotY + sheepEntityRenderState.neckAngle * 9.0F * sheepEntityRenderState.ageScale;
+        this.head.originY = this.head.originY + sheepEntityRenderState.neckAngle * 9.0F * sheepEntityRenderState.ageScale;
         this.head.pitch = sheepEntityRenderState.headAngle;
     }
 }

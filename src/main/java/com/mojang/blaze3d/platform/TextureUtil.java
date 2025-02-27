@@ -13,10 +13,10 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.IntUnaryOperator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10881;
 import net.minecraft.client.gl.GlBufferTarget;
 import net.minecraft.client.gl.GlUsage;
 import net.minecraft.client.gl.GpuBuffer;
+import net.minecraft.client.render.RenderResourceManager;
 import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.util.annotation.DeobfuscateClass;
@@ -62,10 +62,10 @@ public class TextureUtil {
             i += texture.getType().getPixelSize() * texture.getMippedWidth(j) * texture.getMippedHeight(j);
         }
 
-        GpuBuffer gpuBuffer = RenderSystem.getDevice().method_68386(() -> "Texture output buffer", GlBufferTarget.PIXEL_PACK, GlUsage.STATIC_READ, i);
-        class_10881 lvt7 = RenderSystem.getDevice().method_68389();
+        GpuBuffer gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "Texture output buffer", GlBufferTarget.PIXEL_PACK, GlUsage.STATIC_READ, i);
+        RenderResourceManager renderResourceManager = RenderSystem.getDevice().getResourceManager();
         Runnable runnable = () -> {
-            try (GpuBuffer.class_10858 autoCloseable = lvt7.method_68347(gpuBuffer)) {
+            try (GpuBuffer.ReadResult readResult = renderResourceManager.readBufferFully(gpuBuffer)) {
                 int j = 0;
 
                 for (int kx = 0; kx <= scales; kx++) {
@@ -75,7 +75,7 @@ public class TextureUtil {
                     try (NativeImage nativeImage = new NativeImage(lx, m, false)) {
                         for (int n = 0; n < m; n++) {
                             for (int o = 0; o < lx; o++) {
-                                int p = autoCloseable.getBuf().getInt(j + (o + n * lx) * texture.getType().getPixelSize());
+                                int p = readResult.getBuf().getInt(j + (o + n * lx) * texture.getType().getPixelSize());
                                 nativeImage.setColor(o, n, colorFunction.applyAsInt(p));
                             }
                         }
@@ -97,7 +97,7 @@ public class TextureUtil {
         int k = 0;
 
         for (int l = 0; l <= scales; l++) {
-            lvt7.method_68361(texture, gpuBuffer, k, () -> {
+            renderResourceManager.setImageBufferFull(texture, gpuBuffer, k, () -> {
                 if (atomicInteger.getAndIncrement() == scales) {
                     runnable.run();
                 }

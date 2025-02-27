@@ -78,7 +78,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     private static final int field_39461 = 5;
     private static final float field_39462 = 55.0F;
     private static final float field_39463 = 15.0F;
-    private static final int field_57621 = 0;
+    private static final int DEFAULT_DUPLICATION_COOLDOWN = 0;
     private static final int DUPLICATION_COOLDOWN = 6000;
     private static final int field_39679 = 3;
     public static final int field_54974 = 1024;

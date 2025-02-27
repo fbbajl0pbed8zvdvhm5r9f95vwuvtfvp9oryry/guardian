@@ -252,7 +252,7 @@ public class ArmadilloEntity extends AnimalEntity {
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         this.setState(nbt.get("state", ArmadilloEntity.State.CODEC).orElse(ArmadilloEntity.State.IDLE));
-        nbt.getInt("scute_time").ifPresent(integer -> this.nextScuteShedCooldown = integer);
+        nbt.getInt("scute_time").ifPresent(scuteTime -> this.nextScuteShedCooldown = scuteTime);
     }
 
     public void startRolling() {

@@ -27,8 +27,8 @@ import net.minecraft.world.World;
 public class TridentEntity extends PersistentProjectileEntity {
     private static final TrackedData<Byte> LOYALTY = DataTracker.registerData(TridentEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final TrackedData<Boolean> ENCHANTED = DataTracker.registerData(TridentEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final float field_55019 = 0.99F;
-    private static final boolean field_57745 = false;
+    private static final float DRAG_IN_WATER = 0.99F;
+    private static final boolean DEFAULT_DEALT_DAMAGE = false;
     private boolean dealtDamage = false;
     public int returnTimer;
 
@@ -183,7 +183,7 @@ public class TridentEntity extends PersistentProjectileEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.dealtDamage = nbt.method_68566("DealtDamage", false);
+        this.dealtDamage = nbt.getBoolean("DealtDamage", false);
         this.dataTracker.set(LOYALTY, this.getLoyalty(this.getItemStack()));
     }
 

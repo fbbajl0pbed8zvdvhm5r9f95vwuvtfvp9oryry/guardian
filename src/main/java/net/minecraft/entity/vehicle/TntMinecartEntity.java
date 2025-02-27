@@ -32,7 +32,7 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
     private static final String FUSE_NBT_KEY = "fuse";
     private static final float DEFAULT_EXPLOSION_POWER = 4.0F;
     private static final float DEFAULT_EXPLOSION_SPEED_FACTOR = 1.0F;
-    private static final int field_57753 = -1;
+    private static final int DEFAULT_FUSE_TICKS = -1;
     @Nullable
     private DamageSource damageSource;
     private int fuseTicks = -1;

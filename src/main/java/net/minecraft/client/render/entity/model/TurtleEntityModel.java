@@ -35,7 +35,7 @@ public class TurtleEntityModel extends QuadrupedEntityModel<TurtleEntityRenderSt
         modelPartData.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create().uv(3, 0).cuboid(-3.0F, -1.0F, -3.0F, 6.0F, 5.0F, 6.0F),
-            ModelTransform.pivot(0.0F, 19.0F, -10.0F)
+            ModelTransform.origin(0.0F, 19.0F, -10.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.BODY,
@@ -55,30 +55,30 @@ public class TurtleEntityModel extends QuadrupedEntityModel<TurtleEntityRenderSt
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_HIND_LEG,
             ModelPartBuilder.create().uv(1, 23).cuboid(-2.0F, 0.0F, 0.0F, 4.0F, 1.0F, 10.0F),
-            ModelTransform.pivot(-3.5F, 22.0F, 11.0F)
+            ModelTransform.origin(-3.5F, 22.0F, 11.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_HIND_LEG,
             ModelPartBuilder.create().uv(1, 12).cuboid(-2.0F, 0.0F, 0.0F, 4.0F, 1.0F, 10.0F),
-            ModelTransform.pivot(3.5F, 22.0F, 11.0F)
+            ModelTransform.origin(3.5F, 22.0F, 11.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_FRONT_LEG,
             ModelPartBuilder.create().uv(27, 30).cuboid(-13.0F, 0.0F, -2.0F, 13.0F, 1.0F, 5.0F),
-            ModelTransform.pivot(-5.0F, 21.0F, -4.0F)
+            ModelTransform.origin(-5.0F, 21.0F, -4.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_FRONT_LEG,
             ModelPartBuilder.create().uv(27, 24).cuboid(0.0F, 0.0F, -2.0F, 13.0F, 1.0F, 5.0F),
-            ModelTransform.pivot(5.0F, 21.0F, -4.0F)
+            ModelTransform.origin(5.0F, 21.0F, -4.0F)
         );
         return TexturedModelData.of(modelData, 128, 64);
     }
 
     public void setAngles(TurtleEntityRenderState turtleEntityRenderState) {
         super.setAngles(turtleEntityRenderState);
-        float f = turtleEntityRenderState.limbFrequency;
-        float g = turtleEntityRenderState.limbAmplitudeMultiplier;
+        float f = turtleEntityRenderState.limbSwingAnimationProgress;
+        float g = turtleEntityRenderState.limbSwingAmplitude;
         if (turtleEntityRenderState.onLand) {
             float h = turtleEntityRenderState.diggingSand ? 4.0F : 1.0F;
             float i = turtleEntityRenderState.diggingSand ? 2.0F : 1.0F;
@@ -100,7 +100,7 @@ public class TurtleEntityModel extends QuadrupedEntityModel<TurtleEntityRenderSt
 
         this.plastron.visible = turtleEntityRenderState.hasEgg;
         if (this.plastron.visible) {
-            this.root.pivotY--;
+            this.root.originY--;
         }
     }
 }

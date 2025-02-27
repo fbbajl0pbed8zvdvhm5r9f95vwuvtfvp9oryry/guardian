@@ -70,7 +70,7 @@ public class DolphinEntity extends WaterAnimalEntity {
     private static final int MAX_MOISTNESS = 2400;
     public static final Predicate<ItemEntity> CAN_TAKE = item -> !item.cannotPickup() && item.isAlive() && item.isTouchingWater();
     public static final float BABY_SCALE_FACTOR = 0.65F;
-    private static final boolean field_57606 = false;
+    private static final boolean DEFAULT_HAS_FISH = false;
     @Nullable
     BlockPos treasurePos;
 
@@ -137,7 +137,7 @@ public class DolphinEntity extends WaterAnimalEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setHasFish(nbt.method_68566("GotFish", false));
+        this.setHasFish(nbt.getBoolean("GotFish", false));
         this.setMoistness(nbt.getInt("Moistness", 2400));
     }
 

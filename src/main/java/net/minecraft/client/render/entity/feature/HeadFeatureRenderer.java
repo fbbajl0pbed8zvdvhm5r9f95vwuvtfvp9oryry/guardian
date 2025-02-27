@@ -39,8 +39,8 @@ public class HeadFeatureRenderer<S extends LivingEntityRenderState, M extends En
             matrixStack.push();
             matrixStack.scale(this.headTransformation.horizontalScale(), 1.0F, this.headTransformation.horizontalScale());
             M entityModel = this.getContextModel();
-            entityModel.getRootPart().rotate(matrixStack);
-            entityModel.getHead().rotate(matrixStack);
+            entityModel.getRootPart().applyTransform(matrixStack);
+            entityModel.getHead().applyTransform(matrixStack);
             if (livingEntityRenderState.wearingSkullType != null) {
                 matrixStack.translate(0.0F, this.headTransformation.skullYOffset(), 0.0F);
                 matrixStack.scale(1.1875F, -1.1875F, -1.1875F);

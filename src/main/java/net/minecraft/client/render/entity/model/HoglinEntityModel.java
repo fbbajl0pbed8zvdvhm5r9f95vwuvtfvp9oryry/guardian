@@ -92,12 +92,12 @@ public class HoglinEntityModel extends EntityModel<HoglinEntityRenderState> {
         ModelPartData modelPartData2 = modelPartData.addChild(
             EntityModelPartNames.BODY,
             ModelPartBuilder.create().uv(1, 1).cuboid(-8.0F, -7.0F, -13.0F, 16.0F, 14.0F, 26.0F),
-            ModelTransform.pivot(0.0F, 7.0F, 0.0F)
+            ModelTransform.origin(0.0F, 7.0F, 0.0F)
         );
         modelPartData2.addChild(
             EntityModelPartNames.MANE,
             ModelPartBuilder.create().uv(90, 33).cuboid(0.0F, 0.0F, -9.0F, 0.0F, 10.0F, 19.0F, new Dilation(0.001F)),
-            ModelTransform.pivot(0.0F, -14.0F, -7.0F)
+            ModelTransform.origin(0.0F, -14.0F, -7.0F)
         );
         ModelPartData modelPartData3 = modelPartData.addChild(
             EntityModelPartNames.HEAD,
@@ -117,34 +117,34 @@ public class HoglinEntityModel extends EntityModel<HoglinEntityRenderState> {
         modelPartData3.addChild(
             EntityModelPartNames.RIGHT_HORN,
             ModelPartBuilder.create().uv(10, 13).cuboid(-1.0F, -11.0F, -1.0F, 2.0F, 11.0F, 2.0F),
-            ModelTransform.pivot(-7.0F, 2.0F, -12.0F)
+            ModelTransform.origin(-7.0F, 2.0F, -12.0F)
         );
         modelPartData3.addChild(
             EntityModelPartNames.LEFT_HORN,
             ModelPartBuilder.create().uv(1, 13).cuboid(-1.0F, -11.0F, -1.0F, 2.0F, 11.0F, 2.0F),
-            ModelTransform.pivot(7.0F, 2.0F, -12.0F)
+            ModelTransform.origin(7.0F, 2.0F, -12.0F)
         );
         int i = 14;
         int j = 11;
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_FRONT_LEG,
             ModelPartBuilder.create().uv(66, 42).cuboid(-3.0F, 0.0F, -3.0F, 6.0F, 14.0F, 6.0F),
-            ModelTransform.pivot(-4.0F, 10.0F, -8.5F)
+            ModelTransform.origin(-4.0F, 10.0F, -8.5F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_FRONT_LEG,
             ModelPartBuilder.create().uv(41, 42).cuboid(-3.0F, 0.0F, -3.0F, 6.0F, 14.0F, 6.0F),
-            ModelTransform.pivot(4.0F, 10.0F, -8.5F)
+            ModelTransform.origin(4.0F, 10.0F, -8.5F)
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_HIND_LEG,
             ModelPartBuilder.create().uv(21, 45).cuboid(-2.5F, 0.0F, -2.5F, 5.0F, 11.0F, 5.0F),
-            ModelTransform.pivot(-5.0F, 13.0F, 10.0F)
+            ModelTransform.origin(-5.0F, 13.0F, 10.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_HIND_LEG,
             ModelPartBuilder.create().uv(0, 45).cuboid(-2.5F, 0.0F, -2.5F, 5.0F, 11.0F, 5.0F),
-            ModelTransform.pivot(5.0F, 13.0F, 10.0F)
+            ModelTransform.origin(5.0F, 13.0F, 10.0F)
         );
         return modelData;
     }
@@ -160,22 +160,22 @@ public class HoglinEntityModel extends EntityModel<HoglinEntityRenderState> {
         modelPartData.addChild(
             EntityModelPartNames.MANE,
             ModelPartBuilder.create().uv(90, 33).cuboid(0.0F, 0.0F, -9.0F, 0.0F, 10.0F, 19.0F, new Dilation(0.001F)),
-            ModelTransform.pivot(0.0F, -14.0F, -3.0F)
+            ModelTransform.origin(0.0F, -14.0F, -3.0F)
         );
         return TexturedModelData.of(modelData, 128, 64).transform(BABY_TRANSFORMER);
     }
 
     public void setAngles(HoglinEntityRenderState hoglinEntityRenderState) {
         super.setAngles(hoglinEntityRenderState);
-        float f = hoglinEntityRenderState.limbAmplitudeMultiplier;
-        float g = hoglinEntityRenderState.limbFrequency;
+        float f = hoglinEntityRenderState.limbSwingAmplitude;
+        float g = hoglinEntityRenderState.limbSwingAnimationProgress;
         this.rightEar.roll = (float) (-Math.PI * 2.0 / 9.0) - f * MathHelper.sin(g);
         this.leftEar.roll = (float) (Math.PI * 2.0 / 9.0) + f * MathHelper.sin(g);
-        this.head.yaw = hoglinEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
+        this.head.yaw = hoglinEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
         float h = 1.0F - MathHelper.abs(10 - 2 * hoglinEntityRenderState.movementCooldownTicks) / 10.0F;
         this.head.pitch = MathHelper.lerp(h, 0.87266463F, (float) (-Math.PI / 9));
         if (hoglinEntityRenderState.baby) {
-            this.head.pivotY += h * 2.5F;
+            this.head.originY += h * 2.5F;
         }
 
         float i = 1.2F;

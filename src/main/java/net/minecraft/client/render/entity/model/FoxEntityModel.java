@@ -87,7 +87,7 @@ public class FoxEntityModel extends EntityModel<FoxEntityRenderState> {
         ModelPartData modelPartData2 = modelPartData.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create().uv(1, 5).cuboid(-3.0F, -2.0F, -5.0F, 8.0F, 6.0F, 6.0F),
-            ModelTransform.pivot(-1.0F, 16.5F, -3.0F)
+            ModelTransform.origin(-1.0F, 16.5F, -3.0F)
         );
         modelPartData2.addChild(
             EntityModelPartNames.RIGHT_EAR, ModelPartBuilder.create().uv(8, 1).cuboid(-3.0F, -4.0F, -4.0F, 2.0F, 2.0F, 1.0F), ModelTransform.NONE
@@ -106,10 +106,10 @@ public class FoxEntityModel extends EntityModel<FoxEntityRenderState> {
         Dilation dilation = new Dilation(0.001F);
         ModelPartBuilder modelPartBuilder = ModelPartBuilder.create().uv(4, 24).cuboid(2.0F, 0.5F, -1.0F, 2.0F, 6.0F, 2.0F, dilation);
         ModelPartBuilder modelPartBuilder2 = ModelPartBuilder.create().uv(13, 24).cuboid(2.0F, 0.5F, -1.0F, 2.0F, 6.0F, 2.0F, dilation);
-        modelPartData.addChild(EntityModelPartNames.RIGHT_HIND_LEG, modelPartBuilder2, ModelTransform.pivot(-5.0F, 17.5F, 7.0F));
-        modelPartData.addChild(EntityModelPartNames.LEFT_HIND_LEG, modelPartBuilder, ModelTransform.pivot(-1.0F, 17.5F, 7.0F));
-        modelPartData.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder2, ModelTransform.pivot(-5.0F, 17.5F, 0.0F));
-        modelPartData.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder, ModelTransform.pivot(-1.0F, 17.5F, 0.0F));
+        modelPartData.addChild(EntityModelPartNames.RIGHT_HIND_LEG, modelPartBuilder2, ModelTransform.origin(-5.0F, 17.5F, 7.0F));
+        modelPartData.addChild(EntityModelPartNames.LEFT_HIND_LEG, modelPartBuilder, ModelTransform.origin(-1.0F, 17.5F, 7.0F));
+        modelPartData.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder2, ModelTransform.origin(-5.0F, 17.5F, 0.0F));
+        modelPartData.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder, ModelTransform.origin(-1.0F, 17.5F, 0.0F));
         modelPartData3.addChild(
             EntityModelPartNames.TAIL,
             ModelPartBuilder.create().uv(30, 0).cuboid(2.0F, 0.0F, -1.0F, 4.0F, 9.0F, 5.0F),
@@ -120,8 +120,8 @@ public class FoxEntityModel extends EntityModel<FoxEntityRenderState> {
 
     public void setAngles(FoxEntityRenderState foxEntityRenderState) {
         super.setAngles(foxEntityRenderState);
-        float f = foxEntityRenderState.limbAmplitudeMultiplier;
-        float g = foxEntityRenderState.limbFrequency;
+        float f = foxEntityRenderState.limbSwingAmplitude;
+        float g = foxEntityRenderState.limbSwingAnimationProgress;
         this.rightHindLeg.pitch = MathHelper.cos(g * 0.6662F) * 1.4F * f;
         this.leftHindLeg.pitch = MathHelper.cos(g * 0.6662F + (float) Math.PI) * 1.4F * f;
         this.rightFrontLeg.pitch = MathHelper.cos(g * 0.6662F + (float) Math.PI) * 1.4F * f;
@@ -135,19 +135,19 @@ public class FoxEntityModel extends EntityModel<FoxEntityRenderState> {
         if (foxEntityRenderState.inSneakingPose) {
             this.body.pitch += 0.10471976F;
             float i = foxEntityRenderState.bodyRotationHeightOffset;
-            this.body.pivotY += i * h;
-            this.head.pivotY += i * h;
+            this.body.originY += i * h;
+            this.head.originY += i * h;
         } else if (foxEntityRenderState.sleeping) {
             this.body.roll = (float) (-Math.PI / 2);
-            this.body.pivotY += 5.0F * h;
+            this.body.originY += 5.0F * h;
             this.tail.pitch = (float) (-Math.PI * 5.0 / 6.0);
             if (foxEntityRenderState.baby) {
                 this.tail.pitch = -2.1816616F;
-                this.body.pivotZ += 2.0F;
+                this.body.originZ += 2.0F;
             }
 
-            this.head.pivotX += 2.0F * h;
-            this.head.pivotY += 2.99F * h;
+            this.head.originX += 2.0F * h;
+            this.head.originY += 2.99F * h;
             this.head.yaw = (float) (-Math.PI * 2.0 / 3.0);
             this.head.roll = 0.0F;
             this.rightHindLeg.visible = false;
@@ -156,33 +156,33 @@ public class FoxEntityModel extends EntityModel<FoxEntityRenderState> {
             this.leftFrontLeg.visible = false;
         } else if (foxEntityRenderState.sitting) {
             this.body.pitch = (float) (Math.PI / 6);
-            this.body.pivotY -= 7.0F * h;
-            this.body.pivotZ += 3.0F * h;
+            this.body.originY -= 7.0F * h;
+            this.body.originZ += 3.0F * h;
             this.tail.pitch = (float) (Math.PI / 4);
-            this.tail.pivotZ -= 1.0F * h;
+            this.tail.originZ -= 1.0F * h;
             this.head.pitch = 0.0F;
             this.head.yaw = 0.0F;
             if (foxEntityRenderState.baby) {
-                this.head.pivotY -= 1.75F;
-                this.head.pivotZ -= 0.375F;
+                this.head.originY -= 1.75F;
+                this.head.originZ -= 0.375F;
             } else {
-                this.head.pivotY -= 6.5F;
-                this.head.pivotZ += 2.75F;
+                this.head.originY -= 6.5F;
+                this.head.originZ += 2.75F;
             }
 
             this.rightHindLeg.pitch = (float) (-Math.PI * 5.0 / 12.0);
-            this.rightHindLeg.pivotY += 4.0F * h;
-            this.rightHindLeg.pivotZ -= 0.25F * h;
+            this.rightHindLeg.originY += 4.0F * h;
+            this.rightHindLeg.originZ -= 0.25F * h;
             this.leftHindLeg.pitch = (float) (-Math.PI * 5.0 / 12.0);
-            this.leftHindLeg.pivotY += 4.0F * h;
-            this.leftHindLeg.pivotZ -= 0.25F * h;
+            this.leftHindLeg.originY += 4.0F * h;
+            this.leftHindLeg.originZ -= 0.25F * h;
             this.rightFrontLeg.pitch = (float) (-Math.PI / 12);
             this.leftFrontLeg.pitch = (float) (-Math.PI / 12);
         }
 
         if (!foxEntityRenderState.sleeping && !foxEntityRenderState.walking && !foxEntityRenderState.inSneakingPose) {
             this.head.pitch = foxEntityRenderState.pitch * (float) (Math.PI / 180.0);
-            this.head.yaw = foxEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
+            this.head.yaw = foxEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
         }
 
         if (foxEntityRenderState.sleeping) {

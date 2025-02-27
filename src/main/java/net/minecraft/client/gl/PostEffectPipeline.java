@@ -14,7 +14,7 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10883;
+import net.minecraft.client.render.RenderPass;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.dynamic.Codecs;
 
@@ -158,12 +158,12 @@ public record PostEffectPipeline(Map<Identifier, PostEffectPipeline.Targets> int
                 .apply(instance, PostEffectPipeline.Uniform::new)
         );
 
-        public void method_68482(class_10883 autoCloseable) {
+        public void method_68482(RenderPass renderPass) {
             UniformType uniformType = UniformType.CODEC.byId(this.type);
             if (!this.values.isEmpty() && uniformType != null && !this.values.get().isEmpty()) {
                 List<Float> list = this.values.get();
                 if (uniformType.isIntegerData()) {
-                    autoCloseable.method_68417(this.name, (int)list.getFirst().floatValue());
+                    renderPass.setIntUniform(this.name, (int)list.getFirst().floatValue());
                 } else {
                     float[] fs = new float[uniformType.method_68450()];
                     if (list.size() == 1) {
@@ -174,7 +174,7 @@ public record PostEffectPipeline(Map<Identifier, PostEffectPipeline.Targets> int
                         }
                     }
 
-                    autoCloseable.method_68416(this.name, fs);
+                    renderPass.setFloatUniform(this.name, fs);
                 }
             }
         }

@@ -56,9 +56,9 @@ public class RavagerEntity extends RaiderEntity {
     private static final float STUNNED_PARTICLE_RED = 0.49803922F;
     public static final int field_30486 = 10;
     public static final int field_30479 = 40;
-    private static final int field_57686 = 0;
-    private static final int field_57687 = 0;
-    private static final int field_57688 = 0;
+    private static final int DEFAULT_ATTACK_TICK = 0;
+    private static final int DEFAULT_STUN_TICK = 0;
+    private static final int DEFAULT_ROAR_TICK = 0;
     private int attackTick = 0;
     private int stunTick = 0;
     private int roarTick = 0;

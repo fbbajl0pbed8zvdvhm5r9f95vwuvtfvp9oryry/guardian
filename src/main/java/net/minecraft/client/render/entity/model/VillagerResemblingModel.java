@@ -91,7 +91,7 @@ public class VillagerResemblingModel extends EntityModel<VillagerEntityRenderSta
         modelPartData2.addChild(
             EntityModelPartNames.NOSE,
             ModelPartBuilder.create().uv(24, 0).cuboid(-1.0F, -1.0F, -6.0F, 2.0F, 4.0F, 2.0F),
-            ModelTransform.pivot(0.0F, -2.0F, 0.0F)
+            ModelTransform.origin(0.0F, -2.0F, 0.0F)
         );
         ModelPartData modelPartData4 = modelPartData.addChild(
             EntityModelPartNames.BODY, ModelPartBuilder.create().uv(16, 20).cuboid(-4.0F, 0.0F, -3.0F, 8.0F, 12.0F, 6.0F), ModelTransform.NONE
@@ -115,19 +115,19 @@ public class VillagerResemblingModel extends EntityModel<VillagerEntityRenderSta
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_LEG,
             ModelPartBuilder.create().uv(0, 22).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
-            ModelTransform.pivot(-2.0F, 12.0F, 0.0F)
+            ModelTransform.origin(-2.0F, 12.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_LEG,
             ModelPartBuilder.create().uv(0, 22).mirrored().cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
-            ModelTransform.pivot(2.0F, 12.0F, 0.0F)
+            ModelTransform.origin(2.0F, 12.0F, 0.0F)
         );
         return modelData;
     }
 
     public void setAngles(VillagerEntityRenderState villagerEntityRenderState) {
         super.setAngles(villagerEntityRenderState);
-        this.head.yaw = villagerEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
+        this.head.yaw = villagerEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
         this.head.pitch = villagerEntityRenderState.pitch * (float) (Math.PI / 180.0);
         if (villagerEntityRenderState.headRolling) {
             this.head.roll = 0.3F * MathHelper.sin(0.45F * villagerEntityRenderState.age);
@@ -136,13 +136,13 @@ public class VillagerResemblingModel extends EntityModel<VillagerEntityRenderSta
             this.head.roll = 0.0F;
         }
 
-        this.rightLeg.pitch = MathHelper.cos(villagerEntityRenderState.limbFrequency * 0.6662F)
+        this.rightLeg.pitch = MathHelper.cos(villagerEntityRenderState.limbSwingAnimationProgress * 0.6662F)
             * 1.4F
-            * villagerEntityRenderState.limbAmplitudeMultiplier
+            * villagerEntityRenderState.limbSwingAmplitude
             * 0.5F;
-        this.leftLeg.pitch = MathHelper.cos(villagerEntityRenderState.limbFrequency * 0.6662F + (float) Math.PI)
+        this.leftLeg.pitch = MathHelper.cos(villagerEntityRenderState.limbSwingAnimationProgress * 0.6662F + (float) Math.PI)
             * 1.4F
-            * villagerEntityRenderState.limbAmplitudeMultiplier
+            * villagerEntityRenderState.limbSwingAmplitude
             * 0.5F;
         this.rightLeg.yaw = 0.0F;
         this.leftLeg.yaw = 0.0F;
@@ -162,8 +162,8 @@ public class VillagerResemblingModel extends EntityModel<VillagerEntityRenderSta
 
     @Override
     public void rotateArms(MatrixStack stack) {
-        this.root.rotate(stack);
-        this.arms.rotate(stack);
+        this.root.applyTransform(stack);
+        this.arms.applyTransform(stack);
     }
 }
 

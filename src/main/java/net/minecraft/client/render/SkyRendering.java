@@ -5,7 +5,6 @@ import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10883;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.GlBufferTarget;
 import net.minecraft.client.gl.GlUsage;
@@ -53,7 +52,7 @@ public class SkyRendering implements AutoCloseable {
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
                 this.skyBuffer = RenderSystem.getDevice()
-                    .method_68387(() -> "Top sky vertex buffer", GlBufferTarget.VERTICES, GlUsage.STATIC_WRITE, builtBuffer.getBuffer());
+                    .createBuffer(() -> "Top sky vertex buffer", GlBufferTarget.VERTICES, GlUsage.STATIC_WRITE, builtBuffer.getBuffer());
             }
 
             bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.TRIANGLE_FAN, VertexFormats.POSITION);
@@ -61,7 +60,7 @@ public class SkyRendering implements AutoCloseable {
 
             try (BuiltBuffer builtBuffer2 = bufferBuilder.end()) {
                 this.darkSkyBuffer = RenderSystem.getDevice()
-                    .method_68387(() -> "Bottom sky vertex buffer", GlBufferTarget.VERTICES, GlUsage.STATIC_WRITE, builtBuffer2.getBuffer());
+                    .createBuffer(() -> "Bottom sky vertex buffer", GlBufferTarget.VERTICES, GlUsage.STATIC_WRITE, builtBuffer2.getBuffer());
             }
         }
     }
@@ -92,7 +91,7 @@ public class SkyRendering implements AutoCloseable {
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
                 return RenderSystem.getDevice()
-                    .method_68387(() -> "Stars vertex buffer", GlBufferTarget.VERTICES, GlUsage.STATIC_WRITE, builtBuffer.getBuffer());
+                    .createBuffer(() -> "Stars vertex buffer", GlBufferTarget.VERTICES, GlUsage.STATIC_WRITE, builtBuffer.getBuffer());
             }
         }
     }
@@ -111,12 +110,12 @@ public class SkyRendering implements AutoCloseable {
         DrawableTexture drawableTexture = MinecraftClient.getInstance().getFramebuffer().getColorAttachment();
         DrawableTexture drawableTexture2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachment();
 
-        try (class_10883 autoCloseable = RenderSystem.getDevice()
-                .method_68389()
-                .method_68368(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
-            autoCloseable.method_68412(ShaderPipelines.POSITION_SKY);
-            autoCloseable.method_68410(0, this.skyBuffer);
-            autoCloseable.method_68420(0, 10);
+        try (RenderPass renderPass = RenderSystem.getDevice()
+                .getResourceManager()
+                .newRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
+            renderPass.bindShader(ShaderPipelines.POSITION_SKY);
+            renderPass.setVertexBuffer(0, this.skyBuffer);
+            renderPass.drawObjectsNoIndex(0, 10);
         }
 
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -130,12 +129,12 @@ public class SkyRendering implements AutoCloseable {
         DrawableTexture drawableTexture = MinecraftClient.getInstance().getFramebuffer().getColorAttachment();
         DrawableTexture drawableTexture2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachment();
 
-        try (class_10883 autoCloseable = RenderSystem.getDevice()
-                .method_68389()
-                .method_68368(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
-            autoCloseable.method_68412(ShaderPipelines.POSITION_SKY);
-            autoCloseable.method_68410(0, this.darkSkyBuffer);
-            autoCloseable.method_68420(0, 10);
+        try (RenderPass renderPass = RenderSystem.getDevice()
+                .getResourceManager()
+                .newRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
+            renderPass.bindShader(ShaderPipelines.POSITION_SKY);
+            renderPass.setVertexBuffer(0, this.darkSkyBuffer);
+            renderPass.drawObjectsNoIndex(0, 10);
         }
 
         matrix4fStack.popMatrix();
@@ -198,13 +197,13 @@ public class SkyRendering implements AutoCloseable {
         DrawableTexture drawableTexture = MinecraftClient.getInstance().getFramebuffer().getColorAttachment();
         DrawableTexture drawableTexture2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachment();
 
-        try (class_10883 autoCloseable = RenderSystem.getDevice()
-                .method_68389()
-                .method_68368(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
-            autoCloseable.method_68412(shaderPipeline);
-            autoCloseable.method_68410(0, this.starBuffer);
-            autoCloseable.method_68411(this.field_57935.method_68274(9000), this.field_57935.getIndexType());
-            autoCloseable.method_68408(0, 9000);
+        try (RenderPass renderPass = RenderSystem.getDevice()
+                .getResourceManager()
+                .newRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
+            renderPass.bindShader(shaderPipeline);
+            renderPass.setVertexBuffer(0, this.starBuffer);
+            renderPass.setIndexBuffer(this.field_57935.method_68274(9000), this.field_57935.getIndexType());
+            renderPass.drawObjects(0, 9000);
         }
 
         RenderSystem.setShaderFog(fog);
@@ -266,7 +265,7 @@ public class SkyRendering implements AutoCloseable {
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
                 return RenderSystem.getDevice()
-                    .method_68387(() -> "End sky vertex buffer", GlBufferTarget.VERTICES, GlUsage.STATIC_WRITE, builtBuffer.getBuffer());
+                    .createBuffer(() -> "End sky vertex buffer", GlBufferTarget.VERTICES, GlUsage.STATIC_WRITE, builtBuffer.getBuffer());
             }
         }
     }
@@ -279,14 +278,14 @@ public class SkyRendering implements AutoCloseable {
         DrawableTexture drawableTexture = MinecraftClient.getInstance().getFramebuffer().getColorAttachment();
         DrawableTexture drawableTexture2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachment();
 
-        try (class_10883 autoCloseable = RenderSystem.getDevice()
-                .method_68389()
-                .method_68368(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
-            autoCloseable.method_68412(ShaderPipelines.POSITION_TEXT_COLOR_END_SKY);
-            autoCloseable.method_68414("Sampler0", abstractTexture.getGlTexture());
-            autoCloseable.method_68410(0, this.endSkyBuffer);
-            autoCloseable.method_68411(shapeIndexBuffer.method_68274(36), shapeIndexBuffer.getIndexType());
-            autoCloseable.method_68408(0, 36);
+        try (RenderPass renderPass = RenderSystem.getDevice()
+                .getResourceManager()
+                .newRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
+            renderPass.bindShader(ShaderPipelines.POSITION_TEXT_COLOR_END_SKY);
+            renderPass.setSamplerUniform("Sampler0", abstractTexture.getGlTexture());
+            renderPass.setVertexBuffer(0, this.endSkyBuffer);
+            renderPass.setIndexBuffer(shapeIndexBuffer.method_68274(36), shapeIndexBuffer.getIndexType());
+            renderPass.drawObjects(0, 36);
         }
     }
 

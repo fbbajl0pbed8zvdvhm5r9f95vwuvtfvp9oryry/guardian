@@ -22,7 +22,7 @@ import net.minecraft.world.World;
 
 public class GlowSquidEntity extends SquidEntity {
     private static final TrackedData<Integer> DARK_TICKS_REMAINING = DataTracker.registerData(GlowSquidEntity.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final int field_57587 = 0;
+    private static final int DEFAULT_DARK_TICKS_REMAINING = 0;
 
     public GlowSquidEntity(EntityType<? extends GlowSquidEntity> entityType, World world) {
         super(entityType, world);

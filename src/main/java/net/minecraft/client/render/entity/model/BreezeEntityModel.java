@@ -40,8 +40,8 @@ public class BreezeEntityModel extends EntityModel<BreezeEntityRenderState> {
     public static TexturedModelData getTexturedModelData(int textureWidth, int textureHeight) {
         ModelData modelData = new ModelData();
         ModelPartData modelPartData = modelData.getRoot();
-        ModelPartData modelPartData2 = modelPartData.addChild(EntityModelPartNames.BODY, ModelPartBuilder.create(), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
-        ModelPartData modelPartData3 = modelPartData2.addChild(EntityModelPartNames.RODS, ModelPartBuilder.create(), ModelTransform.pivot(0.0F, 8.0F, 0.0F));
+        ModelPartData modelPartData2 = modelPartData.addChild(EntityModelPartNames.BODY, ModelPartBuilder.create(), ModelTransform.origin(0.0F, 0.0F, 0.0F));
+        ModelPartData modelPartData3 = modelPartData2.addChild(EntityModelPartNames.RODS, ModelPartBuilder.create(), ModelTransform.origin(0.0F, 8.0F, 0.0F));
         modelPartData3.addChild(
             "rod_1",
             ModelPartBuilder.create().uv(0, 17).cuboid(-1.0F, 0.0F, -3.0F, 2.0F, 8.0F, 2.0F, new Dilation(0.0F)),
@@ -64,7 +64,7 @@ public class BreezeEntityModel extends EntityModel<BreezeEntityRenderState> {
                 .cuboid(-5.0F, -5.0F, -4.2F, 10.0F, 3.0F, 4.0F, new Dilation(0.0F))
                 .uv(0, 0)
                 .cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(0.0F, 4.0F, 0.0F)
+            ModelTransform.origin(0.0F, 4.0F, 0.0F)
         );
         modelPartData4.addChild(
             EntityModelPartNames.EYES,
@@ -73,13 +73,15 @@ public class BreezeEntityModel extends EntityModel<BreezeEntityRenderState> {
                 .cuboid(-5.0F, -5.0F, -4.2F, 10.0F, 3.0F, 4.0F, new Dilation(0.0F))
                 .uv(0, 0)
                 .cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(0.0F, 0.0F, 0.0F)
+            ModelTransform.origin(0.0F, 0.0F, 0.0F)
         );
-        ModelPartData modelPartData5 = modelPartData.addChild(EntityModelPartNames.WIND_BODY, ModelPartBuilder.create(), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        ModelPartData modelPartData5 = modelPartData.addChild(
+            EntityModelPartNames.WIND_BODY, ModelPartBuilder.create(), ModelTransform.origin(0.0F, 0.0F, 0.0F)
+        );
         ModelPartData modelPartData6 = modelPartData5.addChild(
             EntityModelPartNames.WIND_BOTTOM,
             ModelPartBuilder.create().uv(1, 83).cuboid(-2.5F, -7.0F, -2.5F, 5.0F, 7.0F, 5.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(0.0F, 24.0F, 0.0F)
+            ModelTransform.origin(0.0F, 24.0F, 0.0F)
         );
         ModelPartData modelPartData7 = modelPartData6.addChild(
             EntityModelPartNames.WIND_MID,
@@ -90,7 +92,7 @@ public class BreezeEntityModel extends EntityModel<BreezeEntityRenderState> {
                 .cuboid(-4.0F, -6.0F, -4.0F, 8.0F, 6.0F, 8.0F, new Dilation(0.0F))
                 .uv(49, 71)
                 .cuboid(-2.5F, -6.0F, -2.5F, 5.0F, 6.0F, 5.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(0.0F, -7.0F, 0.0F)
+            ModelTransform.origin(0.0F, -7.0F, 0.0F)
         );
         modelPartData7.addChild(
             EntityModelPartNames.WIND_TOP,
@@ -101,7 +103,7 @@ public class BreezeEntityModel extends EntityModel<BreezeEntityRenderState> {
                 .cuboid(-6.0F, -8.0F, -6.0F, 12.0F, 8.0F, 12.0F, new Dilation(0.0F))
                 .uv(105, 57)
                 .cuboid(-2.5F, -8.0F, -2.5F, 5.0F, 8.0F, 5.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(0.0F, -6.0F, 0.0F)
+            ModelTransform.origin(0.0F, -6.0F, 0.0F)
         );
         return TexturedModelData.of(modelData, textureWidth, textureHeight);
     }

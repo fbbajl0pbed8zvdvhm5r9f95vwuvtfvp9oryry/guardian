@@ -68,7 +68,7 @@ public class TurtleEntity extends AnimalEntity {
         .getDimensions()
         .withAttachments(EntityAttachments.builder().add(EntityAttachmentType.PASSENGER, 0.0F, EntityType.TURTLE.getHeight(), -0.25F))
         .scaled(0.3F);
-    private static final boolean field_57620 = false;
+    private static final boolean DEFAULT_HAS_EGG = false;
     int sandDiggingCounter;
     public static final TargetPredicate.EntityPredicate BABY_TURTLE_ON_LAND_FILTER = (entity, world) -> entity.isBaby() && !entity.isTouchingWater();
     BlockPos homePos = BlockPos.ORIGIN;
@@ -124,7 +124,7 @@ public class TurtleEntity extends AnimalEntity {
     public void readCustomDataFromNbt(NbtCompound nbt) {
         this.setHomePos(nbt.get("home_pos", BlockPos.CODEC).orElse(this.getBlockPos()));
         super.readCustomDataFromNbt(nbt);
-        this.setHasEgg(nbt.method_68566("has_egg", false));
+        this.setHasEgg(nbt.getBoolean("has_egg", false));
     }
 
     @Nullable

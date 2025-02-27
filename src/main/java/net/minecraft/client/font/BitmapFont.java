@@ -84,8 +84,8 @@ public class BitmapFont implements Font {
                     @Override
                     public void upload(int x, int y, DrawableTexture texture) {
                         RenderSystem.getDevice()
-                            .method_68389()
-                            .method_68364(
+                            .getResourceManager()
+                            .copyImageRegion(
                                 texture,
                                 BitmapFontGlyph.this.image,
                                 0,

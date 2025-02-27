@@ -91,7 +91,7 @@ public class SplashOverlay extends Overlay {
             h = MathHelper.clamp(g, 0.0F, 1.0F);
         } else {
             int o = BRAND_ARGB.getAsInt();
-            RenderSystem.getDevice().method_68389().method_68359(this.client.getFramebuffer().getColorAttachment(), o);
+            RenderSystem.getDevice().getResourceManager().clearTexture(this.client.getFramebuffer().getColorAttachment(), o);
             h = 1.0F;
         }
 

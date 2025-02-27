@@ -89,9 +89,9 @@ public class GoatEntity extends AnimalEntity {
     private static final TrackedData<Boolean> SCREAMING = DataTracker.registerData(GoatEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Boolean> LEFT_HORN = DataTracker.registerData(GoatEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Boolean> RIGHT_HORN = DataTracker.registerData(GoatEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final boolean field_57626 = false;
-    private static final boolean field_57627 = true;
-    private static final boolean field_57628 = true;
+    private static final boolean DEFAULT_SCREAMING = false;
+    private static final boolean DEFAULT_LEFT_HORN = true;
+    private static final boolean DEFAULT_RIGHT_HORN = true;
     private boolean preparingRam;
     private int headPitch;
 
@@ -109,7 +109,7 @@ public class GoatEntity extends AnimalEntity {
             .getRegistryManager()
             .getOrThrow(RegistryKeys.INSTRUMENT)
             .getRandomEntry(tagKey, random)
-            .map(registryEntry -> GoatHornItem.getStackForInstrument(Items.GOAT_HORN, (RegistryEntry<Instrument>)registryEntry))
+            .map(instrument -> GoatHornItem.getStackForInstrument(Items.GOAT_HORN, (RegistryEntry<Instrument>)instrument))
             .orElseGet(() -> new ItemStack(Items.GOAT_HORN));
     }
 
@@ -285,9 +285,9 @@ public class GoatEntity extends AnimalEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.setScreaming(nbt.method_68566("IsScreamingGoat", false));
-        this.dataTracker.set(LEFT_HORN, nbt.method_68566("HasLeftHorn", true));
-        this.dataTracker.set(RIGHT_HORN, nbt.method_68566("HasRightHorn", true));
+        this.setScreaming(nbt.getBoolean("IsScreamingGoat", false));
+        this.dataTracker.set(LEFT_HORN, nbt.getBoolean("HasLeftHorn", true));
+        this.dataTracker.set(RIGHT_HORN, nbt.getBoolean("HasRightHorn", true));
     }
 
     @Override

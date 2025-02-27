@@ -61,8 +61,8 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
     private static final int field_30520 = 6000;
     private static final int field_30521 = 14;
     private static final int field_30522 = 4;
-    private static final int field_57700 = -1;
-    private static final int field_57701 = 0;
+    private static final int DEFAULT_CONVERSION_TIME = -1;
+    private static final int DEFAULT_EXPERIENCE = 0;
     private int conversionTimer;
     @Nullable
     private UUID converter;

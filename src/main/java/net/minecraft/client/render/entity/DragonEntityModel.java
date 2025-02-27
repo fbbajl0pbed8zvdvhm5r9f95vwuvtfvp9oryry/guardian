@@ -95,23 +95,23 @@ public class DragonEntityModel extends EntityModel<EnderDragonEntityRenderState>
                 .mirrored()
                 .cuboid("scale", 3.0F, -12.0F, -4.0F, 2, 4, 6, 0, 0)
                 .cuboid("nostril", 3.0F, -3.0F, -22.0F, 2, 2, 4, 112, 0),
-            ModelTransform.pivot(0.0F, 20.0F, -62.0F)
+            ModelTransform.origin(0.0F, 20.0F, -62.0F)
         );
         modelPartData2.addChild(
             EntityModelPartNames.JAW,
             ModelPartBuilder.create().cuboid(EntityModelPartNames.JAW, -6.0F, 0.0F, -16.0F, 12, 4, 16, 176, 65),
-            ModelTransform.pivot(0.0F, 4.0F, -8.0F)
+            ModelTransform.origin(0.0F, 4.0F, -8.0F)
         );
         ModelPartBuilder modelPartBuilder = ModelPartBuilder.create()
             .cuboid("box", -5.0F, -5.0F, -5.0F, 10, 10, 10, 192, 104)
             .cuboid("scale", -1.0F, -9.0F, -3.0F, 2, 4, 6, 48, 0);
 
         for (int i = 0; i < 5; i++) {
-            modelPartData.addChild(neck(i), modelPartBuilder, ModelTransform.pivot(0.0F, 20.0F, -12.0F - i * 10.0F));
+            modelPartData.addChild(neck(i), modelPartBuilder, ModelTransform.origin(0.0F, 20.0F, -12.0F - i * 10.0F));
         }
 
         for (int j = 0; j < 12; j++) {
-            modelPartData.addChild(tail(j), modelPartBuilder, ModelTransform.pivot(0.0F, 10.0F, 60.0F + j * 10.0F));
+            modelPartData.addChild(tail(j), modelPartBuilder, ModelTransform.origin(0.0F, 10.0F, 60.0F + j * 10.0F));
         }
 
         ModelPartData modelPartData3 = modelPartData.addChild(
@@ -121,7 +121,7 @@ public class DragonEntityModel extends EntityModel<EnderDragonEntityRenderState>
                 .cuboid("scale", -1.0F, -5.0F, -10.0F, 2, 6, 12, 220, 53)
                 .cuboid("scale", -1.0F, -5.0F, 10.0F, 2, 6, 12, 220, 53)
                 .cuboid("scale", -1.0F, -5.0F, 30.0F, 2, 6, 12, 220, 53),
-            ModelTransform.pivot(0.0F, 3.0F, 8.0F)
+            ModelTransform.origin(0.0F, 3.0F, 8.0F)
         );
         ModelPartData modelPartData4 = modelPartData3.addChild(
             EntityModelPartNames.LEFT_WING,
@@ -129,7 +129,7 @@ public class DragonEntityModel extends EntityModel<EnderDragonEntityRenderState>
                 .mirrored()
                 .cuboid(EntityModelPartNames.BONE, 0.0F, -4.0F, -4.0F, 56, 8, 8, 112, 88)
                 .cuboid("skin", 0.0F, 0.0F, 2.0F, 56, 0, 56, -56, 88),
-            ModelTransform.pivot(12.0F, 2.0F, -6.0F)
+            ModelTransform.origin(12.0F, 2.0F, -6.0F)
         );
         modelPartData4.addChild(
             EntityModelPartNames.LEFT_WING_TIP,
@@ -137,7 +137,7 @@ public class DragonEntityModel extends EntityModel<EnderDragonEntityRenderState>
                 .mirrored()
                 .cuboid(EntityModelPartNames.BONE, 0.0F, -2.0F, -2.0F, 56, 4, 4, 112, 136)
                 .cuboid("skin", 0.0F, 0.0F, 2.0F, 56, 0, 56, -56, 144),
-            ModelTransform.pivot(56.0F, 0.0F, 0.0F)
+            ModelTransform.origin(56.0F, 0.0F, 0.0F)
         );
         ModelPartData modelPartData5 = modelPartData3.addChild(
             EntityModelPartNames.LEFT_FRONT_LEG,
@@ -174,14 +174,14 @@ public class DragonEntityModel extends EntityModel<EnderDragonEntityRenderState>
             ModelPartBuilder.create()
                 .cuboid(EntityModelPartNames.BONE, -56.0F, -4.0F, -4.0F, 56, 8, 8, 112, 88)
                 .cuboid("skin", -56.0F, 0.0F, 2.0F, 56, 0, 56, -56, 88),
-            ModelTransform.pivot(-12.0F, 2.0F, -6.0F)
+            ModelTransform.origin(-12.0F, 2.0F, -6.0F)
         );
         modelPartData9.addChild(
             EntityModelPartNames.RIGHT_WING_TIP,
             ModelPartBuilder.create()
                 .cuboid(EntityModelPartNames.BONE, -56.0F, -2.0F, -2.0F, 56, 4, 4, 112, 136)
                 .cuboid("skin", -56.0F, 0.0F, 2.0F, 56, 0, 56, -56, 144),
-            ModelTransform.pivot(-56.0F, 0.0F, 0.0F)
+            ModelTransform.origin(-56.0F, 0.0F, 0.0F)
         );
         ModelPartData modelPartData10 = modelPartData3.addChild(
             EntityModelPartNames.RIGHT_FRONT_LEG,
@@ -222,12 +222,12 @@ public class DragonEntityModel extends EntityModel<EnderDragonEntityRenderState>
         this.jaw.pitch = (MathHelper.sin(f) + 1.0F) * 0.2F;
         float g = MathHelper.sin(f - 1.0F) + 1.0F;
         g = (g * g + g * 2.0F) * 0.05F;
-        this.root.pivotY = (g - 2.0F) * 16.0F;
-        this.root.pivotZ = -48.0F;
+        this.root.originY = (g - 2.0F) * 16.0F;
+        this.root.originZ = -48.0F;
         this.root.pitch = g * 2.0F * (float) (Math.PI / 180.0);
-        float h = this.neckParts[0].pivotX;
-        float i = this.neckParts[0].pivotY;
-        float j = this.neckParts[0].pivotZ;
+        float h = this.neckParts[0].originX;
+        float i = this.neckParts[0].originY;
+        float j = this.neckParts[0].originZ;
         float k = 1.5F;
         EnderDragonFrameTracker.Frame frame = enderDragonEntityRenderState.getLerpedFrame(6);
         float l = MathHelper.wrapDegrees(enderDragonEntityRenderState.getLerpedFrame(5).yRot() - enderDragonEntityRenderState.getLerpedFrame(10).yRot());
@@ -240,17 +240,17 @@ public class DragonEntityModel extends EntityModel<EnderDragonEntityRenderState>
             modelPart.yaw = MathHelper.wrapDegrees(frame2.yRot() - frame.yRot()) * (float) (Math.PI / 180.0) * 1.5F;
             modelPart.pitch = o + enderDragonEntityRenderState.getNeckPartPitchOffset(n, frame, frame2) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
             modelPart.roll = -MathHelper.wrapDegrees(frame2.yRot() - m) * (float) (Math.PI / 180.0) * 1.5F;
-            modelPart.pivotY = i;
-            modelPart.pivotZ = j;
-            modelPart.pivotX = h;
+            modelPart.originY = i;
+            modelPart.originZ = j;
+            modelPart.originX = h;
             h -= MathHelper.sin(modelPart.yaw) * MathHelper.cos(modelPart.pitch) * 10.0F;
             i += MathHelper.sin(modelPart.pitch) * 10.0F;
             j -= MathHelper.cos(modelPart.yaw) * MathHelper.cos(modelPart.pitch) * 10.0F;
         }
 
-        this.head.pivotY = i;
-        this.head.pivotZ = j;
-        this.head.pivotX = h;
+        this.head.originY = i;
+        this.head.originZ = j;
+        this.head.originX = h;
         EnderDragonFrameTracker.Frame frame3 = enderDragonEntityRenderState.getLerpedFrame(0);
         this.head.yaw = MathHelper.wrapDegrees(frame3.yRot() - frame.yRot()) * (float) (Math.PI / 180.0);
         this.head.pitch = MathHelper.wrapDegrees(enderDragonEntityRenderState.getNeckPartPitchOffset(6, frame, frame3))
@@ -270,9 +270,9 @@ public class DragonEntityModel extends EntityModel<EnderDragonEntityRenderState>
         this.setLegAngles(g, this.leftFrontLeg, this.leftFrontLegTip, this.leftFrontFoot, this.leftHindLeg, this.leftHindLegTip, this.leftHindFoot);
         this.setLegAngles(g, this.rightFrontLeg, this.rightFrontLegTip, this.rightFrontFoot, this.rightHindLeg, this.rightHindLegTip, this.rightHindFoot);
         float p = 0.0F;
-        i = this.tailParts[0].pivotY;
-        j = this.tailParts[0].pivotZ;
-        h = this.tailParts[0].pivotX;
+        i = this.tailParts[0].originY;
+        j = this.tailParts[0].originZ;
+        h = this.tailParts[0].originX;
         frame = enderDragonEntityRenderState.getLerpedFrame(11);
 
         for (int q = 0; q < 12; q++) {
@@ -282,9 +282,9 @@ public class DragonEntityModel extends EntityModel<EnderDragonEntityRenderState>
             modelPart2.yaw = (MathHelper.wrapDegrees(frame4.yRot() - frame.yRot()) * 1.5F + 180.0F) * (float) (Math.PI / 180.0);
             modelPart2.pitch = p + (float)(frame4.y() - frame.y()) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
             modelPart2.roll = MathHelper.wrapDegrees(frame4.yRot() - m) * (float) (Math.PI / 180.0) * 1.5F;
-            modelPart2.pivotY = i;
-            modelPart2.pivotZ = j;
-            modelPart2.pivotX = h;
+            modelPart2.originY = i;
+            modelPart2.originZ = j;
+            modelPart2.originX = h;
             i += MathHelper.sin(modelPart2.pitch) * 10.0F;
             j -= MathHelper.cos(modelPart2.yaw) * MathHelper.cos(modelPart2.pitch) * 10.0F;
             h -= MathHelper.sin(modelPart2.yaw) * MathHelper.cos(modelPart2.pitch) * 10.0F;
