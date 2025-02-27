@@ -43,6 +43,11 @@ public class GlBuffer extends GpuBuffer {
     }
 
     @Override
+    public boolean isClosed() {
+        return this.closed;
+    }
+
+    @Override
     public void close() {
         if (!this.closed) {
             this.closed = true;

@@ -8,6 +8,7 @@ import com.mojang.blaze3d.platform.GLX;
 import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Queue;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -119,14 +120,15 @@ public class GlDebug {
     }
 
     @Nullable
-    public static GlDebug enableDebugCallback(int i, boolean bl) {
+    public static GlDebug enableDebugCallback(int i, boolean bl, Set<String> set) {
         if (i <= 0) {
             return null;
         }
 
         GLCapabilities gLCapabilities = GL.getCapabilities();
-        if (gLCapabilities.GL_KHR_debug) {
+        if (gLCapabilities.GL_KHR_debug && GlDevice.USE_GL_KHR_debug) {
             GlDebug glDebug = new GlDebug();
+            set.add("GL_KHR_debug");
             GL11.glEnable(37600);
             if (bl) {
                 GL11.glEnable(33346);
@@ -139,8 +141,9 @@ public class GlDebug {
 
             KHRDebug.glDebugMessageCallback(GLX.make(GLDebugMessageCallback.create(glDebug::printDebugLog), DebugMemoryUntracker::untrack), 0L);
             return glDebug;
-        } else if (gLCapabilities.GL_ARB_debug_output) {
+        } else if (gLCapabilities.GL_ARB_debug_output && GlDevice.USE_GL_ARB_debug_output) {
             GlDebug glDebug2 = new GlDebug();
+            set.add("GL_ARB_debug_output");
             if (bl) {
                 GL11.glEnable(33346);
             }

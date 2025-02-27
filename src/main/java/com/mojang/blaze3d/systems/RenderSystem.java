@@ -238,11 +238,6 @@ public class RenderSystem {
         GLX._setGlfwErrorCallback(gLFWErrorCallbackI);
     }
 
-    public static String getCapsString() {
-        assertOnRenderThread();
-        return "Using framebuffer using OpenGL 3.2";
-    }
-
     public static void setupDefaultState() {
         projectionMatrix.identity();
         savedProjectionMatrix.identity();

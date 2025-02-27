@@ -1,6 +1,7 @@
 package com.mojang.blaze3d.opengl;
 
 import com.mojang.logging.LogUtils;
+import java.util.Set;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -30,13 +31,15 @@ public abstract class GlDebugLabel {
     public void applyLabel(VertexArrayCache.VertexArray vertexArray) {
     }
 
-    public static GlDebugLabel create(GLCapabilities gLCapabilities, boolean bl) {
+    public static GlDebugLabel create(GLCapabilities gLCapabilities, boolean bl, Set<String> set) {
         if (bl) {
-            if (gLCapabilities.GL_KHR_debug) {
+            if (gLCapabilities.GL_KHR_debug && GlDevice.USE_GL_KHR_debug) {
+                set.add("GL_KHR_debug");
                 return new GlDebugLabel.Core();
             }
 
-            if (gLCapabilities.GL_EXT_debug_label) {
+            if (gLCapabilities.GL_EXT_debug_label && GlDevice.USE_GL_EXT_debug_label) {
+                set.add("GL_EXT_debug_label");
                 return new GlDebugLabel.Ext();
             }
 

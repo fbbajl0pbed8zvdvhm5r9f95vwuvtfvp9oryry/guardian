@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.VertexFormatElement;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,8 +16,13 @@ import org.lwjgl.opengl.GLCapabilities;
 
 @Environment(EnvType.CLIENT)
 public abstract class VertexArrayCache {
-    public static VertexArrayCache create(GLCapabilities gLCapabilities, GlDebugLabel glDebugLabel) {
-        return gLCapabilities.GL_ARB_vertex_attrib_binding ? new VertexArrayCache.Separate(glDebugLabel) : new VertexArrayCache.Emulated(glDebugLabel);
+    public static VertexArrayCache create(GLCapabilities gLCapabilities, GlDebugLabel glDebugLabel, Set<String> set) {
+        if (gLCapabilities.GL_ARB_vertex_attrib_binding && GlDevice.USE_GL_ARB_vertex_attrib_binding) {
+            set.add("GL_ARB_vertex_attrib_binding");
+            return new VertexArrayCache.Separate(glDebugLabel);
+        } else {
+            return new VertexArrayCache.Emulated(glDebugLabel);
+        }
     }
 
     public abstract void bindVertexArray(VertexFormat vertexFormat, GlBuffer glBuffer);

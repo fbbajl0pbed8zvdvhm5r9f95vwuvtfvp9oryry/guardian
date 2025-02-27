@@ -41,7 +41,7 @@ public class GlTexture extends GpuTexture {
         int i = gpuTexture == null ? 0 : ((GlTexture)gpuTexture).id;
         return this.fboCache.computeIfAbsent(i, j -> {
             int k = directStateAccess.createFrameBufferObject();
-            directStateAccess.bindFrameBufferTextures(k, this.id, i, 0);
+            directStateAccess.bindFrameBufferTextures(k, this.id, i, 0, false);
             return k;
         });
     }
