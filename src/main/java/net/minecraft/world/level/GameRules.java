@@ -218,6 +218,9 @@ public class GameRules {
             serverLevel.setDefaultSpawnPos(serverLevel.getSharedSpawnPos(), serverLevel.getSharedSpawnAngle());
         })
     );
+    public static final GameRules.Key<GameRules.BooleanValue> RULE_TNT_EXPLODES = register(
+        "tntExplodes", GameRules.Category.MISC, GameRules.BooleanValue.create(true)
+    );
     private final Map<GameRules.Key<?>, GameRules.Value<?>> rules;
     private final FeatureFlagSet enabledFeatures;
 

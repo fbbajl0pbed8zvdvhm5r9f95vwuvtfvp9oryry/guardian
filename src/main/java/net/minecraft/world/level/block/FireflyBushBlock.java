@@ -33,7 +33,7 @@ public class FireflyBushBlock extends VegetationBlock implements BonemealableBlo
     @Override
     public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
         if (randomSource.nextInt(30) == 0 && level.isMoonVisible() && level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, blockPos) <= blockPos.getY()) {
-            level.playLocalSound(blockPos, SoundEvents.FIREFLY_BUSH_IDLE, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+            level.playLocalSound(blockPos, SoundEvents.FIREFLY_BUSH_IDLE, SoundSource.AMBIENT, 1.0F, 1.0F, false);
         }
 
         if (level.getMaxLocalRawBrightness(blockPos) <= 13 && randomSource.nextDouble() <= 0.7) {

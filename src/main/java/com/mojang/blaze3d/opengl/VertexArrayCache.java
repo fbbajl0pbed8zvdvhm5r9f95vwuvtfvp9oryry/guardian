@@ -83,7 +83,7 @@ public abstract class VertexArrayCache {
                     case UV:
                         if (vertexFormatElement.type() == VertexFormatElement.Type.FLOAT) {
                             GlStateManager._vertexAttribPointer(
-                                j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), true, i, vertexFormat.getOffset(vertexFormatElement)
+                                j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), false, i, vertexFormat.getOffset(vertexFormatElement)
                             );
                         } else {
                             GlStateManager._vertexAttribIPointer(

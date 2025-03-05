@@ -16,6 +16,7 @@ import net.minecraft.advancements.critereon.BlockPredicate;
 import net.minecraft.advancements.critereon.ChanneledLightningTrigger;
 import net.minecraft.advancements.critereon.DamagePredicate;
 import net.minecraft.advancements.critereon.DamageSourcePredicate;
+import net.minecraft.advancements.critereon.DataComponentMatchers;
 import net.minecraft.advancements.critereon.DistancePredicate;
 import net.minecraft.advancements.critereon.DistanceTrigger;
 import net.minecraft.advancements.critereon.EntityEquipmentPredicate;
@@ -569,7 +570,12 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                     LocationPredicate.Builder.location()
                         .setBiomes(HolderSet.direct(provider.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.MEADOW)))
                         .setBlock(BlockPredicate.Builder.block().of(holderGetter3, Blocks.JUKEBOX)),
-                    ItemPredicate.Builder.item().withSubPredicate(DataComponentPredicates.JUKEBOX_PLAYABLE, JukeboxPlayablePredicate.any())
+                    ItemPredicate.Builder.item()
+                        .withComponents(
+                            DataComponentMatchers.Builder.components()
+                                .partial(DataComponentPredicates.JUKEBOX_PLAYABLE, JukeboxPlayablePredicate.any())
+                                .build()
+                        )
                 )
             )
             .save(consumer, "adventure/play_jukebox_in_meadows");

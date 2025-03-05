@@ -49,7 +49,7 @@ public interface VibrationSystem {
         GameEvent.RESONATE_14.key(),
         GameEvent.RESONATE_15.key()
     );
-    int DEFAULT_VIBRATION_FREQUENCY = 0;
+    int NO_VIBRATION_FREQUENCY = 0;
     ToIntFunction<ResourceKey<GameEvent>> VIBRATION_FREQUENCY_FOR_EVENT = Util.make(new Reference2IntOpenHashMap<>(), reference2IntOpenHashMap -> {
         reference2IntOpenHashMap.defaultReturnValue(0);
         reference2IntOpenHashMap.put(GameEvent.STEP.key(), 1);

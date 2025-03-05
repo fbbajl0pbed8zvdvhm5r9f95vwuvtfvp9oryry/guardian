@@ -97,6 +97,7 @@ import net.minecraft.world.entity.vehicle.AbstractBoat;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ClipContext;
@@ -142,6 +143,7 @@ import org.jetbrains.annotations.Contract;
 public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess, ScoreHolder, DataComponentGetter {
     public static final String ID_TAG = "id";
     public static final String PASSENGERS_TAG = "Passengers";
+    private static final String DATA_TAG = "data";
     private static final AtomicInteger ENTITY_COUNTER = new AtomicInteger();
     public static final int CONTENTS_SLOT_INDEX = 0;
     public static final int BOARDING_COOLDOWN = 60;
@@ -256,6 +258,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     private final List<Entity.Movement> finalMovementsThisTick = new ObjectArrayList<>();
     private final LongSet visitedBlocks = new LongOpenHashSet();
     private final InsideBlockEffectApplier.StepBasedCollector insideEffectCollector = new InsideBlockEffectApplier.StepBasedCollector();
+    private CustomData customData = CustomData.EMPTY;
 
     public Entity(EntityType<?> entityType, Level level) {
         this.type = entityType;
@@ -1829,6 +1832,10 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                 compoundTag.store("Tags", TAG_LIST_CODEC, List.copyOf(this.tags));
             }
 
+            if (!this.customData.isEmpty()) {
+                compoundTag.store("data", CustomData.CODEC, this.customData);
+            }
+
             this.addAdditionalSaveData(compoundTag);
             if (this.isVehicle()) {
                 ListTag listTag = new ListTag();
@@ -1893,6 +1900,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                 this.setGlowingTag(compoundTag.getBooleanOr("Glowing", false));
                 this.setTicksFrozen(compoundTag.getIntOr("TicksFrozen", 0));
                 this.hasVisualFire = compoundTag.getBooleanOr("HasVisualFire", false);
+                this.customData = compoundTag.read("data", CustomData.CODEC).orElse(CustomData.EMPTY);
                 this.tags.clear();
                 compoundTag.read("Tags", TAG_LIST_CODEC).ifPresent(this.tags::addAll);
                 this.readAdditionalSaveData(compoundTag);
@@ -3667,6 +3675,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
     protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
         this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.CUSTOM_NAME);
+        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.CUSTOM_DATA);
     }
 
     public final void applyComponentsFromItemStack(ItemStack itemStack) {
@@ -3676,7 +3685,11 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     @Nullable
     @Override
     public <T> T get(DataComponentType<? extends T> dataComponentType) {
-        return dataComponentType == DataComponents.CUSTOM_NAME ? castComponentValue((DataComponentType<T>)dataComponentType, this.getCustomName()) : null;
+        if (dataComponentType == DataComponents.CUSTOM_NAME) {
+            return castComponentValue((DataComponentType<T>)dataComponentType, this.getCustomName());
+        } else {
+            return dataComponentType == DataComponents.CUSTOM_DATA ? castComponentValue((DataComponentType<T>)dataComponentType, this.customData) : null;
+        }
     }
 
     @Nullable
@@ -3692,6 +3705,9 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     protected <T> boolean applyImplicitComponent(DataComponentType<T> dataComponentType, T object) {
         if (dataComponentType == DataComponents.CUSTOM_NAME) {
             this.setCustomName(castComponentValue(DataComponents.CUSTOM_NAME, object));
+            return true;
+        } else if (dataComponentType == DataComponents.CUSTOM_DATA) {
+            this.customData = castComponentValue(DataComponents.CUSTOM_DATA, object);
             return true;
         } else {
             return false;

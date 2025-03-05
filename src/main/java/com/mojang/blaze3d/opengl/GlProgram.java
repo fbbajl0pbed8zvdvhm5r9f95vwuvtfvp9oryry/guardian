@@ -3,6 +3,7 @@ package com.mojang.blaze3d.opengl;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -11,6 +12,7 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import java.nio.IntBuffer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -24,6 +26,8 @@ import net.minecraft.client.renderer.ShaderManager;
 import org.jetbrains.annotations.VisibleForTesting;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.lwjgl.opengl.GL20;
+import org.lwjgl.system.MemoryStack;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -144,6 +148,29 @@ public class GlProgram implements AutoCloseable {
             } else {
                 this.samplers.add(string2);
                 this.samplerLocations.add(j);
+            }
+        }
+
+        int k = GlStateManager.glGetProgrami(this.programId, 35718);
+
+        try (MemoryStack memoryStack = MemoryStack.stackPush()) {
+            IntBuffer intBuffer = memoryStack.mallocInt(1);
+            IntBuffer intBuffer2 = memoryStack.mallocInt(1);
+
+            for (int l = 0; l < k; l++) {
+                String string3 = GL20.glGetActiveUniform(this.programId, l, intBuffer, intBuffer2);
+                UniformType uniformType = getTypeFromGl(intBuffer2.get(0));
+                if (!this.uniformsByName.containsKey(string3) && !list2.contains(string3)) {
+                    if (uniformType != null) {
+                        LOGGER.info("Found unknown but potentially supported uniform {} in {}", string3, this.debugLabel);
+                        Uniform uniform2 = new Uniform(string3, uniformType);
+                        uniform2.setLocation(l);
+                        this.uniforms.add(uniform2);
+                        this.uniformsByName.put(string3, uniform2);
+                    } else {
+                        LOGGER.warn("Found unknown and unsupported uniform {} in {}", string3, this.debugLabel);
+                    }
+                }
             }
         }
 
@@ -298,6 +325,20 @@ public class GlProgram implements AutoCloseable {
 
     public List<Uniform> getUniforms() {
         return this.uniforms;
+    }
+
+    @Nullable
+    private static UniformType getTypeFromGl(int i) {
+        return switch (i) {
+            case 5124 -> UniformType.INT;
+            case 5126 -> UniformType.FLOAT;
+            case 35664 -> UniformType.VEC2;
+            case 35665 -> UniformType.VEC3;
+            case 35666 -> UniformType.VEC4;
+            case 35668 -> UniformType.IVEC3;
+            case 35676 -> UniformType.MATRIX4X4;
+            default -> null;
+        };
     }
 }
 

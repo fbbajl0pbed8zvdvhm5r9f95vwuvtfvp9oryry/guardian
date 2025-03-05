@@ -110,7 +110,7 @@ public class GlDevice implements GpuDevice {
         GlStateManager._texParameter(3553, 33085, k - 1);
         GlStateManager._texParameter(3553, 33082, 0);
         GlStateManager._texParameter(3553, 33083, k - 1);
-        if (textureFormat == TextureFormat.DEPTH32) {
+        if (textureFormat.hasDepthAspect()) {
             GlStateManager._texParameter(3553, 34892, 0);
         }
 

@@ -13,7 +13,6 @@ import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntList;
@@ -80,12 +79,14 @@ public class GlCommandEncoder implements CommandEncoder {
         }
 
         if (j != 0) {
+            GlStateManager._disableScissorTest();
             GlStateManager._depthMask(true);
             GlStateManager._colorMask(true, true, true, true);
             GlStateManager._clear(j);
         }
 
         GlStateManager._viewport(0, 0, gpuTexture.getWidth(0), gpuTexture.getHeight(0));
+        this.lastPipeline = null;
         return new GlRenderPass(this, gpuTexture2 != null);
     }
 
@@ -95,12 +96,13 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalStateException("Close the existing render pass before creating a new one!");
         }
 
-        if (gpuTexture.getFormat() == TextureFormat.DEPTH32) {
-            throw new IllegalStateException("Trying to clear a depth texture as a color texture!");
+        if (!gpuTexture.getFormat().hasColorAspect()) {
+            throw new IllegalStateException("Trying to clear a non-color texture as color");
         }
 
         this.device.directStateAccess().bindFrameBufferTextures(this.drawFbo, ((GlTexture)gpuTexture).id, 0, 0, true);
         GL11.glClearColor(ARGB.redFloat(i), ARGB.greenFloat(i), ARGB.blueFloat(i), ARGB.alphaFloat(i));
+        GlStateManager._disableScissorTest();
         GlStateManager._colorMask(true, true, true, true);
         GlStateManager._clear(16384);
         GlStateManager._glBindFramebuffer(36160, 0);
@@ -112,16 +114,17 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalStateException("Close the existing render pass before creating a new one!");
         }
 
-        if (gpuTexture.getFormat() == TextureFormat.DEPTH32) {
-            throw new IllegalStateException("Trying to clear a depth texture as a color texture!");
+        if (!gpuTexture.getFormat().hasColorAspect()) {
+            throw new IllegalStateException("Trying to clear a non-color texture as color");
         }
 
-        if (gpuTexture2.getFormat() != TextureFormat.DEPTH32) {
-            throw new IllegalStateException("Trying to clear a color texture as a depth texture!");
+        if (!gpuTexture2.getFormat().hasDepthAspect()) {
+            throw new IllegalStateException("Trying to clear a non-depth texture as depth");
         }
 
         int j = ((GlTexture)gpuTexture).getFbo(this.device.directStateAccess(), gpuTexture2);
         GlStateManager._glBindFramebuffer(36160, j);
+        GlStateManager._disableScissorTest();
         GL11.glClearDepth(d);
         GL11.glClearColor(ARGB.redFloat(i), ARGB.greenFloat(i), ARGB.blueFloat(i), ARGB.alphaFloat(i));
         GlStateManager._depthMask(true);
@@ -136,14 +139,15 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalStateException("Close the existing render pass before creating a new one!");
         }
 
-        if (gpuTexture.getFormat() != TextureFormat.DEPTH32) {
-            throw new IllegalStateException("Trying to clear a color texture as a depth texture!");
+        if (!gpuTexture.getFormat().hasDepthAspect()) {
+            throw new IllegalStateException("Trying to clear a non-depth texture as depth");
         }
 
         this.device.directStateAccess().bindFrameBufferTextures(this.drawFbo, 0, ((GlTexture)gpuTexture).id, 0, true);
         GL11.glDrawBuffer(0);
         GL11.glClearDepth(d);
         GlStateManager._depthMask(true);
+        GlStateManager._disableScissorTest();
         GlStateManager._clear(256);
         GL11.glDrawBuffer(36064);
         GlStateManager._glBindFramebuffer(36160, 0);
@@ -185,29 +189,6 @@ public class GlCommandEncoder implements CommandEncoder {
             GlStateManager._glBufferData(GlConst.toGl(glBuffer.type()), glBuffer.size, GlConst.toGl(glBuffer.usage()));
             GlStateManager._glBufferSubData(GlConst.toGl(glBuffer.type()), i, byteBuffer);
             GlBuffer.MEMORY_POOl.malloc(glBuffer.handle, glBuffer.size);
-            glBuffer.initialized = true;
-            this.device.debugLabels().applyLabel(glBuffer);
-        }
-    }
-
-    @Override
-    public void resizeBuffer(GpuBuffer gpuBuffer, int i) {
-        GlBuffer glBuffer = (GlBuffer)gpuBuffer;
-        if (glBuffer.closed) {
-            throw new IllegalStateException("Buffer already closed");
-        }
-
-        if (glBuffer.initialized) {
-            GlBuffer.MEMORY_POOl.free(glBuffer.handle);
-        }
-
-        glBuffer.size = i;
-        if (glBuffer.usage().isWritable()) {
-            glBuffer.initialized = false;
-        } else {
-            GlStateManager._glBindBuffer(GlConst.toGl(glBuffer.type()), glBuffer.handle);
-            GlStateManager._glBufferData(GlConst.toGl(glBuffer.type()), i, GlConst.toGl(glBuffer.usage()));
-            GlBuffer.MEMORY_POOl.malloc(glBuffer.handle, i);
             glBuffer.initialized = true;
             this.device.debugLabels().applyLabel(glBuffer);
         }
@@ -384,6 +365,7 @@ public class GlCommandEncoder implements CommandEncoder {
             }
 
             if (k + m <= gpuTexture.getWidth(j) && l + n <= gpuTexture.getHeight(j)) {
+                GlStateManager.clearGlErrors();
                 GlStateManager._glBindFramebuffer(36008, this.readFbo);
                 GlStateManager._glBindBuffer(GlConst.toGl(gpuBuffer.type()), ((GlBuffer)gpuBuffer).handle);
                 GlStateManager._glFramebufferTexture2D(36008, 36064, 3553, ((GlTexture)gpuTexture).glId(), j);
@@ -442,10 +424,11 @@ public class GlCommandEncoder implements CommandEncoder {
             }
 
             if (l + n <= gpuTexture.getWidth(i) && m + o <= gpuTexture.getHeight(i)) {
+                GlStateManager.clearGlErrors();
                 GlStateManager._disableScissorTest();
                 GlStateManager._glBindFramebuffer(36008, this.readFbo);
                 GlStateManager._glBindFramebuffer(36009, this.drawFbo);
-                boolean bl = gpuTexture.getFormat() == TextureFormat.DEPTH32;
+                boolean bl = gpuTexture.getFormat().hasDepthAspect();
                 GlStateManager._glFramebufferTexture2D(36008, bl ? 36096 : 36064, 3553, ((GlTexture)gpuTexture).glId(), i);
                 GlStateManager._glFramebufferTexture2D(36009, bl ? 36096 : 36064, 3553, ((GlTexture)gpuTexture2).glId(), i);
                 GlStateManager._glBlitFrameBuffer(l, m, n, o, j, k, n, o, bl ? 256 : 16384, 9728);
@@ -487,6 +470,9 @@ public class GlCommandEncoder implements CommandEncoder {
         }
 
         GlStateManager._disableScissorTest();
+        GlStateManager._viewport(0, 0, gpuTexture.getWidth(0), gpuTexture.getHeight(0));
+        GlStateManager._depthMask(true);
+        GlStateManager._colorMask(true, true, true, true);
         GlStateManager._glBindFramebuffer(36008, this.drawFbo);
         GlStateManager._glFramebufferTexture2D(36008, 36064, 3553, ((GlTexture)gpuTexture).glId(), 0);
         GlStateManager._glBlitFrameBuffer(
@@ -587,15 +573,15 @@ public class GlCommandEncoder implements CommandEncoder {
         RenderPipeline renderPipeline = glRenderPass.pipeline.info();
         GlProgram glProgram = glRenderPass.pipeline.program();
 
-        for (RenderPipeline.UniformDescription uniformDescription2 : renderPipeline.getUniforms()) {
-            if (glRenderPass.dirtyUniforms.contains(uniformDescription2.name())) {
-                Object object2 = glRenderPass.uniforms.get(uniformDescription2.name());
+        for (Uniform uniform : glProgram.getUniforms()) {
+            if (glRenderPass.dirtyUniforms.contains(uniform.getName())) {
+                Object object2 = glRenderPass.uniforms.get(uniform.getName());
                 if (object2 instanceof int[]) {
-                    glProgram.safeGetUniform(uniformDescription2.name()).set((int[])object2);
+                    glProgram.safeGetUniform(uniform.getName()).set((int[])object2);
                 } else if (object2 instanceof float[]) {
-                    glProgram.safeGetUniform(uniformDescription2.name()).set((float[])object2);
+                    glProgram.safeGetUniform(uniform.getName()).set((float[])object2);
                 } else if (object2 != null) {
-                    throw new IllegalStateException("Unknown uniform type - expected " + uniformDescription2.type() + ", found " + object2);
+                    throw new IllegalStateException("Unknown uniform type - expected " + uniform.getType() + ", found " + object2);
                 }
             }
         }
@@ -634,8 +620,8 @@ public class GlCommandEncoder implements CommandEncoder {
             window == null ? 0.0F : window.getHeight()
         );
 
-        for (Uniform uniform : glProgram.getUniforms()) {
-            uniform.upload();
+        for (Uniform uniform2 : glProgram.getUniforms()) {
+            uniform2.upload();
         }
 
         if (glRenderPass.scissorState.isEnabled()) {

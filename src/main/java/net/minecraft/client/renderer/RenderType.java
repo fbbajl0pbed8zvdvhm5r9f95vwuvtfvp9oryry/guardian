@@ -269,8 +269,8 @@ public abstract class RenderType extends RenderStateShard {
         1536,
         RenderPipelines.GLINT,
         RenderType.CompositeState.builder()
-            .setTextureState(new RenderStateShard.TextureStateShard(ItemRenderer.ENCHANTED_GLINT_ENTITY, TriState.DEFAULT, false))
-            .setTexturingState(ENTITY_GLINT_TEXTURING)
+            .setTextureState(new RenderStateShard.TextureStateShard(ItemRenderer.ENCHANTED_GLINT_ARMOR, TriState.DEFAULT, false))
+            .setTexturingState(ARMOR_ENTITY_GLINT_TEXTURING)
             .setLayeringState(VIEW_OFFSET_Z_LAYERING)
             .createCompositeState(false)
     );
@@ -298,7 +298,7 @@ public abstract class RenderType extends RenderStateShard {
         1536,
         RenderPipelines.GLINT,
         RenderType.CompositeState.builder()
-            .setTextureState(new RenderStateShard.TextureStateShard(ItemRenderer.ENCHANTED_GLINT_ENTITY, TriState.DEFAULT, false))
+            .setTextureState(new RenderStateShard.TextureStateShard(ItemRenderer.ENCHANTED_GLINT_ITEM, TriState.DEFAULT, false))
             .setTexturingState(ENTITY_GLINT_TEXTURING)
             .createCompositeState(false)
     );

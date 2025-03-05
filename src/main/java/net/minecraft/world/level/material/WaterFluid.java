@@ -54,7 +54,7 @@ public abstract class WaterFluid extends FlowingFluid {
                     blockPos.getY() + 0.5,
                     blockPos.getZ() + 0.5,
                     SoundEvents.WATER_AMBIENT,
-                    SoundSource.BLOCKS,
+                    SoundSource.AMBIENT,
                     randomSource.nextFloat() * 0.25F + 0.75F,
                     randomSource.nextFloat() + 0.5F,
                     false

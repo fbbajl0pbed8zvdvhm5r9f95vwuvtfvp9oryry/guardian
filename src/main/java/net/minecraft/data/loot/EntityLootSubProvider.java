@@ -12,6 +12,7 @@ import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 import net.minecraft.advancements.critereon.DamageSourcePredicate;
+import net.minecraft.advancements.critereon.DataComponentMatchers;
 import net.minecraft.advancements.critereon.EnchantmentPredicate;
 import net.minecraft.advancements.critereon.EntityEquipmentPredicate;
 import net.minecraft.advancements.critereon.EntityFlagsPredicate;
@@ -63,11 +64,17 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
                         EntityEquipmentPredicate.Builder.equipment()
                             .mainhand(
                                 ItemPredicate.Builder.item()
-                                    .withSubPredicate(
-                                        DataComponentPredicates.ENCHANTMENTS,
-                                        EnchantmentsPredicate.enchantments(
-                                            List.of(new EnchantmentPredicate(registryLookup.getOrThrow(EnchantmentTags.SMELTS_LOOT), MinMaxBounds.Ints.ANY))
-                                        )
+                                    .withComponents(
+                                        DataComponentMatchers.Builder.components()
+                                            .partial(
+                                                DataComponentPredicates.ENCHANTMENTS,
+                                                EnchantmentsPredicate.enchantments(
+                                                    List.of(
+                                                        new EnchantmentPredicate(registryLookup.getOrThrow(EnchantmentTags.SMELTS_LOOT), MinMaxBounds.Ints.ANY)
+                                                    )
+                                                )
+                                            )
+                                            .build()
                                     )
                             )
                     )
@@ -95,7 +102,11 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
                         LootItemEntityPropertyCondition.hasProperties(
                             LootContext.EntityTarget.THIS,
                             EntityPredicate.Builder.entity()
-                                .components(DataComponentExactPredicate.expect(DataComponents.SHEEP_COLOR, entry.getKey()))
+                                .components(
+                                    DataComponentMatchers.Builder.components()
+                                        .exact(DataComponentExactPredicate.expect(DataComponents.SHEEP_COLOR, entry.getKey()))
+                                        .build()
+                                )
                                 .subPredicate(SheepPredicate.hasWool())
                         )
                     )
@@ -174,7 +185,11 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
                 .source(
                     EntityPredicate.Builder.entity()
                         .of(holderGetter, EntityType.FROG)
-                        .components(DataComponentExactPredicate.expect(DataComponents.FROG_VARIANT, holderGetter2.getOrThrow(resourceKey)))
+                        .components(
+                            DataComponentMatchers.Builder.components()
+                                .exact(DataComponentExactPredicate.expect(DataComponents.FROG_VARIANT, holderGetter2.getOrThrow(resourceKey)))
+                                .build()
+                        )
                 )
         );
     }

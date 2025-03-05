@@ -56,7 +56,7 @@ public abstract class LavaFluid extends FlowingFluid {
                 double f = blockPos.getZ() + randomSource.nextDouble();
                 level.addParticle(ParticleTypes.LAVA, d, e, f, 0.0, 0.0, 0.0);
                 level.playLocalSound(
-                    d, e, f, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 0.2F + randomSource.nextFloat() * 0.2F, 0.9F + randomSource.nextFloat() * 0.15F, false
+                    d, e, f, SoundEvents.LAVA_POP, SoundSource.AMBIENT, 0.2F + randomSource.nextFloat() * 0.2F, 0.9F + randomSource.nextFloat() * 0.15F, false
                 );
             }
 
@@ -66,7 +66,7 @@ public abstract class LavaFluid extends FlowingFluid {
                     blockPos.getY(),
                     blockPos.getZ(),
                     SoundEvents.LAVA_AMBIENT,
-                    SoundSource.BLOCKS,
+                    SoundSource.AMBIENT,
                     0.2F + randomSource.nextFloat() * 0.2F,
                     0.9F + randomSource.nextFloat() * 0.15F,
                     false

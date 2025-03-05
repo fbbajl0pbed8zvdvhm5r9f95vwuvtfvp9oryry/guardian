@@ -125,7 +125,7 @@ public abstract class RenderTarget {
 
         try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(gpuTexture, OptionalInt.empty())) {
             RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-            GpuBuffer gpuBuffer = RenderSystem.getQuadVertexBuffer(() -> "Entity outline blit vertex buffer");
+            GpuBuffer gpuBuffer = RenderSystem.getQuadVertexBuffer();
             renderPass.setPipeline(RenderPipelines.ENTITY_OUTLINE_BLIT);
             renderPass.setVertexBuffer(0, gpuBuffer);
             renderPass.setIndexBuffer(autoStorageIndexBuffer.getBuffer(6), autoStorageIndexBuffer.type());

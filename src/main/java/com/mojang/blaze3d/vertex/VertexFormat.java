@@ -114,10 +114,13 @@ public class VertexFormat {
         } else {
             CommandEncoder commandEncoder = gpuDevice.createCommandEncoder();
             if (this.immediateDrawVertexBuffer.size() < byteBuffer.remaining()) {
-                commandEncoder.resizeBuffer(this.immediateDrawVertexBuffer, byteBuffer.remaining());
+                this.immediateDrawVertexBuffer.close();
+                this.immediateDrawVertexBuffer = gpuDevice.createBuffer(
+                    () -> "Immediate vertex buffer for " + this, BufferType.VERTICES, BufferUsage.DYNAMIC_WRITE, byteBuffer
+                );
+            } else {
+                commandEncoder.writeToBuffer(this.immediateDrawVertexBuffer, byteBuffer, 0);
             }
-
-            commandEncoder.writeToBuffer(this.immediateDrawVertexBuffer, byteBuffer, 0);
         }
 
         return this.immediateDrawVertexBuffer;
@@ -131,10 +134,12 @@ public class VertexFormat {
         } else {
             CommandEncoder commandEncoder = gpuDevice.createCommandEncoder();
             if (this.immediateDrawIndexBuffer.size() < byteBuffer.remaining()) {
-                commandEncoder.resizeBuffer(this.immediateDrawIndexBuffer, byteBuffer.remaining());
+                this.immediateDrawIndexBuffer.close();
+                this.immediateDrawIndexBuffer = RenderSystem.getDevice()
+                    .createBuffer(() -> "Immediate index buffer for " + this, BufferType.INDICES, BufferUsage.DYNAMIC_WRITE, byteBuffer);
+            } else {
+                commandEncoder.writeToBuffer(this.immediateDrawIndexBuffer, byteBuffer, 0);
             }
-
-            commandEncoder.writeToBuffer(this.immediateDrawIndexBuffer, byteBuffer, 0);
         }
 
         return this.immediateDrawIndexBuffer;

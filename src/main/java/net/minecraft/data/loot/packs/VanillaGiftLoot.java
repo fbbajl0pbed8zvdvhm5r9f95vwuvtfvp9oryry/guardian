@@ -1,6 +1,7 @@
 package net.minecraft.data.loot.packs;
 
 import java.util.function.BiConsumer;
+import net.minecraft.advancements.critereon.DataComponentMatchers;
 import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
@@ -281,9 +282,14 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
                                             LootContext.EntityTarget.THIS,
                                             EntityPredicate.Builder.entity()
                                                 .components(
-                                                    DataComponentExactPredicate.expect(
-                                                        DataComponents.CHICKEN_VARIANT, new EitherHolder<>(holderGetter.getOrThrow(ChickenVariants.TEMPERATE))
-                                                    )
+                                                    DataComponentMatchers.Builder.components()
+                                                        .exact(
+                                                            DataComponentExactPredicate.expect(
+                                                                DataComponents.CHICKEN_VARIANT,
+                                                                new EitherHolder<>(holderGetter.getOrThrow(ChickenVariants.TEMPERATE))
+                                                            )
+                                                        )
+                                                        .build()
                                                 )
                                         )
                                     ),
@@ -293,9 +299,14 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
                                             LootContext.EntityTarget.THIS,
                                             EntityPredicate.Builder.entity()
                                                 .components(
-                                                    DataComponentExactPredicate.expect(
-                                                        DataComponents.CHICKEN_VARIANT, new EitherHolder<>(holderGetter.getOrThrow(ChickenVariants.WARM))
-                                                    )
+                                                    DataComponentMatchers.Builder.components()
+                                                        .exact(
+                                                            DataComponentExactPredicate.expect(
+                                                                DataComponents.CHICKEN_VARIANT,
+                                                                new EitherHolder<>(holderGetter.getOrThrow(ChickenVariants.WARM))
+                                                            )
+                                                        )
+                                                        .build()
                                                 )
                                         )
                                     ),
@@ -305,9 +316,14 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
                                             LootContext.EntityTarget.THIS,
                                             EntityPredicate.Builder.entity()
                                                 .components(
-                                                    DataComponentExactPredicate.expect(
-                                                        DataComponents.CHICKEN_VARIANT, new EitherHolder<>(holderGetter.getOrThrow(ChickenVariants.COLD))
-                                                    )
+                                                    DataComponentMatchers.Builder.components()
+                                                        .exact(
+                                                            DataComponentExactPredicate.expect(
+                                                                DataComponents.CHICKEN_VARIANT,
+                                                                new EitherHolder<>(holderGetter.getOrThrow(ChickenVariants.COLD))
+                                                            )
+                                                        )
+                                                        .build()
                                                 )
                                         )
                                     )

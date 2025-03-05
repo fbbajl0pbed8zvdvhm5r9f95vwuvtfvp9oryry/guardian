@@ -63,7 +63,7 @@ public class CubeMap {
             RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
             renderPass.setPipeline(renderPipeline);
             renderPass.setVertexBuffer(0, this.cubeMapBuffer);
-            renderPass.setIndexBuffer(autoStorageIndexBuffer.getBuffer(6), autoStorageIndexBuffer.type());
+            renderPass.setIndexBuffer(autoStorageIndexBuffer.getBuffer(36), autoStorageIndexBuffer.type());
 
             for (int j = 0; j < 4; j++) {
                 matrix4fStack.pushMatrix();

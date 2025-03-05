@@ -21,7 +21,6 @@ import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
-import net.minecraft.Util;
 import org.slf4j.Logger;
 
 public final class CompoundTag implements Tag {
@@ -401,7 +400,9 @@ public final class CompoundTag implements Tag {
     }
 
     public CompoundTag copy() {
-        return new CompoundTag(Util.mapValues(this.tags, Tag::copy));
+        HashMap<String, Tag> hashMap = new HashMap<>();
+        this.tags.forEach((string, tag) -> hashMap.put(string, tag.copy()));
+        return new CompoundTag(hashMap);
     }
 
     @Override

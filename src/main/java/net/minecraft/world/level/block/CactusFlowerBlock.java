@@ -30,7 +30,9 @@ public class CactusFlowerBlock extends VegetationBlock {
     @Override
     protected boolean mayPlaceOn(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
         BlockState blockState2 = blockGetter.getBlockState(blockPos);
-        return blockState2.is(Blocks.CACTUS) || blockState2.isFaceSturdy(blockGetter, blockPos, Direction.UP, SupportType.CENTER);
+        return blockState2.is(Blocks.CACTUS)
+            || blockState2.is(Blocks.FARMLAND)
+            || blockState2.isFaceSturdy(blockGetter, blockPos, Direction.UP, SupportType.CENTER);
     }
 }
 

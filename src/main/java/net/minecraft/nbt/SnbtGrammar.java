@@ -15,6 +15,7 @@ import it.unimi.dsi.fastutil.chars.CharList;
 import java.nio.ByteBuffer;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -44,6 +45,12 @@ public class SnbtGrammar {
     );
     static final DynamicCommandExceptionType ERROR_EXPECTED_HEX_ESCAPE = new DynamicCommandExceptionType(
         object -> Component.translatableEscape("snbt.parser.expected_hex_escape", object)
+    );
+    private static final DynamicCommandExceptionType ERROR_INVALID_CODEPOINT = new DynamicCommandExceptionType(
+        object -> Component.translatableEscape("snbt.parser.invalid_codepoint", object)
+    );
+    private static final DynamicCommandExceptionType ERROR_NO_SUCH_OPERATION = new DynamicCommandExceptionType(
+        object -> Component.translatableEscape("snbt.parser.no_such_operation", object)
     );
     static final DelayedException<CommandSyntaxException> ERROR_EXPECTED_INTEGER_TYPE = DelayedException.create(
         new SimpleCommandExceptionType(Component.translatable("snbt.parser.expected_integer_type"))
@@ -86,6 +93,9 @@ public class SnbtGrammar {
     );
     private static final DelayedException<CommandSyntaxException> ERROR_LEADING_ZERO_NOT_ALLOWED = DelayedException.create(
         new SimpleCommandExceptionType(Component.translatable("snbt.parser.leading_zero_not_allowed"))
+    );
+    private static final DelayedException<CommandSyntaxException> ERROR_INFINITY_NOT_ALLOWED = DelayedException.create(
+        new SimpleCommandExceptionType(Component.translatable("snbt.parser.infinity_not_allowed"))
     );
     private static final HexFormat HEX_ESCAPE = HexFormat.of().withUpperCase();
     private static final NumberRunParseRule BINARY_NUMERAL = new NumberRunParseRule(ERROR_EXPECTED_BINARY_NUMERAL, ERROR_UNDESCORE_NOT_ALLOWED) {
@@ -219,9 +229,9 @@ public class SnbtGrammar {
             String string3 = stringBuilder.toString();
 
             return (T)(switch (typeSuffix) {
-                case null -> (Object)dynamicOps.createDouble(Double.parseDouble(string3));
-                case FLOAT -> (Object)dynamicOps.createFloat(Float.parseFloat(string3));
-                case DOUBLE -> (Object)dynamicOps.createDouble(Double.parseDouble(string3));
+                case null -> (Object)convertDouble(dynamicOps, parseState, string3);
+                case FLOAT -> (Object)convertFloat(dynamicOps, parseState, string3);
+                case DOUBLE -> (Object)convertDouble(dynamicOps, parseState, string3);
                 default -> {
                     parseState.errorCollector().store(parseState.mark(), ERROR_EXPECTED_FLOAT_TYPE);
                     yield null;
@@ -230,6 +240,28 @@ public class SnbtGrammar {
         } catch (NumberFormatException numberFormatException) {
             parseState.errorCollector().store(parseState.mark(), createNumberParseError(numberFormatException));
             return null;
+        }
+    }
+
+    @Nullable
+    private static <T> T convertFloat(DynamicOps<T> dynamicOps, ParseState<?> parseState, String string) {
+        float f = Float.parseFloat(string);
+        if (!Float.isFinite(f)) {
+            parseState.errorCollector().store(parseState.mark(), ERROR_INFINITY_NOT_ALLOWED);
+            return null;
+        } else {
+            return dynamicOps.createFloat(f);
+        }
+    }
+
+    @Nullable
+    private static <T> T convertDouble(DynamicOps<T> dynamicOps, ParseState<?> parseState, String string) {
+        double d = Double.parseDouble(string);
+        if (!Double.isFinite(d)) {
+            parseState.errorCollector().store(parseState.mark(), ERROR_INFINITY_NOT_ALLOWED);
+            return null;
+        } else {
+            return dynamicOps.createDouble(d);
         }
     }
 
@@ -439,20 +471,27 @@ public class SnbtGrammar {
 
                 String string2 = scope.getAny(atom12, atom13, atom14);
                 if (string2 != null) {
-                    return Character.toString(HexFormat.fromHexDigits(string2));
+                    int i = HexFormat.fromHexDigits(string2);
+                    if (!Character.isValidCodePoint(i)) {
+                        parseState.errorCollector()
+                            .store(parseState.mark(), DelayedException.create(ERROR_INVALID_CODEPOINT, String.format(Locale.ROOT, "U+%08X", i)));
+                        return null;
+                    } else {
+                        return Character.toString(i);
+                    }
+                } else {
+                    String string3 = scope.getOrThrow(atom15);
+
+                    int j;
+                    try {
+                        j = Character.codePointOf(string3);
+                    } catch (IllegalArgumentException illegalArgumentException) {
+                        parseState.errorCollector().store(parseState.mark(), ERROR_INVALID_CHARACTER_NAME);
+                        return null;
+                    }
+
+                    return Character.toString(j);
                 }
-
-                String string3 = scope.getOrThrow(atom15);
-
-                int i;
-                try {
-                    i = Character.codePointOf(string3);
-                } catch (IllegalArgumentException illegalArgumentException) {
-                    parseState.errorCollector().store(parseState.mark(), ERROR_INVALID_CHARACTER_NAME);
-                    return null;
-                }
-
-                return Character.toString(i);
             }
         );
         Atom<String> atom17 = Atom.of("string_plain_contents");
@@ -496,41 +535,64 @@ public class SnbtGrammar {
         );
         Atom<String> atom25 = Atom.of("unquoted_string");
         dictionary.put(atom25, new UnquotedStringParseRule(1, ERROR_EXPECTED_UNQUOTED_STRING));
-        Atom<T> atom26 = Atom.of("unquoted_string_or_builtin");
-        dictionary.putComplex(atom26, dictionary.named(atom25), parseState -> {
-            Scope scope = parseState.scope();
-            String string = scope.getOrThrow(atom25);
-            if (!string.isEmpty() && !isAllowedToStartUnquotedString(string.charAt(0))) {
-                parseState.errorCollector().store(parseState.mark(), ERROR_INVALID_UNQUOTED_START);
-                return null;
-            } else if (string.equalsIgnoreCase("true")) {
-                return object;
-            } else {
-                return string.equalsIgnoreCase("false") ? object2 : dynamicOps.createString(string);
-            }
-        });
-        Atom<T> atom27 = Atom.of("literal");
-        Atom<String> atom28 = Atom.of("map_key");
-        dictionary.put(atom28, Term.alternative(dictionary.named(atom24), dictionary.named(atom25)), scope -> scope.getAnyOrThrow(atom24, atom25));
-        Atom<Entry<String, T>> atom29 = Atom.of("map_entry");
-        NamedRule<StringReader, Entry<String, T>> namedRule4 = dictionary.putComplex(
-            atom29, Term.sequence(dictionary.named(atom28), StringReaderTerms.character(':'), dictionary.named(atom27)), parseState -> {
+        Atom<T> atom26 = Atom.of("literal");
+        Atom<List<T>> atom27 = Atom.of("arguments");
+        dictionary.put(
+            atom27, Term.repeatedWithTrailingSeparator(dictionary.forward(atom26), atom27, StringReaderTerms.character(',')), scope -> scope.getOrThrow(atom27)
+        );
+        Atom<T> atom28 = Atom.of("unquoted_string_or_builtin");
+        dictionary.putComplex(
+            atom28,
+            Term.sequence(
+                dictionary.named(atom25),
+                Term.optional(Term.sequence(StringReaderTerms.character('('), dictionary.named(atom27), StringReaderTerms.character(')')))
+            ),
+            parseState -> {
                 Scope scope = parseState.scope();
-                String string = scope.getOrThrow(atom28);
+                String string = scope.getOrThrow(atom25);
+                if (!string.isEmpty() && isAllowedToStartUnquotedString(string.charAt(0))) {
+                    List<T> list = scope.get(atom27);
+                    if (list != null) {
+                        SnbtOperations.BuiltinKey builtinKey = new SnbtOperations.BuiltinKey(string, list.size());
+                        SnbtOperations.BuiltinOperation builtinOperation = SnbtOperations.BUILTIN_OPERATIONS.get(builtinKey);
+                        if (builtinOperation != null) {
+                            return builtinOperation.run(dynamicOps, list, parseState);
+                        }
+
+                        parseState.errorCollector().store(parseState.mark(), DelayedException.create(ERROR_NO_SUCH_OPERATION, builtinKey.toString()));
+                        return null;
+                    } else if (string.equalsIgnoreCase("true")) {
+                        return object;
+                    } else {
+                        return string.equalsIgnoreCase("false") ? object2 : dynamicOps.createString(string);
+                    }
+                } else {
+                    parseState.errorCollector().store(parseState.mark(), SnbtOperations.BUILTIN_IDS, ERROR_INVALID_UNQUOTED_START);
+                    return null;
+                }
+            }
+        );
+        Atom<String> atom29 = Atom.of("map_key");
+        dictionary.put(atom29, Term.alternative(dictionary.named(atom24), dictionary.named(atom25)), scope -> scope.getAnyOrThrow(atom24, atom25));
+        Atom<Entry<String, T>> atom30 = Atom.of("map_entry");
+        NamedRule<StringReader, Entry<String, T>> namedRule4 = dictionary.putComplex(
+            atom30, Term.sequence(dictionary.named(atom29), StringReaderTerms.character(':'), dictionary.named(atom26)), parseState -> {
+                Scope scope = parseState.scope();
+                String string = scope.getOrThrow(atom29);
                 if (string.isEmpty()) {
                     parseState.errorCollector().store(parseState.mark(), ERROR_EMPTY_KEY);
                     return null;
                 } else {
-                    T objectx = scope.getOrThrow(atom27);
+                    T objectx = scope.getOrThrow(atom26);
                     return Map.entry(string, objectx);
                 }
             }
         );
-        Atom<List<Entry<String, T>>> atom30 = Atom.of("map_entries");
-        dictionary.put(atom30, Term.repeatedWithTrailingSeparator(namedRule4, atom30, StringReaderTerms.character(',')), scope -> scope.getOrThrow(atom30));
-        Atom<T> atom31 = Atom.of("map_literal");
-        dictionary.put(atom31, Term.sequence(StringReaderTerms.character('{'), dictionary.named(atom30), StringReaderTerms.character('}')), scope -> {
-            List<Entry<String, T>> list = scope.getOrThrow(atom30);
+        Atom<List<Entry<String, T>>> atom31 = Atom.of("map_entries");
+        dictionary.put(atom31, Term.repeatedWithTrailingSeparator(namedRule4, atom31, StringReaderTerms.character(',')), scope -> scope.getOrThrow(atom31));
+        Atom<T> atom32 = Atom.of("map_literal");
+        dictionary.put(atom32, Term.sequence(StringReaderTerms.character('{'), dictionary.named(atom31), StringReaderTerms.character('}')), scope -> {
+            List<Entry<String, T>> list = scope.getOrThrow(atom31);
             if (list.isEmpty()) {
                 return object3;
             }
@@ -543,50 +605,50 @@ public class SnbtGrammar {
 
             return dynamicOps.createMap(builder.buildKeepingLast());
         });
-        Atom<List<T>> atom32 = Atom.of("list_entries");
+        Atom<List<T>> atom33 = Atom.of("list_entries");
         dictionary.put(
-            atom32, Term.repeatedWithTrailingSeparator(dictionary.forward(atom27), atom32, StringReaderTerms.character(',')), scope -> scope.getOrThrow(atom32)
+            atom33, Term.repeatedWithTrailingSeparator(dictionary.forward(atom26), atom33, StringReaderTerms.character(',')), scope -> scope.getOrThrow(atom33)
         );
-        Atom<SnbtGrammar.ArrayPrefix> atom33 = Atom.of("array_prefix");
+        Atom<SnbtGrammar.ArrayPrefix> atom34 = Atom.of("array_prefix");
         dictionary.put(
-            atom33,
+            atom34,
             Term.alternative(
-                Term.sequence(StringReaderTerms.character('B'), Term.marker(atom33, SnbtGrammar.ArrayPrefix.BYTE)),
-                Term.sequence(StringReaderTerms.character('L'), Term.marker(atom33, SnbtGrammar.ArrayPrefix.LONG)),
-                Term.sequence(StringReaderTerms.character('I'), Term.marker(atom33, SnbtGrammar.ArrayPrefix.INT))
+                Term.sequence(StringReaderTerms.character('B'), Term.marker(atom34, SnbtGrammar.ArrayPrefix.BYTE)),
+                Term.sequence(StringReaderTerms.character('L'), Term.marker(atom34, SnbtGrammar.ArrayPrefix.LONG)),
+                Term.sequence(StringReaderTerms.character('I'), Term.marker(atom34, SnbtGrammar.ArrayPrefix.INT))
             ),
-            scope -> scope.getOrThrow(atom33)
+            scope -> scope.getOrThrow(atom34)
         );
-        Atom<List<SnbtGrammar.IntegerLiteral>> atom34 = Atom.of("int_array_entries");
-        dictionary.put(atom34, Term.repeatedWithTrailingSeparator(namedRule, atom34, StringReaderTerms.character(',')), scope -> scope.getOrThrow(atom34));
-        Atom<T> atom35 = Atom.of("list_literal");
+        Atom<List<SnbtGrammar.IntegerLiteral>> atom35 = Atom.of("int_array_entries");
+        dictionary.put(atom35, Term.repeatedWithTrailingSeparator(namedRule, atom35, StringReaderTerms.character(',')), scope -> scope.getOrThrow(atom35));
+        Atom<T> atom36 = Atom.of("list_literal");
         dictionary.putComplex(
-            atom35,
+            atom36,
             Term.sequence(
                 StringReaderTerms.character('['),
-                Term.alternative(Term.sequence(dictionary.named(atom33), StringReaderTerms.character(';'), dictionary.named(atom34)), dictionary.named(atom32)),
+                Term.alternative(Term.sequence(dictionary.named(atom34), StringReaderTerms.character(';'), dictionary.named(atom35)), dictionary.named(atom33)),
                 StringReaderTerms.character(']')
             ),
             parseState -> {
                 Scope scope = parseState.scope();
-                SnbtGrammar.ArrayPrefix arrayPrefix = scope.get(atom33);
+                SnbtGrammar.ArrayPrefix arrayPrefix = scope.get(atom34);
                 if (arrayPrefix != null) {
-                    List<SnbtGrammar.IntegerLiteral> list = scope.getOrThrow(atom34);
+                    List<SnbtGrammar.IntegerLiteral> list = scope.getOrThrow(atom35);
                     return list.isEmpty() ? arrayPrefix.create(dynamicOps) : arrayPrefix.create(dynamicOps, list, parseState);
                 } else {
-                    List<T> list2 = scope.getOrThrow(atom32);
+                    List<T> list2 = scope.getOrThrow(atom33);
                     return list2.isEmpty() ? object4 : dynamicOps.createList(list2.stream());
                 }
             }
         );
         NamedRule<StringReader, T> namedRule5 = dictionary.putComplex(
-            atom27,
+            atom26,
             Term.alternative(
-                Term.sequence(Term.positiveLookahead(NUMBER_LOOKEAHEAD), Term.alternative(dictionary.namedWithAlias(atom11, atom27), dictionary.named(atom6))),
+                Term.sequence(Term.positiveLookahead(NUMBER_LOOKEAHEAD), Term.alternative(dictionary.namedWithAlias(atom11, atom26), dictionary.named(atom6))),
                 Term.sequence(Term.positiveLookahead(StringReaderTerms.characters('"', '\'')), Term.cut(), dictionary.named(atom24)),
-                Term.sequence(Term.positiveLookahead(StringReaderTerms.character('{')), Term.cut(), dictionary.namedWithAlias(atom31, atom27)),
-                Term.sequence(Term.positiveLookahead(StringReaderTerms.character('[')), Term.cut(), dictionary.namedWithAlias(atom35, atom27)),
-                dictionary.namedWithAlias(atom26, atom27)
+                Term.sequence(Term.positiveLookahead(StringReaderTerms.character('{')), Term.cut(), dictionary.namedWithAlias(atom32, atom26)),
+                Term.sequence(Term.positiveLookahead(StringReaderTerms.character('[')), Term.cut(), dictionary.namedWithAlias(atom36, atom26)),
+                dictionary.namedWithAlias(atom28, atom26)
             ),
             parseState -> {
                 Scope scope = parseState.scope();
@@ -596,7 +658,7 @@ public class SnbtGrammar {
                 }
 
                 SnbtGrammar.IntegerLiteral integerLiteral = scope.get(atom6);
-                return integerLiteral != null ? integerLiteral.create(dynamicOps, parseState) : scope.getOrThrow(atom27);
+                return integerLiteral != null ? integerLiteral.create(dynamicOps, parseState) : scope.getOrThrow(atom26);
             }
         );
         return new Grammar<>(dictionary, namedRule5);
@@ -821,7 +883,7 @@ public class SnbtGrammar {
 
     static class SimpleHexLiteralParseRule extends GreedyPredicateParseRule {
         public SimpleHexLiteralParseRule(int i) {
-            super(i, DelayedException.create(SnbtGrammar.ERROR_EXPECTED_HEX_ESCAPE, String.valueOf(i)));
+            super(i, i, DelayedException.create(SnbtGrammar.ERROR_EXPECTED_HEX_ESCAPE, String.valueOf(i)));
         }
 
         @Override
