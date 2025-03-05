@@ -231,8 +231,9 @@ public interface DispenseItemBehavior {
                     serverLevel.setBlockAndUpdate(blockPos, blockState.setValue(BlockStateProperties.LIT, true));
                     serverLevel.gameEvent(null, GameEvent.BLOCK_CHANGE, blockPos);
                 } else if (blockState.getBlock() instanceof TntBlock) {
-                    TntBlock.prime(serverLevel, blockPos);
-                    serverLevel.removeBlock(blockPos, false);
+                    if (TntBlock.prime(serverLevel, blockPos)) {
+                        serverLevel.removeBlock(blockPos, false);
+                    }
                 } else {
                     this.setSuccess(false);
                 }

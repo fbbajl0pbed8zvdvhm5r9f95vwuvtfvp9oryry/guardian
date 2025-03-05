@@ -11,6 +11,7 @@ import com.mojang.serialization.RecordBuilder.MapBuilder;
 import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
@@ -41,7 +42,7 @@ public abstract class DelegatingOps<T> implements DynamicOps<T> {
 
     @Override
     public <U> U convertTo(DynamicOps<U> dynamicOps, T object) {
-        return this.delegate.convertTo(dynamicOps, object);
+        return (U)(Objects.equals(dynamicOps, this.delegate) ? object : this.delegate.convertTo(dynamicOps, object));
     }
 
     @Override

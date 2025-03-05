@@ -3,6 +3,7 @@ package net.minecraft.world.level.block;
 import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -18,6 +19,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -71,22 +73,27 @@ public class TntBlock extends Block {
 
     @Override
     public void wasExploded(ServerLevel serverLevel, BlockPos blockPos, Explosion explosion) {
-        PrimedTnt primedTnt = new PrimedTnt(serverLevel, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, explosion.getIndirectSourceEntity());
-        int i = primedTnt.getFuse();
-        primedTnt.setFuse((short)(serverLevel.random.nextInt(i / 4) + i / 8));
-        serverLevel.addFreshEntity(primedTnt);
+        if (serverLevel.getGameRules().getBoolean(GameRules.RULE_TNT_EXPLODES)) {
+            PrimedTnt primedTnt = new PrimedTnt(serverLevel, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, explosion.getIndirectSourceEntity());
+            int i = primedTnt.getFuse();
+            primedTnt.setFuse((short)(serverLevel.random.nextInt(i / 4) + i / 8));
+            serverLevel.addFreshEntity(primedTnt);
+        }
     }
 
-    public static void prime(Level level, BlockPos blockPos) {
-        prime(level, blockPos, null);
+    public static boolean prime(Level level, BlockPos blockPos) {
+        return prime(level, blockPos, null);
     }
 
-    private static void prime(Level level, BlockPos blockPos, @Nullable LivingEntity livingEntity) {
-        if (!level.isClientSide) {
+    private static boolean prime(Level level, BlockPos blockPos, @Nullable LivingEntity livingEntity) {
+        if (level instanceof ServerLevel serverLevel && serverLevel.getGameRules().getBoolean(GameRules.RULE_TNT_EXPLODES)) {
             PrimedTnt primedTnt = new PrimedTnt(level, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, livingEntity);
             level.addFreshEntity(primedTnt);
             level.playSound(null, primedTnt.getX(), primedTnt.getY(), primedTnt.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
             level.gameEvent(livingEntity, GameEvent.PRIME_FUSE, blockPos);
+            return true;
+        } else {
+            return false;
         }
     }
 
@@ -104,16 +111,21 @@ public class TntBlock extends Block {
             return super.useItemOn(itemStack, blockState, level, blockPos, player, interactionHand, blockHitResult);
         }
 
-        prime(level, blockPos, player);
-        level.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 11);
-        Item item = itemStack.getItem();
-        if (itemStack.is(Items.FLINT_AND_STEEL)) {
-            itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(interactionHand));
-        } else {
-            itemStack.consume(1, player);
+        if (prime(level, blockPos, player)) {
+            level.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 11);
+            Item item = itemStack.getItem();
+            if (itemStack.is(Items.FLINT_AND_STEEL)) {
+                itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(interactionHand));
+            } else {
+                itemStack.consume(1, player);
+            }
+
+            player.awardStat(Stats.ITEM_USED.get(item));
+        } else if (level instanceof ServerLevel serverLevel && !serverLevel.getGameRules().getBoolean(GameRules.RULE_TNT_EXPLODES)) {
+            player.displayClientMessage(Component.translatable("block.minecraft.tnt.disabled"), true);
+            return InteractionResult.PASS;
         }
 
-        player.awardStat(Stats.ITEM_USED.get(item));
         return InteractionResult.SUCCESS;
     }
 

@@ -68,7 +68,7 @@ public class PostPass {
                 RenderTarget renderTarget = resourceHandle.get();
                 RenderSystem.backupProjectionMatrix();
                 RenderSystem.setProjectionMatrix(matrix4f, ProjectionType.ORTHOGRAPHIC);
-                GpuBuffer gpuBuffer = RenderSystem.getQuadVertexBuffer(() -> "Post pass vertex buffer");
+                GpuBuffer gpuBuffer = RenderSystem.getQuadVertexBuffer();
                 RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
 
                 try (RenderPass renderPass = RenderSystem.getDevice()

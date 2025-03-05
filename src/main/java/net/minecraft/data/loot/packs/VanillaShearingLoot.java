@@ -1,6 +1,7 @@
 package net.minecraft.data.loot.packs;
 
 import java.util.function.BiConsumer;
+import net.minecraft.advancements.critereon.DataComponentMatchers;
 import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentExactPredicate;
@@ -57,7 +58,11 @@ public record VanillaShearingLoot(HolderLookup.Provider registries) implements L
                                         LootItemEntityPropertyCondition.hasProperties(
                                             LootContext.EntityTarget.THIS,
                                             EntityPredicate.Builder.entity()
-                                                .components(DataComponentExactPredicate.expect(DataComponents.MOOSHROOM_VARIANT, MushroomCow.Variant.RED))
+                                                .components(
+                                                    DataComponentMatchers.Builder.components()
+                                                        .exact(DataComponentExactPredicate.expect(DataComponents.MOOSHROOM_VARIANT, MushroomCow.Variant.RED))
+                                                        .build()
+                                                )
                                         )
                                     ),
                                 NestedLootTable.lootTableReference(BuiltInLootTables.SHEAR_BROWN_MOOSHROOM)
@@ -65,7 +70,11 @@ public record VanillaShearingLoot(HolderLookup.Provider registries) implements L
                                         LootItemEntityPropertyCondition.hasProperties(
                                             LootContext.EntityTarget.THIS,
                                             EntityPredicate.Builder.entity()
-                                                .components(DataComponentExactPredicate.expect(DataComponents.MOOSHROOM_VARIANT, MushroomCow.Variant.BROWN))
+                                                .components(
+                                                    DataComponentMatchers.Builder.components()
+                                                        .exact(DataComponentExactPredicate.expect(DataComponents.MOOSHROOM_VARIANT, MushroomCow.Variant.BROWN))
+                                                        .build()
+                                                )
                                         )
                                     )
                             )

@@ -53,7 +53,7 @@ public record TransmuteResult(Holder<Item> item, int count, DataComponentPatch c
 
     public boolean isResultUnchanged(ItemStack itemStack) {
         ItemStack itemStack2 = this.apply(itemStack);
-        return ItemStack.matches(itemStack, itemStack2);
+        return itemStack2.getCount() == 1 && ItemStack.isSameItemSameComponents(itemStack, itemStack2);
     }
 
     public SlotDisplay display() {

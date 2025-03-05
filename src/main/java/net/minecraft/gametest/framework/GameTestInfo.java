@@ -98,7 +98,7 @@ public class GameTestInfo {
             }
 
             if (this.chunksLoaded
-                || this.testInstanceBlockEntity.getStructureBoundingBox().intersectingChunks().allMatch(this.level::areEntitiesActuallyTicking)) {
+                || this.testInstanceBlockEntity.getStructureBoundingBox().intersectingChunks().allMatch(this.level::areEntitiesActuallyLoadedAndTicking)) {
                 this.chunksLoaded = true;
                 this.tickInternal();
                 if (this.isDone()) {

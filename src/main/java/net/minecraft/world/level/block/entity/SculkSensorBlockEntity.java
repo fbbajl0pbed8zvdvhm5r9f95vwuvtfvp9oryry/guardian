@@ -105,9 +105,11 @@ public class SculkSensorBlockEntity extends BlockEntity implements GameEventList
 
         @Override
         public boolean canReceiveVibration(ServerLevel serverLevel, BlockPos blockPos, Holder<GameEvent> holder, @Nullable GameEvent.Context context) {
-            return !blockPos.equals(this.blockPos) || !holder.is(GameEvent.BLOCK_DESTROY) && !holder.is(GameEvent.BLOCK_PLACE)
-                ? SculkSensorBlock.canActivate(SculkSensorBlockEntity.this.getBlockState())
-                : false;
+            if (!blockPos.equals(this.blockPos) || !holder.is(GameEvent.BLOCK_DESTROY) && !holder.is(GameEvent.BLOCK_PLACE)) {
+                return VibrationSystem.getGameEventFrequency(holder) == 0 ? false : SculkSensorBlock.canActivate(SculkSensorBlockEntity.this.getBlockState());
+            } else {
+                return false;
+            }
         }
 
         @Override
@@ -116,10 +118,11 @@ public class SculkSensorBlockEntity extends BlockEntity implements GameEventList
         ) {
             BlockState blockState = SculkSensorBlockEntity.this.getBlockState();
             if (SculkSensorBlock.canActivate(blockState)) {
-                SculkSensorBlockEntity.this.setLastVibrationFrequency(VibrationSystem.getGameEventFrequency(holder));
-                int i = VibrationSystem.getRedstoneStrengthForDistance(f, this.getListenerRadius());
+                int i = VibrationSystem.getGameEventFrequency(holder);
+                SculkSensorBlockEntity.this.setLastVibrationFrequency(i);
+                int j = VibrationSystem.getRedstoneStrengthForDistance(f, this.getListenerRadius());
                 if (blockState.getBlock() instanceof SculkSensorBlock sculkSensorBlock) {
-                    sculkSensorBlock.activate(entity, serverLevel, this.blockPos, blockState, i, SculkSensorBlockEntity.this.getLastVibrationFrequency());
+                    sculkSensorBlock.activate(entity, serverLevel, this.blockPos, blockState, j, i);
                 }
             }
         }

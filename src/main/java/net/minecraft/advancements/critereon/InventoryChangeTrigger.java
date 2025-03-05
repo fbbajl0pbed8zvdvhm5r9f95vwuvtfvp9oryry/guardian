@@ -4,13 +4,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -75,10 +73,7 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<InventoryChan
 
             for (int i = 0; i < itemLikes.length; i++) {
                 itemPredicates[i] = new ItemPredicate(
-                    Optional.of(HolderSet.direct(itemLikes[i].asItem().builtInRegistryHolder())),
-                    MinMaxBounds.Ints.ANY,
-                    DataComponentExactPredicate.EMPTY,
-                    Map.of()
+                    Optional.of(HolderSet.direct(itemLikes[i].asItem().builtInRegistryHolder())), MinMaxBounds.Ints.ANY, DataComponentMatchers.ANY
                 );
             }
 

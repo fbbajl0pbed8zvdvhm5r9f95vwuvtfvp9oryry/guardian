@@ -25,8 +25,6 @@ public interface CommandEncoder {
 
     void writeToBuffer(GpuBuffer gpuBuffer, ByteBuffer byteBuffer, int i);
 
-    void resizeBuffer(GpuBuffer gpuBuffer, int i);
-
     GpuBuffer.ReadView readBuffer(GpuBuffer gpuBuffer);
 
     GpuBuffer.ReadView readBuffer(GpuBuffer gpuBuffer, int i, int j);

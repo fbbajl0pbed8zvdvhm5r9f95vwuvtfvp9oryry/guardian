@@ -25,7 +25,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BiFunction;
 import java.util.function.IntConsumer;
-import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -356,7 +355,7 @@ public class RenderSystem {
         return projectionType;
     }
 
-    public static GpuBuffer getQuadVertexBuffer(@Nullable Supplier<String> supplier) {
+    public static GpuBuffer getQuadVertexBuffer() {
         if (QUAD_VERTEX_BUFFER == null) {
             try (ByteBufferBuilder byteBufferBuilder = new ByteBufferBuilder(DefaultVertexFormat.POSITION.getVertexSize() * 4)) {
                 BufferBuilder bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
@@ -366,7 +365,7 @@ public class RenderSystem {
                 bufferBuilder.addVertex(0.0F, 1.0F, 0.0F);
 
                 try (MeshData meshData = bufferBuilder.buildOrThrow()) {
-                    QUAD_VERTEX_BUFFER = getDevice().createBuffer(supplier, BufferType.VERTICES, BufferUsage.STATIC_WRITE, meshData.vertexBuffer());
+                    QUAD_VERTEX_BUFFER = getDevice().createBuffer(() -> "Quad", BufferType.VERTICES, BufferUsage.STATIC_WRITE, meshData.vertexBuffer());
                 }
             }
         }
@@ -470,9 +469,12 @@ public class RenderSystem {
                     }
 
                     byteBuffer.flip();
-                    CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
-                    commandEncoder.resizeBuffer(this.buffer, l);
-                    commandEncoder.writeToBuffer(this.buffer, byteBuffer, 0);
+                    if (this.buffer != null) {
+                        this.buffer.close();
+                    }
+
+                    this.buffer = RenderSystem.getDevice()
+                        .createBuffer(() -> "Auto Storage index buffer", BufferType.INDICES, BufferUsage.DYNAMIC_WRITE, byteBuffer);
                 } finally {
                     MemoryUtil.memFree(byteBuffer);
                 }

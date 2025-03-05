@@ -8,7 +8,6 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.HolderGetter;
-import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -41,7 +40,7 @@ public record EntityPredicate(
     Optional<EntityPredicate> targetedEntity,
     Optional<String> team,
     Optional<SlotsPredicate> slots,
-    Optional<DataComponentExactPredicate> components
+    DataComponentMatchers components
 ) {
     public static final Codec<EntityPredicate> CODEC = Codec.recursive(
         "EntityPredicate",
@@ -62,7 +61,7 @@ public record EntityPredicate(
                     codec.optionalFieldOf("targeted_entity").forGetter(EntityPredicate::targetedEntity),
                     Codec.STRING.optionalFieldOf("team").forGetter(EntityPredicate::team),
                     SlotsPredicate.CODEC.optionalFieldOf("slots").forGetter(EntityPredicate::slots),
-                    DataComponentExactPredicate.CODEC.optionalFieldOf("components").forGetter(EntityPredicate::components)
+                    DataComponentMatchers.CODEC.forGetter(EntityPredicate::components)
                 )
                 .apply(instance, EntityPredicate::new)
         )
@@ -176,7 +175,7 @@ public record EntityPredicate(
         if (this.slots.isPresent() && !this.slots.get().matches(entity)) {
             return false;
         } else {
-            return this.components.isPresent() && !this.components.get().test(entity) ? false : this.nbt.isEmpty() || this.nbt.get().matches(entity);
+            return !this.components.test(entity) ? false : this.nbt.isEmpty() || this.nbt.get().matches(entity);
         }
     }
 
@@ -206,7 +205,7 @@ public record EntityPredicate(
         private Optional<EntityPredicate> targetedEntity = Optional.empty();
         private Optional<String> team = Optional.empty();
         private Optional<SlotsPredicate> slots = Optional.empty();
-        private Optional<DataComponentExactPredicate> components = Optional.empty();
+        private DataComponentMatchers components = DataComponentMatchers.ANY;
 
         public static EntityPredicate.Builder entity() {
             return new EntityPredicate.Builder();
@@ -312,8 +311,8 @@ public record EntityPredicate(
             return this;
         }
 
-        public EntityPredicate.Builder components(DataComponentExactPredicate dataComponentExactPredicate) {
-            this.components = Optional.of(dataComponentExactPredicate);
+        public EntityPredicate.Builder components(DataComponentMatchers dataComponentMatchers) {
+            this.components = dataComponentMatchers;
             return this;
         }
 

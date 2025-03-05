@@ -1622,8 +1622,8 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return this.entityManager.canPositionTick(blockPos) && this.chunkSource.chunkMap.getDistanceManager().inEntityTickingRange(ChunkPos.asLong(blockPos));
     }
 
-    public boolean areEntitiesActuallyTicking(ChunkPos chunkPos) {
-        return this.entityManager.isTicking(chunkPos);
+    public boolean areEntitiesActuallyLoadedAndTicking(ChunkPos chunkPos) {
+        return this.entityManager.isTicking(chunkPos) && this.entityManager.areEntitiesLoaded(chunkPos.toLong());
     }
 
     public boolean anyPlayerCloseEnoughForSpawning(BlockPos blockPos) {

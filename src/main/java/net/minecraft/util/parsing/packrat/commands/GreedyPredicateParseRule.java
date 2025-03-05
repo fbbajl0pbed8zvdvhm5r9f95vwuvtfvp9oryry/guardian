@@ -9,10 +9,16 @@ import net.minecraft.util.parsing.packrat.Rule;
 
 public abstract class GreedyPredicateParseRule implements Rule<StringReader, String> {
     private final int minSize;
+    private final int maxSize;
     private final DelayedException<CommandSyntaxException> error;
 
     public GreedyPredicateParseRule(int i, DelayedException<CommandSyntaxException> delayedException) {
+        this(i, Integer.MAX_VALUE, delayedException);
+    }
+
+    public GreedyPredicateParseRule(int i, int j, DelayedException<CommandSyntaxException> delayedException) {
         this.minSize = i;
+        this.maxSize = j;
         this.error = delayedException;
     }
 
@@ -23,7 +29,7 @@ public abstract class GreedyPredicateParseRule implements Rule<StringReader, Str
         int i = stringReader.getCursor();
         int j = i;
 
-        while (j < string.length() && this.isAccepted(string.charAt(j))) {
+        while (j < string.length() && this.isAccepted(string.charAt(j)) && j - i < this.maxSize) {
             j++;
         }
 

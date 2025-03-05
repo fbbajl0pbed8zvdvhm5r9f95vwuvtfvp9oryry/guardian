@@ -1696,8 +1696,8 @@ public class CreativeModeTabs {
                     output.accept(Items.BREWER_POTTERY_SHERD);
                     output.accept(Items.BURN_POTTERY_SHERD);
                     output.accept(Items.DANGER_POTTERY_SHERD);
-                    output.accept(Items.FLOW_POTTERY_SHERD);
                     output.accept(Items.EXPLORER_POTTERY_SHERD);
+                    output.accept(Items.FLOW_POTTERY_SHERD);
                     output.accept(Items.FRIEND_POTTERY_SHERD);
                     output.accept(Items.GUSTER_POTTERY_SHERD);
                     output.accept(Items.HEART_POTTERY_SHERD);

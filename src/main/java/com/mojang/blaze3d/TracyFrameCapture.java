@@ -26,7 +26,7 @@ public class TracyFrameCapture implements AutoCloseable {
     private int width;
     private int height;
     private GpuTexture frameBuffer;
-    private final GpuBuffer pixelbuffer;
+    private GpuBuffer pixelbuffer;
     private int lastCaptureDelay;
     private boolean capturedThisFrame;
     private TracyFrameCapture.Status status = TracyFrameCapture.Status.WAITING_FOR_CAPTURE;
@@ -55,7 +55,9 @@ public class TracyFrameCapture implements AutoCloseable {
             this.height = j;
             this.frameBuffer.close();
             this.frameBuffer = RenderSystem.getDevice().createTexture("Tracy Frame Capture", TextureFormat.RGBA8, i, j, 1);
-            RenderSystem.getDevice().createCommandEncoder().resizeBuffer(this.pixelbuffer, i * j * 4);
+            this.pixelbuffer.close();
+            this.pixelbuffer = RenderSystem.getDevice()
+                .createBuffer(() -> "Tracy Frame Capture buffer", BufferType.PIXEL_PACK, BufferUsage.STREAM_READ, i * j * 4);
         }
     }
 
@@ -74,7 +76,7 @@ public class TracyFrameCapture implements AutoCloseable {
             try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(this.frameBuffer, OptionalInt.empty())) {
                 RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
                 renderPass.setPipeline(RenderPipelines.TRACY_BLIT);
-                renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer(() -> "Tracy vertex buffer"));
+                renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
                 renderPass.setIndexBuffer(autoStorageIndexBuffer.getBuffer(6), autoStorageIndexBuffer.type());
                 renderPass.bindSampler("InSampler", renderTarget.getColorTexture());
                 renderPass.drawIndexed(0, 6);

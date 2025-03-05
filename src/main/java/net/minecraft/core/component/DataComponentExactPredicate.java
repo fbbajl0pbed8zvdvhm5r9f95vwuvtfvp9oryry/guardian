@@ -55,6 +55,10 @@ public final class DataComponentExactPredicate implements Predicate<DataComponen
         return builder.build();
     }
 
+    public boolean isEmpty() {
+        return this.expectedComponents.isEmpty();
+    }
+
     @Override
     public boolean equals(Object object) {
         return object instanceof DataComponentExactPredicate dataComponentExactPredicate

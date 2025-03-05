@@ -42,10 +42,14 @@ public record EntityEquipmentPredicate(
             .head(
                 ItemPredicate.Builder.item()
                     .of(holderGetter, Items.WHITE_BANNER)
-                    .hasComponents(
-                        DataComponentExactPredicate.someOf(
-                            Raid.getOminousBannerInstance(holderGetter2).getComponents(), DataComponents.BANNER_PATTERNS, DataComponents.ITEM_NAME
-                        )
+                    .withComponents(
+                        DataComponentMatchers.Builder.components()
+                            .exact(
+                                DataComponentExactPredicate.someOf(
+                                    Raid.getOminousBannerInstance(holderGetter2).getComponents(), DataComponents.BANNER_PATTERNS, DataComponents.ITEM_NAME
+                                )
+                            )
+                            .build()
                     )
             )
             .build();

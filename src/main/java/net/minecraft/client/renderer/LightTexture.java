@@ -114,7 +114,7 @@ public class LightTexture implements AutoCloseable {
                     renderPass.setUniform("DarknessScale", l);
                     renderPass.setUniform("DarkenWorldFactor", this.renderer.getDarkenWorldAmount(f));
                     renderPass.setUniform("BrightnessFactor", Math.max(0.0F, s - k));
-                    renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer(() -> "Light texture vertex buffer"));
+                    renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
                     RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
                     renderPass.setIndexBuffer(autoStorageIndexBuffer.getBuffer(6), autoStorageIndexBuffer.type());
                     renderPass.drawIndexed(0, 6);
