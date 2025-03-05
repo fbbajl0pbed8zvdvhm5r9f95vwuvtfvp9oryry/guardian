@@ -8,7 +8,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.client.render.RenderPass;
 import net.minecraft.client.render.ScissorBox;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.texture.DrawableTexture;
@@ -17,7 +16,7 @@ import org.joml.Matrix4f;
 @Environment(EnvType.CLIENT)
 public class RenderPassImpl implements RenderPass {
     protected static final int field_57866 = 1;
-    public static final boolean isDevelopment = SharedConstants.isDevelopment;
+    public static final boolean IS_DEVELOPMENT = SharedConstants.isDevelopment;
     private final GlResourceManager resourceManager;
     private final boolean hasDepth;
     private boolean closed;
@@ -53,25 +52,25 @@ public class RenderPassImpl implements RenderPass {
     }
 
     @Override
-    public void setSamplerUniform(String name, DrawableTexture tex) {
+    public void setUniform(String name, DrawableTexture tex) {
         this.samplerUniforms.put(name, tex);
         this.setSamplers.add(name);
     }
 
     @Override
-    public void setIntUniform(String name, int... values) {
+    public void setUniform(String name, int... values) {
         this.simpleUniforms.put(name, values);
         this.setSimpleUniforms.add(name);
     }
 
     @Override
-    public void setFloatUniform(String name, float... values) {
+    public void setUniform(String name, float... values) {
         this.simpleUniforms.put(name, values);
         this.setSimpleUniforms.add(name);
     }
 
     @Override
-    public void setMat4fUniform(String name, Matrix4f mat) {
+    public void setUniform(String name, Matrix4f mat) {
         this.simpleUniforms.put(name, mat.get(new float[16]));
         this.setSimpleUniforms.add(name);
     }
@@ -82,13 +81,13 @@ public class RenderPassImpl implements RenderPass {
     }
 
     @Override
-    public void setScissor(int x, int y, int w, int h) {
-        this.scissorBox.activateAndSet(x, y, w, h);
+    public void enableScissor(int x, int y, int w, int h) {
+        this.scissorBox.enable(x, y, w, h);
     }
 
     @Override
-    public void stopScissor() {
-        this.scissorBox.deactivate();
+    public void disableScissor() {
+        this.scissorBox.disable();
     }
 
     @Override

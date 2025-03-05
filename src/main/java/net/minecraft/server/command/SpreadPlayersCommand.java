@@ -98,7 +98,7 @@ public class SpreadPlayersCommand {
     }
 
     private static int execute(
-        ServerCommandSource source, Vec2f center, float spreadDistance, float maxRange, int maxY, boolean respectTeams, Collection<? extends Entity> players
+        ServerCommandSource source, Vec2f center, float spreadDistance, float maxRange, int maxY, boolean respectTeams, Collection<? extends Entity> targets
     ) throws CommandSyntaxException {
         ServerWorld serverWorld = source.getWorld();
         int i = serverWorld.getBottomY();
@@ -111,9 +111,9 @@ public class SpreadPlayersCommand {
         double e = center.y - maxRange;
         double f = center.x + maxRange;
         double g = center.y + maxRange;
-        SpreadPlayersCommand.Pile[] piles = makePiles(random, respectTeams ? getPileCountRespectingTeams(players) : players.size(), d, e, f, g);
+        SpreadPlayersCommand.Pile[] piles = makePiles(random, respectTeams ? getPileCountRespectingTeams(targets) : targets.size(), d, e, f, g);
         spread(center, spreadDistance, serverWorld, random, d, e, f, g, maxY, piles, respectTeams);
-        double h = getMinDistance(players, serverWorld, piles, maxY, respectTeams);
+        double h = teleport(targets, serverWorld, piles, maxY, respectTeams);
         source.sendFeedback(
             () -> Text.translatable(
                 "commands.spreadplayers.success." + (respectTeams ? "teams" : "entities"),
@@ -222,9 +222,7 @@ public class SpreadPlayersCommand {
         }
     }
 
-    private static double getMinDistance(
-        Collection<? extends Entity> entities, ServerWorld world, SpreadPlayersCommand.Pile[] piles, int maxY, boolean respectTeams
-    ) {
+    private static double teleport(Collection<? extends Entity> entities, ServerWorld world, SpreadPlayersCommand.Pile[] piles, int maxY, boolean respectTeams) {
         double d = 0.0;
         int i = 0;
         Map<AbstractTeam, SpreadPlayersCommand.Pile> map = Maps.newHashMap();

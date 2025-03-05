@@ -168,7 +168,7 @@ public class FluidRenderer {
 
                 float zb = (fb + hb + jb + lb) / 4.0F;
                 float ac = (gb + ib + kb + mb) / 4.0F;
-                float bc = sprites[0].getAnimationFrameDelta();
+                float bc = sprites[0].getUvScaleDelta();
                 fb = MathHelper.lerp(bc, fb, zb);
                 hb = MathHelper.lerp(bc, hb, zb);
                 jb = MathHelper.lerp(bc, jb, zb);

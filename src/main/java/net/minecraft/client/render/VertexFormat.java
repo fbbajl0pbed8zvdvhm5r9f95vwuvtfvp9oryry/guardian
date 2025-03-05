@@ -28,9 +28,9 @@ public class VertexFormat {
     private final int requiredMask;
     private final int[] offsetsByElementId = new int[32];
     @Nullable
-    private GpuBuffer buffer;
+    private GpuBuffer vertexBuffer;
     @Nullable
-    private GpuBuffer field_57915;
+    private GpuBuffer indexBuffer;
 
     VertexFormat(List<VertexFormatElement> elements, List<String> names, IntList offsets, int vertexSizeByte) {
         this.elements = elements;
@@ -107,37 +107,42 @@ public class VertexFormat {
         return this.requiredMask * 31 + Arrays.hashCode(this.offsetsByElementId);
     }
 
-    public GpuBuffer method_68460(ByteBuffer byteBuffer) {
+    public GpuBuffer uploadVertices(ByteBuffer buffer) {
         RenderBackend renderBackend = RenderSystem.getDevice();
-        if (this.buffer == null) {
-            this.buffer = renderBackend.createBuffer(() -> "Immediate vertex buffer for " + this, GlBufferTarget.VERTICES, GlUsage.DYNAMIC_WRITE, byteBuffer);
+        if (this.vertexBuffer == null) {
+            this.vertexBuffer = renderBackend.createBuffer(() -> "Immediate vertex buffer for " + this, GlBufferTarget.VERTICES, GlUsage.DYNAMIC_WRITE, buffer);
         } else {
             RenderResourceManager renderResourceManager = renderBackend.getResourceManager();
-            if (this.buffer.getSize() < byteBuffer.remaining()) {
-                renderResourceManager.clearAndResizeBuffer(this.buffer, byteBuffer.remaining());
+            if (this.vertexBuffer.getSize() < buffer.remaining()) {
+                this.vertexBuffer.close();
+                this.vertexBuffer = renderBackend.createBuffer(
+                    () -> "Immediate vertex buffer for " + this, GlBufferTarget.VERTICES, GlUsage.DYNAMIC_WRITE, buffer
+                );
+            } else {
+                renderResourceManager.copyDataInto(this.vertexBuffer, buffer, 0);
             }
-
-            renderResourceManager.copyDataInto(this.buffer, byteBuffer, 0);
         }
 
-        return this.buffer;
+        return this.vertexBuffer;
     }
 
-    public GpuBuffer method_68461(ByteBuffer byteBuffer) {
+    public GpuBuffer uploadIndex(ByteBuffer buffer) {
         RenderBackend renderBackend = RenderSystem.getDevice();
-        if (this.field_57915 == null) {
-            this.field_57915 = RenderSystem.getDevice()
-                .createBuffer(() -> "Immediate index buffer for " + this, GlBufferTarget.INDICES, GlUsage.DYNAMIC_WRITE, byteBuffer);
+        if (this.indexBuffer == null) {
+            this.indexBuffer = RenderSystem.getDevice()
+                .createBuffer(() -> "Immediate index buffer for " + this, GlBufferTarget.INDICES, GlUsage.DYNAMIC_WRITE, buffer);
         } else {
             RenderResourceManager renderResourceManager = renderBackend.getResourceManager();
-            if (this.field_57915.getSize() < byteBuffer.remaining()) {
-                renderResourceManager.clearAndResizeBuffer(this.field_57915, byteBuffer.remaining());
+            if (this.indexBuffer.getSize() < buffer.remaining()) {
+                this.indexBuffer.close();
+                this.indexBuffer = RenderSystem.getDevice()
+                    .createBuffer(() -> "Immediate index buffer for " + this, GlBufferTarget.INDICES, GlUsage.DYNAMIC_WRITE, buffer);
+            } else {
+                renderResourceManager.copyDataInto(this.indexBuffer, buffer, 0);
             }
-
-            renderResourceManager.copyDataInto(this.field_57915, byteBuffer, 0);
         }
 
-        return this.field_57915;
+        return this.indexBuffer;
     }
 
     @Environment(EnvType.CLIENT)
@@ -195,10 +200,10 @@ public class VertexFormat {
          */
         public final boolean shareVertices;
 
-        DrawMode(final int glMode, final int firstVertexCount, final boolean bl) {
+        DrawMode(final int glMode, final int firstVertexCount, final boolean shareVertices) {
             this.firstVertexCount = glMode;
             this.additionalVertexCount = firstVertexCount;
-            this.shareVertices = bl;
+            this.shareVertices = shareVertices;
         }
 
         public int getIndexCount(int vertexCount) {

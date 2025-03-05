@@ -8,7 +8,7 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public class LegacyGlFramebufferManager implements FramebufferManager {
     @Override
-    public int makeFramebuffer() {
+    public int createFramebuffer() {
         return GlStateManager.glGenFramebuffers();
     }
 

@@ -24,7 +24,7 @@ public record ModelVariant(Identifier modelId, ModelVariant.ModelState modelStat
     public static final Codec<ModelVariant> CODEC = MAP_CODEC.codec();
 
     public ModelVariant(Identifier model) {
-        this(model, ModelVariant.ModelState.variantType);
+        this(model, ModelVariant.ModelState.DEFAULT);
     }
 
     public ModelVariant withRotationX(AxisRotation amount) {
@@ -71,7 +71,7 @@ public record ModelVariant(Identifier modelId, ModelVariant.ModelState modelStat
                 )
                 .apply(instance, ModelVariant.ModelState::new)
         );
-        public static final ModelVariant.ModelState variantType = new ModelVariant.ModelState(AxisRotation.R0, AxisRotation.R0, false);
+        public static final ModelVariant.ModelState DEFAULT = new ModelVariant.ModelState(AxisRotation.R0, AxisRotation.R0, false);
 
         public ModelBakeSettings asModelBakeSettings() {
             net.minecraft.client.render.model.ModelRotation modelRotation = net.minecraft.client.render.model.ModelRotation.rotate(this.x, this.y);

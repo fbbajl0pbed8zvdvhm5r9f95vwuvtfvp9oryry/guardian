@@ -73,7 +73,7 @@ import net.minecraft.client.render.model.json.ModelVariantOperator;
 import net.minecraft.client.render.model.json.MultipartModelCombinedCondition;
 import net.minecraft.client.render.model.json.MultipartModelCondition;
 import net.minecraft.client.render.model.json.MultipartModelConditionBuilder;
-import net.minecraft.client.render.model.json.WeightedUnbakedModel;
+import net.minecraft.client.render.model.json.WeightedVariant;
 import net.minecraft.data.family.BlockFamilies;
 import net.minecraft.data.family.BlockFamily;
 import net.minecraft.item.Item;
@@ -224,16 +224,16 @@ public class BlockStateModelGenerator {
         return new ModelVariant(id);
     }
 
-    static WeightedUnbakedModel createModel(ModelVariant variant) {
-        return new WeightedUnbakedModel(Pool.of(variant));
+    static WeightedVariant createWeightedVariant(ModelVariant variant) {
+        return new WeightedVariant(Pool.of(variant));
     }
 
-    private static WeightedUnbakedModel createModel(ModelVariant... variants) {
-        return new WeightedUnbakedModel(Pool.of(Arrays.stream(variants).map(modelVariant -> new Weighted<>(modelVariant, 1)).toList()));
+    private static WeightedVariant createWeightedVariant(ModelVariant... variants) {
+        return new WeightedVariant(Pool.of(Arrays.stream(variants).map(variant -> new Weighted<>(variant, 1)).toList()));
     }
 
-    static WeightedUnbakedModel createModel(Identifier id) {
-        return createModel(createModelVariant(id));
+    static WeightedVariant createWeightedVariant(Identifier id) {
+        return createWeightedVariant(createModelVariant(id));
     }
 
     private static MultipartModelConditionBuilder createMultipartConditionBuilder() {
@@ -256,8 +256,8 @@ public class BlockStateModelGenerator {
     private static BlockModelDefinitionCreator createMudBrickState(
         Block block, ModelVariant variant, TextureMap textures, BiConsumer<Identifier, ModelSupplier> modelCollector
     ) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.CUBE_NORTH_WEST_MIRRORED_ALL.upload(block, textures, modelCollector));
-        return createSingletonBlockState(block, weightedUnbakedModel);
+        WeightedVariant weightedVariant = createWeightedVariant(Models.CUBE_NORTH_WEST_MIRRORED_ALL.upload(block, textures, modelCollector));
+        return createSingletonBlockState(block, weightedVariant);
     }
 
     private static BlockModelDefinitionCreator createDeepslateState(
@@ -331,17 +331,15 @@ public class BlockStateModelGenerator {
         }
     }
 
-    private static WeightedUnbakedModel modelWithYRotation(ModelVariant variant) {
-        return createModel(variant, variant.with(ROTATE_Y_90), variant.with(ROTATE_Y_180), variant.with(ROTATE_Y_270));
+    private static WeightedVariant modelWithYRotation(ModelVariant variant) {
+        return createWeightedVariant(variant, variant.with(ROTATE_Y_90), variant.with(ROTATE_Y_180), variant.with(ROTATE_Y_270));
     }
 
-    private static WeightedUnbakedModel modelWithMirroring(ModelVariant variant, ModelVariant mirroredVariant) {
-        return createModel(variant, mirroredVariant, variant.with(ROTATE_Y_180), mirroredVariant.with(ROTATE_Y_180));
+    private static WeightedVariant modelWithMirroring(ModelVariant variant, ModelVariant mirroredVariant) {
+        return createWeightedVariant(variant, mirroredVariant, variant.with(ROTATE_Y_180), mirroredVariant.with(ROTATE_Y_180));
     }
 
-    private static BlockStateVariantMap<WeightedUnbakedModel> createBooleanModelMap(
-        BooleanProperty property, WeightedUnbakedModel trueModel, WeightedUnbakedModel falseModel
-    ) {
+    private static BlockStateVariantMap<WeightedVariant> createBooleanModelMap(BooleanProperty property, WeightedVariant trueModel, WeightedVariant falseModel) {
         return BlockStateVariantMap.models(property).register(true, trueModel).register(false, falseModel);
     }
 
@@ -361,12 +359,12 @@ public class BlockStateModelGenerator {
             String string = "_" + dusted;
             Identifier identifier = TextureMap.getSubId(block, string);
             Identifier identifier2 = Models.CUBE_ALL.upload(block, string, new TextureMap().put(TextureKey.ALL, identifier), this.modelCollector);
-            return createModel(identifier2);
+            return createWeightedVariant(identifier2);
         })));
         this.registerParentedItemModel(block, ModelIds.getBlockSubModelId(block, "_0"));
     }
 
-    static BlockModelDefinitionCreator createButtonBlockState(Block buttonBlock, WeightedUnbakedModel unpressedModel, WeightedUnbakedModel pressedModel) {
+    static BlockModelDefinitionCreator createButtonBlockState(Block buttonBlock, WeightedVariant unpressedModel, WeightedVariant pressedModel) {
         return VariantsBlockModelDefinitionCreator.of(buttonBlock)
             .with(BlockStateVariantMap.models(Properties.POWERED).register(false, unpressedModel).register(true, pressedModel))
             .coordinate(
@@ -388,14 +386,14 @@ public class BlockStateModelGenerator {
 
     private static BlockModelDefinitionCreator createDoorBlockState(
         Block doorBlock,
-        WeightedUnbakedModel bottomLeftClosedModel,
-        WeightedUnbakedModel bottomLeftOpenModel,
-        WeightedUnbakedModel bottomRightClosedModel,
-        WeightedUnbakedModel bottomRightOpenModel,
-        WeightedUnbakedModel topLeftClosedModel,
-        WeightedUnbakedModel topLeftOpenModel,
-        WeightedUnbakedModel topRightClosedModel,
-        WeightedUnbakedModel topRightOpenModel
+        WeightedVariant bottomLeftClosedModel,
+        WeightedVariant bottomLeftOpenModel,
+        WeightedVariant bottomRightClosedModel,
+        WeightedVariant bottomRightOpenModel,
+        WeightedVariant topLeftClosedModel,
+        WeightedVariant topLeftOpenModel,
+        WeightedVariant topRightClosedModel,
+        WeightedVariant topRightOpenModel
     ) {
         return VariantsBlockModelDefinitionCreator.of(doorBlock)
             .with(
@@ -437,11 +435,11 @@ public class BlockStateModelGenerator {
 
     static BlockModelDefinitionCreator createCustomFenceBlockState(
         Block customFenceBlock,
-        WeightedUnbakedModel postModel,
-        WeightedUnbakedModel northSideModel,
-        WeightedUnbakedModel eastSideModel,
-        WeightedUnbakedModel southSideModel,
-        WeightedUnbakedModel westSideModel
+        WeightedVariant postModel,
+        WeightedVariant northSideModel,
+        WeightedVariant eastSideModel,
+        WeightedVariant southSideModel,
+        WeightedVariant westSideModel
     ) {
         return MultipartBlockModelDefinitionCreator.create(customFenceBlock)
             .with(postModel)
@@ -451,7 +449,7 @@ public class BlockStateModelGenerator {
             .with(createMultipartConditionBuilder().put(Properties.WEST, true), westSideModel);
     }
 
-    static BlockModelDefinitionCreator createFenceBlockState(Block fenceBlock, WeightedUnbakedModel postModel, WeightedUnbakedModel sideModel) {
+    static BlockModelDefinitionCreator createFenceBlockState(Block fenceBlock, WeightedVariant postModel, WeightedVariant sideModel) {
         return MultipartBlockModelDefinitionCreator.create(fenceBlock)
             .with(postModel)
             .with(createMultipartConditionBuilder().put(Properties.NORTH, true), sideModel.apply(UV_LOCK))
@@ -461,7 +459,7 @@ public class BlockStateModelGenerator {
     }
 
     static BlockModelDefinitionCreator createWallBlockState(
-        Block wallBlock, WeightedUnbakedModel postModel, WeightedUnbakedModel lowSideModel, WeightedUnbakedModel tallSideModel
+        Block wallBlock, WeightedVariant postModel, WeightedVariant lowSideModel, WeightedVariant tallSideModel
     ) {
         return MultipartBlockModelDefinitionCreator.create(wallBlock)
             .with(createMultipartConditionBuilder().put(Properties.UP, true), postModel)
@@ -477,10 +475,10 @@ public class BlockStateModelGenerator {
 
     static BlockModelDefinitionCreator createFenceGateBlockState(
         Block fenceGateBlock,
-        WeightedUnbakedModel openModel,
-        WeightedUnbakedModel closedModel,
-        WeightedUnbakedModel openWallModel,
-        WeightedUnbakedModel closedWallModel,
+        WeightedVariant openModel,
+        WeightedVariant closedModel,
+        WeightedVariant openWallModel,
+        WeightedVariant closedWallModel,
         boolean uvlock
     ) {
         return VariantsBlockModelDefinitionCreator.of(fenceGateBlock)
@@ -496,7 +494,7 @@ public class BlockStateModelGenerator {
     }
 
     static BlockModelDefinitionCreator createStairsBlockState(
-        Block stairsBlock, WeightedUnbakedModel innerModel, WeightedUnbakedModel straightModel, WeightedUnbakedModel outerModel
+        Block stairsBlock, WeightedVariant innerModel, WeightedVariant straightModel, WeightedVariant outerModel
     ) {
         return VariantsBlockModelDefinitionCreator.of(stairsBlock)
             .with(
@@ -545,7 +543,7 @@ public class BlockStateModelGenerator {
     }
 
     private static BlockModelDefinitionCreator createOrientableTrapdoorBlockState(
-        Block trapdoorBlock, WeightedUnbakedModel topModel, WeightedUnbakedModel bottomModel, WeightedUnbakedModel openModel
+        Block trapdoorBlock, WeightedVariant topModel, WeightedVariant bottomModel, WeightedVariant openModel
     ) {
         return VariantsBlockModelDefinitionCreator.of(trapdoorBlock)
             .with(
@@ -570,7 +568,7 @@ public class BlockStateModelGenerator {
     }
 
     private static BlockModelDefinitionCreator createTrapdoorBlockState(
-        Block trapdoorBlock, WeightedUnbakedModel topModel, WeightedUnbakedModel bottomModel, WeightedUnbakedModel openModel
+        Block trapdoorBlock, WeightedVariant topModel, WeightedVariant bottomModel, WeightedVariant openModel
     ) {
         return VariantsBlockModelDefinitionCreator.of(trapdoorBlock)
             .with(
@@ -594,7 +592,7 @@ public class BlockStateModelGenerator {
             );
     }
 
-    static VariantsBlockModelDefinitionCreator createSingletonBlockState(Block block, WeightedUnbakedModel model) {
+    static VariantsBlockModelDefinitionCreator createSingletonBlockState(Block block, WeightedVariant model) {
         return VariantsBlockModelDefinitionCreator.of(block, model);
     }
 
@@ -606,38 +604,38 @@ public class BlockStateModelGenerator {
     }
 
     static BlockModelDefinitionCreator createUvLockedColumnBlockState(Block block, TextureMap textureMap, BiConsumer<Identifier, ModelSupplier> modelCollector) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.CUBE_COLUMN_UV_LOCKED_X.upload(block, textureMap, modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.CUBE_COLUMN_UV_LOCKED_Y.upload(block, textureMap, modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(Models.CUBE_COLUMN_UV_LOCKED_Z.upload(block, textureMap, modelCollector));
+        WeightedVariant weightedVariant = createWeightedVariant(Models.CUBE_COLUMN_UV_LOCKED_X.upload(block, textureMap, modelCollector));
+        WeightedVariant weightedVariant2 = createWeightedVariant(Models.CUBE_COLUMN_UV_LOCKED_Y.upload(block, textureMap, modelCollector));
+        WeightedVariant weightedVariant3 = createWeightedVariant(Models.CUBE_COLUMN_UV_LOCKED_Z.upload(block, textureMap, modelCollector));
         return VariantsBlockModelDefinitionCreator.of(block)
             .with(
                 BlockStateVariantMap.models(Properties.AXIS)
-                    .register(Direction.Axis.X, weightedUnbakedModel)
-                    .register(Direction.Axis.Y, weightedUnbakedModel2)
-                    .register(Direction.Axis.Z, weightedUnbakedModel3)
+                    .register(Direction.Axis.X, weightedVariant)
+                    .register(Direction.Axis.Y, weightedVariant2)
+                    .register(Direction.Axis.Z, weightedVariant3)
             );
     }
 
-    static BlockModelDefinitionCreator createAxisRotatedBlockState(Block block, WeightedUnbakedModel model) {
+    static BlockModelDefinitionCreator createAxisRotatedBlockState(Block block, WeightedVariant model) {
         return VariantsBlockModelDefinitionCreator.of(block, model).coordinate(createAxisRotatedVariantMap());
     }
 
-    private void registerAxisRotated(Block block, WeightedUnbakedModel model) {
+    private void registerAxisRotated(Block block, WeightedVariant model) {
         this.blockStateCollector.accept(createAxisRotatedBlockState(block, model));
     }
 
     public void registerAxisRotated(Block block, TexturedModel.Factory modelFactory) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(modelFactory.upload(block, this.modelCollector));
-        this.blockStateCollector.accept(createAxisRotatedBlockState(block, weightedUnbakedModel));
+        WeightedVariant weightedVariant = createWeightedVariant(modelFactory.upload(block, this.modelCollector));
+        this.blockStateCollector.accept(createAxisRotatedBlockState(block, weightedVariant));
     }
 
     private void registerNorthDefaultHorizontalRotated(Block block, TexturedModel.Factory modelFactory) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(modelFactory.upload(block, this.modelCollector));
+        WeightedVariant weightedVariant = createWeightedVariant(modelFactory.upload(block, this.modelCollector));
         this.blockStateCollector
-            .accept(VariantsBlockModelDefinitionCreator.of(block, weightedUnbakedModel).coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
+            .accept(VariantsBlockModelDefinitionCreator.of(block, weightedVariant).coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
     }
 
-    static BlockModelDefinitionCreator createAxisRotatedBlockState(Block block, WeightedUnbakedModel verticalModel, WeightedUnbakedModel horizontalModel) {
+    static BlockModelDefinitionCreator createAxisRotatedBlockState(Block block, WeightedVariant verticalModel, WeightedVariant horizontalModel) {
         return VariantsBlockModelDefinitionCreator.of(block)
             .with(
                 BlockStateVariantMap.models(Properties.AXIS)
@@ -648,20 +646,20 @@ public class BlockStateModelGenerator {
     }
 
     private void registerAxisRotated(Block block, TexturedModel.Factory verticalModelFactory, TexturedModel.Factory horizontalModelFactory) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(verticalModelFactory.upload(block, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(horizontalModelFactory.upload(block, this.modelCollector));
-        this.blockStateCollector.accept(createAxisRotatedBlockState(block, weightedUnbakedModel, weightedUnbakedModel2));
+        WeightedVariant weightedVariant = createWeightedVariant(verticalModelFactory.upload(block, this.modelCollector));
+        WeightedVariant weightedVariant2 = createWeightedVariant(horizontalModelFactory.upload(block, this.modelCollector));
+        this.blockStateCollector.accept(createAxisRotatedBlockState(block, weightedVariant, weightedVariant2));
     }
 
     private void registerCreakingHeart(Block block) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(TexturedModel.END_FOR_TOP_CUBE_COLUMN.upload(block, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(TexturedModel.END_FOR_TOP_CUBE_COLUMN_HORIZONTAL.upload(block, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(this.createCreakingHeartModel(TexturedModel.END_FOR_TOP_CUBE_COLUMN, block, "_awake"));
-        WeightedUnbakedModel weightedUnbakedModel4 = createModel(
+        WeightedVariant weightedVariant = createWeightedVariant(TexturedModel.END_FOR_TOP_CUBE_COLUMN.upload(block, this.modelCollector));
+        WeightedVariant weightedVariant2 = createWeightedVariant(TexturedModel.END_FOR_TOP_CUBE_COLUMN_HORIZONTAL.upload(block, this.modelCollector));
+        WeightedVariant weightedVariant3 = createWeightedVariant(this.createCreakingHeartModel(TexturedModel.END_FOR_TOP_CUBE_COLUMN, block, "_awake"));
+        WeightedVariant weightedVariant4 = createWeightedVariant(
             this.createCreakingHeartModel(TexturedModel.END_FOR_TOP_CUBE_COLUMN_HORIZONTAL, block, "_awake")
         );
-        WeightedUnbakedModel weightedUnbakedModel5 = createModel(this.createCreakingHeartModel(TexturedModel.END_FOR_TOP_CUBE_COLUMN, block, "_dormant"));
-        WeightedUnbakedModel weightedUnbakedModel6 = createModel(
+        WeightedVariant weightedVariant5 = createWeightedVariant(this.createCreakingHeartModel(TexturedModel.END_FOR_TOP_CUBE_COLUMN, block, "_dormant"));
+        WeightedVariant weightedVariant6 = createWeightedVariant(
             this.createCreakingHeartModel(TexturedModel.END_FOR_TOP_CUBE_COLUMN_HORIZONTAL, block, "_dormant")
         );
         this.blockStateCollector
@@ -669,15 +667,15 @@ public class BlockStateModelGenerator {
                 VariantsBlockModelDefinitionCreator.of(block)
                     .with(
                         BlockStateVariantMap.models(Properties.AXIS, CreakingHeartBlock.ACTIVE)
-                            .register(Direction.Axis.Y, CreakingHeartState.UPROOTED, weightedUnbakedModel)
-                            .register(Direction.Axis.Z, CreakingHeartState.UPROOTED, weightedUnbakedModel2.apply(ROTATE_X_90))
-                            .register(Direction.Axis.X, CreakingHeartState.UPROOTED, weightedUnbakedModel2.apply(ROTATE_X_90).apply(ROTATE_Y_90))
-                            .register(Direction.Axis.Y, CreakingHeartState.DORMANT, weightedUnbakedModel5)
-                            .register(Direction.Axis.Z, CreakingHeartState.DORMANT, weightedUnbakedModel6.apply(ROTATE_X_90))
-                            .register(Direction.Axis.X, CreakingHeartState.DORMANT, weightedUnbakedModel6.apply(ROTATE_X_90).apply(ROTATE_Y_90))
-                            .register(Direction.Axis.Y, CreakingHeartState.AWAKE, weightedUnbakedModel3)
-                            .register(Direction.Axis.Z, CreakingHeartState.AWAKE, weightedUnbakedModel4.apply(ROTATE_X_90))
-                            .register(Direction.Axis.X, CreakingHeartState.AWAKE, weightedUnbakedModel4.apply(ROTATE_X_90).apply(ROTATE_Y_90))
+                            .register(Direction.Axis.Y, CreakingHeartState.UPROOTED, weightedVariant)
+                            .register(Direction.Axis.Z, CreakingHeartState.UPROOTED, weightedVariant2.apply(ROTATE_X_90))
+                            .register(Direction.Axis.X, CreakingHeartState.UPROOTED, weightedVariant2.apply(ROTATE_X_90).apply(ROTATE_Y_90))
+                            .register(Direction.Axis.Y, CreakingHeartState.DORMANT, weightedVariant5)
+                            .register(Direction.Axis.Z, CreakingHeartState.DORMANT, weightedVariant6.apply(ROTATE_X_90))
+                            .register(Direction.Axis.X, CreakingHeartState.DORMANT, weightedVariant6.apply(ROTATE_X_90).apply(ROTATE_Y_90))
+                            .register(Direction.Axis.Y, CreakingHeartState.AWAKE, weightedVariant3)
+                            .register(Direction.Axis.Z, CreakingHeartState.AWAKE, weightedVariant4.apply(ROTATE_X_90))
+                            .register(Direction.Axis.X, CreakingHeartState.AWAKE, weightedVariant4.apply(ROTATE_X_90).apply(ROTATE_Y_90))
                     )
             );
     }
@@ -694,13 +692,11 @@ public class BlockStateModelGenerator {
         return model.upload(block, suffix, texturesFactory.apply(TextureMap.getSubId(block, suffix)), this.modelCollector);
     }
 
-    static BlockModelDefinitionCreator createPressurePlateBlockState(Block pressurePlateBlock, WeightedUnbakedModel upModel, WeightedUnbakedModel downModel) {
+    static BlockModelDefinitionCreator createPressurePlateBlockState(Block pressurePlateBlock, WeightedVariant upModel, WeightedVariant downModel) {
         return VariantsBlockModelDefinitionCreator.of(pressurePlateBlock).with(createBooleanModelMap(Properties.POWERED, downModel, upModel));
     }
 
-    static BlockModelDefinitionCreator createSlabBlockState(
-        Block slabBlock, WeightedUnbakedModel bottomModel, WeightedUnbakedModel topModel, WeightedUnbakedModel doubleModel
-    ) {
+    static BlockModelDefinitionCreator createSlabBlockState(Block slabBlock, WeightedVariant bottomModel, WeightedVariant topModel, WeightedVariant doubleModel) {
         return VariantsBlockModelDefinitionCreator.of(slabBlock)
             .with(
                 BlockStateVariantMap.models(Properties.SLAB_TYPE)
@@ -715,12 +711,12 @@ public class BlockStateModelGenerator {
     }
 
     public void registerSingleton(Block block, TexturedModel.Factory modelFactory) {
-        this.blockStateCollector.accept(createSingletonBlockState(block, createModel(modelFactory.upload(block, this.modelCollector))));
+        this.blockStateCollector.accept(createSingletonBlockState(block, createWeightedVariant(modelFactory.upload(block, this.modelCollector))));
     }
 
     public void registerTintedBlockAndItem(Block block, TexturedModel.Factory texturedModelFactory, int tintColor) {
         Identifier identifier = texturedModelFactory.upload(block, this.modelCollector);
-        this.blockStateCollector.accept(createSingletonBlockState(block, createModel(identifier)));
+        this.blockStateCollector.accept(createSingletonBlockState(block, createWeightedVariant(identifier)));
         this.registerTintedItemModel(block, identifier, ItemModels.constantTintSource(tintColor));
     }
 
@@ -741,107 +737,107 @@ public class BlockStateModelGenerator {
     }
 
     public void registerHangingSign(Block base, Block hangingSign, Block wallHangingSign) {
-        WeightedUnbakedModel weightedUnbakedModel = this.uploadParticleModel(hangingSign, base);
-        this.blockStateCollector.accept(createSingletonBlockState(hangingSign, weightedUnbakedModel));
-        this.blockStateCollector.accept(createSingletonBlockState(wallHangingSign, weightedUnbakedModel));
+        WeightedVariant weightedVariant = this.uploadParticleModel(hangingSign, base);
+        this.blockStateCollector.accept(createSingletonBlockState(hangingSign, weightedVariant));
+        this.blockStateCollector.accept(createSingletonBlockState(wallHangingSign, weightedVariant));
         this.registerItemModel(hangingSign.asItem());
     }
 
     void registerDoor(Block doorBlock) {
         TextureMap textureMap = TextureMap.topBottom(doorBlock);
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.DOOR_BOTTOM_LEFT.upload(doorBlock, textureMap, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.DOOR_BOTTOM_LEFT_OPEN.upload(doorBlock, textureMap, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(Models.DOOR_BOTTOM_RIGHT.upload(doorBlock, textureMap, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel4 = createModel(Models.DOOR_BOTTOM_RIGHT_OPEN.upload(doorBlock, textureMap, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel5 = createModel(Models.DOOR_TOP_LEFT.upload(doorBlock, textureMap, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel6 = createModel(Models.DOOR_TOP_LEFT_OPEN.upload(doorBlock, textureMap, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel7 = createModel(Models.DOOR_TOP_RIGHT.upload(doorBlock, textureMap, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel8 = createModel(Models.DOOR_TOP_RIGHT_OPEN.upload(doorBlock, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant = createWeightedVariant(Models.DOOR_BOTTOM_LEFT.upload(doorBlock, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant2 = createWeightedVariant(Models.DOOR_BOTTOM_LEFT_OPEN.upload(doorBlock, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant3 = createWeightedVariant(Models.DOOR_BOTTOM_RIGHT.upload(doorBlock, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant4 = createWeightedVariant(Models.DOOR_BOTTOM_RIGHT_OPEN.upload(doorBlock, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant5 = createWeightedVariant(Models.DOOR_TOP_LEFT.upload(doorBlock, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant6 = createWeightedVariant(Models.DOOR_TOP_LEFT_OPEN.upload(doorBlock, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant7 = createWeightedVariant(Models.DOOR_TOP_RIGHT.upload(doorBlock, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant8 = createWeightedVariant(Models.DOOR_TOP_RIGHT_OPEN.upload(doorBlock, textureMap, this.modelCollector));
         this.registerItemModel(doorBlock.asItem());
         this.blockStateCollector
             .accept(
                 createDoorBlockState(
                     doorBlock,
-                    weightedUnbakedModel,
-                    weightedUnbakedModel2,
-                    weightedUnbakedModel3,
-                    weightedUnbakedModel4,
-                    weightedUnbakedModel5,
-                    weightedUnbakedModel6,
-                    weightedUnbakedModel7,
-                    weightedUnbakedModel8
+                    weightedVariant,
+                    weightedVariant2,
+                    weightedVariant3,
+                    weightedVariant4,
+                    weightedVariant5,
+                    weightedVariant6,
+                    weightedVariant7,
+                    weightedVariant8
                 )
             );
     }
 
     private void registerParentedDoor(Block parent, Block doorBlock) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.DOOR_BOTTOM_LEFT.getBlockSubModelId(parent));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.DOOR_BOTTOM_LEFT_OPEN.getBlockSubModelId(parent));
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(Models.DOOR_BOTTOM_RIGHT.getBlockSubModelId(parent));
-        WeightedUnbakedModel weightedUnbakedModel4 = createModel(Models.DOOR_BOTTOM_RIGHT_OPEN.getBlockSubModelId(parent));
-        WeightedUnbakedModel weightedUnbakedModel5 = createModel(Models.DOOR_TOP_LEFT.getBlockSubModelId(parent));
-        WeightedUnbakedModel weightedUnbakedModel6 = createModel(Models.DOOR_TOP_LEFT_OPEN.getBlockSubModelId(parent));
-        WeightedUnbakedModel weightedUnbakedModel7 = createModel(Models.DOOR_TOP_RIGHT.getBlockSubModelId(parent));
-        WeightedUnbakedModel weightedUnbakedModel8 = createModel(Models.DOOR_TOP_RIGHT_OPEN.getBlockSubModelId(parent));
+        WeightedVariant weightedVariant = createWeightedVariant(Models.DOOR_BOTTOM_LEFT.getBlockSubModelId(parent));
+        WeightedVariant weightedVariant2 = createWeightedVariant(Models.DOOR_BOTTOM_LEFT_OPEN.getBlockSubModelId(parent));
+        WeightedVariant weightedVariant3 = createWeightedVariant(Models.DOOR_BOTTOM_RIGHT.getBlockSubModelId(parent));
+        WeightedVariant weightedVariant4 = createWeightedVariant(Models.DOOR_BOTTOM_RIGHT_OPEN.getBlockSubModelId(parent));
+        WeightedVariant weightedVariant5 = createWeightedVariant(Models.DOOR_TOP_LEFT.getBlockSubModelId(parent));
+        WeightedVariant weightedVariant6 = createWeightedVariant(Models.DOOR_TOP_LEFT_OPEN.getBlockSubModelId(parent));
+        WeightedVariant weightedVariant7 = createWeightedVariant(Models.DOOR_TOP_RIGHT.getBlockSubModelId(parent));
+        WeightedVariant weightedVariant8 = createWeightedVariant(Models.DOOR_TOP_RIGHT_OPEN.getBlockSubModelId(parent));
         this.itemModelOutput.acceptAlias(parent.asItem(), doorBlock.asItem());
         this.blockStateCollector
             .accept(
                 createDoorBlockState(
                     doorBlock,
-                    weightedUnbakedModel,
-                    weightedUnbakedModel2,
-                    weightedUnbakedModel3,
-                    weightedUnbakedModel4,
-                    weightedUnbakedModel5,
-                    weightedUnbakedModel6,
-                    weightedUnbakedModel7,
-                    weightedUnbakedModel8
+                    weightedVariant,
+                    weightedVariant2,
+                    weightedVariant3,
+                    weightedVariant4,
+                    weightedVariant5,
+                    weightedVariant6,
+                    weightedVariant7,
+                    weightedVariant8
                 )
             );
     }
 
     void registerOrientableTrapdoor(Block trapdoorBlock) {
         TextureMap textureMap = TextureMap.texture(trapdoorBlock);
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.TEMPLATE_ORIENTABLE_TRAPDOOR_TOP.upload(trapdoorBlock, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant = createWeightedVariant(Models.TEMPLATE_ORIENTABLE_TRAPDOOR_TOP.upload(trapdoorBlock, textureMap, this.modelCollector));
         Identifier identifier = Models.TEMPLATE_ORIENTABLE_TRAPDOOR_BOTTOM.upload(trapdoorBlock, textureMap, this.modelCollector);
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+        WeightedVariant weightedVariant2 = createWeightedVariant(
             Models.TEMPLATE_ORIENTABLE_TRAPDOOR_OPEN.upload(trapdoorBlock, textureMap, this.modelCollector)
         );
         this.blockStateCollector
-            .accept(createOrientableTrapdoorBlockState(trapdoorBlock, weightedUnbakedModel, createModel(identifier), weightedUnbakedModel2));
+            .accept(createOrientableTrapdoorBlockState(trapdoorBlock, weightedVariant, createWeightedVariant(identifier), weightedVariant2));
         this.registerParentedItemModel(trapdoorBlock, identifier);
     }
 
     void registerTrapdoor(Block trapdoorBlock) {
         TextureMap textureMap = TextureMap.texture(trapdoorBlock);
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.TEMPLATE_TRAPDOOR_TOP.upload(trapdoorBlock, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant = createWeightedVariant(Models.TEMPLATE_TRAPDOOR_TOP.upload(trapdoorBlock, textureMap, this.modelCollector));
         Identifier identifier = Models.TEMPLATE_TRAPDOOR_BOTTOM.upload(trapdoorBlock, textureMap, this.modelCollector);
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.TEMPLATE_TRAPDOOR_OPEN.upload(trapdoorBlock, textureMap, this.modelCollector));
-        this.blockStateCollector.accept(createTrapdoorBlockState(trapdoorBlock, weightedUnbakedModel, createModel(identifier), weightedUnbakedModel2));
+        WeightedVariant weightedVariant2 = createWeightedVariant(Models.TEMPLATE_TRAPDOOR_OPEN.upload(trapdoorBlock, textureMap, this.modelCollector));
+        this.blockStateCollector.accept(createTrapdoorBlockState(trapdoorBlock, weightedVariant, createWeightedVariant(identifier), weightedVariant2));
         this.registerParentedItemModel(trapdoorBlock, identifier);
     }
 
     private void registerParentedTrapdoor(Block parent, Block trapdoorBlock) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.TEMPLATE_TRAPDOOR_TOP.getBlockSubModelId(parent));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.TEMPLATE_TRAPDOOR_BOTTOM.getBlockSubModelId(parent));
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(Models.TEMPLATE_TRAPDOOR_OPEN.getBlockSubModelId(parent));
+        WeightedVariant weightedVariant = createWeightedVariant(Models.TEMPLATE_TRAPDOOR_TOP.getBlockSubModelId(parent));
+        WeightedVariant weightedVariant2 = createWeightedVariant(Models.TEMPLATE_TRAPDOOR_BOTTOM.getBlockSubModelId(parent));
+        WeightedVariant weightedVariant3 = createWeightedVariant(Models.TEMPLATE_TRAPDOOR_OPEN.getBlockSubModelId(parent));
         this.itemModelOutput.acceptAlias(parent.asItem(), trapdoorBlock.asItem());
-        this.blockStateCollector.accept(createTrapdoorBlockState(trapdoorBlock, weightedUnbakedModel, weightedUnbakedModel2, weightedUnbakedModel3));
+        this.blockStateCollector.accept(createTrapdoorBlockState(trapdoorBlock, weightedVariant, weightedVariant2, weightedVariant3));
     }
 
     private void registerBigDripleaf() {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(Blocks.BIG_DRIPLEAF));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.BIG_DRIPLEAF, "_partial_tilt"));
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(ModelIds.getBlockSubModelId(Blocks.BIG_DRIPLEAF, "_full_tilt"));
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getBlockModelId(Blocks.BIG_DRIPLEAF));
+        WeightedVariant weightedVariant2 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.BIG_DRIPLEAF, "_partial_tilt"));
+        WeightedVariant weightedVariant3 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.BIG_DRIPLEAF, "_full_tilt"));
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.BIG_DRIPLEAF)
                     .with(
                         BlockStateVariantMap.models(Properties.TILT)
-                            .register(Tilt.NONE, weightedUnbakedModel)
-                            .register(Tilt.UNSTABLE, weightedUnbakedModel)
-                            .register(Tilt.PARTIAL, weightedUnbakedModel2)
-                            .register(Tilt.FULL, weightedUnbakedModel3)
+                            .register(Tilt.NONE, weightedVariant)
+                            .register(Tilt.UNSTABLE, weightedVariant)
+                            .register(Tilt.PARTIAL, weightedVariant2)
+                            .register(Tilt.FULL, weightedVariant3)
                     )
                     .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
@@ -856,7 +852,7 @@ public class BlockStateModelGenerator {
     }
 
     private void registerStateWithModelReference(Block block, Block modelReference) {
-        this.blockStateCollector.accept(createSingletonBlockState(block, createModel(ModelIds.getBlockModelId(modelReference))));
+        this.blockStateCollector.accept(createSingletonBlockState(block, createWeightedVariant(ModelIds.getBlockModelId(modelReference))));
     }
 
     private void registerTintableCross(Block block, BlockStateModelGenerator.CrossType crossType) {
@@ -875,8 +871,8 @@ public class BlockStateModelGenerator {
     }
 
     private void registerTintableCrossBlockState(Block block, BlockStateModelGenerator.CrossType tintType, TextureMap crossTexture) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(tintType.getCrossModel().upload(block, crossTexture, this.modelCollector));
-        this.blockStateCollector.accept(createSingletonBlockState(block, weightedUnbakedModel));
+        WeightedVariant weightedVariant = createWeightedVariant(tintType.getCrossModel().upload(block, crossTexture, this.modelCollector));
+        this.blockStateCollector.accept(createSingletonBlockState(block, weightedVariant));
     }
 
     private void registerTintableCrossBlockStateWithStages(
@@ -890,7 +886,7 @@ public class BlockStateModelGenerator {
         this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(block).with(BlockStateVariantMap.models(stageProperty).generate(stage -> {
             String string = "_stage" + stages[stage];
             TextureMap textureMap = TextureMap.cross(TextureMap.getSubId(block, string));
-            return createModel(tintType.getCrossModel().upload(block, string, textureMap, this.modelCollector));
+            return createWeightedVariant(tintType.getCrossModel().upload(block, string, textureMap, this.modelCollector));
         })));
     }
 
@@ -902,19 +898,19 @@ public class BlockStateModelGenerator {
     private void registerFlowerPotPlant(Block plantBlock, Block flowerPotBlock, BlockStateModelGenerator.CrossType tintType) {
         this.registerTintableCrossBlockState(plantBlock, tintType);
         TextureMap textureMap = tintType.getFlowerPotTextureMap(plantBlock);
-        WeightedUnbakedModel weightedUnbakedModel = createModel(tintType.getFlowerPotCrossModel().upload(flowerPotBlock, textureMap, this.modelCollector));
-        this.blockStateCollector.accept(createSingletonBlockState(flowerPotBlock, weightedUnbakedModel));
+        WeightedVariant weightedVariant = createWeightedVariant(tintType.getFlowerPotCrossModel().upload(flowerPotBlock, textureMap, this.modelCollector));
+        this.blockStateCollector.accept(createSingletonBlockState(flowerPotBlock, weightedVariant));
     }
 
     private void registerCoralFan(Block coralFanBlock, Block coralWallFanBlock) {
         TexturedModel texturedModel = TexturedModel.CORAL_FAN.get(coralFanBlock);
-        WeightedUnbakedModel weightedUnbakedModel = createModel(texturedModel.upload(coralFanBlock, this.modelCollector));
-        this.blockStateCollector.accept(createSingletonBlockState(coralFanBlock, weightedUnbakedModel));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+        WeightedVariant weightedVariant = createWeightedVariant(texturedModel.upload(coralFanBlock, this.modelCollector));
+        this.blockStateCollector.accept(createSingletonBlockState(coralFanBlock, weightedVariant));
+        WeightedVariant weightedVariant2 = createWeightedVariant(
             Models.CORAL_WALL_FAN.upload(coralWallFanBlock, texturedModel.getTextures(), this.modelCollector)
         );
         this.blockStateCollector
-            .accept(VariantsBlockModelDefinitionCreator.of(coralWallFanBlock, weightedUnbakedModel2).coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
+            .accept(VariantsBlockModelDefinitionCreator.of(coralWallFanBlock, weightedVariant2).coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
         this.registerItemModel(coralFanBlock);
     }
 
@@ -922,10 +918,10 @@ public class BlockStateModelGenerator {
         this.registerItemModel(stemBlock.asItem());
         TextureMap textureMap = TextureMap.stem(stemBlock);
         TextureMap textureMap2 = TextureMap.stemAndUpper(stemBlock, attachedStemBlock);
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.STEM_FRUIT.upload(attachedStemBlock, textureMap2, this.modelCollector));
+        WeightedVariant weightedVariant = createWeightedVariant(Models.STEM_FRUIT.upload(attachedStemBlock, textureMap2, this.modelCollector));
         this.blockStateCollector
             .accept(
-                VariantsBlockModelDefinitionCreator.of(attachedStemBlock, weightedUnbakedModel)
+                VariantsBlockModelDefinitionCreator.of(attachedStemBlock, weightedVariant)
                     .coordinate(
                         BlockStateVariantMap.operations(Properties.HORIZONTAL_FACING)
                             .register(Direction.WEST, NO_OP)
@@ -939,7 +935,7 @@ public class BlockStateModelGenerator {
                 VariantsBlockModelDefinitionCreator.of(stemBlock)
                     .with(
                         BlockStateVariantMap.models(Properties.AGE_7)
-                            .generate(age -> createModel(Models.STEM_GROWTH_STAGES[age].upload(stemBlock, textureMap, this.modelCollector)))
+                            .generate(age -> createWeightedVariant(Models.STEM_GROWTH_STAGES[age].upload(stemBlock, textureMap, this.modelCollector)))
                     )
             );
     }
@@ -947,9 +943,9 @@ public class BlockStateModelGenerator {
     private void registerPitcherPlant() {
         Block block = Blocks.PITCHER_PLANT;
         this.registerItemModel(block.asItem());
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockSubModelId(block, "_top"));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(block, "_bottom"));
-        this.registerDoubleBlock(block, weightedUnbakedModel, weightedUnbakedModel2);
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getBlockSubModelId(block, "_top"));
+        WeightedVariant weightedVariant2 = createWeightedVariant(ModelIds.getBlockSubModelId(block, "_bottom"));
+        this.registerDoubleBlock(block, weightedVariant, weightedVariant2);
     }
 
     private void registerPitcherCrop() {
@@ -960,8 +956,8 @@ public class BlockStateModelGenerator {
                 VariantsBlockModelDefinitionCreator.of(block)
                     .with(BlockStateVariantMap.models(PitcherCropBlock.AGE, Properties.DOUBLE_BLOCK_HALF).generate((age, half) -> {
                         return switch (half) {
-                            case UPPER -> createModel(ModelIds.getBlockSubModelId(block, "_top_stage_" + age));
-                            case LOWER -> createModel(ModelIds.getBlockSubModelId(block, "_bottom_stage_" + age));
+                            case UPPER -> createWeightedVariant(ModelIds.getBlockSubModelId(block, "_top_stage_" + age));
+                            case LOWER -> createWeightedVariant(ModelIds.getBlockSubModelId(block, "_bottom_stage_" + age));
                         };
                     }))
             );
@@ -979,9 +975,9 @@ public class BlockStateModelGenerator {
     }
 
     private void registerDoubleBlock(Block doubleBlock, BlockStateModelGenerator.CrossType tintType) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(this.createSubModel(doubleBlock, "_top", tintType.getCrossModel(), TextureMap::cross));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(this.createSubModel(doubleBlock, "_bottom", tintType.getCrossModel(), TextureMap::cross));
-        this.registerDoubleBlock(doubleBlock, weightedUnbakedModel, weightedUnbakedModel2);
+        WeightedVariant weightedVariant = createWeightedVariant(this.createSubModel(doubleBlock, "_top", tintType.getCrossModel(), TextureMap::cross));
+        WeightedVariant weightedVariant2 = createWeightedVariant(this.createSubModel(doubleBlock, "_bottom", tintType.getCrossModel(), TextureMap::cross));
+        this.registerDoubleBlock(doubleBlock, weightedVariant, weightedVariant2);
     }
 
     private void registerDoubleBlockAndItem(Block block, BlockStateModelGenerator.CrossType crossType) {
@@ -997,39 +993,39 @@ public class BlockStateModelGenerator {
 
     private void registerSunflower() {
         this.registerItemModel(Blocks.SUNFLOWER, "_front");
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockSubModelId(Blocks.SUNFLOWER, "_top"));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.SUNFLOWER, "_top"));
+        WeightedVariant weightedVariant2 = createWeightedVariant(
             this.createSubModel(Blocks.SUNFLOWER, "_bottom", BlockStateModelGenerator.CrossType.NOT_TINTED.getCrossModel(), TextureMap::cross)
         );
-        this.registerDoubleBlock(Blocks.SUNFLOWER, weightedUnbakedModel, weightedUnbakedModel2);
+        this.registerDoubleBlock(Blocks.SUNFLOWER, weightedVariant, weightedVariant2);
     }
 
     private void registerTallSeagrass() {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(
+        WeightedVariant weightedVariant = createWeightedVariant(
             this.createSubModel(Blocks.TALL_SEAGRASS, "_top", Models.TEMPLATE_SEAGRASS, TextureMap::texture)
         );
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+        WeightedVariant weightedVariant2 = createWeightedVariant(
             this.createSubModel(Blocks.TALL_SEAGRASS, "_bottom", Models.TEMPLATE_SEAGRASS, TextureMap::texture)
         );
-        this.registerDoubleBlock(Blocks.TALL_SEAGRASS, weightedUnbakedModel, weightedUnbakedModel2);
+        this.registerDoubleBlock(Blocks.TALL_SEAGRASS, weightedVariant, weightedVariant2);
     }
 
     private void registerSmallDripleaf() {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockSubModelId(Blocks.SMALL_DRIPLEAF, "_top"));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.SMALL_DRIPLEAF, "_bottom"));
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.SMALL_DRIPLEAF, "_top"));
+        WeightedVariant weightedVariant2 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.SMALL_DRIPLEAF, "_bottom"));
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.SMALL_DRIPLEAF)
                     .with(
                         BlockStateVariantMap.models(Properties.DOUBLE_BLOCK_HALF)
-                            .register(DoubleBlockHalf.LOWER, weightedUnbakedModel2)
-                            .register(DoubleBlockHalf.UPPER, weightedUnbakedModel)
+                            .register(DoubleBlockHalf.LOWER, weightedVariant2)
+                            .register(DoubleBlockHalf.UPPER, weightedVariant)
                     )
                     .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
-    private void registerDoubleBlock(Block block, WeightedUnbakedModel upperModel, WeightedUnbakedModel lowerModel) {
+    private void registerDoubleBlock(Block block, WeightedVariant upperModel, WeightedVariant lowerModel) {
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(block)
@@ -1044,49 +1040,49 @@ public class BlockStateModelGenerator {
     private void registerTurnableRail(Block rail) {
         TextureMap textureMap = TextureMap.rail(rail);
         TextureMap textureMap2 = TextureMap.rail(TextureMap.getSubId(rail, "_corner"));
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.RAIL_FLAT.upload(rail, textureMap, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.RAIL_CURVED.upload(rail, textureMap2, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(Models.TEMPLATE_RAIL_RAISED_NE.upload(rail, textureMap, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel4 = createModel(Models.TEMPLATE_RAIL_RAISED_SW.upload(rail, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant = createWeightedVariant(Models.RAIL_FLAT.upload(rail, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant2 = createWeightedVariant(Models.RAIL_CURVED.upload(rail, textureMap2, this.modelCollector));
+        WeightedVariant weightedVariant3 = createWeightedVariant(Models.TEMPLATE_RAIL_RAISED_NE.upload(rail, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant4 = createWeightedVariant(Models.TEMPLATE_RAIL_RAISED_SW.upload(rail, textureMap, this.modelCollector));
         this.registerItemModel(rail);
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(rail)
                     .with(
                         BlockStateVariantMap.models(Properties.RAIL_SHAPE)
-                            .register(RailShape.NORTH_SOUTH, weightedUnbakedModel)
-                            .register(RailShape.EAST_WEST, weightedUnbakedModel.apply(ROTATE_Y_90))
-                            .register(RailShape.ASCENDING_EAST, weightedUnbakedModel3.apply(ROTATE_Y_90))
-                            .register(RailShape.ASCENDING_WEST, weightedUnbakedModel4.apply(ROTATE_Y_90))
-                            .register(RailShape.ASCENDING_NORTH, weightedUnbakedModel3)
-                            .register(RailShape.ASCENDING_SOUTH, weightedUnbakedModel4)
-                            .register(RailShape.SOUTH_EAST, weightedUnbakedModel2)
-                            .register(RailShape.SOUTH_WEST, weightedUnbakedModel2.apply(ROTATE_Y_90))
-                            .register(RailShape.NORTH_WEST, weightedUnbakedModel2.apply(ROTATE_Y_180))
-                            .register(RailShape.NORTH_EAST, weightedUnbakedModel2.apply(ROTATE_Y_270))
+                            .register(RailShape.NORTH_SOUTH, weightedVariant)
+                            .register(RailShape.EAST_WEST, weightedVariant.apply(ROTATE_Y_90))
+                            .register(RailShape.ASCENDING_EAST, weightedVariant3.apply(ROTATE_Y_90))
+                            .register(RailShape.ASCENDING_WEST, weightedVariant4.apply(ROTATE_Y_90))
+                            .register(RailShape.ASCENDING_NORTH, weightedVariant3)
+                            .register(RailShape.ASCENDING_SOUTH, weightedVariant4)
+                            .register(RailShape.SOUTH_EAST, weightedVariant2)
+                            .register(RailShape.SOUTH_WEST, weightedVariant2.apply(ROTATE_Y_90))
+                            .register(RailShape.NORTH_WEST, weightedVariant2.apply(ROTATE_Y_180))
+                            .register(RailShape.NORTH_EAST, weightedVariant2.apply(ROTATE_Y_270))
                     )
             );
     }
 
     private void registerStraightRail(Block rail) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(this.createSubModel(rail, "", Models.RAIL_FLAT, TextureMap::rail));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(this.createSubModel(rail, "", Models.TEMPLATE_RAIL_RAISED_NE, TextureMap::rail));
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(this.createSubModel(rail, "", Models.TEMPLATE_RAIL_RAISED_SW, TextureMap::rail));
-        WeightedUnbakedModel weightedUnbakedModel4 = createModel(this.createSubModel(rail, "_on", Models.RAIL_FLAT, TextureMap::rail));
-        WeightedUnbakedModel weightedUnbakedModel5 = createModel(this.createSubModel(rail, "_on", Models.TEMPLATE_RAIL_RAISED_NE, TextureMap::rail));
-        WeightedUnbakedModel weightedUnbakedModel6 = createModel(this.createSubModel(rail, "_on", Models.TEMPLATE_RAIL_RAISED_SW, TextureMap::rail));
+        WeightedVariant weightedVariant = createWeightedVariant(this.createSubModel(rail, "", Models.RAIL_FLAT, TextureMap::rail));
+        WeightedVariant weightedVariant2 = createWeightedVariant(this.createSubModel(rail, "", Models.TEMPLATE_RAIL_RAISED_NE, TextureMap::rail));
+        WeightedVariant weightedVariant3 = createWeightedVariant(this.createSubModel(rail, "", Models.TEMPLATE_RAIL_RAISED_SW, TextureMap::rail));
+        WeightedVariant weightedVariant4 = createWeightedVariant(this.createSubModel(rail, "_on", Models.RAIL_FLAT, TextureMap::rail));
+        WeightedVariant weightedVariant5 = createWeightedVariant(this.createSubModel(rail, "_on", Models.TEMPLATE_RAIL_RAISED_NE, TextureMap::rail));
+        WeightedVariant weightedVariant6 = createWeightedVariant(this.createSubModel(rail, "_on", Models.TEMPLATE_RAIL_RAISED_SW, TextureMap::rail));
         this.registerItemModel(rail);
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(rail)
                     .with(BlockStateVariantMap.models(Properties.POWERED, Properties.STRAIGHT_RAIL_SHAPE).generate((powered, shape) -> {
                         return switch (shape) {
-                            case NORTH_SOUTH -> powered ? weightedUnbakedModel4 : weightedUnbakedModel;
-                            case EAST_WEST -> (powered ? weightedUnbakedModel4 : weightedUnbakedModel).apply(ROTATE_Y_90);
-                            case ASCENDING_EAST -> (powered ? weightedUnbakedModel5 : weightedUnbakedModel2).apply(ROTATE_Y_90);
-                            case ASCENDING_WEST -> (powered ? weightedUnbakedModel6 : weightedUnbakedModel3).apply(ROTATE_Y_90);
-                            case ASCENDING_NORTH -> powered ? weightedUnbakedModel5 : weightedUnbakedModel2;
-                            case ASCENDING_SOUTH -> powered ? weightedUnbakedModel6 : weightedUnbakedModel3;
+                            case NORTH_SOUTH -> powered ? weightedVariant4 : weightedVariant;
+                            case EAST_WEST -> (powered ? weightedVariant4 : weightedVariant).apply(ROTATE_Y_90);
+                            case ASCENDING_EAST -> (powered ? weightedVariant5 : weightedVariant2).apply(ROTATE_Y_90);
+                            case ASCENDING_WEST -> (powered ? weightedVariant6 : weightedVariant3).apply(ROTATE_Y_90);
+                            case ASCENDING_NORTH -> powered ? weightedVariant5 : weightedVariant2;
+                            case ASCENDING_SOUTH -> powered ? weightedVariant6 : weightedVariant3;
                             default -> throw new UnsupportedOperationException("Fix you generator!");
                         };
                     }))
@@ -1094,17 +1090,17 @@ public class BlockStateModelGenerator {
     }
 
     private void registerBuiltinWithParticle(Block block, Item particleSource) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.PARTICLE.upload(block, TextureMap.particle(particleSource), this.modelCollector));
-        this.blockStateCollector.accept(createSingletonBlockState(block, weightedUnbakedModel));
+        WeightedVariant weightedVariant = createWeightedVariant(Models.PARTICLE.upload(block, TextureMap.particle(particleSource), this.modelCollector));
+        this.blockStateCollector.accept(createSingletonBlockState(block, weightedVariant));
     }
 
     private void registerBuiltinWithParticle(Block block, Identifier particleSource) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.PARTICLE.upload(block, TextureMap.particle(particleSource), this.modelCollector));
-        this.blockStateCollector.accept(createSingletonBlockState(block, weightedUnbakedModel));
+        WeightedVariant weightedVariant = createWeightedVariant(Models.PARTICLE.upload(block, TextureMap.particle(particleSource), this.modelCollector));
+        this.blockStateCollector.accept(createSingletonBlockState(block, weightedVariant));
     }
 
-    private WeightedUnbakedModel uploadParticleModel(Block block, Block particleSource) {
-        return createModel(Models.PARTICLE.upload(block, TextureMap.particle(particleSource), this.modelCollector));
+    private WeightedVariant uploadParticleModel(Block block, Block particleSource) {
+        return createWeightedVariant(Models.PARTICLE.upload(block, TextureMap.particle(particleSource), this.modelCollector));
     }
 
     public void registerBuiltinWithParticle(Block block, Block particleSource) {
@@ -1117,39 +1113,35 @@ public class BlockStateModelGenerator {
 
     private void registerWoolAndCarpet(Block wool, Block carpet) {
         this.registerSimpleCubeAll(wool);
-        WeightedUnbakedModel weightedUnbakedModel = createModel(TexturedModel.CARPET.get(wool).upload(carpet, this.modelCollector));
-        this.blockStateCollector.accept(createSingletonBlockState(carpet, weightedUnbakedModel));
+        WeightedVariant weightedVariant = createWeightedVariant(TexturedModel.CARPET.get(wool).upload(carpet, this.modelCollector));
+        this.blockStateCollector.accept(createSingletonBlockState(carpet, weightedVariant));
     }
 
     private void registerLeafLitter(Block leafLitter) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(TexturedModel.TEMPLATE_LEAF_LITTER_1.upload(leafLitter, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(TexturedModel.TEMPLATE_LEAF_LITTER_2.upload(leafLitter, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(TexturedModel.TEMPLATE_LEAF_LITTER_3.upload(leafLitter, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel4 = createModel(TexturedModel.TEMPLATE_LEAF_LITTER_4.upload(leafLitter, this.modelCollector));
+        WeightedVariant weightedVariant = createWeightedVariant(TexturedModel.TEMPLATE_LEAF_LITTER_1.upload(leafLitter, this.modelCollector));
+        WeightedVariant weightedVariant2 = createWeightedVariant(TexturedModel.TEMPLATE_LEAF_LITTER_2.upload(leafLitter, this.modelCollector));
+        WeightedVariant weightedVariant3 = createWeightedVariant(TexturedModel.TEMPLATE_LEAF_LITTER_3.upload(leafLitter, this.modelCollector));
+        WeightedVariant weightedVariant4 = createWeightedVariant(TexturedModel.TEMPLATE_LEAF_LITTER_4.upload(leafLitter, this.modelCollector));
         this.registerItemModel(leafLitter.asItem());
-        this.registerSegmentedBlock(
-            leafLitter, Properties.SEGMENT_AMOUNT, weightedUnbakedModel, weightedUnbakedModel2, weightedUnbakedModel3, weightedUnbakedModel4
-        );
+        this.registerSegmentedBlock(leafLitter, Properties.SEGMENT_AMOUNT, weightedVariant, weightedVariant2, weightedVariant3, weightedVariant4);
     }
 
     private void registerFlowerbed(Block flowerbed) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(TexturedModel.FLOWERBED_1.upload(flowerbed, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(TexturedModel.FLOWERBED_2.upload(flowerbed, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(TexturedModel.FLOWERBED_3.upload(flowerbed, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel4 = createModel(TexturedModel.FLOWERBED_4.upload(flowerbed, this.modelCollector));
+        WeightedVariant weightedVariant = createWeightedVariant(TexturedModel.FLOWERBED_1.upload(flowerbed, this.modelCollector));
+        WeightedVariant weightedVariant2 = createWeightedVariant(TexturedModel.FLOWERBED_2.upload(flowerbed, this.modelCollector));
+        WeightedVariant weightedVariant3 = createWeightedVariant(TexturedModel.FLOWERBED_3.upload(flowerbed, this.modelCollector));
+        WeightedVariant weightedVariant4 = createWeightedVariant(TexturedModel.FLOWERBED_4.upload(flowerbed, this.modelCollector));
         this.registerItemModel(flowerbed.asItem());
-        this.registerSegmentedBlock(
-            flowerbed, Properties.FLOWER_AMOUNT, weightedUnbakedModel, weightedUnbakedModel2, weightedUnbakedModel3, weightedUnbakedModel4
-        );
+        this.registerSegmentedBlock(flowerbed, Properties.FLOWER_AMOUNT, weightedVariant, weightedVariant2, weightedVariant3, weightedVariant4);
     }
 
     private void registerSegmentedBlock(
         Block block,
         IntProperty amountProperty,
-        WeightedUnbakedModel firstSegmentModel,
-        WeightedUnbakedModel secondSegmentModel,
-        WeightedUnbakedModel thirdSegmentModel,
-        WeightedUnbakedModel fourthSegmentModel
+        WeightedVariant firstSegmentModel,
+        WeightedVariant secondSegmentModel,
+        WeightedVariant thirdSegmentModel,
+        WeightedVariant fourthSegmentModel
     ) {
         this.blockStateCollector
             .accept(
@@ -1209,59 +1201,59 @@ public class BlockStateModelGenerator {
 
     private void registerSouthDefaultHorizontalFacing(TexturedModel.Factory modelFactory, Block... blocks) {
         for (Block block : blocks) {
-            WeightedUnbakedModel weightedUnbakedModel = createModel(modelFactory.upload(block, this.modelCollector));
+            WeightedVariant weightedVariant = createWeightedVariant(modelFactory.upload(block, this.modelCollector));
             this.blockStateCollector
-                .accept(VariantsBlockModelDefinitionCreator.of(block, weightedUnbakedModel).coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
+                .accept(VariantsBlockModelDefinitionCreator.of(block, weightedVariant).coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
         }
     }
 
     private void registerGlassAndPane(Block glassBlock, Block glassPane) {
         this.registerSimpleCubeAll(glassBlock);
         TextureMap textureMap = TextureMap.paneAndTopForEdge(glassBlock, glassPane);
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.TEMPLATE_GLASS_PANE_POST.upload(glassPane, textureMap, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.TEMPLATE_GLASS_PANE_SIDE.upload(glassPane, textureMap, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(Models.TEMPLATE_GLASS_PANE_SIDE_ALT.upload(glassPane, textureMap, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel4 = createModel(Models.TEMPLATE_GLASS_PANE_NOSIDE.upload(glassPane, textureMap, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel5 = createModel(Models.TEMPLATE_GLASS_PANE_NOSIDE_ALT.upload(glassPane, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant = createWeightedVariant(Models.TEMPLATE_GLASS_PANE_POST.upload(glassPane, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant2 = createWeightedVariant(Models.TEMPLATE_GLASS_PANE_SIDE.upload(glassPane, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant3 = createWeightedVariant(Models.TEMPLATE_GLASS_PANE_SIDE_ALT.upload(glassPane, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant4 = createWeightedVariant(Models.TEMPLATE_GLASS_PANE_NOSIDE.upload(glassPane, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant5 = createWeightedVariant(Models.TEMPLATE_GLASS_PANE_NOSIDE_ALT.upload(glassPane, textureMap, this.modelCollector));
         Item item = glassPane.asItem();
         this.registerItemModel(item, this.uploadBlockItemModel(item, glassBlock));
         this.blockStateCollector
             .accept(
                 MultipartBlockModelDefinitionCreator.create(glassPane)
-                    .with(weightedUnbakedModel)
-                    .with(createMultipartConditionBuilder().put(Properties.NORTH, true), weightedUnbakedModel2)
-                    .with(createMultipartConditionBuilder().put(Properties.EAST, true), weightedUnbakedModel2.apply(ROTATE_Y_90))
-                    .with(createMultipartConditionBuilder().put(Properties.SOUTH, true), weightedUnbakedModel3)
-                    .with(createMultipartConditionBuilder().put(Properties.WEST, true), weightedUnbakedModel3.apply(ROTATE_Y_90))
-                    .with(createMultipartConditionBuilder().put(Properties.NORTH, false), weightedUnbakedModel4)
-                    .with(createMultipartConditionBuilder().put(Properties.EAST, false), weightedUnbakedModel5)
-                    .with(createMultipartConditionBuilder().put(Properties.SOUTH, false), weightedUnbakedModel5.apply(ROTATE_Y_90))
-                    .with(createMultipartConditionBuilder().put(Properties.WEST, false), weightedUnbakedModel4.apply(ROTATE_Y_270))
+                    .with(weightedVariant)
+                    .with(createMultipartConditionBuilder().put(Properties.NORTH, true), weightedVariant2)
+                    .with(createMultipartConditionBuilder().put(Properties.EAST, true), weightedVariant2.apply(ROTATE_Y_90))
+                    .with(createMultipartConditionBuilder().put(Properties.SOUTH, true), weightedVariant3)
+                    .with(createMultipartConditionBuilder().put(Properties.WEST, true), weightedVariant3.apply(ROTATE_Y_90))
+                    .with(createMultipartConditionBuilder().put(Properties.NORTH, false), weightedVariant4)
+                    .with(createMultipartConditionBuilder().put(Properties.EAST, false), weightedVariant5)
+                    .with(createMultipartConditionBuilder().put(Properties.SOUTH, false), weightedVariant5.apply(ROTATE_Y_90))
+                    .with(createMultipartConditionBuilder().put(Properties.WEST, false), weightedVariant4.apply(ROTATE_Y_270))
             );
     }
 
     private void registerCommandBlock(Block commandBlock) {
         TextureMap textureMap = TextureMap.sideFrontBack(commandBlock);
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.TEMPLATE_COMMAND_BLOCK.upload(commandBlock, textureMap, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+        WeightedVariant weightedVariant = createWeightedVariant(Models.TEMPLATE_COMMAND_BLOCK.upload(commandBlock, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant2 = createWeightedVariant(
             this.createSubModel(commandBlock, "_conditional", Models.TEMPLATE_COMMAND_BLOCK, id -> textureMap.copyAndAdd(TextureKey.SIDE, id))
         );
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(commandBlock)
-                    .with(createBooleanModelMap(Properties.CONDITIONAL, weightedUnbakedModel2, weightedUnbakedModel))
+                    .with(createBooleanModelMap(Properties.CONDITIONAL, weightedVariant2, weightedVariant))
                     .coordinate(NORTH_DEFAULT_ROTATION_OPERATIONS)
             );
     }
 
     private void registerAnvil(Block anvil) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(TexturedModel.TEMPLATE_ANVIL.upload(anvil, this.modelCollector));
-        this.blockStateCollector.accept(createSingletonBlockState(anvil, weightedUnbakedModel).coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
+        WeightedVariant weightedVariant = createWeightedVariant(TexturedModel.TEMPLATE_ANVIL.upload(anvil, this.modelCollector));
+        this.blockStateCollector.accept(createSingletonBlockState(anvil, weightedVariant).coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
     }
 
-    private static WeightedUnbakedModel getBambooBlockStateVariants(int age) {
+    private static WeightedVariant getBambooBlockStateVariants(int age) {
         String string = "_age" + age;
-        return new WeightedUnbakedModel(
+        return new WeightedVariant(
             Pool.of(
                 IntStream.range(1, 5)
                     .mapToObj(i -> new Weighted<>(createModelVariant(ModelIds.getBlockSubModelId(Blocks.BAMBOO, i + string)), 1))
@@ -1278,19 +1270,19 @@ public class BlockStateModelGenerator {
                     .with(createMultipartConditionBuilder().put(Properties.AGE_1, 1), getBambooBlockStateVariants(1))
                     .with(
                         createMultipartConditionBuilder().put(Properties.BAMBOO_LEAVES, BambooLeaves.SMALL),
-                        createModel(ModelIds.getBlockSubModelId(Blocks.BAMBOO, "_small_leaves"))
+                        createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.BAMBOO, "_small_leaves"))
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.BAMBOO_LEAVES, BambooLeaves.LARGE),
-                        createModel(ModelIds.getBlockSubModelId(Blocks.BAMBOO, "_large_leaves"))
+                        createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.BAMBOO, "_large_leaves"))
                     )
             );
     }
 
     private void registerBarrel() {
         Identifier identifier = TextureMap.getSubId(Blocks.BARREL, "_top_open");
-        WeightedUnbakedModel weightedUnbakedModel = createModel(TexturedModel.CUBE_BOTTOM_TOP.upload(Blocks.BARREL, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+        WeightedVariant weightedVariant = createWeightedVariant(TexturedModel.CUBE_BOTTOM_TOP.upload(Blocks.BARREL, this.modelCollector));
+        WeightedVariant weightedVariant2 = createWeightedVariant(
             TexturedModel.CUBE_BOTTOM_TOP
                 .get(Blocks.BARREL)
                 .textures(textureMap -> textureMap.put(TextureKey.TOP, identifier))
@@ -1299,13 +1291,13 @@ public class BlockStateModelGenerator {
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.BARREL)
-                    .with(BlockStateVariantMap.models(Properties.OPEN).register(false, weightedUnbakedModel).register(true, weightedUnbakedModel2))
+                    .with(BlockStateVariantMap.models(Properties.OPEN).register(false, weightedVariant).register(true, weightedVariant2))
                     .coordinate(UP_DEFAULT_ROTATION_OPERATIONS)
             );
     }
 
-    private static <T extends Comparable<T>> BlockStateVariantMap<WeightedUnbakedModel> createValueFencedModelMap(
-        Property<T> property, T fence, WeightedUnbakedModel aboveFenceModel, WeightedUnbakedModel belowFenceModel
+    private static <T extends Comparable<T>> BlockStateVariantMap<WeightedVariant> createValueFencedModelMap(
+        Property<T> property, T fence, WeightedVariant aboveFenceModel, WeightedVariant belowFenceModel
     ) {
         return BlockStateVariantMap.models(property).generate(value -> {
             boolean bl = value.compareTo(fence) >= 0;
@@ -1323,7 +1315,7 @@ public class BlockStateModelGenerator {
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(beehive)
-                    .with(createValueFencedModelMap(BeehiveBlock.HONEY_LEVEL, 5, createModel(identifier2), createModel(identifier)))
+                    .with(createValueFencedModelMap(BeehiveBlock.HONEY_LEVEL, 5, createWeightedVariant(identifier2), createWeightedVariant(identifier)))
                     .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
@@ -1337,37 +1329,37 @@ public class BlockStateModelGenerator {
         Int2ObjectMap<Identifier> int2ObjectMap = new Int2ObjectOpenHashMap<>();
         this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(crop).with(BlockStateVariantMap.models(ageProperty).generate(age -> {
             int i = ageTextureIndices[age];
-            return createModel(int2ObjectMap.computeIfAbsent(i, stage -> this.createSubModel(crop, "_stage" + stage, Models.CROP, TextureMap::crop)));
+            return createWeightedVariant(int2ObjectMap.computeIfAbsent(i, stage -> this.createSubModel(crop, "_stage" + stage, Models.CROP, TextureMap::crop)));
         })));
     }
 
     private void registerBell() {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockSubModelId(Blocks.BELL, "_floor"));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.BELL, "_ceiling"));
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(ModelIds.getBlockSubModelId(Blocks.BELL, "_wall"));
-        WeightedUnbakedModel weightedUnbakedModel4 = createModel(ModelIds.getBlockSubModelId(Blocks.BELL, "_between_walls"));
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.BELL, "_floor"));
+        WeightedVariant weightedVariant2 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.BELL, "_ceiling"));
+        WeightedVariant weightedVariant3 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.BELL, "_wall"));
+        WeightedVariant weightedVariant4 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.BELL, "_between_walls"));
         this.registerItemModel(Items.BELL);
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.BELL)
                     .with(
                         BlockStateVariantMap.models(Properties.HORIZONTAL_FACING, Properties.ATTACHMENT)
-                            .register(Direction.NORTH, Attachment.FLOOR, weightedUnbakedModel)
-                            .register(Direction.SOUTH, Attachment.FLOOR, weightedUnbakedModel.apply(ROTATE_Y_180))
-                            .register(Direction.EAST, Attachment.FLOOR, weightedUnbakedModel.apply(ROTATE_Y_90))
-                            .register(Direction.WEST, Attachment.FLOOR, weightedUnbakedModel.apply(ROTATE_Y_270))
-                            .register(Direction.NORTH, Attachment.CEILING, weightedUnbakedModel2)
-                            .register(Direction.SOUTH, Attachment.CEILING, weightedUnbakedModel2.apply(ROTATE_Y_180))
-                            .register(Direction.EAST, Attachment.CEILING, weightedUnbakedModel2.apply(ROTATE_Y_90))
-                            .register(Direction.WEST, Attachment.CEILING, weightedUnbakedModel2.apply(ROTATE_Y_270))
-                            .register(Direction.NORTH, Attachment.SINGLE_WALL, weightedUnbakedModel3.apply(ROTATE_Y_270))
-                            .register(Direction.SOUTH, Attachment.SINGLE_WALL, weightedUnbakedModel3.apply(ROTATE_Y_90))
-                            .register(Direction.EAST, Attachment.SINGLE_WALL, weightedUnbakedModel3)
-                            .register(Direction.WEST, Attachment.SINGLE_WALL, weightedUnbakedModel3.apply(ROTATE_Y_180))
-                            .register(Direction.SOUTH, Attachment.DOUBLE_WALL, weightedUnbakedModel4.apply(ROTATE_Y_90))
-                            .register(Direction.NORTH, Attachment.DOUBLE_WALL, weightedUnbakedModel4.apply(ROTATE_Y_270))
-                            .register(Direction.EAST, Attachment.DOUBLE_WALL, weightedUnbakedModel4)
-                            .register(Direction.WEST, Attachment.DOUBLE_WALL, weightedUnbakedModel4.apply(ROTATE_Y_180))
+                            .register(Direction.NORTH, Attachment.FLOOR, weightedVariant)
+                            .register(Direction.SOUTH, Attachment.FLOOR, weightedVariant.apply(ROTATE_Y_180))
+                            .register(Direction.EAST, Attachment.FLOOR, weightedVariant.apply(ROTATE_Y_90))
+                            .register(Direction.WEST, Attachment.FLOOR, weightedVariant.apply(ROTATE_Y_270))
+                            .register(Direction.NORTH, Attachment.CEILING, weightedVariant2)
+                            .register(Direction.SOUTH, Attachment.CEILING, weightedVariant2.apply(ROTATE_Y_180))
+                            .register(Direction.EAST, Attachment.CEILING, weightedVariant2.apply(ROTATE_Y_90))
+                            .register(Direction.WEST, Attachment.CEILING, weightedVariant2.apply(ROTATE_Y_270))
+                            .register(Direction.NORTH, Attachment.SINGLE_WALL, weightedVariant3.apply(ROTATE_Y_270))
+                            .register(Direction.SOUTH, Attachment.SINGLE_WALL, weightedVariant3.apply(ROTATE_Y_90))
+                            .register(Direction.EAST, Attachment.SINGLE_WALL, weightedVariant3)
+                            .register(Direction.WEST, Attachment.SINGLE_WALL, weightedVariant3.apply(ROTATE_Y_180))
+                            .register(Direction.SOUTH, Attachment.DOUBLE_WALL, weightedVariant4.apply(ROTATE_Y_90))
+                            .register(Direction.NORTH, Attachment.DOUBLE_WALL, weightedVariant4.apply(ROTATE_Y_270))
+                            .register(Direction.EAST, Attachment.DOUBLE_WALL, weightedVariant4)
+                            .register(Direction.WEST, Attachment.DOUBLE_WALL, weightedVariant4.apply(ROTATE_Y_180))
                     )
             );
     }
@@ -1375,7 +1367,7 @@ public class BlockStateModelGenerator {
     private void registerGrindstone() {
         this.blockStateCollector
             .accept(
-                VariantsBlockModelDefinitionCreator.of(Blocks.GRINDSTONE, createModel(ModelIds.getBlockModelId(Blocks.GRINDSTONE)))
+                VariantsBlockModelDefinitionCreator.of(Blocks.GRINDSTONE, createWeightedVariant(ModelIds.getBlockModelId(Blocks.GRINDSTONE)))
                     .coordinate(
                         BlockStateVariantMap.operations(Properties.BLOCK_FACE, Properties.HORIZONTAL_FACING)
                             .register(BlockFace.FLOOR, Direction.NORTH, NO_OP)
@@ -1395,56 +1387,56 @@ public class BlockStateModelGenerator {
     }
 
     private void registerCooker(Block cooker, TexturedModel.Factory modelFactory) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(modelFactory.upload(cooker, this.modelCollector));
+        WeightedVariant weightedVariant = createWeightedVariant(modelFactory.upload(cooker, this.modelCollector));
         Identifier identifier = TextureMap.getSubId(cooker, "_front_on");
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+        WeightedVariant weightedVariant2 = createWeightedVariant(
             modelFactory.get(cooker).textures(textures -> textures.put(TextureKey.FRONT, identifier)).upload(cooker, "_on", this.modelCollector)
         );
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(cooker)
-                    .with(createBooleanModelMap(Properties.LIT, weightedUnbakedModel2, weightedUnbakedModel))
+                    .with(createBooleanModelMap(Properties.LIT, weightedVariant2, weightedVariant))
                     .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
     private void registerCampfire(Block... blocks) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getMinecraftNamespacedBlock("campfire_off"));
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getMinecraftNamespacedBlock("campfire_off"));
 
         for (Block block : blocks) {
-            WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.TEMPLATE_CAMPFIRE.upload(block, TextureMap.campfire(block), this.modelCollector));
+            WeightedVariant weightedVariant2 = createWeightedVariant(Models.TEMPLATE_CAMPFIRE.upload(block, TextureMap.campfire(block), this.modelCollector));
             this.registerItemModel(block.asItem());
             this.blockStateCollector
                 .accept(
                     VariantsBlockModelDefinitionCreator.of(block)
-                        .with(createBooleanModelMap(Properties.LIT, weightedUnbakedModel2, weightedUnbakedModel))
+                        .with(createBooleanModelMap(Properties.LIT, weightedVariant2, weightedVariant))
                         .coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
                 );
         }
     }
 
     private void registerAzalea(Block block) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.TEMPLATE_AZALEA.upload(block, TextureMap.sideAndTop(block), this.modelCollector));
-        this.blockStateCollector.accept(createSingletonBlockState(block, weightedUnbakedModel));
+        WeightedVariant weightedVariant = createWeightedVariant(Models.TEMPLATE_AZALEA.upload(block, TextureMap.sideAndTop(block), this.modelCollector));
+        this.blockStateCollector.accept(createSingletonBlockState(block, weightedVariant));
     }
 
     private void registerPottedAzaleaBush(Block block) {
-        WeightedUnbakedModel weightedUnbakedModel;
+        WeightedVariant weightedVariant;
         if (block == Blocks.POTTED_FLOWERING_AZALEA_BUSH) {
-            weightedUnbakedModel = createModel(
+            weightedVariant = createWeightedVariant(
                 Models.TEMPLATE_POTTED_FLOWERING_AZALEA_BUSH.upload(block, TextureMap.pottedAzaleaBush(block), this.modelCollector)
             );
         } else {
-            weightedUnbakedModel = createModel(Models.TEMPLATE_POTTED_AZALEA_BUSH.upload(block, TextureMap.pottedAzaleaBush(block), this.modelCollector));
+            weightedVariant = createWeightedVariant(Models.TEMPLATE_POTTED_AZALEA_BUSH.upload(block, TextureMap.pottedAzaleaBush(block), this.modelCollector));
         }
 
-        this.blockStateCollector.accept(createSingletonBlockState(block, weightedUnbakedModel));
+        this.blockStateCollector.accept(createSingletonBlockState(block, weightedVariant));
     }
 
     private void registerBookshelf() {
         TextureMap textureMap = TextureMap.sideEnd(TextureMap.getId(Blocks.BOOKSHELF), TextureMap.getId(Blocks.OAK_PLANKS));
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.CUBE_COLUMN.upload(Blocks.BOOKSHELF, textureMap, this.modelCollector));
-        this.blockStateCollector.accept(createSingletonBlockState(Blocks.BOOKSHELF, weightedUnbakedModel));
+        WeightedVariant weightedVariant = createWeightedVariant(Models.CUBE_COLUMN.upload(Blocks.BOOKSHELF, textureMap, this.modelCollector));
+        this.blockStateCollector.accept(createSingletonBlockState(Blocks.BOOKSHELF, weightedVariant));
     }
 
     private void registerRedstone() {
@@ -1472,39 +1464,39 @@ public class BlockStateModelGenerator {
                                 .put(Properties.WEST_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP)
                                 .put(Properties.NORTH_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP)
                         ),
-                        createModel(ModelIds.getMinecraftNamespacedBlock("redstone_dust_dot"))
+                        createWeightedVariant(ModelIds.getMinecraftNamespacedBlock("redstone_dust_dot"))
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.NORTH_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP),
-                        createModel(ModelIds.getMinecraftNamespacedBlock("redstone_dust_side0"))
+                        createWeightedVariant(ModelIds.getMinecraftNamespacedBlock("redstone_dust_side0"))
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.SOUTH_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP),
-                        createModel(ModelIds.getMinecraftNamespacedBlock("redstone_dust_side_alt0"))
+                        createWeightedVariant(ModelIds.getMinecraftNamespacedBlock("redstone_dust_side_alt0"))
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.EAST_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP),
-                        createModel(ModelIds.getMinecraftNamespacedBlock("redstone_dust_side_alt1")).apply(ROTATE_Y_270)
+                        createWeightedVariant(ModelIds.getMinecraftNamespacedBlock("redstone_dust_side_alt1")).apply(ROTATE_Y_270)
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.WEST_WIRE_CONNECTION, WireConnection.SIDE, WireConnection.UP),
-                        createModel(ModelIds.getMinecraftNamespacedBlock("redstone_dust_side1")).apply(ROTATE_Y_270)
+                        createWeightedVariant(ModelIds.getMinecraftNamespacedBlock("redstone_dust_side1")).apply(ROTATE_Y_270)
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.NORTH_WIRE_CONNECTION, WireConnection.UP),
-                        createModel(ModelIds.getMinecraftNamespacedBlock("redstone_dust_up"))
+                        createWeightedVariant(ModelIds.getMinecraftNamespacedBlock("redstone_dust_up"))
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.EAST_WIRE_CONNECTION, WireConnection.UP),
-                        createModel(ModelIds.getMinecraftNamespacedBlock("redstone_dust_up")).apply(ROTATE_Y_90)
+                        createWeightedVariant(ModelIds.getMinecraftNamespacedBlock("redstone_dust_up")).apply(ROTATE_Y_90)
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.SOUTH_WIRE_CONNECTION, WireConnection.UP),
-                        createModel(ModelIds.getMinecraftNamespacedBlock("redstone_dust_up")).apply(ROTATE_Y_180)
+                        createWeightedVariant(ModelIds.getMinecraftNamespacedBlock("redstone_dust_up")).apply(ROTATE_Y_180)
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.WEST_WIRE_CONNECTION, WireConnection.UP),
-                        createModel(ModelIds.getMinecraftNamespacedBlock("redstone_dust_up")).apply(ROTATE_Y_270)
+                        createWeightedVariant(ModelIds.getMinecraftNamespacedBlock("redstone_dust_up")).apply(ROTATE_Y_270)
                     )
             );
     }
@@ -1516,10 +1508,10 @@ public class BlockStateModelGenerator {
                 VariantsBlockModelDefinitionCreator.of(Blocks.COMPARATOR)
                     .with(
                         BlockStateVariantMap.models(Properties.COMPARATOR_MODE, Properties.POWERED)
-                            .register(ComparatorMode.COMPARE, false, createModel(ModelIds.getBlockModelId(Blocks.COMPARATOR)))
-                            .register(ComparatorMode.COMPARE, true, createModel(ModelIds.getBlockSubModelId(Blocks.COMPARATOR, "_on")))
-                            .register(ComparatorMode.SUBTRACT, false, createModel(ModelIds.getBlockSubModelId(Blocks.COMPARATOR, "_subtract")))
-                            .register(ComparatorMode.SUBTRACT, true, createModel(ModelIds.getBlockSubModelId(Blocks.COMPARATOR, "_on_subtract")))
+                            .register(ComparatorMode.COMPARE, false, createWeightedVariant(ModelIds.getBlockModelId(Blocks.COMPARATOR)))
+                            .register(ComparatorMode.COMPARE, true, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.COMPARATOR, "_on")))
+                            .register(ComparatorMode.SUBTRACT, false, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.COMPARATOR, "_subtract")))
+                            .register(ComparatorMode.SUBTRACT, true, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.COMPARATOR, "_on_subtract")))
                     )
                     .coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
@@ -1528,14 +1520,18 @@ public class BlockStateModelGenerator {
     private void registerSmoothStone() {
         TextureMap textureMap = TextureMap.all(Blocks.SMOOTH_STONE);
         TextureMap textureMap2 = TextureMap.sideEnd(TextureMap.getSubId(Blocks.SMOOTH_STONE_SLAB, "_side"), textureMap.getTexture(TextureKey.TOP));
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.SLAB.upload(Blocks.SMOOTH_STONE_SLAB, textureMap2, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.SLAB_TOP.upload(Blocks.SMOOTH_STONE_SLAB, textureMap2, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(
+        WeightedVariant weightedVariant = createWeightedVariant(Models.SLAB.upload(Blocks.SMOOTH_STONE_SLAB, textureMap2, this.modelCollector));
+        WeightedVariant weightedVariant2 = createWeightedVariant(Models.SLAB_TOP.upload(Blocks.SMOOTH_STONE_SLAB, textureMap2, this.modelCollector));
+        WeightedVariant weightedVariant3 = createWeightedVariant(
             Models.CUBE_COLUMN.uploadWithoutVariant(Blocks.SMOOTH_STONE_SLAB, "_double", textureMap2, this.modelCollector)
         );
-        this.blockStateCollector.accept(createSlabBlockState(Blocks.SMOOTH_STONE_SLAB, weightedUnbakedModel, weightedUnbakedModel2, weightedUnbakedModel3));
+        this.blockStateCollector.accept(createSlabBlockState(Blocks.SMOOTH_STONE_SLAB, weightedVariant, weightedVariant2, weightedVariant3));
         this.blockStateCollector
-            .accept(createSingletonBlockState(Blocks.SMOOTH_STONE, createModel(Models.CUBE_ALL.upload(Blocks.SMOOTH_STONE, textureMap, this.modelCollector))));
+            .accept(
+                createSingletonBlockState(
+                    Blocks.SMOOTH_STONE, createWeightedVariant(Models.CUBE_ALL.upload(Blocks.SMOOTH_STONE, textureMap, this.modelCollector))
+                )
+            );
     }
 
     private void registerBrewingStand() {
@@ -1543,54 +1539,54 @@ public class BlockStateModelGenerator {
         this.blockStateCollector
             .accept(
                 MultipartBlockModelDefinitionCreator.create(Blocks.BREWING_STAND)
-                    .with(createModel(TextureMap.getId(Blocks.BREWING_STAND)))
+                    .with(createWeightedVariant(TextureMap.getId(Blocks.BREWING_STAND)))
                     .with(
                         createMultipartConditionBuilder().put(Properties.HAS_BOTTLE_0, true),
-                        createModel(TextureMap.getSubId(Blocks.BREWING_STAND, "_bottle0"))
+                        createWeightedVariant(TextureMap.getSubId(Blocks.BREWING_STAND, "_bottle0"))
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.HAS_BOTTLE_1, true),
-                        createModel(TextureMap.getSubId(Blocks.BREWING_STAND, "_bottle1"))
+                        createWeightedVariant(TextureMap.getSubId(Blocks.BREWING_STAND, "_bottle1"))
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.HAS_BOTTLE_2, true),
-                        createModel(TextureMap.getSubId(Blocks.BREWING_STAND, "_bottle2"))
+                        createWeightedVariant(TextureMap.getSubId(Blocks.BREWING_STAND, "_bottle2"))
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.HAS_BOTTLE_0, false),
-                        createModel(TextureMap.getSubId(Blocks.BREWING_STAND, "_empty0"))
+                        createWeightedVariant(TextureMap.getSubId(Blocks.BREWING_STAND, "_empty0"))
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.HAS_BOTTLE_1, false),
-                        createModel(TextureMap.getSubId(Blocks.BREWING_STAND, "_empty1"))
+                        createWeightedVariant(TextureMap.getSubId(Blocks.BREWING_STAND, "_empty1"))
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.HAS_BOTTLE_2, false),
-                        createModel(TextureMap.getSubId(Blocks.BREWING_STAND, "_empty2"))
+                        createWeightedVariant(TextureMap.getSubId(Blocks.BREWING_STAND, "_empty2"))
                     )
             );
     }
 
     private void registerMushroomBlock(Block mushroomBlock) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(
+        WeightedVariant weightedVariant = createWeightedVariant(
             Models.TEMPLATE_SINGLE_FACE.upload(mushroomBlock, TextureMap.texture(mushroomBlock), this.modelCollector)
         );
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getMinecraftNamespacedBlock("mushroom_block_inside"));
+        WeightedVariant weightedVariant2 = createWeightedVariant(ModelIds.getMinecraftNamespacedBlock("mushroom_block_inside"));
         this.blockStateCollector
             .accept(
                 MultipartBlockModelDefinitionCreator.create(mushroomBlock)
-                    .with(createMultipartConditionBuilder().put(Properties.NORTH, true), weightedUnbakedModel)
-                    .with(createMultipartConditionBuilder().put(Properties.EAST, true), weightedUnbakedModel.apply(ROTATE_Y_90).apply(UV_LOCK))
-                    .with(createMultipartConditionBuilder().put(Properties.SOUTH, true), weightedUnbakedModel.apply(ROTATE_Y_180).apply(UV_LOCK))
-                    .with(createMultipartConditionBuilder().put(Properties.WEST, true), weightedUnbakedModel.apply(ROTATE_Y_270).apply(UV_LOCK))
-                    .with(createMultipartConditionBuilder().put(Properties.UP, true), weightedUnbakedModel.apply(ROTATE_X_270).apply(UV_LOCK))
-                    .with(createMultipartConditionBuilder().put(Properties.DOWN, true), weightedUnbakedModel.apply(ROTATE_X_90).apply(UV_LOCK))
-                    .with(createMultipartConditionBuilder().put(Properties.NORTH, false), weightedUnbakedModel2)
-                    .with(createMultipartConditionBuilder().put(Properties.EAST, false), weightedUnbakedModel2.apply(ROTATE_Y_90))
-                    .with(createMultipartConditionBuilder().put(Properties.SOUTH, false), weightedUnbakedModel2.apply(ROTATE_Y_180))
-                    .with(createMultipartConditionBuilder().put(Properties.WEST, false), weightedUnbakedModel2.apply(ROTATE_Y_270))
-                    .with(createMultipartConditionBuilder().put(Properties.UP, false), weightedUnbakedModel2.apply(ROTATE_X_270))
-                    .with(createMultipartConditionBuilder().put(Properties.DOWN, false), weightedUnbakedModel2.apply(ROTATE_X_90))
+                    .with(createMultipartConditionBuilder().put(Properties.NORTH, true), weightedVariant)
+                    .with(createMultipartConditionBuilder().put(Properties.EAST, true), weightedVariant.apply(ROTATE_Y_90).apply(UV_LOCK))
+                    .with(createMultipartConditionBuilder().put(Properties.SOUTH, true), weightedVariant.apply(ROTATE_Y_180).apply(UV_LOCK))
+                    .with(createMultipartConditionBuilder().put(Properties.WEST, true), weightedVariant.apply(ROTATE_Y_270).apply(UV_LOCK))
+                    .with(createMultipartConditionBuilder().put(Properties.UP, true), weightedVariant.apply(ROTATE_X_270).apply(UV_LOCK))
+                    .with(createMultipartConditionBuilder().put(Properties.DOWN, true), weightedVariant.apply(ROTATE_X_90).apply(UV_LOCK))
+                    .with(createMultipartConditionBuilder().put(Properties.NORTH, false), weightedVariant2)
+                    .with(createMultipartConditionBuilder().put(Properties.EAST, false), weightedVariant2.apply(ROTATE_Y_90))
+                    .with(createMultipartConditionBuilder().put(Properties.SOUTH, false), weightedVariant2.apply(ROTATE_Y_180))
+                    .with(createMultipartConditionBuilder().put(Properties.WEST, false), weightedVariant2.apply(ROTATE_Y_270))
+                    .with(createMultipartConditionBuilder().put(Properties.UP, false), weightedVariant2.apply(ROTATE_X_270))
+                    .with(createMultipartConditionBuilder().put(Properties.DOWN, false), weightedVariant2.apply(ROTATE_X_90))
             );
         this.registerParentedItemModel(mushroomBlock, TexturedModel.CUBE_ALL.upload(mushroomBlock, "_inventory", this.modelCollector));
     }
@@ -1602,13 +1598,13 @@ public class BlockStateModelGenerator {
                 VariantsBlockModelDefinitionCreator.of(Blocks.CAKE)
                     .with(
                         BlockStateVariantMap.models(Properties.BITES)
-                            .register(0, createModel(ModelIds.getBlockModelId(Blocks.CAKE)))
-                            .register(1, createModel(ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice1")))
-                            .register(2, createModel(ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice2")))
-                            .register(3, createModel(ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice3")))
-                            .register(4, createModel(ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice4")))
-                            .register(5, createModel(ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice5")))
-                            .register(6, createModel(ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice6")))
+                            .register(0, createWeightedVariant(ModelIds.getBlockModelId(Blocks.CAKE)))
+                            .register(1, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice1")))
+                            .register(2, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice2")))
+                            .register(3, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice3")))
+                            .register(4, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice4")))
+                            .register(5, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice5")))
+                            .register(6, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.CAKE, "_slice6")))
                     )
             );
     }
@@ -1624,7 +1620,9 @@ public class BlockStateModelGenerator {
             .put(TextureKey.WEST, TextureMap.getSubId(Blocks.CARTOGRAPHY_TABLE, "_side2"));
         this.blockStateCollector
             .accept(
-                createSingletonBlockState(Blocks.CARTOGRAPHY_TABLE, createModel(Models.CUBE.upload(Blocks.CARTOGRAPHY_TABLE, textureMap, this.modelCollector)))
+                createSingletonBlockState(
+                    Blocks.CARTOGRAPHY_TABLE, createWeightedVariant(Models.CUBE.upload(Blocks.CARTOGRAPHY_TABLE, textureMap, this.modelCollector))
+                )
             );
     }
 
@@ -1638,12 +1636,16 @@ public class BlockStateModelGenerator {
             .put(TextureKey.EAST, TextureMap.getSubId(Blocks.SMITHING_TABLE, "_side"))
             .put(TextureKey.WEST, TextureMap.getSubId(Blocks.SMITHING_TABLE, "_side"));
         this.blockStateCollector
-            .accept(createSingletonBlockState(Blocks.SMITHING_TABLE, createModel(Models.CUBE.upload(Blocks.SMITHING_TABLE, textureMap, this.modelCollector))));
+            .accept(
+                createSingletonBlockState(
+                    Blocks.SMITHING_TABLE, createWeightedVariant(Models.CUBE.upload(Blocks.SMITHING_TABLE, textureMap, this.modelCollector))
+                )
+            );
     }
 
     private void registerCubeWithCustomTextures(Block block, Block otherTextureSource, BiFunction<Block, Block, TextureMap> texturesFactory) {
         TextureMap textureMap = texturesFactory.apply(block, otherTextureSource);
-        this.blockStateCollector.accept(createSingletonBlockState(block, createModel(Models.CUBE.upload(block, textureMap, this.modelCollector))));
+        this.blockStateCollector.accept(createSingletonBlockState(block, createWeightedVariant(Models.CUBE.upload(block, textureMap, this.modelCollector))));
     }
 
     public void registerGeneric(Block block) {
@@ -1655,22 +1657,22 @@ public class BlockStateModelGenerator {
             .put(TextureKey.SOUTH, TextureMap.getSubId(block, "_south"))
             .put(TextureKey.EAST, TextureMap.getSubId(block, "_east"))
             .put(TextureKey.WEST, TextureMap.getSubId(block, "_west"));
-        this.blockStateCollector.accept(createSingletonBlockState(block, createModel(Models.CUBE.upload(block, textureMap, this.modelCollector))));
+        this.blockStateCollector.accept(createSingletonBlockState(block, createWeightedVariant(Models.CUBE.upload(block, textureMap, this.modelCollector))));
     }
 
     private void registerPumpkins() {
         TextureMap textureMap = TextureMap.sideEnd(Blocks.PUMPKIN);
-        this.blockStateCollector.accept(createSingletonBlockState(Blocks.PUMPKIN, createModel(ModelIds.getBlockModelId(Blocks.PUMPKIN))));
+        this.blockStateCollector.accept(createSingletonBlockState(Blocks.PUMPKIN, createWeightedVariant(ModelIds.getBlockModelId(Blocks.PUMPKIN))));
         this.registerNorthDefaultHorizontalRotatable(Blocks.CARVED_PUMPKIN, textureMap);
         this.registerNorthDefaultHorizontalRotatable(Blocks.JACK_O_LANTERN, textureMap);
     }
 
     private void registerNorthDefaultHorizontalRotatable(Block block, TextureMap texture) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(
+        WeightedVariant weightedVariant = createWeightedVariant(
             Models.ORIENTABLE.upload(block, texture.copyAndAdd(TextureKey.FRONT, TextureMap.getId(block)), this.modelCollector)
         );
         this.blockStateCollector
-            .accept(VariantsBlockModelDefinitionCreator.of(block, weightedUnbakedModel).coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
+            .accept(VariantsBlockModelDefinitionCreator.of(block, weightedVariant).coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
     }
 
     private void registerCauldrons() {
@@ -1680,7 +1682,7 @@ public class BlockStateModelGenerator {
             .accept(
                 createSingletonBlockState(
                     Blocks.LAVA_CAULDRON,
-                    createModel(
+                    createWeightedVariant(
                         Models.TEMPLATE_CAULDRON_FULL
                             .upload(Blocks.LAVA_CAULDRON, TextureMap.cauldron(TextureMap.getSubId(Blocks.LAVA, "_still")), this.modelCollector)
                     )
@@ -1693,7 +1695,7 @@ public class BlockStateModelGenerator {
                         BlockStateVariantMap.models(LeveledCauldronBlock.LEVEL)
                             .register(
                                 1,
-                                createModel(
+                                createWeightedVariant(
                                     Models.TEMPLATE_CAULDRON_LEVEL1
                                         .upload(
                                             Blocks.WATER_CAULDRON,
@@ -1705,7 +1707,7 @@ public class BlockStateModelGenerator {
                             )
                             .register(
                                 2,
-                                createModel(
+                                createWeightedVariant(
                                     Models.TEMPLATE_CAULDRON_LEVEL2
                                         .upload(
                                             Blocks.WATER_CAULDRON,
@@ -1717,7 +1719,7 @@ public class BlockStateModelGenerator {
                             )
                             .register(
                                 3,
-                                createModel(
+                                createWeightedVariant(
                                     Models.TEMPLATE_CAULDRON_FULL
                                         .upload(
                                             Blocks.WATER_CAULDRON,
@@ -1736,7 +1738,7 @@ public class BlockStateModelGenerator {
                         BlockStateVariantMap.models(LeveledCauldronBlock.LEVEL)
                             .register(
                                 1,
-                                createModel(
+                                createWeightedVariant(
                                     Models.TEMPLATE_CAULDRON_LEVEL1
                                         .upload(
                                             Blocks.POWDER_SNOW_CAULDRON,
@@ -1748,7 +1750,7 @@ public class BlockStateModelGenerator {
                             )
                             .register(
                                 2,
-                                createModel(
+                                createWeightedVariant(
                                     Models.TEMPLATE_CAULDRON_LEVEL2
                                         .upload(
                                             Blocks.POWDER_SNOW_CAULDRON,
@@ -1760,7 +1762,7 @@ public class BlockStateModelGenerator {
                             )
                             .register(
                                 3,
-                                createModel(
+                                createWeightedVariant(
                                     Models.TEMPLATE_CAULDRON_FULL
                                         .upload(
                                             Blocks.POWDER_SNOW_CAULDRON,
@@ -1776,31 +1778,31 @@ public class BlockStateModelGenerator {
 
     private void registerChorusFlower() {
         TextureMap textureMap = TextureMap.texture(Blocks.CHORUS_FLOWER);
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.TEMPLATE_CHORUS_FLOWER.upload(Blocks.CHORUS_FLOWER, textureMap, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+        WeightedVariant weightedVariant = createWeightedVariant(Models.TEMPLATE_CHORUS_FLOWER.upload(Blocks.CHORUS_FLOWER, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant2 = createWeightedVariant(
             this.createSubModel(Blocks.CHORUS_FLOWER, "_dead", Models.TEMPLATE_CHORUS_FLOWER, id -> textureMap.copyAndAdd(TextureKey.TEXTURE, id))
         );
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.CHORUS_FLOWER)
-                    .with(createValueFencedModelMap(Properties.AGE_5, 5, weightedUnbakedModel2, weightedUnbakedModel))
+                    .with(createValueFencedModelMap(Properties.AGE_5, 5, weightedVariant2, weightedVariant))
             );
     }
 
     private void registerCrafter() {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(Blocks.CRAFTER));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.CRAFTER, "_triggered"));
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(ModelIds.getBlockSubModelId(Blocks.CRAFTER, "_crafting"));
-        WeightedUnbakedModel weightedUnbakedModel4 = createModel(ModelIds.getBlockSubModelId(Blocks.CRAFTER, "_crafting_triggered"));
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getBlockModelId(Blocks.CRAFTER));
+        WeightedVariant weightedVariant2 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.CRAFTER, "_triggered"));
+        WeightedVariant weightedVariant3 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.CRAFTER, "_crafting"));
+        WeightedVariant weightedVariant4 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.CRAFTER, "_crafting_triggered"));
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.CRAFTER)
                     .with(
                         BlockStateVariantMap.models(Properties.TRIGGERED, CrafterBlock.CRAFTING)
-                            .register(false, false, weightedUnbakedModel)
-                            .register(true, true, weightedUnbakedModel4)
-                            .register(true, false, weightedUnbakedModel2)
-                            .register(false, true, weightedUnbakedModel3)
+                            .register(false, false, weightedVariant)
+                            .register(true, true, weightedVariant4)
+                            .register(true, false, weightedVariant2)
+                            .register(false, true, weightedVariant3)
                     )
                     .coordinate(BlockStateVariantMap.operations(Properties.ORIENTATION).generate(BlockStateModelGenerator::addJigsawOrientationToVariant))
             );
@@ -1814,36 +1816,36 @@ public class BlockStateModelGenerator {
         TextureMap textureMap2 = new TextureMap()
             .put(TextureKey.SIDE, TextureMap.getSubId(Blocks.FURNACE, "_top"))
             .put(TextureKey.FRONT, TextureMap.getSubId(block, "_front_vertical"));
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.ORIENTABLE.upload(block, textureMap, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.ORIENTABLE_VERTICAL.upload(block, textureMap2, this.modelCollector));
+        WeightedVariant weightedVariant = createWeightedVariant(Models.ORIENTABLE.upload(block, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant2 = createWeightedVariant(Models.ORIENTABLE_VERTICAL.upload(block, textureMap2, this.modelCollector));
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(block)
                     .with(
                         BlockStateVariantMap.models(Properties.FACING)
-                            .register(Direction.DOWN, weightedUnbakedModel2.apply(ROTATE_X_180))
-                            .register(Direction.UP, weightedUnbakedModel2)
-                            .register(Direction.NORTH, weightedUnbakedModel)
-                            .register(Direction.EAST, weightedUnbakedModel.apply(ROTATE_Y_90))
-                            .register(Direction.SOUTH, weightedUnbakedModel.apply(ROTATE_Y_180))
-                            .register(Direction.WEST, weightedUnbakedModel.apply(ROTATE_Y_270))
+                            .register(Direction.DOWN, weightedVariant2.apply(ROTATE_X_180))
+                            .register(Direction.UP, weightedVariant2)
+                            .register(Direction.NORTH, weightedVariant)
+                            .register(Direction.EAST, weightedVariant.apply(ROTATE_Y_90))
+                            .register(Direction.SOUTH, weightedVariant.apply(ROTATE_Y_180))
+                            .register(Direction.WEST, weightedVariant.apply(ROTATE_Y_270))
                     )
             );
     }
 
     private void registerEndPortalFrame() {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(Blocks.END_PORTAL_FRAME));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.END_PORTAL_FRAME, "_filled"));
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getBlockModelId(Blocks.END_PORTAL_FRAME));
+        WeightedVariant weightedVariant2 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.END_PORTAL_FRAME, "_filled"));
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.END_PORTAL_FRAME)
-                    .with(BlockStateVariantMap.models(Properties.EYE).register(false, weightedUnbakedModel).register(true, weightedUnbakedModel2))
+                    .with(BlockStateVariantMap.models(Properties.EYE).register(false, weightedVariant).register(true, weightedVariant2))
                     .coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
     private void registerChorusPlant() {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockSubModelId(Blocks.CHORUS_PLANT, "_side"));
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.CHORUS_PLANT, "_side"));
         ModelVariant modelVariant = createModelVariant(ModelIds.getBlockSubModelId(Blocks.CHORUS_PLANT, "_noside"));
         ModelVariant modelVariant2 = createModelVariant(ModelIds.getBlockSubModelId(Blocks.CHORUS_PLANT, "_noside1"));
         ModelVariant modelVariant3 = createModelVariant(ModelIds.getBlockSubModelId(Blocks.CHORUS_PLANT, "_noside2"));
@@ -1855,15 +1857,15 @@ public class BlockStateModelGenerator {
         this.blockStateCollector
             .accept(
                 MultipartBlockModelDefinitionCreator.create(Blocks.CHORUS_PLANT)
-                    .with(createMultipartConditionBuilder().put(Properties.NORTH, true), weightedUnbakedModel)
-                    .with(createMultipartConditionBuilder().put(Properties.EAST, true), weightedUnbakedModel.apply(ROTATE_Y_90).apply(UV_LOCK))
-                    .with(createMultipartConditionBuilder().put(Properties.SOUTH, true), weightedUnbakedModel.apply(ROTATE_Y_180).apply(UV_LOCK))
-                    .with(createMultipartConditionBuilder().put(Properties.WEST, true), weightedUnbakedModel.apply(ROTATE_Y_270).apply(UV_LOCK))
-                    .with(createMultipartConditionBuilder().put(Properties.UP, true), weightedUnbakedModel.apply(ROTATE_X_270).apply(UV_LOCK))
-                    .with(createMultipartConditionBuilder().put(Properties.DOWN, true), weightedUnbakedModel.apply(ROTATE_X_90).apply(UV_LOCK))
+                    .with(createMultipartConditionBuilder().put(Properties.NORTH, true), weightedVariant)
+                    .with(createMultipartConditionBuilder().put(Properties.EAST, true), weightedVariant.apply(ROTATE_Y_90).apply(UV_LOCK))
+                    .with(createMultipartConditionBuilder().put(Properties.SOUTH, true), weightedVariant.apply(ROTATE_Y_180).apply(UV_LOCK))
+                    .with(createMultipartConditionBuilder().put(Properties.WEST, true), weightedVariant.apply(ROTATE_Y_270).apply(UV_LOCK))
+                    .with(createMultipartConditionBuilder().put(Properties.UP, true), weightedVariant.apply(ROTATE_X_270).apply(UV_LOCK))
+                    .with(createMultipartConditionBuilder().put(Properties.DOWN, true), weightedVariant.apply(ROTATE_X_90).apply(UV_LOCK))
                     .with(
                         createMultipartConditionBuilder().put(Properties.NORTH, false),
-                        new WeightedUnbakedModel(
+                        new WeightedVariant(
                             Pool.of(
                                 new Weighted<>(modelVariant, 2),
                                 new Weighted<>(modelVariant2, 1),
@@ -1874,7 +1876,7 @@ public class BlockStateModelGenerator {
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.EAST, false),
-                        new WeightedUnbakedModel(
+                        new WeightedVariant(
                             Pool.of(
                                 new Weighted<>(modelVariant6.with(ROTATE_Y_90), 1),
                                 new Weighted<>(modelVariant7.with(ROTATE_Y_90), 1),
@@ -1885,7 +1887,7 @@ public class BlockStateModelGenerator {
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.SOUTH, false),
-                        new WeightedUnbakedModel(
+                        new WeightedVariant(
                             Pool.of(
                                 new Weighted<>(modelVariant7.with(ROTATE_Y_180), 1),
                                 new Weighted<>(modelVariant8.with(ROTATE_Y_180), 1),
@@ -1896,7 +1898,7 @@ public class BlockStateModelGenerator {
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.WEST, false),
-                        new WeightedUnbakedModel(
+                        new WeightedVariant(
                             Pool.of(
                                 new Weighted<>(modelVariant8.with(ROTATE_Y_270), 1),
                                 new Weighted<>(modelVariant5.with(ROTATE_Y_270), 2),
@@ -1907,7 +1909,7 @@ public class BlockStateModelGenerator {
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.UP, false),
-                        new WeightedUnbakedModel(
+                        new WeightedVariant(
                             Pool.of(
                                 new Weighted<>(modelVariant5.with(ROTATE_X_270), 2),
                                 new Weighted<>(modelVariant8.with(ROTATE_X_270), 1),
@@ -1918,7 +1920,7 @@ public class BlockStateModelGenerator {
                     )
                     .with(
                         createMultipartConditionBuilder().put(Properties.DOWN, false),
-                        new WeightedUnbakedModel(
+                        new WeightedVariant(
                             Pool.of(
                                 new Weighted<>(modelVariant8.with(ROTATE_X_90), 1),
                                 new Weighted<>(modelVariant7.with(ROTATE_X_90), 1),
@@ -1934,33 +1936,52 @@ public class BlockStateModelGenerator {
         this.blockStateCollector
             .accept(
                 MultipartBlockModelDefinitionCreator.create(Blocks.COMPOSTER)
-                    .with(createModel(TextureMap.getId(Blocks.COMPOSTER)))
-                    .with(createMultipartConditionBuilder().put(Properties.LEVEL_8, 1), createModel(TextureMap.getSubId(Blocks.COMPOSTER, "_contents1")))
-                    .with(createMultipartConditionBuilder().put(Properties.LEVEL_8, 2), createModel(TextureMap.getSubId(Blocks.COMPOSTER, "_contents2")))
-                    .with(createMultipartConditionBuilder().put(Properties.LEVEL_8, 3), createModel(TextureMap.getSubId(Blocks.COMPOSTER, "_contents3")))
-                    .with(createMultipartConditionBuilder().put(Properties.LEVEL_8, 4), createModel(TextureMap.getSubId(Blocks.COMPOSTER, "_contents4")))
-                    .with(createMultipartConditionBuilder().put(Properties.LEVEL_8, 5), createModel(TextureMap.getSubId(Blocks.COMPOSTER, "_contents5")))
-                    .with(createMultipartConditionBuilder().put(Properties.LEVEL_8, 6), createModel(TextureMap.getSubId(Blocks.COMPOSTER, "_contents6")))
-                    .with(createMultipartConditionBuilder().put(Properties.LEVEL_8, 7), createModel(TextureMap.getSubId(Blocks.COMPOSTER, "_contents7")))
-                    .with(createMultipartConditionBuilder().put(Properties.LEVEL_8, 8), createModel(TextureMap.getSubId(Blocks.COMPOSTER, "_contents_ready")))
+                    .with(createWeightedVariant(TextureMap.getId(Blocks.COMPOSTER)))
+                    .with(
+                        createMultipartConditionBuilder().put(Properties.LEVEL_8, 1),
+                        createWeightedVariant(TextureMap.getSubId(Blocks.COMPOSTER, "_contents1"))
+                    )
+                    .with(
+                        createMultipartConditionBuilder().put(Properties.LEVEL_8, 2),
+                        createWeightedVariant(TextureMap.getSubId(Blocks.COMPOSTER, "_contents2"))
+                    )
+                    .with(
+                        createMultipartConditionBuilder().put(Properties.LEVEL_8, 3),
+                        createWeightedVariant(TextureMap.getSubId(Blocks.COMPOSTER, "_contents3"))
+                    )
+                    .with(
+                        createMultipartConditionBuilder().put(Properties.LEVEL_8, 4),
+                        createWeightedVariant(TextureMap.getSubId(Blocks.COMPOSTER, "_contents4"))
+                    )
+                    .with(
+                        createMultipartConditionBuilder().put(Properties.LEVEL_8, 5),
+                        createWeightedVariant(TextureMap.getSubId(Blocks.COMPOSTER, "_contents5"))
+                    )
+                    .with(
+                        createMultipartConditionBuilder().put(Properties.LEVEL_8, 6),
+                        createWeightedVariant(TextureMap.getSubId(Blocks.COMPOSTER, "_contents6"))
+                    )
+                    .with(
+                        createMultipartConditionBuilder().put(Properties.LEVEL_8, 7),
+                        createWeightedVariant(TextureMap.getSubId(Blocks.COMPOSTER, "_contents7"))
+                    )
+                    .with(
+                        createMultipartConditionBuilder().put(Properties.LEVEL_8, 8),
+                        createWeightedVariant(TextureMap.getSubId(Blocks.COMPOSTER, "_contents_ready"))
+                    )
             );
     }
 
     private void registerCopperBulb(Block copperBulbBlock) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.CUBE_ALL.upload(copperBulbBlock, TextureMap.all(copperBulbBlock), this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(this.createSubModel(copperBulbBlock, "_powered", Models.CUBE_ALL, TextureMap::all));
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(this.createSubModel(copperBulbBlock, "_lit", Models.CUBE_ALL, TextureMap::all));
-        WeightedUnbakedModel weightedUnbakedModel4 = createModel(this.createSubModel(copperBulbBlock, "_lit_powered", Models.CUBE_ALL, TextureMap::all));
-        this.blockStateCollector
-            .accept(createCopperBulbBlockState(copperBulbBlock, weightedUnbakedModel, weightedUnbakedModel3, weightedUnbakedModel2, weightedUnbakedModel4));
+        WeightedVariant weightedVariant = createWeightedVariant(Models.CUBE_ALL.upload(copperBulbBlock, TextureMap.all(copperBulbBlock), this.modelCollector));
+        WeightedVariant weightedVariant2 = createWeightedVariant(this.createSubModel(copperBulbBlock, "_powered", Models.CUBE_ALL, TextureMap::all));
+        WeightedVariant weightedVariant3 = createWeightedVariant(this.createSubModel(copperBulbBlock, "_lit", Models.CUBE_ALL, TextureMap::all));
+        WeightedVariant weightedVariant4 = createWeightedVariant(this.createSubModel(copperBulbBlock, "_lit_powered", Models.CUBE_ALL, TextureMap::all));
+        this.blockStateCollector.accept(createCopperBulbBlockState(copperBulbBlock, weightedVariant, weightedVariant3, weightedVariant2, weightedVariant4));
     }
 
     private static BlockModelDefinitionCreator createCopperBulbBlockState(
-        Block block,
-        WeightedUnbakedModel unlitUnpoweredModel,
-        WeightedUnbakedModel litUnpoweredModel,
-        WeightedUnbakedModel unlitPoweredModel,
-        WeightedUnbakedModel litPoweredModel
+        Block block, WeightedVariant unlitUnpoweredModel, WeightedVariant litUnpoweredModel, WeightedVariant unlitPoweredModel, WeightedVariant litPoweredModel
     ) {
         return VariantsBlockModelDefinitionCreator.of(block).with(BlockStateVariantMap.models(Properties.LIT, Properties.POWERED).generate((lit, powered) -> {
             if (lit) {
@@ -1972,18 +1993,18 @@ public class BlockStateModelGenerator {
     }
 
     private void registerWaxedCopperBulb(Block unwaxedCopperBulbBlock, Block waxedCopperBulbBlock) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(unwaxedCopperBulbBlock));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(unwaxedCopperBulbBlock, "_powered"));
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(ModelIds.getBlockSubModelId(unwaxedCopperBulbBlock, "_lit"));
-        WeightedUnbakedModel weightedUnbakedModel4 = createModel(ModelIds.getBlockSubModelId(unwaxedCopperBulbBlock, "_lit_powered"));
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getBlockModelId(unwaxedCopperBulbBlock));
+        WeightedVariant weightedVariant2 = createWeightedVariant(ModelIds.getBlockSubModelId(unwaxedCopperBulbBlock, "_powered"));
+        WeightedVariant weightedVariant3 = createWeightedVariant(ModelIds.getBlockSubModelId(unwaxedCopperBulbBlock, "_lit"));
+        WeightedVariant weightedVariant4 = createWeightedVariant(ModelIds.getBlockSubModelId(unwaxedCopperBulbBlock, "_lit_powered"));
         this.itemModelOutput.acceptAlias(unwaxedCopperBulbBlock.asItem(), waxedCopperBulbBlock.asItem());
         this.blockStateCollector
-            .accept(createCopperBulbBlockState(waxedCopperBulbBlock, weightedUnbakedModel, weightedUnbakedModel3, weightedUnbakedModel2, weightedUnbakedModel4));
+            .accept(createCopperBulbBlockState(waxedCopperBulbBlock, weightedVariant, weightedVariant3, weightedVariant2, weightedVariant4));
     }
 
     private void registerAmethyst(Block block) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.CROSS.upload(block, TextureMap.cross(block), this.modelCollector));
-        this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(block, weightedUnbakedModel).coordinate(UP_DEFAULT_ROTATION_OPERATIONS));
+        WeightedVariant weightedVariant = createWeightedVariant(Models.CROSS.upload(block, TextureMap.cross(block), this.modelCollector));
+        this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(block, weightedVariant).coordinate(UP_DEFAULT_ROTATION_OPERATIONS));
     }
 
     private void registerAmethysts() {
@@ -1994,7 +2015,7 @@ public class BlockStateModelGenerator {
     }
 
     private void registerPointedDripstone() {
-        BlockStateVariantMap.DoubleProperty<WeightedUnbakedModel, Direction, Thickness> doubleProperty = BlockStateVariantMap.models(
+        BlockStateVariantMap.DoubleProperty<WeightedVariant, Direction, Thickness> doubleProperty = BlockStateVariantMap.models(
             Properties.VERTICAL_DIRECTION, Properties.THICKNESS
         );
 
@@ -2009,10 +2030,10 @@ public class BlockStateModelGenerator {
         this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(Blocks.POINTED_DRIPSTONE).with(doubleProperty));
     }
 
-    private WeightedUnbakedModel getDripstoneVariant(Direction direction, Thickness thickness) {
+    private WeightedVariant getDripstoneVariant(Direction direction, Thickness thickness) {
         String string = "_" + direction.asString() + "_" + thickness.asString();
         TextureMap textureMap = TextureMap.cross(TextureMap.getSubId(Blocks.POINTED_DRIPSTONE, string));
-        return createModel(Models.POINTED_DRIPSTONE.upload(Blocks.POINTED_DRIPSTONE, string, textureMap, this.modelCollector));
+        return createWeightedVariant(Models.POINTED_DRIPSTONE.upload(Blocks.POINTED_DRIPSTONE, string, textureMap, this.modelCollector));
     }
 
     private void registerNetherrackBottomCustomTop(Block block) {
@@ -2020,7 +2041,8 @@ public class BlockStateModelGenerator {
             .put(TextureKey.BOTTOM, TextureMap.getId(Blocks.NETHERRACK))
             .put(TextureKey.TOP, TextureMap.getId(block))
             .put(TextureKey.SIDE, TextureMap.getSubId(block, "_side"));
-        this.blockStateCollector.accept(createSingletonBlockState(block, createModel(Models.CUBE_BOTTOM_TOP.upload(block, textureMap, this.modelCollector))));
+        this.blockStateCollector
+            .accept(createSingletonBlockState(block, createWeightedVariant(Models.CUBE_BOTTOM_TOP.upload(block, textureMap, this.modelCollector))));
     }
 
     private void registerDaylightDetector() {
@@ -2034,10 +2056,13 @@ public class BlockStateModelGenerator {
                 VariantsBlockModelDefinitionCreator.of(Blocks.DAYLIGHT_DETECTOR)
                     .with(
                         BlockStateVariantMap.models(Properties.INVERTED)
-                            .register(false, createModel(Models.TEMPLATE_DAYLIGHT_DETECTOR.upload(Blocks.DAYLIGHT_DETECTOR, textureMap, this.modelCollector)))
+                            .register(
+                                false,
+                                createWeightedVariant(Models.TEMPLATE_DAYLIGHT_DETECTOR.upload(Blocks.DAYLIGHT_DETECTOR, textureMap, this.modelCollector))
+                            )
                             .register(
                                 true,
-                                createModel(
+                                createWeightedVariant(
                                     Models.TEMPLATE_DAYLIGHT_DETECTOR
                                         .upload(ModelIds.getBlockSubModelId(Blocks.DAYLIGHT_DETECTOR, "_inverted"), textureMap2, this.modelCollector)
                                 )
@@ -2048,17 +2073,20 @@ public class BlockStateModelGenerator {
 
     private void registerRod(Block block) {
         this.blockStateCollector
-            .accept(VariantsBlockModelDefinitionCreator.of(block, createModel(ModelIds.getBlockModelId(block))).coordinate(UP_DEFAULT_ROTATION_OPERATIONS));
+            .accept(
+                VariantsBlockModelDefinitionCreator.of(block, createWeightedVariant(ModelIds.getBlockModelId(block)))
+                    .coordinate(UP_DEFAULT_ROTATION_OPERATIONS)
+            );
     }
 
     private void registerLightningRod() {
         Block block = Blocks.LIGHTNING_ROD;
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockSubModelId(block, "_on"));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockModelId(block));
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getBlockSubModelId(block, "_on"));
+        WeightedVariant weightedVariant2 = createWeightedVariant(ModelIds.getBlockModelId(block));
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(block)
-                    .with(createBooleanModelMap(Properties.POWERED, weightedUnbakedModel, weightedUnbakedModel2))
+                    .with(createBooleanModelMap(Properties.POWERED, weightedVariant, weightedVariant2))
                     .coordinate(UP_DEFAULT_ROTATION_OPERATIONS)
             );
     }
@@ -2068,19 +2096,19 @@ public class BlockStateModelGenerator {
         TextureMap textureMap2 = new TextureMap()
             .put(TextureKey.DIRT, TextureMap.getId(Blocks.DIRT))
             .put(TextureKey.TOP, TextureMap.getSubId(Blocks.FARMLAND, "_moist"));
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.TEMPLATE_FARMLAND.upload(Blocks.FARMLAND, textureMap, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+        WeightedVariant weightedVariant = createWeightedVariant(Models.TEMPLATE_FARMLAND.upload(Blocks.FARMLAND, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant2 = createWeightedVariant(
             Models.TEMPLATE_FARMLAND.upload(TextureMap.getSubId(Blocks.FARMLAND, "_moist"), textureMap2, this.modelCollector)
         );
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.FARMLAND)
-                    .with(createValueFencedModelMap(Properties.MOISTURE, 7, weightedUnbakedModel2, weightedUnbakedModel))
+                    .with(createValueFencedModelMap(Properties.MOISTURE, 7, weightedVariant2, weightedVariant))
             );
     }
 
-    private WeightedUnbakedModel getFireFloorModels(Block texture) {
-        return createModel(
+    private WeightedVariant getFireFloorModels(Block texture) {
+        return createWeightedVariant(
             createModelVariant(
                 Models.TEMPLATE_FIRE_FLOOR.upload(ModelIds.getBlockSubModelId(texture, "_floor0"), TextureMap.fire0(texture), this.modelCollector)
             ),
@@ -2090,8 +2118,8 @@ public class BlockStateModelGenerator {
         );
     }
 
-    private WeightedUnbakedModel getFireSideModels(Block texture) {
-        return createModel(
+    private WeightedVariant getFireSideModels(Block texture) {
+        return createWeightedVariant(
             createModelVariant(Models.TEMPLATE_FIRE_SIDE.upload(ModelIds.getBlockSubModelId(texture, "_side0"), TextureMap.fire0(texture), this.modelCollector)),
             createModelVariant(Models.TEMPLATE_FIRE_SIDE.upload(ModelIds.getBlockSubModelId(texture, "_side1"), TextureMap.fire1(texture), this.modelCollector)),
             createModelVariant(
@@ -2103,8 +2131,8 @@ public class BlockStateModelGenerator {
         );
     }
 
-    private WeightedUnbakedModel getFireUpModels(Block texture) {
-        return createModel(
+    private WeightedVariant getFireUpModels(Block texture) {
+        return createWeightedVariant(
             createModelVariant(Models.TEMPLATE_FIRE_UP.upload(ModelIds.getBlockSubModelId(texture, "_up0"), TextureMap.fire0(texture), this.modelCollector)),
             createModelVariant(Models.TEMPLATE_FIRE_UP.upload(ModelIds.getBlockSubModelId(texture, "_up1"), TextureMap.fire1(texture), this.modelCollector)),
             createModelVariant(
@@ -2123,73 +2151,68 @@ public class BlockStateModelGenerator {
             .put(Properties.SOUTH, false)
             .put(Properties.WEST, false)
             .put(Properties.UP, false);
-        WeightedUnbakedModel weightedUnbakedModel = this.getFireFloorModels(Blocks.FIRE);
-        WeightedUnbakedModel weightedUnbakedModel2 = this.getFireSideModels(Blocks.FIRE);
-        WeightedUnbakedModel weightedUnbakedModel3 = this.getFireUpModels(Blocks.FIRE);
+        WeightedVariant weightedVariant = this.getFireFloorModels(Blocks.FIRE);
+        WeightedVariant weightedVariant2 = this.getFireSideModels(Blocks.FIRE);
+        WeightedVariant weightedVariant3 = this.getFireUpModels(Blocks.FIRE);
         this.blockStateCollector
             .accept(
                 MultipartBlockModelDefinitionCreator.create(Blocks.FIRE)
-                    .with(multipartModelConditionBuilder, weightedUnbakedModel)
-                    .with(or(createMultipartConditionBuilder().put(Properties.NORTH, true), multipartModelConditionBuilder), weightedUnbakedModel2)
+                    .with(multipartModelConditionBuilder, weightedVariant)
+                    .with(or(createMultipartConditionBuilder().put(Properties.NORTH, true), multipartModelConditionBuilder), weightedVariant2)
+                    .with(or(createMultipartConditionBuilder().put(Properties.EAST, true), multipartModelConditionBuilder), weightedVariant2.apply(ROTATE_Y_90))
                     .with(
-                        or(createMultipartConditionBuilder().put(Properties.EAST, true), multipartModelConditionBuilder),
-                        weightedUnbakedModel2.apply(ROTATE_Y_90)
+                        or(createMultipartConditionBuilder().put(Properties.SOUTH, true), multipartModelConditionBuilder), weightedVariant2.apply(ROTATE_Y_180)
                     )
                     .with(
-                        or(createMultipartConditionBuilder().put(Properties.SOUTH, true), multipartModelConditionBuilder),
-                        weightedUnbakedModel2.apply(ROTATE_Y_180)
+                        or(createMultipartConditionBuilder().put(Properties.WEST, true), multipartModelConditionBuilder), weightedVariant2.apply(ROTATE_Y_270)
                     )
-                    .with(
-                        or(createMultipartConditionBuilder().put(Properties.WEST, true), multipartModelConditionBuilder),
-                        weightedUnbakedModel2.apply(ROTATE_Y_270)
-                    )
-                    .with(createMultipartConditionBuilder().put(Properties.UP, true), weightedUnbakedModel3)
+                    .with(createMultipartConditionBuilder().put(Properties.UP, true), weightedVariant3)
             );
     }
 
     private void registerSoulFire() {
-        WeightedUnbakedModel weightedUnbakedModel = this.getFireFloorModels(Blocks.SOUL_FIRE);
-        WeightedUnbakedModel weightedUnbakedModel2 = this.getFireSideModels(Blocks.SOUL_FIRE);
+        WeightedVariant weightedVariant = this.getFireFloorModels(Blocks.SOUL_FIRE);
+        WeightedVariant weightedVariant2 = this.getFireSideModels(Blocks.SOUL_FIRE);
         this.blockStateCollector
             .accept(
                 MultipartBlockModelDefinitionCreator.create(Blocks.SOUL_FIRE)
-                    .with(weightedUnbakedModel)
-                    .with(weightedUnbakedModel2)
-                    .with(weightedUnbakedModel2.apply(ROTATE_Y_90))
-                    .with(weightedUnbakedModel2.apply(ROTATE_Y_180))
-                    .with(weightedUnbakedModel2.apply(ROTATE_Y_270))
+                    .with(weightedVariant)
+                    .with(weightedVariant2)
+                    .with(weightedVariant2.apply(ROTATE_Y_90))
+                    .with(weightedVariant2.apply(ROTATE_Y_180))
+                    .with(weightedVariant2.apply(ROTATE_Y_270))
             );
     }
 
     private void registerLantern(Block lantern) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(TexturedModel.TEMPLATE_LANTERN.upload(lantern, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(TexturedModel.TEMPLATE_HANGING_LANTERN.upload(lantern, this.modelCollector));
+        WeightedVariant weightedVariant = createWeightedVariant(TexturedModel.TEMPLATE_LANTERN.upload(lantern, this.modelCollector));
+        WeightedVariant weightedVariant2 = createWeightedVariant(TexturedModel.TEMPLATE_HANGING_LANTERN.upload(lantern, this.modelCollector));
         this.registerItemModel(lantern.asItem());
         this.blockStateCollector
-            .accept(
-                VariantsBlockModelDefinitionCreator.of(lantern).with(createBooleanModelMap(Properties.HANGING, weightedUnbakedModel2, weightedUnbakedModel))
-            );
+            .accept(VariantsBlockModelDefinitionCreator.of(lantern).with(createBooleanModelMap(Properties.HANGING, weightedVariant2, weightedVariant)));
     }
 
     private void registerMuddyMangroveRoots() {
         TextureMap textureMap = TextureMap.sideEnd(
             TextureMap.getSubId(Blocks.MUDDY_MANGROVE_ROOTS, "_side"), TextureMap.getSubId(Blocks.MUDDY_MANGROVE_ROOTS, "_top")
         );
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.CUBE_COLUMN.upload(Blocks.MUDDY_MANGROVE_ROOTS, textureMap, this.modelCollector));
-        this.blockStateCollector.accept(createAxisRotatedBlockState(Blocks.MUDDY_MANGROVE_ROOTS, weightedUnbakedModel));
+        WeightedVariant weightedVariant = createWeightedVariant(Models.CUBE_COLUMN.upload(Blocks.MUDDY_MANGROVE_ROOTS, textureMap, this.modelCollector));
+        this.blockStateCollector.accept(createAxisRotatedBlockState(Blocks.MUDDY_MANGROVE_ROOTS, weightedVariant));
     }
 
     private void registerMangrovePropagule() {
         this.registerItemModel(Items.MANGROVE_PROPAGULE);
         Block block = Blocks.MANGROVE_PROPAGULE;
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(block));
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getBlockModelId(block));
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.MANGROVE_PROPAGULE)
                     .with(
                         BlockStateVariantMap.models(PropaguleBlock.HANGING, PropaguleBlock.AGE)
                             .generate(
-                                (boolean_, integer) -> boolean_ ? createModel(ModelIds.getBlockSubModelId(block, "_hanging_" + integer)) : weightedUnbakedModel
+                                (boolean_, integer) -> boolean_
+                                    ? createWeightedVariant(ModelIds.getBlockSubModelId(block, "_hanging_" + integer))
+                                    : weightedVariant
                             )
                     )
             );
@@ -2201,10 +2224,10 @@ public class BlockStateModelGenerator {
                 VariantsBlockModelDefinitionCreator.of(Blocks.FROSTED_ICE)
                     .with(
                         BlockStateVariantMap.models(Properties.AGE_3)
-                            .register(0, createModel(this.createSubModel(Blocks.FROSTED_ICE, "_0", Models.CUBE_ALL, TextureMap::all)))
-                            .register(1, createModel(this.createSubModel(Blocks.FROSTED_ICE, "_1", Models.CUBE_ALL, TextureMap::all)))
-                            .register(2, createModel(this.createSubModel(Blocks.FROSTED_ICE, "_2", Models.CUBE_ALL, TextureMap::all)))
-                            .register(3, createModel(this.createSubModel(Blocks.FROSTED_ICE, "_3", Models.CUBE_ALL, TextureMap::all)))
+                            .register(0, createWeightedVariant(this.createSubModel(Blocks.FROSTED_ICE, "_0", Models.CUBE_ALL, TextureMap::all)))
+                            .register(1, createWeightedVariant(this.createSubModel(Blocks.FROSTED_ICE, "_1", Models.CUBE_ALL, TextureMap::all)))
+                            .register(2, createWeightedVariant(this.createSubModel(Blocks.FROSTED_ICE, "_2", Models.CUBE_ALL, TextureMap::all)))
+                            .register(3, createWeightedVariant(this.createSubModel(Blocks.FROSTED_ICE, "_3", Models.CUBE_ALL, TextureMap::all)))
                     )
             );
     }
@@ -2216,11 +2239,11 @@ public class BlockStateModelGenerator {
             .inherit(TextureKey.BOTTOM, TextureKey.PARTICLE)
             .put(TextureKey.TOP, TextureMap.getSubId(Blocks.GRASS_BLOCK, "_top"))
             .put(TextureKey.SIDE, TextureMap.getSubId(Blocks.GRASS_BLOCK, "_snow"));
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.CUBE_BOTTOM_TOP.upload(Blocks.GRASS_BLOCK, "_snow", textureMap, this.modelCollector));
+        WeightedVariant weightedVariant = createWeightedVariant(Models.CUBE_BOTTOM_TOP.upload(Blocks.GRASS_BLOCK, "_snow", textureMap, this.modelCollector));
         Identifier identifier2 = ModelIds.getBlockModelId(Blocks.GRASS_BLOCK);
-        this.registerTopSoil(Blocks.GRASS_BLOCK, modelWithYRotation(createModelVariant(identifier2)), weightedUnbakedModel);
+        this.registerTopSoil(Blocks.GRASS_BLOCK, modelWithYRotation(createModelVariant(identifier2)), weightedVariant);
         this.registerTintedItemModel(Blocks.GRASS_BLOCK, identifier2, new GrassTintSource());
-        WeightedUnbakedModel weightedUnbakedModel2 = modelWithYRotation(
+        WeightedVariant weightedVariant2 = modelWithYRotation(
             createModelVariant(
                 TexturedModel.CUBE_BOTTOM_TOP
                     .get(Blocks.MYCELIUM)
@@ -2228,8 +2251,8 @@ public class BlockStateModelGenerator {
                     .upload(Blocks.MYCELIUM, this.modelCollector)
             )
         );
-        this.registerTopSoil(Blocks.MYCELIUM, weightedUnbakedModel2, weightedUnbakedModel);
-        WeightedUnbakedModel weightedUnbakedModel3 = modelWithYRotation(
+        this.registerTopSoil(Blocks.MYCELIUM, weightedVariant2, weightedVariant);
+        WeightedVariant weightedVariant3 = modelWithYRotation(
             createModelVariant(
                 TexturedModel.CUBE_BOTTOM_TOP
                     .get(Blocks.PODZOL)
@@ -2237,14 +2260,14 @@ public class BlockStateModelGenerator {
                     .upload(Blocks.PODZOL, this.modelCollector)
             )
         );
-        this.registerTopSoil(Blocks.PODZOL, weightedUnbakedModel3, weightedUnbakedModel);
+        this.registerTopSoil(Blocks.PODZOL, weightedVariant3, weightedVariant);
     }
 
-    private void registerTopSoil(Block topSoil, WeightedUnbakedModel weightedUnbakedModel, WeightedUnbakedModel snowyVariant) {
+    private void registerTopSoil(Block topSoil, WeightedVariant weightedVariant, WeightedVariant snowyVariant) {
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(topSoil)
-                    .with(BlockStateVariantMap.models(Properties.SNOWY).register(true, snowyVariant).register(false, weightedUnbakedModel))
+                    .with(BlockStateVariantMap.models(Properties.SNOWY).register(true, snowyVariant).register(false, weightedVariant))
             );
     }
 
@@ -2255,9 +2278,9 @@ public class BlockStateModelGenerator {
                 VariantsBlockModelDefinitionCreator.of(Blocks.COCOA)
                     .with(
                         BlockStateVariantMap.models(Properties.AGE_2)
-                            .register(0, createModel(ModelIds.getBlockSubModelId(Blocks.COCOA, "_stage0")))
-                            .register(1, createModel(ModelIds.getBlockSubModelId(Blocks.COCOA, "_stage1")))
-                            .register(2, createModel(ModelIds.getBlockSubModelId(Blocks.COCOA, "_stage2")))
+                            .register(0, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.COCOA, "_stage0")))
+                            .register(1, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.COCOA, "_stage1")))
+                            .register(2, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.COCOA, "_stage2")))
                     )
                     .coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
@@ -2270,29 +2293,29 @@ public class BlockStateModelGenerator {
 
     private void registerWeightedPressurePlate(Block weightedPressurePlate, Block textureSource) {
         TextureMap textureMap = TextureMap.texture(textureSource);
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.PRESSURE_PLATE_UP.upload(weightedPressurePlate, textureMap, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.PRESSURE_PLATE_DOWN.upload(weightedPressurePlate, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant = createWeightedVariant(Models.PRESSURE_PLATE_UP.upload(weightedPressurePlate, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant2 = createWeightedVariant(Models.PRESSURE_PLATE_DOWN.upload(weightedPressurePlate, textureMap, this.modelCollector));
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(weightedPressurePlate)
-                    .with(createValueFencedModelMap(Properties.POWER, 1, weightedUnbakedModel2, weightedUnbakedModel))
+                    .with(createValueFencedModelMap(Properties.POWER, 1, weightedVariant2, weightedVariant))
             );
     }
 
     private void registerHopper() {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(Blocks.HOPPER));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.HOPPER, "_side"));
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getBlockModelId(Blocks.HOPPER));
+        WeightedVariant weightedVariant2 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.HOPPER, "_side"));
         this.registerItemModel(Items.HOPPER);
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.HOPPER)
                     .with(
                         BlockStateVariantMap.models(Properties.HOPPER_FACING)
-                            .register(Direction.DOWN, weightedUnbakedModel)
-                            .register(Direction.NORTH, weightedUnbakedModel2)
-                            .register(Direction.EAST, weightedUnbakedModel2.apply(ROTATE_Y_90))
-                            .register(Direction.SOUTH, weightedUnbakedModel2.apply(ROTATE_Y_180))
-                            .register(Direction.WEST, weightedUnbakedModel2.apply(ROTATE_Y_270))
+                            .register(Direction.DOWN, weightedVariant)
+                            .register(Direction.NORTH, weightedVariant2)
+                            .register(Direction.EAST, weightedVariant2.apply(ROTATE_Y_90))
+                            .register(Direction.SOUTH, weightedVariant2.apply(ROTATE_Y_180))
+                            .register(Direction.WEST, weightedVariant2.apply(ROTATE_Y_270))
                     )
             );
     }
@@ -2301,29 +2324,29 @@ public class BlockStateModelGenerator {
      * Used for a block that shares a block model with another block, for example waxed copper or infested stone bricks.
      */
     private void registerParented(Block modelSource, Block child) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(modelSource));
-        this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(child, weightedUnbakedModel));
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getBlockModelId(modelSource));
+        this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(child, weightedVariant));
         this.itemModelOutput.acceptAlias(modelSource.asItem(), child.asItem());
     }
 
     private void registerIronBars() {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_post_ends"));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_post"));
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_cap"));
-        WeightedUnbakedModel weightedUnbakedModel4 = createModel(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_cap_alt"));
-        WeightedUnbakedModel weightedUnbakedModel5 = createModel(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_side"));
-        WeightedUnbakedModel weightedUnbakedModel6 = createModel(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_side_alt"));
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_post_ends"));
+        WeightedVariant weightedVariant2 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_post"));
+        WeightedVariant weightedVariant3 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_cap"));
+        WeightedVariant weightedVariant4 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_cap_alt"));
+        WeightedVariant weightedVariant5 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_side"));
+        WeightedVariant weightedVariant6 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_side_alt"));
         this.blockStateCollector
             .accept(
                 MultipartBlockModelDefinitionCreator.create(Blocks.IRON_BARS)
-                    .with(weightedUnbakedModel)
+                    .with(weightedVariant)
                     .with(
                         createMultipartConditionBuilder()
                             .put(Properties.NORTH, false)
                             .put(Properties.EAST, false)
                             .put(Properties.SOUTH, false)
                             .put(Properties.WEST, false),
-                        weightedUnbakedModel2
+                        weightedVariant2
                     )
                     .with(
                         createMultipartConditionBuilder()
@@ -2331,7 +2354,7 @@ public class BlockStateModelGenerator {
                             .put(Properties.EAST, false)
                             .put(Properties.SOUTH, false)
                             .put(Properties.WEST, false),
-                        weightedUnbakedModel3
+                        weightedVariant3
                     )
                     .with(
                         createMultipartConditionBuilder()
@@ -2339,7 +2362,7 @@ public class BlockStateModelGenerator {
                             .put(Properties.EAST, true)
                             .put(Properties.SOUTH, false)
                             .put(Properties.WEST, false),
-                        weightedUnbakedModel3.apply(ROTATE_Y_90)
+                        weightedVariant3.apply(ROTATE_Y_90)
                     )
                     .with(
                         createMultipartConditionBuilder()
@@ -2347,7 +2370,7 @@ public class BlockStateModelGenerator {
                             .put(Properties.EAST, false)
                             .put(Properties.SOUTH, true)
                             .put(Properties.WEST, false),
-                        weightedUnbakedModel4
+                        weightedVariant4
                     )
                     .with(
                         createMultipartConditionBuilder()
@@ -2355,12 +2378,12 @@ public class BlockStateModelGenerator {
                             .put(Properties.EAST, false)
                             .put(Properties.SOUTH, false)
                             .put(Properties.WEST, true),
-                        weightedUnbakedModel4.apply(ROTATE_Y_90)
+                        weightedVariant4.apply(ROTATE_Y_90)
                     )
-                    .with(createMultipartConditionBuilder().put(Properties.NORTH, true), weightedUnbakedModel5)
-                    .with(createMultipartConditionBuilder().put(Properties.EAST, true), weightedUnbakedModel5.apply(ROTATE_Y_90))
-                    .with(createMultipartConditionBuilder().put(Properties.SOUTH, true), weightedUnbakedModel6)
-                    .with(createMultipartConditionBuilder().put(Properties.WEST, true), weightedUnbakedModel6.apply(ROTATE_Y_90))
+                    .with(createMultipartConditionBuilder().put(Properties.NORTH, true), weightedVariant5)
+                    .with(createMultipartConditionBuilder().put(Properties.EAST, true), weightedVariant5.apply(ROTATE_Y_90))
+                    .with(createMultipartConditionBuilder().put(Properties.SOUTH, true), weightedVariant6)
+                    .with(createMultipartConditionBuilder().put(Properties.WEST, true), weightedVariant6.apply(ROTATE_Y_90))
             );
         this.registerItemModel(Blocks.IRON_BARS);
     }
@@ -2368,19 +2391,19 @@ public class BlockStateModelGenerator {
     private void registerNorthDefaultHorizontalRotation(Block block) {
         this.blockStateCollector
             .accept(
-                VariantsBlockModelDefinitionCreator.of(block, createModel(ModelIds.getBlockModelId(block)))
+                VariantsBlockModelDefinitionCreator.of(block, createWeightedVariant(ModelIds.getBlockModelId(block)))
                     .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
     private void registerLever() {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(Blocks.LEVER));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.LEVER, "_on"));
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getBlockModelId(Blocks.LEVER));
+        WeightedVariant weightedVariant2 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.LEVER, "_on"));
         this.registerItemModel(Blocks.LEVER);
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.LEVER)
-                    .with(createBooleanModelMap(Properties.POWERED, weightedUnbakedModel, weightedUnbakedModel2))
+                    .with(createBooleanModelMap(Properties.POWERED, weightedVariant, weightedVariant2))
                     .coordinate(
                         BlockStateVariantMap.operations(Properties.BLOCK_FACE, Properties.HORIZONTAL_FACING)
                             .register(BlockFace.CEILING, Direction.NORTH, ROTATE_X_180.then(ROTATE_Y_180))
@@ -2408,7 +2431,7 @@ public class BlockStateModelGenerator {
 
     private void registerFrogspawn() {
         this.registerItemModel(Blocks.FROGSPAWN);
-        this.blockStateCollector.accept(createSingletonBlockState(Blocks.FROGSPAWN, createModel(ModelIds.getBlockModelId(Blocks.FROGSPAWN))));
+        this.blockStateCollector.accept(createSingletonBlockState(Blocks.FROGSPAWN, createWeightedVariant(ModelIds.getBlockModelId(Blocks.FROGSPAWN))));
     }
 
     private void registerNetherPortal() {
@@ -2417,8 +2440,8 @@ public class BlockStateModelGenerator {
                 VariantsBlockModelDefinitionCreator.of(Blocks.NETHER_PORTAL)
                     .with(
                         BlockStateVariantMap.models(Properties.HORIZONTAL_AXIS)
-                            .register(Direction.Axis.X, createModel(ModelIds.getBlockSubModelId(Blocks.NETHER_PORTAL, "_ns")))
-                            .register(Direction.Axis.Z, createModel(ModelIds.getBlockSubModelId(Blocks.NETHER_PORTAL, "_ew")))
+                            .register(Direction.Axis.X, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.NETHER_PORTAL, "_ns")))
+                            .register(Direction.Axis.Z, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.NETHER_PORTAL, "_ew")))
                     )
             );
     }
@@ -2429,7 +2452,7 @@ public class BlockStateModelGenerator {
             .accept(
                 VariantsBlockModelDefinitionCreator.of(
                     Blocks.NETHERRACK,
-                    createModel(
+                    createWeightedVariant(
                         modelVariant,
                         modelVariant.with(ROTATE_X_90),
                         modelVariant.with(ROTATE_X_180),
@@ -2452,12 +2475,12 @@ public class BlockStateModelGenerator {
     }
 
     private void registerObserver() {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(Blocks.OBSERVER));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.OBSERVER, "_on"));
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getBlockModelId(Blocks.OBSERVER));
+        WeightedVariant weightedVariant2 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.OBSERVER, "_on"));
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.OBSERVER)
-                    .with(createBooleanModelMap(Properties.POWERED, weightedUnbakedModel2, weightedUnbakedModel))
+                    .with(createBooleanModelMap(Properties.POWERED, weightedVariant2, weightedVariant))
                     .coordinate(NORTH_DEFAULT_ROTATION_OPERATIONS)
             );
     }
@@ -2470,9 +2493,9 @@ public class BlockStateModelGenerator {
         Identifier identifier2 = TextureMap.getSubId(Blocks.PISTON, "_top");
         TextureMap textureMap2 = textureMap.copyAndAdd(TextureKey.PLATFORM, identifier);
         TextureMap textureMap3 = textureMap.copyAndAdd(TextureKey.PLATFORM, identifier2);
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockSubModelId(Blocks.PISTON, "_base"));
-        this.registerPiston(Blocks.PISTON, weightedUnbakedModel, textureMap3);
-        this.registerPiston(Blocks.STICKY_PISTON, weightedUnbakedModel, textureMap2);
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.PISTON, "_base"));
+        this.registerPiston(Blocks.PISTON, weightedVariant, textureMap3);
+        this.registerPiston(Blocks.STICKY_PISTON, weightedVariant, textureMap2);
         Identifier identifier3 = Models.CUBE_BOTTOM_TOP
             .upload(Blocks.PISTON, "_inventory", textureMap.copyAndAdd(TextureKey.TOP, identifier2), this.modelCollector);
         Identifier identifier4 = Models.CUBE_BOTTOM_TOP
@@ -2481,12 +2504,12 @@ public class BlockStateModelGenerator {
         this.registerParentedItemModel(Blocks.STICKY_PISTON, identifier4);
     }
 
-    private void registerPiston(Block piston, WeightedUnbakedModel weightedUnbakedModel, TextureMap textures) {
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.TEMPLATE_PISTON.upload(piston, textures, this.modelCollector));
+    private void registerPiston(Block piston, WeightedVariant weightedVariant, TextureMap textures) {
+        WeightedVariant weightedVariant2 = createWeightedVariant(Models.TEMPLATE_PISTON.upload(piston, textures, this.modelCollector));
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(piston)
-                    .with(createBooleanModelMap(Properties.EXTENDED, weightedUnbakedModel, weightedUnbakedModel2))
+                    .with(createBooleanModelMap(Properties.EXTENDED, weightedVariant, weightedVariant2))
                     .coordinate(NORTH_DEFAULT_ROTATION_OPERATIONS)
             );
     }
@@ -2505,22 +2528,24 @@ public class BlockStateModelGenerator {
                             .register(
                                 false,
                                 PistonType.DEFAULT,
-                                createModel(Models.TEMPLATE_PISTON_HEAD.upload(Blocks.PISTON, "_head", textureMap3, this.modelCollector))
+                                createWeightedVariant(Models.TEMPLATE_PISTON_HEAD.upload(Blocks.PISTON, "_head", textureMap3, this.modelCollector))
                             )
                             .register(
                                 false,
                                 PistonType.STICKY,
-                                createModel(Models.TEMPLATE_PISTON_HEAD.upload(Blocks.PISTON, "_head_sticky", textureMap2, this.modelCollector))
+                                createWeightedVariant(Models.TEMPLATE_PISTON_HEAD.upload(Blocks.PISTON, "_head_sticky", textureMap2, this.modelCollector))
                             )
                             .register(
                                 true,
                                 PistonType.DEFAULT,
-                                createModel(Models.TEMPLATE_PISTON_HEAD_SHORT.upload(Blocks.PISTON, "_head_short", textureMap3, this.modelCollector))
+                                createWeightedVariant(Models.TEMPLATE_PISTON_HEAD_SHORT.upload(Blocks.PISTON, "_head_short", textureMap3, this.modelCollector))
                             )
                             .register(
                                 true,
                                 PistonType.STICKY,
-                                createModel(Models.TEMPLATE_PISTON_HEAD_SHORT.upload(Blocks.PISTON, "_head_short_sticky", textureMap2, this.modelCollector))
+                                createWeightedVariant(
+                                    Models.TEMPLATE_PISTON_HEAD_SHORT.upload(Blocks.PISTON, "_head_short_sticky", textureMap2, this.modelCollector)
+                                )
                             )
                     )
                     .coordinate(NORTH_DEFAULT_ROTATION_OPERATIONS)
@@ -2536,18 +2561,18 @@ public class BlockStateModelGenerator {
         TextureMap textureMap5 = TextureMap.trialSpawner(block, "_side_active_ominous", "_top_active_ominous");
         TextureMap textureMap6 = TextureMap.trialSpawner(block, "_side_active_ominous", "_top_ejecting_reward_ominous");
         Identifier identifier = Models.CUBE_BOTTOM_TOP_INNER_FACES.upload(block, textureMap, this.modelCollector);
-        WeightedUnbakedModel weightedUnbakedModel = createModel(identifier);
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.CUBE_BOTTOM_TOP_INNER_FACES.upload(block, "_active", textureMap2, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(
+        WeightedVariant weightedVariant = createWeightedVariant(identifier);
+        WeightedVariant weightedVariant2 = createWeightedVariant(Models.CUBE_BOTTOM_TOP_INNER_FACES.upload(block, "_active", textureMap2, this.modelCollector));
+        WeightedVariant weightedVariant3 = createWeightedVariant(
             Models.CUBE_BOTTOM_TOP_INNER_FACES.upload(block, "_ejecting_reward", textureMap3, this.modelCollector)
         );
-        WeightedUnbakedModel weightedUnbakedModel4 = createModel(
+        WeightedVariant weightedVariant4 = createWeightedVariant(
             Models.CUBE_BOTTOM_TOP_INNER_FACES.upload(block, "_inactive_ominous", textureMap4, this.modelCollector)
         );
-        WeightedUnbakedModel weightedUnbakedModel5 = createModel(
+        WeightedVariant weightedVariant5 = createWeightedVariant(
             Models.CUBE_BOTTOM_TOP_INNER_FACES.upload(block, "_active_ominous", textureMap5, this.modelCollector)
         );
-        WeightedUnbakedModel weightedUnbakedModel6 = createModel(
+        WeightedVariant weightedVariant6 = createWeightedVariant(
             Models.CUBE_BOTTOM_TOP_INNER_FACES.upload(block, "_ejecting_reward_ominous", textureMap6, this.modelCollector)
         );
         this.registerParentedItemModel(block, identifier);
@@ -2556,9 +2581,9 @@ public class BlockStateModelGenerator {
                 VariantsBlockModelDefinitionCreator.of(block)
                     .with(BlockStateVariantMap.models(Properties.TRIAL_SPAWNER_STATE, Properties.OMINOUS).generate((trialSpawnerState, boolean_) -> {
                         return switch (trialSpawnerState) {
-                            case INACTIVE, COOLDOWN -> boolean_ ? weightedUnbakedModel4 : weightedUnbakedModel;
-                            case WAITING_FOR_PLAYERS, ACTIVE, WAITING_FOR_REWARD_EJECTION -> boolean_ ? weightedUnbakedModel5 : weightedUnbakedModel2;
-                            case EJECTING_REWARD -> boolean_ ? weightedUnbakedModel6 : weightedUnbakedModel3;
+                            case INACTIVE, COOLDOWN -> boolean_ ? weightedVariant4 : weightedVariant;
+                            case WAITING_FOR_PLAYERS, ACTIVE, WAITING_FOR_REWARD_EJECTION -> boolean_ ? weightedVariant5 : weightedVariant2;
+                            case EJECTING_REWARD -> boolean_ ? weightedVariant6 : weightedVariant3;
                         };
                     }))
             );
@@ -2571,18 +2596,18 @@ public class BlockStateModelGenerator {
         TextureMap textureMap3 = TextureMap.vault(block, "_front_ejecting", "_side_on", "_top", "_bottom");
         TextureMap textureMap4 = TextureMap.vault(block, "_front_ejecting", "_side_on", "_top_ejecting", "_bottom");
         Identifier identifier = Models.TEMPLATE_VAULT.upload(block, textureMap, this.modelCollector);
-        WeightedUnbakedModel weightedUnbakedModel = createModel(identifier);
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.TEMPLATE_VAULT.upload(block, "_active", textureMap2, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(Models.TEMPLATE_VAULT.upload(block, "_unlocking", textureMap3, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel4 = createModel(Models.TEMPLATE_VAULT.upload(block, "_ejecting_reward", textureMap4, this.modelCollector));
+        WeightedVariant weightedVariant = createWeightedVariant(identifier);
+        WeightedVariant weightedVariant2 = createWeightedVariant(Models.TEMPLATE_VAULT.upload(block, "_active", textureMap2, this.modelCollector));
+        WeightedVariant weightedVariant3 = createWeightedVariant(Models.TEMPLATE_VAULT.upload(block, "_unlocking", textureMap3, this.modelCollector));
+        WeightedVariant weightedVariant4 = createWeightedVariant(Models.TEMPLATE_VAULT.upload(block, "_ejecting_reward", textureMap4, this.modelCollector));
         TextureMap textureMap5 = TextureMap.vault(block, "_front_off_ominous", "_side_off_ominous", "_top_ominous", "_bottom_ominous");
         TextureMap textureMap6 = TextureMap.vault(block, "_front_on_ominous", "_side_on_ominous", "_top_ominous", "_bottom_ominous");
         TextureMap textureMap7 = TextureMap.vault(block, "_front_ejecting_ominous", "_side_on_ominous", "_top_ominous", "_bottom_ominous");
         TextureMap textureMap8 = TextureMap.vault(block, "_front_ejecting_ominous", "_side_on_ominous", "_top_ejecting_ominous", "_bottom_ominous");
-        WeightedUnbakedModel weightedUnbakedModel5 = createModel(Models.TEMPLATE_VAULT.upload(block, "_ominous", textureMap5, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel6 = createModel(Models.TEMPLATE_VAULT.upload(block, "_active_ominous", textureMap6, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel7 = createModel(Models.TEMPLATE_VAULT.upload(block, "_unlocking_ominous", textureMap7, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel8 = createModel(
+        WeightedVariant weightedVariant5 = createWeightedVariant(Models.TEMPLATE_VAULT.upload(block, "_ominous", textureMap5, this.modelCollector));
+        WeightedVariant weightedVariant6 = createWeightedVariant(Models.TEMPLATE_VAULT.upload(block, "_active_ominous", textureMap6, this.modelCollector));
+        WeightedVariant weightedVariant7 = createWeightedVariant(Models.TEMPLATE_VAULT.upload(block, "_unlocking_ominous", textureMap7, this.modelCollector));
+        WeightedVariant weightedVariant8 = createWeightedVariant(
             Models.TEMPLATE_VAULT.upload(block, "_ejecting_reward_ominous", textureMap8, this.modelCollector)
         );
         this.registerParentedItemModel(block, identifier);
@@ -2591,10 +2616,10 @@ public class BlockStateModelGenerator {
                 VariantsBlockModelDefinitionCreator.of(block)
                     .with(BlockStateVariantMap.models(VaultBlock.VAULT_STATE, VaultBlock.OMINOUS).generate((vaultState, boolean_) -> {
                         return switch (vaultState) {
-                            case INACTIVE -> boolean_ ? weightedUnbakedModel5 : weightedUnbakedModel;
-                            case ACTIVE -> boolean_ ? weightedUnbakedModel6 : weightedUnbakedModel2;
-                            case UNLOCKING -> boolean_ ? weightedUnbakedModel7 : weightedUnbakedModel3;
-                            case EJECTING -> boolean_ ? weightedUnbakedModel8 : weightedUnbakedModel4;
+                            case INACTIVE -> boolean_ ? weightedVariant5 : weightedVariant;
+                            case ACTIVE -> boolean_ ? weightedVariant6 : weightedVariant2;
+                            case UNLOCKING -> boolean_ ? weightedVariant7 : weightedVariant3;
+                            case EJECTING -> boolean_ ? weightedVariant8 : weightedVariant4;
                         };
                     }))
                     .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
@@ -2603,8 +2628,8 @@ public class BlockStateModelGenerator {
 
     private void registerSculkSensor() {
         Identifier identifier = ModelIds.getBlockSubModelId(Blocks.SCULK_SENSOR, "_inactive");
-        WeightedUnbakedModel weightedUnbakedModel = createModel(identifier);
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.SCULK_SENSOR, "_active"));
+        WeightedVariant weightedVariant = createWeightedVariant(identifier);
+        WeightedVariant weightedVariant2 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.SCULK_SENSOR, "_active"));
         this.registerParentedItemModel(Blocks.SCULK_SENSOR, identifier);
         this.blockStateCollector
             .accept(
@@ -2613,8 +2638,8 @@ public class BlockStateModelGenerator {
                         BlockStateVariantMap.models(Properties.SCULK_SENSOR_PHASE)
                             .generate(
                                 sculkSensorPhase -> sculkSensorPhase != SculkSensorPhase.ACTIVE && sculkSensorPhase != SculkSensorPhase.COOLDOWN
-                                    ? weightedUnbakedModel
-                                    : weightedUnbakedModel2
+                                    ? weightedVariant
+                                    : weightedVariant2
                             )
                     )
             );
@@ -2622,8 +2647,8 @@ public class BlockStateModelGenerator {
 
     private void registerCalibratedSculkSensor() {
         Identifier identifier = ModelIds.getBlockSubModelId(Blocks.CALIBRATED_SCULK_SENSOR, "_inactive");
-        WeightedUnbakedModel weightedUnbakedModel = createModel(identifier);
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.CALIBRATED_SCULK_SENSOR, "_active"));
+        WeightedVariant weightedVariant = createWeightedVariant(identifier);
+        WeightedVariant weightedVariant2 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.CALIBRATED_SCULK_SENSOR, "_active"));
         this.registerParentedItemModel(Blocks.CALIBRATED_SCULK_SENSOR, identifier);
         this.blockStateCollector
             .accept(
@@ -2632,8 +2657,8 @@ public class BlockStateModelGenerator {
                         BlockStateVariantMap.models(Properties.SCULK_SENSOR_PHASE)
                             .generate(
                                 sculkSensorPhase -> sculkSensorPhase != SculkSensorPhase.ACTIVE && sculkSensorPhase != SculkSensorPhase.COOLDOWN
-                                    ? weightedUnbakedModel
-                                    : weightedUnbakedModel2
+                                    ? weightedVariant
+                                    : weightedVariant2
                             )
                     )
                     .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
@@ -2642,63 +2667,61 @@ public class BlockStateModelGenerator {
 
     private void registerSculkShrieker() {
         Identifier identifier = Models.TEMPLATE_SCULK_SHRIEKER.upload(Blocks.SCULK_SHRIEKER, TextureMap.sculkShrieker(false), this.modelCollector);
-        WeightedUnbakedModel weightedUnbakedModel = createModel(identifier);
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+        WeightedVariant weightedVariant = createWeightedVariant(identifier);
+        WeightedVariant weightedVariant2 = createWeightedVariant(
             Models.TEMPLATE_SCULK_SHRIEKER.upload(Blocks.SCULK_SHRIEKER, "_can_summon", TextureMap.sculkShrieker(true), this.modelCollector)
         );
         this.registerParentedItemModel(Blocks.SCULK_SHRIEKER, identifier);
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.SCULK_SHRIEKER)
-                    .with(createBooleanModelMap(Properties.CAN_SUMMON, weightedUnbakedModel2, weightedUnbakedModel))
+                    .with(createBooleanModelMap(Properties.CAN_SUMMON, weightedVariant2, weightedVariant))
             );
     }
 
     private void registerScaffolding() {
         Identifier identifier = ModelIds.getBlockSubModelId(Blocks.SCAFFOLDING, "_stable");
-        WeightedUnbakedModel weightedUnbakedModel = createModel(identifier);
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(ModelIds.getBlockSubModelId(Blocks.SCAFFOLDING, "_unstable"));
+        WeightedVariant weightedVariant = createWeightedVariant(identifier);
+        WeightedVariant weightedVariant2 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.SCAFFOLDING, "_unstable"));
         this.registerParentedItemModel(Blocks.SCAFFOLDING, identifier);
         this.blockStateCollector
             .accept(
-                VariantsBlockModelDefinitionCreator.of(Blocks.SCAFFOLDING)
-                    .with(createBooleanModelMap(Properties.BOTTOM, weightedUnbakedModel2, weightedUnbakedModel))
+                VariantsBlockModelDefinitionCreator.of(Blocks.SCAFFOLDING).with(createBooleanModelMap(Properties.BOTTOM, weightedVariant2, weightedVariant))
             );
     }
 
     private void registerCaveVines() {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(this.createSubModel(Blocks.CAVE_VINES, "", Models.CROSS, TextureMap::cross));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(this.createSubModel(Blocks.CAVE_VINES, "_lit", Models.CROSS, TextureMap::cross));
+        WeightedVariant weightedVariant = createWeightedVariant(this.createSubModel(Blocks.CAVE_VINES, "", Models.CROSS, TextureMap::cross));
+        WeightedVariant weightedVariant2 = createWeightedVariant(this.createSubModel(Blocks.CAVE_VINES, "_lit", Models.CROSS, TextureMap::cross));
         this.blockStateCollector
             .accept(
-                VariantsBlockModelDefinitionCreator.of(Blocks.CAVE_VINES)
-                    .with(createBooleanModelMap(Properties.BERRIES, weightedUnbakedModel2, weightedUnbakedModel))
+                VariantsBlockModelDefinitionCreator.of(Blocks.CAVE_VINES).with(createBooleanModelMap(Properties.BERRIES, weightedVariant2, weightedVariant))
             );
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(this.createSubModel(Blocks.CAVE_VINES_PLANT, "", Models.CROSS, TextureMap::cross));
-        WeightedUnbakedModel weightedUnbakedModel4 = createModel(this.createSubModel(Blocks.CAVE_VINES_PLANT, "_lit", Models.CROSS, TextureMap::cross));
+        WeightedVariant weightedVariant3 = createWeightedVariant(this.createSubModel(Blocks.CAVE_VINES_PLANT, "", Models.CROSS, TextureMap::cross));
+        WeightedVariant weightedVariant4 = createWeightedVariant(this.createSubModel(Blocks.CAVE_VINES_PLANT, "_lit", Models.CROSS, TextureMap::cross));
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.CAVE_VINES_PLANT)
-                    .with(createBooleanModelMap(Properties.BERRIES, weightedUnbakedModel4, weightedUnbakedModel3))
+                    .with(createBooleanModelMap(Properties.BERRIES, weightedVariant4, weightedVariant3))
             );
     }
 
     private void registerRedstoneLamp() {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(TexturedModel.CUBE_ALL.upload(Blocks.REDSTONE_LAMP, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(this.createSubModel(Blocks.REDSTONE_LAMP, "_on", Models.CUBE_ALL, TextureMap::all));
+        WeightedVariant weightedVariant = createWeightedVariant(TexturedModel.CUBE_ALL.upload(Blocks.REDSTONE_LAMP, this.modelCollector));
+        WeightedVariant weightedVariant2 = createWeightedVariant(this.createSubModel(Blocks.REDSTONE_LAMP, "_on", Models.CUBE_ALL, TextureMap::all));
         this.blockStateCollector
-            .accept(
-                VariantsBlockModelDefinitionCreator.of(Blocks.REDSTONE_LAMP)
-                    .with(createBooleanModelMap(Properties.LIT, weightedUnbakedModel2, weightedUnbakedModel))
-            );
+            .accept(VariantsBlockModelDefinitionCreator.of(Blocks.REDSTONE_LAMP).with(createBooleanModelMap(Properties.LIT, weightedVariant2, weightedVariant)));
     }
 
     private void registerTorch(Block torch, Block wallTorch) {
         TextureMap textureMap = TextureMap.torch(torch);
-        this.blockStateCollector.accept(createSingletonBlockState(torch, createModel(Models.TEMPLATE_TORCH.upload(torch, textureMap, this.modelCollector))));
+        this.blockStateCollector
+            .accept(createSingletonBlockState(torch, createWeightedVariant(Models.TEMPLATE_TORCH.upload(torch, textureMap, this.modelCollector))));
         this.blockStateCollector
             .accept(
-                VariantsBlockModelDefinitionCreator.of(wallTorch, createModel(Models.TEMPLATE_TORCH_WALL.upload(wallTorch, textureMap, this.modelCollector)))
+                VariantsBlockModelDefinitionCreator.of(
+                        wallTorch, createWeightedVariant(Models.TEMPLATE_TORCH_WALL.upload(wallTorch, textureMap, this.modelCollector))
+                    )
                     .coordinate(EAST_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
         this.registerItemModel(torch);
@@ -2707,25 +2730,24 @@ public class BlockStateModelGenerator {
     private void registerRedstoneTorch() {
         TextureMap textureMap = TextureMap.torch(Blocks.REDSTONE_TORCH);
         TextureMap textureMap2 = TextureMap.torch(TextureMap.getSubId(Blocks.REDSTONE_TORCH, "_off"));
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.TEMPLATE_REDSTONE_TORCH.upload(Blocks.REDSTONE_TORCH, textureMap, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+        WeightedVariant weightedVariant = createWeightedVariant(Models.TEMPLATE_REDSTONE_TORCH.upload(Blocks.REDSTONE_TORCH, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant2 = createWeightedVariant(
             Models.TEMPLATE_TORCH_UNLIT.upload(Blocks.REDSTONE_TORCH, "_off", textureMap2, this.modelCollector)
         );
         this.blockStateCollector
             .accept(
-                VariantsBlockModelDefinitionCreator.of(Blocks.REDSTONE_TORCH)
-                    .with(createBooleanModelMap(Properties.LIT, weightedUnbakedModel, weightedUnbakedModel2))
+                VariantsBlockModelDefinitionCreator.of(Blocks.REDSTONE_TORCH).with(createBooleanModelMap(Properties.LIT, weightedVariant, weightedVariant2))
             );
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(
+        WeightedVariant weightedVariant3 = createWeightedVariant(
             Models.TEMPLATE_REDSTONE_TORCH_WALL.upload(Blocks.REDSTONE_WALL_TORCH, textureMap, this.modelCollector)
         );
-        WeightedUnbakedModel weightedUnbakedModel4 = createModel(
+        WeightedVariant weightedVariant4 = createWeightedVariant(
             Models.TEMPLATE_TORCH_WALL_UNLIT.upload(Blocks.REDSTONE_WALL_TORCH, "_off", textureMap2, this.modelCollector)
         );
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.REDSTONE_WALL_TORCH)
-                    .with(createBooleanModelMap(Properties.LIT, weightedUnbakedModel3, weightedUnbakedModel4))
+                    .with(createBooleanModelMap(Properties.LIT, weightedVariant3, weightedVariant4))
                     .coordinate(EAST_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
         this.registerItemModel(Blocks.REDSTONE_TORCH);
@@ -2747,7 +2769,7 @@ public class BlockStateModelGenerator {
                             stringBuilder.append("_locked");
                         }
 
-                        return createModel(TextureMap.getSubId(Blocks.REPEATER, stringBuilder.toString()));
+                        return createWeightedVariant(TextureMap.getSubId(Blocks.REPEATER, stringBuilder.toString()));
                     }))
                     .coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
@@ -2774,25 +2796,27 @@ public class BlockStateModelGenerator {
 
     private void registerSnows() {
         TextureMap textureMap = TextureMap.all(Blocks.SNOW);
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.CUBE_ALL.upload(Blocks.SNOW_BLOCK, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant = createWeightedVariant(Models.CUBE_ALL.upload(Blocks.SNOW_BLOCK, textureMap, this.modelCollector));
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.SNOW)
                     .with(
                         BlockStateVariantMap.models(Properties.LAYERS)
                             .generate(
-                                integer -> integer < 8 ? createModel(ModelIds.getBlockSubModelId(Blocks.SNOW, "_height" + integer * 2)) : weightedUnbakedModel
+                                integer -> integer < 8
+                                    ? createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.SNOW, "_height" + integer * 2))
+                                    : weightedVariant
                             )
                     )
             );
         this.registerParentedItemModel(Blocks.SNOW, ModelIds.getBlockSubModelId(Blocks.SNOW, "_height2"));
-        this.blockStateCollector.accept(createSingletonBlockState(Blocks.SNOW_BLOCK, weightedUnbakedModel));
+        this.blockStateCollector.accept(createSingletonBlockState(Blocks.SNOW_BLOCK, weightedVariant));
     }
 
     private void registerStonecutter() {
         this.blockStateCollector
             .accept(
-                VariantsBlockModelDefinitionCreator.of(Blocks.STONECUTTER, createModel(ModelIds.getBlockModelId(Blocks.STONECUTTER)))
+                VariantsBlockModelDefinitionCreator.of(Blocks.STONECUTTER, createWeightedVariant(ModelIds.getBlockModelId(Blocks.STONECUTTER)))
                     .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
@@ -2805,7 +2829,11 @@ public class BlockStateModelGenerator {
                 VariantsBlockModelDefinitionCreator.of(Blocks.STRUCTURE_BLOCK)
                     .with(
                         BlockStateVariantMap.models(Properties.STRUCTURE_BLOCK_MODE)
-                            .generate(mode -> createModel(this.createSubModel(Blocks.STRUCTURE_BLOCK, "_" + mode.asString(), Models.CUBE_ALL, TextureMap::all)))
+                            .generate(
+                                mode -> createWeightedVariant(
+                                    this.createSubModel(Blocks.STRUCTURE_BLOCK, "_" + mode.asString(), Models.CUBE_ALL, TextureMap::all)
+                                )
+                            )
                     )
             );
     }
@@ -2820,7 +2848,7 @@ public class BlockStateModelGenerator {
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.TEST_BLOCK)
-                    .with(BlockStateVariantMap.models(Properties.TEST_BLOCK_MODE).generate(testBlockModex -> createModel(map.get(testBlockModex))))
+                    .with(BlockStateVariantMap.models(Properties.TEST_BLOCK_MODE).generate(testBlockModex -> createWeightedVariant(map.get(testBlockModex))))
             );
         this.itemModelOutput
             .accept(
@@ -2847,7 +2875,9 @@ public class BlockStateModelGenerator {
                 VariantsBlockModelDefinitionCreator.of(Blocks.SWEET_BERRY_BUSH)
                     .with(
                         BlockStateVariantMap.models(Properties.AGE_3)
-                            .generate(stage -> createModel(this.createSubModel(Blocks.SWEET_BERRY_BUSH, "_stage" + stage, Models.CROSS, TextureMap::cross)))
+                            .generate(
+                                stage -> createWeightedVariant(this.createSubModel(Blocks.SWEET_BERRY_BUSH, "_stage" + stage, Models.CROSS, TextureMap::cross))
+                            )
                     )
             );
     }
@@ -2859,58 +2889,128 @@ public class BlockStateModelGenerator {
                 VariantsBlockModelDefinitionCreator.of(Blocks.TRIPWIRE)
                     .with(
                         BlockStateVariantMap.models(Properties.ATTACHED, Properties.EAST, Properties.NORTH, Properties.SOUTH, Properties.WEST)
-                            .register(false, false, false, false, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ns")))
-                            .register(false, true, false, false, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_n")).apply(ROTATE_Y_90))
-                            .register(false, false, true, false, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_n")))
-                            .register(false, false, false, true, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_n")).apply(ROTATE_Y_180))
-                            .register(false, false, false, false, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_n")).apply(ROTATE_Y_270))
-                            .register(false, true, true, false, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ne")))
-                            .register(false, true, false, true, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ne")).apply(ROTATE_Y_90))
-                            .register(false, false, false, true, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ne")).apply(ROTATE_Y_180))
-                            .register(false, false, true, false, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ne")).apply(ROTATE_Y_270))
-                            .register(false, false, true, true, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ns")))
-                            .register(false, true, false, false, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ns")).apply(ROTATE_Y_90))
-                            .register(false, true, true, true, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_nse")))
-                            .register(false, true, false, true, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_nse")).apply(ROTATE_Y_90))
-                            .register(false, false, true, true, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_nse")).apply(ROTATE_Y_180))
-                            .register(false, true, true, false, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_nse")).apply(ROTATE_Y_270))
-                            .register(false, true, true, true, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_nsew")))
-                            .register(true, false, false, false, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ns")))
-                            .register(true, false, true, false, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_n")))
+                            .register(false, false, false, false, false, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ns")))
                             .register(
-                                true, false, false, true, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_n")).apply(ROTATE_Y_180)
+                                false, true, false, false, false, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_n")).apply(ROTATE_Y_90)
+                            )
+                            .register(false, false, true, false, false, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_n")))
+                            .register(
+                                false, false, false, true, false, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_n")).apply(ROTATE_Y_180)
                             )
                             .register(
-                                true, true, false, false, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_n")).apply(ROTATE_Y_90)
+                                false, false, false, false, true, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_n")).apply(ROTATE_Y_270)
+                            )
+                            .register(false, true, true, false, false, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ne")))
+                            .register(
+                                false, true, false, true, false, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ne")).apply(ROTATE_Y_90)
                             )
                             .register(
-                                true, false, false, false, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_n")).apply(ROTATE_Y_270)
-                            )
-                            .register(true, true, true, false, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ne")))
-                            .register(
-                                true, true, false, true, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ne")).apply(ROTATE_Y_90)
+                                false, false, false, true, true, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ne")).apply(ROTATE_Y_180)
                             )
                             .register(
-                                true, false, false, true, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ne")).apply(ROTATE_Y_180)
+                                false, false, true, false, true, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ne")).apply(ROTATE_Y_270)
+                            )
+                            .register(false, false, true, true, false, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ns")))
+                            .register(
+                                false, true, false, false, true, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_ns")).apply(ROTATE_Y_90)
+                            )
+                            .register(false, true, true, true, false, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_nse")))
+                            .register(
+                                false, true, false, true, true, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_nse")).apply(ROTATE_Y_90)
                             )
                             .register(
-                                true, false, true, false, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ne")).apply(ROTATE_Y_270)
-                            )
-                            .register(true, false, true, true, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ns")))
-                            .register(
-                                true, true, false, false, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ns")).apply(ROTATE_Y_90)
-                            )
-                            .register(true, true, true, true, false, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_nse")))
-                            .register(
-                                true, true, false, true, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_nse")).apply(ROTATE_Y_90)
+                                false, false, true, true, true, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_nse")).apply(ROTATE_Y_180)
                             )
                             .register(
-                                true, false, true, true, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_nse")).apply(ROTATE_Y_180)
+                                false, true, true, false, true, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_nse")).apply(ROTATE_Y_270)
+                            )
+                            .register(false, true, true, true, true, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_nsew")))
+                            .register(true, false, false, false, false, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ns")))
+                            .register(true, false, true, false, false, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_n")))
+                            .register(
+                                true,
+                                false,
+                                false,
+                                true,
+                                false,
+                                createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_n")).apply(ROTATE_Y_180)
                             )
                             .register(
-                                true, true, true, false, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_nse")).apply(ROTATE_Y_270)
+                                true,
+                                true,
+                                false,
+                                false,
+                                false,
+                                createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_n")).apply(ROTATE_Y_90)
                             )
-                            .register(true, true, true, true, true, createModel(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_nsew")))
+                            .register(
+                                true,
+                                false,
+                                false,
+                                false,
+                                true,
+                                createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_n")).apply(ROTATE_Y_270)
+                            )
+                            .register(true, true, true, false, false, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ne")))
+                            .register(
+                                true,
+                                true,
+                                false,
+                                true,
+                                false,
+                                createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ne")).apply(ROTATE_Y_90)
+                            )
+                            .register(
+                                true,
+                                false,
+                                false,
+                                true,
+                                true,
+                                createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ne")).apply(ROTATE_Y_180)
+                            )
+                            .register(
+                                true,
+                                false,
+                                true,
+                                false,
+                                true,
+                                createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ne")).apply(ROTATE_Y_270)
+                            )
+                            .register(true, false, true, true, false, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ns")))
+                            .register(
+                                true,
+                                true,
+                                false,
+                                false,
+                                true,
+                                createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_ns")).apply(ROTATE_Y_90)
+                            )
+                            .register(true, true, true, true, false, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_nse")))
+                            .register(
+                                true,
+                                true,
+                                false,
+                                true,
+                                true,
+                                createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_nse")).apply(ROTATE_Y_90)
+                            )
+                            .register(
+                                true,
+                                false,
+                                true,
+                                true,
+                                true,
+                                createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_nse")).apply(ROTATE_Y_180)
+                            )
+                            .register(
+                                true,
+                                true,
+                                true,
+                                false,
+                                true,
+                                createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_nse")).apply(ROTATE_Y_270)
+                            )
+                            .register(true, true, true, true, true, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.TRIPWIRE, "_attached_nsew")))
                     )
             );
     }
@@ -2923,7 +3023,7 @@ public class BlockStateModelGenerator {
                     .with(
                         BlockStateVariantMap.models(Properties.ATTACHED, Properties.POWERED)
                             .generate(
-                                (boolean_, boolean_2) -> createModel(
+                                (boolean_, boolean_2) -> createWeightedVariant(
                                     ModelIds.getBlockSubModelId(Blocks.TRIPWIRE_HOOK, (boolean_ ? "_attached" : "") + (boolean_2 ? "_on" : ""))
                                 )
                             )
@@ -2982,7 +3082,7 @@ public class BlockStateModelGenerator {
                     default -> "_not_cracked";
                 };
                 TextureMap textureMap = TextureMap.snifferEgg(string);
-                return createModel(Models.SNIFFER_EGG.upload(Blocks.SNIFFER_EGG, string, textureMap, this.modelCollector));
+                return createWeightedVariant(Models.SNIFFER_EGG.upload(Blocks.SNIFFER_EGG, string, textureMap, this.modelCollector));
             })));
     }
 
@@ -3011,14 +3111,14 @@ public class BlockStateModelGenerator {
         Map<Property<Boolean>, ModelVariantOperator> map = collectMultifaceOperators(block.getDefaultState(), MultifaceBlock::getProperty);
         MultipartModelConditionBuilder multipartModelConditionBuilder = createMultipartConditionBuilder();
         map.forEach((property, operator) -> multipartModelConditionBuilder.put((Property<Boolean>)property, false));
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(block));
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getBlockModelId(block));
         MultipartBlockModelDefinitionCreator multipartBlockModelDefinitionCreator = MultipartBlockModelDefinitionCreator.create(block);
         map.forEach(
             (property, operator) -> {
                 multipartBlockModelDefinitionCreator.with(
-                    createMultipartConditionBuilder().put((Property<Boolean>)property, true), weightedUnbakedModel.apply(operator)
+                    createMultipartConditionBuilder().put((Property<Boolean>)property, true), weightedVariant.apply(operator)
                 );
-                multipartBlockModelDefinitionCreator.with(multipartModelConditionBuilder, weightedUnbakedModel.apply(operator));
+                multipartBlockModelDefinitionCreator.with(multipartModelConditionBuilder, weightedVariant.apply(operator));
             }
         );
         this.blockStateCollector.accept(multipartBlockModelDefinitionCreator);
@@ -3028,31 +3128,31 @@ public class BlockStateModelGenerator {
         Map<Property<WallShape>, ModelVariantOperator> map = collectMultifaceOperators(block.getDefaultState(), PaleMossCarpetBlock::getWallShape);
         MultipartModelConditionBuilder multipartModelConditionBuilder = createMultipartConditionBuilder().put(PaleMossCarpetBlock.BOTTOM, false);
         map.forEach((property, operator) -> multipartModelConditionBuilder.put((Property<WallShape>)property, WallShape.NONE));
-        WeightedUnbakedModel weightedUnbakedModel = createModel(TexturedModel.CARPET.upload(block, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+        WeightedVariant weightedVariant = createWeightedVariant(TexturedModel.CARPET.upload(block, this.modelCollector));
+        WeightedVariant weightedVariant2 = createWeightedVariant(
             TexturedModel.MOSSY_CARPET_SIDE
                 .get(block)
                 .textures(textureMap -> textureMap.put(TextureKey.SIDE, TextureMap.getSubId(block, "_side_tall")))
                 .upload(block, "_side_tall", this.modelCollector)
         );
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(
+        WeightedVariant weightedVariant3 = createWeightedVariant(
             TexturedModel.MOSSY_CARPET_SIDE
                 .get(block)
                 .textures(textureMap -> textureMap.put(TextureKey.SIDE, TextureMap.getSubId(block, "_side_small")))
                 .upload(block, "_side_small", this.modelCollector)
         );
         MultipartBlockModelDefinitionCreator multipartBlockModelDefinitionCreator = MultipartBlockModelDefinitionCreator.create(block);
-        multipartBlockModelDefinitionCreator.with(createMultipartConditionBuilder().put(PaleMossCarpetBlock.BOTTOM, true), weightedUnbakedModel);
-        multipartBlockModelDefinitionCreator.with(multipartModelConditionBuilder, weightedUnbakedModel);
+        multipartBlockModelDefinitionCreator.with(createMultipartConditionBuilder().put(PaleMossCarpetBlock.BOTTOM, true), weightedVariant);
+        multipartBlockModelDefinitionCreator.with(multipartModelConditionBuilder, weightedVariant);
         map.forEach(
             (property, operator) -> {
                 multipartBlockModelDefinitionCreator.with(
-                    createMultipartConditionBuilder().put((Property<WallShape>)property, WallShape.TALL), weightedUnbakedModel2.apply(operator)
+                    createMultipartConditionBuilder().put((Property<WallShape>)property, WallShape.TALL), weightedVariant2.apply(operator)
                 );
                 multipartBlockModelDefinitionCreator.with(
-                    createMultipartConditionBuilder().put((Property<WallShape>)property, WallShape.LOW), weightedUnbakedModel3.apply(operator)
+                    createMultipartConditionBuilder().put((Property<WallShape>)property, WallShape.LOW), weightedVariant3.apply(operator)
                 );
-                multipartBlockModelDefinitionCreator.with(multipartModelConditionBuilder, weightedUnbakedModel2.apply(operator));
+                multipartBlockModelDefinitionCreator.with(multipartModelConditionBuilder, weightedVariant2.apply(operator));
             }
         );
         this.blockStateCollector.accept(multipartBlockModelDefinitionCreator);
@@ -3063,7 +3163,7 @@ public class BlockStateModelGenerator {
         this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(block).with(BlockStateVariantMap.models(HangingMossBlock.TIP).generate(tip -> {
             String string = tip ? "_tip" : "";
             TextureMap textureMap = TextureMap.cross(TextureMap.getSubId(block, string));
-            return createModel(BlockStateModelGenerator.CrossType.NOT_TINTED.getCrossModel().upload(block, string, textureMap, this.modelCollector));
+            return createWeightedVariant(BlockStateModelGenerator.CrossType.NOT_TINTED.getCrossModel().upload(block, string, textureMap, this.modelCollector));
         })));
     }
 
@@ -3078,21 +3178,21 @@ public class BlockStateModelGenerator {
             .put(TextureKey.TOP, TextureMap.getSubId(Blocks.SCULK_CATALYST, "_top_bloom"))
             .put(TextureKey.SIDE, TextureMap.getSubId(Blocks.SCULK_CATALYST, "_side_bloom"));
         Identifier identifier2 = Models.CUBE_BOTTOM_TOP.upload(Blocks.SCULK_CATALYST, textureMap, this.modelCollector);
-        WeightedUnbakedModel weightedUnbakedModel = createModel(identifier2);
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(
+        WeightedVariant weightedVariant = createWeightedVariant(identifier2);
+        WeightedVariant weightedVariant2 = createWeightedVariant(
             Models.CUBE_BOTTOM_TOP.upload(Blocks.SCULK_CATALYST, "_bloom", textureMap2, this.modelCollector)
         );
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.SCULK_CATALYST)
-                    .with(BlockStateVariantMap.models(Properties.BLOOM).generate(bloom -> bloom ? weightedUnbakedModel2 : weightedUnbakedModel))
+                    .with(BlockStateVariantMap.models(Properties.BLOOM).generate(bloom -> bloom ? weightedVariant2 : weightedVariant))
             );
         this.registerParentedItemModel(Blocks.SCULK_CATALYST, identifier2);
     }
 
     private void registerChiseledBookshelf() {
         Block block = Blocks.CHISELED_BOOKSHELF;
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(block));
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getBlockModelId(block));
         MultipartBlockModelDefinitionCreator multipartBlockModelDefinitionCreator = MultipartBlockModelDefinitionCreator.create(block);
         List.of(
                 Pair.of(Direction.NORTH, NO_OP),
@@ -3104,7 +3204,7 @@ public class BlockStateModelGenerator {
                 Direction direction = pair.getFirst();
                 ModelVariantOperator modelVariantOperator = pair.getSecond();
                 MultipartModelCondition multipartModelCondition = createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, direction).build();
-                multipartBlockModelDefinitionCreator.with(multipartModelCondition, weightedUnbakedModel.apply(modelVariantOperator).apply(UV_LOCK));
+                multipartBlockModelDefinitionCreator.with(multipartModelCondition, weightedVariant.apply(modelVariantOperator).apply(UV_LOCK));
                 this.supplyChiseledBookshelfModels(multipartBlockModelDefinitionCreator, multipartModelCondition, modelVariantOperator);
             });
         this.blockStateCollector.accept(multipartBlockModelDefinitionCreator);
@@ -3144,7 +3244,7 @@ public class BlockStateModelGenerator {
         BlockStateModelGenerator.ChiseledBookshelfModelCacheKey chiseledBookshelfModelCacheKey = new BlockStateModelGenerator.ChiseledBookshelfModelCacheKey(
             model, string
         );
-        WeightedUnbakedModel weightedUnbakedModel = createModel(
+        WeightedVariant weightedVariant = createWeightedVariant(
             CHISELED_BOOKSHELF_MODEL_CACHE.computeIfAbsent(
                 chiseledBookshelfModelCacheKey, key -> model.upload(Blocks.CHISELED_BOOKSHELF, string, textureMap, this.modelCollector)
             )
@@ -3154,15 +3254,15 @@ public class BlockStateModelGenerator {
                 MultipartModelCombinedCondition.LogicalOperator.AND,
                 List.of(facingCondition, createMultipartConditionBuilder().put(property, occupied).build())
             ),
-            weightedUnbakedModel.apply(rotation)
+            weightedVariant.apply(rotation)
         );
     }
 
     private void registerMagmaBlock() {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(
+        WeightedVariant weightedVariant = createWeightedVariant(
             Models.CUBE_ALL.upload(Blocks.MAGMA_BLOCK, TextureMap.all(ModelIds.getMinecraftNamespacedBlock("magma")), this.modelCollector)
         );
-        this.blockStateCollector.accept(createSingletonBlockState(Blocks.MAGMA_BLOCK, weightedUnbakedModel));
+        this.blockStateCollector.accept(createSingletonBlockState(Blocks.MAGMA_BLOCK, weightedVariant));
     }
 
     private void registerShulkerBox(Block shulkerBox, @Nullable DyeColor color) {
@@ -3203,10 +3303,10 @@ public class BlockStateModelGenerator {
     private void registerRoots(Block root, Block pottedRoot) {
         this.registerTintableCross(root, BlockStateModelGenerator.CrossType.NOT_TINTED);
         TextureMap textureMap = TextureMap.plant(TextureMap.getSubId(root, "_pot"));
-        WeightedUnbakedModel weightedUnbakedModel = createModel(
+        WeightedVariant weightedVariant = createWeightedVariant(
             BlockStateModelGenerator.CrossType.NOT_TINTED.getFlowerPotCrossModel().upload(pottedRoot, textureMap, this.modelCollector)
         );
-        this.blockStateCollector.accept(createSingletonBlockState(pottedRoot, weightedUnbakedModel));
+        this.blockStateCollector.accept(createSingletonBlockState(pottedRoot, weightedVariant));
     }
 
     private void registerRespawnAnchor() {
@@ -3226,7 +3326,7 @@ public class BlockStateModelGenerator {
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.RESPAWN_ANCHOR)
-                    .with(BlockStateVariantMap.models(Properties.CHARGES).generate(charges -> createModel(identifiers[charges])))
+                    .with(BlockStateVariantMap.models(Properties.CHARGES).generate(charges -> createWeightedVariant(identifiers[charges])))
             );
         this.registerParentedItemModel(Blocks.RESPAWN_ANCHOR, identifiers[0]);
     }
@@ -3264,7 +3364,7 @@ public class BlockStateModelGenerator {
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(
-                        Blocks.JIGSAW, createModel(Models.CUBE_DIRECTIONAL.upload(Blocks.JIGSAW, textureMap, this.modelCollector))
+                        Blocks.JIGSAW, createWeightedVariant(Models.CUBE_DIRECTIONAL.upload(Blocks.JIGSAW, textureMap, this.modelCollector))
                     )
                     .coordinate(BlockStateVariantMap.operations(Properties.ORIENTATION).generate(BlockStateModelGenerator::addJigsawOrientationToVariant))
             );
@@ -3272,18 +3372,18 @@ public class BlockStateModelGenerator {
 
     private void registerPetrifiedOakSlab() {
         Block block = Blocks.OAK_PLANKS;
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getBlockModelId(block));
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getBlockModelId(block));
         TextureMap textureMap = TextureMap.all(block);
         Block block2 = Blocks.PETRIFIED_OAK_SLAB;
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.SLAB.upload(block2, textureMap, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(Models.SLAB_TOP.upload(block2, textureMap, this.modelCollector));
-        this.blockStateCollector.accept(createSlabBlockState(block2, weightedUnbakedModel2, weightedUnbakedModel3, weightedUnbakedModel));
+        WeightedVariant weightedVariant2 = createWeightedVariant(Models.SLAB.upload(block2, textureMap, this.modelCollector));
+        WeightedVariant weightedVariant3 = createWeightedVariant(Models.SLAB_TOP.upload(block2, textureMap, this.modelCollector));
+        this.blockStateCollector.accept(createSlabBlockState(block2, weightedVariant2, weightedVariant3, weightedVariant));
     }
 
     private void registerSkull(Block block, Block wallBlock, SkullBlock.SkullType type, Identifier baseModelId) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getMinecraftNamespacedBlock("skull"));
-        this.blockStateCollector.accept(createSingletonBlockState(block, weightedUnbakedModel));
-        this.blockStateCollector.accept(createSingletonBlockState(wallBlock, weightedUnbakedModel));
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getMinecraftNamespacedBlock("skull"));
+        this.blockStateCollector.accept(createSingletonBlockState(block, weightedVariant));
+        this.blockStateCollector.accept(createSingletonBlockState(wallBlock, weightedVariant));
         this.itemModelOutput.accept(block.asItem(), ItemModels.special(baseModelId, new HeadModelRenderer.Unbaked(type)));
     }
 
@@ -3299,10 +3399,10 @@ public class BlockStateModelGenerator {
     }
 
     private void registerBanner(Block block, Block wallBlock, DyeColor color) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getMinecraftNamespacedBlock("banner"));
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getMinecraftNamespacedBlock("banner"));
         Identifier identifier = ModelIds.getMinecraftNamespacedItem("template_banner");
-        this.blockStateCollector.accept(createSingletonBlockState(block, weightedUnbakedModel));
-        this.blockStateCollector.accept(createSingletonBlockState(wallBlock, weightedUnbakedModel));
+        this.blockStateCollector.accept(createSingletonBlockState(block, weightedVariant));
+        this.blockStateCollector.accept(createSingletonBlockState(wallBlock, weightedVariant));
         Item item = block.asItem();
         this.itemModelOutput.accept(item, ItemModels.special(identifier, new BannerModelRenderer.Unbaked(color)));
     }
@@ -3346,8 +3446,8 @@ public class BlockStateModelGenerator {
     }
 
     private void registerBed(Block block, Block particleSource, DyeColor color) {
-        WeightedUnbakedModel weightedUnbakedModel = createModel(ModelIds.getMinecraftNamespacedBlock("bed"));
-        this.blockStateCollector.accept(createSingletonBlockState(block, weightedUnbakedModel));
+        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getMinecraftNamespacedBlock("bed"));
+        this.blockStateCollector.accept(createSingletonBlockState(block, weightedVariant));
         Item item = block.asItem();
         Identifier identifier = Models.TEMPLATE_BED.upload(ModelIds.getItemModelId(item), TextureMap.particle(particleSource), this.modelCollector);
         this.itemModelOutput.accept(item, ItemModels.special(identifier, new BedModelRenderer.Unbaked(color)));
@@ -3650,7 +3750,7 @@ public class BlockStateModelGenerator {
         this.registerCrafter();
         this.registerLantern(Blocks.LANTERN);
         this.registerLantern(Blocks.SOUL_LANTERN);
-        this.registerAxisRotated(Blocks.CHAIN, createModel(ModelIds.getBlockModelId(Blocks.CHAIN)));
+        this.registerAxisRotated(Blocks.CHAIN, createWeightedVariant(ModelIds.getBlockModelId(Blocks.CHAIN)));
         this.registerAxisRotated(Blocks.BASALT, TexturedModel.CUBE_COLUMN);
         this.registerAxisRotated(Blocks.POLISHED_BASALT, TexturedModel.CUBE_COLUMN);
         this.registerSimpleCubeAll(Blocks.SMOOTH_BASALT);
@@ -4016,12 +4116,14 @@ public class BlockStateModelGenerator {
     private void registerLightBlock() {
         ItemModel.Unbaked unbaked = ItemModels.basic(this.uploadItemModel(Items.LIGHT));
         Map<Integer, ItemModel.Unbaked> map = new HashMap<>(16);
-        BlockStateVariantMap.SingleProperty<WeightedUnbakedModel, Integer> singleProperty = BlockStateVariantMap.models(Properties.LEVEL_15);
+        BlockStateVariantMap.SingleProperty<WeightedVariant, Integer> singleProperty = BlockStateVariantMap.models(Properties.LEVEL_15);
 
         for (int i = 0; i <= 15; i++) {
             String string = String.format(Locale.ROOT, "_%02d", i);
             Identifier identifier = TextureMap.getSubId(Items.LIGHT, string);
-            singleProperty.register(i, createModel(Models.PARTICLE.upload(Blocks.LIGHT, string, TextureMap.particle(identifier), this.modelCollector)));
+            singleProperty.register(
+                i, createWeightedVariant(Models.PARTICLE.upload(Blocks.LIGHT, string, TextureMap.particle(identifier), this.modelCollector))
+            );
             ItemModel.Unbaked unbaked2 = ItemModels.basic(
                 Models.GENERATED.upload(ModelIds.getItemSubModelId(Items.LIGHT, string), TextureMap.layer0(identifier), this.modelCollector)
             );
@@ -4036,20 +4138,20 @@ public class BlockStateModelGenerator {
         this.registerItemModel(candle.asItem());
         TextureMap textureMap = TextureMap.all(TextureMap.getId(candle));
         TextureMap textureMap2 = TextureMap.all(TextureMap.getSubId(candle, "_lit"));
-        WeightedUnbakedModel weightedUnbakedModel = createModel(Models.TEMPLATE_CANDLE.upload(candle, "_one_candle", textureMap, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel2 = createModel(Models.TEMPLATE_TWO_CANDLES.upload(candle, "_two_candles", textureMap, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel3 = createModel(
+        WeightedVariant weightedVariant = createWeightedVariant(Models.TEMPLATE_CANDLE.upload(candle, "_one_candle", textureMap, this.modelCollector));
+        WeightedVariant weightedVariant2 = createWeightedVariant(Models.TEMPLATE_TWO_CANDLES.upload(candle, "_two_candles", textureMap, this.modelCollector));
+        WeightedVariant weightedVariant3 = createWeightedVariant(
             Models.TEMPLATE_THREE_CANDLES.upload(candle, "_three_candles", textureMap, this.modelCollector)
         );
-        WeightedUnbakedModel weightedUnbakedModel4 = createModel(Models.TEMPLATE_FOUR_CANDLES.upload(candle, "_four_candles", textureMap, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel5 = createModel(Models.TEMPLATE_CANDLE.upload(candle, "_one_candle_lit", textureMap2, this.modelCollector));
-        WeightedUnbakedModel weightedUnbakedModel6 = createModel(
+        WeightedVariant weightedVariant4 = createWeightedVariant(Models.TEMPLATE_FOUR_CANDLES.upload(candle, "_four_candles", textureMap, this.modelCollector));
+        WeightedVariant weightedVariant5 = createWeightedVariant(Models.TEMPLATE_CANDLE.upload(candle, "_one_candle_lit", textureMap2, this.modelCollector));
+        WeightedVariant weightedVariant6 = createWeightedVariant(
             Models.TEMPLATE_TWO_CANDLES.upload(candle, "_two_candles_lit", textureMap2, this.modelCollector)
         );
-        WeightedUnbakedModel weightedUnbakedModel7 = createModel(
+        WeightedVariant weightedVariant7 = createWeightedVariant(
             Models.TEMPLATE_THREE_CANDLES.upload(candle, "_three_candles_lit", textureMap2, this.modelCollector)
         );
-        WeightedUnbakedModel weightedUnbakedModel8 = createModel(
+        WeightedVariant weightedVariant8 = createWeightedVariant(
             Models.TEMPLATE_FOUR_CANDLES.upload(candle, "_four_candles_lit", textureMap2, this.modelCollector)
         );
         this.blockStateCollector
@@ -4057,24 +4159,24 @@ public class BlockStateModelGenerator {
                 VariantsBlockModelDefinitionCreator.of(candle)
                     .with(
                         BlockStateVariantMap.models(Properties.CANDLES, Properties.LIT)
-                            .register(1, false, weightedUnbakedModel)
-                            .register(2, false, weightedUnbakedModel2)
-                            .register(3, false, weightedUnbakedModel3)
-                            .register(4, false, weightedUnbakedModel4)
-                            .register(1, true, weightedUnbakedModel5)
-                            .register(2, true, weightedUnbakedModel6)
-                            .register(3, true, weightedUnbakedModel7)
-                            .register(4, true, weightedUnbakedModel8)
+                            .register(1, false, weightedVariant)
+                            .register(2, false, weightedVariant2)
+                            .register(3, false, weightedVariant3)
+                            .register(4, false, weightedVariant4)
+                            .register(1, true, weightedVariant5)
+                            .register(2, true, weightedVariant6)
+                            .register(3, true, weightedVariant7)
+                            .register(4, true, weightedVariant8)
                     )
             );
-        WeightedUnbakedModel weightedUnbakedModel9 = createModel(
+        WeightedVariant weightedVariant9 = createWeightedVariant(
             Models.TEMPLATE_CAKE_WITH_CANDLE.upload(cake, TextureMap.candleCake(candle, false), this.modelCollector)
         );
-        WeightedUnbakedModel weightedUnbakedModel10 = createModel(
+        WeightedVariant weightedVariant10 = createWeightedVariant(
             Models.TEMPLATE_CAKE_WITH_CANDLE.upload(cake, "_lit", TextureMap.candleCake(candle, true), this.modelCollector)
         );
         this.blockStateCollector
-            .accept(VariantsBlockModelDefinitionCreator.of(cake).with(createBooleanModelMap(Properties.LIT, weightedUnbakedModel10, weightedUnbakedModel9)));
+            .accept(VariantsBlockModelDefinitionCreator.of(cake).with(createBooleanModelMap(Properties.LIT, weightedVariant10, weightedVariant9)));
     }
 
     @Environment(EnvType.CLIENT)
@@ -4102,7 +4204,7 @@ public class BlockStateModelGenerator {
                     );
             } else {
                 BlockStateModelGenerator.this.blockStateCollector
-                    .accept(BlockStateModelGenerator.createSingletonBlockState(block, BlockStateModelGenerator.createModel(this.baseModelId)));
+                    .accept(BlockStateModelGenerator.createSingletonBlockState(block, BlockStateModelGenerator.createWeightedVariant(this.baseModelId)));
             }
 
             return this;
@@ -4111,38 +4213,38 @@ public class BlockStateModelGenerator {
         public BlockStateModelGenerator.BlockTexturePool parented(Block parent, Block child) {
             Identifier identifier = ModelIds.getBlockModelId(parent);
             BlockStateModelGenerator.this.blockStateCollector
-                .accept(BlockStateModelGenerator.createSingletonBlockState(child, BlockStateModelGenerator.createModel(identifier)));
+                .accept(BlockStateModelGenerator.createSingletonBlockState(child, BlockStateModelGenerator.createWeightedVariant(identifier)));
             BlockStateModelGenerator.this.itemModelOutput.acceptAlias(parent.asItem(), child.asItem());
             this.children.add(child);
             return this;
         }
 
         public BlockStateModelGenerator.BlockTexturePool button(Block buttonBlock) {
-            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant = BlockStateModelGenerator.createWeightedVariant(
                 Models.BUTTON.upload(buttonBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
             );
-            WeightedUnbakedModel weightedUnbakedModel2 = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant2 = BlockStateModelGenerator.createWeightedVariant(
                 Models.BUTTON_PRESSED.upload(buttonBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
             );
             BlockStateModelGenerator.this.blockStateCollector
-                .accept(BlockStateModelGenerator.createButtonBlockState(buttonBlock, weightedUnbakedModel, weightedUnbakedModel2));
+                .accept(BlockStateModelGenerator.createButtonBlockState(buttonBlock, weightedVariant, weightedVariant2));
             Identifier identifier = Models.BUTTON_INVENTORY.upload(buttonBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
             BlockStateModelGenerator.this.registerParentedItemModel(buttonBlock, identifier);
             return this;
         }
 
         public BlockStateModelGenerator.BlockTexturePool wall(Block wallBlock) {
-            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant = BlockStateModelGenerator.createWeightedVariant(
                 Models.TEMPLATE_WALL_POST.upload(wallBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
             );
-            WeightedUnbakedModel weightedUnbakedModel2 = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant2 = BlockStateModelGenerator.createWeightedVariant(
                 Models.TEMPLATE_WALL_SIDE.upload(wallBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
             );
-            WeightedUnbakedModel weightedUnbakedModel3 = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant3 = BlockStateModelGenerator.createWeightedVariant(
                 Models.TEMPLATE_WALL_SIDE_TALL.upload(wallBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
             );
             BlockStateModelGenerator.this.blockStateCollector
-                .accept(BlockStateModelGenerator.createWallBlockState(wallBlock, weightedUnbakedModel, weightedUnbakedModel2, weightedUnbakedModel3));
+                .accept(BlockStateModelGenerator.createWallBlockState(wallBlock, weightedVariant, weightedVariant2, weightedVariant3));
             Identifier identifier = Models.WALL_INVENTORY.upload(wallBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
             BlockStateModelGenerator.this.registerParentedItemModel(wallBlock, identifier);
             return this;
@@ -4150,25 +4252,25 @@ public class BlockStateModelGenerator {
 
         public BlockStateModelGenerator.BlockTexturePool customFence(Block customFenceBlock) {
             TextureMap textureMap = TextureMap.textureParticle(customFenceBlock);
-            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant = BlockStateModelGenerator.createWeightedVariant(
                 Models.CUSTOM_FENCE_POST.upload(customFenceBlock, textureMap, BlockStateModelGenerator.this.modelCollector)
             );
-            WeightedUnbakedModel weightedUnbakedModel2 = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant2 = BlockStateModelGenerator.createWeightedVariant(
                 Models.CUSTOM_FENCE_SIDE_NORTH.upload(customFenceBlock, textureMap, BlockStateModelGenerator.this.modelCollector)
             );
-            WeightedUnbakedModel weightedUnbakedModel3 = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant3 = BlockStateModelGenerator.createWeightedVariant(
                 Models.CUSTOM_FENCE_SIDE_EAST.upload(customFenceBlock, textureMap, BlockStateModelGenerator.this.modelCollector)
             );
-            WeightedUnbakedModel weightedUnbakedModel4 = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant4 = BlockStateModelGenerator.createWeightedVariant(
                 Models.CUSTOM_FENCE_SIDE_SOUTH.upload(customFenceBlock, textureMap, BlockStateModelGenerator.this.modelCollector)
             );
-            WeightedUnbakedModel weightedUnbakedModel5 = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant5 = BlockStateModelGenerator.createWeightedVariant(
                 Models.CUSTOM_FENCE_SIDE_WEST.upload(customFenceBlock, textureMap, BlockStateModelGenerator.this.modelCollector)
             );
             BlockStateModelGenerator.this.blockStateCollector
                 .accept(
                     BlockStateModelGenerator.createCustomFenceBlockState(
-                        customFenceBlock, weightedUnbakedModel, weightedUnbakedModel2, weightedUnbakedModel3, weightedUnbakedModel4, weightedUnbakedModel5
+                        customFenceBlock, weightedVariant, weightedVariant2, weightedVariant3, weightedVariant4, weightedVariant5
                     )
                 );
             Identifier identifier = Models.CUSTOM_FENCE_INVENTORY.upload(customFenceBlock, textureMap, BlockStateModelGenerator.this.modelCollector);
@@ -4177,14 +4279,14 @@ public class BlockStateModelGenerator {
         }
 
         public BlockStateModelGenerator.BlockTexturePool fence(Block fenceBlock) {
-            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant = BlockStateModelGenerator.createWeightedVariant(
                 Models.FENCE_POST.upload(fenceBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
             );
-            WeightedUnbakedModel weightedUnbakedModel2 = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant2 = BlockStateModelGenerator.createWeightedVariant(
                 Models.FENCE_SIDE.upload(fenceBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
             );
             BlockStateModelGenerator.this.blockStateCollector
-                .accept(BlockStateModelGenerator.createFenceBlockState(fenceBlock, weightedUnbakedModel, weightedUnbakedModel2));
+                .accept(BlockStateModelGenerator.createFenceBlockState(fenceBlock, weightedVariant, weightedVariant2));
             Identifier identifier = Models.FENCE_INVENTORY.upload(fenceBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
             BlockStateModelGenerator.this.registerParentedItemModel(fenceBlock, identifier);
             return this;
@@ -4192,58 +4294,58 @@ public class BlockStateModelGenerator {
 
         public BlockStateModelGenerator.BlockTexturePool customFenceGate(Block customFenceGateBlock) {
             TextureMap textureMap = TextureMap.textureParticle(customFenceGateBlock);
-            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant = BlockStateModelGenerator.createWeightedVariant(
                 Models.TEMPLATE_CUSTOM_FENCE_GATE_OPEN.upload(customFenceGateBlock, textureMap, BlockStateModelGenerator.this.modelCollector)
             );
-            WeightedUnbakedModel weightedUnbakedModel2 = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant2 = BlockStateModelGenerator.createWeightedVariant(
                 Models.TEMPLATE_CUSTOM_FENCE_GATE.upload(customFenceGateBlock, textureMap, BlockStateModelGenerator.this.modelCollector)
             );
-            WeightedUnbakedModel weightedUnbakedModel3 = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant3 = BlockStateModelGenerator.createWeightedVariant(
                 Models.TEMPLATE_CUSTOM_FENCE_GATE_WALL_OPEN.upload(customFenceGateBlock, textureMap, BlockStateModelGenerator.this.modelCollector)
             );
-            WeightedUnbakedModel weightedUnbakedModel4 = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant4 = BlockStateModelGenerator.createWeightedVariant(
                 Models.TEMPLATE_CUSTOM_FENCE_GATE_WALL.upload(customFenceGateBlock, textureMap, BlockStateModelGenerator.this.modelCollector)
             );
             BlockStateModelGenerator.this.blockStateCollector
                 .accept(
                     BlockStateModelGenerator.createFenceGateBlockState(
-                        customFenceGateBlock, weightedUnbakedModel, weightedUnbakedModel2, weightedUnbakedModel3, weightedUnbakedModel4, false
+                        customFenceGateBlock, weightedVariant, weightedVariant2, weightedVariant3, weightedVariant4, false
                     )
                 );
             return this;
         }
 
         public BlockStateModelGenerator.BlockTexturePool fenceGate(Block fenceGateBlock) {
-            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant = BlockStateModelGenerator.createWeightedVariant(
                 Models.TEMPLATE_FENCE_GATE_OPEN.upload(fenceGateBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
             );
-            WeightedUnbakedModel weightedUnbakedModel2 = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant2 = BlockStateModelGenerator.createWeightedVariant(
                 Models.TEMPLATE_FENCE_GATE.upload(fenceGateBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
             );
-            WeightedUnbakedModel weightedUnbakedModel3 = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant3 = BlockStateModelGenerator.createWeightedVariant(
                 Models.TEMPLATE_FENCE_GATE_WALL_OPEN.upload(fenceGateBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
             );
-            WeightedUnbakedModel weightedUnbakedModel4 = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant4 = BlockStateModelGenerator.createWeightedVariant(
                 Models.TEMPLATE_FENCE_GATE_WALL.upload(fenceGateBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
             );
             BlockStateModelGenerator.this.blockStateCollector
                 .accept(
                     BlockStateModelGenerator.createFenceGateBlockState(
-                        fenceGateBlock, weightedUnbakedModel, weightedUnbakedModel2, weightedUnbakedModel3, weightedUnbakedModel4, true
+                        fenceGateBlock, weightedVariant, weightedVariant2, weightedVariant3, weightedVariant4, true
                     )
                 );
             return this;
         }
 
         public BlockStateModelGenerator.BlockTexturePool pressurePlate(Block pressurePlateBlock) {
-            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant = BlockStateModelGenerator.createWeightedVariant(
                 Models.PRESSURE_PLATE_UP.upload(pressurePlateBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
             );
-            WeightedUnbakedModel weightedUnbakedModel2 = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant2 = BlockStateModelGenerator.createWeightedVariant(
                 Models.PRESSURE_PLATE_DOWN.upload(pressurePlateBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
             );
             BlockStateModelGenerator.this.blockStateCollector
-                .accept(BlockStateModelGenerator.createPressurePlateBlockState(pressurePlateBlock, weightedUnbakedModel, weightedUnbakedModel2));
+                .accept(BlockStateModelGenerator.createPressurePlateBlockState(pressurePlateBlock, weightedVariant, weightedVariant2));
             return this;
         }
 
@@ -4253,11 +4355,11 @@ public class BlockStateModelGenerator {
             }
 
             Block block = this.family.getVariants().get(BlockFamily.Variant.WALL_SIGN);
-            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant = BlockStateModelGenerator.createWeightedVariant(
                 Models.PARTICLE.upload(signBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
             );
-            BlockStateModelGenerator.this.blockStateCollector.accept(BlockStateModelGenerator.createSingletonBlockState(signBlock, weightedUnbakedModel));
-            BlockStateModelGenerator.this.blockStateCollector.accept(BlockStateModelGenerator.createSingletonBlockState(block, weightedUnbakedModel));
+            BlockStateModelGenerator.this.blockStateCollector.accept(BlockStateModelGenerator.createSingletonBlockState(signBlock, weightedVariant));
+            BlockStateModelGenerator.this.blockStateCollector.accept(BlockStateModelGenerator.createSingletonBlockState(block, weightedVariant));
             BlockStateModelGenerator.this.registerItemModel(signBlock.asItem());
             return this;
         }
@@ -4268,11 +4370,14 @@ public class BlockStateModelGenerator {
             }
 
             Identifier identifier = this.ensureModel(Models.SLAB, block);
-            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(this.ensureModel(Models.SLAB_TOP, block));
+            WeightedVariant weightedVariant = BlockStateModelGenerator.createWeightedVariant(this.ensureModel(Models.SLAB_TOP, block));
             BlockStateModelGenerator.this.blockStateCollector
                 .accept(
                     BlockStateModelGenerator.createSlabBlockState(
-                        block, BlockStateModelGenerator.createModel(identifier), weightedUnbakedModel, BlockStateModelGenerator.createModel(this.baseModelId)
+                        block,
+                        BlockStateModelGenerator.createWeightedVariant(identifier),
+                        weightedVariant,
+                        BlockStateModelGenerator.createWeightedVariant(this.baseModelId)
                     )
                 );
             BlockStateModelGenerator.this.registerParentedItemModel(block, identifier);
@@ -4280,13 +4385,13 @@ public class BlockStateModelGenerator {
         }
 
         public BlockStateModelGenerator.BlockTexturePool stairs(Block block) {
-            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(this.ensureModel(Models.INNER_STAIRS, block));
+            WeightedVariant weightedVariant = BlockStateModelGenerator.createWeightedVariant(this.ensureModel(Models.INNER_STAIRS, block));
             Identifier identifier = this.ensureModel(Models.STAIRS, block);
-            WeightedUnbakedModel weightedUnbakedModel2 = BlockStateModelGenerator.createModel(this.ensureModel(Models.OUTER_STAIRS, block));
+            WeightedVariant weightedVariant2 = BlockStateModelGenerator.createWeightedVariant(this.ensureModel(Models.OUTER_STAIRS, block));
             BlockStateModelGenerator.this.blockStateCollector
                 .accept(
                     BlockStateModelGenerator.createStairsBlockState(
-                        block, weightedUnbakedModel, BlockStateModelGenerator.createModel(identifier), weightedUnbakedModel2
+                        block, weightedVariant, BlockStateModelGenerator.createWeightedVariant(identifier), weightedVariant2
                     )
                 );
             BlockStateModelGenerator.this.registerParentedItemModel(block, identifier);
@@ -4295,10 +4400,10 @@ public class BlockStateModelGenerator {
 
         private BlockStateModelGenerator.BlockTexturePool block(Block block) {
             TexturedModel texturedModel = BlockStateModelGenerator.TEXTURED_MODELS.getOrDefault(block, TexturedModel.CUBE_ALL.get(block));
-            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant = BlockStateModelGenerator.createWeightedVariant(
                 texturedModel.upload(block, BlockStateModelGenerator.this.modelCollector)
             );
-            BlockStateModelGenerator.this.blockStateCollector.accept(BlockStateModelGenerator.createSingletonBlockState(block, weightedUnbakedModel));
+            BlockStateModelGenerator.this.blockStateCollector.accept(BlockStateModelGenerator.createSingletonBlockState(block, weightedVariant));
             return this;
         }
 
@@ -4387,7 +4492,7 @@ public class BlockStateModelGenerator {
             TextureMap textureMap = this.textures.copyAndAdd(TextureKey.END, this.textures.getTexture(TextureKey.SIDE));
             Identifier identifier = Models.CUBE_COLUMN.upload(woodBlock, textureMap, BlockStateModelGenerator.this.modelCollector);
             BlockStateModelGenerator.this.blockStateCollector
-                .accept(BlockStateModelGenerator.createAxisRotatedBlockState(woodBlock, BlockStateModelGenerator.createModel(identifier)));
+                .accept(BlockStateModelGenerator.createAxisRotatedBlockState(woodBlock, BlockStateModelGenerator.createWeightedVariant(identifier)));
             BlockStateModelGenerator.this.registerParentedItemModel(woodBlock, identifier);
             return this;
         }
@@ -4395,18 +4500,20 @@ public class BlockStateModelGenerator {
         public BlockStateModelGenerator.LogTexturePool stem(Block stemBlock) {
             Identifier identifier = Models.CUBE_COLUMN.upload(stemBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
             BlockStateModelGenerator.this.blockStateCollector
-                .accept(BlockStateModelGenerator.createAxisRotatedBlockState(stemBlock, BlockStateModelGenerator.createModel(identifier)));
+                .accept(BlockStateModelGenerator.createAxisRotatedBlockState(stemBlock, BlockStateModelGenerator.createWeightedVariant(identifier)));
             BlockStateModelGenerator.this.registerParentedItemModel(stemBlock, identifier);
             return this;
         }
 
         public BlockStateModelGenerator.LogTexturePool log(Block logBlock) {
             Identifier identifier = Models.CUBE_COLUMN.upload(logBlock, this.textures, BlockStateModelGenerator.this.modelCollector);
-            WeightedUnbakedModel weightedUnbakedModel = BlockStateModelGenerator.createModel(
+            WeightedVariant weightedVariant = BlockStateModelGenerator.createWeightedVariant(
                 Models.CUBE_COLUMN_HORIZONTAL.upload(logBlock, this.textures, BlockStateModelGenerator.this.modelCollector)
             );
             BlockStateModelGenerator.this.blockStateCollector
-                .accept(BlockStateModelGenerator.createAxisRotatedBlockState(logBlock, BlockStateModelGenerator.createModel(identifier), weightedUnbakedModel));
+                .accept(
+                    BlockStateModelGenerator.createAxisRotatedBlockState(logBlock, BlockStateModelGenerator.createWeightedVariant(identifier), weightedVariant)
+                );
             BlockStateModelGenerator.this.registerParentedItemModel(logBlock, identifier);
             return this;
         }

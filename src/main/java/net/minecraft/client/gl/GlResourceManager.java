@@ -16,13 +16,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.DepthTestState;
-import net.minecraft.client.render.RenderPass;
 import net.minecraft.client.render.RenderResourceManager;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.GlTexture;
 import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.texture.TextureType;
 import net.minecraft.client.util.Window;
 import net.minecraft.util.math.ColorHelper;
 import org.lwjgl.opengl.GL11;
@@ -30,7 +28,7 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class GlResourceManager implements RenderResourceManager {
-    private static final Logger LOG = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final GlBackend backend;
     private final int temporaryFb1;
     private final int temporaryFb2;
@@ -42,17 +40,17 @@ public class GlResourceManager implements RenderResourceManager {
 
     protected GlResourceManager(GlBackend backend) {
         this.backend = backend;
-        this.temporaryFb1 = backend.getFramebufferManager().makeFramebuffer();
-        this.temporaryFb2 = backend.getFramebufferManager().makeFramebuffer();
+        this.temporaryFb1 = backend.getFramebufferManager().createFramebuffer();
+        this.temporaryFb2 = backend.getFramebufferManager().createFramebuffer();
     }
 
     @Override
-    public RenderPass newRenderPassNoDepth(DrawableTexture color, OptionalInt clearColor) {
-        return this.newRenderPass(color, clearColor, null, OptionalDouble.empty());
+    public RenderPass createRenderPassNoDepth(DrawableTexture color, OptionalInt clearColor) {
+        return this.createRenderPass(color, clearColor, null, OptionalDouble.empty());
     }
 
     @Override
-    public RenderPass newRenderPass(
+    public RenderPass createRenderPass(
         DrawableTexture colorAttachment, OptionalInt clearColor, @Nullable DrawableTexture depthAttachment, OptionalDouble clearDepth
     ) {
         if (this.renderPassOpen) {
@@ -60,7 +58,7 @@ public class GlResourceManager implements RenderResourceManager {
         }
 
         if (clearDepth.isPresent() && depthAttachment == null) {
-            LOG.warn("Depth clear value was provided but no depth texture is being used");
+            LOGGER.warn("Depth clear value was provided but no depth texture is being used");
         }
 
         this.renderPassOpen = true;
@@ -70,21 +68,23 @@ public class GlResourceManager implements RenderResourceManager {
         if (clearColor.isPresent()) {
             int k = clearColor.getAsInt();
             GL11.glClearColor(ColorHelper.getRedFloat(k), ColorHelper.getGreenFloat(k), ColorHelper.getBlueFloat(k), ColorHelper.getAlphaFloat(k));
-            j |= 16384;
+            j |= GlConst.GL_COLOR_BUFFER_BIT;
         }
 
         if (depthAttachment != null && clearDepth.isPresent()) {
             GL11.glClearDepth(clearDepth.getAsDouble());
-            j |= 256;
+            j |= GlConst.GL_DEPTH_BUFFER_BIT;
         }
 
         if (j != 0) {
+            GlStateManager._disableScissorTest();
             GlStateManager._depthMask(true);
             GlStateManager._colorMask(true, true, true, true);
             GlStateManager._clear(j);
         }
 
         GlStateManager._viewport(0, 0, colorAttachment.getMippedWidth(0), colorAttachment.getMippedHeight(0));
+        this.currentPipeline = null;
         return new RenderPassImpl(this, depthAttachment != null);
     }
 
@@ -94,8 +94,8 @@ public class GlResourceManager implements RenderResourceManager {
             throw new IllegalStateException("Close the existing render pass before creating a new one!");
         }
 
-        if (texture.getType() == TextureType.DEPTH32) {
-            throw new IllegalStateException("Trying to clear a depth texture as a color texture!");
+        if (!texture.getType().isColor()) {
+            throw new IllegalStateException("Trying to clear a non-color texture as color");
         }
 
         this.backend.getFramebufferManager().setupFramebuffer(this.temporaryFb2, ((GlTexture)texture).glId, 0, 0, true);
@@ -105,8 +105,9 @@ public class GlResourceManager implements RenderResourceManager {
             ColorHelper.getBlueFloat(clearColor),
             ColorHelper.getAlphaFloat(clearColor)
         );
+        GlStateManager._disableScissorTest();
         GlStateManager._colorMask(true, true, true, true);
-        GlStateManager._clear(16384);
+        GlStateManager._clear(GlConst.GL_COLOR_BUFFER_BIT);
         GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, 0);
     }
 
@@ -116,16 +117,17 @@ public class GlResourceManager implements RenderResourceManager {
             throw new IllegalStateException("Close the existing render pass before creating a new one!");
         }
 
-        if (colorAttachment.getType() == TextureType.DEPTH32) {
-            throw new IllegalStateException("Trying to clear a depth texture as a color texture!");
+        if (!colorAttachment.getType().isColor()) {
+            throw new IllegalStateException("Trying to clear a non-color texture as color");
         }
 
-        if (depthAttachment.getType() != TextureType.DEPTH32) {
-            throw new IllegalStateException("Trying to clear a color texture as a depth texture!");
+        if (!depthAttachment.getType().isDepth()) {
+            throw new IllegalStateException("Trying to clear a non-depth texture as depth");
         }
 
         int i = ((GlTexture)colorAttachment).getOrCreateFramebuffer(this.backend.getFramebufferManager(), depthAttachment);
         GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, i);
+        GlStateManager._disableScissorTest();
         GL11.glClearDepth(clearDepth);
         GL11.glClearColor(
             ColorHelper.getRedFloat(clearColor),
@@ -135,26 +137,27 @@ public class GlResourceManager implements RenderResourceManager {
         );
         GlStateManager._depthMask(true);
         GlStateManager._colorMask(true, true, true, true);
-        GlStateManager._clear(16640);
+        GlStateManager._clear(GlConst.GL_DEPTH_BUFFER_BIT | GlConst.GL_COLOR_BUFFER_BIT);
         GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, 0);
     }
 
     @Override
-    public void method_68358(DrawableTexture drawableTexture, double d) {
+    public void setDepth(DrawableTexture texture, double depth) {
         if (this.renderPassOpen) {
             throw new IllegalStateException("Close the existing render pass before creating a new one!");
         }
 
-        if (drawableTexture.getType() != TextureType.DEPTH32) {
-            throw new IllegalStateException("Trying to clear a color texture as a depth texture!");
+        if (!texture.getType().isDepth()) {
+            throw new IllegalStateException("Trying to clear a non-depth texture as depth");
         }
 
-        this.backend.getFramebufferManager().setupFramebuffer(this.temporaryFb2, 0, ((GlTexture)drawableTexture).glId, 0, true);
+        this.backend.getFramebufferManager().setupFramebuffer(this.temporaryFb2, 0, ((GlTexture)texture).glId, 0, true);
         GL11.glDrawBuffer(0);
-        GL11.glClearDepth(d);
+        GL11.glClearDepth(depth);
         GlStateManager._depthMask(true);
-        GlStateManager._clear(256);
-        GL11.glDrawBuffer(36064);
+        GlStateManager._disableScissorTest();
+        GlStateManager._clear(GlConst.GL_DEPTH_BUFFER_BIT);
+        GL11.glDrawBuffer(GlConst.GL_COLOR_ATTACHMENT0);
         GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, 0);
     }
 
@@ -200,30 +203,7 @@ public class GlResourceManager implements RenderResourceManager {
     }
 
     @Override
-    public void clearAndResizeBuffer(GpuBuffer target, int size) {
-        GlGpuBuffer glGpuBuffer = (GlGpuBuffer)target;
-        if (glGpuBuffer.closed) {
-            throw new IllegalStateException("Buffer already closed");
-        }
-
-        if (glGpuBuffer.hasData) {
-            GlGpuBuffer.POOL.free(glGpuBuffer.id);
-        }
-
-        glGpuBuffer.size = size;
-        if (glGpuBuffer.getUsage().isWritable()) {
-            glGpuBuffer.hasData = false;
-        } else {
-            GlStateManager._glBindBuffer(GlConst.toGl(glGpuBuffer.getTarget()), glGpuBuffer.id);
-            GlStateManager._glBufferData(GlConst.toGl(glGpuBuffer.getTarget()), size, GlConst.toGl(glGpuBuffer.getUsage()));
-            GlGpuBuffer.POOL.malloc(glGpuBuffer.id, size);
-            glGpuBuffer.hasData = true;
-            this.backend.getDebugLabelManager().labelGlGpuBuffer(glGpuBuffer);
-        }
-    }
-
-    @Override
-    public GpuBuffer.ReadResult readBufferFully(GpuBuffer source) {
+    public GpuBuffer.ReadResult readBuffer(GpuBuffer source) {
         return this.readBuffer(source, 0, source.getSize());
     }
 
@@ -257,7 +237,7 @@ public class GlResourceManager implements RenderResourceManager {
     }
 
     @Override
-    public void copyImageFull(DrawableTexture target, NativeImage source) {
+    public void copyImage(DrawableTexture target, NativeImage source) {
         int i = target.getMippedWidth(0);
         int j = target.getMippedHeight(0);
         if (source.getWidth() == i && source.getHeight() == j) {
@@ -323,9 +303,7 @@ public class GlResourceManager implements RenderResourceManager {
     }
 
     @Override
-    public void setImageRegionData(
-        DrawableTexture target, IntBuffer source, NativeImage.Format format, int mipLevel, int intoX, int intoY, int width, int height
-    ) {
+    public void copyImageRegion(DrawableTexture target, IntBuffer source, NativeImage.Format format, int mipLevel, int intoX, int intoY, int width, int height) {
         if (mipLevel >= 0 && mipLevel < target.getMipLevels()) {
             if (width * height > source.remaining()) {
                 throw new IllegalArgumentException(
@@ -339,7 +317,9 @@ public class GlResourceManager implements RenderResourceManager {
                 GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_PIXELS, 0);
                 GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_ROWS, 0);
                 GlStateManager._pixelStore(GlConst.GL_UNPACK_ALIGNMENT, format.getChannelCount());
-                GlStateManager._texSubImage2D(3553, mipLevel, intoX, intoY, width, height, GlConst.toGl(format), 5121, source);
+                GlStateManager._texSubImage2D(
+                    GlConst.GL_TEXTURE_2D, mipLevel, intoX, intoY, width, height, GlConst.toGl(format), GlConst.GL_UNSIGNED_BYTE, source
+                );
             } else {
                 throw new IllegalArgumentException(
                     "Dest texture ("
@@ -362,18 +342,16 @@ public class GlResourceManager implements RenderResourceManager {
     }
 
     @Override
-    public void setImageBufferFull(DrawableTexture target, GpuBuffer source, int offset, Runnable dataUploadedCallback, int mipLevel) {
+    public void copyToBuffer(DrawableTexture target, GpuBuffer source, int offset, Runnable dataUploadedCallback, int mipLevel) {
         if (this.renderPassOpen) {
             throw new IllegalStateException("Close the existing render pass before performing additional commands");
         }
 
-        this.setImageRegionBuffer(
-            target, source, offset, dataUploadedCallback, mipLevel, 0, 0, target.getMippedWidth(mipLevel), target.getMippedHeight(mipLevel)
-        );
+        this.copyToBuffer(target, source, offset, dataUploadedCallback, mipLevel, 0, 0, target.getMippedWidth(mipLevel), target.getMippedHeight(mipLevel));
     }
 
     @Override
-    public void setImageRegionBuffer(
+    public void copyToBuffer(
         DrawableTexture target, GpuBuffer source, int offset, Runnable dataUploadedCallback, int mipLevel, int intoX, int intoY, int width, int height
     ) {
         if (this.renderPassOpen) {
@@ -401,12 +379,13 @@ public class GlResourceManager implements RenderResourceManager {
             }
 
             if (intoX + width <= target.getMippedWidth(mipLevel) && intoY + height <= target.getMippedHeight(mipLevel)) {
+                GlStateManager.clearGlErrors();
                 GlStateManager._glBindFramebuffer(GlConst.GL_READ_FRAMEBUFFER, this.temporaryFb1);
                 GlStateManager._glBindBuffer(GlConst.toGl(source.getTarget()), ((GlGpuBuffer)source).id);
                 GlStateManager._glFramebufferTexture2D(
                     GlConst.GL_READ_FRAMEBUFFER, GlConst.GL_COLOR_ATTACHMENT0, GlConst.GL_TEXTURE_2D, ((GlTexture)target).getGlId(), mipLevel
                 );
-                GlStateManager._pixelStore(3330, width);
+                GlStateManager._pixelStore(GlConst.GL_PACK_ROW_LENGTH, width);
                 GlStateManager._readPixels(intoX, intoY, width, height, GlConst.toGlExternalId(target.getType()), GlConst.toGlType(target.getType()), offset);
                 RenderSystem.queueFencedTask(dataUploadedCallback);
                 GlStateManager._glBindFramebuffer(GlConst.GL_READ_FRAMEBUFFER, 0);
@@ -463,10 +442,11 @@ public class GlResourceManager implements RenderResourceManager {
             }
 
             if (sourceX + width <= target.getMippedWidth(mipLevel) && sourceY + height <= target.getMippedHeight(mipLevel)) {
+                GlStateManager.clearGlErrors();
                 GlStateManager._disableScissorTest();
                 GlStateManager._glBindFramebuffer(GlConst.GL_READ_FRAMEBUFFER, this.temporaryFb1);
                 GlStateManager._glBindFramebuffer(GlConst.GL_DRAW_FRAMEBUFFER, this.temporaryFb2);
-                boolean bl = target.getType() == TextureType.DEPTH32;
+                boolean bl = target.getType().isDepth();
                 GlStateManager._glFramebufferTexture2D(
                     GlConst.GL_READ_FRAMEBUFFER,
                     bl ? GlConst.GL_DEPTH_ATTACHMENT : GlConst.GL_COLOR_ATTACHMENT0,
@@ -481,7 +461,18 @@ public class GlResourceManager implements RenderResourceManager {
                     ((GlTexture)source).getGlId(),
                     mipLevel
                 );
-                GlStateManager._glBlitFrameBuffer(sourceX, sourceY, width, height, intoX, intoY, width, height, bl ? 256 : 16384, GlConst.GL_NEAREST);
+                GlStateManager._glBlitFrameBuffer(
+                    sourceX,
+                    sourceY,
+                    width,
+                    height,
+                    intoX,
+                    intoY,
+                    width,
+                    height,
+                    bl ? GlConst.GL_DEPTH_BUFFER_BIT : GlConst.GL_COLOR_BUFFER_BIT,
+                    GlConst.GL_NEAREST
+                );
                 GlStateManager._glBindFramebuffer(GlConst.GL_READ_FRAMEBUFFER, 0);
                 GlStateManager._glBindFramebuffer(GlConst.GL_DRAW_FRAMEBUFFER, 0);
                 int i = GlStateManager._getError();
@@ -514,26 +505,29 @@ public class GlResourceManager implements RenderResourceManager {
     }
 
     @Override
-    public void method_68357(DrawableTexture drawableTexture) {
+    public void blit(DrawableTexture texture) {
         if (this.renderPassOpen) {
             throw new IllegalStateException("Close the existing render pass before performing additional commands");
         }
 
         GlStateManager._disableScissorTest();
+        GlStateManager._viewport(0, 0, texture.getMippedWidth(0), texture.getMippedHeight(0));
+        GlStateManager._depthMask(true);
+        GlStateManager._colorMask(true, true, true, true);
         GlStateManager._glBindFramebuffer(GlConst.GL_READ_FRAMEBUFFER, this.temporaryFb2);
         GlStateManager._glFramebufferTexture2D(
-            GlConst.GL_READ_FRAMEBUFFER, GlConst.GL_COLOR_ATTACHMENT0, GlConst.GL_TEXTURE_2D, ((GlTexture)drawableTexture).getGlId(), 0
+            GlConst.GL_READ_FRAMEBUFFER, GlConst.GL_COLOR_ATTACHMENT0, GlConst.GL_TEXTURE_2D, ((GlTexture)texture).getGlId(), 0
         );
         GlStateManager._glBlitFrameBuffer(
             0,
             0,
-            drawableTexture.getMippedWidth(0),
-            drawableTexture.getMippedHeight(0),
+            texture.getMippedWidth(0),
+            texture.getMippedHeight(0),
             0,
             0,
-            drawableTexture.getMippedWidth(0),
-            drawableTexture.getMippedHeight(0),
-            16384,
+            texture.getMippedWidth(0),
+            texture.getMippedHeight(0),
+            GlConst.GL_COLOR_BUFFER_BIT,
             GlConst.GL_NEAREST
         );
         GlStateManager._glBindFramebuffer(GlConst.GL_READ_FRAMEBUFFER, 0);
@@ -544,7 +538,7 @@ public class GlResourceManager implements RenderResourceManager {
             for (RenderPass.BakedObject bakedObject : drawObjects) {
                 pass.setIndexBuffer(bakedObject.indexBuffer(), bakedObject.indexType());
                 pass.setVertexBuffer(bakedObject.slot(), bakedObject.vertexBuffer());
-                if (RenderPassImpl.isDevelopment) {
+                if (RenderPassImpl.IS_DEVELOPMENT) {
                     if (pass.indexBuffer == null) {
                         throw new IllegalStateException("Missing index buffer");
                     }
@@ -572,7 +566,7 @@ public class GlResourceManager implements RenderResourceManager {
 
     protected void drawBoundObjectWithRenderPass(RenderPassImpl pass, int offset, int count, @Nullable VertexFormat.IndexType type) {
         if (this.setupRenderPass(pass)) {
-            if (RenderPassImpl.isDevelopment) {
+            if (RenderPassImpl.IS_DEVELOPMENT) {
                 if (pass.indexBuffer == null && type != null) {
                     throw new IllegalStateException("Missing index buffer");
                 }
@@ -599,7 +593,7 @@ public class GlResourceManager implements RenderResourceManager {
     }
 
     private boolean setupRenderPass(RenderPassImpl pass) {
-        if (RenderPassImpl.isDevelopment) {
+        if (RenderPassImpl.IS_DEVELOPMENT) {
             if (pass.pipeline == null) {
                 throw new IllegalStateException("Can't draw without a render pipeline");
             }
@@ -615,14 +609,14 @@ public class GlResourceManager implements RenderResourceManager {
                 }
             }
 
-            for (String string : pass.pipeline.program().method_68670()) {
+            for (String string : pass.pipeline.program().getSamplers()) {
                 if (!pass.samplerUniforms.containsKey(string)) {
                     throw new IllegalStateException("Missing sampler " + string);
                 }
             }
 
             if (pass.pipeline.info().needsDepthBuffer() && !pass.hasDepth()) {
-                LOG.warn("Render pipeline {} wants a depth texture but none was provided - this is probably a bug", pass.pipeline.info().getId());
+                LOGGER.warn("Render pipeline {} wants a depth texture but none was provided - this is probably a bug", pass.pipeline.info().getId());
             }
         } else if (pass.pipeline == null || pass.pipeline.program() == ShaderProgram.INVALID) {
             return false;
@@ -631,15 +625,15 @@ public class GlResourceManager implements RenderResourceManager {
         ShaderPipeline shaderPipeline = pass.pipeline.info();
         ShaderProgram shaderProgram = pass.pipeline.program();
 
-        for (ShaderPipeline.Uniform uniform2 : shaderPipeline.getGlUniforms()) {
-            if (pass.setSimpleUniforms.contains(uniform2.name())) {
-                Object object2 = pass.simpleUniforms.get(uniform2.name());
+        for (GlUniform glUniform : shaderProgram.getUniforms()) {
+            if (pass.setSimpleUniforms.contains(glUniform.getName())) {
+                Object object2 = pass.simpleUniforms.get(glUniform.getName());
                 if (object2 instanceof int[]) {
-                    shaderProgram.getUniformOrDefault(uniform2.name()).set((int[])object2);
+                    shaderProgram.getUniformOrDefault(glUniform.getName()).set((int[])object2);
                 } else if (object2 instanceof float[]) {
-                    shaderProgram.getUniformOrDefault(uniform2.name()).set((float[])object2);
+                    shaderProgram.getUniformOrDefault(glUniform.getName()).set((float[])object2);
                 } else if (object2 != null) {
-                    throw new IllegalStateException("Unknown uniform type - expected " + uniform2.type() + ", found " + object2);
+                    throw new IllegalStateException("Unknown uniform type - expected " + glUniform.getType() + ", found " + object2);
                 }
             }
         }
@@ -652,10 +646,10 @@ public class GlResourceManager implements RenderResourceManager {
             this.currentProgram = shaderProgram;
         }
 
-        IntList intList = shaderProgram.samplerLocations();
+        IntList intList = shaderProgram.getSamplerLocations();
 
-        for (int i = 0; i < shaderProgram.method_68670().size(); i++) {
-            String string2 = shaderProgram.method_68670().get(i);
+        for (int i = 0; i < shaderProgram.getSamplers().size(); i++) {
+            String string2 = shaderProgram.getSamplers().get(i);
             GlTexture glTexture = (GlTexture)pass.samplerUniforms.get(string2);
             if (glTexture != null) {
                 if (bl || pass.setSamplers.contains(string2)) {
@@ -678,11 +672,11 @@ public class GlResourceManager implements RenderResourceManager {
             window == null ? 0.0F : window.getFramebufferHeight()
         );
 
-        for (GlUniform glUniform : shaderProgram.uniforms()) {
-            glUniform.upload();
+        for (GlUniform glUniform2 : shaderProgram.getUniforms()) {
+            glUniform2.upload();
         }
 
-        if (pass.scissorBox.isActive()) {
+        if (pass.scissorBox.isEnabled()) {
             GlStateManager._enableScissorTest();
             GlStateManager._scissorBox(pass.scissorBox.getX(), pass.scissorBox.getY(), pass.scissorBox.getWidth(), pass.scissorBox.getHeight());
         } else {
@@ -695,9 +689,9 @@ public class GlResourceManager implements RenderResourceManager {
     private void setPipelineAndApplyState(ShaderPipeline pipeline) {
         if (this.currentPipeline != pipeline) {
             this.currentPipeline = pipeline;
-            if (pipeline.depthTestState() != DepthTestState.NO_DEPTH_TEST) {
+            if (pipeline.getDepthTestState() != DepthTestState.NO_DEPTH_TEST) {
                 GlStateManager._enableDepthTest();
-                GlStateManager._depthFunc(GlConst.toGl(pipeline.depthTestState()));
+                GlStateManager._depthFunc(GlConst.toGl(pipeline.getDepthTestState()));
             } else {
                 GlStateManager._disableDepthTest();
             }
@@ -721,13 +715,13 @@ public class GlResourceManager implements RenderResourceManager {
                 GlStateManager._disableBlend();
             }
 
-            GlStateManager._polygonMode(1032, GlConst.toGl(pipeline.polygonMode()));
+            GlStateManager._polygonMode(GlConst.GL_FRONT_AND_BACK, GlConst.toGl(pipeline.getPolygonMode()));
             GlStateManager._depthMask(pipeline.hasDepth());
             GlStateManager._colorMask(pipeline.hasColor(), pipeline.hasColor(), pipeline.hasColor(), pipeline.hasAlpha());
-            if (pipeline.polygonOffsetUnits() == 0.0F && pipeline.polygonOffsetFactor() == 0.0F) {
+            if (pipeline.getPolygonOffsetUnits() == 0.0F && pipeline.getPolygonOffsetFactor() == 0.0F) {
                 GlStateManager._disablePolygonOffset();
             } else {
-                GlStateManager._polygonOffset(pipeline.polygonOffsetFactor(), pipeline.polygonOffsetUnits());
+                GlStateManager._polygonOffset(pipeline.getPolygonOffsetFactor(), pipeline.getPolygonOffsetUnits());
                 GlStateManager._enablePolygonOffset();
             }
 
@@ -737,7 +731,7 @@ public class GlResourceManager implements RenderResourceManager {
                     break;
                 case OR_REVERSE:
                     GlStateManager._enableColorLogicOp();
-                    GlStateManager._logicOp(5387);
+                    GlStateManager._logicOp(GL11.GL_OR_REVERSE);
             }
         }
     }

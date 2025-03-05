@@ -74,7 +74,7 @@ public class CreakingAnimations {
         .addBoneAnimation(
             "left_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 2.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.25F, AnimationHelper.createTranslationalVector(0.0F, 0.1846F, 0.5979F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.375F, AnimationHelper.createTranslationalVector(0.0F, -0.0665F, -2.2177F), Transformation.Interpolations.LINEAR),
@@ -100,7 +100,7 @@ public class CreakingAnimations {
         .addBoneAnimation(
             "right_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.9674F, -3.6578F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.125F, AnimationHelper.createTranslationalVector(0.0F, -0.2979F, -0.9411F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.25F, AnimationHelper.createTranslationalVector(0.0F, -0.3F, -0.94F), Transformation.Interpolations.LINEAR),
@@ -126,7 +126,7 @@ public class CreakingAnimations {
         .addBoneAnimation(
             "upper_body",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.0833F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.2917F, AnimationHelper.createTranslationalVector(0.0F, -2.7716F, -1.1481F), Transformation.Interpolations.LINEAR),
@@ -161,7 +161,7 @@ public class CreakingAnimations {
         .addBoneAnimation(
             "head",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1667F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.4167F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -196,7 +196,7 @@ public class CreakingAnimations {
         .addBoneAnimation(
             "right_arm",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1667F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.625F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -216,7 +216,7 @@ public class CreakingAnimations {
         .addBoneAnimation(
             "left_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1667F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, -2.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.625F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, -2.0F), Transformation.Interpolations.LINEAR),
@@ -236,7 +236,7 @@ public class CreakingAnimations {
         .addBoneAnimation(
             "right_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1667F, AnimationHelper.createTranslationalVector(0.7071F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.625F, AnimationHelper.createTranslationalVector(0.7071F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -258,7 +258,7 @@ public class CreakingAnimations {
         .addBoneAnimation(
             "left_arm",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.7083F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR)
             )
@@ -278,7 +278,7 @@ public class CreakingAnimations {
         .addBoneAnimation(
             "upper_body",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.0833F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.25F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR)
@@ -297,7 +297,7 @@ public class CreakingAnimations {
         .addBoneAnimation(
             "right_arm",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.25F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR)
             )
@@ -315,7 +315,7 @@ public class CreakingAnimations {
         .addBoneAnimation(
             "left_arm",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.25F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR)
             )
@@ -343,7 +343,7 @@ public class CreakingAnimations {
         .addBoneAnimation(
             "upper_body",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.0833F, AnimationHelper.createTranslationalVector(0.0F, 0.557F, 1.2659F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1667F, AnimationHelper.createTranslationalVector(0.0F, -2.0889F, -0.3493F), Transformation.Interpolations.LINEAR),
@@ -376,7 +376,7 @@ public class CreakingAnimations {
         .addBoneAnimation(
             "right_arm",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.2917F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR)
             )
@@ -397,7 +397,7 @@ public class CreakingAnimations {
         .addBoneAnimation(
             "left_arm",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.2917F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR)
             )
@@ -423,7 +423,7 @@ public class CreakingAnimations {
         .addBoneAnimation(
             "head",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.2917F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR)
             )

@@ -11,12 +11,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
 
 public class MarkerEntity extends Entity {
-    /**
-     * The name of the compound tag that stores the marker's custom data.
-     */
-    private static final String DATA_KEY = "data";
-    private NbtCompound data = new NbtCompound();
-
     public MarkerEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
         this.noClip = true;
@@ -32,12 +26,10 @@ public class MarkerEntity extends Entity {
 
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
-        this.data = nbt.getCompoundOrEmpty("data");
     }
 
     @Override
     protected void writeCustomDataToNbt(NbtCompound nbt) {
-        nbt.put("data", this.data.copy());
     }
 
     @Override

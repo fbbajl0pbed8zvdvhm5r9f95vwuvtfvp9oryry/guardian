@@ -106,14 +106,14 @@ public class Sprite {
         this.contents.upload(this.x, this.y, texture);
     }
 
-    private float getFrameDeltaFactor() {
+    private float getUvScaleDeltaFactor() {
         float f = this.contents.getWidth() / (this.maxU - this.minU);
         float g = this.contents.getHeight() / (this.maxV - this.minV);
         return Math.max(g, f);
     }
 
-    public float getAnimationFrameDelta() {
-        return 4.0F / this.getFrameDeltaFactor();
+    public float getUvScaleDelta() {
+        return 4.0F / this.getUvScaleDeltaFactor();
     }
 
     public VertexConsumer getTextureSpecificVertexConsumer(VertexConsumer consumer) {

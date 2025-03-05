@@ -509,30 +509,30 @@ public final class NativeImage implements AutoCloseable {
 
         Format(
             final int channelCount,
-            final boolean bl,
             final boolean hasRed,
             final boolean hasGreen,
             final boolean hasBlue,
             final boolean hasLuminance,
-            final int i,
-            final int j,
-            final int k,
-            final int l,
-            final int m,
-            final boolean bl2
+            final boolean hasAlpha,
+            final int redOffset,
+            final int greenOffset,
+            final int blueOffset,
+            final int luminanceOffset,
+            final int alphaOffset,
+            final boolean writeable
         ) {
             this.channelCount = channelCount;
-            this.hasRed = bl;
-            this.hasGreen = hasRed;
-            this.hasBlue = hasGreen;
-            this.hasLuminance = hasBlue;
-            this.hasAlpha = hasLuminance;
-            this.redOffset = i;
-            this.greenOffset = j;
-            this.blueOffset = k;
-            this.luminanceOffset = l;
-            this.alphaOffset = m;
-            this.writeable = bl2;
+            this.hasRed = hasRed;
+            this.hasGreen = hasGreen;
+            this.hasBlue = hasBlue;
+            this.hasLuminance = hasLuminance;
+            this.hasAlpha = hasAlpha;
+            this.redOffset = redOffset;
+            this.greenOffset = greenOffset;
+            this.blueOffset = blueOffset;
+            this.luminanceOffset = luminanceOffset;
+            this.alphaOffset = alphaOffset;
+            this.writeable = writeable;
         }
 
         public int getChannelCount() {

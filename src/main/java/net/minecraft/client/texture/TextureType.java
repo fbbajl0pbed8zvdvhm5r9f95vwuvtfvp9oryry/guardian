@@ -18,5 +18,13 @@ public enum TextureType {
     public int getPixelSize() {
         return this.pixelSize;
     }
+
+    public boolean isColor() {
+        return this == RGBA8 || this == RED8;
+    }
+
+    public boolean isDepth() {
+        return this == DEPTH32;
+    }
 }
 

@@ -9,6 +9,7 @@ import net.minecraft.component.type.FireworkExplosionComponent;
 import net.minecraft.component.type.FireworksComponent;
 import net.minecraft.predicate.NumberRange;
 import net.minecraft.predicate.collection.CollectionPredicate;
+import net.minecraft.predicate.component.ComponentSubPredicate;
 
 public record FireworksPredicate(
     Optional<CollectionPredicate<FireworkExplosionComponent, FireworkExplosionPredicate.Predicate>> explosions, NumberRange.IntRange flightDuration

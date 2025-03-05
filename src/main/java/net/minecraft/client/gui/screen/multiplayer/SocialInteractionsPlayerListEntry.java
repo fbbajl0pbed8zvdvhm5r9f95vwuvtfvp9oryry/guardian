@@ -70,9 +70,9 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
     private static final Text HIDDEN_OFFLINE_TEXT = Text.translatable("gui.socialInteractions.status_hidden_offline").formatted(Formatting.ITALIC);
     private static final Text BLOCKED_OFFLINE_TEXT = Text.translatable("gui.socialInteractions.status_blocked_offline").formatted(Formatting.ITALIC);
     private static final Text REPORT_DISABLED_TEXT = Text.translatable("gui.socialInteractions.tooltip.report.disabled");
-    private static final Text hideText = Text.translatable("gui.socialInteractions.tooltip.hide");
-    private static final Text showText = Text.translatable("gui.socialInteractions.tooltip.show");
-    private static final Text reportText = Text.translatable("gui.socialInteractions.tooltip.report");
+    private static final Text HIDE_TEXT = Text.translatable("gui.socialInteractions.tooltip.hide");
+    private static final Text SHOW_TEXT = Text.translatable("gui.socialInteractions.tooltip.show");
+    private static final Text REPORT_TEXT = Text.translatable("gui.socialInteractions.tooltip.report");
     private static final int field_32420 = 24;
     private static final int field_32421 = 4;
     public static final int BLACK_COLOR = ColorHelper.getArgb(190, 0, 0, 0);
@@ -127,7 +127,7 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
                     return SocialInteractionsPlayerListEntry.this.getNarrationMessage(super.getNarrationMessage());
                 }
             };
-            this.hideButton.setTooltip(Tooltip.of(hideText, text));
+            this.hideButton.setTooltip(Tooltip.of(HIDE_TEXT, text));
             this.hideButton.setTooltipDelay(TOOLTIP_DELAY);
             this.showButton = new TexturedButtonWidget(0, 0, 20, 20, UNMUTE_BUTTON_TEXTURES, button -> {
                 socialInteractionsManager.showPlayer(uuid);
@@ -138,7 +138,7 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
                     return SocialInteractionsPlayerListEntry.this.getNarrationMessage(super.getNarrationMessage());
                 }
             };
-            this.showButton.setTooltip(Tooltip.of(showText, text2));
+            this.showButton.setTooltip(Tooltip.of(SHOW_TEXT, text2));
             this.showButton.setTooltipDelay(TOOLTIP_DELAY);
             this.buttons = new ArrayList<>();
             this.buttons.add(this.hideButton);
@@ -152,7 +152,7 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
     private Tooltip getReportButtonTooltip() {
         return !this.canSendReports
             ? Tooltip.of(REPORT_DISABLED_TEXT)
-            : Tooltip.of(reportText, Text.translatable("gui.socialInteractions.narration.report", this.name));
+            : Tooltip.of(REPORT_TEXT, Text.translatable("gui.socialInteractions.narration.report", this.name));
     }
 
     @Override

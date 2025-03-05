@@ -16,7 +16,7 @@ public abstract class AbstractTexture implements AutoCloseable {
             throw new IllegalStateException("Texture does not exist, can't change its clamp before something initializes it");
         }
 
-        this.glTexture.setClamp(clamp ? ClampedTexture.CLAMP_TO_EDGE : ClampedTexture.REPEAT);
+        this.glTexture.setClamp(clamp ? TextureClampMode.CLAMP_TO_EDGE : TextureClampMode.REPEAT);
     }
 
     public void setFilter(TriState bilinear, boolean mipmap) {

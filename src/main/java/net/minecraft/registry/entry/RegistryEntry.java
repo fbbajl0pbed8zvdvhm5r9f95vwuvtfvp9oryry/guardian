@@ -29,8 +29,8 @@ import net.minecraft.util.Identifier;
  * 
  * @see RegistryEntry.Direct
  * @see RegistryEntry.Reference
- * @see net.minecraft.registry.Registry#entryOf
- * @see net.minecraft.registry.Registry#getEntry
+ * @see net.minecraft.registry.RegistryEntryLookup#getOrThrow
+ * @see net.minecraft.registry.RegistryEntryLookup#getOptional
  */
 public interface RegistryEntry<T> {
     T value();

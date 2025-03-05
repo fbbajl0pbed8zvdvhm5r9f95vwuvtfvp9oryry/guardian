@@ -24,7 +24,7 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class ItemRenderer {
-    public static final Identifier ENTITY_ENCHANTMENT_GLINT = Identifier.ofVanilla("textures/misc/enchanted_glint_entity.png");
+    public static final Identifier ENTITY_ENCHANTMENT_GLINT = Identifier.ofVanilla("textures/misc/enchanted_glint_armor.png");
     public static final Identifier ITEM_ENCHANTMENT_GLINT = Identifier.ofVanilla("textures/misc/enchanted_glint_item.png");
     public static final int field_32937 = 8;
     public static final int field_32938 = 8;

@@ -39,7 +39,7 @@ public class CamelAnimations {
         .addBoneAnimation(
             "right_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.4583F, AnimationHelper.createTranslationalVector(0.0F, 4.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.75F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
@@ -58,7 +58,7 @@ public class CamelAnimations {
         .addBoneAnimation(
             "left_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.75F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(1.2083F, AnimationHelper.createTranslationalVector(0.0F, 4.0F, 0.0F), Transformation.Interpolations.CUBIC),
@@ -78,7 +78,7 @@ public class CamelAnimations {
         .addBoneAnimation(
             "left_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, -0.21F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.75F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(1.0833F, AnimationHelper.createTranslationalVector(0.0F, 4.0F, 0.0F), Transformation.Interpolations.CUBIC),
@@ -98,7 +98,7 @@ public class CamelAnimations {
         .addBoneAnimation(
             "right_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.375F, AnimationHelper.createTranslationalVector(0.0F, 4.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.625F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
@@ -151,7 +151,7 @@ public class CamelAnimations {
         .addBoneAnimation(
             "body",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.3F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 1.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.8F, AnimationHelper.createTranslationalVector(0.0F, -6.0F, 1.0F), Transformation.Interpolations.LINEAR),
@@ -171,7 +171,7 @@ public class CamelAnimations {
         .addBoneAnimation(
             "right_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.0F, AnimationHelper.createTranslationalVector(0.0F, -2.0F, 11.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.5F, AnimationHelper.createTranslationalVector(0.0F, -2.0F, 11.0F), Transformation.Interpolations.LINEAR),
@@ -192,7 +192,7 @@ public class CamelAnimations {
         .addBoneAnimation(
             "left_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.0F, AnimationHelper.createTranslationalVector(0.0F, -2.0F, 11.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.5F, AnimationHelper.createTranslationalVector(0.0F, -2.0F, 11.0F), Transformation.Interpolations.LINEAR),
@@ -215,7 +215,7 @@ public class CamelAnimations {
         .addBoneAnimation(
             "left_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.5F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.5F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 1.0F), Transformation.Interpolations.LINEAR),
@@ -239,7 +239,7 @@ public class CamelAnimations {
         .addBoneAnimation(
             "right_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.5F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.5F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 1.0F), Transformation.Interpolations.LINEAR),
@@ -281,7 +281,7 @@ public class CamelAnimations {
         .addBoneAnimation(
             "body",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, -19.9F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.0F, AnimationHelper.createTranslationalVector(0.0F, -19.9F, 0.0F), Transformation.Interpolations.LINEAR)
             )
@@ -297,7 +297,7 @@ public class CamelAnimations {
         .addBoneAnimation(
             "right_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, -20.6F, 12.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.0F, AnimationHelper.createTranslationalVector(0.0F, -20.6F, 12.0F), Transformation.Interpolations.LINEAR)
             )
@@ -313,7 +313,7 @@ public class CamelAnimations {
         .addBoneAnimation(
             "left_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, -20.6F, 12.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.0F, AnimationHelper.createTranslationalVector(0.0F, -20.6F, 12.0F), Transformation.Interpolations.LINEAR)
             )
@@ -329,7 +329,7 @@ public class CamelAnimations {
         .addBoneAnimation(
             "left_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(1.0F, -20.5F, 5.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.0F, AnimationHelper.createTranslationalVector(1.0F, -20.5F, 5.0F), Transformation.Interpolations.LINEAR)
             )
@@ -345,7 +345,7 @@ public class CamelAnimations {
         .addBoneAnimation(
             "right_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(-1.0F, -20.5F, 5.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.0F, AnimationHelper.createTranslationalVector(-1.0F, -20.5F, 5.0F), Transformation.Interpolations.LINEAR)
             )
@@ -382,7 +382,7 @@ public class CamelAnimations {
         .addBoneAnimation(
             "body",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, -19.9F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.7F, AnimationHelper.createTranslationalVector(0.0F, -19.9F, -3.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.4F, AnimationHelper.createTranslationalVector(0.0F, -12.76F, -4.0F), Transformation.Interpolations.CUBIC),
@@ -406,7 +406,7 @@ public class CamelAnimations {
         .addBoneAnimation(
             "right_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, -20.6F, 12.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.5F, AnimationHelper.createTranslationalVector(0.0F, -20.6F, 8.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.1F, AnimationHelper.createTranslationalVector(0.0F, -7.14F, 4.42F), Transformation.Interpolations.LINEAR),
@@ -430,7 +430,7 @@ public class CamelAnimations {
         .addBoneAnimation(
             "left_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, -20.6F, 12.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.5F, AnimationHelper.createTranslationalVector(0.0F, -20.6F, 8.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.1F, AnimationHelper.createTranslationalVector(0.0F, -7.14F, 4.42F), Transformation.Interpolations.LINEAR),
@@ -455,7 +455,7 @@ public class CamelAnimations {
         .addBoneAnimation(
             "left_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(1.0F, -20.5F, 5.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.3F, AnimationHelper.createTranslationalVector(-2.0F, -20.5F, 3.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.6F, AnimationHelper.createTranslationalVector(-2.0F, -20.5F, 3.0F), Transformation.Interpolations.LINEAR),
@@ -482,7 +482,7 @@ public class CamelAnimations {
         .addBoneAnimation(
             "right_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(-1.0F, -20.5F, 5.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.3F, AnimationHelper.createTranslationalVector(2.0F, -20.5F, 3.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.6F, AnimationHelper.createTranslationalVector(2.0F, -20.5F, 3.0F), Transformation.Interpolations.LINEAR),

@@ -24,8 +24,10 @@ import net.minecraft.loot.condition.LootCondition;
 import net.minecraft.loot.context.LootContext;
 import net.minecraft.loot.entry.AlternativeEntry;
 import net.minecraft.loot.entry.LootTableEntry;
-import net.minecraft.predicate.ComponentPredicate;
 import net.minecraft.predicate.NumberRange;
+import net.minecraft.predicate.component.ComponentMapPredicate;
+import net.minecraft.predicate.component.ComponentPredicateTypes;
+import net.minecraft.predicate.component.ComponentsPredicate;
 import net.minecraft.predicate.entity.DamageSourcePredicate;
 import net.minecraft.predicate.entity.EntityEquipmentPredicate;
 import net.minecraft.predicate.entity.EntityFlagsPredicate;
@@ -34,7 +36,6 @@ import net.minecraft.predicate.entity.SheepPredicate;
 import net.minecraft.predicate.item.EnchantmentPredicate;
 import net.minecraft.predicate.item.EnchantmentsPredicate;
 import net.minecraft.predicate.item.ItemPredicate;
-import net.minecraft.predicate.item.ItemSubPredicateTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.registry.RegistryKey;
@@ -63,11 +64,15 @@ public abstract class EntityLootTableGenerator implements LootTableGenerator {
                         EntityEquipmentPredicate.Builder.create()
                             .mainhand(
                                 ItemPredicate.Builder.create()
-                                    .subPredicate(
-                                        ItemSubPredicateTypes.ENCHANTMENTS,
-                                        EnchantmentsPredicate.enchantments(
-                                            List.of(new EnchantmentPredicate(impl.getOrThrow(EnchantmentTags.SMELTS_LOOT), NumberRange.IntRange.ANY))
-                                        )
+                                    .components(
+                                        ComponentsPredicate.Builder.create()
+                                            .partial(
+                                                ComponentPredicateTypes.ENCHANTMENTS,
+                                                EnchantmentsPredicate.enchantments(
+                                                    List.of(new EnchantmentPredicate(impl.getOrThrow(EnchantmentTags.SMELTS_LOOT), NumberRange.IntRange.ANY))
+                                                )
+                                            )
+                                            .build()
                                     )
                             )
                     )
@@ -95,7 +100,11 @@ public abstract class EntityLootTableGenerator implements LootTableGenerator {
                         EntityPropertiesLootCondition.builder(
                             LootContext.EntityTarget.THIS,
                             EntityPredicate.Builder.create()
-                                .components(ComponentPredicate.of(DataComponentTypes.SHEEP_COLOR, entry.getKey()))
+                                .components(
+                                    ComponentsPredicate.Builder.create()
+                                        .exact(ComponentMapPredicate.of(DataComponentTypes.SHEEP_COLOR, entry.getKey()))
+                                        .build()
+                                )
                                 .typeSpecific(SheepPredicate.unsheared())
                         )
                     )
@@ -174,7 +183,11 @@ public abstract class EntityLootTableGenerator implements LootTableGenerator {
                 .sourceEntity(
                     EntityPredicate.Builder.create()
                         .type(entityTypeLookup, EntityType.FROG)
-                        .components(ComponentPredicate.of(DataComponentTypes.FROG_VARIANT, frogVariantLookup.getOrThrow(frogVariant)))
+                        .components(
+                            ComponentsPredicate.Builder.create()
+                                .exact(ComponentMapPredicate.of(DataComponentTypes.FROG_VARIANT, frogVariantLookup.getOrThrow(frogVariant)))
+                                .build()
+                        )
                 )
         );
     }

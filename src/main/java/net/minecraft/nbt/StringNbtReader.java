@@ -7,9 +7,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
-import net.minecraft.class_10900;
-import net.minecraft.command.argument.packrat.ArgumentParser;
 import net.minecraft.text.Text;
+import net.minecraft.util.packrat.PackratParser;
 
 /**
  * A class for reading a stringified NBT.
@@ -22,12 +21,12 @@ public class StringNbtReader<T> {
     public static final SimpleCommandExceptionType EXPECTED_COMPOUND = new SimpleCommandExceptionType(Text.translatable("argument.nbt.expected.compound"));
     public static final char COMMA = ',';
     public static final char COLON = ':';
-    private static final StringNbtReader<NbtElement> field_58028 = fromOps(NbtOps.INSTANCE);
+    private static final StringNbtReader<NbtElement> DEFAULT_READER = fromOps(NbtOps.INSTANCE);
     public static final Codec<NbtCompound> STRINGIFIED_CODEC = Codec.STRING
         .comapFlatMap(
             snbt -> {
                 try {
-                    NbtElement nbtElement = field_58028.read(snbt);
+                    NbtElement nbtElement = DEFAULT_READER.read(snbt);
                     return nbtElement instanceof NbtCompound nbtCompound
                         ? DataResult.success(nbtCompound, Lifecycle.stable())
                         : DataResult.error(() -> "Expected compound tag, got " + nbtElement);
@@ -38,14 +37,14 @@ public class StringNbtReader<T> {
             NbtCompound::toString
         );
     public static final Codec<NbtCompound> NBT_COMPOUND_CODEC = Codec.withAlternative(STRINGIFIED_CODEC, NbtCompound.CODEC);
-    private final ArgumentParser<T> parser;
+    private final PackratParser<T> parser;
 
-    public StringNbtReader(ArgumentParser<T> parser) {
+    public StringNbtReader(PackratParser<T> parser) {
         this.parser = parser;
     }
 
     public static <T> StringNbtReader<T> fromOps(DynamicOps<T> ops) {
-        return new StringNbtReader<>(class_10900.method_68618(ops));
+        return new StringNbtReader<>(SnbtParsing.createParser(ops));
     }
 
     private static NbtCompound expectCompound(StringReader reader, NbtElement nbtElement) throws CommandSyntaxException {
@@ -58,7 +57,7 @@ public class StringNbtReader<T> {
 
     public static NbtCompound readCompound(String snbt) throws CommandSyntaxException {
         StringReader stringReader = new StringReader(snbt);
-        return expectCompound(stringReader, field_58028.read(stringReader));
+        return expectCompound(stringReader, DEFAULT_READER.read(stringReader));
     }
 
     public T read(String snbt) throws CommandSyntaxException {
@@ -80,7 +79,7 @@ public class StringNbtReader<T> {
     }
 
     public static NbtCompound readCompoundAsArgument(StringReader reader) throws CommandSyntaxException {
-        NbtElement nbtElement = field_58028.readAsArgument(reader);
+        NbtElement nbtElement = DEFAULT_READER.readAsArgument(reader);
         return expectCompound(reader, nbtElement);
     }
 }

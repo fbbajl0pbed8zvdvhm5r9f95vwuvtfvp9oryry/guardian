@@ -52,7 +52,7 @@ public class PlayerInventory implements Inventory, Nameable {
      * or to indicate no preference when inserting an item into the inventory.
      */
     public static final int NOT_FOUND = -1;
-    public static final Int2ObjectMap<EquipmentSlot> equipmentSlots = new Int2ObjectArrayMap<>(
+    public static final Int2ObjectMap<EquipmentSlot> EQUIPMENT_SLOTS = new Int2ObjectArrayMap<>(
         Map.of(
             EquipmentSlot.FEET.getOffsetEntitySlotId(36),
             EquipmentSlot.FEET,
@@ -347,7 +347,7 @@ public class PlayerInventory implements Inventory, Nameable {
             return Inventories.splitStack(this.main, slot, amount);
         }
 
-        EquipmentSlot equipmentSlot = equipmentSlots.get(slot);
+        EquipmentSlot equipmentSlot = EQUIPMENT_SLOTS.get(slot);
         if (equipmentSlot != null) {
             ItemStack itemStack = this.equipment.get(equipmentSlot);
             if (!itemStack.isEmpty()) {
@@ -366,7 +366,7 @@ public class PlayerInventory implements Inventory, Nameable {
             }
         }
 
-        for (EquipmentSlot equipmentSlot : equipmentSlots.values()) {
+        for (EquipmentSlot equipmentSlot : EQUIPMENT_SLOTS.values()) {
             ItemStack itemStack = this.equipment.get(equipmentSlot);
             if (itemStack == stack) {
                 this.equipment.put(equipmentSlot, ItemStack.EMPTY);
@@ -382,7 +382,7 @@ public class PlayerInventory implements Inventory, Nameable {
             this.main.set(slot, ItemStack.EMPTY);
             return itemStack;
         } else {
-            EquipmentSlot equipmentSlot = equipmentSlots.get(slot);
+            EquipmentSlot equipmentSlot = EQUIPMENT_SLOTS.get(slot);
             return equipmentSlot != null ? this.equipment.put(equipmentSlot, ItemStack.EMPTY) : ItemStack.EMPTY;
         }
     }
@@ -393,7 +393,7 @@ public class PlayerInventory implements Inventory, Nameable {
             this.main.set(slot, stack);
         }
 
-        EquipmentSlot equipmentSlot = equipmentSlots.get(slot);
+        EquipmentSlot equipmentSlot = EQUIPMENT_SLOTS.get(slot);
         if (equipmentSlot != null) {
             this.equipment.put(equipmentSlot, stack);
         }
@@ -415,7 +415,7 @@ public class PlayerInventory implements Inventory, Nameable {
         this.main.clear();
 
         for (int i = 0; i < nbtList.size(); i++) {
-            NbtCompound nbtCompound = nbtList.getOrCreateCompound(i);
+            NbtCompound nbtCompound = nbtList.getCompoundOrEmpty(i);
             int j = nbtCompound.getByte("Slot", (byte)0) & 255;
             ItemStack itemStack = ItemStack.fromNbt(this.player.getRegistryManager(), nbtCompound).orElse(ItemStack.EMPTY);
             if (j < this.main.size()) {
@@ -426,7 +426,7 @@ public class PlayerInventory implements Inventory, Nameable {
 
     @Override
     public int size() {
-        return this.main.size() + equipmentSlots.size();
+        return this.main.size() + EQUIPMENT_SLOTS.size();
     }
 
     @Override
@@ -437,7 +437,7 @@ public class PlayerInventory implements Inventory, Nameable {
             }
         }
 
-        for (EquipmentSlot equipmentSlot : equipmentSlots.values()) {
+        for (EquipmentSlot equipmentSlot : EQUIPMENT_SLOTS.values()) {
             if (!this.equipment.get(equipmentSlot).isEmpty()) {
                 return false;
             }
@@ -452,7 +452,7 @@ public class PlayerInventory implements Inventory, Nameable {
             return this.main.get(slot);
         }
 
-        EquipmentSlot equipmentSlot = equipmentSlots.get(slot);
+        EquipmentSlot equipmentSlot = EQUIPMENT_SLOTS.get(slot);
         return equipmentSlot != null ? this.equipment.get(equipmentSlot) : ItemStack.EMPTY;
     }
 

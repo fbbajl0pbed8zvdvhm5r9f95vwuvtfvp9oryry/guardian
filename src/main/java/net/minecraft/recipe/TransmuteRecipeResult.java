@@ -52,7 +52,7 @@ public record TransmuteRecipeResult(RegistryEntry<Item> itemEntry, int count, Co
 
     public boolean isEqualToResult(ItemStack stack) {
         ItemStack itemStack = this.apply(stack);
-        return ItemStack.areEqual(stack, itemStack);
+        return itemStack.getCount() == 1 && ItemStack.areItemsAndComponentsEqual(stack, itemStack);
     }
 
     public SlotDisplay createSlotDisplay() {

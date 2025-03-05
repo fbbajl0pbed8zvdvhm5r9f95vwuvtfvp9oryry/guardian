@@ -19,7 +19,8 @@ import net.minecraft.loot.function.SetPotionLootFunction;
 import net.minecraft.loot.provider.number.ConstantLootNumberProvider;
 import net.minecraft.loot.provider.number.UniformLootNumberProvider;
 import net.minecraft.potion.Potions;
-import net.minecraft.predicate.ComponentPredicate;
+import net.minecraft.predicate.component.ComponentMapPredicate;
+import net.minecraft.predicate.component.ComponentsPredicate;
 import net.minecraft.predicate.entity.EntityPredicate;
 import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.registry.RegistryKey;
@@ -279,10 +280,14 @@ public record VanillaGiftLootTableGenerator(RegistryWrapper.WrapperLookup regist
                                             LootContext.EntityTarget.THIS,
                                             EntityPredicate.Builder.create()
                                                 .components(
-                                                    ComponentPredicate.of(
-                                                        DataComponentTypes.CHICKEN_VARIANT,
-                                                        new LazyRegistryEntryReference<>(registryEntryLookup.getOrThrow(ChickenVariants.TEMPERATE))
-                                                    )
+                                                    ComponentsPredicate.Builder.create()
+                                                        .exact(
+                                                            ComponentMapPredicate.of(
+                                                                DataComponentTypes.CHICKEN_VARIANT,
+                                                                new LazyRegistryEntryReference<>(registryEntryLookup.getOrThrow(ChickenVariants.TEMPERATE))
+                                                            )
+                                                        )
+                                                        .build()
                                                 )
                                         )
                                     ),
@@ -292,10 +297,14 @@ public record VanillaGiftLootTableGenerator(RegistryWrapper.WrapperLookup regist
                                             LootContext.EntityTarget.THIS,
                                             EntityPredicate.Builder.create()
                                                 .components(
-                                                    ComponentPredicate.of(
-                                                        DataComponentTypes.CHICKEN_VARIANT,
-                                                        new LazyRegistryEntryReference<>(registryEntryLookup.getOrThrow(ChickenVariants.WARM))
-                                                    )
+                                                    ComponentsPredicate.Builder.create()
+                                                        .exact(
+                                                            ComponentMapPredicate.of(
+                                                                DataComponentTypes.CHICKEN_VARIANT,
+                                                                new LazyRegistryEntryReference<>(registryEntryLookup.getOrThrow(ChickenVariants.WARM))
+                                                            )
+                                                        )
+                                                        .build()
                                                 )
                                         )
                                     ),
@@ -305,10 +314,14 @@ public record VanillaGiftLootTableGenerator(RegistryWrapper.WrapperLookup regist
                                             LootContext.EntityTarget.THIS,
                                             EntityPredicate.Builder.create()
                                                 .components(
-                                                    ComponentPredicate.of(
-                                                        DataComponentTypes.CHICKEN_VARIANT,
-                                                        new LazyRegistryEntryReference<>(registryEntryLookup.getOrThrow(ChickenVariants.COLD))
-                                                    )
+                                                    ComponentsPredicate.Builder.create()
+                                                        .exact(
+                                                            ComponentMapPredicate.of(
+                                                                DataComponentTypes.CHICKEN_VARIANT,
+                                                                new LazyRegistryEntryReference<>(registryEntryLookup.getOrThrow(ChickenVariants.COLD))
+                                                            )
+                                                        )
+                                                        .build()
                                                 )
                                         )
                                     )

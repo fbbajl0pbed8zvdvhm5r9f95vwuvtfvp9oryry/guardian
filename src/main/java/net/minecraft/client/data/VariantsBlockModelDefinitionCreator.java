@@ -13,7 +13,7 @@ import net.minecraft.block.Block;
 import net.minecraft.client.render.model.BlockStateModel;
 import net.minecraft.client.render.model.json.BlockModelDefinition;
 import net.minecraft.client.render.model.json.ModelVariantOperator;
-import net.minecraft.client.render.model.json.WeightedUnbakedModel;
+import net.minecraft.client.render.model.json.WeightedVariant;
 import net.minecraft.state.property.Property;
 
 @Environment(EnvType.CLIENT)
@@ -71,10 +71,10 @@ public class VariantsBlockModelDefinitionCreator implements BlockModelDefinition
         Map<String, BlockStateModel.Unbaked> map = new HashMap<>();
 
         for (VariantsBlockModelDefinitionCreator.Entry entry : this.variants) {
-            map.put(entry.properties.asString(), entry.variant.method_68471());
+            map.put(entry.properties.asString(), entry.variant.toModel());
         }
 
-        return new BlockModelDefinition(Optional.of(new BlockModelDefinition.class_10888(map)), Optional.empty());
+        return new BlockModelDefinition(Optional.of(new BlockModelDefinition.Variants(map)), Optional.empty());
     }
 
     @Override
@@ -86,7 +86,7 @@ public class VariantsBlockModelDefinitionCreator implements BlockModelDefinition
         return new VariantsBlockModelDefinitionCreator.Empty(block);
     }
 
-    public static VariantsBlockModelDefinitionCreator of(Block block, WeightedUnbakedModel model) {
+    public static VariantsBlockModelDefinitionCreator of(Block block, WeightedVariant model) {
         return new VariantsBlockModelDefinitionCreator(block, List.of(new VariantsBlockModelDefinitionCreator.Entry(PropertiesMap.EMPTY, model)), Set.of());
     }
 
@@ -98,7 +98,7 @@ public class VariantsBlockModelDefinitionCreator implements BlockModelDefinition
             this.block = block;
         }
 
-        public VariantsBlockModelDefinitionCreator with(BlockStateVariantMap<WeightedUnbakedModel> variantMap) {
+        public VariantsBlockModelDefinitionCreator with(BlockStateVariantMap<WeightedVariant> variantMap) {
             Set<Property<?>> set = VariantsBlockModelDefinitionCreator.validateAndAddProperties(Set.of(), this.block, variantMap);
             List<VariantsBlockModelDefinitionCreator.Entry> list = variantMap.getVariants()
                 .entrySet()
@@ -110,12 +110,12 @@ public class VariantsBlockModelDefinitionCreator implements BlockModelDefinition
     }
 
     @Environment(EnvType.CLIENT)
-    record Entry(PropertiesMap properties, WeightedUnbakedModel variant) {
+    record Entry(PropertiesMap properties, WeightedVariant variant) {
         public Stream<VariantsBlockModelDefinitionCreator.Entry> apply(BlockStateVariantMap<ModelVariantOperator> operatorMap) {
             return operatorMap.getVariants().entrySet().stream().map(variant -> {
                 PropertiesMap propertiesMap = this.properties.copyOf(variant.getKey());
-                WeightedUnbakedModel weightedUnbakedModel = this.variant.apply(variant.getValue());
-                return new VariantsBlockModelDefinitionCreator.Entry(propertiesMap, weightedUnbakedModel);
+                WeightedVariant weightedVariant = this.variant.apply(variant.getValue());
+                return new VariantsBlockModelDefinitionCreator.Entry(propertiesMap, weightedVariant);
             });
         }
 

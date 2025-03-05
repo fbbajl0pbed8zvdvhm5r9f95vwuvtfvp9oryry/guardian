@@ -10,7 +10,7 @@ import net.minecraft.world.gen.feature.FeaturePlacementContext;
 
 public class HeightmapPlacementModifier extends PlacementModifier {
     public static final MapCodec<HeightmapPlacementModifier> MODIFIER_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(Heightmap.Type.CODEC.fieldOf("heightmap").forGetter(heightmapPlacementModifier -> heightmapPlacementModifier.heightmap))
+        instance -> instance.group(Heightmap.Type.CODEC.fieldOf("heightmap").forGetter(placementModifier -> placementModifier.heightmap))
             .apply(instance, HeightmapPlacementModifier::new)
     );
     private final Heightmap.Type heightmap;

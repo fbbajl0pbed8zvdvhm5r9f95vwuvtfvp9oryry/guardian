@@ -18,11 +18,6 @@ import net.minecraft.nbt.visitor.StringNbtWriter;
 
 /**
  * Represents a mutable NBT list. Its type is {@value NbtElement#LIST_TYPE}.
- * <p>
- * An NBT list holds values of the same {@linkplain NbtElement#getType NBT type}.
- * The {@linkplain AbstractNbtList#getHeldType NBT type} of an NBT list is determined
- * once its first element is inserted; empty NBT lists return {@link NbtElement#END_TYPE}
- * as their held {@linkplain AbstractNbtList#getHeldType NBT type}.
  * 
  * <p>To get values from this list, use methods with type names, such as
  * {@link #getInt(int)}. Where applicable, these methods return Java types (e.g. {@code int},
@@ -34,7 +29,7 @@ import net.minecraft.nbt.visitor.StringNbtWriter;
  * getters will not try to cast the values.
  */
 public final class NbtList extends AbstractList<NbtElement> implements AbstractNbtList {
-    private static final String field_57977 = "";
+    private static final String HOMOGENIZED_ENTRY_KEY = "";
     private static final int SIZE = 36;
     public static final NbtType<NbtList> TYPE = new NbtType.OfVariableSize<NbtList>() {
         public NbtList read(DataInput dataInput, NbtSizeTracker nbtSizeTracker) throws IOException {
@@ -60,7 +55,7 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
             NbtList nbtList = new NbtList(new ArrayList<>(i));
 
             for (int j = 0; j < i; j++) {
-                nbtList.method_68580(nbtType.read(input, tracker));
+                nbtList.unwrapAndAdd(nbtType.read(input, tracker));
             }
 
             return nbtList;
@@ -215,11 +210,11 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
         return b;
     }
 
-    public void method_68580(NbtElement nbtElement) {
-        if (nbtElement instanceof NbtCompound nbtCompound) {
+    public void unwrapAndAdd(NbtElement nbt) {
+        if (nbt instanceof NbtCompound nbtCompound) {
             this.add(unwrap(nbtCompound));
         } else {
-            this.add(nbtElement);
+            this.add(nbt);
         }
     }
 
@@ -249,7 +244,7 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
     public String toString() {
         StringNbtWriter stringNbtWriter = new StringNbtWriter();
         stringNbtWriter.visitList(this);
-        return stringNbtWriter.method_68659();
+        return stringNbtWriter.getString();
     }
 
     public NbtElement remove(int i) {
@@ -269,7 +264,7 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
         return this.getNullable(index) instanceof NbtCompound nbtCompound ? Optional.of(nbtCompound) : Optional.empty();
     }
 
-    public NbtCompound getOrCreateCompound(int index) {
+    public NbtCompound getCompoundOrEmpty(int index) {
         return this.getCompound(index).orElseGet(NbtCompound::new);
     }
 
@@ -281,7 +276,7 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
         return this.getNullable(index) instanceof NbtList nbtList ? Optional.of(nbtList) : Optional.empty();
     }
 
-    public NbtList getOrCreateList(int index) {
+    public NbtList getListOrEmpty(int index) {
         return this.getList(index).orElseGet(NbtList::new);
     }
 

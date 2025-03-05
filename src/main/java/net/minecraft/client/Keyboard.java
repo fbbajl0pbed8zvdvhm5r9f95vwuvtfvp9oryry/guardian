@@ -13,7 +13,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.gui.hud.ChatHud;
 import net.minecraft.client.gui.navigation.GuiNavigationType;
 import net.minecraft.client.gui.screen.GameMenuScreen;
-import net.minecraft.client.gui.screen.GameModeSelectionScreen;
+import net.minecraft.client.gui.screen.GameModeSwitcherScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.option.KeybindsScreen;
 import net.minecraft.client.gui.screen.option.VideoOptionsScreen;
@@ -271,7 +271,7 @@ public class Keyboard {
                 if (!this.client.player.hasPermissionLevel(2)) {
                     this.debugLog("debug.gamemodes.error");
                 } else {
-                    this.client.setScreen(new GameModeSelectionScreen());
+                    this.client.setScreen(new GameModeSwitcherScreen());
                 }
 
                 return true;

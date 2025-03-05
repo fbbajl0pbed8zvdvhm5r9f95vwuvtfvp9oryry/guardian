@@ -11,15 +11,9 @@ import net.minecraft.world.gen.feature.FeaturePlacementContext;
 public class SurfaceThresholdFilterPlacementModifier extends AbstractConditionalPlacementModifier {
     public static final MapCodec<SurfaceThresholdFilterPlacementModifier> MODIFIER_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                Heightmap.Type.CODEC
-                    .fieldOf("heightmap")
-                    .forGetter(surfaceThresholdFilterPlacementModifier -> surfaceThresholdFilterPlacementModifier.heightmap),
-                Codec.INT
-                    .optionalFieldOf("min_inclusive", Integer.MIN_VALUE)
-                    .forGetter(surfaceThresholdFilterPlacementModifier -> surfaceThresholdFilterPlacementModifier.min),
-                Codec.INT
-                    .optionalFieldOf("max_inclusive", Integer.MAX_VALUE)
-                    .forGetter(surfaceThresholdFilterPlacementModifier -> surfaceThresholdFilterPlacementModifier.max)
+                Heightmap.Type.CODEC.fieldOf("heightmap").forGetter(placementModifier -> placementModifier.heightmap),
+                Codec.INT.optionalFieldOf("min_inclusive", Integer.MIN_VALUE).forGetter(placementModifier -> placementModifier.min),
+                Codec.INT.optionalFieldOf("max_inclusive", Integer.MAX_VALUE).forGetter(placementModifier -> placementModifier.max)
             )
             .apply(instance, SurfaceThresholdFilterPlacementModifier::new)
     );

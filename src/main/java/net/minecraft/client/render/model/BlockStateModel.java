@@ -40,7 +40,7 @@ public interface BlockStateModel {
         final BlockStateModel.Unbaked delegate;
         private final Baker.ResolvableCacheKey<BlockStateModel> cacheKey = new Baker.ResolvableCacheKey<BlockStateModel>() {
             public BlockStateModel compute(Baker baker) {
-                return CachedUnbaked.this.delegate.getModel(baker);
+                return CachedUnbaked.this.delegate.bake(baker);
             }
         };
 
@@ -54,7 +54,7 @@ public interface BlockStateModel {
         }
 
         @Override
-        public BlockStateModel getModel(BlockState state, Baker baker) {
+        public BlockStateModel bake(BlockState state, Baker baker) {
             return baker.compute(this.cacheKey);
         }
 
@@ -101,7 +101,7 @@ public interface BlockStateModel {
                 };
             });
 
-        BlockStateModel getModel(Baker baker);
+        BlockStateModel bake(Baker baker);
 
         default BlockStateModel.UnbakedGrouped cached() {
             return new BlockStateModel.CachedUnbaked(this);
@@ -110,7 +110,7 @@ public interface BlockStateModel {
 
     @Environment(EnvType.CLIENT)
     interface UnbakedGrouped extends ResolvableModel {
-        BlockStateModel getModel(BlockState state, Baker baker);
+        BlockStateModel bake(BlockState state, Baker baker);
 
         Object getEqualityGroup(BlockState state);
     }

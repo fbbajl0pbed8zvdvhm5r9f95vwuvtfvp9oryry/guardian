@@ -9,9 +9,7 @@ import net.minecraft.world.gen.feature.FeaturePlacementContext;
 
 public class BlockFilterPlacementModifier extends AbstractConditionalPlacementModifier {
     public static final MapCodec<BlockFilterPlacementModifier> MODIFIER_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                BlockPredicate.BASE_CODEC.fieldOf("predicate").forGetter(blockFilterPlacementModifier -> blockFilterPlacementModifier.predicate)
-            )
+        instance -> instance.group(BlockPredicate.BASE_CODEC.fieldOf("predicate").forGetter(placementModifier -> placementModifier.predicate))
             .apply(instance, BlockFilterPlacementModifier::new)
     );
     private final BlockPredicate predicate;

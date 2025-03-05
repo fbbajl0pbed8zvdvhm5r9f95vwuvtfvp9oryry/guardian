@@ -28,7 +28,7 @@ public abstract class GpuBuffer implements AutoCloseable {
         return this.usage;
     }
 
-    public abstract boolean method_68668();
+    public abstract boolean isClosed();
 
     @Override
     public abstract void close();

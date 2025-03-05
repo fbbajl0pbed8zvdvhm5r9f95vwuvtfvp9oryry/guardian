@@ -23,10 +23,10 @@ import net.minecraft.nbt.NbtString;
  * A simple converter to turn NBT into single-line SNBT. The output may be parsed back into binary NBT.
  */
 public class StringNbtWriter implements NbtElementVisitor {
-    private static final Pattern field_58027 = Pattern.compile("[A-Za-z._]+[A-Za-z0-9._+-]*");
+    private static final Pattern QUOTATION_UNNECESSARY_PATTERN = Pattern.compile("[A-Za-z._]+[A-Za-z0-9._+-]*");
     private final StringBuilder result = new StringBuilder();
 
-    public String method_68659() {
+    public String getString() {
         return this.result.toString();
     }
 
@@ -140,7 +140,7 @@ public class StringNbtWriter implements NbtElementVisitor {
                 this.result.append(',');
             }
 
-            this.method_68660(entry.getKey());
+            this.append(entry.getKey());
             this.result.append(':');
             entry.getValue().accept(this);
         }
@@ -148,11 +148,11 @@ public class StringNbtWriter implements NbtElementVisitor {
         this.result.append('}');
     }
 
-    private void method_68660(String string) {
-        if (!string.equalsIgnoreCase("true") && !string.equalsIgnoreCase("false") && field_58027.matcher(string).matches()) {
+    private void append(String string) {
+        if (!string.equalsIgnoreCase("true") && !string.equalsIgnoreCase("false") && QUOTATION_UNNECESSARY_PATTERN.matcher(string).matches()) {
             this.result.append(string);
         } else {
-            NbtString.method_68657(string, this.result);
+            NbtString.appendEscaped(string, this.result);
         }
     }
 

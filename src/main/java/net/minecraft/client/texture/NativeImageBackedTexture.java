@@ -35,7 +35,7 @@ public class NativeImageBackedTexture extends AbstractTexture implements Dynamic
 
     public void upload() {
         if (this.image != null && this.glTexture != null) {
-            RenderSystem.getDevice().getResourceManager().copyImageFull(this.glTexture, this.image);
+            RenderSystem.getDevice().getResourceManager().copyImage(this.glTexture, this.image);
         } else {
             LOGGER.warn("Trying to upload disposed texture {}", this.getGlTexture().getName());
         }

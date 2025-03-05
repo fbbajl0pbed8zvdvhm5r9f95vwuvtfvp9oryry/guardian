@@ -55,8 +55,8 @@ import net.minecraft.loot.provider.score.LootScoreProviderType;
 import net.minecraft.network.message.MessageType;
 import net.minecraft.particle.ParticleType;
 import net.minecraft.potion.Potion;
+import net.minecraft.predicate.component.ComponentPredicate;
 import net.minecraft.predicate.entity.EntitySubPredicate;
-import net.minecraft.predicate.item.ItemSubPredicate;
 import net.minecraft.recipe.Recipe;
 import net.minecraft.recipe.RecipeSerializer;
 import net.minecraft.recipe.RecipeType;
@@ -138,7 +138,7 @@ public class RegistryKeys {
     public static final RegistryKey<Registry<ConsumeEffect.Type<?>>> CONSUME_EFFECT_TYPE = of("consume_effect_type");
     public static final RegistryKey<Registry<ItemGroup>> ITEM_GROUP = of("creative_mode_tab");
     public static final RegistryKey<Registry<Identifier>> CUSTOM_STAT = of("custom_stat");
-    public static final RegistryKey<Registry<ItemSubPredicate.Type<?>>> DATA_COMPONENT_PREDICATE_TYPE = of("data_component_predicate_type");
+    public static final RegistryKey<Registry<ComponentPredicate.Type<?>>> DATA_COMPONENT_PREDICATE_TYPE = of("data_component_predicate_type");
     public static final RegistryKey<Registry<ComponentType<?>>> DATA_COMPONENT_TYPE = of("data_component_type");
     public static final RegistryKey<Registry<DecoratedPotPattern>> DECORATED_POT_PATTERN = of("decorated_pot_pattern");
     public static final RegistryKey<Registry<MapCodec<? extends DensityFunction>>> DENSITY_FUNCTION_TYPE = of("worldgen/density_function_type");

@@ -574,10 +574,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.window.getHandle(),
             this.options.glDebugVerbosity,
             false,
-            (identifier, type) -> this.getShaderLoader().method_68496(identifier, type),
+            (id, type) -> this.getShaderLoader().getSource(id, type),
             args.game.renderDebugLabels
         );
-        LOGGER.info("Using optional rendering extensions: {}", String.join(", ", RenderSystem.getDevice().getUsedGlCaps()));
+        LOGGER.info("Using optional rendering extensions: {}", String.join(", ", RenderSystem.getDevice().getUsedGlCapabilities()));
         this.framebuffer = new WindowFramebuffer(this.window.getFramebufferWidth(), this.window.getFramebufferHeight());
         this.resourceManager = new ReloadableResourceManagerImpl(ResourceType.CLIENT_RESOURCES);
         this.resourcePackManager.scanPacks();
@@ -1354,7 +1354,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
         profiler.push("blit");
         if (!this.window.hasZeroWidthOrHeight()) {
-            framebuffer.draw();
+            framebuffer.blitToScreen();
         }
 
         this.renderTime = Util.getMeasuringTimeNano() - l;
@@ -2408,7 +2408,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             "Window size", () -> client != null ? client.window.getFramebufferWidth() + "x" + client.window.getFramebufferHeight() : "<not initialized>"
         );
         systemDetails.addSection("GFLW Platform", Window::getGlfwPlatform);
-        systemDetails.addSection("Render Extensions", () -> String.join(", ", RenderSystem.getDevice().getUsedGlCaps()));
+        systemDetails.addSection("Render Extensions", () -> String.join(", ", RenderSystem.getDevice().getUsedGlCapabilities()));
         systemDetails.addSection("GL debug messages", () -> {
             RenderBackend renderBackend = RenderSystem.tryGetDevice();
             if (renderBackend == null) {

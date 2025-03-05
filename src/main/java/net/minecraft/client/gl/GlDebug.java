@@ -26,7 +26,7 @@ import org.slf4j.Logger;
 public class GlDebug {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int DEBUG_MESSAGE_QUEUE_SIZE = 10;
-    private final Queue<GlDebug.DebugMessage> DEBUG_MESSAGES = EvictingQueue.create(10);
+    private final Queue<GlDebug.DebugMessage> debugMessages = EvictingQueue.create(10);
     @Nullable
     private volatile GlDebug.DebugMessage lastDebugMessage;
     private static final List<Integer> KHR_VERBOSITY_LEVELS = ImmutableList.of(37190, 37191, 37192, 33387);
@@ -91,16 +91,16 @@ public class GlDebug {
         }
     }
 
-    private void info(int i, int j, int k, int l, int m, long n, long o) {
-        String string = GLDebugMessageCallback.getMessage(m, n);
+    private void onDebugMessage(int source, int type, int id, int severity, int length, long message, long l) {
+        String string = GLDebugMessageCallback.getMessage(length, message);
         GlDebug.DebugMessage debugMessage;
-        synchronized (this.DEBUG_MESSAGES) {
+        synchronized (this.debugMessages) {
             debugMessage = this.lastDebugMessage;
-            if (debugMessage != null && debugMessage.equals(i, j, k, l, string)) {
+            if (debugMessage != null && debugMessage.equals(source, type, id, severity, string)) {
                 debugMessage.count++;
             } else {
-                debugMessage = new GlDebug.DebugMessage(i, j, k, l, string);
-                this.DEBUG_MESSAGES.add(debugMessage);
+                debugMessage = new GlDebug.DebugMessage(source, type, id, severity, string);
+                this.debugMessages.add(debugMessage);
                 this.lastDebugMessage = debugMessage;
             }
         }
@@ -109,10 +109,10 @@ public class GlDebug {
     }
 
     public List<String> collectDebugMessages() {
-        synchronized (this.DEBUG_MESSAGES) {
-            List<String> list = Lists.newArrayListWithCapacity(this.DEBUG_MESSAGES.size());
+        synchronized (this.debugMessages) {
+            List<String> list = Lists.newArrayListWithCapacity(this.debugMessages.size());
 
-            for (GlDebug.DebugMessage debugMessage : this.DEBUG_MESSAGES) {
+            for (GlDebug.DebugMessage debugMessage : this.debugMessages) {
                 list.add(debugMessage + " x " + debugMessage.count);
             }
 
@@ -127,7 +127,7 @@ public class GlDebug {
         }
 
         GLCapabilities gLCapabilities = GL.getCapabilities();
-        if (gLCapabilities.GL_KHR_debug && GlBackend.permitGlKhrDebug) {
+        if (gLCapabilities.GL_KHR_debug && GlBackend.allowGlKhrDebug) {
             GlDebug glDebug = new GlDebug();
             usedGlCaps.add("GL_KHR_debug");
             GL11.glEnable(GL43.GL_DEBUG_OUTPUT);
@@ -140,9 +140,9 @@ public class GlDebug {
                 KHRDebug.glDebugMessageControl(GL11.GL_DONT_CARE, GL11.GL_DONT_CARE, KHR_VERBOSITY_LEVELS.get(i), (int[])null, bl);
             }
 
-            KHRDebug.glDebugMessageCallback(GLX.make(GLDebugMessageCallback.create(glDebug::info), Untracker::untrack), 0L);
+            KHRDebug.glDebugMessageCallback(GLX.make(GLDebugMessageCallback.create(glDebug::onDebugMessage), Untracker::untrack), 0L);
             return glDebug;
-        } else if (gLCapabilities.GL_ARB_debug_output && GlBackend.permitGlArbDebugOutput) {
+        } else if (gLCapabilities.GL_ARB_debug_output && GlBackend.allowGlArbDebugOutput) {
             GlDebug glDebug2 = new GlDebug();
             usedGlCaps.add("GL_ARB_debug_output");
             if (sync) {
@@ -154,7 +154,7 @@ public class GlDebug {
                 ARBDebugOutput.glDebugMessageControlARB(GL11.GL_DONT_CARE, GL11.GL_DONT_CARE, ARB_VERBOSITY_LEVELS.get(j), (int[])null, bl2);
             }
 
-            ARBDebugOutput.glDebugMessageCallbackARB(GLX.make(GLDebugMessageARBCallback.create(glDebug2::info), Untracker::untrack), 0L);
+            ARBDebugOutput.glDebugMessageCallbackARB(GLX.make(GLDebugMessageARBCallback.create(glDebug2::onDebugMessage), Untracker::untrack), 0L);
             return glDebug2;
         } else {
             return null;

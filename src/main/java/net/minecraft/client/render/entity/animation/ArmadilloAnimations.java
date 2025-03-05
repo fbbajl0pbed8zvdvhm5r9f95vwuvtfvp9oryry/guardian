@@ -17,7 +17,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "body",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1667F, AnimationHelper.createTranslationalVector(0.0F, 5.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.2083F, AnimationHelper.createTranslationalVector(0.0F, 6.0F, -1.0F), Transformation.Interpolations.LINEAR),
@@ -36,7 +36,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "tail",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1667F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.2083F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, -2.0F), Transformation.Interpolations.LINEAR),
@@ -55,7 +55,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "head",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1667F, AnimationHelper.createTranslationalVector(0.0F, -1.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.2083F, AnimationHelper.createTranslationalVector(0.0F, 2.0F, 1.0F), Transformation.Interpolations.LINEAR),
@@ -75,7 +75,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "right_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1667F, AnimationHelper.createTranslationalVector(0.0F, 5.0F, -2.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1875F, AnimationHelper.createTranslationalVector(0.0F, 8.0F, -3.0F), Transformation.Interpolations.LINEAR),
@@ -95,7 +95,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "left_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1667F, AnimationHelper.createTranslationalVector(0.0F, 5.0F, -2.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1875F, AnimationHelper.createTranslationalVector(0.0F, 8.0F, -3.0F), Transformation.Interpolations.LINEAR),
@@ -117,7 +117,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "right_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1667F, AnimationHelper.createTranslationalVector(0.0F, 5.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1875F, AnimationHelper.createTranslationalVector(-0.5F, 11.5F, 0.5F), Transformation.Interpolations.LINEAR),
@@ -139,7 +139,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "left_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1667F, AnimationHelper.createTranslationalVector(0.0F, 5.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1875F, AnimationHelper.createTranslationalVector(0.5F, 11.5F, 0.5F), Transformation.Interpolations.LINEAR),
@@ -162,7 +162,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "cube",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 3.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1667F, AnimationHelper.createTranslationalVector(0.0F, 8.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.2083F, AnimationHelper.createTranslationalVector(0.0F, 7.0F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -194,7 +194,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "body",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.25F, AnimationHelper.createTranslationalVector(0.0F, -0.2F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.5F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
@@ -231,7 +231,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "right_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.25F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, -0.5F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.5F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -256,7 +256,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "left_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, -0.25F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.25F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, -0.5F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.5417F, AnimationHelper.createTranslationalVector(0.0F, 1.0F, -0.18F), Transformation.Interpolations.LINEAR),
@@ -282,7 +282,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "right_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, -0.25F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.25F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, -0.5F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.5417F, AnimationHelper.createTranslationalVector(0.0F, 1.0F, -0.18F), Transformation.Interpolations.LINEAR),
@@ -308,7 +308,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "left_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.25F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, -0.5F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.5F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -353,7 +353,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "head",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 1.0F, 7.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.05F, AnimationHelper.createTranslationalVector(0.0F, 1.0F, 4.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.15F, AnimationHelper.createTranslationalVector(0.0F, 1.0F, 4.0F), Transformation.Interpolations.LINEAR),
@@ -374,14 +374,14 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "right_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 3.0F, -2.0F), Transformation.Interpolations.LINEAR)
             )
         )
         .addBoneAnimation(
             "left_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 3.0F, -2.0F), Transformation.Interpolations.LINEAR)
             )
         )
@@ -401,7 +401,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "right_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(-1.0F, 2.0F, 2.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.5833F, AnimationHelper.createTranslationalVector(-1.0F, 2.0F, 2.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.6667F, AnimationHelper.createTranslationalVector(-1.0F, 2.0F, -2.0F), Transformation.Interpolations.CUBIC),
@@ -429,7 +429,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "left_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(1.0F, 2.0F, 2.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.6667F, AnimationHelper.createTranslationalVector(1.0F, 2.0F, 2.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.75F, AnimationHelper.createTranslationalVector(1.0F, 2.0F, -2.0F), Transformation.Interpolations.CUBIC),
@@ -461,7 +461,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "cube",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.25F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.35F, AnimationHelper.createTranslationalVector(0.0F, 1.6F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.5F, AnimationHelper.createTranslationalVector(0.0F, 0.5F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -496,7 +496,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "head",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 1.0F, 5.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.05F, AnimationHelper.createTranslationalVector(0.0F, 1.0F, 0.2F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1F, AnimationHelper.createTranslationalVector(0.0F, 1.0F, 0.2F), Transformation.Interpolations.LINEAR),
@@ -531,7 +531,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "right_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(1.1F, AnimationHelper.createTranslationalVector(0.0F, 3.0F, -2.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.2F, AnimationHelper.createTranslationalVector(0.0F, 8.0F, -2.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.3F, AnimationHelper.createTranslationalVector(-1.0F, 3.0F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -554,7 +554,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "left_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(1.1F, AnimationHelper.createTranslationalVector(0.0F, 3.0F, -2.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.2F, AnimationHelper.createTranslationalVector(0.0F, 8.0F, -2.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.3F, AnimationHelper.createTranslationalVector(1.0F, 3.0F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -583,7 +583,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "right_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(-1.0F, 2.0F, 2.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.05F, AnimationHelper.createTranslationalVector(-1.0F, 2.0F, 2.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.25F, AnimationHelper.createTranslationalVector(-1.0F, 2.0F, -1.0F), Transformation.Interpolations.LINEAR),
@@ -616,7 +616,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "left_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(1.0F, 2.0F, 2.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.05F, AnimationHelper.createTranslationalVector(1.0F, 2.0F, 2.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.15F, AnimationHelper.createTranslationalVector(1.0F, 2.0F, 0.0F), Transformation.Interpolations.CUBIC),
@@ -653,7 +653,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "cube",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.05F, AnimationHelper.createTranslationalVector(0.0F, 1.6F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.15F, AnimationHelper.createTranslationalVector(0.0F, 0.5F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -672,7 +672,7 @@ public class ArmadilloAnimations {
         .addBoneAnimation(
             "body",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(1.1F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.2F, AnimationHelper.createTranslationalVector(0.0F, 4.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.25F, AnimationHelper.createTranslationalVector(0.0F, 5.0F, 0.0F), Transformation.Interpolations.LINEAR),

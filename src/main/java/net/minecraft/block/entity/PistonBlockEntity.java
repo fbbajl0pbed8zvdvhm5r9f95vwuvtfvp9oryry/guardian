@@ -46,7 +46,7 @@ public class PistonBlockEntity extends BlockEntity {
     private Direction facing;
     private boolean extending = false;
     private boolean source = false;
-    private static final ThreadLocal<Direction> entityMovementDirection = ThreadLocal.withInitial(() -> null);
+    private static final ThreadLocal<Direction> ENTITY_MOVEMENT_DIRECTION = ThreadLocal.withInitial(() -> null);
     private float progress = 0.0F;
     private float lastProgress = 0.0F;
     private long savedWorldTime;
@@ -188,12 +188,12 @@ public class PistonBlockEntity extends BlockEntity {
     }
 
     private static void moveEntity(Direction direction, Entity entity, double distance, Direction movementDirection) {
-        entityMovementDirection.set(direction);
+        ENTITY_MOVEMENT_DIRECTION.set(direction);
         entity.move(
             MovementType.PISTON,
             new Vec3d(distance * movementDirection.getOffsetX(), distance * movementDirection.getOffsetY(), distance * movementDirection.getOffsetZ())
         );
-        entityMovementDirection.set(null);
+        ENTITY_MOVEMENT_DIRECTION.set(null);
     }
 
     private static void moveEntitiesInHoneyBlock(World world, BlockPos pos, float f, PistonBlockEntity blockEntity) {
@@ -367,7 +367,7 @@ public class PistonBlockEntity extends BlockEntity {
             voxelShape = VoxelShapes.empty();
         }
 
-        Direction direction = entityMovementDirection.get();
+        Direction direction = ENTITY_MOVEMENT_DIRECTION.get();
         if (this.progress < 1.0 && direction == this.getMovementDirection()) {
             return voxelShape;
         }

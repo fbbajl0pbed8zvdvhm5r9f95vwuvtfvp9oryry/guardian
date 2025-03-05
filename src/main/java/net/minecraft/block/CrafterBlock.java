@@ -47,7 +47,7 @@ public class CrafterBlock extends BlockWithEntity {
     private static final EnumProperty<Orientation> ORIENTATION = Properties.ORIENTATION;
     private static final int field_46802 = 6;
     private static final int TRIGGER_DELAY = 4;
-    private static final RecipeCache recipeCache = new RecipeCache(10);
+    private static final RecipeCache RECIPE_CACHE = new RecipeCache(10);
     private static final int field_50015 = 17;
 
     public CrafterBlock(AbstractBlock.Settings settings) {
@@ -179,7 +179,7 @@ public class CrafterBlock extends BlockWithEntity {
     }
 
     public static Optional<RecipeEntry<CraftingRecipe>> getCraftingRecipe(ServerWorld world, CraftingRecipeInput input) {
-        return recipeCache.getRecipe(world, input);
+        return RECIPE_CACHE.getRecipe(world, input);
     }
 
     private void transferOrSpawnStack(ServerWorld world, BlockPos pos, CrafterBlockEntity blockEntity, ItemStack stack, BlockState state, RecipeEntry<?> recipe) {

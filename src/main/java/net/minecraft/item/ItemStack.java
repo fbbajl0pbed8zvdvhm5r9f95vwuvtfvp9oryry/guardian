@@ -21,6 +21,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.entity.Spawner;
 import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.component.ComponentChanges;
 import net.minecraft.component.ComponentHolder;
@@ -36,6 +37,7 @@ import net.minecraft.component.type.ContainerComponent;
 import net.minecraft.component.type.DamageResistantComponent;
 import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.component.type.ItemEnchantmentsComponent;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.component.type.RepairableComponent;
 import net.minecraft.component.type.TooltipDisplayComponent;
 import net.minecraft.component.type.UseCooldownComponent;
@@ -119,7 +121,7 @@ import org.slf4j.Logger;
  * get the component values. Use {@link #set} or {@link #remove} to set the components.
  * 
  * <h2 id="nbt-serialization">NBT serialization</h2>
- * <p>An Item Stack can be serialized with {@link #encode(RegistryWrapper.WrapperLookup)}, and deserialized with {@link #fromNbt(RegistryWrapper.WrapperLookup, NbtCompound)}.
+ * <p>An Item Stack can be serialized with {@link #toNbt(RegistryWrapper.WrapperLookup)}, and deserialized with {@link #fromNbt(RegistryWrapper.WrapperLookup, NbtCompound)}.
  * 
  * <div class="fabric">
  * <table border=1>
@@ -1170,7 +1172,11 @@ public final class ItemStack implements ComponentHolder {
         this.appendComponentTooltip(DataComponentTypes.OMINOUS_BOTTLE_AMPLIFIER, context, displayComponent, textConsumer, type);
         this.appendComponentTooltip(DataComponentTypes.SUSPICIOUS_STEW_EFFECTS, context, displayComponent, textConsumer, type);
         this.appendComponentTooltip(DataComponentTypes.BLOCK_STATE, context, displayComponent, textConsumer, type);
-        this.appendComponentTooltip(DataComponentTypes.BLOCK_ENTITY_DATA, context, displayComponent, textConsumer, type);
+        if ((this.isOf(Items.SPAWNER) || this.isOf(Items.TRIAL_SPAWNER)) && displayComponent.shouldDisplay(DataComponentTypes.BLOCK_ENTITY_DATA)) {
+            NbtComponent nbtComponent = this.getOrDefault(DataComponentTypes.BLOCK_ENTITY_DATA, NbtComponent.DEFAULT);
+            Spawner.appendSpawnDataToTooltip(nbtComponent, textConsumer, "SpawnData");
+        }
+
         BlockPredicatesChecker blockPredicatesChecker = this.get(DataComponentTypes.CAN_BREAK);
         if (blockPredicatesChecker != null && displayComponent.shouldDisplay(DataComponentTypes.CAN_BREAK)) {
             textConsumer.accept(ScreenTexts.EMPTY);

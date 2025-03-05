@@ -23,7 +23,6 @@ import java.util.SortedSet;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_846$class_10896;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.block.entity.BlockEntity;
@@ -32,6 +31,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.GpuBuffer;
 import net.minecraft.client.gl.PostEffectProcessor;
+import net.minecraft.client.gl.RenderPass;
 import net.minecraft.client.gl.ShaderPipeline;
 import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.gl.SimpleFramebufferFactory;
@@ -197,7 +197,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
 
     public void drawEntityOutlinesFramebuffer() {
         if (this.canDrawEntityOutlines()) {
-            this.entityOutlineFramebuffer.method_68445(this.client.getFramebuffer().getColorAttachment());
+            this.entityOutlineFramebuffer.blitToTexture(this.client.getFramebuffer().getColorAttachment());
         }
     }
 
@@ -951,22 +951,19 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         boolean bl = renderLayer != RenderLayer.getTranslucent();
         ObjectListIterator<ChunkBuilder.BuiltChunk> objectListIterator = this.builtChunks.listIterator(bl ? 0 : this.builtChunks.size());
         renderLayer.startDrawing();
-        ShaderPipeline shaderPipeline = renderLayer.method_68495();
+        ShaderPipeline shaderPipeline = renderLayer.getShaderPipeline();
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .getResourceManager()
-                .newRenderPass(
-                    renderLayer.method_68494().getColorAttachment(),
-                    OptionalInt.empty(),
-                    renderLayer.method_68494().getDepthAttachment(),
-                    OptionalDouble.empty()
+                .createRenderPass(
+                    renderLayer.getTarget().getColorAttachment(), OptionalInt.empty(), renderLayer.getTarget().getDepthAttachment(), OptionalDouble.empty()
                 )) {
             renderPass.bindShader(shaderPipeline);
 
             for (int i = 0; i < 12; i++) {
                 DrawableTexture drawableTexture = RenderSystem.getShaderTexture(i);
                 if (drawableTexture != null) {
-                    renderPass.setSamplerUniform("Sampler" + i, drawableTexture);
+                    renderPass.setUniform("Sampler" + i, drawableTexture);
                 }
             }
 
@@ -974,28 +971,28 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
 
             while (bl ? objectListIterator.hasNext() : objectListIterator.hasPrevious()) {
                 ChunkBuilder.BuiltChunk builtChunk = bl ? objectListIterator.next() : objectListIterator.previous();
-                class_846$class_10896 autoCloseable = builtChunk.getBuffer(renderLayer);
-                if (!builtChunk.getData().isEmpty(renderLayer) && autoCloseable != null) {
+                ChunkBuilder.Buffers buffers = builtChunk.getBuffers(renderLayer);
+                if (!builtChunk.getData().isEmpty(renderLayer) && buffers != null) {
                     GpuBuffer gpuBuffer;
                     VertexFormat.IndexType indexType;
-                    if (autoCloseable.method_68544() == null) {
+                    if (buffers.getIndexBuffer() == null) {
                         RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(renderLayer.getDrawMode());
-                        gpuBuffer = shapeIndexBuffer.method_68274(autoCloseable.method_68546());
+                        gpuBuffer = shapeIndexBuffer.getIndexBuffer(buffers.getIndexCount());
                         indexType = shapeIndexBuffer.getIndexType();
                     } else {
-                        gpuBuffer = autoCloseable.method_68544();
-                        indexType = autoCloseable.method_68547();
+                        gpuBuffer = buffers.getIndexBuffer();
+                        indexType = buffers.getIndexType();
                     }
 
                     BlockPos blockPos = builtChunk.getOrigin();
                     arrayList.add(
                         new RenderPass.BakedObject(
                             0,
-                            autoCloseable.method_68540(),
+                            buffers.getVertexBuffer(),
                             gpuBuffer,
                             indexType,
                             0,
-                            autoCloseable.method_68546(),
+                            buffers.getIndexCount(),
                             uniformUploader -> uniformUploader.upload(
                                 "ModelOffset", (float)(blockPos.getX() - x), (float)(blockPos.getY() - y), (float)(blockPos.getZ() - z)
                             )

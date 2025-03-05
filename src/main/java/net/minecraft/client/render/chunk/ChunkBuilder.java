@@ -23,7 +23,6 @@ import java.util.concurrent.atomic.AtomicReference;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_846$class_10896;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.GlBufferTarget;
@@ -34,6 +33,7 @@ import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.RenderResourceManager;
+import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
@@ -191,6 +191,63 @@ public class ChunkBuilder {
     }
 
     @Environment(EnvType.CLIENT)
+    public static final class Buffers implements AutoCloseable {
+        GpuBuffer vertexBuffer;
+        @Nullable
+        GpuBuffer indexBuffer;
+        private int indexCount;
+        private VertexFormat.IndexType indexType;
+
+        public Buffers(GpuBuffer vertexBuffer, @Nullable GpuBuffer indexBuffer, int indexCount, VertexFormat.IndexType indexType) {
+            this.vertexBuffer = vertexBuffer;
+            this.indexBuffer = indexBuffer;
+            this.indexCount = indexCount;
+            this.indexType = indexType;
+        }
+
+        public GpuBuffer getVertexBuffer() {
+            return this.vertexBuffer;
+        }
+
+        @Nullable
+        public GpuBuffer getIndexBuffer() {
+            return this.indexBuffer;
+        }
+
+        public void setIndexBuffer(@Nullable GpuBuffer indexBuffer) {
+            this.indexBuffer = indexBuffer;
+        }
+
+        public int getIndexCount() {
+            return this.indexCount;
+        }
+
+        public VertexFormat.IndexType getIndexType() {
+            return this.indexType;
+        }
+
+        public void setIndexType(VertexFormat.IndexType indexType) {
+            this.indexType = indexType;
+        }
+
+        public void setIndexCount(int indexCount) {
+            this.indexCount = indexCount;
+        }
+
+        public void setVertexBuffer(GpuBuffer vertexBuffer) {
+            this.vertexBuffer = vertexBuffer;
+        }
+
+        @Override
+        public void close() {
+            this.vertexBuffer.close();
+            if (this.indexBuffer != null) {
+                this.indexBuffer.close();
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public class BuiltChunk {
         public static final int CHUNK_SIZE = 16;
         public final int index;
@@ -201,7 +258,7 @@ public class ChunkBuilder {
         @Nullable
         private ChunkBuilder.BuiltChunk.SortTask sortTask;
         private final Set<BlockEntity> blockEntities = Sets.newHashSet();
-        private final Map<RenderLayer, class_846$class_10896> buffers = new HashMap<>();
+        private final Map<RenderLayer, ChunkBuilder.Buffers> buffers = new HashMap<>();
         private Box boundingBox;
         private boolean needsRebuild = true;
         volatile long sectionPos = ChunkSectionPos.asLong(-1, -1, -1);
@@ -237,28 +294,28 @@ public class ChunkBuilder {
         }
 
         @Nullable
-        public class_846$class_10896 getBuffer(RenderLayer layer) {
+        public ChunkBuilder.Buffers getBuffers(RenderLayer layer) {
             return this.buffers.get(layer);
         }
 
-        public CompletableFuture<Void> method_68533(RenderLayer renderLayer, BuiltBuffer builtBuffer) {
+        public CompletableFuture<Void> uploadLayer(RenderLayer layer, BuiltBuffer buffer) {
             if (ChunkBuilder.this.stopped) {
-                builtBuffer.close();
+                buffer.close();
                 return CompletableFuture.completedFuture(null);
             } else {
                 return CompletableFuture.runAsync(
                     () -> {
                         try (ScopedProfiler scopedProfiler = Profilers.get().scoped("Upload Section Layer")) {
                             RenderResourceManager renderResourceManager = RenderSystem.getDevice().getResourceManager();
-                            if (this.buffers.containsKey(renderLayer)) {
-                                class_846$class_10896 autoCloseable = this.buffers.get(renderLayer);
-                                if (autoCloseable.field_57955.getSize() < builtBuffer.getBuffer().remaining()) {
-                                    autoCloseable.field_57955.close();
-                                    autoCloseable.method_68545(
+                            if (this.buffers.containsKey(layer)) {
+                                ChunkBuilder.Buffers buffers = this.buffers.get(layer);
+                                if (buffers.vertexBuffer.getSize() < buffer.getBuffer().remaining()) {
+                                    buffers.vertexBuffer.close();
+                                    buffers.setVertexBuffer(
                                         RenderSystem.getDevice()
                                             .createBuffer(
                                                 () -> "Section vertex buffer - layer: "
-                                                    + renderLayer.method_68484()
+                                                    + layer.getName()
                                                     + "; cords: "
                                                     + ChunkSectionPos.unpackX(this.sectionPos)
                                                     + ", "
@@ -267,28 +324,28 @@ public class ChunkBuilder {
                                                     + ChunkSectionPos.unpackZ(this.sectionPos),
                                                 GlBufferTarget.VERTICES,
                                                 GlUsage.STATIC_WRITE,
-                                                builtBuffer.getBuffer()
+                                                buffer.getBuffer()
                                             )
                                     );
-                                } else if (!autoCloseable.field_57955.method_68668()) {
-                                    renderResourceManager.copyDataInto(autoCloseable.field_57955, builtBuffer.getBuffer(), 0);
+                                } else if (!buffers.vertexBuffer.isClosed()) {
+                                    renderResourceManager.copyDataInto(buffers.vertexBuffer, buffer.getBuffer(), 0);
                                 }
 
-                                if (builtBuffer.getSortedBuffer() != null) {
-                                    if (autoCloseable.field_57956 != null && autoCloseable.field_57956.getSize() >= builtBuffer.getSortedBuffer().remaining()) {
-                                        if (!autoCloseable.field_57956.method_68668()) {
-                                            renderResourceManager.copyDataInto(autoCloseable.field_57956, builtBuffer.getSortedBuffer(), 0);
+                                if (buffer.getSortedBuffer() != null) {
+                                    if (buffers.indexBuffer != null && buffers.indexBuffer.getSize() >= buffer.getSortedBuffer().remaining()) {
+                                        if (!buffers.indexBuffer.isClosed()) {
+                                            renderResourceManager.copyDataInto(buffers.indexBuffer, buffer.getSortedBuffer(), 0);
                                         }
                                     } else {
-                                        if (autoCloseable.field_57956 != null) {
-                                            autoCloseable.field_57956.close();
+                                        if (buffers.indexBuffer != null) {
+                                            buffers.indexBuffer.close();
                                         }
 
-                                        autoCloseable.method_68542(
+                                        buffers.setIndexBuffer(
                                             RenderSystem.getDevice()
                                                 .createBuffer(
                                                     () -> "Section index buffer - layer: "
-                                                        + renderLayer.method_68484()
+                                                        + layer.getName()
                                                         + "; cords: "
                                                         + ChunkSectionPos.unpackX(this.sectionPos)
                                                         + ", "
@@ -297,22 +354,22 @@ public class ChunkBuilder {
                                                         + ChunkSectionPos.unpackZ(this.sectionPos),
                                                     GlBufferTarget.INDICES,
                                                     GlUsage.STATIC_WRITE,
-                                                    builtBuffer.getSortedBuffer()
+                                                    buffer.getSortedBuffer()
                                                 )
                                         );
                                     }
-                                } else if (autoCloseable.field_57956 != null) {
-                                    autoCloseable.field_57956.close();
-                                    autoCloseable.method_68542(null);
+                                } else if (buffers.indexBuffer != null) {
+                                    buffers.indexBuffer.close();
+                                    buffers.setIndexBuffer(null);
                                 }
 
-                                autoCloseable.method_68541(builtBuffer.getDrawParameters().indexCount());
-                                autoCloseable.method_68543(builtBuffer.getDrawParameters().indexType());
+                                buffers.setIndexCount(buffer.getDrawParameters().indexCount());
+                                buffers.setIndexType(buffer.getDrawParameters().indexType());
                             } else {
                                 GpuBuffer gpuBuffer = RenderSystem.getDevice()
                                     .createBuffer(
                                         () -> "Section vertex buffer - layer: "
-                                            + renderLayer.method_68484()
+                                            + layer.getName()
                                             + "; cords: "
                                             + ChunkSectionPos.unpackX(this.sectionPos)
                                             + ", "
@@ -321,13 +378,13 @@ public class ChunkBuilder {
                                             + ChunkSectionPos.unpackZ(this.sectionPos),
                                         GlBufferTarget.VERTICES,
                                         GlUsage.STATIC_WRITE,
-                                        builtBuffer.getBuffer()
+                                        buffer.getBuffer()
                                     );
-                                GpuBuffer gpuBuffer2 = builtBuffer.getSortedBuffer() != null
+                                GpuBuffer gpuBuffer2 = buffer.getSortedBuffer() != null
                                     ? RenderSystem.getDevice()
                                         .createBuffer(
                                             () -> "Section index buffer - layer: "
-                                                + renderLayer.method_68484()
+                                                + layer.getName()
                                                 + "; cords: "
                                                 + ChunkSectionPos.unpackX(this.sectionPos)
                                                 + ", "
@@ -336,16 +393,16 @@ public class ChunkBuilder {
                                                 + ChunkSectionPos.unpackZ(this.sectionPos),
                                             GlBufferTarget.INDICES,
                                             GlUsage.STATIC_WRITE,
-                                            builtBuffer.getSortedBuffer()
+                                            buffer.getSortedBuffer()
                                         )
                                     : null;
-                                class_846$class_10896 autoCloseable2 = new class_846$class_10896(
-                                    gpuBuffer, gpuBuffer2, builtBuffer.getDrawParameters().indexCount(), builtBuffer.getDrawParameters().indexType()
+                                ChunkBuilder.Buffers buffers2 = new ChunkBuilder.Buffers(
+                                    gpuBuffer, gpuBuffer2, buffer.getDrawParameters().indexCount(), buffer.getDrawParameters().indexType()
                                 );
-                                this.buffers.put(renderLayer, autoCloseable2);
+                                this.buffers.put(layer, buffers2);
                             }
 
-                            builtBuffer.close();
+                            buffer.close();
                         }
                     },
                     ChunkBuilder.this.uploadQueue::add
@@ -353,21 +410,21 @@ public class ChunkBuilder {
             }
         }
 
-        public CompletableFuture<Void> method_68531(BufferAllocator.CloseableBuffer closeableBuffer, RenderLayer renderLayer) {
+        public CompletableFuture<Void> uploadIndices(BufferAllocator.CloseableBuffer buffer, RenderLayer layer) {
             if (ChunkBuilder.this.stopped) {
-                closeableBuffer.close();
+                buffer.close();
                 return CompletableFuture.completedFuture(null);
             } else {
                 return CompletableFuture.runAsync(
                     () -> {
                         try (ScopedProfiler scopedProfiler = Profilers.get().scoped("Upload Section Indices")) {
-                            class_846$class_10896 autoCloseable = this.getBuffer(renderLayer);
-                            if (autoCloseable.field_57956 == null) {
-                                autoCloseable.method_68542(
+                            ChunkBuilder.Buffers buffers = this.getBuffers(layer);
+                            if (buffers.indexBuffer == null) {
+                                buffers.setIndexBuffer(
                                     RenderSystem.getDevice()
                                         .createBuffer(
                                             () -> "Section index buffer - layer: "
-                                                + renderLayer.method_68484()
+                                                + layer.getName()
                                                 + "; cords: "
                                                 + ChunkSectionPos.unpackX(this.sectionPos)
                                                 + ", "
@@ -376,17 +433,17 @@ public class ChunkBuilder {
                                                 + ChunkSectionPos.unpackZ(this.sectionPos),
                                             GlBufferTarget.INDICES,
                                             GlUsage.STATIC_WRITE,
-                                            closeableBuffer.getBuffer()
+                                            buffer.getBuffer()
                                         )
                                 );
                             } else {
                                 RenderResourceManager renderResourceManager = RenderSystem.getDevice().getResourceManager();
-                                if (!autoCloseable.field_57956.method_68668()) {
-                                    renderResourceManager.copyDataInto(autoCloseable.field_57956, closeableBuffer.getBuffer(), 0);
+                                if (!buffers.indexBuffer.isClosed()) {
+                                    renderResourceManager.copyDataInto(buffers.indexBuffer, buffer.getBuffer(), 0);
                                 }
                             }
 
-                            closeableBuffer.close();
+                            buffer.close();
                         }
                     },
                     ChunkBuilder.this.uploadQueue::add
@@ -425,7 +482,7 @@ public class ChunkBuilder {
 
         public void delete() {
             this.clear();
-            this.buffers.values().forEach(class_846$class_10896::close);
+            this.buffers.values().forEach(ChunkBuilder.Buffers::close);
         }
 
         public BlockPos getOrigin() {
@@ -521,10 +578,10 @@ public class ChunkBuilder {
             ChunkBuilder.this.worldRenderer.addBuiltChunk(this);
         }
 
-        VertexSorter getVertexSorter(ChunkSectionPos chunkSectionPos) {
+        VertexSorter getVertexSorter(ChunkSectionPos sectionPos) {
             Vec3d vec3d = ChunkBuilder.this.getCameraPosition();
             return VertexSorter.byDistance(
-                (float)(vec3d.x - chunkSectionPos.getMinX()), (float)(vec3d.y - chunkSectionPos.getMinY()), (float)(vec3d.z - chunkSectionPos.getMinZ())
+                (float)(vec3d.x - sectionPos.getMinX()), (float)(vec3d.y - sectionPos.getMinY()), (float)(vec3d.z - sectionPos.getMinZ())
             );
         }
 
@@ -580,7 +637,7 @@ public class ChunkBuilder {
                     chunkData.transparentSortingData = renderData.translucencySortingData;
                     List<CompletableFuture<Void>> list = new ArrayList<>(renderData.buffers.size());
                     renderData.buffers.forEach((renderLayer, buffer) -> {
-                        list.add(BuiltChunk.this.method_68533(renderLayer, buffer));
+                        list.add(BuiltChunk.this.uploadLayer(renderLayer, buffer));
                         chunkData.nonEmptyLayers.add(renderLayer);
                     });
                     return Util.combine(list).handle((v, throwable) -> {
@@ -643,7 +700,7 @@ public class ChunkBuilder {
                             closeableBuffer.close();
                             return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
                         } else {
-                            CompletableFuture<ChunkBuilder.Result> completableFuture = BuiltChunk.this.method_68531(
+                            CompletableFuture<ChunkBuilder.Result> completableFuture = BuiltChunk.this.uploadIndices(
                                     closeableBuffer, RenderLayer.getTranslucent()
                                 )
                                 .thenApply(v -> ChunkBuilder.Result.CANCELLED);

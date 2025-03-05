@@ -67,7 +67,7 @@ public class ChunkTicket {
     }
 
     public boolean isExpired() {
-        return this.type.canExpire() && this.ticksLeft <= 0L;
+        return this.type.canExpire() && this.ticksLeft < 0L;
     }
 }
 

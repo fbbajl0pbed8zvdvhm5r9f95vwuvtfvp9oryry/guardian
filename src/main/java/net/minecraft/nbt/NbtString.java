@@ -4,7 +4,6 @@ import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 import java.util.Optional;
-import net.minecraft.class_10900;
 import net.minecraft.nbt.scanner.NbtScanner;
 import net.minecraft.nbt.visitor.NbtElementVisitor;
 import net.minecraft.nbt.visitor.StringNbtWriter;
@@ -92,7 +91,7 @@ public record NbtString(String value) implements NbtPrimitive {
     public String toString() {
         StringNbtWriter stringNbtWriter = new StringNbtWriter();
         stringNbtWriter.visitString(this);
-        return stringNbtWriter.method_68659();
+        return stringNbtWriter.getString();
     }
 
     public NbtString copy() {
@@ -121,26 +120,26 @@ public record NbtString(String value) implements NbtPrimitive {
      */
     public static String escape(String value) {
         StringBuilder stringBuilder = new StringBuilder();
-        method_68657(value, stringBuilder);
+        appendEscaped(value, stringBuilder);
         return stringBuilder.toString();
     }
 
-    public static void method_68657(String string, StringBuilder stringBuilder) {
-        int i = stringBuilder.length();
-        stringBuilder.append(' ');
+    public static void appendEscaped(String value, StringBuilder builder) {
+        int i = builder.length();
+        builder.append(' ');
         char c = 0;
 
-        for (int j = 0; j < string.length(); j++) {
-            char d = string.charAt(j);
+        for (int j = 0; j < value.length(); j++) {
+            char d = value.charAt(j);
             if (d == '\\') {
-                stringBuilder.append("\\\\");
+                builder.append("\\\\");
             } else if (d != '"' && d != '\'') {
-                String string2 = class_10900.method_68607(d);
-                if (string2 != null) {
-                    stringBuilder.append('\\');
-                    stringBuilder.append(string2);
+                String string = SnbtParsing.escapeSpecialChar(d);
+                if (string != null) {
+                    builder.append('\\');
+                    builder.append(string);
                 } else {
-                    stringBuilder.append(d);
+                    builder.append(d);
                 }
             } else {
                 if (c == 0) {
@@ -148,10 +147,10 @@ public record NbtString(String value) implements NbtPrimitive {
                 }
 
                 if (c == d) {
-                    stringBuilder.append('\\');
+                    builder.append('\\');
                 }
 
-                stringBuilder.append(d);
+                builder.append(d);
             }
         }
 
@@ -159,8 +158,8 @@ public record NbtString(String value) implements NbtPrimitive {
             c = '"';
         }
 
-        stringBuilder.setCharAt(i, c);
-        stringBuilder.append(c);
+        builder.setCharAt(i, c);
+        builder.append(c);
     }
 
     @Override

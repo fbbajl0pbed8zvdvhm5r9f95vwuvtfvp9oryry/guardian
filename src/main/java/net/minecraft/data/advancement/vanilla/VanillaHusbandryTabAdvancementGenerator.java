@@ -36,8 +36,10 @@ import net.minecraft.item.HoneycombItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.predicate.BlockPredicate;
-import net.minecraft.predicate.ComponentPredicate;
 import net.minecraft.predicate.NumberRange;
+import net.minecraft.predicate.component.ComponentMapPredicate;
+import net.minecraft.predicate.component.ComponentPredicateTypes;
+import net.minecraft.predicate.component.ComponentsPredicate;
 import net.minecraft.predicate.entity.EntityEquipmentPredicate;
 import net.minecraft.predicate.entity.EntityFlagsPredicate;
 import net.minecraft.predicate.entity.EntityPredicate;
@@ -45,10 +47,8 @@ import net.minecraft.predicate.entity.LocationPredicate;
 import net.minecraft.predicate.item.EnchantmentPredicate;
 import net.minecraft.predicate.item.EnchantmentsPredicate;
 import net.minecraft.predicate.item.ItemPredicate;
-import net.minecraft.predicate.item.ItemSubPredicateTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryEntryLookup;
-import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -131,6 +131,7 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
     public static final Item[] AXE_ITEMS = new Item[]{
         Items.WOODEN_AXE, Items.GOLDEN_AXE, Items.STONE_AXE, Items.IRON_AXE, Items.DIAMOND_AXE, Items.NETHERITE_AXE
     };
+    private static final Comparator<RegistryEntry.Reference<?>> REGISTRY_ENTRY_COMPARATOR = Comparator.comparing(entry -> entry.registryKey().getValue());
 
     @Override
     public void accept(RegistryWrapper.WrapperLookup registries, Consumer<AdvancementEntry> exporter) {
@@ -139,6 +140,7 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
         RegistryEntryLookup<Block> registryEntryLookup3 = registries.getOrThrow(RegistryKeys.BLOCK);
         RegistryWrapper<FrogVariant> registryWrapper = registries.getOrThrow(RegistryKeys.FROG_VARIANT);
         RegistryWrapper<CatVariant> registryWrapper2 = registries.getOrThrow(RegistryKeys.CAT_VARIANT);
+        RegistryWrapper<WolfVariant> registryWrapper3 = registries.getOrThrow(RegistryKeys.WOLF_VARIANT);
         RegistryWrapper.Impl<Enchantment> impl = registries.getOrThrow(RegistryKeys.ENCHANTMENT);
         AdvancementEntry advancementEntry = Advancement.Builder.create()
             .display(
@@ -310,7 +312,7 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
             )
             .rewards(AdvancementRewards.Builder.experience(50))
             .build(exporter, "husbandry/complete_catalogue");
-        requireAllWolvesTamed(Advancement.Builder.create(), registries)
+        requireAllWolvesTamed(Advancement.Builder.create(), registryWrapper3)
             .parent(advancementEntry4)
             .display(
                 Items.BONE,
@@ -437,11 +439,15 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
                 BeeNestDestroyedCriterion.Conditions.create(
                     Blocks.BEE_NEST,
                     ItemPredicate.Builder.create()
-                        .subPredicate(
-                            ItemSubPredicateTypes.ENCHANTMENTS,
-                            EnchantmentsPredicate.enchantments(
-                                List.of(new EnchantmentPredicate(impl.getOrThrow(Enchantments.SILK_TOUCH), NumberRange.IntRange.atLeast(1)))
-                            )
+                        .components(
+                            ComponentsPredicate.Builder.create()
+                                .partial(
+                                    ComponentPredicateTypes.ENCHANTMENTS,
+                                    EnchantmentsPredicate.enchantments(
+                                        List.of(new EnchantmentPredicate(impl.getOrThrow(Enchantments.SILK_TOUCH), NumberRange.IntRange.atLeast(1)))
+                                    )
+                                )
+                                .build()
                         ),
                     NumberRange.IntRange.exactly(3)
                 )
@@ -647,7 +653,9 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
                                         .body(
                                             ItemPredicate.Builder.create()
                                                 .items(registryEntryLookup2, Items.WOLF_ARMOR)
-                                                .component(ComponentPredicate.of(DataComponentTypes.DAMAGE, 0))
+                                                .components(
+                                                    ComponentsPredicate.Builder.create().exact(ComponentMapPredicate.of(DataComponentTypes.DAMAGE, 0)).build()
+                                                )
                                         )
                                 )
                         )
@@ -686,7 +694,7 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
         RegistryWrapper<FrogVariant> frogVariantRegistry,
         Advancement.Builder builder
     ) {
-        frogVariantRegistry.streamEntries()
+        streamSorted(frogVariantRegistry)
             .forEach(
                 entry -> builder.criterion(
                     entry.registryKey().getValue().toString(),
@@ -696,13 +704,19 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
                             EntityPredicate.contextPredicateFromEntityPredicate(
                                 EntityPredicate.Builder.create()
                                     .type(entityTypeLookup, EntityType.FROG)
-                                    .components(ComponentPredicate.of(DataComponentTypes.FROG_VARIANT, entry))
+                                    .components(
+                                        ComponentsPredicate.Builder.create().exact(ComponentMapPredicate.of(DataComponentTypes.FROG_VARIANT, entry)).build()
+                                    )
                             )
                         )
                     )
                 )
             );
         return builder;
+    }
+
+    private static <T> Stream<RegistryEntry.Reference<T>> streamSorted(RegistryWrapper<T> registry) {
+        return registry.streamEntries().sorted(REGISTRY_ENTRY_COMPARATOR);
     }
 
     private static Advancement.Builder requireFoodItemsEaten(Advancement.Builder builder, RegistryEntryLookup<Item> itemLookup) {
@@ -762,33 +776,29 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
     }
 
     private static Advancement.Builder requireAllCatsTamed(Advancement.Builder builder, RegistryWrapper<CatVariant> catVariantRegistry) {
-        catVariantRegistry.streamEntries()
-            .sorted(Comparator.comparing(entry -> entry.registryKey().getValue()))
+        streamSorted(catVariantRegistry)
             .forEach(
                 entry -> builder.criterion(
                     entry.registryKey().getValue().toString(),
                     TameAnimalCriterion.Conditions.create(
-                        EntityPredicate.Builder.create().components(ComponentPredicate.of(DataComponentTypes.CAT_VARIANT, entry))
+                        EntityPredicate.Builder.create()
+                            .components(ComponentsPredicate.Builder.create().exact(ComponentMapPredicate.of(DataComponentTypes.CAT_VARIANT, entry)).build())
                     )
                 )
             );
         return builder;
     }
 
-    private static Advancement.Builder requireAllWolvesTamed(Advancement.Builder builder, RegistryWrapper.WrapperLookup registries) {
-        RegistryWrapper.Impl<WolfVariant> impl = registries.getOrThrow(RegistryKeys.WOLF_VARIANT);
-        impl.streamKeys()
-            .sorted(Comparator.comparing(RegistryKey::getValue))
+    private static Advancement.Builder requireAllWolvesTamed(Advancement.Builder builder, RegistryWrapper<WolfVariant> wolfVariantRegistry) {
+        streamSorted(wolfVariantRegistry)
             .forEach(
-                key -> {
-                    RegistryEntry<WolfVariant> registryEntry = impl.getOrThrow((RegistryKey<WolfVariant>)key);
-                    builder.criterion(
-                        key.getValue().toString(),
-                        TameAnimalCriterion.Conditions.create(
-                            EntityPredicate.Builder.create().components(ComponentPredicate.of(DataComponentTypes.WOLF_VARIANT, registryEntry))
-                        )
-                    );
-                }
+                entry -> builder.criterion(
+                    entry.registryKey().getValue().toString(),
+                    TameAnimalCriterion.Conditions.create(
+                        EntityPredicate.Builder.create()
+                            .components(ComponentsPredicate.Builder.create().exact(ComponentMapPredicate.of(DataComponentTypes.WOLF_VARIANT, entry)).build())
+                    )
+                )
             );
         return builder;
     }

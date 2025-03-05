@@ -5,7 +5,7 @@ package net.minecraft.particle;
  * particles from this group rendered in a particle manager. Additional
  * particles will be discarded when attempted to be rendered.
  * 
- * @see Particle#getGroup()
+ * @see net.minecraft.client.particle.Particle#getGroup()
  */
 public class ParticleGroup {
     private final int maxCount;

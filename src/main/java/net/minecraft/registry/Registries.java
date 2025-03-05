@@ -63,10 +63,10 @@ import net.minecraft.particle.ParticleType;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.Potions;
+import net.minecraft.predicate.component.ComponentPredicate;
+import net.minecraft.predicate.component.ComponentPredicateTypes;
 import net.minecraft.predicate.entity.EntitySubPredicate;
 import net.minecraft.predicate.entity.EntitySubPredicateTypes;
-import net.minecraft.predicate.item.ItemSubPredicate;
-import net.minecraft.predicate.item.ItemSubPredicateTypes;
 import net.minecraft.recipe.RecipeSerializer;
 import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.book.RecipeBookCategories;
@@ -246,8 +246,8 @@ public class Registries {
     public static final Registry<MapCodec<? extends EntitySubPredicate>> ENTITY_SUB_PREDICATE_TYPE = create(
         RegistryKeys.ENTITY_SUB_PREDICATE_TYPE, EntitySubPredicateTypes::getDefault
     );
-    public static final Registry<ItemSubPredicate.Type<?>> DATA_COMPONENT_PREDICATE_TYPE = create(
-        RegistryKeys.DATA_COMPONENT_PREDICATE_TYPE, ItemSubPredicateTypes::getDefault
+    public static final Registry<ComponentPredicate.Type<?>> DATA_COMPONENT_PREDICATE_TYPE = create(
+        RegistryKeys.DATA_COMPONENT_PREDICATE_TYPE, ComponentPredicateTypes::getDefault
     );
     public static final Registry<MapDecorationType> MAP_DECORATION_TYPE = create(RegistryKeys.MAP_DECORATION_TYPE, MapDecorationTypes::getDefault);
     public static final Registry<ComponentType<?>> ENCHANTMENT_EFFECT_COMPONENT_TYPE = create(

@@ -11,7 +11,8 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
-import net.minecraft.predicate.ComponentPredicate;
+import net.minecraft.predicate.component.ComponentMapPredicate;
+import net.minecraft.predicate.component.ComponentsPredicate;
 import net.minecraft.predicate.item.ItemPredicate;
 import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.village.raid.Raid;
@@ -43,10 +44,16 @@ public record EntityEquipmentPredicate(
             .head(
                 ItemPredicate.Builder.create()
                     .items(itemLookup, Items.WHITE_BANNER)
-                    .component(
-                        ComponentPredicate.ofFiltered(
-                            Raid.createOminousBanner(bannerPatternLookup).getComponents(), DataComponentTypes.BANNER_PATTERNS, DataComponentTypes.ITEM_NAME
-                        )
+                    .components(
+                        ComponentsPredicate.Builder.create()
+                            .exact(
+                                ComponentMapPredicate.ofFiltered(
+                                    Raid.createOminousBanner(bannerPatternLookup).getComponents(),
+                                    DataComponentTypes.BANNER_PATTERNS,
+                                    DataComponentTypes.ITEM_NAME
+                                )
+                            )
+                            .build()
                     )
             )
             .build();

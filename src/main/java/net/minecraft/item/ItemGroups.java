@@ -1696,8 +1696,8 @@ public class ItemGroups {
                     entries.add(Items.BREWER_POTTERY_SHERD);
                     entries.add(Items.BURN_POTTERY_SHERD);
                     entries.add(Items.DANGER_POTTERY_SHERD);
-                    entries.add(Items.FLOW_POTTERY_SHERD);
                     entries.add(Items.EXPLORER_POTTERY_SHERD);
+                    entries.add(Items.FLOW_POTTERY_SHERD);
                     entries.add(Items.FRIEND_POTTERY_SHERD);
                     entries.add(Items.GUSTER_POTTERY_SHERD);
                     entries.add(Items.HEART_POTTERY_SHERD);

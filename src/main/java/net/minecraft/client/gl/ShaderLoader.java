@@ -59,9 +59,9 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
 
         for (Entry<Identifier, Resource> entry : map.entrySet()) {
             Identifier identifier = entry.getKey();
-            Type type = Type.fromId(identifier);
-            if (type != null) {
-                loadShaderSource(identifier, entry.getValue(), type, map, builder);
+            ShaderType shaderType = ShaderType.fromId(identifier);
+            if (shaderType != null) {
+                loadShaderSource(identifier, entry.getValue(), shaderType, map, builder);
             }
         }
 
@@ -75,7 +75,7 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
     }
 
     private static void loadShaderSource(
-        Identifier id, Resource resource, Type type, Map<Identifier, Resource> allResources, Builder<ShaderLoader.ShaderSourceKey, String> builder
+        Identifier id, Resource resource, ShaderType type, Map<Identifier, Resource> allResources, Builder<ShaderLoader.ShaderSourceKey, String> builder
     ) {
         Identifier identifier = type.createFinder().toResourceId(id);
         GlImportProcessor glImportProcessor = createImportProcessor(allResources, id);
@@ -133,7 +133,7 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
     }
 
     private static boolean isShaderSource(Identifier id) {
-        return Type.fromId(id) != null || id.getPath().endsWith(".glsl");
+        return ShaderType.fromId(id) != null || id.getPath().endsWith(".glsl");
     }
 
     protected void apply(ShaderLoader.Definitions definitions, ResourceManager resourceManager, Profiler profiler) {
@@ -144,7 +144,7 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
         renderBackend.release();
 
         for (ShaderPipeline shaderPipeline : set) {
-            UniformContainer uniformContainer = renderBackend.compileShaderPipelineCached(shaderPipeline, cache::method_68498);
+            UniformContainer uniformContainer = renderBackend.compileShaderPipelineCached(shaderPipeline, cache::getSource);
             if (!uniformContainer.isValid()) {
                 list.add(shaderPipeline.getId());
             }
@@ -190,8 +190,8 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
         this.cache.close();
     }
 
-    public String method_68496(Identifier identifier, Type type) {
-        return this.cache.method_68498(identifier, type);
+    public String getSource(Identifier id, ShaderType type) {
+        return this.cache.getSource(id, type);
     }
 
     @Environment(EnvType.CLIENT)
@@ -230,8 +230,8 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
             this.postEffectProcessors.clear();
         }
 
-        public String method_68498(Identifier identifier, Type type) {
-            return this.definitions.shaderSources.get(new ShaderLoader.ShaderSourceKey(identifier, type));
+        public String getSource(Identifier id, ShaderType type) {
+            return this.definitions.shaderSources.get(new ShaderLoader.ShaderSourceKey(id, type));
         }
     }
 
@@ -248,7 +248,7 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
     }
 
     @Environment(EnvType.CLIENT)
-    record ShaderSourceKey(Identifier id, Type type) {
+    record ShaderSourceKey(Identifier id, ShaderType type) {
         @Override
         public String toString() {
             return this.id + " (" + this.type + ")";

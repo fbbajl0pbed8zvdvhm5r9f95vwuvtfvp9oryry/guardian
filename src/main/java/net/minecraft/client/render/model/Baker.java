@@ -10,7 +10,7 @@ public interface Baker {
 
     ErrorCollectingSpriteGetter getSpriteGetter();
 
-    <T> T compute(Baker.ResolvableCacheKey<T> resolvableCacheKey);
+    <T> T compute(Baker.ResolvableCacheKey<T> key);
 
     @FunctionalInterface
     @Environment(EnvType.CLIENT)

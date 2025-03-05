@@ -5,7 +5,7 @@ import javax.annotation.Nullable;
 import net.minecraft.network.message.FilterMask;
 
 /**
- * A message from the {@link TextFilterer}.
+ * A message from the {@link AbstractTextFilterer}.
  */
 public record FilteredMessage(String raw, FilterMask mask) {
     public static final FilteredMessage EMPTY = permitted("");

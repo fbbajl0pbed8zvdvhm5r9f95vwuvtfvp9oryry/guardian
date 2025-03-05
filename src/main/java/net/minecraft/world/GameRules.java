@@ -275,6 +275,7 @@ public class GameRules {
             serverWorld.setSpawnPos(serverWorld.getSpawnPos(), serverWorld.getSpawnAngle());
         })
     );
+    public static final GameRules.Key<GameRules.BooleanRule> TNT_EXPLODES = register("tntExplodes", GameRules.Category.MISC, GameRules.BooleanRule.create(true));
     private final Map<GameRules.Key<?>, GameRules.Rule<?>> rules;
     private final FeatureSet enabledFeatures;
 

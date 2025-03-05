@@ -719,7 +719,7 @@ public class StructureTemplate {
         Optional<NbtList> optional = nbt.getList("palettes");
         if (optional.isPresent()) {
             for (int i = 0; i < optional.get().size(); i++) {
-                this.loadPalettedBlockInfo(blockLookup, optional.get().getOrCreateList(i), nbtList2);
+                this.loadPalettedBlockInfo(blockLookup, optional.get().getListOrEmpty(i), nbtList2);
             }
         } else {
             this.loadPalettedBlockInfo(blockLookup, nbt.getListOrEmpty("palette"), nbtList2);
@@ -743,7 +743,7 @@ public class StructureTemplate {
         StructureTemplate.Palette palette2 = new StructureTemplate.Palette();
 
         for (int i = 0; i < palette.size(); i++) {
-            palette2.set(NbtHelper.toBlockState(blockLookup, palette.getOrCreateCompound(i)), i);
+            palette2.set(NbtHelper.toBlockState(blockLookup, palette.getCompoundOrEmpty(i)), i);
         }
 
         List<StructureTemplate.StructureBlockInfo> list = Lists.newArrayList();

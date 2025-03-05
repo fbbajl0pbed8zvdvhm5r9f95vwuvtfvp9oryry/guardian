@@ -12,12 +12,8 @@ import net.minecraft.world.gen.feature.FeaturePlacementContext;
 public class RandomOffsetPlacementModifier extends PlacementModifier {
     public static final MapCodec<RandomOffsetPlacementModifier> MODIFIER_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                IntProvider.createValidatingCodec(-16, 16)
-                    .fieldOf("xz_spread")
-                    .forGetter(randomOffsetPlacementModifier -> randomOffsetPlacementModifier.spreadXz),
-                IntProvider.createValidatingCodec(-16, 16)
-                    .fieldOf("y_spread")
-                    .forGetter(randomOffsetPlacementModifier -> randomOffsetPlacementModifier.spreadY)
+                IntProvider.createValidatingCodec(-16, 16).fieldOf("xz_spread").forGetter(placementModifier -> placementModifier.spreadXz),
+                IntProvider.createValidatingCodec(-16, 16).fieldOf("y_spread").forGetter(placementModifier -> placementModifier.spreadY)
             )
             .apply(instance, RandomOffsetPlacementModifier::new)
     );

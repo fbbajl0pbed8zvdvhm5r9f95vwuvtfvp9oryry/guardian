@@ -103,7 +103,7 @@ public abstract class AbstractDonkeyEntity extends AbstractHorseEntity {
             NbtList nbtList = nbt.getListOrEmpty("Items");
 
             for (int i = 0; i < nbtList.size(); i++) {
-                NbtCompound nbtCompound = nbtList.getOrCreateCompound(i);
+                NbtCompound nbtCompound = nbtList.getCompoundOrEmpty(i);
                 int j = nbtCompound.getByte("Slot", (byte)0) & 255;
                 if (j < this.items.size()) {
                     this.items.setStack(j, ItemStack.fromNbt(this.getRegistryManager(), nbtCompound).orElse(ItemStack.EMPTY));

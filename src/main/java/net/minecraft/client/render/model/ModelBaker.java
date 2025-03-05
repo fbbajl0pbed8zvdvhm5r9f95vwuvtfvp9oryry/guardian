@@ -24,6 +24,7 @@ import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.thread.AsyncHelper;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -78,32 +79,34 @@ public class ModelBaker {
     public CompletableFuture<ModelBaker.BakedModels> bake(ErrorCollectingSpriteGetter spriteGetter, Executor executor) {
         ModelBaker.BlockItemModels blockItemModels = ModelBaker.BlockItemModels.bake(this.missingModel, spriteGetter);
         ModelBaker.BakerImpl bakerImpl = new ModelBaker.BakerImpl(spriteGetter);
-        CompletableFuture<Map<BlockState, BlockStateModel>> completableFuture = FutureModel.newTask(this.blockModels, (blockState, unbakedGrouped) -> {
+        CompletableFuture<Map<BlockState, BlockStateModel>> completableFuture = AsyncHelper.mapValues(this.blockModels, (state, unbaked) -> {
             try {
-                return unbakedGrouped.getModel(blockState, bakerImpl);
+                return unbaked.bake(state, bakerImpl);
             } catch (Exception exception) {
-                LOGGER.warn("Unable to bake model: '{}': {}", blockState, exception);
+                LOGGER.warn("Unable to bake model: '{}': {}", state, exception);
                 return null;
             }
         }, executor);
-        CompletableFuture<Map<Identifier, ItemModel>> completableFuture2 = FutureModel.newTask(this.itemAssets, (identifier, itemAsset) -> {
+        CompletableFuture<Map<Identifier, ItemModel>> completableFuture2 = AsyncHelper.mapValues(this.itemAssets, (state, asset) -> {
             try {
-                return itemAsset.model().bake(new ItemModel.BakeContext(bakerImpl, this.entityModels, blockItemModels.item, itemAsset.registrySwapper()));
+                return asset.model().bake(new ItemModel.BakeContext(bakerImpl, this.entityModels, blockItemModels.item, asset.registrySwapper()));
             } catch (Exception exception) {
-                LOGGER.warn("Unable to bake item model: '{}'", identifier, exception);
+                LOGGER.warn("Unable to bake item model: '{}'", state, exception);
                 return null;
             }
         }, executor);
         Map<Identifier, ItemAsset.Properties> map = new HashMap<>(this.itemAssets.size());
-        this.itemAssets.forEach((identifier, itemAsset) -> {
-            ItemAsset.Properties properties = itemAsset.properties();
+        this.itemAssets.forEach((id, asset) -> {
+            ItemAsset.Properties properties = asset.properties();
             if (!properties.equals(ItemAsset.Properties.DEFAULT)) {
-                map.put(identifier, properties);
+                map.put(id, properties);
             }
         });
         return completableFuture.thenCombine(
             completableFuture2,
-            (map2, map3) -> new ModelBaker.BakedModels(blockItemModels, (Map<BlockState, BlockStateModel>)map2, (Map<Identifier, ItemModel>)map3, map)
+            (blockStateModels, itemModels) -> new ModelBaker.BakedModels(
+                blockItemModels, (Map<BlockState, BlockStateModel>)blockStateModels, (Map<Identifier, ItemModel>)itemModels, map
+            )
         );
     }
 
@@ -120,10 +123,10 @@ public class ModelBaker {
     class BakerImpl implements Baker {
         private final ErrorCollectingSpriteGetter spriteGetter;
         private final Map<Baker.ResolvableCacheKey<Object>, Object> cache = new ConcurrentHashMap<>();
-        private final Function<Baker.ResolvableCacheKey<Object>, Object> cacheValueFunction = resolvableCacheKey -> resolvableCacheKey.compute(this);
+        private final Function<Baker.ResolvableCacheKey<Object>, Object> cacheValueFunction = key -> key.compute(this);
 
-        BakerImpl(final ErrorCollectingSpriteGetter errorCollectingSpriteGetter) {
-            this.spriteGetter = errorCollectingSpriteGetter;
+        BakerImpl(final ErrorCollectingSpriteGetter spriteGetter) {
+            this.spriteGetter = spriteGetter;
         }
 
         @Override
@@ -143,8 +146,8 @@ public class ModelBaker {
         }
 
         @Override
-        public <T> T compute(Baker.ResolvableCacheKey<T> resolvableCacheKey) {
-            return (T)this.cache.computeIfAbsent(resolvableCacheKey, this.cacheValueFunction);
+        public <T> T compute(Baker.ResolvableCacheKey<T> key) {
+            return (T)this.cache.computeIfAbsent(key, this.cacheValueFunction);
         }
     }
 
@@ -158,8 +161,8 @@ public class ModelBaker {
                 }
 
                 @Override
-                public <T> T compute(Baker.ResolvableCacheKey<T> resolvableCacheKey) {
-                    return resolvableCacheKey.compute(this);
+                public <T> T compute(Baker.ResolvableCacheKey<T> key) {
+                    return key.compute(this);
                 }
 
                 @Override

@@ -1,5 +1,6 @@
 package net.minecraft.client.gl;
 
+import com.mojang.blaze3d.platform.GlConst;
 import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -21,9 +22,9 @@ public class GlFenceSync implements AutoCloseable {
             return true;
         } else {
             int i = GlStateManager._glClientWaitSync(this.handle, 0, timeoutNanos);
-            if (i == 37147) {
+            if (i == GlConst.GL_TIMEOUT_EXPIRED) {
                 return false;
-            } else if (i == 37149) {
+            } else if (i == GlConst.GL_WAIT_FAILED) {
                 throw new IllegalStateException("Failed to complete gpu fence");
             } else {
                 return true;

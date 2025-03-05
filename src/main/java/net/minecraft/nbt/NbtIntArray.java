@@ -90,7 +90,7 @@ public final class NbtIntArray implements AbstractNbtList {
     public String toString() {
         StringNbtWriter stringNbtWriter = new StringNbtWriter();
         stringNbtWriter.visitIntArray(this);
-        return stringNbtWriter.method_68659();
+        return stringNbtWriter.getString();
     }
 
     public NbtIntArray copy() {

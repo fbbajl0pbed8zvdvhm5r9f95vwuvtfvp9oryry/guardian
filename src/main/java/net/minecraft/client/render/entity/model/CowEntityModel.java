@@ -50,7 +50,7 @@ import net.minecraft.client.render.entity.state.LivingEntityRenderState;
  */
 @Environment(EnvType.CLIENT)
 public class CowEntityModel extends QuadrupedEntityModel<LivingEntityRenderState> {
-    public static final ModelTransformer BABY_TRANSFORMER = new BabyModelTransformer(false, 10.0F, 4.0F, Set.of("head"));
+    public static final ModelTransformer BABY_TRANSFORMER = new BabyModelTransformer(false, 8.0F, 6.0F, Set.of("head"));
     private static final int field_56493 = 12;
 
     public CowEntityModel(ModelPart modelPart) {
@@ -73,9 +73,9 @@ public class CowEntityModel extends QuadrupedEntityModel<LivingEntityRenderState
                 .uv(1, 33)
                 .cuboid(-3.0F, 1.0F, -7.0F, 6.0F, 3.0F, 1.0F)
                 .uv(22, 0)
-                .cuboid(EntityModelPartNames.RIGHT_HORN, -5.0F, -5.0F, -4.0F, 1.0F, 3.0F, 1.0F)
+                .cuboid(EntityModelPartNames.RIGHT_HORN, -5.0F, -5.0F, -5.0F, 1.0F, 3.0F, 1.0F)
                 .uv(22, 0)
-                .cuboid(EntityModelPartNames.LEFT_HORN, 4.0F, -5.0F, -4.0F, 1.0F, 3.0F, 1.0F),
+                .cuboid(EntityModelPartNames.LEFT_HORN, 4.0F, -5.0F, -5.0F, 1.0F, 3.0F, 1.0F),
             ModelTransform.origin(0.0F, 4.0F, -8.0F)
         );
         modelPartData.addChild(
@@ -87,8 +87,8 @@ public class CowEntityModel extends QuadrupedEntityModel<LivingEntityRenderState
         ModelPartBuilder modelPartBuilder2 = ModelPartBuilder.create().uv(0, 16).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F);
         modelPartData.addChild(EntityModelPartNames.RIGHT_HIND_LEG, modelPartBuilder2, ModelTransform.origin(-4.0F, 12.0F, 7.0F));
         modelPartData.addChild(EntityModelPartNames.LEFT_HIND_LEG, modelPartBuilder, ModelTransform.origin(4.0F, 12.0F, 7.0F));
-        modelPartData.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder2, ModelTransform.origin(-4.0F, 12.0F, -6.0F));
-        modelPartData.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder, ModelTransform.origin(4.0F, 12.0F, -6.0F));
+        modelPartData.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder2, ModelTransform.origin(-4.0F, 12.0F, -5.0F));
+        modelPartData.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder, ModelTransform.origin(4.0F, 12.0F, -5.0F));
         return modelData;
     }
 

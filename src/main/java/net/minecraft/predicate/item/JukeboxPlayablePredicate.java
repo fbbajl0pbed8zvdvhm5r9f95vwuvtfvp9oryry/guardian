@@ -7,6 +7,7 @@ import net.minecraft.block.jukebox.JukeboxSong;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.JukeboxPlayableComponent;
+import net.minecraft.predicate.component.ComponentSubPredicate;
 import net.minecraft.registry.RegistryCodecs;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;

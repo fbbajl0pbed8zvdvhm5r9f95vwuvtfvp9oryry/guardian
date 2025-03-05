@@ -17,7 +17,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.FrameGraphBuilder;
-import net.minecraft.client.render.RenderPass;
 import net.minecraft.client.texture.AbstractTexture;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.Handle;
@@ -38,29 +37,31 @@ public class PostEffectProcessor {
         this.externalTargets = externalTargets;
     }
 
-    public static PostEffectProcessor parseEffect(PostEffectPipeline pipeline, TextureManager textureManager, Set<Identifier> set, Identifier identifier) throws ShaderLoader.LoadException {
+    public static PostEffectProcessor parseEffect(
+        PostEffectPipeline pipeline, TextureManager textureManager, Set<Identifier> availableExternalTargets, Identifier id
+    ) throws ShaderLoader.LoadException {
         Stream<Identifier> stream = pipeline.passes().stream().flatMap(PostEffectPipeline.Pass::streamTargets);
-        Set<Identifier> set2 = stream.filter(target -> !pipeline.internalTargets().containsKey(target)).collect(Collectors.toSet());
-        Set<Identifier> set3 = Sets.difference(set2, set);
-        if (!set3.isEmpty()) {
-            throw new ShaderLoader.LoadException("Referenced external targets are not available in this context: " + set3);
+        Set<Identifier> set = stream.filter(target -> !pipeline.internalTargets().containsKey(target)).collect(Collectors.toSet());
+        Set<Identifier> set2 = Sets.difference(set, availableExternalTargets);
+        if (!set2.isEmpty()) {
+            throw new ShaderLoader.LoadException("Referenced external targets are not available in this context: " + set2);
         }
 
         Builder<PostEffectPass> builder = ImmutableList.builder();
 
         for (int i = 0; i < pipeline.passes().size(); i++) {
             PostEffectPipeline.Pass pass = pipeline.passes().get(i);
-            builder.add(parsePass(textureManager, pass, identifier.withSuffixedPath("/" + i)));
+            builder.add(parsePass(textureManager, pass, id.withSuffixedPath("/" + i)));
         }
 
-        return new PostEffectProcessor(builder.build(), pipeline.internalTargets(), set2);
+        return new PostEffectProcessor(builder.build(), pipeline.internalTargets(), set);
     }
 
-    private static PostEffectPass parsePass(TextureManager textureManager, PostEffectPipeline.Pass pass, Identifier identifier) throws ShaderLoader.LoadException {
+    private static PostEffectPass parsePass(TextureManager textureManager, PostEffectPipeline.Pass pass, Identifier id) throws ShaderLoader.LoadException {
         ShaderPipeline.Builder builder = ShaderPipeline.builder(ShaderPipelines.POST_PROCESSOR)
-            .pass(pass.fragmentShaderId())
-            .vertices(pass.vertexShaderId())
-            .id(identifier);
+            .fragmentShader(pass.fragmentShaderId())
+            .vertexShader(pass.vertexShaderId())
+            .id(id);
 
         for (PostEffectPipeline.Input input : pass.inputs()) {
             builder.samples(input.samplerName() + "Sampler");
@@ -71,13 +72,13 @@ public class PostEffectProcessor {
             builder.uniform(uniform.name(), Objects.requireNonNull(UniformType.CODEC.byId(uniform.type())));
         }
 
-        ShaderPipeline shaderPipeline = builder.create();
+        ShaderPipeline shaderPipeline = builder.buildPipeline();
         UniformContainer uniformContainer = RenderSystem.getDevice().compileShaderPipelineCachedNoLabel(shaderPipeline);
 
         for (PostEffectPipeline.Uniform uniform2 : pass.uniforms()) {
             String string = uniform2.name();
             if (!uniformContainer.hasUniform(string)) {
-                throw new ShaderLoader.LoadException("Uniform '" + string + "' does not exist for " + identifier);
+                throw new ShaderLoader.LoadException("Uniform '" + string + "' does not exist for " + id);
             }
         }
 
@@ -85,13 +86,13 @@ public class PostEffectProcessor {
 
         for (PostEffectPipeline.Input input2 : pass.inputs()) {
             switch (input2) {
-                case PostEffectPipeline.TextureSampler(String string2, Identifier identifier2, int i, int j, boolean bl):
-                    AbstractTexture abstractTexture = textureManager.getTexture(identifier2.withPath(name -> "textures/effect/" + name + ".png"));
+                case PostEffectPipeline.TextureSampler(String string2, Identifier identifier, int i, int j, boolean bl):
+                    AbstractTexture abstractTexture = textureManager.getTexture(identifier.withPath(name -> "textures/effect/" + name + ".png"));
                     abstractTexture.setFilter(bl, false);
                     postEffectPass.addSampler(new PostEffectPass.TextureSampler(string2, abstractTexture, i, j));
                     break;
-                case PostEffectPipeline.TargetSampler(String string3, Identifier identifier3, boolean bl2, boolean bl3):
-                    postEffectPass.addSampler(new PostEffectPass.TargetSampler(string3, identifier3, bl2, bl3));
+                case PostEffectPipeline.TargetSampler(String string3, Identifier identifier2, boolean bl2, boolean bl3):
+                    postEffectPass.addSampler(new PostEffectPass.TargetSampler(string3, identifier2, bl2, bl3));
                     break;
                 default:
                     throw new MatchException(null, null);
@@ -106,7 +107,7 @@ public class PostEffectProcessor {
         int textureWidth,
         int textureHeight,
         PostEffectProcessor.FramebufferSet framebufferSet,
-        @Nullable Consumer<RenderPass> consumer
+        @Nullable Consumer<RenderPass> additionalUniformsSetter
     ) {
         Matrix4f matrix4f = new Matrix4f().setOrtho(0.0F, textureWidth, 0.0F, textureHeight, 0.1F, 1000.0F);
         Map<Identifier, Handle<Framebuffer>> map = new HashMap<>(this.internalTargets.size() + this.externalTargets.size());
@@ -127,7 +128,7 @@ public class PostEffectProcessor {
         }
 
         for (PostEffectPass postEffectPass : this.passes) {
-            postEffectPass.render(builder, map, matrix4f, consumer);
+            postEffectPass.render(builder, map, matrix4f, additionalUniformsSetter);
         }
 
         for (Identifier identifier3 : this.externalTargets) {
@@ -136,12 +137,12 @@ public class PostEffectProcessor {
     }
 
     @Deprecated
-    public void render(Framebuffer framebuffer, ObjectAllocator objectAllocator, @Nullable Consumer<RenderPass> consumer) {
+    public void render(Framebuffer framebuffer, ObjectAllocator objectAllocator, @Nullable Consumer<RenderPass> additionalUniformsSetter) {
         FrameGraphBuilder frameGraphBuilder = new FrameGraphBuilder();
         PostEffectProcessor.FramebufferSet framebufferSet = PostEffectProcessor.FramebufferSet.singleton(
             MAIN, frameGraphBuilder.createObjectNode("main", framebuffer)
         );
-        this.render(frameGraphBuilder, framebuffer.textureWidth, framebuffer.textureHeight, framebufferSet, consumer);
+        this.render(frameGraphBuilder, framebuffer.textureWidth, framebuffer.textureHeight, framebufferSet, additionalUniformsSetter);
         frameGraphBuilder.run(objectAllocator);
     }
 

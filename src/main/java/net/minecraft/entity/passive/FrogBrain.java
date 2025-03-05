@@ -54,14 +54,14 @@ public class FrogBrain {
     private static final float field_37471 = 1.0F;
     private static final float field_37472 = 1.0F;
     private static final float field_37473 = 0.75F;
-    private static final UniformIntProvider longJumpCooldownRange = UniformIntProvider.create(100, 140);
+    private static final UniformIntProvider LONG_JUMP_COOLDOWN_RANGE = UniformIntProvider.create(100, 140);
     private static final int field_37475 = 2;
     private static final int field_37476 = 4;
     private static final float field_49092 = 3.5714288F;
     private static final float TEMPT_SPEED = 1.25F;
 
     protected static void coolDownLongJump(FrogEntity frog, Random random) {
-        frog.getBrain().remember(MemoryModuleType.LONG_JUMP_COOLING_DOWN, longJumpCooldownRange.get(random));
+        frog.getBrain().remember(MemoryModuleType.LONG_JUMP_COOLING_DOWN, LONG_JUMP_COOLDOWN_RANGE.get(random));
     }
 
     protected static Brain<?> create(Brain<FrogEntity> brain) {
@@ -197,11 +197,11 @@ public class FrogBrain {
         brain.setTaskList(
             Activity.LONG_JUMP,
             ImmutableList.of(
-                Pair.of(0, new LeapingChargeTask(longJumpCooldownRange, SoundEvents.ENTITY_FROG_STEP)),
+                Pair.of(0, new LeapingChargeTask(LONG_JUMP_COOLDOWN_RANGE, SoundEvents.ENTITY_FROG_STEP)),
                 Pair.of(
                     1,
                     new BiasedLongJumpTask<>(
-                        longJumpCooldownRange,
+                        LONG_JUMP_COOLDOWN_RANGE,
                         2,
                         4,
                         3.5714288F,

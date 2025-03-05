@@ -6,6 +6,8 @@ import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.PotionContentsComponent;
 import net.minecraft.potion.Potion;
+import net.minecraft.predicate.component.ComponentPredicate;
+import net.minecraft.predicate.component.ComponentSubPredicate;
 import net.minecraft.registry.RegistryCodecs;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -25,7 +27,7 @@ public record PotionContentsPredicate(RegistryEntryList<Potion> potions) impleme
         return !optional.isEmpty() && this.potions.contains(optional.get());
     }
 
-    public static ItemSubPredicate potionContents(RegistryEntryList<Potion> potions) {
+    public static ComponentPredicate potionContents(RegistryEntryList<Potion> potions) {
         return new PotionContentsPredicate(potions);
     }
 }

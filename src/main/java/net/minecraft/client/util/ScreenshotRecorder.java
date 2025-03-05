@@ -76,8 +76,8 @@ public class ScreenshotRecorder {
         GpuBuffer gpuBuffer = RenderSystem.getDevice()
             .createBuffer(() -> "Screenshot buffer", GlBufferTarget.PIXEL_PACK, GlUsage.STATIC_READ, i * j * drawableTexture.getType().getPixelSize());
         RenderResourceManager renderResourceManager = RenderSystem.getDevice().getResourceManager();
-        RenderSystem.getDevice().getResourceManager().setImageBufferFull(drawableTexture, gpuBuffer, 0, () -> {
-            try (GpuBuffer.ReadResult readResult = renderResourceManager.readBufferFully(gpuBuffer)) {
+        RenderSystem.getDevice().getResourceManager().copyToBuffer(drawableTexture, gpuBuffer, 0, () -> {
+            try (GpuBuffer.ReadResult readResult = renderResourceManager.readBuffer(gpuBuffer)) {
                 NativeImage nativeImage = new NativeImage(i, j, false);
 
                 for (int k = 0; k < j; k++) {

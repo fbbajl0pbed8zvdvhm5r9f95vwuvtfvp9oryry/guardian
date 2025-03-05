@@ -10,12 +10,12 @@ import net.minecraft.client.render.model.json.BlockModelDefinition;
 import net.minecraft.client.render.model.json.MultipartModelComponent;
 import net.minecraft.client.render.model.json.MultipartModelCondition;
 import net.minecraft.client.render.model.json.MultipartModelConditionBuilder;
-import net.minecraft.client.render.model.json.WeightedUnbakedModel;
+import net.minecraft.client.render.model.json.WeightedVariant;
 
 @Environment(EnvType.CLIENT)
 public class MultipartBlockModelDefinitionCreator implements BlockModelDefinitionCreator {
     private final Block block;
-    private final List<MultipartBlockModelDefinitionCreator.class_10887> multiparts = new ArrayList<>();
+    private final List<MultipartBlockModelDefinitionCreator.Part> multiparts = new ArrayList<>();
 
     private MultipartBlockModelDefinitionCreator(Block block) {
         this.block = block;
@@ -30,8 +30,8 @@ public class MultipartBlockModelDefinitionCreator implements BlockModelDefinitio
         return new MultipartBlockModelDefinitionCreator(block);
     }
 
-    public MultipartBlockModelDefinitionCreator with(WeightedUnbakedModel part) {
-        this.multiparts.add(new MultipartBlockModelDefinitionCreator.class_10887(Optional.empty(), part));
+    public MultipartBlockModelDefinitionCreator with(WeightedVariant part) {
+        this.multiparts.add(new MultipartBlockModelDefinitionCreator.Part(Optional.empty(), part));
         return this;
     }
 
@@ -39,13 +39,13 @@ public class MultipartBlockModelDefinitionCreator implements BlockModelDefinitio
         selector.instantiate(this.block.getStateManager());
     }
 
-    public MultipartBlockModelDefinitionCreator with(MultipartModelCondition condition, WeightedUnbakedModel part) {
+    public MultipartBlockModelDefinitionCreator with(MultipartModelCondition condition, WeightedVariant part) {
         this.validate(condition);
-        this.multiparts.add(new MultipartBlockModelDefinitionCreator.class_10887(Optional.of(condition), part));
+        this.multiparts.add(new MultipartBlockModelDefinitionCreator.Part(Optional.of(condition), part));
         return this;
     }
 
-    public MultipartBlockModelDefinitionCreator with(MultipartModelConditionBuilder conditionBuilder, WeightedUnbakedModel part) {
+    public MultipartBlockModelDefinitionCreator with(MultipartModelConditionBuilder conditionBuilder, WeightedVariant part) {
         return this.with(conditionBuilder.build(), part);
     }
 
@@ -53,16 +53,14 @@ public class MultipartBlockModelDefinitionCreator implements BlockModelDefinitio
     public BlockModelDefinition createBlockModelDefinition() {
         return new BlockModelDefinition(
             Optional.empty(),
-            Optional.of(
-                new BlockModelDefinition.Serialized(this.multiparts.stream().map(MultipartBlockModelDefinitionCreator.class_10887::method_68472).toList())
-            )
+            Optional.of(new BlockModelDefinition.Multipart(this.multiparts.stream().map(MultipartBlockModelDefinitionCreator.Part::toComponent).toList()))
         );
     }
 
     @Environment(EnvType.CLIENT)
-    record class_10887(Optional<MultipartModelCondition> condition, WeightedUnbakedModel variants) {
-        public MultipartModelComponent method_68472() {
-            return new MultipartModelComponent(this.condition, this.variants.method_68471());
+    record Part(Optional<MultipartModelCondition> condition, WeightedVariant variants) {
+        public MultipartModelComponent toComponent() {
+            return new MultipartModelComponent(this.condition, this.variants.toModel());
         }
     }
 }

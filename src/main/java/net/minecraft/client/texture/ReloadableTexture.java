@@ -35,7 +35,7 @@ public abstract class ReloadableTexture extends AbstractTexture {
         this.glTexture = renderBackend.createTexture(this.textureId::toString, TextureType.RGBA8, image.getWidth(), image.getHeight(), 1);
         this.setFilter(blur, false);
         this.setClamp(clamp);
-        renderBackend.getResourceManager().copyImageFull(this.glTexture, image);
+        renderBackend.getResourceManager().copyImage(this.glTexture, image);
     }
 
     public abstract TextureContents loadContents(ResourceManager resourceManager) throws IOException;

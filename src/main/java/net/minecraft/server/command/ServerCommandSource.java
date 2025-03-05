@@ -52,7 +52,7 @@ import net.minecraft.world.dimension.DimensionType;
  * Represents a command source used on server side.
  * 
  * @see MinecraftServer#getCommandSource()
- * @see Entity#getCommandSource()
+ * @see Entity#getCommandSource
  */
 public class ServerCommandSource implements AbstractServerCommandSource<ServerCommandSource>, CommandSource {
     public static final SimpleCommandExceptionType REQUIRES_PLAYER_EXCEPTION = new SimpleCommandExceptionType(Text.translatable("permissions.requires.player"));

@@ -6,6 +6,7 @@ import java.util.Optional;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.FireworkExplosionComponent;
+import net.minecraft.predicate.component.ComponentSubPredicate;
 
 public record FireworkExplosionPredicate(FireworkExplosionPredicate.Predicate predicate) implements ComponentSubPredicate<FireworkExplosionComponent> {
     public static final Codec<FireworkExplosionPredicate> CODEC = FireworkExplosionPredicate.Predicate.CODEC

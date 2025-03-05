@@ -11,18 +11,18 @@ import org.apache.commons.lang3.StringUtils;
 @Environment(EnvType.CLIENT)
 public class CompiledShader implements AutoCloseable {
     private static final int CLOSED = -1;
-    public static final CompiledShader INVALID_SHADER = new CompiledShader(-1, Identifier.ofVanilla("invalid"), Type.VERTEX);
+    public static final CompiledShader INVALID_SHADER = new CompiledShader(-1, Identifier.ofVanilla("invalid"), ShaderType.VERTEX);
     private final Identifier id;
     private int handle;
-    private final Type type;
+    private final ShaderType type;
 
-    public CompiledShader(int handle, Identifier path, Type type) {
+    public CompiledShader(int handle, Identifier path, ShaderType type) {
         this.id = path;
         this.handle = handle;
         this.type = type;
     }
 
-    public static CompiledShader compile(Identifier id, Type type, String source) throws ShaderLoader.LoadException {
+    public static CompiledShader compile(Identifier id, ShaderType type, String source) throws ShaderLoader.LoadException {
         RenderSystem.assertOnRenderThread();
         int i = GlStateManager.glCreateShader(GlConst.toGl(type));
         GlStateManager.glShaderSource(i, source);

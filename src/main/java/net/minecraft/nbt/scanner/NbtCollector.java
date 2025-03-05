@@ -3,10 +3,6 @@ package net.minecraft.nbt.scanner;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import javax.annotation.Nullable;
-import net.minecraft.class_6844$class_10910;
-import net.minecraft.class_6844$class_10911;
-import net.minecraft.class_6844$class_10912;
-import net.minecraft.class_6844$class_10913;
 import net.minecraft.nbt.NbtByte;
 import net.minecraft.nbt.NbtByteArray;
 import net.minecraft.nbt.NbtCompound;
@@ -28,23 +24,23 @@ import net.minecraft.nbt.NbtType;
  * representation out of it.
  */
 public class NbtCollector implements NbtScanner {
-    private final Deque<class_6844$class_10911> field_58030 = new ArrayDeque<>();
+    private final Deque<NbtCollector.Node> queue = new ArrayDeque<>();
 
     public NbtCollector() {
-        this.field_58030.addLast(new class_6844$class_10913());
+        this.queue.addLast(new NbtCollector.RootNode());
     }
 
     @Nullable
     public NbtElement getRoot() {
-        return this.field_58030.getFirst().method_68664();
+        return this.queue.getFirst().getValue();
     }
 
     protected int getDepth() {
-        return this.field_58030.size() - 1;
+        return this.queue.size() - 1;
     }
 
     private void append(NbtElement nbt) {
-        this.field_58030.getLast().method_68666(nbt);
+        this.queue.getLast().append(nbt);
     }
 
     @Override
@@ -131,25 +127,25 @@ public class NbtCollector implements NbtScanner {
 
     @Override
     public NbtScanner.NestedResult startSubNbt(NbtType<?> type, String key) {
-        this.field_58030.getLast().method_68665(key);
+        this.queue.getLast().setKey(key);
         this.pushStack(type);
         return NbtScanner.NestedResult.ENTER;
     }
 
     private void pushStack(NbtType<?> type) {
         if (type == NbtList.TYPE) {
-            this.field_58030.addLast(new class_6844$class_10912());
+            this.queue.addLast(new NbtCollector.ListNode());
         } else if (type == NbtCompound.TYPE) {
-            this.field_58030.addLast(new class_6844$class_10910());
+            this.queue.addLast(new NbtCollector.CompoundNode());
         }
     }
 
     @Override
     public NbtScanner.Result endNested() {
-        class_6844$class_10911 lvt1 = this.field_58030.removeLast();
-        NbtElement nbtElement = lvt1.method_68664();
+        NbtCollector.Node node = this.queue.removeLast();
+        NbtElement nbtElement = node.getValue();
         if (nbtElement != null) {
-            this.field_58030.getLast().method_68666(nbtElement);
+            this.queue.getLast().append(nbtElement);
         }
 
         return NbtScanner.Result.CONTINUE;
@@ -159,6 +155,66 @@ public class NbtCollector implements NbtScanner {
     public NbtScanner.Result start(NbtType<?> rootType) {
         this.pushStack(rootType);
         return NbtScanner.Result.CONTINUE;
+    }
+
+    static class CompoundNode implements NbtCollector.Node {
+        private final NbtCompound value = new NbtCompound();
+        private String key = "";
+
+        @Override
+        public void setKey(String key) {
+            this.key = key;
+        }
+
+        @Override
+        public void append(NbtElement value) {
+            this.value.put(this.key, value);
+        }
+
+        @Override
+        public NbtElement getValue() {
+            return this.value;
+        }
+    }
+
+    static class ListNode implements NbtCollector.Node {
+        private final NbtList value = new NbtList();
+
+        @Override
+        public void append(NbtElement value) {
+            this.value.unwrapAndAdd(value);
+        }
+
+        @Override
+        public NbtElement getValue() {
+            return this.value;
+        }
+    }
+
+    interface Node {
+        default void setKey(String key) {
+        }
+
+        void append(NbtElement value);
+
+        @Nullable
+        NbtElement getValue();
+    }
+
+    static class RootNode implements NbtCollector.Node {
+        @Nullable
+        private NbtElement value;
+
+        @Override
+        public void append(NbtElement value) {
+            this.value = value;
+        }
+
+        @Nullable
+        @Override
+        public NbtElement getValue() {
+            return this.value;
+        }
     }
 }
 

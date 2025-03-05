@@ -129,8 +129,8 @@ public class RealmsMainScreen extends RealmsScreen {
     private static final int field_46671 = 20;
     private static final int field_46215 = 216;
     private static final int field_46216 = 36;
-    private static final boolean gameOnSnapshot = !SharedConstants.getGameVersion().isStable();
-    private static boolean showingSnapshotRealms = gameOnSnapshot;
+    private static final boolean GAME_ON_SNAPSHOT = !SharedConstants.getGameVersion().isStable();
+    private static boolean showingSnapshotRealms = GAME_ON_SNAPSHOT;
     private final CompletableFuture<RealmsAvailability.Info> availabilityInfo = RealmsAvailability.check();
     @Nullable
     private PeriodicRunnerFactory.RunnersManager periodicRunnersManager;
@@ -217,7 +217,7 @@ public class RealmsMainScreen extends RealmsScreen {
     }
 
     public static boolean isSnapshotRealmsEligible() {
-        return gameOnSnapshot && showingSnapshotRealms;
+        return GAME_ON_SNAPSHOT && showingSnapshotRealms;
     }
 
     @Override

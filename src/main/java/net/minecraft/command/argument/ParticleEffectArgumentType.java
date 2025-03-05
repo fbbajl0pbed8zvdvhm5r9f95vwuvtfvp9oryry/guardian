@@ -34,7 +34,7 @@ public class ParticleEffectArgumentType implements ArgumentType<ParticleEffect> 
         error -> Text.stringifiedTranslatable("particle.invalidOptions", error)
     );
     private final RegistryWrapper.WrapperLookup registries;
-    private static final StringNbtReader<Object> snbtReader = StringNbtReader.fromOps(JavaOps.INSTANCE);
+    private static final StringNbtReader<Object> SNBT_READER = StringNbtReader.fromOps(JavaOps.INSTANCE);
 
     public ParticleEffectArgumentType(CommandRegistryAccess registryAccess) {
         this.registries = registryAccess;
@@ -59,7 +59,7 @@ public class ParticleEffectArgumentType implements ArgumentType<ParticleEffect> 
 
     public static ParticleEffect readParameters(StringReader reader, RegistryWrapper.WrapperLookup registries) throws CommandSyntaxException {
         ParticleType<?> particleType = getType(reader, registries.getOrThrow(RegistryKeys.PARTICLE_TYPE));
-        return readParameters(JavaOps.INSTANCE, snbtReader, reader, (ParticleType<ParticleEffect>)particleType, registries);
+        return readParameters(JavaOps.INSTANCE, SNBT_READER, reader, (ParticleType<ParticleEffect>)particleType, registries);
     }
 
     private static ParticleType<?> getType(StringReader reader, RegistryWrapper<ParticleType<?>> registryWrapper) throws CommandSyntaxException {

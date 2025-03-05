@@ -17,10 +17,12 @@ import net.minecraft.stat.Stats;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.Properties;
+import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.block.WireOrientation;
 import net.minecraft.world.event.GameEvent;
@@ -69,22 +71,27 @@ public class TntBlock extends Block {
 
     @Override
     public void onDestroyedByExplosion(ServerWorld world, BlockPos pos, Explosion explosion) {
-        TntEntity tntEntity = new TntEntity(world, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, explosion.getCausingEntity());
-        int i = tntEntity.getFuse();
-        tntEntity.setFuse((short)(world.random.nextInt(i / 4) + i / 8));
-        world.spawnEntity(tntEntity);
+        if (world.getGameRules().getBoolean(GameRules.TNT_EXPLODES)) {
+            TntEntity tntEntity = new TntEntity(world, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, explosion.getCausingEntity());
+            int i = tntEntity.getFuse();
+            tntEntity.setFuse((short)(world.random.nextInt(i / 4) + i / 8));
+            world.spawnEntity(tntEntity);
+        }
     }
 
-    public static void primeTnt(World world, BlockPos pos) {
-        primeTnt(world, pos, null);
+    public static boolean primeTnt(World world, BlockPos pos) {
+        return primeTnt(world, pos, null);
     }
 
-    private static void primeTnt(World world, BlockPos pos, @Nullable LivingEntity igniter) {
-        if (!world.isClient) {
+    private static boolean primeTnt(World world, BlockPos pos, @Nullable LivingEntity igniter) {
+        if (world instanceof ServerWorld serverWorld && serverWorld.getGameRules().getBoolean(GameRules.TNT_EXPLODES)) {
             TntEntity tntEntity = new TntEntity(world, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, igniter);
             world.spawnEntity(tntEntity);
             world.playSound(null, tntEntity.getX(), tntEntity.getY(), tntEntity.getZ(), SoundEvents.ENTITY_TNT_PRIMED, SoundCategory.BLOCKS, 1.0F, 1.0F);
             world.emitGameEvent(igniter, GameEvent.PRIME_FUSE, pos);
+            return true;
+        } else {
+            return false;
         }
     }
 
@@ -94,16 +101,21 @@ public class TntBlock extends Block {
             return super.onUseWithItem(stack, state, world, pos, player, hand, hit);
         }
 
-        primeTnt(world, pos, player);
-        world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL_AND_REDRAW);
-        Item item = stack.getItem();
-        if (stack.isOf(Items.FLINT_AND_STEEL)) {
-            stack.damage(1, player, LivingEntity.getSlotForHand(hand));
-        } else {
-            stack.decrementUnlessCreative(1, player);
+        if (primeTnt(world, pos, player)) {
+            world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL_AND_REDRAW);
+            Item item = stack.getItem();
+            if (stack.isOf(Items.FLINT_AND_STEEL)) {
+                stack.damage(1, player, LivingEntity.getSlotForHand(hand));
+            } else {
+                stack.decrementUnlessCreative(1, player);
+            }
+
+            player.incrementStat(Stats.USED.getOrCreateStat(item));
+        } else if (world instanceof ServerWorld serverWorld && !serverWorld.getGameRules().getBoolean(GameRules.TNT_EXPLODES)) {
+            player.sendMessage(Text.translatable("block.minecraft.tnt.disabled"), true);
+            return ActionResult.PASS;
         }
 
-        player.incrementStat(Stats.USED.getOrCreateStat(item));
         return ActionResult.SUCCESS;
     }
 

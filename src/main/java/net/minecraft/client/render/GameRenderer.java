@@ -22,7 +22,7 @@ import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.PostEffectProcessor;
 import net.minecraft.client.gl.RenderBackend;
 import net.minecraft.client.gl.ShaderPipelines;
-import net.minecraft.client.gl.Type;
+import net.minecraft.client.gl.ShaderType;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.InGameOverlayRenderer;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
@@ -187,20 +187,20 @@ public class GameRenderer implements AutoCloseable {
         if (!(f < 1.0F)) {
             PostEffectProcessor postEffectProcessor = this.client.getShaderLoader().loadPostEffect(BLUR_ID, DefaultFramebufferSet.MAIN_ONLY);
             if (postEffectProcessor != null) {
-                postEffectProcessor.render(this.client.getFramebuffer(), this.pool, renderPass -> renderPass.setFloatUniform("Radius", f));
+                postEffectProcessor.render(this.client.getFramebuffer(), this.pool, pass -> pass.setUniform("Radius", f));
             }
         }
     }
 
     public void preloadPrograms(ResourceFactory factory) {
         RenderBackend renderBackend = RenderSystem.getDevice();
-        BiFunction<Identifier, Type, String> biFunction = (identifier, type) -> {
-            Identifier identifier2 = type.createFinder().toResourcePath(identifier);
+        BiFunction<Identifier, ShaderType, String> biFunction = (identifier, shaderType) -> {
+            Identifier identifier2 = shaderType.createFinder().toResourcePath(identifier);
 
             try (Reader reader = factory.getResourceOrThrow(identifier2).getReader()) {
                 return IOUtils.toString(reader);
             } catch (IOException iOException) {
-                LOGGER.error("Coudln't preload {} shader {}: {}", type, identifier, iOException);
+                LOGGER.error("Coudln't preload {} shader {}: {}", shaderType, identifier, iOException);
                 return null;
             }
         };
@@ -208,7 +208,7 @@ public class GameRenderer implements AutoCloseable {
         renderBackend.compileShaderPipelineCached(ShaderPipelines.GUI_OVERLAY, biFunction);
         renderBackend.compileShaderPipelineCached(ShaderPipelines.GUI_TEXTURED_OVERLAY, biFunction);
         if (TracyClient.isAvailable()) {
-            renderBackend.compileShaderPipelineCached(ShaderPipelines.field_57928, biFunction);
+            renderBackend.compileShaderPipelineCached(ShaderPipelines.TRACY_BLIT, biFunction);
         }
     }
 
@@ -494,7 +494,7 @@ public class GameRenderer implements AutoCloseable {
 
             Window window = this.client.getWindow();
             Framebuffer framebuffer = this.client.getFramebuffer();
-            RenderSystem.getDevice().getResourceManager().method_68358(framebuffer.getDepthAttachment(), 1.0);
+            RenderSystem.getDevice().getResourceManager().setDepth(framebuffer.getDepthAttachment(), 1.0);
             Matrix4f matrix4f = new Matrix4f()
                 .setOrtho(
                     0.0F,
@@ -518,7 +518,7 @@ public class GameRenderer implements AutoCloseable {
 
                 this.client.inGameHud.render(drawContext, tickCounter);
                 drawContext.draw();
-                RenderSystem.getDevice().getResourceManager().method_68358(framebuffer.getDepthAttachment(), 1.0);
+                RenderSystem.getDevice().getResourceManager().setDepth(framebuffer.getDepthAttachment(), 1.0);
                 profiler.pop();
             }
 
@@ -707,7 +707,7 @@ public class GameRenderer implements AutoCloseable {
         this.client.worldRenderer.render(this.pool, renderTickCounter, bl, camera, this, matrix4f3, matrix4f);
         profiler.swap("hand");
         if (this.renderHand) {
-            RenderSystem.getDevice().getResourceManager().method_68358(this.client.getFramebuffer().getDepthAttachment(), 1.0);
+            RenderSystem.getDevice().getResourceManager().setDepth(this.client.getFramebuffer().getDepthAttachment(), 1.0);
             this.renderHand(camera, f, matrix4f3);
         }
 

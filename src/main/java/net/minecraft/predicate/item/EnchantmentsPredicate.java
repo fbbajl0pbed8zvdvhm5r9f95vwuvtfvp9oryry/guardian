@@ -6,6 +6,7 @@ import java.util.function.Function;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ItemEnchantmentsComponent;
+import net.minecraft.predicate.component.ComponentSubPredicate;
 
 public abstract class EnchantmentsPredicate implements ComponentSubPredicate<ItemEnchantmentsComponent> {
     private final List<EnchantmentPredicate> enchantments;

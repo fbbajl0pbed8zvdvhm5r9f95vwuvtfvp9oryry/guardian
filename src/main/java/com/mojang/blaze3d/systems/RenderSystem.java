@@ -9,7 +9,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BiFunction;
 import java.util.function.IntConsumer;
-import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,11 +18,10 @@ import net.minecraft.client.gl.GlFenceSync;
 import net.minecraft.client.gl.GlUsage;
 import net.minecraft.client.gl.GpuBuffer;
 import net.minecraft.client.gl.RenderBackend;
-import net.minecraft.client.gl.Type;
+import net.minecraft.client.gl.ShaderType;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.Fog;
-import net.minecraft.client.render.RenderResourceManager;
 import net.minecraft.client.render.ScissorBox;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormat;
@@ -92,7 +90,7 @@ public class RenderSystem {
     private static final AtomicBoolean pollingEvents = new AtomicBoolean(false);
     @Nullable
     private static GpuBuffer QUAD_VERTEX_BUFFER;
-    private static final ArrayListDeque<RenderSystem.class_10827> PENDING_FENCES = new ArrayListDeque<>();
+    private static final ArrayListDeque<RenderSystem.Task> PENDING_FENCES = new ArrayListDeque<>();
 
     public static void initRenderThread() {
         if (renderThread != null) {
@@ -150,11 +148,11 @@ public class RenderSystem {
     }
 
     public static void enableScissor(int x, int y, int width, int height) {
-        SCISSOR_STATE.activateAndSet(x, y, width, height);
+        SCISSOR_STATE.enable(x, y, width, height);
     }
 
     public static void disableScissor() {
-        SCISSOR_STATE.deactivate();
+        SCISSOR_STATE.disable();
     }
 
     public static void activeTexture(int texture) {
@@ -162,9 +160,9 @@ public class RenderSystem {
         GlStateManager._activeTexture(texture);
     }
 
-    public static void setShaderFog(Fog fog) {
+    public static void setShaderFog(Fog shaderFog) {
         assertOnRenderThread();
-        shaderFog = fog;
+        RenderSystem.shaderFog = shaderFog;
     }
 
     public static Fog getShaderFog() {
@@ -172,13 +170,13 @@ public class RenderSystem {
         return shaderFog;
     }
 
-    public static void setShaderGlintAlpha(double d) {
-        setShaderGlintAlpha((float)d);
+    public static void setShaderGlintAlpha(double shaderGlintAlpha) {
+        setShaderGlintAlpha((float)shaderGlintAlpha);
     }
 
-    public static void setShaderGlintAlpha(float f) {
+    public static void setShaderGlintAlpha(float shaderGlintAlpha) {
         assertOnRenderThread();
-        shaderGlintAlpha = f;
+        RenderSystem.shaderGlintAlpha = shaderGlintAlpha;
     }
 
     public static float getShaderGlintAlpha() {
@@ -232,9 +230,9 @@ public class RenderSystem {
     }
 
     public static void initRenderer(
-        long windowHandle, int debugVerbosity, boolean bl, BiFunction<Identifier, Type, String> biFunction, boolean renderDebugLabels
+        long windowHandle, int debugVerbosity, boolean sync, BiFunction<Identifier, ShaderType, String> shaderSourceGetter, boolean renderDebugLabels
     ) {
-        DEVICE = new GlBackend(windowHandle, debugVerbosity, bl, biFunction, renderDebugLabels);
+        DEVICE = new GlBackend(windowHandle, debugVerbosity, sync, shaderSourceGetter, renderDebugLabels);
         apiDescription = getDevice().getDebugString();
     }
 
@@ -249,9 +247,9 @@ public class RenderSystem {
         textureMatrix.identity();
     }
 
-    public static void setupOverlayColor(@Nullable DrawableTexture drawableTexture) {
+    public static void setupOverlayColor(@Nullable DrawableTexture texture) {
         assertOnRenderThread();
-        setShaderTexture(1, drawableTexture);
+        setShaderTexture(1, texture);
     }
 
     public static void teardownOverlayColor() {
@@ -274,10 +272,10 @@ public class RenderSystem {
         GlStateManager.setupGui3DDiffuseLighting(vector3f, vector3f2);
     }
 
-    public static void setShaderTexture(int texture, @Nullable DrawableTexture drawableTexture) {
+    public static void setShaderTexture(int textureId, @Nullable DrawableTexture texture) {
         assertOnRenderThread();
-        if (texture >= 0 && texture < shaderTextures.length) {
-            shaderTextures[texture] = drawableTexture;
+        if (textureId >= 0 && textureId < shaderTextures.length) {
+            shaderTextures[textureId] = texture;
         }
     }
 
@@ -360,7 +358,7 @@ public class RenderSystem {
         return projectionType;
     }
 
-    public static GpuBuffer getQuadVertexBuffer(@Nullable Supplier<String> supplier) {
+    public static GpuBuffer getQuadVertexBuffer() {
         if (QUAD_VERTEX_BUFFER == null) {
             try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.POSITION.getVertexSizeByte() * 4)) {
                 BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
@@ -370,7 +368,7 @@ public class RenderSystem {
                 bufferBuilder.vertex(0.0F, 1.0F, 0.0F);
 
                 try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
-                    QUAD_VERTEX_BUFFER = getDevice().createBuffer(supplier, GlBufferTarget.VERTICES, GlUsage.STATIC_WRITE, builtBuffer.getBuffer());
+                    QUAD_VERTEX_BUFFER = getDevice().createBuffer(() -> "Quad", GlBufferTarget.VERTICES, GlUsage.STATIC_WRITE, builtBuffer.getBuffer());
                 }
             }
         }
@@ -393,20 +391,20 @@ public class RenderSystem {
         return modelOffset;
     }
 
-    public static void queueFencedTask(Runnable runnable) {
-        PENDING_FENCES.addLast(new RenderSystem.class_10827(runnable, new GlFenceSync()));
+    public static void queueFencedTask(Runnable task) {
+        PENDING_FENCES.addLast(new RenderSystem.Task(task, new GlFenceSync()));
     }
 
     public static void executePendingTasks() {
-        for (RenderSystem.class_10827 record = PENDING_FENCES.peekFirst(); record != null; record = PENDING_FENCES.peekFirst()) {
-            if (!record.fence.wait(0L)) {
+        for (RenderSystem.Task task = PENDING_FENCES.peekFirst(); task != null; task = PENDING_FENCES.peekFirst()) {
+            if (!task.fence.wait(0L)) {
                 return;
             }
 
             try {
-                record.callback.run();
+                task.callback.run();
             } finally {
-                record.fence.close();
+                task.fence.close();
             }
 
             PENDING_FENCES.removeFirst();
@@ -457,12 +455,12 @@ public class RenderSystem {
             return requiredSize <= this.size;
         }
 
-        public GpuBuffer method_68274(int i) {
+        public GpuBuffer getIndexBuffer(int requiredSize) {
             if (this.buffer == null) {
                 this.buffer = RenderSystem.getDevice().createBuffer(() -> "Auto Storage index buffer", GlBufferTarget.INDICES, GlUsage.DYNAMIC_WRITE, 0);
             }
 
-            this.grow(i);
+            this.grow(requiredSize);
             return this.buffer;
         }
 
@@ -485,9 +483,12 @@ public class RenderSystem {
                     }
 
                     byteBuffer.flip();
-                    RenderResourceManager renderResourceManager = RenderSystem.getDevice().getResourceManager();
-                    renderResourceManager.clearAndResizeBuffer(this.buffer, k);
-                    renderResourceManager.copyDataInto(this.buffer, byteBuffer, 0);
+                    if (this.buffer != null) {
+                        this.buffer.close();
+                    }
+
+                    this.buffer = RenderSystem.getDevice()
+                        .createBuffer(() -> "Auto Storage index buffer", GlBufferTarget.INDICES, GlUsage.DYNAMIC_WRITE, byteBuffer);
                 } finally {
                     MemoryUtil.memFree(byteBuffer);
                 }
@@ -532,7 +533,7 @@ public class RenderSystem {
     }
 
     @Environment(EnvType.CLIENT)
-    record class_10827(Runnable callback, GlFenceSync fence) {
+    record Task(Runnable callback, GlFenceSync fence) {
     }
 }
 

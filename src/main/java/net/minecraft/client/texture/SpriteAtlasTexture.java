@@ -41,7 +41,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
 
     public SpriteAtlasTexture(Identifier id) {
         this.id = id;
-        this.maxTextureSize = RenderSystem.getDevice().getMaxTexSize();
+        this.maxTextureSize = RenderSystem.getDevice().getMaxTextureSize();
     }
 
     public void upload(SpriteLoader.StitchResult stitchResult) {

@@ -10,18 +10,11 @@ import com.mojang.serialization.MapLike;
 import io.netty.buffer.ByteBuf;
 import java.util.UUID;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.block.entity.Spawner;
 import net.minecraft.component.ComponentType;
-import net.minecraft.component.ComponentsAccess;
 import net.minecraft.entity.Entity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipAppender;
-import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
@@ -33,11 +26,10 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
 
-public final class NbtComponent implements TooltipAppender {
+public final class NbtComponent {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final NbtComponent DEFAULT = new NbtComponent(new NbtCompound());
     private static final String ID_KEY = "id";
@@ -50,8 +42,6 @@ public final class NbtComponent implements TooltipAppender {
     );
     @Deprecated
     public static final PacketCodec<ByteBuf, NbtComponent> PACKET_CODEC = PacketCodecs.NBT_COMPOUND.xmap(NbtComponent::new, component -> component.nbt);
-    private static final Identifier MOB_SPAWNER_ID = BlockEntityType.MOB_SPAWNER.getRegistryEntry().registryKey().getValue();
-    private static final Identifier TRIAL_SPAWNER_ID = BlockEntityType.TRIAL_SPAWNER.getRegistryEntry().registryKey().getValue();
     private final NbtCompound nbt;
 
     private NbtComponent(NbtCompound nbt) {
@@ -60,13 +50,6 @@ public final class NbtComponent implements TooltipAppender {
 
     public static NbtComponent of(NbtCompound nbt) {
         return new NbtComponent(nbt.copy());
-    }
-
-    public static Predicate<ItemStack> createPredicate(ComponentType<NbtComponent> type, NbtCompound nbt) {
-        return stack -> {
-            NbtComponent nbtComponent = stack.getOrDefault(type, DEFAULT);
-            return nbtComponent.matches(nbt);
-        };
     }
 
     public boolean matches(NbtCompound nbt) {
@@ -194,14 +177,6 @@ public final class NbtComponent implements TooltipAppender {
     @Deprecated
     public NbtCompound getNbt() {
         return this.nbt;
-    }
-
-    @Override
-    public void appendTooltip(Item.TooltipContext context, Consumer<Text> textConsumer, TooltipType type, ComponentsAccess components) {
-        Identifier identifier = this.nbt.get("id", Identifier.CODEC).orElse(null);
-        if (MOB_SPAWNER_ID.equals(identifier) || TRIAL_SPAWNER_ID.equals(identifier)) {
-            Spawner.appendSpawnDataToTooltip(this, textConsumer, "SpawnData");
-        }
     }
 }
 

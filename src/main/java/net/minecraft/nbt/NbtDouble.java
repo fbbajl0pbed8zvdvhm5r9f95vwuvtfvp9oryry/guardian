@@ -133,7 +133,7 @@ public record NbtDouble(double value) implements AbstractNbtNumber {
     public String toString() {
         StringNbtWriter stringNbtWriter = new StringNbtWriter();
         stringNbtWriter.visitDouble(this);
-        return stringNbtWriter.method_68659();
+        return stringNbtWriter.getString();
     }
 }
 

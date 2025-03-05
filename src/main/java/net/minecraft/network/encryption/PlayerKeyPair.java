@@ -26,9 +26,9 @@ public record PlayerKeyPair(PrivateKey privateKey, PlayerPublicKey publicKey, In
     );
 
     /**
-     * {@return whether the keys are expired and can no longer be used}
+     * {@return whether the keys need to be refreshed}
      */
-    public boolean isExpired() {
+    public boolean needsRefreshing() {
         return this.refreshedAfter.isBefore(Instant.now());
     }
 }

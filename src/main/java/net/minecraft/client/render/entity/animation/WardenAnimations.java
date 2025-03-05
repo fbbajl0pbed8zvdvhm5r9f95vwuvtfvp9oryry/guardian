@@ -31,7 +31,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "body",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, -63.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.52F, AnimationHelper.createTranslationalVector(0.0F, -56.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(1.2F, AnimationHelper.createTranslationalVector(0.0F, -32.0F, 0.0F), Transformation.Interpolations.CUBIC),
@@ -78,7 +78,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "head",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.52F, AnimationHelper.createTranslationalVector(-8.0F, -11.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.92F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
@@ -116,7 +116,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "right_ear",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.52F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(2.28F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
@@ -146,7 +146,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "left_ear",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.52F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(2.28F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
@@ -186,7 +186,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "right_arm",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.52F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(1.2F, AnimationHelper.createTranslationalVector(0.0F, -21.0F, 9.0F), Transformation.Interpolations.CUBIC),
@@ -237,7 +237,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "left_arm",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.12F, AnimationHelper.createTranslationalVector(0.0F, -8.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.6F, AnimationHelper.createTranslationalVector(0.0F, -8.0F, 0.0F), Transformation.Interpolations.CUBIC),
@@ -279,7 +279,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "right_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, -63.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.52F, AnimationHelper.createTranslationalVector(0.0F, -56.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(1.2F, AnimationHelper.createTranslationalVector(0.0F, -32.0F, 0.0F), Transformation.Interpolations.CUBIC),
@@ -320,7 +320,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "left_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, -63.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.52F, AnimationHelper.createTranslationalVector(0.0F, -56.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(1.2F, AnimationHelper.createTranslationalVector(0.0F, -32.0F, 0.0F), Transformation.Interpolations.CUBIC),
@@ -368,7 +368,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "body",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.5F, AnimationHelper.createTranslationalVector(0.0F, -16.48454F, -6.5784F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.7083F, AnimationHelper.createTranslationalVector(0.0F, -16.48454F, -6.5784F), Transformation.Interpolations.CUBIC),
@@ -398,7 +398,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "head",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(4.375F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR)
             )
@@ -422,7 +422,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "right_arm",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.7083F, AnimationHelper.createTranslationalVector(2.22F, 0.0F, 0.86F), Transformation.Interpolations.CUBIC),
                 new Keyframe(1.0F, AnimationHelper.createTranslationalVector(3.12F, 0.0F, 4.29F), Transformation.Interpolations.CUBIC),
@@ -451,7 +451,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "left_arm",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.5F, AnimationHelper.createTranslationalVector(-0.28F, 5.0F, 10.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.7083F, AnimationHelper.createTranslationalVector(-1.51F, 4.35F, 4.33F), Transformation.Interpolations.CUBIC),
@@ -480,7 +480,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "right_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.5F, AnimationHelper.createTranslationalVector(0.0F, -13.98F, -2.37F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.7083F, AnimationHelper.createTranslationalVector(0.0F, -13.98F, -2.37F), Transformation.Interpolations.CUBIC),
@@ -509,7 +509,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "left_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.5F, AnimationHelper.createTranslationalVector(0.0F, -14.01F, -2.35F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.7083F, AnimationHelper.createTranslationalVector(0.0F, -14.01F, -2.35F), Transformation.Interpolations.CUBIC),
@@ -539,7 +539,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "body",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(1.24F, AnimationHelper.createTranslationalVector(0.0F, -1.0F, 3.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(1.6F, AnimationHelper.createTranslationalVector(0.0F, -3.0F, -6.0F), Transformation.Interpolations.CUBIC),
@@ -564,7 +564,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "head",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(1.24F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(1.6F, AnimationHelper.createTranslationalVector(0.0F, -2.0F, -6.0F), Transformation.Interpolations.CUBIC),
@@ -617,7 +617,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "right_arm",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.72F, AnimationHelper.createTranslationalVector(3.0F, -2.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(1.48F, AnimationHelper.createTranslationalVector(4.0F, -2.0F, 0.0F), Transformation.Interpolations.CUBIC),
@@ -641,7 +641,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "left_arm",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.72F, AnimationHelper.createTranslationalVector(-3.0F, -2.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(1.48F, AnimationHelper.createTranslationalVector(-4.0F, -2.0F, 0.0F), Transformation.Interpolations.CUBIC),
@@ -715,7 +715,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "body",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.0417F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.2083F, AnimationHelper.createTranslationalVector(0.0F, -1.0F, -2.0F), Transformation.Interpolations.CUBIC),
@@ -735,7 +735,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "head",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.0417F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.25F, AnimationHelper.createTranslationalVector(0.0F, -2.0F, -2.0F), Transformation.Interpolations.CUBIC),
@@ -755,7 +755,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "right_arm",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.0417F, AnimationHelper.createTranslationalVector(4.0F, 0.0F, 5.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.1667F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
@@ -775,7 +775,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "left_arm",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.0417F, AnimationHelper.createTranslationalVector(-4.0F, 0.0F, 5.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.1667F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
@@ -801,7 +801,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "body",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(1.0833F, AnimationHelper.createTranslationalVector(0.0F, -3.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(1.625F, AnimationHelper.createTranslationalVector(0.0F, -4.0F, -1.0F), Transformation.Interpolations.CUBIC),
@@ -850,7 +850,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "head",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(1.9167F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, -3.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(2.5F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, -3.0F), Transformation.Interpolations.CUBIC),
@@ -877,7 +877,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "right_arm",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(1.8333F, AnimationHelper.createTranslationalVector(3.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(2.75F, AnimationHelper.createTranslationalVector(3.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
@@ -903,7 +903,7 @@ public class WardenAnimations {
         .addBoneAnimation(
             "left_arm",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(1.8333F, AnimationHelper.createTranslationalVector(-3.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(2.75F, AnimationHelper.createTranslationalVector(-3.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),

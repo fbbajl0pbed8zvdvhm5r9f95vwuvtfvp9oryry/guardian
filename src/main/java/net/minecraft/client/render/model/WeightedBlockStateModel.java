@@ -31,8 +31,8 @@ public class WeightedBlockStateModel implements BlockStateModel {
     @Environment(EnvType.CLIENT)
     public record Unbaked(Pool<BlockStateModel.Unbaked> entries) implements BlockStateModel.Unbaked {
         @Override
-        public BlockStateModel getModel(Baker baker) {
-            return new WeightedBlockStateModel(this.entries.transform(unbaked -> unbaked.getModel(baker)));
+        public BlockStateModel bake(Baker baker) {
+            return new WeightedBlockStateModel(this.entries.transform(model -> model.bake(baker)));
         }
 
         @Override

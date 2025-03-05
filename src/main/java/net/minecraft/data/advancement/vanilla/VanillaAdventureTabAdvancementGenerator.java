@@ -57,6 +57,8 @@ import net.minecraft.predicate.DamagePredicate;
 import net.minecraft.predicate.NumberRange;
 import net.minecraft.predicate.StatePredicate;
 import net.minecraft.predicate.TagPredicate;
+import net.minecraft.predicate.component.ComponentPredicateTypes;
+import net.minecraft.predicate.component.ComponentsPredicate;
 import net.minecraft.predicate.entity.DamageSourcePredicate;
 import net.minecraft.predicate.entity.DistancePredicate;
 import net.minecraft.predicate.entity.EntityEquipmentPredicate;
@@ -65,7 +67,6 @@ import net.minecraft.predicate.entity.LightningBoltPredicate;
 import net.minecraft.predicate.entity.LocationPredicate;
 import net.minecraft.predicate.entity.PlayerPredicate;
 import net.minecraft.predicate.item.ItemPredicate;
-import net.minecraft.predicate.item.ItemSubPredicateTypes;
 import net.minecraft.predicate.item.JukeboxPlayablePredicate;
 import net.minecraft.recipe.Recipe;
 import net.minecraft.registry.Registries;
@@ -578,7 +579,10 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                     LocationPredicate.Builder.create()
                         .biome(RegistryEntryList.of(registries.getOrThrow(RegistryKeys.BIOME).getOrThrow(BiomeKeys.MEADOW)))
                         .block(BlockPredicate.Builder.create().blocks(registryEntryLookup3, Blocks.JUKEBOX)),
-                    ItemPredicate.Builder.create().subPredicate(ItemSubPredicateTypes.JUKEBOX_PLAYABLE, JukeboxPlayablePredicate.empty())
+                    ItemPredicate.Builder.create()
+                        .components(
+                            ComponentsPredicate.Builder.create().partial(ComponentPredicateTypes.JUKEBOX_PLAYABLE, JukeboxPlayablePredicate.empty()).build()
+                        )
                 )
             )
             .build(exporter, "adventure/play_jukebox_in_meadows");

@@ -176,11 +176,11 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
      * and less than {@code 30_000_000}.
      * 
      * @apiNote This method should be used for block placement. If the
-     * action involves a player interaction, additionally check for
-     * {@link #canPlayerModifyAt} (which checks the spawn protection and world border).
+     * action involves an entity interaction, additionally check for
+     * {@link #canEntityModifyAt} (which checks the spawn protection and world border).
      * 
      * @see #isValid
-     * @see #canPlayerModifyAt
+     * @see #canEntityModifyAt
      */
     public boolean isInBuildLimit(BlockPos pos) {
         return !this.isOutOfHeightLimit(pos) && isValidHorizontally(pos);
@@ -196,11 +196,11 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
      * 
      * @apiNote This method should be used for teleportation. To test for
      * block positions, use {@link #isInBuildLimit} (which checks the height
-     * limit), and if the action involves a player interaction, additionally
-     * check for {@link #canPlayerModifyAt} (which checks the spawn protection and world border).
+     * limit), and if the action involves an entity interaction, additionally
+     * check for {@link #canEntityModifyAt} (which checks the spawn protection and world border).
      * 
      * @see #isInBuildLimit
-     * @see #canPlayerModifyAt
+     * @see #canEntityModifyAt
      */
     public static boolean isValid(BlockPos pos) {
         return !isInvalidVertically(pos.getY()) && isValidHorizontally(pos);
@@ -516,7 +516,7 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
      * Adds a particle to the client's world renderer.
      * Does nothing on the server.
      * 
-     * @see ServerWorld#spawnParticles
+     * @see net.minecraft.server.world.ServerWorld#spawnParticles
      */
     public void addParticleClient(
         ParticleEffect parameters, boolean force, boolean canSpawnOnMinimal, double x, double y, double z, double velocityX, double velocityY, double velocityZ
@@ -527,7 +527,7 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
      * Adds an important particle to the client's world renderer. Important particles get added even if the Particles graphics option is set to Minimal
      * Does nothing on the server.
      * 
-     * @see ServerWorld#spawnParticles
+     * @see net.minecraft.server.world.ServerWorld#spawnParticles
      */
     public void addImportantParticleClient(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
     }
@@ -536,7 +536,7 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
      * Adds an important particle to the client's world renderer. Important particles get added even if the Particles graphics option is set to Minimal
      * Does nothing on the server.
      * 
-     * @see ServerWorld#spawnParticles
+     * @see net.minecraft.server.world.ServerWorld#spawnParticles
      */
     public void addImportantParticleClient(
         ParticleEffect parameters, boolean force, double x, double y, double z, double velocityX, double velocityY, double velocityZ

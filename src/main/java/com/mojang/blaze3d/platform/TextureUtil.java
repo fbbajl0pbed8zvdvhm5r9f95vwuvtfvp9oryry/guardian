@@ -65,7 +65,7 @@ public class TextureUtil {
         GpuBuffer gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "Texture output buffer", GlBufferTarget.PIXEL_PACK, GlUsage.STATIC_READ, i);
         RenderResourceManager renderResourceManager = RenderSystem.getDevice().getResourceManager();
         Runnable runnable = () -> {
-            try (GpuBuffer.ReadResult readResult = renderResourceManager.readBufferFully(gpuBuffer)) {
+            try (GpuBuffer.ReadResult readResult = renderResourceManager.readBuffer(gpuBuffer)) {
                 int j = 0;
 
                 for (int kx = 0; kx <= scales; kx++) {
@@ -97,7 +97,7 @@ public class TextureUtil {
         int k = 0;
 
         for (int l = 0; l <= scales; l++) {
-            renderResourceManager.setImageBufferFull(texture, gpuBuffer, k, () -> {
+            renderResourceManager.copyToBuffer(texture, gpuBuffer, k, () -> {
                 if (atomicInteger.getAndIncrement() == scales) {
                     runnable.run();
                 }

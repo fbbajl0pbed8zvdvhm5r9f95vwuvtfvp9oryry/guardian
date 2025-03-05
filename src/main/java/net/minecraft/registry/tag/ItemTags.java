@@ -47,6 +47,7 @@ public final class ItemTags {
     public static final TagKey<Item> LEAVES = of("leaves");
     public static final TagKey<Item> TRAPDOORS = of("trapdoors");
     public static final TagKey<Item> SMALL_FLOWERS = of("small_flowers");
+    public static final TagKey<Item> FLOWERS = of("flowers");
     public static final TagKey<Item> BEDS = of("beds");
     public static final TagKey<Item> FENCES = of("fences");
     public static final TagKey<Item> PIGLIN_REPELLENTS = of("piglin_repellents");

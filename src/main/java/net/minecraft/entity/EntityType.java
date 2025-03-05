@@ -1549,7 +1549,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             NbtList nbtList = nbt.getListOrEmpty("Passengers");
 
             for (int i = 0; i < nbtList.size(); i++) {
-                Entity entity2 = loadEntityWithPassengers(nbtList.getOrCreateCompound(i), world, reason, entityProcessor);
+                Entity entity2 = loadEntityWithPassengers(nbtList.getCompoundOrEmpty(i), world, reason, entityProcessor);
                 if (entity2 != null) {
                     entity2.startRiding(entity, true);
                 }

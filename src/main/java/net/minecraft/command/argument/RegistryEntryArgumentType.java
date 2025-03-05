@@ -36,7 +36,7 @@ public class RegistryEntryArgumentType<T> implements ArgumentType<RegistryEntry<
         argument -> Text.stringifiedTranslatable("argument.resource_or_id.failed_to_parse", argument)
     );
     private static final SimpleCommandExceptionType INVALID_EXCEPTION = new SimpleCommandExceptionType(Text.translatable("argument.resource_or_id.invalid"));
-    private static final StringNbtReader<Object> snbtReader = StringNbtReader.fromOps(JavaOps.INSTANCE);
+    private static final StringNbtReader<Object> SNBT_READER = StringNbtReader.fromOps(JavaOps.INSTANCE);
     private final RegistryWrapper.WrapperLookup registries;
     private final boolean canLookupRegistry;
     private final Codec<RegistryEntry<T>> entryCodec;
@@ -78,7 +78,7 @@ public class RegistryEntryArgumentType<T> implements ArgumentType<RegistryEntry<
     @Nullable
     public RegistryEntry<T> parse(StringReader stringReader) throws CommandSyntaxException {
         RegistryOps<Object> registryOps = this.registries.getOps(JavaOps.INSTANCE);
-        Dynamic<?> dynamic = parseAsNbt(registryOps, snbtReader, stringReader);
+        Dynamic<?> dynamic = parseAsNbt(registryOps, SNBT_READER, stringReader);
         return !this.canLookupRegistry
             ? null
             : this.entryCodec.parse(dynamic).getOrThrow(argument -> FAILED_TO_PARSE_EXCEPTION.createWithContext(stringReader, argument));

@@ -175,12 +175,12 @@ public class NbtTextFormatter implements NbtElementVisitor {
         this.result.append("]");
     }
 
-    private static boolean method_68663(NbtList nbtList) {
-        if (nbtList.size() >= 8) {
+    private static boolean shouldIndent(NbtList list) {
+        if (list.size() >= 8) {
             return false;
         }
 
-        for (NbtElement nbtElement : nbtList) {
+        for (NbtElement nbtElement : list) {
             if (!(nbtElement instanceof AbstractNbtNumber)) {
                 return true;
             }
@@ -195,7 +195,7 @@ public class NbtTextFormatter implements NbtElementVisitor {
             this.result.append("[]");
         } else if (this.depth >= 64) {
             this.result.append("[").append(ELLIPSIS).append("]");
-        } else if (!method_68663(element)) {
+        } else if (!shouldIndent(element)) {
             this.result.append("[");
 
             for (int i = 0; i < element.size(); i++) {

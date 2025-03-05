@@ -10,7 +10,7 @@ import java.util.Optional;
  * usages.
  */
 public final class BooleanProperty extends Property<Boolean> {
-    private static final List<Boolean> values = List.of(true, false);
+    private static final List<Boolean> VALUES = List.of(true, false);
     private static final int TRUE_ORDINAL = 0;
     private static final int FALSE_ORDINAL = 1;
 
@@ -20,7 +20,7 @@ public final class BooleanProperty extends Property<Boolean> {
 
     @Override
     public List<Boolean> getValues() {
-        return values;
+        return VALUES;
     }
 
     /**

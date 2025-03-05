@@ -7,9 +7,9 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.texture.ClampedTexture;
 import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.FilteredTexture;
+import net.minecraft.client.texture.TextureClampMode;
 import net.minecraft.client.texture.TextureType;
 import net.minecraft.client.util.TextureAllocationException;
 
@@ -28,9 +28,9 @@ public class WindowFramebuffer extends Framebuffer {
         WindowFramebuffer.Size size = this.findSuitableSize(width, height);
         if (this.colorAttachment != null && this.depthAttachment != null) {
             this.colorAttachment.setFilter(FilteredTexture.NEAREST, false);
-            this.colorAttachment.setClamp(ClampedTexture.CLAMP_TO_EDGE);
+            this.colorAttachment.setClamp(TextureClampMode.CLAMP_TO_EDGE);
             this.colorAttachment.setFilter(FilteredTexture.NEAREST, false);
-            this.colorAttachment.setClamp(ClampedTexture.CLAMP_TO_EDGE);
+            this.colorAttachment.setClamp(TextureClampMode.CLAMP_TO_EDGE);
             this.viewportWidth = size.width;
             this.viewportHeight = size.height;
             this.textureWidth = size.width;
@@ -100,7 +100,7 @@ public class WindowFramebuffer extends Framebuffer {
 
         static List<WindowFramebuffer.Size> findCompatible(int width, int height) {
             RenderSystem.assertOnRenderThread();
-            int i = RenderSystem.getDevice().getMaxTexSize();
+            int i = RenderSystem.getDevice().getMaxTextureSize();
             return width > 0 && width <= i && height > 0 && height <= i
                 ? ImmutableList.of(new WindowFramebuffer.Size(width, height), WindowFramebuffer.DEFAULT)
                 : ImmutableList.of(WindowFramebuffer.DEFAULT);

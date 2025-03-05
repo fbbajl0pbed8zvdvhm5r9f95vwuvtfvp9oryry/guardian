@@ -128,7 +128,7 @@ public record NbtShort(short value) implements AbstractNbtNumber {
     public String toString() {
         StringNbtWriter stringNbtWriter = new StringNbtWriter();
         stringNbtWriter.visitShort(this);
-        return stringNbtWriter.method_68659();
+        return stringNbtWriter.getString();
     }
 
     static class Cache {

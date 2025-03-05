@@ -9,7 +9,7 @@ import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
 public interface BlockModelPart {
-    List<BakedQuad> getQuads(@Nullable Direction Direction);
+    List<BakedQuad> getQuads(@Nullable Direction side);
 
     boolean useAmbientOcclusion();
 

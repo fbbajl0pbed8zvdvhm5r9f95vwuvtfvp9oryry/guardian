@@ -12,6 +12,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.GpuBuffer;
+import net.minecraft.client.gl.RenderPass;
 import net.minecraft.client.gl.ShaderPipeline;
 import net.minecraft.client.gl.ShaderPipelines;
 import net.minecraft.client.gui.hud.InGameHud;
@@ -30,7 +31,7 @@ import net.minecraft.util.Util;
  * VertexFormat.DrawMode draw mode}, {@linkplain
  * net.minecraft.client.gl.ShaderProgram shader program}, texture,
  * some uniform variables values (such as {@code LineWidth} when using the
- * {@link GameRenderer#getRenderTypeLinesProgram rendertype_lines} shader
+ * {@link #getLines rendertype_lines} shader
  * program), and some GL state values (such as whether to enable depth
  * testing).
  * 
@@ -251,9 +252,9 @@ public abstract class RenderLayer extends RenderPhase {
             return of("entity_alpha", 1536, ShaderPipelines.RENDERTYPE_ENTITY_ALPHA, multiPhaseParameters);
         }
     );
-    private static final Function<Identifier, RenderLayer> EYES = Util.memoize(identifier -> {
-        RenderPhase.Texture texture = new RenderPhase.Texture(identifier, TriState.FALSE, false);
-        return of("eyes", 1536, false, true, ShaderPipelines.ENTITY_EYES, RenderLayer.MultiPhaseParameters.builder().texture(texture).build(false));
+    private static final Function<Identifier, RenderLayer> EYES = Util.memoize(texture -> {
+        RenderPhase.Texture texture2 = new RenderPhase.Texture(texture, TriState.FALSE, false);
+        return of("eyes", 1536, false, true, ShaderPipelines.ENTITY_EYES, RenderLayer.MultiPhaseParameters.builder().texture(texture2).build(false));
     });
     private static final RenderLayer LEASH = of(
         "leash", 1536, ShaderPipelines.RENDERTYPE_LEASH, RenderLayer.MultiPhaseParameters.builder().texture(NO_TEXTURE).lightmap(ENABLE_LIGHTMAP).build(false)
@@ -267,7 +268,7 @@ public abstract class RenderLayer extends RenderPhase {
         ShaderPipelines.GLINT_TEX,
         RenderLayer.MultiPhaseParameters.builder()
             .texture(new RenderPhase.Texture(ItemRenderer.ENTITY_ENCHANTMENT_GLINT, TriState.DEFAULT, false))
-            .texturing(ENTITY_GLINT_TEXTURING)
+            .texturing(ARMOR_ENTITY_GLINT_TEXTURING)
             .layering(VIEW_OFFSET_Z_LAYERING)
             .build(false)
     );
@@ -295,7 +296,7 @@ public abstract class RenderLayer extends RenderPhase {
         1536,
         ShaderPipelines.GLINT_TEX,
         RenderLayer.MultiPhaseParameters.builder()
-            .texture(new RenderPhase.Texture(ItemRenderer.ENTITY_ENCHANTMENT_GLINT, TriState.DEFAULT, false))
+            .texture(new RenderPhase.Texture(ItemRenderer.ITEM_ENCHANTMENT_GLINT, TriState.DEFAULT, false))
             .texturing(ENTITY_GLINT_TEXTURING)
             .build(false)
     );
@@ -1013,9 +1014,9 @@ public abstract class RenderLayer extends RenderPhase {
 
     public abstract void draw(BuiltBuffer buffer);
 
-    public abstract Framebuffer method_68494();
+    public abstract Framebuffer getTarget();
 
-    public abstract ShaderPipeline method_68495();
+    public abstract ShaderPipeline getShaderPipeline();
 
     public static List<RenderLayer> getBlockLayers() {
         return BLOCK_LAYERS;
@@ -1063,11 +1064,11 @@ public abstract class RenderLayer extends RenderPhase {
             )
         );
         private final RenderLayer.MultiPhaseParameters phases;
-        private final ShaderPipeline shaderLayer;
+        private final ShaderPipeline shaderPipeline;
         private final Optional<RenderLayer> affectedOutline;
         private final boolean outline;
 
-        MultiPhase(String name, int size, boolean hasCrumbling, boolean translucent, ShaderPipeline shaderLayer, RenderLayer.MultiPhaseParameters params) {
+        MultiPhase(String name, int size, boolean hasCrumbling, boolean translucent, ShaderPipeline pipeline, RenderLayer.MultiPhaseParameters params) {
             super(
                 name,
                 size,
@@ -1077,9 +1078,9 @@ public abstract class RenderLayer extends RenderPhase {
                 () -> params.phases.forEach(RenderPhase::endDrawing)
             );
             this.phases = params;
-            this.shaderLayer = shaderLayer;
+            this.shaderPipeline = pipeline;
             this.affectedOutline = params.outlineMode == RenderLayer.OutlineMode.AFFECTS_OUTLINE
-                ? params.texture.getId().map(texture -> CULLING_LAYERS.apply(texture, shaderLayer.hasCulling()))
+                ? params.texture.getId().map(texture -> CULLING_LAYERS.apply(texture, pipeline.hasCulling()))
                 : Optional.empty();
             this.outline = params.outlineMode == RenderLayer.OutlineMode.IS_OUTLINE;
         }
@@ -1095,33 +1096,33 @@ public abstract class RenderLayer extends RenderPhase {
         }
 
         @Override
-        public ShaderPipeline method_68495() {
-            return this.shaderLayer;
+        public ShaderPipeline getShaderPipeline() {
+            return this.shaderPipeline;
         }
 
         @Override
         public VertexFormat getVertexFormat() {
-            return this.shaderLayer.getFormat();
+            return this.shaderPipeline.getFormat();
         }
 
         @Override
         public VertexFormat.DrawMode getDrawMode() {
-            return this.shaderLayer.getDrawMode();
+            return this.shaderPipeline.getDrawMode();
         }
 
         @Override
         public void draw(BuiltBuffer buffer) {
-            ShaderPipeline shaderPipeline = this.method_68495();
+            ShaderPipeline shaderPipeline = this.getShaderPipeline();
             this.startDrawing();
 
             try (buffer) {
-                GpuBuffer gpuBuffer = shaderPipeline.getFormat().method_68460(buffer.getBuffer());
-                GpuBuffer gpuBuffer2 = buffer.getSortedBuffer() == null ? null : shaderPipeline.getFormat().method_68461(buffer.getSortedBuffer());
-                Framebuffer framebuffer = this.phases.field_57931.method_68491();
+                GpuBuffer gpuBuffer = shaderPipeline.getFormat().uploadVertices(buffer.getBuffer());
+                GpuBuffer gpuBuffer2 = buffer.getSortedBuffer() == null ? null : shaderPipeline.getFormat().uploadIndex(buffer.getSortedBuffer());
+                Framebuffer framebuffer = this.phases.target.get();
 
                 try (RenderPass renderPass = RenderSystem.getDevice()
                         .getResourceManager()
-                        .newRenderPass(
+                        .createRenderPass(
                             framebuffer.getColorAttachment(),
                             OptionalInt.empty(),
                             framebuffer.useDepthAttachment ? framebuffer.getDepthAttachment() : null,
@@ -1129,14 +1130,14 @@ public abstract class RenderLayer extends RenderPhase {
                         )) {
                     renderPass.bindShader(shaderPipeline);
                     renderPass.setVertexBuffer(0, gpuBuffer);
-                    if (RenderSystem.SCISSOR_STATE.isActive()) {
+                    if (RenderSystem.SCISSOR_STATE.isEnabled()) {
                         renderPass.applyScissor(RenderSystem.SCISSOR_STATE);
                     }
 
                     for (int i = 0; i < 12; i++) {
                         DrawableTexture drawableTexture = RenderSystem.getShaderTexture(i);
                         if (drawableTexture != null) {
-                            renderPass.setSamplerUniform("Sampler" + i, drawableTexture);
+                            renderPass.setUniform("Sampler" + i, drawableTexture);
                         }
                     }
 
@@ -1144,7 +1145,7 @@ public abstract class RenderLayer extends RenderPhase {
                         renderPass.setIndexBuffer(gpuBuffer2, buffer.getDrawParameters().indexType());
                     } else {
                         RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(buffer.getDrawParameters().mode());
-                        renderPass.setIndexBuffer(shapeIndexBuffer.method_68274(buffer.getDrawParameters().indexCount()), shapeIndexBuffer.getIndexType());
+                        renderPass.setIndexBuffer(shapeIndexBuffer.getIndexBuffer(buffer.getDrawParameters().indexCount()), shapeIndexBuffer.getIndexType());
                     }
 
                     renderPass.drawObjects(0, buffer.getDrawParameters().indexCount());
@@ -1155,8 +1156,8 @@ public abstract class RenderLayer extends RenderPhase {
         }
 
         @Override
-        public Framebuffer method_68494() {
-            return this.phases.field_57931.method_68491();
+        public Framebuffer getTarget() {
+            return this.phases.target.get();
         }
 
         @Override
@@ -1168,7 +1169,7 @@ public abstract class RenderLayer extends RenderPhase {
     @Environment(EnvType.CLIENT)
     protected static final class MultiPhaseParameters {
         final RenderPhase.TextureBase texture;
-        final RenderPhase.Target field_57931;
+        final RenderPhase.Target target;
         final RenderLayer.OutlineMode outlineMode;
         final ImmutableList<RenderPhase> phases;
 
@@ -1183,7 +1184,7 @@ public abstract class RenderLayer extends RenderPhase {
             RenderLayer.OutlineMode outlineMode
         ) {
             this.texture = texture;
-            this.field_57931 = target;
+            this.target = target;
             this.outlineMode = outlineMode;
             this.phases = ImmutableList.of(texture, lightMap, overlay, layering, target, texturing, lineWidth);
         }

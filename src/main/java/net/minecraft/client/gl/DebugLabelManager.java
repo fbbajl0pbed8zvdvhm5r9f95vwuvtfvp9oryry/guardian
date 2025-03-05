@@ -17,10 +17,10 @@ import org.slf4j.Logger;
 public abstract class DebugLabelManager {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public void labelGlGpuBuffer(GlGpuBuffer buf) {
+    public void labelGlGpuBuffer(GlGpuBuffer buffer) {
     }
 
-    public void labelGlTexture(GlTexture tex) {
+    public void labelGlTexture(GlTexture texture) {
     }
 
     public void labelCompiledShader(CompiledShader shader) {
@@ -32,15 +32,15 @@ public abstract class DebugLabelManager {
     public void labelAllocatedBuffer(BufferManager.AllocatedBuffer buffer) {
     }
 
-    public static DebugLabelManager getLabelManager(GLCapabilities caps, boolean debugEnabled, Set<String> usedCaps) {
+    public static DebugLabelManager create(GLCapabilities capabilities, boolean debugEnabled, Set<String> usedCapabilities) {
         if (debugEnabled) {
-            if (caps.GL_KHR_debug && GlBackend.permitGlKhrDebug) {
-                usedCaps.add("GL_KHR_debug");
+            if (capabilities.GL_KHR_debug && GlBackend.allowGlKhrDebug) {
+                usedCapabilities.add("GL_KHR_debug");
                 return new DebugLabelManager.KHRDebugLabelManager();
             }
 
-            if (caps.GL_EXT_debug_label && GlBackend.permitExtDebugLabel) {
-                usedCaps.add("GL_EXT_debug_label");
+            if (capabilities.GL_EXT_debug_label && GlBackend.allowExtDebugLabel) {
+                usedCapabilities.add("GL_EXT_debug_label");
                 return new DebugLabelManager.EXTDebugLabelManager();
             }
 
@@ -50,82 +50,82 @@ public abstract class DebugLabelManager {
         return new DebugLabelManager.NoOpDebugLabelManager();
     }
 
-    public boolean debugLabelsAvailable() {
+    public boolean isUsable() {
         return false;
     }
 
     @Environment(EnvType.CLIENT)
     static class EXTDebugLabelManager extends DebugLabelManager {
         @Override
-        public void labelGlGpuBuffer(GlGpuBuffer buf) {
-            buf.ensureAllocated();
-            Supplier<String> supplier = buf.debugLabelSupplier;
+        public void labelGlGpuBuffer(GlGpuBuffer buffer) {
+            buffer.ensureAllocated();
+            Supplier<String> supplier = buffer.debugLabelSupplier;
             if (supplier != null) {
-                EXTDebugLabel.glLabelObjectEXT(37201, buf.id, StringHelper.truncate(supplier.get(), 256, true));
+                EXTDebugLabel.glLabelObjectEXT(EXTDebugLabel.GL_BUFFER_OBJECT_EXT, buffer.id, StringHelper.truncate(supplier.get(), 256, true));
             }
         }
 
         @Override
-        public void labelGlTexture(GlTexture tex) {
-            EXTDebugLabel.glLabelObjectEXT(5890, tex.glId, StringHelper.truncate(tex.getName(), 256, true));
+        public void labelGlTexture(GlTexture texture) {
+            EXTDebugLabel.glLabelObjectEXT(GL11.GL_TEXTURE, texture.glId, StringHelper.truncate(texture.getName(), 256, true));
         }
 
         @Override
         public void labelCompiledShader(CompiledShader shader) {
-            EXTDebugLabel.glLabelObjectEXT(35656, shader.getHandle(), StringHelper.truncate(shader.getDebugLabel(), 256, true));
+            EXTDebugLabel.glLabelObjectEXT(EXTDebugLabel.GL_SHADER_OBJECT_EXT, shader.getHandle(), StringHelper.truncate(shader.getDebugLabel(), 256, true));
         }
 
         @Override
         public void labelShaderProgram(ShaderProgram program) {
-            EXTDebugLabel.glLabelObjectEXT(35648, program.getGlRef(), StringHelper.truncate(program.debugLabel(), 256, true));
+            EXTDebugLabel.glLabelObjectEXT(EXTDebugLabel.GL_PROGRAM_OBJECT_EXT, program.getGlRef(), StringHelper.truncate(program.getDebugLabel(), 256, true));
         }
 
         @Override
         public void labelAllocatedBuffer(BufferManager.AllocatedBuffer buffer) {
-            EXTDebugLabel.glLabelObjectEXT(32884, buffer.glId, StringHelper.truncate(buffer.format.toString(), 256, true));
+            EXTDebugLabel.glLabelObjectEXT(GL11.GL_VERTEX_ARRAY, buffer.glId, StringHelper.truncate(buffer.format.toString(), 256, true));
         }
 
         @Override
-        public boolean debugLabelsAvailable() {
+        public boolean isUsable() {
             return true;
         }
     }
 
     @Environment(EnvType.CLIENT)
     static class KHRDebugLabelManager extends DebugLabelManager {
-        private final int maxLabelLength = GL11.glGetInteger(33512);
+        private final int maxLabelLength = GL11.glGetInteger(KHRDebug.GL_MAX_LABEL_LENGTH);
 
         @Override
-        public void labelGlGpuBuffer(GlGpuBuffer buf) {
-            buf.ensureAllocated();
-            Supplier<String> supplier = buf.debugLabelSupplier;
+        public void labelGlGpuBuffer(GlGpuBuffer buffer) {
+            buffer.ensureAllocated();
+            Supplier<String> supplier = buffer.debugLabelSupplier;
             if (supplier != null) {
-                KHRDebug.glObjectLabel(33504, buf.id, StringHelper.truncate(supplier.get(), this.maxLabelLength, true));
+                KHRDebug.glObjectLabel(KHRDebug.GL_BUFFER, buffer.id, StringHelper.truncate(supplier.get(), this.maxLabelLength, true));
             }
         }
 
         @Override
-        public void labelGlTexture(GlTexture tex) {
-            KHRDebug.glObjectLabel(5890, tex.glId, StringHelper.truncate(tex.getName(), this.maxLabelLength, true));
+        public void labelGlTexture(GlTexture texture) {
+            KHRDebug.glObjectLabel(GL11.GL_TEXTURE, texture.glId, StringHelper.truncate(texture.getName(), this.maxLabelLength, true));
         }
 
         @Override
         public void labelCompiledShader(CompiledShader shader) {
-            KHRDebug.glObjectLabel(33505, shader.getHandle(), StringHelper.truncate(shader.getDebugLabel(), this.maxLabelLength, true));
+            KHRDebug.glObjectLabel(KHRDebug.GL_SHADER, shader.getHandle(), StringHelper.truncate(shader.getDebugLabel(), this.maxLabelLength, true));
         }
 
         @Override
         public void labelShaderProgram(ShaderProgram program) {
-            KHRDebug.glObjectLabel(33506, program.getGlRef(), StringHelper.truncate(program.debugLabel(), this.maxLabelLength, true));
+            KHRDebug.glObjectLabel(KHRDebug.GL_PROGRAM, program.getGlRef(), StringHelper.truncate(program.getDebugLabel(), this.maxLabelLength, true));
         }
 
         @Override
         public void labelAllocatedBuffer(BufferManager.AllocatedBuffer buffer) {
-            KHRDebug.glObjectLabel(32884, buffer.glId, StringHelper.truncate(buffer.format.toString(), this.maxLabelLength, true));
+            KHRDebug.glObjectLabel(GL11.GL_VERTEX_ARRAY, buffer.glId, StringHelper.truncate(buffer.format.toString(), this.maxLabelLength, true));
         }
 
         @Override
-        public boolean debugLabelsAvailable() {
+        public boolean isUsable() {
             return true;
         }
     }

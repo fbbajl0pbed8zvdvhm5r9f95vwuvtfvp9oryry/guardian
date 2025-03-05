@@ -32,7 +32,7 @@ public class SimpleBlockStateModel implements BlockStateModel {
             .xmap(SimpleBlockStateModel.Unbaked::new, SimpleBlockStateModel.Unbaked::variant);
 
         @Override
-        public BlockStateModel getModel(Baker baker) {
+        public BlockStateModel bake(Baker baker) {
             return new SimpleBlockStateModel(this.variant.bake(baker));
         }
 

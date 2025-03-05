@@ -50,7 +50,7 @@ public final class NbtHelper {
     private static final Comparator<NbtList> ENTITY_POS_COMPARATOR = Comparator.<NbtList>comparingDouble(nbt -> nbt.getDouble(1, 0.0))
         .thenComparingDouble(nbt -> nbt.getDouble(0, 0.0))
         .thenComparingDouble(nbt -> nbt.getDouble(2, 0.0));
-    private static final Codec<RegistryKey<Block>> field_57978 = RegistryKey.createCodec(RegistryKeys.BLOCK);
+    private static final Codec<RegistryKey<Block>> BLOCK_KEY_CODEC = RegistryKey.createCodec(RegistryKeys.BLOCK);
     public static final String DATA_KEY = "data";
     private static final char LEFT_CURLY_BRACKET = '{';
     private static final char RIGHT_CURLY_BRACKET = '}';
@@ -162,7 +162,7 @@ public final class NbtHelper {
      * @see #fromBlockState(BlockState)
      */
     public static BlockState toBlockState(RegistryEntryLookup<Block> blockLookup, NbtCompound nbt) {
-        Optional<? extends RegistryEntry<Block>> optional = nbt.get("Name", field_57978).flatMap(blockLookup::getOptional);
+        Optional<? extends RegistryEntry<Block>> optional = nbt.get("Name", BLOCK_KEY_CODEC).flatMap(blockLookup::getOptional);
         if (optional.isEmpty()) {
             return Blocks.AIR.getDefaultState();
         }
@@ -268,8 +268,8 @@ public final class NbtHelper {
         return appendFormattedString(new StringBuilder(), nbt, 0, withArrayContents).toString();
     }
 
-    public static StringBuilder appendFormattedString(StringBuilder stringBuilder, NbtElement nbtElement, int depth, boolean withArrayContents) {
-        return switch (nbtElement) {
+    public static StringBuilder appendFormattedString(StringBuilder stringBuilder, NbtElement nbt, int depth, boolean withArrayContents) {
+        return switch (nbt) {
             case NbtPrimitive nbtPrimitive -> stringBuilder.append(nbtPrimitive);
             case NbtEnd nbtEnd -> stringBuilder;
             case NbtByteArray nbtByteArray -> {
@@ -495,7 +495,7 @@ public final class NbtHelper {
         Optional<NbtList> optional = compound.getList("palettes");
         NbtList nbtList;
         if (optional.isPresent()) {
-            nbtList = optional.get().getOrCreateList(0);
+            nbtList = optional.get().getListOrEmpty(0);
         } else {
             nbtList = compound.getListOrEmpty("palette");
         }
@@ -507,7 +507,7 @@ public final class NbtHelper {
         compound.put("palette", nbtList3);
         if (optional.isPresent()) {
             NbtList nbtList4 = new NbtList();
-            optional.get().stream().flatMap(nbtElement -> nbtElement.asNbtList().stream()).forEach(nbt -> {
+            optional.get().stream().flatMap(nbt -> nbt.asNbtList().stream()).forEach(nbt -> {
                 NbtCompound nbtCompound = new NbtCompound();
 
                 for (int i = 0; i < nbt.size(); i++) {
@@ -543,7 +543,7 @@ public final class NbtHelper {
     static NbtCompound fromNbtProviderFormat(NbtCompound compound) {
         NbtList nbtList = compound.getListOrEmpty("palette");
         Map<String, NbtElement> map = nbtList.stream()
-            .flatMap(nbtElement -> nbtElement.asString().stream())
+            .flatMap(nbt -> nbt.asString().stream())
             .collect(ImmutableMap.toImmutableMap(Function.identity(), NbtHelper::fromNbtProviderFormattedPalette));
         Optional<NbtList> optional = compound.getList("palettes");
         if (optional.isPresent()) {
@@ -554,7 +554,7 @@ public final class NbtHelper {
                     .map(
                         nbt -> map.keySet()
                             .stream()
-                            .map(stringx -> nbt.getString(stringx).orElseThrow())
+                            .map(key -> nbt.getString(key).orElseThrow())
                             .map(NbtHelper::fromNbtProviderFormattedPalette)
                             .collect(Collectors.toCollection(NbtList::new))
                     )
@@ -599,8 +599,8 @@ public final class NbtHelper {
         StringBuilder stringBuilder = new StringBuilder(compound.getString("Name").orElseThrow());
         compound.getCompound("Properties")
             .ifPresent(
-                nbtCompound -> {
-                    String string = nbtCompound.entrySet()
+                properties -> {
+                    String string = properties.entrySet()
                         .stream()
                         .sorted(Entry.comparingByKey())
                         .map(entry -> entry.getKey() + ":" + entry.getValue().asString().orElseThrow())

@@ -128,7 +128,7 @@ public record NbtLong(long value) implements AbstractNbtNumber {
     public String toString() {
         StringNbtWriter stringNbtWriter = new StringNbtWriter();
         stringNbtWriter.visitLong(this);
-        return stringNbtWriter.method_68659();
+        return stringNbtWriter.getString();
     }
 
     static class Cache {

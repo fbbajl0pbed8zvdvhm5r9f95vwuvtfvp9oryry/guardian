@@ -34,6 +34,7 @@ import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.RedstoneView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldEvents;
 import net.minecraft.world.block.OrientationHelper;
 import net.minecraft.world.block.WireOrientation;
 import net.minecraft.world.event.GameEvent;
@@ -292,12 +293,12 @@ public class PistonBlock extends FacingBlock {
             BlockState blockState2 = world.getBlockState(blockPos3);
             BlockEntity blockEntity = blockState2.hasBlockEntity() ? world.getBlockEntity(blockPos3) : null;
             dropStacks(blockState2, world, blockPos3, blockEntity);
-            world.setBlockState(blockPos3, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
-            world.emitGameEvent(GameEvent.BLOCK_DESTROY, blockPos3, GameEvent.Emitter.of(blockState2));
-            if (!blockState2.isIn(BlockTags.FIRE)) {
-                world.addBlockBreakParticles(blockPos3, blockState2);
+            if (!blockState2.isIn(BlockTags.FIRE) && world.isClient()) {
+                world.syncWorldEvent(WorldEvents.BLOCK_BROKEN, blockPos3, getRawIdFromState(blockState2));
             }
 
+            world.setBlockState(blockPos3, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+            world.emitGameEvent(GameEvent.BLOCK_DESTROY, blockPos3, GameEvent.Emitter.of(blockState2));
             blockStates[i++] = blockState2;
         }
 

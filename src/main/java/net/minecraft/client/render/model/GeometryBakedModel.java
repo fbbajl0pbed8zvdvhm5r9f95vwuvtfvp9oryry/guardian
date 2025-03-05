@@ -20,8 +20,8 @@ public record GeometryBakedModel(BakedGeometry quads, boolean useAmbientOcclusio
     }
 
     @Override
-    public List<BakedQuad> getQuads(@Nullable Direction Direction) {
-        return this.quads.getQuads(Direction);
+    public List<BakedQuad> getQuads(@Nullable Direction side) {
+        return this.quads.getQuads(side);
     }
 }
 

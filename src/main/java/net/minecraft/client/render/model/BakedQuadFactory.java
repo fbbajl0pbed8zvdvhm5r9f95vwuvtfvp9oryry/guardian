@@ -72,7 +72,7 @@ public class BakedQuadFactory {
         float g = uv.minV();
         float h = uv.maxU();
         float i = uv.maxV();
-        float j = sprite.getAnimationFrameDelta();
+        float j = sprite.getUvScaleDelta();
         float k = (f + f + h + h) / 4.0F;
         float l = (g + g + i + i) / 4.0F;
         return new ModelElementFace.UV(MathHelper.lerp(j, f, k), MathHelper.lerp(j, g, l), MathHelper.lerp(j, h, k), MathHelper.lerp(j, i, l));

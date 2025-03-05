@@ -8,6 +8,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ContainerComponent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.predicate.collection.CollectionPredicate;
+import net.minecraft.predicate.component.ComponentSubPredicate;
 
 public record ContainerPredicate(Optional<CollectionPredicate<ItemStack, ItemPredicate>> items) implements ComponentSubPredicate<ContainerComponent> {
     public static final Codec<ContainerPredicate> CODEC = RecordCodecBuilder.create(

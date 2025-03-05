@@ -11,6 +11,7 @@ import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.GlBufferTarget;
 import net.minecraft.client.gl.GlUsage;
 import net.minecraft.client.gl.GpuBuffer;
+import net.minecraft.client.gl.RenderPass;
 import net.minecraft.client.gl.ShaderPipeline;
 import net.minecraft.client.gl.ShaderPipelines;
 import net.minecraft.client.texture.AbstractTexture;
@@ -40,7 +41,7 @@ public class WorldBorderRendering {
         .createBuffer(
             () -> "World border vertex buffer", GlBufferTarget.VERTICES, GlUsage.DYNAMIC_WRITE, 16 * VertexFormats.POSITION_TEXTURE.getVertexSizeByte()
         );
-    private final RenderSystem.ShapeIndexBuffer field_57936 = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
+    private final RenderSystem.ShapeIndexBuffer indexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
 
     private void refreshDirectionBuffer(WorldBorder border, double viewDistanceBlocks, double z, double x, float farPlaneDistance, float f, float g) {
         try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.POSITION_TEXTURE.getVertexSizeByte() * 4)) {
@@ -141,10 +142,10 @@ public class WorldBorderRendering {
 
             try (RenderPass renderPass = RenderSystem.getDevice()
                     .getResourceManager()
-                    .newRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
+                    .createRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
                 renderPass.bindShader(shaderPipeline);
-                renderPass.setIndexBuffer(this.field_57936.method_68274(6), this.field_57936.getIndexType());
-                renderPass.setSamplerUniform("Sampler0", abstractTexture.getGlTexture());
+                renderPass.setIndexBuffer(this.indexBuffer.getIndexBuffer(6), this.indexBuffer.getIndexType());
+                renderPass.setUniform("Sampler0", abstractTexture.getGlTexture());
                 renderPass.setVertexBuffer(0, this.directionBuffers);
                 ArrayList<RenderPass.BakedObject> arrayList = new ArrayList<>();
 
@@ -152,7 +153,7 @@ public class WorldBorderRendering {
                     if (distanceFromCamera.distance() < viewDistanceBlocks) {
                         int s = distanceFromCamera.direction().getHorizontalQuarterTurns();
                         arrayList.add(
-                            new RenderPass.BakedObject(0, this.directionBuffers, this.field_57936.method_68274(0), this.field_57936.getIndexType(), 6 * s, 6)
+                            new RenderPass.BakedObject(0, this.directionBuffers, this.indexBuffer.getIndexBuffer(0), this.indexBuffer.getIndexType(), 6 * s, 6)
                         );
                     }
                 }

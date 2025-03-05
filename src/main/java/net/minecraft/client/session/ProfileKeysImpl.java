@@ -60,7 +60,7 @@ public class ProfileKeysImpl implements ProfileKeys {
     @Override
     public boolean isExpired() {
         return this.keyFuture.isDone() && Instant.now().isAfter(this.expiryCheckTime)
-            ? this.keyFuture.join().map(PlayerKeyPair::isExpired).orElse(true)
+            ? this.keyFuture.join().map(PlayerKeyPair::needsRefreshing).orElse(true)
             : false;
     }
 
@@ -70,7 +70,7 @@ public class ProfileKeysImpl implements ProfileKeys {
      */
     private CompletableFuture<Optional<PlayerKeyPair>> getKeyPair(Optional<PlayerKeyPair> currentKey) {
         return CompletableFuture.supplyAsync(() -> {
-            if (currentKey.isPresent() && !currentKey.get().isExpired()) {
+            if (currentKey.isPresent() && !currentKey.get().needsRefreshing()) {
                 if (!SharedConstants.isDevelopment) {
                     this.saveKeyPairToFile(null);
                 }

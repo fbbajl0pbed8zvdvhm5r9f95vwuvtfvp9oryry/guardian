@@ -42,23 +42,23 @@ public class BlockModelRenderer {
 
     public void render(
         BlockRenderView world,
-        List<BlockModelPart> list,
+        List<BlockModelPart> parts,
         BlockState state,
         BlockPos pos,
         MatrixStack matrices,
         VertexConsumer vertexConsumer,
         boolean cull,
-        int i
+        int overlay
     ) {
-        if (!list.isEmpty()) {
-            boolean bl = MinecraftClient.isAmbientOcclusionEnabled() && state.getLuminance() == 0 && list.getFirst().useAmbientOcclusion();
+        if (!parts.isEmpty()) {
+            boolean bl = MinecraftClient.isAmbientOcclusionEnabled() && state.getLuminance() == 0 && parts.getFirst().useAmbientOcclusion();
             matrices.translate(state.getModelOffset(pos));
 
             try {
                 if (bl) {
-                    this.renderSmooth(world, list, state, pos, matrices, vertexConsumer, cull, i);
+                    this.renderSmooth(world, parts, state, pos, matrices, vertexConsumer, cull, overlay);
                 } else {
-                    this.renderFlat(world, list, state, pos, matrices, vertexConsumer, cull, i);
+                    this.renderFlat(world, parts, state, pos, matrices, vertexConsumer, cull, overlay);
                 }
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.create(throwable, "Tesselating block model");
@@ -72,62 +72,62 @@ public class BlockModelRenderer {
 
     public void renderSmooth(
         BlockRenderView world,
-        List<BlockModelPart> list,
+        List<BlockModelPart> parts,
         BlockState state,
         BlockPos pos,
         MatrixStack matrices,
         VertexConsumer vertexConsumer,
         boolean cull,
-        int i
+        int overlay
     ) {
         float[] fs = new float[DIRECTIONS.length * 2];
         BitSet bitSet = new BitSet(3);
         BlockModelRenderer.AmbientOcclusionCalculator ambientOcclusionCalculator = new BlockModelRenderer.AmbientOcclusionCalculator();
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (BlockModelPart blockModelPart : list) {
+        for (BlockModelPart blockModelPart : parts) {
             for (Direction direction : DIRECTIONS) {
-                List<BakedQuad> list2 = blockModelPart.getQuads(direction);
-                if (!list2.isEmpty() && (!cull || Block.shouldDrawSide(state, world.getBlockState(mutable.set(pos, direction)), direction))) {
-                    this.renderQuadsSmooth(world, state, pos, matrices, vertexConsumer, list2, fs, bitSet, ambientOcclusionCalculator, i);
+                List<BakedQuad> list = blockModelPart.getQuads(direction);
+                if (!list.isEmpty() && (!cull || Block.shouldDrawSide(state, world.getBlockState(mutable.set(pos, direction)), direction))) {
+                    this.renderQuadsSmooth(world, state, pos, matrices, vertexConsumer, list, fs, bitSet, ambientOcclusionCalculator, overlay);
                 }
             }
 
-            List<BakedQuad> list3 = blockModelPart.getQuads(null);
-            if (!list3.isEmpty()) {
-                this.renderQuadsSmooth(world, state, pos, matrices, vertexConsumer, list3, fs, bitSet, ambientOcclusionCalculator, i);
+            List<BakedQuad> list2 = blockModelPart.getQuads(null);
+            if (!list2.isEmpty()) {
+                this.renderQuadsSmooth(world, state, pos, matrices, vertexConsumer, list2, fs, bitSet, ambientOcclusionCalculator, overlay);
             }
         }
     }
 
     public void renderFlat(
         BlockRenderView world,
-        List<BlockModelPart> list,
+        List<BlockModelPart> parts,
         BlockState state,
         BlockPos pos,
         MatrixStack matrices,
         VertexConsumer vertexConsumer,
         boolean cull,
-        int i
+        int overlay
     ) {
         BitSet bitSet = new BitSet(3);
         BlockPos.Mutable mutable = pos.mutableCopy();
 
-        for (BlockModelPart blockModelPart : list) {
+        for (BlockModelPart blockModelPart : parts) {
             for (Direction direction : DIRECTIONS) {
-                List<BakedQuad> list2 = blockModelPart.getQuads(direction);
-                if (!list2.isEmpty()) {
+                List<BakedQuad> list = blockModelPart.getQuads(direction);
+                if (!list.isEmpty()) {
                     mutable.set(pos, direction);
                     if (!cull || Block.shouldDrawSide(state, world.getBlockState(mutable), direction)) {
-                        int j = WorldRenderer.getLightmapCoordinates(world, state, mutable);
-                        this.renderQuadsFlat(world, state, pos, j, i, false, matrices, vertexConsumer, list2, bitSet);
+                        int i = WorldRenderer.getLightmapCoordinates(world, state, mutable);
+                        this.renderQuadsFlat(world, state, pos, i, overlay, false, matrices, vertexConsumer, list, bitSet);
                     }
                 }
             }
 
-            List<BakedQuad> list3 = blockModelPart.getQuads(null);
-            if (!list3.isEmpty()) {
-                this.renderQuadsFlat(world, state, pos, -1, i, true, matrices, vertexConsumer, list3, bitSet);
+            List<BakedQuad> list2 = blockModelPart.getQuads(null);
+            if (!list2.isEmpty()) {
+                this.renderQuadsFlat(world, state, pos, -1, overlay, true, matrices, vertexConsumer, list2, bitSet);
             }
         }
     }
@@ -272,13 +272,15 @@ public class BlockModelRenderer {
         }
     }
 
-    public void render(MatrixStack.Entry entry, VertexConsumer vertexConsumer, BlockStateModel blockStateModel, float f, float g, float h, int i, int j) {
-        for (BlockModelPart blockModelPart : blockStateModel.getParts(Random.create(42L))) {
+    public void render(
+        MatrixStack.Entry entry, VertexConsumer vertexConsumer, BlockStateModel model, float red, float green, float blue, int light, int overlay
+    ) {
+        for (BlockModelPart blockModelPart : model.getParts(Random.create(42L))) {
             for (Direction direction : DIRECTIONS) {
-                renderQuads(entry, vertexConsumer, f, g, h, blockModelPart.getQuads(direction), i, j);
+                renderQuads(entry, vertexConsumer, red, green, blue, blockModelPart.getQuads(direction), light, overlay);
             }
 
-            renderQuads(entry, vertexConsumer, f, g, h, blockModelPart.getQuads(null), i, j);
+            renderQuads(entry, vertexConsumer, red, green, blue, blockModelPart.getQuads(null), light, overlay);
         }
     }
 

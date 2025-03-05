@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderBackend;
+import net.minecraft.client.gl.RenderPass;
 import net.minecraft.client.gl.ShaderPipelines;
 import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.FilteredTexture;
@@ -43,7 +44,7 @@ public class LightmapTextureManager implements AutoCloseable {
      */
     public static final int MAX_BLOCK_LIGHT_COORDINATE = 240;
     private static final int field_53098 = 16;
-    private final DrawableTexture field_57927;
+    private final DrawableTexture texture;
     private boolean dirty;
     private float flickerIntensity;
     private final GameRenderer renderer;
@@ -53,18 +54,18 @@ public class LightmapTextureManager implements AutoCloseable {
         this.renderer = renderer;
         this.client = client;
         RenderBackend renderBackend = RenderSystem.getDevice();
-        this.field_57927 = renderBackend.createTexture("Light Texture", TextureType.RGBA8, 16, 16, 1);
-        this.field_57927.setFilter(FilteredTexture.LINEAR, false);
-        renderBackend.getResourceManager().clearTexture(this.field_57927, -1);
+        this.texture = renderBackend.createTexture("Light Texture", TextureType.RGBA8, 16, 16, 1);
+        this.texture.setFilter(FilteredTexture.LINEAR, false);
+        renderBackend.getResourceManager().clearTexture(this.texture, -1);
     }
 
     public DrawableTexture getFramebuffer() {
-        return this.field_57927;
+        return this.texture;
     }
 
     @Override
     public void close() {
-        this.field_57927.close();
+        this.texture.close();
     }
 
     public void tick() {
@@ -78,7 +79,7 @@ public class LightmapTextureManager implements AutoCloseable {
     }
 
     public void enable() {
-        RenderSystem.setShaderTexture(2, this.field_57927);
+        RenderSystem.setShaderTexture(2, this.texture);
     }
 
     private float getDarkness(LivingEntity entity, float factor, float tickProgress) {
@@ -120,20 +121,20 @@ public class LightmapTextureManager implements AutoCloseable {
                 boolean bl = clientWorld.getDimensionEffects().shouldBrightenLighting();
                 float r = this.client.options.getGamma().getValue().floatValue();
 
-                try (RenderPass renderPass = RenderSystem.getDevice().getResourceManager().newRenderPassNoDepth(this.field_57927, OptionalInt.empty())) {
+                try (RenderPass renderPass = RenderSystem.getDevice().getResourceManager().createRenderPassNoDepth(this.texture, OptionalInt.empty())) {
                     renderPass.bindShader(ShaderPipelines.BILT_SCREEN_LIGHTMAP);
-                    renderPass.setFloatUniform("AmbientLightFactor", q);
-                    renderPass.setFloatUniform("SkyFactor", g);
-                    renderPass.setFloatUniform("BlockFactor", p);
-                    renderPass.setIntUniform("UseBrightLightmap", bl ? 1 : 0);
-                    renderPass.setFloatUniform("SkyLightColor", vector3f.x, vector3f.y, vector3f.z);
-                    renderPass.setFloatUniform("NightVisionFactor", m);
-                    renderPass.setFloatUniform("DarknessScale", k);
-                    renderPass.setFloatUniform("DarkenWorldFactor", this.renderer.getSkyDarkness(tickProgress));
-                    renderPass.setFloatUniform("BrightnessFactor", Math.max(0.0F, r - j));
-                    renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer(() -> "Light texture vertex buffer"));
+                    renderPass.setUniform("AmbientLightFactor", q);
+                    renderPass.setUniform("SkyFactor", g);
+                    renderPass.setUniform("BlockFactor", p);
+                    renderPass.setUniform("UseBrightLightmap", bl ? 1 : 0);
+                    renderPass.setUniform("SkyLightColor", vector3f.x, vector3f.y, vector3f.z);
+                    renderPass.setUniform("NightVisionFactor", m);
+                    renderPass.setUniform("DarknessScale", k);
+                    renderPass.setUniform("DarkenWorldFactor", this.renderer.getSkyDarkness(tickProgress));
+                    renderPass.setUniform("BrightnessFactor", Math.max(0.0F, r - j));
+                    renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
                     RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
-                    renderPass.setIndexBuffer(shapeIndexBuffer.method_68274(6), shapeIndexBuffer.getIndexType());
+                    renderPass.setIndexBuffer(shapeIndexBuffer.getIndexBuffer(6), shapeIndexBuffer.getIndexType());
                     renderPass.drawObjects(0, 6);
                 }
 

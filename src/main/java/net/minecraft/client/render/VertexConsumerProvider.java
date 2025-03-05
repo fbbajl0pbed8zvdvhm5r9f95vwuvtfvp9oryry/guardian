@@ -58,7 +58,7 @@ public interface VertexConsumerProvider {
      * layers specified in the constructor.
      * 
      * @see VertexConsumerProvider#immediate(BufferAllocator)
-     * @see VertexConsumerProvider#immediate(Map, BufferAllocator)
+     * @see VertexConsumerProvider#immediate(SequencedMap, BufferAllocator)
      */
     @Environment(EnvType.CLIENT)
     class Immediate implements VertexConsumerProvider {

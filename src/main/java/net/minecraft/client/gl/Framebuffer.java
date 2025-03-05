@@ -6,11 +6,10 @@ import java.util.OptionalInt;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.RenderPass;
 import net.minecraft.client.render.VertexFormat;
-import net.minecraft.client.texture.ClampedTexture;
 import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.FilteredTexture;
+import net.minecraft.client.texture.TextureClampMode;
 import net.minecraft.client.texture.TextureType;
 
 @Environment(EnvType.CLIENT)
@@ -70,7 +69,7 @@ public abstract class Framebuffer {
 
     public void initFbo(int width, int height) {
         RenderSystem.assertOnRenderThread();
-        int i = RenderSystem.getDevice().getMaxTexSize();
+        int i = RenderSystem.getDevice().getMaxTextureSize();
         if (width > 0 && width <= i && height > 0 && height <= i) {
             this.viewportWidth = width;
             this.viewportHeight = height;
@@ -79,11 +78,11 @@ public abstract class Framebuffer {
             if (this.useDepthAttachment) {
                 this.depthAttachment = RenderSystem.getDevice().createTexture(() -> this.name + " / Depth", TextureType.DEPTH32, width, height, 1);
                 this.depthAttachment.setFilter(FilteredTexture.NEAREST, false);
-                this.depthAttachment.setClamp(ClampedTexture.CLAMP_TO_EDGE);
+                this.depthAttachment.setClamp(TextureClampMode.CLAMP_TO_EDGE);
             }
 
             this.colorAttachment = RenderSystem.getDevice().createTexture(() -> this.name + " / Color", TextureType.RGBA8, width, height, 1);
-            this.colorAttachment.setClamp(ClampedTexture.CLAMP_TO_EDGE);
+            this.colorAttachment.setClamp(TextureClampMode.CLAMP_TO_EDGE);
             this.setTexFilter(FilteredTexture.NEAREST, true);
         } else {
             throw new IllegalArgumentException("Window " + width + "x" + height + " size out of bounds (max. size: " + i + ")");
@@ -110,24 +109,24 @@ public abstract class Framebuffer {
         GlStateManager._bindTexture(0);
     }
 
-    public void draw() {
+    public void blitToScreen() {
         if (this.colorAttachment == null) {
             throw new IllegalStateException("Can't blit to screen, color texture doesn't exist yet");
         }
 
-        RenderSystem.getDevice().getResourceManager().method_68357(this.colorAttachment);
+        RenderSystem.getDevice().getResourceManager().blit(this.colorAttachment);
     }
 
-    public void method_68445(DrawableTexture drawableTexture) {
+    public void blitToTexture(DrawableTexture texture) {
         RenderSystem.assertOnRenderThread();
 
-        try (RenderPass renderPass = RenderSystem.getDevice().getResourceManager().newRenderPassNoDepth(drawableTexture, OptionalInt.empty())) {
+        try (RenderPass renderPass = RenderSystem.getDevice().getResourceManager().createRenderPassNoDepth(texture, OptionalInt.empty())) {
             RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
-            GpuBuffer gpuBuffer = RenderSystem.getQuadVertexBuffer(() -> "Entity outline blit vertex buffer");
+            GpuBuffer gpuBuffer = RenderSystem.getQuadVertexBuffer();
             renderPass.bindShader(ShaderPipelines.ENTITY_OUTLINE_BLIT);
             renderPass.setVertexBuffer(0, gpuBuffer);
-            renderPass.setIndexBuffer(shapeIndexBuffer.method_68274(6), shapeIndexBuffer.getIndexType());
-            renderPass.setSamplerUniform("InSampler", this.colorAttachment);
+            renderPass.setIndexBuffer(shapeIndexBuffer.getIndexBuffer(6), shapeIndexBuffer.getIndexType());
+            renderPass.setUniform("InSampler", this.colorAttachment);
             renderPass.drawObjects(0, 6);
         }
     }

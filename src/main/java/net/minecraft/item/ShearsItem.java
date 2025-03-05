@@ -6,7 +6,9 @@ import net.minecraft.block.AbstractPlantStemBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ToolComponent;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.Registries;
@@ -39,6 +41,20 @@ public class ShearsItem extends Item {
             1,
             true
         );
+    }
+
+    @Override
+    public boolean postMine(ItemStack stack, World world, BlockState state, BlockPos pos, LivingEntity miner) {
+        ToolComponent toolComponent = stack.get(DataComponentTypes.TOOL);
+        if (toolComponent == null) {
+            return false;
+        }
+
+        if (!world.isClient() && !state.isIn(BlockTags.FIRE) && toolComponent.damagePerBlock() > 0) {
+            stack.damage(toolComponent.damagePerBlock(), miner, EquipmentSlot.MAINHAND);
+        }
+
+        return true;
     }
 
     @Override

@@ -15,7 +15,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "head",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 1.0F, 1.0F), Transformation.Interpolations.LINEAR)
             )
         )
@@ -79,7 +79,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "right_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 3.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.75F, AnimationHelper.createTranslationalVector(0.0F, 4.0F, -1.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -103,7 +103,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "right_mid_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 2.67F, -0.67F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1667F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.3333F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, -2.0F), Transformation.Interpolations.LINEAR),
@@ -129,7 +129,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "right_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, -0.5F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.5833F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 2.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.0F, AnimationHelper.createTranslationalVector(0.0F, 2.22F, 0.78F), Transformation.Interpolations.LINEAR),
@@ -153,7 +153,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "left_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1667F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, -1.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 3.0F), Transformation.Interpolations.LINEAR),
@@ -176,7 +176,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "left_mid_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 2.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1667F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 3.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.9167F, AnimationHelper.createTranslationalVector(0.0F, 4.0F, -1.0F), Transformation.Interpolations.LINEAR),
@@ -201,7 +201,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "left_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 2.22F, 0.78F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.3333F, AnimationHelper.createTranslationalVector(0.0F, 4.0F, -1.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.5833F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -225,7 +225,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "body",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.2083F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.375F, AnimationHelper.createTranslationalVector(0.0F, -1.0F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -286,7 +286,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "right_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 3.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.75F, AnimationHelper.createTranslationalVector(0.0F, 4.0F, -1.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -310,7 +310,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "right_mid_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 2.67F, -0.67F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1667F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.3333F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, -2.0F), Transformation.Interpolations.LINEAR),
@@ -336,7 +336,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "right_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, -0.5F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.5833F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 2.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.0F, AnimationHelper.createTranslationalVector(0.0F, 2.22F, 0.78F), Transformation.Interpolations.LINEAR),
@@ -360,7 +360,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "left_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1667F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, -1.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 3.0F), Transformation.Interpolations.LINEAR),
@@ -383,7 +383,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "left_mid_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 2.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.1667F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 3.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.9167F, AnimationHelper.createTranslationalVector(0.0F, 4.0F, -1.0F), Transformation.Interpolations.LINEAR),
@@ -408,7 +408,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "left_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 2.22F, 0.78F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.3333F, AnimationHelper.createTranslationalVector(0.0F, 4.0F, -1.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.5833F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -443,7 +443,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "head",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, -2.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(2.0F, AnimationHelper.createTranslationalVector(0.0F, -2.0F, 0.0F), Transformation.Interpolations.LINEAR)
             )
@@ -524,7 +524,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "body",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.3333F, AnimationHelper.createTranslationalVector(0.0F, 1.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.5F, AnimationHelper.createTranslationalVector(0.0F, -7.0F, 0.0F), Transformation.Interpolations.LINEAR)
@@ -573,7 +573,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "head",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.625F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.375F, AnimationHelper.createTranslationalVector(0.0F, 1.0F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -630,7 +630,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "right_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.2083F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.2917F, AnimationHelper.createTranslationalVector(-2.0F, -0.75F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -649,7 +649,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "right_mid_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.25F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.3333F, AnimationHelper.createTranslationalVector(-2.0F, -0.75F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -668,7 +668,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "right_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.3333F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.4167F, AnimationHelper.createTranslationalVector(-2.0F, -0.75F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -687,7 +687,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "left_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.2083F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.2917F, AnimationHelper.createTranslationalVector(2.0F, -0.75F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -706,7 +706,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "left_mid_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.25F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.3333F, AnimationHelper.createTranslationalVector(2.0F, -0.75F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -725,7 +725,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "left_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.3333F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.4167F, AnimationHelper.createTranslationalVector(2.0F, -0.75F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -747,7 +747,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "body",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.25F, AnimationHelper.createTranslationalVector(0.0F, -7.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(0.75F, AnimationHelper.createTranslationalVector(0.0F, -7.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.5F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -768,7 +768,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "head",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 1.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.375F, AnimationHelper.createTranslationalVector(0.0F, 1.0F, 0.0F), Transformation.Interpolations.LINEAR)
             )
@@ -802,7 +802,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "right_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(-4.0F, -5.5F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.2083F, AnimationHelper.createTranslationalVector(6.0F, -5.5F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.4583F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
@@ -819,7 +819,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "right_mid_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0833F, AnimationHelper.createTranslationalVector(-4.0F, -5.5F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.3333F, AnimationHelper.createTranslationalVector(6.0F, -5.5F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.5833F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
@@ -836,7 +836,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "right_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.1667F, AnimationHelper.createTranslationalVector(-4.0F, -5.5F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.4167F, AnimationHelper.createTranslationalVector(6.0F, -5.5F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.6667F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
@@ -853,7 +853,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "left_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0F, AnimationHelper.createTranslationalVector(4.0F, -5.5F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.2083F, AnimationHelper.createTranslationalVector(-6.0F, -5.5F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.4583F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
@@ -870,7 +870,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "left_mid_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.0833F, AnimationHelper.createTranslationalVector(4.0F, -5.5F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.3333F, AnimationHelper.createTranslationalVector(-6.0F, -5.5F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.5833F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
@@ -887,7 +887,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "left_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(0.1667F, AnimationHelper.createTranslationalVector(4.0F, -5.5F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.4167F, AnimationHelper.createTranslationalVector(-6.0F, -5.5F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(0.6667F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
@@ -909,7 +909,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "bone",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(1.0F, AnimationHelper.createTranslationalVector(0.0F, 20.0F, 17.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(1.5F, AnimationHelper.createTranslationalVector(0.0F, 25.19F, 20.37F), Transformation.Interpolations.CUBIC),
                 new Keyframe(1.9583F, AnimationHelper.createTranslationalVector(0.0F, 20.0F, 17.0F), Transformation.Interpolations.CUBIC),
@@ -945,7 +945,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "head",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(1.0F, AnimationHelper.createTranslationalVector(0.0F, 7.0F, 19.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.5F, AnimationHelper.createTranslationalVector(0.0F, 7.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.9583F, AnimationHelper.createTranslationalVector(0.0F, 7.0F, 0.0F), Transformation.Interpolations.LINEAR),
@@ -992,7 +992,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "right_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(1.0F, AnimationHelper.createTranslationalVector(0.0F, 4.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.5F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR)
             )
@@ -1014,7 +1014,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "right_mid_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(1.0F, AnimationHelper.createTranslationalVector(0.0F, 4.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.5F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR)
             )
@@ -1036,7 +1036,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "right_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(1.0F, AnimationHelper.createTranslationalVector(0.0F, 4.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.5F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR)
             )
@@ -1058,7 +1058,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "left_front_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(1.0F, AnimationHelper.createTranslationalVector(0.0F, 4.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.5F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR)
             )
@@ -1080,7 +1080,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "left_mid_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(1.0F, AnimationHelper.createTranslationalVector(0.0F, 4.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.5F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR)
             )
@@ -1102,7 +1102,7 @@ public class SnifferAnimations {
         .addBoneAnimation(
             "left_hind_leg",
             new Transformation(
-                Transformation.Targets.TRANSLATE,
+                Transformation.Targets.MOVE_ORIGIN,
                 new Keyframe(1.0F, AnimationHelper.createTranslationalVector(0.0F, 4.0F, 0.0F), Transformation.Interpolations.LINEAR),
                 new Keyframe(1.5F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR)
             )

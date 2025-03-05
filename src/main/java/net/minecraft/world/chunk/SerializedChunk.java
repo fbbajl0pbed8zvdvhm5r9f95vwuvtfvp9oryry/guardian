@@ -125,7 +125,7 @@ public record SerializedChunk(
         ShortList[] shortLists = new ShortList[nbtList.size()];
 
         for (int i = 0; i < nbtList.size(); i++) {
-            NbtList nbtList2 = nbtList.getOrCreateList(i);
+            NbtList nbtList2 = nbtList.getListOrEmpty(i);
             ShortList shortList = new ShortArrayList(nbtList2.size());
 
             for (int j = 0; j < nbtList2.size(); j++) {

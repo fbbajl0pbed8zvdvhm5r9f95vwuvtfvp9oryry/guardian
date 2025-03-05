@@ -142,7 +142,7 @@ public class AttributeContainer {
 
     public void readNbt(NbtList nbt) {
         for (int i = 0; i < nbt.size(); i++) {
-            NbtCompound nbtCompound = nbt.getOrCreateCompound(i);
+            NbtCompound nbtCompound = nbt.getCompoundOrEmpty(i);
             nbtCompound.get("id", EntityAttributeInstance.ENTRY_CODEC).map(this::getCustomInstance).ifPresent(instance -> instance.readNbt(nbtCompound));
         }
     }

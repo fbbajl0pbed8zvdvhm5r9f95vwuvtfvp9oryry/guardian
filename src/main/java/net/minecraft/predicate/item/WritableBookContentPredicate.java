@@ -8,6 +8,7 @@ import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.WritableBookContentComponent;
 import net.minecraft.predicate.collection.CollectionPredicate;
+import net.minecraft.predicate.component.ComponentSubPredicate;
 import net.minecraft.text.RawFilteredPair;
 
 public record WritableBookContentPredicate(Optional<CollectionPredicate<RawFilteredPair<String>, WritableBookContentPredicate.RawStringPredicate>> pages)

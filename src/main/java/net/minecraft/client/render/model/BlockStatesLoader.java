@@ -98,7 +98,7 @@ public class BlockStatesLoader {
         Map<BlockState, BlockStateModel.UnbakedGrouped> map = new IdentityHashMap<>();
 
         for (BlockStatesLoader.LoadedBlockStateDefinition loadedBlockStateDefinition : definitions) {
-            map.putAll(loadedBlockStateDefinition.contents.parse(stateManager, () -> id + "/" + loadedBlockStateDefinition.source));
+            map.putAll(loadedBlockStateDefinition.contents.load(stateManager, () -> id + "/" + loadedBlockStateDefinition.source));
         }
 
         return new BlockStatesLoader.LoadedModels(map);

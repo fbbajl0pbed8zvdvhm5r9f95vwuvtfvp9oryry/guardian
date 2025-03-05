@@ -16,7 +16,7 @@ import net.minecraft.world.gen.feature.FeaturePlacementContext;
 public class CountMultilayerPlacementModifier extends PlacementModifier {
     public static final MapCodec<CountMultilayerPlacementModifier> MODIFIER_CODEC = IntProvider.createValidatingCodec(0, 256)
         .fieldOf("count")
-        .xmap(CountMultilayerPlacementModifier::new, countMultilayerPlacementModifier -> countMultilayerPlacementModifier.count);
+        .xmap(CountMultilayerPlacementModifier::new, placementModifier -> placementModifier.count);
     private final IntProvider count;
 
     private CountMultilayerPlacementModifier(IntProvider count) {

@@ -10,9 +10,9 @@ import net.minecraft.world.biome.Biome;
 public class NoiseThresholdCountPlacementModifier extends AbstractCountPlacementModifier {
     public static final MapCodec<NoiseThresholdCountPlacementModifier> MODIFIER_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                Codec.DOUBLE.fieldOf("noise_level").forGetter(noiseThresholdCountPlacementModifier -> noiseThresholdCountPlacementModifier.noiseLevel),
-                Codec.INT.fieldOf("below_noise").forGetter(noiseThresholdCountPlacementModifier -> noiseThresholdCountPlacementModifier.belowNoise),
-                Codec.INT.fieldOf("above_noise").forGetter(noiseThresholdCountPlacementModifier -> noiseThresholdCountPlacementModifier.aboveNoise)
+                Codec.DOUBLE.fieldOf("noise_level").forGetter(placementModifier -> placementModifier.noiseLevel),
+                Codec.INT.fieldOf("below_noise").forGetter(placementModifier -> placementModifier.belowNoise),
+                Codec.INT.fieldOf("above_noise").forGetter(placementModifier -> placementModifier.aboveNoise)
             )
             .apply(instance, NoiseThresholdCountPlacementModifier::new)
     );

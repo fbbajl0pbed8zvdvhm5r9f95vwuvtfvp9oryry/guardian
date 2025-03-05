@@ -395,7 +395,8 @@ public class StatusEffectInstance implements Comparable<StatusEffectInstance> {
      * <p>This is used by {@link StatusEffects#DARKNESS} in vanilla.
      * 
      * @see StatusEffect#fadeTicks(int)
-     * @see StatusEffect#getFadeTicks
+     * @see StatusEffect#getFadeInTicks
+     * @see StatusEffect#getFadeOutTicks
      */
     static class Fading {
         private float factor;

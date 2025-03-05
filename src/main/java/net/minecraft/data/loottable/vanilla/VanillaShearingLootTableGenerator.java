@@ -18,7 +18,8 @@ import net.minecraft.loot.entry.LootTableEntry;
 import net.minecraft.loot.function.SetCountLootFunction;
 import net.minecraft.loot.provider.number.ConstantLootNumberProvider;
 import net.minecraft.loot.provider.number.UniformLootNumberProvider;
-import net.minecraft.predicate.ComponentPredicate;
+import net.minecraft.predicate.component.ComponentMapPredicate;
+import net.minecraft.predicate.component.ComponentsPredicate;
 import net.minecraft.predicate.entity.EntityPredicate;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryWrapper;
@@ -58,7 +59,11 @@ public record VanillaShearingLootTableGenerator(RegistryWrapper.WrapperLookup re
                                         EntityPropertiesLootCondition.builder(
                                             LootContext.EntityTarget.THIS,
                                             EntityPredicate.Builder.create()
-                                                .components(ComponentPredicate.of(DataComponentTypes.MOOSHROOM_VARIANT, MooshroomEntity.Variant.RED))
+                                                .components(
+                                                    ComponentsPredicate.Builder.create()
+                                                        .exact(ComponentMapPredicate.of(DataComponentTypes.MOOSHROOM_VARIANT, MooshroomEntity.Variant.RED))
+                                                        .build()
+                                                )
                                         )
                                     ),
                                 LootTableEntry.builder(LootTables.MOOSHROOM_BROWN_SHEARING)
@@ -66,7 +71,11 @@ public record VanillaShearingLootTableGenerator(RegistryWrapper.WrapperLookup re
                                         EntityPropertiesLootCondition.builder(
                                             LootContext.EntityTarget.THIS,
                                             EntityPredicate.Builder.create()
-                                                .components(ComponentPredicate.of(DataComponentTypes.MOOSHROOM_VARIANT, MooshroomEntity.Variant.BROWN))
+                                                .components(
+                                                    ComponentsPredicate.Builder.create()
+                                                        .exact(ComponentMapPredicate.of(DataComponentTypes.MOOSHROOM_VARIANT, MooshroomEntity.Variant.BROWN))
+                                                        .build()
+                                                )
                                         )
                                     )
                             )

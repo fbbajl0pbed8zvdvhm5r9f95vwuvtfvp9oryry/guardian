@@ -146,8 +146,8 @@ public interface Leashable {
     /**
      * Called before the default leash-ticking logic.
      * Subclasses can override this to add their own logic to it.
-     * <p>
-     * {@return whether the default logic should run after this.}
+     * 
+     * @return whether the default logic should run after this
      * 
      * @see Leashable#tickLeash
      */

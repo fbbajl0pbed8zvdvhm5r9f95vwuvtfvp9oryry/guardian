@@ -105,9 +105,11 @@ public class SculkSensorBlockEntity extends BlockEntity implements GameEventList
 
         @Override
         public boolean accepts(ServerWorld world, BlockPos pos, RegistryEntry<GameEvent> event, @Nullable GameEvent.Emitter emitter) {
-            return !pos.equals(this.pos) || !event.matches(GameEvent.BLOCK_DESTROY) && !event.matches(GameEvent.BLOCK_PLACE)
-                ? SculkSensorBlock.isInactive(SculkSensorBlockEntity.this.getCachedState())
-                : false;
+            if (!pos.equals(this.pos) || !event.matches(GameEvent.BLOCK_DESTROY) && !event.matches(GameEvent.BLOCK_PLACE)) {
+                return Vibrations.getFrequency(event) == 0 ? false : SculkSensorBlock.isInactive(SculkSensorBlockEntity.this.getCachedState());
+            } else {
+                return false;
+            }
         }
 
         @Override
@@ -116,10 +118,11 @@ public class SculkSensorBlockEntity extends BlockEntity implements GameEventList
         ) {
             BlockState blockState = SculkSensorBlockEntity.this.getCachedState();
             if (SculkSensorBlock.isInactive(blockState)) {
-                SculkSensorBlockEntity.this.setLastVibrationFrequency(Vibrations.getFrequency(event));
-                int i = Vibrations.getSignalStrength(distance, this.getRange());
+                int i = Vibrations.getFrequency(event);
+                SculkSensorBlockEntity.this.setLastVibrationFrequency(i);
+                int j = Vibrations.getSignalStrength(distance, this.getRange());
                 if (blockState.getBlock() instanceof SculkSensorBlock sculkSensorBlock) {
-                    sculkSensorBlock.setActive(sourceEntity, world, this.pos, blockState, i, SculkSensorBlockEntity.this.getLastVibrationFrequency());
+                    sculkSensorBlock.setActive(sourceEntity, world, this.pos, blockState, j, i);
                 }
             }
         }

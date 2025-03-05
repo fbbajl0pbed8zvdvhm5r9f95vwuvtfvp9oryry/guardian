@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface FramebufferManager {
-    int makeFramebuffer();
+    int createFramebuffer();
 
     void setupFramebuffer(int framebuffer, int colorAttachment, int depthAttachment, int mipLevel, boolean bindFramebuffer);
 }

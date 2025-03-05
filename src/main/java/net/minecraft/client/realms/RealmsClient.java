@@ -54,8 +54,8 @@ public class RealmsClient {
         .orElse(RealmsClient.Environment.PRODUCTION);
     private static final Logger LOGGER = LogUtils.getLogger();
     @Nullable
-    private static volatile RealmsClient field_57916 = null;
-    private final CompletableFuture<Set<String>> field_57917;
+    private static volatile RealmsClient instance = null;
+    private final CompletableFuture<Set<String>> featureFlagsFuture;
     private final String sessionId;
     private final String username;
     private final MinecraftClient client;
@@ -68,7 +68,7 @@ public class RealmsClient {
     private static final String PING_STAT_ENDPOINT = "regions/ping/stat";
     private static final String TRIAL_ENDPOINT = "trial";
     private static final String NOTIFICATIONS_ENDPOINT = "notifications";
-    private static final String field_57918 = "feature/v1";
+    private static final String FEATURE_ENDPOINT = "feature/v1";
     private static final String LIST_USER_WORLDS_OF_TYPE_ANY_ENDPOINT = "/listUserWorldsOfType/any";
     private static final String CREATE_PRERELEASE_REALM_ENDPOINT = "/$PARENT_WORLD_ID/createPrereleaseRealm";
     private static final String LIST_PRERELEASE_ELIGIBLE_WORLDS_ENDPOINT = "/listPrereleaseEligibleWorlds";
@@ -113,19 +113,19 @@ public class RealmsClient {
     public static RealmsClient createRealmsClient(MinecraftClient client) {
         String string = client.getSession().getUsername();
         String string2 = client.getSession().getSessionId();
-        RealmsClient realmsClient = field_57916;
+        RealmsClient realmsClient = instance;
         if (realmsClient != null) {
             return realmsClient;
         }
 
         synchronized (RealmsClient.class) {
-            RealmsClient realmsClient2 = field_57916;
+            RealmsClient realmsClient2 = instance;
             if (realmsClient2 != null) {
                 return realmsClient2;
             }
 
             realmsClient2 = new RealmsClient(string2, string, client);
-            field_57916 = realmsClient2;
+            instance = realmsClient2;
             return realmsClient2;
         }
     }
@@ -135,14 +135,14 @@ public class RealmsClient {
         this.username = username;
         this.client = client;
         RealmsClientConfig.setProxy(client.getNetworkProxy());
-        this.field_57917 = CompletableFuture.supplyAsync(this::method_68466, Util.getDownloadWorkerExecutor());
+        this.featureFlagsFuture = CompletableFuture.supplyAsync(this::fetchFeatureFlags, Util.getDownloadWorkerExecutor());
     }
 
-    public Set<String> method_68465() {
-        return this.field_57917.join();
+    public Set<String> getFeatureFlags() {
+        return this.featureFlagsFuture.join();
     }
 
-    private Set<String> method_68466() {
+    private Set<String> fetchFeatureFlags() {
         String string = url("feature/v1", null, false);
 
         try {
@@ -303,12 +303,12 @@ public class RealmsClient {
     }
 
     public void restoreWorld(long worldId, String backupId) throws RealmsServiceException {
-        String string = this.method_68464("worlds" + "/$WORLD_ID/backups".replace("$WORLD_ID", String.valueOf(worldId)), "backupId=" + backupId);
+        String string = this.url("worlds" + "/$WORLD_ID/backups".replace("$WORLD_ID", String.valueOf(worldId)), "backupId=" + backupId);
         this.execute(Request.put(string, "", 40000, 600000));
     }
 
     public WorldTemplatePaginatedList fetchWorldTemplates(int page, int pageSize, RealmsServer.WorldType type) throws RealmsServiceException {
-        String string = this.method_68464(
+        String string = this.url(
             "worlds" + "/templates/$WORLD_TYPE".replace("$WORLD_TYPE", type.toString()), String.format(Locale.ROOT, "page=%d&pageSize=%d", page, pageSize)
         );
         String string2 = this.execute(Request.get(string));
@@ -432,18 +432,18 @@ public class RealmsClient {
     }
 
     private String url(String path) throws RealmsServiceException {
-        return this.method_68464(path, null);
+        return this.url(path, null);
     }
 
-    private String method_68464(String string, @Nullable String string2) throws RealmsServiceException {
-        return url(string, string2, this.method_68465().contains("realms_in_aks"));
+    private String url(String path, @Nullable String queryString) throws RealmsServiceException {
+        return url(path, queryString, this.getFeatureFlags().contains("realms_in_aks"));
     }
 
-    private static String url(String string, @Nullable String string2, boolean bl) {
+    private static String url(String path, @Nullable String queryString, boolean aks) {
         try {
-            return new URI(ENVIRONMENT.protocol, bl ? ENVIRONMENT.field_57919 : ENVIRONMENT.baseUrl, "/" + string, string2, null).toASCIIString();
+            return new URI(ENVIRONMENT.protocol, aks ? ENVIRONMENT.aksUrl : ENVIRONMENT.baseUrl, "/" + path, queryString, null).toASCIIString();
         } catch (URISyntaxException uRISyntaxException) {
-            throw new IllegalArgumentException(string, uRISyntaxException);
+            throw new IllegalArgumentException(path, uRISyntaxException);
         }
     }
 
@@ -490,13 +490,13 @@ public class RealmsClient {
         LOCAL("localhost:8080", "localhost:8080", "http");
 
         public final String baseUrl;
-        public final String field_57919;
+        public final String aksUrl;
         public final String protocol;
 
-        Environment(final String baseUrl, final String protocol, final String string) {
+        Environment(final String baseUrl, final String aksUrl, final String protocol) {
             this.baseUrl = baseUrl;
-            this.field_57919 = protocol;
-            this.protocol = string;
+            this.aksUrl = aksUrl;
+            this.protocol = protocol;
         }
 
         public static Optional<RealmsClient.Environment> fromName(String name) {

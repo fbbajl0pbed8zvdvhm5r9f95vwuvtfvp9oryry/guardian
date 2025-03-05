@@ -58,11 +58,12 @@ import net.minecraft.loot.provider.number.UniformLootNumberProvider;
 import net.minecraft.predicate.BlockPredicate;
 import net.minecraft.predicate.NumberRange;
 import net.minecraft.predicate.StatePredicate;
+import net.minecraft.predicate.component.ComponentPredicateTypes;
+import net.minecraft.predicate.component.ComponentsPredicate;
 import net.minecraft.predicate.entity.LocationPredicate;
 import net.minecraft.predicate.item.EnchantmentPredicate;
 import net.minecraft.predicate.item.EnchantmentsPredicate;
 import net.minecraft.predicate.item.ItemPredicate;
-import net.minecraft.predicate.item.ItemSubPredicateTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -82,14 +83,22 @@ public abstract class BlockLootTableGenerator implements LootTableGenerator {
     private static final float[] LEAVES_STICK_DROP_CHANCE = new float[]{0.02F, 0.022222223F, 0.025F, 0.033333335F, 0.1F};
 
     protected LootCondition.Builder createSilkTouchCondition() {
-        RegistryWrapper.Impl<Enchantment> impl = this.registries.getOrThrow(RegistryKeys.ENCHANTMENT);
         return MatchToolLootCondition.builder(
             ItemPredicate.Builder.create()
-                .subPredicate(
-                    ItemSubPredicateTypes.ENCHANTMENTS,
-                    EnchantmentsPredicate.enchantments(
-                        List.of(new EnchantmentPredicate(impl.getOrThrow(Enchantments.SILK_TOUCH), NumberRange.IntRange.atLeast(1)))
-                    )
+                .components(
+                    ComponentsPredicate.Builder.create()
+                        .partial(
+                            ComponentPredicateTypes.ENCHANTMENTS,
+                            EnchantmentsPredicate.enchantments(
+                                List.of(
+                                    new EnchantmentPredicate(
+                                        this.registries.getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH),
+                                        NumberRange.IntRange.atLeast(1)
+                                    )
+                                )
+                            )
+                        )
+                        .build()
                 )
         );
     }

@@ -79,7 +79,7 @@ public interface WorldAccess extends RegistryWorldView, LunarWorldView, Schedule
      * Adds a particle to the client's world renderer.
      * Does nothing on the server.
      * 
-     * @see ServerWorld#spawnParticles
+     * @see net.minecraft.server.world.ServerWorld#spawnParticles
      */
     void addParticleClient(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ);
 

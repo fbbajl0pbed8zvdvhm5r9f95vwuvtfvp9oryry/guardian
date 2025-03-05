@@ -54,10 +54,10 @@ import net.minecraft.world.World;
  * <tr>
  *   <td>{@link net.minecraft.entity.ai.brain.Activity#CORE}</td>
  *   <td><ul>
- *     <li>{@link net.minecraft.entity.ai.brain.task.LookAroundTask}</li>
- *     <li>{@link net.minecraft.entity.ai.brain.task.WanderAroundTask}</li>
+ *     <li>{@link net.minecraft.entity.ai.brain.task.UpdateLookControlTask}</li>
+ *     <li>{@link net.minecraft.entity.ai.brain.task.MoveToTargetTask}</li>
  *     <li>{@link net.minecraft.entity.ai.brain.task.PlayDeadTimerTask}</li>
- *     <li>{@link net.minecraft.entity.ai.brain.task.TemptationCooldownTask}</li>
+ *     <li>{@link net.minecraft.entity.ai.brain.task.TickCooldownTask}</li>
  *   </ul></td>
  * </tr>
  * <tr>
@@ -66,7 +66,7 @@ import net.minecraft.world.World;
  *     <li>{@link net.minecraft.entity.ai.brain.task.LookAtMobTask LookAtMobTask(PLAYER)} (time limited)</li>
  *     <li>{@link net.minecraft.entity.ai.brain.task.BreedTask}</li>
  *     <li>{@link net.minecraft.entity.ai.brain.task.TemptTask} (random)</li>
- *     <li>{@link net.minecraft.entity.ai.brain.task.WalkTowardClosestAdultTask}</li>
+ *     <li>{@link net.minecraft.entity.ai.brain.task.WalkTowardsClosestAdultTask}</li>
  *     <li>{@link net.minecraft.entity.ai.brain.task.UpdateAttackTargetTask}</li>
  *     <li>{@link net.minecraft.entity.ai.brain.task.SeekWaterTask}</li>
  *     <li>{@link net.minecraft.entity.ai.brain.task.CompositeTask}</li>

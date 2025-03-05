@@ -38,7 +38,7 @@ public interface RenderBackend {
 
     String getBackendRenderer();
 
-    int getMaxTexSize();
+    int getMaxTextureSize();
 
     default UniformContainer compileShaderPipelineCachedNoLabel(ShaderPipeline pipeline) {
         return this.compileShaderPipelineCached(pipeline, null);
@@ -48,10 +48,10 @@ public interface RenderBackend {
      * Compiles shader pipeline {@code pipeline}, using custom source retriever {@code shaderSourceGetter}.
      * If {@code shaderSourceGetter} is null, this is equivalent to {@link #compileShaderPipelineCached(ShaderPipeline) compileShaderPipelineCached(pipeline)}.
      */
-    UniformContainer compileShaderPipelineCached(ShaderPipeline pipeline, @Nullable BiFunction<Identifier, Type, String> shaderSourceGetter);
+    UniformContainer compileShaderPipelineCached(ShaderPipeline pipeline, @Nullable BiFunction<Identifier, ShaderType, String> shaderSourceGetter);
 
     void release();
 
-    List<String> getUsedGlCaps();
+    List<String> getUsedGlCapabilities();
 }
 

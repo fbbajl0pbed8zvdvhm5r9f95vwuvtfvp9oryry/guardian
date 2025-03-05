@@ -224,8 +224,9 @@ public interface DispenserBehavior {
                     serverWorld.setBlockState(blockPos, blockState.with(Properties.LIT, true));
                     serverWorld.emitGameEvent(null, GameEvent.BLOCK_CHANGE, blockPos);
                 } else if (blockState.getBlock() instanceof TntBlock) {
-                    TntBlock.primeTnt(serverWorld, blockPos);
-                    serverWorld.removeBlock(blockPos, false);
+                    if (TntBlock.primeTnt(serverWorld, blockPos)) {
+                        serverWorld.removeBlock(blockPos, false);
+                    }
                 } else {
                     this.setSuccess(false);
                 }

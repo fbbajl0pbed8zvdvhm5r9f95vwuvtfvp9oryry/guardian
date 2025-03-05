@@ -25,9 +25,8 @@ import net.minecraft.text.Text;
  * <p><strong>The namespace and path must contain only ASCII lowercase letters ({@code
  * [a-z]}), ASCII digits ({@code [0-9]}), or the characters {@code _}, {@code .}, and
  * {@code -}. </strong> The path can also contain the standard path separator {@code
- * /}. Uppercase letters cannot be used. {@link #isValid} can be used to check whether a
- * string is a valid identifier. When handling externally provided identifiers, it should
- * either validate or use {@link #tryParse} instead of the constructor. Another common
+ * /}. Uppercase letters cannot be used. When handling externally provided identifiers,
+ * it should use {@link #tryParse} instead of the constructor. Another common
  * mistake is using a formatted string with {@code %d} or {@code %f} to construct an
  * identifier without specifying the locate explicitly, as they are not guaranteed to be
  * ASCII digits in certain locales. Use {@link String#format(Locale, String, Object[])}
@@ -79,7 +78,6 @@ import net.minecraft.text.Text;
  * When passed an invalid value, this returns {@code null}.</li>
  * <li>{@link #fromCommandInput} reads an identifier from command input reader.
  * When an invalid value is read, this throws {@link #COMMAND_EXCEPTION}.</li>
- * <li>{@link Identifier.Serializer} is a serializer for Gson.</li>
  * <li>{@link #CODEC} can be used to serialize and deserialize an identifier using
  * DataFixerUpper.</li>
  * </ul>

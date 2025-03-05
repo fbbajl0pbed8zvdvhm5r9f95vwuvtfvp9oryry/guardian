@@ -293,7 +293,8 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.CRIMSON_ROOTS,
                 Blocks.WARPED_FUNGUS,
                 Blocks.WARPED_NYLIUM,
-                Blocks.WARPED_ROOTS
+                Blocks.WARPED_ROOTS,
+                Blocks.CACTUS_FLOWER
             );
         this.getOrCreateTagBuilder(BlockTags.FLOWER_POTS)
             .add(
@@ -971,77 +972,44 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
         this.getOrCreateTagBuilder(BlockTags.AXE_MINEABLE)
             .add(
                 Blocks.NOTE_BLOCK,
-                Blocks.ATTACHED_MELON_STEM,
-                Blocks.ATTACHED_PUMPKIN_STEM,
-                Blocks.AZALEA,
                 Blocks.BAMBOO,
                 Blocks.BARREL,
                 Blocks.BEE_NEST,
                 Blocks.BEEHIVE,
-                Blocks.BEETROOTS,
                 Blocks.BIG_DRIPLEAF_STEM,
                 Blocks.BIG_DRIPLEAF,
                 Blocks.BOOKSHELF,
                 Blocks.BROWN_MUSHROOM_BLOCK,
-                Blocks.BROWN_MUSHROOM,
                 Blocks.CAMPFIRE,
-                Blocks.CARROTS,
                 Blocks.CARTOGRAPHY_TABLE,
                 Blocks.CARVED_PUMPKIN,
-                Blocks.CAVE_VINES_PLANT,
-                Blocks.CAVE_VINES,
                 Blocks.CHEST,
                 Blocks.CHORUS_FLOWER,
                 Blocks.CHORUS_PLANT,
                 Blocks.COCOA,
                 Blocks.COMPOSTER,
                 Blocks.CRAFTING_TABLE,
-                Blocks.CRIMSON_FUNGUS,
                 Blocks.DAYLIGHT_DETECTOR,
-                Blocks.DEAD_BUSH,
-                Blocks.FERN,
                 Blocks.FLETCHING_TABLE,
                 Blocks.GLOW_LICHEN,
-                Blocks.SHORT_GRASS,
-                Blocks.HANGING_ROOTS,
                 Blocks.JACK_O_LANTERN,
                 Blocks.JUKEBOX,
                 Blocks.LADDER,
-                Blocks.LARGE_FERN,
                 Blocks.LECTERN,
-                Blocks.LILY_PAD,
                 Blocks.LOOM,
-                Blocks.MELON_STEM,
                 Blocks.MELON,
                 Blocks.MUSHROOM_STEM,
-                Blocks.NETHER_WART,
-                Blocks.POTATOES,
-                Blocks.PUMPKIN_STEM,
                 Blocks.PUMPKIN,
                 Blocks.RED_MUSHROOM_BLOCK,
-                Blocks.RED_MUSHROOM,
-                Blocks.SCAFFOLDING,
-                Blocks.SMALL_DRIPLEAF,
                 Blocks.SMITHING_TABLE,
                 Blocks.SOUL_CAMPFIRE,
-                Blocks.SPORE_BLOSSOM,
-                Blocks.SUGAR_CANE,
-                Blocks.SWEET_BERRY_BUSH,
-                Blocks.TALL_GRASS,
                 Blocks.TRAPPED_CHEST,
-                Blocks.TWISTING_VINES_PLANT,
-                Blocks.TWISTING_VINES,
-                Blocks.VINE,
-                Blocks.WARPED_FUNGUS,
-                Blocks.WEEPING_VINES_PLANT,
-                Blocks.WEEPING_VINES,
-                Blocks.WHEAT
+                Blocks.VINE
             )
             .addTag(BlockTags.BANNERS)
             .addTag(BlockTags.FENCE_GATES)
             .addTag(BlockTags.LOGS)
             .addTag(BlockTags.PLANKS)
-            .addTag(BlockTags.SAPLINGS)
             .addTag(BlockTags.SIGNS)
             .addTag(BlockTags.WOODEN_BUTTONS)
             .addTag(BlockTags.WOODEN_DOORS)
@@ -1057,6 +1025,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             .add(Blocks.CHISELED_BOOKSHELF)
             .add(Blocks.CREAKING_HEART);
         this.getOrCreateTagBuilder(BlockTags.HOE_MINEABLE)
+            .addTag(BlockTags.LEAVES)
             .add(
                 Blocks.NETHER_WART_BLOCK,
                 Blocks.WARPED_WART_BLOCK,
@@ -1066,16 +1035,6 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.SHROOMLIGHT,
                 Blocks.SPONGE,
                 Blocks.WET_SPONGE,
-                Blocks.JUNGLE_LEAVES,
-                Blocks.OAK_LEAVES,
-                Blocks.SPRUCE_LEAVES,
-                Blocks.PALE_OAK_LEAVES,
-                Blocks.DARK_OAK_LEAVES,
-                Blocks.ACACIA_LEAVES,
-                Blocks.BIRCH_LEAVES,
-                Blocks.AZALEA_LEAVES,
-                Blocks.FLOWERING_AZALEA_LEAVES,
-                Blocks.MANGROVE_LEAVES,
                 Blocks.SCULK_SENSOR,
                 Blocks.CALIBRATED_SCULK_SENSOR,
                 Blocks.MOSS_BLOCK,
@@ -1085,9 +1044,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.SCULK,
                 Blocks.SCULK_CATALYST,
                 Blocks.SCULK_VEIN,
-                Blocks.SCULK_SHRIEKER,
-                Blocks.PINK_PETALS,
-                Blocks.CHERRY_LEAVES
+                Blocks.SCULK_SHRIEKER
             );
         this.getOrCreateTagBuilder(BlockTags.PICKAXE_MINEABLE)
             .add(
@@ -1509,57 +1466,8 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             .addTag(BlockTags.CONCRETE_POWDER);
         this.getOrCreateTagBuilder(BlockTags.SWORD_EFFICIENT)
             .addTag(BlockTags.LEAVES)
-            .addTag(BlockTags.SAPLINGS)
-            .addTag(BlockTags.CROPS)
-            .add(
-                Blocks.SHORT_GRASS,
-                Blocks.FERN,
-                Blocks.DEAD_BUSH,
-                Blocks.VINE,
-                Blocks.GLOW_LICHEN,
-                Blocks.SUNFLOWER,
-                Blocks.LILAC,
-                Blocks.ROSE_BUSH,
-                Blocks.PEONY,
-                Blocks.TALL_GRASS,
-                Blocks.LARGE_FERN,
-                Blocks.HANGING_ROOTS,
-                Blocks.PITCHER_PLANT
-            )
-            .add(
-                Blocks.BROWN_MUSHROOM,
-                Blocks.RED_MUSHROOM,
-                Blocks.SUGAR_CANE,
-                Blocks.PUMPKIN,
-                Blocks.CARVED_PUMPKIN,
-                Blocks.JACK_O_LANTERN,
-                Blocks.MELON,
-                Blocks.ATTACHED_PUMPKIN_STEM,
-                Blocks.ATTACHED_MELON_STEM,
-                Blocks.LILY_PAD,
-                Blocks.COCOA,
-                Blocks.PITCHER_CROP,
-                Blocks.SWEET_BERRY_BUSH,
-                Blocks.CAVE_VINES,
-                Blocks.CAVE_VINES_PLANT,
-                Blocks.SPORE_BLOSSOM,
-                Blocks.PINK_PETALS,
-                Blocks.BIG_DRIPLEAF,
-                Blocks.BIG_DRIPLEAF_STEM,
-                Blocks.SMALL_DRIPLEAF
-            )
-            .add(
-                Blocks.NETHER_WART,
-                Blocks.WARPED_FUNGUS,
-                Blocks.WARPED_ROOTS,
-                Blocks.NETHER_SPROUTS,
-                Blocks.CRIMSON_FUNGUS,
-                Blocks.WEEPING_VINES,
-                Blocks.WEEPING_VINES_PLANT,
-                Blocks.TWISTING_VINES,
-                Blocks.TWISTING_VINES_PLANT,
-                Blocks.CRIMSON_ROOTS
-            )
+            .add(Blocks.VINE, Blocks.GLOW_LICHEN)
+            .add(Blocks.PUMPKIN, Blocks.CARVED_PUMPKIN, Blocks.JACK_O_LANTERN, Blocks.MELON, Blocks.COCOA, Blocks.BIG_DRIPLEAF, Blocks.BIG_DRIPLEAF_STEM)
             .add(Blocks.CHORUS_PLANT, Blocks.CHORUS_FLOWER);
         this.getOrCreateTagBuilder(BlockTags.SWORD_INSTANTLY_MINES).add(Blocks.BAMBOO, Blocks.BAMBOO_SAPLING);
         this.getOrCreateTagBuilder(BlockTags.NEEDS_DIAMOND_TOOL)

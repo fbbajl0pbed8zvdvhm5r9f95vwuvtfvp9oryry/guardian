@@ -22,7 +22,6 @@ import javax.annotation.Nullable;
 import net.minecraft.nbt.scanner.NbtScanner;
 import net.minecraft.nbt.visitor.NbtElementVisitor;
 import net.minecraft.nbt.visitor.StringNbtWriter;
-import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import org.slf4j.Logger;
@@ -660,7 +659,7 @@ public final class NbtCompound implements NbtElement {
     public String toString() {
         StringNbtWriter stringNbtWriter = new StringNbtWriter();
         stringNbtWriter.visitCompound(this);
-        return stringNbtWriter.method_68659();
+        return stringNbtWriter.getString();
     }
 
     /**
@@ -675,7 +674,9 @@ public final class NbtCompound implements NbtElement {
     }
 
     public NbtCompound copy() {
-        return new NbtCompound(Util.transformMapValues(this.entries, NbtElement::copy));
+        HashMap<String, NbtElement> hashMap = new HashMap<>();
+        this.entries.forEach((key, value) -> hashMap.put(key, value.copy()));
+        return new NbtCompound(hashMap);
     }
 
     @Override
@@ -811,7 +812,7 @@ public final class NbtCompound implements NbtElement {
         NbtElement nbtElement = this.get(key);
         return nbtElement == null
             ? Optional.empty()
-            : codec.parse(ops, nbtElement).resultOrPartial(string2 -> LOGGER.error("Failed to read field ({}={}): {}", key, nbtElement, string2));
+            : codec.parse(ops, nbtElement).resultOrPartial(error -> LOGGER.error("Failed to read field ({}={}): {}", key, nbtElement, error));
     }
 
     public <T> Optional<T> decode(MapCodec<T> codec) {
@@ -819,7 +820,7 @@ public final class NbtCompound implements NbtElement {
     }
 
     public <T> Optional<T> decode(MapCodec<T> codec, DynamicOps<NbtElement> ops) {
-        return codec.decode(ops, ops.getMap(this).getOrThrow()).resultOrPartial(string -> LOGGER.error("Failed to read value ({}): {}", this, string));
+        return codec.decode(ops, ops.getMap(this).getOrThrow()).resultOrPartial(error -> LOGGER.error("Failed to read value ({}): {}", this, error));
     }
 }
 

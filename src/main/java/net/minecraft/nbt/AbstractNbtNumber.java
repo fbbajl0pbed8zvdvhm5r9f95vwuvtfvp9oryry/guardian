@@ -4,9 +4,6 @@ import java.util.Optional;
 
 /**
  * Represents an NBT number.
- * <p>
- * The type {@link NbtElement#NUMBER_TYPE NUMBER_TYPE} can be used to
- * {@linkplain NbtCompound#contains check for the existence of any numeric element in a NBT compound object}.
  */
 public sealed interface AbstractNbtNumber extends NbtPrimitive permits NbtByte, NbtShort, NbtInt, NbtLong, NbtFloat, NbtDouble {
     /**

@@ -90,7 +90,7 @@ public final class NbtLongArray implements AbstractNbtList {
     public String toString() {
         StringNbtWriter stringNbtWriter = new StringNbtWriter();
         stringNbtWriter.visitLongArray(this);
-        return stringNbtWriter.method_68659();
+        return stringNbtWriter.getString();
     }
 
     public NbtLongArray copy() {

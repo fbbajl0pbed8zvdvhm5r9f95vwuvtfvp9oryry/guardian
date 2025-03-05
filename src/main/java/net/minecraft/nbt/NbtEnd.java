@@ -76,7 +76,7 @@ public final class NbtEnd implements NbtElement {
     public String toString() {
         StringNbtWriter stringNbtWriter = new StringNbtWriter();
         stringNbtWriter.visitEnd(this);
-        return stringNbtWriter.method_68659();
+        return stringNbtWriter.getString();
     }
 
     public NbtEnd copy() {

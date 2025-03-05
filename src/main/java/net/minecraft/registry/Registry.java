@@ -89,7 +89,7 @@ import net.minecraft.util.math.random.Random;
  * the lifetime of the game. When a player joins, the server sends the contents of
  * the dynamic registry manager to the client, but only "network serializable"
  * registries are sent. To access a dynamic registry, first get an instance of the
- * dynamic registry manager, then call the {@link DynamicRegistryManager#get} method.</li>
+ * dynamic registry manager, then call the {@link DynamicRegistryManager#getOrThrow} method.</li>
  * </ul>
  * 
  * <h2 id="using">Using Registry</h2>
@@ -99,13 +99,13 @@ import net.minecraft.util.math.random.Random;
  * 
  * <p>There are several other methods used for reading the contents of the registry:
  * <ul>
- * <li>{@link #entryOf} or {@link #getEntry(RegistryKey)} for getting the registry entry
+ * <li>{@link #getOrThrow(RegistryKey)} or {@link #getOptional(RegistryKey)} for getting the registry entry
  * from the key.</li>
- * <li>{@link #get(Identifier)} or {@link #get(RegistryKey)} for getting the registered
+ * <li>{@link #getOptionalValue(Identifier)} or {@link #getOptionalValue(RegistryKey)} for getting the registered
  * value from the ID or the registry key.</li>
  * <li>{@link #getId(Object)} for getting the ID of a registered value.</li>
  * <li>{@link #getEntry(int)} for getting the registry entry from the raw ID.</li>
- * <li>{@link #getEntryList} and {@link #iterateEntries} for getting the contents of a tag,</li>
+ * <li>{@link #getOptional(TagKey)} and {@link #iterateEntries} for getting the contents of a tag,</li>
  * <li>{@link #streamTags} for streaming all tags of a registry.</li>
  * </ul>
  * 

@@ -133,7 +133,7 @@ public record NbtFloat(float value) implements AbstractNbtNumber {
     public String toString() {
         StringNbtWriter stringNbtWriter = new StringNbtWriter();
         stringNbtWriter.visitFloat(this);
-        return stringNbtWriter.method_68659();
+        return stringNbtWriter.getString();
     }
 }
 

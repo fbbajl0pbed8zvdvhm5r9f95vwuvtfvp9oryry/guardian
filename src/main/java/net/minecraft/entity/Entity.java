@@ -41,6 +41,7 @@ import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageSources;
 import net.minecraft.entity.data.DataTracked;
@@ -229,6 +230,7 @@ import org.jetbrains.annotations.Contract;
 public abstract class Entity implements DataTracked, Nameable, EntityLike, ScoreHolder, ComponentsAccess {
     public static final String ID_KEY = "id";
     public static final String PASSENGERS_KEY = "Passengers";
+    private static final String CUSTOM_DATA_NBT_KEY = "data";
     /**
      * A generator of unique entity {@link #id network IDs}. The generated
      * ID for client entities are useless and discarded subsequently through
@@ -388,6 +390,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
     private final List<Entity.QueuedCollisionCheck> currentlyCheckedCollisions = new ObjectArrayList<>();
     private final LongSet collidedBlockPositions = new LongOpenHashSet();
     private final EntityCollisionHandler.Impl collisionHandler = new EntityCollisionHandler.Impl();
+    private NbtComponent customData = NbtComponent.DEFAULT;
 
     public Entity(EntityType<?> type, World world) {
         this.type = type;
@@ -1779,8 +1782,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
      * 
      * @see net.minecraft.entity.Entity#isTouchingWater()
      * @see net.minecraft.entity.Entity#isBeingRainedOn()
-     * @see net.minecraft.entity.Entity#isWet()
-     * @see net.minecraft.entity.Entity#isInsideWaterOrBubbleColumn()
+     * @see net.minecraft.entity.Entity#isInFluid()
      */
     public boolean isTouchingWaterOrRain() {
         return this.isTouchingWater() || this.isBeingRainedOn();
@@ -2189,12 +2191,13 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
      * net.minecraft.entity.decoration.EndCrystalEntity}, where any damage discards the entity
      * (perhaps with an explosion).
      * 
-     * <p>If this is overridden, it must check the result of {@link #isInvulnerableTo} and
+     * <p>If this is overridden, it must check the result of {@link net.minecraft.entity.LivingEntity#isInvulnerableTo} and
      * return early.
      * 
      * @return whether the entity was actually damaged
      * 
-     * @see #isInvulnerableTo
+     * @see #isAlwaysInvulnerableTo
+     * @see net.minecraft.entity.LivingEntity#isInvulnerableTo
      * @see net.minecraft.entity.LivingEntity#modifyAppliedDamage
      */
     public abstract boolean damage(ServerWorld world, DamageSource source, float amount);
@@ -2398,6 +2401,10 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
                 nbt.put("Tags", TAG_LIST_CODEC, List.copyOf(this.commandTags));
             }
 
+            if (!this.customData.isEmpty()) {
+                nbt.put("data", NbtComponent.CODEC, this.customData);
+            }
+
             this.writeCustomDataToNbt(nbt);
             if (this.hasPassengers()) {
                 NbtList nbtList = new NbtList();
@@ -2466,6 +2473,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
                 this.setGlowing(nbt.getBoolean("Glowing", false));
                 this.setFrozenTicks(nbt.getInt("TicksFrozen", 0));
                 this.hasVisualFire = nbt.getBoolean("HasVisualFire", false);
+                this.customData = nbt.get("data", NbtComponent.CODEC).orElse(NbtComponent.DEFAULT);
                 this.commandTags.clear();
                 nbt.get("Tags", TAG_LIST_CODEC).ifPresent(this.commandTags::addAll);
                 this.readCustomDataFromNbt(nbt);
@@ -2525,9 +2533,9 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
      * 
      * @return the spawned item entity, or {@code null} if called on the client
      * 
-     * @see #dropItem(ItemConvertible, int)
-     * @see #dropStack(ItemStack)
-     * @see #dropStack(ItemStack, float)
+     * @see #dropItem(ServerWorld, ItemConvertible, int)
+     * @see #dropStack(ServerWorld, ItemStack)
+     * @see #dropStack(ServerWorld, ItemStack, float)
      */
     @Nullable
     public ItemEntity dropItem(ServerWorld world, ItemConvertible item) {
@@ -2539,9 +2547,9 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
      * 
      * @return the spawned item entity, or {@code null} if called on the client
      * 
-     * @see #dropItem(ItemConvertible)
-     * @see #dropStack(ItemStack)
-     * @see #dropStack(ItemStack, float)
+     * @see #dropItem(ServerWorld, ItemConvertible)
+     * @see #dropStack(ServerWorld, ItemStack)
+     * @see #dropStack(ServerWorld, ItemStack, float)
      */
     @Nullable
     public ItemEntity dropItem(ServerWorld world, ItemConvertible item, int offsetY) {
@@ -2554,9 +2562,9 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
      * @return the spawned item entity, or {@code null} if the stack is empty or if called
      * on the client
      * 
-     * @see #dropItem(ItemConvertible)
-     * @see #dropItem(ItemConvertible, int)
-     * @see #dropStack(ItemStack, float)
+     * @see #dropItem(ServerWorld, ItemConvertible)
+     * @see #dropItem(ServerWorld, ItemConvertible, int)
+     * @see #dropStack(ServerWorld, ItemStack, float)
      */
     @Nullable
     public ItemEntity dropStack(ServerWorld world, ItemStack stack) {
@@ -2569,9 +2577,9 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
      * @return the spawned item entity, or {@code null} if the stack is empty or if called
      * on the client
      * 
-     * @see #dropItem(ItemConvertible)
-     * @see #dropItem(ItemConvertible, int)
-     * @see #dropStack(ItemStack)
+     * @see #dropItem(ServerWorld, ItemConvertible)
+     * @see #dropItem(ServerWorld, ItemConvertible, int)
+     * @see #dropStack(ServerWorld, ItemStack)
      */
     @Nullable
     public ItemEntity dropStack(ServerWorld world, ItemStack stack, float yOffset) {
@@ -5491,6 +5499,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
 
     protected void copyComponentsFrom(ComponentsAccess from) {
         this.copyComponentFrom(from, DataComponentTypes.CUSTOM_NAME);
+        this.copyComponentFrom(from, DataComponentTypes.CUSTOM_DATA);
     }
 
     public final void copyComponentsFrom(ItemStack stack) {
@@ -5500,7 +5509,11 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
     @Nullable
     @Override
     public <T> T get(ComponentType<? extends T> type) {
-        return type == DataComponentTypes.CUSTOM_NAME ? castComponentValue((ComponentType<T>)type, this.getCustomName()) : null;
+        if (type == DataComponentTypes.CUSTOM_NAME) {
+            return castComponentValue((ComponentType<T>)type, this.getCustomName());
+        } else {
+            return type == DataComponentTypes.CUSTOM_DATA ? castComponentValue((ComponentType<T>)type, this.customData) : null;
+        }
     }
 
     @Nullable
@@ -5516,6 +5529,9 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
     protected <T> boolean setApplicableComponent(ComponentType<T> type, T value) {
         if (type == DataComponentTypes.CUSTOM_NAME) {
             this.setCustomName(castComponentValue(DataComponentTypes.CUSTOM_NAME, value));
+            return true;
+        } else if (type == DataComponentTypes.CUSTOM_DATA) {
+            this.customData = castComponentValue(DataComponentTypes.CUSTOM_DATA, value);
             return true;
         } else {
             return false;

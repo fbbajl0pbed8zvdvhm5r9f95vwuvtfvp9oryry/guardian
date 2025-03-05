@@ -16,9 +16,9 @@ import org.lwjgl.opengl.GLCapabilities;
 
 @Environment(EnvType.CLIENT)
 public abstract class BufferManager {
-    public static BufferManager createManager(GLCapabilities caps, DebugLabelManager labeler, Set<String> usedCaps) {
-        if (caps.GL_ARB_vertex_attrib_binding && GlBackend.permitGlArbVABinding) {
-            usedCaps.add("GL_ARB_vertex_attrib_binding");
+    public static BufferManager create(GLCapabilities capabilities, DebugLabelManager labeler, Set<String> usedCapabilities) {
+        if (capabilities.GL_ARB_vertex_attrib_binding && GlBackend.allowGlArbVABinding) {
+            usedCapabilities.add("GL_ARB_vertex_attrib_binding");
             return new BufferManager.ARBBufferManager(labeler);
         } else {
             return new BufferManager.DefaultBufferManager(labeler);
@@ -159,7 +159,7 @@ public abstract class BufferManager {
                     case UV:
                         if (vertexFormatElement.type() == VertexFormatElement.ComponentType.FLOAT) {
                             GlStateManager._vertexAttribPointer(
-                                j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), true, i, format.getOffset(vertexFormatElement)
+                                j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), false, i, format.getOffset(vertexFormatElement)
                             );
                         } else {
                             GlStateManager._vertexAttribIPointer(

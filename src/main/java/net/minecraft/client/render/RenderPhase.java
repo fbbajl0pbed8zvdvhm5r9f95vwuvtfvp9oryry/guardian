@@ -33,10 +33,13 @@ public abstract class RenderPhase {
     protected static final RenderPhase.TextureBase NO_TEXTURE = new RenderPhase.TextureBase();
     protected static final RenderPhase.Texturing DEFAULT_TEXTURING = new RenderPhase.Texturing("default_texturing", () -> {}, () -> {});
     protected static final RenderPhase.Texturing GLINT_TEXTURING = new RenderPhase.Texturing(
-        "glint_texturing", () -> setupGlintTexturing(8.0F), () -> RenderSystem.resetTextureMatrix()
+        "glint_texturing", () -> setupGlintTexturing(8.0F), RenderSystem::resetTextureMatrix
     );
     protected static final RenderPhase.Texturing ENTITY_GLINT_TEXTURING = new RenderPhase.Texturing(
-        "entity_glint_texturing", () -> setupGlintTexturing(0.16F), () -> RenderSystem.resetTextureMatrix()
+        "entity_glint_texturing", () -> setupGlintTexturing(0.5F), RenderSystem::resetTextureMatrix
+    );
+    protected static final RenderPhase.Texturing ARMOR_ENTITY_GLINT_TEXTURING = new RenderPhase.Texturing(
+        "armor_entity_glint_texturing", () -> setupGlintTexturing(0.16F), RenderSystem::resetTextureMatrix
     );
     protected static final RenderPhase.Lightmap ENABLE_LIGHTMAP = new RenderPhase.Lightmap(true);
     protected static final RenderPhase.Lightmap DISABLE_LIGHTMAP = new RenderPhase.Lightmap(false);
@@ -82,10 +85,10 @@ public abstract class RenderPhase {
     });
     protected static final RenderPhase.LineWidth FULL_LINE_WIDTH = new RenderPhase.LineWidth(OptionalDouble.of(1.0));
 
-    public RenderPhase(String string, Runnable runnable, Runnable runnable2) {
-        this.name = string;
-        this.beginAction = runnable;
-        this.endAction = runnable2;
+    public RenderPhase(String name, Runnable beginAction, Runnable endAction) {
+        this.name = name;
+        this.beginAction = beginAction;
+        this.endAction = endAction;
     }
 
     public void startDrawing() {
@@ -101,7 +104,7 @@ public abstract class RenderPhase {
         return this.name;
     }
 
-    public String method_68484() {
+    public String getName() {
         return this.name;
     }
 
@@ -187,15 +190,15 @@ public abstract class RenderPhase {
 
     @Environment(EnvType.CLIENT)
     protected static class Target extends RenderPhase {
-        private final Supplier<Framebuffer> field_57930;
+        private final Supplier<Framebuffer> framebuffer;
 
-        public Target(String string, Supplier<Framebuffer> supplier) {
-            super(string, () -> {}, () -> {});
-            this.field_57930 = supplier;
+        public Target(String name, Supplier<Framebuffer> framebuffer) {
+            super(name, () -> {}, () -> {});
+            this.framebuffer = framebuffer;
         }
 
-        public Framebuffer method_68491() {
-            return this.field_57930.get();
+        public Framebuffer get() {
+            return this.framebuffer.get();
         }
     }
 

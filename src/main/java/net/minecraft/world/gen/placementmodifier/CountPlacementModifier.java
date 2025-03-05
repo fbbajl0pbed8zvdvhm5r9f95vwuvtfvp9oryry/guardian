@@ -9,7 +9,7 @@ import net.minecraft.util.math.random.Random;
 public class CountPlacementModifier extends AbstractCountPlacementModifier {
     public static final MapCodec<CountPlacementModifier> MODIFIER_CODEC = IntProvider.createValidatingCodec(0, 256)
         .fieldOf("count")
-        .xmap(CountPlacementModifier::new, countPlacementModifier -> countPlacementModifier.count);
+        .xmap(CountPlacementModifier::new, placementModifier -> placementModifier.count);
     private final IntProvider count;
 
     private CountPlacementModifier(IntProvider count) {

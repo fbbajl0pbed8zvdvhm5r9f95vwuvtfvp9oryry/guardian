@@ -135,9 +135,9 @@ public class GlStateManager {
         return GL20.glCreateShader(type);
     }
 
-    public static void glShaderSource(int shader, String string) {
+    public static void glShaderSource(int shader, String source) {
         RenderSystem.assertOnRenderThread();
-        byte[] bs = string.getBytes(Charsets.UTF_8);
+        byte[] bs = source.getBytes(Charsets.UTF_8);
         ByteBuffer byteBuffer = MemoryUtil.memAlloc(bs.length + 1);
         byteBuffer.put(bs);
         byteBuffer.put((byte)0);
@@ -222,9 +222,9 @@ public class GlStateManager {
         GL20.glUniform4fv(location, value);
     }
 
-    public static void _glUniformMatrix4(int location, FloatBuffer floatBuffer) {
+    public static void _glUniformMatrix4(int location, FloatBuffer value) {
         RenderSystem.assertOnRenderThread();
-        GL20.glUniformMatrix4fv(location, false, floatBuffer);
+        GL20.glUniformMatrix4fv(location, false, value);
     }
 
     public static void _glBindAttribLocation(int program, int index, CharSequence name) {
@@ -259,9 +259,9 @@ public class GlStateManager {
         GL15.glBufferData(target, data, usage);
     }
 
-    public static void _glBufferSubData(int i, int j, ByteBuffer byteBuffer) {
+    public static void _glBufferSubData(int target, int offset, ByteBuffer data) {
         RenderSystem.assertOnRenderThread();
-        GL15.glBufferSubData(i, j, byteBuffer);
+        GL15.glBufferSubData(target, offset, data);
     }
 
     public static void _glBufferData(int target, long size, int usage) {
@@ -471,9 +471,9 @@ public class GlStateManager {
         GL11.glTexSubImage2D(target, level, offsetX, offsetY, width, height, format, type, pixels);
     }
 
-    public static void _texSubImage2D(int i, int j, int k, int l, int m, int n, int o, int p, IntBuffer intBuffer) {
+    public static void _texSubImage2D(int target, int level, int offsetX, int offsetY, int width, int height, int format, int type, IntBuffer pixels) {
         RenderSystem.assertOnRenderThread();
-        GL11.glTexSubImage2D(i, j, k, l, m, n, o, p, intBuffer);
+        GL11.glTexSubImage2D(target, level, offsetX, offsetY, width, height, format, type, pixels);
     }
 
     public static void _viewport(int x, int y, int width, int height) {
@@ -494,7 +494,7 @@ public class GlStateManager {
     public static void _clear(int mask) {
         RenderSystem.assertOnRenderThread();
         GL11.glClear(mask);
-        if (MacWindowUtil.field_52734) {
+        if (MacWindowUtil.IS_MAC) {
             _getError();
         }
     }
@@ -519,9 +519,9 @@ public class GlStateManager {
         GL11.glDrawElements(mode, count, type, indices);
     }
 
-    public static void _drawArrays(int i, int j, int k) {
+    public static void _drawArrays(int mode, int first, int count) {
         RenderSystem.assertOnRenderThread();
-        GL11.glDrawArrays(i, j, k);
+        GL11.glDrawArrays(mode, first, count);
     }
 
     public static void _pixelStore(int pname, int param) {

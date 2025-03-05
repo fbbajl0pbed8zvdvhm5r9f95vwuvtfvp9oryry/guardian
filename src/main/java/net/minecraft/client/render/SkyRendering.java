@@ -9,6 +9,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.GlBufferTarget;
 import net.minecraft.client.gl.GlUsage;
 import net.minecraft.client.gl.GpuBuffer;
+import net.minecraft.client.gl.RenderPass;
 import net.minecraft.client.gl.ShaderPipeline;
 import net.minecraft.client.gl.ShaderPipelines;
 import net.minecraft.client.texture.AbstractTexture;
@@ -37,7 +38,7 @@ public class SkyRendering implements AutoCloseable {
     private static final int field_57933 = 1500;
     private static final int field_57934 = 6;
     private final GpuBuffer starBuffer;
-    private final RenderSystem.ShapeIndexBuffer field_57935 = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
+    private final RenderSystem.ShapeIndexBuffer indexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
     private final GpuBuffer skyBuffer;
     private final GpuBuffer darkSkyBuffer;
     private final GpuBuffer endSkyBuffer;
@@ -112,7 +113,7 @@ public class SkyRendering implements AutoCloseable {
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .getResourceManager()
-                .newRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
+                .createRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
             renderPass.bindShader(ShaderPipelines.POSITION_SKY);
             renderPass.setVertexBuffer(0, this.skyBuffer);
             renderPass.drawObjectsNoIndex(0, 10);
@@ -131,7 +132,7 @@ public class SkyRendering implements AutoCloseable {
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .getResourceManager()
-                .newRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
+                .createRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
             renderPass.bindShader(ShaderPipelines.POSITION_SKY);
             renderPass.setVertexBuffer(0, this.darkSkyBuffer);
             renderPass.drawObjectsNoIndex(0, 10);
@@ -199,10 +200,10 @@ public class SkyRendering implements AutoCloseable {
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .getResourceManager()
-                .newRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
+                .createRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
             renderPass.bindShader(shaderPipeline);
             renderPass.setVertexBuffer(0, this.starBuffer);
-            renderPass.setIndexBuffer(this.field_57935.method_68274(9000), this.field_57935.getIndexType());
+            renderPass.setIndexBuffer(this.indexBuffer.getIndexBuffer(9000), this.indexBuffer.getIndexType());
             renderPass.drawObjects(0, 9000);
         }
 
@@ -280,11 +281,11 @@ public class SkyRendering implements AutoCloseable {
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .getResourceManager()
-                .newRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
+                .createRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
             renderPass.bindShader(ShaderPipelines.POSITION_TEXT_COLOR_END_SKY);
-            renderPass.setSamplerUniform("Sampler0", abstractTexture.getGlTexture());
+            renderPass.setUniform("Sampler0", abstractTexture.getGlTexture());
             renderPass.setVertexBuffer(0, this.endSkyBuffer);
-            renderPass.setIndexBuffer(shapeIndexBuffer.method_68274(36), shapeIndexBuffer.getIndexType());
+            renderPass.setIndexBuffer(shapeIndexBuffer.getIndexBuffer(36), shapeIndexBuffer.getIndexType());
             renderPass.drawObjects(0, 36);
         }
     }

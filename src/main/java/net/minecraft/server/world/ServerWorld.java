@@ -1319,8 +1319,6 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
      * 
      * @implNote If {@code count} is {@code 0}, a single particle will be spawned with its
      * velocity being {@code deltaX},{@code deltaY},{@code deltaZ} multiplied by {@code speed}.
-     * 
-     * @see #spawnParticles(ServerPlayerEntity, ParticleEffect, boolean, double, double, double, int, double, double, double, double)
      */
     public <T extends ParticleEffect> int spawnParticles(
         T parameters, boolean force, boolean important, double x, double y, double z, int count, double offsetX, double offsetY, double offsetZ, double speed
@@ -1348,8 +1346,6 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
      * 
      * @implNote If {@code count} is {@code 0}, a single particle will be spawned with its
      * velocity being {@code deltaX},{@code deltaY},{@code deltaZ} multiplied by {@code speed}.
-     * 
-     * @see #spawnParticles(ParticleEffect, double, double, double, int, double, double, double, double)
      */
     public <T extends ParticleEffect> boolean spawnParticles(
         ServerPlayerEntity viewer,
@@ -1837,7 +1833,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     }
 
     public boolean shouldTickTestAt(ChunkPos pos) {
-        return this.entityManager.shouldTickTest(pos);
+        return this.entityManager.shouldTickTest(pos) && this.entityManager.isLoaded(pos.toLong());
     }
 
     public boolean shouldTickBlockAt(BlockPos pos) {

@@ -5,26 +5,26 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class ScissorBox {
-    private boolean active;
+    private boolean enabled;
     private int x;
     private int y;
     private int width;
     private int height;
 
-    public void activateAndSet(int x, int y, int width, int height) {
-        this.active = true;
+    public void enable(int x, int y, int width, int height) {
+        this.enabled = true;
         this.x = x;
         this.y = y;
         this.width = width;
         this.height = height;
     }
 
-    public void deactivate() {
-        this.active = false;
+    public void disable() {
+        this.enabled = false;
     }
 
-    public boolean isActive() {
-        return this.active;
+    public boolean isEnabled() {
+        return this.enabled;
     }
 
     public int getX() {
@@ -44,7 +44,7 @@ public class ScissorBox {
     }
 
     public void copyFrom(ScissorBox from) {
-        this.active = from.active;
+        this.enabled = from.enabled;
         this.x = from.x;
         this.y = from.y;
         this.width = from.width;

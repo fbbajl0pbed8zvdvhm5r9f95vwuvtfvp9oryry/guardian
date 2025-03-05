@@ -36,6 +36,7 @@ import net.minecraft.client.gl.GlBufferTarget;
 import net.minecraft.client.gl.GlUsage;
 import net.minecraft.client.gl.GpuBuffer;
 import net.minecraft.client.gl.RenderBackend;
+import net.minecraft.client.gl.RenderPass;
 import net.minecraft.client.gl.ShaderPipeline;
 import net.minecraft.client.gl.ShaderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -47,7 +48,6 @@ import net.minecraft.client.gui.hud.debug.TickChart;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BuiltBuffer;
-import net.minecraft.client.render.RenderPass;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.texture.DrawableTexture;
@@ -122,7 +122,7 @@ public class DebugHud {
     private final DebugHud.AllocationRateCalculator allocationRateCalculator;
     private final TextRenderer textRenderer;
     private final GpuBuffer debugCrosshairBuffer;
-    private final RenderSystem.ShapeIndexBuffer field_57921 = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.LINES);
+    private final RenderSystem.ShapeIndexBuffer debugCrosshairIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.LINES);
     private HitResult blockHit;
     private HitResult fluidHit;
     @Nullable
@@ -717,14 +717,14 @@ public class DebugHud {
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .getResourceManager()
-                .newRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
+                .createRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
             renderPass.bindShader(shaderPipeline);
-            renderPass.setFloatUniform("LineWidth", 4.0F);
+            renderPass.setUniform("LineWidth", 4.0F);
             renderPass.setVertexBuffer(0, this.debugCrosshairBuffer);
-            renderPass.setIndexBuffer(this.field_57921.method_68274(18), this.field_57921.getIndexType());
+            renderPass.setIndexBuffer(this.debugCrosshairIndexBuffer.getIndexBuffer(18), this.debugCrosshairIndexBuffer.getIndexType());
             renderPass.drawObjects(0, 18);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            renderPass.setFloatUniform("LineWidth", 2.0F);
+            renderPass.setUniform("LineWidth", 2.0F);
             renderPass.drawObjects(0, 18);
         }
     }

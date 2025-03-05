@@ -15,6 +15,7 @@ import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.GlBufferTarget;
 import net.minecraft.client.gl.GlUsage;
 import net.minecraft.client.gl.GpuBuffer;
+import net.minecraft.client.gl.RenderPass;
 import net.minecraft.client.gl.ShaderPipeline;
 import net.minecraft.client.gl.ShaderPipelines;
 import net.minecraft.client.option.CloudRenderMode;
@@ -52,8 +53,8 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
     private CloudRenderer.CloudCells cells;
     @Nullable
     private GpuBuffer buffer = null;
-    private int field_57924 = 0;
-    private final RenderSystem.ShapeIndexBuffer field_57925 = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
+    private int indexCount = 0;
+    private final RenderSystem.ShapeIndexBuffer indexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
 
     protected Optional<CloudRenderer.CloudCells> prepare(ResourceManager resourceManager, Profiler profiler) {
         try (
@@ -153,7 +154,7 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
 
                 try (BuiltBuffer builtBuffer = this.tessellateClouds(Tessellator.getInstance(), j, k, cloudRenderMode, viewMode, shaderPipeline)) {
                     if (builtBuffer == null) {
-                        this.field_57924 = 0;
+                        this.indexCount = 0;
                     } else {
                         if (this.buffer != null && this.buffer.size >= builtBuffer.getBuffer().remaining()) {
                             RenderResourceManager renderResourceManager = RenderSystem.getDevice().getResourceManager();
@@ -167,24 +168,24 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
                                 .createBuffer(() -> "Cloud vertex buffer", GlBufferTarget.VERTICES, GlUsage.DYNAMIC_WRITE, builtBuffer.getBuffer());
                         }
 
-                        this.field_57924 = builtBuffer.getDrawParameters().indexCount();
+                        this.indexCount = builtBuffer.getDrawParameters().indexCount();
                     }
                 }
             }
 
-            if (this.field_57924 != 0) {
+            if (this.indexCount != 0) {
                 RenderSystem.setShaderColor(ColorHelper.getRedFloat(color), ColorHelper.getGreenFloat(color), ColorHelper.getBlueFloat(color), 1.0F);
                 if (bl) {
-                    this.method_68475(ShaderPipelines.CLOUDS_DEPTH_ONLY, l, f, m);
+                    this.draw(ShaderPipelines.CLOUDS_DEPTH_ONLY, l, f, m);
                 }
 
-                this.method_68475(shaderPipeline, l, f, m);
+                this.draw(shaderPipeline, l, f, m);
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             }
         }
     }
 
-    private void method_68475(ShaderPipeline shaderPipeline, float f, float g, float h) {
+    private void draw(ShaderPipeline shaderPipeline, float f, float g, float h) {
         RenderSystem.setModelOffset(-f, g, -h);
         Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
         Framebuffer framebuffer2 = MinecraftClient.getInstance().worldRenderer.getCloudsFramebuffer();
@@ -200,11 +201,11 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .getResourceManager()
-                .newRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
+                .createRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
             renderPass.bindShader(shaderPipeline);
-            renderPass.setIndexBuffer(this.field_57925.method_68274(this.field_57924), this.field_57925.getIndexType());
+            renderPass.setIndexBuffer(this.indexBuffer.getIndexBuffer(this.indexCount), this.indexBuffer.getIndexType());
             renderPass.setVertexBuffer(0, this.buffer);
-            renderPass.drawObjects(0, this.field_57924);
+            renderPass.drawObjects(0, this.indexCount);
         }
 
         RenderSystem.resetModelOffset();

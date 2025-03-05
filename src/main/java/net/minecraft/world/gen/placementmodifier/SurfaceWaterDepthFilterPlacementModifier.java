@@ -10,11 +10,7 @@ import net.minecraft.world.gen.feature.FeaturePlacementContext;
 
 public class SurfaceWaterDepthFilterPlacementModifier extends AbstractConditionalPlacementModifier {
     public static final MapCodec<SurfaceWaterDepthFilterPlacementModifier> MODIFIER_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                Codec.INT
-                    .fieldOf("max_water_depth")
-                    .forGetter(surfaceWaterDepthFilterPlacementModifier -> surfaceWaterDepthFilterPlacementModifier.maxWaterDepth)
-            )
+        instance -> instance.group(Codec.INT.fieldOf("max_water_depth").forGetter(placementModifier -> placementModifier.maxWaterDepth))
             .apply(instance, SurfaceWaterDepthFilterPlacementModifier::new)
     );
     private final int maxWaterDepth;

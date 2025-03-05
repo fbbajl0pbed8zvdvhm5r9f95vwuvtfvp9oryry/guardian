@@ -13,7 +13,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Identifier;
 
 /**
- * Defines the material stats of an {@link ArmorItem} item.
+ * Defines the material stats of an armor item.
  * 
  * <p>
  * To view available vanilla armor materials, visit {@link ArmorMaterials}.

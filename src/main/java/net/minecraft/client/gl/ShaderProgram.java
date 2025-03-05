@@ -9,6 +9,7 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import java.nio.IntBuffer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -23,6 +24,8 @@ import net.minecraft.client.texture.DrawableTexture;
 import org.jetbrains.annotations.VisibleForTesting;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.lwjgl.opengl.GL20;
+import org.lwjgl.system.MemoryStack;
 import org.slf4j.Logger;
 
 /**
@@ -39,7 +42,7 @@ import org.slf4j.Logger;
  */
 @Environment(EnvType.CLIENT)
 public class ShaderProgram implements AutoCloseable {
-    private static final Logger field_58041 = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static Set<String> PREDEFINED_UNIFORMS = Sets.newHashSet(
         "ModelViewMat",
         "ProjMat",
@@ -97,9 +100,9 @@ public class ShaderProgram implements AutoCloseable {
     @Nullable
     public GlUniform modelOffset;
 
-    private ShaderProgram(int glRef, String label) {
+    private ShaderProgram(int glRef, String debugLabel) {
         this.glRef = glRef;
-        this.debugLabel = label;
+        this.debugLabel = debugLabel;
     }
 
     public static ShaderProgram create(CompiledShader vertexShader, CompiledShader fragmentShader, VertexFormat format, String name) throws ShaderLoader.LoadException {
@@ -151,10 +154,33 @@ public class ShaderProgram implements AutoCloseable {
         for (String string2 : samplers) {
             int j = GlUniform.getUniformLocation(this.glRef, string2);
             if (j == -1) {
-                field_58041.warn("{} shader program does not use sampler {} defined in the pipeline. This might be a bug.", this.debugLabel, string2);
+                LOGGER.warn("{} shader program does not use sampler {} defined in the pipeline. This might be a bug.", this.debugLabel, string2);
             } else {
                 this.samplers.add(string2);
                 this.samplerLocations.add(j);
+            }
+        }
+
+        int k = GlStateManager.glGetProgrami(this.glRef, GL20.GL_ACTIVE_UNIFORMS);
+
+        try (MemoryStack memoryStack = MemoryStack.stackPush()) {
+            IntBuffer intBuffer = memoryStack.mallocInt(1);
+            IntBuffer intBuffer2 = memoryStack.mallocInt(1);
+
+            for (int l = 0; l < k; l++) {
+                String string3 = GL20.glGetActiveUniform(this.glRef, l, intBuffer, intBuffer2);
+                UniformType uniformType = getType(intBuffer2.get(0));
+                if (!this.uniformsByName.containsKey(string3) && !samplers.contains(string3)) {
+                    if (uniformType != null) {
+                        LOGGER.info("Found unknown but potentially supported uniform {} in {}", string3, this.debugLabel);
+                        GlUniform glUniform2 = new GlUniform(string3, uniformType);
+                        glUniform2.setLocation(l);
+                        this.uniforms.add(glUniform2);
+                        this.uniformsByName.put(string3, glUniform2);
+                    } else {
+                        LOGGER.warn("Found unknown and unsupported uniform {} in {}", string3, this.debugLabel);
+                    }
+                }
             }
         }
 
@@ -216,7 +242,7 @@ public class ShaderProgram implements AutoCloseable {
         this.samplerTextures.put(name, texture);
     }
 
-    public void initializeUniforms(VertexFormat.DrawMode drawMode, Matrix4f viewMatrix, Matrix4f projectionMatrix, float f, float g) {
+    public void initializeUniforms(VertexFormat.DrawMode drawMode, Matrix4f viewMatrix, Matrix4f projectionMatrix, float screenWidth, float screenHeight) {
         for (int i = 0; i < 12; i++) {
             DrawableTexture drawableTexture = RenderSystem.getShaderTexture(i);
             this.addSamplerTexture("Sampler" + i, drawableTexture);
@@ -268,7 +294,7 @@ public class ShaderProgram implements AutoCloseable {
         }
 
         if (this.screenSize != null) {
-            this.screenSize.set(f, g);
+            this.screenSize.set(screenWidth, screenHeight);
         }
 
         if (this.lineWidth != null && (drawMode == VertexFormat.DrawMode.LINES || drawMode == VertexFormat.DrawMode.LINE_STRIP)) {
@@ -295,20 +321,34 @@ public class ShaderProgram implements AutoCloseable {
         return this.debugLabel;
     }
 
-    public String debugLabel() {
+    public String getDebugLabel() {
         return this.debugLabel;
     }
 
-    public IntList samplerLocations() {
+    public IntList getSamplerLocations() {
         return this.samplerLocations;
     }
 
-    public List<String> method_68670() {
+    public List<String> getSamplers() {
         return this.samplers;
     }
 
-    public List<GlUniform> uniforms() {
+    public List<GlUniform> getUniforms() {
         return this.uniforms;
+    }
+
+    @Nullable
+    private static UniformType getType(int id) {
+        return switch (id) {
+            case 5124 -> UniformType.INT;
+            case 5126 -> UniformType.FLOAT;
+            case 35664 -> UniformType.VEC2;
+            case 35665 -> UniformType.VEC3;
+            case 35666 -> UniformType.VEC4;
+            case 35668 -> UniformType.IVEC3;
+            case 35676 -> UniformType.MATRIX4X4;
+            default -> null;
+        };
     }
 }
 

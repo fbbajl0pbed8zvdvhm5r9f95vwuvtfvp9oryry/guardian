@@ -33,38 +33,38 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class GlBackend implements RenderBackend {
-    private static final Logger LOG = LogUtils.getLogger();
-    protected static boolean permitGlArbVABinding = true;
-    protected static boolean permitGlKhrDebug = true;
-    protected static boolean permitExtDebugLabel = true;
-    protected static boolean permitGlArbDebugOutput = true;
-    protected static boolean permitGlArbDirectAccess = true;
+    private static final Logger LOGGER = LogUtils.getLogger();
+    protected static boolean allowGlArbVABinding = true;
+    protected static boolean allowGlKhrDebug = true;
+    protected static boolean allowExtDebugLabel = true;
+    protected static boolean allowGlArbDebugOutput = true;
+    protected static boolean allowGlArbDirectAccess = true;
     private final RenderResourceManager resourceManager;
     @Nullable
     private final GlDebug glDebug;
     private final DebugLabelManager debugLabelManager;
-    private final int maxTexSize;
-    private final FramebufferManager fbManager;
-    private final BiFunction<Identifier, Type, String> defaultShaderSourceGetter;
-    private final Map<ShaderPipeline, CompiledShaderPipeline> shaderPipelineCompCache = new IdentityHashMap<>();
-    private final Map<GlBackend.ShaderKey, CompiledShader> shaderKeyCompCache = new HashMap<>();
+    private final int maxTextureSize;
+    private final FramebufferManager framebufferManager;
+    private final BiFunction<Identifier, ShaderType, String> defaultShaderSourceGetter;
+    private final Map<ShaderPipeline, CompiledShaderPipeline> pipelineCompileCache = new IdentityHashMap<>();
+    private final Map<GlBackend.ShaderKey, CompiledShader> shaderCompileCache = new HashMap<>();
     private final BufferManager bufferManager;
-    private final Set<String> usedGlCaps = new HashSet<>();
+    private final Set<String> usedGlCapabilities = new HashSet<>();
 
-    public GlBackend(long contextId, int debugVerbosity, boolean bl, BiFunction<Identifier, Type, String> shaderSourceGetter, boolean renderDebugLabels) {
+    public GlBackend(long contextId, int debugVerbosity, boolean sync, BiFunction<Identifier, ShaderType, String> shaderSourceGetter, boolean renderDebugLabels) {
         GLFW.glfwMakeContextCurrent(contextId);
         GLCapabilities gLCapabilities = GL.createCapabilities();
-        int i = determineMaxTexSize();
+        int i = determineMaxTextureSize();
         GLFW.glfwSetWindowSizeLimits(contextId, -1, -1, i, i);
-        this.glDebug = GlDebug.enableDebug(debugVerbosity, bl, this.usedGlCaps);
-        this.debugLabelManager = DebugLabelManager.getLabelManager(gLCapabilities, renderDebugLabels, this.usedGlCaps);
-        this.bufferManager = BufferManager.createManager(gLCapabilities, this.debugLabelManager, this.usedGlCaps);
-        this.maxTexSize = i;
-        if (gLCapabilities.GL_ARB_direct_state_access && permitGlArbDirectAccess) {
-            this.usedGlCaps.add("GL_ARB_direct_state_access");
-            this.fbManager = new ARBDirectFramebufferManager();
+        this.glDebug = GlDebug.enableDebug(debugVerbosity, sync, this.usedGlCapabilities);
+        this.debugLabelManager = DebugLabelManager.create(gLCapabilities, renderDebugLabels, this.usedGlCapabilities);
+        this.bufferManager = BufferManager.create(gLCapabilities, this.debugLabelManager, this.usedGlCapabilities);
+        this.maxTextureSize = i;
+        if (gLCapabilities.GL_ARB_direct_state_access && allowGlArbDirectAccess) {
+            this.usedGlCapabilities.add("GL_ARB_direct_state_access");
+            this.framebufferManager = new ARBDirectFramebufferManager();
         } else {
-            this.fbManager = new LegacyGlFramebufferManager();
+            this.framebufferManager = new LegacyGlFramebufferManager();
         }
 
         this.defaultShaderSourceGetter = shaderSourceGetter;
@@ -82,9 +82,7 @@ public class GlBackend implements RenderBackend {
 
     @Override
     public DrawableTexture createTexture(@Nullable Supplier<String> labelGetter, TextureType type, int width, int height, int mipLevels) {
-        return this.createTexture(
-            this.debugLabelManager.debugLabelsAvailable() && labelGetter != null ? labelGetter.get() : null, type, width, height, mipLevels
-        );
+        return this.createTexture(this.debugLabelManager.isUsable() && labelGetter != null ? labelGetter.get() : null, type, width, height, mipLevels);
     }
 
     @Override
@@ -103,7 +101,7 @@ public class GlBackend implements RenderBackend {
         GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL, mipLevels - 1);
         GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GL12.GL_TEXTURE_MIN_LOD, 0);
         GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LOD, mipLevels - 1);
-        if (type == TextureType.DEPTH32) {
+        if (type.isDepth()) {
             GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_COMPARE_MODE, 0);
         }
 
@@ -180,101 +178,101 @@ public class GlBackend implements RenderBackend {
         return GlStateManager._getString(GL11.GL_VERSION);
     }
 
-    private static int determineMaxTexSize() {
+    private static int determineMaxTextureSize() {
         int i = GlStateManager._getInteger(GL11.GL_MAX_TEXTURE_SIZE);
 
         for (int j = Math.max(32768, i); j >= 1024; j >>= 1) {
             GlStateManager._texImage2D(GlConst.GL_PROXY_TEXTURE_2D, 0, GlConst.GL_RGBA, j, j, 0, GlConst.GL_RGBA, GlConst.GL_UNSIGNED_BYTE, null);
-            int k = GlStateManager._getTexLevelParameter(32868, 0, 4096);
+            int k = GlStateManager._getTexLevelParameter(GlConst.GL_PROXY_TEXTURE_2D, 0, GlConst.GL_TEXTURE_WIDTH);
             if (k != 0) {
                 return j;
             }
         }
 
         int l = Math.max(i, 1024);
-        LOG.info("Failed to determine maximum texture size by probing, trying GL_MAX_TEXTURE_SIZE = {}", l);
+        LOGGER.info("Failed to determine maximum texture size by probing, trying GL_MAX_TEXTURE_SIZE = {}", l);
         return l;
     }
 
     @Override
-    public int getMaxTexSize() {
-        return this.maxTexSize;
+    public int getMaxTextureSize() {
+        return this.maxTextureSize;
     }
 
     @Override
     public void release() {
-        for (CompiledShaderPipeline compiledShaderPipeline : this.shaderPipelineCompCache.values()) {
+        for (CompiledShaderPipeline compiledShaderPipeline : this.pipelineCompileCache.values()) {
             if (compiledShaderPipeline.program() != ShaderProgram.INVALID) {
                 compiledShaderPipeline.program().close();
             }
         }
 
-        this.shaderPipelineCompCache.clear();
+        this.pipelineCompileCache.clear();
 
-        for (CompiledShader compiledShader : this.shaderKeyCompCache.values()) {
+        for (CompiledShader compiledShader : this.shaderCompileCache.values()) {
             if (compiledShader != CompiledShader.INVALID_SHADER) {
                 compiledShader.close();
             }
         }
 
-        this.shaderKeyCompCache.clear();
+        this.shaderCompileCache.clear();
     }
 
     @Override
-    public List<String> getUsedGlCaps() {
-        return new ArrayList<>(this.usedGlCaps);
+    public List<String> getUsedGlCapabilities() {
+        return new ArrayList<>(this.usedGlCapabilities);
     }
 
     public FramebufferManager getFramebufferManager() {
-        return this.fbManager;
+        return this.framebufferManager;
     }
 
     protected CompiledShaderPipeline compileShaderPipelineCached(ShaderPipeline pipeline) {
-        return this.shaderPipelineCompCache.computeIfAbsent(pipeline, unused -> this.compileShaderPipeline(pipeline, this.defaultShaderSourceGetter));
+        return this.pipelineCompileCache.computeIfAbsent(pipeline, unused -> this.compileShaderPipeline(pipeline, this.defaultShaderSourceGetter));
     }
 
-    protected CompiledShader compileShader(Identifier which, Type type, Defines defines, BiFunction<Identifier, Type, String> sourceRetriever) {
-        GlBackend.ShaderKey shaderKey = new GlBackend.ShaderKey(which, type, defines);
-        return this.shaderKeyCompCache.computeIfAbsent(shaderKey, shaderKey2 -> this.compileShader(shaderKey, sourceRetriever));
+    protected CompiledShader compileShader(Identifier id, ShaderType type, Defines defines, BiFunction<Identifier, ShaderType, String> sourceRetriever) {
+        GlBackend.ShaderKey shaderKey = new GlBackend.ShaderKey(id, type, defines);
+        return this.shaderCompileCache.computeIfAbsent(shaderKey, key -> this.compileShader(shaderKey, sourceRetriever));
     }
 
-    public CompiledShaderPipeline compileShaderPipelineCached(ShaderPipeline shaderPipeline, @Nullable BiFunction<Identifier, Type, String> biFunction) {
-        BiFunction<Identifier, Type, String> biFunction2 = biFunction == null ? this.defaultShaderSourceGetter : biFunction;
-        return this.shaderPipelineCompCache.computeIfAbsent(shaderPipeline, unused -> this.compileShaderPipeline(shaderPipeline, biFunction2));
+    public CompiledShaderPipeline compileShaderPipelineCached(ShaderPipeline shaderPipeline, @Nullable BiFunction<Identifier, ShaderType, String> biFunction) {
+        BiFunction<Identifier, ShaderType, String> biFunction2 = biFunction == null ? this.defaultShaderSourceGetter : biFunction;
+        return this.pipelineCompileCache.computeIfAbsent(shaderPipeline, unused -> this.compileShaderPipeline(shaderPipeline, biFunction2));
     }
 
-    private CompiledShader compileShader(GlBackend.ShaderKey which, BiFunction<Identifier, Type, String> sourceRetriever) {
-        String string = sourceRetriever.apply(which.id, which.type);
+    private CompiledShader compileShader(GlBackend.ShaderKey key, BiFunction<Identifier, ShaderType, String> sourceRetriever) {
+        String string = sourceRetriever.apply(key.id, key.type);
         if (string == null) {
-            LOG.error("Couldn't find source for {} shader ({})", which.type, which.id);
+            LOGGER.error("Couldn't find source for {} shader ({})", key.type, key.id);
             return CompiledShader.INVALID_SHADER;
         } else {
-            String string2 = GlImportProcessor.addDefines(string, which.defines);
-            int i = GlStateManager.glCreateShader(GlConst.toGl(which.type));
+            String string2 = GlImportProcessor.addDefines(string, key.defines);
+            int i = GlStateManager.glCreateShader(GlConst.toGl(key.type));
             GlStateManager.glShaderSource(i, string2);
             GlStateManager.glCompileShader(i);
             if (GlStateManager.glGetShaderi(i, GlConst.GL_COMPILE_STATUS) == 0) {
                 String string3 = StringUtils.trim(GlStateManager.glGetShaderInfoLog(i, 32768));
-                LOG.error("Couldn't compile {} shader ({}): {}", which.type.getName(), which.id, string3);
+                LOGGER.error("Couldn't compile {} shader ({}): {}", key.type.getName(), key.id, string3);
                 return CompiledShader.INVALID_SHADER;
             } else {
-                CompiledShader compiledShader = new CompiledShader(i, which.id, which.type);
+                CompiledShader compiledShader = new CompiledShader(i, key.id, key.type);
                 this.debugLabelManager.labelCompiledShader(compiledShader);
                 return compiledShader;
             }
         }
     }
 
-    private CompiledShaderPipeline compileShaderPipeline(ShaderPipeline pipeline, BiFunction<Identifier, Type, String> shaderSourceGetter) {
-        CompiledShader compiledShader = this.compileShader(pipeline.getVertexShader(), Type.VERTEX, pipeline.getDefines(), shaderSourceGetter);
-        CompiledShader compiledShader2 = this.compileShader(pipeline.getFragmentShader(), Type.FRAGMENT, pipeline.getDefines(), shaderSourceGetter);
+    private CompiledShaderPipeline compileShaderPipeline(ShaderPipeline pipeline, BiFunction<Identifier, ShaderType, String> shaderSourceGetter) {
+        CompiledShader compiledShader = this.compileShader(pipeline.getVertexShader(), ShaderType.VERTEX, pipeline.getDefines(), shaderSourceGetter);
+        CompiledShader compiledShader2 = this.compileShader(pipeline.getFragmentShader(), ShaderType.FRAGMENT, pipeline.getDefines(), shaderSourceGetter);
         if (compiledShader == CompiledShader.INVALID_SHADER) {
-            LOG.error("Couldn't compile pipeline {}: vertex shader {} was invalid", pipeline.getId(), pipeline.getVertexShader());
+            LOGGER.error("Couldn't compile pipeline {}: vertex shader {} was invalid", pipeline.getId(), pipeline.getVertexShader());
             return new CompiledShaderPipeline(pipeline, ShaderProgram.INVALID);
         }
 
         if (compiledShader2 == CompiledShader.INVALID_SHADER) {
-            LOG.error("Couldn't compile pipeline {}: fragment shader {} was invalid", pipeline.getId(), pipeline.getFragmentShader());
+            LOGGER.error("Couldn't compile pipeline {}: fragment shader {} was invalid", pipeline.getId(), pipeline.getFragmentShader());
             return new CompiledShaderPipeline(pipeline, ShaderProgram.INVALID);
         }
 
@@ -282,7 +280,7 @@ public class GlBackend implements RenderBackend {
         try {
             shaderProgram = ShaderProgram.create(compiledShader, compiledShader2, pipeline.getFormat(), pipeline.getId().toString());
         } catch (ShaderLoader.LoadException loadException) {
-            LOG.error("Couldn't compile program for pipeline {}: {}", pipeline.getId(), loadException);
+            LOGGER.error("Couldn't compile program for pipeline {}: {}", pipeline.getId(), loadException);
             return new CompiledShaderPipeline(pipeline, ShaderProgram.INVALID);
         }
 
@@ -296,7 +294,7 @@ public class GlBackend implements RenderBackend {
     }
 
     @Environment(EnvType.CLIENT)
-    record ShaderKey(Identifier id, Type type, Defines defines) {
+    record ShaderKey(Identifier id, ShaderType type, Defines defines) {
         @Override
         public String toString() {
             String string = this.id + " (" + this.type + ")";

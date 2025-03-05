@@ -34,11 +34,11 @@ public class BlockRenderManager implements SynchronousResourceReloader {
     private final Supplier<LoadedBlockEntityModels> blockEntityModelsGetter;
     private final FluidRenderer fluidRenderer;
     private final Random random = Random.create();
-    private final List<BlockModelPart> field_57937 = new ArrayList<>();
+    private final List<BlockModelPart> parts = new ArrayList<>();
     private final BlockColors blockColors;
 
-    public BlockRenderManager(BlockModels blockModels, Supplier<LoadedBlockEntityModels> blockEntityModelsGetter, BlockColors blockColors) {
-        this.models = blockModels;
+    public BlockRenderManager(BlockModels models, Supplier<LoadedBlockEntityModels> blockEntityModelsGetter, BlockColors blockColors) {
+        this.models = models;
         this.blockEntityModelsGetter = blockEntityModelsGetter;
         this.blockColors = blockColors;
         this.blockModelRenderer = new BlockModelRenderer(this.blockColors);
@@ -49,21 +49,21 @@ public class BlockRenderManager implements SynchronousResourceReloader {
         return this.models;
     }
 
-    public void renderDamage(BlockState blockState, BlockPos blockPos, BlockRenderView world, MatrixStack matrixStack, VertexConsumer vertexConsumer) {
-        if (blockState.getRenderType() == BlockRenderType.MODEL) {
-            BlockStateModel blockStateModel = this.models.getModel(blockState);
-            this.random.setSeed(blockState.getRenderingSeed(blockPos));
-            this.field_57937.clear();
-            blockStateModel.addParts(this.random, this.field_57937);
-            this.blockModelRenderer.render(world, this.field_57937, blockState, blockPos, matrixStack, vertexConsumer, true, OverlayTexture.DEFAULT_UV);
+    public void renderDamage(BlockState state, BlockPos pos, BlockRenderView world, MatrixStack matrices, VertexConsumer vertexConsumer) {
+        if (state.getRenderType() == BlockRenderType.MODEL) {
+            BlockStateModel blockStateModel = this.models.getModel(state);
+            this.random.setSeed(state.getRenderingSeed(pos));
+            this.parts.clear();
+            blockStateModel.addParts(this.random, this.parts);
+            this.blockModelRenderer.render(world, this.parts, state, pos, matrices, vertexConsumer, true, OverlayTexture.DEFAULT_UV);
         }
     }
 
     public void renderBlock(
-        BlockState state, BlockPos pos, BlockRenderView world, MatrixStack matrices, VertexConsumer vertexConsumer, boolean cull, List<BlockModelPart> list
+        BlockState state, BlockPos pos, BlockRenderView world, MatrixStack matrices, VertexConsumer vertexConsumer, boolean cull, List<BlockModelPart> parts
     ) {
         try {
-            this.blockModelRenderer.render(world, list, state, pos, matrices, vertexConsumer, cull, OverlayTexture.DEFAULT_UV);
+            this.blockModelRenderer.render(world, parts, state, pos, matrices, vertexConsumer, cull, OverlayTexture.DEFAULT_UV);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Tesselating block in world");
             CrashReportSection crashReportSection = crashReport.addElement("Block being tesselated");

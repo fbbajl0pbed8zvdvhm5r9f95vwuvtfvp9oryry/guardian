@@ -83,7 +83,7 @@ public final class NbtByteArray implements AbstractNbtList {
     public String toString() {
         StringNbtWriter stringNbtWriter = new StringNbtWriter();
         stringNbtWriter.visitByteArray(this);
-        return stringNbtWriter.method_68659();
+        return stringNbtWriter.getString();
     }
 
     @Override

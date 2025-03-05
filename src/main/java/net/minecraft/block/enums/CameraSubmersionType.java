@@ -3,7 +3,7 @@ package net.minecraft.block.enums;
 /**
  * This class contains the various "fluids" and is used for camera rendering.
  * 
- * @see Camera#getSubmersionType()
+ * @see net.minecraft.client.render.Camera#getSubmersionType()
  */
 public enum CameraSubmersionType {
     LAVA,

@@ -40,7 +40,7 @@ public class GlTexture extends DrawableTexture {
     public int getOrCreateFramebuffer(FramebufferManager fbManager, @Nullable DrawableTexture depthTexture) {
         int i = depthTexture == null ? 0 : ((GlTexture)depthTexture).glId;
         return this.depthTexToFramebufferIdCache.computeIfAbsent(i, unused -> {
-            int j = fbManager.makeFramebuffer();
+            int j = fbManager.createFramebuffer();
             fbManager.setupFramebuffer(j, this.glId, i, 0, false);
             return j;
         });
@@ -79,7 +79,7 @@ public class GlTexture extends DrawableTexture {
     }
 
     @Override
-    public void setClamp(ClampedTexture u, ClampedTexture v) {
+    public void setClamp(TextureClampMode u, TextureClampMode v) {
         super.setClamp(u, v);
         this.needsReinit = true;
     }

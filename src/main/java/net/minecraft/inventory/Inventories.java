@@ -106,7 +106,7 @@ public class Inventories {
         NbtList nbtList = nbt.getListOrEmpty("Items");
 
         for (int i = 0; i < nbtList.size(); i++) {
-            NbtCompound nbtCompound = nbtList.getOrCreateCompound(i);
+            NbtCompound nbtCompound = nbtList.getCompoundOrEmpty(i);
             int j = nbtCompound.getByte("Slot", (byte)0) & 255;
             if (j >= 0 && j < stacks.size()) {
                 stacks.set(j, ItemStack.fromNbt(registries, nbtCompound).orElse(ItemStack.EMPTY));

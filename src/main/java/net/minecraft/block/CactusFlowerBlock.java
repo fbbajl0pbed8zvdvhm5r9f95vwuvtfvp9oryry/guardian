@@ -27,7 +27,7 @@ public class CactusFlowerBlock extends PlantBlock {
     @Override
     protected boolean canPlantOnTop(BlockState floor, BlockView world, BlockPos pos) {
         BlockState blockState = world.getBlockState(pos);
-        return blockState.isOf(Blocks.CACTUS) || blockState.isSideSolid(world, pos, Direction.UP, SideShapeType.CENTER);
+        return blockState.isOf(Blocks.CACTUS) || blockState.isOf(Blocks.FARMLAND) || blockState.isSideSolid(world, pos, Direction.UP, SideShapeType.CENTER);
     }
 }
 

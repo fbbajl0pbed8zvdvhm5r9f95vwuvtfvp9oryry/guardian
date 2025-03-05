@@ -10,8 +10,8 @@ public abstract class DrawableTexture implements AutoCloseable {
     private final int height;
     private final int mipLevels;
     private final String name;
-    protected ClampedTexture clampedU = ClampedTexture.REPEAT;
-    protected ClampedTexture clampedV = ClampedTexture.REPEAT;
+    protected TextureClampMode clampedU = TextureClampMode.REPEAT;
+    protected TextureClampMode clampedV = TextureClampMode.REPEAT;
     protected FilteredTexture nearFilter = FilteredTexture.NEAREST;
     protected FilteredTexture farFilter = FilteredTexture.LINEAR;
     protected boolean hasMipmap = true;
@@ -40,11 +40,11 @@ public abstract class DrawableTexture implements AutoCloseable {
         return this.type;
     }
 
-    public void setClamp(ClampedTexture uv) {
+    public void setClamp(TextureClampMode uv) {
         this.setClamp(uv, uv);
     }
 
-    public void setClamp(ClampedTexture u, ClampedTexture v) {
+    public void setClamp(TextureClampMode u, TextureClampMode v) {
         this.clampedU = u;
         this.clampedV = v;
     }

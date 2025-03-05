@@ -19,9 +19,7 @@ public class GlGpuBuffer extends GpuBuffer {
     protected final Supplier<String> debugLabelSupplier;
     protected final int id;
 
-    protected GlGpuBuffer(
-        DebugLabelManager debugLabelMgr, @Nullable Supplier<String> debugLabelSupplier, GlBufferTarget target, GlUsage usage, int size, int id
-    ) {
+    protected GlGpuBuffer(DebugLabelManager debugLabeler, @Nullable Supplier<String> debugLabelSupplier, GlBufferTarget target, GlUsage usage, int size, int id) {
         super(target, usage, size);
         this.debugLabelSupplier = debugLabelSupplier;
         this.id = id;
@@ -30,7 +28,7 @@ public class GlGpuBuffer extends GpuBuffer {
             GlStateManager._glBufferData(GlConst.toGl(target), size, GlConst.toGl(usage));
             POOL.malloc(id, size);
             this.hasData = true;
-            debugLabelMgr.labelGlGpuBuffer(this);
+            debugLabeler.labelGlGpuBuffer(this);
         }
     }
 
@@ -42,7 +40,7 @@ public class GlGpuBuffer extends GpuBuffer {
     }
 
     @Override
-    public boolean method_68668() {
+    public boolean isClosed() {
         return this.closed;
     }
 
