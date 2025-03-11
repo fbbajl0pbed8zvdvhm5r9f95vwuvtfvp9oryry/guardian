@@ -15,6 +15,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
 
 public record ClientboundPlayerChatPacket(
+    int globalIndex,
     UUID sender,
     int index,
     @Nullable MessageSignature signature,
@@ -29,6 +30,7 @@ public record ClientboundPlayerChatPacket(
 
     private ClientboundPlayerChatPacket(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
         this(
+            registryFriendlyByteBuf.readVarInt(),
             registryFriendlyByteBuf.readUUID(),
             registryFriendlyByteBuf.readVarInt(),
             registryFriendlyByteBuf.readNullable(MessageSignature::read),
@@ -40,6 +42,7 @@ public record ClientboundPlayerChatPacket(
     }
 
     private void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
+        registryFriendlyByteBuf.writeVarInt(this.globalIndex);
         registryFriendlyByteBuf.writeUUID(this.sender);
         registryFriendlyByteBuf.writeVarInt(this.index);
         registryFriendlyByteBuf.writeNullable(this.signature, MessageSignature::write);

@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer;
 
+import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -102,6 +103,8 @@ public class LightTexture implements AutoCloseable {
                 float r = clientLevel.dimensionType().ambientLight();
                 boolean bl = clientLevel.effects().forceBrightLightmap();
                 float s = this.minecraft.options.gamma().get().floatValue();
+                RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+                GpuBuffer gpuBuffer = autoStorageIndexBuffer.getBuffer(6);
 
                 try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(this.texture, OptionalInt.empty())) {
                     renderPass.setPipeline(RenderPipelines.LIGHTMAP);
@@ -115,8 +118,7 @@ public class LightTexture implements AutoCloseable {
                     renderPass.setUniform("DarkenWorldFactor", this.renderer.getDarkenWorldAmount(f));
                     renderPass.setUniform("BrightnessFactor", Math.max(0.0F, s - k));
                     renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
-                    RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-                    renderPass.setIndexBuffer(autoStorageIndexBuffer.getBuffer(6), autoStorageIndexBuffer.type());
+                    renderPass.setIndexBuffer(gpuBuffer, autoStorageIndexBuffer.type());
                     renderPass.drawIndexed(0, 6);
                 }
 

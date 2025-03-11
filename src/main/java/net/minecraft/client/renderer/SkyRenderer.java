@@ -204,13 +204,14 @@ public class SkyRenderer implements AutoCloseable {
         RenderPipeline renderPipeline = RenderPipelines.STARS;
         GpuTexture gpuTexture = Minecraft.getInstance().getMainRenderTarget().getColorTexture();
         GpuTexture gpuTexture2 = Minecraft.getInstance().getMainRenderTarget().getDepthTexture();
+        GpuBuffer gpuBuffer = this.starIndices.getBuffer(9000);
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
                 .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
             renderPass.setPipeline(renderPipeline);
             renderPass.setVertexBuffer(0, this.starBuffer);
-            renderPass.setIndexBuffer(this.starIndices.getBuffer(9000), this.starIndices.type());
+            renderPass.setIndexBuffer(gpuBuffer, this.starIndices.type());
             renderPass.drawIndexed(0, 9000);
         }
 
@@ -286,6 +287,7 @@ public class SkyRenderer implements AutoCloseable {
         AbstractTexture abstractTexture = textureManager.getTexture(END_SKY_LOCATION);
         abstractTexture.setFilter(TriState.FALSE, false);
         RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+        GpuBuffer gpuBuffer = autoStorageIndexBuffer.getBuffer(36);
         GpuTexture gpuTexture = Minecraft.getInstance().getMainRenderTarget().getColorTexture();
         GpuTexture gpuTexture2 = Minecraft.getInstance().getMainRenderTarget().getDepthTexture();
 
@@ -295,7 +297,7 @@ public class SkyRenderer implements AutoCloseable {
             renderPass.setPipeline(RenderPipelines.END_SKY);
             renderPass.bindSampler("Sampler0", abstractTexture.getTexture());
             renderPass.setVertexBuffer(0, this.endSkyBuffer);
-            renderPass.setIndexBuffer(autoStorageIndexBuffer.getBuffer(36), autoStorageIndexBuffer.type());
+            renderPass.setIndexBuffer(gpuBuffer, autoStorageIndexBuffer.type());
             renderPass.drawIndexed(0, 36);
         }
     }

@@ -6,11 +6,11 @@ import com.mojang.brigadier.ImmutableStringReader;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Dynamic;
-import com.mojang.serialization.JavaOps;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.Util;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Unit;
 import net.minecraft.util.parsing.packrat.Atom;
@@ -123,7 +123,7 @@ public class ComponentPredicateParser {
         );
         dictionary.put(atom11, new ComponentPredicateParser.ComponentLookupRule<>(namedRule, context));
         dictionary.put(atom12, new ComponentPredicateParser.PredicateLookupRule<>(namedRule, context));
-        dictionary.put(atom14, new TagParseRule<>(JavaOps.INSTANCE));
+        dictionary.put(atom14, new TagParseRule<>(NbtOps.INSTANCE));
         return new Grammar<>(dictionary, namedRule2);
     }
 

@@ -4,12 +4,7 @@ import com.mojang.blaze3d.GpuOutOfMemoryException;
 import com.mojang.blaze3d.buffers.BufferType;
 import com.mojang.blaze3d.buffers.BufferUsage;
 import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.opengl.dsa.CoreDsa;
-import com.mojang.blaze3d.opengl.dsa.DirectStateAccess;
-import com.mojang.blaze3d.opengl.dsa.EmulatedDsa;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.GlConst;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.preprocessor.GlslPreprocessor;
 import com.mojang.blaze3d.shaders.ShaderType;
 import com.mojang.blaze3d.systems.CommandEncoder;
@@ -68,14 +63,8 @@ public class GlDevice implements GpuDevice {
         this.debugLog = GlDebug.enableDebugCallback(i, bl, this.enabledExtensions);
         this.debugLabels = GlDebugLabel.create(gLCapabilities, bl2, this.enabledExtensions);
         this.vertexArrayCache = VertexArrayCache.create(gLCapabilities, this.debugLabels, this.enabledExtensions);
+        this.directStateAccess = DirectStateAccess.create(gLCapabilities, this.enabledExtensions);
         this.maxSupportedTextureSize = j;
-        if (gLCapabilities.GL_ARB_direct_state_access && USE_GL_ARB_direct_state_access) {
-            this.enabledExtensions.add("GL_ARB_direct_state_access");
-            this.directStateAccess = new CoreDsa();
-        } else {
-            this.directStateAccess = new EmulatedDsa();
-        }
-
         this.defaultShaderSource = biFunction;
         this.encoder = new GlCommandEncoder(this);
     }
@@ -136,11 +125,19 @@ public class GlDevice implements GpuDevice {
 
     @Override
     public GpuBuffer createBuffer(@Nullable Supplier<String> supplier, BufferType bufferType, BufferUsage bufferUsage, int i) {
-        return new GlBuffer(this.debugLabels, supplier, bufferType, bufferUsage, i, GlStateManager._glGenBuffers());
+        if (i <= 0) {
+            throw new IllegalArgumentException("Buffer size must be greater than zero");
+        } else {
+            return new GlBuffer(this.debugLabels, supplier, bufferType, bufferUsage, i, GlStateManager._glGenBuffers());
+        }
     }
 
     @Override
     public GpuBuffer createBuffer(@Nullable Supplier<String> supplier, BufferType bufferType, BufferUsage bufferUsage, ByteBuffer byteBuffer) {
+        if (!byteBuffer.hasRemaining()) {
+            throw new IllegalArgumentException("Buffer source must not be empty");
+        }
+
         GlBuffer glBuffer = new GlBuffer(this.debugLabels, supplier, bufferType, bufferUsage, byteBuffer.remaining(), GlStateManager._glGenBuffers());
         this.encoder.writeToBuffer(glBuffer, byteBuffer, 0);
         return glBuffer;
@@ -226,6 +223,11 @@ public class GlDevice implements GpuDevice {
     @Override
     public List<String> getEnabledExtensions() {
         return new ArrayList<>(this.enabledExtensions);
+    }
+
+    @Override
+    public void close() {
+        this.clearPipelineCache();
     }
 
     public DirectStateAccess directStateAccess() {

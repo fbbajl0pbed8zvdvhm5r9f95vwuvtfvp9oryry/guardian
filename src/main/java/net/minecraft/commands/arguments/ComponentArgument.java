@@ -3,14 +3,16 @@ package net.minecraft.commands.arguments;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
-import com.mojang.serialization.JavaOps;
+import com.mojang.serialization.DynamicOps;
 import java.util.Arrays;
 import java.util.Collection;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.SnbtGrammar;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.ComponentUtils;
@@ -23,10 +25,11 @@ public class ComponentArgument extends ParserBasedArgument<Component> {
     public static final DynamicCommandExceptionType ERROR_INVALID_COMPONENT = new DynamicCommandExceptionType(
         object -> Component.translatableEscape("argument.component.invalid", object)
     );
-    private static final CommandArgumentParser<Object> TAG_PARSER = SnbtGrammar.createParser(JavaOps.INSTANCE);
+    private static final DynamicOps<Tag> OPS = NbtOps.INSTANCE;
+    private static final CommandArgumentParser<Tag> TAG_PARSER = SnbtGrammar.createParser(OPS);
 
     private ComponentArgument(HolderLookup.Provider provider) {
-        super(TAG_PARSER.withCodec(provider.createSerializationContext(JavaOps.INSTANCE), TAG_PARSER, ComponentSerialization.CODEC, ERROR_INVALID_COMPONENT));
+        super(TAG_PARSER.withCodec(provider.createSerializationContext(OPS), TAG_PARSER, ComponentSerialization.CODEC, ERROR_INVALID_COMPONENT));
     }
 
     public static Component getRawComponent(CommandContext<CommandSourceStack> commandContext, String string) {

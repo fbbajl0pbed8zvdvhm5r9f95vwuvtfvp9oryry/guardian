@@ -5,8 +5,6 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.DepthTestFunction;
-import com.mojang.blaze3d.platform.GlConst;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.CommandEncoder;
@@ -63,6 +61,14 @@ public class GlCommandEncoder implements CommandEncoder {
             LOGGER.warn("Depth clear value was provided but no depth texture is being used");
         }
 
+        if (gpuTexture.isClosed()) {
+            throw new IllegalStateException("Color texture is closed");
+        }
+
+        if (gpuTexture2 != null && gpuTexture2.isClosed()) {
+            throw new IllegalStateException("Depth texture is closed");
+        }
+
         this.inRenderPass = true;
         int i = ((GlTexture)gpuTexture).getFbo(this.device.directStateAccess(), gpuTexture2);
         GlStateManager._glBindFramebuffer(36160, i);
@@ -100,11 +106,16 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalStateException("Trying to clear a non-color texture as color");
         }
 
-        this.device.directStateAccess().bindFrameBufferTextures(this.drawFbo, ((GlTexture)gpuTexture).id, 0, 0, true);
+        if (gpuTexture.isClosed()) {
+            throw new IllegalStateException("Color texture is closed");
+        }
+
+        this.device.directStateAccess().bindFrameBufferTextures(this.drawFbo, ((GlTexture)gpuTexture).id, 0, 0, 36160);
         GL11.glClearColor(ARGB.redFloat(i), ARGB.greenFloat(i), ARGB.blueFloat(i), ARGB.alphaFloat(i));
         GlStateManager._disableScissorTest();
         GlStateManager._colorMask(true, true, true, true);
         GlStateManager._clear(16384);
+        GlStateManager._glFramebufferTexture2D(36160, 36064, 3553, 0, 0);
         GlStateManager._glBindFramebuffer(36160, 0);
     }
 
@@ -120,6 +131,14 @@ public class GlCommandEncoder implements CommandEncoder {
 
         if (!gpuTexture2.getFormat().hasDepthAspect()) {
             throw new IllegalStateException("Trying to clear a non-depth texture as depth");
+        }
+
+        if (gpuTexture.isClosed()) {
+            throw new IllegalStateException("Color texture is closed");
+        }
+
+        if (gpuTexture2.isClosed()) {
+            throw new IllegalStateException("Depth texture is closed");
         }
 
         int j = ((GlTexture)gpuTexture).getFbo(this.device.directStateAccess(), gpuTexture2);
@@ -143,18 +162,27 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalStateException("Trying to clear a non-depth texture as depth");
         }
 
-        this.device.directStateAccess().bindFrameBufferTextures(this.drawFbo, 0, ((GlTexture)gpuTexture).id, 0, true);
+        if (gpuTexture.isClosed()) {
+            throw new IllegalStateException("Depth texture is closed");
+        }
+
+        this.device.directStateAccess().bindFrameBufferTextures(this.drawFbo, 0, ((GlTexture)gpuTexture).id, 0, 36160);
         GL11.glDrawBuffer(0);
         GL11.glClearDepth(d);
         GlStateManager._depthMask(true);
         GlStateManager._disableScissorTest();
         GlStateManager._clear(256);
         GL11.glDrawBuffer(36064);
+        GlStateManager._glFramebufferTexture2D(36160, 36096, 3553, 0, 0);
         GlStateManager._glBindFramebuffer(36160, 0);
     }
 
     @Override
     public void writeToBuffer(GpuBuffer gpuBuffer, ByteBuffer byteBuffer, int i) {
+        if (this.inRenderPass) {
+            throw new IllegalStateException("Close the existing render pass before performing additional commands");
+        }
+
         GlBuffer glBuffer = (GlBuffer)gpuBuffer;
         if (glBuffer.closed) {
             throw new IllegalStateException("Buffer already closed");
@@ -201,29 +229,33 @@ public class GlCommandEncoder implements CommandEncoder {
 
     @Override
     public GpuBuffer.ReadView readBuffer(GpuBuffer gpuBuffer, int i, int j) {
-        GlBuffer glBuffer = (GlBuffer)gpuBuffer;
-        if (glBuffer.closed) {
-            throw new IllegalStateException("Buffer already closed");
-        } else if (!glBuffer.usage().isReadable()) {
-            throw new IllegalStateException("Buffer is not readable");
-        } else if (i + j > glBuffer.size) {
-            throw new IllegalArgumentException(
-                "Cannot read more data than this buffer can hold (attempting to read "
-                    + j
-                    + " bytes at offset "
-                    + i
-                    + " from "
-                    + glBuffer.size
-                    + " size buffer)"
-            );
+        if (this.inRenderPass) {
+            throw new IllegalStateException("Close the existing render pass before performing additional commands");
         } else {
-            GlStateManager.clearGlErrors();
-            GlStateManager._glBindBuffer(GlConst.toGl(glBuffer.type()), glBuffer.handle);
-            ByteBuffer byteBuffer = GlStateManager._glMapBufferRange(GlConst.toGl(glBuffer.type()), i, j, 1);
-            if (byteBuffer == null) {
-                throw new IllegalStateException("Can't read buffer, opengl error " + GlStateManager._getError());
+            GlBuffer glBuffer = (GlBuffer)gpuBuffer;
+            if (glBuffer.closed) {
+                throw new IllegalStateException("Buffer already closed");
+            } else if (!glBuffer.usage().isReadable()) {
+                throw new IllegalStateException("Buffer is not readable");
+            } else if (i + j > glBuffer.size) {
+                throw new IllegalArgumentException(
+                    "Cannot read more data than this buffer can hold (attempting to read "
+                        + j
+                        + " bytes at offset "
+                        + i
+                        + " from "
+                        + glBuffer.size
+                        + " size buffer)"
+                );
             } else {
-                return new GlBuffer.ReadView(GlConst.toGl(glBuffer.type()), byteBuffer);
+                GlStateManager.clearGlErrors();
+                GlStateManager._glBindBuffer(GlConst.toGl(glBuffer.type()), glBuffer.handle);
+                ByteBuffer byteBuffer = GlStateManager._glMapBufferRange(GlConst.toGl(glBuffer.type()), i, j, 1);
+                if (byteBuffer == null) {
+                    throw new IllegalStateException("Can't read buffer, opengl error " + GlStateManager._getError());
+                } else {
+                    return new GlBuffer.ReadView(GlConst.toGl(glBuffer.type()), byteBuffer);
+                }
             }
         }
     }
@@ -232,17 +264,25 @@ public class GlCommandEncoder implements CommandEncoder {
     public void writeToTexture(GpuTexture gpuTexture, NativeImage nativeImage) {
         int i = gpuTexture.getWidth(0);
         int j = gpuTexture.getHeight(0);
-        if (nativeImage.getWidth() == i && nativeImage.getHeight() == j) {
-            this.writeToTexture(gpuTexture, nativeImage, 0, 0, 0, i, j, 0, 0);
-        } else {
+        if (nativeImage.getWidth() != i || nativeImage.getHeight() != j) {
             throw new IllegalArgumentException(
                 "Cannot replace texture of size " + i + "x" + j + " with image of size " + nativeImage.getWidth() + "x" + nativeImage.getHeight()
             );
         }
+
+        if (gpuTexture.isClosed()) {
+            throw new IllegalStateException("Destination texture is closed");
+        }
+
+        this.writeToTexture(gpuTexture, nativeImage, 0, 0, 0, i, j, 0, 0);
     }
 
     @Override
     public void writeToTexture(GpuTexture gpuTexture, NativeImage nativeImage, int i, int j, int k, int l, int m, int n, int o) {
+        if (this.inRenderPass) {
+            throw new IllegalStateException("Close the existing render pass before performing additional commands");
+        }
+
         if (i >= 0 && i < gpuTexture.getMipLevels()) {
             if (n + l > nativeImage.getWidth() || o + m > nativeImage.getHeight()) {
                 throw new IllegalArgumentException(
@@ -261,14 +301,7 @@ public class GlCommandEncoder implements CommandEncoder {
                 );
             }
 
-            if (j + l <= gpuTexture.getWidth(i) && k + m <= gpuTexture.getHeight(i)) {
-                GlStateManager._bindTexture(((GlTexture)gpuTexture).id);
-                GlStateManager._pixelStore(3314, nativeImage.getWidth());
-                GlStateManager._pixelStore(3316, n);
-                GlStateManager._pixelStore(3315, o);
-                GlStateManager._pixelStore(3317, nativeImage.format().components());
-                GlStateManager._texSubImage2D(3553, i, j, k, l, m, GlConst.toGl(nativeImage.format()), 5121, nativeImage.getPointer());
-            } else {
+            if (j + l > gpuTexture.getWidth(i) || k + m > gpuTexture.getHeight(i)) {
                 throw new IllegalArgumentException(
                     "Dest texture ("
                         + l
@@ -287,6 +320,17 @@ public class GlCommandEncoder implements CommandEncoder {
                         + ")"
                 );
             }
+
+            if (gpuTexture.isClosed()) {
+                throw new IllegalStateException("Destination texture is closed");
+            }
+
+            GlStateManager._bindTexture(((GlTexture)gpuTexture).id);
+            GlStateManager._pixelStore(3314, nativeImage.getWidth());
+            GlStateManager._pixelStore(3316, n);
+            GlStateManager._pixelStore(3315, o);
+            GlStateManager._pixelStore(3317, nativeImage.format().components());
+            GlStateManager._texSubImage2D(3553, i, j, k, l, m, GlConst.toGl(nativeImage.format()), 5121, nativeImage.getPointer());
         } else {
             throw new IllegalArgumentException("Invalid mipLevel " + i + ", must be >= 0 and < " + gpuTexture.getMipLevels());
         }
@@ -294,6 +338,10 @@ public class GlCommandEncoder implements CommandEncoder {
 
     @Override
     public void writeToTexture(GpuTexture gpuTexture, IntBuffer intBuffer, NativeImage.Format format, int i, int j, int k, int l, int m) {
+        if (this.inRenderPass) {
+            throw new IllegalStateException("Close the existing render pass before performing additional commands");
+        }
+
         if (i >= 0 && i < gpuTexture.getMipLevels()) {
             if (l * m > intBuffer.remaining()) {
                 throw new IllegalArgumentException(
@@ -301,14 +349,7 @@ public class GlCommandEncoder implements CommandEncoder {
                 );
             }
 
-            if (j + l <= gpuTexture.getWidth(i) && k + m <= gpuTexture.getHeight(i)) {
-                GlStateManager._bindTexture(((GlTexture)gpuTexture).id);
-                GlStateManager._pixelStore(3314, l);
-                GlStateManager._pixelStore(3316, 0);
-                GlStateManager._pixelStore(3315, 0);
-                GlStateManager._pixelStore(3317, format.components());
-                GlStateManager._texSubImage2D(3553, i, j, k, l, m, GlConst.toGl(format), 5121, intBuffer);
-            } else {
+            if (j + l > gpuTexture.getWidth(i) || k + m > gpuTexture.getHeight(i)) {
                 throw new IllegalArgumentException(
                     "Dest texture ("
                         + gpuTexture.getWidth(i)
@@ -324,6 +365,17 @@ public class GlCommandEncoder implements CommandEncoder {
                         + k
                 );
             }
+
+            if (gpuTexture.isClosed()) {
+                throw new IllegalStateException("Destination texture is closed");
+            }
+
+            GlStateManager._bindTexture(((GlTexture)gpuTexture).id);
+            GlStateManager._pixelStore(3314, l);
+            GlStateManager._pixelStore(3316, 0);
+            GlStateManager._pixelStore(3315, 0);
+            GlStateManager._pixelStore(3317, format.components());
+            GlStateManager._texSubImage2D(3553, i, j, k, l, m, GlConst.toGl(format), 5121, intBuffer);
         } else {
             throw new IllegalArgumentException("Invalid mipLevel, must be >= 0 and < " + gpuTexture.getMipLevels());
         }
@@ -364,21 +416,7 @@ public class GlCommandEncoder implements CommandEncoder {
                 throw new IllegalArgumentException("Buffer of type " + gpuBuffer.type() + " cannot be used to retrieve a texture");
             }
 
-            if (k + m <= gpuTexture.getWidth(j) && l + n <= gpuTexture.getHeight(j)) {
-                GlStateManager.clearGlErrors();
-                GlStateManager._glBindFramebuffer(36008, this.readFbo);
-                GlStateManager._glBindBuffer(GlConst.toGl(gpuBuffer.type()), ((GlBuffer)gpuBuffer).handle);
-                GlStateManager._glFramebufferTexture2D(36008, 36064, 3553, ((GlTexture)gpuTexture).glId(), j);
-                GlStateManager._pixelStore(3330, m);
-                GlStateManager._readPixels(k, l, m, n, GlConst.toGlExternalId(gpuTexture.getFormat()), GlConst.toGlType(gpuTexture.getFormat()), i);
-                RenderSystem.queueFencedTask(runnable);
-                GlStateManager._glBindFramebuffer(36008, 0);
-                GlStateManager._glBindBuffer(GlConst.toGl(gpuBuffer.type()), 0);
-                int o = GlStateManager._getError();
-                if (o != 0) {
-                    throw new IllegalStateException("Couldn't perform copyTobuffer for texture " + gpuTexture.getLabel() + ": GL error " + o);
-                }
-            } else {
+            if (k + m > gpuTexture.getWidth(j) || l + n > gpuTexture.getHeight(j)) {
                 throw new IllegalArgumentException(
                     "Copy source texture ("
                         + gpuTexture.getWidth(j)
@@ -393,6 +431,28 @@ public class GlCommandEncoder implements CommandEncoder {
                         + ","
                         + l
                 );
+            }
+
+            if (gpuTexture.isClosed()) {
+                throw new IllegalStateException("Source texture is closed");
+            }
+
+            if (gpuBuffer.isClosed()) {
+                throw new IllegalStateException("Destination buffer is closed");
+            }
+
+            GlStateManager.clearGlErrors();
+            this.device.directStateAccess().bindFrameBufferTextures(this.readFbo, ((GlTexture)gpuTexture).glId(), 0, j, 36008);
+            GlStateManager._glBindBuffer(GlConst.toGl(gpuBuffer.type()), ((GlBuffer)gpuBuffer).handle);
+            GlStateManager._pixelStore(3330, m);
+            GlStateManager._readPixels(k, l, m, n, GlConst.toGlExternalId(gpuTexture.getFormat()), GlConst.toGlType(gpuTexture.getFormat()), i);
+            RenderSystem.queueFencedTask(runnable);
+            GlStateManager._glFramebufferTexture2D(36008, 36064, 3553, 0, j);
+            GlStateManager._glBindFramebuffer(36008, 0);
+            GlStateManager._glBindBuffer(GlConst.toGl(gpuBuffer.type()), 0);
+            int o = GlStateManager._getError();
+            if (o != 0) {
+                throw new IllegalStateException("Couldn't perform copyTobuffer for texture " + gpuTexture.getLabel() + ": GL error " + o);
             }
         } else {
             throw new IllegalArgumentException("Invalid mipLevel " + j + ", must be >= 0 and < " + gpuTexture.getMipLevels());
@@ -423,24 +483,7 @@ public class GlCommandEncoder implements CommandEncoder {
                 );
             }
 
-            if (l + n <= gpuTexture.getWidth(i) && m + o <= gpuTexture.getHeight(i)) {
-                GlStateManager.clearGlErrors();
-                GlStateManager._disableScissorTest();
-                GlStateManager._glBindFramebuffer(36008, this.readFbo);
-                GlStateManager._glBindFramebuffer(36009, this.drawFbo);
-                boolean bl = gpuTexture.getFormat().hasDepthAspect();
-                GlStateManager._glFramebufferTexture2D(36008, bl ? 36096 : 36064, 3553, ((GlTexture)gpuTexture).glId(), i);
-                GlStateManager._glFramebufferTexture2D(36009, bl ? 36096 : 36064, 3553, ((GlTexture)gpuTexture2).glId(), i);
-                GlStateManager._glBlitFrameBuffer(l, m, n, o, j, k, n, o, bl ? 256 : 16384, 9728);
-                GlStateManager._glBindFramebuffer(36008, 0);
-                GlStateManager._glBindFramebuffer(36009, 0);
-                int p = GlStateManager._getError();
-                if (p != 0) {
-                    throw new IllegalStateException(
-                        "Couldn't perform copyToTexture for texture " + gpuTexture.getLabel() + " to " + gpuTexture2.getLabel() + ": GL error " + p
-                    );
-                }
-            } else {
+            if (l + n > gpuTexture.getWidth(i) || m + o > gpuTexture.getHeight(i)) {
                 throw new IllegalArgumentException(
                     "Source texture ("
                         + gpuTexture.getWidth(i)
@@ -456,6 +499,29 @@ public class GlCommandEncoder implements CommandEncoder {
                         + m
                 );
             }
+
+            if (gpuTexture.isClosed()) {
+                throw new IllegalStateException("Source texture is closed");
+            }
+
+            if (gpuTexture2.isClosed()) {
+                throw new IllegalStateException("Destination texture is closed");
+            }
+
+            GlStateManager.clearGlErrors();
+            GlStateManager._disableScissorTest();
+            boolean bl = gpuTexture.getFormat().hasDepthAspect();
+            int p = ((GlTexture)gpuTexture).glId();
+            int q = ((GlTexture)gpuTexture2).glId();
+            this.device.directStateAccess().bindFrameBufferTextures(this.readFbo, bl ? 0 : p, bl ? p : 0, 0, 0);
+            this.device.directStateAccess().bindFrameBufferTextures(this.drawFbo, bl ? 0 : q, bl ? q : 0, 0, 0);
+            this.device.directStateAccess().blitFrameBuffers(this.readFbo, this.drawFbo, l, m, n, o, j, k, n, o, bl ? 256 : 16384, 9728);
+            int r = GlStateManager._getError();
+            if (r != 0) {
+                throw new IllegalStateException(
+                    "Couldn't perform copyToTexture for texture " + gpuTexture.getLabel() + " to " + gpuTexture2.getLabel() + ": GL error " + r
+                );
+            }
         } else {
             throw new IllegalArgumentException(
                 "Invalid mipLevel " + i + ", must be >= 0 and < " + gpuTexture.getMipLevels() + " and < " + gpuTexture2.getMipLevels()
@@ -469,30 +535,49 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalStateException("Close the existing render pass before performing additional commands");
         }
 
+        if (!gpuTexture.getFormat().hasColorAspect()) {
+            throw new IllegalStateException("Cannot present a non-color texture!");
+        }
+
         GlStateManager._disableScissorTest();
         GlStateManager._viewport(0, 0, gpuTexture.getWidth(0), gpuTexture.getHeight(0));
         GlStateManager._depthMask(true);
         GlStateManager._colorMask(true, true, true, true);
-        GlStateManager._glBindFramebuffer(36008, this.drawFbo);
-        GlStateManager._glFramebufferTexture2D(36008, 36064, 3553, ((GlTexture)gpuTexture).glId(), 0);
-        GlStateManager._glBlitFrameBuffer(
-            0, 0, gpuTexture.getWidth(0), gpuTexture.getHeight(0), 0, 0, gpuTexture.getWidth(0), gpuTexture.getHeight(0), 16384, 9728
-        );
-        GlStateManager._glBindFramebuffer(36008, 0);
+        this.device.directStateAccess().bindFrameBufferTextures(this.drawFbo, ((GlTexture)gpuTexture).glId(), 0, 0, 0);
+        this.device
+            .directStateAccess()
+            .blitFrameBuffers(
+                this.drawFbo, 0, 0, 0, gpuTexture.getWidth(0), gpuTexture.getHeight(0), 0, 0, gpuTexture.getWidth(0), gpuTexture.getHeight(0), 16384, 9728
+            );
     }
 
-    protected void executeDrawMultiple(GlRenderPass glRenderPass, Collection<RenderPass.Draw> collection) {
+    protected void executeDrawMultiple(
+        GlRenderPass glRenderPass, Collection<RenderPass.Draw> collection, @Nullable GpuBuffer gpuBuffer, @Nullable VertexFormat.IndexType indexType
+    ) {
         if (this.trySetup(glRenderPass)) {
+            if (indexType == null) {
+                indexType = VertexFormat.IndexType.SHORT;
+            }
+
             for (RenderPass.Draw draw : collection) {
-                glRenderPass.setIndexBuffer(draw.indexBuffer(), draw.indexType());
+                VertexFormat.IndexType indexType2 = draw.indexType() == null ? indexType : draw.indexType();
+                glRenderPass.setIndexBuffer(draw.indexBuffer() == null ? gpuBuffer : draw.indexBuffer(), indexType2);
                 glRenderPass.setVertexBuffer(draw.slot(), draw.vertexBuffer());
                 if (GlRenderPass.VALIDATION) {
                     if (glRenderPass.indexBuffer == null) {
                         throw new IllegalStateException("Missing index buffer");
                     }
 
+                    if (glRenderPass.indexBuffer.isClosed()) {
+                        throw new IllegalStateException("Index buffer has been closed!");
+                    }
+
                     if (glRenderPass.vertexBuffers[0] == null) {
                         throw new IllegalStateException("Missing vertex buffer at slot 0");
+                    }
+
+                    if (glRenderPass.vertexBuffers[0].isClosed()) {
+                        throw new IllegalStateException("Vertex buffer at slot 0 has been closed!");
                     }
                 }
 
@@ -507,7 +592,7 @@ public class GlCommandEncoder implements CommandEncoder {
                     });
                 }
 
-                this.drawFromBuffers(glRenderPass, draw.firstIndex(), draw.indexCount(), draw.indexType(), glRenderPass.pipeline);
+                this.drawFromBuffers(glRenderPass, draw.firstIndex(), draw.indexCount(), indexType2, glRenderPass.pipeline);
             }
         }
     }
@@ -515,12 +600,22 @@ public class GlCommandEncoder implements CommandEncoder {
     protected void executeDraw(GlRenderPass glRenderPass, int i, int j, @Nullable VertexFormat.IndexType indexType) {
         if (this.trySetup(glRenderPass)) {
             if (GlRenderPass.VALIDATION) {
-                if (glRenderPass.indexBuffer == null && indexType != null) {
-                    throw new IllegalStateException("Missing index buffer");
+                if (indexType != null) {
+                    if (glRenderPass.indexBuffer == null) {
+                        throw new IllegalStateException("Missing index buffer");
+                    }
+
+                    if (glRenderPass.indexBuffer.isClosed()) {
+                        throw new IllegalStateException("Index buffer has been closed!");
+                    }
                 }
 
                 if (glRenderPass.vertexBuffers[0] == null) {
                     throw new IllegalStateException("Missing vertex buffer at slot 0");
+                }
+
+                if (glRenderPass.vertexBuffers[0].isClosed()) {
+                    throw new IllegalStateException("Vertex buffer at slot 0 has been closed!");
                 }
             }
 
@@ -558,6 +653,10 @@ public class GlCommandEncoder implements CommandEncoder {
             for (String string : glRenderPass.pipeline.program().getSamplers()) {
                 if (!glRenderPass.samplers.containsKey(string)) {
                     throw new IllegalStateException("Missing sampler " + string);
+                }
+
+                if (glRenderPass.samplers.get(string).isClosed()) {
+                    throw new IllegalStateException("Sampler " + string + " has been closed!");
                 }
             }
 
@@ -603,7 +702,7 @@ public class GlCommandEncoder implements CommandEncoder {
                 if (bl || glRenderPass.dirtySamplers.contains(string2)) {
                     int j = intList.getInt(i);
                     Uniform.uploadInteger(j, i);
-                    RenderSystem.activeTexture(33984 + i);
+                    GlStateManager._activeTexture(33984 + i);
                 }
 
                 GlStateManager._bindTexture(glTexture.glId());

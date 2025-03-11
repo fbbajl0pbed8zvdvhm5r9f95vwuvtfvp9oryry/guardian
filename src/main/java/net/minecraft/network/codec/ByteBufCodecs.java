@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.UUID;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
@@ -471,6 +472,43 @@ public interface ByteBufCodecs {
                 });
             }
         };
+    }
+
+    static <B extends ByteBuf, V> StreamCodec.CodecOperation<B, V, V> lengthPrefixed(int i, BiFunction<B, ByteBuf, B> biFunction) {
+        return streamCodec -> new StreamCodec<B, V>() {
+            public V decode(B byteBuf) {
+                int ix = VarInt.read(byteBuf);
+                if (ix > i) {
+                    throw new DecoderException("Buffer size " + ix + " is larger than allowed limit of " + i);
+                }
+
+                int j = byteBuf.readerIndex();
+                B byteBuf2 = (B)((ByteBuf)biFunction.apply(byteBuf, byteBuf.slice(j, ix)));
+                byteBuf.readerIndex(j + ix);
+                return (V)streamCodec.decode(byteBuf2);
+            }
+
+            public void encode(B byteBuf, V object) {
+                B byteBuf2 = (B)((ByteBuf)biFunction.apply(byteBuf, byteBuf.alloc().buffer()));
+
+                try {
+                    streamCodec.encode(byteBuf2, object);
+                    int ix = byteBuf2.readableBytes();
+                    if (ix > i) {
+                        throw new EncoderException("Buffer size " + ix + " is  larger than allowed limit of " + i);
+                    }
+
+                    VarInt.write(byteBuf, ix);
+                    byteBuf.writeBytes(byteBuf2);
+                } finally {
+                    byteBuf2.release();
+                }
+            }
+        };
+    }
+
+    static <V> StreamCodec.CodecOperation<RegistryFriendlyByteBuf, V, V> lengthPrefixed(int i) {
+        return lengthPrefixed(i, (registryFriendlyByteBuf, byteBuf) -> new RegistryFriendlyByteBuf(byteBuf, registryFriendlyByteBuf.registryAccess()));
     }
 
     static <T> StreamCodec<ByteBuf, T> idMapper(final IntFunction<T> intFunction, final ToIntFunction<T> toIntFunction) {

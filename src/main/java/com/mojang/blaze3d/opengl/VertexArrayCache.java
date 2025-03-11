@@ -1,7 +1,5 @@
 package com.mojang.blaze3d.opengl;
 
-import com.mojang.blaze3d.platform.GlConst;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import java.util.HashMap;
@@ -132,7 +130,11 @@ public abstract class VertexArrayCache {
                         case UV:
                             if (vertexFormatElement.type() == VertexFormatElement.Type.FLOAT) {
                                 ARBVertexAttribBinding.glVertexAttribFormat(
-                                    j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), true, vertexFormat.getOffset(vertexFormatElement)
+                                    j,
+                                    vertexFormatElement.count(),
+                                    GlConst.toGl(vertexFormatElement.type()),
+                                    false,
+                                    vertexFormat.getOffset(vertexFormatElement)
                                 );
                             } else {
                                 ARBVertexAttribBinding.glVertexAttribIFormat(

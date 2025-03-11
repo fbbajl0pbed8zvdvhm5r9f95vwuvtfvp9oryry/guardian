@@ -3,6 +3,7 @@ package net.minecraft.client.multiplayer;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import com.google.common.hash.HashCode;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
@@ -73,6 +74,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.Connection;
+import net.minecraft.network.HashedPatchMap;
 import net.minecraft.network.TickablePacketListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.LastSeenMessagesTracker;
@@ -245,6 +247,7 @@ import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.network.protocol.game.VecDeltaCodec;
 import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.ServerLinks;
@@ -255,6 +258,7 @@ import net.minecraft.stats.Stat;
 import net.minecraft.stats.StatsCounter;
 import net.minecraft.tags.TagNetworkSerialization;
 import net.minecraft.util.Crypt;
+import net.minecraft.util.HashOps;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.SignatureValidator;
@@ -331,6 +335,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     private static final Component UNSERURE_SERVER_TOAST = Component.translatable("multiplayer.unsecureserver.toast");
     private static final Component INVALID_PACKET = Component.translatable("multiplayer.disconnect.invalid_packet");
     private static final Component RECONFIGURE_SCREEN_MESSAGE = Component.translatable("connect.reconfiguring");
+    private static final Component BAD_CHAT_INDEX = Component.translatable("multiplayer.disconnect.bad_chat_index");
     private static final int PENDING_OFFSET_THRESHOLD = 64;
     public static final int TELEPORT_INTERPOLATION_THRESHOLD = 64;
     private final GameProfile localGameProfile;
@@ -352,10 +357,12 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     private final FeatureFlagSet enabledFeatures;
     private final PotionBrewing potionBrewing;
     private FuelValues fuelValues;
+    private final HashedPatchMap.HashGenerator decoratedHashOpsGenerator;
     private OptionalInt removedPlayerVehicleId = OptionalInt.empty();
     @Nullable
     private LocalChatSession chatSession;
     private SignedMessageChain.Encoder signedMessageEncoder = SignedMessageChain.Encoder.UNSIGNED;
+    private int nextChatIndex;
     private LastSeenMessagesTracker lastSeenMessages = new LastSeenMessagesTracker(20);
     private MessageSignatureCache messageSignatureCache = MessageSignatureCache.createDefault();
     @Nullable
@@ -378,6 +385,10 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         super(minecraft, connection, commonListenerCookie);
         this.localGameProfile = commonListenerCookie.localGameProfile();
         this.registryAccess = commonListenerCookie.receivedRegistries();
+        RegistryOps<HashCode> registryOps = this.registryAccess.createSerializationContext(HashOps.CRC32C_INSTANCE);
+        this.decoratedHashOpsGenerator = typedDataComponent -> typedDataComponent.encodeValue(registryOps)
+            .getOrThrow(string -> new IllegalArgumentException("Failed to hash " + typedDataComponent + ": " + string))
+            .asInt();
         this.enabledFeatures = commonListenerCookie.enabledFeatures();
         this.advancements = new ClientAdvancements(minecraft, this.telemetryManager);
         this.suggestionsProvider = new ClientSuggestionProvider(this, minecraft);
@@ -476,6 +487,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         this.minecraft.gameMode.setLocalMode(commonPlayerSpawnInfo.gameType(), commonPlayerSpawnInfo.previousGameType());
         this.minecraft.options.setServerRenderDistance(clientboundLoginPacket.chunkRadius());
         this.chatSession = null;
+        this.nextChatIndex = 0;
         this.lastSeenMessages = new LastSeenMessagesTracker(20);
         this.messageSignatureCache = MessageSignatureCache.createDefault();
         if (this.connection.isEncrypted()) {
@@ -960,41 +972,50 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     @Override
     public void handlePlayerChat(ClientboundPlayerChatPacket clientboundPlayerChatPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundPlayerChatPacket, this, this.minecraft);
-        Optional<SignedMessageBody> optional = clientboundPlayerChatPacket.body().unpack(this.messageSignatureCache);
-        if (optional.isEmpty()) {
-            this.connection.disconnect(INVALID_PACKET);
+        int i = this.nextChatIndex++;
+        if (clientboundPlayerChatPacket.globalIndex() != i) {
+            LOGGER.error("Missing or out-of-order chat message from server, expected index {} but got {}", i, clientboundPlayerChatPacket.globalIndex());
+            this.connection.disconnect(BAD_CHAT_INDEX);
         } else {
-            this.messageSignatureCache.push(optional.get(), clientboundPlayerChatPacket.signature());
-            UUID uUID = clientboundPlayerChatPacket.sender();
-            PlayerInfo playerInfo = this.getPlayerInfo(uUID);
-            if (playerInfo == null) {
-                LOGGER.error("Received player chat packet for unknown player with ID: {}", uUID);
-                this.minecraft.getChatListener().handleChatMessageError(uUID, clientboundPlayerChatPacket.signature(), clientboundPlayerChatPacket.chatType());
+            Optional<SignedMessageBody> optional = clientboundPlayerChatPacket.body().unpack(this.messageSignatureCache);
+            if (optional.isEmpty()) {
+                LOGGER.error("Message from player with ID {} referenced unrecognized signature id", clientboundPlayerChatPacket.sender());
+                this.connection.disconnect(INVALID_PACKET);
             } else {
-                RemoteChatSession remoteChatSession = playerInfo.getChatSession();
-                SignedMessageLink signedMessageLink;
-                if (remoteChatSession != null) {
-                    signedMessageLink = new SignedMessageLink(clientboundPlayerChatPacket.index(), uUID, remoteChatSession.sessionId());
-                } else {
-                    signedMessageLink = SignedMessageLink.unsigned(uUID);
-                }
-
-                PlayerChatMessage playerChatMessage = new PlayerChatMessage(
-                    signedMessageLink,
-                    clientboundPlayerChatPacket.signature(),
-                    optional.get(),
-                    clientboundPlayerChatPacket.unsignedContent(),
-                    clientboundPlayerChatPacket.filterMask()
-                );
-                playerChatMessage = playerInfo.getMessageValidator().updateAndValidate(playerChatMessage);
-                if (playerChatMessage != null) {
-                    this.minecraft
-                        .getChatListener()
-                        .handlePlayerChatMessage(playerChatMessage, playerInfo.getProfile(), clientboundPlayerChatPacket.chatType());
-                } else {
+                this.messageSignatureCache.push(optional.get(), clientboundPlayerChatPacket.signature());
+                UUID uUID = clientboundPlayerChatPacket.sender();
+                PlayerInfo playerInfo = this.getPlayerInfo(uUID);
+                if (playerInfo == null) {
+                    LOGGER.error("Received player chat packet for unknown player with ID: {}", uUID);
                     this.minecraft
                         .getChatListener()
                         .handleChatMessageError(uUID, clientboundPlayerChatPacket.signature(), clientboundPlayerChatPacket.chatType());
+                } else {
+                    RemoteChatSession remoteChatSession = playerInfo.getChatSession();
+                    SignedMessageLink signedMessageLink;
+                    if (remoteChatSession != null) {
+                        signedMessageLink = new SignedMessageLink(clientboundPlayerChatPacket.index(), uUID, remoteChatSession.sessionId());
+                    } else {
+                        signedMessageLink = SignedMessageLink.unsigned(uUID);
+                    }
+
+                    PlayerChatMessage playerChatMessage = new PlayerChatMessage(
+                        signedMessageLink,
+                        clientboundPlayerChatPacket.signature(),
+                        optional.get(),
+                        clientboundPlayerChatPacket.unsignedContent(),
+                        clientboundPlayerChatPacket.filterMask()
+                    );
+                    playerChatMessage = playerInfo.getMessageValidator().updateAndValidate(playerChatMessage);
+                    if (playerChatMessage != null) {
+                        this.minecraft
+                            .getChatListener()
+                            .handlePlayerChatMessage(playerChatMessage, playerInfo.getProfile(), clientboundPlayerChatPacket.chatType());
+                    } else {
+                        this.minecraft
+                            .getChatListener()
+                            .handleChatMessageError(uUID, clientboundPlayerChatPacket.signature(), clientboundPlayerChatPacket.chatType());
+                    }
                 }
             }
         }
@@ -1372,19 +1393,19 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     public void handleContainerContent(ClientboundContainerSetContentPacket clientboundContainerSetContentPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundContainerSetContentPacket, this, this.minecraft);
         Player player = this.minecraft.player;
-        if (clientboundContainerSetContentPacket.getContainerId() == 0) {
+        if (clientboundContainerSetContentPacket.containerId() == 0) {
             player.inventoryMenu
                 .initializeContents(
-                    clientboundContainerSetContentPacket.getStateId(),
-                    clientboundContainerSetContentPacket.getItems(),
-                    clientboundContainerSetContentPacket.getCarriedItem()
+                    clientboundContainerSetContentPacket.stateId(),
+                    clientboundContainerSetContentPacket.items(),
+                    clientboundContainerSetContentPacket.carriedItem()
                 );
-        } else if (clientboundContainerSetContentPacket.getContainerId() == player.containerMenu.containerId) {
+        } else if (clientboundContainerSetContentPacket.containerId() == player.containerMenu.containerId) {
             player.containerMenu
                 .initializeContents(
-                    clientboundContainerSetContentPacket.getStateId(),
-                    clientboundContainerSetContentPacket.getItems(),
-                    clientboundContainerSetContentPacket.getCarriedItem()
+                    clientboundContainerSetContentPacket.stateId(),
+                    clientboundContainerSetContentPacket.items(),
+                    clientboundContainerSetContentPacket.carriedItem()
                 );
         }
     }
@@ -2702,6 +2723,10 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     public void registerForCleaning(CacheSlot<?, ?> cacheSlot) {
         this.cacheSlots.add(new WeakReference<>(cacheSlot));
+    }
+
+    public HashedPatchMap.HashGenerator decoratedHashOpsGenenerator() {
+        return this.decoratedHashOpsGenerator;
     }
 }
 

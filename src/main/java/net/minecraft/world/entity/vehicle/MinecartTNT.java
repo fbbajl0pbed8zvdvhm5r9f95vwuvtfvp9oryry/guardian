@@ -19,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -104,19 +105,23 @@ public class MinecartTNT extends AbstractMinecart {
 
     protected void explode(@Nullable DamageSource damageSource, double d) {
         if (this.level() instanceof ServerLevel serverLevel) {
-            double e = Math.min(Math.sqrt(d), 5.0);
-            serverLevel.explode(
-                this,
-                damageSource,
-                null,
-                this.getX(),
-                this.getY(),
-                this.getZ(),
-                (float)(this.explosionPowerBase + this.explosionSpeedFactor * this.random.nextDouble() * 1.5 * e),
-                false,
-                Level.ExplosionInteraction.TNT
-            );
-            this.discard();
+            if (serverLevel.getGameRules().getBoolean(GameRules.RULE_TNT_EXPLODES)) {
+                double e = Math.min(Math.sqrt(d), 5.0);
+                serverLevel.explode(
+                    this,
+                    damageSource,
+                    null,
+                    this.getX(),
+                    this.getY(),
+                    this.getZ(),
+                    (float)(this.explosionPowerBase + this.explosionSpeedFactor * this.random.nextDouble() * 1.5 * e),
+                    false,
+                    Level.ExplosionInteraction.TNT
+                );
+                this.discard();
+            } else if (this.isPrimed()) {
+                this.discard();
+            }
         }
     }
 
@@ -147,15 +152,17 @@ public class MinecartTNT extends AbstractMinecart {
     }
 
     public void primeFuse(@Nullable DamageSource damageSource) {
-        this.fuse = 80;
-        if (!this.level().isClientSide) {
-            if (damageSource != null && this.ignitionSource == null) {
-                this.ignitionSource = this.damageSources().explosion(this, damageSource.getEntity());
-            }
+        if (!(this.level() instanceof ServerLevel serverLevel && !serverLevel.getGameRules().getBoolean(GameRules.RULE_TNT_EXPLODES))) {
+            this.fuse = 80;
+            if (!this.level().isClientSide) {
+                if (damageSource != null && this.ignitionSource == null) {
+                    this.ignitionSource = this.damageSources().explosion(this, damageSource.getEntity());
+                }
 
-            this.level().broadcastEntityEvent(this, (byte)10);
-            if (!this.isSilent()) {
-                this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
+                this.level().broadcastEntityEvent(this, (byte)10);
+                if (!this.isSilent()) {
+                    this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
+                }
             }
         }
     }

@@ -136,11 +136,13 @@ public class WorldBorderRenderer {
                 gpuTexture2 = renderTarget.getDepthTexture();
             }
 
+            GpuBuffer gpuBuffer = this.indices.getBuffer(6);
+
             try (RenderPass renderPass = RenderSystem.getDevice()
                     .createCommandEncoder()
                     .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
                 renderPass.setPipeline(renderPipeline);
-                renderPass.setIndexBuffer(this.indices.getBuffer(6), this.indices.type());
+                renderPass.setIndexBuffer(gpuBuffer, this.indices.type());
                 renderPass.bindSampler("Sampler0", abstractTexture.getTexture());
                 renderPass.setVertexBuffer(0, this.worldBorderBuffer);
                 ArrayList<RenderPass.Draw> arrayList = new ArrayList<>();
@@ -148,11 +150,11 @@ public class WorldBorderRenderer {
                 for (WorldBorder.DistancePerDirection distancePerDirection : worldBorder.closestBorder(k, l)) {
                     if (distancePerDirection.distance() < d) {
                         int u = distancePerDirection.direction().get2DDataValue();
-                        arrayList.add(new RenderPass.Draw(0, this.worldBorderBuffer, this.indices.getBuffer(0), this.indices.type(), 6 * u, 6));
+                        arrayList.add(new RenderPass.Draw(0, this.worldBorderBuffer, gpuBuffer, this.indices.type(), 6 * u, 6));
                     }
                 }
 
-                renderPass.drawMultipleIndexed(arrayList);
+                renderPass.drawMultipleIndexed(arrayList, null, null);
             }
 
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);

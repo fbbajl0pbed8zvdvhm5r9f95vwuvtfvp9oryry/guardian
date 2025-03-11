@@ -515,7 +515,7 @@ public record SerializableChunkData(
                 if (bl) {
                     levelChunk.setBlockEntityNbt(compoundTag);
                 } else {
-                    BlockPos blockPos = BlockEntity.getPosFromTag(compoundTag);
+                    BlockPos blockPos = BlockEntity.getPosFromTag(levelChunk.getPos(), compoundTag);
                     BlockEntity blockEntity = BlockEntity.loadStatic(blockPos, levelChunk.getBlockState(blockPos), compoundTag, serverLevel.registryAccess());
                     if (blockEntity != null) {
                         levelChunk.setBlockEntity(blockEntity);

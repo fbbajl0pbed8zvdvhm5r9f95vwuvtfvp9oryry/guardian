@@ -2,6 +2,7 @@ package com.mojang.blaze3d.vertex;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.mojang.blaze3d.DontObfuscate;
 import com.mojang.blaze3d.buffers.BufferType;
 import com.mojang.blaze3d.buffers.BufferUsage;
 import com.mojang.blaze3d.buffers.GpuBuffer;
@@ -18,6 +19,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
+@DontObfuscate
 public class VertexFormat {
     public static final int UNKNOWN_ELEMENT = -1;
     private final List<VertexFormatElement> elements;
@@ -146,6 +148,7 @@ public class VertexFormat {
     }
 
     @Environment(EnvType.CLIENT)
+    @DontObfuscate
     public static class Builder {
         private final ImmutableMap.Builder<String, VertexFormatElement> elements = ImmutableMap.builder();
         private final IntList offsets = new IntArrayList();

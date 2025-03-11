@@ -89,7 +89,6 @@ import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.DripstoneThickness;
 import net.minecraft.world.level.block.state.properties.Half;
-import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.PistonType;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.block.state.properties.RailShape;
@@ -115,6 +114,28 @@ public class BlockModelGenerators {
     public static final VariantMutator Y_ROT_90 = VariantMutator.Y_ROT.withValue(Quadrant.R90);
     public static final VariantMutator Y_ROT_180 = VariantMutator.Y_ROT.withValue(Quadrant.R180);
     public static final VariantMutator Y_ROT_270 = VariantMutator.Y_ROT.withValue(Quadrant.R270);
+    private static final Function<ConditionBuilder, ConditionBuilder> FLOWER_BED_MODEL_1_SEGMENT_CONDITION = conditionBuilder -> conditionBuilder;
+    private static final Function<ConditionBuilder, ConditionBuilder> FLOWER_BED_MODEL_2_SEGMENT_CONDITION = conditionBuilder -> conditionBuilder.term(
+        BlockStateProperties.FLOWER_AMOUNT, 2, 3, 4
+    );
+    private static final Function<ConditionBuilder, ConditionBuilder> FLOWER_BED_MODEL_3_SEGMENT_CONDITION = conditionBuilder -> conditionBuilder.term(
+        BlockStateProperties.FLOWER_AMOUNT, 3, 4
+    );
+    private static final Function<ConditionBuilder, ConditionBuilder> FLOWER_BED_MODEL_4_SEGMENT_CONDITION = conditionBuilder -> conditionBuilder.term(
+        BlockStateProperties.FLOWER_AMOUNT, 4
+    );
+    private static final Function<ConditionBuilder, ConditionBuilder> LEAF_LITTER_MODEL_1_SEGMENT_CONDITION = conditionBuilder -> conditionBuilder.term(
+        BlockStateProperties.SEGMENT_AMOUNT, 1
+    );
+    private static final Function<ConditionBuilder, ConditionBuilder> LEAF_LITTER_MODEL_2_SEGMENT_CONDITION = conditionBuilder -> conditionBuilder.term(
+        BlockStateProperties.SEGMENT_AMOUNT, 2, 3
+    );
+    private static final Function<ConditionBuilder, ConditionBuilder> LEAF_LITTER_MODEL_3_SEGMENT_CONDITION = conditionBuilder -> conditionBuilder.term(
+        BlockStateProperties.SEGMENT_AMOUNT, 3
+    );
+    private static final Function<ConditionBuilder, ConditionBuilder> LEAF_LITTER_MODEL_4_SEGMENT_CONDITION = conditionBuilder -> conditionBuilder.term(
+        BlockStateProperties.SEGMENT_AMOUNT, 4
+    );
     static final Map<Block, BlockModelGenerators.BlockStateGeneratorSupplier> FULL_BLOCK_MODEL_CUSTOM_GENERATORS = Map.of(
         Blocks.STONE,
         BlockModelGenerators::createMirroredCubeGenerator,
@@ -1089,7 +1110,17 @@ public class BlockModelGenerators {
         MultiVariant multiVariant3 = plainVariant(TexturedModel.LEAF_LITTER_3.create(block, this.modelOutput));
         MultiVariant multiVariant4 = plainVariant(TexturedModel.LEAF_LITTER_4.create(block, this.modelOutput));
         this.registerSimpleFlatItemModel(block.asItem());
-        this.createSegmentedBlock(block, BlockStateProperties.SEGMENT_AMOUNT, multiVariant, multiVariant2, multiVariant3, multiVariant4);
+        this.createSegmentedBlock(
+            block,
+            multiVariant,
+            LEAF_LITTER_MODEL_1_SEGMENT_CONDITION,
+            multiVariant2,
+            LEAF_LITTER_MODEL_2_SEGMENT_CONDITION,
+            multiVariant3,
+            LEAF_LITTER_MODEL_3_SEGMENT_CONDITION,
+            multiVariant4,
+            LEAF_LITTER_MODEL_4_SEGMENT_CONDITION
+        );
     }
 
     private void createFlowerBed(Block block) {
@@ -1098,40 +1129,49 @@ public class BlockModelGenerators {
         MultiVariant multiVariant3 = plainVariant(TexturedModel.FLOWERBED_3.create(block, this.modelOutput));
         MultiVariant multiVariant4 = plainVariant(TexturedModel.FLOWERBED_4.create(block, this.modelOutput));
         this.registerSimpleFlatItemModel(block.asItem());
-        this.createSegmentedBlock(block, BlockStateProperties.FLOWER_AMOUNT, multiVariant, multiVariant2, multiVariant3, multiVariant4);
+        this.createSegmentedBlock(
+            block,
+            multiVariant,
+            FLOWER_BED_MODEL_1_SEGMENT_CONDITION,
+            multiVariant2,
+            FLOWER_BED_MODEL_2_SEGMENT_CONDITION,
+            multiVariant3,
+            FLOWER_BED_MODEL_3_SEGMENT_CONDITION,
+            multiVariant4,
+            FLOWER_BED_MODEL_4_SEGMENT_CONDITION
+        );
     }
 
     private void createSegmentedBlock(
         Block block,
-        IntegerProperty integerProperty,
         MultiVariant multiVariant,
+        Function<ConditionBuilder, ConditionBuilder> function,
         MultiVariant multiVariant2,
+        Function<ConditionBuilder, ConditionBuilder> function2,
         MultiVariant multiVariant3,
-        MultiVariant multiVariant4
+        Function<ConditionBuilder, ConditionBuilder> function3,
+        MultiVariant multiVariant4,
+        Function<ConditionBuilder, ConditionBuilder> function4
     ) {
         this.blockStateOutput
             .accept(
                 MultiPartGenerator.multiPart(block)
-                    .with(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), multiVariant)
-                    .with(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), multiVariant.with(Y_ROT_90))
-                    .with(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), multiVariant.with(Y_ROT_180))
-                    .with(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST), multiVariant.with(Y_ROT_270))
-                    .with(condition().term(integerProperty, 2, 3, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), multiVariant2)
-                    .with(condition().term(integerProperty, 2, 3, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), multiVariant2.with(Y_ROT_90))
-                    .with(
-                        condition().term(integerProperty, 2, 3, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), multiVariant2.with(Y_ROT_180)
-                    )
-                    .with(
-                        condition().term(integerProperty, 2, 3, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST), multiVariant2.with(Y_ROT_270)
-                    )
-                    .with(condition().term(integerProperty, 3, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), multiVariant3)
-                    .with(condition().term(integerProperty, 3, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), multiVariant3.with(Y_ROT_90))
-                    .with(condition().term(integerProperty, 3, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), multiVariant3.with(Y_ROT_180))
-                    .with(condition().term(integerProperty, 3, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST), multiVariant3.with(Y_ROT_270))
-                    .with(condition().term(integerProperty, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), multiVariant4)
-                    .with(condition().term(integerProperty, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), multiVariant4.with(Y_ROT_90))
-                    .with(condition().term(integerProperty, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), multiVariant4.with(Y_ROT_180))
-                    .with(condition().term(integerProperty, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST), multiVariant4.with(Y_ROT_270))
+                    .with(function.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)), multiVariant)
+                    .with(function.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST)), multiVariant.with(Y_ROT_90))
+                    .with(function.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH)), multiVariant.with(Y_ROT_180))
+                    .with(function.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST)), multiVariant.with(Y_ROT_270))
+                    .with(function2.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)), multiVariant2)
+                    .with(function2.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST)), multiVariant2.with(Y_ROT_90))
+                    .with(function2.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH)), multiVariant2.with(Y_ROT_180))
+                    .with(function2.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST)), multiVariant2.with(Y_ROT_270))
+                    .with(function3.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)), multiVariant3)
+                    .with(function3.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST)), multiVariant3.with(Y_ROT_90))
+                    .with(function3.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH)), multiVariant3.with(Y_ROT_180))
+                    .with(function3.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST)), multiVariant3.with(Y_ROT_270))
+                    .with(function4.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)), multiVariant4)
+                    .with(function4.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST)), multiVariant4.with(Y_ROT_90))
+                    .with(function4.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH)), multiVariant4.with(Y_ROT_180))
+                    .with(function4.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST)), multiVariant4.with(Y_ROT_270))
             );
     }
 

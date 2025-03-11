@@ -89,7 +89,7 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Tesselating liquid in world");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block being tesselated");
-            CrashReportCategory.populateBlockDetails(crashReportCategory, blockAndTintGetter, blockPos, null);
+            CrashReportCategory.populateBlockDetails(crashReportCategory, blockAndTintGetter, blockPos, blockState);
             throw new ReportedException(crashReport);
         }
     }
@@ -110,8 +110,9 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
             float f = (k >> 16 & 0xFF) / 255.0F;
             float g = (k >> 8 & 0xFF) / 255.0F;
             float h = (k & 0xFF) / 255.0F;
-            this.modelRenderer
-                .renderModel(poseStack.last(), multiBufferSource.getBuffer(ItemBlockRenderTypes.getRenderType(blockState)), blockStateModel, f, g, h, i, j);
+            ModelBlockRenderer.renderModel(
+                poseStack.last(), multiBufferSource.getBuffer(ItemBlockRenderTypes.getRenderType(blockState)), blockStateModel, f, g, h, i, j
+            );
             this.specialBlockModelRenderer.get().renderByBlock(blockState.getBlock(), ItemDisplayContext.NONE, poseStack, multiBufferSource, i, j);
         }
     }

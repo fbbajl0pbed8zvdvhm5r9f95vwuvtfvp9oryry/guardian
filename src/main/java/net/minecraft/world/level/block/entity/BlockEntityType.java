@@ -258,7 +258,6 @@ public class BlockEntityType<T extends BlockEntity> {
         this.validBlocks = set;
     }
 
-    @Nullable
     public T create(BlockPos blockPos, BlockState blockState) {
         return (T)this.factory.create(blockPos, blockState);
     }

@@ -430,10 +430,6 @@ public abstract class LivingEntity extends Entity implements Attackable {
             }
         }
 
-        if (this.isAlive() && this.isInRain()) {
-            this.extinguishFire();
-        }
-
         if (this.hurtTime > 0) {
             this.hurtTime--;
         }
@@ -3236,7 +3232,9 @@ public abstract class LivingEntity extends Entity implements Attackable {
     }
 
     public void releaseUsingItem() {
-        if (!this.useItem.isEmpty()) {
+        ItemStack itemStack = this.getItemInHand(this.getUsedItemHand());
+        if (!this.useItem.isEmpty() && ItemStack.isSameItem(itemStack, this.useItem)) {
+            this.useItem = itemStack;
             this.useItem.releaseUsing(this.level(), this, this.getUseItemRemainingTicks());
             if (this.useItem.useOnRelease()) {
                 this.updatingUsingItem();

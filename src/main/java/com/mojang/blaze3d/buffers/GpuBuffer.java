@@ -1,10 +1,12 @@
 package com.mojang.blaze3d.buffers;
 
+import com.mojang.blaze3d.DontObfuscate;
 import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
+@DontObfuscate
 public abstract class GpuBuffer implements AutoCloseable {
     private final BufferType type;
     private final BufferUsage usage;
@@ -34,6 +36,7 @@ public abstract class GpuBuffer implements AutoCloseable {
     public abstract void close();
 
     @Environment(EnvType.CLIENT)
+    @DontObfuscate
     public interface ReadView extends AutoCloseable {
         ByteBuffer data();
 

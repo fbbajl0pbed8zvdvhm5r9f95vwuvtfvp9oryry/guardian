@@ -8,6 +8,7 @@ import net.minecraft.client.model.CowModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -63,11 +64,9 @@ public class MushroomCowMushroomLayer extends RenderLayer<MushroomCowRenderState
         PoseStack poseStack, MultiBufferSource multiBufferSource, int i, boolean bl, BlockState blockState, int j, BlockStateModel blockStateModel
     ) {
         if (bl) {
-            this.blockRenderer
-                .getModelRenderer()
-                .renderModel(
-                    poseStack.last(), multiBufferSource.getBuffer(RenderType.outline(TextureAtlas.LOCATION_BLOCKS)), blockStateModel, 0.0F, 0.0F, 0.0F, i, j
-                );
+            ModelBlockRenderer.renderModel(
+                poseStack.last(), multiBufferSource.getBuffer(RenderType.outline(TextureAtlas.LOCATION_BLOCKS)), blockStateModel, 0.0F, 0.0F, 0.0F, i, j
+            );
         } else {
             this.blockRenderer.renderSingleBlock(blockState, poseStack, multiBufferSource, i, j);
         }

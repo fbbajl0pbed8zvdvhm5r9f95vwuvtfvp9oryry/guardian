@@ -8,6 +8,7 @@ import com.google.common.collect.Table;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -19,6 +20,7 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.HashedStack;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
@@ -49,9 +51,9 @@ public abstract class AbstractContainerMenu {
     public final NonNullList<Slot> slots = NonNullList.create();
     private final List<DataSlot> dataSlots = Lists.newArrayList();
     private ItemStack carried = ItemStack.EMPTY;
-    private final NonNullList<ItemStack> remoteSlots = NonNullList.create();
+    private final NonNullList<RemoteSlot> remoteSlots = NonNullList.create();
     private final IntList remoteDataSlots = new IntArrayList();
-    private ItemStack remoteCarried = ItemStack.EMPTY;
+    private RemoteSlot remoteCarried = RemoteSlot.PLACEHOLDER;
     private int stateId;
     @Nullable
     private final MenuType<?> menuType;
@@ -126,7 +128,7 @@ public abstract class AbstractContainerMenu {
         slot.index = this.slots.size();
         this.slots.add(slot);
         this.lastSlots.add(ItemStack.EMPTY);
-        this.remoteSlots.add(ItemStack.EMPTY);
+        this.remoteSlots.add(this.synchronizer != null ? this.synchronizer.createSlot() : RemoteSlot.PLACEHOLDER);
         return slot;
     }
 
@@ -151,25 +153,31 @@ public abstract class AbstractContainerMenu {
 
     public void setSynchronizer(ContainerSynchronizer containerSynchronizer) {
         this.synchronizer = containerSynchronizer;
+        this.remoteCarried = containerSynchronizer.createSlot();
+        this.remoteSlots.replaceAll(remoteSlot -> containerSynchronizer.createSlot());
         this.sendAllDataToRemote();
     }
 
     public void sendAllDataToRemote() {
+        List<ItemStack> list = new ArrayList<>(this.slots.size());
         int i = 0;
 
         for (int j = this.slots.size(); i < j; i++) {
-            this.remoteSlots.set(i, this.slots.get(i).getItem().copy());
+            ItemStack itemStack = this.slots.get(i).getItem();
+            list.add(itemStack.copy());
+            this.remoteSlots.get(i).force(itemStack);
         }
 
-        this.remoteCarried = this.getCarried().copy();
-        i = 0;
+        ItemStack itemStack2 = this.getCarried();
+        this.remoteCarried.force(itemStack2);
+        int k = 0;
 
-        for (int l = this.dataSlots.size(); i < l; i++) {
-            this.remoteDataSlots.set(i, this.dataSlots.get(i).get());
+        for (int l = this.dataSlots.size(); k < l; k++) {
+            this.remoteDataSlots.set(k, this.dataSlots.get(k).get());
         }
 
         if (this.synchronizer != null) {
-            this.synchronizer.sendInitialData(this, this.remoteSlots, this.remoteCarried, this.remoteDataSlots.toIntArray());
+            this.synchronizer.sendInitialData(this, list, itemStack2.copy(), this.remoteDataSlots.toIntArray());
         }
     }
 
@@ -244,12 +252,11 @@ public abstract class AbstractContainerMenu {
 
     private void synchronizeSlotToRemote(int i, ItemStack itemStack, Supplier<ItemStack> supplier) {
         if (!this.suppressRemoteUpdates) {
-            ItemStack itemStack2 = this.remoteSlots.get(i);
-            if (!ItemStack.matches(itemStack2, itemStack)) {
-                ItemStack itemStack3 = supplier.get();
-                this.remoteSlots.set(i, itemStack3);
+            RemoteSlot remoteSlot = this.remoteSlots.get(i);
+            if (!remoteSlot.matches(itemStack)) {
+                remoteSlot.force(itemStack);
                 if (this.synchronizer != null) {
-                    this.synchronizer.sendSlotChange(this, i, itemStack3);
+                    this.synchronizer.sendSlotChange(this, i, supplier.get());
                 }
             }
         }
@@ -269,29 +276,30 @@ public abstract class AbstractContainerMenu {
 
     private void synchronizeCarriedToRemote() {
         if (!this.suppressRemoteUpdates) {
-            if (!ItemStack.matches(this.getCarried(), this.remoteCarried)) {
-                this.remoteCarried = this.getCarried().copy();
+            ItemStack itemStack = this.getCarried();
+            if (!this.remoteCarried.matches(itemStack)) {
+                this.remoteCarried.force(itemStack);
                 if (this.synchronizer != null) {
-                    this.synchronizer.sendCarriedChange(this, this.remoteCarried);
+                    this.synchronizer.sendCarriedChange(this, itemStack.copy());
                 }
             }
         }
     }
 
     public void setRemoteSlot(int i, ItemStack itemStack) {
-        this.remoteSlots.set(i, itemStack.copy());
+        this.remoteSlots.get(i).force(itemStack);
     }
 
-    public void setRemoteSlotNoCopy(int i, ItemStack itemStack) {
+    public void setRemoteSlotUnsafe(int i, HashedStack hashedStack) {
         if (i >= 0 && i < this.remoteSlots.size()) {
-            this.remoteSlots.set(i, itemStack);
+            this.remoteSlots.get(i).receive(hashedStack);
         } else {
             LOGGER.debug("Incorrect slot index: {} available slots: {}", i, this.remoteSlots.size());
         }
     }
 
-    public void setRemoteCarried(ItemStack itemStack) {
-        this.remoteCarried = itemStack.copy();
+    public void setRemoteCarried(HashedStack hashedStack) {
+        this.remoteCarried.receive(hashedStack);
     }
 
     public boolean clickMenuButton(Player player, int i) {
@@ -791,7 +799,11 @@ public abstract class AbstractContainerMenu {
             Integer integer = table.get(slot2.container, slot2.getContainerSlot());
             if (integer != null) {
                 this.lastSlots.set(j, abstractContainerMenu.lastSlots.get(integer));
-                this.remoteSlots.set(j, abstractContainerMenu.remoteSlots.get(integer));
+                RemoteSlot remoteSlot = abstractContainerMenu.remoteSlots.get(integer);
+                RemoteSlot remoteSlot2 = this.remoteSlots.get(j);
+                if (remoteSlot instanceof RemoteSlot.Synchronized synchronized_ && remoteSlot2 instanceof RemoteSlot.Synchronized synchronized_2) {
+                    synchronized_2.copyFrom(synchronized_);
+                }
             }
         }
     }

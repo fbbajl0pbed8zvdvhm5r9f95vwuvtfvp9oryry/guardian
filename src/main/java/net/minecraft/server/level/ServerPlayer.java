@@ -1,10 +1,15 @@
 package net.minecraft.server.level;
 
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
+import com.google.common.hash.HashCode;
 import com.google.common.net.InetAddresses;
 import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.net.InetSocketAddress;
 import java.util.Collection;
@@ -28,10 +33,10 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.NonNullList;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.component.TypedDataComponent;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -94,6 +99,7 @@ import net.minecraft.stats.ServerStatsCounter;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.HashOps;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Unit;
@@ -140,6 +146,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerListener;
 import net.minecraft.world.inventory.ContainerSynchronizer;
 import net.minecraft.world.inventory.HorseInventoryMenu;
+import net.minecraft.world.inventory.RemoteSlot;
 import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -249,14 +256,24 @@ public class ServerPlayer extends Player {
     private Input lastClientInput = Input.EMPTY;
     private final Set<ThrownEnderpearl> enderPearls = new HashSet<>();
     private final ContainerSynchronizer containerSynchronizer = new ContainerSynchronizer() {
+        private final LoadingCache<TypedDataComponent<?>, Integer> cache = CacheBuilder.newBuilder()
+            .maximumSize(256L)
+            .build(
+                new CacheLoader<TypedDataComponent<?>, Integer>() {
+                    private final DynamicOps<HashCode> registryHashOps = ServerPlayer.this.registryAccess().createSerializationContext(HashOps.CRC32C_INSTANCE);
+
+                    public Integer load(TypedDataComponent<?> typedDataComponent) {
+                        return typedDataComponent.encodeValue(this.registryHashOps)
+                            .getOrThrow(string -> new IllegalArgumentException("Failed to hash " + typedDataComponent + ": " + string))
+                            .asInt();
+                    }
+                }
+            );
+
         @Override
-        public void sendInitialData(AbstractContainerMenu abstractContainerMenu, NonNullList<ItemStack> nonNullList, ItemStack itemStack, int[] is) {
+        public void sendInitialData(AbstractContainerMenu abstractContainerMenu, List<ItemStack> list, ItemStack itemStack, int[] is) {
             ServerPlayer.this.connection
-                .send(
-                    new ClientboundContainerSetContentPacket(
-                        abstractContainerMenu.containerId, abstractContainerMenu.incrementStateId(), nonNullList, itemStack
-                    )
-                );
+                .send(new ClientboundContainerSetContentPacket(abstractContainerMenu.containerId, abstractContainerMenu.incrementStateId(), list, itemStack));
 
             for (int i = 0; i < is.length; i++) {
                 this.broadcastDataValue(abstractContainerMenu, i, is[i]);
@@ -271,7 +288,7 @@ public class ServerPlayer extends Player {
 
         @Override
         public void sendCarriedChange(AbstractContainerMenu abstractContainerMenu, ItemStack itemStack) {
-            ServerPlayer.this.connection.send(new ClientboundSetCursorItemPacket(itemStack.copy()));
+            ServerPlayer.this.connection.send(new ClientboundSetCursorItemPacket(itemStack));
         }
 
         @Override
@@ -281,6 +298,11 @@ public class ServerPlayer extends Player {
 
         private void broadcastDataValue(AbstractContainerMenu abstractContainerMenu, int i, int j) {
             ServerPlayer.this.connection.send(new ClientboundContainerSetDataPacket(abstractContainerMenu.containerId, i, j));
+        }
+
+        @Override
+        public RemoteSlot createSlot() {
+            return new RemoteSlot.Synchronized(this.cache::getUnchecked);
         }
     };
     private final ContainerListener containerListener = new ContainerListener() {

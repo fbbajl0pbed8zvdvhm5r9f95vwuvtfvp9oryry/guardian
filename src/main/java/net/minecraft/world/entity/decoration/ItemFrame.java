@@ -317,13 +317,14 @@ public class ItemFrame extends HangingEntity {
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        if (!this.getItem().isEmpty()) {
+        ItemStack itemStack = this.getItem();
+        if (!itemStack.isEmpty()) {
             RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-            compoundTag.store("Item", ItemStack.CODEC, registryOps, this.getItem());
-            compoundTag.putByte("ItemRotation", (byte)this.getRotation());
-            compoundTag.putFloat("ItemDropChance", this.dropChance);
+            compoundTag.store("Item", ItemStack.CODEC, registryOps, itemStack);
         }
 
+        compoundTag.putByte("ItemRotation", (byte)this.getRotation());
+        compoundTag.putFloat("ItemDropChance", this.dropChance);
         compoundTag.store("Facing", Direction.LEGACY_ID_CODEC, this.direction);
         compoundTag.putBoolean("Invisible", this.isInvisible());
         compoundTag.putBoolean("Fixed", this.fixed);
@@ -340,11 +341,8 @@ public class ItemFrame extends HangingEntity {
         }
 
         this.setItem(itemStack, false);
-        if (!itemStack.isEmpty()) {
-            this.setRotation(compoundTag.getByteOr("ItemRotation", (byte)0), false);
-            this.dropChance = compoundTag.getFloatOr("ItemDropChance", 1.0F);
-        }
-
+        this.setRotation(compoundTag.getByteOr("ItemRotation", (byte)0), false);
+        this.dropChance = compoundTag.getFloatOr("ItemDropChance", 1.0F);
         this.setDirection(compoundTag.read("Facing", Direction.LEGACY_ID_CODEC).orElse(Direction.DOWN));
         this.setInvisible(compoundTag.getBooleanOr("Invisible", false));
         this.fixed = compoundTag.getBooleanOr("Fixed", false);

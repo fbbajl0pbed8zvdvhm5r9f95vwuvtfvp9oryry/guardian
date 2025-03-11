@@ -27,6 +27,17 @@ public record LastSeenMessages(List<MessageSignature> entries) {
         return new LastSeenMessages.Packed(this.entries.stream().map(messageSignature -> messageSignature.pack(messageSignatureCache)).toList());
     }
 
+    public byte computeChecksum() {
+        int i = 1;
+
+        for (MessageSignature messageSignature : this.entries) {
+            i = 31 * i + messageSignature.checksum();
+        }
+
+        byte b = (byte)i;
+        return b == 0 ? 1 : b;
+    }
+
     public record Packed(List<MessageSignature.Packed> entries) {
         public static final LastSeenMessages.Packed EMPTY = new LastSeenMessages.Packed(List.of());
 
@@ -54,14 +65,21 @@ public record LastSeenMessages(List<MessageSignature> entries) {
         }
     }
 
-    public record Update(int offset, BitSet acknowledged) {
+    public record Update(int offset, BitSet acknowledged, byte checksum) {
+        public static final byte IGNORE_CHECKSUM = 0;
+
         public Update(FriendlyByteBuf friendlyByteBuf) {
-            this(friendlyByteBuf.readVarInt(), friendlyByteBuf.readFixedBitSet(20));
+            this(friendlyByteBuf.readVarInt(), friendlyByteBuf.readFixedBitSet(20), friendlyByteBuf.readByte());
         }
 
         public void write(FriendlyByteBuf friendlyByteBuf) {
             friendlyByteBuf.writeVarInt(this.offset);
             friendlyByteBuf.writeFixedBitSet(this.acknowledged, 20);
+            friendlyByteBuf.writeByte(this.checksum);
+        }
+
+        public boolean verifyChecksum(LastSeenMessages lastSeenMessages) {
+            return this.checksum == 0 || this.checksum == lastSeenMessages.computeChecksum();
         }
     }
 }

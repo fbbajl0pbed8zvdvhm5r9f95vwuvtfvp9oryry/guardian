@@ -1,7 +1,6 @@
 package com.mojang.blaze3d.pipeline;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.AddressMode;
@@ -43,7 +42,6 @@ public abstract class RenderTarget {
 
     public void destroyBuffers() {
         RenderSystem.assertOnRenderThread();
-        this.unbindRead();
         if (this.depthTexture != null) {
             this.depthTexture.close();
             this.depthTexture = null;
@@ -107,11 +105,6 @@ public abstract class RenderTarget {
         }
     }
 
-    public void unbindRead() {
-        RenderSystem.assertOnRenderThread();
-        GlStateManager._bindTexture(0);
-    }
-
     public void blitToScreen() {
         if (this.colorTexture == null) {
             throw new IllegalStateException("Can't blit to screen, color texture doesn't exist yet");
@@ -122,13 +115,14 @@ public abstract class RenderTarget {
 
     public void blitAndBlendToTexture(GpuTexture gpuTexture) {
         RenderSystem.assertOnRenderThread();
+        RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+        GpuBuffer gpuBuffer = autoStorageIndexBuffer.getBuffer(6);
+        GpuBuffer gpuBuffer2 = RenderSystem.getQuadVertexBuffer();
 
         try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(gpuTexture, OptionalInt.empty())) {
-            RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-            GpuBuffer gpuBuffer = RenderSystem.getQuadVertexBuffer();
             renderPass.setPipeline(RenderPipelines.ENTITY_OUTLINE_BLIT);
-            renderPass.setVertexBuffer(0, gpuBuffer);
-            renderPass.setIndexBuffer(autoStorageIndexBuffer.getBuffer(6), autoStorageIndexBuffer.type());
+            renderPass.setVertexBuffer(0, gpuBuffer2);
+            renderPass.setIndexBuffer(gpuBuffer, autoStorageIndexBuffer.type());
             renderPass.bindSampler("InSampler", this.colorTexture);
             renderPass.drawIndexed(0, 6);
         }

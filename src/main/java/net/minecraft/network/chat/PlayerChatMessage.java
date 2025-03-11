@@ -9,6 +9,7 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.util.SignatureUpdater;
@@ -123,6 +124,31 @@ public record PlayerChatMessage(
 
     public boolean isFullyFiltered() {
         return this.filterMask.isFullyFiltered();
+    }
+
+    public static String describeSigned(PlayerChatMessage playerChatMessage) {
+        return "'"
+            + playerChatMessage.signedBody.content()
+            + "' @ "
+            + playerChatMessage.signedBody.timeStamp()
+            + "\n - From: "
+            + playerChatMessage.link.sender()
+            + "/"
+            + playerChatMessage.link.sessionId()
+            + ", message #"
+            + playerChatMessage.link.index()
+            + "\n - Salt: "
+            + playerChatMessage.signedBody.salt()
+            + "\n - Signature: "
+            + MessageSignature.describe(playerChatMessage.signature)
+            + "\n - Last Seen: [\n"
+            + playerChatMessage.signedBody
+                .lastSeen()
+                .entries()
+                .stream()
+                .map(messageSignature -> "     " + MessageSignature.describe(messageSignature) + "\n")
+                .collect(Collectors.joining())
+            + " ]\n";
     }
 }
 

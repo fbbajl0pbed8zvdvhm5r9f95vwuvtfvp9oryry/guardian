@@ -1,9 +1,11 @@
 package com.mojang.blaze3d.textures;
 
+import com.mojang.blaze3d.DontObfuscate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
+@DontObfuscate
 public abstract class GpuTexture implements AutoCloseable {
     private final TextureFormat format;
     private final int width;
@@ -65,5 +67,7 @@ public abstract class GpuTexture implements AutoCloseable {
 
     @Override
     public abstract void close();
+
+    public abstract boolean isClosed();
 }
 

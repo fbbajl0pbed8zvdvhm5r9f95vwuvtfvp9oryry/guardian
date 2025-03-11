@@ -145,7 +145,7 @@ public class TreePlacements {
         PlacementUtils.register(bootstrapContext, FANCY_OAK_LEAF_LITTER, holder34, PlacementUtils.filteredByBlockSurvival(Blocks.OAK_SAPLING));
         PlacementUtils.register(bootstrapContext, FALLEN_OAK_TREE, holder35, PlacementUtils.filteredByBlockSurvival(Blocks.OAK_SAPLING));
         PlacementUtils.register(bootstrapContext, FALLEN_BIRCH_TREE, holder36, PlacementUtils.filteredByBlockSurvival(Blocks.BIRCH_SAPLING));
-        PlacementUtils.register(bootstrapContext, FALLEN_SUPER_BIRCH_TREE, holder36, PlacementUtils.filteredByBlockSurvival(Blocks.BIRCH_SAPLING));
+        PlacementUtils.register(bootstrapContext, FALLEN_SUPER_BIRCH_TREE, holder37, PlacementUtils.filteredByBlockSurvival(Blocks.BIRCH_SAPLING));
         PlacementUtils.register(bootstrapContext, FALLEN_SPRUCE_TREE, holder38, PlacementUtils.filteredByBlockSurvival(Blocks.SPRUCE_SAPLING));
         PlacementUtils.register(bootstrapContext, FALLEN_JUNGLE_TREE, holder39, PlacementUtils.filteredByBlockSurvival(Blocks.JUNGLE_SAPLING));
     }

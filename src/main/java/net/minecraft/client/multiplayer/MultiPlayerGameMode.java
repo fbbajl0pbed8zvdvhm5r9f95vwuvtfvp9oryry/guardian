@@ -1,6 +1,8 @@
 package net.minecraft.client.multiplayer;
 
 import com.google.common.collect.Lists;
+import com.google.common.primitives.Shorts;
+import com.google.common.primitives.SignedBytes;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -21,6 +23,7 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
+import net.minecraft.network.HashedStack;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerGamePacketListener;
 import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
@@ -428,20 +431,21 @@ public class MultiPlayerGameMode {
             }
 
             abstractContainerMenu.clicked(j, k, clickType, player);
-            Int2ObjectMap<ItemStack> int2ObjectMap = new Int2ObjectOpenHashMap<>();
+            Int2ObjectMap<HashedStack> int2ObjectMap = new Int2ObjectOpenHashMap<>();
 
             for (int m = 0; m < l; m++) {
                 ItemStack itemStack = list.get(m);
                 ItemStack itemStack2 = nonNullList.get(m).getItem();
                 if (!ItemStack.matches(itemStack, itemStack2)) {
-                    int2ObjectMap.put(m, itemStack2.copy());
+                    int2ObjectMap.put(m, HashedStack.create(itemStack2, this.connection.decoratedHashOpsGenenerator()));
                 }
             }
 
+            HashedStack hashedStack = HashedStack.create(abstractContainerMenu.getCarried(), this.connection.decoratedHashOpsGenenerator());
             this.connection
                 .send(
                     new ServerboundContainerClickPacket(
-                        i, abstractContainerMenu.getStateId(), j, k, clickType, abstractContainerMenu.getCarried().copy(), int2ObjectMap
+                        i, abstractContainerMenu.getStateId(), Shorts.checkedCast(j), SignedBytes.checkedCast(k), clickType, int2ObjectMap, hashedStack
                     )
                 );
         }

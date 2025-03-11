@@ -1,5 +1,6 @@
 package com.mojang.blaze3d.vertex;
 
+import com.mojang.blaze3d.DontObfuscate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -8,6 +9,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
+@DontObfuscate
 public record VertexFormatElement(int id, int index, VertexFormatElement.Type type, VertexFormatElement.Usage usage, int count) {
     public static final int MAX_COUNT = 32;
     private static final VertexFormatElement[] BY_ID = new VertexFormatElement[32];
@@ -68,6 +70,7 @@ public record VertexFormatElement(int id, int index, VertexFormatElement.Type ty
     }
 
     @Environment(EnvType.CLIENT)
+    @DontObfuscate
     public enum Type {
         FLOAT(4, "Float"),
         UBYTE(1, "Unsigned Byte"),
@@ -96,6 +99,7 @@ public record VertexFormatElement(int id, int index, VertexFormatElement.Type ty
     }
 
     @Environment(EnvType.CLIENT)
+    @DontObfuscate
     public enum Usage {
         POSITION("Position"),
         NORMAL("Normal"),

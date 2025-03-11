@@ -709,6 +709,7 @@ public class DebugScreenOverlay {
         RenderTarget renderTarget = Minecraft.getInstance().getMainRenderTarget();
         GpuTexture gpuTexture = renderTarget.getColorTexture();
         GpuTexture gpuTexture2 = renderTarget.getDepthTexture();
+        GpuBuffer gpuBuffer = this.crosshairIndicies.getBuffer(18);
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
@@ -716,7 +717,7 @@ public class DebugScreenOverlay {
             renderPass.setPipeline(renderPipeline);
             renderPass.setUniform("LineWidth", 4.0F);
             renderPass.setVertexBuffer(0, this.crosshairBuffer);
-            renderPass.setIndexBuffer(this.crosshairIndicies.getBuffer(18), this.crosshairIndicies.type());
+            renderPass.setIndexBuffer(gpuBuffer, this.crosshairIndicies.type());
             renderPass.drawIndexed(0, 18);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             renderPass.setUniform("LineWidth", 2.0F);

@@ -1,5 +1,6 @@
 package com.mojang.blaze3d.systems;
 
+import com.mojang.blaze3d.DontObfuscate;
 import com.mojang.blaze3d.buffers.BufferType;
 import com.mojang.blaze3d.buffers.BufferUsage;
 import com.mojang.blaze3d.buffers.GpuBuffer;
@@ -18,6 +19,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
+@DontObfuscate
 public interface GpuDevice {
     CommandEncoder createCommandEncoder();
 
@@ -54,5 +56,7 @@ public interface GpuDevice {
     void clearPipelineCache();
 
     List<String> getEnabledExtensions();
+
+    void close();
 }
 
