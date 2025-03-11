@@ -22,6 +22,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 
@@ -105,19 +106,23 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
 
     protected void explode(@Nullable DamageSource damageSource, double power) {
         if (this.getWorld() instanceof ServerWorld serverWorld) {
-            double d = Math.min(Math.sqrt(power), 5.0);
-            serverWorld.createExplosion(
-                this,
-                damageSource,
-                null,
-                this.getX(),
-                this.getY(),
-                this.getZ(),
-                (float)(this.explosionPower + this.explosionSpeedFactor * this.random.nextDouble() * 1.5 * d),
-                false,
-                World.ExplosionSourceType.TNT
-            );
-            this.discard();
+            if (serverWorld.getGameRules().getBoolean(GameRules.TNT_EXPLODES)) {
+                double d = Math.min(Math.sqrt(power), 5.0);
+                serverWorld.createExplosion(
+                    this,
+                    damageSource,
+                    null,
+                    this.getX(),
+                    this.getY(),
+                    this.getZ(),
+                    (float)(this.explosionPower + this.explosionSpeedFactor * this.random.nextDouble() * 1.5 * d),
+                    false,
+                    World.ExplosionSourceType.TNT
+                );
+                this.discard();
+            } else if (this.isPrimed()) {
+                this.discard();
+            }
         }
     }
 
@@ -148,15 +153,17 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
     }
 
     public void prime(@Nullable DamageSource source) {
-        this.fuseTicks = 80;
-        if (!this.getWorld().isClient) {
-            if (source != null && this.damageSource == null) {
-                this.damageSource = this.getDamageSources().explosion(this, source.getAttacker());
-            }
+        if (!(this.getWorld() instanceof ServerWorld serverWorld && !serverWorld.getGameRules().getBoolean(GameRules.TNT_EXPLODES))) {
+            this.fuseTicks = 80;
+            if (!this.getWorld().isClient) {
+                if (source != null && this.damageSource == null) {
+                    this.damageSource = this.getDamageSources().explosion(this, source.getAttacker());
+                }
 
-            this.getWorld().sendEntityStatus(this, EntityStatuses.SET_SHEEP_EAT_GRASS_TIMER_OR_PRIME_TNT_MINECART);
-            if (!this.isSilent()) {
-                this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_TNT_PRIMED, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                this.getWorld().sendEntityStatus(this, EntityStatuses.SET_SHEEP_EAT_GRASS_TIMER_OR_PRIME_TNT_MINECART);
+                if (!this.isSilent()) {
+                    this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_TNT_PRIMED, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                }
             }
         }
     }

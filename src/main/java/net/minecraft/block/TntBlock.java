@@ -45,8 +45,7 @@ public class TntBlock extends Block {
     @Override
     protected void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
         if (!oldState.isOf(state.getBlock())) {
-            if (world.isReceivingRedstonePower(pos)) {
-                primeTnt(world, pos);
+            if (world.isReceivingRedstonePower(pos) && primeTnt(world, pos)) {
                 world.removeBlock(pos, false);
             }
         }
@@ -54,8 +53,7 @@ public class TntBlock extends Block {
 
     @Override
     protected void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, @Nullable WireOrientation wireOrientation, boolean notify) {
-        if (world.isReceivingRedstonePower(pos)) {
-            primeTnt(world, pos);
+        if (world.isReceivingRedstonePower(pos) && primeTnt(world, pos)) {
             world.removeBlock(pos, false);
         }
     }
@@ -124,8 +122,9 @@ public class TntBlock extends Block {
         if (world instanceof ServerWorld serverWorld) {
             BlockPos blockPos = hit.getBlockPos();
             Entity entity = projectile.getOwner();
-            if (projectile.isOnFire() && projectile.canModifyAt(serverWorld, blockPos)) {
-                primeTnt(world, blockPos, entity instanceof LivingEntity ? (LivingEntity)entity : null);
+            if (projectile.isOnFire()
+                && projectile.canModifyAt(serverWorld, blockPos)
+                && primeTnt(world, blockPos, entity instanceof LivingEntity ? (LivingEntity)entity : null)) {
                 world.removeBlock(blockPos, false);
             }
         }

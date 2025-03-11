@@ -67,7 +67,7 @@ public abstract class DebugLabelManager {
 
         @Override
         public void labelGlTexture(GlTexture texture) {
-            EXTDebugLabel.glLabelObjectEXT(GL11.GL_TEXTURE, texture.glId, StringHelper.truncate(texture.getName(), 256, true));
+            EXTDebugLabel.glLabelObjectEXT(GL11.GL_TEXTURE, texture.glId, StringHelper.truncate(texture.getLabel(), 256, true));
         }
 
         @Override
@@ -82,7 +82,7 @@ public abstract class DebugLabelManager {
 
         @Override
         public void labelAllocatedBuffer(BufferManager.AllocatedBuffer buffer) {
-            EXTDebugLabel.glLabelObjectEXT(GL11.GL_VERTEX_ARRAY, buffer.glId, StringHelper.truncate(buffer.format.toString(), 256, true));
+            EXTDebugLabel.glLabelObjectEXT(GL11.GL_VERTEX_ARRAY, buffer.glId, StringHelper.truncate(buffer.vertexFormat.toString(), 256, true));
         }
 
         @Override
@@ -106,7 +106,7 @@ public abstract class DebugLabelManager {
 
         @Override
         public void labelGlTexture(GlTexture texture) {
-            KHRDebug.glObjectLabel(GL11.GL_TEXTURE, texture.glId, StringHelper.truncate(texture.getName(), this.maxLabelLength, true));
+            KHRDebug.glObjectLabel(GL11.GL_TEXTURE, texture.glId, StringHelper.truncate(texture.getLabel(), this.maxLabelLength, true));
         }
 
         @Override
@@ -121,7 +121,7 @@ public abstract class DebugLabelManager {
 
         @Override
         public void labelAllocatedBuffer(BufferManager.AllocatedBuffer buffer) {
-            KHRDebug.glObjectLabel(GL11.GL_VERTEX_ARRAY, buffer.glId, StringHelper.truncate(buffer.format.toString(), this.maxLabelLength, true));
+            KHRDebug.glObjectLabel(GL11.GL_VERTEX_ARRAY, buffer.glId, StringHelper.truncate(buffer.vertexFormat.toString(), this.maxLabelLength, true));
         }
 
         @Override

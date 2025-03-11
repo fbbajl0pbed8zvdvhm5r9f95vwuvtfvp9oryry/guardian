@@ -1,8 +1,8 @@
 package net.minecraft.client.font;
 
+import com.mojang.blaze3d.textures.GpuTexture;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.texture.DrawableTexture;
 
 @Environment(EnvType.CLIENT)
 public interface RenderableGlyph {
@@ -10,7 +10,7 @@ public interface RenderableGlyph {
 
     int getHeight();
 
-    void upload(int x, int y, DrawableTexture texture);
+    void method_2030(int i, int j, GpuTexture gpuTexture);
 
     boolean hasColor();
 

@@ -1,6 +1,13 @@
 package net.minecraft.client.render;
 
+import com.mojang.blaze3d.buffers.BufferType;
+import com.mojang.blaze3d.buffers.BufferUsage;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.ArrayList;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
@@ -8,14 +15,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gl.GlBufferTarget;
-import net.minecraft.client.gl.GlUsage;
-import net.minecraft.client.gl.GpuBuffer;
-import net.minecraft.client.gl.RenderPass;
-import net.minecraft.client.gl.ShaderPipeline;
 import net.minecraft.client.gl.ShaderPipelines;
 import net.minecraft.client.texture.AbstractTexture;
-import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.util.Identifier;
@@ -37,14 +38,12 @@ public class WorldBorderRendering {
     private double lastXMax;
     private double lastZMin;
     private double lastZMax;
-    private final GpuBuffer directionBuffers = RenderSystem.getDevice()
-        .createBuffer(
-            () -> "World border vertex buffer", GlBufferTarget.VERTICES, GlUsage.DYNAMIC_WRITE, 16 * VertexFormats.POSITION_TEXTURE.getVertexSizeByte()
-        );
+    private final GpuBuffer field_56591 = RenderSystem.getDevice()
+        .createBuffer(() -> "World border vertex buffer", BufferType.VERTICES, BufferUsage.DYNAMIC_WRITE, 16 * VertexFormats.POSITION_TEXTURE.getVertexSize());
     private final RenderSystem.ShapeIndexBuffer indexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
 
     private void refreshDirectionBuffer(WorldBorder border, double viewDistanceBlocks, double z, double x, float farPlaneDistance, float f, float g) {
-        try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.POSITION_TEXTURE.getVertexSizeByte() * 4)) {
+        try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.POSITION_TEXTURE.getVertexSize() * 4)) {
             double d = border.getBoundWest();
             double e = border.getBoundEast();
             double h = border.getBoundNorth();
@@ -76,7 +75,7 @@ public class WorldBorderRendering {
             bufferBuilder.vertex((float)(e - n), farPlaneDistance, (float)(k - j)).texture(l, g);
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
-                RenderSystem.getDevice().getResourceManager().copyDataInto(this.directionBuffers, builtBuffer.getBuffer(), 0);
+                RenderSystem.getDevice().createCommandEncoder().writeToBuffer(this.field_56591, builtBuffer.getBuffer(), 0);
             }
 
             this.lastXMin = d;
@@ -127,38 +126,38 @@ public class WorldBorderRendering {
             TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
             AbstractTexture abstractTexture = textureManager.getTexture(FORCEFIELD);
             abstractTexture.setFilter(TriState.FALSE, false);
-            ShaderPipeline shaderPipeline = ShaderPipelines.RENDERTYPE_WORLD_BORDER;
+            RenderPipeline renderPipeline = ShaderPipelines.RENDERTYPE_WORLD_BORDER;
             Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
             Framebuffer framebuffer2 = MinecraftClient.getInstance().worldRenderer.getWeatherFramebuffer();
-            DrawableTexture drawableTexture;
-            DrawableTexture drawableTexture2;
+            GpuTexture gpuTexture;
+            GpuTexture gpuTexture2;
             if (framebuffer2 != null) {
-                drawableTexture = framebuffer2.getColorAttachment();
-                drawableTexture2 = framebuffer2.getDepthAttachment();
+                gpuTexture = framebuffer2.getColorAttachment();
+                gpuTexture2 = framebuffer2.getDepthAttachment();
             } else {
-                drawableTexture = framebuffer.getColorAttachment();
-                drawableTexture2 = framebuffer.getDepthAttachment();
+                gpuTexture = framebuffer.getColorAttachment();
+                gpuTexture2 = framebuffer.getDepthAttachment();
             }
 
+            GpuBuffer gpuBuffer = this.indexBuffer.getIndexBuffer(6);
+
             try (RenderPass renderPass = RenderSystem.getDevice()
-                    .getResourceManager()
-                    .createRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
-                renderPass.bindShader(shaderPipeline);
-                renderPass.setIndexBuffer(this.indexBuffer.getIndexBuffer(6), this.indexBuffer.getIndexType());
-                renderPass.setUniform("Sampler0", abstractTexture.getGlTexture());
-                renderPass.setVertexBuffer(0, this.directionBuffers);
-                ArrayList<RenderPass.BakedObject> arrayList = new ArrayList<>();
+                    .createCommandEncoder()
+                    .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+                renderPass.setPipeline(renderPipeline);
+                renderPass.setIndexBuffer(gpuBuffer, this.indexBuffer.getIndexType());
+                renderPass.bindSampler("Sampler0", abstractTexture.getGlTexture());
+                renderPass.setVertexBuffer(0, this.field_56591);
+                ArrayList<RenderPass.RenderObject> arrayList = new ArrayList<>();
 
                 for (WorldBorder.DistanceFromCamera distanceFromCamera : border.calculateDistancesFromCamera(i, j)) {
                     if (distanceFromCamera.distance() < viewDistanceBlocks) {
                         int s = distanceFromCamera.direction().getHorizontalQuarterTurns();
-                        arrayList.add(
-                            new RenderPass.BakedObject(0, this.directionBuffers, this.indexBuffer.getIndexBuffer(0), this.indexBuffer.getIndexType(), 6 * s, 6)
-                        );
+                        arrayList.add(new RenderPass.RenderObject(0, this.field_56591, gpuBuffer, this.indexBuffer.getIndexType(), 6 * s, 6));
                     }
                 }
 
-                renderPass.drawObjects(arrayList);
+                renderPass.drawMultipleIndexed(arrayList, null, null);
             }
 
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);

@@ -1,16 +1,17 @@
 package net.minecraft.client.gl;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.AddressMode;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.TextureFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.OptionalInt;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.VertexFormat;
-import net.minecraft.client.texture.DrawableTexture;
-import net.minecraft.client.texture.FilteredTexture;
-import net.minecraft.client.texture.TextureClampMode;
-import net.minecraft.client.texture.TextureType;
 
 @Environment(EnvType.CLIENT)
 public abstract class Framebuffer {
@@ -22,10 +23,10 @@ public abstract class Framebuffer {
     protected final String name;
     public final boolean useDepthAttachment;
     @Nullable
-    protected DrawableTexture colorAttachment;
+    protected GpuTexture colorAttachment;
     @Nullable
-    protected DrawableTexture depthAttachment;
-    public FilteredTexture texFilter;
+    protected GpuTexture depthAttachment;
+    public FilterMode filterMode;
 
     public Framebuffer(@Nullable String name, boolean useDepthAttachment) {
         this.name = name == null ? "FBO " + index++ : name;
@@ -40,7 +41,6 @@ public abstract class Framebuffer {
 
     public void delete() {
         RenderSystem.assertOnRenderThread();
-        this.endRead();
         if (this.depthAttachment != null) {
             this.depthAttachment.close();
             this.depthAttachment = null;
@@ -63,8 +63,8 @@ public abstract class Framebuffer {
         }
 
         RenderSystem.getDevice()
-            .getResourceManager()
-            .copyImageRegion(framebuffer.depthAttachment, this.depthAttachment, 0, 0, 0, 0, 0, this.textureWidth, this.textureHeight);
+            .createCommandEncoder()
+            .copyTextureToTexture(framebuffer.depthAttachment, this.depthAttachment, 0, 0, 0, 0, 0, this.textureWidth, this.textureHeight);
     }
 
     public void initFbo(int width, int height) {
@@ -76,37 +76,32 @@ public abstract class Framebuffer {
             this.textureWidth = width;
             this.textureHeight = height;
             if (this.useDepthAttachment) {
-                this.depthAttachment = RenderSystem.getDevice().createTexture(() -> this.name + " / Depth", TextureType.DEPTH32, width, height, 1);
-                this.depthAttachment.setFilter(FilteredTexture.NEAREST, false);
-                this.depthAttachment.setClamp(TextureClampMode.CLAMP_TO_EDGE);
+                this.depthAttachment = RenderSystem.getDevice().createTexture(() -> this.name + " / Depth", TextureFormat.DEPTH32, width, height, 1);
+                this.depthAttachment.setTextureFilter(FilterMode.NEAREST, false);
+                this.depthAttachment.setAddressMode(AddressMode.CLAMP_TO_EDGE);
             }
 
-            this.colorAttachment = RenderSystem.getDevice().createTexture(() -> this.name + " / Color", TextureType.RGBA8, width, height, 1);
-            this.colorAttachment.setClamp(TextureClampMode.CLAMP_TO_EDGE);
-            this.setTexFilter(FilteredTexture.NEAREST, true);
+            this.colorAttachment = RenderSystem.getDevice().createTexture(() -> this.name + " / Color", TextureFormat.RGBA8, width, height, 1);
+            this.colorAttachment.setAddressMode(AddressMode.CLAMP_TO_EDGE);
+            this.setFilter(FilterMode.NEAREST, true);
         } else {
             throw new IllegalArgumentException("Window " + width + "x" + height + " size out of bounds (max. size: " + i + ")");
         }
     }
 
-    public void setTexFilter(FilteredTexture filter) {
-        this.setTexFilter(filter, false);
+    public void setFilter(FilterMode filterMode) {
+        this.setFilter(filterMode, false);
     }
 
-    private void setTexFilter(FilteredTexture filter, boolean force) {
+    private void setFilter(FilterMode filterMode, boolean bl) {
         if (this.colorAttachment == null) {
             throw new IllegalStateException("Can't change filter mode, color texture doesn't exist yet");
         }
 
-        if (force || filter != this.texFilter) {
-            this.texFilter = filter;
-            this.colorAttachment.setFilter(filter, false);
+        if (bl || filterMode != this.filterMode) {
+            this.filterMode = filterMode;
+            this.colorAttachment.setTextureFilter(filterMode, false);
         }
-    }
-
-    public void endRead() {
-        RenderSystem.assertOnRenderThread();
-        GlStateManager._bindTexture(0);
     }
 
     public void blitToScreen() {
@@ -114,30 +109,31 @@ public abstract class Framebuffer {
             throw new IllegalStateException("Can't blit to screen, color texture doesn't exist yet");
         }
 
-        RenderSystem.getDevice().getResourceManager().blit(this.colorAttachment);
+        RenderSystem.getDevice().createCommandEncoder().presentTexture(this.colorAttachment);
     }
 
-    public void blitToTexture(DrawableTexture texture) {
+    public void drawBlit(GpuTexture gpuTexture) {
         RenderSystem.assertOnRenderThread();
+        RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
+        GpuBuffer gpuBuffer = shapeIndexBuffer.getIndexBuffer(6);
+        GpuBuffer gpuBuffer2 = RenderSystem.getQuadVertexBuffer();
 
-        try (RenderPass renderPass = RenderSystem.getDevice().getResourceManager().createRenderPassNoDepth(texture, OptionalInt.empty())) {
-            RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
-            GpuBuffer gpuBuffer = RenderSystem.getQuadVertexBuffer();
-            renderPass.bindShader(ShaderPipelines.ENTITY_OUTLINE_BLIT);
-            renderPass.setVertexBuffer(0, gpuBuffer);
-            renderPass.setIndexBuffer(shapeIndexBuffer.getIndexBuffer(6), shapeIndexBuffer.getIndexType());
-            renderPass.setUniform("InSampler", this.colorAttachment);
-            renderPass.drawObjects(0, 6);
+        try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(gpuTexture, OptionalInt.empty())) {
+            renderPass.setPipeline(ShaderPipelines.ENTITY_OUTLINE_BLIT);
+            renderPass.setVertexBuffer(0, gpuBuffer2);
+            renderPass.setIndexBuffer(gpuBuffer, shapeIndexBuffer.getIndexType());
+            renderPass.bindSampler("InSampler", this.colorAttachment);
+            renderPass.drawIndexed(0, 6);
         }
     }
 
     @Nullable
-    public DrawableTexture getColorAttachment() {
+    public GpuTexture getColorAttachment() {
         return this.colorAttachment;
     }
 
     @Nullable
-    public DrawableTexture getDepthAttachment() {
+    public GpuTexture getDepthAttachment() {
         return this.depthAttachment;
     }
 }

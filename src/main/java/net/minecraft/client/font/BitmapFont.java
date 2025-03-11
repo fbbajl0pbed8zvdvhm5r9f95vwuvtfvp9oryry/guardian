@@ -1,6 +1,7 @@
 package net.minecraft.client.font;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -17,7 +18,6 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
@@ -82,15 +82,15 @@ public class BitmapFont implements Font {
                     }
 
                     @Override
-                    public void upload(int x, int y, DrawableTexture texture) {
+                    public void method_2030(int i, int j, GpuTexture gpuTexture) {
                         RenderSystem.getDevice()
-                            .getResourceManager()
-                            .copyImageRegion(
-                                texture,
+                            .createCommandEncoder()
+                            .writeToTexture(
+                                gpuTexture,
                                 BitmapFontGlyph.this.image,
                                 0,
-                                x,
-                                y,
+                                i,
+                                j,
                                 BitmapFontGlyph.this.width,
                                 BitmapFontGlyph.this.height,
                                 BitmapFontGlyph.this.x,

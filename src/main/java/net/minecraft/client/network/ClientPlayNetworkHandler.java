@@ -3,6 +3,7 @@ package net.minecraft.client.network;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import com.google.common.hash.HashCode;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
@@ -27,6 +28,8 @@ import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_10923;
+import net.minecraft.class_10936;
 import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
@@ -286,6 +289,7 @@ import net.minecraft.recipe.display.CuttingRecipeDisplay;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.SerializableRegistries;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagPacketSerializer;
@@ -334,6 +338,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     private static final Text UNSECURE_SERVER_TOAST_TEXT = Text.translatable("multiplayer.unsecureserver.toast");
     private static final Text INVALID_PACKET_TEXT = Text.translatable("multiplayer.disconnect.invalid_packet");
     private static final Text RECONFIGURING_TEXT = Text.translatable("connect.reconfiguring");
+    private static final Text field_58157 = Text.translatable("multiplayer.disconnect.bad_chat_index");
     private static final int ACKNOWLEDGMENT_BATCH_SIZE = 64;
     public static final int field_54852 = 64;
     private final GameProfile profile;
@@ -355,10 +360,12 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     private final FeatureSet enabledFeatures;
     private final BrewingRecipeRegistry brewingRecipeRegistry;
     private FuelRegistry fuelRegistry;
+    private final class_10936.class_10937 field_58155;
     private OptionalInt removedPlayerVehicleId = OptionalInt.empty();
     @Nullable
     private ClientPlayerSession session;
     private MessageChain.Packer messagePacker = MessageChain.Packer.NONE;
+    private int field_58156;
     private LastSeenMessagesCollector lastSeenMessagesCollector = new LastSeenMessagesCollector(20);
     private MessageSignatureStorage signatureStorage = MessageSignatureStorage.create();
     @Nullable
@@ -381,6 +388,10 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         super(client, clientConnection, clientConnectionState);
         this.profile = clientConnectionState.localGameProfile();
         this.combinedDynamicRegistries = clientConnectionState.receivedRegistries();
+        RegistryOps<HashCode> registryOps = this.combinedDynamicRegistries.getOps(class_10923.field_58093);
+        this.field_58155 = component -> component.encode(registryOps)
+            .getOrThrow(string -> new IllegalArgumentException("Failed to hash " + component + ": " + string))
+            .asInt();
         this.enabledFeatures = clientConnectionState.enabledFeatures();
         this.advancementHandler = new ClientAdvancementManager(client, this.worldSession);
         this.commandSource = new ClientCommandSource(this, client);
@@ -479,6 +490,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         this.client.interactionManager.setGameModes(commonPlayerSpawnInfo.gameMode(), commonPlayerSpawnInfo.lastGameMode());
         this.client.options.setServerViewDistance(packet.viewDistance());
         this.session = null;
+        this.field_58156 = 0;
         this.lastSeenMessagesCollector = new LastSeenMessagesCollector(20);
         this.signatureStorage = MessageSignatureStorage.create();
         if (this.connection.isEncrypted()) {
@@ -954,31 +966,40 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     @Override
     public void onChatMessage(ChatMessageS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
-        Optional<MessageBody> optional = packet.body().toBody(this.signatureStorage);
-        if (optional.isEmpty()) {
-            this.connection.disconnect(INVALID_PACKET_TEXT);
+        int i = this.field_58156++;
+        if (packet.globalIndex() != i) {
+            LOGGER.error("Missing or out-of-order chat message from server, expected index {} but got {}", i, packet.globalIndex());
+            this.connection.disconnect(field_58157);
         } else {
-            this.signatureStorage.add(optional.get(), packet.signature());
-            UUID uUID = packet.sender();
-            PlayerListEntry playerListEntry = this.getPlayerListEntry(uUID);
-            if (playerListEntry == null) {
-                LOGGER.error("Received player chat packet for unknown player with ID: {}", uUID);
-                this.client.getMessageHandler().onUnverifiedMessage(uUID, packet.signature(), packet.serializedParameters());
+            Optional<MessageBody> optional = packet.body().toBody(this.signatureStorage);
+            if (optional.isEmpty()) {
+                LOGGER.error("Message from player with ID {} referenced unrecognized signature id", packet.sender());
+                this.connection.disconnect(INVALID_PACKET_TEXT);
             } else {
-                PublicPlayerSession publicPlayerSession = playerListEntry.getSession();
-                MessageLink messageLink;
-                if (publicPlayerSession != null) {
-                    messageLink = new MessageLink(packet.index(), uUID, publicPlayerSession.sessionId());
-                } else {
-                    messageLink = MessageLink.of(uUID);
-                }
-
-                SignedMessage signedMessage = new SignedMessage(messageLink, packet.signature(), optional.get(), packet.unsignedContent(), packet.filterMask());
-                signedMessage = playerListEntry.getMessageVerifier().ensureVerified(signedMessage);
-                if (signedMessage != null) {
-                    this.client.getMessageHandler().onChatMessage(signedMessage, playerListEntry.getProfile(), packet.serializedParameters());
-                } else {
+                this.signatureStorage.add(optional.get(), packet.signature());
+                UUID uUID = packet.sender();
+                PlayerListEntry playerListEntry = this.getPlayerListEntry(uUID);
+                if (playerListEntry == null) {
+                    LOGGER.error("Received player chat packet for unknown player with ID: {}", uUID);
                     this.client.getMessageHandler().onUnverifiedMessage(uUID, packet.signature(), packet.serializedParameters());
+                } else {
+                    PublicPlayerSession publicPlayerSession = playerListEntry.getSession();
+                    MessageLink messageLink;
+                    if (publicPlayerSession != null) {
+                        messageLink = new MessageLink(packet.index(), uUID, publicPlayerSession.sessionId());
+                    } else {
+                        messageLink = MessageLink.of(uUID);
+                    }
+
+                    SignedMessage signedMessage = new SignedMessage(
+                        messageLink, packet.signature(), optional.get(), packet.unsignedContent(), packet.filterMask()
+                    );
+                    signedMessage = playerListEntry.getMessageVerifier().ensureVerified(signedMessage);
+                    if (signedMessage != null) {
+                        this.client.getMessageHandler().onChatMessage(signedMessage, playerListEntry.getProfile(), packet.serializedParameters());
+                    } else {
+                        this.client.getMessageHandler().onUnverifiedMessage(uUID, packet.signature(), packet.serializedParameters());
+                    }
                 }
             }
         }
@@ -1356,10 +1377,10 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     public void onInventory(InventoryS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
         PlayerEntity playerEntity = this.client.player;
-        if (packet.getSyncId() == 0) {
-            playerEntity.playerScreenHandler.updateSlotStacks(packet.getRevision(), packet.getContents(), packet.getCursorStack());
-        } else if (packet.getSyncId() == playerEntity.currentScreenHandler.syncId) {
-            playerEntity.currentScreenHandler.updateSlotStacks(packet.getRevision(), packet.getContents(), packet.getCursorStack());
+        if (packet.syncId() == 0) {
+            playerEntity.playerScreenHandler.updateSlotStacks(packet.revision(), packet.contents(), packet.cursorStack());
+        } else if (packet.syncId() == playerEntity.currentScreenHandler.syncId) {
+            playerEntity.currentScreenHandler.updateSlotStacks(packet.revision(), packet.contents(), packet.cursorStack());
         }
     }
 
@@ -2661,6 +2682,10 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     public void registerForCleaning(DataCache<?, ?> dataCache) {
         this.cachedData.add(new WeakReference<>(dataCache));
+    }
+
+    public class_10936.class_10937 method_68823() {
+        return this.field_58155;
     }
 }
 

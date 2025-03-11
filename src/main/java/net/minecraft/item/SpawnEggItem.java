@@ -177,8 +177,8 @@ public class SpawnEggItem extends Item {
         }
 
         mobEntity.refreshPositionAndAngles(pos.getX(), pos.getY(), pos.getZ(), 0.0F, 0.0F);
-        world.spawnEntityAndPassengers(mobEntity);
         mobEntity.copyComponentsFrom(stack);
+        world.spawnEntityAndPassengers(mobEntity);
         stack.decrementUnlessCreative(1, user);
         return Optional.of(mobEntity);
     }

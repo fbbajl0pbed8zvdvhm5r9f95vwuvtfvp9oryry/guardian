@@ -42,6 +42,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import javax.crypto.Cipher;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_10942;
 import net.minecraft.network.encryption.PacketDecryptor;
 import net.minecraft.network.encryption.PacketEncryptor;
 import net.minecraft.network.handler.DecoderHandler;
@@ -52,7 +53,6 @@ import net.minecraft.network.handler.NetworkStateTransitions;
 import net.minecraft.network.handler.PacketBundleHandler;
 import net.minecraft.network.handler.PacketBundler;
 import net.minecraft.network.handler.PacketDeflater;
-import net.minecraft.network.handler.PacketEncoderException;
 import net.minecraft.network.handler.PacketInflater;
 import net.minecraft.network.handler.PacketSizeLogHandler;
 import net.minecraft.network.handler.PacketSizeLogger;
@@ -160,7 +160,7 @@ public class ClientConnection extends SimpleChannelInboundHandler<Packet<?>> {
 
     @Override
     public void exceptionCaught(ChannelHandlerContext context, Throwable ex) {
-        if (ex instanceof PacketEncoderException) {
+        if (ex instanceof class_10942) {
             LOGGER.debug("Skipping packet due to errors", ex.getCause());
         } else {
             boolean bl = !this.errored;

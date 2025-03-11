@@ -1,7 +1,9 @@
 package net.minecraft.client.render.entity;
 
+import com.google.common.collect.ImmutableList.Builder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_10932;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
@@ -10,12 +12,14 @@ import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.state.EnderDragonEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
+import net.minecraft.entity.boss.dragon.EnderDragonPart;
 import net.minecraft.entity.boss.dragon.phase.Phase;
 import net.minecraft.entity.boss.dragon.phase.PhaseType;
 import net.minecraft.entity.decoration.EndCrystalEntity;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
@@ -216,6 +220,32 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
         enderDragonEntityRenderState.squaredDistanceFromOrigin = blockPos.getSquaredDistance(enderDragonEntity.getPos());
         enderDragonEntityRenderState.tickProgress = enderDragonEntity.isDead() ? 0.0F : f;
         enderDragonEntityRenderState.frameTracker.copyFrom(enderDragonEntity.frameTracker);
+    }
+
+    protected void method_68827(EnderDragonEntity enderDragonEntity, Builder<class_10932> builder, float f) {
+        super.method_68827(enderDragonEntity, builder, f);
+        double d = -MathHelper.lerp(f, enderDragonEntity.lastRenderX, enderDragonEntity.getX());
+        double e = -MathHelper.lerp(f, enderDragonEntity.lastRenderY, enderDragonEntity.getY());
+        double g = -MathHelper.lerp(f, enderDragonEntity.lastRenderZ, enderDragonEntity.getZ());
+
+        for (EnderDragonPart enderDragonPart : enderDragonEntity.getBodyParts()) {
+            Box box = enderDragonPart.getBoundingBox();
+            class_10932 record = new class_10932(
+                box.minX - enderDragonPart.getX(),
+                box.minY - enderDragonPart.getY(),
+                box.minZ - enderDragonPart.getZ(),
+                box.maxX - enderDragonPart.getX(),
+                box.maxY - enderDragonPart.getY(),
+                box.maxZ - enderDragonPart.getZ(),
+                (float)(d + MathHelper.lerp(f, enderDragonPart.lastRenderX, enderDragonPart.getX())),
+                (float)(e + MathHelper.lerp(f, enderDragonPart.lastRenderY, enderDragonPart.getY())),
+                (float)(g + MathHelper.lerp(f, enderDragonPart.lastRenderZ, enderDragonPart.getZ())),
+                0.25F,
+                1.0F,
+                0.0F
+            );
+            builder.add(record);
+        }
     }
 
     protected boolean canBeCulled(EnderDragonEntity enderDragonEntity) {

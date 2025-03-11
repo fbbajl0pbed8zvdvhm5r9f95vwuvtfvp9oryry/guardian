@@ -317,13 +317,14 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        if (!this.getHeldItemStack().isEmpty()) {
+        ItemStack itemStack = this.getHeldItemStack();
+        if (!itemStack.isEmpty()) {
             RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-            nbt.put("Item", ItemStack.CODEC, registryOps, this.getHeldItemStack());
-            nbt.putByte("ItemRotation", (byte)this.getRotation());
-            nbt.putFloat("ItemDropChance", this.itemDropChance);
+            nbt.put("Item", ItemStack.CODEC, registryOps, itemStack);
         }
 
+        nbt.putByte("ItemRotation", (byte)this.getRotation());
+        nbt.putFloat("ItemDropChance", this.itemDropChance);
         nbt.put("Facing", Direction.INDEX_CODEC, this.facing);
         nbt.putBoolean("Invisible", this.isInvisible());
         nbt.putBoolean("Fixed", this.fixed);
@@ -340,11 +341,8 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
         }
 
         this.setHeldItemStack(itemStack, false);
-        if (!itemStack.isEmpty()) {
-            this.setRotation(nbt.getByte("ItemRotation", (byte)0), false);
-            this.itemDropChance = nbt.getFloat("ItemDropChance", 1.0F);
-        }
-
+        this.setRotation(nbt.getByte("ItemRotation", (byte)0), false);
+        this.itemDropChance = nbt.getFloat("ItemDropChance", 1.0F);
         this.setFacing(nbt.get("Facing", Direction.INDEX_CODEC).orElse(Direction.DOWN));
         this.setInvisible(nbt.getBoolean("Invisible", false));
         this.fixed = nbt.getBoolean("Fixed", false);

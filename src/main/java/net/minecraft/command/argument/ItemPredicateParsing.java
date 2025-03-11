@@ -6,10 +6,10 @@ import com.mojang.brigadier.ImmutableStringReader;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Dynamic;
-import com.mojang.serialization.JavaOps;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtParsingRule;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Unit;
@@ -119,7 +119,7 @@ public class ItemPredicateParsing {
         );
         parsingRules.set(symbol11, new ItemPredicateParsing.ComponentParsingRule<>(parsingRuleEntry, callbacks));
         parsingRules.set(symbol12, new ItemPredicateParsing.SubPredicateParsingRule<>(parsingRuleEntry, callbacks));
-        parsingRules.set(symbol14, new NbtParsingRule<>(JavaOps.INSTANCE));
+        parsingRules.set(symbol14, new NbtParsingRule<>(NbtOps.INSTANCE));
         return new PackratParser<>(parsingRules, parsingRuleEntry2);
     }
 

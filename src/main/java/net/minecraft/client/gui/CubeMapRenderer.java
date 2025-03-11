@@ -1,7 +1,15 @@
 package net.minecraft.client.gui;
 
+import com.mojang.blaze3d.buffers.BufferType;
+import com.mojang.blaze3d.buffers.BufferUsage;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.ProjectionType;
+import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.List;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
@@ -11,18 +19,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gl.GlBufferTarget;
-import net.minecraft.client.gl.GlUsage;
-import net.minecraft.client.gl.GpuBuffer;
-import net.minecraft.client.gl.RenderPass;
-import net.minecraft.client.gl.ShaderPipeline;
 import net.minecraft.client.gl.ShaderPipelines;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BuiltBuffer;
-import net.minecraft.client.render.RenderResourceManager;
-import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
-import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.util.Identifier;
@@ -33,7 +33,7 @@ import org.joml.Matrix4fStack;
 public class CubeMapRenderer {
     private static final int FACES_COUNT = 6;
     @Nullable
-    private GpuBuffer buffer = null;
+    private GpuBuffer field_57926 = null;
     private final List<Identifier> faces;
 
     public CubeMapRenderer(Identifier faces) {
@@ -41,7 +41,7 @@ public class CubeMapRenderer {
     }
 
     public void draw(MinecraftClient client, float x, float y, float alpha) {
-        if (this.buffer == null) {
+        if (this.field_57926 == null) {
             this.upload();
         }
 
@@ -53,18 +53,19 @@ public class CubeMapRenderer {
         matrix4fStack.pushMatrix();
         matrix4fStack.rotationX((float) Math.PI);
         int i = 2;
-        ShaderPipeline shaderPipeline = ShaderPipelines.POSITION_TEX_PANORAMA;
+        RenderPipeline renderPipeline = ShaderPipelines.POSITION_TEX_PANORAMA;
         Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
-        DrawableTexture drawableTexture = framebuffer.getColorAttachment();
-        DrawableTexture drawableTexture2 = framebuffer.getDepthAttachment();
+        GpuTexture gpuTexture = framebuffer.getColorAttachment();
+        GpuTexture gpuTexture2 = framebuffer.getDepthAttachment();
+        RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
+        GpuBuffer gpuBuffer = shapeIndexBuffer.getIndexBuffer(36);
 
         try (RenderPass renderPass = RenderSystem.getDevice()
-                .getResourceManager()
-                .createRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
-            RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
-            renderPass.bindShader(shaderPipeline);
-            renderPass.setVertexBuffer(0, this.buffer);
-            renderPass.setIndexBuffer(shapeIndexBuffer.getIndexBuffer(36), shapeIndexBuffer.getIndexType());
+                .createCommandEncoder()
+                .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+            renderPass.setPipeline(renderPipeline);
+            renderPass.setVertexBuffer(0, this.field_57926);
+            renderPass.setIndexBuffer(gpuBuffer, shapeIndexBuffer.getIndexType());
 
             for (int j = 0; j < 4; j++) {
                 matrix4fStack.pushMatrix();
@@ -77,8 +78,8 @@ public class CubeMapRenderer {
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha / (j + 1));
 
                 for (int k = 0; k < 6; k++) {
-                    renderPass.setUniform("Sampler0", client.getTextureManager().getTexture(this.faces.get(k)).getGlTexture());
-                    renderPass.drawObjects(6 * k, 6);
+                    renderPass.bindSampler("Sampler0", client.getTextureManager().getTexture(this.faces.get(k)).getGlTexture());
+                    renderPass.drawIndexed(6 * k, 6);
                 }
 
                 matrix4fStack.popMatrix();
@@ -91,12 +92,10 @@ public class CubeMapRenderer {
     }
 
     private void upload() {
-        this.buffer = RenderSystem.getDevice()
-            .createBuffer(
-                () -> "Cube map vertex buffer", GlBufferTarget.VERTICES, GlUsage.DYNAMIC_WRITE, 24 * VertexFormats.POSITION_TEXTURE.getVertexSizeByte()
-            );
+        this.field_57926 = RenderSystem.getDevice()
+            .createBuffer(() -> "Cube map vertex buffer", BufferType.VERTICES, BufferUsage.DYNAMIC_WRITE, 24 * VertexFormats.POSITION_TEXTURE.getVertexSize());
 
-        try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.POSITION_TEXTURE.getVertexSizeByte() * 4)) {
+        try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.POSITION_TEXTURE.getVertexSize() * 4)) {
             BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
             bufferBuilder.vertex(-1.0F, -1.0F, 1.0F).texture(0.0F, 0.0F);
             bufferBuilder.vertex(-1.0F, 1.0F, 1.0F).texture(0.0F, 1.0F);
@@ -124,8 +123,8 @@ public class CubeMapRenderer {
             bufferBuilder.vertex(1.0F, 1.0F, 1.0F).texture(1.0F, 0.0F);
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
-                RenderResourceManager renderResourceManager = RenderSystem.getDevice().getResourceManager();
-                renderResourceManager.copyDataInto(this.buffer, builtBuffer.getBuffer(), 0);
+                CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+                commandEncoder.writeToBuffer(this.field_57926, builtBuffer.getBuffer(), 0);
             }
         }
     }

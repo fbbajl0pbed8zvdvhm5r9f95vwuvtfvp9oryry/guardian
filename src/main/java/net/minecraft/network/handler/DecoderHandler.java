@@ -6,6 +6,7 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.ByteToMessageDecoder;
 import java.io.IOException;
 import java.util.List;
+import net.minecraft.class_10942;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkState;
 import net.minecraft.network.listener.PacketListener;
@@ -26,7 +27,17 @@ public class DecoderHandler<T extends PacketListener> extends ByteToMessageDecod
     protected void decode(ChannelHandlerContext context, ByteBuf buf, List<Object> objects) throws Exception {
         int i = buf.readableBytes();
         if (i != 0) {
-            Packet<? super T> packet = this.state.codec().decode(buf);
+            Packet<? super T> packet;
+            try {
+                packet = this.state.codec().decode(buf);
+            } catch (Exception exception) {
+                if (exception instanceof class_10942) {
+                    buf.skipBytes(buf.readableBytes());
+                }
+
+                throw exception;
+            }
+
             PacketType<? extends Packet<? super T>> packetType = packet.getPacketType();
             FlightProfiler.INSTANCE.onPacketReceived(this.state.id(), packetType, context.channel().remoteAddress(), i);
             if (buf.readableBytes() > 0) {

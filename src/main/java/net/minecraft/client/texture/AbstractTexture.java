@@ -1,5 +1,8 @@
 package net.minecraft.client.texture;
 
+import com.mojang.blaze3d.textures.AddressMode;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuTexture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,7 +11,7 @@ import net.minecraft.util.TriState;
 @Environment(EnvType.CLIENT)
 public abstract class AbstractTexture implements AutoCloseable {
     @Nullable
-    protected DrawableTexture glTexture;
+    protected GpuTexture glTexture;
     protected boolean bilinear;
 
     public void setClamp(boolean clamp) {
@@ -16,7 +19,7 @@ public abstract class AbstractTexture implements AutoCloseable {
             throw new IllegalStateException("Texture does not exist, can't change its clamp before something initializes it");
         }
 
-        this.glTexture.setClamp(clamp ? TextureClampMode.CLAMP_TO_EDGE : TextureClampMode.REPEAT);
+        this.glTexture.setAddressMode(clamp ? AddressMode.CLAMP_TO_EDGE : AddressMode.REPEAT);
     }
 
     public void setFilter(TriState bilinear, boolean mipmap) {
@@ -28,7 +31,7 @@ public abstract class AbstractTexture implements AutoCloseable {
             throw new IllegalStateException("Texture does not exist, can't get change its filter before something initializes it");
         }
 
-        this.glTexture.setFilter(bilinear ? FilteredTexture.LINEAR : FilteredTexture.NEAREST, mipmap);
+        this.glTexture.setTextureFilter(bilinear ? FilterMode.LINEAR : FilterMode.NEAREST, mipmap);
     }
 
     @Override
@@ -39,7 +42,7 @@ public abstract class AbstractTexture implements AutoCloseable {
         }
     }
 
-    public DrawableTexture getGlTexture() {
+    public GpuTexture getGlTexture() {
         if (this.glTexture == null) {
             throw new IllegalStateException("Texture does not exist, can't get it before something initializes it");
         } else {

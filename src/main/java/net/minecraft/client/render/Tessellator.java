@@ -1,5 +1,6 @@
 package net.minecraft.client.render;
 
+import com.mojang.blaze3d.vertex.VertexFormat;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -42,8 +43,8 @@ public class Tessellator {
         this(786432);
     }
 
-    public BufferBuilder begin(VertexFormat.DrawMode drawMode, VertexFormat format) {
-        return new BufferBuilder(this.allocator, drawMode, format);
+    public BufferBuilder method_60827(VertexFormat.DrawMode drawMode, VertexFormat vertexFormat) {
+        return new BufferBuilder(this.allocator, drawMode, vertexFormat);
     }
 
     public void clear() {

@@ -1,6 +1,11 @@
 package com.mojang.blaze3d.platform;
 
+import com.mojang.blaze3d.buffers.BufferType;
+import com.mojang.blaze3d.buffers.BufferUsage;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.InputStream;
@@ -13,11 +18,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.IntUnaryOperator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gl.GlBufferTarget;
-import net.minecraft.client.gl.GlUsage;
-import net.minecraft.client.gl.GpuBuffer;
-import net.minecraft.client.render.RenderResourceManager;
-import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.util.annotation.DeobfuscateClass;
 import org.lwjgl.system.MemoryUtil;
@@ -54,55 +54,55 @@ public class TextureUtil {
         }
     }
 
-    public static void writeAsPNG(Path directory, String prefix, DrawableTexture texture, int scales, IntUnaryOperator colorFunction) {
+    public static void writeAsPNG(Path path, String string, GpuTexture gpuTexture, int i, IntUnaryOperator intUnaryOperator) {
         RenderSystem.assertOnRenderThread();
-        int i = 0;
+        int j = 0;
 
-        for (int j = 0; j <= scales; j++) {
-            i += texture.getType().getPixelSize() * texture.getMippedWidth(j) * texture.getMippedHeight(j);
+        for (int k = 0; k <= i; k++) {
+            j += gpuTexture.getFormat().pixelSize() * gpuTexture.getWidth(k) * gpuTexture.getHeight(k);
         }
 
-        GpuBuffer gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "Texture output buffer", GlBufferTarget.PIXEL_PACK, GlUsage.STATIC_READ, i);
-        RenderResourceManager renderResourceManager = RenderSystem.getDevice().getResourceManager();
+        GpuBuffer gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "Texture output buffer", BufferType.PIXEL_PACK, BufferUsage.STATIC_READ, j);
+        CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
         Runnable runnable = () -> {
-            try (GpuBuffer.ReadResult readResult = renderResourceManager.readBuffer(gpuBuffer)) {
-                int j = 0;
+            try (GpuBuffer.ReadView readView = commandEncoder.readBuffer(gpuBuffer)) {
+                int jx = 0;
 
-                for (int kx = 0; kx <= scales; kx++) {
-                    int lx = texture.getMippedWidth(kx);
-                    int m = texture.getMippedHeight(kx);
+                for (int k = 0; k <= i; k++) {
+                    int lx = gpuTexture.getWidth(k);
+                    int mx = gpuTexture.getHeight(k);
 
-                    try (NativeImage nativeImage = new NativeImage(lx, m, false)) {
-                        for (int n = 0; n < m; n++) {
+                    try (NativeImage nativeImage = new NativeImage(lx, mx, false)) {
+                        for (int n = 0; n < mx; n++) {
                             for (int o = 0; o < lx; o++) {
-                                int p = readResult.getBuf().getInt(j + (o + n * lx) * texture.getType().getPixelSize());
-                                nativeImage.setColor(o, n, colorFunction.applyAsInt(p));
+                                int p = readView.data().getInt(jx + (o + n * lx) * gpuTexture.getFormat().pixelSize());
+                                nativeImage.setColor(o, n, intUnaryOperator.applyAsInt(p));
                             }
                         }
 
-                        Path path2 = directory.resolve(prefix + "_" + kx + ".png");
+                        Path path2 = path.resolve(string + "_" + k + ".png");
                         nativeImage.writeTo(path2);
                         LOGGER.debug("Exported png to: {}", path2.toAbsolutePath());
                     } catch (IOException iOException) {
                         LOGGER.debug("Unable to write: ", iOException);
                     }
 
-                    j += texture.getType().getPixelSize() * lx * m;
+                    jx += gpuTexture.getFormat().pixelSize() * lx * mx;
                 }
             }
 
             gpuBuffer.close();
         };
         AtomicInteger atomicInteger = new AtomicInteger();
-        int k = 0;
+        int l = 0;
 
-        for (int l = 0; l <= scales; l++) {
-            renderResourceManager.copyToBuffer(texture, gpuBuffer, k, () -> {
-                if (atomicInteger.getAndIncrement() == scales) {
+        for (int m = 0; m <= i; m++) {
+            commandEncoder.copyTextureToBuffer(gpuTexture, gpuBuffer, l, () -> {
+                if (atomicInteger.getAndIncrement() == i) {
                     runnable.run();
                 }
-            }, l);
-            k += texture.getType().getPixelSize() * texture.getMippedWidth(l) * texture.getMippedHeight(l);
+            }, m);
+            l += gpuTexture.getFormat().pixelSize() * gpuTexture.getWidth(m) * gpuTexture.getHeight(m);
         }
     }
 

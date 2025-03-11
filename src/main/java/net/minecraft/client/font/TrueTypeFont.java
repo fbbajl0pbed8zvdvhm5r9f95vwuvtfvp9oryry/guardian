@@ -1,6 +1,7 @@
 package net.minecraft.client.font;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
 import it.unimi.dsi.fastutil.ints.IntArraySet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.nio.ByteBuffer;
@@ -10,7 +11,6 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.NativeImage;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
@@ -195,14 +195,14 @@ public class TrueTypeFont implements Font {
                     }
 
                     @Override
-                    public void upload(int x, int y, DrawableTexture texture) {
+                    public void method_2030(int i, int j, GpuTexture gpuTexture) {
                         FT_Face fT_Face = TrueTypeFont.this.getInfo();
 
                         try (NativeImage nativeImage = new NativeImage(NativeImage.Format.LUMINANCE, TtfGlyph.this.width, TtfGlyph.this.height, false)) {
                             if (nativeImage.makeGlyphBitmapSubpixel(fT_Face, TtfGlyph.this.glyphIndex)) {
                                 RenderSystem.getDevice()
-                                    .getResourceManager()
-                                    .copyImageRegion(texture, nativeImage, 0, x, y, TtfGlyph.this.width, TtfGlyph.this.height, 0, 0);
+                                    .createCommandEncoder()
+                                    .writeToTexture(gpuTexture, nativeImage, 0, i, j, TtfGlyph.this.width, TtfGlyph.this.height, 0, 0);
                             }
                         }
                     }

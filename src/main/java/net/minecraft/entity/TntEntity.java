@@ -18,6 +18,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
@@ -113,18 +114,20 @@ public class TntEntity extends Entity implements Ownable {
     }
 
     private void explode() {
-        this.getWorld()
-            .createExplosion(
-                this,
-                Explosion.createDamageSource(this.getWorld(), this),
-                this.teleported ? TELEPORTED_EXPLOSION_BEHAVIOR : null,
-                this.getX(),
-                this.getBodyY(0.0625),
-                this.getZ(),
-                this.explosionPower,
-                false,
-                World.ExplosionSourceType.TNT
-            );
+        if (this.getWorld() instanceof ServerWorld serverWorld && serverWorld.getGameRules().getBoolean(GameRules.TNT_EXPLODES)) {
+            this.getWorld()
+                .createExplosion(
+                    this,
+                    Explosion.createDamageSource(this.getWorld(), this),
+                    this.teleported ? TELEPORTED_EXPLOSION_BEHAVIOR : null,
+                    this.getX(),
+                    this.getBodyY(0.0625),
+                    this.getZ(),
+                    this.explosionPower,
+                    false,
+                    World.ExplosionSourceType.TNT
+                );
+        }
     }
 
     @Override

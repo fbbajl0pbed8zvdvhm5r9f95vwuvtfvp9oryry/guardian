@@ -27,6 +27,8 @@ import net.minecraft.text.TextCodecs;
 import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.World;
 import org.slf4j.Logger;
 
@@ -103,8 +105,19 @@ public abstract class BlockEntity {
      * keys to store the position. This is incompatible with {@link
      * net.minecraft.nbt.NbtHelper#fromBlockPos} that use uppercase keys.
      */
-    public static BlockPos posFromNbt(NbtCompound nbt) {
-        return new BlockPos(nbt.getInt("x", 0), nbt.getInt("y", 0), nbt.getInt("z", 0));
+    public static BlockPos posFromNbt(ChunkPos chunkPos, NbtCompound nbtCompound) {
+        int i = nbtCompound.getInt("x", 0);
+        int j = nbtCompound.getInt("y", 0);
+        int k = nbtCompound.getInt("z", 0);
+        int l = ChunkSectionPos.getSectionCoord(i);
+        int m = ChunkSectionPos.getSectionCoord(k);
+        if (l != chunkPos.x || m != chunkPos.z) {
+            LOGGER.warn("Block entity {} found in a wrong chunk, expected position from chunk {}", nbtCompound, chunkPos);
+            i = chunkPos.getOffsetX(ChunkSectionPos.getLocalCoord(i));
+            k = chunkPos.getOffsetZ(ChunkSectionPos.getLocalCoord(k));
+        }
+
+        return new BlockPos(i, j, k);
     }
 
     /**
@@ -281,11 +294,7 @@ public abstract class BlockEntity {
         try {
             blockEntity = blockEntityType.instantiate(pos, state);
         } catch (Throwable throwable) {
-            LOGGER.error("Failed to create block entity {}", blockEntityType, throwable);
-            return null;
-        }
-
-        if (blockEntity == null) {
+            LOGGER.error("Failed to create block entity {} for block {} at position {} ", blockEntityType, pos, state, throwable);
             return null;
         }
 
@@ -293,7 +302,7 @@ public abstract class BlockEntity {
             blockEntity.read(nbt, registries);
             return blockEntity;
         } catch (Throwable throwable2) {
-            LOGGER.error("Failed to load data for block entity {}", blockEntityType, throwable2);
+            LOGGER.error("Failed to load data for block entity {} for block {} at position {}", blockEntityType, pos, state, throwable2);
             return null;
         }
     }
@@ -408,9 +417,12 @@ public abstract class BlockEntity {
 
     public void populateCrashReport(CrashReportSection crashReportSection) {
         crashReportSection.add("Name", this::getNameForReport);
-        if (this.world != null) {
-            CrashReportSection.addBlockInfo(crashReportSection, this.world, this.pos, this.getCachedState());
-            CrashReportSection.addBlockInfo(crashReportSection, this.world, this.pos, this.world.getBlockState(this.pos));
+        crashReportSection.add("Cached block", this.getCachedState()::toString);
+        if (this.world == null) {
+            crashReportSection.add("Block location", () -> this.pos + " (world missing)");
+        } else {
+            crashReportSection.add("Actual block", this.world.getBlockState(this.pos)::toString);
+            CrashReportSection.method_68844(crashReportSection, this.world, this.pos);
         }
     }
 

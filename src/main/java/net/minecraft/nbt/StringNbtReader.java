@@ -37,14 +37,20 @@ public class StringNbtReader<T> {
             NbtCompound::toString
         );
     public static final Codec<NbtCompound> NBT_COMPOUND_CODEC = Codec.withAlternative(STRINGIFIED_CODEC, NbtCompound.CODEC);
+    private final DynamicOps<T> field_58174;
     private final PackratParser<T> parser;
 
-    public StringNbtReader(PackratParser<T> parser) {
-        this.parser = parser;
+    private StringNbtReader(DynamicOps<T> dynamicOps, PackratParser<T> packratParser) {
+        this.field_58174 = dynamicOps;
+        this.parser = packratParser;
+    }
+
+    public DynamicOps<T> method_68846() {
+        return this.field_58174;
     }
 
     public static <T> StringNbtReader<T> fromOps(DynamicOps<T> ops) {
-        return new StringNbtReader<>(SnbtParsing.createParser(ops));
+        return new StringNbtReader<>(ops, SnbtParsing.createParser(ops));
     }
 
     private static NbtCompound expectCompound(StringReader reader, NbtElement nbtElement) throws CommandSyntaxException {

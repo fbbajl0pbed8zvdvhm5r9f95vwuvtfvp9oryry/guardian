@@ -1,7 +1,12 @@
 package net.minecraft.client.render;
 
 import com.google.common.collect.ImmutableList;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -11,15 +16,11 @@ import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gl.GpuBuffer;
-import net.minecraft.client.gl.RenderPass;
-import net.minecraft.client.gl.ShaderPipeline;
 import net.minecraft.client.gl.ShaderPipelines;
 import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.client.gui.screen.SplashOverlay;
 import net.minecraft.client.render.block.entity.EndPortalBlockEntityRenderer;
 import net.minecraft.client.render.item.ItemRenderer;
-import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.TriState;
 import net.minecraft.util.Util;
@@ -265,7 +266,7 @@ public abstract class RenderLayer extends RenderPhase {
     private static final RenderLayer ARMOR_ENTITY_GLINT = of(
         "armor_entity_glint",
         1536,
-        ShaderPipelines.GLINT_TEX,
+        ShaderPipelines.GLINT,
         RenderLayer.MultiPhaseParameters.builder()
             .texture(new RenderPhase.Texture(ItemRenderer.ENTITY_ENCHANTMENT_GLINT, TriState.DEFAULT, false))
             .texturing(ARMOR_ENTITY_GLINT_TEXTURING)
@@ -275,7 +276,7 @@ public abstract class RenderLayer extends RenderPhase {
     private static final RenderLayer GLINT_TRANSLUCENT = of(
         "glint_translucent",
         1536,
-        ShaderPipelines.GLINT_TEX,
+        ShaderPipelines.GLINT,
         RenderLayer.MultiPhaseParameters.builder()
             .texture(new RenderPhase.Texture(ItemRenderer.ITEM_ENCHANTMENT_GLINT, TriState.DEFAULT, false))
             .texturing(GLINT_TEXTURING)
@@ -285,7 +286,7 @@ public abstract class RenderLayer extends RenderPhase {
     private static final RenderLayer GLINT = of(
         "glint",
         1536,
-        ShaderPipelines.GLINT_TEX,
+        ShaderPipelines.GLINT,
         RenderLayer.MultiPhaseParameters.builder()
             .texture(new RenderPhase.Texture(ItemRenderer.ITEM_ENCHANTMENT_GLINT, TriState.DEFAULT, false))
             .texturing(GLINT_TEXTURING)
@@ -294,7 +295,7 @@ public abstract class RenderLayer extends RenderPhase {
     private static final RenderLayer ENTITY_GLINT = of(
         "entity_glint",
         1536,
-        ShaderPipelines.GLINT_TEX,
+        ShaderPipelines.GLINT,
         RenderLayer.MultiPhaseParameters.builder()
             .texture(new RenderPhase.Texture(ItemRenderer.ITEM_ENCHANTMENT_GLINT, TriState.DEFAULT, false))
             .texturing(ENTITY_GLINT_TEXTURING)
@@ -914,16 +915,16 @@ public abstract class RenderLayer extends RenderPhase {
         return TRANSLUCENT_PARTICLE.apply(texture);
     }
 
-    private static Function<Identifier, RenderLayer> createWeather(ShaderPipeline shaderLayer) {
+    private static Function<Identifier, RenderLayer> createWeather(RenderPipeline renderPipeline) {
         return Util.memoize(
-            texture -> of(
+            identifier -> of(
                 "weather",
                 1536,
                 false,
                 false,
-                shaderLayer,
+                renderPipeline,
                 RenderLayer.MultiPhaseParameters.builder()
-                    .texture(new RenderPhase.Texture(texture, TriState.FALSE, false))
+                    .texture(new RenderPhase.Texture(identifier, TriState.FALSE, false))
                     .target(WEATHER_TARGET)
                     .lightmap(ENABLE_LIGHTMAP)
                     .build(false)
@@ -1002,21 +1003,21 @@ public abstract class RenderLayer extends RenderPhase {
         this.translucent = translucent;
     }
 
-    static RenderLayer.MultiPhase of(String name, int size, ShaderPipeline shaderLayer, RenderLayer.MultiPhaseParameters params) {
-        return of(name, size, false, false, shaderLayer, params);
+    static RenderLayer.MultiPhase of(String string, int i, RenderPipeline renderPipeline, RenderLayer.MultiPhaseParameters multiPhaseParameters) {
+        return of(string, i, false, false, renderPipeline, multiPhaseParameters);
     }
 
     private static RenderLayer.MultiPhase of(
-        String name, int size, boolean hasCrumbling, boolean translucent, ShaderPipeline shaderLayer, RenderLayer.MultiPhaseParameters params
+        String string, int i, boolean bl, boolean bl2, RenderPipeline renderPipeline, RenderLayer.MultiPhaseParameters multiPhaseParameters
     ) {
-        return new RenderLayer.MultiPhase(name, size, hasCrumbling, translucent, shaderLayer, params);
+        return new RenderLayer.MultiPhase(string, i, bl, bl2, renderPipeline, multiPhaseParameters);
     }
 
     public abstract void draw(BuiltBuffer buffer);
 
     public abstract Framebuffer getTarget();
 
-    public abstract ShaderPipeline getShaderPipeline();
+    public abstract RenderPipeline getPipeline();
 
     public static List<RenderLayer> getBlockLayers() {
         return BLOCK_LAYERS;
@@ -1064,25 +1065,25 @@ public abstract class RenderLayer extends RenderPhase {
             )
         );
         private final RenderLayer.MultiPhaseParameters phases;
-        private final ShaderPipeline shaderPipeline;
+        private final RenderPipeline pipeline;
         private final Optional<RenderLayer> affectedOutline;
         private final boolean outline;
 
-        MultiPhase(String name, int size, boolean hasCrumbling, boolean translucent, ShaderPipeline pipeline, RenderLayer.MultiPhaseParameters params) {
+        MultiPhase(String string, int i, boolean bl, boolean bl2, RenderPipeline renderPipeline, RenderLayer.MultiPhaseParameters multiPhaseParameters) {
             super(
-                name,
-                size,
-                hasCrumbling,
-                translucent,
-                () -> params.phases.forEach(RenderPhase::startDrawing),
-                () -> params.phases.forEach(RenderPhase::endDrawing)
+                string,
+                i,
+                bl,
+                bl2,
+                () -> multiPhaseParameters.phases.forEach(RenderPhase::startDrawing),
+                () -> multiPhaseParameters.phases.forEach(RenderPhase::endDrawing)
             );
-            this.phases = params;
-            this.shaderPipeline = pipeline;
-            this.affectedOutline = params.outlineMode == RenderLayer.OutlineMode.AFFECTS_OUTLINE
-                ? params.texture.getId().map(texture -> CULLING_LAYERS.apply(texture, pipeline.hasCulling()))
+            this.phases = multiPhaseParameters;
+            this.pipeline = renderPipeline;
+            this.affectedOutline = multiPhaseParameters.outlineMode == RenderLayer.OutlineMode.AFFECTS_OUTLINE
+                ? multiPhaseParameters.texture.getId().map(identifier -> CULLING_LAYERS.apply(identifier, renderPipeline.isCull()))
                 : Optional.empty();
-            this.outline = params.outlineMode == RenderLayer.OutlineMode.IS_OUTLINE;
+            this.outline = multiPhaseParameters.outlineMode == RenderLayer.OutlineMode.IS_OUTLINE;
         }
 
         @Override
@@ -1096,59 +1097,63 @@ public abstract class RenderLayer extends RenderPhase {
         }
 
         @Override
-        public ShaderPipeline getShaderPipeline() {
-            return this.shaderPipeline;
+        public RenderPipeline getPipeline() {
+            return this.pipeline;
         }
 
         @Override
         public VertexFormat getVertexFormat() {
-            return this.shaderPipeline.getFormat();
+            return this.pipeline.getVertexFormat();
         }
 
         @Override
         public VertexFormat.DrawMode getDrawMode() {
-            return this.shaderPipeline.getDrawMode();
+            return this.pipeline.getVertexFormatMode();
         }
 
         @Override
         public void draw(BuiltBuffer buffer) {
-            ShaderPipeline shaderPipeline = this.getShaderPipeline();
+            RenderPipeline renderPipeline = this.getPipeline();
             this.startDrawing();
 
             try (buffer) {
-                GpuBuffer gpuBuffer = shaderPipeline.getFormat().uploadVertices(buffer.getBuffer());
-                GpuBuffer gpuBuffer2 = buffer.getSortedBuffer() == null ? null : shaderPipeline.getFormat().uploadIndex(buffer.getSortedBuffer());
+                GpuBuffer gpuBuffer = renderPipeline.getVertexFormat().uploadImmediateVertexBuffer(buffer.getBuffer());
+                GpuBuffer gpuBuffer2;
+                VertexFormat.IndexType indexType;
+                if (buffer.getSortedBuffer() == null) {
+                    RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(buffer.getDrawParameters().mode());
+                    gpuBuffer2 = shapeIndexBuffer.getIndexBuffer(buffer.getDrawParameters().indexCount());
+                    indexType = shapeIndexBuffer.getIndexType();
+                } else {
+                    gpuBuffer2 = renderPipeline.getVertexFormat().uploadImmediateIndexBuffer(buffer.getSortedBuffer());
+                    indexType = buffer.getDrawParameters().indexType();
+                }
+
                 Framebuffer framebuffer = this.phases.target.get();
 
                 try (RenderPass renderPass = RenderSystem.getDevice()
-                        .getResourceManager()
+                        .createCommandEncoder()
                         .createRenderPass(
                             framebuffer.getColorAttachment(),
                             OptionalInt.empty(),
                             framebuffer.useDepthAttachment ? framebuffer.getDepthAttachment() : null,
                             OptionalDouble.empty()
                         )) {
-                    renderPass.bindShader(shaderPipeline);
+                    renderPass.setPipeline(renderPipeline);
                     renderPass.setVertexBuffer(0, gpuBuffer);
                     if (RenderSystem.SCISSOR_STATE.isEnabled()) {
-                        renderPass.applyScissor(RenderSystem.SCISSOR_STATE);
+                        renderPass.enableScissor(RenderSystem.SCISSOR_STATE);
                     }
 
                     for (int i = 0; i < 12; i++) {
-                        DrawableTexture drawableTexture = RenderSystem.getShaderTexture(i);
-                        if (drawableTexture != null) {
-                            renderPass.setUniform("Sampler" + i, drawableTexture);
+                        GpuTexture gpuTexture = RenderSystem.getShaderTexture(i);
+                        if (gpuTexture != null) {
+                            renderPass.bindSampler("Sampler" + i, gpuTexture);
                         }
                     }
 
-                    if (gpuBuffer2 != null) {
-                        renderPass.setIndexBuffer(gpuBuffer2, buffer.getDrawParameters().indexType());
-                    } else {
-                        RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(buffer.getDrawParameters().mode());
-                        renderPass.setIndexBuffer(shapeIndexBuffer.getIndexBuffer(buffer.getDrawParameters().indexCount()), shapeIndexBuffer.getIndexType());
-                    }
-
-                    renderPass.drawObjects(0, buffer.getDrawParameters().indexCount());
+                    renderPass.setIndexBuffer(gpuBuffer2, indexType);
+                    renderPass.drawIndexed(0, buffer.getDrawParameters().indexCount());
                 }
             }
 

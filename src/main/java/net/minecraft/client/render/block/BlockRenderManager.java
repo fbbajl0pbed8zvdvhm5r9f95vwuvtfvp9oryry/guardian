@@ -78,7 +78,7 @@ public class BlockRenderManager implements SynchronousResourceReloader {
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Tesselating liquid in world");
             CrashReportSection crashReportSection = crashReport.addElement("Block being tesselated");
-            CrashReportSection.addBlockInfo(crashReportSection, world, pos, null);
+            CrashReportSection.addBlockInfo(crashReportSection, world, pos, blockState);
             throw new CrashException(crashReport);
         }
     }
@@ -99,8 +99,9 @@ public class BlockRenderManager implements SynchronousResourceReloader {
             float f = (i >> 16 & 0xFF) / 255.0F;
             float g = (i >> 8 & 0xFF) / 255.0F;
             float h = (i & 0xFF) / 255.0F;
-            this.blockModelRenderer
-                .render(matrices.peek(), vertexConsumers.getBuffer(RenderLayers.getEntityBlockLayer(state)), blockStateModel, f, g, h, light, overlay);
+            BlockModelRenderer.render(
+                matrices.peek(), vertexConsumers.getBuffer(RenderLayers.getEntityBlockLayer(state)), blockStateModel, f, g, h, light, overlay
+            );
             this.blockEntityModelsGetter.get().render(state.getBlock(), ItemDisplayContext.NONE, matrices, vertexConsumers, light, overlay);
         }
     }

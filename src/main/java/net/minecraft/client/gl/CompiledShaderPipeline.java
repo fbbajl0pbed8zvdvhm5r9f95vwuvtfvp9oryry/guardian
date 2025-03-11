@@ -1,13 +1,15 @@
 package net.minecraft.client.gl;
 
+import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public record CompiledShaderPipeline(ShaderPipeline info, ShaderProgram program) implements UniformContainer {
+public record CompiledShaderPipeline(RenderPipeline info, ShaderProgram program) implements CompiledRenderPipeline {
     @Override
-    public boolean hasUniform(String name) {
-        return this.program.getUniform(name) != null;
+    public boolean containsUniform(String string) {
+        return this.program.getUniform(string) != null;
     }
 
     @Override

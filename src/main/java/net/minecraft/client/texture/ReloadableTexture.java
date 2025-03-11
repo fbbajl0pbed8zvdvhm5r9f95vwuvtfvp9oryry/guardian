@@ -1,10 +1,11 @@
 package net.minecraft.client.texture;
 
+import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.TextureFormat;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gl.RenderBackend;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 
@@ -31,11 +32,11 @@ public abstract class ReloadableTexture extends AbstractTexture {
     }
 
     private void load(NativeImage image, boolean blur, boolean clamp) {
-        RenderBackend renderBackend = RenderSystem.getDevice();
-        this.glTexture = renderBackend.createTexture(this.textureId::toString, TextureType.RGBA8, image.getWidth(), image.getHeight(), 1);
+        GpuDevice gpuDevice = RenderSystem.getDevice();
+        this.glTexture = gpuDevice.createTexture(this.textureId::toString, TextureFormat.RGBA8, image.getWidth(), image.getHeight(), 1);
         this.setFilter(blur, false);
         this.setClamp(clamp);
-        renderBackend.getResourceManager().copyImage(this.glTexture, image);
+        gpuDevice.createCommandEncoder().writeToTexture(this.glTexture, image);
     }
 
     public abstract TextureContents loadContents(ResourceManager resourceManager) throws IOException;

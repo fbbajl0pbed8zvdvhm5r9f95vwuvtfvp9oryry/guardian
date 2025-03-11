@@ -1,7 +1,10 @@
 package net.minecraft.client.gl;
 
-import com.mojang.blaze3d.platform.GlConst;
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.buffers.BufferType;
+import com.mojang.blaze3d.buffers.BufferUsage;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.opengl.GlConst;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.jtracy.MemoryPool;
 import com.mojang.jtracy.TracyClient;
 import java.nio.ByteBuffer;
@@ -19,23 +22,25 @@ public class GlGpuBuffer extends GpuBuffer {
     protected final Supplier<String> debugLabelSupplier;
     protected final int id;
 
-    protected GlGpuBuffer(DebugLabelManager debugLabeler, @Nullable Supplier<String> debugLabelSupplier, GlBufferTarget target, GlUsage usage, int size, int id) {
-        super(target, usage, size);
-        this.debugLabelSupplier = debugLabelSupplier;
-        this.id = id;
-        if (usage.isReadable()) {
-            GlStateManager._glBindBuffer(GlConst.toGl(target), id);
-            GlStateManager._glBufferData(GlConst.toGl(target), size, GlConst.toGl(usage));
-            POOL.malloc(id, size);
+    protected GlGpuBuffer(
+        DebugLabelManager debugLabelManager, @Nullable Supplier<String> supplier, BufferType bufferType, BufferUsage bufferUsage, int i, int j
+    ) {
+        super(bufferType, bufferUsage, i);
+        this.debugLabelSupplier = supplier;
+        this.id = j;
+        if (bufferUsage.isReadable()) {
+            GlStateManager._glBindBuffer(GlConst.toGl(bufferType), j);
+            GlStateManager._glBufferData(GlConst.toGl(bufferType), i, GlConst.toGl(bufferUsage));
+            POOL.malloc(j, i);
             this.hasData = true;
-            debugLabeler.labelGlGpuBuffer(this);
+            debugLabelManager.labelGlGpuBuffer(this);
         }
     }
 
     protected void ensureAllocated() {
         if (!this.hasData) {
-            GlStateManager._glBindBuffer(GlConst.toGl(this.getTarget()), this.id);
-            GlStateManager._glBindBuffer(GlConst.toGl(this.getTarget()), 0);
+            GlStateManager._glBindBuffer(GlConst.toGl(this.type()), this.id);
+            GlStateManager._glBindBuffer(GlConst.toGl(this.type()), 0);
         }
     }
 
@@ -56,7 +61,7 @@ public class GlGpuBuffer extends GpuBuffer {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class ReadResultImpl implements GpuBuffer.ReadResult {
+    public static class ReadResultImpl implements GpuBuffer.ReadView {
         private final int handle;
         private final ByteBuffer buf;
 
@@ -66,7 +71,7 @@ public class GlGpuBuffer extends GpuBuffer {
         }
 
         @Override
-        public ByteBuffer getBuf() {
+        public ByteBuffer data() {
             return this.buf;
         }
 

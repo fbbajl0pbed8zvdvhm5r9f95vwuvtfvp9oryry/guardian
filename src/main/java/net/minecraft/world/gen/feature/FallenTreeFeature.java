@@ -58,9 +58,9 @@ public class FallenTreeFeature extends Feature<FallenTreeFeatureConfig> {
         }
     }
 
-    private void generateStump(FallenTreeFeatureConfig config, StructureWorldAccess world, Random random, BlockPos.Mutable pos) {
-        BlockPos blockPos = setBlockStateAndGetPos(config, world, random, pos, Function.identity());
-        this.applyDecorators(world, random, Set.of(blockPos), config.stumpDecorators);
+    private void generateStump(FallenTreeFeatureConfig fallenTreeFeatureConfig, StructureWorldAccess structureWorldAccess, Random random, BlockPos.Mutable pos) {
+        BlockPos blockPos = this.setBlockStateAndGetPos(fallenTreeFeatureConfig, structureWorldAccess, random, pos, Function.identity());
+        this.applyDecorators(structureWorldAccess, random, Set.of(blockPos), fallenTreeFeatureConfig.stumpDecorators);
     }
 
     private boolean canPlaceLog(StructureWorldAccess world, int length, BlockPos.Mutable pos, Direction direction) {
@@ -86,15 +86,22 @@ public class FallenTreeFeature extends Feature<FallenTreeFeatureConfig> {
         return true;
     }
 
-    private void generateLog(FallenTreeFeatureConfig config, StructureWorldAccess world, Random random, int length, BlockPos.Mutable pos, Direction direction) {
+    private void generateLog(
+        FallenTreeFeatureConfig fallenTreeFeatureConfig,
+        StructureWorldAccess structureWorldAccess,
+        Random random,
+        int length,
+        BlockPos.Mutable pos,
+        Direction direction
+    ) {
         Set<BlockPos> set = new HashSet<>();
 
         for (int i = 0; i < length; i++) {
-            set.add(setBlockStateAndGetPos(config, world, random, pos, createAxisApplier(direction)));
+            set.add(this.setBlockStateAndGetPos(fallenTreeFeatureConfig, structureWorldAccess, random, pos, createAxisApplier(direction)));
             pos.move(direction);
         }
 
-        this.applyDecorators(world, random, set, config.logDecorators);
+        this.applyDecorators(structureWorldAccess, random, set, fallenTreeFeatureConfig.logDecorators);
     }
 
     private boolean canReplaceAndHasSolidBelow(WorldAccess world, BlockPos pos) {
@@ -105,11 +112,16 @@ public class FallenTreeFeature extends Feature<FallenTreeFeatureConfig> {
         return world.getBlockState(pos.down()).isSideSolidFullSquare(world, pos, Direction.UP);
     }
 
-    private static BlockPos setBlockStateAndGetPos(
-        FallenTreeFeatureConfig config, StructureWorldAccess world, Random random, BlockPos.Mutable pos, Function<BlockState, BlockState> stateFunction
+    private BlockPos setBlockStateAndGetPos(
+        FallenTreeFeatureConfig fallenTreeFeatureConfig,
+        StructureWorldAccess structureWorldAccess,
+        Random random,
+        BlockPos.Mutable mutable,
+        Function<BlockState, BlockState> function
     ) {
-        world.setBlockState(pos, stateFunction.apply(config.trunkProvider.get(random, pos)), Block.NOTIFY_ALL | Block.FORCE_STATE);
-        return pos.toImmutable();
+        structureWorldAccess.setBlockState(mutable, function.apply(fallenTreeFeatureConfig.trunkProvider.get(random, mutable)), Block.NOTIFY_ALL);
+        this.markBlocksAboveForPostProcessing(structureWorldAccess, mutable);
+        return mutable.toImmutable();
     }
 
     private void applyDecorators(StructureWorldAccess world, Random random, Set<BlockPos> positions, List<TreeDecorator> decorators) {

@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import net.minecraft.class_9127$class_10940;
 import net.minecraft.data.DataOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.DataWriter;
@@ -42,6 +43,7 @@ public class PacketReportProvider implements DataProvider {
                 PlayStateFactories.S2C,
                 PlayStateFactories.C2S
             )
+            .map(class_9127$class_10940::method_68854)
             .collect(Collectors.groupingBy(NetworkState.Factory::phase))
             .forEach((phase, states) -> {
                 JsonObject jsonObject2 = new JsonObject();

@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.block.BlockModelRenderer;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.model.CowEntityModel;
@@ -70,18 +71,16 @@ public class MooshroomMushroomFeatureRenderer extends FeatureRenderer<MooshroomE
         BlockStateModel mushroomModel
     ) {
         if (renderAsModel) {
-            this.blockRenderManager
-                .getModelRenderer()
-                .render(
-                    matrices.peek(),
-                    vertexConsumers.getBuffer(RenderLayer.getOutline(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)),
-                    mushroomModel,
-                    0.0F,
-                    0.0F,
-                    0.0F,
-                    light,
-                    overlay
-                );
+            BlockModelRenderer.render(
+                matrices.peek(),
+                vertexConsumers.getBuffer(RenderLayer.getOutline(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)),
+                mushroomModel,
+                0.0F,
+                0.0F,
+                0.0F,
+                light,
+                overlay
+            );
         } else {
             this.blockRenderManager.renderBlockAsEntity(mushroomState, matrices, vertexConsumers, light, overlay);
         }

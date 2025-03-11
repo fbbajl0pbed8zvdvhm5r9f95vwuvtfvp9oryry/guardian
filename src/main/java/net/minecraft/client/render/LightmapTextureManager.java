@@ -1,16 +1,18 @@
 package net.minecraft.client.render;
 
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.systems.GpuDevice;
+import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.TextureFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.RenderBackend;
-import net.minecraft.client.gl.RenderPass;
 import net.minecraft.client.gl.ShaderPipelines;
-import net.minecraft.client.texture.DrawableTexture;
-import net.minecraft.client.texture.FilteredTexture;
-import net.minecraft.client.texture.TextureType;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffects;
@@ -44,7 +46,7 @@ public class LightmapTextureManager implements AutoCloseable {
      */
     public static final int MAX_BLOCK_LIGHT_COORDINATE = 240;
     private static final int field_53098 = 16;
-    private final DrawableTexture texture;
+    private final GpuTexture field_57927;
     private boolean dirty;
     private float flickerIntensity;
     private final GameRenderer renderer;
@@ -53,19 +55,19 @@ public class LightmapTextureManager implements AutoCloseable {
     public LightmapTextureManager(GameRenderer renderer, MinecraftClient client) {
         this.renderer = renderer;
         this.client = client;
-        RenderBackend renderBackend = RenderSystem.getDevice();
-        this.texture = renderBackend.createTexture("Light Texture", TextureType.RGBA8, 16, 16, 1);
-        this.texture.setFilter(FilteredTexture.LINEAR, false);
-        renderBackend.getResourceManager().clearTexture(this.texture, -1);
+        GpuDevice gpuDevice = RenderSystem.getDevice();
+        this.field_57927 = gpuDevice.createTexture("Light Texture", TextureFormat.RGBA8, 16, 16, 1);
+        this.field_57927.setTextureFilter(FilterMode.LINEAR, false);
+        gpuDevice.createCommandEncoder().clearColorTexture(this.field_57927, -1);
     }
 
-    public DrawableTexture getFramebuffer() {
-        return this.texture;
+    public GpuTexture method_67882() {
+        return this.field_57927;
     }
 
     @Override
     public void close() {
-        this.texture.close();
+        this.field_57927.close();
     }
 
     public void tick() {
@@ -79,7 +81,7 @@ public class LightmapTextureManager implements AutoCloseable {
     }
 
     public void enable() {
-        RenderSystem.setShaderTexture(2, this.texture);
+        RenderSystem.setShaderTexture(2, this.field_57927);
     }
 
     private float getDarkness(LivingEntity entity, float factor, float tickProgress) {
@@ -120,9 +122,11 @@ public class LightmapTextureManager implements AutoCloseable {
                 float q = clientWorld.getDimension().ambientLight();
                 boolean bl = clientWorld.getDimensionEffects().shouldBrightenLighting();
                 float r = this.client.options.getGamma().getValue().floatValue();
+                RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
+                GpuBuffer gpuBuffer = shapeIndexBuffer.getIndexBuffer(6);
 
-                try (RenderPass renderPass = RenderSystem.getDevice().getResourceManager().createRenderPassNoDepth(this.texture, OptionalInt.empty())) {
-                    renderPass.bindShader(ShaderPipelines.BILT_SCREEN_LIGHTMAP);
+                try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(this.field_57927, OptionalInt.empty())) {
+                    renderPass.setPipeline(ShaderPipelines.BILT_SCREEN_LIGHTMAP);
                     renderPass.setUniform("AmbientLightFactor", q);
                     renderPass.setUniform("SkyFactor", g);
                     renderPass.setUniform("BlockFactor", p);
@@ -133,9 +137,8 @@ public class LightmapTextureManager implements AutoCloseable {
                     renderPass.setUniform("DarkenWorldFactor", this.renderer.getSkyDarkness(tickProgress));
                     renderPass.setUniform("BrightnessFactor", Math.max(0.0F, r - j));
                     renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
-                    RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
-                    renderPass.setIndexBuffer(shapeIndexBuffer.getIndexBuffer(6), shapeIndexBuffer.getIndexType());
-                    renderPass.drawObjects(0, 6);
+                    renderPass.setIndexBuffer(gpuBuffer, shapeIndexBuffer.getIndexType());
+                    renderPass.drawIndexed(0, 6);
                 }
 
                 profiler.pop();

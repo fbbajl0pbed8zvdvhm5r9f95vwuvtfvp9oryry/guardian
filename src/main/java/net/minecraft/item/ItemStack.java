@@ -174,28 +174,8 @@ public final class ItemStack implements ComponentHolder {
     public static final Codec<ItemStack> OPTIONAL_CODEC = Codecs.optional(CODEC)
         .xmap(optional -> optional.orElse(ItemStack.EMPTY), stack -> stack.isEmpty() ? Optional.empty() : Optional.of(stack));
     public static final Codec<ItemStack> REGISTRY_ENTRY_CODEC = Item.ENTRY_CODEC.xmap(ItemStack::new, ItemStack::getRegistryEntry);
-    public static final PacketCodec<RegistryByteBuf, ItemStack> OPTIONAL_PACKET_CODEC = new PacketCodec<RegistryByteBuf, ItemStack>() {
-        public ItemStack decode(RegistryByteBuf registryByteBuf) {
-            int i = registryByteBuf.readVarInt();
-            if (i <= 0) {
-                return ItemStack.EMPTY;
-            }
-
-            RegistryEntry<Item> registryEntry = Item.ENTRY_PACKET_CODEC.decode(registryByteBuf);
-            ComponentChanges componentChanges = ComponentChanges.PACKET_CODEC.decode(registryByteBuf);
-            return new ItemStack(registryEntry, i, componentChanges);
-        }
-
-        public void encode(RegistryByteBuf registryByteBuf, ItemStack itemStack) {
-            if (itemStack.isEmpty()) {
-                registryByteBuf.writeVarInt(0);
-            } else {
-                registryByteBuf.writeVarInt(itemStack.getCount());
-                Item.ENTRY_PACKET_CODEC.encode(registryByteBuf, itemStack.getRegistryEntry());
-                ComponentChanges.PACKET_CODEC.encode(registryByteBuf, itemStack.components.getChanges());
-            }
-        }
-    };
+    public static final PacketCodec<RegistryByteBuf, ItemStack> OPTIONAL_PACKET_CODEC = method_68810(ComponentChanges.PACKET_CODEC);
+    public static final PacketCodec<RegistryByteBuf, ItemStack> field_58141 = method_68810(ComponentChanges.field_58172);
     public static final PacketCodec<RegistryByteBuf, ItemStack> PACKET_CODEC = new PacketCodec<RegistryByteBuf, ItemStack>() {
         public ItemStack decode(RegistryByteBuf registryByteBuf) {
             ItemStack itemStack = ItemStack.OPTIONAL_PACKET_CODEC.decode(registryByteBuf);
@@ -245,6 +225,31 @@ public final class ItemStack implements ComponentHolder {
                 ? DataResult.error(() -> "Item stack with stack size of " + stack.getCount() + " was larger than maximum: " + stack.getMaxCount())
                 : DataResult.success(stack);
         }
+    }
+
+    private static PacketCodec<RegistryByteBuf, ItemStack> method_68810(final PacketCodec<RegistryByteBuf, ComponentChanges> packetCodec) {
+        return new PacketCodec<RegistryByteBuf, ItemStack>() {
+            public ItemStack decode(RegistryByteBuf registryByteBuf) {
+                int i = registryByteBuf.readVarInt();
+                if (i <= 0) {
+                    return ItemStack.EMPTY;
+                }
+
+                RegistryEntry<Item> registryEntry = Item.ENTRY_PACKET_CODEC.decode(registryByteBuf);
+                ComponentChanges componentChanges = packetCodec.decode(registryByteBuf);
+                return new ItemStack(registryEntry, i, componentChanges);
+            }
+
+            public void encode(RegistryByteBuf registryByteBuf, ItemStack itemStack) {
+                if (itemStack.isEmpty()) {
+                    registryByteBuf.writeVarInt(0);
+                } else {
+                    registryByteBuf.writeVarInt(itemStack.getCount());
+                    Item.ENTRY_PACKET_CODEC.encode(registryByteBuf, itemStack.getRegistryEntry());
+                    packetCodec.encode(registryByteBuf, itemStack.components.getChanges());
+                }
+            }
+        };
     }
 
     /**

@@ -2,6 +2,7 @@ package net.minecraft.client.texture;
 
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.Writer;
@@ -47,7 +48,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
     public void upload(SpriteLoader.StitchResult stitchResult) {
         LOGGER.info("Created: {}x{}x{} {}-atlas", stitchResult.width(), stitchResult.height(), stitchResult.mipLevel(), this.id);
         this.glTexture = RenderSystem.getDevice()
-            .createTexture(this.id::toString, TextureType.RGBA8, stitchResult.width(), stitchResult.height(), stitchResult.mipLevel() + 1);
+            .createTexture(this.id::toString, TextureFormat.RGBA8, stitchResult.width(), stitchResult.height(), stitchResult.mipLevel() + 1);
         this.width = stitchResult.width();
         this.height = stitchResult.height();
         this.mipLevel = stitchResult.mipLevel();
@@ -66,7 +67,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
             list.add(sprite.getContents());
 
             try {
-                sprite.upload(this.glTexture);
+                sprite.method_4584(this.glTexture);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.create(throwable, "Stitching texture atlas");
                 CrashReportSection crashReportSection = crashReport.addElement("Texture being stitched together");
@@ -118,7 +119,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
     public void tickAnimatedSprites() {
         if (this.glTexture != null) {
             for (Sprite.TickableAnimation tickableAnimation : this.animatedSprites) {
-                tickableAnimation.tick(this.glTexture);
+                tickableAnimation.method_45853(this.glTexture);
             }
         }
     }

@@ -9,6 +9,7 @@ import net.minecraft.client.render.MapRenderer;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.block.BlockModelRenderer;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.entity.state.ItemFrameEntityRenderState;
 import net.minecraft.client.render.model.BlockStateManagers;
@@ -73,18 +74,16 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
             BlockStateModel blockStateModel = this.blockRenderManager.getModel(blockState);
             matrixStack.push();
             matrixStack.translate(-0.5F, -0.5F, -0.5F);
-            this.blockRenderManager
-                .getModelRenderer()
-                .render(
-                    matrixStack.peek(),
-                    vertexConsumerProvider.getBuffer(RenderLayer.getEntitySolidZOffsetForward(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)),
-                    blockStateModel,
-                    1.0F,
-                    1.0F,
-                    1.0F,
-                    i,
-                    OverlayTexture.DEFAULT_UV
-                );
+            BlockModelRenderer.render(
+                matrixStack.peek(),
+                vertexConsumerProvider.getBuffer(RenderLayer.getEntitySolidZOffsetForward(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)),
+                blockStateModel,
+                1.0F,
+                1.0F,
+                1.0F,
+                i,
+                OverlayTexture.DEFAULT_UV
+            );
             matrixStack.pop();
         }
 

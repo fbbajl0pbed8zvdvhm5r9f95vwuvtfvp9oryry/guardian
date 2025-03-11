@@ -3,6 +3,9 @@ package net.minecraft.client.gl;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Sets;
 import com.google.common.collect.ImmutableList.Builder;
+import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.HashMap;
 import java.util.List;
@@ -58,31 +61,31 @@ public class PostEffectProcessor {
     }
 
     private static PostEffectPass parsePass(TextureManager textureManager, PostEffectPipeline.Pass pass, Identifier id) throws ShaderLoader.LoadException {
-        ShaderPipeline.Builder builder = ShaderPipeline.builder(ShaderPipelines.POST_PROCESSOR)
-            .fragmentShader(pass.fragmentShaderId())
-            .vertexShader(pass.vertexShaderId())
-            .id(id);
+        RenderPipeline.Builder builder = RenderPipeline.builder(ShaderPipelines.POST_EFFECT_PROCESSOR_SNIPPET)
+            .withFragmentShader(pass.fragmentShaderId())
+            .withVertexShader(pass.vertexShaderId())
+            .withLocation(id);
 
         for (PostEffectPipeline.Input input : pass.inputs()) {
-            builder.samples(input.samplerName() + "Sampler");
-            builder.uniform(input.samplerName() + "Size", UniformType.VEC2);
+            builder.withSampler(input.samplerName() + "Sampler");
+            builder.withUniform(input.samplerName() + "Size", UniformType.VEC2);
         }
 
         for (PostEffectPipeline.Uniform uniform : pass.uniforms()) {
-            builder.uniform(uniform.name(), Objects.requireNonNull(UniformType.CODEC.byId(uniform.type())));
+            builder.withUniform(uniform.name(), Objects.requireNonNull(UniformType.CODEC.byId(uniform.type())));
         }
 
-        ShaderPipeline shaderPipeline = builder.buildPipeline();
-        UniformContainer uniformContainer = RenderSystem.getDevice().compileShaderPipelineCachedNoLabel(shaderPipeline);
+        RenderPipeline renderPipeline = builder.build();
+        CompiledRenderPipeline compiledRenderPipeline = RenderSystem.getDevice().precompilePipeline(renderPipeline);
 
         for (PostEffectPipeline.Uniform uniform2 : pass.uniforms()) {
             String string = uniform2.name();
-            if (!uniformContainer.hasUniform(string)) {
+            if (!compiledRenderPipeline.containsUniform(string)) {
                 throw new ShaderLoader.LoadException("Uniform '" + string + "' does not exist for " + id);
             }
         }
 
-        PostEffectPass postEffectPass = new PostEffectPass(shaderPipeline, pass.outputTarget(), pass.uniforms());
+        PostEffectPass postEffectPass = new PostEffectPass(renderPipeline, pass.outputTarget(), pass.uniforms());
 
         for (PostEffectPipeline.Input input2 : pass.inputs()) {
             switch (input2) {

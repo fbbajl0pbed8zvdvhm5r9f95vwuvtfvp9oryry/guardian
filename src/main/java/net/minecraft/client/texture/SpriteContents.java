@@ -1,6 +1,7 @@
 package net.minecraft.client.texture;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
@@ -127,11 +128,11 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
         return list.size() <= 1 ? null : new SpriteContents.Animation(List.copyOf(list), i, metadata.interpolate());
     }
 
-    void upload(int x, int y, int unpackSkipPixels, int unpackSkipRows, NativeImage[] images, DrawableTexture texture) {
-        for (int i = 0; i < this.mipmapLevelsImages.length; i++) {
+    void method_45811(int i, int j, int k, int l, NativeImage[] nativeImages, GpuTexture gpuTexture) {
+        for (int m = 0; m < this.mipmapLevelsImages.length; m++) {
             RenderSystem.getDevice()
-                .getResourceManager()
-                .copyImageRegion(texture, images[i], i, x >> i, y >> i, this.width >> i, this.height >> i, unpackSkipPixels >> i, unpackSkipRows >> i);
+                .createCommandEncoder()
+                .writeToTexture(gpuTexture, nativeImages[m], m, i >> m, j >> m, this.width >> m, this.height >> m, k >> m, l >> m);
         }
     }
 
@@ -186,11 +187,11 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
         return ColorHelper.getAlpha(this.image.getColorArgb(i, j)) == 0;
     }
 
-    public void upload(int x, int y, DrawableTexture texture) {
+    public void method_45809(int i, int j, GpuTexture gpuTexture) {
         if (this.animation != null) {
-            this.animation.upload(x, y, texture);
+            this.animation.method_33445(i, j, gpuTexture);
         } else {
-            this.upload(x, y, 0, 0, this.mipmapLevelsImages, texture);
+            this.method_45811(i, j, 0, 0, this.mipmapLevelsImages, gpuTexture);
         }
     }
 
@@ -214,18 +215,18 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
             return frame / this.frameCount;
         }
 
-        void upload(int x, int y, int frame, DrawableTexture texture) {
-            int i = this.getFrameX(frame) * SpriteContents.this.width;
-            int j = this.getFrameY(frame) * SpriteContents.this.height;
-            SpriteContents.this.upload(x, y, i, j, SpriteContents.this.mipmapLevelsImages, texture);
+        void method_33455(int i, int j, int k, GpuTexture gpuTexture) {
+            int l = this.getFrameX(k) * SpriteContents.this.width;
+            int m = this.getFrameY(k) * SpriteContents.this.height;
+            SpriteContents.this.method_45811(i, j, l, m, SpriteContents.this.mipmapLevelsImages, gpuTexture);
         }
 
         public Animator createAnimator() {
             return SpriteContents.this.new AnimatorImpl(this, this.interpolation ? SpriteContents.this.new Interpolation() : null);
         }
 
-        public void upload(int x, int y, DrawableTexture texture) {
-            this.upload(x, y, this.frames.get(0).index, texture);
+        public void method_33445(int i, int j, GpuTexture gpuTexture) {
+            this.method_33455(i, j, this.frames.get(0).index, gpuTexture);
         }
 
         public IntStream getDistinctFrameCount() {
@@ -251,19 +252,19 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
         }
 
         @Override
-        public void tick(int x, int y, DrawableTexture texture) {
+        public void method_45824(int i, int j, GpuTexture gpuTexture) {
             this.currentTime++;
             SpriteContents.AnimationFrame animationFrame = this.animation.frames.get(this.frame);
             if (this.currentTime >= animationFrame.time) {
-                int i = animationFrame.index;
+                int k = animationFrame.index;
                 this.frame = (this.frame + 1) % this.animation.frames.size();
                 this.currentTime = 0;
-                int j = this.animation.frames.get(this.frame).index;
-                if (i != j) {
-                    this.animation.upload(x, y, j, texture);
+                int l = this.animation.frames.get(this.frame).index;
+                if (k != l) {
+                    this.animation.method_33455(i, j, l, gpuTexture);
                 }
             } else if (this.interpolation != null) {
-                this.interpolation.apply(x, y, this, texture);
+                this.interpolation.method_24128(i, j, this, gpuTexture);
             }
         }
 
@@ -287,33 +288,28 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
             }
         }
 
-        /**
-         * Linearly interpolate between the current and next frame on all mip levels
-         * based on the tick position within the current frame,
-         * and upload the results to the currently bound texture to the frame slot at position (0,0).
-         */
-        void apply(int x, int y, SpriteContents.AnimatorImpl animator, DrawableTexture texture) {
-            SpriteContents.Animation animation = animator.animation;
+        void method_24128(int i, int j, SpriteContents.AnimatorImpl animatorImpl, GpuTexture gpuTexture) {
+            SpriteContents.Animation animation = animatorImpl.animation;
             List<SpriteContents.AnimationFrame> list = animation.frames;
-            SpriteContents.AnimationFrame animationFrame = list.get(animator.frame);
-            float f = (float)animator.currentTime / animationFrame.time;
-            int i = animationFrame.index;
-            int j = list.get((animator.frame + 1) % list.size()).index;
-            if (i != j) {
-                for (int k = 0; k < this.images.length; k++) {
-                    int l = SpriteContents.this.width >> k;
-                    int m = SpriteContents.this.height >> k;
+            SpriteContents.AnimationFrame animationFrame = list.get(animatorImpl.frame);
+            float f = (float)animatorImpl.currentTime / animationFrame.time;
+            int k = animationFrame.index;
+            int l = list.get((animatorImpl.frame + 1) % list.size()).index;
+            if (k != l) {
+                for (int m = 0; m < this.images.length; m++) {
+                    int n = SpriteContents.this.width >> m;
+                    int o = SpriteContents.this.height >> m;
 
-                    for (int n = 0; n < m; n++) {
-                        for (int o = 0; o < l; o++) {
-                            int p = this.getPixelColor(animation, i, k, o, n);
-                            int q = this.getPixelColor(animation, j, k, o, n);
-                            this.images[k].setColorArgb(o, n, ColorHelper.lerp(f, p, q));
+                    for (int p = 0; p < o; p++) {
+                        for (int q = 0; q < n; q++) {
+                            int r = this.getPixelColor(animation, k, m, q, p);
+                            int s = this.getPixelColor(animation, l, m, q, p);
+                            this.images[m].setColorArgb(q, p, ColorHelper.lerp(f, r, s));
                         }
                     }
                 }
 
-                SpriteContents.this.upload(x, y, 0, 0, this.images, texture);
+                SpriteContents.this.method_45811(i, j, 0, 0, this.images, gpuTexture);
             }
         }
 

@@ -6,6 +6,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
+import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.shaders.ShaderType;
+import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.JsonOps;
@@ -59,7 +63,7 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
 
         for (Entry<Identifier, Resource> entry : map.entrySet()) {
             Identifier identifier = entry.getKey();
-            ShaderType shaderType = ShaderType.fromId(identifier);
+            ShaderType shaderType = ShaderType.byLocation(identifier);
             if (shaderType != null) {
                 loadShaderSource(identifier, entry.getValue(), shaderType, map, builder);
             }
@@ -75,16 +79,16 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
     }
 
     private static void loadShaderSource(
-        Identifier id, Resource resource, ShaderType type, Map<Identifier, Resource> allResources, Builder<ShaderLoader.ShaderSourceKey, String> builder
+        Identifier identifier, Resource resource, ShaderType shaderType, Map<Identifier, Resource> map, Builder<ShaderLoader.ShaderSourceKey, String> builder
     ) {
-        Identifier identifier = type.createFinder().toResourceId(id);
-        GlImportProcessor glImportProcessor = createImportProcessor(allResources, id);
+        Identifier identifier2 = shaderType.idConverter().toResourceId(identifier);
+        GlImportProcessor glImportProcessor = createImportProcessor(map, identifier);
 
         try (Reader reader = resource.getReader()) {
             String string = IOUtils.toString(reader);
-            builder.put(new ShaderLoader.ShaderSourceKey(identifier, type), String.join("", glImportProcessor.readSource(string)));
+            builder.put(new ShaderLoader.ShaderSourceKey(identifier2, shaderType), String.join("", glImportProcessor.readSource(string)));
         } catch (IOException iOException) {
-            LOGGER.error("Failed to load shader source at {}", id, iOException);
+            LOGGER.error("Failed to load shader source at {}", identifier, iOException);
         }
     }
 
@@ -133,25 +137,25 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
     }
 
     private static boolean isShaderSource(Identifier id) {
-        return ShaderType.fromId(id) != null || id.getPath().endsWith(".glsl");
+        return ShaderType.byLocation(id) != null || id.getPath().endsWith(".glsl");
     }
 
     protected void apply(ShaderLoader.Definitions definitions, ResourceManager resourceManager, Profiler profiler) {
         ShaderLoader.Cache cache = new ShaderLoader.Cache(definitions);
-        Set<ShaderPipeline> set = new HashSet<>(ShaderPipelines.getAll());
+        Set<RenderPipeline> set = new HashSet<>(ShaderPipelines.getAll());
         List<Identifier> list = new ArrayList<>();
-        RenderBackend renderBackend = RenderSystem.getDevice();
-        renderBackend.release();
+        GpuDevice gpuDevice = RenderSystem.getDevice();
+        gpuDevice.clearPipelineCache();
 
-        for (ShaderPipeline shaderPipeline : set) {
-            UniformContainer uniformContainer = renderBackend.compileShaderPipelineCached(shaderPipeline, cache::getSource);
-            if (!uniformContainer.isValid()) {
-                list.add(shaderPipeline.getId());
+        for (RenderPipeline renderPipeline : set) {
+            CompiledRenderPipeline compiledRenderPipeline = gpuDevice.precompilePipeline(renderPipeline, cache::getSource);
+            if (!compiledRenderPipeline.isValid()) {
+                list.add(renderPipeline.getLocation());
             }
         }
 
         if (!list.isEmpty()) {
-            renderBackend.release();
+            gpuDevice.clearPipelineCache();
             throw new RuntimeException(
                 "Failed to load required shader programs:\n" + list.stream().map(identifier -> " - " + identifier).collect(Collectors.joining("\n"))
             );
@@ -190,8 +194,8 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
         this.cache.close();
     }
 
-    public String getSource(Identifier id, ShaderType type) {
-        return this.cache.getSource(id, type);
+    public String getSource(Identifier identifier, ShaderType shaderType) {
+        return this.cache.getSource(identifier, shaderType);
     }
 
     @Environment(EnvType.CLIENT)
@@ -230,8 +234,8 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
             this.postEffectProcessors.clear();
         }
 
-        public String getSource(Identifier id, ShaderType type) {
-            return this.definitions.shaderSources.get(new ShaderLoader.ShaderSourceKey(id, type));
+        public String getSource(Identifier identifier, ShaderType shaderType) {
+            return this.definitions.shaderSources.get(new ShaderLoader.ShaderSourceKey(identifier, shaderType));
         }
     }
 

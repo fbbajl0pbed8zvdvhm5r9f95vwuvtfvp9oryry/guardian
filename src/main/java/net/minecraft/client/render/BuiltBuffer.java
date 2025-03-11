@@ -1,6 +1,8 @@
 package net.minecraft.client.render;
 
 import com.mojang.blaze3d.systems.VertexSorter;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
 import it.unimi.dsi.fastutil.ints.IntConsumer;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
@@ -24,28 +26,28 @@ public class BuiltBuffer implements AutoCloseable {
         this.drawParameters = drawParameters;
     }
 
-    private static Vector3f[] collectCentroids(ByteBuffer buf, int vertexCount, VertexFormat format) {
-        int i = format.getOffset(VertexFormatElement.POSITION);
-        if (i == -1) {
+    private static Vector3f[] collectCentroids(ByteBuffer byteBuffer, int i, VertexFormat vertexFormat) {
+        int j = vertexFormat.getOffset(VertexFormatElement.POSITION);
+        if (j == -1) {
             throw new IllegalArgumentException("Cannot identify quad centers with no position element");
         }
 
-        FloatBuffer floatBuffer = buf.asFloatBuffer();
-        int j = format.getVertexSizeByte() / 4;
-        int k = j * 4;
-        int l = vertexCount / 4;
-        Vector3f[] vector3fs = new Vector3f[l];
+        FloatBuffer floatBuffer = byteBuffer.asFloatBuffer();
+        int k = vertexFormat.getVertexSize() / 4;
+        int l = k * 4;
+        int m = i / 4;
+        Vector3f[] vector3fs = new Vector3f[m];
 
-        for (int m = 0; m < l; m++) {
-            int n = m * k + i;
-            int o = n + j * 2;
-            float f = floatBuffer.get(n + 0);
-            float g = floatBuffer.get(n + 1);
-            float h = floatBuffer.get(n + 2);
-            float p = floatBuffer.get(o + 0);
-            float q = floatBuffer.get(o + 1);
-            float r = floatBuffer.get(o + 2);
-            vector3fs[m] = new Vector3f((f + p) / 2.0F, (g + q) / 2.0F, (h + r) / 2.0F);
+        for (int n = 0; n < m; n++) {
+            int o = n * l + j;
+            int p = o + k * 2;
+            float f = floatBuffer.get(o + 0);
+            float g = floatBuffer.get(o + 1);
+            float h = floatBuffer.get(o + 2);
+            float q = floatBuffer.get(p + 0);
+            float r = floatBuffer.get(p + 1);
+            float s = floatBuffer.get(p + 2);
+            vector3fs[n] = new Vector3f((f + q) / 2.0F, (g + r) / 2.0F, (h + s) / 2.0F);
         }
 
         return vector3fs;
@@ -108,10 +110,10 @@ public class BuiltBuffer implements AutoCloseable {
             return allocator.getAllocated();
         }
 
-        private IntConsumer getStorer(long pointer, VertexFormat.IndexType indexTyp) {
-            MutableLong mutableLong = new MutableLong(pointer);
+        private IntConsumer getStorer(long l, VertexFormat.IndexType indexType) {
+            MutableLong mutableLong = new MutableLong(l);
 
-            return switch (indexTyp) {
+            return switch (indexType) {
                 case SHORT -> i -> MemoryUtil.memPutShort(mutableLong.getAndAdd(2L), (short)i);
                 case INT -> i -> MemoryUtil.memPutInt(mutableLong.getAndAdd(4L), i);
             };

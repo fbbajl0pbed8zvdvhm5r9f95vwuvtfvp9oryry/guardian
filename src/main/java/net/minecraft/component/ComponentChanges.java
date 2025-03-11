@@ -11,8 +11,10 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.class_9326$class_10935;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Unit;
@@ -54,80 +56,96 @@ public final class ComponentChanges {
 
             return reference2ObjectMap;
         });
-    public static final PacketCodec<RegistryByteBuf, ComponentChanges> PACKET_CODEC = new PacketCodec<RegistryByteBuf, ComponentChanges>() {
-        public ComponentChanges decode(RegistryByteBuf registryByteBuf) {
-            int i = registryByteBuf.readVarInt();
-            int j = registryByteBuf.readVarInt();
-            if (i == 0 && j == 0) {
-                return ComponentChanges.EMPTY;
-            }
-
-            int k = i + j;
-            Reference2ObjectMap<ComponentType<?>, Optional<?>> reference2ObjectMap = new Reference2ObjectArrayMap<>(Math.min(k, 65536));
-
-            for (int l = 0; l < i; l++) {
-                ComponentType<?> componentType = ComponentType.PACKET_CODEC.decode(registryByteBuf);
-                Object object = componentType.getPacketCodec().decode(registryByteBuf);
-                reference2ObjectMap.put(componentType, Optional.of(object));
-            }
-
-            for (int m = 0; m < j; m++) {
-                ComponentType<?> componentType2 = ComponentType.PACKET_CODEC.decode(registryByteBuf);
-                reference2ObjectMap.put(componentType2, Optional.empty());
-            }
-
-            return new ComponentChanges(reference2ObjectMap);
+    public static final PacketCodec<RegistryByteBuf, ComponentChanges> PACKET_CODEC = method_68840(new class_9326$class_10935() {
+        @Override
+        public <T> PacketCodec<RegistryByteBuf, T> apply(ComponentType<T> componentType) {
+            return componentType.getPacketCodec().cast();
         }
-
-        public void encode(RegistryByteBuf registryByteBuf, ComponentChanges componentChanges) {
-            if (componentChanges.isEmpty()) {
-                registryByteBuf.writeVarInt(0);
-                registryByteBuf.writeVarInt(0);
-            } else {
-                int i = 0;
-                int j = 0;
-
-                for (it.unimi.dsi.fastutil.objects.Reference2ObjectMap.Entry<ComponentType<?>, Optional<?>> entry : Reference2ObjectMaps.fastIterable(
-                    componentChanges.changedComponents
-                )) {
-                    if (entry.getValue().isPresent()) {
-                        i++;
-                    } else {
-                        j++;
-                    }
-                }
-
-                registryByteBuf.writeVarInt(i);
-                registryByteBuf.writeVarInt(j);
-
-                for (it.unimi.dsi.fastutil.objects.Reference2ObjectMap.Entry<ComponentType<?>, Optional<?>> entry2 : Reference2ObjectMaps.fastIterable(
-                    componentChanges.changedComponents
-                )) {
-                    Optional<?> optional = entry2.getValue();
-                    if (optional.isPresent()) {
-                        ComponentType<?> componentType = entry2.getKey();
-                        ComponentType.PACKET_CODEC.encode(registryByteBuf, componentType);
-                        encode(registryByteBuf, componentType, optional.get());
-                    }
-                }
-
-                for (it.unimi.dsi.fastutil.objects.Reference2ObjectMap.Entry<ComponentType<?>, Optional<?>> entry3 : Reference2ObjectMaps.fastIterable(
-                    componentChanges.changedComponents
-                )) {
-                    if (entry3.getValue().isEmpty()) {
-                        ComponentType<?> componentType2 = entry3.getKey();
-                        ComponentType.PACKET_CODEC.encode(registryByteBuf, componentType2);
-                    }
-                }
-            }
+    });
+    public static final PacketCodec<RegistryByteBuf, ComponentChanges> field_58172 = method_68840(new class_9326$class_10935() {
+        @Override
+        public <T> PacketCodec<RegistryByteBuf, T> apply(ComponentType<T> componentType) {
+            PacketCodec<RegistryByteBuf, T> packetCodec = componentType.getPacketCodec().cast();
+            return packetCodec.collect(PacketCodecs.method_68864(Integer.MAX_VALUE));
         }
-
-        private static <T> void encode(RegistryByteBuf buf, ComponentType<T> type, Object value) {
-            type.getPacketCodec().encode(buf, (T)value);
-        }
-    };
+    });
     private static final String REMOVE_PREFIX = "!";
     final Reference2ObjectMap<ComponentType<?>, Optional<?>> changedComponents;
+
+    private static PacketCodec<RegistryByteBuf, ComponentChanges> method_68840(final class_9326$class_10935 lvt0) {
+        return new PacketCodec<RegistryByteBuf, ComponentChanges>() {
+            public ComponentChanges decode(RegistryByteBuf registryByteBuf) {
+                int i = registryByteBuf.readVarInt();
+                int j = registryByteBuf.readVarInt();
+                if (i == 0 && j == 0) {
+                    return ComponentChanges.EMPTY;
+                }
+
+                int k = i + j;
+                Reference2ObjectMap<ComponentType<?>, Optional<?>> reference2ObjectMap = new Reference2ObjectArrayMap<>(Math.min(k, 65536));
+
+                for (int l = 0; l < i; l++) {
+                    ComponentType<?> componentType = ComponentType.PACKET_CODEC.decode(registryByteBuf);
+                    Object object = lvt0.apply(componentType).decode(registryByteBuf);
+                    reference2ObjectMap.put(componentType, Optional.of(object));
+                }
+
+                for (int m = 0; m < j; m++) {
+                    ComponentType<?> componentType2 = ComponentType.PACKET_CODEC.decode(registryByteBuf);
+                    reference2ObjectMap.put(componentType2, Optional.empty());
+                }
+
+                return new ComponentChanges(reference2ObjectMap);
+            }
+
+            public void encode(RegistryByteBuf registryByteBuf, ComponentChanges componentChanges) {
+                if (componentChanges.isEmpty()) {
+                    registryByteBuf.writeVarInt(0);
+                    registryByteBuf.writeVarInt(0);
+                } else {
+                    int i = 0;
+                    int j = 0;
+
+                    for (it.unimi.dsi.fastutil.objects.Reference2ObjectMap.Entry<ComponentType<?>, Optional<?>> entry : Reference2ObjectMaps.fastIterable(
+                        componentChanges.changedComponents
+                    )) {
+                        if (entry.getValue().isPresent()) {
+                            i++;
+                        } else {
+                            j++;
+                        }
+                    }
+
+                    registryByteBuf.writeVarInt(i);
+                    registryByteBuf.writeVarInt(j);
+
+                    for (it.unimi.dsi.fastutil.objects.Reference2ObjectMap.Entry<ComponentType<?>, Optional<?>> entry2 : Reference2ObjectMaps.fastIterable(
+                        componentChanges.changedComponents
+                    )) {
+                        Optional<?> optional = entry2.getValue();
+                        if (optional.isPresent()) {
+                            ComponentType<?> componentType = entry2.getKey();
+                            ComponentType.PACKET_CODEC.encode(registryByteBuf, componentType);
+                            this.method_68843(registryByteBuf, componentType, optional.get());
+                        }
+                    }
+
+                    for (it.unimi.dsi.fastutil.objects.Reference2ObjectMap.Entry<ComponentType<?>, Optional<?>> entry3 : Reference2ObjectMaps.fastIterable(
+                        componentChanges.changedComponents
+                    )) {
+                        if (entry3.getValue().isEmpty()) {
+                            ComponentType<?> componentType2 = entry3.getKey();
+                            ComponentType.PACKET_CODEC.encode(registryByteBuf, componentType2);
+                        }
+                    }
+                }
+            }
+
+            private <T> void method_68843(RegistryByteBuf registryByteBuf, ComponentType<T> componentType, Object object) {
+                lvt0.apply(componentType).encode(registryByteBuf, (T)object);
+            }
+        };
+    }
 
     ComponentChanges(Reference2ObjectMap<ComponentType<?>, Optional<?>> changedComponents) {
         this.changedComponents = changedComponents;

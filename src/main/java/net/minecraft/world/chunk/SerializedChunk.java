@@ -500,7 +500,7 @@ public record SerializedChunk(
                 if (bl) {
                     chunk.addPendingBlockEntityNbt(nbtCompound);
                 } else {
-                    BlockPos blockPos = BlockEntity.posFromNbt(nbtCompound);
+                    BlockPos blockPos = BlockEntity.posFromNbt(chunk.getPos(), nbtCompound);
                     BlockEntity blockEntity = BlockEntity.createFromNbt(blockPos, chunk.getBlockState(blockPos), nbtCompound, world.getRegistryManager());
                     if (blockEntity != null) {
                         chunk.setBlockEntity(blockEntity);

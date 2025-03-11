@@ -2,7 +2,12 @@ package net.minecraft.client.render;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -29,10 +34,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.enums.CameraSubmersionType;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gl.GpuBuffer;
 import net.minecraft.client.gl.PostEffectProcessor;
-import net.minecraft.client.gl.RenderPass;
-import net.minecraft.client.gl.ShaderPipeline;
 import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.gl.SimpleFramebufferFactory;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -44,7 +46,6 @@ import net.minecraft.client.render.chunk.ChunkBuilder;
 import net.minecraft.client.render.chunk.ChunkRendererRegionBuilder;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.model.ModelBaker;
-import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.util.Handle;
 import net.minecraft.client.util.ObjectAllocator;
 import net.minecraft.client.util.math.MatrixStack;
@@ -197,7 +198,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
 
     public void drawEntityOutlinesFramebuffer() {
         if (this.canDrawEntityOutlines()) {
-            this.entityOutlineFramebuffer.blitToTexture(this.client.getFramebuffer().getColorAttachment());
+            this.entityOutlineFramebuffer.drawBlit(this.client.getFramebuffer().getColorAttachment());
         }
     }
 
@@ -473,8 +474,8 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             () -> {
                 Framebuffer framebuffer = this.client.getFramebuffer();
                 RenderSystem.getDevice()
-                    .getResourceManager()
-                    .clearFramebuffer(
+                    .createCommandEncoder()
+                    .clearColorAndDepthTextures(
                         framebuffer.getColorAttachment(),
                         ColorHelper.fromFloats(0.0F, vector4f.x, vector4f.y, vector4f.z),
                         framebuffer.getDepthAttachment(),
@@ -561,90 +562,94 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         Handle<Framebuffer> handle2 = this.framebufferSet.translucentFramebuffer;
         Handle<Framebuffer> handle3 = this.framebufferSet.itemEntityFramebuffer;
         Handle<Framebuffer> handle4 = this.framebufferSet.entityOutlineFramebuffer;
-        framePass.setRenderer(() -> {
-            RenderSystem.setShaderFog(fog);
-            float f = renderTickCounter.getTickProgress(false);
-            Vec3d vec3d = camera.getPos();
-            double d = vec3d.getX();
-            double e = vec3d.getY();
-            double g = vec3d.getZ();
-            profiler.push("terrain");
-            this.renderLayer(RenderLayer.getSolid(), d, e, g, positionMatrix, projectionMatrix);
-            this.renderLayer(RenderLayer.getCutoutMipped(), d, e, g, positionMatrix, projectionMatrix);
-            this.renderLayer(RenderLayer.getCutout(), d, e, g, positionMatrix, projectionMatrix);
-            if (this.world.getDimensionEffects().isDarkened()) {
-                DiffuseLighting.enableForLevel();
-            } else {
-                DiffuseLighting.disableForLevel();
-            }
+        framePass.setRenderer(
+            () -> {
+                RenderSystem.setShaderFog(fog);
+                float f = renderTickCounter.getTickProgress(false);
+                Vec3d vec3d = camera.getPos();
+                double d = vec3d.getX();
+                double e = vec3d.getY();
+                double g = vec3d.getZ();
+                profiler.push("terrain");
+                this.renderLayer(RenderLayer.getSolid(), d, e, g, positionMatrix, projectionMatrix);
+                this.renderLayer(RenderLayer.getCutoutMipped(), d, e, g, positionMatrix, projectionMatrix);
+                this.renderLayer(RenderLayer.getCutout(), d, e, g, positionMatrix, projectionMatrix);
+                if (this.world.getDimensionEffects().isDarkened()) {
+                    DiffuseLighting.enableForLevel();
+                } else {
+                    DiffuseLighting.disableForLevel();
+                }
 
-            if (handle3 != null) {
-                handle3.get().copyDepthFrom(this.client.getFramebuffer());
-            }
+                if (handle3 != null) {
+                    handle3.get().copyDepthFrom(this.client.getFramebuffer());
+                }
 
-            if (this.canDrawEntityOutlines() && handle4 != null) {
-                Framebuffer framebuffer = handle4.get();
-                RenderSystem.getDevice().getResourceManager().clearFramebuffer(framebuffer.getColorAttachment(), 0, framebuffer.getDepthAttachment(), 1.0);
-            }
+                if (this.canDrawEntityOutlines() && handle4 != null) {
+                    Framebuffer framebuffer = handle4.get();
+                    RenderSystem.getDevice()
+                        .createCommandEncoder()
+                        .clearColorAndDepthTextures(framebuffer.getColorAttachment(), 0, framebuffer.getDepthAttachment(), 1.0);
+                }
 
-            MatrixStack matrixStack = new MatrixStack();
-            VertexConsumerProvider.Immediate immediate = this.bufferBuilders.getEntityVertexConsumers();
-            VertexConsumerProvider.Immediate immediate2 = this.bufferBuilders.getEffectVertexConsumers();
-            profiler.swap("entities");
-            this.renderEntities(matrixStack, immediate, camera, renderTickCounter, this.renderedEntities);
-            immediate.drawCurrentLayer();
-            this.checkEmpty(matrixStack);
-            profiler.swap("blockentities");
-            this.renderBlockEntities(matrixStack, immediate, immediate2, camera, f);
-            immediate.drawCurrentLayer();
-            this.checkEmpty(matrixStack);
-            immediate.draw(RenderLayer.getSolid());
-            immediate.draw(RenderLayer.getEndPortal());
-            immediate.draw(RenderLayer.getEndGateway());
-            immediate.draw(TexturedRenderLayers.getEntitySolid());
-            immediate.draw(TexturedRenderLayers.getEntityCutout());
-            immediate.draw(TexturedRenderLayers.getBeds());
-            immediate.draw(TexturedRenderLayers.getShulkerBoxes());
-            immediate.draw(TexturedRenderLayers.getSign());
-            immediate.draw(TexturedRenderLayers.getHangingSign());
-            immediate.draw(TexturedRenderLayers.getChest());
-            this.bufferBuilders.getOutlineVertexConsumers().draw();
-            if (renderBlockOutline) {
-                this.renderTargetBlockOutline(camera, immediate, matrixStack, false);
-            }
+                MatrixStack matrixStack = new MatrixStack();
+                VertexConsumerProvider.Immediate immediate = this.bufferBuilders.getEntityVertexConsumers();
+                VertexConsumerProvider.Immediate immediate2 = this.bufferBuilders.getEffectVertexConsumers();
+                profiler.swap("entities");
+                this.renderEntities(matrixStack, immediate, camera, renderTickCounter, this.renderedEntities);
+                immediate.drawCurrentLayer();
+                this.checkEmpty(matrixStack);
+                profiler.swap("blockentities");
+                this.renderBlockEntities(matrixStack, immediate, immediate2, camera, f);
+                immediate.drawCurrentLayer();
+                this.checkEmpty(matrixStack);
+                immediate.draw(RenderLayer.getSolid());
+                immediate.draw(RenderLayer.getEndPortal());
+                immediate.draw(RenderLayer.getEndGateway());
+                immediate.draw(TexturedRenderLayers.getEntitySolid());
+                immediate.draw(TexturedRenderLayers.getEntityCutout());
+                immediate.draw(TexturedRenderLayers.getBeds());
+                immediate.draw(TexturedRenderLayers.getShulkerBoxes());
+                immediate.draw(TexturedRenderLayers.getSign());
+                immediate.draw(TexturedRenderLayers.getHangingSign());
+                immediate.draw(TexturedRenderLayers.getChest());
+                this.bufferBuilders.getOutlineVertexConsumers().draw();
+                if (renderBlockOutline) {
+                    this.renderTargetBlockOutline(camera, immediate, matrixStack, false);
+                }
 
-            profiler.swap("debug");
-            this.client.debugRenderer.render(matrixStack, frustum, immediate, d, e, g);
-            immediate.drawCurrentLayer();
-            this.checkEmpty(matrixStack);
-            immediate.draw(TexturedRenderLayers.getItemEntityTranslucentCull());
-            immediate.draw(TexturedRenderLayers.getBannerPatterns());
-            immediate.draw(TexturedRenderLayers.getShieldPatterns());
-            immediate.draw(RenderLayer.getArmorEntityGlint());
-            immediate.draw(RenderLayer.getGlint());
-            immediate.draw(RenderLayer.getGlintTranslucent());
-            immediate.draw(RenderLayer.getEntityGlint());
-            profiler.swap("destroyProgress");
-            this.renderBlockDamage(matrixStack, camera, immediate2);
-            immediate2.draw();
-            this.checkEmpty(matrixStack);
-            immediate.draw(RenderLayer.getWaterMask());
-            immediate.draw();
-            if (handle2 != null) {
-                handle2.get().copyDepthFrom(handle.get());
-            }
+                profiler.swap("debug");
+                this.client.debugRenderer.render(matrixStack, frustum, immediate, d, e, g);
+                immediate.drawCurrentLayer();
+                this.checkEmpty(matrixStack);
+                immediate.draw(TexturedRenderLayers.getItemEntityTranslucentCull());
+                immediate.draw(TexturedRenderLayers.getBannerPatterns());
+                immediate.draw(TexturedRenderLayers.getShieldPatterns());
+                immediate.draw(RenderLayer.getArmorEntityGlint());
+                immediate.draw(RenderLayer.getGlint());
+                immediate.draw(RenderLayer.getGlintTranslucent());
+                immediate.draw(RenderLayer.getEntityGlint());
+                profiler.swap("destroyProgress");
+                this.renderBlockDamage(matrixStack, camera, immediate2);
+                immediate2.draw();
+                this.checkEmpty(matrixStack);
+                immediate.draw(RenderLayer.getWaterMask());
+                immediate.draw();
+                if (handle2 != null) {
+                    handle2.get().copyDepthFrom(handle.get());
+                }
 
-            profiler.swap("translucent");
-            this.renderLayer(RenderLayer.getTranslucent(), d, e, g, positionMatrix, projectionMatrix);
-            profiler.swap("string");
-            this.renderLayer(RenderLayer.getTripwire(), d, e, g, positionMatrix, projectionMatrix);
-            if (renderBlockOutline) {
-                this.renderTargetBlockOutline(camera, immediate, matrixStack, true);
-            }
+                profiler.swap("translucent");
+                this.renderLayer(RenderLayer.getTranslucent(), d, e, g, positionMatrix, projectionMatrix);
+                profiler.swap("string");
+                this.renderLayer(RenderLayer.getTripwire(), d, e, g, positionMatrix, projectionMatrix);
+                if (renderBlockOutline) {
+                    this.renderTargetBlockOutline(camera, immediate, matrixStack, true);
+                }
 
-            immediate.draw();
-            profiler.pop();
-        });
+                immediate.draw();
+                profiler.pop();
+            }
+        );
     }
 
     private void renderParticles(FrameGraphBuilder frameGraphBuilder, Camera camera, float tickProgress, Fog fog) {
@@ -951,57 +956,64 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         boolean bl = renderLayer != RenderLayer.getTranslucent();
         ObjectListIterator<ChunkBuilder.BuiltChunk> objectListIterator = this.builtChunks.listIterator(bl ? 0 : this.builtChunks.size());
         renderLayer.startDrawing();
-        ShaderPipeline shaderPipeline = renderLayer.getShaderPipeline();
+        RenderPipeline renderPipeline = renderLayer.getPipeline();
+        ArrayList<RenderPass.RenderObject> arrayList = new ArrayList<>();
+        RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(renderLayer.getDrawMode());
+        int i = 0;
+
+        while (bl ? objectListIterator.hasNext() : objectListIterator.hasPrevious()) {
+            ChunkBuilder.BuiltChunk builtChunk = bl ? objectListIterator.next() : objectListIterator.previous();
+            ChunkBuilder.Buffers buffers = builtChunk.getBuffers(renderLayer);
+            if (!builtChunk.getData().isEmpty(renderLayer) && buffers != null) {
+                GpuBuffer gpuBuffer;
+                VertexFormat.IndexType indexType;
+                if (buffers.getIndexBuffer() == null) {
+                    if (buffers.getIndexCount() > i) {
+                        i = buffers.getIndexCount();
+                    }
+
+                    gpuBuffer = null;
+                    indexType = null;
+                } else {
+                    gpuBuffer = buffers.getIndexBuffer();
+                    indexType = buffers.getIndexType();
+                }
+
+                BlockPos blockPos = builtChunk.getOrigin();
+                arrayList.add(
+                    new RenderPass.RenderObject(
+                        0,
+                        buffers.getVertexBuffer(),
+                        gpuBuffer,
+                        indexType,
+                        0,
+                        buffers.getIndexCount(),
+                        uniformUploader -> uniformUploader.upload(
+                            "ModelOffset", (float)(blockPos.getX() - x), (float)(blockPos.getY() - y), (float)(blockPos.getZ() - z)
+                        )
+                    )
+                );
+            }
+        }
+
+        GpuBuffer gpuBuffer3 = i == 0 ? null : shapeIndexBuffer.getIndexBuffer(i);
+        VertexFormat.IndexType indexType3 = i == 0 ? null : shapeIndexBuffer.getIndexType();
 
         try (RenderPass renderPass = RenderSystem.getDevice()
-                .getResourceManager()
+                .createCommandEncoder()
                 .createRenderPass(
                     renderLayer.getTarget().getColorAttachment(), OptionalInt.empty(), renderLayer.getTarget().getDepthAttachment(), OptionalDouble.empty()
                 )) {
-            renderPass.bindShader(shaderPipeline);
+            renderPass.setPipeline(renderPipeline);
 
-            for (int i = 0; i < 12; i++) {
-                DrawableTexture drawableTexture = RenderSystem.getShaderTexture(i);
-                if (drawableTexture != null) {
-                    renderPass.setUniform("Sampler" + i, drawableTexture);
+            for (int j = 0; j < 12; j++) {
+                GpuTexture gpuTexture = RenderSystem.getShaderTexture(j);
+                if (gpuTexture != null) {
+                    renderPass.bindSampler("Sampler" + j, gpuTexture);
                 }
             }
 
-            ArrayList<RenderPass.BakedObject> arrayList = new ArrayList<>();
-
-            while (bl ? objectListIterator.hasNext() : objectListIterator.hasPrevious()) {
-                ChunkBuilder.BuiltChunk builtChunk = bl ? objectListIterator.next() : objectListIterator.previous();
-                ChunkBuilder.Buffers buffers = builtChunk.getBuffers(renderLayer);
-                if (!builtChunk.getData().isEmpty(renderLayer) && buffers != null) {
-                    GpuBuffer gpuBuffer;
-                    VertexFormat.IndexType indexType;
-                    if (buffers.getIndexBuffer() == null) {
-                        RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(renderLayer.getDrawMode());
-                        gpuBuffer = shapeIndexBuffer.getIndexBuffer(buffers.getIndexCount());
-                        indexType = shapeIndexBuffer.getIndexType();
-                    } else {
-                        gpuBuffer = buffers.getIndexBuffer();
-                        indexType = buffers.getIndexType();
-                    }
-
-                    BlockPos blockPos = builtChunk.getOrigin();
-                    arrayList.add(
-                        new RenderPass.BakedObject(
-                            0,
-                            buffers.getVertexBuffer(),
-                            gpuBuffer,
-                            indexType,
-                            0,
-                            buffers.getIndexCount(),
-                            uniformUploader -> uniformUploader.upload(
-                                "ModelOffset", (float)(blockPos.getX() - x), (float)(blockPos.getY() - y), (float)(blockPos.getZ() - z)
-                            )
-                        )
-                    );
-                }
-            }
-
-            renderPass.drawObjects(arrayList);
+            renderPass.drawMultipleIndexed(arrayList, gpuBuffer3, indexType3);
         }
 
         scopedProfiler.close();

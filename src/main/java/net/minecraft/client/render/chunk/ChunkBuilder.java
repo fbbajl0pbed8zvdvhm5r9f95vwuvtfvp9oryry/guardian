@@ -3,8 +3,13 @@ package net.minecraft.client.render.chunk;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
+import com.mojang.blaze3d.buffers.BufferType;
+import com.mojang.blaze3d.buffers.BufferUsage;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.systems.VertexSorter;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -25,15 +30,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.GlBufferTarget;
-import net.minecraft.client.gl.GlUsage;
-import net.minecraft.client.gl.GpuBuffer;
 import net.minecraft.client.render.BufferBuilderStorage;
 import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.RenderResourceManager;
-import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
@@ -198,10 +198,10 @@ public class ChunkBuilder {
         private int indexCount;
         private VertexFormat.IndexType indexType;
 
-        public Buffers(GpuBuffer vertexBuffer, @Nullable GpuBuffer indexBuffer, int indexCount, VertexFormat.IndexType indexType) {
-            this.vertexBuffer = vertexBuffer;
-            this.indexBuffer = indexBuffer;
-            this.indexCount = indexCount;
+        public Buffers(GpuBuffer gpuBuffer, @Nullable GpuBuffer gpuBuffer2, int i, VertexFormat.IndexType indexType) {
+            this.vertexBuffer = gpuBuffer;
+            this.indexBuffer = gpuBuffer2;
+            this.indexCount = i;
             this.indexType = indexType;
         }
 
@@ -214,8 +214,8 @@ public class ChunkBuilder {
             return this.indexBuffer;
         }
 
-        public void setIndexBuffer(@Nullable GpuBuffer indexBuffer) {
-            this.indexBuffer = indexBuffer;
+        public void setIndexBuffer(@Nullable GpuBuffer gpuBuffer) {
+            this.indexBuffer = gpuBuffer;
         }
 
         public int getIndexCount() {
@@ -234,8 +234,8 @@ public class ChunkBuilder {
             this.indexCount = indexCount;
         }
 
-        public void setVertexBuffer(GpuBuffer vertexBuffer) {
-            this.vertexBuffer = vertexBuffer;
+        public void setVertexBuffer(GpuBuffer gpuBuffer) {
+            this.vertexBuffer = gpuBuffer;
         }
 
         @Override
@@ -306,10 +306,10 @@ public class ChunkBuilder {
                 return CompletableFuture.runAsync(
                     () -> {
                         try (ScopedProfiler scopedProfiler = Profilers.get().scoped("Upload Section Layer")) {
-                            RenderResourceManager renderResourceManager = RenderSystem.getDevice().getResourceManager();
+                            CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
                             if (this.buffers.containsKey(layer)) {
                                 ChunkBuilder.Buffers buffers = this.buffers.get(layer);
-                                if (buffers.vertexBuffer.getSize() < buffer.getBuffer().remaining()) {
+                                if (buffers.vertexBuffer.size() < buffer.getBuffer().remaining()) {
                                     buffers.vertexBuffer.close();
                                     buffers.setVertexBuffer(
                                         RenderSystem.getDevice()
@@ -322,19 +322,19 @@ public class ChunkBuilder {
                                                     + ChunkSectionPos.unpackY(this.sectionPos)
                                                     + ", "
                                                     + ChunkSectionPos.unpackZ(this.sectionPos),
-                                                GlBufferTarget.VERTICES,
-                                                GlUsage.STATIC_WRITE,
+                                                BufferType.VERTICES,
+                                                BufferUsage.STATIC_WRITE,
                                                 buffer.getBuffer()
                                             )
                                     );
                                 } else if (!buffers.vertexBuffer.isClosed()) {
-                                    renderResourceManager.copyDataInto(buffers.vertexBuffer, buffer.getBuffer(), 0);
+                                    commandEncoder.writeToBuffer(buffers.vertexBuffer, buffer.getBuffer(), 0);
                                 }
 
                                 if (buffer.getSortedBuffer() != null) {
-                                    if (buffers.indexBuffer != null && buffers.indexBuffer.getSize() >= buffer.getSortedBuffer().remaining()) {
+                                    if (buffers.indexBuffer != null && buffers.indexBuffer.size() >= buffer.getSortedBuffer().remaining()) {
                                         if (!buffers.indexBuffer.isClosed()) {
-                                            renderResourceManager.copyDataInto(buffers.indexBuffer, buffer.getSortedBuffer(), 0);
+                                            commandEncoder.writeToBuffer(buffers.indexBuffer, buffer.getSortedBuffer(), 0);
                                         }
                                     } else {
                                         if (buffers.indexBuffer != null) {
@@ -352,8 +352,8 @@ public class ChunkBuilder {
                                                         + ChunkSectionPos.unpackY(this.sectionPos)
                                                         + ", "
                                                         + ChunkSectionPos.unpackZ(this.sectionPos),
-                                                    GlBufferTarget.INDICES,
-                                                    GlUsage.STATIC_WRITE,
+                                                    BufferType.INDICES,
+                                                    BufferUsage.STATIC_WRITE,
                                                     buffer.getSortedBuffer()
                                                 )
                                         );
@@ -376,8 +376,8 @@ public class ChunkBuilder {
                                             + ChunkSectionPos.unpackY(this.sectionPos)
                                             + ", "
                                             + ChunkSectionPos.unpackZ(this.sectionPos),
-                                        GlBufferTarget.VERTICES,
-                                        GlUsage.STATIC_WRITE,
+                                        BufferType.VERTICES,
+                                        BufferUsage.STATIC_WRITE,
                                         buffer.getBuffer()
                                     );
                                 GpuBuffer gpuBuffer2 = buffer.getSortedBuffer() != null
@@ -391,8 +391,8 @@ public class ChunkBuilder {
                                                 + ChunkSectionPos.unpackY(this.sectionPos)
                                                 + ", "
                                                 + ChunkSectionPos.unpackZ(this.sectionPos),
-                                            GlBufferTarget.INDICES,
-                                            GlUsage.STATIC_WRITE,
+                                            BufferType.INDICES,
+                                            BufferUsage.STATIC_WRITE,
                                             buffer.getSortedBuffer()
                                         )
                                     : null;
@@ -431,15 +431,15 @@ public class ChunkBuilder {
                                                 + ChunkSectionPos.unpackY(this.sectionPos)
                                                 + ", "
                                                 + ChunkSectionPos.unpackZ(this.sectionPos),
-                                            GlBufferTarget.INDICES,
-                                            GlUsage.STATIC_WRITE,
+                                            BufferType.INDICES,
+                                            BufferUsage.STATIC_WRITE,
                                             buffer.getBuffer()
                                         )
                                 );
                             } else {
-                                RenderResourceManager renderResourceManager = RenderSystem.getDevice().getResourceManager();
+                                CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
                                 if (!buffers.indexBuffer.isClosed()) {
-                                    renderResourceManager.copyDataInto(buffers.indexBuffer, buffer.getBuffer(), 0);
+                                    commandEncoder.writeToBuffer(buffers.indexBuffer, buffer.getBuffer(), 0);
                                 }
                             }
 
@@ -473,16 +473,13 @@ public class ChunkBuilder {
             return this.data.get();
         }
 
-        private void clear() {
+        public void clear() {
             this.cancel();
             this.data.set(ChunkBuilder.ChunkData.UNPROCESSED);
             this.relativePos.set(null);
             this.needsRebuild = true;
-        }
-
-        public void delete() {
-            this.clear();
             this.buffers.values().forEach(ChunkBuilder.Buffers::close);
+            this.buffers.clear();
         }
 
         public BlockPos getOrigin() {

@@ -2,6 +2,7 @@ package net.minecraft.client.font;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -21,7 +22,6 @@ import java.util.zip.ZipInputStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.FixedBufferInputStream;
@@ -467,13 +467,13 @@ public class UnihexFont implements Font {
                     }
 
                     @Override
-                    public void upload(int x, int y, DrawableTexture texture) {
+                    public void method_2030(int i, int j, GpuTexture gpuTexture) {
                         IntBuffer intBuffer = MemoryUtil.memAllocInt(UnicodeTextureGlyph.this.width() * 16);
                         UnihexFont.addGlyphPixels(intBuffer, UnicodeTextureGlyph.this.contents, UnicodeTextureGlyph.this.left, UnicodeTextureGlyph.this.right);
                         intBuffer.rewind();
                         RenderSystem.getDevice()
-                            .getResourceManager()
-                            .copyImageRegion(texture, intBuffer, NativeImage.Format.RGBA, 0, x, y, UnicodeTextureGlyph.this.width(), 16);
+                            .createCommandEncoder()
+                            .writeToTexture(gpuTexture, intBuffer, NativeImage.Format.RGBA, 0, i, j, UnicodeTextureGlyph.this.width(), 16);
                         MemoryUtil.memFree(intBuffer);
                     }
 

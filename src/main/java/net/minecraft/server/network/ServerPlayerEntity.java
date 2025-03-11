@@ -1,10 +1,15 @@
 package net.minecraft.server.network;
 
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
+import com.google.common.hash.HashCode;
 import com.google.common.net.InetAddresses;
 import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.net.InetSocketAddress;
 import java.util.Collection;
@@ -16,6 +21,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
+import net.minecraft.class_10923;
+import net.minecraft.class_10927;
 import net.minecraft.advancement.PlayerAdvancementTracker;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BedBlock;
@@ -28,6 +35,7 @@ import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SculkShriekerWarningManager;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
+import net.minecraft.component.Component;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.MapIdComponent;
 import net.minecraft.component.type.WrittenBookContentComponent;
@@ -155,7 +163,6 @@ import net.minecraft.util.PlayerInput;
 import net.minecraft.util.Unit;
 import net.minecraft.util.Util;
 import net.minecraft.util.Uuids;
-import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
@@ -259,12 +266,26 @@ public class ServerPlayerEntity extends PlayerEntity {
     private PlayerInput playerInput = PlayerInput.DEFAULT;
     private final Set<EnderPearlEntity> enderPearls = new HashSet<>();
     private final ScreenHandlerSyncHandler screenHandlerSyncHandler = new ScreenHandlerSyncHandler() {
+        private final LoadingCache<Component<?>, Integer> field_58076 = CacheBuilder.newBuilder()
+            .maximumSize(256L)
+            .build(
+                new CacheLoader<Component<?>, Integer>() {
+                    private final DynamicOps<HashCode> field_58078 = ServerPlayerEntity.this.getRegistryManager().getOps(class_10923.field_58093);
+
+                    public Integer load(Component<?> component) {
+                        return component.encode(this.field_58078)
+                            .getOrThrow(string -> new IllegalArgumentException("Failed to hash " + component + ": " + string))
+                            .asInt();
+                    }
+                }
+            );
+
         @Override
-        public void updateState(ScreenHandler handler, DefaultedList<ItemStack> stacks, ItemStack cursorStack, int[] properties) {
-            ServerPlayerEntity.this.networkHandler.sendPacket(new InventoryS2CPacket(handler.syncId, handler.nextRevision(), stacks, cursorStack));
+        public void updateState(ScreenHandler handler, List<ItemStack> list, ItemStack cursorStack, int[] properties) {
+            ServerPlayerEntity.this.networkHandler.sendPacket(new InventoryS2CPacket(handler.syncId, handler.nextRevision(), list, cursorStack));
 
             for (int i = 0; i < properties.length; i++) {
-                this.sendPropertyUpdate(handler, i, properties[i]);
+                this.method_68736(handler, i, properties[i]);
             }
         }
 
@@ -275,16 +296,21 @@ public class ServerPlayerEntity extends PlayerEntity {
 
         @Override
         public void updateCursorStack(ScreenHandler handler, ItemStack stack) {
-            ServerPlayerEntity.this.networkHandler.sendPacket(new SetCursorItemS2CPacket(stack.copy()));
+            ServerPlayerEntity.this.networkHandler.sendPacket(new SetCursorItemS2CPacket(stack));
         }
 
         @Override
         public void updateProperty(ScreenHandler handler, int property, int value) {
-            this.sendPropertyUpdate(handler, property, value);
+            this.method_68736(handler, property, value);
         }
 
-        private void sendPropertyUpdate(ScreenHandler handler, int property, int value) {
-            ServerPlayerEntity.this.networkHandler.sendPacket(new ScreenHandlerPropertyUpdateS2CPacket(handler.syncId, property, value));
+        private void method_68736(ScreenHandler screenHandler, int i, int j) {
+            ServerPlayerEntity.this.networkHandler.sendPacket(new ScreenHandlerPropertyUpdateS2CPacket(screenHandler.syncId, i, j));
+        }
+
+        @Override
+        public class_10927 method_68735() {
+            return new class_10927.class_10928(this.field_58076::getUnchecked);
         }
     };
     private final ScreenHandlerListener screenHandlerListener = new ScreenHandlerListener() {

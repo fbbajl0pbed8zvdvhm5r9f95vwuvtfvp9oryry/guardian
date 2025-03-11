@@ -3,8 +3,16 @@ package net.minecraft.client.gui.hud;
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.buffers.BufferType;
+import com.mojang.blaze3d.buffers.BufferUsage;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.systems.GpuDevice;
+import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.datafixers.DataFixUtils;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
@@ -32,12 +40,6 @@ import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gl.GlBufferTarget;
-import net.minecraft.client.gl.GlUsage;
-import net.minecraft.client.gl.GpuBuffer;
-import net.minecraft.client.gl.RenderBackend;
-import net.minecraft.client.gl.RenderPass;
-import net.minecraft.client.gl.ShaderPipeline;
 import net.minecraft.client.gl.ShaderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.debug.PacketSizeChart;
@@ -48,9 +50,7 @@ import net.minecraft.client.gui.hud.debug.TickChart;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BuiltBuffer;
-import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
-import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.SpawnGroup;
@@ -121,7 +121,7 @@ public class DebugHud {
     private final MinecraftClient client;
     private final DebugHud.AllocationRateCalculator allocationRateCalculator;
     private final TextRenderer textRenderer;
-    private final GpuBuffer debugCrosshairBuffer;
+    private final GpuBuffer field_56578;
     private final RenderSystem.ShapeIndexBuffer debugCrosshairIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.LINES);
     private HitResult blockHit;
     private HitResult fluidHit;
@@ -156,8 +156,8 @@ public class DebugHud {
         this.packetSizeChart = new PacketSizeChart(this.textRenderer, this.packetSizeLog);
         this.pieChart = new PieChart(this.textRenderer);
 
-        try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.LINES.getVertexSizeByte() * 12)) {
-            BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.LINES, VertexFormats.LINES);
+        try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.LINE_COLOR_NORMAL.getVertexSize() * 12)) {
+            BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.LINES, VertexFormats.LINE_COLOR_NORMAL);
             bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.RED).normal(1.0F, 0.0F, 0.0F);
             bufferBuilder.vertex(10.0F, 0.0F, 0.0F).color(Colors.RED).normal(1.0F, 0.0F, 0.0F);
             bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.GREEN).normal(0.0F, 1.0F, 0.0F);
@@ -166,8 +166,8 @@ public class DebugHud {
             bufferBuilder.vertex(0.0F, 0.0F, 10.0F).color(-8421377).normal(0.0F, 0.0F, 1.0F);
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
-                this.debugCrosshairBuffer = RenderSystem.getDevice()
-                    .createBuffer(() -> "Crosshair vertex buffer", GlBufferTarget.VERTICES, GlUsage.STATIC_WRITE, builtBuffer.getBuffer());
+                this.field_56578 = RenderSystem.getDevice()
+                    .createBuffer(() -> "Crosshair vertex buffer", BufferType.VERTICES, BufferUsage.STATIC_WRITE, builtBuffer.getBuffer());
             }
         }
     }
@@ -553,7 +553,7 @@ public class DebugHud {
         long m = Runtime.getRuntime().totalMemory();
         long n = Runtime.getRuntime().freeMemory();
         long o = m - n;
-        RenderBackend renderBackend = RenderSystem.getDevice();
+        GpuDevice gpuDevice = RenderSystem.getDevice();
         List<String> list = Lists.newArrayList(
             String.format(Locale.ROOT, "Java: %s", System.getProperty("java.version")),
             String.format(Locale.ROOT, "Mem: %2d%% %03d/%03dMB", o * 100L / l, toMiB(o), toMiB(l)),
@@ -567,10 +567,10 @@ public class DebugHud {
                 "Display: %dx%d (%s)",
                 MinecraftClient.getInstance().getWindow().getFramebufferWidth(),
                 MinecraftClient.getInstance().getWindow().getFramebufferHeight(),
-                renderBackend.getBackendVendor()
+                gpuDevice.getVendor()
             ),
-            renderBackend.getBackendRenderer(),
-            String.format(Locale.ROOT, "%s %s", renderBackend.getBackendName(), renderBackend.getBackendVersion())
+            gpuDevice.getRenderer(),
+            String.format(Locale.ROOT, "%s %s", gpuDevice.getBackendName(), gpuDevice.getVersion())
         );
         if (this.client.hasReducedDebugInfo()) {
             return list;
@@ -709,23 +709,24 @@ public class DebugHud {
     }
 
     public void renderDebugCrosshair() {
-        ShaderPipeline shaderPipeline = ShaderPipelines.LINES;
+        RenderPipeline renderPipeline = ShaderPipelines.LINES;
         RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 1.0F);
         Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
-        DrawableTexture drawableTexture = framebuffer.getColorAttachment();
-        DrawableTexture drawableTexture2 = framebuffer.getDepthAttachment();
+        GpuTexture gpuTexture = framebuffer.getColorAttachment();
+        GpuTexture gpuTexture2 = framebuffer.getDepthAttachment();
+        GpuBuffer gpuBuffer = this.debugCrosshairIndexBuffer.getIndexBuffer(18);
 
         try (RenderPass renderPass = RenderSystem.getDevice()
-                .getResourceManager()
-                .createRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
-            renderPass.bindShader(shaderPipeline);
+                .createCommandEncoder()
+                .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+            renderPass.setPipeline(renderPipeline);
             renderPass.setUniform("LineWidth", 4.0F);
-            renderPass.setVertexBuffer(0, this.debugCrosshairBuffer);
-            renderPass.setIndexBuffer(this.debugCrosshairIndexBuffer.getIndexBuffer(18), this.debugCrosshairIndexBuffer.getIndexType());
-            renderPass.drawObjects(0, 18);
+            renderPass.setVertexBuffer(0, this.field_56578);
+            renderPass.setIndexBuffer(gpuBuffer, this.debugCrosshairIndexBuffer.getIndexType());
+            renderPass.drawIndexed(0, 18);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             renderPass.setUniform("LineWidth", 2.0F);
-            renderPass.drawObjects(0, 18);
+            renderPass.drawIndexed(0, 18);
         }
     }
 

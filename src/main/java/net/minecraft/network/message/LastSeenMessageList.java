@@ -30,20 +30,38 @@ public record LastSeenMessageList(List<MessageSignatureData> entries) {
         return new LastSeenMessageList.Indexed(this.entries.stream().map(signature -> signature.pack(storage)).toList());
     }
 
+    public byte method_68855() {
+        int i = 1;
+
+        for (MessageSignatureData messageSignatureData : this.entries) {
+            i = 31 * i + messageSignatureData.method_68858();
+        }
+
+        byte b = (byte)i;
+        return b == 0 ? 1 : b;
+    }
+
     /**
      * A record of messages acknowledged by a client.
      * 
      * <p>This holds the messages the client has recently seen, as well as the last
      * message they received, if any.
      */
-    public record Acknowledgment(int offset, BitSet acknowledged) {
+    public record Acknowledgment(int offset, BitSet acknowledged, byte checksum) {
+        public static final byte field_58179 = 0;
+
         public Acknowledgment(PacketByteBuf buf) {
-            this(buf.readVarInt(), buf.readBitSet(20));
+            this(buf.readVarInt(), buf.readBitSet(20), buf.readByte());
         }
 
         public void write(PacketByteBuf buf) {
             buf.writeVarInt(this.offset);
             buf.writeBitSet(this.acknowledged, 20);
+            buf.writeByte(this.checksum);
+        }
+
+        public boolean method_68856(LastSeenMessageList lastSeenMessageList) {
+            return this.checksum == 0 || this.checksum == lastSeenMessageList.method_68855();
         }
     }
 

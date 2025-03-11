@@ -36,7 +36,7 @@ public enum UniformType implements StringIdentifiable {
         return this.name;
     }
 
-    public int method_68450() {
+    public int count() {
         return this.size;
     }
 }

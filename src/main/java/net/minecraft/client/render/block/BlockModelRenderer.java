@@ -2,11 +2,10 @@ package net.minecraft.client.render.block;
 
 import it.unimi.dsi.fastutil.longs.Long2FloatLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2IntLinkedOpenHashMap;
-import java.util.BitSet;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_778$class_10931;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
@@ -22,6 +21,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
@@ -29,9 +29,7 @@ import net.minecraft.world.BlockRenderView;
 
 @Environment(EnvType.CLIENT)
 public class BlockModelRenderer {
-    private static final int field_32782 = 0;
-    private static final int field_32783 = 1;
-    static final Direction[] DIRECTIONS = Direction.values();
+    private static final Direction[] DIRECTIONS = Direction.values();
     private final BlockColors colors;
     private static final int BRIGHTNESS_CACHE_MAX_SIZE = 100;
     static final ThreadLocal<BlockModelRenderer.BrightnessCache> BRIGHTNESS_CACHE = ThreadLocal.withInitial(BlockModelRenderer.BrightnessCache::new);
@@ -70,6 +68,15 @@ public class BlockModelRenderer {
         }
     }
 
+    private static boolean method_68826(BlockRenderView blockRenderView, BlockState blockState, boolean bl, Direction direction, BlockPos blockPos) {
+        if (!bl) {
+            return true;
+        }
+
+        BlockState blockState2 = blockRenderView.getBlockState(blockPos);
+        return Block.shouldDrawSide(blockState, blockState2, direction);
+    }
+
     public void renderSmooth(
         BlockRenderView world,
         List<BlockModelPart> parts,
@@ -80,22 +87,36 @@ public class BlockModelRenderer {
         boolean cull,
         int overlay
     ) {
-        float[] fs = new float[DIRECTIONS.length * 2];
-        BitSet bitSet = new BitSet(3);
         BlockModelRenderer.AmbientOcclusionCalculator ambientOcclusionCalculator = new BlockModelRenderer.AmbientOcclusionCalculator();
-        BlockPos.Mutable mutable = new BlockPos.Mutable();
+        int i = 0;
+        int j = 0;
 
         for (BlockModelPart blockModelPart : parts) {
             for (Direction direction : DIRECTIONS) {
-                List<BakedQuad> list = blockModelPart.getQuads(direction);
-                if (!list.isEmpty() && (!cull || Block.shouldDrawSide(state, world.getBlockState(mutable.set(pos, direction)), direction))) {
-                    this.renderQuadsSmooth(world, state, pos, matrices, vertexConsumer, list, fs, bitSet, ambientOcclusionCalculator, overlay);
+                int k = 1 << direction.ordinal();
+                boolean bl = (i & k) == 1;
+                boolean bl2 = (j & k) == 1;
+                if (!bl || bl2) {
+                    List<BakedQuad> list = blockModelPart.getQuads(direction);
+                    if (!list.isEmpty()) {
+                        if (!bl) {
+                            bl2 = method_68826(world, state, cull, direction, ambientOcclusionCalculator.field_58159.set(pos, direction));
+                            i |= k;
+                            if (bl2) {
+                                j |= k;
+                            }
+                        }
+
+                        if (bl2) {
+                            this.renderQuadsSmooth(world, state, pos, matrices, vertexConsumer, list, ambientOcclusionCalculator, overlay);
+                        }
+                    }
                 }
             }
 
             List<BakedQuad> list2 = blockModelPart.getQuads(null);
             if (!list2.isEmpty()) {
-                this.renderQuadsSmooth(world, state, pos, matrices, vertexConsumer, list2, fs, bitSet, ambientOcclusionCalculator, overlay);
+                this.renderQuadsSmooth(world, state, pos, matrices, vertexConsumer, list2, ambientOcclusionCalculator, overlay);
             }
         }
     }
@@ -110,24 +131,38 @@ public class BlockModelRenderer {
         boolean cull,
         int overlay
     ) {
-        BitSet bitSet = new BitSet(3);
-        BlockPos.Mutable mutable = pos.mutableCopy();
+        class_778$class_10931 lvt9 = new class_778$class_10931();
+        int i = 0;
+        int j = 0;
 
         for (BlockModelPart blockModelPart : parts) {
             for (Direction direction : DIRECTIONS) {
-                List<BakedQuad> list = blockModelPart.getQuads(direction);
-                if (!list.isEmpty()) {
-                    mutable.set(pos, direction);
-                    if (!cull || Block.shouldDrawSide(state, world.getBlockState(mutable), direction)) {
-                        int i = WorldRenderer.getLightmapCoordinates(world, state, mutable);
-                        this.renderQuadsFlat(world, state, pos, i, overlay, false, matrices, vertexConsumer, list, bitSet);
+                int k = 1 << direction.ordinal();
+                boolean bl = (i & k) == 1;
+                boolean bl2 = (j & k) == 1;
+                if (!bl || bl2) {
+                    List<BakedQuad> list = blockModelPart.getQuads(direction);
+                    if (!list.isEmpty()) {
+                        BlockPos blockPos = lvt9.field_58159.set(pos, direction);
+                        if (!bl) {
+                            bl2 = method_68826(world, state, cull, direction, blockPos);
+                            i |= k;
+                            if (bl2) {
+                                j |= k;
+                            }
+                        }
+
+                        if (bl2) {
+                            int l = lvt9.field_58166.getInt(state, world, blockPos);
+                            this.renderQuadsFlat(world, state, pos, l, overlay, false, matrices, vertexConsumer, list, lvt9);
+                        }
                     }
                 }
             }
 
             List<BakedQuad> list2 = blockModelPart.getQuads(null);
             if (!list2.isEmpty()) {
-                this.renderQuadsFlat(world, state, pos, -1, overlay, true, matrices, vertexConsumer, list2, bitSet);
+                this.renderQuadsFlat(world, state, pos, -1, overlay, true, matrices, vertexConsumer, list2, lvt9);
             }
         }
     }
@@ -139,17 +174,13 @@ public class BlockModelRenderer {
         MatrixStack matrices,
         VertexConsumer vertexConsumer,
         List<BakedQuad> quads,
-        float[] box,
-        BitSet flags,
         BlockModelRenderer.AmbientOcclusionCalculator ambientOcclusionCalculator,
-        int overlay
+        int i
     ) {
         for (BakedQuad bakedQuad : quads) {
-            this.getQuadDimensions(world, state, pos, bakedQuad.vertexData(), bakedQuad.face(), box, flags);
-            ambientOcclusionCalculator.apply(world, state, pos, bakedQuad.face(), box, flags, bakedQuad.shade());
-            this.renderQuad(
-                world, state, pos, vertexConsumer, matrices.peek(), bakedQuad, ambientOcclusionCalculator.brightness, ambientOcclusionCalculator.light, overlay
-            );
+            getQuadDimensions(world, state, pos, bakedQuad.vertexData(), bakedQuad.face(), ambientOcclusionCalculator);
+            ambientOcclusionCalculator.apply(world, state, pos, bakedQuad.face(), bakedQuad.shade());
+            this.renderQuad(world, state, pos, vertexConsumer, matrices.peek(), bakedQuad, ambientOcclusionCalculator, i);
         }
     }
 
@@ -160,28 +191,38 @@ public class BlockModelRenderer {
         VertexConsumer vertexConsumer,
         MatrixStack.Entry matrixEntry,
         BakedQuad quad,
-        float[] fs,
-        int[] is,
+        class_778$class_10931 lvt7,
         int i
     ) {
+        int j = quad.tintIndex();
         float f;
         float g;
         float h;
-        if (quad.hasTint()) {
-            int j = this.colors.getColor(state, world, pos, quad.tintIndex());
-            f = (j >> 16 & 0xFF) / 255.0F;
-            g = (j >> 8 & 0xFF) / 255.0F;
-            h = (j & 0xFF) / 255.0F;
+        if (j != -1) {
+            int k;
+            if (lvt7.field_58164 == j) {
+                k = lvt7.field_58165;
+            } else {
+                k = this.colors.getColor(state, world, pos, j);
+                lvt7.field_58164 = j;
+                lvt7.field_58165 = k;
+            }
+
+            f = ColorHelper.getRedFloat(k);
+            g = ColorHelper.getGreenFloat(k);
+            h = ColorHelper.getBlueFloat(k);
         } else {
             f = 1.0F;
             g = 1.0F;
             h = 1.0F;
         }
 
-        vertexConsumer.quad(matrixEntry, quad, fs, f, g, h, 1.0F, is, i, true);
+        vertexConsumer.quad(matrixEntry, quad, lvt7.field_58162, f, g, h, 1.0F, lvt7.field_58163, i, true);
     }
 
-    private void getQuadDimensions(BlockRenderView world, BlockState state, BlockPos pos, int[] vertexData, Direction face, @Nullable float[] box, BitSet flags) {
+    private static void getQuadDimensions(
+        BlockRenderView blockRenderView, BlockState blockState, BlockPos blockPos, int[] is, Direction direction, class_778$class_10931 lvt5
+    ) {
         float f = 32.0F;
         float g = 32.0F;
         float h = 32.0F;
@@ -190,9 +231,9 @@ public class BlockModelRenderer {
         float k = -32.0F;
 
         for (int l = 0; l < 4; l++) {
-            float m = Float.intBitsToFloat(vertexData[l * 8]);
-            float n = Float.intBitsToFloat(vertexData[l * 8 + 1]);
-            float o = Float.intBitsToFloat(vertexData[l * 8 + 2]);
+            float m = Float.intBitsToFloat(is[l * 8]);
+            float n = Float.intBitsToFloat(is[l * 8 + 1]);
+            float o = Float.intBitsToFloat(is[l * 8 + 2]);
             f = Math.min(f, m);
             g = Math.min(g, n);
             h = Math.min(h, o);
@@ -201,86 +242,79 @@ public class BlockModelRenderer {
             k = Math.max(k, o);
         }
 
-        if (box != null) {
-            box[Direction.WEST.getIndex()] = f;
-            box[Direction.EAST.getIndex()] = i;
-            box[Direction.DOWN.getIndex()] = g;
-            box[Direction.UP.getIndex()] = j;
-            box[Direction.NORTH.getIndex()] = h;
-            box[Direction.SOUTH.getIndex()] = k;
-            int p = DIRECTIONS.length;
-            box[Direction.WEST.getIndex() + p] = 1.0F - f;
-            box[Direction.EAST.getIndex() + p] = 1.0F - i;
-            box[Direction.DOWN.getIndex() + p] = 1.0F - g;
-            box[Direction.UP.getIndex() + p] = 1.0F - j;
-            box[Direction.NORTH.getIndex() + p] = 1.0F - h;
-            box[Direction.SOUTH.getIndex() + p] = 1.0F - k;
+        if (lvt5 instanceof BlockModelRenderer.AmbientOcclusionCalculator ambientOcclusionCalculator) {
+            ambientOcclusionCalculator.field_58158[BlockModelRenderer.NeighborOrientation.WEST.field_58168] = f;
+            ambientOcclusionCalculator.field_58158[BlockModelRenderer.NeighborOrientation.EAST.field_58168] = i;
+            ambientOcclusionCalculator.field_58158[BlockModelRenderer.NeighborOrientation.DOWN.field_58168] = g;
+            ambientOcclusionCalculator.field_58158[BlockModelRenderer.NeighborOrientation.UP.field_58168] = j;
+            ambientOcclusionCalculator.field_58158[BlockModelRenderer.NeighborOrientation.NORTH.field_58168] = h;
+            ambientOcclusionCalculator.field_58158[BlockModelRenderer.NeighborOrientation.SOUTH.field_58168] = k;
+            ambientOcclusionCalculator.field_58158[BlockModelRenderer.NeighborOrientation.FLIP_WEST.field_58168] = 1.0F - f;
+            ambientOcclusionCalculator.field_58158[BlockModelRenderer.NeighborOrientation.FLIP_EAST.field_58168] = 1.0F - i;
+            ambientOcclusionCalculator.field_58158[BlockModelRenderer.NeighborOrientation.FLIP_DOWN.field_58168] = 1.0F - g;
+            ambientOcclusionCalculator.field_58158[BlockModelRenderer.NeighborOrientation.FLIP_UP.field_58168] = 1.0F - j;
+            ambientOcclusionCalculator.field_58158[BlockModelRenderer.NeighborOrientation.FLIP_NORTH.field_58168] = 1.0F - h;
+            ambientOcclusionCalculator.field_58158[BlockModelRenderer.NeighborOrientation.FLIP_SOUTH.field_58168] = 1.0F - k;
         }
 
-        float q = 1.0E-4F;
-        float r = 0.9999F;
-        switch (face) {
-            case DOWN:
-                flags.set(1, f >= 1.0E-4F || h >= 1.0E-4F || i <= 0.9999F || k <= 0.9999F);
-                flags.set(0, g == j && (g < 1.0E-4F || state.isFullCube(world, pos)));
-                break;
-            case UP:
-                flags.set(1, f >= 1.0E-4F || h >= 1.0E-4F || i <= 0.9999F || k <= 0.9999F);
-                flags.set(0, g == j && (j > 0.9999F || state.isFullCube(world, pos)));
-                break;
-            case NORTH:
-                flags.set(1, f >= 1.0E-4F || g >= 1.0E-4F || i <= 0.9999F || j <= 0.9999F);
-                flags.set(0, h == k && (h < 1.0E-4F || state.isFullCube(world, pos)));
-                break;
-            case SOUTH:
-                flags.set(1, f >= 1.0E-4F || g >= 1.0E-4F || i <= 0.9999F || j <= 0.9999F);
-                flags.set(0, h == k && (k > 0.9999F || state.isFullCube(world, pos)));
-                break;
-            case WEST:
-                flags.set(1, g >= 1.0E-4F || h >= 1.0E-4F || j <= 0.9999F || k <= 0.9999F);
-                flags.set(0, f == i && (f < 1.0E-4F || state.isFullCube(world, pos)));
-                break;
-            case EAST:
-                flags.set(1, g >= 1.0E-4F || h >= 1.0E-4F || j <= 0.9999F || k <= 0.9999F);
-                flags.set(0, f == i && (i > 0.9999F || state.isFullCube(world, pos)));
-        }
+        float p = 1.0E-4F;
+        float q = 0.9999F;
+
+        lvt5.field_58161 = switch (direction) {
+            case DOWN, UP -> f >= 1.0E-4F || h >= 1.0E-4F || i <= 0.9999F || k <= 0.9999F;
+            case NORTH, SOUTH -> f >= 1.0E-4F || g >= 1.0E-4F || i <= 0.9999F || j <= 0.9999F;
+            case WEST, EAST -> g >= 1.0E-4F || h >= 1.0E-4F || j <= 0.9999F || k <= 0.9999F;
+        };
+
+        lvt5.field_58160 = switch (direction) {
+            case DOWN -> g == j && (g < 1.0E-4F || blockState.isFullCube(blockRenderView, blockPos));
+            case UP -> g == j && (j > 0.9999F || blockState.isFullCube(blockRenderView, blockPos));
+            case NORTH -> h == k && (h < 1.0E-4F || blockState.isFullCube(blockRenderView, blockPos));
+            case SOUTH -> h == k && (k > 0.9999F || blockState.isFullCube(blockRenderView, blockPos));
+            case WEST -> f == i && (f < 1.0E-4F || blockState.isFullCube(blockRenderView, blockPos));
+            case EAST -> f == i && (i > 0.9999F || blockState.isFullCube(blockRenderView, blockPos));
+        };
     }
 
     private void renderQuadsFlat(
-        BlockRenderView world,
+        BlockRenderView blockRenderView,
         BlockState state,
-        BlockPos pos,
+        BlockPos blockPos,
         int light,
         int overlay,
         boolean useWorldLight,
         MatrixStack matrices,
         VertexConsumer vertexConsumer,
         List<BakedQuad> quads,
-        BitSet flags
+        class_778$class_10931 lvt10
     ) {
         for (BakedQuad bakedQuad : quads) {
             if (useWorldLight) {
-                this.getQuadDimensions(world, state, pos, bakedQuad.vertexData(), bakedQuad.face(), null, flags);
-                BlockPos blockPos = flags.get(0) ? pos.offset(bakedQuad.face()) : pos;
-                light = WorldRenderer.getLightmapCoordinates(world, state, blockPos);
+                getQuadDimensions(blockRenderView, state, blockPos, bakedQuad.vertexData(), bakedQuad.face(), lvt10);
+                BlockPos blockPos2 = lvt10.field_58160 ? lvt10.field_58159.set(blockPos, bakedQuad.face()) : blockPos;
+                light = lvt10.field_58166.getInt(state, blockRenderView, blockPos2);
             }
 
-            float f = world.getBrightness(bakedQuad.face(), bakedQuad.shade());
-            this.renderQuad(
-                world, state, pos, vertexConsumer, matrices.peek(), bakedQuad, new float[]{f, f, f, f}, new int[]{light, light, light, light}, overlay
-            );
+            float f = blockRenderView.getBrightness(bakedQuad.face(), bakedQuad.shade());
+            lvt10.field_58162[0] = f;
+            lvt10.field_58162[1] = f;
+            lvt10.field_58162[2] = f;
+            lvt10.field_58162[3] = f;
+            lvt10.field_58163[0] = light;
+            lvt10.field_58163[1] = light;
+            lvt10.field_58163[2] = light;
+            lvt10.field_58163[3] = light;
+            this.renderQuad(blockRenderView, state, blockPos, vertexConsumer, matrices.peek(), bakedQuad, lvt10, overlay);
         }
     }
 
-    public void render(
-        MatrixStack.Entry entry, VertexConsumer vertexConsumer, BlockStateModel model, float red, float green, float blue, int light, int overlay
-    ) {
-        for (BlockModelPart blockModelPart : model.getParts(Random.create(42L))) {
+    public static void render(MatrixStack.Entry entry, VertexConsumer vertexConsumer, BlockStateModel blockStateModel, float f, float g, float h, int i, int j) {
+        for (BlockModelPart blockModelPart : blockStateModel.getParts(Random.create(42L))) {
             for (Direction direction : DIRECTIONS) {
-                renderQuads(entry, vertexConsumer, red, green, blue, blockModelPart.getQuads(direction), light, overlay);
+                renderQuads(entry, vertexConsumer, f, g, h, blockModelPart.getQuads(direction), i, j);
             }
 
-            renderQuads(entry, vertexConsumer, red, green, blue, blockModelPart.getQuads(null), light, overlay);
+            renderQuads(entry, vertexConsumer, f, g, h, blockModelPart.getQuads(null), i, j);
         }
     }
 
@@ -314,34 +348,32 @@ public class BlockModelRenderer {
     }
 
     @Environment(EnvType.CLIENT)
-    static class AmbientOcclusionCalculator {
-        final float[] brightness = new float[4];
-        final int[] light = new int[4];
+    static class AmbientOcclusionCalculator extends class_778$class_10931 {
+        final float[] field_58158 = new float[BlockModelRenderer.NeighborOrientation.field_58167];
 
         public AmbientOcclusionCalculator() {
         }
 
-        public void apply(BlockRenderView world, BlockState state, BlockPos pos, Direction direction, float[] fs, BitSet bitSet, boolean bl) {
-            BlockPos blockPos = bitSet.get(0) ? pos.offset(direction) : pos;
+        public void apply(BlockRenderView world, BlockState state, BlockPos pos, Direction direction, boolean bl) {
+            BlockPos blockPos = this.field_58160 ? pos.offset(direction) : pos;
             BlockModelRenderer.NeighborData neighborData = BlockModelRenderer.NeighborData.getData(direction);
-            BlockPos.Mutable mutable = new BlockPos.Mutable();
-            BlockModelRenderer.BrightnessCache brightnessCache = BlockModelRenderer.BRIGHTNESS_CACHE.get();
+            BlockPos.Mutable mutable = this.field_58159;
             mutable.set(blockPos, neighborData.faces[0]);
             BlockState blockState = world.getBlockState(mutable);
-            int i = brightnessCache.getInt(blockState, world, mutable);
-            float f = brightnessCache.getFloat(blockState, world, mutable);
+            int i = this.field_58166.getInt(blockState, world, mutable);
+            float f = this.field_58166.getFloat(blockState, world, mutable);
             mutable.set(blockPos, neighborData.faces[1]);
             BlockState blockState2 = world.getBlockState(mutable);
-            int j = brightnessCache.getInt(blockState2, world, mutable);
-            float g = brightnessCache.getFloat(blockState2, world, mutable);
+            int j = this.field_58166.getInt(blockState2, world, mutable);
+            float g = this.field_58166.getFloat(blockState2, world, mutable);
             mutable.set(blockPos, neighborData.faces[2]);
             BlockState blockState3 = world.getBlockState(mutable);
-            int k = brightnessCache.getInt(blockState3, world, mutable);
-            float h = brightnessCache.getFloat(blockState3, world, mutable);
+            int k = this.field_58166.getInt(blockState3, world, mutable);
+            float h = this.field_58166.getFloat(blockState3, world, mutable);
             mutable.set(blockPos, neighborData.faces[3]);
             BlockState blockState4 = world.getBlockState(mutable);
-            int l = brightnessCache.getInt(blockState4, world, mutable);
-            float m = brightnessCache.getFloat(blockState4, world, mutable);
+            int l = this.field_58166.getInt(blockState4, world, mutable);
+            float m = this.field_58166.getFloat(blockState4, world, mutable);
             BlockState blockState5 = world.getBlockState(mutable.set(blockPos, neighborData.faces[0]).move(direction));
             boolean bl2 = !blockState5.shouldBlockVision(world, mutable) || blockState5.getOpacity() == 0;
             BlockState blockState6 = world.getBlockState(mutable.set(blockPos, neighborData.faces[1]).move(direction));
@@ -358,8 +390,8 @@ public class BlockModelRenderer {
             } else {
                 mutable.set(blockPos, neighborData.faces[0]).move(neighborData.faces[2]);
                 BlockState blockState9 = world.getBlockState(mutable);
-                p = brightnessCache.getFloat(blockState9, world, mutable);
-                q = brightnessCache.getInt(blockState9, world, mutable);
+                p = this.field_58166.getFloat(blockState9, world, mutable);
+                q = this.field_58166.getInt(blockState9, world, mutable);
             }
 
             float t;
@@ -370,8 +402,8 @@ public class BlockModelRenderer {
             } else {
                 mutable.set(blockPos, neighborData.faces[0]).move(neighborData.faces[3]);
                 BlockState blockState10 = world.getBlockState(mutable);
-                t = brightnessCache.getFloat(blockState10, world, mutable);
-                u = brightnessCache.getInt(blockState10, world, mutable);
+                t = this.field_58166.getFloat(blockState10, world, mutable);
+                u = this.field_58166.getInt(blockState10, world, mutable);
             }
 
             float x;
@@ -382,8 +414,8 @@ public class BlockModelRenderer {
             } else {
                 mutable.set(blockPos, neighborData.faces[1]).move(neighborData.faces[2]);
                 BlockState blockState11 = world.getBlockState(mutable);
-                x = brightnessCache.getFloat(blockState11, world, mutable);
-                y = brightnessCache.getInt(blockState11, world, mutable);
+                x = this.field_58166.getFloat(blockState11, world, mutable);
+                y = this.field_58166.getInt(blockState11, world, mutable);
             }
 
             float bb;
@@ -394,77 +426,77 @@ public class BlockModelRenderer {
             } else {
                 mutable.set(blockPos, neighborData.faces[1]).move(neighborData.faces[3]);
                 BlockState blockState12 = world.getBlockState(mutable);
-                bb = brightnessCache.getFloat(blockState12, world, mutable);
-                cb = brightnessCache.getInt(blockState12, world, mutable);
+                bb = this.field_58166.getFloat(blockState12, world, mutable);
+                cb = this.field_58166.getInt(blockState12, world, mutable);
             }
 
-            int db = brightnessCache.getInt(state, world, pos);
+            int db = this.field_58166.getInt(state, world, pos);
             mutable.set(pos, direction);
             BlockState blockState13 = world.getBlockState(mutable);
-            if (bitSet.get(0) || !blockState13.isOpaqueFullCube()) {
-                db = brightnessCache.getInt(blockState13, world, mutable);
+            if (this.field_58160 || !blockState13.isOpaqueFullCube()) {
+                db = this.field_58166.getInt(blockState13, world, mutable);
             }
 
-            float eb = bitSet.get(0)
-                ? brightnessCache.getFloat(world.getBlockState(blockPos), world, blockPos)
-                : brightnessCache.getFloat(world.getBlockState(pos), world, pos);
+            float eb = this.field_58160
+                ? this.field_58166.getFloat(world.getBlockState(blockPos), world, blockPos)
+                : this.field_58166.getFloat(world.getBlockState(pos), world, pos);
             BlockModelRenderer.Translation translation = BlockModelRenderer.Translation.getTranslations(direction);
-            if (bitSet.get(1) && neighborData.nonCubicWeight) {
+            if (this.field_58161 && neighborData.nonCubicWeight) {
                 float jb = (m + f + t + eb) * 0.25F;
                 float kb = (h + f + p + eb) * 0.25F;
                 float lb = (h + g + x + eb) * 0.25F;
                 float mb = (m + g + bb + eb) * 0.25F;
-                float nb = fs[neighborData.field_4192[0].shape] * fs[neighborData.field_4192[1].shape];
-                float ob = fs[neighborData.field_4192[2].shape] * fs[neighborData.field_4192[3].shape];
-                float pb = fs[neighborData.field_4192[4].shape] * fs[neighborData.field_4192[5].shape];
-                float qb = fs[neighborData.field_4192[6].shape] * fs[neighborData.field_4192[7].shape];
-                float rb = fs[neighborData.field_4185[0].shape] * fs[neighborData.field_4185[1].shape];
-                float sb = fs[neighborData.field_4185[2].shape] * fs[neighborData.field_4185[3].shape];
-                float tb = fs[neighborData.field_4185[4].shape] * fs[neighborData.field_4185[5].shape];
-                float ub = fs[neighborData.field_4185[6].shape] * fs[neighborData.field_4185[7].shape];
-                float vb = fs[neighborData.field_4180[0].shape] * fs[neighborData.field_4180[1].shape];
-                float wb = fs[neighborData.field_4180[2].shape] * fs[neighborData.field_4180[3].shape];
-                float xb = fs[neighborData.field_4180[4].shape] * fs[neighborData.field_4180[5].shape];
-                float yb = fs[neighborData.field_4180[6].shape] * fs[neighborData.field_4180[7].shape];
-                float zb = fs[neighborData.field_4188[0].shape] * fs[neighborData.field_4188[1].shape];
-                float ac = fs[neighborData.field_4188[2].shape] * fs[neighborData.field_4188[3].shape];
-                float bc = fs[neighborData.field_4188[4].shape] * fs[neighborData.field_4188[5].shape];
-                float cc = fs[neighborData.field_4188[6].shape] * fs[neighborData.field_4188[7].shape];
-                this.brightness[translation.firstCorner] = Math.clamp(jb * nb + kb * ob + lb * pb + mb * qb, 0.0F, 1.0F);
-                this.brightness[translation.secondCorner] = Math.clamp(jb * rb + kb * sb + lb * tb + mb * ub, 0.0F, 1.0F);
-                this.brightness[translation.thirdCorner] = Math.clamp(jb * vb + kb * wb + lb * xb + mb * yb, 0.0F, 1.0F);
-                this.brightness[translation.fourthCorner] = Math.clamp(jb * zb + kb * ac + lb * bc + mb * cc, 0.0F, 1.0F);
-                int dc = this.getAmbientOcclusionBrightness(l, i, u, db);
-                int ec = this.getAmbientOcclusionBrightness(k, i, q, db);
-                int fc = this.getAmbientOcclusionBrightness(k, j, y, db);
-                int gc = this.getAmbientOcclusionBrightness(l, j, cb, db);
-                this.light[translation.firstCorner] = this.getBrightness(dc, ec, fc, gc, nb, ob, pb, qb);
-                this.light[translation.secondCorner] = this.getBrightness(dc, ec, fc, gc, rb, sb, tb, ub);
-                this.light[translation.thirdCorner] = this.getBrightness(dc, ec, fc, gc, vb, wb, xb, yb);
-                this.light[translation.fourthCorner] = this.getBrightness(dc, ec, fc, gc, zb, ac, bc, cc);
+                float nb = this.field_58158[neighborData.field_4192[0].field_58168] * this.field_58158[neighborData.field_4192[1].field_58168];
+                float ob = this.field_58158[neighborData.field_4192[2].field_58168] * this.field_58158[neighborData.field_4192[3].field_58168];
+                float pb = this.field_58158[neighborData.field_4192[4].field_58168] * this.field_58158[neighborData.field_4192[5].field_58168];
+                float qb = this.field_58158[neighborData.field_4192[6].field_58168] * this.field_58158[neighborData.field_4192[7].field_58168];
+                float rb = this.field_58158[neighborData.field_4185[0].field_58168] * this.field_58158[neighborData.field_4185[1].field_58168];
+                float sb = this.field_58158[neighborData.field_4185[2].field_58168] * this.field_58158[neighborData.field_4185[3].field_58168];
+                float tb = this.field_58158[neighborData.field_4185[4].field_58168] * this.field_58158[neighborData.field_4185[5].field_58168];
+                float ub = this.field_58158[neighborData.field_4185[6].field_58168] * this.field_58158[neighborData.field_4185[7].field_58168];
+                float vb = this.field_58158[neighborData.field_4180[0].field_58168] * this.field_58158[neighborData.field_4180[1].field_58168];
+                float wb = this.field_58158[neighborData.field_4180[2].field_58168] * this.field_58158[neighborData.field_4180[3].field_58168];
+                float xb = this.field_58158[neighborData.field_4180[4].field_58168] * this.field_58158[neighborData.field_4180[5].field_58168];
+                float yb = this.field_58158[neighborData.field_4180[6].field_58168] * this.field_58158[neighborData.field_4180[7].field_58168];
+                float zb = this.field_58158[neighborData.field_4188[0].field_58168] * this.field_58158[neighborData.field_4188[1].field_58168];
+                float ac = this.field_58158[neighborData.field_4188[2].field_58168] * this.field_58158[neighborData.field_4188[3].field_58168];
+                float bc = this.field_58158[neighborData.field_4188[4].field_58168] * this.field_58158[neighborData.field_4188[5].field_58168];
+                float cc = this.field_58158[neighborData.field_4188[6].field_58168] * this.field_58158[neighborData.field_4188[7].field_58168];
+                this.field_58162[translation.firstCorner] = Math.clamp(jb * nb + kb * ob + lb * pb + mb * qb, 0.0F, 1.0F);
+                this.field_58162[translation.secondCorner] = Math.clamp(jb * rb + kb * sb + lb * tb + mb * ub, 0.0F, 1.0F);
+                this.field_58162[translation.thirdCorner] = Math.clamp(jb * vb + kb * wb + lb * xb + mb * yb, 0.0F, 1.0F);
+                this.field_58162[translation.fourthCorner] = Math.clamp(jb * zb + kb * ac + lb * bc + mb * cc, 0.0F, 1.0F);
+                int dc = getAmbientOcclusionBrightness(l, i, u, db);
+                int ec = getAmbientOcclusionBrightness(k, i, q, db);
+                int fc = getAmbientOcclusionBrightness(k, j, y, db);
+                int gc = getAmbientOcclusionBrightness(l, j, cb, db);
+                this.field_58163[translation.firstCorner] = getBrightness(dc, ec, fc, gc, nb, ob, pb, qb);
+                this.field_58163[translation.secondCorner] = getBrightness(dc, ec, fc, gc, rb, sb, tb, ub);
+                this.field_58163[translation.thirdCorner] = getBrightness(dc, ec, fc, gc, vb, wb, xb, yb);
+                this.field_58163[translation.fourthCorner] = getBrightness(dc, ec, fc, gc, zb, ac, bc, cc);
             } else {
                 float fb = (m + f + t + eb) * 0.25F;
                 float gb = (h + f + p + eb) * 0.25F;
                 float hb = (h + g + x + eb) * 0.25F;
                 float ib = (m + g + bb + eb) * 0.25F;
-                this.light[translation.firstCorner] = this.getAmbientOcclusionBrightness(l, i, u, db);
-                this.light[translation.secondCorner] = this.getAmbientOcclusionBrightness(k, i, q, db);
-                this.light[translation.thirdCorner] = this.getAmbientOcclusionBrightness(k, j, y, db);
-                this.light[translation.fourthCorner] = this.getAmbientOcclusionBrightness(l, j, cb, db);
-                this.brightness[translation.firstCorner] = fb;
-                this.brightness[translation.secondCorner] = gb;
-                this.brightness[translation.thirdCorner] = hb;
-                this.brightness[translation.fourthCorner] = ib;
+                this.field_58163[translation.firstCorner] = getAmbientOcclusionBrightness(l, i, u, db);
+                this.field_58163[translation.secondCorner] = getAmbientOcclusionBrightness(k, i, q, db);
+                this.field_58163[translation.thirdCorner] = getAmbientOcclusionBrightness(k, j, y, db);
+                this.field_58163[translation.fourthCorner] = getAmbientOcclusionBrightness(l, j, cb, db);
+                this.field_58162[translation.firstCorner] = fb;
+                this.field_58162[translation.secondCorner] = gb;
+                this.field_58162[translation.thirdCorner] = hb;
+                this.field_58162[translation.fourthCorner] = ib;
             }
 
             float hc = world.getBrightness(direction, bl);
 
-            for (int ic = 0; ic < this.brightness.length; ic++) {
-                this.brightness[ic] = this.brightness[ic] * hc;
+            for (int ic = 0; ic < this.field_58162.length; ic++) {
+                this.field_58162[ic] = this.field_58162[ic] * hc;
             }
         }
 
-        private int getAmbientOcclusionBrightness(int i, int j, int k, int l) {
+        private static int getAmbientOcclusionBrightness(int i, int j, int k, int l) {
             if (i == 0) {
                 i = l;
             }
@@ -480,7 +512,7 @@ public class BlockModelRenderer {
             return i + j + k + l >> 2 & 16711935;
         }
 
-        private int getBrightness(int i, int j, int k, int l, float f, float g, float h, float m) {
+        private static int getBrightness(int i, int j, int k, int l, float f, float g, float h, float m) {
             int n = (int)((i >> 16 & 0xFF) * f + (j >> 16 & 0xFF) * g + (k >> 16 & 0xFF) * h + (l >> 16 & 0xFF) * m) & 0xFF;
             int o = (int)((i & 0xFF) * f + (j & 0xFF) * g + (k & 0xFF) * h + (l & 0xFF) * m) & 0xFF;
             return n << 16 | o;
@@ -877,23 +909,24 @@ public class BlockModelRenderer {
 
     @Environment(EnvType.CLIENT)
     protected enum NeighborOrientation {
-        DOWN(Direction.DOWN, false),
-        UP(Direction.UP, false),
-        NORTH(Direction.NORTH, false),
-        SOUTH(Direction.SOUTH, false),
-        WEST(Direction.WEST, false),
-        EAST(Direction.EAST, false),
-        FLIP_DOWN(Direction.DOWN, true),
-        FLIP_UP(Direction.UP, true),
-        FLIP_NORTH(Direction.NORTH, true),
-        FLIP_SOUTH(Direction.SOUTH, true),
-        FLIP_WEST(Direction.WEST, true),
-        FLIP_EAST(Direction.EAST, true);
+        DOWN(0),
+        UP(1),
+        NORTH(2),
+        SOUTH(3),
+        WEST(4),
+        EAST(5),
+        FLIP_DOWN(6),
+        FLIP_UP(7),
+        FLIP_NORTH(8),
+        FLIP_SOUTH(9),
+        FLIP_WEST(10),
+        FLIP_EAST(11);
 
-        final int shape;
+        public static final int field_58167 = values().length;
+        final int field_58168;
 
-        NeighborOrientation(final Direction direction, final boolean flip) {
-            this.shape = direction.getIndex() + (flip ? BlockModelRenderer.DIRECTIONS.length : 0);
+        NeighborOrientation(final int i) {
+            this.field_58168 = i;
         }
     }
 

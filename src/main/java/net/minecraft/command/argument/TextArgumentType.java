@@ -3,12 +3,14 @@ package net.minecraft.command.argument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
-import com.mojang.serialization.JavaOps;
+import com.mojang.serialization.DynamicOps;
 import java.util.Arrays;
 import java.util.Collection;
 import javax.annotation.Nullable;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.entity.Entity;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.SnbtParsing;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.command.ServerCommandSource;
@@ -22,10 +24,11 @@ public class TextArgumentType extends ParserBackedArgumentType<Text> {
     public static final DynamicCommandExceptionType INVALID_COMPONENT_EXCEPTION = new DynamicCommandExceptionType(
         text -> Text.stringifiedTranslatable("argument.component.invalid", text)
     );
-    private static final Parser<Object> PARSER = SnbtParsing.createParser(JavaOps.INSTANCE);
+    private static final DynamicOps<NbtElement> field_58143 = NbtOps.INSTANCE;
+    private static final Parser<NbtElement> PARSER = SnbtParsing.createParser(field_58143);
 
     private TextArgumentType(RegistryWrapper.WrapperLookup registries) {
-        super(PARSER.withDecoding(registries.getOps(JavaOps.INSTANCE), PARSER, TextCodecs.CODEC, INVALID_COMPONENT_EXCEPTION));
+        super(PARSER.withDecoding(registries.getOps(field_58143), PARSER, TextCodecs.CODEC, INVALID_COMPONENT_EXCEPTION));
     }
 
     public static Text getTextArgument(CommandContext<ServerCommandSource> context, String name) {

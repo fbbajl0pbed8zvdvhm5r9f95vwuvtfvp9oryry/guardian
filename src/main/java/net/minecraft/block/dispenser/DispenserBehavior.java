@@ -53,6 +53,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationPropertyHelper;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldEvents;
@@ -226,6 +227,8 @@ public interface DispenserBehavior {
                 } else if (blockState.getBlock() instanceof TntBlock) {
                     if (TntBlock.primeTnt(serverWorld, blockPos)) {
                         serverWorld.removeBlock(blockPos, false);
+                    } else {
+                        this.setSuccess(false);
                     }
                 } else {
                     this.setSuccess(false);
@@ -253,19 +256,30 @@ public interface DispenserBehavior {
                 return stack;
             }
         });
-        DispenserBlock.registerBehavior(Blocks.TNT, new ItemDispenserBehavior() {
-            @Override
-            protected ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
-                World world = pointer.world();
-                BlockPos blockPos = pointer.pos().offset(pointer.state().get(DispenserBlock.FACING));
-                TntEntity tntEntity = new TntEntity(world, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, null);
-                world.spawnEntity(tntEntity);
-                world.playSound(null, tntEntity.getX(), tntEntity.getY(), tntEntity.getZ(), SoundEvents.ENTITY_TNT_PRIMED, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                world.emitGameEvent(null, GameEvent.ENTITY_PLACE, blockPos);
-                stack.decrement(1);
-                return stack;
+        DispenserBlock.registerBehavior(
+            Blocks.TNT,
+            new FallibleItemDispenserBehavior() {
+                @Override
+                protected ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
+                    ServerWorld serverWorld = pointer.world();
+                    if (!serverWorld.getGameRules().getBoolean(GameRules.TNT_EXPLODES)) {
+                        this.setSuccess(false);
+                        return stack;
+                    } else {
+                        BlockPos blockPos = pointer.pos().offset(pointer.state().get(DispenserBlock.FACING));
+                        TntEntity tntEntity = new TntEntity(serverWorld, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, null);
+                        serverWorld.spawnEntity(tntEntity);
+                        serverWorld.playSound(
+                            null, tntEntity.getX(), tntEntity.getY(), tntEntity.getZ(), SoundEvents.ENTITY_TNT_PRIMED, SoundCategory.BLOCKS, 1.0F, 1.0F
+                        );
+                        serverWorld.emitGameEvent(null, GameEvent.ENTITY_PLACE, blockPos);
+                        stack.decrement(1);
+                        this.setSuccess(true);
+                        return stack;
+                    }
+                }
             }
-        });
+        );
         DispenserBlock.registerBehavior(
             Items.WITHER_SKELETON_SKULL,
             new FallibleItemDispenserBehavior() {

@@ -27,6 +27,9 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.class_10938;
+import net.minecraft.class_7638$class_10943;
+import net.minecraft.class_9095$class_10919;
 import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.AbstractBlock;
@@ -207,7 +210,8 @@ import org.slf4j.Logger;
 
 public class ServerPlayNetworkHandler
     extends ServerCommonNetworkHandler
-    implements ServerPlayPacketListener,
+    implements class_9095$class_10919,
+    ServerPlayPacketListener,
     PlayerAssociatedNetworkHandler,
     TickablePacketListener {
     static final Logger LOGGER = LogUtils.getLogger();
@@ -252,6 +256,7 @@ public class ServerPlayNetworkHandler
     private PublicPlayerSession session;
     private MessageChain.Unpacker messageUnpacker;
     private final AcknowledgmentValidator acknowledgmentValidator = new AcknowledgmentValidator(20);
+    private int field_58079;
     private final MessageSignatureStorage signatureStorage = MessageSignatureStorage.create();
     private final MessageChainTaskQueue messageChainTaskQueue;
     private boolean requestedReconfiguration;
@@ -1532,13 +1537,17 @@ public class ServerPlayNetworkHandler
 
     private Optional<LastSeenMessageList> validateAcknowledgment(LastSeenMessageList.Acknowledgment acknowledgment) {
         synchronized (this.acknowledgmentValidator) {
-            Optional<LastSeenMessageList> optional = this.acknowledgmentValidator.validate(acknowledgment);
-            if (optional.isEmpty()) {
-                LOGGER.warn("Failed to validate message acknowledgements from {}", this.player.getName().getString());
+            Optional var10000;
+            try {
+                LastSeenMessageList lastSeenMessageList = this.acknowledgmentValidator.validate(acknowledgment);
+                var10000 = Optional.of(lastSeenMessageList);
+            } catch (class_7638$class_10943 exception) {
+                LOGGER.error("Failed to validate message acknowledgements from {}: {}", this.player.getName().getString(), exception.getMessage());
                 this.disconnect(CHAT_VALIDATION_FAILED_TEXT);
+                return Optional.empty();
             }
 
-            return optional;
+            return var10000;
         }
     }
 
@@ -1579,8 +1588,10 @@ public class ServerPlayNetworkHandler
     @Override
     public void onMessageAcknowledgment(MessageAcknowledgmentC2SPacket packet) {
         synchronized (this.acknowledgmentValidator) {
-            if (!this.acknowledgmentValidator.removeUntil(packet.offset())) {
-                LOGGER.warn("Failed to validate message acknowledgements from {}", this.player.getName().getString());
+            try {
+                this.acknowledgmentValidator.removeUntil(packet.offset());
+            } catch (class_7638$class_10943 exception) {
+                LOGGER.error("Failed to validate message acknowledgement offset from {}: {}", this.player.getName().getString(), exception.getMessage());
                 this.disconnect(CHAT_VALIDATION_FAILED_TEXT);
             }
         }
@@ -1646,10 +1657,22 @@ public class ServerPlayNetworkHandler
         }
     }
 
-    public void addPendingAcknowledgment(SignedMessage message) {
-        MessageSignatureData messageSignatureData = message.signature();
+    public void sendChatMessage(SignedMessage signedMessage, MessageType.Parameters params) {
+        this.sendPacket(
+            new ChatMessageS2CPacket(
+                this.field_58079++,
+                signedMessage.link().sender(),
+                signedMessage.link().index(),
+                signedMessage.signature(),
+                signedMessage.signedBody().toSerialized(this.signatureStorage),
+                signedMessage.unsignedContent(),
+                signedMessage.filterMask(),
+                params
+            )
+        );
+        MessageSignatureData messageSignatureData = signedMessage.signature();
         if (messageSignatureData != null) {
-            this.signatureStorage.add(message.signedBody(), message.signature());
+            this.signatureStorage.add(signedMessage.signedBody(), signedMessage.signature());
             int i;
             synchronized (this.acknowledgmentValidator) {
                 this.acknowledgmentValidator.addPending(messageSignatureData);
@@ -1660,21 +1683,6 @@ public class ServerPlayNetworkHandler
                 this.disconnect(Text.translatable("multiplayer.disconnect.too_many_pending_chats"));
             }
         }
-    }
-
-    public void sendChatMessage(SignedMessage message, MessageType.Parameters params) {
-        this.sendPacket(
-            new ChatMessageS2CPacket(
-                message.link().sender(),
-                message.link().index(),
-                message.signature(),
-                message.signedBody().toSerialized(this.signatureStorage),
-                message.unsignedContent(),
-                message.filterMask(),
-                params
-            )
-        );
-        this.addPendingAcknowledgment(message);
     }
 
     public void sendProfilelessChatMessage(Text message, MessageType.Parameters params) {
@@ -1803,13 +1811,13 @@ public class ServerPlayNetworkHandler
     public void onClickSlot(ClickSlotC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getServerWorld());
         this.player.updateLastActionTime();
-        if (this.player.currentScreenHandler.syncId == packet.getSyncId()) {
+        if (this.player.currentScreenHandler.syncId == packet.syncId()) {
             if (this.player.isSpectator()) {
                 this.player.currentScreenHandler.syncState();
             } else if (!this.player.currentScreenHandler.canUse(this.player)) {
                 LOGGER.debug("Player {} interacted with invalid menu {}", this.player, this.player.currentScreenHandler);
             } else {
-                int i = packet.getSlot();
+                int i = packet.slot();
                 if (!this.player.currentScreenHandler.isValid(i)) {
                     LOGGER.debug(
                         "Player {} clicked invalid slot index: {}, available slots: {}",
@@ -1818,15 +1826,15 @@ public class ServerPlayNetworkHandler
                         this.player.currentScreenHandler.slots.size()
                     );
                 } else {
-                    boolean bl = packet.getRevision() != this.player.currentScreenHandler.getRevision();
+                    boolean bl = packet.revision() != this.player.currentScreenHandler.getRevision();
                     this.player.currentScreenHandler.disableSyncing();
-                    this.player.currentScreenHandler.onSlotClick(i, packet.getButton(), packet.getActionType(), this.player);
+                    this.player.currentScreenHandler.onSlotClick(i, packet.button(), packet.actionType(), this.player);
 
-                    for (Entry<ItemStack> entry : Int2ObjectMaps.fastIterable(packet.getModifiedStacks())) {
+                    for (Entry<class_10938> entry : Int2ObjectMaps.fastIterable(packet.modifiedStacks())) {
                         this.player.currentScreenHandler.setPreviousTrackedSlotMutable(entry.getIntKey(), entry.getValue());
                     }
 
-                    this.player.currentScreenHandler.setPreviousCursorStack(packet.getStack());
+                    this.player.currentScreenHandler.setPreviousCursorStack(packet.stack());
                     this.player.currentScreenHandler.enableSyncing();
                     if (bl) {
                         this.player.currentScreenHandler.updateToClient();
@@ -2046,6 +2054,11 @@ public class ServerPlayNetworkHandler
 
         this.player.setMovement(movement);
         this.movedThisTick = true;
+    }
+
+    @Override
+    public boolean method_68733() {
+        return this.player.isInCreativeMode();
     }
 
     @Override

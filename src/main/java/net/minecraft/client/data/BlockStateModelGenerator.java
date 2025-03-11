@@ -80,7 +80,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.state.State;
 import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.state.property.Property;
 import net.minecraft.util.DyeColor;
@@ -104,6 +103,28 @@ public class BlockStateModelGenerator {
     public static final ModelVariantOperator ROTATE_Y_90 = ModelVariantOperator.ROTATION_Y.withValue(AxisRotation.R90);
     public static final ModelVariantOperator ROTATE_Y_180 = ModelVariantOperator.ROTATION_Y.withValue(AxisRotation.R180);
     public static final ModelVariantOperator ROTATE_Y_270 = ModelVariantOperator.ROTATION_Y.withValue(AxisRotation.R270);
+    private static final Function<MultipartModelConditionBuilder, MultipartModelConditionBuilder> field_58146 = multipartModelConditionBuilder -> multipartModelConditionBuilder;
+    private static final Function<MultipartModelConditionBuilder, MultipartModelConditionBuilder> field_58147 = multipartModelConditionBuilder -> multipartModelConditionBuilder.put(
+        Properties.FLOWER_AMOUNT, 2, 3, 4
+    );
+    private static final Function<MultipartModelConditionBuilder, MultipartModelConditionBuilder> field_58148 = multipartModelConditionBuilder -> multipartModelConditionBuilder.put(
+        Properties.FLOWER_AMOUNT, 3, 4
+    );
+    private static final Function<MultipartModelConditionBuilder, MultipartModelConditionBuilder> field_58149 = multipartModelConditionBuilder -> multipartModelConditionBuilder.put(
+        Properties.FLOWER_AMOUNT, 4
+    );
+    private static final Function<MultipartModelConditionBuilder, MultipartModelConditionBuilder> field_58150 = multipartModelConditionBuilder -> multipartModelConditionBuilder.put(
+        Properties.SEGMENT_AMOUNT, 1
+    );
+    private static final Function<MultipartModelConditionBuilder, MultipartModelConditionBuilder> field_58151 = multipartModelConditionBuilder -> multipartModelConditionBuilder.put(
+        Properties.SEGMENT_AMOUNT, 2, 3
+    );
+    private static final Function<MultipartModelConditionBuilder, MultipartModelConditionBuilder> field_58152 = multipartModelConditionBuilder -> multipartModelConditionBuilder.put(
+        Properties.SEGMENT_AMOUNT, 3
+    );
+    private static final Function<MultipartModelConditionBuilder, MultipartModelConditionBuilder> field_58153 = multipartModelConditionBuilder -> multipartModelConditionBuilder.put(
+        Properties.SEGMENT_AMOUNT, 4
+    );
     static final Map<Block, BlockStateModelGenerator.StateFactory> BASE_WITH_CUSTOM_GENERATOR = Map.of(
         Blocks.STONE,
         BlockStateModelGenerator::createStoneState,
@@ -1123,7 +1144,9 @@ public class BlockStateModelGenerator {
         WeightedVariant weightedVariant3 = createWeightedVariant(TexturedModel.TEMPLATE_LEAF_LITTER_3.upload(leafLitter, this.modelCollector));
         WeightedVariant weightedVariant4 = createWeightedVariant(TexturedModel.TEMPLATE_LEAF_LITTER_4.upload(leafLitter, this.modelCollector));
         this.registerItemModel(leafLitter.asItem());
-        this.registerSegmentedBlock(leafLitter, Properties.SEGMENT_AMOUNT, weightedVariant, weightedVariant2, weightedVariant3, weightedVariant4);
+        this.registerSegmentedBlock(
+            leafLitter, weightedVariant, field_58150, weightedVariant2, field_58151, weightedVariant3, field_58152, weightedVariant4, field_58153
+        );
     }
 
     private void registerFlowerbed(Block flowerbed) {
@@ -1132,62 +1155,75 @@ public class BlockStateModelGenerator {
         WeightedVariant weightedVariant3 = createWeightedVariant(TexturedModel.FLOWERBED_3.upload(flowerbed, this.modelCollector));
         WeightedVariant weightedVariant4 = createWeightedVariant(TexturedModel.FLOWERBED_4.upload(flowerbed, this.modelCollector));
         this.registerItemModel(flowerbed.asItem());
-        this.registerSegmentedBlock(flowerbed, Properties.FLOWER_AMOUNT, weightedVariant, weightedVariant2, weightedVariant3, weightedVariant4);
+        this.registerSegmentedBlock(
+            flowerbed, weightedVariant, field_58146, weightedVariant2, field_58147, weightedVariant3, field_58148, weightedVariant4, field_58149
+        );
     }
 
     private void registerSegmentedBlock(
         Block block,
-        IntProperty amountProperty,
-        WeightedVariant firstSegmentModel,
+        WeightedVariant weightedVariant,
+        Function<MultipartModelConditionBuilder, MultipartModelConditionBuilder> function,
         WeightedVariant secondSegmentModel,
-        WeightedVariant thirdSegmentModel,
-        WeightedVariant fourthSegmentModel
+        Function<MultipartModelConditionBuilder, MultipartModelConditionBuilder> function2,
+        WeightedVariant weightedVariant2,
+        Function<MultipartModelConditionBuilder, MultipartModelConditionBuilder> function3,
+        WeightedVariant weightedVariant3,
+        Function<MultipartModelConditionBuilder, MultipartModelConditionBuilder> function4
     ) {
         this.blockStateCollector
             .accept(
                 MultipartBlockModelDefinitionCreator.create(block)
-                    .with(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.NORTH), firstSegmentModel)
-                    .with(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.EAST), firstSegmentModel.apply(ROTATE_Y_90))
-                    .with(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.SOUTH), firstSegmentModel.apply(ROTATE_Y_180))
-                    .with(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.WEST), firstSegmentModel.apply(ROTATE_Y_270))
-                    .with(createMultipartConditionBuilder().put(amountProperty, 2, 3, 4).put(Properties.HORIZONTAL_FACING, Direction.NORTH), secondSegmentModel)
+                    .with(function.apply(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.NORTH)), weightedVariant)
                     .with(
-                        createMultipartConditionBuilder().put(amountProperty, 2, 3, 4).put(Properties.HORIZONTAL_FACING, Direction.EAST),
+                        function.apply(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.EAST)), weightedVariant.apply(ROTATE_Y_90)
+                    )
+                    .with(
+                        function.apply(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.SOUTH)),
+                        weightedVariant.apply(ROTATE_Y_180)
+                    )
+                    .with(
+                        function.apply(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.WEST)),
+                        weightedVariant.apply(ROTATE_Y_270)
+                    )
+                    .with(function2.apply(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.NORTH)), secondSegmentModel)
+                    .with(
+                        function2.apply(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.EAST)),
                         secondSegmentModel.apply(ROTATE_Y_90)
                     )
                     .with(
-                        createMultipartConditionBuilder().put(amountProperty, 2, 3, 4).put(Properties.HORIZONTAL_FACING, Direction.SOUTH),
+                        function2.apply(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.SOUTH)),
                         secondSegmentModel.apply(ROTATE_Y_180)
                     )
                     .with(
-                        createMultipartConditionBuilder().put(amountProperty, 2, 3, 4).put(Properties.HORIZONTAL_FACING, Direction.WEST),
+                        function2.apply(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.WEST)),
                         secondSegmentModel.apply(ROTATE_Y_270)
                     )
-                    .with(createMultipartConditionBuilder().put(amountProperty, 3, 4).put(Properties.HORIZONTAL_FACING, Direction.NORTH), thirdSegmentModel)
+                    .with(function3.apply(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.NORTH)), weightedVariant2)
                     .with(
-                        createMultipartConditionBuilder().put(amountProperty, 3, 4).put(Properties.HORIZONTAL_FACING, Direction.EAST),
-                        thirdSegmentModel.apply(ROTATE_Y_90)
+                        function3.apply(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.EAST)),
+                        weightedVariant2.apply(ROTATE_Y_90)
                     )
                     .with(
-                        createMultipartConditionBuilder().put(amountProperty, 3, 4).put(Properties.HORIZONTAL_FACING, Direction.SOUTH),
-                        thirdSegmentModel.apply(ROTATE_Y_180)
+                        function3.apply(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.SOUTH)),
+                        weightedVariant2.apply(ROTATE_Y_180)
                     )
                     .with(
-                        createMultipartConditionBuilder().put(amountProperty, 3, 4).put(Properties.HORIZONTAL_FACING, Direction.WEST),
-                        thirdSegmentModel.apply(ROTATE_Y_270)
+                        function3.apply(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.WEST)),
+                        weightedVariant2.apply(ROTATE_Y_270)
                     )
-                    .with(createMultipartConditionBuilder().put(amountProperty, 4).put(Properties.HORIZONTAL_FACING, Direction.NORTH), fourthSegmentModel)
+                    .with(function4.apply(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.NORTH)), weightedVariant3)
                     .with(
-                        createMultipartConditionBuilder().put(amountProperty, 4).put(Properties.HORIZONTAL_FACING, Direction.EAST),
-                        fourthSegmentModel.apply(ROTATE_Y_90)
-                    )
-                    .with(
-                        createMultipartConditionBuilder().put(amountProperty, 4).put(Properties.HORIZONTAL_FACING, Direction.SOUTH),
-                        fourthSegmentModel.apply(ROTATE_Y_180)
+                        function4.apply(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.EAST)),
+                        weightedVariant3.apply(ROTATE_Y_90)
                     )
                     .with(
-                        createMultipartConditionBuilder().put(amountProperty, 4).put(Properties.HORIZONTAL_FACING, Direction.WEST),
-                        fourthSegmentModel.apply(ROTATE_Y_270)
+                        function4.apply(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.SOUTH)),
+                        weightedVariant3.apply(ROTATE_Y_180)
+                    )
+                    .with(
+                        function4.apply(createMultipartConditionBuilder().put(Properties.HORIZONTAL_FACING, Direction.WEST)),
+                        weightedVariant3.apply(ROTATE_Y_270)
                     )
             );
     }

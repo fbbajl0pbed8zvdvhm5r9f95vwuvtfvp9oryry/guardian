@@ -8,6 +8,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
+import net.minecraft.class_9136$class_10944;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.encoding.VarInts;
 
@@ -31,7 +32,11 @@ public class PacketCodecDispatcher<B extends ByteBuf, V, T> implements PacketCod
             try {
                 return (V)packetType.codec.decode(byteBuf);
             } catch (Exception exception) {
-                throw new DecoderException("Failed to decode packet '" + packetType.id + "'", exception);
+                if (exception instanceof class_9136$class_10944) {
+                    throw exception;
+                } else {
+                    throw new DecoderException("Failed to decode packet '" + packetType.id + "'", exception);
+                }
             }
         } else {
             throw new DecoderException("Received unknown packet id " + i);
@@ -52,7 +57,11 @@ public class PacketCodecDispatcher<B extends ByteBuf, V, T> implements PacketCod
             PacketCodec<? super B, V> packetCodec = (PacketCodec<? super B, V>)packetType.codec;
             packetCodec.encode(byteBuf, object);
         } catch (Exception exception) {
-            throw new EncoderException("Failed to encode packet '" + object2 + "'", exception);
+            if (exception instanceof class_9136$class_10944) {
+                throw exception;
+            } else {
+                throw new EncoderException("Failed to encode packet '" + object2 + "'", exception);
+            }
         }
     }
 

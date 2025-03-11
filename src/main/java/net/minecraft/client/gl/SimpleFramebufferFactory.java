@@ -14,10 +14,10 @@ public record SimpleFramebufferFactory(int width, int height, boolean useDepth, 
     public void prepare(Framebuffer framebuffer) {
         if (this.useDepth) {
             RenderSystem.getDevice()
-                .getResourceManager()
-                .clearFramebuffer(framebuffer.getColorAttachment(), this.clearColor, framebuffer.getDepthAttachment(), 1.0);
+                .createCommandEncoder()
+                .clearColorAndDepthTextures(framebuffer.getColorAttachment(), this.clearColor, framebuffer.getDepthAttachment(), 1.0);
         } else {
-            RenderSystem.getDevice().getResourceManager().clearTexture(framebuffer.getColorAttachment(), this.clearColor);
+            RenderSystem.getDevice().createCommandEncoder().clearColorTexture(framebuffer.getColorAttachment(), this.clearColor);
         }
     }
 

@@ -7,6 +7,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_9095$class_10919;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.hud.ChatHud;
 import net.minecraft.client.resource.ClientDataPackManager;
@@ -119,7 +120,7 @@ public class ClientConfigurationNetworkHandler extends ClientCommonNetworkHandle
         );
         this.connection
             .transitionInbound(
-                PlayStateFactories.S2C.bind(RegistryByteBuf.makeFactory(immutable)),
+                PlayStateFactories.S2C.method_68874(RegistryByteBuf.makeFactory(immutable)),
                 new ClientPlayNetworkHandler(
                     this.client,
                     this.connection,
@@ -139,7 +140,12 @@ public class ClientConfigurationNetworkHandler extends ClientCommonNetworkHandle
                 )
             );
         this.connection.send(ReadyC2SPacket.INSTANCE);
-        this.connection.transitionOutbound(PlayStateFactories.C2S.bind(RegistryByteBuf.makeFactory(immutable)));
+        this.connection.transitionOutbound(PlayStateFactories.C2S.method_68875(RegistryByteBuf.makeFactory(immutable), new class_9095$class_10919() {
+            @Override
+            public boolean method_68733() {
+                return true;
+            }
+        }));
     }
 
     @Override

@@ -179,7 +179,10 @@ public abstract class PlayerManager {
         WorldProperties worldProperties = serverWorld2.getLevelProperties();
         player.readGameModeNbt(optional2.orElse(null));
         ServerPlayNetworkHandler serverPlayNetworkHandler = new ServerPlayNetworkHandler(this.server, connection, player, clientData);
-        connection.transitionInbound(PlayStateFactories.C2S.bind(RegistryByteBuf.makeFactory(this.server.getRegistryManager())), serverPlayNetworkHandler);
+        connection.transitionInbound(
+            PlayStateFactories.C2S.method_68875(RegistryByteBuf.makeFactory(this.server.getRegistryManager()), serverPlayNetworkHandler),
+            serverPlayNetworkHandler
+        );
         GameRules gameRules = serverWorld2.getGameRules();
         boolean bl = gameRules.getBoolean(GameRules.DO_IMMEDIATE_RESPAWN);
         boolean bl2 = gameRules.getBoolean(GameRules.REDUCED_DEBUG_INFO);

@@ -142,7 +142,7 @@ public class TreePlacedFeatures {
         PlacedFeatures.register(featureRegisterable, FANCY_OAK_LEAF_LITTER, registryEntry34, PlacedFeatures.wouldSurvive(Blocks.OAK_SAPLING));
         PlacedFeatures.register(featureRegisterable, FALLEN_OAK_TREE, registryEntry35, PlacedFeatures.wouldSurvive(Blocks.OAK_SAPLING));
         PlacedFeatures.register(featureRegisterable, FALLEN_BIRCH_TREE, registryEntry36, PlacedFeatures.wouldSurvive(Blocks.BIRCH_SAPLING));
-        PlacedFeatures.register(featureRegisterable, FALLEN_SUPER_BIRCH_TREE, registryEntry36, PlacedFeatures.wouldSurvive(Blocks.BIRCH_SAPLING));
+        PlacedFeatures.register(featureRegisterable, FALLEN_SUPER_BIRCH_TREE, registryEntry37, PlacedFeatures.wouldSurvive(Blocks.BIRCH_SAPLING));
         PlacedFeatures.register(featureRegisterable, FALLEN_SPRUCE_TREE, registryEntry38, PlacedFeatures.wouldSurvive(Blocks.SPRUCE_SAPLING));
         PlacedFeatures.register(featureRegisterable, FALLEN_JUNGLE_TREE, registryEntry39, PlacedFeatures.wouldSurvive(Blocks.JUNGLE_SAPLING));
     }

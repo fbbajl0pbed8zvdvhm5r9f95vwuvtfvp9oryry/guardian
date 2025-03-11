@@ -1089,7 +1089,9 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
     }
 
     public void popQueuedCollisionCheck() {
-        this.queuedCollisionChecks.removeLast();
+        if (!this.queuedCollisionChecks.isEmpty()) {
+            this.queuedCollisionChecks.removeLast();
+        }
     }
 
     protected void tickBlockCollision(Vec3d lastRenderPos, Vec3d pos) {
@@ -1108,6 +1110,10 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
             boolean bl2 = this.shouldEscapePowderSnow();
             this.checkBlockCollision(checks, this.collisionHandler);
             this.collisionHandler.runCallbacks(this);
+            if (this.isBeingRainedOn()) {
+                this.extinguish();
+            }
+
             if (bl && !this.isOnFire() || bl2 && !this.shouldEscapePowderSnow()) {
                 this.playExtinguishSound();
             }

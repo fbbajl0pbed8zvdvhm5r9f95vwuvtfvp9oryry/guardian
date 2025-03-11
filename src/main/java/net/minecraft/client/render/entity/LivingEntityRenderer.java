@@ -1,10 +1,12 @@
 package net.minecraft.client.render.entity;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.ImmutableList.Builder;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_10932;
 import net.minecraft.block.AbstractSkullBlock;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.item.ItemModelManager;
@@ -324,6 +326,23 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         livingEntityRenderState.invisibleToPlayer = livingEntityRenderState.invisible && livingEntity.isInvisibleTo(minecraftClient.player);
         livingEntityRenderState.hasOutline = minecraftClient.hasOutline(livingEntity);
+    }
+
+    protected void method_68827(T livingEntity, Builder<class_10932> builder, float f) {
+        Box box = livingEntity.getBoundingBox();
+        float g = 0.01F;
+        class_10932 record = new class_10932(
+            box.minX - livingEntity.getX(),
+            livingEntity.getStandingEyeHeight() - 0.01F,
+            box.minZ - livingEntity.getZ(),
+            box.maxX - livingEntity.getX(),
+            livingEntity.getStandingEyeHeight() + 0.01F,
+            box.maxZ - livingEntity.getZ(),
+            1.0F,
+            0.0F,
+            0.0F
+        );
+        builder.add(record);
     }
 
     private static float clampBodyYaw(LivingEntity entity, float degrees, float tickProgress) {

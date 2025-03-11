@@ -8,12 +8,15 @@ import com.google.common.collect.Table;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
+import net.minecraft.class_10927;
+import net.minecraft.class_10938;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
@@ -185,9 +188,9 @@ public abstract class ScreenHandler {
     public final DefaultedList<Slot> slots = DefaultedList.of();
     private final List<Property> properties = Lists.newArrayList();
     private ItemStack cursorStack = ItemStack.EMPTY;
-    private final DefaultedList<ItemStack> previousTrackedStacks = DefaultedList.of();
+    private final DefaultedList<class_10927> previousTrackedStacks = DefaultedList.of();
     private final IntList trackedPropertyValues = new IntArrayList();
-    private ItemStack previousCursorStack = ItemStack.EMPTY;
+    private class_10927 previousCursorStack = class_10927.field_58137;
     private int revision;
     @Nullable
     private final ScreenHandlerType<?> type;
@@ -303,7 +306,7 @@ public abstract class ScreenHandler {
         slot.id = this.slots.size();
         this.slots.add(slot);
         this.trackedStacks.add(ItemStack.EMPTY);
-        this.previousTrackedStacks.add(ItemStack.EMPTY);
+        this.previousTrackedStacks.add(this.syncHandler != null ? this.syncHandler.method_68735() : class_10927.field_58137);
         return slot;
     }
 
@@ -351,25 +354,31 @@ public abstract class ScreenHandler {
 
     public void updateSyncHandler(ScreenHandlerSyncHandler handler) {
         this.syncHandler = handler;
+        this.previousCursorStack = handler.method_68735();
+        this.previousTrackedStacks.replaceAll(lvt1 -> handler.method_68735());
         this.syncState();
     }
 
     public void syncState() {
+        List<ItemStack> list = new ArrayList<>(this.slots.size());
         int i = 0;
 
         for (int j = this.slots.size(); i < j; i++) {
-            this.previousTrackedStacks.set(i, this.slots.get(i).getStack().copy());
+            ItemStack itemStack = this.slots.get(i).getStack();
+            list.add(itemStack.copy());
+            this.previousTrackedStacks.get(i).method_68806(itemStack);
         }
 
-        this.previousCursorStack = this.getCursorStack().copy();
-        i = 0;
+        ItemStack itemStack2 = this.getCursorStack();
+        this.previousCursorStack.method_68806(itemStack2);
+        int k = 0;
 
-        for (int l = this.properties.size(); i < l; i++) {
-            this.trackedPropertyValues.set(i, this.properties.get(i).get());
+        for (int l = this.properties.size(); k < l; k++) {
+            this.trackedPropertyValues.set(k, this.properties.get(k).get());
         }
 
         if (this.syncHandler != null) {
-            this.syncHandler.updateState(this, this.previousTrackedStacks, this.previousCursorStack, this.trackedPropertyValues.toIntArray());
+            this.syncHandler.updateState(this, list, itemStack2.copy(), this.trackedPropertyValues.toIntArray());
         }
     }
 
@@ -456,12 +465,11 @@ public abstract class ScreenHandler {
 
     private void checkSlotUpdates(int slot, ItemStack stack, Supplier<ItemStack> copySupplier) {
         if (!this.disableSync) {
-            ItemStack itemStack = this.previousTrackedStacks.get(slot);
-            if (!ItemStack.areEqual(itemStack, stack)) {
-                ItemStack itemStack2 = copySupplier.get();
-                this.previousTrackedStacks.set(slot, itemStack2);
+            class_10927 lvt4 = this.previousTrackedStacks.get(slot);
+            if (!lvt4.method_68808(stack)) {
+                lvt4.method_68806(stack);
                 if (this.syncHandler != null) {
-                    this.syncHandler.updateSlot(this, slot, itemStack2);
+                    this.syncHandler.updateSlot(this, slot, copySupplier.get());
                 }
             }
         }
@@ -481,29 +489,30 @@ public abstract class ScreenHandler {
 
     private void checkCursorStackUpdates() {
         if (!this.disableSync) {
-            if (!ItemStack.areEqual(this.getCursorStack(), this.previousCursorStack)) {
-                this.previousCursorStack = this.getCursorStack().copy();
+            ItemStack itemStack = this.getCursorStack();
+            if (!this.previousCursorStack.method_68808(itemStack)) {
+                this.previousCursorStack.method_68806(itemStack);
                 if (this.syncHandler != null) {
-                    this.syncHandler.updateCursorStack(this, this.previousCursorStack);
+                    this.syncHandler.updateCursorStack(this, itemStack.copy());
                 }
             }
         }
     }
 
     public void setPreviousTrackedSlot(int slot, ItemStack stack) {
-        this.previousTrackedStacks.set(slot, stack.copy());
+        this.previousTrackedStacks.get(slot).method_68806(stack);
     }
 
-    public void setPreviousTrackedSlotMutable(int slot, ItemStack stack) {
+    public void setPreviousTrackedSlotMutable(int slot, class_10938 lvt2) {
         if (slot >= 0 && slot < this.previousTrackedStacks.size()) {
-            this.previousTrackedStacks.set(slot, stack);
+            this.previousTrackedStacks.get(slot).method_68807(lvt2);
         } else {
             LOGGER.debug("Incorrect slot index: {} available slots: {}", slot, this.previousTrackedStacks.size());
         }
     }
 
-    public void setPreviousCursorStack(ItemStack stack) {
-        this.previousCursorStack = stack.copy();
+    public void setPreviousCursorStack(class_10938 lvt1) {
+        this.previousCursorStack.method_68807(lvt1);
     }
 
     /**
@@ -1101,7 +1110,11 @@ public abstract class ScreenHandler {
             Integer integer = table.get(slot2.inventory, slot2.getIndex());
             if (integer != null) {
                 this.trackedStacks.set(j, handler.trackedStacks.get(integer));
-                this.previousTrackedStacks.set(j, handler.previousTrackedStacks.get(integer));
+                class_10927 lvt6 = handler.previousTrackedStacks.get(integer);
+                class_10927 lvt7 = this.previousTrackedStacks.get(j);
+                if (lvt6 instanceof class_10927.class_10928 lvt8 && lvt7 instanceof class_10927.class_10928 lvt9) {
+                    lvt9.method_68809(lvt8);
+                }
             }
         }
     }

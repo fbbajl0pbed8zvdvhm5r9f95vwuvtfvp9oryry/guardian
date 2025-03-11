@@ -2,10 +2,12 @@ package net.minecraft.command.argument;
 
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
-import com.mojang.serialization.JavaOps;
+import com.mojang.serialization.DynamicOps;
 import java.util.Collection;
 import java.util.List;
 import net.minecraft.command.CommandRegistryAccess;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.SnbtParsing;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.command.ServerCommandSource;
@@ -18,10 +20,11 @@ public class StyleArgumentType extends ParserBackedArgumentType<Style> {
     public static final DynamicCommandExceptionType INVALID_STYLE_EXCEPTION = new DynamicCommandExceptionType(
         style -> Text.stringifiedTranslatable("argument.style.invalid", style)
     );
-    private static final Parser<Object> PARSER = SnbtParsing.createParser(JavaOps.INSTANCE);
+    private static final DynamicOps<NbtElement> field_58154 = NbtOps.INSTANCE;
+    private static final Parser<NbtElement> PARSER = SnbtParsing.createParser(field_58154);
 
     private StyleArgumentType(RegistryWrapper.WrapperLookup registries) {
-        super(PARSER.withDecoding(registries.getOps(JavaOps.INSTANCE), PARSER, Style.Codecs.CODEC, INVALID_STYLE_EXCEPTION));
+        super(PARSER.withDecoding(registries.getOps(field_58154), PARSER, Style.Codecs.CODEC, INVALID_STYLE_EXCEPTION));
     }
 
     public static Style getStyle(CommandContext<ServerCommandSource> context, String style) {

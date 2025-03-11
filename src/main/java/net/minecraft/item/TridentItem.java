@@ -90,11 +90,10 @@ public class TridentItem extends Item implements ProjectileItem {
             if (world instanceof ServerWorld serverWorld) {
                 stack.damage(1, playerEntity);
                 if (f == 0.0F) {
-                    TridentEntity tridentEntity = ProjectileEntity.spawnWithVelocity(TridentEntity::new, serverWorld, stack, playerEntity, 0.0F, 2.5F, 1.0F);
+                    ItemStack itemStack = stack.splitUnlessCreative(1, playerEntity);
+                    TridentEntity tridentEntity = ProjectileEntity.spawnWithVelocity(TridentEntity::new, serverWorld, itemStack, playerEntity, 0.0F, 2.5F, 1.0F);
                     if (playerEntity.isInCreativeMode()) {
                         tridentEntity.pickupType = PersistentProjectileEntity.PickupPermission.CREATIVE_ONLY;
-                    } else {
-                        playerEntity.getInventory().removeOne(stack);
                     }
 
                     world.playSoundFromEntity(null, tridentEntity, registryEntry.value(), SoundCategory.PLAYERS, 1.0F, 1.0F);

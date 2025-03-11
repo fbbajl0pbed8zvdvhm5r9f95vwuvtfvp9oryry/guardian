@@ -1,7 +1,8 @@
 package net.minecraft.client.gl;
 
-import com.mojang.blaze3d.platform.GlConst;
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.opengl.GlConst;
+import com.mojang.blaze3d.opengl.GlStateManager;
+import com.mojang.blaze3d.shaders.ShaderType;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,24 +15,24 @@ public class CompiledShader implements AutoCloseable {
     public static final CompiledShader INVALID_SHADER = new CompiledShader(-1, Identifier.ofVanilla("invalid"), ShaderType.VERTEX);
     private final Identifier id;
     private int handle;
-    private final ShaderType type;
+    private final ShaderType shaderType;
 
-    public CompiledShader(int handle, Identifier path, ShaderType type) {
-        this.id = path;
-        this.handle = handle;
-        this.type = type;
+    public CompiledShader(int i, Identifier identifier, ShaderType shaderType) {
+        this.id = identifier;
+        this.handle = i;
+        this.shaderType = shaderType;
     }
 
-    public static CompiledShader compile(Identifier id, ShaderType type, String source) throws ShaderLoader.LoadException {
+    public static CompiledShader method_62882(Identifier identifier, ShaderType shaderType, String string) throws ShaderLoader.LoadException {
         RenderSystem.assertOnRenderThread();
-        int i = GlStateManager.glCreateShader(GlConst.toGl(type));
-        GlStateManager.glShaderSource(i, source);
+        int i = GlStateManager.glCreateShader(GlConst.toGl(shaderType));
+        GlStateManager.glShaderSource(i, string);
         GlStateManager.glCompileShader(i);
-        if (GlStateManager.glGetShaderi(i, GlConst.GL_COMPILE_STATUS) == 0) {
-            String string = StringUtils.trim(GlStateManager.glGetShaderInfoLog(i, 32768));
-            throw new ShaderLoader.LoadException("Couldn't compile " + type.getName() + " shader (" + id + ") : " + string);
+        if (GlStateManager.glGetShaderi(i, 35713) == 0) {
+            String string2 = StringUtils.trim(GlStateManager.glGetShaderInfoLog(i, 32768));
+            throw new ShaderLoader.LoadException("Couldn't compile " + shaderType.getName() + " shader (" + identifier + ") : " + string2);
         } else {
-            return new CompiledShader(i, id, type);
+            return new CompiledShader(i, identifier, shaderType);
         }
     }
 
@@ -55,7 +56,7 @@ public class CompiledShader implements AutoCloseable {
     }
 
     public String getDebugLabel() {
-        return this.type.createFinder().toResourcePath(this.id).toString();
+        return this.shaderType.idConverter().toResourcePath(this.id).toString();
     }
 }
 

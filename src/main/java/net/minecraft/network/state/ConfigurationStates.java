@@ -1,5 +1,6 @@
 package net.minecraft.network.state;
 
+import net.minecraft.class_10946;
 import net.minecraft.network.NetworkPhase;
 import net.minecraft.network.NetworkState;
 import net.minecraft.network.NetworkStateBuilder;
@@ -36,7 +37,7 @@ import net.minecraft.network.packet.s2c.config.ResetChatS2CPacket;
 import net.minecraft.network.packet.s2c.config.SelectKnownPacksS2CPacket;
 
 public class ConfigurationStates {
-    public static final NetworkState.Factory<ServerConfigurationPacketListener, PacketByteBuf> C2S_FACTORY = NetworkStateBuilder.c2s(
+    public static final class_10946<ServerConfigurationPacketListener, PacketByteBuf> C2S_FACTORY = NetworkStateBuilder.c2s(
         NetworkPhase.CONFIGURATION,
         builder -> builder.add(CommonPackets.CLIENT_INFORMATION, ClientOptionsC2SPacket.CODEC)
             .add(CookiePackets.COOKIE_RESPONSE, CookieResponseC2SPacket.CODEC)
@@ -47,8 +48,8 @@ public class ConfigurationStates {
             .add(CommonPackets.RESOURCE_PACK, ResourcePackStatusC2SPacket.CODEC)
             .add(ConfigPackets.SELECT_KNOWN_PACKS_C2S, SelectKnownPacksC2SPacket.CODEC)
     );
-    public static final NetworkState<ServerConfigurationPacketListener> C2S = C2S_FACTORY.bind(PacketByteBuf::new);
-    public static final NetworkState.Factory<ClientConfigurationPacketListener, PacketByteBuf> S2C_FACTORY = NetworkStateBuilder.s2c(
+    public static final NetworkState<ServerConfigurationPacketListener> C2S = C2S_FACTORY.method_68874(PacketByteBuf::new);
+    public static final class_10946<ClientConfigurationPacketListener, PacketByteBuf> S2C_FACTORY = NetworkStateBuilder.s2c(
         NetworkPhase.CONFIGURATION,
         builder -> builder.add(CookiePackets.COOKIE_REQUEST, CookieRequestS2CPacket.CODEC)
             .add(CommonPackets.CUSTOM_PAYLOAD_S2C, CustomPayloadS2CPacket.CONFIGURATION_CODEC)
@@ -68,6 +69,6 @@ public class ConfigurationStates {
             .add(CommonPackets.CUSTOM_REPORT_DETAILS, CustomReportDetailsS2CPacket.CODEC)
             .add(CommonPackets.SERVER_LINKS, ServerLinksS2CPacket.CODEC)
     );
-    public static final NetworkState<ClientConfigurationPacketListener> S2C = S2C_FACTORY.bind(PacketByteBuf::new);
+    public static final NetworkState<ClientConfigurationPacketListener> S2C = S2C_FACTORY.method_68874(PacketByteBuf::new);
 }
 

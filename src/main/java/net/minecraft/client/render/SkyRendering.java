@@ -1,19 +1,20 @@
 package net.minecraft.client.render;
 
+import com.mojang.blaze3d.buffers.BufferType;
+import com.mojang.blaze3d.buffers.BufferUsage;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.GlBufferTarget;
-import net.minecraft.client.gl.GlUsage;
-import net.minecraft.client.gl.GpuBuffer;
-import net.minecraft.client.gl.RenderPass;
-import net.minecraft.client.gl.ShaderPipeline;
 import net.minecraft.client.gl.ShaderPipelines;
 import net.minecraft.client.texture.AbstractTexture;
-import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.client.util.math.MatrixStack;
@@ -37,40 +38,40 @@ public class SkyRendering implements AutoCloseable {
     private static final int field_57932 = 10;
     private static final int field_57933 = 1500;
     private static final int field_57934 = 6;
-    private final GpuBuffer starBuffer;
+    private final GpuBuffer field_53145;
     private final RenderSystem.ShapeIndexBuffer indexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
-    private final GpuBuffer skyBuffer;
-    private final GpuBuffer darkSkyBuffer;
-    private final GpuBuffer endSkyBuffer;
+    private final GpuBuffer field_53146;
+    private final GpuBuffer field_53147;
+    private final GpuBuffer field_55153;
 
     public SkyRendering() {
-        this.starBuffer = tessellateStar();
-        this.endSkyBuffer = tessellateEndSky();
+        this.field_53145 = method_65233();
+        this.field_55153 = method_65234();
 
-        try (BufferAllocator bufferAllocator = new BufferAllocator(10 * VertexFormats.POSITION.getVertexSizeByte())) {
+        try (BufferAllocator bufferAllocator = new BufferAllocator(10 * VertexFormats.POSITION.getVertexSize())) {
             BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.TRIANGLE_FAN, VertexFormats.POSITION);
             this.tessellateSky(bufferBuilder, 16.0F);
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
-                this.skyBuffer = RenderSystem.getDevice()
-                    .createBuffer(() -> "Top sky vertex buffer", GlBufferTarget.VERTICES, GlUsage.STATIC_WRITE, builtBuffer.getBuffer());
+                this.field_53146 = RenderSystem.getDevice()
+                    .createBuffer(() -> "Top sky vertex buffer", BufferType.VERTICES, BufferUsage.STATIC_WRITE, builtBuffer.getBuffer());
             }
 
             bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.TRIANGLE_FAN, VertexFormats.POSITION);
             this.tessellateSky(bufferBuilder, -16.0F);
 
             try (BuiltBuffer builtBuffer2 = bufferBuilder.end()) {
-                this.darkSkyBuffer = RenderSystem.getDevice()
-                    .createBuffer(() -> "Bottom sky vertex buffer", GlBufferTarget.VERTICES, GlUsage.STATIC_WRITE, builtBuffer2.getBuffer());
+                this.field_53147 = RenderSystem.getDevice()
+                    .createBuffer(() -> "Bottom sky vertex buffer", BufferType.VERTICES, BufferUsage.STATIC_WRITE, builtBuffer2.getBuffer());
             }
         }
     }
 
-    private static GpuBuffer tessellateStar() {
+    private static GpuBuffer method_65233() {
         Random random = Random.create(10842L);
         float f = 100.0F;
 
-        try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.POSITION.getVertexSizeByte() * 1500 * 4)) {
+        try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.POSITION.getVertexSize() * 1500 * 4)) {
             BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
 
             for (int i = 0; i < 1500; i++) {
@@ -92,7 +93,7 @@ public class SkyRendering implements AutoCloseable {
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
                 return RenderSystem.getDevice()
-                    .createBuffer(() -> "Stars vertex buffer", GlBufferTarget.VERTICES, GlUsage.STATIC_WRITE, builtBuffer.getBuffer());
+                    .createBuffer(() -> "Stars vertex buffer", BufferType.VERTICES, BufferUsage.STATIC_WRITE, builtBuffer.getBuffer());
             }
         }
     }
@@ -108,15 +109,15 @@ public class SkyRendering implements AutoCloseable {
 
     public void renderSky(float red, float green, float blue) {
         RenderSystem.setShaderColor(red, green, blue, 1.0F);
-        DrawableTexture drawableTexture = MinecraftClient.getInstance().getFramebuffer().getColorAttachment();
-        DrawableTexture drawableTexture2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachment();
+        GpuTexture gpuTexture = MinecraftClient.getInstance().getFramebuffer().getColorAttachment();
+        GpuTexture gpuTexture2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachment();
 
         try (RenderPass renderPass = RenderSystem.getDevice()
-                .getResourceManager()
-                .createRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
-            renderPass.bindShader(ShaderPipelines.POSITION_SKY);
-            renderPass.setVertexBuffer(0, this.skyBuffer);
-            renderPass.drawObjectsNoIndex(0, 10);
+                .createCommandEncoder()
+                .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+            renderPass.setPipeline(ShaderPipelines.POSITION_SKY);
+            renderPass.setVertexBuffer(0, this.field_53146);
+            renderPass.draw(0, 10);
         }
 
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -127,15 +128,15 @@ public class SkyRendering implements AutoCloseable {
         Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
         matrix4fStack.pushMatrix();
         matrix4fStack.translate(0.0F, 12.0F, 0.0F);
-        DrawableTexture drawableTexture = MinecraftClient.getInstance().getFramebuffer().getColorAttachment();
-        DrawableTexture drawableTexture2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachment();
+        GpuTexture gpuTexture = MinecraftClient.getInstance().getFramebuffer().getColorAttachment();
+        GpuTexture gpuTexture2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachment();
 
         try (RenderPass renderPass = RenderSystem.getDevice()
-                .getResourceManager()
-                .createRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
-            renderPass.bindShader(ShaderPipelines.POSITION_SKY);
-            renderPass.setVertexBuffer(0, this.darkSkyBuffer);
-            renderPass.drawObjectsNoIndex(0, 10);
+                .createCommandEncoder()
+                .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+            renderPass.setPipeline(ShaderPipelines.POSITION_SKY);
+            renderPass.setVertexBuffer(0, this.field_53147);
+            renderPass.draw(0, 10);
         }
 
         matrix4fStack.popMatrix();
@@ -194,17 +195,18 @@ public class SkyRendering implements AutoCloseable {
         matrix4fStack.mul(matrices.peek().getPositionMatrix());
         RenderSystem.setShaderColor(color, color, color, color);
         RenderSystem.setShaderFog(Fog.DUMMY);
-        ShaderPipeline shaderPipeline = ShaderPipelines.POSITION_STARS;
-        DrawableTexture drawableTexture = MinecraftClient.getInstance().getFramebuffer().getColorAttachment();
-        DrawableTexture drawableTexture2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachment();
+        RenderPipeline renderPipeline = ShaderPipelines.POSITION_STARS;
+        GpuTexture gpuTexture = MinecraftClient.getInstance().getFramebuffer().getColorAttachment();
+        GpuTexture gpuTexture2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachment();
+        GpuBuffer gpuBuffer = this.indexBuffer.getIndexBuffer(9000);
 
         try (RenderPass renderPass = RenderSystem.getDevice()
-                .getResourceManager()
-                .createRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
-            renderPass.bindShader(shaderPipeline);
-            renderPass.setVertexBuffer(0, this.starBuffer);
-            renderPass.setIndexBuffer(this.indexBuffer.getIndexBuffer(9000), this.indexBuffer.getIndexType());
-            renderPass.drawObjects(0, 9000);
+                .createCommandEncoder()
+                .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+            renderPass.setPipeline(renderPipeline);
+            renderPass.setVertexBuffer(0, this.field_53145);
+            renderPass.setIndexBuffer(gpuBuffer, this.indexBuffer.getIndexType());
+            renderPass.drawIndexed(0, 9000);
         }
 
         RenderSystem.setShaderFog(fog);
@@ -235,8 +237,8 @@ public class SkyRendering implements AutoCloseable {
         matrices.pop();
     }
 
-    private static GpuBuffer tessellateEndSky() {
-        try (BufferAllocator bufferAllocator = new BufferAllocator(24 * VertexFormats.POSITION_TEXTURE_COLOR.getVertexSizeByte())) {
+    private static GpuBuffer method_65234() {
+        try (BufferAllocator bufferAllocator = new BufferAllocator(24 * VertexFormats.POSITION_TEXTURE_COLOR.getVertexSize())) {
             BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
 
             for (int i = 0; i < 6; i++) {
@@ -266,7 +268,7 @@ public class SkyRendering implements AutoCloseable {
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
                 return RenderSystem.getDevice()
-                    .createBuffer(() -> "End sky vertex buffer", GlBufferTarget.VERTICES, GlUsage.STATIC_WRITE, builtBuffer.getBuffer());
+                    .createBuffer(() -> "End sky vertex buffer", BufferType.VERTICES, BufferUsage.STATIC_WRITE, builtBuffer.getBuffer());
             }
         }
     }
@@ -276,26 +278,27 @@ public class SkyRendering implements AutoCloseable {
         AbstractTexture abstractTexture = textureManager.getTexture(END_SKY_TEXTURE);
         abstractTexture.setFilter(TriState.FALSE, false);
         RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
-        DrawableTexture drawableTexture = MinecraftClient.getInstance().getFramebuffer().getColorAttachment();
-        DrawableTexture drawableTexture2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachment();
+        GpuBuffer gpuBuffer = shapeIndexBuffer.getIndexBuffer(36);
+        GpuTexture gpuTexture = MinecraftClient.getInstance().getFramebuffer().getColorAttachment();
+        GpuTexture gpuTexture2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachment();
 
         try (RenderPass renderPass = RenderSystem.getDevice()
-                .getResourceManager()
-                .createRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
-            renderPass.bindShader(ShaderPipelines.POSITION_TEXT_COLOR_END_SKY);
-            renderPass.setUniform("Sampler0", abstractTexture.getGlTexture());
-            renderPass.setVertexBuffer(0, this.endSkyBuffer);
-            renderPass.setIndexBuffer(shapeIndexBuffer.getIndexBuffer(36), shapeIndexBuffer.getIndexType());
-            renderPass.drawObjects(0, 36);
+                .createCommandEncoder()
+                .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+            renderPass.setPipeline(ShaderPipelines.POSITION_TEX_COLOR_END_SKY);
+            renderPass.bindSampler("Sampler0", abstractTexture.getGlTexture());
+            renderPass.setVertexBuffer(0, this.field_55153);
+            renderPass.setIndexBuffer(gpuBuffer, shapeIndexBuffer.getIndexType());
+            renderPass.drawIndexed(0, 36);
         }
     }
 
     @Override
     public void close() {
-        this.starBuffer.close();
-        this.skyBuffer.close();
-        this.darkSkyBuffer.close();
-        this.endSkyBuffer.close();
+        this.field_53145.close();
+        this.field_53146.close();
+        this.field_53147.close();
+        this.field_55153.close();
     }
 }
 

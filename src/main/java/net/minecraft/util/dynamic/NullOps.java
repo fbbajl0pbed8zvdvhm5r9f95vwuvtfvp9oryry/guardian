@@ -3,6 +3,7 @@ package net.minecraft.util.dynamic;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.ListBuilder;
 import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
 import com.mojang.serialization.RecordBuilder.AbstractUniversalBuilder;
@@ -14,6 +15,7 @@ import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
+import net.minecraft.class_10922;
 import net.minecraft.util.Unit;
 
 public class NullOps implements DynamicOps<Unit> {
@@ -172,6 +174,11 @@ public class NullOps implements DynamicOps<Unit> {
     }
 
     @Override
+    public ListBuilder<Unit> listBuilder() {
+        return new NullOps.class_10926(this);
+    }
+
+    @Override
     public String toString() {
         return "Null";
     }
@@ -191,6 +198,24 @@ public class NullOps implements DynamicOps<Unit> {
 
         protected DataResult<Unit> build(Unit unit, Unit unit2) {
             return DataResult.success(unit2);
+        }
+    }
+
+    static final class class_10926 extends class_10922<Unit, Unit> {
+        public class_10926(DynamicOps<Unit> dynamicOps) {
+            super(dynamicOps);
+        }
+
+        protected Unit method_68739() {
+            return Unit.INSTANCE;
+        }
+
+        protected Unit method_68741(Unit unit, Unit unit2) {
+            return unit;
+        }
+
+        protected DataResult<Unit> method_68742(Unit unit, Unit unit2) {
+            return DataResult.success(unit);
         }
     }
 }

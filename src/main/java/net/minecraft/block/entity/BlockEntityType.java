@@ -282,7 +282,6 @@ public class BlockEntityType<T extends BlockEntity> {
      * 
      * @see BlockEntityType.BlockEntityFactory
      */
-    @Nullable
     public T instantiate(BlockPos pos, BlockState state) {
         return (T)this.factory.create(pos, state);
     }

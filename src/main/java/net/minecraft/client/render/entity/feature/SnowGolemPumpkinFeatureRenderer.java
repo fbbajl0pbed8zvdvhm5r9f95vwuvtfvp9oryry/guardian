@@ -8,6 +8,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.block.BlockModelRenderer;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.model.SnowGolemEntityModel;
@@ -46,7 +47,7 @@ public class SnowGolemPumpkinFeatureRenderer extends FeatureRenderer<SnowGolemEn
                 VertexConsumer vertexConsumer = snowGolemEntityRenderState.hasOutline && snowGolemEntityRenderState.invisible
                     ? vertexConsumerProvider.getBuffer(RenderLayer.getOutline(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE))
                     : vertexConsumerProvider.getBuffer(RenderLayers.getEntityBlockLayer(blockState));
-                this.blockRenderManager.getModelRenderer().render(matrixStack.peek(), vertexConsumer, blockStateModel, 0.0F, 0.0F, 0.0F, i, j);
+                BlockModelRenderer.render(matrixStack.peek(), vertexConsumer, blockStateModel, 0.0F, 0.0F, 0.0F, i, j);
                 matrixStack.pop();
             }
         }

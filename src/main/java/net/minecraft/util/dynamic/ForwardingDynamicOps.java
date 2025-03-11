@@ -6,8 +6,6 @@ import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.ListBuilder;
 import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
-import com.mojang.serialization.ListBuilder.Builder;
-import com.mojang.serialization.RecordBuilder.MapBuilder;
 import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +15,8 @@ import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
+import net.minecraft.class_5379$class_10920;
+import net.minecraft.class_5379$class_10921;
 
 /**
  * A dynamic ops that delegates all operations from another one.
@@ -220,12 +220,12 @@ public abstract class ForwardingDynamicOps<T> implements DynamicOps<T> {
 
     @Override
     public ListBuilder<T> listBuilder() {
-        return new Builder<>(this);
+        return new class_5379$class_10920(this, this.delegate.listBuilder());
     }
 
     @Override
     public RecordBuilder<T> mapBuilder() {
-        return new MapBuilder<>(this);
+        return new class_5379$class_10921(this, this.delegate.mapBuilder());
     }
 }
 

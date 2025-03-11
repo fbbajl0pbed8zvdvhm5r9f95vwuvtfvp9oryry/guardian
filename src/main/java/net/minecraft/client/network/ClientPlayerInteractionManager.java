@@ -1,6 +1,8 @@
 package net.minecraft.client.network;
 
 import com.google.common.collect.Lists;
+import com.google.common.primitives.Shorts;
+import com.google.common.primitives.SignedBytes;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -9,6 +11,7 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_10938;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.OperatorBlock;
@@ -427,20 +430,21 @@ public class ClientPlayerInteractionManager {
             }
 
             screenHandler.onSlotClick(slotId, button, actionType, player);
-            Int2ObjectMap<ItemStack> int2ObjectMap = new Int2ObjectOpenHashMap<>();
+            Int2ObjectMap<class_10938> int2ObjectMap = new Int2ObjectOpenHashMap<>();
 
             for (int j = 0; j < i; j++) {
                 ItemStack itemStack = list.get(j);
                 ItemStack itemStack2 = defaultedList.get(j).getStack();
                 if (!ItemStack.areEqual(itemStack, itemStack2)) {
-                    int2ObjectMap.put(j, itemStack2.copy());
+                    int2ObjectMap.put(j, class_10938.method_68853(itemStack2, this.networkHandler.method_68823()));
                 }
             }
 
+            class_10938 lvt11 = class_10938.method_68853(screenHandler.getCursorStack(), this.networkHandler.method_68823());
             this.networkHandler
                 .sendPacket(
                     new ClickSlotC2SPacket(
-                        syncId, screenHandler.getRevision(), slotId, button, actionType, screenHandler.getCursorStack().copy(), int2ObjectMap
+                        syncId, screenHandler.getRevision(), Shorts.checkedCast(slotId), SignedBytes.checkedCast(button), actionType, int2ObjectMap, lvt11
                     )
                 );
         }

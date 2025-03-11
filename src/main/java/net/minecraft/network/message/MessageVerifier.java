@@ -56,10 +56,12 @@ public interface MessageVerifier {
 
         private boolean verify(SignedMessage message) {
             if (this.expirationChecker.getAsBoolean()) {
-                LOGGER.error("Received message from player with expired profile public key: {}", message);
+                LOGGER.error("Received message with expired profile public key from {} with session {}", message.getSender(), message.link().sessionId());
                 return false;
             } else if (!message.verify(this.signatureVerifier)) {
-                LOGGER.error("Received message with invalid signature from {}", message.getSender());
+                LOGGER.error(
+                    "Received message with invalid signature (is the session wrong, or signature cache out of sync?): {}", SignedMessage.method_68860(message)
+                );
                 return false;
             } else {
                 return this.verifyPrecedingSignature(message);

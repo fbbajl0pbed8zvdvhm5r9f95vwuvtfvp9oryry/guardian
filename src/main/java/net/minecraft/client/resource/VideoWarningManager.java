@@ -7,6 +7,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
+import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
@@ -17,7 +18,6 @@ import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gl.RenderBackend;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.SinglePreparationResourceReloader;
 import net.minecraft.util.Identifier;
@@ -156,19 +156,19 @@ public class VideoWarningManager extends SinglePreparationResourceReloader<Video
 
         ImmutableMap<String, String> buildWarnings() {
             Builder<String, String> builder = new Builder<>();
-            RenderBackend renderBackend = RenderSystem.getDevice();
-            if (renderBackend.getBackendName().equals("OpenGL")) {
-                String string = buildWarning(this.rendererPatterns, renderBackend.getBackendRenderer());
+            GpuDevice gpuDevice = RenderSystem.getDevice();
+            if (gpuDevice.getBackendName().equals("OpenGL")) {
+                String string = buildWarning(this.rendererPatterns, gpuDevice.getRenderer());
                 if (!string.isEmpty()) {
                     builder.put("renderer", string);
                 }
 
-                String string2 = buildWarning(this.versionPatterns, renderBackend.getBackendVersion());
+                String string2 = buildWarning(this.versionPatterns, gpuDevice.getVersion());
                 if (!string2.isEmpty()) {
                     builder.put("version", string2);
                 }
 
-                String string3 = buildWarning(this.vendorPatterns, renderBackend.getBackendVendor());
+                String string3 = buildWarning(this.vendorPatterns, gpuDevice.getVendor());
                 if (!string3.isEmpty()) {
                     builder.put("vendor", string3);
                 }

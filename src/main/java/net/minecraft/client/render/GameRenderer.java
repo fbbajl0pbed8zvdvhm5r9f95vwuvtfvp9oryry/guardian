@@ -1,5 +1,7 @@
 package net.minecraft.client.render;
 
+import com.mojang.blaze3d.shaders.ShaderType;
+import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.ProjectionType;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.jtracy.TracyClient;
@@ -20,9 +22,7 @@ import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.PostEffectProcessor;
-import net.minecraft.client.gl.RenderBackend;
 import net.minecraft.client.gl.ShaderPipelines;
-import net.minecraft.client.gl.ShaderType;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.InGameOverlayRenderer;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
@@ -187,15 +187,15 @@ public class GameRenderer implements AutoCloseable {
         if (!(f < 1.0F)) {
             PostEffectProcessor postEffectProcessor = this.client.getShaderLoader().loadPostEffect(BLUR_ID, DefaultFramebufferSet.MAIN_ONLY);
             if (postEffectProcessor != null) {
-                postEffectProcessor.render(this.client.getFramebuffer(), this.pool, pass -> pass.setUniform("Radius", f));
+                postEffectProcessor.render(this.client.getFramebuffer(), this.pool, renderPass -> renderPass.setUniform("Radius", f));
             }
         }
     }
 
     public void preloadPrograms(ResourceFactory factory) {
-        RenderBackend renderBackend = RenderSystem.getDevice();
+        GpuDevice gpuDevice = RenderSystem.getDevice();
         BiFunction<Identifier, ShaderType, String> biFunction = (identifier, shaderType) -> {
-            Identifier identifier2 = shaderType.createFinder().toResourcePath(identifier);
+            Identifier identifier2 = shaderType.idConverter().toResourcePath(identifier);
 
             try (Reader reader = factory.getResourceOrThrow(identifier2).getReader()) {
                 return IOUtils.toString(reader);
@@ -204,11 +204,11 @@ public class GameRenderer implements AutoCloseable {
                 return null;
             }
         };
-        renderBackend.compileShaderPipelineCached(ShaderPipelines.GUI, biFunction);
-        renderBackend.compileShaderPipelineCached(ShaderPipelines.GUI_OVERLAY, biFunction);
-        renderBackend.compileShaderPipelineCached(ShaderPipelines.GUI_TEXTURED_OVERLAY, biFunction);
+        gpuDevice.precompilePipeline(ShaderPipelines.GUI, biFunction);
+        gpuDevice.precompilePipeline(ShaderPipelines.GUI_OVERLAY, biFunction);
+        gpuDevice.precompilePipeline(ShaderPipelines.GUI_TEXTURED_OVERLAY, biFunction);
         if (TracyClient.isAvailable()) {
-            renderBackend.compileShaderPipelineCached(ShaderPipelines.TRACY_BLIT, biFunction);
+            gpuDevice.precompilePipeline(ShaderPipelines.TRACY_BLIT, biFunction);
         }
     }
 
@@ -494,7 +494,7 @@ public class GameRenderer implements AutoCloseable {
 
             Window window = this.client.getWindow();
             Framebuffer framebuffer = this.client.getFramebuffer();
-            RenderSystem.getDevice().getResourceManager().setDepth(framebuffer.getDepthAttachment(), 1.0);
+            RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(framebuffer.getDepthAttachment(), 1.0);
             Matrix4f matrix4f = new Matrix4f()
                 .setOrtho(
                     0.0F,
@@ -518,7 +518,7 @@ public class GameRenderer implements AutoCloseable {
 
                 this.client.inGameHud.render(drawContext, tickCounter);
                 drawContext.draw();
-                RenderSystem.getDevice().getResourceManager().setDepth(framebuffer.getDepthAttachment(), 1.0);
+                RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(framebuffer.getDepthAttachment(), 1.0);
                 profiler.pop();
             }
 
@@ -707,7 +707,7 @@ public class GameRenderer implements AutoCloseable {
         this.client.worldRenderer.render(this.pool, renderTickCounter, bl, camera, this, matrix4f3, matrix4f);
         profiler.swap("hand");
         if (this.renderHand) {
-            RenderSystem.getDevice().getResourceManager().setDepth(this.client.getFramebuffer().getDepthAttachment(), 1.0);
+            RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(this.client.getFramebuffer().getDepthAttachment(), 1.0);
             this.renderHand(camera, f, matrix4f3);
         }
 

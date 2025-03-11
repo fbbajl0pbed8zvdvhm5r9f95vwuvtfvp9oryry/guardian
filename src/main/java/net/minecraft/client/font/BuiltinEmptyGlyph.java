@@ -1,11 +1,11 @@
 package net.minecraft.client.font;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.NativeImage;
 
 @Environment(EnvType.CLIENT)
@@ -64,15 +64,15 @@ public enum BuiltinEmptyGlyph implements Glyph {
                 }
 
                 @Override
-                public void upload(int x, int y, DrawableTexture texture) {
+                public void method_2030(int i, int j, GpuTexture gpuTexture) {
                     RenderSystem.getDevice()
-                        .getResourceManager()
-                        .copyImageRegion(
-                            texture,
+                        .createCommandEncoder()
+                        .writeToTexture(
+                            gpuTexture,
                             BuiltinEmptyGlyph.this.image,
                             0,
-                            x,
-                            y,
+                            i,
+                            j,
                             BuiltinEmptyGlyph.this.image.getWidth(),
                             BuiltinEmptyGlyph.this.image.getHeight(),
                             0,

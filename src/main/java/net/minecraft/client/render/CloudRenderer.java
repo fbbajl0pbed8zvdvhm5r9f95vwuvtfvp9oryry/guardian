@@ -1,6 +1,14 @@
 package net.minecraft.client.render;
 
+import com.mojang.blaze3d.buffers.BufferType;
+import com.mojang.blaze3d.buffers.BufferUsage;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.InputStream;
@@ -12,14 +20,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gl.GlBufferTarget;
-import net.minecraft.client.gl.GlUsage;
-import net.minecraft.client.gl.GpuBuffer;
-import net.minecraft.client.gl.RenderPass;
-import net.minecraft.client.gl.ShaderPipeline;
 import net.minecraft.client.gl.ShaderPipelines;
 import net.minecraft.client.option.CloudRenderMode;
-import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.SinglePreparationResourceReloader;
@@ -52,7 +54,7 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
     @Nullable
     private CloudRenderer.CloudCells cells;
     @Nullable
-    private GpuBuffer buffer = null;
+    private GpuBuffer field_53058 = null;
     private int indexCount = 0;
     private final RenderSystem.ShapeIndexBuffer indexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
 
@@ -144,7 +146,7 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
             float l = (float)(d - j * 12.0F);
             float m = (float)(e - k * 12.0F);
             boolean bl = cloudRenderMode == CloudRenderMode.FANCY;
-            ShaderPipeline shaderPipeline = bl ? ShaderPipelines.CLOUDS : ShaderPipelines.FLAT_CLOUDS;
+            RenderPipeline renderPipeline = bl ? ShaderPipelines.CLOUDS : ShaderPipelines.FLAT_CLOUDS;
             if (this.rebuild || j != this.centerX || k != this.centerZ || viewMode != this.viewMode || cloudRenderMode != this.renderMode) {
                 this.rebuild = false;
                 this.centerX = j;
@@ -152,20 +154,20 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
                 this.viewMode = viewMode;
                 this.renderMode = cloudRenderMode;
 
-                try (BuiltBuffer builtBuffer = this.tessellateClouds(Tessellator.getInstance(), j, k, cloudRenderMode, viewMode, shaderPipeline)) {
+                try (BuiltBuffer builtBuffer = this.method_62173(Tessellator.getInstance(), j, k, cloudRenderMode, viewMode, renderPipeline)) {
                     if (builtBuffer == null) {
                         this.indexCount = 0;
                     } else {
-                        if (this.buffer != null && this.buffer.size >= builtBuffer.getBuffer().remaining()) {
-                            RenderResourceManager renderResourceManager = RenderSystem.getDevice().getResourceManager();
-                            renderResourceManager.copyDataInto(this.buffer, builtBuffer.getBuffer(), 0);
+                        if (this.field_53058 != null && this.field_53058.size >= builtBuffer.getBuffer().remaining()) {
+                            CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+                            commandEncoder.writeToBuffer(this.field_53058, builtBuffer.getBuffer(), 0);
                         } else {
-                            if (this.buffer != null) {
-                                this.buffer.close();
+                            if (this.field_53058 != null) {
+                                this.field_53058.close();
                             }
 
-                            this.buffer = RenderSystem.getDevice()
-                                .createBuffer(() -> "Cloud vertex buffer", GlBufferTarget.VERTICES, GlUsage.DYNAMIC_WRITE, builtBuffer.getBuffer());
+                            this.field_53058 = RenderSystem.getDevice()
+                                .createBuffer(() -> "Cloud vertex buffer", BufferType.VERTICES, BufferUsage.DYNAMIC_WRITE, builtBuffer.getBuffer());
                         }
 
                         this.indexCount = builtBuffer.getDrawParameters().indexCount();
@@ -176,52 +178,54 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
             if (this.indexCount != 0) {
                 RenderSystem.setShaderColor(ColorHelper.getRedFloat(color), ColorHelper.getGreenFloat(color), ColorHelper.getBlueFloat(color), 1.0F);
                 if (bl) {
-                    this.draw(ShaderPipelines.CLOUDS_DEPTH_ONLY, l, f, m);
+                    this.method_68475(ShaderPipelines.CLOUDS_DEPTH_ONLY, l, f, m);
                 }
 
-                this.draw(shaderPipeline, l, f, m);
+                this.method_68475(renderPipeline, l, f, m);
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             }
         }
     }
 
-    private void draw(ShaderPipeline shaderPipeline, float f, float g, float h) {
+    private void method_68475(RenderPipeline renderPipeline, float f, float g, float h) {
         RenderSystem.setModelOffset(-f, g, -h);
         Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
         Framebuffer framebuffer2 = MinecraftClient.getInstance().worldRenderer.getCloudsFramebuffer();
-        DrawableTexture drawableTexture;
-        DrawableTexture drawableTexture2;
+        GpuTexture gpuTexture;
+        GpuTexture gpuTexture2;
         if (framebuffer2 != null) {
-            drawableTexture = framebuffer2.getColorAttachment();
-            drawableTexture2 = framebuffer2.getDepthAttachment();
+            gpuTexture = framebuffer2.getColorAttachment();
+            gpuTexture2 = framebuffer2.getDepthAttachment();
         } else {
-            drawableTexture = framebuffer.getColorAttachment();
-            drawableTexture2 = framebuffer.getDepthAttachment();
+            gpuTexture = framebuffer.getColorAttachment();
+            gpuTexture2 = framebuffer.getDepthAttachment();
         }
 
+        GpuBuffer gpuBuffer = this.indexBuffer.getIndexBuffer(this.indexCount);
+
         try (RenderPass renderPass = RenderSystem.getDevice()
-                .getResourceManager()
-                .createRenderPass(drawableTexture, OptionalInt.empty(), drawableTexture2, OptionalDouble.empty())) {
-            renderPass.bindShader(shaderPipeline);
-            renderPass.setIndexBuffer(this.indexBuffer.getIndexBuffer(this.indexCount), this.indexBuffer.getIndexType());
-            renderPass.setVertexBuffer(0, this.buffer);
-            renderPass.drawObjects(0, this.indexCount);
+                .createCommandEncoder()
+                .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+            renderPass.setPipeline(renderPipeline);
+            renderPass.setIndexBuffer(gpuBuffer, this.indexBuffer.getIndexType());
+            renderPass.setVertexBuffer(0, this.field_53058);
+            renderPass.drawIndexed(0, this.indexCount);
         }
 
         RenderSystem.resetModelOffset();
     }
 
     @Nullable
-    private BuiltBuffer tessellateClouds(
-        Tessellator tessellator, int x, int z, CloudRenderMode renderMode, CloudRenderer.ViewMode viewMode, ShaderPipeline shaderPipeline
+    private BuiltBuffer method_62173(
+        Tessellator tessellator, int i, int j, CloudRenderMode cloudRenderMode, CloudRenderer.ViewMode viewMode, RenderPipeline renderPipeline
     ) {
         float f = 0.8F;
-        int i = ColorHelper.fromFloats(0.8F, 1.0F, 1.0F, 1.0F);
-        int j = ColorHelper.fromFloats(0.8F, 0.9F, 0.9F, 0.9F);
-        int k = ColorHelper.fromFloats(0.8F, 0.7F, 0.7F, 0.7F);
-        int l = ColorHelper.fromFloats(0.8F, 0.8F, 0.8F, 0.8F);
-        BufferBuilder bufferBuilder = tessellator.begin(shaderPipeline.getDrawMode(), shaderPipeline.getFormat());
-        this.buildCloudCells(viewMode, bufferBuilder, x, z, k, i, j, l, renderMode == CloudRenderMode.FANCY);
+        int k = ColorHelper.fromFloats(0.8F, 1.0F, 1.0F, 1.0F);
+        int l = ColorHelper.fromFloats(0.8F, 0.9F, 0.9F, 0.9F);
+        int m = ColorHelper.fromFloats(0.8F, 0.7F, 0.7F, 0.7F);
+        int n = ColorHelper.fromFloats(0.8F, 0.8F, 0.8F, 0.8F);
+        BufferBuilder bufferBuilder = tessellator.method_60827(renderPipeline.getVertexFormatMode(), renderPipeline.getVertexFormat());
+        this.buildCloudCells(viewMode, bufferBuilder, i, j, m, k, l, n, cloudRenderMode == CloudRenderMode.FANCY);
         return bufferBuilder.endNullable();
     }
 
@@ -367,8 +371,8 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
 
     @Override
     public void close() {
-        if (this.buffer != null) {
-            this.buffer.close();
+        if (this.field_53058 != null) {
+            this.field_53058.close();
         }
     }
 

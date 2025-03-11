@@ -1,6 +1,11 @@
 package net.minecraft.client.util;
 
+import com.mojang.blaze3d.buffers.BufferType;
+import com.mojang.blaze3d.buffers.BufferUsage;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.util.function.Consumer;
@@ -8,11 +13,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gl.GlBufferTarget;
-import net.minecraft.client.gl.GlUsage;
-import net.minecraft.client.gl.GpuBuffer;
-import net.minecraft.client.render.RenderResourceManager;
-import net.minecraft.client.texture.DrawableTexture;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Text;
@@ -68,21 +68,21 @@ public class ScreenshotRecorder {
     public static void takeScreenshot(Framebuffer framebuffer, Consumer<NativeImage> consumer) {
         int i = framebuffer.textureWidth;
         int j = framebuffer.textureHeight;
-        DrawableTexture drawableTexture = framebuffer.getColorAttachment();
-        if (drawableTexture == null) {
+        GpuTexture gpuTexture = framebuffer.getColorAttachment();
+        if (gpuTexture == null) {
             throw new IllegalStateException("Tried to capture screenshot of an incomplete framebuffer");
         }
 
         GpuBuffer gpuBuffer = RenderSystem.getDevice()
-            .createBuffer(() -> "Screenshot buffer", GlBufferTarget.PIXEL_PACK, GlUsage.STATIC_READ, i * j * drawableTexture.getType().getPixelSize());
-        RenderResourceManager renderResourceManager = RenderSystem.getDevice().getResourceManager();
-        RenderSystem.getDevice().getResourceManager().copyToBuffer(drawableTexture, gpuBuffer, 0, () -> {
-            try (GpuBuffer.ReadResult readResult = renderResourceManager.readBuffer(gpuBuffer)) {
+            .createBuffer(() -> "Screenshot buffer", BufferType.PIXEL_PACK, BufferUsage.STATIC_READ, i * j * gpuTexture.getFormat().pixelSize());
+        CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+        RenderSystem.getDevice().createCommandEncoder().copyTextureToBuffer(gpuTexture, gpuBuffer, 0, () -> {
+            try (GpuBuffer.ReadView readView = commandEncoder.readBuffer(gpuBuffer)) {
                 NativeImage nativeImage = new NativeImage(i, j, false);
 
                 for (int k = 0; k < j; k++) {
                     for (int l = 0; l < i; l++) {
-                        int m = readResult.getBuf().getInt((l + k * i) * drawableTexture.getType().getPixelSize());
+                        int m = readView.data().getInt((l + k * i) * gpuTexture.getFormat().pixelSize());
                         nativeImage.setColor(l, j - k - 1, m | 0xFF000000);
                     }
                 }

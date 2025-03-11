@@ -124,7 +124,7 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
     public void onReady(ReadyC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.server);
         this.onTaskFinished(JoinWorldTask.KEY);
-        this.connection.transitionOutbound(PlayStateFactories.S2C.bind(RegistryByteBuf.makeFactory(this.server.getRegistryManager())));
+        this.connection.transitionOutbound(PlayStateFactories.S2C.method_68874(RegistryByteBuf.makeFactory(this.server.getRegistryManager())));
 
         try {
             PlayerManager playerManager = this.server.getPlayerManager();

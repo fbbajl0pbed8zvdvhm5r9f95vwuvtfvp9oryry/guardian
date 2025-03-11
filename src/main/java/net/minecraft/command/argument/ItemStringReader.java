@@ -8,7 +8,6 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.serialization.DataResult;
-import com.mojang.serialization.JavaOps;
 import it.unimi.dsi.fastutil.objects.ReferenceArraySet;
 import java.util.Locale;
 import java.util.Objects;
@@ -22,6 +21,8 @@ import net.minecraft.component.ComponentType;
 import net.minecraft.component.MergedComponentMap;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringNbtReader;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
@@ -60,12 +61,12 @@ public class ItemStringReader {
     public static final char EXCLAMATION_MARK = '!';
     static final Function<SuggestionsBuilder, CompletableFuture<Suggestions>> SUGGEST_DEFAULT = SuggestionsBuilder::buildFuture;
     final RegistryWrapper.Impl<Item> itemRegistry;
-    final RegistryOps<Object> ops;
-    final StringNbtReader<Object> snbtReader;
+    final RegistryOps<NbtElement> ops;
+    final StringNbtReader<NbtElement> snbtReader;
 
     public ItemStringReader(RegistryWrapper.WrapperLookup registries) {
         this.itemRegistry = registries.getOrThrow(RegistryKeys.ITEM);
-        this.ops = registries.getOps(JavaOps.INSTANCE);
+        this.ops = registries.getOps(NbtOps.INSTANCE);
         this.snbtReader = StringNbtReader.fromOps(this.ops);
     }
 

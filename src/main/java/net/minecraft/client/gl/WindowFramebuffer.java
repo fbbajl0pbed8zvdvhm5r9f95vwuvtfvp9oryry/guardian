@@ -2,15 +2,15 @@ package net.minecraft.client.gl;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.AddressMode;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.TextureFormat;
 import java.util.List;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.texture.DrawableTexture;
-import net.minecraft.client.texture.FilteredTexture;
-import net.minecraft.client.texture.TextureClampMode;
-import net.minecraft.client.texture.TextureType;
 import net.minecraft.client.util.TextureAllocationException;
 
 @Environment(EnvType.CLIENT)
@@ -27,10 +27,10 @@ public class WindowFramebuffer extends Framebuffer {
     private void init(int width, int height) {
         WindowFramebuffer.Size size = this.findSuitableSize(width, height);
         if (this.colorAttachment != null && this.depthAttachment != null) {
-            this.colorAttachment.setFilter(FilteredTexture.NEAREST, false);
-            this.colorAttachment.setClamp(TextureClampMode.CLAMP_TO_EDGE);
-            this.colorAttachment.setFilter(FilteredTexture.NEAREST, false);
-            this.colorAttachment.setClamp(TextureClampMode.CLAMP_TO_EDGE);
+            this.colorAttachment.setTextureFilter(FilterMode.NEAREST, false);
+            this.colorAttachment.setAddressMode(AddressMode.CLAMP_TO_EDGE);
+            this.colorAttachment.setTextureFilter(FilterMode.NEAREST, false);
+            this.colorAttachment.setAddressMode(AddressMode.CLAMP_TO_EDGE);
             this.viewportWidth = size.width;
             this.viewportHeight = size.height;
             this.textureWidth = size.width;
@@ -71,18 +71,18 @@ public class WindowFramebuffer extends Framebuffer {
     }
 
     @Nullable
-    private DrawableTexture createColorAttachment(WindowFramebuffer.Size size) {
+    private GpuTexture createColorAttachment(WindowFramebuffer.Size size) {
         try {
-            return RenderSystem.getDevice().createTexture(() -> this.name + " / Color", TextureType.RGBA8, size.width, size.height, 1);
+            return RenderSystem.getDevice().createTexture(() -> this.name + " / Color", TextureFormat.RGBA8, size.width, size.height, 1);
         } catch (TextureAllocationException textureAllocationException) {
             return null;
         }
     }
 
     @Nullable
-    private DrawableTexture createDepthAttachment(WindowFramebuffer.Size size) {
+    private GpuTexture createDepthAttachment(WindowFramebuffer.Size size) {
         try {
-            return RenderSystem.getDevice().createTexture(() -> this.name + " / Depth", TextureType.DEPTH32, size.width, size.height, 1);
+            return RenderSystem.getDevice().createTexture(() -> this.name + " / Depth", TextureFormat.DEPTH32, size.width, size.height, 1);
         } catch (TextureAllocationException textureAllocationException) {
             return null;
         }

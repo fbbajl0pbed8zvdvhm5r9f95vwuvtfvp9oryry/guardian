@@ -14,6 +14,7 @@ import com.mojang.authlib.yggdrasil.ProfileActionType;
 import com.mojang.authlib.yggdrasil.ServicesKeyType;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.jtracy.DiscontinuousFrame;
@@ -59,7 +60,6 @@ import net.minecraft.client.font.FreeTypeUtil;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.GlTimer;
-import net.minecraft.client.gl.RenderBackend;
 import net.minecraft.client.gl.ShaderLoader;
 import net.minecraft.client.gl.WindowFramebuffer;
 import net.minecraft.client.gui.hud.DebugHud;
@@ -574,10 +574,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.window.getHandle(),
             this.options.glDebugVerbosity,
             false,
-            (id, type) -> this.getShaderLoader().getSource(id, type),
+            (identifier, shaderType) -> this.getShaderLoader().getSource(identifier, shaderType),
             args.game.renderDebugLabels
         );
-        LOGGER.info("Using optional rendering extensions: {}", String.join(", ", RenderSystem.getDevice().getUsedGlCapabilities()));
+        LOGGER.info("Using optional rendering extensions: {}", String.join(", ", RenderSystem.getDevice().getEnabledExtensions()));
         this.framebuffer = new WindowFramebuffer(this.window.getFramebufferWidth(), this.window.getFramebufferHeight());
         this.resourceManager = new ReloadableResourceManagerImpl(ResourceType.CLIENT_RESOURCES);
         this.resourcePackManager.scanPacks();
@@ -696,8 +696,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             );
 
             try {
-                RenderBackend renderBackend = RenderSystem.getDevice();
-                List<String> list = renderBackend.getDebugMessages();
+                GpuDevice gpuDevice = RenderSystem.getDevice();
+                List<String> list = gpuDevice.getLastDebugMessages();
                 if (!list.isEmpty()) {
                     stringBuilder.append("\n\nReported GL debug messages:\n").append(String.join("\n", list));
                 }
@@ -1278,6 +1278,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
             FreeTypeUtil.release();
             Util.shutdownExecutors();
+            RenderSystem.getDevice().close();
         } catch (Throwable throwable) {
             LOGGER.error("Shutdown failure!", throwable);
             throw throwable;
@@ -1341,7 +1342,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         Framebuffer framebuffer = this.getFramebuffer();
-        RenderSystem.getDevice().getResourceManager().clearFramebuffer(framebuffer.getColorAttachment(), 0, framebuffer.getDepthAttachment(), 1.0);
+        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(framebuffer.getColorAttachment(), 0, framebuffer.getDepthAttachment(), 1.0);
         RenderSystem.setShaderFog(Fog.DUMMY);
         profiler.push("mouse");
         this.mouse.tick();
@@ -2408,13 +2409,13 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             "Window size", () -> client != null ? client.window.getFramebufferWidth() + "x" + client.window.getFramebufferHeight() : "<not initialized>"
         );
         systemDetails.addSection("GFLW Platform", Window::getGlfwPlatform);
-        systemDetails.addSection("Render Extensions", () -> String.join(", ", RenderSystem.getDevice().getUsedGlCapabilities()));
+        systemDetails.addSection("Render Extensions", () -> String.join(", ", RenderSystem.getDevice().getEnabledExtensions()));
         systemDetails.addSection("GL debug messages", () -> {
-            RenderBackend renderBackend = RenderSystem.tryGetDevice();
-            if (renderBackend == null) {
+            GpuDevice gpuDevice = RenderSystem.tryGetDevice();
+            if (gpuDevice == null) {
                 return "<no renderer available>";
             } else {
-                return renderBackend.hasDebug() ? String.join("\n", renderBackend.getDebugMessages()) : "<debugging unavailable>";
+                return gpuDevice.isDebuggingEnabled() ? String.join("\n", gpuDevice.getLastDebugMessages()) : "<debugging unavailable>";
             }
         });
         systemDetails.addSection("Is Modded", () -> getModStatus().getMessage());

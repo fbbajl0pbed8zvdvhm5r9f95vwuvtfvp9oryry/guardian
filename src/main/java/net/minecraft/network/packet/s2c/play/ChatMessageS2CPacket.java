@@ -39,6 +39,7 @@ import net.minecraft.text.TextCodecs;
  * @see net.minecraft.client.network.ClientPlayNetworkHandler#onChatMessage
  */
 public record ChatMessageS2CPacket(
+    int globalIndex,
     UUID sender,
     int index,
     @Nullable MessageSignatureData signature,
@@ -51,6 +52,7 @@ public record ChatMessageS2CPacket(
 
     private ChatMessageS2CPacket(RegistryByteBuf buf) {
         this(
+            buf.readVarInt(),
             buf.readUuid(),
             buf.readVarInt(),
             buf.readNullable(MessageSignatureData::fromBuf),
@@ -62,6 +64,7 @@ public record ChatMessageS2CPacket(
     }
 
     private void write(RegistryByteBuf buf) {
+        buf.writeVarInt(this.globalIndex);
         buf.writeUuid(this.sender);
         buf.writeVarInt(this.index);
         buf.writeNullable(this.signature, MessageSignatureData::write);

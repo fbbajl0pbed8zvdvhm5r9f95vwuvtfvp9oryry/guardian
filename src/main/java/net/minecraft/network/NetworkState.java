@@ -1,7 +1,6 @@
 package net.minecraft.network;
 
 import io.netty.buffer.ByteBuf;
-import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.handler.PacketBundleHandler;
@@ -20,9 +19,7 @@ public interface NetworkState<T extends PacketListener> {
     @Nullable
     PacketBundleHandler bundleHandler();
 
-    interface Factory<T extends PacketListener, B extends ByteBuf> {
-        NetworkState<T> bind(Function<ByteBuf, B> registryBinder);
-
+    interface Factory {
         NetworkPhase phase();
 
         NetworkSide side();

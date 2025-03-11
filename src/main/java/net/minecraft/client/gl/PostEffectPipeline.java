@@ -1,5 +1,6 @@
 package net.minecraft.client.gl;
 
+import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -157,23 +158,23 @@ public record PostEffectPipeline(Map<Identifier, PostEffectPipeline.Targets> int
                 .apply(instance, PostEffectPipeline.Uniform::new)
         );
 
-        public void apply(RenderPass pass) {
+        public void apply(RenderPass renderPass) {
             UniformType uniformType = UniformType.CODEC.byId(this.type);
             if (!this.values.isEmpty() && uniformType != null && !this.values.get().isEmpty()) {
                 List<Float> list = this.values.get();
                 if (uniformType.isIntegerData()) {
-                    pass.setUniform(this.name, (int)list.getFirst().floatValue());
+                    renderPass.setUniform(this.name, (int)list.getFirst().floatValue());
                 } else {
-                    float[] fs = new float[uniformType.method_68450()];
+                    float[] fs = new float[uniformType.count()];
                     if (list.size() == 1) {
                         Arrays.fill(fs, list.getFirst().floatValue());
                     } else {
-                        for (int i = 0; i < Math.min(list.size(), uniformType.method_68450()); i++) {
+                        for (int i = 0; i < Math.min(list.size(), uniformType.count()); i++) {
                             fs[i] = list.get(i);
                         }
                     }
 
-                    pass.setUniform(this.name, fs);
+                    renderPass.setUniform(this.name, fs);
                 }
             }
         }

@@ -319,10 +319,10 @@ public abstract class Chunk implements BiomeAccess.Storage, LightSourceView, Str
         getList(this.getPostProcessingLists(), index).addAll(packedPositions);
     }
 
-    public void addPendingBlockEntityNbt(NbtCompound nbt) {
-        BlockPos blockPos = BlockEntity.posFromNbt(nbt);
+    public void addPendingBlockEntityNbt(NbtCompound nbtCompound) {
+        BlockPos blockPos = BlockEntity.posFromNbt(this.pos, nbtCompound);
         if (!this.blockEntities.containsKey(blockPos)) {
-            this.blockEntityNbts.put(blockPos, nbt);
+            this.blockEntityNbts.put(blockPos, nbtCompound);
         }
     }
 
