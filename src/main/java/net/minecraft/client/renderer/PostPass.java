@@ -70,6 +70,7 @@ public class PostPass {
                 RenderSystem.setProjectionMatrix(matrix4f, ProjectionType.ORTHOGRAPHIC);
                 GpuBuffer gpuBuffer = RenderSystem.getQuadVertexBuffer();
                 RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+                GpuBuffer gpuBuffer2 = autoStorageIndexBuffer.getBuffer(6);
 
                 try (RenderPass renderPass = RenderSystem.getDevice()
                         .createCommandEncoder()
@@ -82,7 +83,7 @@ public class PostPass {
                     renderPass.setPipeline(this.pipeline);
                     renderPass.setUniform("OutSize", renderTarget.width, renderTarget.height);
                     renderPass.setVertexBuffer(0, gpuBuffer);
-                    renderPass.setIndexBuffer(autoStorageIndexBuffer.getBuffer(6), autoStorageIndexBuffer.type());
+                    renderPass.setIndexBuffer(gpuBuffer2, autoStorageIndexBuffer.type());
 
                     for (PostPass.Input inputx : this.inputs) {
                         inputx.bindTo(renderPass, map);

@@ -42,14 +42,15 @@ public class PacketReport implements DataProvider {
                 GameProtocols.CLIENTBOUND_TEMPLATE,
                 GameProtocols.SERVERBOUND_TEMPLATE
             )
-            .collect(Collectors.groupingBy(ProtocolInfo.Unbound::id))
+            .map(ProtocolInfo.DetailsProvider::details)
+            .collect(Collectors.groupingBy(ProtocolInfo.Details::id))
             .forEach((connectionProtocol, list) -> {
                 JsonObject jsonObject2 = new JsonObject();
                 jsonObject.add(connectionProtocol.id(), jsonObject2);
-                list.forEach(unbound -> {
+                list.forEach(details -> {
                     JsonObject jsonObject2x = new JsonObject();
-                    jsonObject2.add(unbound.flow().id(), jsonObject2x);
-                    unbound.listPackets((packetType, i) -> {
+                    jsonObject2.add(details.flow().id(), jsonObject2x);
+                    details.listPackets((packetType, i) -> {
                         JsonObject jsonObject2xx = new JsonObject();
                         jsonObject2xx.addProperty("protocol_id", i);
                         jsonObject2x.add(packetType.id().toString(), jsonObject2xx);

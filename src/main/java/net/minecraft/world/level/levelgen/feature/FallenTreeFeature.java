@@ -60,7 +60,7 @@ public class FallenTreeFeature extends Feature<FallenTreeConfiguration> {
     private void placeStump(
         FallenTreeConfiguration fallenTreeConfiguration, WorldGenLevel worldGenLevel, RandomSource randomSource, BlockPos.MutableBlockPos mutableBlockPos
     ) {
-        BlockPos blockPos = placeLogBlock(fallenTreeConfiguration, worldGenLevel, randomSource, mutableBlockPos, Function.identity());
+        BlockPos blockPos = this.placeLogBlock(fallenTreeConfiguration, worldGenLevel, randomSource, mutableBlockPos, Function.identity());
         this.decorateLogs(worldGenLevel, randomSource, Set.of(blockPos), fallenTreeConfiguration.stumpDecorators);
     }
 
@@ -98,7 +98,7 @@ public class FallenTreeFeature extends Feature<FallenTreeConfiguration> {
         Set<BlockPos> set = new HashSet<>();
 
         for (int j = 0; j < i; j++) {
-            set.add(placeLogBlock(fallenTreeConfiguration, worldGenLevel, randomSource, mutableBlockPos, getSidewaysStateModifier(direction)));
+            set.add(this.placeLogBlock(fallenTreeConfiguration, worldGenLevel, randomSource, mutableBlockPos, getSidewaysStateModifier(direction)));
             mutableBlockPos.move(direction);
         }
 
@@ -113,14 +113,15 @@ public class FallenTreeFeature extends Feature<FallenTreeConfiguration> {
         return levelAccessor.getBlockState(blockPos.below()).isFaceSturdy(levelAccessor, blockPos, Direction.UP);
     }
 
-    private static BlockPos placeLogBlock(
+    private BlockPos placeLogBlock(
         FallenTreeConfiguration fallenTreeConfiguration,
         WorldGenLevel worldGenLevel,
         RandomSource randomSource,
         BlockPos.MutableBlockPos mutableBlockPos,
         Function<BlockState, BlockState> function
     ) {
-        worldGenLevel.setBlock(mutableBlockPos, function.apply(fallenTreeConfiguration.trunkProvider.getState(randomSource, mutableBlockPos)), 19);
+        worldGenLevel.setBlock(mutableBlockPos, function.apply(fallenTreeConfiguration.trunkProvider.getState(randomSource, mutableBlockPos)), 3);
+        this.markAboveForPostProcessing(worldGenLevel, mutableBlockPos);
         return mutableBlockPos.immutable();
     }
 

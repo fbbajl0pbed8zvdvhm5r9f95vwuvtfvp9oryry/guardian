@@ -1176,9 +1176,17 @@ public abstract class RenderType extends RenderStateShard {
 
             try (meshData) {
                 GpuBuffer gpuBuffer = renderPipeline.getVertexFormat().uploadImmediateVertexBuffer(meshData.vertexBuffer());
-                GpuBuffer gpuBuffer2 = meshData.indexBuffer() == null
-                    ? null
-                    : renderPipeline.getVertexFormat().uploadImmediateIndexBuffer(meshData.indexBuffer());
+                GpuBuffer gpuBuffer2;
+                VertexFormat.IndexType indexType;
+                if (meshData.indexBuffer() == null) {
+                    RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(meshData.drawState().mode());
+                    gpuBuffer2 = autoStorageIndexBuffer.getBuffer(meshData.drawState().indexCount());
+                    indexType = autoStorageIndexBuffer.type();
+                } else {
+                    gpuBuffer2 = renderPipeline.getVertexFormat().uploadImmediateIndexBuffer(meshData.indexBuffer());
+                    indexType = meshData.drawState().indexType();
+                }
+
                 RenderTarget renderTarget = this.state.outputState.getRenderTarget();
 
                 try (RenderPass renderPass = RenderSystem.getDevice()
@@ -1202,13 +1210,7 @@ public abstract class RenderType extends RenderStateShard {
                         }
                     }
 
-                    if (gpuBuffer2 != null) {
-                        renderPass.setIndexBuffer(gpuBuffer2, meshData.drawState().indexType());
-                    } else {
-                        RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(meshData.drawState().mode());
-                        renderPass.setIndexBuffer(autoStorageIndexBuffer.getBuffer(meshData.drawState().indexCount()), autoStorageIndexBuffer.type());
-                    }
-
+                    renderPass.setIndexBuffer(gpuBuffer2, indexType);
                     renderPass.drawIndexed(0, meshData.drawState().indexCount());
                 }
             }

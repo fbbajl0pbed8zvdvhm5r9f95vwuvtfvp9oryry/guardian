@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentPatch;
@@ -26,6 +27,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.slf4j.Logger;
@@ -58,8 +60,19 @@ public abstract class BlockEntity {
         return this.type.isValid(blockState);
     }
 
-    public static BlockPos getPosFromTag(CompoundTag compoundTag) {
-        return new BlockPos(compoundTag.getIntOr("x", 0), compoundTag.getIntOr("y", 0), compoundTag.getIntOr("z", 0));
+    public static BlockPos getPosFromTag(ChunkPos chunkPos, CompoundTag compoundTag) {
+        int i = compoundTag.getIntOr("x", 0);
+        int j = compoundTag.getIntOr("y", 0);
+        int k = compoundTag.getIntOr("z", 0);
+        int l = SectionPos.blockToSectionCoord(i);
+        int m = SectionPos.blockToSectionCoord(k);
+        if (l != chunkPos.x || m != chunkPos.z) {
+            LOGGER.warn("Block entity {} found in a wrong chunk, expected position from chunk {}", compoundTag, chunkPos);
+            i = chunkPos.getBlockX(SectionPos.sectionRelative(i));
+            k = chunkPos.getBlockZ(SectionPos.sectionRelative(k));
+        }
+
+        return new BlockPos(i, j, k);
     }
 
     @Nullable
@@ -149,11 +162,7 @@ public abstract class BlockEntity {
         try {
             blockEntity = blockEntityType.create(blockPos, blockState);
         } catch (Throwable throwable) {
-            LOGGER.error("Failed to create block entity {}", blockEntityType, throwable);
-            return null;
-        }
-
-        if (blockEntity == null) {
+            LOGGER.error("Failed to create block entity {} for block {} at position {} ", blockEntityType, blockPos, blockState, throwable);
             return null;
         }
 
@@ -161,7 +170,7 @@ public abstract class BlockEntity {
             blockEntity.loadWithComponents(compoundTag, provider);
             return blockEntity;
         } catch (Throwable throwable2) {
-            LOGGER.error("Failed to load data for block entity {}", blockEntityType, throwable2);
+            LOGGER.error("Failed to load data for block entity {} for block {} at position {}", blockEntityType, blockPos, blockState, throwable2);
             return null;
         }
     }
@@ -220,9 +229,12 @@ public abstract class BlockEntity {
 
     public void fillCrashReportCategory(CrashReportCategory crashReportCategory) {
         crashReportCategory.setDetail("Name", this::getNameForReporting);
-        if (this.level != null) {
-            CrashReportCategory.populateBlockDetails(crashReportCategory, this.level, this.worldPosition, this.getBlockState());
-            CrashReportCategory.populateBlockDetails(crashReportCategory, this.level, this.worldPosition, this.level.getBlockState(this.worldPosition));
+        crashReportCategory.setDetail("Cached block", this.getBlockState()::toString);
+        if (this.level == null) {
+            crashReportCategory.setDetail("Block location", () -> this.worldPosition + " (world missing)");
+        } else {
+            crashReportCategory.setDetail("Actual block", this.level.getBlockState(this.worldPosition)::toString);
+            CrashReportCategory.populateBlockLocationDetails(crashReportCategory, this.level, this.worldPosition);
         }
     }
 

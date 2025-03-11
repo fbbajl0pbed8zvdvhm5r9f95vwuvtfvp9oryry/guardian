@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.MapRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.entity.state.ItemFrameRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
@@ -73,18 +74,16 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T, It
             BlockStateModel blockStateModel = this.blockRenderer.getBlockModel(blockState);
             poseStack.pushPose();
             poseStack.translate(-0.5F, -0.5F, -0.5F);
-            this.blockRenderer
-                .getModelRenderer()
-                .renderModel(
-                    poseStack.last(),
-                    multiBufferSource.getBuffer(RenderType.entitySolidZOffsetForward(TextureAtlas.LOCATION_BLOCKS)),
-                    blockStateModel,
-                    1.0F,
-                    1.0F,
-                    1.0F,
-                    i,
-                    OverlayTexture.NO_OVERLAY
-                );
+            ModelBlockRenderer.renderModel(
+                poseStack.last(),
+                multiBufferSource.getBuffer(RenderType.entitySolidZOffsetForward(TextureAtlas.LOCATION_BLOCKS)),
+                blockStateModel,
+                1.0F,
+                1.0F,
+                1.0F,
+                i,
+                OverlayTexture.NO_OVERLAY
+            );
             poseStack.popPose();
         }
 

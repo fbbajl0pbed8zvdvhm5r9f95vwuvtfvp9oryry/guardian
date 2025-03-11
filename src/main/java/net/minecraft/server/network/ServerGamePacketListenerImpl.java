@@ -46,6 +46,7 @@ import net.minecraft.gametest.framework.GameTestInstance;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.DisconnectionDetails;
+import net.minecraft.network.HashedStack;
 import net.minecraft.network.TickablePacketListener;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
@@ -77,6 +78,7 @@ import net.minecraft.network.protocol.game.ClientboundStartConfigurationPacket;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.network.protocol.game.ClientboundTagQueryPacket;
 import net.minecraft.network.protocol.game.ClientboundTestInstanceBlockStatus;
+import net.minecraft.network.protocol.game.GameProtocols;
 import net.minecraft.network.protocol.game.ServerGamePacketListener;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundBlockEntityTagQueryPacket;
@@ -204,7 +206,8 @@ import org.slf4j.Logger;
 
 public class ServerGamePacketListenerImpl
     extends ServerCommonPacketListenerImpl
-    implements ServerGamePacketListener,
+    implements GameProtocols.Context,
+    ServerGamePacketListener,
     ServerPlayerConnection,
     TickablePacketListener {
     static final Logger LOGGER = LogUtils.getLogger();
@@ -249,6 +252,7 @@ public class ServerGamePacketListenerImpl
     private RemoteChatSession chatSession;
     private SignedMessageChain.Decoder signedMessageDecoder;
     private final LastSeenMessagesValidator lastSeenMessages = new LastSeenMessagesValidator(20);
+    private int nextChatIndex;
     private final MessageSignatureCache messageSignatureCache = MessageSignatureCache.createDefault();
     private final FutureChain chatMessageChain;
     private boolean waitingForSwitchToConfig;
@@ -1553,13 +1557,17 @@ public class ServerGamePacketListenerImpl
 
     private Optional<LastSeenMessages> unpackAndApplyLastSeen(LastSeenMessages.Update update) {
         synchronized (this.lastSeenMessages) {
-            Optional<LastSeenMessages> optional = this.lastSeenMessages.applyUpdate(update);
-            if (optional.isEmpty()) {
-                LOGGER.warn("Failed to validate message acknowledgements from {}", this.player.getName().getString());
+            Optional var10000;
+            try {
+                LastSeenMessages lastSeenMessages = this.lastSeenMessages.applyUpdate(update);
+                var10000 = Optional.of(lastSeenMessages);
+            } catch (LastSeenMessagesValidator.ValidationException validationException) {
+                LOGGER.error("Failed to validate message acknowledgements from {}: {}", this.player.getName().getString(), validationException.getMessage());
                 this.disconnect(CHAT_VALIDATION_FAILED);
+                return Optional.empty();
             }
 
-            return optional;
+            return var10000;
         }
     }
 
@@ -1597,8 +1605,12 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleChatAck(ServerboundChatAckPacket serverboundChatAckPacket) {
         synchronized (this.lastSeenMessages) {
-            if (!this.lastSeenMessages.applyOffset(serverboundChatAckPacket.offset())) {
-                LOGGER.warn("Failed to validate message acknowledgements from {}", this.player.getName().getString());
+            try {
+                this.lastSeenMessages.applyOffset(serverboundChatAckPacket.offset());
+            } catch (LastSeenMessagesValidator.ValidationException validationException) {
+                LOGGER.error(
+                    "Failed to validate message acknowledgement offset from {}: {}", this.player.getName().getString(), validationException.getMessage()
+                );
                 this.disconnect(CHAT_VALIDATION_FAILED);
             }
         }
@@ -1664,7 +1676,19 @@ public class ServerGamePacketListenerImpl
         }
     }
 
-    public void addPendingMessage(PlayerChatMessage playerChatMessage) {
+    public void sendPlayerChatMessage(PlayerChatMessage playerChatMessage, ChatType.Bound bound) {
+        this.send(
+            new ClientboundPlayerChatPacket(
+                this.nextChatIndex++,
+                playerChatMessage.link().sender(),
+                playerChatMessage.link().index(),
+                playerChatMessage.signature(),
+                playerChatMessage.signedBody().pack(this.messageSignatureCache),
+                playerChatMessage.unsignedContent(),
+                playerChatMessage.filterMask(),
+                bound
+            )
+        );
         MessageSignature messageSignature = playerChatMessage.signature();
         if (messageSignature != null) {
             this.messageSignatureCache.push(playerChatMessage.signedBody(), playerChatMessage.signature());
@@ -1678,21 +1702,6 @@ public class ServerGamePacketListenerImpl
                 this.disconnect(Component.translatable("multiplayer.disconnect.too_many_pending_chats"));
             }
         }
-    }
-
-    public void sendPlayerChatMessage(PlayerChatMessage playerChatMessage, ChatType.Bound bound) {
-        this.send(
-            new ClientboundPlayerChatPacket(
-                playerChatMessage.link().sender(),
-                playerChatMessage.link().index(),
-                playerChatMessage.signature(),
-                playerChatMessage.signedBody().pack(this.messageSignatureCache),
-                playerChatMessage.unsignedContent(),
-                playerChatMessage.filterMask(),
-                bound
-            )
-        );
-        this.addPendingMessage(playerChatMessage);
     }
 
     public void sendDisguisedChatMessage(Component component, ChatType.Bound bound) {
@@ -1823,29 +1832,27 @@ public class ServerGamePacketListenerImpl
     public void handleContainerClick(ServerboundContainerClickPacket serverboundContainerClickPacket) {
         PacketUtils.ensureRunningOnSameThread(serverboundContainerClickPacket, this, this.player.serverLevel());
         this.player.resetLastActionTime();
-        if (this.player.containerMenu.containerId == serverboundContainerClickPacket.getContainerId()) {
+        if (this.player.containerMenu.containerId == serverboundContainerClickPacket.containerId()) {
             if (this.player.isSpectator()) {
                 this.player.containerMenu.sendAllDataToRemote();
             } else if (!this.player.containerMenu.stillValid(this.player)) {
                 LOGGER.debug("Player {} interacted with invalid menu {}", this.player, this.player.containerMenu);
             } else {
-                int i = serverboundContainerClickPacket.getSlotNum();
+                int i = serverboundContainerClickPacket.slotNum();
                 if (!this.player.containerMenu.isValidSlotIndex(i)) {
                     LOGGER.debug(
                         "Player {} clicked invalid slot index: {}, available slots: {}", this.player.getName(), i, this.player.containerMenu.slots.size()
                     );
                 } else {
-                    boolean bl = serverboundContainerClickPacket.getStateId() != this.player.containerMenu.getStateId();
+                    boolean bl = serverboundContainerClickPacket.stateId() != this.player.containerMenu.getStateId();
                     this.player.containerMenu.suppressRemoteUpdates();
-                    this.player
-                        .containerMenu
-                        .clicked(i, serverboundContainerClickPacket.getButtonNum(), serverboundContainerClickPacket.getClickType(), this.player);
+                    this.player.containerMenu.clicked(i, serverboundContainerClickPacket.buttonNum(), serverboundContainerClickPacket.clickType(), this.player);
 
-                    for (Entry<ItemStack> entry : Int2ObjectMaps.fastIterable(serverboundContainerClickPacket.getChangedSlots())) {
-                        this.player.containerMenu.setRemoteSlotNoCopy(entry.getIntKey(), entry.getValue());
+                    for (Entry<HashedStack> entry : Int2ObjectMaps.fastIterable(serverboundContainerClickPacket.changedSlots())) {
+                        this.player.containerMenu.setRemoteSlotUnsafe(entry.getIntKey(), entry.getValue());
                     }
 
-                    this.player.containerMenu.setRemoteCarried(serverboundContainerClickPacket.getCarriedItem());
+                    this.player.containerMenu.setRemoteCarried(serverboundContainerClickPacket.carriedItem());
                     this.player.containerMenu.resumeRemoteUpdates();
                     if (bl) {
                         this.player.containerMenu.broadcastFullState();
@@ -2076,6 +2083,11 @@ public class ServerGamePacketListenerImpl
 
         this.player.setKnownMovement(vec3);
         this.receivedMovementThisTick = true;
+    }
+
+    @Override
+    public boolean hasInfiniteMaterials() {
+        return this.player.hasInfiniteMaterials();
     }
 
     @Override

@@ -7,8 +7,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.JavaOps;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
@@ -19,6 +17,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.RegistryOps;
@@ -34,7 +33,7 @@ public class ParticleArgument implements ArgumentType<ParticleOptions> {
         object -> Component.translatableEscape("particle.invalidOptions", object)
     );
     private final HolderLookup.Provider registries;
-    private static final TagParser<Object> JAVA_OPS_PARSER = TagParser.create(JavaOps.INSTANCE);
+    private static final TagParser<?> VALUE_PARSER = TagParser.create(NbtOps.INSTANCE);
 
     public ParticleArgument(CommandBuildContext commandBuildContext) {
         this.registries = commandBuildContext;
@@ -59,7 +58,7 @@ public class ParticleArgument implements ArgumentType<ParticleOptions> {
 
     public static ParticleOptions readParticle(StringReader stringReader, HolderLookup.Provider provider) throws CommandSyntaxException {
         ParticleType<?> particleType = readParticleType(stringReader, provider.lookupOrThrow(Registries.PARTICLE_TYPE));
-        return readParticle(JavaOps.INSTANCE, JAVA_OPS_PARSER, stringReader, (ParticleType<ParticleOptions>)particleType, provider);
+        return readParticle(VALUE_PARSER, stringReader, (ParticleType<ParticleOptions>)particleType, provider);
     }
 
     private static ParticleType<?> readParticleType(StringReader stringReader, HolderLookup<ParticleType<?>> holderLookup) throws CommandSyntaxException {
@@ -69,9 +68,9 @@ public class ParticleArgument implements ArgumentType<ParticleOptions> {
     }
 
     private static <T extends ParticleOptions, O> T readParticle(
-        DynamicOps<O> dynamicOps, TagParser<O> tagParser, StringReader stringReader, ParticleType<T> particleType, HolderLookup.Provider provider
+        TagParser<O> tagParser, StringReader stringReader, ParticleType<T> particleType, HolderLookup.Provider provider
     ) throws CommandSyntaxException {
-        RegistryOps<O> registryOps = provider.createSerializationContext(dynamicOps);
+        RegistryOps<O> registryOps = provider.createSerializationContext(tagParser.getOps());
         O object;
         if (stringReader.canRead() && stringReader.peek() == '{') {
             object = tagParser.parseAsArgument(stringReader);

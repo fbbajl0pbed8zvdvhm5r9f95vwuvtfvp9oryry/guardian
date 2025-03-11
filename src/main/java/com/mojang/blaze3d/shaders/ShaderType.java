@@ -1,5 +1,6 @@
 package com.mojang.blaze3d.shaders;
 
+import com.mojang.blaze3d.DontObfuscate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -7,6 +8,7 @@ import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
+@DontObfuscate
 public enum ShaderType {
     VERTEX("vertex", ".vsh"),
     FRAGMENT("fragment", ".fsh");

@@ -56,14 +56,15 @@ public class CubeMap {
         RenderTarget renderTarget = Minecraft.getInstance().getMainRenderTarget();
         GpuTexture gpuTexture = renderTarget.getColorTexture();
         GpuTexture gpuTexture2 = renderTarget.getDepthTexture();
+        RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+        GpuBuffer gpuBuffer = autoStorageIndexBuffer.getBuffer(36);
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
                 .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
-            RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
             renderPass.setPipeline(renderPipeline);
             renderPass.setVertexBuffer(0, this.cubeMapBuffer);
-            renderPass.setIndexBuffer(autoStorageIndexBuffer.getBuffer(36), autoStorageIndexBuffer.type());
+            renderPass.setIndexBuffer(gpuBuffer, autoStorageIndexBuffer.type());
 
             for (int j = 0; j < 4; j++) {
                 matrix4fStack.pushMatrix();

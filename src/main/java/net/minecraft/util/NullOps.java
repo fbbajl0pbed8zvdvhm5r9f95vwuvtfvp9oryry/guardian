@@ -3,6 +3,7 @@ package net.minecraft.util;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.ListBuilder;
 import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
 import com.mojang.serialization.RecordBuilder.AbstractUniversalBuilder;
@@ -171,8 +172,31 @@ public class NullOps implements DynamicOps<Unit> {
     }
 
     @Override
+    public ListBuilder<Unit> listBuilder() {
+        return new NullOps.NullListBuilder(this);
+    }
+
+    @Override
     public String toString() {
         return "Null";
+    }
+
+    static final class NullListBuilder extends AbstractListBuilder<Unit, Unit> {
+        public NullListBuilder(DynamicOps<Unit> dynamicOps) {
+            super(dynamicOps);
+        }
+
+        protected Unit initBuilder() {
+            return Unit.INSTANCE;
+        }
+
+        protected Unit append(Unit unit, Unit unit2) {
+            return unit;
+        }
+
+        protected DataResult<Unit> build(Unit unit, Unit unit2) {
+            return DataResult.success(unit);
+        }
     }
 
     static final class NullMapBuilder extends AbstractUniversalBuilder<Unit, Unit> {

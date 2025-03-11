@@ -33,14 +33,20 @@ public class TagParser<T> {
             CompoundTag::toString
         );
     public static final Codec<CompoundTag> LENIENT_CODEC = Codec.withAlternative(FLATTENED_CODEC, CompoundTag.CODEC);
+    private final DynamicOps<T> ops;
     private final Grammar<T> grammar;
 
-    public TagParser(Grammar<T> grammar) {
+    private TagParser(DynamicOps<T> dynamicOps, Grammar<T> grammar) {
+        this.ops = dynamicOps;
         this.grammar = grammar;
     }
 
+    public DynamicOps<T> getOps() {
+        return this.ops;
+    }
+
     public static <T> TagParser<T> create(DynamicOps<T> dynamicOps) {
-        return new TagParser<>(SnbtGrammar.createParser(dynamicOps));
+        return new TagParser<>(dynamicOps, SnbtGrammar.createParser(dynamicOps));
     }
 
     private static CompoundTag castToCompoundOrThrow(StringReader stringReader, Tag tag) throws CommandSyntaxException {

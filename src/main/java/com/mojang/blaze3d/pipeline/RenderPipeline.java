@@ -1,5 +1,6 @@
 package com.mojang.blaze3d.pipeline;
 
+import com.mojang.blaze3d.DontObfuscate;
 import com.mojang.blaze3d.platform.DepthTestFunction;
 import com.mojang.blaze3d.platform.LogicOp;
 import com.mojang.blaze3d.platform.PolygonMode;
@@ -17,6 +18,7 @@ import net.minecraft.client.renderer.ShaderDefines;
 import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
+@DontObfuscate
 public class RenderPipeline {
     private final ResourceLocation location;
     private final ResourceLocation vertexShader;
@@ -172,6 +174,7 @@ public class RenderPipeline {
     }
 
     @Environment(EnvType.CLIENT)
+    @DontObfuscate
     public static class Builder {
         private Optional<ResourceLocation> location = Optional.empty();
         private Optional<ResourceLocation> fragmentShader = Optional.empty();
@@ -462,6 +465,7 @@ public class RenderPipeline {
     }
 
     @Environment(EnvType.CLIENT)
+    @DontObfuscate
     public record Snippet(
         Optional<ResourceLocation> vertexShader,
         Optional<ResourceLocation> fragmentShader,
@@ -482,6 +486,7 @@ public class RenderPipeline {
     }
 
     @Environment(EnvType.CLIENT)
+    @DontObfuscate
     public record UniformDescription(String name, UniformType type) {
     }
 }

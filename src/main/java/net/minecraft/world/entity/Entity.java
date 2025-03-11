@@ -783,7 +783,9 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     }
 
     public void removeLatestMovementRecordingBatch() {
-        this.movementThisTick.removeLast();
+        if (!this.movementThisTick.isEmpty()) {
+            this.movementThisTick.removeLast();
+        }
     }
 
     protected void applyEffectsFromBlocks(Vec3 vec3, Vec3 vec32) {
@@ -802,6 +804,10 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             boolean bl2 = this.isFreezing();
             this.checkInsideBlocks(list, this.insideEffectCollector);
             this.insideEffectCollector.applyAndClear(this);
+            if (this.isInRain()) {
+                this.clearFire();
+            }
+
             if (bl && !this.isOnFire() || bl2 && !this.isFreezing()) {
                 this.playEntityOnFireExtinguishedSound();
             }

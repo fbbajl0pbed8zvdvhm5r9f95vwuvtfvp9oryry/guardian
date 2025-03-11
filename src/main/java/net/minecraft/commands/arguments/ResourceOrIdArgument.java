@@ -10,7 +10,6 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.JavaOps;
 import java.util.Collection;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -20,6 +19,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.RegistryOps;
@@ -36,7 +36,7 @@ public class ResourceOrIdArgument<T> implements ArgumentType<Holder<T>> {
         object -> Component.translatableEscape("argument.resource_or_id.failed_to_parse", object)
     );
     private static final SimpleCommandExceptionType ERROR_INVALID = new SimpleCommandExceptionType(Component.translatable("argument.resource_or_id.invalid"));
-    private static final TagParser<Object> JAVA_OPS_PARSER = TagParser.create(JavaOps.INSTANCE);
+    private static final TagParser<?> VALUE_PARSER = TagParser.create(NbtOps.INSTANCE);
     private final HolderLookup.Provider registryLookup;
     private final boolean hasRegistry;
     private final Codec<Holder<T>> codec;
@@ -77,8 +77,13 @@ public class ResourceOrIdArgument<T> implements ArgumentType<Holder<T>> {
 
     @Nullable
     public Holder<T> parse(StringReader stringReader) throws CommandSyntaxException {
-        RegistryOps<Object> registryOps = this.registryLookup.createSerializationContext(JavaOps.INSTANCE);
-        Dynamic<?> dynamic = parseInlineOrId(registryOps, JAVA_OPS_PARSER, stringReader);
+        return this.parse(stringReader, VALUE_PARSER);
+    }
+
+    @Nullable
+    private <O> Holder<T> parse(StringReader stringReader, TagParser<O> tagParser) throws CommandSyntaxException {
+        RegistryOps<O> registryOps = this.registryLookup.createSerializationContext(tagParser.getOps());
+        Dynamic<?> dynamic = parseInlineOrId(registryOps, tagParser, stringReader);
         return !this.hasRegistry ? null : this.codec.parse(dynamic).getOrThrow(string -> ERROR_FAILED_TO_PARSE.createWithContext(stringReader, string));
     }
 

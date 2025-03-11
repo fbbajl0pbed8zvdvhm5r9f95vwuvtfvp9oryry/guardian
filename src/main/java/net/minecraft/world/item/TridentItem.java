@@ -85,11 +85,10 @@ public class TridentItem extends Item implements ProjectileItem {
             if (level instanceof ServerLevel serverLevel) {
                 itemStack.hurtWithoutBreaking(1, player);
                 if (f == 0.0F) {
-                    ThrownTrident thrownTrident = Projectile.spawnProjectileFromRotation(ThrownTrident::new, serverLevel, itemStack, player, 0.0F, 2.5F, 1.0F);
+                    ItemStack itemStack2 = itemStack.consumeAndReturn(1, player);
+                    ThrownTrident thrownTrident = Projectile.spawnProjectileFromRotation(ThrownTrident::new, serverLevel, itemStack2, player, 0.0F, 2.5F, 1.0F);
                     if (player.hasInfiniteMaterials()) {
                         thrownTrident.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
-                    } else {
-                        player.getInventory().removeItem(itemStack);
                     }
 
                     level.playSound(null, thrownTrident, holder.value(), SoundSource.PLAYERS, 1.0F, 1.0F);

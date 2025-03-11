@@ -130,28 +130,10 @@ public final class ItemStack implements DataComponentHolder {
     public static final Codec<ItemStack> OPTIONAL_CODEC = ExtraCodecs.optionalEmptyMap(CODEC)
         .xmap(optional -> optional.orElse(ItemStack.EMPTY), itemStack -> itemStack.isEmpty() ? Optional.empty() : Optional.of(itemStack));
     public static final Codec<ItemStack> SIMPLE_ITEM_CODEC = Item.CODEC.xmap(ItemStack::new, ItemStack::getItemHolder);
-    public static final StreamCodec<RegistryFriendlyByteBuf, ItemStack> OPTIONAL_STREAM_CODEC = new StreamCodec<RegistryFriendlyByteBuf, ItemStack>() {
-        public ItemStack decode(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-            int i = registryFriendlyByteBuf.readVarInt();
-            if (i <= 0) {
-                return ItemStack.EMPTY;
-            }
-
-            Holder<Item> holder = Item.STREAM_CODEC.decode(registryFriendlyByteBuf);
-            DataComponentPatch dataComponentPatch = DataComponentPatch.STREAM_CODEC.decode(registryFriendlyByteBuf);
-            return new ItemStack(holder, i, dataComponentPatch);
-        }
-
-        public void encode(RegistryFriendlyByteBuf registryFriendlyByteBuf, ItemStack itemStack) {
-            if (itemStack.isEmpty()) {
-                registryFriendlyByteBuf.writeVarInt(0);
-            } else {
-                registryFriendlyByteBuf.writeVarInt(itemStack.getCount());
-                Item.STREAM_CODEC.encode(registryFriendlyByteBuf, itemStack.getItemHolder());
-                DataComponentPatch.STREAM_CODEC.encode(registryFriendlyByteBuf, itemStack.components.asPatch());
-            }
-        }
-    };
+    public static final StreamCodec<RegistryFriendlyByteBuf, ItemStack> OPTIONAL_STREAM_CODEC = createOptionalStreamCodec(DataComponentPatch.STREAM_CODEC);
+    public static final StreamCodec<RegistryFriendlyByteBuf, ItemStack> OPTIONAL_UNTRUSTED_STREAM_CODEC = createOptionalStreamCodec(
+        DataComponentPatch.DELIMITED_STREAM_CODEC
+    );
     public static final StreamCodec<RegistryFriendlyByteBuf, ItemStack> STREAM_CODEC = new StreamCodec<RegistryFriendlyByteBuf, ItemStack>() {
         public ItemStack decode(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
             ItemStack itemStack = ItemStack.OPTIONAL_STREAM_CODEC.decode(registryFriendlyByteBuf);
@@ -194,6 +176,33 @@ public final class ItemStack implements DataComponentHolder {
                 ? DataResult.error(() -> "Item stack with stack size of " + itemStack.getCount() + " was larger than maximum: " + itemStack.getMaxStackSize())
                 : DataResult.success(itemStack);
         }
+    }
+
+    private static StreamCodec<RegistryFriendlyByteBuf, ItemStack> createOptionalStreamCodec(
+        final StreamCodec<RegistryFriendlyByteBuf, DataComponentPatch> streamCodec
+    ) {
+        return new StreamCodec<RegistryFriendlyByteBuf, ItemStack>() {
+            public ItemStack decode(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
+                int i = registryFriendlyByteBuf.readVarInt();
+                if (i <= 0) {
+                    return ItemStack.EMPTY;
+                }
+
+                Holder<Item> holder = Item.STREAM_CODEC.decode(registryFriendlyByteBuf);
+                DataComponentPatch dataComponentPatch = streamCodec.decode(registryFriendlyByteBuf);
+                return new ItemStack(holder, i, dataComponentPatch);
+            }
+
+            public void encode(RegistryFriendlyByteBuf registryFriendlyByteBuf, ItemStack itemStack) {
+                if (itemStack.isEmpty()) {
+                    registryFriendlyByteBuf.writeVarInt(0);
+                } else {
+                    registryFriendlyByteBuf.writeVarInt(itemStack.getCount());
+                    Item.STREAM_CODEC.encode(registryFriendlyByteBuf, itemStack.getItemHolder());
+                    streamCodec.encode(registryFriendlyByteBuf, itemStack.components.asPatch());
+                }
+            }
+        };
     }
 
     public static StreamCodec<RegistryFriendlyByteBuf, ItemStack> validatedStreamCodec(final StreamCodec<RegistryFriendlyByteBuf, ItemStack> streamCodec) {

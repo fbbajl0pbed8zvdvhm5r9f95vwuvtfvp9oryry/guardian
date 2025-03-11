@@ -103,7 +103,7 @@ public class GlRenderPass implements RenderPass {
     }
 
     @Override
-    public void setIndexBuffer(GpuBuffer gpuBuffer, VertexFormat.IndexType indexType) {
+    public void setIndexBuffer(@Nullable GpuBuffer gpuBuffer, VertexFormat.IndexType indexType) {
         this.indexBuffer = gpuBuffer;
         this.indexType = indexType;
     }
@@ -118,12 +118,12 @@ public class GlRenderPass implements RenderPass {
     }
 
     @Override
-    public void drawMultipleIndexed(Collection<RenderPass.Draw> collection) {
+    public void drawMultipleIndexed(Collection<RenderPass.Draw> collection, @Nullable GpuBuffer gpuBuffer, @Nullable VertexFormat.IndexType indexType) {
         if (this.closed) {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
-        this.encoder.executeDrawMultiple(this, collection);
+        this.encoder.executeDrawMultiple(this, collection, gpuBuffer, indexType);
     }
 
     @Override

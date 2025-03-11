@@ -945,6 +945,47 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         ObjectListIterator<SectionRenderDispatcher.RenderSection> objectListIterator = this.visibleSections.listIterator(bl ? 0 : this.visibleSections.size());
         renderType.setupRenderState();
         RenderPipeline renderPipeline = renderType.getRenderPipeline();
+        ArrayList<RenderPass.Draw> arrayList = new ArrayList<>();
+        RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(renderType.mode());
+        int i = 0;
+
+        while (bl ? objectListIterator.hasNext() : objectListIterator.hasPrevious()) {
+            SectionRenderDispatcher.RenderSection renderSection = bl ? objectListIterator.next() : objectListIterator.previous();
+            SectionRenderDispatcher.SectionBuffers sectionBuffers = renderSection.getBuffers(renderType);
+            if (!renderSection.getCompiled().isEmpty(renderType) && sectionBuffers != null) {
+                GpuBuffer gpuBuffer;
+                VertexFormat.IndexType indexType;
+                if (sectionBuffers.getIndexBuffer() == null) {
+                    if (sectionBuffers.getIndexCount() > i) {
+                        i = sectionBuffers.getIndexCount();
+                    }
+
+                    gpuBuffer = null;
+                    indexType = null;
+                } else {
+                    gpuBuffer = sectionBuffers.getIndexBuffer();
+                    indexType = sectionBuffers.getIndexType();
+                }
+
+                BlockPos blockPos = renderSection.getRenderOrigin();
+                arrayList.add(
+                    new RenderPass.Draw(
+                        0,
+                        sectionBuffers.getVertexBuffer(),
+                        gpuBuffer,
+                        indexType,
+                        0,
+                        sectionBuffers.getIndexCount(),
+                        uniformUploader -> uniformUploader.upload(
+                            "ModelOffset", (float)(blockPos.getX() - d), (float)(blockPos.getY() - e), (float)(blockPos.getZ() - f)
+                        )
+                    )
+                );
+            }
+        }
+
+        GpuBuffer gpuBuffer3 = i == 0 ? null : autoStorageIndexBuffer.getBuffer(i);
+        VertexFormat.IndexType indexType3 = i == 0 ? null : autoStorageIndexBuffer.type();
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
@@ -953,48 +994,14 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 )) {
             renderPass.setPipeline(renderPipeline);
 
-            for (int i = 0; i < 12; i++) {
-                GpuTexture gpuTexture = RenderSystem.getShaderTexture(i);
+            for (int j = 0; j < 12; j++) {
+                GpuTexture gpuTexture = RenderSystem.getShaderTexture(j);
                 if (gpuTexture != null) {
-                    renderPass.bindSampler("Sampler" + i, gpuTexture);
+                    renderPass.bindSampler("Sampler" + j, gpuTexture);
                 }
             }
 
-            ArrayList<RenderPass.Draw> arrayList = new ArrayList<>();
-
-            while (bl ? objectListIterator.hasNext() : objectListIterator.hasPrevious()) {
-                SectionRenderDispatcher.RenderSection renderSection = bl ? objectListIterator.next() : objectListIterator.previous();
-                SectionRenderDispatcher.SectionBuffers sectionBuffers = renderSection.getBuffers(renderType);
-                if (!renderSection.getCompiled().isEmpty(renderType) && sectionBuffers != null) {
-                    GpuBuffer gpuBuffer;
-                    VertexFormat.IndexType indexType;
-                    if (sectionBuffers.getIndexBuffer() == null) {
-                        RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(renderType.mode());
-                        gpuBuffer = autoStorageIndexBuffer.getBuffer(sectionBuffers.getIndexCount());
-                        indexType = autoStorageIndexBuffer.type();
-                    } else {
-                        gpuBuffer = sectionBuffers.getIndexBuffer();
-                        indexType = sectionBuffers.getIndexType();
-                    }
-
-                    BlockPos blockPos = renderSection.getRenderOrigin();
-                    arrayList.add(
-                        new RenderPass.Draw(
-                            0,
-                            sectionBuffers.getVertexBuffer(),
-                            gpuBuffer,
-                            indexType,
-                            0,
-                            sectionBuffers.getIndexCount(),
-                            uniformUploader -> uniformUploader.upload(
-                                "ModelOffset", (float)(blockPos.getX() - d), (float)(blockPos.getY() - e), (float)(blockPos.getZ() - f)
-                            )
-                        )
-                    );
-                }
-            }
-
-            renderPass.drawMultipleIndexed(arrayList);
+            renderPass.drawMultipleIndexed(arrayList, gpuBuffer3, indexType3);
         }
 
         zone.close();

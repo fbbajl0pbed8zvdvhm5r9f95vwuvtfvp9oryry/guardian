@@ -53,9 +53,17 @@ public record MessageSignature(byte[] bytes) {
         return Base64.getEncoder().encodeToString(this.bytes);
     }
 
+    public static String describe(@Nullable MessageSignature messageSignature) {
+        return messageSignature == null ? "<no signature>" : messageSignature.toString();
+    }
+
     public MessageSignature.Packed pack(MessageSignatureCache messageSignatureCache) {
         int i = messageSignatureCache.pack(this);
         return i != -1 ? new MessageSignature.Packed(i) : new MessageSignature.Packed(this);
+    }
+
+    public int checksum() {
+        return Arrays.hashCode(this.bytes);
     }
 
     public record Packed(int id, @Nullable MessageSignature fullSignature) {

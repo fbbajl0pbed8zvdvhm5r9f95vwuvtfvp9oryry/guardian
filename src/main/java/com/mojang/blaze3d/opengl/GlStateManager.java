@@ -1,7 +1,8 @@
-package com.mojang.blaze3d.platform;
+package com.mojang.blaze3d.opengl;
 
 import com.google.common.base.Charsets;
 import com.mojang.blaze3d.DontObfuscate;
+import com.mojang.blaze3d.platform.MacosUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.jtracy.Plot;
 import com.mojang.jtracy.TracyClient;
@@ -13,8 +14,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
-import org.joml.Matrix4f;
-import org.joml.Vector3f;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
@@ -36,7 +35,6 @@ public class GlStateManager {
     private static int numTextures = 0;
     private static final Plot PLOT_BUFFERS = TracyClient.createPlot("GPU Buffers");
     private static int numBuffers = 0;
-    public static final int TEXTURE_COUNT = 12;
     private static final GlStateManager.BlendState BLEND = new GlStateManager.BlendState();
     private static final GlStateManager.DepthState DEPTH = new GlStateManager.DepthState();
     private static final GlStateManager.CullState CULL = new GlStateManager.CullState();
@@ -48,6 +46,8 @@ public class GlStateManager {
         .mapToObj(i -> new GlStateManager.TextureState())
         .toArray(GlStateManager.TextureState[]::new);
     private static final GlStateManager.ColorMask COLOR_MASK = new GlStateManager.ColorMask();
+    private static int readFbo;
+    private static int writeFbo;
 
     public static void _disableScissorTest() {
         RenderSystem.assertOnRenderThread();
@@ -290,7 +290,23 @@ public class GlStateManager {
     }
 
     public static void _glBindFramebuffer(int i, int j) {
-        GL30.glBindFramebuffer(i, j);
+        if ((i == 36008 || i == 36160) && readFbo != j) {
+            GL30.glBindFramebuffer(36008, j);
+            readFbo = j;
+        }
+
+        if ((i == 36009 || i == 36160) && writeFbo != j) {
+            GL30.glBindFramebuffer(36009, j);
+            writeFbo = j;
+        }
+    }
+
+    public static int getFrameBuffer(int i) {
+        if (i == 36008) {
+            return readFbo;
+        } else {
+            return i == 36009 ? writeFbo : 0;
+        }
     }
 
     public static void _glBlitFrameBuffer(int i, int j, int k, int l, int m, int n, int o, int p, int q, int r) {
@@ -331,26 +347,6 @@ public class GlStateManager {
     public static String glGetProgramInfoLog(int i, int j) {
         RenderSystem.assertOnRenderThread();
         return GL20.glGetProgramInfoLog(i, j);
-    }
-
-    public static void setupLevelDiffuseLighting(Vector3f vector3f, Vector3f vector3f2, Matrix4f matrix4f) {
-        RenderSystem.assertOnRenderThread();
-        RenderSystem.setShaderLights(matrix4f.transformDirection(vector3f, new Vector3f()), matrix4f.transformDirection(vector3f2, new Vector3f()));
-    }
-
-    public static void setupGuiFlatDiffuseLighting(Vector3f vector3f, Vector3f vector3f2) {
-        RenderSystem.assertOnRenderThread();
-        Matrix4f matrix4f = new Matrix4f().rotationY((float) (-Math.PI / 8)).rotateX((float) (Math.PI * 3.0 / 4.0));
-        setupLevelDiffuseLighting(vector3f, vector3f2, matrix4f);
-    }
-
-    public static void setupGui3DDiffuseLighting(Vector3f vector3f, Vector3f vector3f2) {
-        RenderSystem.assertOnRenderThread();
-        Matrix4f matrix4f = new Matrix4f()
-            .scaling(1.0F, -1.0F, 1.0F)
-            .rotateYXZ(1.0821041F, 3.2375858F, 0.0F)
-            .rotateYXZ((float) (-Math.PI / 8), (float) (Math.PI * 3.0 / 4.0), 0.0F);
-        setupLevelDiffuseLighting(vector3f, vector3f2, matrix4f);
     }
 
     public static void _enableCull() {

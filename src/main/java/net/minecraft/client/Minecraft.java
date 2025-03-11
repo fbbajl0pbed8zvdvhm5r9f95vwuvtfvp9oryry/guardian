@@ -1170,6 +1170,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
             FreeTypeUtil.destroy();
             Util.shutdownExecutors();
+            RenderSystem.getDevice().close();
         } catch (Throwable throwable) {
             LOGGER.error("Shutdown failure!", throwable);
             throw throwable;

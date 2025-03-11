@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.entity;
 
+import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -10,18 +11,21 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.state.EnderDragonRenderState;
+import net.minecraft.client.renderer.entity.state.HitboxRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.enderdragon.phases.DragonPhaseInstance;
 import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.EndPodiumFeature;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -216,6 +220,32 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
         enderDragonRenderState.distanceToEgg = blockPos.distToCenterSqr(enderDragon.position());
         enderDragonRenderState.partialTicks = enderDragon.isDeadOrDying() ? 0.0F : f;
         enderDragonRenderState.flightHistory.copyFrom(enderDragon.flightHistory);
+    }
+
+    protected void extractAdditionalHitboxes(EnderDragon enderDragon, Builder<HitboxRenderState> builder, float f) {
+        super.extractAdditionalHitboxes(enderDragon, builder, f);
+        double d = -Mth.lerp(f, enderDragon.xOld, enderDragon.getX());
+        double e = -Mth.lerp(f, enderDragon.yOld, enderDragon.getY());
+        double g = -Mth.lerp(f, enderDragon.zOld, enderDragon.getZ());
+
+        for (EnderDragonPart enderDragonPart : enderDragon.getSubEntities()) {
+            AABB aABB = enderDragonPart.getBoundingBox();
+            HitboxRenderState hitboxRenderState = new HitboxRenderState(
+                aABB.minX - enderDragonPart.getX(),
+                aABB.minY - enderDragonPart.getY(),
+                aABB.minZ - enderDragonPart.getZ(),
+                aABB.maxX - enderDragonPart.getX(),
+                aABB.maxY - enderDragonPart.getY(),
+                aABB.maxZ - enderDragonPart.getZ(),
+                (float)(d + Mth.lerp(f, enderDragonPart.xOld, enderDragonPart.getX())),
+                (float)(e + Mth.lerp(f, enderDragonPart.yOld, enderDragonPart.getY())),
+                (float)(g + Mth.lerp(f, enderDragonPart.zOld, enderDragonPart.getZ())),
+                0.25F,
+                1.0F,
+                0.0F
+            );
+            builder.add(hitboxRenderState);
+        }
     }
 
     protected boolean affectedByCulling(EnderDragon enderDragon) {

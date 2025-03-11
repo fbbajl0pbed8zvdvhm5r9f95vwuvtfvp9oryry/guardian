@@ -47,8 +47,7 @@ public class TntBlock extends Block {
     @Override
     protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (!blockState2.is(blockState.getBlock())) {
-            if (level.hasNeighborSignal(blockPos)) {
-                prime(level, blockPos);
+            if (level.hasNeighborSignal(blockPos) && prime(level, blockPos)) {
                 level.removeBlock(blockPos, false);
             }
         }
@@ -56,8 +55,7 @@ public class TntBlock extends Block {
 
     @Override
     protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
-        if (level.hasNeighborSignal(blockPos)) {
-            prime(level, blockPos);
+        if (level.hasNeighborSignal(blockPos) && prime(level, blockPos)) {
             level.removeBlock(blockPos, false);
         }
     }
@@ -134,8 +132,9 @@ public class TntBlock extends Block {
         if (level instanceof ServerLevel serverLevel) {
             BlockPos blockPos = blockHitResult.getBlockPos();
             Entity entity = projectile.getOwner();
-            if (projectile.isOnFire() && projectile.mayInteract(serverLevel, blockPos)) {
-                prime(level, blockPos, entity instanceof LivingEntity ? (LivingEntity)entity : null);
+            if (projectile.isOnFire()
+                && projectile.mayInteract(serverLevel, blockPos)
+                && prime(level, blockPos, entity instanceof LivingEntity ? (LivingEntity)entity : null)) {
                 level.removeBlock(blockPos, false);
             }
         }

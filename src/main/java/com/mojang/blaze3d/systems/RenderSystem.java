@@ -9,7 +9,6 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuFence;
 import com.mojang.blaze3d.opengl.GlDevice;
 import com.mojang.blaze3d.platform.GLX;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.shaders.ShaderType;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -76,6 +75,7 @@ public class RenderSystem {
     private static ProjectionType savedProjectionType = ProjectionType.PERSPECTIVE;
     private static final Matrix4fStack modelViewStack = new Matrix4fStack(16);
     private static Matrix4f textureMatrix = new Matrix4f();
+    public static final int TEXTURE_COUNT = 12;
     private static final GpuTexture[] shaderTextures = new GpuTexture[12];
     private static final float[] shaderColor = new float[]{1.0F, 1.0F, 1.0F, 1.0F};
     private static float shaderGlintAlpha = 1.0F;
@@ -152,11 +152,6 @@ public class RenderSystem {
 
     public static void disableScissor() {
         SCISSOR_STATE.disable();
-    }
-
-    public static void activeTexture(int i) {
-        assertOnRenderThread();
-        GlStateManager._activeTexture(i);
     }
 
     public static void setShaderFog(FogParameters fogParameters) {
@@ -261,12 +256,17 @@ public class RenderSystem {
 
     public static void setupGuiFlatDiffuseLighting(Vector3f vector3f, Vector3f vector3f2) {
         assertOnRenderThread();
-        GlStateManager.setupGuiFlatDiffuseLighting(vector3f, vector3f2);
+        Matrix4f matrix4f = new Matrix4f().rotationY((float) (-Math.PI / 8)).rotateX((float) (Math.PI * 3.0 / 4.0));
+        setShaderLights(matrix4f.transformDirection(vector3f, new Vector3f()), matrix4f.transformDirection(vector3f2, new Vector3f()));
     }
 
     public static void setupGui3DDiffuseLighting(Vector3f vector3f, Vector3f vector3f2) {
         assertOnRenderThread();
-        GlStateManager.setupGui3DDiffuseLighting(vector3f, vector3f2);
+        Matrix4f matrix4f = new Matrix4f()
+            .scaling(1.0F, -1.0F, 1.0F)
+            .rotateYXZ(1.0821041F, 3.2375858F, 0.0F)
+            .rotateYXZ((float) (-Math.PI / 8), (float) (Math.PI * 3.0 / 4.0), 0.0F);
+        setShaderLights(matrix4f.transformDirection(vector3f, new Vector3f()), matrix4f.transformDirection(vector3f2, new Vector3f()));
     }
 
     public static void setShaderTexture(int i, @Nullable GpuTexture gpuTexture) {
@@ -442,10 +442,6 @@ public class RenderSystem {
         }
 
         public GpuBuffer getBuffer(int i) {
-            if (this.buffer == null) {
-                this.buffer = RenderSystem.getDevice().createBuffer(() -> "Auto Storage index buffer", BufferType.INDICES, BufferUsage.DYNAMIC_WRITE, 0);
-            }
-
             this.ensureStorage(i);
             return this.buffer;
         }

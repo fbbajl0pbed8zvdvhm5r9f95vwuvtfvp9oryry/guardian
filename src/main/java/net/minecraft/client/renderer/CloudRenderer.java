@@ -207,11 +207,13 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
             gpuTexture2 = renderTarget.getDepthTexture();
         }
 
+        GpuBuffer gpuBuffer = this.indices.getBuffer(this.indexCount);
+
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
                 .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
             renderPass.setPipeline(renderPipeline);
-            renderPass.setIndexBuffer(this.indices.getBuffer(this.indexCount), this.indices.type());
+            renderPass.setIndexBuffer(gpuBuffer, this.indices.type());
             renderPass.setVertexBuffer(0, this.vertexBuffer);
             renderPass.drawIndexed(0, this.indexCount);
         }

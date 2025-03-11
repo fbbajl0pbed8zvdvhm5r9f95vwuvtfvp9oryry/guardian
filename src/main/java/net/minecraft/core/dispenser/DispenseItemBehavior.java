@@ -30,6 +30,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.BaseFireBlock;
@@ -233,6 +234,8 @@ public interface DispenseItemBehavior {
                 } else if (blockState.getBlock() instanceof TntBlock) {
                     if (TntBlock.prime(serverLevel, blockPos)) {
                         serverLevel.removeBlock(blockPos, false);
+                    } else {
+                        this.setSuccess(false);
                     }
                 } else {
                     this.setSuccess(false);
@@ -260,17 +263,23 @@ public interface DispenseItemBehavior {
                 return itemStack;
             }
         });
-        DispenserBlock.registerBehavior(Blocks.TNT, new DefaultDispenseItemBehavior() {
+        DispenserBlock.registerBehavior(Blocks.TNT, new OptionalDispenseItemBehavior() {
             @Override
             protected ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
-                Level level = blockSource.level();
-                BlockPos blockPos = blockSource.pos().relative(blockSource.state().getValue(DispenserBlock.FACING));
-                PrimedTnt primedTnt = new PrimedTnt(level, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, null);
-                level.addFreshEntity(primedTnt);
-                level.playSound(null, primedTnt.getX(), primedTnt.getY(), primedTnt.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
-                level.gameEvent(null, GameEvent.ENTITY_PLACE, blockPos);
-                itemStack.shrink(1);
-                return itemStack;
+                ServerLevel serverLevel = blockSource.level();
+                if (!serverLevel.getGameRules().getBoolean(GameRules.RULE_TNT_EXPLODES)) {
+                    this.setSuccess(false);
+                    return itemStack;
+                } else {
+                    BlockPos blockPos = blockSource.pos().relative(blockSource.state().getValue(DispenserBlock.FACING));
+                    PrimedTnt primedTnt = new PrimedTnt(serverLevel, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, null);
+                    serverLevel.addFreshEntity(primedTnt);
+                    serverLevel.playSound(null, primedTnt.getX(), primedTnt.getY(), primedTnt.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    serverLevel.gameEvent(null, GameEvent.ENTITY_PLACE, blockPos);
+                    itemStack.shrink(1);
+                    this.setSuccess(true);
+                    return itemStack;
+                }
             }
         });
         DispenserBlock.registerBehavior(

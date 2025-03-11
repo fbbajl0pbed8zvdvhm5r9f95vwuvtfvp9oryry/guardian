@@ -171,13 +171,16 @@ public class CrashReportCategory {
     }
 
     public static void populateBlockDetails(
-        CrashReportCategory crashReportCategory, LevelHeightAccessor levelHeightAccessor, BlockPos blockPos, @Nullable BlockState blockState
+        CrashReportCategory crashReportCategory, LevelHeightAccessor levelHeightAccessor, BlockPos blockPos, BlockState blockState
     ) {
-        if (blockState != null) {
-            crashReportCategory.setDetail("Block", blockState::toString);
-        }
+        crashReportCategory.setDetail("Block", blockState::toString);
+        populateBlockLocationDetails(crashReportCategory, levelHeightAccessor, blockPos);
+    }
 
-        crashReportCategory.setDetail("Block location", () -> formatLocation(levelHeightAccessor, blockPos));
+    public static CrashReportCategory populateBlockLocationDetails(
+        CrashReportCategory crashReportCategory, LevelHeightAccessor levelHeightAccessor, BlockPos blockPos
+    ) {
+        return crashReportCategory.setDetail("Block location", () -> formatLocation(levelHeightAccessor, blockPos));
     }
 
     static class Entry {

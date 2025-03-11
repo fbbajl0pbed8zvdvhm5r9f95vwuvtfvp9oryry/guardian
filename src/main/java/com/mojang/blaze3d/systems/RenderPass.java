@@ -1,5 +1,6 @@
 package com.mojang.blaze3d.systems;
 
+import com.mojang.blaze3d.DontObfuscate;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.textures.GpuTexture;
@@ -12,6 +13,7 @@ import net.fabricmc.api.Environment;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
+@DontObfuscate
 public interface RenderPass extends AutoCloseable {
     void setPipeline(RenderPipeline renderPipeline);
 
@@ -35,7 +37,7 @@ public interface RenderPass extends AutoCloseable {
 
     void drawIndexed(int i, int j);
 
-    void drawMultipleIndexed(Collection<RenderPass.Draw> collection);
+    void drawMultipleIndexed(Collection<RenderPass.Draw> collection, @Nullable GpuBuffer gpuBuffer, @Nullable VertexFormat.IndexType indexType);
 
     void draw(int i, int j);
 
@@ -46,8 +48,8 @@ public interface RenderPass extends AutoCloseable {
     record Draw(
         int slot,
         GpuBuffer vertexBuffer,
-        GpuBuffer indexBuffer,
-        VertexFormat.IndexType indexType,
+        @Nullable GpuBuffer indexBuffer,
+        @Nullable VertexFormat.IndexType indexType,
         int firstIndex,
         int indexCount,
         @Nullable Consumer<RenderPass.UniformUploader> uniformUploaderConsumer

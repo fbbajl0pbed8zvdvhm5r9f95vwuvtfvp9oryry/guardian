@@ -1,8 +1,5 @@
 package com.mojang.blaze3d.opengl;
 
-import com.mojang.blaze3d.opengl.dsa.DirectStateAccess;
-import com.mojang.blaze3d.platform.GlConst;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
@@ -37,11 +34,16 @@ public class GlTexture extends GpuTexture {
         }
     }
 
+    @Override
+    public boolean isClosed() {
+        return this.closed;
+    }
+
     public int getFbo(DirectStateAccess directStateAccess, @Nullable GpuTexture gpuTexture) {
         int i = gpuTexture == null ? 0 : ((GlTexture)gpuTexture).id;
         return this.fboCache.computeIfAbsent(i, j -> {
             int k = directStateAccess.createFrameBufferObject();
-            directStateAccess.bindFrameBufferTextures(k, this.id, i, 0, false);
+            directStateAccess.bindFrameBufferTextures(k, this.id, i, 0, 0);
             return k;
         });
     }

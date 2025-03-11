@@ -455,16 +455,13 @@ public class SectionRenderDispatcher {
             return this.compiled.get();
         }
 
-        private void reset() {
+        public void reset() {
             this.cancelTasks();
             this.compiled.set(SectionRenderDispatcher.CompiledSection.UNCOMPILED);
             this.pointOfView.set(null);
             this.dirty = true;
-        }
-
-        public void releaseBuffers() {
-            this.reset();
             this.buffers.values().forEach(SectionRenderDispatcher.SectionBuffers::close);
+            this.buffers.clear();
         }
 
         public BlockPos getRenderOrigin() {

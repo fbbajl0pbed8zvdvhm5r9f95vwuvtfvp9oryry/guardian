@@ -28,6 +28,10 @@ import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.debug.DebugRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.HitboxRenderState;
+import net.minecraft.client.renderer.entity.state.HitboxesRenderState;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import net.minecraft.client.renderer.entity.state.ServerHitboxesRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -35,19 +39,14 @@ import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.client.resources.model.EquipmentAssetManager;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.boss.EnderDragonPart;
-import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -120,6 +119,16 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         }
     }
 
+    public <S extends EntityRenderState> EntityRenderer<?, ? super S> getRenderer(S entityRenderState) {
+        if (entityRenderState instanceof PlayerRenderState playerRenderState) {
+            PlayerSkin.Model model = playerRenderState.skin.model();
+            EntityRenderer<? extends Player, ?> entityRenderer = this.playerRenderers.get(model);
+            return (EntityRenderer<?, ? super S>)(entityRenderer != null ? entityRenderer : (EntityRenderer)this.playerRenderers.get(PlayerSkin.Model.WIDE));
+        } else {
+            return (EntityRenderer<?, ? super S>)this.renderers.get(entityRenderState.entityType);
+        }
+    }
+
     public void prepare(Level level, Camera camera, Entity entity) {
         this.level = level;
         this.camera = camera;
@@ -164,137 +173,148 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         int i,
         EntityRenderer<? super E, S> entityRenderer
     ) {
+        S entityRenderState;
         try {
-            S entityRenderState = entityRenderer.createRenderState(entity, g);
+            entityRenderState = entityRenderer.createRenderState(entity, g);
+        } catch (Throwable throwable) {
+            CrashReport crashReport = CrashReport.forThrowable(throwable, "Extracting render state for an entity in world");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Entity being extracted");
+            entity.fillCrashReportCategory(crashReportCategory);
+            CrashReportCategory crashReportCategory2 = this.fillRendererDetails(d, e, f, entityRenderer, crashReport);
+            crashReportCategory2.setDetail("Delta", g);
+            throw new ReportedException(crashReport);
+        }
+
+        try {
+            this.render(entityRenderState, d, e, f, poseStack, multiBufferSource, i, entityRenderer);
+        } catch (Throwable throwable2) {
+            CrashReport crashReport2 = CrashReport.forThrowable(throwable2, "Rendering entity in world");
+            CrashReportCategory crashReportCategory3 = crashReport2.addCategory("Entity being rendered");
+            entity.fillCrashReportCategory(crashReportCategory3);
+            throw new ReportedException(crashReport2);
+        }
+    }
+
+    public <S extends EntityRenderState> void render(
+        S entityRenderState, double d, double e, double f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i
+    ) {
+        EntityRenderer<?, ? super S> entityRenderer = this.getRenderer(entityRenderState);
+        this.render(entityRenderState, d, e, f, poseStack, multiBufferSource, i, entityRenderer);
+    }
+
+    private <S extends EntityRenderState> void render(
+        S entityRenderState, double d, double e, double f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, EntityRenderer<?, S> entityRenderer
+    ) {
+        try {
             Vec3 vec3 = entityRenderer.getRenderOffset(entityRenderState);
-            double h = d + vec3.x();
-            double j = e + vec3.y();
-            double k = f + vec3.z();
+            double g = d + vec3.x();
+            double h = e + vec3.y();
+            double j = f + vec3.z();
             poseStack.pushPose();
-            poseStack.translate(h, j, k);
+            poseStack.translate(g, h, j);
             entityRenderer.render(entityRenderState, poseStack, multiBufferSource, i);
             if (entityRenderState.displayFireAnimation) {
                 this.renderFlame(poseStack, multiBufferSource, entityRenderState, Mth.rotationAroundAxis(Mth.Y_AXIS, this.cameraOrientation, new Quaternionf()));
             }
 
-            if (entity instanceof Player) {
+            if (entityRenderState instanceof PlayerRenderState) {
                 poseStack.translate(-vec3.x(), -vec3.y(), -vec3.z());
             }
 
             if (this.options.entityShadows().get() && this.shouldRenderShadow && !entityRenderState.isInvisible) {
-                float l = entityRenderer.getShadowRadius(entityRenderState);
-                if (l > 0.0F) {
-                    double m = entityRenderState.distanceToCameraSq;
-                    float n = (float)((1.0 - m / 256.0) * entityRenderer.getShadowStrength(entityRenderState));
-                    if (n > 0.0F) {
-                        renderShadow(poseStack, multiBufferSource, entityRenderState, n, g, this.level, Math.min(l, 32.0F));
+                float k = entityRenderer.getShadowRadius(entityRenderState);
+                if (k > 0.0F) {
+                    double l = entityRenderState.distanceToCameraSq;
+                    float m = (float)((1.0 - l / 256.0) * entityRenderer.getShadowStrength(entityRenderState));
+                    if (m > 0.0F) {
+                        renderShadow(poseStack, multiBufferSource, entityRenderState, m, this.level, Math.min(k, 32.0F));
                     }
                 }
             }
 
-            if (!(entity instanceof Player)) {
+            if (!(entityRenderState instanceof PlayerRenderState)) {
                 poseStack.translate(-vec3.x(), -vec3.y(), -vec3.z());
             }
 
-            if (this.renderHitBoxes && !entityRenderState.isInvisible && !Minecraft.getInstance().showOnlyReducedInfo()) {
-                renderHitbox(poseStack, multiBufferSource.getBuffer(RenderType.lines()), entity, g, 1.0F, 1.0F, 1.0F);
+            if (entityRenderState.hitboxesRenderState != null) {
+                this.renderHitboxes(poseStack, entityRenderState, entityRenderState.hitboxesRenderState, multiBufferSource);
             }
 
             poseStack.popPose();
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Rendering entity in world");
-            CrashReportCategory crashReportCategory = crashReport.addCategory("Entity being rendered");
-            entity.fillCrashReportCategory(crashReportCategory);
-            CrashReportCategory crashReportCategory2 = crashReport.addCategory("Renderer details");
-            crashReportCategory2.setDetail("Assigned renderer", entityRenderer);
-            crashReportCategory2.setDetail("Location", CrashReportCategory.formatLocation(this.level, d, e, f));
-            crashReportCategory2.setDetail("Delta", g);
+            CrashReportCategory crashReportCategory = crashReport.addCategory("EntityRenderState being rendered");
+            entityRenderState.fillCrashReportCategory(crashReportCategory);
+            this.fillRendererDetails(d, e, f, entityRenderer, crashReport);
             throw new ReportedException(crashReport);
         }
     }
 
-    private static void renderServerSideHitbox(PoseStack poseStack, Entity entity, MultiBufferSource multiBufferSource) {
-        Entity entity2 = getServerSideEntity(entity);
-        if (entity2 == null) {
-            DebugRenderer.renderFloatingText(poseStack, multiBufferSource, "Missing", entity.getX(), entity.getBoundingBox().maxY + 1.5, entity.getZ(), -65536);
-        } else {
-            poseStack.pushPose();
-            poseStack.translate(entity2.getX() - entity.getX(), entity2.getY() - entity.getY(), entity2.getZ() - entity.getZ());
-            renderHitbox(poseStack, multiBufferSource.getBuffer(RenderType.lines()), entity2, 1.0F, 0.0F, 1.0F, 0.0F);
-            ShapeRenderer.renderVector(poseStack, multiBufferSource.getBuffer(RenderType.lines()), new Vector3f(), entity2.getDeltaMovement(), -256);
-            poseStack.popPose();
-        }
+    private <S extends EntityRenderState> CrashReportCategory fillRendererDetails(
+        double d, double e, double f, EntityRenderer<?, S> entityRenderer, CrashReport crashReport
+    ) {
+        CrashReportCategory crashReportCategory = crashReport.addCategory("Renderer details");
+        crashReportCategory.setDetail("Assigned renderer", entityRenderer);
+        crashReportCategory.setDetail("Location", CrashReportCategory.formatLocation(this.level, d, e, f));
+        return crashReportCategory;
     }
 
-    @Nullable
-    private static Entity getServerSideEntity(Entity entity) {
-        IntegratedServer integratedServer = Minecraft.getInstance().getSingleplayerServer();
-        if (integratedServer != null) {
-            ServerLevel serverLevel = integratedServer.getLevel(entity.level().dimension());
-            if (serverLevel != null) {
-                return serverLevel.getEntity(entity.getId());
-            }
-        }
-
-        return null;
-    }
-
-    private static void renderHitbox(PoseStack poseStack, VertexConsumer vertexConsumer, Entity entity, float f, float g, float h, float i) {
-        AABB aABB = entity.getBoundingBox().move(-entity.getX(), -entity.getY(), -entity.getZ());
-        ShapeRenderer.renderLineBox(poseStack, vertexConsumer, aABB, g, h, i, 1.0F);
-        if (entity instanceof EnderDragon) {
-            double d = -Mth.lerp(f, entity.xOld, entity.getX());
-            double e = -Mth.lerp(f, entity.yOld, entity.getY());
-            double j = -Mth.lerp(f, entity.zOld, entity.getZ());
-
-            for (EnderDragonPart enderDragonPart : ((EnderDragon)entity).getSubEntities()) {
-                poseStack.pushPose();
-                double k = d + Mth.lerp(f, enderDragonPart.xOld, enderDragonPart.getX());
-                double l = e + Mth.lerp(f, enderDragonPart.yOld, enderDragonPart.getY());
-                double m = j + Mth.lerp(f, enderDragonPart.zOld, enderDragonPart.getZ());
-                poseStack.translate(k, l, m);
-                ShapeRenderer.renderLineBox(
-                    poseStack,
-                    vertexConsumer,
-                    enderDragonPart.getBoundingBox().move(-enderDragonPart.getX(), -enderDragonPart.getY(), -enderDragonPart.getZ()),
-                    0.25F,
-                    1.0F,
-                    0.0F,
-                    1.0F
+    private void renderHitboxes(
+        PoseStack poseStack, EntityRenderState entityRenderState, HitboxesRenderState hitboxesRenderState, MultiBufferSource multiBufferSource
+    ) {
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.lines());
+        renderHitboxesAndViewVector(poseStack, hitboxesRenderState, vertexConsumer, entityRenderState.eyeHeight);
+        ServerHitboxesRenderState serverHitboxesRenderState = entityRenderState.serverHitboxesRenderState;
+        if (serverHitboxesRenderState != null) {
+            if (serverHitboxesRenderState.missing()) {
+                HitboxRenderState hitboxRenderState = hitboxesRenderState.hitboxes().getFirst();
+                DebugRenderer.renderFloatingText(
+                    poseStack, multiBufferSource, "Missing", entityRenderState.x, hitboxRenderState.y1() + 1.5, entityRenderState.z, -65536
                 );
+            } else if (serverHitboxesRenderState.hitboxes() != null) {
+                poseStack.pushPose();
+                poseStack.translate(
+                    serverHitboxesRenderState.serverEntityX() - entityRenderState.x,
+                    serverHitboxesRenderState.serverEntityY() - entityRenderState.y,
+                    serverHitboxesRenderState.serverEntityZ() - entityRenderState.z
+                );
+                renderHitboxesAndViewVector(poseStack, serverHitboxesRenderState.hitboxes(), vertexConsumer, serverHitboxesRenderState.eyeHeight());
+                Vec3 vec3 = new Vec3(
+                    serverHitboxesRenderState.deltaMovementX(), serverHitboxesRenderState.deltaMovementY(), serverHitboxesRenderState.deltaMovementZ()
+                );
+                ShapeRenderer.renderVector(poseStack, vertexConsumer, new Vector3f(), vec3, -256);
                 poseStack.popPose();
             }
         }
+    }
 
-        if (entity instanceof LivingEntity) {
-            float n = 0.01F;
-            ShapeRenderer.renderLineBox(
-                poseStack,
-                vertexConsumer,
-                aABB.minX,
-                entity.getEyeHeight() - 0.01F,
-                aABB.minZ,
-                aABB.maxX,
-                entity.getEyeHeight() + 0.01F,
-                aABB.maxZ,
-                1.0F,
-                0.0F,
-                0.0F,
-                1.0F
-            );
+    private static void renderHitboxesAndViewVector(PoseStack poseStack, HitboxesRenderState hitboxesRenderState, VertexConsumer vertexConsumer, float f) {
+        for (HitboxRenderState hitboxRenderState : hitboxesRenderState.hitboxes()) {
+            renderHitbox(poseStack, vertexConsumer, hitboxRenderState);
         }
 
-        Entity entity2 = entity.getVehicle();
-        if (entity2 != null) {
-            float o = Math.min(entity2.getBbWidth(), entity.getBbWidth()) / 2.0F;
-            float p = 0.0625F;
-            Vec3 vec3 = entity2.getPassengerRidingPosition(entity).subtract(entity.position());
-            ShapeRenderer.renderLineBox(
-                poseStack, vertexConsumer, vec3.x - o, vec3.y, vec3.z - o, vec3.x + o, vec3.y + 0.0625, vec3.z + o, 1.0F, 1.0F, 0.0F, 1.0F
-            );
-        }
+        Vec3 vec3 = new Vec3(hitboxesRenderState.viewX(), hitboxesRenderState.viewY(), hitboxesRenderState.viewZ());
+        ShapeRenderer.renderVector(poseStack, vertexConsumer, new Vector3f(0.0F, f, 0.0F), vec3.scale(2.0), -16776961);
+    }
 
-        ShapeRenderer.renderVector(poseStack, vertexConsumer, new Vector3f(0.0F, entity.getEyeHeight(), 0.0F), entity.getViewVector(f).scale(2.0), -16776961);
+    private static void renderHitbox(PoseStack poseStack, VertexConsumer vertexConsumer, HitboxRenderState hitboxRenderState) {
+        poseStack.pushPose();
+        poseStack.translate(hitboxRenderState.offsetX(), hitboxRenderState.offsetY(), hitboxRenderState.offsetZ());
+        ShapeRenderer.renderLineBox(
+            poseStack,
+            vertexConsumer,
+            hitboxRenderState.x0(),
+            hitboxRenderState.y0(),
+            hitboxRenderState.z0(),
+            hitboxRenderState.x1(),
+            hitboxRenderState.y1(),
+            hitboxRenderState.z1(),
+            hitboxRenderState.red(),
+            hitboxRenderState.green(),
+            hitboxRenderState.blue(),
+            1.0F
+        );
+        poseStack.popPose();
     }
 
     private void renderFlame(PoseStack poseStack, MultiBufferSource multiBufferSource, EntityRenderState entityRenderState, Quaternionf quaternionf) {
@@ -345,29 +365,29 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
     }
 
     private static void renderShadow(
-        PoseStack poseStack, MultiBufferSource multiBufferSource, EntityRenderState entityRenderState, float f, float g, LevelReader levelReader, float h
+        PoseStack poseStack, MultiBufferSource multiBufferSource, EntityRenderState entityRenderState, float f, LevelReader levelReader, float g
     ) {
-        float i = Math.min(f / 0.5F, h);
-        int j = Mth.floor(entityRenderState.x - h);
-        int k = Mth.floor(entityRenderState.x + h);
-        int l = Mth.floor(entityRenderState.y - i);
-        int m = Mth.floor(entityRenderState.y);
-        int n = Mth.floor(entityRenderState.z - h);
-        int o = Mth.floor(entityRenderState.z + h);
+        float h = Math.min(f / 0.5F, g);
+        int i = Mth.floor(entityRenderState.x - g);
+        int j = Mth.floor(entityRenderState.x + g);
+        int k = Mth.floor(entityRenderState.y - h);
+        int l = Mth.floor(entityRenderState.y);
+        int m = Mth.floor(entityRenderState.z - g);
+        int n = Mth.floor(entityRenderState.z + g);
         PoseStack.Pose pose = poseStack.last();
         VertexConsumer vertexConsumer = multiBufferSource.getBuffer(SHADOW_RENDER_TYPE);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        for (int p = n; p <= o; p++) {
-            for (int q = j; q <= k; q++) {
-                mutableBlockPos.set(q, 0, p);
+        for (int o = m; o <= n; o++) {
+            for (int p = i; p <= j; p++) {
+                mutableBlockPos.set(p, 0, o);
                 ChunkAccess chunkAccess = levelReader.getChunk(mutableBlockPos);
 
-                for (int r = l; r <= m; r++) {
-                    mutableBlockPos.setY(r);
-                    float s = f - (float)(entityRenderState.y - mutableBlockPos.getY()) * 0.5F;
+                for (int q = k; q <= l; q++) {
+                    mutableBlockPos.setY(q);
+                    float r = f - (float)(entityRenderState.y - mutableBlockPos.getY()) * 0.5F;
                     renderBlockShadow(
-                        pose, vertexConsumer, chunkAccess, levelReader, mutableBlockPos, entityRenderState.x, entityRenderState.y, entityRenderState.z, h, s
+                        pose, vertexConsumer, chunkAccess, levelReader, mutableBlockPos, entityRenderState.x, entityRenderState.y, entityRenderState.z, g, r
                     );
                 }
             }
