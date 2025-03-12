@@ -226,6 +226,18 @@ public class RenderSystem {
     public static void initRenderer(long l, int i, boolean bl, BiFunction<ResourceLocation, ShaderType, String> biFunction, boolean bl2) {
         DEVICE = new GlDevice(l, i, bl, biFunction, bl2);
         apiDescription = getDevice().getImplementationInformation();
+
+        try (ByteBufferBuilder byteBufferBuilder = new ByteBufferBuilder(DefaultVertexFormat.POSITION.getVertexSize() * 4)) {
+            BufferBuilder bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+            bufferBuilder.addVertex(0.0F, 0.0F, 0.0F);
+            bufferBuilder.addVertex(1.0F, 0.0F, 0.0F);
+            bufferBuilder.addVertex(1.0F, 1.0F, 0.0F);
+            bufferBuilder.addVertex(0.0F, 1.0F, 0.0F);
+
+            try (MeshData meshData = bufferBuilder.buildOrThrow()) {
+                QUAD_VERTEX_BUFFER = getDevice().createBuffer(() -> "Quad", BufferType.VERTICES, BufferUsage.STATIC_WRITE, meshData.vertexBuffer());
+            }
+        }
     }
 
     public static void setErrorCallback(GLFWErrorCallbackI gLFWErrorCallbackI) {
@@ -357,20 +369,10 @@ public class RenderSystem {
 
     public static GpuBuffer getQuadVertexBuffer() {
         if (QUAD_VERTEX_BUFFER == null) {
-            try (ByteBufferBuilder byteBufferBuilder = new ByteBufferBuilder(DefaultVertexFormat.POSITION.getVertexSize() * 4)) {
-                BufferBuilder bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-                bufferBuilder.addVertex(0.0F, 0.0F, 0.0F);
-                bufferBuilder.addVertex(1.0F, 0.0F, 0.0F);
-                bufferBuilder.addVertex(1.0F, 1.0F, 0.0F);
-                bufferBuilder.addVertex(0.0F, 1.0F, 0.0F);
-
-                try (MeshData meshData = bufferBuilder.buildOrThrow()) {
-                    QUAD_VERTEX_BUFFER = getDevice().createBuffer(() -> "Quad", BufferType.VERTICES, BufferUsage.STATIC_WRITE, meshData.vertexBuffer());
-                }
-            }
+            throw new IllegalStateException("Can't getQuadVertexBuffer() before renderer was initialized");
+        } else {
+            return QUAD_VERTEX_BUFFER;
         }
-
-        return QUAD_VERTEX_BUFFER;
     }
 
     public static void setModelOffset(float f, float g, float h) {

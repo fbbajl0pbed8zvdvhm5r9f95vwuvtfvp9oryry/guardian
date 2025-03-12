@@ -46,9 +46,10 @@ public class SkyRenderer implements AutoCloseable {
     private final GpuBuffer topSkyBuffer;
     private final GpuBuffer bottomSkyBuffer;
     private final GpuBuffer endSkyBuffer;
+    private int starIndexCount;
 
     public SkyRenderer() {
-        this.starBuffer = buildStars();
+        this.starBuffer = this.buildStars();
         this.endSkyBuffer = buildEndSky();
 
         try (ByteBufferBuilder byteBufferBuilder = new ByteBufferBuilder(10 * DefaultVertexFormat.POSITION.getVertexSize())) {
@@ -70,7 +71,7 @@ public class SkyRenderer implements AutoCloseable {
         }
     }
 
-    private static GpuBuffer buildStars() {
+    private GpuBuffer buildStars() {
         RandomSource randomSource = RandomSource.create(10842L);
         float f = 100.0F;
 
@@ -95,6 +96,7 @@ public class SkyRenderer implements AutoCloseable {
             }
 
             try (MeshData meshData = bufferBuilder.buildOrThrow()) {
+                this.starIndexCount = meshData.drawState().indexCount();
                 return RenderSystem.getDevice()
                     .createBuffer(() -> "Stars vertex buffer", BufferType.VERTICES, BufferUsage.STATIC_WRITE, meshData.vertexBuffer());
             }
@@ -201,7 +203,7 @@ public class SkyRenderer implements AutoCloseable {
         RenderPipeline renderPipeline = RenderPipelines.STARS;
         GpuTexture gpuTexture = Minecraft.getInstance().getMainRenderTarget().getColorTexture();
         GpuTexture gpuTexture2 = Minecraft.getInstance().getMainRenderTarget().getDepthTexture();
-        GpuBuffer gpuBuffer = this.starIndices.getBuffer(9000);
+        GpuBuffer gpuBuffer = this.starIndices.getBuffer(this.starIndexCount);
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
@@ -209,7 +211,7 @@ public class SkyRenderer implements AutoCloseable {
             renderPass.setPipeline(renderPipeline);
             renderPass.setVertexBuffer(0, this.starBuffer);
             renderPass.setIndexBuffer(gpuBuffer, this.starIndices.type());
-            renderPass.drawIndexed(0, 9000);
+            renderPass.drawIndexed(0, this.starIndexCount);
         }
 
         RenderSystem.setShaderFog(fogParameters);

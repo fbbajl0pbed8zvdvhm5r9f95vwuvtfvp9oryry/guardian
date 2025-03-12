@@ -28,12 +28,12 @@ public class DetectedVersion implements WorldVersion {
 
     private DetectedVersion() {
         this.id = UUID.randomUUID().toString().replaceAll("-", "");
-        this.name = "1.21.5-pre1";
+        this.name = "1.21.5-pre2";
         this.stable = false;
-        this.worldVersion = new DataVersion(4320, "main");
+        this.worldVersion = new DataVersion(4321, "main");
         this.protocolVersion = SharedConstants.getProtocolVersion();
         this.resourcePackVersion = 55;
-        this.dataPackVersion = 70;
+        this.dataPackVersion = 71;
         this.buildTime = new Date();
     }
 
