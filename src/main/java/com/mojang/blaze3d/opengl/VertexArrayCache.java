@@ -152,6 +152,10 @@ public abstract class VertexArrayCache {
             } else {
                 GlStateManager._glBindVertexArray(vertexArray.id);
                 if (vertexArray.lastVertexBuffer != glBuffer) {
+                    if (vertexArray.lastVertexBuffer != null && vertexArray.lastVertexBuffer.handle == glBuffer.handle) {
+                        ARBVertexAttribBinding.glBindVertexBuffer(0, 0, 0L, 0);
+                    }
+
                     ARBVertexAttribBinding.glBindVertexBuffer(0, glBuffer.handle, 0L, vertexFormat.getVertexSize());
                     vertexArray.lastVertexBuffer = glBuffer;
                 }

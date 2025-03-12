@@ -401,28 +401,33 @@ public class SectionRenderDispatcher {
                     () -> {
                         try (Zone zone = Profiler.get().zone("Upload Section Indices")) {
                             SectionRenderDispatcher.SectionBuffers sectionBuffers = this.getBuffers(renderType);
-                            if (sectionBuffers.indexBuffer == null) {
-                                sectionBuffers.setIndexBuffer(
-                                    RenderSystem.getDevice()
-                                        .createBuffer(
-                                            () -> "Section index buffer - layer: "
-                                                + renderType.getName()
-                                                + "; cords: "
-                                                + SectionPos.x(this.sectionNode)
-                                                + ", "
-                                                + SectionPos.y(this.sectionNode)
-                                                + ", "
-                                                + SectionPos.z(this.sectionNode),
-                                            BufferType.INDICES,
-                                            BufferUsage.STATIC_WRITE,
-                                            result.byteBuffer()
-                                        )
-                                );
-                            } else {
-                                CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
-                                if (!sectionBuffers.indexBuffer.isClosed()) {
-                                    commandEncoder.writeToBuffer(sectionBuffers.indexBuffer, result.byteBuffer(), 0);
+                            if (sectionBuffers != null && !SectionRenderDispatcher.this.closed) {
+                                if (sectionBuffers.indexBuffer == null) {
+                                    sectionBuffers.setIndexBuffer(
+                                        RenderSystem.getDevice()
+                                            .createBuffer(
+                                                () -> "Section index buffer - layer: "
+                                                    + renderType.getName()
+                                                    + "; cords: "
+                                                    + SectionPos.x(this.sectionNode)
+                                                    + ", "
+                                                    + SectionPos.y(this.sectionNode)
+                                                    + ", "
+                                                    + SectionPos.z(this.sectionNode),
+                                                BufferType.INDICES,
+                                                BufferUsage.STATIC_WRITE,
+                                                result.byteBuffer()
+                                            )
+                                    );
+                                } else {
+                                    CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+                                    if (!sectionBuffers.indexBuffer.isClosed()) {
+                                        commandEncoder.writeToBuffer(sectionBuffers.indexBuffer, result.byteBuffer(), 0);
+                                    }
                                 }
+
+                                result.close();
+                                return;
                             }
 
                             result.close();
