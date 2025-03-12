@@ -17,7 +17,7 @@ import net.minecraft.client.render.VertexFormats;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class ShaderPipelines {
+public class RenderPipelines {
     private static final Map<Identifier, RenderPipeline> PIPELINES = new HashMap<>();
     private static final RenderPipeline.Snippet MATRICES_SNIPPET = RenderPipeline.builder()
         .withUniform("ModelViewMat", UniformType.MATRIX4X4)
@@ -87,7 +87,7 @@ public class ShaderPipelines {
         .withUniform("ScreenSize", UniformType.VEC2)
         .withBlend(BlendFunction.TRANSLUCENT)
         .withCull(false)
-        .withVertexFormat(VertexFormats.LINE_COLOR_NORMAL, VertexFormat.DrawMode.LINES)
+        .withVertexFormat(VertexFormats.POSITION_COLOR_NORMAL, VertexFormat.DrawMode.LINES)
         .buildSnippet();
     private static final RenderPipeline.Snippet POSITION_COLOR_SNIPPET = RenderPipeline.builder(MATRICES_COLOR_SNIPPET)
         .withVertexShader("core/position_color")
@@ -513,7 +513,7 @@ public class ShaderPipelines {
     public static final RenderPipeline LINE_STRIP = register(
         RenderPipeline.builder(RENDERTYPE_LINES_SNIPPET)
             .withLocation("pipeline/line_strip")
-            .withVertexFormat(VertexFormats.LINE_COLOR_NORMAL, VertexFormat.DrawMode.LINE_STRIP)
+            .withVertexFormat(VertexFormats.POSITION_COLOR_NORMAL, VertexFormat.DrawMode.LINE_STRIP)
             .build()
     );
     public static final RenderPipeline DEBUG_LINE_STRIP = register(
@@ -757,9 +757,9 @@ public class ShaderPipelines {
             .build()
     );
 
-    private static RenderPipeline register(RenderPipeline renderPipeline) {
-        PIPELINES.put(renderPipeline.getLocation(), renderPipeline);
-        return renderPipeline;
+    private static RenderPipeline register(RenderPipeline pipeline) {
+        PIPELINES.put(pipeline.getLocation(), pipeline);
+        return pipeline;
     }
 
     public static List<RenderPipeline> getAll() {

@@ -1082,7 +1082,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         float n = ColorHelper.getRedFloat(m);
                         float o = ColorHelper.getGreenFloat(m);
                         float p = ColorHelper.getBlueFloat(m);
-                        this.skyRendering.renderSky(n, o, p);
+                        this.skyRendering.renderTopSky(n, o, p);
                         VertexConsumerProvider.Immediate immediate = this.bufferBuilders.getEntityVertexConsumers();
                         if (dimensionEffects.isSunRisingOrSetting(h)) {
                             this.skyRendering.renderGlowingSky(matrixStack, immediate, g, k);

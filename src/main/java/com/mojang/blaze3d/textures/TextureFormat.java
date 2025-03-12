@@ -13,8 +13,8 @@ public enum TextureFormat {
 
     private final int pixelSize;
 
-    TextureFormat(final int i) {
-        this.pixelSize = i;
+    TextureFormat(final int pixelSie) {
+        this.pixelSize = pixelSie;
     }
 
     public int pixelSize() {

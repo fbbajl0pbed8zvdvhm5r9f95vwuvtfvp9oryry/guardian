@@ -11,7 +11,6 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10938;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.OperatorBlock;
@@ -46,6 +45,7 @@ import net.minecraft.recipe.NetworkRecipeId;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.screen.slot.SlotActionType;
+import net.minecraft.screen.sync.ItemStackHash;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.stat.StatHandler;
@@ -430,21 +430,27 @@ public class ClientPlayerInteractionManager {
             }
 
             screenHandler.onSlotClick(slotId, button, actionType, player);
-            Int2ObjectMap<class_10938> int2ObjectMap = new Int2ObjectOpenHashMap<>();
+            Int2ObjectMap<ItemStackHash> int2ObjectMap = new Int2ObjectOpenHashMap<>();
 
             for (int j = 0; j < i; j++) {
                 ItemStack itemStack = list.get(j);
                 ItemStack itemStack2 = defaultedList.get(j).getStack();
                 if (!ItemStack.areEqual(itemStack, itemStack2)) {
-                    int2ObjectMap.put(j, class_10938.method_68853(itemStack2, this.networkHandler.method_68823()));
+                    int2ObjectMap.put(j, ItemStackHash.fromItemStack(itemStack2, this.networkHandler.method_68823()));
                 }
             }
 
-            class_10938 lvt11 = class_10938.method_68853(screenHandler.getCursorStack(), this.networkHandler.method_68823());
+            ItemStackHash itemStackHash = ItemStackHash.fromItemStack(screenHandler.getCursorStack(), this.networkHandler.method_68823());
             this.networkHandler
                 .sendPacket(
                     new ClickSlotC2SPacket(
-                        syncId, screenHandler.getRevision(), Shorts.checkedCast(slotId), SignedBytes.checkedCast(button), actionType, int2ObjectMap, lvt11
+                        syncId,
+                        screenHandler.getRevision(),
+                        Shorts.checkedCast(slotId),
+                        SignedBytes.checkedCast(button),
+                        actionType,
+                        int2ObjectMap,
+                        itemStackHash
                     )
                 );
         }

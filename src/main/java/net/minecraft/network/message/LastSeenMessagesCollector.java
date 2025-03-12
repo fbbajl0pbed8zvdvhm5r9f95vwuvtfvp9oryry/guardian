@@ -82,7 +82,7 @@ public class LastSeenMessagesCollector {
         }
 
         LastSeenMessageList lastSeenMessageList = new LastSeenMessageList(objectList);
-        LastSeenMessageList.Acknowledgment acknowledgment = new LastSeenMessageList.Acknowledgment(i, bitSet, lastSeenMessageList.method_68855());
+        LastSeenMessageList.Acknowledgment acknowledgment = new LastSeenMessageList.Acknowledgment(i, bitSet, lastSeenMessageList.calculateChecksum());
         return new LastSeenMessagesCollector.LastSeenMessages(lastSeenMessageList, acknowledgment);
     }
 

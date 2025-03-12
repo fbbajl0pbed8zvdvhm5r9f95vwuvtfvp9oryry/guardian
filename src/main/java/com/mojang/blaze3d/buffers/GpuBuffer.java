@@ -12,10 +12,10 @@ public abstract class GpuBuffer implements AutoCloseable {
     private final BufferUsage usage;
     public int size;
 
-    public GpuBuffer(BufferType bufferType, BufferUsage bufferUsage, int i) {
-        this.type = bufferType;
-        this.size = i;
-        this.usage = bufferUsage;
+    public GpuBuffer(BufferType type, BufferUsage usage, int size) {
+        this.type = type;
+        this.size = size;
+        this.usage = usage;
     }
 
     public int size() {

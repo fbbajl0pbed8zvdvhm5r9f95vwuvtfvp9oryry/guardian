@@ -82,15 +82,15 @@ public class BitmapFont implements Font {
                     }
 
                     @Override
-                    public void method_2030(int i, int j, GpuTexture gpuTexture) {
+                    public void upload(int x, int y, GpuTexture texture) {
                         RenderSystem.getDevice()
                             .createCommandEncoder()
                             .writeToTexture(
-                                gpuTexture,
+                                texture,
                                 BitmapFontGlyph.this.image,
                                 0,
-                                i,
-                                j,
+                                x,
+                                y,
                                 BitmapFontGlyph.this.width,
                                 BitmapFontGlyph.this.height,
                                 BitmapFontGlyph.this.x,

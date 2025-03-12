@@ -1,11 +1,11 @@
 package net.minecraft.screen;
 
 import java.util.List;
-import net.minecraft.class_10927;
 import net.minecraft.item.ItemStack;
+import net.minecraft.screen.sync.TrackedSlot;
 
 public interface ScreenHandlerSyncHandler {
-    void updateState(ScreenHandler handler, List<ItemStack> list, ItemStack cursorStack, int[] properties);
+    void updateState(ScreenHandler handler, List<ItemStack> stacks, ItemStack cursorStack, int[] properties);
 
     void updateSlot(ScreenHandler handler, int slot, ItemStack stack);
 
@@ -13,6 +13,6 @@ public interface ScreenHandlerSyncHandler {
 
     void updateProperty(ScreenHandler handler, int property, int value);
 
-    class_10927 method_68735();
+    TrackedSlot createTrackedSlot();
 }
 

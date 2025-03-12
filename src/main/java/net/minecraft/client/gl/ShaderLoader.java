@@ -79,16 +79,16 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
     }
 
     private static void loadShaderSource(
-        Identifier identifier, Resource resource, ShaderType shaderType, Map<Identifier, Resource> map, Builder<ShaderLoader.ShaderSourceKey, String> builder
+        Identifier id, Resource resource, ShaderType type, Map<Identifier, Resource> allResources, Builder<ShaderLoader.ShaderSourceKey, String> builder
     ) {
-        Identifier identifier2 = shaderType.idConverter().toResourceId(identifier);
-        GlImportProcessor glImportProcessor = createImportProcessor(map, identifier);
+        Identifier identifier = type.idConverter().toResourceId(id);
+        GlImportProcessor glImportProcessor = createImportProcessor(allResources, id);
 
         try (Reader reader = resource.getReader()) {
             String string = IOUtils.toString(reader);
-            builder.put(new ShaderLoader.ShaderSourceKey(identifier2, shaderType), String.join("", glImportProcessor.readSource(string)));
+            builder.put(new ShaderLoader.ShaderSourceKey(identifier, type), String.join("", glImportProcessor.readSource(string)));
         } catch (IOException iOException) {
-            LOGGER.error("Failed to load shader source at {}", identifier, iOException);
+            LOGGER.error("Failed to load shader source at {}", id, iOException);
         }
     }
 
@@ -142,7 +142,7 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
 
     protected void apply(ShaderLoader.Definitions definitions, ResourceManager resourceManager, Profiler profiler) {
         ShaderLoader.Cache cache = new ShaderLoader.Cache(definitions);
-        Set<RenderPipeline> set = new HashSet<>(ShaderPipelines.getAll());
+        Set<RenderPipeline> set = new HashSet<>(RenderPipelines.getAll());
         List<Identifier> list = new ArrayList<>();
         GpuDevice gpuDevice = RenderSystem.getDevice();
         gpuDevice.clearPipelineCache();
@@ -194,8 +194,8 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
         this.cache.close();
     }
 
-    public String getSource(Identifier identifier, ShaderType shaderType) {
-        return this.cache.getSource(identifier, shaderType);
+    public String getSource(Identifier id, ShaderType type) {
+        return this.cache.getSource(id, type);
     }
 
     @Environment(EnvType.CLIENT)
@@ -234,8 +234,8 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
             this.postEffectProcessors.clear();
         }
 
-        public String getSource(Identifier identifier, ShaderType shaderType) {
-            return this.definitions.shaderSources.get(new ShaderLoader.ShaderSourceKey(identifier, shaderType));
+        public String getSource(Identifier id, ShaderType type) {
+            return this.definitions.shaderSources.get(new ShaderLoader.ShaderSourceKey(id, type));
         }
     }
 

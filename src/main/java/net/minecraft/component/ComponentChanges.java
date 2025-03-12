@@ -11,7 +11,6 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.minecraft.class_9326$class_10935;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -56,23 +55,25 @@ public final class ComponentChanges {
 
             return reference2ObjectMap;
         });
-    public static final PacketCodec<RegistryByteBuf, ComponentChanges> PACKET_CODEC = method_68840(new class_9326$class_10935() {
+    public static final PacketCodec<RegistryByteBuf, ComponentChanges> PACKET_CODEC = createPacketCodec(new ComponentChanges.PacketCodecFunction() {
         @Override
-        public <T> PacketCodec<RegistryByteBuf, T> apply(ComponentType<T> componentType) {
-            return componentType.getPacketCodec().cast();
+        public <T> PacketCodec<RegistryByteBuf, T> apply(ComponentType<T> type) {
+            return type.getPacketCodec().cast();
         }
     });
-    public static final PacketCodec<RegistryByteBuf, ComponentChanges> field_58172 = method_68840(new class_9326$class_10935() {
-        @Override
-        public <T> PacketCodec<RegistryByteBuf, T> apply(ComponentType<T> componentType) {
-            PacketCodec<RegistryByteBuf, T> packetCodec = componentType.getPacketCodec().cast();
-            return packetCodec.collect(PacketCodecs.method_68864(Integer.MAX_VALUE));
+    public static final PacketCodec<RegistryByteBuf, ComponentChanges> LENGTH_PREPENDED_PACKET_CODEC = createPacketCodec(
+        new ComponentChanges.PacketCodecFunction() {
+            @Override
+            public <T> PacketCodec<RegistryByteBuf, T> apply(ComponentType<T> type) {
+                PacketCodec<RegistryByteBuf, T> packetCodec = type.getPacketCodec().cast();
+                return packetCodec.collect(PacketCodecs.lengthPrepended(Integer.MAX_VALUE));
+            }
         }
-    });
+    );
     private static final String REMOVE_PREFIX = "!";
     final Reference2ObjectMap<ComponentType<?>, Optional<?>> changedComponents;
 
-    private static PacketCodec<RegistryByteBuf, ComponentChanges> method_68840(final class_9326$class_10935 lvt0) {
+    private static PacketCodec<RegistryByteBuf, ComponentChanges> createPacketCodec(final ComponentChanges.PacketCodecFunction packetCodecFunction) {
         return new PacketCodec<RegistryByteBuf, ComponentChanges>() {
             public ComponentChanges decode(RegistryByteBuf registryByteBuf) {
                 int i = registryByteBuf.readVarInt();
@@ -86,7 +87,7 @@ public final class ComponentChanges {
 
                 for (int l = 0; l < i; l++) {
                     ComponentType<?> componentType = ComponentType.PACKET_CODEC.decode(registryByteBuf);
-                    Object object = lvt0.apply(componentType).decode(registryByteBuf);
+                    Object object = packetCodecFunction.apply(componentType).decode(registryByteBuf);
                     reference2ObjectMap.put(componentType, Optional.of(object));
                 }
 
@@ -126,7 +127,7 @@ public final class ComponentChanges {
                         if (optional.isPresent()) {
                             ComponentType<?> componentType = entry2.getKey();
                             ComponentType.PACKET_CODEC.encode(registryByteBuf, componentType);
-                            this.method_68843(registryByteBuf, componentType, optional.get());
+                            this.encode(registryByteBuf, componentType, optional.get());
                         }
                     }
 
@@ -141,8 +142,8 @@ public final class ComponentChanges {
                 }
             }
 
-            private <T> void method_68843(RegistryByteBuf registryByteBuf, ComponentType<T> componentType, Object object) {
-                lvt0.apply(componentType).encode(registryByteBuf, (T)object);
+            private <T> void encode(RegistryByteBuf buf, ComponentType<T> type, Object value) {
+                packetCodecFunction.apply(type).encode(buf, (T)value);
             }
         };
     }
@@ -268,6 +269,11 @@ public final class ComponentChanges {
         public ComponentChanges build() {
             return this.changes.isEmpty() ? ComponentChanges.EMPTY : new ComponentChanges(this.changes);
         }
+    }
+
+    @FunctionalInterface
+    interface PacketCodecFunction {
+        <T> PacketCodec<? super RegistryByteBuf, T> apply(ComponentType<T> type);
     }
 
     record Type(ComponentType<?> type, boolean removed) {

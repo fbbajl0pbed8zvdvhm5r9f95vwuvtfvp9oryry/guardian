@@ -35,7 +35,7 @@ public class GlyphAtlasTexture extends AbstractTexture implements DynamicTexture
         } else {
             GlyphAtlasTexture.Slot slot = this.rootSlot.findSlotFor(glyph);
             if (slot != null && this.glTexture != null) {
-                glyph.method_2030(slot.x, slot.y, this.glTexture);
+                glyph.upload(slot.x, slot.y, this.glTexture);
                 float f = 256.0F;
                 float g = 256.0F;
                 float h = 0.01F;

@@ -32,19 +32,19 @@ public record VertexFormatElement(int id, int index, VertexFormatElement.Type ty
         }
     }
 
-    public static VertexFormatElement register(int i, int j, VertexFormatElement.Type type, VertexFormatElement.Usage usage, int k) {
-        VertexFormatElement vertexFormatElement = new VertexFormatElement(i, j, type, usage, k);
-        if (BY_ID[i] != null) {
-            throw new IllegalArgumentException("Duplicate element registration for: " + i);
+    public static VertexFormatElement register(int id, int index, VertexFormatElement.Type type, VertexFormatElement.Usage usage, int count) {
+        VertexFormatElement vertexFormatElement = new VertexFormatElement(id, index, type, usage, count);
+        if (BY_ID[id] != null) {
+            throw new IllegalArgumentException("Duplicate element registration for: " + id);
         }
 
-        BY_ID[i] = vertexFormatElement;
+        BY_ID[id] = vertexFormatElement;
         ELEMENTS.add(vertexFormatElement);
         return vertexFormatElement;
     }
 
-    private boolean supportsUsage(int i, VertexFormatElement.Usage usage) {
-        return i == 0 || usage == VertexFormatElement.Usage.UV;
+    private boolean supportsUsage(int uvIndex, VertexFormatElement.Usage usage) {
+        return uvIndex == 0 || usage == VertexFormatElement.Usage.UV;
     }
 
     @Override
@@ -61,12 +61,12 @@ public record VertexFormatElement(int id, int index, VertexFormatElement.Type ty
     }
 
     @Nullable
-    public static VertexFormatElement byId(int i) {
-        return BY_ID[i];
+    public static VertexFormatElement byId(int id) {
+        return BY_ID[id];
     }
 
-    public static Stream<VertexFormatElement> elementsFromMask(int i) {
-        return ELEMENTS.stream().filter(vertexFormatElement -> vertexFormatElement != null && (i & vertexFormatElement.mask()) != 0);
+    public static Stream<VertexFormatElement> elementsFromMask(int mask) {
+        return ELEMENTS.stream().filter(element -> element != null && (mask & element.mask()) != 0);
     }
 
     @Environment(EnvType.CLIENT)
@@ -83,9 +83,9 @@ public record VertexFormatElement(int id, int index, VertexFormatElement.Type ty
         private final int size;
         private final String name;
 
-        Type(final int i, final String string) {
-            this.size = i;
-            this.name = string;
+        Type(final int size, final String name) {
+            this.size = size;
+            this.name = name;
         }
 
         public int size() {
@@ -109,8 +109,8 @@ public record VertexFormatElement(int id, int index, VertexFormatElement.Type ty
 
         private final String name;
 
-        Usage(final String string) {
-            this.name = string;
+        Usage(final String name) {
+            this.name = name;
         }
 
         @Override

@@ -3,7 +3,6 @@ package net.minecraft.network.message;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import javax.annotation.Nullable;
-import net.minecraft.class_7638$class_10943;
 
 /**
  * A class that validates the clients' message acknowledgment.
@@ -39,20 +38,20 @@ public class AcknowledgmentValidator {
         return this.messages.size();
     }
 
-    public void removeUntil(int index) throws class_7638$class_10943 {
+    public void removeUntil(int index) throws AcknowledgmentValidator.ValidationException {
         int i = this.messages.size() - this.size;
         if (index >= 0 && index <= i) {
             this.messages.removeElements(0, index);
         } else {
-            throw new class_7638$class_10943("Advanced last seen window by " + index + " messages, but expected at most " + i);
+            throw new AcknowledgmentValidator.ValidationException("Advanced last seen window by " + index + " messages, but expected at most " + i);
         }
     }
 
-    public LastSeenMessageList validate(LastSeenMessageList.Acknowledgment acknowledgment) throws class_7638$class_10943 {
+    public LastSeenMessageList validate(LastSeenMessageList.Acknowledgment acknowledgment) throws AcknowledgmentValidator.ValidationException {
         this.removeUntil(acknowledgment.offset());
         ObjectList<MessageSignatureData> objectList = new ObjectArrayList<>(acknowledgment.acknowledged().cardinality());
         if (acknowledgment.acknowledged().length() > this.size) {
-            throw new class_7638$class_10943(
+            throw new AcknowledgmentValidator.ValidationException(
                 "Last seen update contained " + acknowledgment.acknowledged().length() + " messages, but maximum window size is " + this.size
             );
         }
@@ -62,14 +61,14 @@ public class AcknowledgmentValidator {
             AcknowledgedMessage acknowledgedMessage = this.messages.get(i);
             if (bl) {
                 if (acknowledgedMessage == null) {
-                    throw new class_7638$class_10943("Last seen update acknowledged unknown or previously ignored message at index " + i);
+                    throw new AcknowledgmentValidator.ValidationException("Last seen update acknowledged unknown or previously ignored message at index " + i);
                 }
 
                 this.messages.set(i, acknowledgedMessage.unmarkAsPending());
                 objectList.add(acknowledgedMessage.signature());
             } else {
                 if (acknowledgedMessage != null && !acknowledgedMessage.pending()) {
-                    throw new class_7638$class_10943(
+                    throw new AcknowledgmentValidator.ValidationException(
                         "Last seen update ignored previously acknowledged message at index " + i + " and signature " + acknowledgedMessage.signature()
                     );
                 }
@@ -79,10 +78,16 @@ public class AcknowledgmentValidator {
         }
 
         LastSeenMessageList lastSeenMessageList = new LastSeenMessageList(objectList);
-        if (!acknowledgment.method_68856(lastSeenMessageList)) {
-            throw new class_7638$class_10943("Checksum mismatch on last seen update: the client and server must have desynced");
+        if (!acknowledgment.checksumEquals(lastSeenMessageList)) {
+            throw new AcknowledgmentValidator.ValidationException("Checksum mismatch on last seen update: the client and server must have desynced");
         } else {
             return lastSeenMessageList;
+        }
+    }
+
+    public static class ValidationException extends Exception {
+        public ValidationException(String message) {
+            super(message);
         }
     }
 }

@@ -64,15 +64,15 @@ public enum BuiltinEmptyGlyph implements Glyph {
                 }
 
                 @Override
-                public void method_2030(int i, int j, GpuTexture gpuTexture) {
+                public void upload(int x, int y, GpuTexture texture) {
                     RenderSystem.getDevice()
                         .createCommandEncoder()
                         .writeToTexture(
-                            gpuTexture,
+                            texture,
                             BuiltinEmptyGlyph.this.image,
                             0,
-                            i,
-                            j,
+                            x,
+                            y,
                             BuiltinEmptyGlyph.this.image.getWidth(),
                             BuiltinEmptyGlyph.this.image.getHeight(),
                             0,

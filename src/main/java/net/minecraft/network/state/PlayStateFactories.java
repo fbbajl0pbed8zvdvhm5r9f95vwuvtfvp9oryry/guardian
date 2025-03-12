@@ -1,19 +1,15 @@
 package net.minecraft.network.state;
 
-import net.minecraft.class_10941;
-import net.minecraft.class_10945;
-import net.minecraft.class_10946;
-import net.minecraft.class_10947;
-import net.minecraft.class_9095$class_10919;
 import net.minecraft.network.NetworkPhase;
-import net.minecraft.network.NetworkStateBuilder;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.handler.PacketDecoderException;
 import net.minecraft.network.handler.PacketEncoderException;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.listener.ServerPlayPacketListener;
 import net.minecraft.network.packet.CommonPackets;
 import net.minecraft.network.packet.CookiePackets;
+import net.minecraft.network.packet.PacketCodecModifier;
 import net.minecraft.network.packet.PingPackets;
 import net.minecraft.network.packet.PlayPackets;
 import net.minecraft.network.packet.c2s.common.ClientOptionsC2SPacket;
@@ -209,26 +205,26 @@ import net.minecraft.network.packet.s2c.play.WorldTimeUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.query.PingResultS2CPacket;
 
 public class PlayStateFactories {
-    public static final class_10945<RegistryByteBuf, CreativeInventoryActionC2SPacket, class_9095$class_10919> field_58068 = (packetCodec, lvt1) -> new PacketCodec<RegistryByteBuf, CreativeInventoryActionC2SPacket>(
+    public static final PacketCodecModifier<RegistryByteBuf, CreativeInventoryActionC2SPacket, PlayStateFactories.PacketCodecModifierContext> CREATIVE_INVENTORY_ACTION_C2S_MODIFIER = (packetCodec, context) -> new PacketCodec<RegistryByteBuf, CreativeInventoryActionC2SPacket>(
         
     ) {
         public CreativeInventoryActionC2SPacket decode(RegistryByteBuf registryByteBuf) {
-            if (!lvt1.method_68733()) {
-                throw new class_10941("Not in creative mode");
+            if (!context.isInCreativeMode()) {
+                throw new PacketDecoderException("Not in creative mode");
             } else {
                 return (CreativeInventoryActionC2SPacket)packetCodec.decode(registryByteBuf);
             }
         }
 
         public void encode(RegistryByteBuf registryByteBuf, CreativeInventoryActionC2SPacket creativeInventoryActionC2SPacket) {
-            if (!lvt1.method_68733()) {
+            if (!context.isInCreativeMode()) {
                 throw new PacketEncoderException("Not in creative mode");
             }
 
             packetCodec.encode(registryByteBuf, creativeInventoryActionC2SPacket);
         }
     };
-    public static final class_10947<ServerPlayPacketListener, RegistryByteBuf, class_9095$class_10919> C2S = NetworkStateBuilder.method_68872(
+    public static final ContextAwareNetworkStateFactory<ServerPlayPacketListener, RegistryByteBuf, PlayStateFactories.PacketCodecModifierContext> C2S = NetworkStateBuilder.contextAwareC2S(
         NetworkPhase.PLAY,
         builder -> builder.add(PlayPackets.ACCEPT_TELEPORTATION, TeleportConfirmC2SPacket.CODEC)
             .add(PlayPackets.BLOCK_ENTITY_TAG_QUERY, QueryBlockNbtC2SPacket.CODEC)
@@ -284,7 +280,7 @@ public class PlayStateFactories {
             .add(PlayPackets.SET_CARRIED_ITEM_C2S, UpdateSelectedSlotC2SPacket.CODEC)
             .add(PlayPackets.SET_COMMAND_BLOCK, UpdateCommandBlockC2SPacket.CODEC)
             .add(PlayPackets.SET_COMMAND_MINECART, UpdateCommandBlockMinecartC2SPacket.CODEC)
-            .method_68870(PlayPackets.SET_CREATIVE_MODE_SLOT, CreativeInventoryActionC2SPacket.CODEC, field_58068)
+            .add(PlayPackets.SET_CREATIVE_MODE_SLOT, CreativeInventoryActionC2SPacket.CODEC, CREATIVE_INVENTORY_ACTION_C2S_MODIFIER)
             .add(PlayPackets.SET_JIGSAW_BLOCK, UpdateJigsawC2SPacket.CODEC)
             .add(PlayPackets.SET_STRUCTURE_BLOCK, UpdateStructureBlockC2SPacket.CODEC)
             .add(PlayPackets.SET_TEST_BLOCK, SetTestBlockC2SPacket.CODEC)
@@ -295,7 +291,7 @@ public class PlayStateFactories {
             .add(PlayPackets.USE_ITEM_ON, PlayerInteractBlockC2SPacket.CODEC)
             .add(PlayPackets.USE_ITEM, PlayerInteractItemC2SPacket.CODEC)
     );
-    public static final class_10946<ClientPlayPacketListener, RegistryByteBuf> S2C = NetworkStateBuilder.s2c(
+    public static final NetworkStateFactory<ClientPlayPacketListener, RegistryByteBuf> S2C = NetworkStateBuilder.s2c(
         NetworkPhase.PLAY,
         builder -> builder.addBundle(PlayPackets.BUNDLE, BundleS2CPacket::new, new BundleDelimiterS2CPacket())
             .add(PlayPackets.ADD_ENTITY, EntitySpawnS2CPacket.CODEC)
@@ -429,5 +425,9 @@ public class PlayStateFactories {
             .add(CommonPackets.CUSTOM_REPORT_DETAILS, CustomReportDetailsS2CPacket.CODEC)
             .add(CommonPackets.SERVER_LINKS, ServerLinksS2CPacket.CODEC)
     );
+
+    public interface PacketCodecModifierContext {
+        boolean isInCreativeMode();
+    }
 }
 

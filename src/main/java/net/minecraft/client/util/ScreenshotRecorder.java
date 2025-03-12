@@ -36,7 +36,7 @@ public class ScreenshotRecorder {
     public static void saveScreenshot(File gameDirectory, @Nullable String fileName, Framebuffer framebuffer, Consumer<Text> messageReceiver) {
         takeScreenshot(
             framebuffer,
-            nativeImage -> {
+            image -> {
                 File file2 = new File(gameDirectory, "screenshots");
                 file2.mkdir();
                 File file3;
@@ -49,8 +49,8 @@ public class ScreenshotRecorder {
                 Util.getIoWorkerExecutor()
                     .execute(
                         () -> {
-                            try (nativeImage) {
-                                nativeImage.writeTo(file3);
+                            try (image) {
+                                image.writeTo(file3);
                                 Text text = Text.literal(file3.getName())
                                     .formatted(Formatting.UNDERLINE)
                                     .styled(style -> style.withClickEvent(new ClickEvent.OpenFile(file3.getAbsoluteFile())));
@@ -65,7 +65,7 @@ public class ScreenshotRecorder {
         );
     }
 
-    public static void takeScreenshot(Framebuffer framebuffer, Consumer<NativeImage> consumer) {
+    public static void takeScreenshot(Framebuffer framebuffer, Consumer<NativeImage> callback) {
         int i = framebuffer.textureWidth;
         int j = framebuffer.textureHeight;
         GpuTexture gpuTexture = framebuffer.getColorAttachment();
@@ -87,7 +87,7 @@ public class ScreenshotRecorder {
                     }
                 }
 
-                consumer.accept(nativeImage);
+                callback.accept(nativeImage);
             }
 
             gpuBuffer.close();

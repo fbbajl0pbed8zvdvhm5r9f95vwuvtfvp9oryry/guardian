@@ -10,9 +10,9 @@ import io.netty.channel.ChannelPromise;
 import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.EncoderException;
 import io.netty.util.ReferenceCountUtil;
-import net.minecraft.network.NetworkState;
 import net.minecraft.network.listener.PacketListener;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.network.state.NetworkState;
 
 public class NetworkStateTransitions {
     public static <T extends PacketListener> NetworkStateTransitions.DecoderTransitioner decoderTransitioner(NetworkState<T> newState) {

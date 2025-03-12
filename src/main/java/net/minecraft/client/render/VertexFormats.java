@@ -39,7 +39,7 @@ public class VertexFormats {
         .add("Position", VertexFormatElement.POSITION)
         .add("Color", VertexFormatElement.COLOR)
         .build();
-    public static final VertexFormat LINE_COLOR_NORMAL = VertexFormat.builder()
+    public static final VertexFormat POSITION_COLOR_NORMAL = VertexFormat.builder()
         .add("Position", VertexFormatElement.POSITION)
         .add("Color", VertexFormatElement.COLOR)
         .add("Normal", VertexFormatElement.NORMAL)

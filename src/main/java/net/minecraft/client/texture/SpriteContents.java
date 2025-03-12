@@ -128,11 +128,11 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
         return list.size() <= 1 ? null : new SpriteContents.Animation(List.copyOf(list), i, metadata.interpolate());
     }
 
-    void method_45811(int i, int j, int k, int l, NativeImage[] nativeImages, GpuTexture gpuTexture) {
-        for (int m = 0; m < this.mipmapLevelsImages.length; m++) {
+    void upload(int x, int y, int unpackSkipPixels, int unpackSkipRows, NativeImage[] images, GpuTexture texture) {
+        for (int i = 0; i < this.mipmapLevelsImages.length; i++) {
             RenderSystem.getDevice()
                 .createCommandEncoder()
-                .writeToTexture(gpuTexture, nativeImages[m], m, i >> m, j >> m, this.width >> m, this.height >> m, k >> m, l >> m);
+                .writeToTexture(texture, images[i], i, x >> i, y >> i, this.width >> i, this.height >> i, unpackSkipPixels >> i, unpackSkipRows >> i);
         }
     }
 
@@ -187,11 +187,11 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
         return ColorHelper.getAlpha(this.image.getColorArgb(i, j)) == 0;
     }
 
-    public void method_45809(int i, int j, GpuTexture gpuTexture) {
+    public void upload(int x, int y, GpuTexture texture) {
         if (this.animation != null) {
-            this.animation.method_33445(i, j, gpuTexture);
+            this.animation.upload(x, y, texture);
         } else {
-            this.method_45811(i, j, 0, 0, this.mipmapLevelsImages, gpuTexture);
+            this.upload(x, y, 0, 0, this.mipmapLevelsImages, texture);
         }
     }
 
@@ -215,18 +215,18 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
             return frame / this.frameCount;
         }
 
-        void method_33455(int i, int j, int k, GpuTexture gpuTexture) {
-            int l = this.getFrameX(k) * SpriteContents.this.width;
-            int m = this.getFrameY(k) * SpriteContents.this.height;
-            SpriteContents.this.method_45811(i, j, l, m, SpriteContents.this.mipmapLevelsImages, gpuTexture);
+        void upload(int x, int y, int frame, GpuTexture texture) {
+            int i = this.getFrameX(frame) * SpriteContents.this.width;
+            int j = this.getFrameY(frame) * SpriteContents.this.height;
+            SpriteContents.this.upload(x, y, i, j, SpriteContents.this.mipmapLevelsImages, texture);
         }
 
         public Animator createAnimator() {
             return SpriteContents.this.new AnimatorImpl(this, this.interpolation ? SpriteContents.this.new Interpolation() : null);
         }
 
-        public void method_33445(int i, int j, GpuTexture gpuTexture) {
-            this.method_33455(i, j, this.frames.get(0).index, gpuTexture);
+        public void upload(int x, int y, GpuTexture texture) {
+            this.upload(x, y, this.frames.get(0).index, texture);
         }
 
         public IntStream getDistinctFrameCount() {
@@ -252,19 +252,19 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
         }
 
         @Override
-        public void method_45824(int i, int j, GpuTexture gpuTexture) {
+        public void tick(int x, int y, GpuTexture texture) {
             this.currentTime++;
             SpriteContents.AnimationFrame animationFrame = this.animation.frames.get(this.frame);
             if (this.currentTime >= animationFrame.time) {
-                int k = animationFrame.index;
+                int i = animationFrame.index;
                 this.frame = (this.frame + 1) % this.animation.frames.size();
                 this.currentTime = 0;
-                int l = this.animation.frames.get(this.frame).index;
-                if (k != l) {
-                    this.animation.method_33455(i, j, l, gpuTexture);
+                int j = this.animation.frames.get(this.frame).index;
+                if (i != j) {
+                    this.animation.upload(x, y, j, texture);
                 }
             } else if (this.interpolation != null) {
-                this.interpolation.method_24128(i, j, this, gpuTexture);
+                this.interpolation.method_24128(x, y, this, texture);
             }
         }
 
@@ -309,7 +309,7 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
                     }
                 }
 
-                SpriteContents.this.method_45811(i, j, 0, 0, this.images, gpuTexture);
+                SpriteContents.this.upload(i, j, 0, 0, this.images, gpuTexture);
             }
         }
 

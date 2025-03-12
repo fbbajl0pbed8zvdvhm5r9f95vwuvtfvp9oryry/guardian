@@ -17,15 +17,15 @@ public enum ShaderType {
     private final String name;
     private final String extension;
 
-    ShaderType(final String string, final String string2) {
-        this.name = string;
-        this.extension = string2;
+    ShaderType(final String name, final String extension) {
+        this.name = name;
+        this.extension = extension;
     }
 
     @Nullable
-    public static ShaderType byLocation(Identifier identifier) {
+    public static ShaderType byLocation(Identifier id) {
         for (ShaderType shaderType : TYPES) {
-            if (identifier.getPath().endsWith(shaderType.extension)) {
+            if (id.getPath().endsWith(shaderType.extension)) {
                 return shaderType;
             }
         }

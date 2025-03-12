@@ -67,7 +67,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
             list.add(sprite.getContents());
 
             try {
-                sprite.method_4584(this.glTexture);
+                sprite.upload(this.glTexture);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.create(throwable, "Stitching texture atlas");
                 CrashReportSection crashReportSection = crashReport.addElement("Texture being stitched together");
@@ -119,7 +119,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
     public void tickAnimatedSprites() {
         if (this.glTexture != null) {
             for (Sprite.TickableAnimation tickableAnimation : this.animatedSprites) {
-                tickableAnimation.method_45853(this.glTexture);
+                tickableAnimation.tick(this.glTexture);
             }
         }
     }

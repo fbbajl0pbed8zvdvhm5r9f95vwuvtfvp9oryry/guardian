@@ -20,7 +20,7 @@ public class NbtParsingRule<T> implements ParsingRule<StringReader, Dynamic<?>> 
         int i = parsingState.getCursor();
 
         try {
-            return new Dynamic<>(this.nbtReader.method_68846(), this.nbtReader.readAsArgument(parsingState.getReader()));
+            return new Dynamic<>(this.nbtReader.getOps(), this.nbtReader.readAsArgument(parsingState.getReader()));
         } catch (Exception exception) {
             parsingState.getErrors().add(i, exception);
             return null;

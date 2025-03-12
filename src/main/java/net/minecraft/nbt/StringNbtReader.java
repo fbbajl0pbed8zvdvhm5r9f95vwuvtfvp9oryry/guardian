@@ -37,16 +37,16 @@ public class StringNbtReader<T> {
             NbtCompound::toString
         );
     public static final Codec<NbtCompound> NBT_COMPOUND_CODEC = Codec.withAlternative(STRINGIFIED_CODEC, NbtCompound.CODEC);
-    private final DynamicOps<T> field_58174;
+    private final DynamicOps<T> ops;
     private final PackratParser<T> parser;
 
-    private StringNbtReader(DynamicOps<T> dynamicOps, PackratParser<T> packratParser) {
-        this.field_58174 = dynamicOps;
-        this.parser = packratParser;
+    private StringNbtReader(DynamicOps<T> ops, PackratParser<T> parser) {
+        this.ops = ops;
+        this.parser = parser;
     }
 
-    public DynamicOps<T> method_68846() {
-        return this.field_58174;
+    public DynamicOps<T> getOps() {
+        return this.ops;
     }
 
     public static <T> StringNbtReader<T> fromOps(DynamicOps<T> ops) {

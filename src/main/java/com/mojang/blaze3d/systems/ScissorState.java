@@ -13,12 +13,12 @@ public class ScissorState {
     private int width;
     private int height;
 
-    public void enable(int i, int j, int k, int l) {
+    public void enable(int x, int y, int width, int height) {
         this.enabled = true;
-        this.x = i;
-        this.y = j;
-        this.width = k;
-        this.height = l;
+        this.x = x;
+        this.y = y;
+        this.width = width;
+        this.height = height;
     }
 
     public void disable() {
@@ -45,12 +45,12 @@ public class ScissorState {
         return this.height;
     }
 
-    public void copyFrom(ScissorState scissorState) {
-        this.enabled = scissorState.enabled;
-        this.x = scissorState.x;
-        this.y = scissorState.y;
-        this.width = scissorState.width;
-        this.height = scissorState.height;
+    public void copyFrom(ScissorState other) {
+        this.enabled = other.enabled;
+        this.x = other.x;
+        this.y = other.y;
+        this.width = other.width;
+        this.height = other.height;
     }
 }
 

@@ -54,55 +54,55 @@ public class TextureUtil {
         }
     }
 
-    public static void writeAsPNG(Path path, String string, GpuTexture gpuTexture, int i, IntUnaryOperator intUnaryOperator) {
+    public static void writeAsPNG(Path directory, String prefix, GpuTexture texture, int scales, IntUnaryOperator colorFunction) {
         RenderSystem.assertOnRenderThread();
-        int j = 0;
+        int i = 0;
 
-        for (int k = 0; k <= i; k++) {
-            j += gpuTexture.getFormat().pixelSize() * gpuTexture.getWidth(k) * gpuTexture.getHeight(k);
+        for (int j = 0; j <= scales; j++) {
+            i += texture.getFormat().pixelSize() * texture.getWidth(j) * texture.getHeight(j);
         }
 
-        GpuBuffer gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "Texture output buffer", BufferType.PIXEL_PACK, BufferUsage.STATIC_READ, j);
+        GpuBuffer gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "Texture output buffer", BufferType.PIXEL_PACK, BufferUsage.STATIC_READ, i);
         CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
         Runnable runnable = () -> {
             try (GpuBuffer.ReadView readView = commandEncoder.readBuffer(gpuBuffer)) {
-                int jx = 0;
+                int j = 0;
 
-                for (int k = 0; k <= i; k++) {
-                    int lx = gpuTexture.getWidth(k);
-                    int mx = gpuTexture.getHeight(k);
+                for (int kx = 0; kx <= scales; kx++) {
+                    int lx = texture.getWidth(kx);
+                    int m = texture.getHeight(kx);
 
-                    try (NativeImage nativeImage = new NativeImage(lx, mx, false)) {
-                        for (int n = 0; n < mx; n++) {
+                    try (NativeImage nativeImage = new NativeImage(lx, m, false)) {
+                        for (int n = 0; n < m; n++) {
                             for (int o = 0; o < lx; o++) {
-                                int p = readView.data().getInt(jx + (o + n * lx) * gpuTexture.getFormat().pixelSize());
-                                nativeImage.setColor(o, n, intUnaryOperator.applyAsInt(p));
+                                int p = readView.data().getInt(j + (o + n * lx) * texture.getFormat().pixelSize());
+                                nativeImage.setColor(o, n, colorFunction.applyAsInt(p));
                             }
                         }
 
-                        Path path2 = path.resolve(string + "_" + k + ".png");
+                        Path path2 = directory.resolve(prefix + "_" + kx + ".png");
                         nativeImage.writeTo(path2);
                         LOGGER.debug("Exported png to: {}", path2.toAbsolutePath());
                     } catch (IOException iOException) {
                         LOGGER.debug("Unable to write: ", iOException);
                     }
 
-                    jx += gpuTexture.getFormat().pixelSize() * lx * mx;
+                    j += texture.getFormat().pixelSize() * lx * m;
                 }
             }
 
             gpuBuffer.close();
         };
         AtomicInteger atomicInteger = new AtomicInteger();
-        int l = 0;
+        int k = 0;
 
-        for (int m = 0; m <= i; m++) {
-            commandEncoder.copyTextureToBuffer(gpuTexture, gpuBuffer, l, () -> {
-                if (atomicInteger.getAndIncrement() == i) {
+        for (int l = 0; l <= scales; l++) {
+            commandEncoder.copyTextureToBuffer(texture, gpuBuffer, k, () -> {
+                if (atomicInteger.getAndIncrement() == scales) {
                     runnable.run();
                 }
-            }, m);
-            l += gpuTexture.getFormat().pixelSize() * gpuTexture.getWidth(m) * gpuTexture.getHeight(m);
+            }, l);
+            k += texture.getFormat().pixelSize() * texture.getWidth(l) * texture.getHeight(l);
         }
     }
 

@@ -42,7 +42,6 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import javax.crypto.Cipher;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_10942;
 import net.minecraft.network.encryption.PacketDecryptor;
 import net.minecraft.network.encryption.PacketEncryptor;
 import net.minecraft.network.handler.DecoderHandler;
@@ -53,6 +52,7 @@ import net.minecraft.network.handler.NetworkStateTransitions;
 import net.minecraft.network.handler.PacketBundleHandler;
 import net.minecraft.network.handler.PacketBundler;
 import net.minecraft.network.handler.PacketDeflater;
+import net.minecraft.network.handler.PacketException;
 import net.minecraft.network.handler.PacketInflater;
 import net.minecraft.network.handler.PacketSizeLogHandler;
 import net.minecraft.network.handler.PacketSizeLogger;
@@ -73,6 +73,7 @@ import net.minecraft.network.packet.s2c.common.DisconnectS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginDisconnectS2CPacket;
 import net.minecraft.network.state.HandshakeStates;
 import net.minecraft.network.state.LoginStates;
+import net.minecraft.network.state.NetworkState;
 import net.minecraft.network.state.QueryStates;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
@@ -160,7 +161,7 @@ public class ClientConnection extends SimpleChannelInboundHandler<Packet<?>> {
 
     @Override
     public void exceptionCaught(ChannelHandlerContext context, Throwable ex) {
-        if (ex instanceof class_10942) {
+        if (ex instanceof PacketException) {
             LOGGER.debug("Skipping packet due to errors", ex.getCause());
         } else {
             boolean bl = !this.errored;

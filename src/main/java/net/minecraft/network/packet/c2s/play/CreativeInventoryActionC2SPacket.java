@@ -13,7 +13,7 @@ public record CreativeInventoryActionC2SPacket(short slot, ItemStack stack) impl
     public static final PacketCodec<RegistryByteBuf, CreativeInventoryActionC2SPacket> CODEC = PacketCodec.tuple(
         PacketCodecs.SHORT,
         CreativeInventoryActionC2SPacket::slot,
-        ItemStack.createExtraValidatingPacketCodec(ItemStack.field_58141),
+        ItemStack.createExtraValidatingPacketCodec(ItemStack.LENGTH_PREPENDED_OPTIONAL_PACKET_CODEC),
         CreativeInventoryActionC2SPacket::stack,
         CreativeInventoryActionC2SPacket::new
     );

@@ -22,7 +22,7 @@ import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.PostEffectProcessor;
-import net.minecraft.client.gl.ShaderPipelines;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.InGameOverlayRenderer;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
@@ -187,28 +187,28 @@ public class GameRenderer implements AutoCloseable {
         if (!(f < 1.0F)) {
             PostEffectProcessor postEffectProcessor = this.client.getShaderLoader().loadPostEffect(BLUR_ID, DefaultFramebufferSet.MAIN_ONLY);
             if (postEffectProcessor != null) {
-                postEffectProcessor.render(this.client.getFramebuffer(), this.pool, renderPass -> renderPass.setUniform("Radius", f));
+                postEffectProcessor.render(this.client.getFramebuffer(), this.pool, pass -> pass.setUniform("Radius", f));
             }
         }
     }
 
     public void preloadPrograms(ResourceFactory factory) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        BiFunction<Identifier, ShaderType, String> biFunction = (identifier, shaderType) -> {
-            Identifier identifier2 = shaderType.idConverter().toResourcePath(identifier);
+        BiFunction<Identifier, ShaderType, String> biFunction = (id, type) -> {
+            Identifier identifier = type.idConverter().toResourcePath(id);
 
-            try (Reader reader = factory.getResourceOrThrow(identifier2).getReader()) {
+            try (Reader reader = factory.getResourceOrThrow(identifier).getReader()) {
                 return IOUtils.toString(reader);
             } catch (IOException iOException) {
-                LOGGER.error("Coudln't preload {} shader {}: {}", shaderType, identifier, iOException);
+                LOGGER.error("Coudln't preload {} shader {}: {}", type, id, iOException);
                 return null;
             }
         };
-        gpuDevice.precompilePipeline(ShaderPipelines.GUI, biFunction);
-        gpuDevice.precompilePipeline(ShaderPipelines.GUI_OVERLAY, biFunction);
-        gpuDevice.precompilePipeline(ShaderPipelines.GUI_TEXTURED_OVERLAY, biFunction);
+        gpuDevice.precompilePipeline(RenderPipelines.GUI, biFunction);
+        gpuDevice.precompilePipeline(RenderPipelines.GUI_OVERLAY, biFunction);
+        gpuDevice.precompilePipeline(RenderPipelines.GUI_TEXTURED_OVERLAY, biFunction);
         if (TracyClient.isAvailable()) {
-            gpuDevice.precompilePipeline(ShaderPipelines.TRACY_BLIT, biFunction);
+            gpuDevice.precompilePipeline(RenderPipelines.TRACY_BLIT, biFunction);
         }
     }
 

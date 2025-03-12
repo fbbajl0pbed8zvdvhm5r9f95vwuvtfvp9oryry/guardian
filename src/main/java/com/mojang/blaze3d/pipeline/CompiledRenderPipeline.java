@@ -7,7 +7,7 @@ import net.minecraft.util.annotation.DeobfuscateClass;
 @Environment(EnvType.CLIENT)
 @DeobfuscateClass
 public interface CompiledRenderPipeline {
-    boolean containsUniform(String string);
+    boolean containsUniform(String name);
 
     boolean isValid();
 }

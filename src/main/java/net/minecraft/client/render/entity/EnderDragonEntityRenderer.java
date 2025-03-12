@@ -3,13 +3,13 @@ package net.minecraft.client.render.entity;
 import com.google.common.collect.ImmutableList.Builder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10932;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.state.EnderDragonEntityRenderState;
+import net.minecraft.client.render.entity.state.EntityHitbox;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonPart;
@@ -222,15 +222,15 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
         enderDragonEntityRenderState.frameTracker.copyFrom(enderDragonEntity.frameTracker);
     }
 
-    protected void method_68827(EnderDragonEntity enderDragonEntity, Builder<class_10932> builder, float f) {
-        super.method_68827(enderDragonEntity, builder, f);
+    protected void appendHitboxes(EnderDragonEntity enderDragonEntity, Builder<EntityHitbox> builder, float f) {
+        super.appendHitboxes(enderDragonEntity, builder, f);
         double d = -MathHelper.lerp(f, enderDragonEntity.lastRenderX, enderDragonEntity.getX());
         double e = -MathHelper.lerp(f, enderDragonEntity.lastRenderY, enderDragonEntity.getY());
         double g = -MathHelper.lerp(f, enderDragonEntity.lastRenderZ, enderDragonEntity.getZ());
 
         for (EnderDragonPart enderDragonPart : enderDragonEntity.getBodyParts()) {
             Box box = enderDragonPart.getBoundingBox();
-            class_10932 record = new class_10932(
+            EntityHitbox entityHitbox = new EntityHitbox(
                 box.minX - enderDragonPart.getX(),
                 box.minY - enderDragonPart.getY(),
                 box.minZ - enderDragonPart.getZ(),
@@ -244,7 +244,7 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
                 1.0F,
                 0.0F
             );
-            builder.add(record);
+            builder.add(entityHitbox);
         }
     }
 

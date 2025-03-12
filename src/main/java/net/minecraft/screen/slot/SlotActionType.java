@@ -44,18 +44,18 @@ public enum SlotActionType {
      */
     PICKUP_ALL(6);
 
-    private static final IntFunction<SlotActionType> field_58135 = ValueLists.createIndexToValueFunction(
-        SlotActionType::method_68805, values(), ValueLists.OutOfBoundsHandling.ZERO
+    private static final IntFunction<SlotActionType> INDEX_MAPPER = ValueLists.createIndexToValueFunction(
+        SlotActionType::getIndex, values(), ValueLists.OutOfBoundsHandling.ZERO
     );
-    public static final PacketCodec<ByteBuf, SlotActionType> field_58134 = PacketCodecs.indexed(field_58135, SlotActionType::method_68805);
-    private final int field_58136;
+    public static final PacketCodec<ByteBuf, SlotActionType> PACKET_CODEC = PacketCodecs.indexed(INDEX_MAPPER, SlotActionType::getIndex);
+    private final int index;
 
-    SlotActionType(final int i) {
-        this.field_58136 = i;
+    SlotActionType(final int index) {
+        this.index = index;
     }
 
-    public int method_68805() {
-        return this.field_58136;
+    public int getIndex() {
+        return this.index;
     }
 }
 

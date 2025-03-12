@@ -32,16 +32,16 @@ public class VertexFormat {
     @Nullable
     private GpuBuffer immediateDrawIndexBuffer;
 
-    VertexFormat(List<VertexFormatElement> list, List<String> list2, IntList intList, int i) {
-        this.elements = list;
-        this.names = list2;
-        this.vertexSize = i;
-        this.elementsMask = list.stream().mapToInt(VertexFormatElement::mask).reduce(0, (ix, jx) -> ix | jx);
+    VertexFormat(List<VertexFormatElement> elements, List<String> names, IntList offsets, int vertexSize) {
+        this.elements = elements;
+        this.names = names;
+        this.vertexSize = vertexSize;
+        this.elementsMask = elements.stream().mapToInt(VertexFormatElement::mask).reduce(0, (a, b) -> a | b);
 
-        for (int j = 0; j < this.offsetsByElement.length; j++) {
-            VertexFormatElement vertexFormatElement = VertexFormatElement.byId(j);
-            int k = vertexFormatElement != null ? list.indexOf(vertexFormatElement) : -1;
-            this.offsetsByElement[j] = k != -1 ? intList.getInt(k) : -1;
+        for (int i = 0; i < this.offsetsByElement.length; i++) {
+            VertexFormatElement vertexFormatElement = VertexFormatElement.byId(i);
+            int j = vertexFormatElement != null ? elements.indexOf(vertexFormatElement) : -1;
+            this.offsetsByElement[i] = j != -1 ? offsets.getInt(j) : -1;
         }
     }
 
@@ -70,32 +70,32 @@ public class VertexFormat {
         return this.offsetsByElement;
     }
 
-    public int getOffset(VertexFormatElement vertexFormatElement) {
-        return this.offsetsByElement[vertexFormatElement.id()];
+    public int getOffset(VertexFormatElement element) {
+        return this.offsetsByElement[element.id()];
     }
 
-    public boolean contains(VertexFormatElement vertexFormatElement) {
-        return (this.elementsMask & vertexFormatElement.mask()) != 0;
+    public boolean contains(VertexFormatElement element) {
+        return (this.elementsMask & element.mask()) != 0;
     }
 
     public int getElementsMask() {
         return this.elementsMask;
     }
 
-    public String getElementName(VertexFormatElement vertexFormatElement) {
-        int i = this.elements.indexOf(vertexFormatElement);
+    public String getElementName(VertexFormatElement element) {
+        int i = this.elements.indexOf(element);
         if (i == -1) {
-            throw new IllegalArgumentException(vertexFormatElement + " is not contained in format");
+            throw new IllegalArgumentException(element + " is not contained in format");
         } else {
             return this.names.get(i);
         }
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object
+    public boolean equals(Object o) {
+        return this == o
             ? true
-            : object instanceof VertexFormat vertexFormat
+            : o instanceof VertexFormat vertexFormat
                 && this.elementsMask == vertexFormat.elementsMask
                 && this.vertexSize == vertexFormat.vertexSize
                 && this.names.equals(vertexFormat.names)
@@ -107,40 +107,40 @@ public class VertexFormat {
         return this.elementsMask * 31 + Arrays.hashCode(this.offsetsByElement);
     }
 
-    public GpuBuffer uploadImmediateVertexBuffer(ByteBuffer byteBuffer) {
+    public GpuBuffer uploadImmediateVertexBuffer(ByteBuffer vertexBuffer) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
         if (this.immediateDrawVertexBuffer == null) {
             this.immediateDrawVertexBuffer = gpuDevice.createBuffer(
-                () -> "Immediate vertex buffer for " + this, BufferType.VERTICES, BufferUsage.DYNAMIC_WRITE, byteBuffer
+                () -> "Immediate vertex buffer for " + this, BufferType.VERTICES, BufferUsage.DYNAMIC_WRITE, vertexBuffer
             );
         } else {
             CommandEncoder commandEncoder = gpuDevice.createCommandEncoder();
-            if (this.immediateDrawVertexBuffer.size() < byteBuffer.remaining()) {
+            if (this.immediateDrawVertexBuffer.size() < vertexBuffer.remaining()) {
                 this.immediateDrawVertexBuffer.close();
                 this.immediateDrawVertexBuffer = gpuDevice.createBuffer(
-                    () -> "Immediate vertex buffer for " + this, BufferType.VERTICES, BufferUsage.DYNAMIC_WRITE, byteBuffer
+                    () -> "Immediate vertex buffer for " + this, BufferType.VERTICES, BufferUsage.DYNAMIC_WRITE, vertexBuffer
                 );
             } else {
-                commandEncoder.writeToBuffer(this.immediateDrawVertexBuffer, byteBuffer, 0);
+                commandEncoder.writeToBuffer(this.immediateDrawVertexBuffer, vertexBuffer, 0);
             }
         }
 
         return this.immediateDrawVertexBuffer;
     }
 
-    public GpuBuffer uploadImmediateIndexBuffer(ByteBuffer byteBuffer) {
+    public GpuBuffer uploadImmediateIndexBuffer(ByteBuffer indexBuffer) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
         if (this.immediateDrawIndexBuffer == null) {
             this.immediateDrawIndexBuffer = RenderSystem.getDevice()
-                .createBuffer(() -> "Immediate index buffer for " + this, BufferType.INDICES, BufferUsage.DYNAMIC_WRITE, byteBuffer);
+                .createBuffer(() -> "Immediate index buffer for " + this, BufferType.INDICES, BufferUsage.DYNAMIC_WRITE, indexBuffer);
         } else {
             CommandEncoder commandEncoder = gpuDevice.createCommandEncoder();
-            if (this.immediateDrawIndexBuffer.size() < byteBuffer.remaining()) {
+            if (this.immediateDrawIndexBuffer.size() < indexBuffer.remaining()) {
                 this.immediateDrawIndexBuffer.close();
                 this.immediateDrawIndexBuffer = RenderSystem.getDevice()
-                    .createBuffer(() -> "Immediate index buffer for " + this, BufferType.INDICES, BufferUsage.DYNAMIC_WRITE, byteBuffer);
+                    .createBuffer(() -> "Immediate index buffer for " + this, BufferType.INDICES, BufferUsage.DYNAMIC_WRITE, indexBuffer);
             } else {
-                commandEncoder.writeToBuffer(this.immediateDrawIndexBuffer, byteBuffer, 0);
+                commandEncoder.writeToBuffer(this.immediateDrawIndexBuffer, indexBuffer, 0);
             }
         }
 
@@ -157,15 +157,15 @@ public class VertexFormat {
         Builder() {
         }
 
-        public VertexFormat.Builder add(String string, VertexFormatElement vertexFormatElement) {
-            this.elements.put(string, vertexFormatElement);
+        public VertexFormat.Builder add(String name, VertexFormatElement element) {
+            this.elements.put(name, element);
             this.offsets.add(this.offset);
-            this.offset = this.offset + vertexFormatElement.byteSize();
+            this.offset = this.offset + element.byteSize();
             return this;
         }
 
-        public VertexFormat.Builder padding(int i) {
-            this.offset += i;
+        public VertexFormat.Builder padding(int padding) {
+            this.offset += padding;
             return this;
         }
 
@@ -202,16 +202,16 @@ public class VertexFormat {
          */
         public final boolean shareVertices;
 
-        DrawMode(final int i, final int j, final boolean bl) {
-            this.firstVertexCount = i;
-            this.additionalVertexCount = j;
-            this.shareVertices = bl;
+        DrawMode(final int firstVertexCount, final int additionalVertexCount, final boolean shareVertices) {
+            this.firstVertexCount = firstVertexCount;
+            this.additionalVertexCount = additionalVertexCount;
+            this.shareVertices = shareVertices;
         }
 
-        public int getIndexCount(int i) {
+        public int getIndexCount(int vertexCount) {
             return switch (this) {
-                case LINES, QUADS -> i / 4 * 6;
-                case LINE_STRIP, DEBUG_LINES, DEBUG_LINE_STRIP, TRIANGLES, TRIANGLE_STRIP, TRIANGLE_FAN -> i;
+                case LINES, QUADS -> vertexCount / 4 * 6;
+                case LINE_STRIP, DEBUG_LINES, DEBUG_LINE_STRIP, TRIANGLES, TRIANGLE_STRIP, TRIANGLE_FAN -> vertexCount;
                 default -> 0;
             };
         }
@@ -224,8 +224,8 @@ public class VertexFormat {
 
         public final int size;
 
-        IndexType(final int i) {
-            this.size = i;
+        IndexType(final int size) {
+            this.size = size;
         }
 
         public static VertexFormat.IndexType smallestFor(int i) {

@@ -15,7 +15,6 @@ import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
-import net.minecraft.class_10922;
 import net.minecraft.util.Unit;
 
 public class NullOps implements DynamicOps<Unit> {
@@ -175,7 +174,7 @@ public class NullOps implements DynamicOps<Unit> {
 
     @Override
     public ListBuilder<Unit> listBuilder() {
-        return new NullOps.class_10926(this);
+        return new NullOps.NullListBuilder(this);
     }
 
     @Override
@@ -183,9 +182,27 @@ public class NullOps implements DynamicOps<Unit> {
         return "Null";
     }
 
-    static final class NullMapBuilder extends AbstractUniversalBuilder<Unit, Unit> {
-        public NullMapBuilder(DynamicOps<Unit> dynamicOps) {
+    static final class NullListBuilder extends AbstractListBuilder<Unit, Unit> {
+        public NullListBuilder(DynamicOps<Unit> dynamicOps) {
             super(dynamicOps);
+        }
+
+        protected Unit initBuilder() {
+            return Unit.INSTANCE;
+        }
+
+        protected Unit add(Unit unit, Unit unit2) {
+            return unit;
+        }
+
+        protected DataResult<Unit> build(Unit unit, Unit unit2) {
+            return DataResult.success(unit);
+        }
+    }
+
+    static final class NullMapBuilder extends AbstractUniversalBuilder<Unit, Unit> {
+        public NullMapBuilder(DynamicOps<Unit> ops) {
+            super(ops);
         }
 
         protected Unit initBuilder() {
@@ -198,24 +215,6 @@ public class NullOps implements DynamicOps<Unit> {
 
         protected DataResult<Unit> build(Unit unit, Unit unit2) {
             return DataResult.success(unit2);
-        }
-    }
-
-    static final class class_10926 extends class_10922<Unit, Unit> {
-        public class_10926(DynamicOps<Unit> dynamicOps) {
-            super(dynamicOps);
-        }
-
-        protected Unit method_68739() {
-            return Unit.INSTANCE;
-        }
-
-        protected Unit method_68741(Unit unit, Unit unit2) {
-            return unit;
-        }
-
-        protected DataResult<Unit> method_68742(Unit unit, Unit unit2) {
-            return DataResult.success(unit);
         }
     }
 }

@@ -20,11 +20,11 @@ public class StyleArgumentType extends ParserBackedArgumentType<Style> {
     public static final DynamicCommandExceptionType INVALID_STYLE_EXCEPTION = new DynamicCommandExceptionType(
         style -> Text.stringifiedTranslatable("argument.style.invalid", style)
     );
-    private static final DynamicOps<NbtElement> field_58154 = NbtOps.INSTANCE;
-    private static final Parser<NbtElement> PARSER = SnbtParsing.createParser(field_58154);
+    private static final DynamicOps<NbtElement> OPS = NbtOps.INSTANCE;
+    private static final Parser<NbtElement> PARSER = SnbtParsing.createParser(OPS);
 
     private StyleArgumentType(RegistryWrapper.WrapperLookup registries) {
-        super(PARSER.withDecoding(registries.getOps(field_58154), PARSER, Style.Codecs.CODEC, INVALID_STYLE_EXCEPTION));
+        super(PARSER.withDecoding(registries.getOps(OPS), PARSER, Style.Codecs.CODEC, INVALID_STYLE_EXCEPTION));
     }
 
     public static Style getStyle(CommandContext<ServerCommandSource> context, String style) {

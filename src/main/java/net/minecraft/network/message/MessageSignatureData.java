@@ -64,8 +64,8 @@ public record MessageSignatureData(byte[] data) {
         return Base64.getEncoder().encodeToString(this.data);
     }
 
-    public static String method_68857(@Nullable MessageSignatureData messageSignatureData) {
-        return messageSignatureData == null ? "<no signature>" : messageSignatureData.toString();
+    public static String toString(@Nullable MessageSignatureData signature) {
+        return signature == null ? "<no signature>" : signature.toString();
     }
 
     public MessageSignatureData.Indexed pack(MessageSignatureStorage storage) {
@@ -73,7 +73,7 @@ public record MessageSignatureData(byte[] data) {
         return i != -1 ? new MessageSignatureData.Indexed(i) : new MessageSignatureData.Indexed(this);
     }
 
-    public int method_68858() {
+    public int calculateChecksum() {
         return Arrays.hashCode(this.data);
     }
 

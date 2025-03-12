@@ -19,7 +19,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gl.ShaderPipelines;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.VertexFormats;
@@ -33,7 +33,7 @@ import org.joml.Matrix4fStack;
 public class CubeMapRenderer {
     private static final int FACES_COUNT = 6;
     @Nullable
-    private GpuBuffer field_57926 = null;
+    private GpuBuffer buffer = null;
     private final List<Identifier> faces;
 
     public CubeMapRenderer(Identifier faces) {
@@ -41,7 +41,7 @@ public class CubeMapRenderer {
     }
 
     public void draw(MinecraftClient client, float x, float y, float alpha) {
-        if (this.field_57926 == null) {
+        if (this.buffer == null) {
             this.upload();
         }
 
@@ -53,7 +53,7 @@ public class CubeMapRenderer {
         matrix4fStack.pushMatrix();
         matrix4fStack.rotationX((float) Math.PI);
         int i = 2;
-        RenderPipeline renderPipeline = ShaderPipelines.POSITION_TEX_PANORAMA;
+        RenderPipeline renderPipeline = RenderPipelines.POSITION_TEX_PANORAMA;
         Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
         GpuTexture gpuTexture = framebuffer.getColorAttachment();
         GpuTexture gpuTexture2 = framebuffer.getDepthAttachment();
@@ -64,7 +64,7 @@ public class CubeMapRenderer {
                 .createCommandEncoder()
                 .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
             renderPass.setPipeline(renderPipeline);
-            renderPass.setVertexBuffer(0, this.field_57926);
+            renderPass.setVertexBuffer(0, this.buffer);
             renderPass.setIndexBuffer(gpuBuffer, shapeIndexBuffer.getIndexType());
 
             for (int j = 0; j < 4; j++) {
@@ -92,7 +92,7 @@ public class CubeMapRenderer {
     }
 
     private void upload() {
-        this.field_57926 = RenderSystem.getDevice()
+        this.buffer = RenderSystem.getDevice()
             .createBuffer(() -> "Cube map vertex buffer", BufferType.VERTICES, BufferUsage.DYNAMIC_WRITE, 24 * VertexFormats.POSITION_TEXTURE.getVertexSize());
 
         try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.POSITION_TEXTURE.getVertexSize() * 4)) {
@@ -124,7 +124,7 @@ public class CubeMapRenderer {
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
                 CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
-                commandEncoder.writeToBuffer(this.field_57926, builtBuffer.getBuffer(), 0);
+                commandEncoder.writeToBuffer(this.buffer, builtBuffer.getBuffer(), 0);
             }
         }
     }

@@ -36,8 +36,8 @@ public class BufferBuilder implements VertexConsumer {
     private final BufferAllocator allocator;
     private long vertexPointer = -1L;
     private int vertexCount;
-    private final VertexFormat field_1565;
-    private final VertexFormat.DrawMode field_52073;
+    private final VertexFormat vertexFormat;
+    private final VertexFormat.DrawMode drawMode;
     /**
      * Whether this builder is aware of the vertex format and can skip checks
      * for the current target element while building a vertex in {@link
@@ -51,14 +51,14 @@ public class BufferBuilder implements VertexConsumer {
     private int currentMask;
     private boolean building = true;
 
-    public BufferBuilder(BufferAllocator bufferAllocator, VertexFormat.DrawMode drawMode, VertexFormat vertexFormat) {
+    public BufferBuilder(BufferAllocator allocator, VertexFormat.DrawMode drawMode, VertexFormat vertexFormat) {
         if (!vertexFormat.contains(VertexFormatElement.POSITION)) {
             throw new IllegalArgumentException("Cannot build mesh with no position element");
         }
 
-        this.allocator = bufferAllocator;
-        this.field_52073 = drawMode;
-        this.field_1565 = vertexFormat;
+        this.allocator = allocator;
+        this.drawMode = drawMode;
+        this.vertexFormat = vertexFormat;
         this.vertexSizeByte = vertexFormat.getVertexSize();
         this.requiredMask = vertexFormat.getElementsMask() & ~VertexFormatElement.POSITION.mask();
         this.offsetsByElementId = vertexFormat.getOffsetsByElement();
@@ -104,9 +104,9 @@ public class BufferBuilder implements VertexConsumer {
             return null;
         }
 
-        int i = this.field_52073.getIndexCount(this.vertexCount);
+        int i = this.drawMode.getIndexCount(this.vertexCount);
         VertexFormat.IndexType indexType = VertexFormat.IndexType.smallestFor(this.vertexCount);
-        return new BuiltBuffer(closeableBuffer, new BuiltBuffer.DrawParameters(this.field_1565, this.vertexCount, i, this.field_52073, indexType));
+        return new BuiltBuffer(closeableBuffer, new BuiltBuffer.DrawParameters(this.vertexFormat, this.vertexCount, i, this.drawMode, indexType));
     }
 
     private long beginVertex() {
@@ -118,9 +118,9 @@ public class BufferBuilder implements VertexConsumer {
         return l;
     }
 
-    private long method_60798(VertexFormatElement vertexFormatElement) {
+    private long beginElement(VertexFormatElement element) {
         int i = this.currentMask;
-        int j = i & ~vertexFormatElement.mask();
+        int j = i & ~element.mask();
         if (j == i) {
             return -1L;
         } else {
@@ -129,7 +129,7 @@ public class BufferBuilder implements VertexConsumer {
             if (l == -1L) {
                 throw new IllegalArgumentException("Not currently building vertex");
             } else {
-                return l + this.offsetsByElementId[vertexFormatElement.id()];
+                return l + this.offsetsByElementId[element.id()];
             }
         }
     }
@@ -137,11 +137,11 @@ public class BufferBuilder implements VertexConsumer {
     private void endVertex() {
         if (this.vertexCount != 0) {
             if (this.currentMask != 0) {
-                String string = VertexFormatElement.elementsFromMask(this.currentMask).map(this.field_1565::getElementName).collect(Collectors.joining(", "));
+                String string = VertexFormatElement.elementsFromMask(this.currentMask).map(this.vertexFormat::getElementName).collect(Collectors.joining(", "));
                 throw new IllegalStateException("Missing elements in vertex: " + string);
             }
 
-            if (this.field_52073 == VertexFormat.DrawMode.LINES || this.field_52073 == VertexFormat.DrawMode.LINE_STRIP) {
+            if (this.drawMode == VertexFormat.DrawMode.LINES || this.drawMode == VertexFormat.DrawMode.LINE_STRIP) {
                 long l = this.allocator.allocate(this.vertexSizeByte);
                 MemoryUtil.memCopy(l - this.vertexSizeByte, l, this.vertexSizeByte);
                 this.vertexCount++;
@@ -175,7 +175,7 @@ public class BufferBuilder implements VertexConsumer {
 
     @Override
     public VertexConsumer color(int red, int green, int blue, int alpha) {
-        long l = this.method_60798(VertexFormatElement.COLOR);
+        long l = this.beginElement(VertexFormatElement.COLOR);
         if (l != -1L) {
             MemoryUtil.memPutByte(l, (byte)red);
             MemoryUtil.memPutByte(l + 1L, (byte)green);
@@ -188,7 +188,7 @@ public class BufferBuilder implements VertexConsumer {
 
     @Override
     public VertexConsumer color(int argb) {
-        long l = this.method_60798(VertexFormatElement.COLOR);
+        long l = this.beginElement(VertexFormatElement.COLOR);
         if (l != -1L) {
             putColor(l, argb);
         }
@@ -198,7 +198,7 @@ public class BufferBuilder implements VertexConsumer {
 
     @Override
     public VertexConsumer texture(float u, float v) {
-        long l = this.method_60798(VertexFormatElement.UV0);
+        long l = this.beginElement(VertexFormatElement.UV0);
         if (l != -1L) {
             MemoryUtil.memPutFloat(l, u);
             MemoryUtil.memPutFloat(l + 4L, v);
@@ -209,12 +209,12 @@ public class BufferBuilder implements VertexConsumer {
 
     @Override
     public VertexConsumer overlay(int u, int v) {
-        return this.method_60799((short)u, (short)v, VertexFormatElement.UV1);
+        return this.uv((short)u, (short)v, VertexFormatElement.UV1);
     }
 
     @Override
     public VertexConsumer overlay(int uv) {
-        long l = this.method_60798(VertexFormatElement.UV1);
+        long l = this.beginElement(VertexFormatElement.UV1);
         if (l != -1L) {
             putInt(l, uv);
         }
@@ -224,12 +224,12 @@ public class BufferBuilder implements VertexConsumer {
 
     @Override
     public VertexConsumer light(int u, int v) {
-        return this.method_60799((short)u, (short)v, VertexFormatElement.UV2);
+        return this.uv((short)u, (short)v, VertexFormatElement.UV2);
     }
 
     @Override
     public VertexConsumer light(int uv) {
-        long l = this.method_60798(VertexFormatElement.UV2);
+        long l = this.beginElement(VertexFormatElement.UV2);
         if (l != -1L) {
             putInt(l, uv);
         }
@@ -237,11 +237,11 @@ public class BufferBuilder implements VertexConsumer {
         return this;
     }
 
-    private VertexConsumer method_60799(short s, short t, VertexFormatElement vertexFormatElement) {
-        long l = this.method_60798(vertexFormatElement);
+    private VertexConsumer uv(short u, short v, VertexFormatElement element) {
+        long l = this.beginElement(element);
         if (l != -1L) {
-            MemoryUtil.memPutShort(l, s);
-            MemoryUtil.memPutShort(l + 2L, t);
+            MemoryUtil.memPutShort(l, u);
+            MemoryUtil.memPutShort(l + 2L, v);
         }
 
         return this;
@@ -249,7 +249,7 @@ public class BufferBuilder implements VertexConsumer {
 
     @Override
     public VertexConsumer normal(float x, float y, float z) {
-        long l = this.method_60798(VertexFormatElement.NORMAL);
+        long l = this.beginElement(VertexFormatElement.NORMAL);
         if (l != -1L) {
             MemoryUtil.memPutByte(l, floatToByte(x));
             MemoryUtil.memPutByte(l + 1L, floatToByte(y));

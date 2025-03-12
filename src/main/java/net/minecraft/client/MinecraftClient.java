@@ -574,7 +574,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.window.getHandle(),
             this.options.glDebugVerbosity,
             false,
-            (identifier, shaderType) -> this.getShaderLoader().getSource(identifier, shaderType),
+            (id, type) -> this.getShaderLoader().getSource(id, type),
             args.game.renderDebugLabels
         );
         LOGGER.info("Using optional rendering extensions: {}", String.join(", ", RenderSystem.getDevice().getEnabledExtensions()));

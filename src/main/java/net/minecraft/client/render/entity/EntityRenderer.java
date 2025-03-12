@@ -4,8 +4,6 @@ import com.google.common.collect.ImmutableList.Builder;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10932;
-import net.minecraft.class_10933;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.render.Frustum;
@@ -13,6 +11,8 @@ import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.state.EntityHitbox;
+import net.minecraft.client.render.entity.state.EntityHitboxAndView;
 import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
@@ -277,7 +277,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
     }
 
     public void updateRenderState(T entity, S state, float tickProgress) {
-        state.field_58171 = entity.getType();
+        state.entityType = entity.getType();
         state.x = MathHelper.lerp(tickProgress, entity.lastRenderX, entity.getX());
         state.y = MathHelper.lerp(tickProgress, entity.lastRenderY, entity.getY());
         state.z = MathHelper.lerp(tickProgress, entity.lastRenderZ, entity.getZ());
@@ -333,24 +333,24 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         state.onFire = entity.doesRenderOnFire();
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         if (minecraftClient.getEntityRenderDispatcher().shouldRenderHitboxes() && !state.invisible && !minecraftClient.hasReducedDebugInfo()) {
-            this.method_68836(entity, state, tickProgress);
+            this.updateDebugState(entity, state, tickProgress);
         } else {
-            state.field_58169 = null;
-            state.field_58170 = null;
+            state.hitbox = null;
+            state.debugInfo = null;
         }
     }
 
-    private void method_68836(T entity, S entityRenderState, float f) {
-        entityRenderState.field_58169 = this.method_68835(entity, f, false);
-        entityRenderState.field_58170 = null;
+    private void updateDebugState(T entity, S state, float tickProgress) {
+        state.hitbox = this.createHitbox(entity, tickProgress, false);
+        state.debugInfo = null;
     }
 
-    private class_10933 method_68835(T entity, float f, boolean bl) {
-        Builder<class_10932> builder = new Builder<>();
+    private EntityHitboxAndView createHitbox(T entity, float tickProgress, boolean green) {
+        Builder<EntityHitbox> builder = new Builder<>();
         Box box = entity.getBoundingBox();
-        class_10932 record;
-        if (bl) {
-            record = new class_10932(
+        EntityHitbox entityHitbox;
+        if (green) {
+            entityHitbox = new EntityHitbox(
                 box.minX - entity.getX(),
                 box.minY - entity.getY(),
                 box.minZ - entity.getZ(),
@@ -362,7 +362,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
                 0.0F
             );
         } else {
-            record = new class_10932(
+            entityHitbox = new EntityHitbox(
                 box.minX - entity.getX(),
                 box.minY - entity.getY(),
                 box.minZ - entity.getZ(),
@@ -375,31 +375,31 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
             );
         }
 
-        builder.add(record);
+        builder.add(entityHitbox);
         Entity entity2 = entity.getVehicle();
         if (entity2 != null) {
-            float g = Math.min(entity2.getWidth(), entity.getWidth()) / 2.0F;
-            float h = 0.0625F;
+            float f = Math.min(entity2.getWidth(), entity.getWidth()) / 2.0F;
+            float g = 0.0625F;
             Vec3d vec3d = entity2.getPassengerRidingPos(entity).subtract(entity.getPos());
-            class_10932 record3 = new class_10932(vec3d.x - g, vec3d.y, vec3d.z - g, vec3d.x + g, vec3d.y + 0.0625, vec3d.z + g, 1.0F, 1.0F, 0.0F);
-            builder.add(record3);
+            EntityHitbox entityHitbox3 = new EntityHitbox(vec3d.x - f, vec3d.y, vec3d.z - f, vec3d.x + f, vec3d.y + 0.0625, vec3d.z + f, 1.0F, 1.0F, 0.0F);
+            builder.add(entityHitbox3);
         }
 
-        this.method_68827(entity, builder, f);
-        Vec3d vec3d2 = entity.getRotationVec(f);
-        return new class_10933(vec3d2.x, vec3d2.y, vec3d2.z, builder.build());
+        this.appendHitboxes(entity, builder, tickProgress);
+        Vec3d vec3d2 = entity.getRotationVec(tickProgress);
+        return new EntityHitboxAndView(vec3d2.x, vec3d2.y, vec3d2.z, builder.build());
     }
 
-    protected void method_68827(T entity, Builder<class_10932> builder, float f) {
+    protected void appendHitboxes(T entity, Builder<EntityHitbox> builder, float tickProgress) {
     }
 
     @Nullable
-    private static Entity method_68837(Entity entity) {
+    private static Entity getServerEntity(Entity clientEntity) {
         IntegratedServer integratedServer = MinecraftClient.getInstance().getServer();
         if (integratedServer != null) {
-            ServerWorld serverWorld = integratedServer.getWorld(entity.getWorld().getRegistryKey());
+            ServerWorld serverWorld = integratedServer.getWorld(clientEntity.getWorld().getRegistryKey());
             if (serverWorld != null) {
-                return serverWorld.getEntityById(entity.getId());
+                return serverWorld.getEntityById(clientEntity.getId());
             }
         }
 

@@ -55,8 +55,8 @@ public class Sprite {
         final Animator animator = this.contents.createAnimator();
         return animator != null ? new Sprite.TickableAnimation() {
             @Override
-            public void method_45853(GpuTexture gpuTexture) {
-                animator.method_45824(Sprite.this.x, Sprite.this.y, gpuTexture);
+            public void tick(GpuTexture texture) {
+                animator.tick(Sprite.this.x, Sprite.this.y, texture);
             }
 
             @Override
@@ -103,8 +103,8 @@ public class Sprite {
         return "TextureAtlasSprite{contents='" + this.contents + "', u0=" + this.minU + ", u1=" + this.maxU + ", v0=" + this.minV + ", v1=" + this.maxV + "}";
     }
 
-    public void method_4584(GpuTexture gpuTexture) {
-        this.contents.method_45809(this.x, this.y, gpuTexture);
+    public void upload(GpuTexture texture) {
+        this.contents.upload(this.x, this.y, texture);
     }
 
     private float getUvScaleDeltaFactor() {
@@ -123,7 +123,7 @@ public class Sprite {
 
     @Environment(EnvType.CLIENT)
     public interface TickableAnimation extends AutoCloseable {
-        void method_45853(GpuTexture gpuTexture);
+        void tick(GpuTexture texture);
 
         @Override
         void close();

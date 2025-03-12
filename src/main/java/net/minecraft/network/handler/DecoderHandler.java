@@ -6,12 +6,11 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.ByteToMessageDecoder;
 import java.io.IOException;
 import java.util.List;
-import net.minecraft.class_10942;
 import net.minecraft.network.ClientConnection;
-import net.minecraft.network.NetworkState;
 import net.minecraft.network.listener.PacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PacketType;
+import net.minecraft.network.state.NetworkState;
 import net.minecraft.util.profiling.jfr.FlightProfiler;
 import org.slf4j.Logger;
 
@@ -31,7 +30,7 @@ public class DecoderHandler<T extends PacketListener> extends ByteToMessageDecod
             try {
                 packet = this.state.codec().decode(buf);
             } catch (Exception exception) {
-                if (exception instanceof class_10942) {
+                if (exception instanceof PacketException) {
                     buf.skipBytes(buf.readableBytes());
                 }
 

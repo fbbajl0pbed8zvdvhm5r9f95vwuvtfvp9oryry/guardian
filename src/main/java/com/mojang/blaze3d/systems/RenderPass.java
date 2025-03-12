@@ -15,31 +15,31 @@ import org.joml.Matrix4f;
 @Environment(EnvType.CLIENT)
 @DeobfuscateClass
 public interface RenderPass extends AutoCloseable {
-    void setPipeline(RenderPipeline renderPipeline);
+    void setPipeline(RenderPipeline pipeline);
 
-    void bindSampler(String string, GpuTexture gpuTexture);
+    void bindSampler(String name, GpuTexture texture);
 
-    void setUniform(String string, int... is);
+    void setUniform(String name, int... values);
 
-    void setUniform(String string, float... fs);
+    void setUniform(String name, float... values);
 
-    void setUniform(String string, Matrix4f matrix4f);
+    void setUniform(String name, Matrix4f matrix);
 
-    void enableScissor(ScissorState scissorState);
+    void enableScissor(ScissorState scissor);
 
-    void enableScissor(int i, int j, int k, int l);
+    void enableScissor(int x, int y, int width, int height);
 
     void disableScissor();
 
-    void setVertexBuffer(int i, GpuBuffer gpuBuffer);
+    void setVertexBuffer(int index, GpuBuffer buffer);
 
-    void setIndexBuffer(GpuBuffer gpuBuffer, VertexFormat.IndexType indexType);
+    void setIndexBuffer(GpuBuffer indexBuffer, VertexFormat.IndexType indexType);
 
-    void drawIndexed(int i, int j);
+    void drawIndexed(int offset, int count);
 
-    void drawMultipleIndexed(Collection<RenderPass.RenderObject> collection, @Nullable GpuBuffer gpuBuffer, @Nullable VertexFormat.IndexType indexType);
+    void drawMultipleIndexed(Collection<RenderPass.RenderObject> objects, @Nullable GpuBuffer buffer, @Nullable VertexFormat.IndexType indexType);
 
-    void draw(int i, int j);
+    void draw(int offset, int count);
 
     @Override
     void close();
@@ -54,14 +54,14 @@ public interface RenderPass extends AutoCloseable {
         int indexCount,
         @Nullable Consumer<RenderPass.UniformUploader> uniformUploaderConsumer
     ) {
-        public RenderObject(int i, GpuBuffer gpuBuffer, GpuBuffer gpuBuffer2, VertexFormat.IndexType indexType, int j, int k) {
-            this(i, gpuBuffer, gpuBuffer2, indexType, j, k, null);
+        public RenderObject(int slot, GpuBuffer vertexBuffer, GpuBuffer indexBuffer, VertexFormat.IndexType indexType, int firstIndex, int indexCount) {
+            this(slot, vertexBuffer, indexBuffer, indexType, firstIndex, indexCount, null);
         }
     }
 
     @Environment(EnvType.CLIENT)
     interface UniformUploader {
-        void upload(String string, float... fs);
+        void upload(String name, float... values);
     }
 }
 

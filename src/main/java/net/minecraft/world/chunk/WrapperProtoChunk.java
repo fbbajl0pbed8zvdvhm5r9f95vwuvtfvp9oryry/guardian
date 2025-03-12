@@ -206,7 +206,7 @@ public class WrapperProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public void addPendingBlockEntityNbt(NbtCompound nbtCompound) {
+    public void addPendingBlockEntityNbt(NbtCompound nbt) {
     }
 
     @Nullable

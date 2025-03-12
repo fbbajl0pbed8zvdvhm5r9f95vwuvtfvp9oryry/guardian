@@ -8,8 +8,8 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public record CompiledShaderPipeline(RenderPipeline info, ShaderProgram program) implements CompiledRenderPipeline {
     @Override
-    public boolean containsUniform(String string) {
-        return this.program.getUniform(string) != null;
+    public boolean containsUniform(String name) {
+        return this.program.getUniform(name) != null;
     }
 
     @Override

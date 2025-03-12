@@ -158,27 +158,27 @@ public record SignedMessage(
         return this.filterMask.isFullyFiltered();
     }
 
-    public static String method_68860(SignedMessage signedMessage) {
+    public static String toString(SignedMessage message) {
         return "'"
-            + signedMessage.signedBody.content()
+            + message.signedBody.content()
             + "' @ "
-            + signedMessage.signedBody.timestamp()
+            + message.signedBody.timestamp()
             + "\n - From: "
-            + signedMessage.link.sender()
+            + message.link.sender()
             + "/"
-            + signedMessage.link.sessionId()
+            + message.link.sessionId()
             + ", message #"
-            + signedMessage.link.index()
+            + message.link.index()
             + "\n - Salt: "
-            + signedMessage.signedBody.salt()
+            + message.signedBody.salt()
             + "\n - Signature: "
-            + MessageSignatureData.method_68857(signedMessage.signature)
+            + MessageSignatureData.toString(message.signature)
             + "\n - Last Seen: [\n"
-            + signedMessage.signedBody
+            + message.signedBody
                 .lastSeenMessages()
                 .entries()
                 .stream()
-                .map(messageSignatureData -> "     " + MessageSignatureData.method_68857(messageSignatureData) + "\n")
+                .map(entry -> "     " + MessageSignatureData.toString(entry) + "\n")
                 .collect(Collectors.joining())
             + " ]\n";
     }

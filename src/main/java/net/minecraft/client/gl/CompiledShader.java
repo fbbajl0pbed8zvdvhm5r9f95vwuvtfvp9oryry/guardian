@@ -17,22 +17,22 @@ public class CompiledShader implements AutoCloseable {
     private int handle;
     private final ShaderType shaderType;
 
-    public CompiledShader(int i, Identifier identifier, ShaderType shaderType) {
-        this.id = identifier;
-        this.handle = i;
+    public CompiledShader(int handle, Identifier id, ShaderType shaderType) {
+        this.id = id;
+        this.handle = handle;
         this.shaderType = shaderType;
     }
 
-    public static CompiledShader method_62882(Identifier identifier, ShaderType shaderType, String string) throws ShaderLoader.LoadException {
+    public static CompiledShader compile(Identifier id, ShaderType type, String source) throws ShaderLoader.LoadException {
         RenderSystem.assertOnRenderThread();
-        int i = GlStateManager.glCreateShader(GlConst.toGl(shaderType));
-        GlStateManager.glShaderSource(i, string);
+        int i = GlStateManager.glCreateShader(GlConst.toGl(type));
+        GlStateManager.glShaderSource(i, source);
         GlStateManager.glCompileShader(i);
-        if (GlStateManager.glGetShaderi(i, 35713) == 0) {
-            String string2 = StringUtils.trim(GlStateManager.glGetShaderInfoLog(i, 32768));
-            throw new ShaderLoader.LoadException("Couldn't compile " + shaderType.getName() + " shader (" + identifier + ") : " + string2);
+        if (GlStateManager.glGetShaderi(i, GlConst.GL_COMPILE_STATUS) == 0) {
+            String string = StringUtils.trim(GlStateManager.glGetShaderInfoLog(i, 32768));
+            throw new ShaderLoader.LoadException("Couldn't compile " + type.getName() + " shader (" + id + ") : " + string);
         } else {
-            return new CompiledShader(i, identifier, shaderType);
+            return new CompiledShader(i, id, type);
         }
     }
 

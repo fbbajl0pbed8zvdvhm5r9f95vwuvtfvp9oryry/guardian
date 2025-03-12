@@ -28,8 +28,6 @@ import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10923;
-import net.minecraft.class_10936;
 import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
@@ -304,6 +302,7 @@ import net.minecraft.screen.HorseScreenHandler;
 import net.minecraft.screen.MerchantScreenHandler;
 import net.minecraft.screen.PlayerScreenHandler;
 import net.minecraft.screen.ScreenHandler;
+import net.minecraft.screen.sync.ComponentChangesHash;
 import net.minecraft.server.ServerLinks;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -312,6 +311,7 @@ import net.minecraft.stat.StatHandler;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.dynamic.HashCodeOps;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
@@ -338,7 +338,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     private static final Text UNSECURE_SERVER_TOAST_TEXT = Text.translatable("multiplayer.unsecureserver.toast");
     private static final Text INVALID_PACKET_TEXT = Text.translatable("multiplayer.disconnect.invalid_packet");
     private static final Text RECONFIGURING_TEXT = Text.translatable("connect.reconfiguring");
-    private static final Text field_58157 = Text.translatable("multiplayer.disconnect.bad_chat_index");
+    private static final Text BAD_CHAT_INDEX_TEXT = Text.translatable("multiplayer.disconnect.bad_chat_index");
     private static final int ACKNOWLEDGMENT_BATCH_SIZE = 64;
     public static final int field_54852 = 64;
     private final GameProfile profile;
@@ -360,12 +360,12 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     private final FeatureSet enabledFeatures;
     private final BrewingRecipeRegistry brewingRecipeRegistry;
     private FuelRegistry fuelRegistry;
-    private final class_10936.class_10937 field_58155;
+    private final ComponentChangesHash.ComponentHasher componentHasher;
     private OptionalInt removedPlayerVehicleId = OptionalInt.empty();
     @Nullable
     private ClientPlayerSession session;
     private MessageChain.Packer messagePacker = MessageChain.Packer.NONE;
-    private int field_58156;
+    private int globalChatMessageIndex;
     private LastSeenMessagesCollector lastSeenMessagesCollector = new LastSeenMessagesCollector(20);
     private MessageSignatureStorage signatureStorage = MessageSignatureStorage.create();
     @Nullable
@@ -388,9 +388,9 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         super(client, clientConnection, clientConnectionState);
         this.profile = clientConnectionState.localGameProfile();
         this.combinedDynamicRegistries = clientConnectionState.receivedRegistries();
-        RegistryOps<HashCode> registryOps = this.combinedDynamicRegistries.getOps(class_10923.field_58093);
-        this.field_58155 = component -> component.encode(registryOps)
-            .getOrThrow(string -> new IllegalArgumentException("Failed to hash " + component + ": " + string))
+        RegistryOps<HashCode> registryOps = this.combinedDynamicRegistries.getOps(HashCodeOps.INSTANCE);
+        this.componentHasher = component -> component.encode(registryOps)
+            .getOrThrow(error -> new IllegalArgumentException("Failed to hash " + component + ": " + error))
             .asInt();
         this.enabledFeatures = clientConnectionState.enabledFeatures();
         this.advancementHandler = new ClientAdvancementManager(client, this.worldSession);
@@ -490,7 +490,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         this.client.interactionManager.setGameModes(commonPlayerSpawnInfo.gameMode(), commonPlayerSpawnInfo.lastGameMode());
         this.client.options.setServerViewDistance(packet.viewDistance());
         this.session = null;
-        this.field_58156 = 0;
+        this.globalChatMessageIndex = 0;
         this.lastSeenMessagesCollector = new LastSeenMessagesCollector(20);
         this.signatureStorage = MessageSignatureStorage.create();
         if (this.connection.isEncrypted()) {
@@ -966,10 +966,10 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     @Override
     public void onChatMessage(ChatMessageS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
-        int i = this.field_58156++;
+        int i = this.globalChatMessageIndex++;
         if (packet.globalIndex() != i) {
             LOGGER.error("Missing or out-of-order chat message from server, expected index {} but got {}", i, packet.globalIndex());
-            this.connection.disconnect(field_58157);
+            this.connection.disconnect(BAD_CHAT_INDEX_TEXT);
         } else {
             Optional<MessageBody> optional = packet.body().toBody(this.signatureStorage);
             if (optional.isEmpty()) {
@@ -1352,7 +1352,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         }
 
         if (this.client.currentScreen instanceof CreativeInventoryScreen) {
-            playerEntity.playerScreenHandler.setPreviousTrackedSlot(i, itemStack);
+            playerEntity.playerScreenHandler.setReceivedStack(i, itemStack);
             playerEntity.playerScreenHandler.sendContentUpdates();
         }
     }
@@ -2684,8 +2684,8 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         this.cachedData.add(new WeakReference<>(dataCache));
     }
 
-    public class_10936.class_10937 method_68823() {
-        return this.field_58155;
+    public ComponentChangesHash.ComponentHasher method_68823() {
+        return this.componentHasher;
     }
 }
 

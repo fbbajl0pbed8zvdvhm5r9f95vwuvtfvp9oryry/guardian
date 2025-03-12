@@ -15,7 +15,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gl.ShaderPipelines;
+import net.minecraft.client.gl.RenderPipelines;
 
 @Environment(EnvType.CLIENT)
 public class TracyFrameCapturer implements AutoCloseable {
@@ -27,9 +27,9 @@ public class TracyFrameCapturer implements AutoCloseable {
     private int width;
     private int height;
     @Nullable
-    private GpuTexture field_54259;
+    private GpuTexture framebuffer;
     @Nullable
-    private GpuBuffer field_54260;
+    private GpuBuffer buffer;
     private int offset;
     private boolean captured;
     private TracyFrameCapturer.Status status = TracyFrameCapturer.Status.WAITING_FOR_CAPTURE;
@@ -51,16 +51,16 @@ public class TracyFrameCapturer implements AutoCloseable {
         if (this.width != framebufferWidth || this.height != framebufferHeight) {
             this.width = framebufferWidth;
             this.height = framebufferHeight;
-            if (this.field_54259 != null) {
-                this.field_54259.close();
+            if (this.framebuffer != null) {
+                this.framebuffer.close();
             }
 
-            this.field_54259 = RenderSystem.getDevice().createTexture("Tracy Frame Capture", TextureFormat.RGBA8, framebufferWidth, framebufferHeight, 1);
-            if (this.field_54260 != null) {
-                this.field_54260.close();
+            this.framebuffer = RenderSystem.getDevice().createTexture("Tracy Frame Capture", TextureFormat.RGBA8, framebufferWidth, framebufferHeight, 1);
+            if (this.buffer != null) {
+                this.buffer.close();
             }
 
-            this.field_54260 = RenderSystem.getDevice()
+            this.buffer = RenderSystem.getDevice()
                 .createBuffer(() -> "Tracy Frame Capture buffer", BufferType.PIXEL_PACK, BufferUsage.STREAM_READ, framebufferWidth * framebufferHeight * 4);
         }
     }
@@ -69,8 +69,8 @@ public class TracyFrameCapturer implements AutoCloseable {
         if (this.status == TracyFrameCapturer.Status.WAITING_FOR_CAPTURE
             && !this.captured
             && framebuffer.getColorAttachment() != null
-            && this.field_54260 != null
-            && this.field_54259 != null) {
+            && this.buffer != null
+            && this.framebuffer != null) {
             this.captured = true;
             if (framebuffer.textureWidth != this.framebufferWidth || framebuffer.textureHeight != this.framebufferHeight) {
                 this.framebufferWidth = framebuffer.textureWidth;
@@ -83,24 +83,24 @@ public class TracyFrameCapturer implements AutoCloseable {
             RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
             GpuBuffer gpuBuffer = shapeIndexBuffer.getIndexBuffer(6);
 
-            try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(this.field_54259, OptionalInt.empty())) {
-                renderPass.setPipeline(ShaderPipelines.TRACY_BLIT);
+            try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(this.framebuffer, OptionalInt.empty())) {
+                renderPass.setPipeline(RenderPipelines.TRACY_BLIT);
                 renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
                 renderPass.setIndexBuffer(gpuBuffer, shapeIndexBuffer.getIndexType());
                 renderPass.bindSampler("InSampler", framebuffer.getColorAttachment());
                 renderPass.drawIndexed(0, 6);
             }
 
-            commandEncoder.copyTextureToBuffer(this.field_54259, this.field_54260, 0, () -> this.status = TracyFrameCapturer.Status.WAITING_FOR_UPLOAD, 0);
+            commandEncoder.copyTextureToBuffer(this.framebuffer, this.buffer, 0, () -> this.status = TracyFrameCapturer.Status.WAITING_FOR_UPLOAD, 0);
             this.offset = 0;
         }
     }
 
     public void upload() {
-        if (this.status == TracyFrameCapturer.Status.WAITING_FOR_UPLOAD && this.field_54260 != null) {
+        if (this.status == TracyFrameCapturer.Status.WAITING_FOR_UPLOAD && this.buffer != null) {
             this.status = TracyFrameCapturer.Status.WAITING_FOR_CAPTURE;
 
-            try (GpuBuffer.ReadView readView = RenderSystem.getDevice().createCommandEncoder().readBuffer(this.field_54260)) {
+            try (GpuBuffer.ReadView readView = RenderSystem.getDevice().createCommandEncoder().readBuffer(this.buffer)) {
                 TracyClient.frameImage(readView.data(), this.width, this.height, this.offset, true);
             }
         }
@@ -114,12 +114,12 @@ public class TracyFrameCapturer implements AutoCloseable {
 
     @Override
     public void close() {
-        if (this.field_54259 != null) {
-            this.field_54259.close();
+        if (this.framebuffer != null) {
+            this.framebuffer.close();
         }
 
-        if (this.field_54260 != null) {
-            this.field_54260.close();
+        if (this.buffer != null) {
+            this.buffer.close();
         }
     }
 

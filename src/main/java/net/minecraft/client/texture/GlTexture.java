@@ -20,9 +20,9 @@ public class GlTexture extends GpuTexture {
     protected boolean closed;
     protected boolean needsReinit = true;
 
-    protected GlTexture(String string, TextureFormat textureFormat, int i, int j, int k, int l) {
-        super(string, textureFormat, i, j, k);
-        this.glId = l;
+    protected GlTexture(String label, TextureFormat format, int width, int height, int mipLevels, int glId) {
+        super(label, format, width, height, mipLevels);
+        this.glId = glId;
     }
 
     @Override
@@ -42,33 +42,37 @@ public class GlTexture extends GpuTexture {
         return this.closed;
     }
 
-    public int method_68426(FramebufferManager framebufferManager, @Nullable GpuTexture gpuTexture) {
-        int i = gpuTexture == null ? 0 : ((GlTexture)gpuTexture).glId;
+    public int getOrCreateFramebuffer(FramebufferManager manager, @Nullable GpuTexture depthTexture) {
+        int i = depthTexture == null ? 0 : ((GlTexture)depthTexture).glId;
         return this.depthTexToFramebufferIdCache.computeIfAbsent(i, unused -> {
-            int j = framebufferManager.createFramebuffer();
-            framebufferManager.setupFramebuffer(j, this.glId, i, 0, 0);
+            int j = manager.createFramebuffer();
+            manager.setupFramebuffer(j, this.glId, i, 0, 0);
             return j;
         });
     }
 
     public void checkDirty() {
         if (this.needsReinit) {
-            GlStateManager._texParameter(3553, 10242, GlConst.toGl(this.addressModeU));
-            GlStateManager._texParameter(3553, 10243, GlConst.toGl(this.addressModeV));
+            GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_WRAP_S, GlConst.toGl(this.addressModeU));
+            GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_WRAP_T, GlConst.toGl(this.addressModeV));
             switch (this.minFilter) {
                 case NEAREST:
-                    GlStateManager._texParameter(3553, 10241, this.useMipmaps ? 9986 : 9728);
+                    GlStateManager._texParameter(
+                        GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MIN_FILTER, this.useMipmaps ? GlConst.GL_NEAREST_MIPMAP_LINEAR : GlConst.GL_NEAREST
+                    );
                     break;
                 case LINEAR:
-                    GlStateManager._texParameter(3553, 10241, this.useMipmaps ? 9987 : 9729);
+                    GlStateManager._texParameter(
+                        GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MIN_FILTER, this.useMipmaps ? GlConst.GL_LINEAR_MIPMAP_LINEAR : GlConst.GL_LINEAR
+                    );
             }
 
             switch (this.magFilter) {
                 case NEAREST:
-                    GlStateManager._texParameter(3553, 10240, 9728);
+                    GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MAG_FILTER, GlConst.GL_NEAREST);
                     break;
                 case LINEAR:
-                    GlStateManager._texParameter(3553, 10240, 9729);
+                    GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MAG_FILTER, GlConst.GL_LINEAR);
             }
 
             this.needsReinit = false;
@@ -80,14 +84,14 @@ public class GlTexture extends GpuTexture {
     }
 
     @Override
-    public void setAddressMode(AddressMode addressMode, AddressMode addressMode2) {
-        super.setAddressMode(addressMode, addressMode2);
+    public void setAddressMode(AddressMode addressModeU, AddressMode addressModeV) {
+        super.setAddressMode(addressModeU, addressModeV);
         this.needsReinit = true;
     }
 
     @Override
-    public void setTextureFilter(FilterMode filterMode, FilterMode filterMode2, boolean bl) {
-        super.setTextureFilter(filterMode, filterMode2, bl);
+    public void setTextureFilter(FilterMode minFilter, FilterMode magFilter, boolean useMipmaps) {
+        super.setTextureFilter(minFilter, magFilter, useMipmaps);
         this.needsReinit = true;
     }
 }

@@ -74,7 +74,7 @@ public class CraftingScreenHandler extends AbstractCraftingScreenHandler {
         }
 
         resultInventory.setStack(0, itemStack);
-        handler.setPreviousTrackedSlot(0, itemStack);
+        handler.setReceivedStack(0, itemStack);
         serverPlayerEntity.networkHandler.sendPacket(new ScreenHandlerSlotUpdateS2CPacket(handler.syncId, handler.nextRevision(), 0, itemStack));
     }
 

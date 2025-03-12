@@ -195,14 +195,14 @@ public class TrueTypeFont implements Font {
                     }
 
                     @Override
-                    public void method_2030(int i, int j, GpuTexture gpuTexture) {
+                    public void upload(int x, int y, GpuTexture texture) {
                         FT_Face fT_Face = TrueTypeFont.this.getInfo();
 
                         try (NativeImage nativeImage = new NativeImage(NativeImage.Format.LUMINANCE, TtfGlyph.this.width, TtfGlyph.this.height, false)) {
                             if (nativeImage.makeGlyphBitmapSubpixel(fT_Face, TtfGlyph.this.glyphIndex)) {
                                 RenderSystem.getDevice()
                                     .createCommandEncoder()
-                                    .writeToTexture(gpuTexture, nativeImage, 0, i, j, TtfGlyph.this.width, TtfGlyph.this.height, 0, 0);
+                                    .writeToTexture(texture, nativeImage, 0, x, y, TtfGlyph.this.width, TtfGlyph.this.height, 0, 0);
                             }
                         }
                     }

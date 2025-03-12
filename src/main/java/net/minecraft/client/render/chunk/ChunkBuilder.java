@@ -198,10 +198,10 @@ public class ChunkBuilder {
         private int indexCount;
         private VertexFormat.IndexType indexType;
 
-        public Buffers(GpuBuffer gpuBuffer, @Nullable GpuBuffer gpuBuffer2, int i, VertexFormat.IndexType indexType) {
-            this.vertexBuffer = gpuBuffer;
-            this.indexBuffer = gpuBuffer2;
-            this.indexCount = i;
+        public Buffers(GpuBuffer vertexBuffer, @Nullable GpuBuffer indexBuffer, int indexCount, VertexFormat.IndexType indexType) {
+            this.vertexBuffer = vertexBuffer;
+            this.indexBuffer = indexBuffer;
+            this.indexCount = indexCount;
             this.indexType = indexType;
         }
 
@@ -214,8 +214,8 @@ public class ChunkBuilder {
             return this.indexBuffer;
         }
 
-        public void setIndexBuffer(@Nullable GpuBuffer gpuBuffer) {
-            this.indexBuffer = gpuBuffer;
+        public void setIndexBuffer(@Nullable GpuBuffer indexBuffer) {
+            this.indexBuffer = indexBuffer;
         }
 
         public int getIndexCount() {
@@ -234,8 +234,8 @@ public class ChunkBuilder {
             this.indexCount = indexCount;
         }
 
-        public void setVertexBuffer(GpuBuffer gpuBuffer) {
-            this.vertexBuffer = gpuBuffer;
+        public void setVertexBuffer(GpuBuffer vertexBuffer) {
+            this.vertexBuffer = vertexBuffer;
         }
 
         @Override
@@ -419,28 +419,33 @@ public class ChunkBuilder {
                     () -> {
                         try (ScopedProfiler scopedProfiler = Profilers.get().scoped("Upload Section Indices")) {
                             ChunkBuilder.Buffers buffers = this.getBuffers(layer);
-                            if (buffers.indexBuffer == null) {
-                                buffers.setIndexBuffer(
-                                    RenderSystem.getDevice()
-                                        .createBuffer(
-                                            () -> "Section index buffer - layer: "
-                                                + layer.getName()
-                                                + "; cords: "
-                                                + ChunkSectionPos.unpackX(this.sectionPos)
-                                                + ", "
-                                                + ChunkSectionPos.unpackY(this.sectionPos)
-                                                + ", "
-                                                + ChunkSectionPos.unpackZ(this.sectionPos),
-                                            BufferType.INDICES,
-                                            BufferUsage.STATIC_WRITE,
-                                            buffer.getBuffer()
-                                        )
-                                );
-                            } else {
-                                CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
-                                if (!buffers.indexBuffer.isClosed()) {
-                                    commandEncoder.writeToBuffer(buffers.indexBuffer, buffer.getBuffer(), 0);
+                            if (buffers != null && !ChunkBuilder.this.stopped) {
+                                if (buffers.indexBuffer == null) {
+                                    buffers.setIndexBuffer(
+                                        RenderSystem.getDevice()
+                                            .createBuffer(
+                                                () -> "Section index buffer - layer: "
+                                                    + layer.getName()
+                                                    + "; cords: "
+                                                    + ChunkSectionPos.unpackX(this.sectionPos)
+                                                    + ", "
+                                                    + ChunkSectionPos.unpackY(this.sectionPos)
+                                                    + ", "
+                                                    + ChunkSectionPos.unpackZ(this.sectionPos),
+                                                BufferType.INDICES,
+                                                BufferUsage.STATIC_WRITE,
+                                                buffer.getBuffer()
+                                            )
+                                    );
+                                } else {
+                                    CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+                                    if (!buffers.indexBuffer.isClosed()) {
+                                        commandEncoder.writeToBuffer(buffers.indexBuffer, buffer.getBuffer(), 0);
+                                    }
                                 }
+
+                                buffer.close();
+                                return;
                             }
 
                             buffer.close();

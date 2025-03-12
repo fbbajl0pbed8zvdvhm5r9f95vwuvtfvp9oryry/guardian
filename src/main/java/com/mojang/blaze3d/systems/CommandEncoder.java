@@ -15,34 +15,36 @@ import net.minecraft.util.annotation.DeobfuscateClass;
 @Environment(EnvType.CLIENT)
 @DeobfuscateClass
 public interface CommandEncoder {
-    RenderPass createRenderPass(GpuTexture gpuTexture, OptionalInt optionalInt);
+    RenderPass createRenderPass(GpuTexture colorAttachment, OptionalInt clearColor);
 
-    RenderPass createRenderPass(GpuTexture gpuTexture, OptionalInt optionalInt, @Nullable GpuTexture gpuTexture2, OptionalDouble optionalDouble);
+    RenderPass createRenderPass(GpuTexture colorAttachment, OptionalInt clearColor, @Nullable GpuTexture depthAttachment, OptionalDouble clearDepth);
 
-    void clearColorTexture(GpuTexture gpuTexture, int i);
+    void clearColorTexture(GpuTexture texture, int color);
 
-    void clearColorAndDepthTextures(GpuTexture gpuTexture, int i, GpuTexture gpuTexture2, double d);
+    void clearColorAndDepthTextures(GpuTexture colorAttachment, int color, GpuTexture depthAttachment, double depth);
 
-    void clearDepthTexture(GpuTexture gpuTexture, double d);
+    void clearDepthTexture(GpuTexture texture, double depth);
 
-    void writeToBuffer(GpuBuffer gpuBuffer, ByteBuffer byteBuffer, int i);
+    void writeToBuffer(GpuBuffer target, ByteBuffer source, int offset);
 
-    GpuBuffer.ReadView readBuffer(GpuBuffer gpuBuffer);
+    GpuBuffer.ReadView readBuffer(GpuBuffer source);
 
-    GpuBuffer.ReadView readBuffer(GpuBuffer gpuBuffer, int i, int j);
+    GpuBuffer.ReadView readBuffer(GpuBuffer source, int offset, int count);
 
-    void writeToTexture(GpuTexture gpuTexture, NativeImage nativeImage);
+    void writeToTexture(GpuTexture target, NativeImage source);
 
-    void writeToTexture(GpuTexture gpuTexture, NativeImage nativeImage, int i, int j, int k, int l, int m, int n, int o);
+    void writeToTexture(GpuTexture target, NativeImage source, int mipLevel, int intoX, int intoY, int width, int height, int x, int y);
 
-    void writeToTexture(GpuTexture gpuTexture, IntBuffer intBuffer, NativeImage.Format format, int i, int j, int k, int l, int m);
+    void writeToTexture(GpuTexture target, IntBuffer source, NativeImage.Format format, int mipLevel, int intoX, int intoY, int width, int height);
 
-    void copyTextureToBuffer(GpuTexture gpuTexture, GpuBuffer gpuBuffer, int i, Runnable runnable, int j);
+    void copyTextureToBuffer(GpuTexture target, GpuBuffer source, int offset, Runnable dataUploadedCallback, int mipLevel);
 
-    void copyTextureToBuffer(GpuTexture gpuTexture, GpuBuffer gpuBuffer, int i, Runnable runnable, int j, int k, int l, int m, int n);
+    void copyTextureToBuffer(
+        GpuTexture target, GpuBuffer source, int offset, Runnable dataUploadedCallback, int mipLevel, int intoX, int intoY, int width, int height
+    );
 
-    void copyTextureToTexture(GpuTexture gpuTexture, GpuTexture gpuTexture2, int i, int j, int k, int l, int m, int n, int o);
+    void copyTextureToTexture(GpuTexture target, GpuTexture source, int mipLevel, int intoX, int intoY, int sourceX, int sourceY, int width, int height);
 
-    void presentTexture(GpuTexture gpuTexture);
+    void presentTexture(GpuTexture texture);
 }
 

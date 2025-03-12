@@ -105,14 +105,14 @@ public abstract class BlockEntity {
      * keys to store the position. This is incompatible with {@link
      * net.minecraft.nbt.NbtHelper#fromBlockPos} that use uppercase keys.
      */
-    public static BlockPos posFromNbt(ChunkPos chunkPos, NbtCompound nbtCompound) {
-        int i = nbtCompound.getInt("x", 0);
-        int j = nbtCompound.getInt("y", 0);
-        int k = nbtCompound.getInt("z", 0);
+    public static BlockPos posFromNbt(ChunkPos chunkPos, NbtCompound nbt) {
+        int i = nbt.getInt("x", 0);
+        int j = nbt.getInt("y", 0);
+        int k = nbt.getInt("z", 0);
         int l = ChunkSectionPos.getSectionCoord(i);
         int m = ChunkSectionPos.getSectionCoord(k);
         if (l != chunkPos.x || m != chunkPos.z) {
-            LOGGER.warn("Block entity {} found in a wrong chunk, expected position from chunk {}", nbtCompound, chunkPos);
+            LOGGER.warn("Block entity {} found in a wrong chunk, expected position from chunk {}", nbt, chunkPos);
             i = chunkPos.getOffsetX(ChunkSectionPos.getLocalCoord(i));
             k = chunkPos.getOffsetZ(ChunkSectionPos.getLocalCoord(k));
         }
@@ -422,7 +422,7 @@ public abstract class BlockEntity {
             crashReportSection.add("Block location", () -> this.pos + " (world missing)");
         } else {
             crashReportSection.add("Actual block", this.world.getBlockState(this.pos)::toString);
-            CrashReportSection.method_68844(crashReportSection, this.world, this.pos);
+            CrashReportSection.addBlockLocation(crashReportSection, this.world, this.pos);
         }
     }
 

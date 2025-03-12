@@ -15,7 +15,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gl.ShaderPipelines;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.texture.AbstractTexture;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.BufferAllocator;
@@ -38,7 +38,7 @@ public class WorldBorderRendering {
     private double lastXMax;
     private double lastZMin;
     private double lastZMax;
-    private final GpuBuffer field_56591 = RenderSystem.getDevice()
+    private final GpuBuffer vertexBuffer = RenderSystem.getDevice()
         .createBuffer(() -> "World border vertex buffer", BufferType.VERTICES, BufferUsage.DYNAMIC_WRITE, 16 * VertexFormats.POSITION_TEXTURE.getVertexSize());
     private final RenderSystem.ShapeIndexBuffer indexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
 
@@ -75,7 +75,7 @@ public class WorldBorderRendering {
             bufferBuilder.vertex((float)(e - n), farPlaneDistance, (float)(k - j)).texture(l, g);
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
-                RenderSystem.getDevice().createCommandEncoder().writeToBuffer(this.field_56591, builtBuffer.getBuffer(), 0);
+                RenderSystem.getDevice().createCommandEncoder().writeToBuffer(this.vertexBuffer, builtBuffer.getBuffer(), 0);
             }
 
             this.lastXMin = d;
@@ -126,7 +126,7 @@ public class WorldBorderRendering {
             TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
             AbstractTexture abstractTexture = textureManager.getTexture(FORCEFIELD);
             abstractTexture.setFilter(TriState.FALSE, false);
-            RenderPipeline renderPipeline = ShaderPipelines.RENDERTYPE_WORLD_BORDER;
+            RenderPipeline renderPipeline = RenderPipelines.RENDERTYPE_WORLD_BORDER;
             Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
             Framebuffer framebuffer2 = MinecraftClient.getInstance().worldRenderer.getWeatherFramebuffer();
             GpuTexture gpuTexture;
@@ -147,13 +147,13 @@ public class WorldBorderRendering {
                 renderPass.setPipeline(renderPipeline);
                 renderPass.setIndexBuffer(gpuBuffer, this.indexBuffer.getIndexType());
                 renderPass.bindSampler("Sampler0", abstractTexture.getGlTexture());
-                renderPass.setVertexBuffer(0, this.field_56591);
+                renderPass.setVertexBuffer(0, this.vertexBuffer);
                 ArrayList<RenderPass.RenderObject> arrayList = new ArrayList<>();
 
                 for (WorldBorder.DistanceFromCamera distanceFromCamera : border.calculateDistancesFromCamera(i, j)) {
                     if (distanceFromCamera.distance() < viewDistanceBlocks) {
                         int s = distanceFromCamera.direction().getHorizontalQuarterTurns();
-                        arrayList.add(new RenderPass.RenderObject(0, this.field_56591, gpuBuffer, this.indexBuffer.getIndexType(), 6 * s, 6));
+                        arrayList.add(new RenderPass.RenderObject(0, this.vertexBuffer, gpuBuffer, this.indexBuffer.getIndexType(), 6 * s, 6));
                     }
                 }
 

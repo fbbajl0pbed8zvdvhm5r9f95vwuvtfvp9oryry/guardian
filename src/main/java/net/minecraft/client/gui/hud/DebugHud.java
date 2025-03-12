@@ -40,7 +40,7 @@ import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gl.ShaderPipelines;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.debug.PacketSizeChart;
 import net.minecraft.client.gui.hud.debug.PieChart;
@@ -121,7 +121,7 @@ public class DebugHud {
     private final MinecraftClient client;
     private final DebugHud.AllocationRateCalculator allocationRateCalculator;
     private final TextRenderer textRenderer;
-    private final GpuBuffer field_56578;
+    private final GpuBuffer debugCrosshairBuffer;
     private final RenderSystem.ShapeIndexBuffer debugCrosshairIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.LINES);
     private HitResult blockHit;
     private HitResult fluidHit;
@@ -156,8 +156,8 @@ public class DebugHud {
         this.packetSizeChart = new PacketSizeChart(this.textRenderer, this.packetSizeLog);
         this.pieChart = new PieChart(this.textRenderer);
 
-        try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.LINE_COLOR_NORMAL.getVertexSize() * 12)) {
-            BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.LINES, VertexFormats.LINE_COLOR_NORMAL);
+        try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.POSITION_COLOR_NORMAL.getVertexSize() * 12)) {
+            BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.LINES, VertexFormats.POSITION_COLOR_NORMAL);
             bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.RED).normal(1.0F, 0.0F, 0.0F);
             bufferBuilder.vertex(10.0F, 0.0F, 0.0F).color(Colors.RED).normal(1.0F, 0.0F, 0.0F);
             bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.GREEN).normal(0.0F, 1.0F, 0.0F);
@@ -166,7 +166,7 @@ public class DebugHud {
             bufferBuilder.vertex(0.0F, 0.0F, 10.0F).color(-8421377).normal(0.0F, 0.0F, 1.0F);
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
-                this.field_56578 = RenderSystem.getDevice()
+                this.debugCrosshairBuffer = RenderSystem.getDevice()
                     .createBuffer(() -> "Crosshair vertex buffer", BufferType.VERTICES, BufferUsage.STATIC_WRITE, builtBuffer.getBuffer());
             }
         }
@@ -709,7 +709,7 @@ public class DebugHud {
     }
 
     public void renderDebugCrosshair() {
-        RenderPipeline renderPipeline = ShaderPipelines.LINES;
+        RenderPipeline renderPipeline = RenderPipelines.LINES;
         RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 1.0F);
         Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
         GpuTexture gpuTexture = framebuffer.getColorAttachment();
@@ -721,7 +721,7 @@ public class DebugHud {
                 .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
             renderPass.setPipeline(renderPipeline);
             renderPass.setUniform("LineWidth", 4.0F);
-            renderPass.setVertexBuffer(0, this.field_56578);
+            renderPass.setVertexBuffer(0, this.debugCrosshairBuffer);
             renderPass.setIndexBuffer(gpuBuffer, this.debugCrosshairIndexBuffer.getIndexType());
             renderPass.drawIndexed(0, 18);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);

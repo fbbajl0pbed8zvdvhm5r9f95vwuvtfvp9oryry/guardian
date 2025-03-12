@@ -12,7 +12,7 @@ import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.ShaderPipelines;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffects;
@@ -46,7 +46,7 @@ public class LightmapTextureManager implements AutoCloseable {
      */
     public static final int MAX_BLOCK_LIGHT_COORDINATE = 240;
     private static final int field_53098 = 16;
-    private final GpuTexture field_57927;
+    private final GpuTexture glTexture;
     private boolean dirty;
     private float flickerIntensity;
     private final GameRenderer renderer;
@@ -56,18 +56,18 @@ public class LightmapTextureManager implements AutoCloseable {
         this.renderer = renderer;
         this.client = client;
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.field_57927 = gpuDevice.createTexture("Light Texture", TextureFormat.RGBA8, 16, 16, 1);
-        this.field_57927.setTextureFilter(FilterMode.LINEAR, false);
-        gpuDevice.createCommandEncoder().clearColorTexture(this.field_57927, -1);
+        this.glTexture = gpuDevice.createTexture("Light Texture", TextureFormat.RGBA8, 16, 16, 1);
+        this.glTexture.setTextureFilter(FilterMode.LINEAR, false);
+        gpuDevice.createCommandEncoder().clearColorTexture(this.glTexture, -1);
     }
 
-    public GpuTexture method_67882() {
-        return this.field_57927;
+    public GpuTexture getGlTexture() {
+        return this.glTexture;
     }
 
     @Override
     public void close() {
-        this.field_57927.close();
+        this.glTexture.close();
     }
 
     public void tick() {
@@ -81,7 +81,7 @@ public class LightmapTextureManager implements AutoCloseable {
     }
 
     public void enable() {
-        RenderSystem.setShaderTexture(2, this.field_57927);
+        RenderSystem.setShaderTexture(2, this.glTexture);
     }
 
     private float getDarkness(LivingEntity entity, float factor, float tickProgress) {
@@ -125,8 +125,8 @@ public class LightmapTextureManager implements AutoCloseable {
                 RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
                 GpuBuffer gpuBuffer = shapeIndexBuffer.getIndexBuffer(6);
 
-                try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(this.field_57927, OptionalInt.empty())) {
-                    renderPass.setPipeline(ShaderPipelines.BILT_SCREEN_LIGHTMAP);
+                try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(this.glTexture, OptionalInt.empty())) {
+                    renderPass.setPipeline(RenderPipelines.BILT_SCREEN_LIGHTMAP);
                     renderPass.setUniform("AmbientLightFactor", q);
                     renderPass.setUniform("SkyFactor", g);
                     renderPass.setUniform("BlockFactor", p);

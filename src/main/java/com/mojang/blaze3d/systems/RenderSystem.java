@@ -227,6 +227,18 @@ public class RenderSystem {
     ) {
         DEVICE = new GlBackend(windowHandle, debugVerbosity, sync, shaderSourceGetter, renderDebugLabels);
         apiDescription = getDevice().getImplementationInformation();
+
+        try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.POSITION.getVertexSize() * 4)) {
+            BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
+            bufferBuilder.vertex(0.0F, 0.0F, 0.0F);
+            bufferBuilder.vertex(1.0F, 0.0F, 0.0F);
+            bufferBuilder.vertex(1.0F, 1.0F, 0.0F);
+            bufferBuilder.vertex(0.0F, 1.0F, 0.0F);
+
+            try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
+                QUAD_VERTEX_BUFFER = getDevice().createBuffer(() -> "Quad", BufferType.VERTICES, BufferUsage.STATIC_WRITE, builtBuffer.getBuffer());
+            }
+        }
     }
 
     public static void setErrorCallback(GLFWErrorCallbackI callback) {
@@ -240,9 +252,9 @@ public class RenderSystem {
         textureMatrix.identity();
     }
 
-    public static void setupOverlayColor(@Nullable GpuTexture gpuTexture) {
+    public static void setupOverlayColor(@Nullable GpuTexture texture) {
         assertOnRenderThread();
-        setShaderTexture(1, gpuTexture);
+        setShaderTexture(1, texture);
     }
 
     public static void teardownOverlayColor() {
@@ -270,17 +282,17 @@ public class RenderSystem {
         setShaderLights(matrix4f.transformDirection(vector3f, new Vector3f()), matrix4f.transformDirection(vector3f2, new Vector3f()));
     }
 
-    public static void setShaderTexture(int i, @Nullable GpuTexture gpuTexture) {
+    public static void setShaderTexture(int index, @Nullable GpuTexture texture) {
         assertOnRenderThread();
-        if (i >= 0 && i < shaderTextures.length) {
-            shaderTextures[i] = gpuTexture;
+        if (index >= 0 && index < shaderTextures.length) {
+            shaderTextures[index] = texture;
         }
     }
 
     @Nullable
-    public static GpuTexture getShaderTexture(int i) {
+    public static GpuTexture getShaderTexture(int index) {
         assertOnRenderThread();
-        return i >= 0 && i < shaderTextures.length ? shaderTextures[i] : null;
+        return index >= 0 && index < shaderTextures.length ? shaderTextures[index] : null;
     }
 
     public static void setProjectionMatrix(Matrix4f projectionMatrix, ProjectionType projectionType) {
@@ -358,25 +370,15 @@ public class RenderSystem {
 
     public static GpuBuffer getQuadVertexBuffer() {
         if (QUAD_VERTEX_BUFFER == null) {
-            try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.POSITION.getVertexSize() * 4)) {
-                BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
-                bufferBuilder.vertex(0.0F, 0.0F, 0.0F);
-                bufferBuilder.vertex(1.0F, 0.0F, 0.0F);
-                bufferBuilder.vertex(1.0F, 1.0F, 0.0F);
-                bufferBuilder.vertex(0.0F, 1.0F, 0.0F);
-
-                try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
-                    QUAD_VERTEX_BUFFER = getDevice().createBuffer(() -> "Quad", BufferType.VERTICES, BufferUsage.STATIC_WRITE, builtBuffer.getBuffer());
-                }
-            }
+            throw new IllegalStateException("Can't getQuadVertexBuffer() before renderer was initialized");
+        } else {
+            return QUAD_VERTEX_BUFFER;
         }
-
-        return QUAD_VERTEX_BUFFER;
     }
 
-    public static void setModelOffset(float f, float g, float h) {
+    public static void setModelOffset(float offsetX, float offsetY, float offsetZ) {
         assertOnRenderThread();
-        modelOffset.set(f, g, h);
+        modelOffset.set(offsetX, offsetY, offsetZ);
     }
 
     public static void resetModelOffset() {
@@ -453,8 +455,8 @@ public class RenderSystem {
             return requiredSize <= this.size;
         }
 
-        public GpuBuffer getIndexBuffer(int i) {
-            this.grow(i);
+        public GpuBuffer getIndexBuffer(int requiredSize) {
+            this.grow(requiredSize);
             return this.indexBuffer;
         }
 

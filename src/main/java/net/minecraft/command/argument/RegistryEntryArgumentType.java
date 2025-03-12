@@ -36,7 +36,7 @@ public class RegistryEntryArgumentType<T> implements ArgumentType<RegistryEntry<
         argument -> Text.stringifiedTranslatable("argument.resource_or_id.failed_to_parse", argument)
     );
     private static final SimpleCommandExceptionType INVALID_EXCEPTION = new SimpleCommandExceptionType(Text.translatable("argument.resource_or_id.invalid"));
-    private static final StringNbtReader<?> field_58145 = StringNbtReader.fromOps(NbtOps.INSTANCE);
+    private static final StringNbtReader<?> SNBT_READER = StringNbtReader.fromOps(NbtOps.INSTANCE);
     private final RegistryWrapper.WrapperLookup registries;
     private final boolean canLookupRegistry;
     private final Codec<RegistryEntry<T>> entryCodec;
@@ -77,16 +77,16 @@ public class RegistryEntryArgumentType<T> implements ArgumentType<RegistryEntry<
 
     @Nullable
     public RegistryEntry<T> parse(StringReader stringReader) throws CommandSyntaxException {
-        return this.method_68814(stringReader, field_58145);
+        return this.parse(stringReader, SNBT_READER);
     }
 
     @Nullable
-    private <O> RegistryEntry<T> method_68814(StringReader stringReader, StringNbtReader<O> stringNbtReader) throws CommandSyntaxException {
-        RegistryOps<O> registryOps = this.registries.getOps(stringNbtReader.method_68846());
-        Dynamic<?> dynamic = parseAsNbt(registryOps, stringNbtReader, stringReader);
+    private <O> RegistryEntry<T> parse(StringReader reader, StringNbtReader<O> snbtReader) throws CommandSyntaxException {
+        RegistryOps<O> registryOps = this.registries.getOps(snbtReader.getOps());
+        Dynamic<?> dynamic = parseAsNbt(registryOps, snbtReader, reader);
         return !this.canLookupRegistry
             ? null
-            : this.entryCodec.parse(dynamic).getOrThrow(argument -> FAILED_TO_PARSE_EXCEPTION.createWithContext(stringReader, argument));
+            : this.entryCodec.parse(dynamic).getOrThrow(argument -> FAILED_TO_PARSE_EXCEPTION.createWithContext(reader, argument));
     }
 
     @VisibleForTesting

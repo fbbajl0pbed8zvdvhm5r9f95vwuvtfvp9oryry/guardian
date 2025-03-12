@@ -16,7 +16,7 @@ import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gl.ShaderPipelines;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.client.gui.screen.SplashOverlay;
 import net.minecraft.client.render.block.entity.EndPortalBlockEntityRenderer;
@@ -50,7 +50,7 @@ public abstract class RenderLayer extends RenderPhase {
         4194304,
         true,
         false,
-        ShaderPipelines.SOLID,
+        RenderPipelines.SOLID,
         RenderLayer.MultiPhaseParameters.builder().lightmap(ENABLE_LIGHTMAP).texture(MIPMAP_BLOCK_ATLAS_TEXTURE).build(true)
     );
     private static final RenderLayer CUTOUT_MIPPED = of(
@@ -58,7 +58,7 @@ public abstract class RenderLayer extends RenderPhase {
         4194304,
         true,
         false,
-        ShaderPipelines.CUTOUT_MIPPED,
+        RenderPipelines.CUTOUT_MIPPED,
         RenderLayer.MultiPhaseParameters.builder().lightmap(ENABLE_LIGHTMAP).texture(MIPMAP_BLOCK_ATLAS_TEXTURE).build(true)
     );
     private static final RenderLayer CUTOUT = of(
@@ -66,7 +66,7 @@ public abstract class RenderLayer extends RenderPhase {
         786432,
         true,
         false,
-        ShaderPipelines.CUTOUT,
+        RenderPipelines.CUTOUT,
         RenderLayer.MultiPhaseParameters.builder().lightmap(ENABLE_LIGHTMAP).texture(BLOCK_ATLAS_TEXTURE).build(true)
     );
     private static final RenderLayer TRANSLUCENT = of(
@@ -74,7 +74,7 @@ public abstract class RenderLayer extends RenderPhase {
         786432,
         true,
         true,
-        ShaderPipelines.TRANSLUCENT,
+        RenderPipelines.TRANSLUCENT,
         RenderLayer.MultiPhaseParameters.builder().lightmap(ENABLE_LIGHTMAP).texture(MIPMAP_BLOCK_ATLAS_TEXTURE).target(TRANSLUCENT_TARGET).build(true)
     );
     private static final RenderLayer TRANSLUCENT_MOVING_BLOCK = of(
@@ -82,7 +82,7 @@ public abstract class RenderLayer extends RenderPhase {
         786432,
         false,
         true,
-        ShaderPipelines.RENDERTYPE_TRANSLUCENT_MOVING_BLOCK,
+        RenderPipelines.RENDERTYPE_TRANSLUCENT_MOVING_BLOCK,
         RenderLayer.MultiPhaseParameters.builder().lightmap(ENABLE_LIGHTMAP).texture(MIPMAP_BLOCK_ATLAS_TEXTURE).target(ITEM_ENTITY_TARGET).build(true)
     );
     private static final Function<Identifier, RenderLayer> ARMOR_CUTOUT_NO_CULL = Util.memoize(
@@ -93,7 +93,7 @@ public abstract class RenderLayer extends RenderPhase {
                 .overlay(ENABLE_OVERLAY_COLOR)
                 .layering(VIEW_OFFSET_Z_LAYERING)
                 .build(true);
-            return of("armor_cutout_no_cull", 1536, true, false, ShaderPipelines.ARMOR_CUTOUT_NO_CULL, multiPhaseParameters);
+            return of("armor_cutout_no_cull", 1536, true, false, RenderPipelines.ARMOR_CUTOUT_NO_CULL, multiPhaseParameters);
         }
     );
     private static final Function<Identifier, RenderLayer> ARMOR_TRANSLUCENT = Util.memoize(
@@ -104,7 +104,7 @@ public abstract class RenderLayer extends RenderPhase {
                 .overlay(ENABLE_OVERLAY_COLOR)
                 .layering(VIEW_OFFSET_Z_LAYERING)
                 .build(true);
-            return of("armor_translucent", 1536, true, true, ShaderPipelines.ARMOR_TRANSLUCENT, multiPhaseParameters);
+            return of("armor_translucent", 1536, true, true, RenderPipelines.ARMOR_TRANSLUCENT, multiPhaseParameters);
         }
     );
     private static final Function<Identifier, RenderLayer> ENTITY_SOLID = Util.memoize(
@@ -114,7 +114,7 @@ public abstract class RenderLayer extends RenderPhase {
                 .lightmap(ENABLE_LIGHTMAP)
                 .overlay(ENABLE_OVERLAY_COLOR)
                 .build(true);
-            return of("entity_solid", 1536, true, false, ShaderPipelines.ENTITY_SOLID, multiPhaseParameters);
+            return of("entity_solid", 1536, true, false, RenderPipelines.ENTITY_SOLID, multiPhaseParameters);
         }
     );
     private static final Function<Identifier, RenderLayer> ENTITY_SOLID_Z_OFFSET_FORWARD = Util.memoize(
@@ -125,7 +125,7 @@ public abstract class RenderLayer extends RenderPhase {
                 .overlay(ENABLE_OVERLAY_COLOR)
                 .layering(VIEW_OFFSET_Z_LAYERING_FORWARD)
                 .build(true);
-            return of("entity_solid_z_offset_forward", 1536, true, false, ShaderPipelines.ENTITY_SOLID_OFFSET_FORWARD, multiPhaseParameters);
+            return of("entity_solid_z_offset_forward", 1536, true, false, RenderPipelines.ENTITY_SOLID_OFFSET_FORWARD, multiPhaseParameters);
         }
     );
     private static final Function<Identifier, RenderLayer> ENTITY_CUTOUT = Util.memoize(
@@ -135,7 +135,7 @@ public abstract class RenderLayer extends RenderPhase {
                 .lightmap(ENABLE_LIGHTMAP)
                 .overlay(ENABLE_OVERLAY_COLOR)
                 .build(true);
-            return of("entity_cutout", 1536, true, false, ShaderPipelines.ENTITY_CUTOUT, multiPhaseParameters);
+            return of("entity_cutout", 1536, true, false, RenderPipelines.ENTITY_CUTOUT, multiPhaseParameters);
         }
     );
     private static final BiFunction<Identifier, Boolean, RenderLayer> ENTITY_CUTOUT_NO_CULL = Util.memoize(
@@ -145,7 +145,7 @@ public abstract class RenderLayer extends RenderPhase {
                 .lightmap(ENABLE_LIGHTMAP)
                 .overlay(ENABLE_OVERLAY_COLOR)
                 .build(affectsOutline);
-            return of("entity_cutout_no_cull", 1536, true, false, ShaderPipelines.ENTITY_CUTOUT_NO_CULL, multiPhaseParameters);
+            return of("entity_cutout_no_cull", 1536, true, false, RenderPipelines.ENTITY_CUTOUT_NO_CULL, multiPhaseParameters);
         }
     );
     private static final BiFunction<Identifier, Boolean, RenderLayer> ENTITY_CUTOUT_NO_CULL_Z_OFFSET = Util.memoize(
@@ -156,7 +156,7 @@ public abstract class RenderLayer extends RenderPhase {
                 .overlay(ENABLE_OVERLAY_COLOR)
                 .layering(VIEW_OFFSET_Z_LAYERING)
                 .build(affectsOutline);
-            return of("entity_cutout_no_cull_z_offset", 1536, true, false, ShaderPipelines.ENTITY_CUTOUT_NO_CULL_Z_OFFSET, multiPhaseParameters);
+            return of("entity_cutout_no_cull_z_offset", 1536, true, false, RenderPipelines.ENTITY_CUTOUT_NO_CULL_Z_OFFSET, multiPhaseParameters);
         }
     );
     private static final Function<Identifier, RenderLayer> ITEM_ENTITY_TRANSLUCENT_CULL = Util.memoize(
@@ -167,7 +167,7 @@ public abstract class RenderLayer extends RenderPhase {
                 .lightmap(ENABLE_LIGHTMAP)
                 .overlay(ENABLE_OVERLAY_COLOR)
                 .build(true);
-            return of("item_entity_translucent_cull", 1536, true, true, ShaderPipelines.RENDERTYPE_ITEM_ENTITY_TRANSLUCENT_CULL, multiPhaseParameters);
+            return of("item_entity_translucent_cull", 1536, true, true, RenderPipelines.RENDERTYPE_ITEM_ENTITY_TRANSLUCENT_CULL, multiPhaseParameters);
         }
     );
     private static final BiFunction<Identifier, Boolean, RenderLayer> ENTITY_TRANSLUCENT = Util.memoize(
@@ -177,7 +177,7 @@ public abstract class RenderLayer extends RenderPhase {
                 .lightmap(ENABLE_LIGHTMAP)
                 .overlay(ENABLE_OVERLAY_COLOR)
                 .build(affectsOutline);
-            return of("entity_translucent", 1536, true, true, ShaderPipelines.ENTITY_TRANSLUCENT, multiPhaseParameters);
+            return of("entity_translucent", 1536, true, true, RenderPipelines.ENTITY_TRANSLUCENT, multiPhaseParameters);
         }
     );
     private static final BiFunction<Identifier, Boolean, RenderLayer> ENTITY_TRANSLUCENT_EMISSIVE = Util.memoize(
@@ -186,7 +186,7 @@ public abstract class RenderLayer extends RenderPhase {
                 .texture(new RenderPhase.Texture(texture, TriState.FALSE, false))
                 .overlay(ENABLE_OVERLAY_COLOR)
                 .build(affectsOutline);
-            return of("entity_translucent_emissive", 1536, true, true, ShaderPipelines.ENTITY_TRANSLUCENT_EMISSIVE, multiPhaseParameters);
+            return of("entity_translucent_emissive", 1536, true, true, RenderPipelines.ENTITY_TRANSLUCENT_EMISSIVE, multiPhaseParameters);
         }
     );
     private static final Function<Identifier, RenderLayer> ENTITY_SMOOTH_CUTOUT = Util.memoize(
@@ -196,7 +196,7 @@ public abstract class RenderLayer extends RenderPhase {
                 .lightmap(ENABLE_LIGHTMAP)
                 .overlay(ENABLE_OVERLAY_COLOR)
                 .build(true);
-            return of("entity_smooth_cutout", 1536, ShaderPipelines.ENTITY_SMOOTH_CUTOUT, multiPhaseParameters);
+            return of("entity_smooth_cutout", 1536, RenderPipelines.ENTITY_SMOOTH_CUTOUT, multiPhaseParameters);
         }
     );
     private static final BiFunction<Identifier, Boolean, RenderLayer> BEACON_BEAM = Util.memoize(
@@ -209,7 +209,7 @@ public abstract class RenderLayer extends RenderPhase {
                 1536,
                 false,
                 true,
-                affectsOutline ? ShaderPipelines.BEACON_BEAM_TRANSLUCENT : ShaderPipelines.BEACON_BEAM_OPAQUE,
+                affectsOutline ? RenderPipelines.BEACON_BEAM_TRANSLUCENT : RenderPipelines.BEACON_BEAM_OPAQUE,
                 multiPhaseParameters
             );
         }
@@ -221,7 +221,7 @@ public abstract class RenderLayer extends RenderPhase {
                 .lightmap(ENABLE_LIGHTMAP)
                 .overlay(ENABLE_OVERLAY_COLOR)
                 .build(false);
-            return of("entity_decal", 1536, ShaderPipelines.RENDERTYPE_ENTITY_DECAL, multiPhaseParameters);
+            return of("entity_decal", 1536, RenderPipelines.RENDERTYPE_ENTITY_DECAL, multiPhaseParameters);
         }
     );
     private static final Function<Identifier, RenderLayer> ENTITY_NO_OUTLINE = Util.memoize(
@@ -231,7 +231,7 @@ public abstract class RenderLayer extends RenderPhase {
                 .lightmap(ENABLE_LIGHTMAP)
                 .overlay(ENABLE_OVERLAY_COLOR)
                 .build(false);
-            return of("entity_no_outline", 1536, false, true, ShaderPipelines.ENTITY_NO_OUTLINE, multiPhaseParameters);
+            return of("entity_no_outline", 1536, false, true, RenderPipelines.ENTITY_NO_OUTLINE, multiPhaseParameters);
         }
     );
     private static final Function<Identifier, RenderLayer> ENTITY_SHADOW = Util.memoize(
@@ -242,7 +242,7 @@ public abstract class RenderLayer extends RenderPhase {
                 .overlay(ENABLE_OVERLAY_COLOR)
                 .layering(VIEW_OFFSET_Z_LAYERING)
                 .build(false);
-            return of("entity_shadow", 1536, false, false, ShaderPipelines.RENDERTYPE_ENTITY_SHADOW, multiPhaseParameters);
+            return of("entity_shadow", 1536, false, false, RenderPipelines.RENDERTYPE_ENTITY_SHADOW, multiPhaseParameters);
         }
     );
     private static final Function<Identifier, RenderLayer> ENTITY_ALPHA = Util.memoize(
@@ -250,23 +250,23 @@ public abstract class RenderLayer extends RenderPhase {
             RenderLayer.MultiPhaseParameters multiPhaseParameters = RenderLayer.MultiPhaseParameters.builder()
                 .texture(new RenderPhase.Texture(texture, TriState.FALSE, false))
                 .build(true);
-            return of("entity_alpha", 1536, ShaderPipelines.RENDERTYPE_ENTITY_ALPHA, multiPhaseParameters);
+            return of("entity_alpha", 1536, RenderPipelines.RENDERTYPE_ENTITY_ALPHA, multiPhaseParameters);
         }
     );
     private static final Function<Identifier, RenderLayer> EYES = Util.memoize(texture -> {
         RenderPhase.Texture texture2 = new RenderPhase.Texture(texture, TriState.FALSE, false);
-        return of("eyes", 1536, false, true, ShaderPipelines.ENTITY_EYES, RenderLayer.MultiPhaseParameters.builder().texture(texture2).build(false));
+        return of("eyes", 1536, false, true, RenderPipelines.ENTITY_EYES, RenderLayer.MultiPhaseParameters.builder().texture(texture2).build(false));
     });
     private static final RenderLayer LEASH = of(
-        "leash", 1536, ShaderPipelines.RENDERTYPE_LEASH, RenderLayer.MultiPhaseParameters.builder().texture(NO_TEXTURE).lightmap(ENABLE_LIGHTMAP).build(false)
+        "leash", 1536, RenderPipelines.RENDERTYPE_LEASH, RenderLayer.MultiPhaseParameters.builder().texture(NO_TEXTURE).lightmap(ENABLE_LIGHTMAP).build(false)
     );
     private static final RenderLayer WATER_MASK = of(
-        "water_mask", 1536, ShaderPipelines.RENDERTYPE_WATER_MASK, RenderLayer.MultiPhaseParameters.builder().texture(NO_TEXTURE).build(false)
+        "water_mask", 1536, RenderPipelines.RENDERTYPE_WATER_MASK, RenderLayer.MultiPhaseParameters.builder().texture(NO_TEXTURE).build(false)
     );
     private static final RenderLayer ARMOR_ENTITY_GLINT = of(
         "armor_entity_glint",
         1536,
-        ShaderPipelines.GLINT,
+        RenderPipelines.GLINT,
         RenderLayer.MultiPhaseParameters.builder()
             .texture(new RenderPhase.Texture(ItemRenderer.ENTITY_ENCHANTMENT_GLINT, TriState.DEFAULT, false))
             .texturing(ARMOR_ENTITY_GLINT_TEXTURING)
@@ -276,7 +276,7 @@ public abstract class RenderLayer extends RenderPhase {
     private static final RenderLayer GLINT_TRANSLUCENT = of(
         "glint_translucent",
         1536,
-        ShaderPipelines.GLINT,
+        RenderPipelines.GLINT,
         RenderLayer.MultiPhaseParameters.builder()
             .texture(new RenderPhase.Texture(ItemRenderer.ITEM_ENCHANTMENT_GLINT, TriState.DEFAULT, false))
             .texturing(GLINT_TEXTURING)
@@ -286,7 +286,7 @@ public abstract class RenderLayer extends RenderPhase {
     private static final RenderLayer GLINT = of(
         "glint",
         1536,
-        ShaderPipelines.GLINT,
+        RenderPipelines.GLINT,
         RenderLayer.MultiPhaseParameters.builder()
             .texture(new RenderPhase.Texture(ItemRenderer.ITEM_ENCHANTMENT_GLINT, TriState.DEFAULT, false))
             .texturing(GLINT_TEXTURING)
@@ -295,7 +295,7 @@ public abstract class RenderLayer extends RenderPhase {
     private static final RenderLayer ENTITY_GLINT = of(
         "entity_glint",
         1536,
-        ShaderPipelines.GLINT,
+        RenderPipelines.GLINT,
         RenderLayer.MultiPhaseParameters.builder()
             .texture(new RenderPhase.Texture(ItemRenderer.ITEM_ENCHANTMENT_GLINT, TriState.DEFAULT, false))
             .texturing(ENTITY_GLINT_TEXTURING)
@@ -305,7 +305,7 @@ public abstract class RenderLayer extends RenderPhase {
         texture -> {
             RenderPhase.Texture texture2 = new RenderPhase.Texture(texture, TriState.FALSE, false);
             return of(
-                "crumbling", 1536, false, true, ShaderPipelines.RENDERTYPE_CRUMBLING, RenderLayer.MultiPhaseParameters.builder().texture(texture2).build(false)
+                "crumbling", 1536, false, true, RenderPipelines.RENDERTYPE_CRUMBLING, RenderLayer.MultiPhaseParameters.builder().texture(texture2).build(false)
             );
         }
     );
@@ -315,7 +315,7 @@ public abstract class RenderLayer extends RenderPhase {
             786432,
             false,
             false,
-            ShaderPipelines.RENDERTYPE_TEXT,
+            RenderPipelines.RENDERTYPE_TEXT,
             RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(texture, TriState.FALSE, false)).lightmap(ENABLE_LIGHTMAP).build(false)
         )
     );
@@ -324,7 +324,7 @@ public abstract class RenderLayer extends RenderPhase {
         1536,
         false,
         true,
-        ShaderPipelines.RENDERTYPE_TEXT_BG,
+        RenderPipelines.RENDERTYPE_TEXT_BG,
         RenderLayer.MultiPhaseParameters.builder().texture(NO_TEXTURE).lightmap(ENABLE_LIGHTMAP).build(false)
     );
     private static final Function<Identifier, RenderLayer> TEXT_INTENSITY = Util.memoize(
@@ -333,7 +333,7 @@ public abstract class RenderLayer extends RenderPhase {
             786432,
             false,
             false,
-            ShaderPipelines.RENDERTYPE_TEXT_INTENSITY,
+            RenderPipelines.RENDERTYPE_TEXT_INTENSITY,
             RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(texture, TriState.FALSE, false)).lightmap(ENABLE_LIGHTMAP).build(false)
         )
     );
@@ -343,7 +343,7 @@ public abstract class RenderLayer extends RenderPhase {
             1536,
             false,
             true,
-            ShaderPipelines.RENDERTYPE_TEXT_POLYGON_OFFSET,
+            RenderPipelines.RENDERTYPE_TEXT_POLYGON_OFFSET,
             RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(texture, TriState.FALSE, false)).lightmap(ENABLE_LIGHTMAP).build(false)
         )
     );
@@ -353,7 +353,7 @@ public abstract class RenderLayer extends RenderPhase {
             1536,
             false,
             true,
-            ShaderPipelines.RENDERTYPE_TEXT_INTENSITY,
+            RenderPipelines.RENDERTYPE_TEXT_INTENSITY,
             RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(texture, TriState.FALSE, false)).lightmap(ENABLE_LIGHTMAP).build(false)
         )
     );
@@ -363,7 +363,7 @@ public abstract class RenderLayer extends RenderPhase {
             1536,
             false,
             false,
-            ShaderPipelines.RENDERTYPE_TEXT_SEETHROUGH,
+            RenderPipelines.RENDERTYPE_TEXT_SEETHROUGH,
             RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(texture, TriState.FALSE, false)).lightmap(ENABLE_LIGHTMAP).build(false)
         )
     );
@@ -372,7 +372,7 @@ public abstract class RenderLayer extends RenderPhase {
         1536,
         false,
         true,
-        ShaderPipelines.RENDERTYPE_TEXT_BG_SEETHROUGH,
+        RenderPipelines.RENDERTYPE_TEXT_BG_SEETHROUGH,
         RenderLayer.MultiPhaseParameters.builder().texture(NO_TEXTURE).lightmap(ENABLE_LIGHTMAP).build(false)
     );
     private static final Function<Identifier, RenderLayer> TEXT_INTENSITY_SEE_THROUGH = Util.memoize(
@@ -381,25 +381,25 @@ public abstract class RenderLayer extends RenderPhase {
             1536,
             false,
             true,
-            ShaderPipelines.RENDERTYPE_TEXT_INTENSITY_SEETHROUGH,
+            RenderPipelines.RENDERTYPE_TEXT_INTENSITY_SEETHROUGH,
             RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(texture, TriState.FALSE, false)).lightmap(ENABLE_LIGHTMAP).build(false)
         )
     );
     private static final RenderLayer LIGHTNING = of(
-        "lightning", 1536, false, true, ShaderPipelines.RENDERTYPE_LIGHTNING, RenderLayer.MultiPhaseParameters.builder().target(WEATHER_TARGET).build(false)
+        "lightning", 1536, false, true, RenderPipelines.RENDERTYPE_LIGHTNING, RenderLayer.MultiPhaseParameters.builder().target(WEATHER_TARGET).build(false)
     );
     private static final RenderLayer DRAGON_RAYS = of(
-        "dragon_rays", 1536, false, false, ShaderPipelines.RENDERTYPE_LIGHTNING_DRAGON_RAYS, RenderLayer.MultiPhaseParameters.builder().build(false)
+        "dragon_rays", 1536, false, false, RenderPipelines.RENDERTYPE_LIGHTNING_DRAGON_RAYS, RenderLayer.MultiPhaseParameters.builder().build(false)
     );
     private static final RenderLayer DRAGON_RAYS_DEPTH = of(
-        "dragon_rays_depth", 1536, false, false, ShaderPipelines.POSITION_DRAGON_RAYS_DEPTH, RenderLayer.MultiPhaseParameters.builder().build(false)
+        "dragon_rays_depth", 1536, false, false, RenderPipelines.POSITION_DRAGON_RAYS_DEPTH, RenderLayer.MultiPhaseParameters.builder().build(false)
     );
     private static final RenderLayer TRIPWIRE = of(
         "tripwire",
         1536,
         true,
         true,
-        ShaderPipelines.TRIPWIRE,
+        RenderPipelines.TRIPWIRE,
         RenderLayer.MultiPhaseParameters.builder().lightmap(ENABLE_LIGHTMAP).texture(MIPMAP_BLOCK_ATLAS_TEXTURE).target(WEATHER_TARGET).build(true)
     );
     private static final RenderLayer END_PORTAL = of(
@@ -407,7 +407,7 @@ public abstract class RenderLayer extends RenderPhase {
         1536,
         false,
         false,
-        ShaderPipelines.END_PORTAL,
+        RenderPipelines.END_PORTAL,
         RenderLayer.MultiPhaseParameters.builder()
             .texture(
                 RenderPhase.Textures.create()
@@ -422,7 +422,7 @@ public abstract class RenderLayer extends RenderPhase {
         1536,
         false,
         false,
-        ShaderPipelines.END_GATEWAY,
+        RenderPipelines.END_GATEWAY,
         RenderLayer.MultiPhaseParameters.builder()
             .texture(
                 RenderPhase.Textures.create()
@@ -435,7 +435,7 @@ public abstract class RenderLayer extends RenderPhase {
     public static final RenderLayer.MultiPhase LINES = of(
         "lines",
         1536,
-        ShaderPipelines.LINES,
+        RenderPipelines.LINES,
         RenderLayer.MultiPhaseParameters.builder()
             .lineWidth(new RenderPhase.LineWidth(OptionalDouble.empty()))
             .layering(VIEW_OFFSET_Z_LAYERING)
@@ -445,7 +445,7 @@ public abstract class RenderLayer extends RenderPhase {
     public static final RenderLayer.MultiPhase SECONDARY_BLOCK_OUTLINE = of(
         "secondary_block_outline",
         1536,
-        ShaderPipelines.SECOND_BLOCK_OUTLINE,
+        RenderPipelines.SECOND_BLOCK_OUTLINE,
         RenderLayer.MultiPhaseParameters.builder()
             .lineWidth(new RenderPhase.LineWidth(OptionalDouble.of(7.0)))
             .layering(VIEW_OFFSET_Z_LAYERING)
@@ -455,7 +455,7 @@ public abstract class RenderLayer extends RenderPhase {
     public static final RenderLayer.MultiPhase LINE_STRIP = of(
         "line_strip",
         1536,
-        ShaderPipelines.LINE_STRIP,
+        RenderPipelines.LINE_STRIP,
         RenderLayer.MultiPhaseParameters.builder()
             .lineWidth(new RenderPhase.LineWidth(OptionalDouble.empty()))
             .layering(VIEW_OFFSET_Z_LAYERING)
@@ -466,7 +466,7 @@ public abstract class RenderLayer extends RenderPhase {
         lineWidth -> of(
             "debug_line_strip",
             1536,
-            ShaderPipelines.DEBUG_LINE_STRIP,
+            RenderPipelines.DEBUG_LINE_STRIP,
             RenderLayer.MultiPhaseParameters.builder().lineWidth(new RenderPhase.LineWidth(OptionalDouble.of(lineWidth))).build(false)
         )
     );
@@ -474,7 +474,7 @@ public abstract class RenderLayer extends RenderPhase {
         double_ -> of(
             "debug_line",
             1536,
-            ShaderPipelines.LINES,
+            RenderPipelines.LINES,
             RenderLayer.MultiPhaseParameters.builder().lineWidth(new RenderPhase.LineWidth(OptionalDouble.of(double_))).build(false)
         )
     );
@@ -483,24 +483,24 @@ public abstract class RenderLayer extends RenderPhase {
         1536,
         false,
         true,
-        ShaderPipelines.DEBUG_FILLED_BOX,
+        RenderPipelines.DEBUG_FILLED_BOX,
         RenderLayer.MultiPhaseParameters.builder().layering(VIEW_OFFSET_Z_LAYERING).build(false)
     );
     private static final RenderLayer.MultiPhase DEBUG_QUADS = of(
-        "debug_quads", 1536, false, true, ShaderPipelines.DEBUG_QUADS, RenderLayer.MultiPhaseParameters.builder().build(false)
+        "debug_quads", 1536, false, true, RenderPipelines.DEBUG_QUADS, RenderLayer.MultiPhaseParameters.builder().build(false)
     );
     private static final RenderLayer.MultiPhase DEBUG_TRIANGLE_FAN = of(
-        "debug_triangle_fan", 1536, false, true, ShaderPipelines.DEBUG_TRIANGLE_FAN, RenderLayer.MultiPhaseParameters.builder().build(false)
+        "debug_triangle_fan", 1536, false, true, RenderPipelines.DEBUG_TRIANGLE_FAN, RenderLayer.MultiPhaseParameters.builder().build(false)
     );
     private static final RenderLayer.MultiPhase DEBUG_STRUCTURE_QUADS = of(
-        "debug_structure_quads", 1536, false, true, ShaderPipelines.DEBUG_STRUCTURE_QUADS, RenderLayer.MultiPhaseParameters.builder().build(false)
+        "debug_structure_quads", 1536, false, true, RenderPipelines.DEBUG_STRUCTURE_QUADS, RenderLayer.MultiPhaseParameters.builder().build(false)
     );
     private static final RenderLayer.MultiPhase DEBUG_SECTION_QUADS = of(
         "debug_section_quads",
         1536,
         false,
         true,
-        ShaderPipelines.DEBUG_SECTION_QUADS,
+        RenderPipelines.DEBUG_SECTION_QUADS,
         RenderLayer.MultiPhaseParameters.builder().layering(VIEW_OFFSET_Z_LAYERING).build(false)
     );
     private static final Function<Identifier, RenderLayer> OPAQUE_PARTICLE = Util.memoize(
@@ -509,7 +509,7 @@ public abstract class RenderLayer extends RenderPhase {
             1536,
             false,
             false,
-            ShaderPipelines.OPAQUE_PARTICLE,
+            RenderPipelines.OPAQUE_PARTICLE,
             RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(texture, TriState.FALSE, false)).lightmap(ENABLE_LIGHTMAP).build(false)
         )
     );
@@ -519,7 +519,7 @@ public abstract class RenderLayer extends RenderPhase {
             1536,
             false,
             false,
-            ShaderPipelines.TRANSLUCENT_PARTICLE,
+            RenderPipelines.TRANSLUCENT_PARTICLE,
             RenderLayer.MultiPhaseParameters.builder()
                 .texture(new RenderPhase.Texture(texture, TriState.FALSE, false))
                 .target(PARTICLES_TARGET)
@@ -527,10 +527,10 @@ public abstract class RenderLayer extends RenderPhase {
                 .build(false)
         )
     );
-    private static final Function<Identifier, RenderLayer> WEATHER_ALL_MASK = createWeather(ShaderPipelines.WEATHER_DEPTH);
-    private static final Function<Identifier, RenderLayer> WEATHER_COLOR_MASK = createWeather(ShaderPipelines.WEATHER_NO_DEPTH);
+    private static final Function<Identifier, RenderLayer> WEATHER_ALL_MASK = createWeather(RenderPipelines.WEATHER_DEPTH);
+    private static final Function<Identifier, RenderLayer> WEATHER_COLOR_MASK = createWeather(RenderPipelines.WEATHER_NO_DEPTH);
     private static final RenderLayer SUNRISE_SUNSET = of(
-        "sunrise_sunset", 1536, false, false, ShaderPipelines.POSITION_COLOR_SUNRISE_SUNSET, RenderLayer.MultiPhaseParameters.builder().build(false)
+        "sunrise_sunset", 1536, false, false, RenderPipelines.POSITION_COLOR_SUNRISE_SUNSET, RenderLayer.MultiPhaseParameters.builder().build(false)
     );
     private static final Function<Identifier, RenderLayer> CELESTIAL = Util.memoize(
         texture -> of(
@@ -538,7 +538,7 @@ public abstract class RenderLayer extends RenderPhase {
             1536,
             false,
             false,
-            ShaderPipelines.POSITION_TEX_COLOR_CELESTIAL,
+            RenderPipelines.POSITION_TEX_COLOR_CELESTIAL,
             RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(texture, TriState.FALSE, false)).build(false)
         )
     );
@@ -548,7 +548,7 @@ public abstract class RenderLayer extends RenderPhase {
             1536,
             false,
             false,
-            ShaderPipelines.BLOCK_SCREEN_EFFECT,
+            RenderPipelines.BLOCK_SCREEN_EFFECT,
             RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(texture, TriState.FALSE, false)).build(false)
         )
     );
@@ -558,19 +558,19 @@ public abstract class RenderLayer extends RenderPhase {
             1536,
             false,
             false,
-            ShaderPipelines.FIRE_SCREEN_EFFECT,
+            RenderPipelines.FIRE_SCREEN_EFFECT,
             RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(texture, TriState.FALSE, false)).build(false)
         )
     );
-    private static final RenderLayer.MultiPhase GUI = of("gui", 786432, ShaderPipelines.GUI, RenderLayer.MultiPhaseParameters.builder().build(false));
+    private static final RenderLayer.MultiPhase GUI = of("gui", 786432, RenderPipelines.GUI, RenderLayer.MultiPhaseParameters.builder().build(false));
     private static final RenderLayer.MultiPhase GUI_OVERLAY = of(
-        "gui_overlay", 1536, ShaderPipelines.GUI_OVERLAY, RenderLayer.MultiPhaseParameters.builder().build(false)
+        "gui_overlay", 1536, RenderPipelines.GUI_OVERLAY, RenderLayer.MultiPhaseParameters.builder().build(false)
     );
     private static final Function<Identifier, RenderLayer> GUI_TEXTURED_OVERLAY = Util.memoize(
         texture -> of(
             "gui_textured_overlay",
             1536,
-            ShaderPipelines.GUI_TEXTURED_OVERLAY,
+            RenderPipelines.GUI_TEXTURED_OVERLAY,
             RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(texture, TriState.DEFAULT, false)).build(false)
         )
     );
@@ -578,27 +578,27 @@ public abstract class RenderLayer extends RenderPhase {
         texture -> of(
             "gui_opaque_textured_background",
             786432,
-            ShaderPipelines.GUI_OPAQUE_TEX_BG,
+            RenderPipelines.GUI_OPAQUE_TEX_BG,
             RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(texture, TriState.FALSE, false)).build(false)
         )
     );
     private static final RenderLayer.MultiPhase GUI_NAUSEA_OVERLAY = of(
         "gui_nausea_overlay",
         1536,
-        ShaderPipelines.GUI_NAUSEA_OVERLAY,
+        RenderPipelines.GUI_NAUSEA_OVERLAY,
         RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(InGameHud.NAUSEA_TEXTURE, TriState.DEFAULT, false)).build(false)
     );
     private static final RenderLayer.MultiPhase GUI_TEXT_HIGHLIGHT = of(
-        "gui_text_highlight", 1536, ShaderPipelines.GUI_TEXT_HIGHLIGHT, RenderLayer.MultiPhaseParameters.builder().build(false)
+        "gui_text_highlight", 1536, RenderPipelines.GUI_TEXT_HIGHLIGHT, RenderLayer.MultiPhaseParameters.builder().build(false)
     );
     private static final RenderLayer.MultiPhase GUI_GHOST_RECIPE_OVERLAY = of(
-        "gui_ghost_recipe_overlay", 1536, ShaderPipelines.GUI_GHOST_RECIPE_OVERLAY, RenderLayer.MultiPhaseParameters.builder().build(false)
+        "gui_ghost_recipe_overlay", 1536, RenderPipelines.GUI_GHOST_RECIPE_OVERLAY, RenderLayer.MultiPhaseParameters.builder().build(false)
     );
     private static final Function<Identifier, RenderLayer> GUI_TEXTURED = Util.memoize(
         texture -> of(
             "gui_textured",
             786432,
-            ShaderPipelines.GUI_TEXTURED,
+            RenderPipelines.GUI_TEXTURED,
             RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(texture, TriState.FALSE, false)).build(false)
         )
     );
@@ -606,7 +606,7 @@ public abstract class RenderLayer extends RenderPhase {
         texture -> of(
             "vignette",
             786432,
-            ShaderPipelines.VIGNETTE,
+            RenderPipelines.VIGNETTE,
             RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(texture, TriState.DEFAULT, false)).build(false)
         )
     );
@@ -614,14 +614,14 @@ public abstract class RenderLayer extends RenderPhase {
         texture -> of(
             "crosshair",
             786432,
-            ShaderPipelines.CROSSHAIR,
+            RenderPipelines.CROSSHAIR,
             RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(texture, TriState.FALSE, false)).build(false)
         )
     );
     private static final RenderLayer.MultiPhase MOJANG_LOGO = of(
         "mojang_logo",
         786432,
-        ShaderPipelines.MOJANG_LOGO,
+        RenderPipelines.MOJANG_LOGO,
         RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(SplashOverlay.LOGO, TriState.DEFAULT, false)).build(false)
     );
     private static final ImmutableList<RenderLayer> BLOCK_LAYERS = ImmutableList.of(getSolid(), getCutoutMipped(), getCutout(), getTranslucent(), getTripwire());
@@ -660,7 +660,7 @@ public abstract class RenderLayer extends RenderPhase {
             .overlay(ENABLE_OVERLAY_COLOR)
             .layering(VIEW_OFFSET_Z_LAYERING)
             .build(true);
-        return of("armor_decal_cutout_no_cull", 1536, true, false, ShaderPipelines.ARMOR_DECAL_CUTOUT_NO_CULL, multiPhaseParameters);
+        return of("armor_decal_cutout_no_cull", 1536, true, false, RenderPipelines.ARMOR_DECAL_CUTOUT_NO_CULL, multiPhaseParameters);
     }
 
     public static RenderLayer createArmorTranslucent(Identifier texture) {
@@ -753,7 +753,7 @@ public abstract class RenderLayer extends RenderPhase {
             1536,
             false,
             true,
-            ShaderPipelines.BREEZE_WIND,
+            RenderPipelines.BREEZE_WIND,
             RenderLayer.MultiPhaseParameters.builder()
                 .texture(new RenderPhase.Texture(texture, TriState.FALSE, false))
                 .texturing(new RenderPhase.OffsetTexturing(x, y))
@@ -769,7 +769,7 @@ public abstract class RenderLayer extends RenderPhase {
             1536,
             false,
             true,
-            ShaderPipelines.ENTITY_ENERGY_SWIRL,
+            RenderPipelines.ENTITY_ENERGY_SWIRL,
             RenderLayer.MultiPhaseParameters.builder()
                 .texture(new RenderPhase.Texture(texture, TriState.FALSE, false))
                 .texturing(new RenderPhase.OffsetTexturing(x, y))
@@ -915,16 +915,16 @@ public abstract class RenderLayer extends RenderPhase {
         return TRANSLUCENT_PARTICLE.apply(texture);
     }
 
-    private static Function<Identifier, RenderLayer> createWeather(RenderPipeline renderPipeline) {
+    private static Function<Identifier, RenderLayer> createWeather(RenderPipeline pipeline) {
         return Util.memoize(
-            identifier -> of(
+            texture -> of(
                 "weather",
                 1536,
                 false,
                 false,
-                renderPipeline,
+                pipeline,
                 RenderLayer.MultiPhaseParameters.builder()
-                    .texture(new RenderPhase.Texture(identifier, TriState.FALSE, false))
+                    .texture(new RenderPhase.Texture(texture, TriState.FALSE, false))
                     .target(WEATHER_TARGET)
                     .lightmap(ENABLE_LIGHTMAP)
                     .build(false)
@@ -1003,14 +1003,14 @@ public abstract class RenderLayer extends RenderPhase {
         this.translucent = translucent;
     }
 
-    static RenderLayer.MultiPhase of(String string, int i, RenderPipeline renderPipeline, RenderLayer.MultiPhaseParameters multiPhaseParameters) {
-        return of(string, i, false, false, renderPipeline, multiPhaseParameters);
+    static RenderLayer.MultiPhase of(String name, int size, RenderPipeline pipeline, RenderLayer.MultiPhaseParameters params) {
+        return of(name, size, false, false, pipeline, params);
     }
 
     private static RenderLayer.MultiPhase of(
-        String string, int i, boolean bl, boolean bl2, RenderPipeline renderPipeline, RenderLayer.MultiPhaseParameters multiPhaseParameters
+        String name, int size, boolean hasCrumbling, boolean translucent, RenderPipeline pipeline, RenderLayer.MultiPhaseParameters params
     ) {
-        return new RenderLayer.MultiPhase(string, i, bl, bl2, renderPipeline, multiPhaseParameters);
+        return new RenderLayer.MultiPhase(name, size, hasCrumbling, translucent, pipeline, params);
     }
 
     public abstract void draw(BuiltBuffer buffer);
@@ -1057,7 +1057,7 @@ public abstract class RenderLayer extends RenderPhase {
             (texture, hasCulling) -> RenderLayer.of(
                 "outline",
                 1536,
-                hasCulling ? ShaderPipelines.OUTLINE_CULL : ShaderPipelines.OUTLINE_NO_CULL,
+                hasCulling ? RenderPipelines.OUTLINE_CULL : RenderPipelines.OUTLINE_NO_CULL,
                 RenderLayer.MultiPhaseParameters.builder()
                     .texture(new RenderPhase.Texture(texture, TriState.FALSE, false))
                     .target(OUTLINE_TARGET)
@@ -1069,21 +1069,21 @@ public abstract class RenderLayer extends RenderPhase {
         private final Optional<RenderLayer> affectedOutline;
         private final boolean outline;
 
-        MultiPhase(String string, int i, boolean bl, boolean bl2, RenderPipeline renderPipeline, RenderLayer.MultiPhaseParameters multiPhaseParameters) {
+        MultiPhase(String name, int size, boolean hasCrumbling, boolean translucent, RenderPipeline pipeline, RenderLayer.MultiPhaseParameters phases) {
             super(
-                string,
-                i,
-                bl,
-                bl2,
-                () -> multiPhaseParameters.phases.forEach(RenderPhase::startDrawing),
-                () -> multiPhaseParameters.phases.forEach(RenderPhase::endDrawing)
+                name,
+                size,
+                hasCrumbling,
+                translucent,
+                () -> phases.phases.forEach(RenderPhase::startDrawing),
+                () -> phases.phases.forEach(RenderPhase::endDrawing)
             );
-            this.phases = multiPhaseParameters;
-            this.pipeline = renderPipeline;
-            this.affectedOutline = multiPhaseParameters.outlineMode == RenderLayer.OutlineMode.AFFECTS_OUTLINE
-                ? multiPhaseParameters.texture.getId().map(identifier -> CULLING_LAYERS.apply(identifier, renderPipeline.isCull()))
+            this.phases = phases;
+            this.pipeline = pipeline;
+            this.affectedOutline = phases.outlineMode == RenderLayer.OutlineMode.AFFECTS_OUTLINE
+                ? phases.texture.getId().map(id -> CULLING_LAYERS.apply(id, pipeline.isCull()))
                 : Optional.empty();
-            this.outline = multiPhaseParameters.outlineMode == RenderLayer.OutlineMode.IS_OUTLINE;
+            this.outline = phases.outlineMode == RenderLayer.OutlineMode.IS_OUTLINE;
         }
 
         @Override

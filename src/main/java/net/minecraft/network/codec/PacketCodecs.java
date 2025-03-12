@@ -683,31 +683,31 @@ public interface PacketCodecs {
         };
     }
 
-    static <B extends ByteBuf, V> PacketCodec.ResultFunction<B, V, V> method_68861(int i, BiFunction<B, ByteBuf, B> biFunction) {
-        return packetCodec -> new PacketCodec<B, V>() {
+    static <B extends ByteBuf, V> PacketCodec.ResultFunction<B, V, V> lengthPrepended(int maxSize, BiFunction<B, ByteBuf, B> bufWrapper) {
+        return codec -> new PacketCodec<B, V>() {
             public V decode(B byteBuf) {
-                int ix = VarInts.read(byteBuf);
-                if (ix > i) {
-                    throw new DecoderException("Buffer size " + ix + " is larger than allowed limit of " + i);
+                int i = VarInts.read(byteBuf);
+                if (i > maxSize) {
+                    throw new DecoderException("Buffer size " + i + " is larger than allowed limit of " + maxSize);
                 }
 
                 int j = byteBuf.readerIndex();
-                B byteBuf2 = (B)((ByteBuf)biFunction.apply(byteBuf, byteBuf.slice(j, ix)));
-                byteBuf.readerIndex(j + ix);
-                return (V)packetCodec.decode(byteBuf2);
+                B byteBuf2 = (B)((ByteBuf)bufWrapper.apply(byteBuf, byteBuf.slice(j, i)));
+                byteBuf.readerIndex(j + i);
+                return (V)codec.decode(byteBuf2);
             }
 
             public void encode(B byteBuf, V object) {
-                B byteBuf2 = (B)((ByteBuf)biFunction.apply(byteBuf, byteBuf.alloc().buffer()));
+                B byteBuf2 = (B)((ByteBuf)bufWrapper.apply(byteBuf, byteBuf.alloc().buffer()));
 
                 try {
-                    packetCodec.encode(byteBuf2, object);
-                    int ix = byteBuf2.readableBytes();
-                    if (ix > i) {
-                        throw new EncoderException("Buffer size " + ix + " is  larger than allowed limit of " + i);
+                    codec.encode(byteBuf2, object);
+                    int i = byteBuf2.readableBytes();
+                    if (i > maxSize) {
+                        throw new EncoderException("Buffer size " + i + " is  larger than allowed limit of " + maxSize);
                     }
 
-                    VarInts.write(byteBuf, ix);
+                    VarInts.write(byteBuf, i);
                     byteBuf.writeBytes(byteBuf2);
                 } finally {
                     byteBuf2.release();
@@ -716,8 +716,8 @@ public interface PacketCodecs {
         };
     }
 
-    static <V> PacketCodec.ResultFunction<RegistryByteBuf, V, V> method_68864(int i) {
-        return method_68861(i, (registryByteBuf, byteBuf) -> new RegistryByteBuf(byteBuf, registryByteBuf.getRegistryManager()));
+    static <V> PacketCodec.ResultFunction<RegistryByteBuf, V, V> lengthPrepended(int maxSize) {
+        return lengthPrepended(maxSize, (originalBuf, bufToWrap) -> new RegistryByteBuf(bufToWrap, originalBuf.getRegistryManager()));
     }
 
     /**
@@ -826,21 +826,21 @@ public interface PacketCodecs {
         final RegistryKey<? extends Registry<T>> registry, final PacketCodec<? super RegistryByteBuf, T> directCodec
     ) {
         return new PacketCodec<RegistryByteBuf, RegistryEntry<T>>() {
-            private static final int field_58184 = 0;
+            private static final int DIRECT_ENTRY_MARKER = 0;
 
-            private IndexedIterable<RegistryEntry<T>> method_68867(RegistryByteBuf registryByteBuf) {
-                return registryByteBuf.getRegistryManager().getOrThrow(registry).getIndexedEntries();
+            private IndexedIterable<RegistryEntry<T>> getEntries(RegistryByteBuf buf) {
+                return buf.getRegistryManager().getOrThrow(registry).getIndexedEntries();
             }
 
             public RegistryEntry<T> decode(RegistryByteBuf registryByteBuf) {
                 int i = VarInts.read(registryByteBuf);
-                return i == 0 ? RegistryEntry.of(directCodec.decode(registryByteBuf)) : (RegistryEntry)this.method_68867(registryByteBuf).getOrThrow(i - 1);
+                return i == 0 ? RegistryEntry.of(directCodec.decode(registryByteBuf)) : (RegistryEntry)this.getEntries(registryByteBuf).getOrThrow(i - 1);
             }
 
             public void encode(RegistryByteBuf registryByteBuf, RegistryEntry<T> registryEntry) {
                 switch (registryEntry.getType()) {
                     case REFERENCE:
-                        int i = this.method_68867(registryByteBuf).getRawIdOrThrow(registryEntry);
+                        int i = this.getEntries(registryByteBuf).getRawIdOrThrow(registryEntry);
                         VarInts.write(registryByteBuf, i + 1);
                         break;
                     case DIRECT:
@@ -853,8 +853,8 @@ public interface PacketCodecs {
 
     static <T> PacketCodec<RegistryByteBuf, RegistryEntryList<T>> registryEntryList(final RegistryKey<? extends Registry<T>> registryRef) {
         return new PacketCodec<RegistryByteBuf, RegistryEntryList<T>>() {
-            private static final int field_58185 = -1;
-            private final PacketCodec<RegistryByteBuf, RegistryEntry<T>> field_58186 = PacketCodecs.registryEntry(registryRef);
+            private static final int DIRECT_MARKER = -1;
+            private final PacketCodec<RegistryByteBuf, RegistryEntry<T>> entryPacketCodec = PacketCodecs.registryEntry(registryRef);
 
             public RegistryEntryList<T> decode(RegistryByteBuf registryByteBuf) {
                 int i = VarInts.read(registryByteBuf) - 1;
@@ -866,7 +866,7 @@ public interface PacketCodecs {
                 List<RegistryEntry<T>> list = new ArrayList<>(Math.min(i, 65536));
 
                 for (int j = 0; j < i; j++) {
-                    list.add(this.field_58186.decode(registryByteBuf));
+                    list.add(this.entryPacketCodec.decode(registryByteBuf));
                 }
 
                 return RegistryEntryList.of(list);
@@ -881,7 +881,7 @@ public interface PacketCodecs {
                     VarInts.write(registryByteBuf, registryEntryList.size() + 1);
 
                     for (RegistryEntry<T> registryEntry : registryEntryList) {
-                        this.field_58186.encode(registryByteBuf, registryEntry);
+                        this.entryPacketCodec.encode(registryByteBuf, registryEntry);
                     }
                 }
             }

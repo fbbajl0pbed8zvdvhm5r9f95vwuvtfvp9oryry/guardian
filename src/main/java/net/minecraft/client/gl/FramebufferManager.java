@@ -10,9 +10,9 @@ import org.lwjgl.opengl.GLCapabilities;
 
 @Environment(EnvType.CLIENT)
 public abstract class FramebufferManager {
-    public static FramebufferManager createFramebuffer(GLCapabilities gLCapabilities, Set<String> set) {
-        if (gLCapabilities.GL_ARB_direct_state_access && GlBackend.allowGlArbDirectAccess) {
-            set.add("GL_ARB_direct_state_access");
+    public static FramebufferManager createFramebuffer(GLCapabilities capabilities, Set<String> usedCapabilities) {
+        if (capabilities.GL_ARB_direct_state_access && GlBackend.allowGlArbDirectAccess) {
+            usedCapabilities.add("GL_ARB_direct_state_access");
             return new FramebufferManager.DirectFramebuffer();
         } else {
             return new FramebufferManager.GlFramebuffer();
@@ -21,9 +21,11 @@ public abstract class FramebufferManager {
 
     abstract int createFramebuffer();
 
-    abstract void setupFramebuffer(int framebuffer, int colorAttachment, int depthAttachment, int mipLevel, int i);
+    abstract void setupFramebuffer(int framebuffer, int colorAttachment, int depthAttachment, int mipLevel, int bindTarget);
 
-    abstract void setupBlitFramebuffer(int i, int j, int k, int l, int m, int n, int o, int p, int q, int r, int s, int t);
+    abstract void setupBlitFramebuffer(
+        int readFramebuffer, int writeFramebuffer, int srcX0, int srcY0, int srcX1, int srcY1, int dstX0, int dstY0, int dstX1, int dstY1, int mask, int filter
+    );
 
     @Environment(EnvType.CLIENT)
     static class DirectFramebuffer extends FramebufferManager {
@@ -33,17 +35,30 @@ public abstract class FramebufferManager {
         }
 
         @Override
-        public void setupFramebuffer(int framebuffer, int colorAttachment, int depthAttachment, int mipLevel, int i) {
+        public void setupFramebuffer(int framebuffer, int colorAttachment, int depthAttachment, int mipLevel, int bindTarget) {
             ARBDirectStateAccess.glNamedFramebufferTexture(framebuffer, GlConst.GL_COLOR_ATTACHMENT0, colorAttachment, mipLevel);
             ARBDirectStateAccess.glNamedFramebufferTexture(framebuffer, GlConst.GL_DEPTH_ATTACHMENT, depthAttachment, mipLevel);
-            if (i != 0) {
-                GlStateManager._glBindFramebuffer(i, framebuffer);
+            if (bindTarget != 0) {
+                GlStateManager._glBindFramebuffer(bindTarget, framebuffer);
             }
         }
 
         @Override
-        public void setupBlitFramebuffer(int i, int j, int k, int l, int m, int n, int o, int p, int q, int r, int s, int t) {
-            ARBDirectStateAccess.glBlitNamedFramebuffer(i, j, k, l, m, n, o, p, q, r, s, t);
+        public void setupBlitFramebuffer(
+            int readFramebuffer,
+            int writeFramebuffer,
+            int srcX0,
+            int srcY0,
+            int srcX1,
+            int srcY1,
+            int dstX0,
+            int dstY0,
+            int dstX1,
+            int dstY1,
+            int mask,
+            int filter
+        ) {
+            ARBDirectStateAccess.glBlitNamedFramebuffer(readFramebuffer, writeFramebuffer, srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter);
         }
     }
 
@@ -55,26 +70,39 @@ public abstract class FramebufferManager {
         }
 
         @Override
-        public void setupFramebuffer(int framebuffer, int colorAttachment, int depthAttachment, int mipLevel, int i) {
-            int j = i == 0 ? 36009 : i;
-            int k = GlStateManager.getFrameBuffer(j);
-            GlStateManager._glBindFramebuffer(j, framebuffer);
-            GlStateManager._glFramebufferTexture2D(j, 36064, 3553, colorAttachment, mipLevel);
-            GlStateManager._glFramebufferTexture2D(j, 36096, 3553, depthAttachment, mipLevel);
-            if (i == 0) {
-                GlStateManager._glBindFramebuffer(j, k);
+        public void setupFramebuffer(int framebuffer, int colorAttachment, int depthAttachment, int mipLevel, int bindTarget) {
+            int i = bindTarget == 0 ? GlConst.GL_DRAW_FRAMEBUFFER : bindTarget;
+            int j = GlStateManager.getFrameBuffer(i);
+            GlStateManager._glBindFramebuffer(i, framebuffer);
+            GlStateManager._glFramebufferTexture2D(i, GlConst.GL_COLOR_ATTACHMENT0, GlConst.GL_TEXTURE_2D, colorAttachment, mipLevel);
+            GlStateManager._glFramebufferTexture2D(i, GlConst.GL_DEPTH_ATTACHMENT, GlConst.GL_TEXTURE_2D, depthAttachment, mipLevel);
+            if (bindTarget == 0) {
+                GlStateManager._glBindFramebuffer(i, j);
             }
         }
 
         @Override
-        public void setupBlitFramebuffer(int i, int j, int k, int l, int m, int n, int o, int p, int q, int r, int s, int t) {
-            int u = GlStateManager.getFrameBuffer(36008);
-            int v = GlStateManager.getFrameBuffer(36009);
-            GlStateManager._glBindFramebuffer(36008, i);
-            GlStateManager._glBindFramebuffer(36009, j);
-            GlStateManager._glBlitFrameBuffer(k, l, m, n, o, p, q, r, s, t);
-            GlStateManager._glBindFramebuffer(36008, u);
-            GlStateManager._glBindFramebuffer(36009, v);
+        public void setupBlitFramebuffer(
+            int readFramebuffer,
+            int writeFramebuffer,
+            int srcX0,
+            int srcY0,
+            int srcX1,
+            int srcY1,
+            int dstX0,
+            int dstY0,
+            int dstX1,
+            int dstY1,
+            int mask,
+            int filter
+        ) {
+            int i = GlStateManager.getFrameBuffer(GlConst.GL_READ_FRAMEBUFFER);
+            int j = GlStateManager.getFrameBuffer(GlConst.GL_DRAW_FRAMEBUFFER);
+            GlStateManager._glBindFramebuffer(GlConst.GL_READ_FRAMEBUFFER, readFramebuffer);
+            GlStateManager._glBindFramebuffer(GlConst.GL_DRAW_FRAMEBUFFER, writeFramebuffer);
+            GlStateManager._glBlitFrameBuffer(srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter);
+            GlStateManager._glBindFramebuffer(GlConst.GL_READ_FRAMEBUFFER, i);
+            GlStateManager._glBindFramebuffer(GlConst.GL_DRAW_FRAMEBUFFER, j);
         }
     }
 }

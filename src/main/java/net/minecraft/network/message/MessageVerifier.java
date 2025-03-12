@@ -60,7 +60,7 @@ public interface MessageVerifier {
                 return false;
             } else if (!message.verify(this.signatureVerifier)) {
                 LOGGER.error(
-                    "Received message with invalid signature (is the session wrong, or signature cache out of sync?): {}", SignedMessage.method_68860(message)
+                    "Received message with invalid signature (is the session wrong, or signature cache out of sync?): {}", SignedMessage.toString(message)
                 );
                 return false;
             } else {

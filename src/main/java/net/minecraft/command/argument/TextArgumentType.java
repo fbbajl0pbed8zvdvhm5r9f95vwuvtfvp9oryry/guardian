@@ -24,11 +24,11 @@ public class TextArgumentType extends ParserBackedArgumentType<Text> {
     public static final DynamicCommandExceptionType INVALID_COMPONENT_EXCEPTION = new DynamicCommandExceptionType(
         text -> Text.stringifiedTranslatable("argument.component.invalid", text)
     );
-    private static final DynamicOps<NbtElement> field_58143 = NbtOps.INSTANCE;
-    private static final Parser<NbtElement> PARSER = SnbtParsing.createParser(field_58143);
+    private static final DynamicOps<NbtElement> OPS = NbtOps.INSTANCE;
+    private static final Parser<NbtElement> PARSER = SnbtParsing.createParser(OPS);
 
     private TextArgumentType(RegistryWrapper.WrapperLookup registries) {
-        super(PARSER.withDecoding(registries.getOps(field_58143), PARSER, TextCodecs.CODEC, INVALID_COMPONENT_EXCEPTION));
+        super(PARSER.withDecoding(registries.getOps(OPS), PARSER, TextCodecs.CODEC, INVALID_COMPONENT_EXCEPTION));
     }
 
     public static Text getTextArgument(CommandContext<ServerCommandSource> context, String name) {

@@ -10,7 +10,7 @@ public interface RenderableGlyph {
 
     int getHeight();
 
-    void method_2030(int i, int j, GpuTexture gpuTexture);
+    void upload(int x, int y, GpuTexture texture);
 
     boolean hasColor();
 

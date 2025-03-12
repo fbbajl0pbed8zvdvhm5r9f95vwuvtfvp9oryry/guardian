@@ -1,7 +1,9 @@
-package net.minecraft.network;
+package net.minecraft.network.state;
 
 import io.netty.buffer.ByteBuf;
 import javax.annotation.Nullable;
+import net.minecraft.network.NetworkPhase;
+import net.minecraft.network.NetworkSide;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.handler.PacketBundleHandler;
 import net.minecraft.network.listener.PacketListener;
@@ -20,12 +22,16 @@ public interface NetworkState<T extends PacketListener> {
     PacketBundleHandler bundleHandler();
 
     interface Factory {
+        NetworkState.Unbound buildUnbound();
+    }
+
+    interface Unbound {
         NetworkPhase phase();
 
         NetworkSide side();
 
         @Debug
-        void forEachPacketType(NetworkState.Factory.PacketTypeConsumer callback);
+        void forEachPacketType(NetworkState.Unbound.PacketTypeConsumer callback);
 
         @FunctionalInterface
         interface PacketTypeConsumer {

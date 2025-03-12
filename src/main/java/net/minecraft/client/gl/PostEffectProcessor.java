@@ -61,7 +61,7 @@ public class PostEffectProcessor {
     }
 
     private static PostEffectPass parsePass(TextureManager textureManager, PostEffectPipeline.Pass pass, Identifier id) throws ShaderLoader.LoadException {
-        RenderPipeline.Builder builder = RenderPipeline.builder(ShaderPipelines.POST_EFFECT_PROCESSOR_SNIPPET)
+        RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.POST_EFFECT_PROCESSOR_SNIPPET)
             .withFragmentShader(pass.fragmentShaderId())
             .withVertexShader(pass.vertexShaderId())
             .withLocation(id);

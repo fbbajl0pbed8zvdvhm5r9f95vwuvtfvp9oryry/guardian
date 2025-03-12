@@ -4,8 +4,6 @@ import java.util.Locale;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10933;
-import net.minecraft.class_10934;
 import net.minecraft.entity.EntityType;
 import net.minecraft.text.Text;
 import net.minecraft.util.crash.CrashReportSection;
@@ -13,7 +11,7 @@ import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class EntityRenderState {
-    public EntityType<?> field_58171;
+    public EntityType<?> entityType;
     public double x;
     public double y;
     public double z;
@@ -34,11 +32,11 @@ public class EntityRenderState {
     @Nullable
     public EntityRenderState.LeashData leashData;
     @Nullable
-    public class_10933 field_58169;
+    public EntityHitboxAndView hitbox;
     @Nullable
-    public class_10934 field_58170;
+    public EntityDebugInfo debugInfo;
 
-    public void method_68839(CrashReportSection crashReportSection) {
+    public void addCrashReportDetails(CrashReportSection crashReportSection) {
         crashReportSection.add("EntityRenderState", this.getClass().getCanonicalName());
         crashReportSection.add("Entity's Exact location", String.format(Locale.ROOT, "%.2f, %.2f, %.2f", this.x, this.y, this.z));
     }

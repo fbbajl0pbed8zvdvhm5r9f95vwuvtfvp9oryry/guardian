@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface Animator extends AutoCloseable {
-    void method_45824(int i, int j, GpuTexture gpuTexture);
+    void tick(int x, int y, GpuTexture texture);
 
     @Override
     void close();

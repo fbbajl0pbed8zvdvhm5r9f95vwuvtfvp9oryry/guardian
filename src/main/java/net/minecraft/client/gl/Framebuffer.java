@@ -89,18 +89,18 @@ public abstract class Framebuffer {
         }
     }
 
-    public void setFilter(FilterMode filterMode) {
-        this.setFilter(filterMode, false);
+    public void setFilter(FilterMode filter) {
+        this.setFilter(filter, false);
     }
 
-    private void setFilter(FilterMode filterMode, boolean bl) {
+    private void setFilter(FilterMode filter, boolean force) {
         if (this.colorAttachment == null) {
             throw new IllegalStateException("Can't change filter mode, color texture doesn't exist yet");
         }
 
-        if (bl || filterMode != this.filterMode) {
-            this.filterMode = filterMode;
-            this.colorAttachment.setTextureFilter(filterMode, false);
+        if (force || filter != this.filterMode) {
+            this.filterMode = filter;
+            this.colorAttachment.setTextureFilter(filter, false);
         }
     }
 
@@ -112,14 +112,14 @@ public abstract class Framebuffer {
         RenderSystem.getDevice().createCommandEncoder().presentTexture(this.colorAttachment);
     }
 
-    public void drawBlit(GpuTexture gpuTexture) {
+    public void drawBlit(GpuTexture texture) {
         RenderSystem.assertOnRenderThread();
         RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
         GpuBuffer gpuBuffer = shapeIndexBuffer.getIndexBuffer(6);
         GpuBuffer gpuBuffer2 = RenderSystem.getQuadVertexBuffer();
 
-        try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(gpuTexture, OptionalInt.empty())) {
-            renderPass.setPipeline(ShaderPipelines.ENTITY_OUTLINE_BLIT);
+        try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(texture, OptionalInt.empty())) {
+            renderPass.setPipeline(RenderPipelines.ENTITY_OUTLINE_BLIT);
             renderPass.setVertexBuffer(0, gpuBuffer2);
             renderPass.setIndexBuffer(gpuBuffer, shapeIndexBuffer.getIndexType());
             renderPass.bindSampler("InSampler", this.colorAttachment);

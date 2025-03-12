@@ -33,7 +33,7 @@ public class ParticleEffectArgumentType implements ArgumentType<ParticleEffect> 
         error -> Text.stringifiedTranslatable("particle.invalidOptions", error)
     );
     private final RegistryWrapper.WrapperLookup registries;
-    private static final StringNbtReader<?> field_58144 = StringNbtReader.fromOps(NbtOps.INSTANCE);
+    private static final StringNbtReader<?> SNBT_READER = StringNbtReader.fromOps(NbtOps.INSTANCE);
 
     public ParticleEffectArgumentType(CommandRegistryAccess registryAccess) {
         this.registries = registryAccess;
@@ -58,7 +58,7 @@ public class ParticleEffectArgumentType implements ArgumentType<ParticleEffect> 
 
     public static ParticleEffect readParameters(StringReader reader, RegistryWrapper.WrapperLookup registries) throws CommandSyntaxException {
         ParticleType<?> particleType = getType(reader, registries.getOrThrow(RegistryKeys.PARTICLE_TYPE));
-        return readParameters(field_58144, reader, (ParticleType<ParticleEffect>)particleType, registries);
+        return readParameters(SNBT_READER, reader, (ParticleType<ParticleEffect>)particleType, registries);
     }
 
     private static ParticleType<?> getType(StringReader reader, RegistryWrapper<ParticleType<?>> registryWrapper) throws CommandSyntaxException {
@@ -68,12 +68,12 @@ public class ParticleEffectArgumentType implements ArgumentType<ParticleEffect> 
     }
 
     private static <T extends ParticleEffect, O> T readParameters(
-        StringNbtReader<O> stringNbtReader, StringReader stringReader, ParticleType<T> particleType, RegistryWrapper.WrapperLookup wrapperLookup
+        StringNbtReader<O> snbtReader, StringReader reader, ParticleType<T> particleType, RegistryWrapper.WrapperLookup registries
     ) throws CommandSyntaxException {
-        RegistryOps<O> registryOps = wrapperLookup.getOps(stringNbtReader.method_68846());
+        RegistryOps<O> registryOps = registries.getOps(snbtReader.getOps());
         O object;
-        if (stringReader.canRead() && stringReader.peek() == '{') {
-            object = stringNbtReader.readAsArgument(stringReader);
+        if (reader.canRead() && reader.peek() == '{') {
+            object = snbtReader.readAsArgument(reader);
         } else {
             object = registryOps.emptyMap();
         }

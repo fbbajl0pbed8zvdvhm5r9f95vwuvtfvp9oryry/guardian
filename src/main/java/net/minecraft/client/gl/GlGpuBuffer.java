@@ -22,18 +22,16 @@ public class GlGpuBuffer extends GpuBuffer {
     protected final Supplier<String> debugLabelSupplier;
     protected final int id;
 
-    protected GlGpuBuffer(
-        DebugLabelManager debugLabelManager, @Nullable Supplier<String> supplier, BufferType bufferType, BufferUsage bufferUsage, int i, int j
-    ) {
-        super(bufferType, bufferUsage, i);
-        this.debugLabelSupplier = supplier;
-        this.id = j;
-        if (bufferUsage.isReadable()) {
-            GlStateManager._glBindBuffer(GlConst.toGl(bufferType), j);
-            GlStateManager._glBufferData(GlConst.toGl(bufferType), i, GlConst.toGl(bufferUsage));
-            POOL.malloc(j, i);
+    protected GlGpuBuffer(DebugLabelManager labeler, @Nullable Supplier<String> debugLabelSupplier, BufferType type, BufferUsage usage, int size, int id) {
+        super(type, usage, size);
+        this.debugLabelSupplier = debugLabelSupplier;
+        this.id = id;
+        if (usage.isReadable()) {
+            GlStateManager._glBindBuffer(GlConst.toGl(type), id);
+            GlStateManager._glBufferData(GlConst.toGl(type), size, GlConst.toGl(usage));
+            POOL.malloc(id, size);
             this.hasData = true;
-            debugLabelManager.labelGlGpuBuffer(this);
+            labeler.labelGlGpuBuffer(this);
         }
     }
 

@@ -43,8 +43,8 @@ public class Tessellator {
         this(786432);
     }
 
-    public BufferBuilder method_60827(VertexFormat.DrawMode drawMode, VertexFormat vertexFormat) {
-        return new BufferBuilder(this.allocator, drawMode, vertexFormat);
+    public BufferBuilder begin(VertexFormat.DrawMode drawMode, VertexFormat format) {
+        return new BufferBuilder(this.allocator, drawMode, format);
     }
 
     public void clear() {

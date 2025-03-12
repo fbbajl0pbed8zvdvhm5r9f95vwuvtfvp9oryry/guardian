@@ -1,11 +1,11 @@
-package net.minecraft;
+package net.minecraft.client.render.entity.state;
 
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public record class_10934(
+public record EntityDebugInfo(
     boolean missing,
     double serverEntityX,
     double serverEntityY,
@@ -14,10 +14,10 @@ public record class_10934(
     double deltaMovementY,
     double deltaMovementZ,
     float eyeHeight,
-    @Nullable class_10933 hitboxes
+    @Nullable EntityHitboxAndView hitboxes
 ) {
-    public class_10934(boolean bl) {
-        this(bl, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0F, null);
+    public EntityDebugInfo(boolean missing) {
+        this(missing, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0F, null);
     }
 }
 

@@ -1,4 +1,4 @@
-package net.minecraft;
+package net.minecraft.screen.sync;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -14,24 +14,24 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.RegistryKeys;
 
-public record class_10936(Map<ComponentType<?>, Integer> addedComponents, Set<ComponentType<?>> removedComponents) {
-    public static final PacketCodec<RegistryByteBuf, class_10936> field_58175 = PacketCodec.tuple(
+public record ComponentChangesHash(Map<ComponentType<?>, Integer> addedComponents, Set<ComponentType<?>> removedComponents) {
+    public static final PacketCodec<RegistryByteBuf, ComponentChangesHash> PACKET_CODEC = PacketCodec.tuple(
         PacketCodecs.map(HashMap::new, PacketCodecs.registryValue(RegistryKeys.DATA_COMPONENT_TYPE), PacketCodecs.INTEGER, 256),
-        class_10936::addedComponents,
+        ComponentChangesHash::addedComponents,
         PacketCodecs.collection(HashSet::new, PacketCodecs.registryValue(RegistryKeys.DATA_COMPONENT_TYPE), 256),
-        class_10936::removedComponents,
-        class_10936::new
+        ComponentChangesHash::removedComponents,
+        ComponentChangesHash::new
     );
 
-    public static class_10936 method_68848(ComponentChanges componentChanges, class_10936.class_10937 function) {
-        ComponentChanges.AddedRemovedPair addedRemovedPair = componentChanges.toAddedRemovedPair();
+    public static ComponentChangesHash fromComponents(ComponentChanges changes, ComponentChangesHash.ComponentHasher hasher) {
+        ComponentChanges.AddedRemovedPair addedRemovedPair = changes.toAddedRemovedPair();
         Map<ComponentType<?>, Integer> map = new IdentityHashMap<>(addedRemovedPair.added().size());
-        addedRemovedPair.added().forEach(component -> map.put(component.type(), function.apply((Component<?>)component)));
-        return new class_10936(map, addedRemovedPair.removed());
+        addedRemovedPair.added().forEach(component -> map.put(component.type(), hasher.apply((Component<?>)component)));
+        return new ComponentChangesHash(map, addedRemovedPair.removed());
     }
 
-    public boolean method_68849(ComponentChanges componentChanges, class_10936.class_10937 function) {
-        ComponentChanges.AddedRemovedPair addedRemovedPair = componentChanges.toAddedRemovedPair();
+    public boolean hashEquals(ComponentChanges changes, ComponentChangesHash.ComponentHasher hasher) {
+        ComponentChanges.AddedRemovedPair addedRemovedPair = changes.toAddedRemovedPair();
         if (!addedRemovedPair.removed().equals(this.removedComponents)) {
             return false;
         }
@@ -46,7 +46,7 @@ public record class_10936(Map<ComponentType<?>, Integer> addedComponents, Set<Co
                 return false;
             }
 
-            Integer integer2 = function.apply(component);
+            Integer integer2 = hasher.apply(component);
             if (!integer2.equals(integer)) {
                 return false;
             }
@@ -56,7 +56,7 @@ public record class_10936(Map<ComponentType<?>, Integer> addedComponents, Set<Co
     }
 
     @FunctionalInterface
-    public interface class_10937 extends Function<Component<?>, Integer> {
+    public interface ComponentHasher extends Function<Component<?>, Integer> {
     }
 }
 

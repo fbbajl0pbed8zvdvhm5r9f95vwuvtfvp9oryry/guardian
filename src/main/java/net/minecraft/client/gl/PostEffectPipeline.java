@@ -158,12 +158,12 @@ public record PostEffectPipeline(Map<Identifier, PostEffectPipeline.Targets> int
                 .apply(instance, PostEffectPipeline.Uniform::new)
         );
 
-        public void apply(RenderPass renderPass) {
+        public void apply(RenderPass pass) {
             UniformType uniformType = UniformType.CODEC.byId(this.type);
             if (!this.values.isEmpty() && uniformType != null && !this.values.get().isEmpty()) {
                 List<Float> list = this.values.get();
                 if (uniformType.isIntegerData()) {
-                    renderPass.setUniform(this.name, (int)list.getFirst().floatValue());
+                    pass.setUniform(this.name, (int)list.getFirst().floatValue());
                 } else {
                     float[] fs = new float[uniformType.count()];
                     if (list.size() == 1) {
@@ -174,7 +174,7 @@ public record PostEffectPipeline(Map<Identifier, PostEffectPipeline.Targets> int
                         }
                     }
 
-                    renderPass.setUniform(this.name, fs);
+                    pass.setUniform(this.name, fs);
                 }
             }
         }

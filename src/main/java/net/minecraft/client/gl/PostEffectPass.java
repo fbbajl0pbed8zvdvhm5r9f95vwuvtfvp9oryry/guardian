@@ -32,11 +32,11 @@ public class PostEffectPass {
     private final List<PostEffectPipeline.Uniform> uniforms;
     private final List<PostEffectPass.Sampler> samplers = new ArrayList<>();
 
-    public PostEffectPass(RenderPipeline renderPipeline, Identifier identifier, List<PostEffectPipeline.Uniform> list) {
-        this.pipeline = renderPipeline;
-        this.id = renderPipeline.getLocation().toString();
-        this.outputTargetId = identifier;
-        this.uniforms = list;
+    public PostEffectPass(RenderPipeline pipeline, Identifier outputTargetId, List<PostEffectPipeline.Uniform> uniforms) {
+        this.pipeline = pipeline;
+        this.id = pipeline.getLocation().toString();
+        this.outputTargetId = outputTargetId;
+        this.uniforms = uniforms;
     }
 
     public void addSampler(PostEffectPass.Sampler sampler) {
@@ -107,7 +107,7 @@ public class PostEffectPass {
     public interface Sampler {
         void preRender(FramePass pass, Map<Identifier, Handle<Framebuffer>> internalTargets);
 
-        void bindSampler(RenderPass renderPass, Map<Identifier, Handle<Framebuffer>> map);
+        void bindSampler(RenderPass pass, Map<Identifier, Handle<Framebuffer>> internalTargets);
 
         default void postRender(Map<Identifier, Handle<Framebuffer>> internalTargets) {
         }
@@ -130,8 +130,8 @@ public class PostEffectPass {
         }
 
         @Override
-        public void bindSampler(RenderPass renderPass, Map<Identifier, Handle<Framebuffer>> map) {
-            Handle<Framebuffer> handle = this.getTarget(map);
+        public void bindSampler(RenderPass pass, Map<Identifier, Handle<Framebuffer>> internalTargets) {
+            Handle<Framebuffer> handle = this.getTarget(internalTargets);
             Framebuffer framebuffer = handle.get();
             framebuffer.setFilter(this.bilinear ? FilterMode.LINEAR : FilterMode.NEAREST);
             GpuTexture gpuTexture = this.depthBuffer ? framebuffer.getDepthAttachment() : framebuffer.getColorAttachment();
@@ -139,8 +139,8 @@ public class PostEffectPass {
                 throw new IllegalStateException("Missing " + (this.depthBuffer ? "depth" : "color") + "texture for target " + this.targetId);
             }
 
-            renderPass.bindSampler(this.samplerName + "Sampler", gpuTexture);
-            renderPass.setUniform(this.samplerName + "Size", framebuffer.textureWidth, framebuffer.textureHeight);
+            pass.bindSampler(this.samplerName + "Sampler", gpuTexture);
+            pass.setUniform(this.samplerName + "Size", framebuffer.textureWidth, framebuffer.textureHeight);
         }
 
         @Override
@@ -158,9 +158,9 @@ public class PostEffectPass {
         }
 
         @Override
-        public void bindSampler(RenderPass renderPass, Map<Identifier, Handle<Framebuffer>> map) {
-            renderPass.bindSampler(this.samplerName + "Sampler", this.texture.getGlTexture());
-            renderPass.setUniform(this.samplerName + "Size", this.width, this.height);
+        public void bindSampler(RenderPass pass, Map<Identifier, Handle<Framebuffer>> internalTargets) {
+            pass.bindSampler(this.samplerName + "Sampler", this.texture.getGlTexture());
+            pass.setUniform(this.samplerName + "Size", this.width, this.height);
         }
     }
 }

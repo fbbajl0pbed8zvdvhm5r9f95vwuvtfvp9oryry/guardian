@@ -20,9 +20,9 @@ public enum BufferUsage {
     final boolean readable;
     final boolean writable;
 
-    BufferUsage(final boolean bl, final boolean bl2) {
-        this.readable = bl;
-        this.writable = bl2;
+    BufferUsage(final boolean readable, final boolean writable) {
+        this.readable = readable;
+        this.writable = writable;
     }
 
     public boolean isReadable() {

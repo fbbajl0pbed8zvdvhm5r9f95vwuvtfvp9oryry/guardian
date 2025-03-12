@@ -18,20 +18,20 @@ public abstract class GpuTexture implements AutoCloseable {
     protected FilterMode magFilter = FilterMode.LINEAR;
     protected boolean useMipmaps = true;
 
-    public GpuTexture(String string, TextureFormat textureFormat, int i, int j, int k) {
-        this.label = string;
-        this.format = textureFormat;
-        this.width = i;
-        this.height = j;
-        this.mipLevels = k;
+    public GpuTexture(String label, TextureFormat format, int width, int height, int mipLevels) {
+        this.label = label;
+        this.format = format;
+        this.width = width;
+        this.height = height;
+        this.mipLevels = mipLevels;
     }
 
-    public int getWidth(int i) {
-        return this.width >> i;
+    public int getWidth(int mipLevel) {
+        return this.width >> mipLevel;
     }
 
-    public int getHeight(int i) {
-        return this.height >> i;
+    public int getHeight(int mipLevel) {
+        return this.height >> mipLevel;
     }
 
     public int getMipLevels() {
@@ -46,19 +46,19 @@ public abstract class GpuTexture implements AutoCloseable {
         this.setAddressMode(addressMode, addressMode);
     }
 
-    public void setAddressMode(AddressMode addressMode, AddressMode addressMode2) {
-        this.addressModeU = addressMode;
-        this.addressModeV = addressMode2;
+    public void setAddressMode(AddressMode addressModeU, AddressMode addressModeV) {
+        this.addressModeU = addressModeU;
+        this.addressModeV = addressModeV;
     }
 
-    public void setTextureFilter(FilterMode filterMode, boolean bl) {
-        this.setTextureFilter(filterMode, filterMode, bl);
+    public void setTextureFilter(FilterMode filter, boolean useMipmaps) {
+        this.setTextureFilter(filter, filter, useMipmaps);
     }
 
-    public void setTextureFilter(FilterMode filterMode, FilterMode filterMode2, boolean bl) {
-        this.minFilter = filterMode;
-        this.magFilter = filterMode2;
-        this.useMipmaps = bl;
+    public void setTextureFilter(FilterMode minFilter, FilterMode magFilter, boolean useMipmaps) {
+        this.minFilter = minFilter;
+        this.magFilter = magFilter;
+        this.useMipmaps = useMipmaps;
     }
 
     public String getLabel() {

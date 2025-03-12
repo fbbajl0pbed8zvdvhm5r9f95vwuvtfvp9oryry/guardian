@@ -467,13 +467,13 @@ public class UnihexFont implements Font {
                     }
 
                     @Override
-                    public void method_2030(int i, int j, GpuTexture gpuTexture) {
+                    public void upload(int x, int y, GpuTexture texture) {
                         IntBuffer intBuffer = MemoryUtil.memAllocInt(UnicodeTextureGlyph.this.width() * 16);
                         UnihexFont.addGlyphPixels(intBuffer, UnicodeTextureGlyph.this.contents, UnicodeTextureGlyph.this.left, UnicodeTextureGlyph.this.right);
                         intBuffer.rewind();
                         RenderSystem.getDevice()
                             .createCommandEncoder()
-                            .writeToTexture(gpuTexture, intBuffer, NativeImage.Format.RGBA, 0, i, j, UnicodeTextureGlyph.this.width(), 16);
+                            .writeToTexture(texture, intBuffer, NativeImage.Format.RGBA, 0, x, y, UnicodeTextureGlyph.this.width(), 16);
                         MemoryUtil.memFree(intBuffer);
                     }
 

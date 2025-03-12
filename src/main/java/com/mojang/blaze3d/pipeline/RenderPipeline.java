@@ -40,43 +40,43 @@ public class RenderPipeline {
     private final float depthBiasConstant;
 
     protected RenderPipeline(
-        Identifier identifier,
-        Identifier identifier2,
-        Identifier identifier3,
-        Defines defines,
-        List<String> list,
-        List<RenderPipeline.UniformDescription> list2,
-        Optional<BlendFunction> optional,
+        Identifier location,
+        Identifier vertexShader,
+        Identifier fragmentShader,
+        Defines shaderDefines,
+        List<String> samplers,
+        List<RenderPipeline.UniformDescription> uniforms,
+        Optional<BlendFunction> blendFunction,
         DepthTestFunction depthTestFunction,
         PolygonMode polygonMode,
-        boolean bl,
-        boolean bl2,
-        boolean bl3,
-        boolean bl4,
-        LogicOp logicOp,
+        boolean cull,
+        boolean writeColor,
+        boolean writeAlpha,
+        boolean writeDepth,
+        LogicOp colorLogic,
         VertexFormat vertexFormat,
-        VertexFormat.DrawMode drawMode,
-        float f,
-        float g
+        VertexFormat.DrawMode vertexFormatMode,
+        float depthBiasScaleFactor,
+        float depthBiasConstant
     ) {
-        this.location = identifier;
-        this.vertexShader = identifier2;
-        this.fragmentShader = identifier3;
-        this.shaderDefines = defines;
-        this.samplers = list;
-        this.uniforms = list2;
+        this.location = location;
+        this.vertexShader = vertexShader;
+        this.fragmentShader = fragmentShader;
+        this.shaderDefines = shaderDefines;
+        this.samplers = samplers;
+        this.uniforms = uniforms;
         this.depthTestFunction = depthTestFunction;
         this.polygonMode = polygonMode;
-        this.cull = bl;
-        this.blendFunction = optional;
-        this.writeColor = bl2;
-        this.writeAlpha = bl3;
-        this.writeDepth = bl4;
-        this.colorLogic = logicOp;
+        this.cull = cull;
+        this.blendFunction = blendFunction;
+        this.writeColor = writeColor;
+        this.writeAlpha = writeAlpha;
+        this.writeDepth = writeDepth;
+        this.colorLogic = colorLogic;
         this.vertexFormat = vertexFormat;
-        this.vertexFormatMode = drawMode;
-        this.depthBiasScaleFactor = f;
-        this.depthBiasConstant = g;
+        this.vertexFormatMode = vertexFormatMode;
+        this.depthBiasScaleFactor = depthBiasScaleFactor;
+        this.depthBiasConstant = depthBiasConstant;
     }
 
     @Override
@@ -198,23 +198,23 @@ public class RenderPipeline {
         Builder() {
         }
 
-        public RenderPipeline.Builder withLocation(String string) {
-            this.location = Optional.of(Identifier.ofVanilla(string));
+        public RenderPipeline.Builder withLocation(String location) {
+            this.location = Optional.of(Identifier.ofVanilla(location));
             return this;
         }
 
-        public RenderPipeline.Builder withLocation(Identifier identifier) {
-            this.location = Optional.of(identifier);
+        public RenderPipeline.Builder withLocation(Identifier location) {
+            this.location = Optional.of(location);
             return this;
         }
 
-        public RenderPipeline.Builder withFragmentShader(String string) {
-            this.fragmentShader = Optional.of(Identifier.ofVanilla(string));
+        public RenderPipeline.Builder withFragmentShader(String fragmentShader) {
+            this.fragmentShader = Optional.of(Identifier.ofVanilla(fragmentShader));
             return this;
         }
 
-        public RenderPipeline.Builder withFragmentShader(Identifier identifier) {
-            this.fragmentShader = Optional.of(identifier);
+        public RenderPipeline.Builder withFragmentShader(Identifier fragmentShader) {
+            this.fragmentShader = Optional.of(fragmentShader);
             return this;
         }
 
@@ -223,53 +223,53 @@ public class RenderPipeline {
             return this;
         }
 
-        public RenderPipeline.Builder withVertexShader(Identifier identifier) {
-            this.vertexShader = Optional.of(identifier);
+        public RenderPipeline.Builder withVertexShader(Identifier vertexShader) {
+            this.vertexShader = Optional.of(vertexShader);
             return this;
         }
 
-        public RenderPipeline.Builder withShaderDefine(String string) {
+        public RenderPipeline.Builder withShaderDefine(String flag) {
             if (this.definesBuilder.isEmpty()) {
                 this.definesBuilder = Optional.of(Defines.builder());
             }
 
-            this.definesBuilder.get().flag(string);
+            this.definesBuilder.get().flag(flag);
             return this;
         }
 
-        public RenderPipeline.Builder withShaderDefine(String string, int i) {
+        public RenderPipeline.Builder withShaderDefine(String name, int value) {
             if (this.definesBuilder.isEmpty()) {
                 this.definesBuilder = Optional.of(Defines.builder());
             }
 
-            this.definesBuilder.get().define(string, i);
+            this.definesBuilder.get().define(name, value);
             return this;
         }
 
-        public RenderPipeline.Builder withShaderDefine(String string, float f) {
+        public RenderPipeline.Builder withShaderDefine(String name, float value) {
             if (this.definesBuilder.isEmpty()) {
                 this.definesBuilder = Optional.of(Defines.builder());
             }
 
-            this.definesBuilder.get().define(string, f);
+            this.definesBuilder.get().define(name, value);
             return this;
         }
 
-        public RenderPipeline.Builder withSampler(String string) {
+        public RenderPipeline.Builder withSampler(String sampler) {
             if (this.samplers.isEmpty()) {
                 this.samplers = Optional.of(new ArrayList<>());
             }
 
-            this.samplers.get().add(string);
+            this.samplers.get().add(sampler);
             return this;
         }
 
-        public RenderPipeline.Builder withUniform(String string, UniformType uniformType) {
+        public RenderPipeline.Builder withUniform(String name, UniformType type) {
             if (this.uniforms.isEmpty()) {
                 this.uniforms = Optional.of(new ArrayList<>());
             }
 
-            this.uniforms.get().add(new RenderPipeline.UniformDescription(string, uniformType));
+            this.uniforms.get().add(new RenderPipeline.UniformDescription(name, type));
             return this;
         }
 
@@ -283,8 +283,8 @@ public class RenderPipeline {
             return this;
         }
 
-        public RenderPipeline.Builder withCull(boolean bl) {
-            this.cull = Optional.of(bl);
+        public RenderPipeline.Builder withCull(boolean cull) {
+            this.cull = Optional.of(cull);
             return this;
         }
 
@@ -298,37 +298,37 @@ public class RenderPipeline {
             return this;
         }
 
-        public RenderPipeline.Builder withColorWrite(boolean bl) {
-            this.writeColor = Optional.of(bl);
-            this.writeAlpha = Optional.of(bl);
+        public RenderPipeline.Builder withColorWrite(boolean writeColor) {
+            this.writeColor = Optional.of(writeColor);
+            this.writeAlpha = Optional.of(writeColor);
             return this;
         }
 
-        public RenderPipeline.Builder withColorWrite(boolean bl, boolean bl2) {
-            this.writeColor = Optional.of(bl);
-            this.writeAlpha = Optional.of(bl2);
+        public RenderPipeline.Builder withColorWrite(boolean writeColor, boolean writeAlpha) {
+            this.writeColor = Optional.of(writeColor);
+            this.writeAlpha = Optional.of(writeAlpha);
             return this;
         }
 
-        public RenderPipeline.Builder withDepthWrite(boolean bl) {
-            this.writeDepth = Optional.of(bl);
+        public RenderPipeline.Builder withDepthWrite(boolean writeDepth) {
+            this.writeDepth = Optional.of(writeDepth);
             return this;
         }
 
-        public RenderPipeline.Builder withColorLogic(LogicOp logicOp) {
-            this.colorLogic = Optional.of(logicOp);
+        public RenderPipeline.Builder withColorLogic(LogicOp colorLogic) {
+            this.colorLogic = Optional.of(colorLogic);
             return this;
         }
 
-        public RenderPipeline.Builder withVertexFormat(VertexFormat vertexFormat, VertexFormat.DrawMode drawMode) {
+        public RenderPipeline.Builder withVertexFormat(VertexFormat vertexFormat, VertexFormat.DrawMode vertexFormatMode) {
             this.vertexFormat = Optional.of(vertexFormat);
-            this.vertexFormatMode = Optional.of(drawMode);
+            this.vertexFormatMode = Optional.of(vertexFormatMode);
             return this;
         }
 
-        public RenderPipeline.Builder withDepthBias(float f, float g) {
-            this.depthBiasScaleFactor = f;
-            this.depthBiasConstant = g;
+        public RenderPipeline.Builder withDepthBias(float depthBiasScaleFactor, float depthBiasConstant) {
+            this.depthBiasScaleFactor = depthBiasScaleFactor;
+            this.depthBiasConstant = depthBiasConstant;
             return this;
         }
 
@@ -357,18 +357,18 @@ public class RenderPipeline {
                 }
             }
 
-            snippet.samplers.ifPresent(list -> {
+            snippet.samplers.ifPresent(samplers -> {
                 if (this.samplers.isPresent()) {
-                    this.samplers.get().addAll((Collection<? extends String>)list);
+                    this.samplers.get().addAll((Collection<? extends String>)samplers);
                 } else {
-                    this.samplers = Optional.of(new ArrayList<>((Collection<? extends String>)list));
+                    this.samplers = Optional.of(new ArrayList<>((Collection<? extends String>)samplers));
                 }
             });
-            snippet.uniforms.ifPresent(list -> {
+            snippet.uniforms.ifPresent(uniforms -> {
                 if (this.uniforms.isPresent()) {
-                    this.uniforms.get().addAll((Collection<? extends RenderPipeline.UniformDescription>)list);
+                    this.uniforms.get().addAll((Collection<? extends RenderPipeline.UniformDescription>)uniforms);
                 } else {
-                    this.uniforms = Optional.of(new ArrayList<>((Collection<? extends RenderPipeline.UniformDescription>)list));
+                    this.uniforms = Optional.of(new ArrayList<>((Collection<? extends RenderPipeline.UniformDescription>)uniforms));
                 }
             });
             if (snippet.depthTestFunction.isPresent()) {

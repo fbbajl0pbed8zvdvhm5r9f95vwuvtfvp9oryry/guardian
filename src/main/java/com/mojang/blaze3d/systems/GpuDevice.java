@@ -23,13 +23,13 @@ import net.minecraft.util.annotation.DeobfuscateClass;
 public interface GpuDevice {
     CommandEncoder createCommandEncoder();
 
-    GpuTexture createTexture(@Nullable Supplier<String> supplier, TextureFormat textureFormat, int i, int j, int k);
+    GpuTexture createTexture(@Nullable Supplier<String> labelGetter, TextureFormat format, int width, int height, int mipLevels);
 
-    GpuTexture createTexture(@Nullable String string, TextureFormat textureFormat, int i, int j, int k);
+    GpuTexture createTexture(@Nullable String label, TextureFormat format, int width, int height, int mipLevels);
 
-    GpuBuffer createBuffer(@Nullable Supplier<String> supplier, BufferType bufferType, BufferUsage bufferUsage, int i);
+    GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, BufferType type, BufferUsage usage, int size);
 
-    GpuBuffer createBuffer(@Nullable Supplier<String> supplier, BufferType bufferType, BufferUsage bufferUsage, ByteBuffer byteBuffer);
+    GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, BufferType type, BufferUsage usage, ByteBuffer source);
 
     String getImplementationInformation();
 
@@ -47,11 +47,11 @@ public interface GpuDevice {
 
     int getMaxTextureSize();
 
-    default CompiledRenderPipeline precompilePipeline(RenderPipeline renderPipeline) {
-        return this.precompilePipeline(renderPipeline, null);
+    default CompiledRenderPipeline precompilePipeline(RenderPipeline pipeline) {
+        return this.precompilePipeline(pipeline, null);
     }
 
-    CompiledRenderPipeline precompilePipeline(RenderPipeline renderPipeline, @Nullable BiFunction<Identifier, ShaderType, String> biFunction);
+    CompiledRenderPipeline precompilePipeline(RenderPipeline pipeline, @Nullable BiFunction<Identifier, ShaderType, String> sourceRetriever);
 
     void clearPipelineCache();
 

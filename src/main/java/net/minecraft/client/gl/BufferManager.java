@@ -25,7 +25,7 @@ public abstract class BufferManager {
         }
     }
 
-    public abstract void setupBuffer(VertexFormat vertexFormat, GlGpuBuffer glGpuBuffer);
+    public abstract void setupBuffer(VertexFormat format, GlGpuBuffer into);
 
     @Environment(EnvType.CLIENT)
     static class ARBBufferManager extends BufferManager {
@@ -37,13 +37,13 @@ public abstract class BufferManager {
         }
 
         @Override
-        public void setupBuffer(VertexFormat vertexFormat, GlGpuBuffer glGpuBuffer) {
-            BufferManager.AllocatedBuffer allocatedBuffer = this.cache.get(vertexFormat);
+        public void setupBuffer(VertexFormat format, GlGpuBuffer into) {
+            BufferManager.AllocatedBuffer allocatedBuffer = this.cache.get(format);
             if (allocatedBuffer == null) {
                 int i = GlStateManager._glGenVertexArrays();
                 GlStateManager._glBindVertexArray(i);
-                ARBVertexAttribBinding.glBindVertexBuffer(0, glGpuBuffer.id, 0L, vertexFormat.getVertexSize());
-                List<VertexFormatElement> list = vertexFormat.getElements();
+                ARBVertexAttribBinding.glBindVertexBuffer(0, into.id, 0L, format.getVertexSize());
+                List<VertexFormatElement> list = format.getElements();
 
                 for (int j = 0; j < list.size(); j++) {
                     VertexFormatElement vertexFormatElement = list.get(j);
@@ -52,27 +52,23 @@ public abstract class BufferManager {
                         case POSITION:
                         case GENERIC:
                             ARBVertexAttribBinding.glVertexAttribFormat(
-                                j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), false, vertexFormat.getOffset(vertexFormatElement)
+                                j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), false, format.getOffset(vertexFormatElement)
                             );
                             break;
                         case NORMAL:
                         case COLOR:
                             ARBVertexAttribBinding.glVertexAttribFormat(
-                                j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), true, vertexFormat.getOffset(vertexFormatElement)
+                                j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), true, format.getOffset(vertexFormatElement)
                             );
                             break;
                         case UV:
                             if (vertexFormatElement.type() == VertexFormatElement.Type.FLOAT) {
                                 ARBVertexAttribBinding.glVertexAttribFormat(
-                                    j,
-                                    vertexFormatElement.count(),
-                                    GlConst.toGl(vertexFormatElement.type()),
-                                    false,
-                                    vertexFormat.getOffset(vertexFormatElement)
+                                    j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), false, format.getOffset(vertexFormatElement)
                                 );
                             } else {
                                 ARBVertexAttribBinding.glVertexAttribIFormat(
-                                    j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), vertexFormat.getOffset(vertexFormatElement)
+                                    j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), format.getOffset(vertexFormatElement)
                                 );
                             }
                     }
@@ -80,14 +76,18 @@ public abstract class BufferManager {
                     ARBVertexAttribBinding.glVertexAttribBinding(j, 0);
                 }
 
-                BufferManager.AllocatedBuffer allocatedBuffer2 = new BufferManager.AllocatedBuffer(i, vertexFormat, glGpuBuffer);
+                BufferManager.AllocatedBuffer allocatedBuffer2 = new BufferManager.AllocatedBuffer(i, format, into);
                 this.labeler.labelAllocatedBuffer(allocatedBuffer2);
-                this.cache.put(vertexFormat, allocatedBuffer2);
+                this.cache.put(format, allocatedBuffer2);
             } else {
                 GlStateManager._glBindVertexArray(allocatedBuffer.glId);
-                if (allocatedBuffer.buffer != glGpuBuffer) {
-                    ARBVertexAttribBinding.glBindVertexBuffer(0, glGpuBuffer.id, 0L, vertexFormat.getVertexSize());
-                    allocatedBuffer.buffer = glGpuBuffer;
+                if (allocatedBuffer.buffer != into) {
+                    if (allocatedBuffer.buffer != null && allocatedBuffer.buffer.id == into.id) {
+                        ARBVertexAttribBinding.glBindVertexBuffer(0, 0, 0L, 0);
+                    }
+
+                    ARBVertexAttribBinding.glBindVertexBuffer(0, into.id, 0L, format.getVertexSize());
+                    allocatedBuffer.buffer = into;
                 }
             }
         }
@@ -100,8 +100,8 @@ public abstract class BufferManager {
         @Nullable
         GlGpuBuffer buffer;
 
-        AllocatedBuffer(int i, VertexFormat vertexFormat, @Nullable GlGpuBuffer buffer) {
-            this.glId = i;
+        AllocatedBuffer(int glId, VertexFormat vertexFormat, @Nullable GlGpuBuffer buffer) {
+            this.glId = glId;
             this.vertexFormat = vertexFormat;
             this.buffer = buffer;
         }
@@ -117,33 +117,33 @@ public abstract class BufferManager {
         }
 
         @Override
-        public void setupBuffer(VertexFormat vertexFormat, GlGpuBuffer glGpuBuffer) {
-            BufferManager.AllocatedBuffer allocatedBuffer = this.cache.get(vertexFormat);
+        public void setupBuffer(VertexFormat format, GlGpuBuffer into) {
+            BufferManager.AllocatedBuffer allocatedBuffer = this.cache.get(format);
             if (allocatedBuffer == null) {
                 int i = GlStateManager._glGenVertexArrays();
                 GlStateManager._glBindVertexArray(i);
-                GlStateManager._glBindBuffer(34962, glGpuBuffer.id);
-                setupBuffer(vertexFormat, true);
-                BufferManager.AllocatedBuffer allocatedBuffer2 = new BufferManager.AllocatedBuffer(i, vertexFormat, glGpuBuffer);
+                GlStateManager._glBindBuffer(GlConst.GL_ARRAY_BUFFER, into.id);
+                setupBuffer(format, true);
+                BufferManager.AllocatedBuffer allocatedBuffer2 = new BufferManager.AllocatedBuffer(i, format, into);
                 this.labeler.labelAllocatedBuffer(allocatedBuffer2);
-                this.cache.put(vertexFormat, allocatedBuffer2);
+                this.cache.put(format, allocatedBuffer2);
             } else {
                 GlStateManager._glBindVertexArray(allocatedBuffer.glId);
-                if (allocatedBuffer.buffer != glGpuBuffer) {
-                    GlStateManager._glBindBuffer(34962, glGpuBuffer.id);
-                    allocatedBuffer.buffer = glGpuBuffer;
-                    setupBuffer(vertexFormat, false);
+                if (allocatedBuffer.buffer != into) {
+                    GlStateManager._glBindBuffer(GlConst.GL_ARRAY_BUFFER, into.id);
+                    allocatedBuffer.buffer = into;
+                    setupBuffer(format, false);
                 }
             }
         }
 
-        private static void setupBuffer(VertexFormat vertexFormat, boolean bl) {
-            int i = vertexFormat.getVertexSize();
-            List<VertexFormatElement> list = vertexFormat.getElements();
+        private static void setupBuffer(VertexFormat format, boolean vbaIsNew) {
+            int i = format.getVertexSize();
+            List<VertexFormatElement> list = format.getElements();
 
             for (int j = 0; j < list.size(); j++) {
                 VertexFormatElement vertexFormatElement = list.get(j);
-                if (bl) {
+                if (vbaIsNew) {
                     GlStateManager._enableVertexAttribArray(j);
                 }
 
@@ -151,23 +151,23 @@ public abstract class BufferManager {
                     case POSITION:
                     case GENERIC:
                         GlStateManager._vertexAttribPointer(
-                            j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), false, i, vertexFormat.getOffset(vertexFormatElement)
+                            j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), false, i, format.getOffset(vertexFormatElement)
                         );
                         break;
                     case NORMAL:
                     case COLOR:
                         GlStateManager._vertexAttribPointer(
-                            j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), true, i, vertexFormat.getOffset(vertexFormatElement)
+                            j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), true, i, format.getOffset(vertexFormatElement)
                         );
                         break;
                     case UV:
                         if (vertexFormatElement.type() == VertexFormatElement.Type.FLOAT) {
                             GlStateManager._vertexAttribPointer(
-                                j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), false, i, vertexFormat.getOffset(vertexFormatElement)
+                                j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), false, i, format.getOffset(vertexFormatElement)
                             );
                         } else {
                             GlStateManager._vertexAttribIPointer(
-                                j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), i, vertexFormat.getOffset(vertexFormatElement)
+                                j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), i, format.getOffset(vertexFormatElement)
                             );
                         }
                 }

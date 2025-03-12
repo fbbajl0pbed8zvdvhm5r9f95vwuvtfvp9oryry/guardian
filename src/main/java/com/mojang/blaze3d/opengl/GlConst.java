@@ -142,25 +142,25 @@ public class GlConst {
     public static final int GL_RED = 6403;
     public static final int GL_OUT_OF_MEMORY = 1285;
 
-    public static int toGl(DepthTestFunction depthTestFunction) {
-        return switch (depthTestFunction) {
-            case NO_DEPTH_TEST -> 519;
-            case EQUAL_DEPTH_TEST -> 514;
-            case LESS_DEPTH_TEST -> 513;
-            case GREATER_DEPTH_TEST -> 516;
-            default -> 515;
+    public static int toGl(DepthTestFunction function) {
+        return switch (function) {
+            case NO_DEPTH_TEST -> GL_ALWAYS;
+            case EQUAL_DEPTH_TEST -> GL_EQUAL;
+            case LESS_DEPTH_TEST -> GL_LESS;
+            case GREATER_DEPTH_TEST -> GL_GREATER;
+            default -> GL_LEQUAL;
         };
     }
 
     public static int toGl(PolygonMode polygonMode) {
         return switch (polygonMode) {
-            case WIREFRAME -> 6913;
-            default -> 6914;
+            case WIREFRAME -> GL_LINE;
+            default -> GL_FILL;
         };
     }
 
-    public static int toGl(DestFactor destFactor) {
-        return switch (destFactor) {
+    public static int toGl(DestFactor factor) {
+        return switch (factor) {
             case CONSTANT_ALPHA -> GL14.GL_CONSTANT_ALPHA;
             case CONSTANT_COLOR -> GL14.GL_CONSTANT_COLOR;
             case DST_ALPHA -> GL_DST_ALPHA;
@@ -178,8 +178,8 @@ public class GlConst {
         };
     }
 
-    public static int toGl(SourceFactor sourceFactor) {
-        return switch (sourceFactor) {
+    public static int toGl(SourceFactor factor) {
+        return switch (factor) {
             case CONSTANT_ALPHA -> GL14.GL_CONSTANT_ALPHA;
             case CONSTANT_COLOR -> GL14.GL_CONSTANT_COLOR;
             case DST_ALPHA -> GL_DST_ALPHA;
@@ -198,35 +198,35 @@ public class GlConst {
         };
     }
 
-    public static int toGl(BufferType bufferType) {
-        return switch (bufferType) {
-            case VERTICES -> 34962;
-            case INDICES -> 34963;
-            case PIXEL_PACK -> 35051;
-            case COPY_READ -> 36662;
-            case COPY_WRITE -> 36663;
-            case PIXEL_UNPACK -> 35052;
-            case UNIFORM -> 35345;
+    public static int toGl(BufferType type) {
+        return switch (type) {
+            case VERTICES -> GL_ARRAY_BUFFER;
+            case INDICES -> GL_ELEMENT_ARRAY_BUFFER;
+            case PIXEL_PACK -> GL_PIXEL_PACK_BUFFER;
+            case COPY_READ -> GL_COPY_READ_BUFFER;
+            case COPY_WRITE -> GL_COPY_WRITE_BUFFER;
+            case PIXEL_UNPACK -> GL_PIXEL_UNPACK_BUFFER;
+            case UNIFORM -> GL_UNIFORM_BUFFER;
         };
     }
 
     public static int toGl(VertexFormat.DrawMode drawMode) {
         return switch (drawMode) {
-            case LINES -> 4;
-            case LINE_STRIP -> 5;
-            case DEBUG_LINES -> 1;
-            case DEBUG_LINE_STRIP -> 3;
-            case TRIANGLES -> 4;
-            case TRIANGLE_STRIP -> 5;
-            case TRIANGLE_FAN -> 6;
-            case QUADS -> 4;
+            case LINES -> GL_TRIANGLES;
+            case LINE_STRIP -> GL_TRIANGLE_STRIP;
+            case DEBUG_LINES -> GL_LINES;
+            case DEBUG_LINE_STRIP -> GL_LINE_STRIP;
+            case TRIANGLES -> GL_TRIANGLES;
+            case TRIANGLE_STRIP -> GL_TRIANGLE_STRIP;
+            case TRIANGLE_FAN -> GL_TRIANGLE_FAN;
+            case QUADS -> GL_TRIANGLES;
         };
     }
 
-    public static int toGl(VertexFormat.IndexType indexType) {
-        return switch (indexType) {
-            case SHORT -> 5123;
-            case INT -> 5125;
+    public static int toGl(VertexFormat.IndexType type) {
+        return switch (type) {
+            case SHORT -> GL_UNSIGNED_SHORT;
+            case INT -> GL_UNSIGNED_INT;
         };
     }
 
@@ -239,67 +239,67 @@ public class GlConst {
         };
     }
 
-    public static int toGl(BufferUsage bufferUsage) {
-        return switch (bufferUsage) {
-            case DYNAMIC_WRITE -> 35048;
-            case STATIC_WRITE -> 35044;
-            case STREAM_WRITE -> 35040;
-            case STATIC_READ -> 35045;
-            case DYNAMIC_READ -> 35049;
-            case STREAM_READ -> 35041;
-            case DYNAMIC_COPY -> 35050;
-            case STATIC_COPY -> 35046;
-            case STREAM_COPY -> 35042;
+    public static int toGl(BufferUsage usage) {
+        return switch (usage) {
+            case DYNAMIC_WRITE -> GL_DYNAMIC_DRAW;
+            case STATIC_WRITE -> GL_STATIC_DRAW;
+            case STREAM_WRITE -> GL_STREAM_DRAW;
+            case STATIC_READ -> GL_STATIC_READ;
+            case DYNAMIC_READ -> GL_DYNAMIC_READ;
+            case STREAM_READ -> GL_STREAM_READ;
+            case DYNAMIC_COPY -> GL_DYNAMIC_COPY;
+            case STATIC_COPY -> GL_STATIC_COPY;
+            case STREAM_COPY -> GL_STREAM_COPY;
         };
     }
 
     public static int toGl(AddressMode addressMode) {
         return switch (addressMode) {
-            case REPEAT -> 10497;
-            case CLAMP_TO_EDGE -> 33071;
+            case REPEAT -> GL_REPEAT;
+            case CLAMP_TO_EDGE -> GL_CLAMP_TO_EDGE;
         };
     }
 
     public static int toGl(VertexFormatElement.Type type) {
         return switch (type) {
-            case FLOAT -> 5126;
-            case UBYTE -> 5121;
-            case BYTE -> 5120;
-            case USHORT -> 5123;
-            case SHORT -> 5122;
-            case UINT -> 5125;
-            case INT -> 5124;
+            case FLOAT -> GL_FLOAT;
+            case UBYTE -> GL_UNSIGNED_BYTE;
+            case BYTE -> GL_BYTE;
+            case USHORT -> GL_UNSIGNED_SHORT;
+            case SHORT -> GL_SHORT;
+            case UINT -> GL_UNSIGNED_INT;
+            case INT -> GL_INT;
         };
     }
 
-    public static int toGlInternalId(TextureFormat textureFormat) {
-        return switch (textureFormat) {
-            case RGBA8 -> 32856;
-            case RED8 -> 33321;
-            case DEPTH32 -> 33191;
+    public static int toGlInternalId(TextureFormat format) {
+        return switch (format) {
+            case RGBA8 -> GL_RGBA8;
+            case RED8 -> GL_R8;
+            case DEPTH32 -> GL_DEPTH_COMPONENT32;
         };
     }
 
-    public static int toGlExternalId(TextureFormat textureFormat) {
-        return switch (textureFormat) {
-            case RGBA8 -> 6408;
-            case RED8 -> 6403;
-            case DEPTH32 -> 6402;
+    public static int toGlExternalId(TextureFormat format) {
+        return switch (format) {
+            case RGBA8 -> GL_RGBA;
+            case RED8 -> GL_RED;
+            case DEPTH32 -> GL_DEPTH_COMPONENT;
         };
     }
 
-    public static int toGlType(TextureFormat textureFormat) {
-        return switch (textureFormat) {
-            case RGBA8 -> 5121;
-            case RED8 -> 5121;
-            case DEPTH32 -> 5126;
+    public static int toGlType(TextureFormat format) {
+        return switch (format) {
+            case RGBA8 -> GL_UNSIGNED_BYTE;
+            case RED8 -> GL_UNSIGNED_BYTE;
+            case DEPTH32 -> GL_FLOAT;
         };
     }
 
-    public static int toGl(ShaderType shaderType) {
-        return switch (shaderType) {
-            case VERTEX -> 35633;
-            case FRAGMENT -> 35632;
+    public static int toGl(ShaderType type) {
+        return switch (type) {
+            case VERTEX -> GL_VERTEX_SHADER;
+            case FRAGMENT -> GL_FRAGMENT_SHADER;
         };
     }
 }

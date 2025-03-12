@@ -21,8 +21,8 @@ public record BlendFunction(SourceFactor sourceColor, DestFactor destColor, Sour
         SourceFactor.SRC_ALPHA, DestFactor.ONE_MINUS_SRC_ALPHA, SourceFactor.ZERO, DestFactor.ONE
     );
 
-    public BlendFunction(SourceFactor sourceFactor, DestFactor destFactor) {
-        this(sourceFactor, destFactor, sourceFactor, destFactor);
+    public BlendFunction(SourceFactor source, DestFactor dest) {
+        this(source, dest, source, dest);
     }
 }
 

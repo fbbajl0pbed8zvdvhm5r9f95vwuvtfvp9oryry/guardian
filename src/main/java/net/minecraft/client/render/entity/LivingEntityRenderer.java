@@ -6,7 +6,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_10932;
 import net.minecraft.block.AbstractSkullBlock;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.item.ItemModelManager;
@@ -19,6 +18,7 @@ import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.model.EntityModel;
+import net.minecraft.client.render.entity.state.EntityHitbox;
 import net.minecraft.client.render.entity.state.LivingEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
@@ -328,10 +328,10 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         livingEntityRenderState.hasOutline = minecraftClient.hasOutline(livingEntity);
     }
 
-    protected void method_68827(T livingEntity, Builder<class_10932> builder, float f) {
+    protected void appendHitboxes(T livingEntity, Builder<EntityHitbox> builder, float f) {
         Box box = livingEntity.getBoundingBox();
         float g = 0.01F;
-        class_10932 record = new class_10932(
+        EntityHitbox entityHitbox = new EntityHitbox(
             box.minX - livingEntity.getX(),
             livingEntity.getStandingEyeHeight() - 0.01F,
             box.minZ - livingEntity.getZ(),
@@ -342,7 +342,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
             0.0F,
             0.0F
         );
-        builder.add(record);
+        builder.add(entityHitbox);
     }
 
     private static float clampBodyYaw(LivingEntity entity, float degrees, float tickProgress) {
