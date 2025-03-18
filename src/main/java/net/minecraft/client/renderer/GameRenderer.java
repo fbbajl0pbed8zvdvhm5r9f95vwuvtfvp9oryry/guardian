@@ -17,7 +17,6 @@ import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Locale;
 import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -463,8 +462,8 @@ public class GameRenderer implements AutoCloseable {
         if (!this.minecraft.noRender) {
             ProfilerFiller profilerFiller = Profiler.get();
             boolean bl2 = this.minecraft.isGameLoadFinished();
-            int i = (int)(this.minecraft.mouseHandler.xpos() * this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth());
-            int j = (int)(this.minecraft.mouseHandler.ypos() * this.minecraft.getWindow().getGuiScaledHeight() / this.minecraft.getWindow().getScreenHeight());
+            int i = (int)this.minecraft.mouseHandler.getScaledXPos(this.minecraft.getWindow());
+            int j = (int)this.minecraft.mouseHandler.getScaledYPos(this.minecraft.getWindow());
             if (bl2 && bl && this.minecraft.level != null) {
                 profilerFiller.push("level");
                 this.renderLevel(deltaTracker);
@@ -518,24 +517,7 @@ public class GameRenderer implements AutoCloseable {
                     CrashReport crashReport2 = CrashReport.forThrowable(throwable2, "Rendering screen");
                     CrashReportCategory crashReportCategory2 = crashReport2.addCategory("Screen render details");
                     crashReportCategory2.setDetail("Screen name", () -> this.minecraft.screen.getClass().getCanonicalName());
-                    crashReportCategory2.setDetail(
-                        "Mouse location",
-                        () -> String.format(
-                            Locale.ROOT, "Scaled: (%d, %d). Absolute: (%f, %f)", i, j, this.minecraft.mouseHandler.xpos(), this.minecraft.mouseHandler.ypos()
-                        )
-                    );
-                    crashReportCategory2.setDetail(
-                        "Screen size",
-                        () -> String.format(
-                            Locale.ROOT,
-                            "Scaled: (%d, %d). Absolute: (%d, %d). Scale factor of %f",
-                            this.minecraft.getWindow().getGuiScaledWidth(),
-                            this.minecraft.getWindow().getGuiScaledHeight(),
-                            this.minecraft.getWindow().getWidth(),
-                            this.minecraft.getWindow().getHeight(),
-                            this.minecraft.getWindow().getGuiScale()
-                        )
-                    );
+                    this.minecraft.mouseHandler.fillMousePositionDetails(crashReportCategory2, this.minecraft.getWindow());
                     throw new ReportedException(crashReport2);
                 }
 

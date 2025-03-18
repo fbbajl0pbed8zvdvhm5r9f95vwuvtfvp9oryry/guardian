@@ -125,7 +125,7 @@ public class ExperienceOrb extends Entity {
     }
 
     private void followNearbyPlayer() {
-        if (this.followingPlayer == null || this.followingPlayer.distanceToSqr(this) > 64.0) {
+        if (this.followingPlayer == null || this.followingPlayer.isSpectator() || this.followingPlayer.distanceToSqr(this) > 64.0) {
             Player player = this.level().getNearestPlayer(this, 8.0);
             if (player != null && !player.isSpectator() && !player.isDeadOrDying()) {
                 this.followingPlayer = player;

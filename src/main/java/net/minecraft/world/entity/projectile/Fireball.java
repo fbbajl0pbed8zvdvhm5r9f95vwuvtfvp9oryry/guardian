@@ -55,12 +55,14 @@ public abstract class Fireball extends AbstractHurtingProjectile implements Item
 
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
+        super.addAdditionalSaveData(compoundTag);
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         compoundTag.store("Item", ItemStack.CODEC, registryOps, this.getItem());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
+        super.readAdditionalSaveData(compoundTag);
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         this.setItem(compoundTag.read("Item", ItemStack.CODEC, registryOps).orElse(this.getDefaultItem()));
     }

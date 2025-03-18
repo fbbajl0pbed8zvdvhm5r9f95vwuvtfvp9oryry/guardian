@@ -2866,7 +2866,7 @@
   "commands.test.clear.error.no_tests": "Could not find any tests to clear",
   "commands.test.clear.success": "%s aedificia putata sunt",
   "commands.test.coordinates": "%s, %s, %s",
-  "commands.test.coordinates.copy": "Click to copy to clipboard",
+  "commands.test.coordinates.copy": "Ice ut copies ad latibulum",
   "commands.test.create.success": "Created test setup for test %s",
   "commands.test.error.no_test_containing_pos": "Can't find a test instance that contains %s, %s, %s",
   "commands.test.error.no_test_instances": "Found no test instances",

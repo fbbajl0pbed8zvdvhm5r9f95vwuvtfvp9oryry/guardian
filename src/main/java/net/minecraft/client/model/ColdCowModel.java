@@ -42,12 +42,12 @@ public class ColdCowModel extends CowModel {
             );
         partDefinition.addOrReplaceChild(
             "right_horn",
-            CubeListBuilder.create().texOffs(0, 32).addBox(-1.5F, -4.5F, -0.5F, 2.0F, 6.0F, 2.0F),
+            CubeListBuilder.create().texOffs(0, 40).addBox(-1.5F, -4.5F, -0.5F, 2.0F, 6.0F, 2.0F),
             PartPose.offsetAndRotation(-4.5F, -2.5F, -3.5F, 1.5708F, 0.0F, 0.0F)
         );
         partDefinition.addOrReplaceChild(
             "left_horn",
-            CubeListBuilder.create().mirror().texOffs(0, 32).addBox(-1.5F, -3.0F, -0.5F, 2.0F, 6.0F, 2.0F),
+            CubeListBuilder.create().texOffs(0, 32).addBox(-1.5F, -3.0F, -0.5F, 2.0F, 6.0F, 2.0F),
             PartPose.offsetAndRotation(5.5F, -2.5F, -5.0F, 1.5708F, 0.0F, 0.0F)
         );
         return LayerDefinition.create(meshDefinition, 64, 64);

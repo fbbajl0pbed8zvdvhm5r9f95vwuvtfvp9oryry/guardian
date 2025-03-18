@@ -40,9 +40,9 @@ public class MapItem extends Item {
         super(properties);
     }
 
-    public static ItemStack create(Level level, int i, int j, byte b, boolean bl, boolean bl2) {
+    public static ItemStack create(ServerLevel serverLevel, int i, int j, byte b, boolean bl, boolean bl2) {
         ItemStack itemStack = new ItemStack(Items.FILLED_MAP);
-        MapId mapId = createNewSavedData(level, i, j, b, bl, bl2, level.dimension());
+        MapId mapId = createNewSavedData(serverLevel, i, j, b, bl, bl2, serverLevel.dimension());
         itemStack.set(DataComponents.MAP_ID, mapId);
         return itemStack;
     }
@@ -58,10 +58,10 @@ public class MapItem extends Item {
         return getSavedData(mapId, level);
     }
 
-    private static MapId createNewSavedData(Level level, int i, int j, int k, boolean bl, boolean bl2, ResourceKey<Level> resourceKey) {
+    private static MapId createNewSavedData(ServerLevel serverLevel, int i, int j, int k, boolean bl, boolean bl2, ResourceKey<Level> resourceKey) {
         MapItemSavedData mapItemSavedData = MapItemSavedData.createFresh(i, j, (byte)k, bl, bl2, resourceKey);
-        MapId mapId = level.getFreeMapId();
-        level.setMapData(mapId, mapItemSavedData);
+        MapId mapId = serverLevel.getFreeMapId();
+        serverLevel.setMapData(mapId, mapItemSavedData);
         return mapId;
     }
 
@@ -282,31 +282,33 @@ public class MapItem extends Item {
     public void onCraftedPostProcess(ItemStack itemStack, Level level) {
         MapPostProcessing mapPostProcessing = itemStack.remove(DataComponents.MAP_POST_PROCESSING);
         if (mapPostProcessing != null) {
-            switch (mapPostProcessing) {
-                case LOCK:
-                    lockMap(level, itemStack);
-                    break;
-                case SCALE:
-                    scaleMap(itemStack, level);
+            if (level instanceof ServerLevel serverLevel) {
+                switch (mapPostProcessing) {
+                    case LOCK:
+                        lockMap(itemStack, serverLevel);
+                        break;
+                    case SCALE:
+                        scaleMap(itemStack, serverLevel);
+                }
             }
         }
     }
 
-    private static void scaleMap(ItemStack itemStack, Level level) {
-        MapItemSavedData mapItemSavedData = getSavedData(itemStack, level);
+    private static void scaleMap(ItemStack itemStack, ServerLevel serverLevel) {
+        MapItemSavedData mapItemSavedData = getSavedData(itemStack, serverLevel);
         if (mapItemSavedData != null) {
-            MapId mapId = level.getFreeMapId();
-            level.setMapData(mapId, mapItemSavedData.scaled());
+            MapId mapId = serverLevel.getFreeMapId();
+            serverLevel.setMapData(mapId, mapItemSavedData.scaled());
             itemStack.set(DataComponents.MAP_ID, mapId);
         }
     }
 
-    public static void lockMap(Level level, ItemStack itemStack) {
-        MapItemSavedData mapItemSavedData = getSavedData(itemStack, level);
+    private static void lockMap(ItemStack itemStack, ServerLevel serverLevel) {
+        MapItemSavedData mapItemSavedData = getSavedData(itemStack, serverLevel);
         if (mapItemSavedData != null) {
-            MapId mapId = level.getFreeMapId();
+            MapId mapId = serverLevel.getFreeMapId();
             MapItemSavedData mapItemSavedData2 = mapItemSavedData.locked();
-            level.setMapData(mapId, mapItemSavedData2);
+            serverLevel.setMapData(mapId, mapItemSavedData2);
             itemStack.set(DataComponents.MAP_ID, mapId);
         }
     }

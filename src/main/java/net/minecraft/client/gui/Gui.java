@@ -350,8 +350,8 @@ public class Gui {
     private void renderChat(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         if (!this.chat.isChatFocused()) {
             Window window = this.minecraft.getWindow();
-            int i = Mth.floor(this.minecraft.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth());
-            int j = Mth.floor(this.minecraft.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
+            int i = Mth.floor(this.minecraft.mouseHandler.getScaledXPos(window));
+            int j = Mth.floor(this.minecraft.mouseHandler.getScaledYPos(window));
             this.chat.render(guiGraphics, this.tickCount, i, j, false);
         }
     }

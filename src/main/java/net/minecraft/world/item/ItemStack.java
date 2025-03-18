@@ -708,9 +708,9 @@ public final class ItemStack implements DataComponentHolder {
         }
     }
 
-    public void onCraftedBy(Level level, Player player, int i) {
+    public void onCraftedBy(Player player, int i) {
         player.awardStat(Stats.ITEM_CRAFTED.get(this.getItem()), i);
-        this.getItem().onCraftedBy(this, level, player);
+        this.getItem().onCraftedBy(this, player);
     }
 
     public void onCraftedBySystem(Level level) {

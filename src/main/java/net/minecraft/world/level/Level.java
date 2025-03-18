@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
@@ -44,6 +45,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.component.FireworkExplosion;
@@ -851,16 +853,15 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
     @Nullable
     public abstract MapItemSavedData getMapData(MapId mapId);
 
-    public abstract void setMapData(MapId mapId, MapItemSavedData mapItemSavedData);
-
-    public abstract MapId getFreeMapId();
-
     public void globalLevelEvent(int i, BlockPos blockPos, int j) {
     }
 
     public CrashReportCategory fillReportDetails(CrashReport crashReport) {
         CrashReportCategory crashReportCategory = crashReport.addCategory("Affected level", 1);
-        crashReportCategory.setDetail("All players", () -> this.players().size() + " total; " + this.players());
+        crashReportCategory.setDetail("All players", () -> {
+            List<? extends Player> list = this.players();
+            return list.size() + " total; " + list.stream().map(Player::debugInfo).collect(Collectors.joining(", "));
+        });
         crashReportCategory.setDetail("Chunk stats", this.getChunkSource()::gatherStats);
         crashReportCategory.setDetail("Level dimension", () -> this.dimension().location().toString());
 

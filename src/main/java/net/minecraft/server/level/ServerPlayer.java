@@ -20,6 +20,7 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.CrashReport;
@@ -1616,14 +1617,10 @@ public class ServerPlayer extends Player {
         return true;
     }
 
+    @Nonnull
     @Override
-    public boolean isSpectator() {
-        return this.gameMode.getGameModeForPlayer() == GameType.SPECTATOR;
-    }
-
-    @Override
-    public boolean isCreative() {
-        return this.gameMode.getGameModeForPlayer() == GameType.CREATIVE;
+    public GameType gameMode() {
+        return this.gameMode.getGameModeForPlayer();
     }
 
     public CommandSource commandSource() {
@@ -1792,7 +1789,7 @@ public class ServerPlayer extends Player {
 
     @Override
     public void attack(Entity entity) {
-        if (this.gameMode.getGameModeForPlayer() == GameType.SPECTATOR) {
+        if (this.isSpectator()) {
             this.setCamera(entity);
         } else {
             super.attack(entity);
