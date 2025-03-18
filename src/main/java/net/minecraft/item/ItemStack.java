@@ -959,9 +959,9 @@ public final class ItemStack implements ComponentHolder {
         }
     }
 
-    public void onCraftByPlayer(World world, PlayerEntity player, int amount) {
+    public void onCraftByPlayer(PlayerEntity player, int amount) {
         player.increaseStat(Stats.CRAFTED.getOrCreateStat(this.getItem()), amount);
-        this.getItem().onCraftByPlayer(this, world, player);
+        this.getItem().onCraftByPlayer(this, player);
     }
 
     public void onCraftByCrafter(World world) {

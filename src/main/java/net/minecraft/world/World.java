@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.block.AbstractFireBlock;
 import net.minecraft.block.Block;
@@ -22,6 +23,7 @@ import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonPart;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageSources;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.FuelRegistry;
@@ -1050,16 +1052,15 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
     @Nullable
     public abstract MapState getMapState(MapIdComponent id);
 
-    public abstract void putMapState(MapIdComponent id, MapState state);
-
-    public abstract MapIdComponent increaseAndGetMapId();
-
     public void syncGlobalEvent(int eventId, BlockPos pos, int data) {
     }
 
     public CrashReportSection addDetailsToCrashReport(CrashReport report) {
         CrashReportSection crashReportSection = report.addElement("Affected level", 1);
-        crashReportSection.add("All players", () -> this.getPlayers().size() + " total; " + this.getPlayers());
+        crashReportSection.add("All players", () -> {
+            List<? extends PlayerEntity> list = this.getPlayers();
+            return list.size() + " total; " + list.stream().map(PlayerEntity::asString).collect(Collectors.joining(", "));
+        });
         crashReportSection.add("Chunk stats", this.getChunkManager()::getDebugString);
         crashReportSection.add("Level dimension", () -> this.getRegistryKey().getValue().toString());
 

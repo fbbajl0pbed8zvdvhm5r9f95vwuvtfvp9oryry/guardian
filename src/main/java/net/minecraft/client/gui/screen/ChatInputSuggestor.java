@@ -517,16 +517,8 @@ public class ChatInputSuggestor {
         }
 
         public boolean mouseScrolled(double amount) {
-            int i = (int)(
-                ChatInputSuggestor.this.client.mouse.getX()
-                    * ChatInputSuggestor.this.client.getWindow().getScaledWidth()
-                    / ChatInputSuggestor.this.client.getWindow().getWidth()
-            );
-            int j = (int)(
-                ChatInputSuggestor.this.client.mouse.getY()
-                    * ChatInputSuggestor.this.client.getWindow().getScaledHeight()
-                    / ChatInputSuggestor.this.client.getWindow().getHeight()
-            );
+            int i = (int)ChatInputSuggestor.this.client.mouse.getScaledX(ChatInputSuggestor.this.client.getWindow());
+            int j = (int)ChatInputSuggestor.this.client.mouse.getScaledY(ChatInputSuggestor.this.client.getWindow());
             if (this.area.contains(i, j)) {
                 this.inWindowIndex = MathHelper.clamp(
                     (int)(this.inWindowIndex - amount), 0, Math.max(this.suggestions.size() - ChatInputSuggestor.this.maxSuggestionSize, 0)

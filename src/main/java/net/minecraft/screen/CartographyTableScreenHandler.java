@@ -70,7 +70,7 @@ public class CartographyTableScreenHandler extends ScreenHandler {
             public void onTakeItem(PlayerEntity player, ItemStack stack) {
                 CartographyTableScreenHandler.this.slots.get(0).takeStack(1);
                 CartographyTableScreenHandler.this.slots.get(1).takeStack(1);
-                stack.getItem().onCraftByPlayer(stack, player.getWorld(), player);
+                stack.getItem().onCraftByPlayer(stack, player);
                 context.run((world, pos) -> {
                     long l = world.getTime();
                     if (CartographyTableScreenHandler.this.lastTakeResultTime != l) {
@@ -148,7 +148,7 @@ public class CartographyTableScreenHandler extends ScreenHandler {
             ItemStack itemStack2 = slot2.getStack();
             itemStack = itemStack2.copy();
             if (slot == 2) {
-                itemStack2.getItem().onCraftByPlayer(itemStack2, player.getWorld(), player);
+                itemStack2.getItem().onCraftByPlayer(itemStack2, player);
                 if (!this.insertItem(itemStack2, 3, 39, true)) {
                     return ItemStack.EMPTY;
                 }

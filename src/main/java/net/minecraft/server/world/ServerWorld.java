@@ -1481,12 +1481,10 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         return this.getServer().getOverworld().getPersistentStateManager().get(MapState.createStateType(id));
     }
 
-    @Override
     public void putMapState(MapIdComponent id, MapState state) {
         this.getServer().getOverworld().getPersistentStateManager().set(MapState.createStateType(id), state);
     }
 
-    @Override
     public MapIdComponent increaseAndGetMapId() {
         return this.getServer().getOverworld().getPersistentStateManager().getOrCreate(IdCountsState.STATE_TYPE).createNextMapId();
     }

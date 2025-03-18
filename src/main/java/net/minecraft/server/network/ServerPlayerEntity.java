@@ -20,6 +20,7 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.PlayerAdvancementTracker;
 import net.minecraft.advancement.criterion.Criteria;
@@ -1622,14 +1623,10 @@ public class ServerPlayerEntity extends PlayerEntity {
         return true;
     }
 
+    @Nonnull
     @Override
-    public boolean isSpectator() {
-        return this.interactionManager.getGameMode() == GameMode.SPECTATOR;
-    }
-
-    @Override
-    public boolean isCreative() {
-        return this.interactionManager.getGameMode() == GameMode.CREATIVE;
+    public GameMode getGameMode() {
+        return this.interactionManager.getGameMode();
     }
 
     public CommandOutput getCommandOutput() {
@@ -1804,7 +1801,7 @@ public class ServerPlayerEntity extends PlayerEntity {
 
     @Override
     public void attack(Entity target) {
-        if (this.interactionManager.getGameMode() == GameMode.SPECTATOR) {
+        if (this.isSpectator()) {
             this.setCameraEntity(target);
         } else {
             super.attack(target);

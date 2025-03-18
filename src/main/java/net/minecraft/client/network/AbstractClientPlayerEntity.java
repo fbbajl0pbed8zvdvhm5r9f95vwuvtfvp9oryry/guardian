@@ -32,16 +32,11 @@ public abstract class AbstractClientPlayerEntity extends PlayerEntity {
         this.clientWorld = world;
     }
 
+    @Nullable
     @Override
-    public boolean isSpectator() {
+    public GameMode getGameMode() {
         PlayerListEntry playerListEntry = this.getPlayerListEntry();
-        return playerListEntry != null && playerListEntry.getGameMode() == GameMode.SPECTATOR;
-    }
-
-    @Override
-    public boolean isCreative() {
-        PlayerListEntry playerListEntry = this.getPlayerListEntry();
-        return playerListEntry != null && playerListEntry.getGameMode() == GameMode.CREATIVE;
+        return playerListEntry != null ? playerListEntry.getGameMode() : null;
     }
 
     @Nullable

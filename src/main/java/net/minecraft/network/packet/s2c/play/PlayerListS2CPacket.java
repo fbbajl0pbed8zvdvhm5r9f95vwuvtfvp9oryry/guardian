@@ -163,7 +163,7 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
                 player.getGameProfile(),
                 true,
                 player.networkHandler.getLatency(),
-                player.interactionManager.getGameMode(),
+                player.getGameMode(),
                 player.getPlayerListName(),
                 player.isPartVisible(PlayerModelPart.HAT),
                 player.getPlayerListOrder(),

@@ -39,7 +39,7 @@ public class FilledMapItem extends Item {
         super(settings);
     }
 
-    public static ItemStack createMap(World world, int x, int z, byte scale, boolean showIcons, boolean unlimitedTracking) {
+    public static ItemStack createMap(ServerWorld world, int x, int z, byte scale, boolean showIcons, boolean unlimitedTracking) {
         ItemStack itemStack = new ItemStack(Items.FILLED_MAP);
         MapIdComponent mapIdComponent = allocateMapId(world, x, z, scale, showIcons, unlimitedTracking, world.getRegistryKey());
         itemStack.set(DataComponentTypes.MAP_ID, mapIdComponent);
@@ -58,7 +58,7 @@ public class FilledMapItem extends Item {
     }
 
     private static MapIdComponent allocateMapId(
-        World world, int x, int z, int scale, boolean showIcons, boolean unlimitedTracking, RegistryKey<World> dimension
+        ServerWorld world, int x, int z, int scale, boolean showIcons, boolean unlimitedTracking, RegistryKey<World> dimension
     ) {
         MapState mapState = MapState.of(x, z, (byte)scale, showIcons, unlimitedTracking, dimension);
         MapIdComponent mapIdComponent = world.increaseAndGetMapId();
@@ -283,17 +283,19 @@ public class FilledMapItem extends Item {
     public void onCraft(ItemStack stack, World world) {
         MapPostProcessingComponent mapPostProcessingComponent = stack.remove(DataComponentTypes.MAP_POST_PROCESSING);
         if (mapPostProcessingComponent != null) {
-            switch (mapPostProcessingComponent) {
-                case LOCK:
-                    copyMap(world, stack);
-                    break;
-                case SCALE:
-                    scale(stack, world);
+            if (world instanceof ServerWorld serverWorld) {
+                switch (mapPostProcessingComponent) {
+                    case LOCK:
+                        copyMap(stack, serverWorld);
+                        break;
+                    case SCALE:
+                        scale(stack, serverWorld);
+                }
             }
         }
     }
 
-    private static void scale(ItemStack map, World world) {
+    private static void scale(ItemStack map, ServerWorld world) {
         MapState mapState = getMapState(map, world);
         if (mapState != null) {
             MapIdComponent mapIdComponent = world.increaseAndGetMapId();
@@ -302,7 +304,7 @@ public class FilledMapItem extends Item {
         }
     }
 
-    public static void copyMap(World world, ItemStack stack) {
+    private static void copyMap(ItemStack stack, ServerWorld world) {
         MapState mapState = getMapState(stack, world);
         if (mapState != null) {
             MapIdComponent mapIdComponent = world.increaseAndGetMapId();

@@ -351,8 +351,8 @@ public class InGameHud {
     private void renderChat(DrawContext context, RenderTickCounter tickCounter) {
         if (!this.chatHud.isChatFocused()) {
             Window window = this.client.getWindow();
-            int i = MathHelper.floor(this.client.mouse.getX() * window.getScaledWidth() / window.getWidth());
-            int j = MathHelper.floor(this.client.mouse.getY() * window.getScaledHeight() / window.getHeight());
+            int i = MathHelper.floor(this.client.mouse.getScaledX(window));
+            int j = MathHelper.floor(this.client.mouse.getScaledY(window));
             this.chatHud.render(context, this.ticks, i, j, false);
         }
     }

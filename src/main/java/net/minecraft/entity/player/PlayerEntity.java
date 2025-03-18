@@ -1,5 +1,6 @@
 package net.minecraft.entity.player;
 
+import com.google.common.base.MoreObjects;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
@@ -1883,8 +1884,13 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
+    @Nullable
+    public abstract GameMode getGameMode();
+
     @Override
-    public abstract boolean isSpectator();
+    public boolean isSpectator() {
+        return this.getGameMode() == GameMode.SPECTATOR;
+    }
 
     @Override
     public boolean canBeHitByProjectile() {
@@ -1896,10 +1902,9 @@ public abstract class PlayerEntity extends LivingEntity {
         return !this.abilities.flying && !this.isSpectator() && super.isSwimming();
     }
 
-    /**
-     * Returns whether this player is in creative mode.
-     */
-    public abstract boolean isCreative();
+    public boolean isCreative() {
+        return this.getGameMode() == GameMode.CREATIVE;
+    }
 
     @Override
     public boolean isPushedByFluids() {
@@ -2271,6 +2276,16 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public boolean isClimbing() {
         return this.abilities.flying ? false : super.isClimbing();
+    }
+
+    public String asString() {
+        return MoreObjects.toStringHelper(this)
+            .add("name", this.getName().getString())
+            .add("id", this.getId())
+            .add("pos", this.getPos())
+            .add("mode", this.getGameMode())
+            .add("permission", this.getPermissionLevel())
+            .toString();
     }
 
     /**

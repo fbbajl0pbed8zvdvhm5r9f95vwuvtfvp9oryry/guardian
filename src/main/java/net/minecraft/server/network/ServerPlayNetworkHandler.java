@@ -1058,8 +1058,8 @@ public class ServerPlayNetworkHandler
                                 if (!this.player.isInTeleportationState()
                                     && p > 0.0625
                                     && !this.player.isSleeping()
-                                    && !this.player.interactionManager.isCreative()
-                                    && this.player.interactionManager.getGameMode() != GameMode.SPECTATOR) {
+                                    && !this.player.isCreative()
+                                    && !this.player.isSpectator()) {
                                     bl4 = true;
                                     LOGGER.warn("{} moved wrongly!", this.player.getName().getString());
                                 }
@@ -1073,7 +1073,7 @@ public class ServerPlayNetworkHandler
                                     boolean bl5 = this.player.isUsingRiptide();
                                     this.floating = s >= -0.03125
                                         && !bl3
-                                        && this.player.interactionManager.getGameMode() != GameMode.SPECTATOR
+                                        && !this.player.isSpectator()
                                         && !this.server.isFlightEnabled()
                                         && !this.player.getAbilities().allowFlying
                                         && !this.player.hasStatusEffect(StatusEffects.LEVITATION)

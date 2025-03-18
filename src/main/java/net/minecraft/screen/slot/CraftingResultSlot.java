@@ -51,7 +51,7 @@ public class CraftingResultSlot extends Slot {
     @Override
     protected void onCrafted(ItemStack stack) {
         if (this.amount > 0) {
-            stack.onCraftByPlayer(this.player.getWorld(), this.player, this.amount);
+            stack.onCraftByPlayer(this.player, this.amount);
         }
 
         if (this.inventory instanceof RecipeUnlocker recipeUnlocker) {

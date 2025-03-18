@@ -238,12 +238,12 @@ public class EntitySelectorOptions {
 
                 reader.setIncludesNonPlayers(false);
                 reader.addPredicate(entity -> {
-                    if (!(entity instanceof ServerPlayerEntity)) {
+                    if (entity instanceof ServerPlayerEntity serverPlayerEntity) {
+                        GameMode gameMode2 = serverPlayerEntity.getGameMode();
+                        return gameMode2 == gameMode ^ bl;
+                    } else {
                         return false;
                     }
-
-                    GameMode gameMode2 = ((ServerPlayerEntity)entity).interactionManager.getGameMode();
-                    return bl ? gameMode2 != gameMode : gameMode2 == gameMode;
                 });
                 if (bl) {
                     reader.setExcludesGameMode(true);

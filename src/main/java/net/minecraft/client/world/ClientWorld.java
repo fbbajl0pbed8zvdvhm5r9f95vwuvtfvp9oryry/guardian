@@ -592,15 +592,6 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     }
 
     @Override
-    public void putMapState(MapIdComponent id, MapState state) {
-    }
-
-    @Override
-    public MapIdComponent increaseAndGetMapId() {
-        return new MapIdComponent(0);
-    }
-
-    @Override
     public Scoreboard getScoreboard() {
         return this.networkHandler.getScoreboard();
     }

@@ -9,7 +9,6 @@ import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
-import net.minecraft.world.GameMode;
 
 public class SpectateCommand {
     private static final SimpleCommandExceptionType SPECTATE_SELF_EXCEPTION = new SimpleCommandExceptionType(Text.translatable("commands.spectate.self"));
@@ -44,7 +43,7 @@ public class SpectateCommand {
             throw SPECTATE_SELF_EXCEPTION.create();
         }
 
-        if (player.interactionManager.getGameMode() != GameMode.SPECTATOR) {
+        if (!player.isSpectator()) {
             throw NOT_SPECTATOR_EXCEPTION.create(player.getDisplayName());
         }
 

@@ -10,7 +10,6 @@ import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Locale;
 import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -474,8 +473,8 @@ public class GameRenderer implements AutoCloseable {
         if (!this.client.skipGameRender) {
             Profiler profiler = Profilers.get();
             boolean bl = this.client.isFinishedLoading();
-            int i = (int)(this.client.mouse.getX() * this.client.getWindow().getScaledWidth() / this.client.getWindow().getWidth());
-            int j = (int)(this.client.mouse.getY() * this.client.getWindow().getScaledHeight() / this.client.getWindow().getHeight());
+            int i = (int)this.client.mouse.getScaledX(this.client.getWindow());
+            int j = (int)this.client.mouse.getScaledY(this.client.getWindow());
             if (bl && tick && this.client.world != null) {
                 profiler.push("level");
                 this.renderWorld(tickCounter);
@@ -538,22 +537,7 @@ public class GameRenderer implements AutoCloseable {
                     CrashReport crashReport2 = CrashReport.create(throwable2, "Rendering screen");
                     CrashReportSection crashReportSection2 = crashReport2.addElement("Screen render details");
                     crashReportSection2.add("Screen name", () -> this.client.currentScreen.getClass().getCanonicalName());
-                    crashReportSection2.add(
-                        "Mouse location",
-                        () -> String.format(Locale.ROOT, "Scaled: (%d, %d). Absolute: (%f, %f)", i, j, this.client.mouse.getX(), this.client.mouse.getY())
-                    );
-                    crashReportSection2.add(
-                        "Screen size",
-                        () -> String.format(
-                            Locale.ROOT,
-                            "Scaled: (%d, %d). Absolute: (%d, %d). Scale factor of %f",
-                            this.client.getWindow().getScaledWidth(),
-                            this.client.getWindow().getScaledHeight(),
-                            this.client.getWindow().getFramebufferWidth(),
-                            this.client.getWindow().getFramebufferHeight(),
-                            this.client.getWindow().getScaleFactor()
-                        )
-                    );
+                    this.client.mouse.addCrashReportSection(crashReportSection2, this.client.getWindow());
                     throw new CrashException(crashReport2);
                 }
 

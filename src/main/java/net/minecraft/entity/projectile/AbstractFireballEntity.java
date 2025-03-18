@@ -56,12 +56,14 @@ public abstract class AbstractFireballEntity extends ExplosiveProjectileEntity i
 
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
         nbt.put("Item", ItemStack.CODEC, registryOps, this.getStack());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
         this.setItem(nbt.get("Item", ItemStack.CODEC, registryOps).orElse(this.getItem()));
     }

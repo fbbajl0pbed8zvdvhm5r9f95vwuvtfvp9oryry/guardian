@@ -123,7 +123,7 @@ public class ExperienceOrbEntity extends Entity {
     }
 
     private void moveTowardsPlayer() {
-        if (this.target == null || this.target.squaredDistanceTo(this) > 64.0) {
+        if (this.target == null || this.target.isSpectator() || this.target.squaredDistanceTo(this) > 64.0) {
             PlayerEntity playerEntity = this.getWorld().getClosestPlayer(this, 8.0);
             if (playerEntity != null && !playerEntity.isSpectator() && !playerEntity.isDead()) {
                 this.target = playerEntity;

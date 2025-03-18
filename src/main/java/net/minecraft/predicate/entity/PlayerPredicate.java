@@ -79,7 +79,7 @@ public record PlayerPredicate(
                 return false;
             }
 
-            if (!this.gameMode.contains(serverPlayerEntity.interactionManager.getGameMode())) {
+            if (!this.gameMode.contains(serverPlayerEntity.getGameMode())) {
                 return false;
             }
 
